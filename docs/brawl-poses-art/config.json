@@ -1,0 +1,1107 @@
+{
+  "style": "s",
+  "styles": {
+    "s": "Bright cartoon video game art for children, chunky toy robots, glossy plastic and painted metal, soft painterly shading, glowing neon pink, purple and cyan lights, clean bold shapes, rich saturated colours, friendly and fun, digital painting, no text. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing particles and lens sparkles, mirror-bright metal, rich saturated colour, deep midnight-blue and violet background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no face, no text, no letters, no numbers. ",
+    "bg": "Bright cartoon video game background art for children, an empty place with nobody in it, glossy plastic and painted metal props, soft painterly shading, glowing neon pink, purple and cyan lights, clean bold shapes, rich saturated colours, friendly and fun, digital painting, no text. "
+  },
+  "art_dir": "src/games/brawl/art/paint",
+  "home_dir": "src/assets/home",
+  "_about": "Bolt Brawlers pose frames (James 18 Dec 2026: combat looks lame). 3 sheets x 4 poses per robot; sheets are sliced into frames by scripts/brawl-poses.py (docs/plans/brawl-combat/PLAN.md). Raw sheets are not shipped.",
+  "game": "brawl",
+  "filename_prefix": "brawl/poses",
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, blood, gore, injured people, weapons pointed at people, people, existing game characters, copyrighted characters, Street Fighter, Mortal Kombat, different robots, mixed characters, human, person, ground shadow, floor",
+  "inbox": "~/dragon-art-inbox/brawl-poses",
+  "picks": "docs/brawl-poses-art/picks.json",
+  "pictures": [
+    {
+      "name": "pose-hero-a",
+      "prompt": "A cartoon fighting game character sprite sheet of the player robot: an orange boxy toy robot with a round orange head, a dark visor with glowing cyan eyes, big red boxing gloves, orange legs and a small antenna with a pink bulb: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "hero-a"
+    },
+    {
+      "name": "pose-hero-b",
+      "prompt": "A cartoon fighting game character sprite sheet of the player robot: an orange boxy toy robot with a round orange head, a dark visor with glowing cyan eyes, big red boxing gloves, orange legs and a small antenna with a pink bulb: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "hero-b"
+    },
+    {
+      "name": "pose-hero-c",
+      "prompt": "A cartoon fighting game character sprite sheet of the player robot: an orange boxy toy robot with a round orange head, a dark visor with glowing cyan eyes, big red boxing gloves, orange legs and a small antenna with a pink bulb: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "hero-c"
+    },
+    {
+      "name": "pose-1-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Rusty: a small rusty brown boxy toy robot, slightly dented with orange rust patches, sleepy round visor eyes, big brown boxing gloves, a tiny bent antenna: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "1-a"
+    },
+    {
+      "name": "pose-1-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Rusty: a small rusty brown boxy toy robot, slightly dented with orange rust patches, sleepy round visor eyes, big brown boxing gloves, a tiny bent antenna: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "1-b"
+    },
+    {
+      "name": "pose-1-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Rusty: a small rusty brown boxy toy robot, slightly dented with orange rust patches, sleepy round visor eyes, big brown boxing gloves, a tiny bent antenna: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "1-c"
+    },
+    {
+      "name": "pose-2-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Clank: a grey metal boxy toy robot with riveted plates, a round visor, big steel-blue boxing gloves, a short antenna: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "2-a"
+    },
+    {
+      "name": "pose-2-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Clank: a grey metal boxy toy robot with riveted plates, a round visor, big steel-blue boxing gloves, a short antenna: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "2-b"
+    },
+    {
+      "name": "pose-2-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Clank: a grey metal boxy toy robot with riveted plates, a round visor, big steel-blue boxing gloves, a short antenna: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "2-c"
+    },
+    {
+      "name": "pose-3-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Sprocket: a round green ball-shaped toy robot with spring legs, a big grin visor, big lime boxing gloves, a springy antenna: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "3-a"
+    },
+    {
+      "name": "pose-3-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Sprocket: a round green ball-shaped toy robot with spring legs, a big grin visor, big lime boxing gloves, a springy antenna: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "3-b"
+    },
+    {
+      "name": "pose-3-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Sprocket: a round green ball-shaped toy robot with spring legs, a big grin visor, big lime boxing gloves, a springy antenna: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "3-c"
+    },
+    {
+      "name": "pose-4-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Boiler Bob: a big wide red boiler-tank toy robot with a round pressure gauge on its chest, a small chimney on its head, huge dark-red boxing gloves: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "4-a"
+    },
+    {
+      "name": "pose-4-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Boiler Bob: a big wide red boiler-tank toy robot with a round pressure gauge on its chest, a small chimney on its head, huge dark-red boxing gloves: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "4-b"
+    },
+    {
+      "name": "pose-4-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Boiler Bob: a big wide red boiler-tank toy robot with a round pressure gauge on its chest, a small chimney on its head, huge dark-red boxing gloves: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "4-c"
+    },
+    {
+      "name": "pose-5-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Zappa: a tall slim yellow electric toy robot with a lightning-bolt antenna, a bright round visor, big yellow boxing gloves: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "5-a"
+    },
+    {
+      "name": "pose-5-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Zappa: a tall slim yellow electric toy robot with a lightning-bolt antenna, a bright round visor, big yellow boxing gloves: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "5-b"
+    },
+    {
+      "name": "pose-5-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Zappa: a tall slim yellow electric toy robot with a lightning-bolt antenna, a bright round visor, big yellow boxing gloves: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "5-c"
+    },
+    {
+      "name": "pose-6-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Widget: a small turquoise round toy robot with speed stripes, big sporty sneakers, a tiny round visor, big teal boxing gloves: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "6-a"
+    },
+    {
+      "name": "pose-6-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Widget: a small turquoise round toy robot with speed stripes, big sporty sneakers, a tiny round visor, big teal boxing gloves: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "6-b"
+    },
+    {
+      "name": "pose-6-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Widget: a small turquoise round toy robot with speed stripes, big sporty sneakers, a tiny round visor, big teal boxing gloves: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "6-c"
+    },
+    {
+      "name": "pose-7-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Mag-Lev: a sturdy slate-grey boxy toy robot with a big red and blue horseshoe magnet on its chest, a calm visor, big dark grey boxing gloves: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "7-a"
+    },
+    {
+      "name": "pose-7-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Mag-Lev: a sturdy slate-grey boxy toy robot with a big red and blue horseshoe magnet on its chest, a calm visor, big dark grey boxing gloves: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "7-b"
+    },
+    {
+      "name": "pose-7-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Mag-Lev: a sturdy slate-grey boxy toy robot with a big red and blue horseshoe magnet on its chest, a calm visor, big dark grey boxing gloves: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "7-c"
+    },
+    {
+      "name": "pose-8-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Volt Queen: a purple toy robot queen with a spiky gold lightning crown, spiky shoulder plates, a glowing violet visor, big purple boxing gloves with gold trim: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "8-a"
+    },
+    {
+      "name": "pose-8-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Volt Queen: a purple toy robot queen with a spiky gold lightning crown, spiky shoulder plates, a glowing violet visor, big purple boxing gloves with gold trim: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "8-b"
+    },
+    {
+      "name": "pose-8-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Volt Queen: a purple toy robot queen with a spiky gold lightning crown, spiky shoulder plates, a glowing violet visor, big purple boxing gloves with gold trim: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "8-c"
+    },
+    {
+      "name": "pose-9-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Hydra-Bot: a teal toy robot with three small round heads side by side, spiky back plates, big green boxing gloves: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "9-a"
+    },
+    {
+      "name": "pose-9-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Hydra-Bot: a teal toy robot with three small round heads side by side, spiky back plates, big green boxing gloves: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "9-b"
+    },
+    {
+      "name": "pose-9-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Hydra-Bot: a teal toy robot with three small round heads side by side, spiky back plates, big green boxing gloves: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "9-c"
+    },
+    {
+      "name": "pose-10-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Turbo Toaster: an orange toy robot shaped like a chunky toaster with a bread slice popping out of its top, stubby legs with little flames, big orange boxing gloves: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "10-a"
+    },
+    {
+      "name": "pose-10-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Turbo Toaster: an orange toy robot shaped like a chunky toaster with a bread slice popping out of its top, stubby legs with little flames, big orange boxing gloves: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "10-b"
+    },
+    {
+      "name": "pose-10-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Turbo Toaster: an orange toy robot shaped like a chunky toaster with a bread slice popping out of its top, stubby legs with little flames, big orange boxing gloves: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "10-c"
+    },
+    {
+      "name": "pose-11-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Chrome Dome: a shiny chrome silver toy robot with a big round mirror dome head, a calm visor, big silver boxing gloves: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "11-a"
+    },
+    {
+      "name": "pose-11-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Chrome Dome: a shiny chrome silver toy robot with a big round mirror dome head, a calm visor, big silver boxing gloves: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "11-b"
+    },
+    {
+      "name": "pose-11-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Chrome Dome: a shiny chrome silver toy robot with a big round mirror dome head, a calm visor, big silver boxing gloves: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "11-c"
+    },
+    {
+      "name": "pose-12-a",
+      "prompt": "A cartoon fighting game character sprite sheet of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna: 1) standing in a boxing guard stance with fists up, 2) throwing a straight punch with the front arm stretched far out to the right, 3) a high kick with one leg kicking straight out to the right, 4) knocked backwards by a hit, leaning back with eyes squeezed shut. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-a"
+    },
+    {
+      "name": "pose-12-b",
+      "prompt": "A cartoon fighting game character sprite sheet of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna: 1) crouching low with fists up, 2) a low sweeping kick along the ground to the right while crouching, 3) jumping in the air with knees tucked up, 4) a flying kick in mid-air with one leg stretched out to the right. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-b"
+    },
+    {
+      "name": "pose-12-c",
+      "prompt": "A cartoon fighting game character sprite sheet of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna: 1) blocking with both arms crossed in front of its face, 2) pushing both gloves forward to the right throwing a glowing ball of energy, 3) lying flat on its back on the floor, powered down and dizzy, 4) cheering in victory with both fists raised high. Exactly four separate poses of the SAME robot in one row, left to right, evenly spaced with clear white space between them, all the same size and colours, all facing right, side view, full body. Game sprite sheet on a plain pure white background, no shadows on the ground, no text, no numbers.",
+      "size": [
+        1792,
+        768
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-c"
+    },
+    {
+      "name": "one-hero-punch",
+      "prompt": "A cartoon fighting game character of the player robot: an orange boxy toy robot with a round orange head, a dark visor with glowing cyan eyes, big red boxing gloves, orange legs and a small antenna with a pink bulb, throwing a straight punch, the front arm stretched far out to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "hero-punch"
+    },
+    {
+      "name": "one-hero-hit",
+      "prompt": "A cartoon fighting game character of the player robot: an orange boxy toy robot with a round orange head, a dark visor with glowing cyan eyes, big red boxing gloves, orange legs and a small antenna with a pink bulb, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "hero-hit"
+    },
+    {
+      "name": "one-hero-jump",
+      "prompt": "A cartoon fighting game character of the player robot: an orange boxy toy robot with a round orange head, a dark visor with glowing cyan eyes, big red boxing gloves, orange legs and a small antenna with a pink bulb, jumping high in the air with knees tucked up. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "hero-jump"
+    },
+    {
+      "name": "one-hero-block",
+      "prompt": "A cartoon fighting game character of the player robot: an orange boxy toy robot with a round orange head, a dark visor with glowing cyan eyes, big red boxing gloves, orange legs and a small antenna with a pink bulb, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "hero-block"
+    },
+    {
+      "name": "one-1-kick",
+      "prompt": "A cartoon fighting game character of Rusty: a small rusty brown boxy toy robot, slightly dented with orange rust patches, sleepy round visor eyes, big brown boxing gloves, a tiny bent antenna, a high kick, one leg kicking straight out to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "1-kick"
+    },
+    {
+      "name": "one-1-hit",
+      "prompt": "A cartoon fighting game character of Rusty: a small rusty brown boxy toy robot, slightly dented with orange rust patches, sleepy round visor eyes, big brown boxing gloves, a tiny bent antenna, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "1-hit"
+    },
+    {
+      "name": "one-1-sweep",
+      "prompt": "A cartoon fighting game character of Rusty: a small rusty brown boxy toy robot, slightly dented with orange rust patches, sleepy round visor eyes, big brown boxing gloves, a tiny bent antenna, crouching and doing a low sweeping kick along the floor to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "1-sweep"
+    },
+    {
+      "name": "one-1-block",
+      "prompt": "A cartoon fighting game character of Rusty: a small rusty brown boxy toy robot, slightly dented with orange rust patches, sleepy round visor eyes, big brown boxing gloves, a tiny bent antenna, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "1-block"
+    },
+    {
+      "name": "one-2-punch",
+      "prompt": "A cartoon fighting game character of Clank: a grey metal boxy toy robot with riveted plates, a round visor, big steel-blue boxing gloves, a short antenna, throwing a straight punch, the front arm stretched far out to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "2-punch"
+    },
+    {
+      "name": "one-2-hit",
+      "prompt": "A cartoon fighting game character of Clank: a grey metal boxy toy robot with riveted plates, a round visor, big steel-blue boxing gloves, a short antenna, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "2-hit"
+    },
+    {
+      "name": "one-2-jump",
+      "prompt": "A cartoon fighting game character of Clank: a grey metal boxy toy robot with riveted plates, a round visor, big steel-blue boxing gloves, a short antenna, jumping high in the air with knees tucked up. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "2-jump"
+    },
+    {
+      "name": "one-2-block",
+      "prompt": "A cartoon fighting game character of Clank: a grey metal boxy toy robot with riveted plates, a round visor, big steel-blue boxing gloves, a short antenna, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "2-block"
+    },
+    {
+      "name": "one-3-kick",
+      "prompt": "A cartoon fighting game character of Sprocket: a round green ball-shaped toy robot with spring legs, a big grin visor, big lime boxing gloves, a springy antenna, a high kick, one leg kicking straight out to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "3-kick"
+    },
+    {
+      "name": "one-3-hit",
+      "prompt": "A cartoon fighting game character of Sprocket: a round green ball-shaped toy robot with spring legs, a big grin visor, big lime boxing gloves, a springy antenna, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "3-hit"
+    },
+    {
+      "name": "one-3-sweep",
+      "prompt": "A cartoon fighting game character of Sprocket: a round green ball-shaped toy robot with spring legs, a big grin visor, big lime boxing gloves, a springy antenna, crouching and doing a low sweeping kick along the floor to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "3-sweep"
+    },
+    {
+      "name": "one-3-block",
+      "prompt": "A cartoon fighting game character of Sprocket: a round green ball-shaped toy robot with spring legs, a big grin visor, big lime boxing gloves, a springy antenna, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "3-block"
+    },
+    {
+      "name": "one-4-kick",
+      "prompt": "A cartoon fighting game character of Boiler Bob: a big wide red boiler-tank toy robot with a round pressure gauge on its chest, a small chimney on its head, huge dark-red boxing gloves, a high kick, one leg kicking straight out to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "4-kick"
+    },
+    {
+      "name": "one-4-jump",
+      "prompt": "A cartoon fighting game character of Boiler Bob: a big wide red boiler-tank toy robot with a round pressure gauge on its chest, a small chimney on its head, huge dark-red boxing gloves, jumping high in the air with knees tucked up. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "4-jump"
+    },
+    {
+      "name": "one-4-block",
+      "prompt": "A cartoon fighting game character of Boiler Bob: a big wide red boiler-tank toy robot with a round pressure gauge on its chest, a small chimney on its head, huge dark-red boxing gloves, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "4-block"
+    },
+    {
+      "name": "one-5-punch",
+      "prompt": "A cartoon fighting game character of Zappa: a tall slim yellow electric toy robot with a lightning-bolt antenna, a bright round visor, big yellow boxing gloves, throwing a straight punch, the front arm stretched far out to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "5-punch"
+    },
+    {
+      "name": "one-5-hit",
+      "prompt": "A cartoon fighting game character of Zappa: a tall slim yellow electric toy robot with a lightning-bolt antenna, a bright round visor, big yellow boxing gloves, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "5-hit"
+    },
+    {
+      "name": "one-5-jump",
+      "prompt": "A cartoon fighting game character of Zappa: a tall slim yellow electric toy robot with a lightning-bolt antenna, a bright round visor, big yellow boxing gloves, jumping high in the air with knees tucked up. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "5-jump"
+    },
+    {
+      "name": "one-5-block",
+      "prompt": "A cartoon fighting game character of Zappa: a tall slim yellow electric toy robot with a lightning-bolt antenna, a bright round visor, big yellow boxing gloves, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "5-block"
+    },
+    {
+      "name": "one-6-hit",
+      "prompt": "A cartoon fighting game character of Widget: a small turquoise round toy robot with speed stripes, big sporty sneakers, a tiny round visor, big teal boxing gloves, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "6-hit"
+    },
+    {
+      "name": "one-6-sweep",
+      "prompt": "A cartoon fighting game character of Widget: a small turquoise round toy robot with speed stripes, big sporty sneakers, a tiny round visor, big teal boxing gloves, crouching and doing a low sweeping kick along the floor to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "6-sweep"
+    },
+    {
+      "name": "one-6-block",
+      "prompt": "A cartoon fighting game character of Widget: a small turquoise round toy robot with speed stripes, big sporty sneakers, a tiny round visor, big teal boxing gloves, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "6-block"
+    },
+    {
+      "name": "one-7-punch",
+      "prompt": "A cartoon fighting game character of Mag-Lev: a sturdy slate-grey boxy toy robot with a big red and blue horseshoe magnet on its chest, a calm visor, big dark grey boxing gloves, throwing a straight punch, the front arm stretched far out to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "7-punch"
+    },
+    {
+      "name": "one-7-hit",
+      "prompt": "A cartoon fighting game character of Mag-Lev: a sturdy slate-grey boxy toy robot with a big red and blue horseshoe magnet on its chest, a calm visor, big dark grey boxing gloves, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "7-hit"
+    },
+    {
+      "name": "one-7-sweep",
+      "prompt": "A cartoon fighting game character of Mag-Lev: a sturdy slate-grey boxy toy robot with a big red and blue horseshoe magnet on its chest, a calm visor, big dark grey boxing gloves, crouching and doing a low sweeping kick along the floor to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "7-sweep"
+    },
+    {
+      "name": "one-7-jump",
+      "prompt": "A cartoon fighting game character of Mag-Lev: a sturdy slate-grey boxy toy robot with a big red and blue horseshoe magnet on its chest, a calm visor, big dark grey boxing gloves, jumping high in the air with knees tucked up. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "7-jump"
+    },
+    {
+      "name": "one-7-block",
+      "prompt": "A cartoon fighting game character of Mag-Lev: a sturdy slate-grey boxy toy robot with a big red and blue horseshoe magnet on its chest, a calm visor, big dark grey boxing gloves, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "7-block"
+    },
+    {
+      "name": "one-7-throw",
+      "prompt": "A cartoon fighting game character of Mag-Lev: a sturdy slate-grey boxy toy robot with a big red and blue horseshoe magnet on its chest, a calm visor, big dark grey boxing gloves, pushing both gloves forward to the right throwing a small glowing ball of energy. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "7-throw"
+    },
+    {
+      "name": "one-7-down",
+      "prompt": "A cartoon fighting game character of Mag-Lev: a sturdy slate-grey boxy toy robot with a big red and blue horseshoe magnet on its chest, a calm visor, big dark grey boxing gloves, lying flat on its back on the floor, powered down and dizzy. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "7-down"
+    },
+    {
+      "name": "one-7-win",
+      "prompt": "A cartoon fighting game character of Mag-Lev: a sturdy slate-grey boxy toy robot with a big red and blue horseshoe magnet on its chest, a calm visor, big dark grey boxing gloves, cheering in victory with both fists raised high. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "7-win"
+    },
+    {
+      "name": "one-8-hit",
+      "prompt": "A cartoon fighting game character of Volt Queen: a purple toy robot queen with a spiky gold lightning crown, spiky shoulder plates, a glowing violet visor, big purple boxing gloves with gold trim, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "8-hit"
+    },
+    {
+      "name": "one-8-sweep",
+      "prompt": "A cartoon fighting game character of Volt Queen: a purple toy robot queen with a spiky gold lightning crown, spiky shoulder plates, a glowing violet visor, big purple boxing gloves with gold trim, crouching and doing a low sweeping kick along the floor to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "8-sweep"
+    },
+    {
+      "name": "one-8-block",
+      "prompt": "A cartoon fighting game character of Volt Queen: a purple toy robot queen with a spiky gold lightning crown, spiky shoulder plates, a glowing violet visor, big purple boxing gloves with gold trim, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "8-block"
+    },
+    {
+      "name": "one-9-punch",
+      "prompt": "A cartoon fighting game character of Hydra-Bot: a teal toy robot with three small round heads side by side, spiky back plates, big green boxing gloves, throwing a straight punch, the front arm stretched far out to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "9-punch"
+    },
+    {
+      "name": "one-9-hit",
+      "prompt": "A cartoon fighting game character of Hydra-Bot: a teal toy robot with three small round heads side by side, spiky back plates, big green boxing gloves, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "9-hit"
+    },
+    {
+      "name": "one-9-jump",
+      "prompt": "A cartoon fighting game character of Hydra-Bot: a teal toy robot with three small round heads side by side, spiky back plates, big green boxing gloves, jumping high in the air with knees tucked up. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "9-jump"
+    },
+    {
+      "name": "one-9-block",
+      "prompt": "A cartoon fighting game character of Hydra-Bot: a teal toy robot with three small round heads side by side, spiky back plates, big green boxing gloves, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "9-block"
+    },
+    {
+      "name": "one-10-punch",
+      "prompt": "A cartoon fighting game character of Turbo Toaster: an orange toy robot shaped like a chunky toaster with a bread slice popping out of its top, stubby legs with little flames, big orange boxing gloves, throwing a straight punch, the front arm stretched far out to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "10-punch"
+    },
+    {
+      "name": "one-10-hit",
+      "prompt": "A cartoon fighting game character of Turbo Toaster: an orange toy robot shaped like a chunky toaster with a bread slice popping out of its top, stubby legs with little flames, big orange boxing gloves, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "10-hit"
+    },
+    {
+      "name": "one-10-jump",
+      "prompt": "A cartoon fighting game character of Turbo Toaster: an orange toy robot shaped like a chunky toaster with a bread slice popping out of its top, stubby legs with little flames, big orange boxing gloves, jumping high in the air with knees tucked up. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "10-jump"
+    },
+    {
+      "name": "one-11-hit",
+      "prompt": "A cartoon fighting game character of Chrome Dome: a shiny chrome silver toy robot with a big round mirror dome head, a calm visor, big silver boxing gloves, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "11-hit"
+    },
+    {
+      "name": "one-11-jump",
+      "prompt": "A cartoon fighting game character of Chrome Dome: a shiny chrome silver toy robot with a big round mirror dome head, a calm visor, big silver boxing gloves, jumping high in the air with knees tucked up. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "11-jump"
+    },
+    {
+      "name": "one-11-block",
+      "prompt": "A cartoon fighting game character of Chrome Dome: a shiny chrome silver toy robot with a big round mirror dome head, a calm visor, big silver boxing gloves, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "11-block"
+    },
+    {
+      "name": "one-11-throw",
+      "prompt": "A cartoon fighting game character of Chrome Dome: a shiny chrome silver toy robot with a big round mirror dome head, a calm visor, big silver boxing gloves, pushing both gloves forward to the right throwing a small glowing ball of energy. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "11-throw"
+    },
+    {
+      "name": "one-11-down",
+      "prompt": "A cartoon fighting game character of Chrome Dome: a shiny chrome silver toy robot with a big round mirror dome head, a calm visor, big silver boxing gloves, lying flat on its back on the floor, powered down and dizzy. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "11-down"
+    },
+    {
+      "name": "one-11-win",
+      "prompt": "A cartoon fighting game character of Chrome Dome: a shiny chrome silver toy robot with a big round mirror dome head, a calm visor, big silver boxing gloves, cheering in victory with both fists raised high. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "11-win"
+    },
+    {
+      "name": "one-12-guard",
+      "prompt": "A cartoon fighting game character of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna, standing in a boxing guard stance with both fists up. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-guard"
+    },
+    {
+      "name": "one-12-punch",
+      "prompt": "A cartoon fighting game character of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna, throwing a straight punch, the front arm stretched far out to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-punch"
+    },
+    {
+      "name": "one-12-kick",
+      "prompt": "A cartoon fighting game character of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna, a high kick, one leg kicking straight out to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-kick"
+    },
+    {
+      "name": "one-12-hit",
+      "prompt": "A cartoon fighting game character of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna, knocked backwards by a hit, leaning back away to the left with eyes squeezed shut. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-hit"
+    },
+    {
+      "name": "one-12-sweep",
+      "prompt": "A cartoon fighting game character of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna, crouching and doing a low sweeping kick along the floor to the right. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-sweep"
+    },
+    {
+      "name": "one-12-jump",
+      "prompt": "A cartoon fighting game character of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna, jumping high in the air with knees tucked up. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-jump"
+    },
+    {
+      "name": "one-12-block",
+      "prompt": "A cartoon fighting game character of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna, blocking, both arms crossed in front of its face. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-block"
+    },
+    {
+      "name": "one-12-throw",
+      "prompt": "A cartoon fighting game character of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna, pushing both gloves forward to the right throwing a small glowing ball of energy. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-throw"
+    },
+    {
+      "name": "one-12-down",
+      "prompt": "A cartoon fighting game character of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna, lying flat on its back on the floor, powered down and dizzy. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-down"
+    },
+    {
+      "name": "one-12-win",
+      "prompt": "A cartoon fighting game character of Mega Bolt: a big dark navy toy robot with smooth rounded armour, a round dome head with one wide glowing gold visor, a gold lightning bolt on its chest, huge gold boxing gloves, a bolt-shaped antenna, cheering in victory with both fists raised high. One single robot only, facing right, side view, full body. Game sprite on a plain pure white background, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "poses-raw",
+      "file": "12-win"
+    }
+  ]
+}
