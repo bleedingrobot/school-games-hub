@@ -1,0 +1,332 @@
+{
+  "_from": "docs/cozy-art/config.json + docs/game-guide/templates/art-config.json. docs/SNACK-ART-PLAN.md. The 3D town is drawn in code (low-poly, kept as the original); paintings are the home card, a postcard per map and the shop icons.",
+  "game": "snack",
+  "filename_prefix": "snack/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "s",
+  "styles": {
+    "s": "Bright flat storybook illustration for a children's game, soft painterly shading, clean simple shapes, rich warm colours, friendly and inviting, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, people's faces, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/snack-art",
+  "picks": "docs/snack-art/picks.json",
+  "art_dir": "src/games/snack/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-snack",
+      "prompt": "A bright toy town seen from above at an angle: a big round black hole with a glowing purple rim in the middle of the street swallowing an orange traffic cone, a bench and a small yellow car tipping in, low-poly houses with coloured roofs, round green trees, a park, sparkles and gold coins flying out, sunny and playful, wide landscape picture for a game title card, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "snack"
+    },
+    {
+      "name": "map-suburb",
+      "prompt": "Bright flat storybook painting of a sunny toy suburb seen from above at an angle: low-poly houses with coloured roofs, leafy round trees, a park with a pond, swings, little cars on grey roads with zebra crossings, cheerful sunny colours, wide picture, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "suburb"
+    },
+    {
+      "name": "map-farm",
+      "prompt": "Bright flat storybook painting of a happy toy farm seen from above at an angle: a red barn, golden wheat fields in stripes, a tractor, cows, sheep and chickens, a silo and hay bales, cheerful sunny colours, wide picture, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "farm"
+    },
+    {
+      "name": "map-downtown",
+      "prompt": "Bright flat storybook painting of a busy toy city downtown seen from above at an angle: tall colourful skyscrapers, wide avenues with yellow taxis and buses, a fountain plaza, cheerful sunny colours, wide picture, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "downtown"
+    },
+    {
+      "name": "map-harbor",
+      "prompt": "Bright flat storybook painting of a toy harbour seen from above at an angle: stacks of colourful shipping containers, tall cranes, a big cargo ship and tugboats on blue water, cheerful sunny colours, wide picture, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "harbor"
+    },
+    {
+      "name": "map-airport",
+      "prompt": "Bright flat storybook painting of a toy airport seen from above at an angle: a big white jumbo jet on a runway, a terminal with jet bridges, hangars, baggage carts and a control tower, cheerful sunny colours, wide picture, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "airport"
+    },
+    {
+      "name": "map-spaceport",
+      "prompt": "Bright flat storybook painting of a toy spaceport seen from above at an angle: a tall white rocket on a launch tower, a giant crawler vehicle, fuel tanks and a mission control building, desert ground, cheerful sunny colours, wide picture, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "spaceport"
+    },
+    {
+      "name": "map-moon",
+      "prompt": "Bright flat storybook painting of a toy moon base seen from above at an angle: white domes, solar panels, a little moon buggy and craters on grey ground, a black starry sky at the edge, cheerful sunny colours, wide picture, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "moon"
+    },
+    {
+      "name": "icon-startSize",
+      "prompt": "Close-up of one bigger purple ring-shaped hole with a glowing violet rim and an up arrow beside it, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "startSize",
+      "max": 160
+    },
+    {
+      "name": "icon-speed",
+      "prompt": "Close-up of one swoosh of fast blue wind lines with a little purple hole zooming, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "speed",
+      "max": 160
+    },
+    {
+      "name": "icon-cashValue",
+      "prompt": "Close-up of one overflowing pile of gold coins and a green money bag, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "cashValue",
+      "max": 160
+    },
+    {
+      "name": "icon-roundTime",
+      "prompt": "Close-up of one round red alarm clock with a big plus sign, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "roundTime",
+      "max": 160
+    },
+    {
+      "name": "icon-growth",
+      "prompt": "Close-up of one green growth chart arrow going up with little stars, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "growth",
+      "max": 160
+    },
+    {
+      "name": "icon-magnet",
+      "prompt": "Close-up of one red and silver horseshoe magnet with little sparkles, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "magnet",
+      "max": 160
+    },
+    {
+      "name": "icon-combo",
+      "prompt": "Close-up of one bright orange flame with a yellow core, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "combo",
+      "max": 160
+    },
+    {
+      "name": "icon-golden",
+      "prompt": "Close-up of one shining golden traffic cone covered in sparkles, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "golden",
+      "max": 160
+    },
+    {
+      "name": "icon-offline",
+      "prompt": "Close-up of one crescent moon over a small purple treasure vault, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "offline",
+      "max": 160
+    },
+    {
+      "name": "icon-dash",
+      "prompt": "Close-up of one yellow lightning bolt, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "dash",
+      "max": 160
+    },
+    {
+      "name": "icon-vortex",
+      "prompt": "Close-up of one swirling purple and blue whirlpool spiral, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "vortex",
+      "max": 160
+    },
+    {
+      "name": "icon-mega",
+      "prompt": "Close-up of one friendly cartoon purple hole shaped like a wide open smiling mouth, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "mega",
+      "max": 160
+    },
+    {
+      "name": "icon-eventHorizon",
+      "prompt": "Close-up of one dark black hole with a bright glowing orange ring around it, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "eventHorizon",
+      "max": 160
+    },
+    {
+      "name": "icon-denseCore",
+      "prompt": "Close-up of one heavy glowing purple orb with tiny stars inside, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "denseCore",
+      "max": 160
+    },
+    {
+      "name": "icon-headStart",
+      "prompt": "Close-up of one wrapped gift box with gold coins spilling out, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "headStart",
+      "max": 160
+    },
+    {
+      "name": "icon-quantumHelpers",
+      "prompt": "Close-up of one two small friendly purple holes side by side with sparkles, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "quantumHelpers",
+      "max": 160
+    },
+    {
+      "name": "icon-gravityWell",
+      "prompt": "Close-up of one swirling galaxy spiral of blue and violet stars, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "gravityWell",
+      "max": 160
+    },
+    {
+      "name": "icon-hawking",
+      "prompt": "Close-up of one glowing yellow and green energy star burst, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "hawking",
+      "max": 160
+    },
+    {
+      "name": "icon-wormhole",
+      "prompt": "Close-up of one glowing tunnel ring portal with swirling blue light, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "wormhole",
+      "max": 160
+    }
+  ]
+}
