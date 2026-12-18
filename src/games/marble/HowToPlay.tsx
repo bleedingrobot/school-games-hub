@@ -23,7 +23,7 @@ export function HowToPlayBody({ mathsAllowed }: { mathsAllowed: boolean }) {
         <h3 id="mh-steer">Steering</h3>
         <p>
           Use the <kbd>arrow keys</kbd> or <kbd>W A S D</kbd>. On a touch screen or with a mouse, drag the way you want to roll. A thumb stick shows up on a
-          touch screen, and you can move it to the other side.
+          touch screen, and you can move it to the other side. On an iPad or tablet you can press <strong>Steer: Stick</strong> to switch to <strong>Tilt</strong>: hold it how you like and tip it the way you want to roll. Press <strong>Level</strong> if it feels off.
         </p>
         <p>
           <kbd>P</kbd> or <kbd>Esc</kbd> pauses. <kbd>R</kbd> starts again.

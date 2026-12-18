@@ -17,6 +17,7 @@ import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../math
 import { useSound } from '../../sound';
 import { playSound } from '../sounds';
 import { formatSteps } from './bests';
+import { savedSteer, useTilt } from './tilt';
 import { dragVector, KEYS_ARROWS, KEYS_LETTERS, KeyTracker, screenToCode } from './controls';
 import { infoFor } from './courseInfo';
 import { paletteFor } from './palette';
@@ -214,10 +215,27 @@ export function RunScreen({
   const [result, setResult] = useState<{ steps: number; medal: keyof typeof MEDAL | null; isBest: boolean; falls: number; ghost?: 'beat' | 'lost' | 'tie'; winner?: 1 | 2 | 0 } | null>(null);
   const [stickSide, setStickSide] = useState<'left' | 'right'>('right');
   const [showStick, setShowStick] = useState(isCoarse);
+  const [coarse] = useState(isCoarse);
   const keys = useRef(new KeyTracker(twoPlayer ? KEYS_ARROWS : undefined));
   const keys2 = useRef(new KeyTracker(KEYS_LETTERS));
   const pointerPush = useRef<[number, number] | null>(null);
   const stickPush = useRef<[number, number] | null>(null);
+  const tilt = useTilt();
+  const tiltPush = tilt.push;
+  const tiltOn = tilt.state === 'on';
+  const tiltOnRef = useRef(false);
+  tiltOnRef.current = tiltOn;
+  const [tiltNote, setTiltNote] = useState('');
+  useEffect(() => {
+    if (tilt.state === 'no-sensor') setTiltNote("Tilt isn't available on this device, using the stick.");
+    else if (tilt.state === 'denied') setTiltNote("Tilt needs your OK to work, so we're using the stick.");
+  }, [tilt.state]);
+  const { enable: enableTilt } = tilt;
+  useEffect(() => {
+    // iPads only allow tilt after a tap; other devices can pick up the saved choice straight away.
+    const needsTap = typeof DeviceOrientationEvent !== 'undefined' && typeof (DeviceOrientationEvent as { requestPermission?: unknown }).requestPermission === 'function';
+    if (isCoarse() && !twoPlayer && savedSteer() === 'tilt' && !needsTap) void enableTilt();
+  }, [enableTilt, twoPlayer]);
   const dragStart = useRef<{ id: number; x: number; y: number } | null>(null);
   const restartRef = useRef<() => void>(() => {});
 
@@ -333,7 +351,7 @@ export function RunScreen({
         const [x, y] = k.vector();
         return screenToCode(x, y);
       }
-      const push = stickPush.current ?? pointerPush.current;
+      const push = (tiltOnRef.current ? tiltPush.current : null) ?? stickPush.current ?? pointerPush.current;
       return push ? screenToCode(push[0], push[1]) : 0;
     };
 
@@ -837,7 +855,7 @@ export function RunScreen({
         )}
 
         {/* Only while rolling: on a phone it would sit over the Ready, question and finish buttons (dragging anywhere starts a run). */}
-        {showStick && (phase === 'playing' || phase === 'reading') && <ThumbStick side={stickSide} onPush={(v) => (stickPush.current = v)} />}
+        {showStick && !tiltOn && (phase === 'playing' || phase === 'reading') && <ThumbStick side={stickSide} onPush={(v) => (stickPush.current = v)} />}
       </div>
 
       <div className="marble-bar">
@@ -846,11 +864,36 @@ export function RunScreen({
         </button>
         <button type="button" className="button button--light" onClick={() => restartRef.current()} disabled={phase === 'loading'}>Start again</button>
         <button type="button" className="button button--light" onClick={onExit}>Courses</button>
-        {showStick && (
+        {showStick && !tiltOn && (
           <button type="button" className="button button--light" onClick={() => setStickSide(stickSide === 'right' ? 'left' : 'right')}>
             Stick on the {stickSide === 'right' ? 'left' : 'right'}
           </button>
         )}
+        {coarse && !twoPlayer && (
+          <>
+            <button
+              type="button"
+              className="button button--light"
+              aria-pressed={tiltOn}
+              disabled={tilt.state === 'starting'}
+              onClick={() => {
+                if (tiltOn) {
+                  tilt.disable();
+                  setTiltNote('');
+                } else {
+                  setTiltNote('');
+                  void tilt.enable();
+                }
+              }}
+            >
+              Steer: {tiltOn ? 'Tilt' : 'Stick'}
+            </button>
+            {tiltOn && (
+              <button type="button" className="button button--light" onClick={tilt.recentre}>Level</button>
+            )}
+          </>
+        )}
+        {tiltNote && <p className="marble-bar__help" role="status">{tiltNote}</p>}
         <p className="marble-bar__help">
           {twoPlayer ? 'Blue: arrow keys. Orange: W A S D. P to pause, R to start again.' : 'Arrow keys or W A S D to roll. Or drag. P to pause, R to start again.'}
         </p>

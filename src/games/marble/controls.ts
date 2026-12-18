@@ -77,3 +77,23 @@ export class KeyTracker {
 export function dragVector(dx: number, dy: number, deadZone: number): [number, number] | null {
   return dx * dx + dy * dy < deadZone * deadZone ? null : [dx, -dy];
 }
+
+/**
+ * Tilting a device as a screen push. beta is the front-back tilt and gamma the left-right tilt (degrees);
+ * base* is the attitude held as "level". The tilt is turned by the screen's angle (0, 90, 180 or 270) so
+ * it works with the device turned sideways. Tip the right edge down and the marble goes right; tip the top
+ * edge away and it goes up the screen. Null inside the dead zone.
+ */
+export function tiltToPush(
+  beta: number, gamma: number, baseBeta: number, baseGamma: number, screenAngle: number, deadZoneDeg = 4,
+): [number, number] | null {
+  const wrap = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
+  const dx = wrap(gamma - baseGamma);
+  const dy = -wrap(beta - baseBeta);
+  if (dx * dx + dy * dy < deadZoneDeg * deadZoneDeg) return null;
+  const a = (((Math.round(screenAngle / 90) * 90) % 360) + 360) % 360;
+  if (a === 90) return [-dy, dx];
+  if (a === 180) return [-dx, -dy];
+  if (a === 270) return [dy, -dx];
+  return [dx, dy];
+}
