@@ -1,0 +1,303 @@
+{
+  "_from": "docs/cozy-collect-art/config.json. Citty home card, loading cover and story portraits (docs/CITTY-ART-PLAN.md). One try each.",
+  "game": "citty",
+  "filename_prefix": "citty/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "c",
+  "seed_by": "name+style",
+  "styles": {
+    "c": "Spooky-cute storybook digital painting for a children's game, lantern-lit medieval fantasy town at night, deep indigo and violet shadows with warm golden lantern glow, soft painterly brushwork, chunky rounded friendly shapes, rich colour, gentle and not frightening, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, gore, too scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/citty-art",
+  "picks": "docs/citty-art/picks.json",
+  "art_dir": "src/games/citty/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-citty",
+      "prompt": "A small ginger kitten with big eyes and a red collar with a glowing golden bell, standing on wet cobblestones in a lantern-lit medieval town square at night, timber-framed houses with glowing windows, a stone fountain, a tiny fairy with teal hair and glowing wings flying beside the kitten, a crescent moon, wide landscape picture for a game title card, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "citty"
+    },
+    {
+      "name": "cover",
+      "prompt": "A sleepy medieval fantasy town at night seen from a hill: crooked timber-framed houses with glowing orange windows, cobbled lanes lit by lanterns, a harbour with little boats, a graveyard with a gentle mist, a castle tower, a huge crescent moon and stars, wide landscape picture, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "scenes",
+      "file": "cover"
+    },
+    {
+      "name": "portrait-lumia",
+      "prompt": "Character portrait, head and shoulders, of a tiny woodland fairy girl with short teal hair, pale lilac dress, shimmering pale blue butterfly wings, holding a little glowing wand. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "lumia",
+      "max": 256
+    },
+    {
+      "name": "portrait-ollie",
+      "prompt": "Character portrait, head and shoulders, of a wise round brown owl with big amber eyes and small round spectacles, holding a little brass lantern. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "ollie",
+      "max": 256
+    },
+    {
+      "name": "portrait-barnaby",
+      "prompt": "Character portrait, head and shoulders, of a friendly translucent pale-blue ghost tavern keeper with a big moustache, apron and a mug of warm milk. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "barnaby",
+      "max": 256
+    },
+    {
+      "name": "portrait-grimelda",
+      "prompt": "Character portrait, head and shoulders, of a kindly hooded alchemist woman with a green hood, round glasses and a bubbling green potion bottle. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "grimelda",
+      "max": 256
+    },
+    {
+      "name": "portrait-morgana",
+      "prompt": "Character portrait, head and shoulders, of a cheerful young witch with a tall purple pointy hat, curly dark hair and a glowing violet crystal. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "morgana",
+      "max": 256
+    },
+    {
+      "name": "portrait-rattles",
+      "prompt": "Character portrait, head and shoulders, of a goofy friendly cartoon skeleton shopkeeper with a monocle and a bow tie, holding a crystal ball. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "rattles",
+      "max": 256
+    },
+    {
+      "name": "portrait-barnacle",
+      "prompt": "Character portrait, head and shoulders, of a jolly phantom sea captain fishmonger, see-through pale green, captain's hat and a big beard, holding a silver fish. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "barnacle",
+      "max": 256
+    },
+    {
+      "name": "portrait-hollowjack",
+      "prompt": "Character portrait, head and shoulders, of a friendly pumpkin-headed caretaker with a carved smiling jack-o-lantern head glowing warmly, wearing a patched coat. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "hollowjack",
+      "max": 256
+    },
+    {
+      "name": "portrait-pip",
+      "prompt": "Character portrait, head and shoulders, of a stylish little fox tailor with a measuring tape round the neck and a tiny top hat. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "pip",
+      "max": 256
+    },
+    {
+      "name": "portrait-umbra",
+      "prompt": "Character portrait, head and shoulders, of a dramatic but cartoonish shadow warlock with a dark hooded cloak, glowing purple eyes and a pointy beard, swirling purple smoke, silly-villain look not scary. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "umbra",
+      "max": 256
+    },
+    {
+      "name": "portrait-bramble",
+      "prompt": "Character portrait, head and shoulders, of a grumpy living thorny bramble bush monster with dark green vines, little red berries and glowing yellow eyes, cartoon not scary. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "bramble",
+      "max": 256
+    },
+    {
+      "name": "portrait-slime",
+      "prompt": "Character portrait, head and shoulders, of a cute wobbly dark purple slime blob monster with two glowing eyes. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "slime",
+      "max": 256
+    },
+    {
+      "name": "portrait-bat",
+      "prompt": "Character portrait, head and shoulders, of a cute little cartoon bat with big ears and glowing eyes, wings spread. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "bat",
+      "max": 256
+    },
+    {
+      "name": "portrait-lantern",
+      "prompt": "Character portrait, head and shoulders, of a cheeky haunted iron street lantern with a little ghostly face in its flame. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "lantern",
+      "max": 256
+    },
+    {
+      "name": "portrait-rat",
+      "prompt": "Character portrait, head and shoulders, of a cute pale ghost rat with a long tail, slightly see-through. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "rat",
+      "max": 256
+    },
+    {
+      "name": "portrait-crab",
+      "prompt": "Character portrait, head and shoulders, of a cute misty blue crab monster with big claws. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "crab",
+      "max": 256
+    },
+    {
+      "name": "portrait-spider",
+      "prompt": "Character portrait, head and shoulders, of a cute fuzzy cartoon shadow spider with big glowing eyes, eight short legs. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "spider",
+      "max": 256
+    },
+    {
+      "name": "portrait-imp",
+      "prompt": "Character portrait, head and shoulders, of a cheeky little bone imp with tiny horns and a toothy grin. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "imp",
+      "max": 256
+    },
+    {
+      "name": "portrait-pumpkin",
+      "prompt": "Character portrait, head and shoulders, of a mischievous cursed pumpkin monster with a carved grin and curly vines. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "pumpkin",
+      "max": 256
+    },
+    {
+      "name": "portrait-gremlin",
+      "prompt": "Character portrait, head and shoulders, of a chunky cobblestone gremlin made of grey stones with moss and glowing eyes. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "gremlin",
+      "max": 256
+    },
+    {
+      "name": "portrait-king-crab",
+      "prompt": "Character portrait, head and shoulders, of a big mist-claw king crab with a tiny crown and huge claws. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "king-crab",
+      "max": 256
+    },
+    {
+      "name": "portrait-scarecrow",
+      "prompt": "Character portrait, head and shoulders, of a clockwork scarecrow with a straw hat, brass gears and button eyes. Facing the viewer, friendly expression, centred, filling the square, plain soft dark indigo background with a warm golden glow behind the head. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "portraits",
+      "file": "scarecrow",
+      "max": 256
+    }
+  ]
+}

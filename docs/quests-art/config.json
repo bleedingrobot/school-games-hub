@@ -791,6 +791,28 @@
       "file": "quest-cozy-total"
     },
     {
+      "name": "quest-citty-daily",
+      "prompt": "A wide cartoon picture of a ginger kitty with a glowing magic collar padding along a cobbled street of a spooky medieval town at night, lit by hanging lanterns, a little fairy flying beside her, crooked timber houses and a pale moon, mysterious but friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-citty-daily"
+    },
+    {
+      "name": "quest-citty-total",
+      "prompt": "A wide cartoon picture of a ginger kitty with a glowing magic collar sitting on a stone fountain in a lantern-lit medieval town square at night, a little fairy hovering beside her, rows of warm glowing lanterns and bats in the starry sky, magical and cosy-spooky, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-citty-total"
+    },
+    {
       "name": "quest-deepglow-daily",
       "prompt": "A wide cartoon picture of a young explorer with a glowing lantern stepping down mossy stone steps into a cave whose ceiling sparkles with blue-green glow-worm lights, a little treasure chest glowing gold ahead, round friendly cave critters peeking from behind crystals, bright and friendly, no words.",
       "size": [
@@ -899,6 +921,50 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-tinytown-total"
+    },
+    {
+      "name": "quest-snack-daily",
+      "prompt": "A wide cartoon picture of a bright low-poly toy town street from above on a sunny day: a big round purple-rimmed black hole in the road swallowing an orange traffic cone and a little bench, colourful houses, round green trees, a yellow taxi, sparkles and tiny gold coins flying up from the hole, cheerful and playful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-snack-daily"
+    },
+    {
+      "name": "quest-snack-total",
+      "prompt": "A wide cartoon picture of a giant round purple-rimmed black hole in a toy harbour town seen from above, swallowing a red fire truck, a little house and a cargo ship tipping in, an airport with a jumbo jet in the distance, gold coins and sparkles swirling, bright sunny colours, playful and exciting, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-snack-total"
+    },
+    {
+      "name": "quest-klepto-daily",
+      "prompt": "A wide cartoon picture of a small cheeky black cat burglar with a grey bandit eye-mask sliding across the shiny floor of a grand mansion hall at night, a golden key in its mouth, glittering jewels scattered along the floor, a sleepy white bulldog guard with a torch at the far end, moonlight through tall windows, playful and sneaky, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-klepto-daily"
+    },
+    {
+      "name": "quest-klepto-total",
+      "prompt": "A wide cartoon picture of a small black cat burglar with a grey bandit eye-mask escaping over moonlit mansion rooftops at night with a bulging sack of sparkling diamonds, rubies and gold bars, red laser beams and a white bulldog guard with a torch below, a huge full moon, exciting and playful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-klepto-total"
     }
   ]
 }

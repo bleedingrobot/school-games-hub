@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EDGE_IDLE_MS, EDGE_SEND_MS, type AllFrame, type CrewFrame, type PaintFrame, type PupilFrame } from '../../../shared/classlive/edge';
 import type { GhostSpots } from '../../../shared/classlive/ghostBot';
+import type { HlYou } from '../../../shared/classlive/hearthRelay';
 import type { ClashPaint, ClassLiveLink } from './link';
 
 type Frame = PupilFrame | AllFrame | CrewFrame;
@@ -27,7 +28,10 @@ class EdgeSocket {
   private last = { x: -1, y: -1, at: 0 };
   /** The newest room view the room pushed (C4) and who wants it. */
   view: { v: unknown; n: number } | null = null;
-  private watchers = new Set<{ view(v: unknown): void; open(on: boolean): void }>();
+  private watchers = new Set<{ view(v: unknown): void; open(on: boolean): void; hl?(h: HlYou['hl']): void }>();
+  /** Hearthlight: this pupil's crew and who steers it (shared/classlive/hearthRelay.ts), and the socket's address with its ticket. */
+  hl: HlYou['hl'] | null = null;
+  url = '';
   /** How many hooks share this socket (one socket per room on a device: the room closes a second one). */
   refs = 0;
 
@@ -51,13 +55,18 @@ class EdgeSocket {
     }
     if (this.stopped) return;
     if (!url) return this.retry();
+    this.url = url;
     const ws = new WebSocket(url);
     this.ws = ws;
     ws.onopen = () => { this.tries = 0; this.last.at = 0; for (const w of this.watchers) w.open(true); };
     ws.onmessage = (e) => {
       if (typeof e.data !== 'string' || e.data === 'pong') return;
       try {
-        const m = JSON.parse(e.data) as { s?: Frame; p?: Record<string, [number, number]>; c?: PaintFrame; v?: unknown; n?: unknown };
+        const m = JSON.parse(e.data) as { s?: Frame; p?: Record<string, [number, number]>; c?: PaintFrame; v?: unknown; n?: unknown; hl?: HlYou['hl'] };
+        if (m.hl) {
+          this.hl = m.hl;
+          for (const w of this.watchers) w.hl?.(m.hl);
+        }
         if (m.v !== undefined && typeof m.n === 'number' && m.n > (this.view?.n ?? -1)) {
           this.view = { v: m.v, n: m.n };
           for (const w of this.watchers) w.view(m.v);
@@ -116,7 +125,7 @@ class EdgeSocket {
     return true;
   }
 
-  watch(w: { view(v: unknown): void; open(on: boolean): void }) {
+  watch(w: { view(v: unknown): void; open(on: boolean): void; hl?(h: HlYou['hl']): void }) {
     this.watchers.add(w);
     return () => void this.watchers.delete(w);
   }
@@ -219,4 +228,25 @@ export function useEdgeViewWith(key: string | null, getTicket: () => Promise<{ s
     return () => { stop(); release(key, s); setOpen(false); };
   }, [on, key]);
   return open;
+}
+
+/**
+ * Hearthlight (docs/HEARTH-PLAN.md): who steers this pupil's crew, from the room's own socket, and the address (with
+ * its ticket) the game's pad.html frame connects to when it's this pupil's turn (`&role=pad`).
+ */
+export function useEdgeHearth(link: ClassLiveLink, room: number | null, on: boolean): { hl: HlYou['hl'] | null; url: string } {
+  const [hl, setHl] = useState<HlYou['hl'] | null>(null);
+  const [url, setUrl] = useState('');
+  const ticket = useRef(() => link.send({ action: 'edge', room }));
+  ticket.current = () => link.send({ action: 'edge', room });
+  useEffect(() => {
+    if (!on || room === null) return;
+    const key = `cl:${room}`;
+    const s = acquire(key, () => ticket.current());
+    const stop = s.watch({ view: () => undefined, open: () => setUrl(s.url), hl: (h) => { setHl(h); setUrl(s.url); } });
+    setHl(s.hl);
+    setUrl(s.url);
+    return () => { stop(); release(key, s); };
+  }, [on, room]);
+  return { hl, url };
 }

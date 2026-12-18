@@ -18,6 +18,8 @@ import type { Positions, Spot, Teleport } from './corners';
 import { inFountain, lineTiles, tileCount, type ClashGame } from './clash';
 import type { CrewGame } from './crew';
 import { LANTERN_R, MAX_SPEED, type GhostGame } from './ghost';
+import { hearthSync, type HearthGame } from './hearth';
+import type { HlSync } from './hearthRelay';
 
 /**
  * Teachers who get the "Run it on" choice on the Ghost Tag card, to compare Cloudflare with the school server
@@ -40,6 +42,8 @@ export const EDGE_LIVE: readonly string[] = [
   'ghost', 'corners', 'thrones', 'lava', 'crew', 'shark', 'clash',
   // Games that don't move: only the room view goes through Cloudflare (C4).
   'jail', 'relay', 'stand', 'headsup', 'hunt', 'mural', 'stars', 'serpent', 'rocket', 'mingle',
+  // Hearthlight: the crews' pads are relayed to the big screen by the room itself (shared/classlive/hearthRelay.ts).
+  'hearth',
   // Class Showdown's room view (C7).
   'showdown',
 ];
@@ -109,6 +113,8 @@ export interface EdgeSync {
    */
   rv?: unknown;
   rvn?: number;
+  /** Hearthlight: the crews, for the room's relay of the crews' pads (shared/classlive/hearthRelay.ts). */
+  hl?: HlSync;
 }
 
 /** Colour Clash's painting, for the room. Times are ms since `zeroMs` (ms since 1970). */
@@ -402,6 +408,7 @@ export function edgeSync(room: number, s: SyncSession, startedAt: number | null,
     }
     return { ...base, teleports: (r as { teleports?: Teleport[] } | null)?.teleports ?? [], view: 'all', clash: { n: r?.n ?? 0, zeroMs: k.zeroMs, paintFrom: r?.paintFrom ?? 0, paintTo: r?.paintTo ?? 0, counted: !!r?.result, hole: !!r?.hole, teams } };
   }
+  if (s.game.kind === 'hearth') return { ...base, view: 'all', hl: hearthSync(s.state, s.game as HearthGame) };
   if (s.game.kind !== 'crew') return { ...base, view: 'all' };
   const c = s.game as CrewGame;
   const crew: Record<string, CrewRole> = {};

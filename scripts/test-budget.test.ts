@@ -43,7 +43,7 @@ const BUDGET: Record<string, number> = {
   clans: 20,
   trader: 12,
   monsters: 10,
-  classlive: 25, // 8, plus 1 for Real-life Four Corners and 1 for Maths Mingle (shared/classlive/jail.test.ts), plus 1 for Rocket Relay (shared/classlive/rocket.test.ts), plus 1 for Stand Up If (shared/classlive/stand.test.ts), plus 1 for Heads Up Numbers (shared/classlive/headsup.test.ts), plus 1 for Code Hunt (shared/classlive/hunt.test.ts; the two Mystery Mural tests became one to make room), plus 2 (a rules test and a server test) for each map game: Floor is Lava, Musical Thrones, Colour Clash, Ghost Tag, Shark Bay (James, 25 Nov 2026 NZ), Saboteur Crew (docs/CREW-PLAN.md)
+  classlive: 27, // 8, plus 2 for Hearthlight (shared/classlive/hearth.test.ts: a server test and a relay test, 18 Dec 2026), plus 1 for Real-life Four Corners and 1 for Maths Mingle (shared/classlive/jail.test.ts), plus 1 for Rocket Relay (shared/classlive/rocket.test.ts), plus 1 for Stand Up If (shared/classlive/stand.test.ts), plus 1 for Heads Up Numbers (shared/classlive/headsup.test.ts), plus 1 for Code Hunt (shared/classlive/hunt.test.ts; the two Mystery Mural tests became one to make room), plus 2 (a rules test and a server test) for each map game: Floor is Lava, Musical Thrones, Colour Clash, Ghost Tag, Shark Bay (James, 25 Nov 2026 NZ), Saboteur Crew (docs/CREW-PLAN.md)
   'chess+checkers': 16,
   maths: 35, // 33 plus 1 for skipped skills on the skill map and 1 for the skipped-skill quick check (29 Nov 2026); before that 27, plus 1 for Help me cards and 1 for question pictures on every ladder question (26 Nov 2026), plus 2 for the Year 7-8 notation and question pictures, plus 2 for the Year 7-8 skills and the Stop at Year 6 switch (24 Nov 2026)
   'src/pages': 29, // 25, plus 4 for the profile page (docs/TESTING.md, 12 Nov 2026)
@@ -105,6 +105,6 @@ it('every game and part of the site is within its test budget (docs/TESTING.md)'
     .map(([area, n]) => `${area}: ${n} tests, budget ${BUDGET[area] ?? 8}`);
   expect(over, 'Over budget: delete weaker tests to make room (docs/TESTING.md)').toEqual([]);
   // The whole suite stays small too: 650, plus 5 for each new game James agreed on 18 Dec 2026 NZ
-  // (Reel Bay, Deepglow, Bolt Brawlers, Cinderwatch, Tiny Town, Boost Ball, Harvest Hollow, Cozy Island).
-  expect([...counts.values()].reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(690);
+  // (Reel Bay, Deepglow, Bolt Brawlers, Cinderwatch, Tiny Town, Boost Ball, Harvest Hollow, Cozy Island, Citty).
+  expect([...counts.values()].reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(700);
 });

@@ -67,6 +67,7 @@ export const LIVE_GAMES: LiveGame[] = [
   { id: 'rocket', name: 'Rocket Relay', emoji: '🚀', group: 'room', inDevelopment: true, tint: '#2f4fb3', blurb: 'A real running relay. Right answers boost your team rocket to the Moon!', pic: () => painted('pick', 'rocket', true) ?? painted('pick', 'relay', true) },
   { id: 'mingle', name: 'Maths Mingle', emoji: '🕺', group: 'room', inDevelopment: true, tint: '#7a3fb8', blurb: 'Music stops: get into groups of the answer! Left over? Answer your way back in.', pic: () => painted('pick', 'mingle', true) ?? painted('pick', 'thrones', true) },
   { id: 'jail', name: 'Real-life Four Corners', emoji: '🏫', group: 'room', inDevelopment: true, tint: '#b8442f', blurb: 'Play it for real in the room. Out? Answer your way back in on an iPad!', pic: () => painted('pick', 'jail', true) ?? painted('corners', 'jail-jungle', true) },
+  { id: 'hearth', name: 'Hearthlight', emoji: '🏮', group: 'team', inDevelopment: true, tint: '#b45309', blurb: 'A cozy pixel adventure. Crews share a hero: one steers, the rest send help with maths!', pic: () => painted('pick', 'hearth', true) },
   { id: 'relay', name: 'Toon Flap Relay', emoji: '🐦', group: 'team', inDevelopment: true, tint: '#0e8fd0', blurb: 'Teams take turns flying. Answer to help your flyer!', pic: () => painted('pick', 'relay', true) ?? painted('relay', 'card', true) },
   ...ARENAS.map((a): LiveGame => ({ id: showdownPick(a.arena), name: a.name, emoji: a.emoji, group: 'battle', inDevelopment: true, tint: a.tint, blurb: a.blurb, pic: showdownPic(a.back), arena: a.arena })),
 ];

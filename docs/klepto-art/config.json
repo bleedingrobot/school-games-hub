@@ -1,0 +1,303 @@
+{
+  "_from": "docs/snack-art/config.json + docs/citty-art/config.json. KleptoKitty (docs/KLEPTO-ART-PLAN.md): home card, the sprites the original drew as 8-pixel blocks, and the Wardrobe hats. One try each.",
+  "game": "klepto",
+  "filename_prefix": "klepto/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "k",
+  "seed_by": "name+style",
+  "styles": {
+    "k": "Bright storybook digital painting for a children's game, a cheeky cartoon cat burglar heist at night in a grand old mansion, deep blue moonlight with warm golden lamp glow, soft painterly shading, chunky rounded friendly shapes, rich jewel colours, playful not scary, no text. ",
+    "sprite": "Cute cartoon game sprite for a children's game, storybook digital painting, bold clean dark outline, bright rich colours with soft painterly shading, chunky rounded friendly shapes, a single object large and centred, on a plain pure white background, no ground, no floor, no cast shadow, no text, no letters. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/klepto-art",
+  "picks": "docs/klepto-art/picks.json",
+  "art_dir": "src/games/klepto/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-klepto",
+      "prompt": "A small cheeky black cat burglar with big green eyes and a little grey bandit eye-mask tiptoeing across a grand mansion floor at night, carrying a sparkling pink diamond in its mouth, a sleepy white bulldog guard with a torch in the background, a red laser beam, piles of glittering jewels, moonlight through a tall window, playful and sneaky, wide landscape picture for a game title card, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "k",
+      "file": "klepto"
+    },
+    {
+      "name": "cat",
+      "prompt": "A small sneaky black cat burglar with big bright green eyes, a pink nose and a little grey bandit eye-mask, tiptoeing, seen from the side facing right, whole body with its tail up.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": ".",
+      "file": "cat",
+      "max": 256
+    },
+    {
+      "name": "dog",
+      "prompt": "A chubby white bulldog security guard with a red collar and a small blue guard cap, holding a little yellow torch, walking, seen from the side facing right, whole body.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": ".",
+      "file": "dog",
+      "max": 256
+    },
+    {
+      "name": "key",
+      "prompt": "One big ornate shiny golden key with a round looped handle, lying flat, sparkling.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": ".",
+      "file": "key",
+      "max": 192
+    },
+    {
+      "name": "gem-0",
+      "prompt": "One big sparkling purple cut diamond gem, faceted, shining.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": ".",
+      "file": "gem-0",
+      "max": 160
+    },
+    {
+      "name": "gem-1",
+      "prompt": "One big sparkling red ruby gem cut in a heart shape, faceted, shining.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": ".",
+      "file": "gem-1",
+      "max": 160
+    },
+    {
+      "name": "gem-2",
+      "prompt": "One shiny gold bar ingot, gleaming, with a little sparkle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": ".",
+      "file": "gem-2",
+      "max": 160
+    },
+    {
+      "name": "gem-3",
+      "prompt": "One big sparkling turquoise sapphire gem cut in a teardrop shape, faceted, shining.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": ".",
+      "file": "gem-3",
+      "max": 160
+    },
+    {
+      "name": "camera",
+      "prompt": "A small grey security camera on a short swivel arm, seen from the side, its long body and round lens pointing to the right, a glowing red light on top. Just the camera, no face, no eyes.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": ".",
+      "file": "camera",
+      "max": 160
+    },
+    {
+      "name": "spike",
+      "prompt": "Three sharp shiny silver metal cone spikes in a row, fixed to a thin flat grey metal strip, seen from the side. Only metal, on plain white.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": ".",
+      "file": "spike",
+      "max": 192
+    },
+    {
+      "name": "exit-shut",
+      "prompt": "A small square wooden trapdoor in a floor seen from directly above, dark wood planks, iron hinges and a big brass padlock, closed.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": ".",
+      "file": "exit-shut",
+      "max": 192
+    },
+    {
+      "name": "exit-open",
+      "prompt": "An open square trapdoor in a floor seen from directly above, warm golden light glowing up out of the opening, the top of a wooden ladder showing.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": ".",
+      "file": "exit-open",
+      "max": 192
+    },
+    {
+      "name": "look-beanie",
+      "prompt": "A little red knitted beanie hat with a white pom-pom. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "beanie",
+      "max": 192
+    },
+    {
+      "name": "look-party",
+      "prompt": "A pointy striped party hat with stars and a pom-pom on top. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "party",
+      "max": 192
+    },
+    {
+      "name": "look-beret",
+      "prompt": "A purple French beret: a thin floppy round cloth cap shaped like a soft flat pancake, drooping to one side, with a tiny stalk on top. Side view, the whole beret is a thin flat purple shape.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "beret",
+      "max": 192
+    },
+    {
+      "name": "look-flowers",
+      "prompt": "A flower crown wreath of daisies, pink roses and green leaves, a round ring lying flat on a table, seen from above at an angle, the middle of the ring empty white. Only the flower ring, on plain white.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "flowers",
+      "max": 192
+    },
+    {
+      "name": "look-pirate",
+      "prompt": "A black pirate tricorn hat with gold trim and three folded-up corners, floating and tilted up, so underneath its brim the hollow inside is dark black shadow.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "pirate",
+      "max": 192
+    },
+    {
+      "name": "look-tophat",
+      "prompt": "A tall shiny black top hat with a red band. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "tophat",
+      "max": 192
+    },
+    {
+      "name": "look-wizard",
+      "prompt": "A tall blue wizard hat with yellow stars and moons, a floppy tip. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "wizard",
+      "max": 192
+    },
+    {
+      "name": "look-viking",
+      "prompt": "A round silver viking helmet with two white horns. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "viking",
+      "max": 192
+    },
+    {
+      "name": "look-crown",
+      "prompt": "A sparkling gold crown with red and blue jewels. Just the crown by itself, floating, seen from the front and slightly above so the back of the gold ring shows behind the front points.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "crown",
+      "max": 192
+    },
+    {
+      "name": "look-santa",
+      "prompt": "A red Santa hat with white fluffy trim and a white pom-pom. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "santa",
+      "max": 192
+    }
+  ]
+}

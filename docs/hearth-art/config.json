@@ -1,0 +1,39 @@
+{
+ "_from": "docs/stand-art/config.json layout. Check with: python3 scripts/game_art.py hearth paint OUT --dry-run",
+ "game": "hearth",
+ "filename_prefix": "hearth/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "styles": {
+  "s": "Cosy low-poly 3D game art, soft rounded shapes, warm lantern light against cool blue night, gentle painterly shading, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, extra limbs, deformed, photo, realistic gore, blood, frightening horror, existing game characters, copyrighted characters, real people, ugly",
+ "inbox": "C:/Users/Giant/Games Hub/hearth-art-out",
+ "picks": "docs/hearth-art/picks.json",
+ "art_dir": "src/games/classlive/art/paint",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "pick",
+   "prompt": "A wide view of a small band of cute rounded low-poly adventurer heroes, a knight with a shield, a hooded ranger with a bow, a little wizard with a glowing staff and a cleric with a lantern, standing together on a mossy forest path at dusk, a big glowing campfire hearth behind them sending warm sparks into the sky, friendly glowing wisps floating around, cosy village roofs and pine trees in the distance, exciting and friendly, no writing. Wide landscape picture.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "pick",
+   "file": "hearth"
+  },
+  {
+   "name": "back",
+   "prompt": "A calm cosy forest clearing at dusk seen from a low angle, a warm glowing stone hearth with a small campfire on one side, soft lanterns hanging from pine branches, gentle fireflies, deep blue sky with a few soft stars, lots of calm open dark space in the middle, gentle colours, wide landscape picture, no characters, no writing anywhere.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "hearth",
+   "file": "back"
+  }
+ ]
+}

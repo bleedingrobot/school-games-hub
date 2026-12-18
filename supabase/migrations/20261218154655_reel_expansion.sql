@@ -129,10 +129,10 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
 update public.trophy_types set how = 'Catch all 22 kinds of fish from the first Reel Bay fish log.' where id = 'reel-master';
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('reel-pool-ranger', 'reel', 'Rock Pool Ranger', 'Find every crab and critter in the Reel Bay rock pools.', 'trophy', 'once', null, 472),
-  ('reel-legends', 'reel', 'Legend of the Bay', 'Land all five legends of Reel Bay.', 'trophy', 'once', null, 473),
-  ('reel-shinies', 'reel', 'Shiny Collector', 'Catch 5 shinies in Reel Bay.', 'trophy', 'once', null, 474),
-  ('reel-guardian', 'reel', 'Guardian of the Bay', 'Recycle 100 bits of rubbish from Reel Bay.', 'trophy', 'once', null, 475);
+  ('reel-pool-ranger', 'reel', 'Rock Pool Ranger', 'Find every crab and critter in the Reel Bay rock pools.', 'trophy', 'once', null, 494),
+  ('reel-legends', 'reel', 'Legend of the Bay', 'Land all five legends of Reel Bay.', 'trophy', 'once', null, 495),
+  ('reel-shinies', 'reel', 'Shiny Collector', 'Catch 5 shinies in Reel Bay.', 'trophy', 'once', null, 496),
+  ('reel-guardian', 'reel', 'Guardian of the Bay', 'Recycle 100 bits of rubbish from Reel Bay.', 'trophy', 'once', null, 497);
 
 -- The watcher: Master Angler counts only the first 22 fish now; the four new trophies come true from the saved progress.
 create or replace function public.reel_save_trophies()

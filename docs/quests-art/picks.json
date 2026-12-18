@@ -68,6 +68,8 @@
   "quest-brawl-total": 1,
   "quest-cozy-daily": 1,
   "quest-cozy-total": 1,
+  "quest-citty-daily": 1,
+  "quest-citty-total": 1,
   "quest-deepglow-daily": 1,
   "quest-deepglow-total": 1,
   "quest-reel-daily": 1,
@@ -75,5 +77,9 @@
   "quest-hollow-daily": 1,
   "quest-hollow-total": 2,
   "quest-tinytown-daily": 1,
-  "quest-tinytown-total": 1
+  "quest-tinytown-total": 1,
+  "quest-klepto-daily": 1,
+  "quest-klepto-total": 1,
+  "quest-snack-daily": 1,
+  "quest-snack-total": 2
 }

@@ -12,7 +12,7 @@
  * wrapped so a browser without audio just stays quiet.
  */
 import { sharedAudio } from '../../lib/audio';
-export type Kit = 'stars' | 'serpent' | 'mural' | 'corners' | 'ghost' | 'clash' | 'thrones' | 'lava' | 'crew' | 'relay' | 'jail' | 'rocket' | 'stand' | 'headsup' | 'hunt';
+export type Kit = 'stars' | 'serpent' | 'mural' | 'corners' | 'ghost' | 'clash' | 'thrones' | 'lava' | 'crew' | 'relay' | 'jail' | 'rocket' | 'stand' | 'headsup' | 'hunt' | 'hearth';
 
 export type SoundName =
   | 'join' | 'start' | 'over'
@@ -153,6 +153,8 @@ const KITS: Record<Kit, { root: number; scale: number[]; lead: InstrumentName[];
   // Code Hunt: an outdoor adventure, bright lydian on kalimba and marimba.
   hunt: { root: 293.66, scale: [0, 2, 4, 6, 7, 9, 11], lead: ['kalimba', 'marimba', 'glock'], low: ['logdrum', 'wood'] },
   stand: { root: 329.63, scale: [0, 2, 4, 7, 9], lead: ['marimba', 'glock', 'kalimba'], low: ['wood', 'logdrum'] },
+  // Hearthlight: a cozy seaside folk mode on harp and kalimba (the game itself plays its own music).
+  hearth: { root: 293.66, scale: [0, 2, 4, 7, 9], lead: ['harp', 'kalimba', 'glock'], low: ['pizz', 'harp'] },
   jail: { root: 261.63, scale: [0, 2, 4, 5, 7, 9], lead: ['glock', 'marimba', 'pizz'], low: ['logdrum', 'pizz'] },
 };
 
