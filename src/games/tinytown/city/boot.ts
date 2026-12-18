@@ -53,6 +53,8 @@ export interface City {
   readonly world: World;
   /** Saves now (leaving): calls onChange at once if a change is waiting. */
   flush(): void;
+  /** Throws this map's town away for a fresh island of the same kind, and saves it at once (every brick comes back). */
+  startOver(): void;
   /** Turns Little City's own sound and music up or down with the hub's sound switch. */
   dispose(): void;
 }
@@ -362,6 +364,11 @@ export function startCity(opts: CityOptions): City {
       return game.world;
     },
     flush: save,
+    startOver() {
+      if (disposed) return;
+      open(freshIsland(freshSeed(), NEW_ISLAND_GEN));
+      save();
+    },
     dispose() {
       if (disposed) return;
       save();

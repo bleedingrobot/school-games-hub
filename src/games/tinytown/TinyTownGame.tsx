@@ -29,7 +29,7 @@ export function factText(parts: readonly string[], answer: number): string {
   return parts.some((p) => p.includes('?')) ? parts.map((p) => p.replace('?', String(answer))).join(' ') : `${parts.join(' ')} = ${answer}`;
 }
 
-type Sheet = null | 'howto' | 'welcome' | 'maps';
+type Sheet = null | 'howto' | 'welcome' | 'maps' | 'startover';
 
 export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownBackend; onServer?: boolean }) {
   const [loaded, setLoaded] = useState<LoadReply | null>(null);
@@ -42,6 +42,7 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
   const [switching, setSwitching] = useState(false);
   /** Goes up each time a town is loaded, so the city starts again. */
   const [cityKey, setCityKey] = useState(0);
+  const [confirmText, setConfirmText] = useState('');
   const [cartsLeft, setCartsLeft] = useState<number | null>(null);
   const [cart, setCart] = useState<{ reply: CartReply; slot: number; right: number } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -163,8 +164,11 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
 
   // Building moves Pip on from an old tip to what to do next (a warning stays until closed).
   const lastUsed = useRef<number | null>(null);
+  /** Pip's next line outlasts one change of the count (Start over empties the map and says so). */
+  const keepSay = useRef(false);
   useEffect(() => {
-    if (lastUsed.current !== null && lastUsed.current !== used) setSay((s) => (s && s.tone !== 'bad' && !finished ? null : s));
+    if (lastUsed.current !== null && lastUsed.current !== used && !keepSay.current) setSay((s) => (s && s.tone !== 'bad' && !finished ? null : s));
+    if (lastUsed.current !== used) keepSay.current = false;
     lastUsed.current = used;
   }, [used, finished]);
 
@@ -354,13 +358,42 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
                     )}
                   </span>
                   {open && (m.id === loaded.map
-                    ? <span className="tt-map__here">You’re here</span>
+                    ? (
+                      <span className="tt-map__side">
+                        <span className="tt-map__here">You’re here</span>
+                        {used > 0 && <button type="button" className="tt-btn tt-btn--small tt-map__over" onClick={() => { setConfirmText(''); setSheet('startover'); }}>Start over</button>}
+                      </span>
+                    )
                     : <button type="button" className="tt-btn tt-btn--go tt-map__go" disabled={switching} onClick={() => void goToMap(m.id)}>Go</button>)}
                 </li>
               );
             })}
           </ul>
         </Sheet>
+      )}
+      {sheet === 'startover' && (
+        <div className="tt-sheet-back" role="dialog" aria-modal="true" aria-labelledby="tt-over-title">
+          <form
+            className="tt-sheet"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (confirmText.trim().toLowerCase() !== 'yes') return;
+              keepSay.current = true;
+              cityRef.current?.startOver();
+              setSheet(null);
+              setFinished(null);
+              talk(PIP.startedOver, 'good');
+            }}
+          >
+            <h2 id="tt-over-title">Start {here.name} again?</h2>
+            <p>Every piece on this map will go, and all {used} {used === 1 ? 'brick comes' : 'bricks come'} back to you. Your other maps stay just as they are. This can’t be undone.</p>
+            <label className="tt-over__label"><span>Type <b>yes</b> to start over</span>
+              <input className="tt-over__input" autoFocus autoComplete="off" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
+            </label>
+            <button type="submit" className="tt-btn tt-btn--danger" disabled={confirmText.trim().toLowerCase() !== 'yes'}>Start over</button>
+            <button type="button" className="tt-btn" onClick={() => setSheet(null)}>Keep my town</button>
+          </form>
+        </div>
       )}
       {switching && <p className="tt-card tt-loading" role="status">Sailing to your next island…</p>}
       {sheet === 'howto' && (
