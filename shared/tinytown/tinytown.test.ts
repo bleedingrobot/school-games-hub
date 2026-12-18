@@ -188,5 +188,8 @@ describe('Tiny Town maps', () => {
     expect((await send({ type: 'save', code: encodeTown(townWith(60)), map: 1 })).body.unlocked).toBeUndefined();
     expect((await send({ type: 'save', code: encodeTown(townWith(50, 3)), map: 2 })).body).toMatchObject({ unlocked: 3, othersUsed: 60 });
     expect(((await send({ type: 'load', map: 3 })).body as unknown as LoadReply).progress.maps).toBe(3);
+    // Start over: a fresh island (no pieces) always saves, gives every brick back, and keeps the maps open.
+    expect((await send({ type: 'save', code: encodeTown(townWith(0, 3)), map: 2 })).body).toMatchObject({ used: 0, othersUsed: 60 });
+    expect(((await send({ type: 'load', map: 2 })).body as unknown as LoadReply).progress.maps).toBe(3);
   });
 });

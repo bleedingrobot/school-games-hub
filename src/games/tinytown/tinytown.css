@@ -131,6 +131,11 @@
 .tt-map__bar > span { display: block; height: 100%; background: #ffcc1f; }
 .tt-map__bar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-weight: 800; font-size: 0.8rem; line-height: 17px; }
 .tt-sheet .tt-map__go { display: inline-flex; width: auto; margin: 0; flex: none; }
+.tt-map__side { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tt-sheet .tt-map__over { display: inline-flex; width: auto; margin: 0; min-height: 36px; font-size: 0.85rem; background: #ffe6d6; }
+.tt-over__label { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-weight: 700; }
+.tt-over__input { min-height: 44px; padding: 6px 12px; border: 2px solid #1d2433; border-radius: 12px; font: inherit; font-size: 1.1rem; }
+.tt-btn--danger { background: #ff8a7a; }
 .tt-map__here { flex: none; font-weight: 800; font-size: 0.85rem; padding: 4px 8px; }
 
 @media (max-width: 520px) {

@@ -22,6 +22,7 @@ export const PIP = {
   special: 'Try putting pieces together to make special buildings.',
   maps: 'Each map is its own island. Your bricks work on every map.',
   newMap: 'A brand new island! Every piece you build here uses your bricks too.',
+  startedOver: 'A fresh start! All the bricks from this map are back.',
 } as const;
 
 /** What Pip says when a save opens a map ("You opened Rolling Hills! Tap Maps to go there."). */
