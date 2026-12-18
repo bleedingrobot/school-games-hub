@@ -19,7 +19,7 @@ import { Goals } from './Goals';
 import { HubButtons } from './HubButtons';
 import { DEATH_WORDS, Mansion, type Death, type Results } from './heist/engine';
 import { HeistCanvas } from './heist/HeistCanvas';
-import { MANSIONS, paletteOf, type Palette } from './heist/levels';
+import { MANSIONS, mansionId, mansionPalette, paletteOf, type Palette } from './heist/levels';
 import { nightMansion } from './heist/nights';
 import { paintingUrl } from './heist/render';
 import { LOOKS, afterEscape, better, diamondsFor, levelOf, mansionsOpen, nightOpen, nightsOpen, nzToday, readStash, starsFor, writeStash, type Stash } from './heist/stash';
@@ -30,6 +30,7 @@ import './klepto.css';
 const COVER = Object.values(import.meta.glob<string>('../../assets/home/klepto.webp', { eager: true, query: '?url', import: 'default' }))[0] ?? null;
 
 /** What each mansion is called on its card (the original numbers them only). */
+/** Names by mansion id (see PLAY_ORDER in heist/levels.ts for the order they are played). */
 export const MANSION_NAMES = [
   'The Green Room', 'The Blue Hall', 'The Long Gallery', 'The Copper Study', 'The Tall Tower', 'The Garden Wing', 'The Red Chimney',
   'The Library', 'The Ballroom', 'The Spiral Stair', 'The Laser Gallery', 'The Kennels', 'The Vault', 'The Clock Tower',
@@ -66,9 +67,11 @@ type Screen =
   | { kind: 'play'; which: Which; mansion: Mansion; dead: Death | null; usedLife: number }
   | { kind: 'done'; which: Which; mansion: Mansion; results: Results; stars: number; safe: 'ready' | 'cracked' | 'tried'; diamonds: number; tomorrow: boolean };
 
-const whichName = (w: Which) => (w.kind === 'mansion' ? `Mansion ${w.n}: ${MANSION_NAMES[w.n - 1]}` : `Night heist ${w.n}`);
+const nameOf = (n: number) => MANSION_NAMES[mansionId(n) - 1];
+const keyOf = (n: number) => String(mansionId(n));
+const whichName = (w: Which) => (w.kind === 'mansion' ? `Mansion ${w.n}: ${nameOf(w.n)}` : `Night heist ${w.n}`);
 const rowsOf = (w: Which) => (w.kind === 'mansion' ? MANSIONS[w.n - 1] : nightMansion(w.n));
-const paletteFor = (w: Which): Palette => (w.kind === 'mansion' ? paletteOf(w.n - 1) : paletteOf(w.n + 2));
+const paletteFor = (w: Which): Palette => (w.kind === 'mansion' ? mansionPalette(w.n) : paletteOf(w.n + 2));
 
 /** `trial`: the preview's own pretend backend, so nothing is asked of the server for new achievements or trophies. */
 export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend; trial?: boolean }) {
@@ -224,7 +227,7 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
         // Save the escape now (the safe, if cracked, adds the same again).
         const next: Stash = { ...stash, diamonds: stash.diamonds + diamonds, escapes: stash.escapes + 1, best: { ...stash.best } };
         if (s.which.kind === 'mansion') {
-          next.best[String(s.which.n)] = better(stash.best[String(s.which.n)], { stars, loot: end.results.loot, seconds: end.results.seconds, moves: end.results.moves });
+          next.best[keyOf(s.which.n)] = better(stash.best[keyOf(s.which.n)], { stars, loot: end.results.loot, seconds: end.results.seconds, moves: end.results.moves });
         } else next.nights = Math.max(stash.nights, s.which.n);
         const opened = afterEscape(next, levelOf(s.which), nzToday());
         save(opened.stash);
@@ -340,19 +343,20 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
             <ol className="kk-mansions">
               {MANSIONS.map((rows, i) => {
                 const n = i + 1;
-                const best = stash.best[String(n)];
-                const locked = n > open;
-                const tomorrow = n === open + 1 && stash.openedOn === nzToday() && (stash.best[String(open)]?.stars ?? 0) > 0;
-                const pal = paletteOf(i);
+                const best = stash.best[keyOf(n)];
+                // Locked past the newest open one; a mansion with stars from before the new order stays playable.
+                const locked = n > open && !best;
+                const tomorrow = n === open + 1 && stash.openedOn === nzToday() && (stash.best[keyOf(open)]?.stars ?? 0) > 0;
+                const pal = mansionPalette(n);
                 return (
                   <li key={n}>
                     <button
                       type="button" className={`kk-mansion kk-mansion--${PALETTE_WORD[pal]}`} disabled={locked}
                       onClick={() => startPlay({ kind: 'mansion', n })}
-                      aria-label={locked ? `Mansion ${n}: locked. ${tomorrow ? 'Opens tomorrow.' : `Escape mansion ${n - 1} first.`}` : `Mansion ${n}: ${MANSION_NAMES[i]}, ${best?.stars ?? 0} stars`}
+                      aria-label={locked ? `Mansion ${n}: locked. ${tomorrow ? 'Opens tomorrow.' : `Escape mansion ${n - 1} first.`}` : `Mansion ${n}: ${nameOf(n)}, ${best?.stars ?? 0} stars`}
                     >
                       <span className="kk-mansion__n">{locked ? '🔒' : n}</span>
-                      <span className="kk-mansion__name">{MANSION_NAMES[i]}</span>
+                      <span className="kk-mansion__name">{nameOf(n)}</span>
                       <span className="kk-mansion__size">{locked && tomorrow ? 'Opens tomorrow' : `${rows[0].length} × ${rows.length}`}</span>
                       <span className="kk-stars" aria-hidden="true">{[0, 1, 2].map((k) => (k < (best?.stars ?? 0) ? '★' : '☆')).join('')}</span>
                     </button>
@@ -366,7 +370,7 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
                 >
                   <span className="kk-mansion__n">{nightsOpen(stash) ? '🌙' : '🔒'}</span>
                   <span className="kk-mansion__name">{nightsOpen(stash) ? `Night heist ${nightOpen(stash)}` : 'Night heists'}</span>
-                  <span className="kk-mansion__size">{nightsOpen(stash) ? `${stash.nights} done` : (stash.best[String(MANSIONS.length)]?.stars ?? 0) > 0 ? 'Open tomorrow' : `Escape all ${MANSIONS.length} first`}</span>
+                  <span className="kk-mansion__size">{nightsOpen(stash) ? `${stash.nights} done` : (stash.best[keyOf(MANSIONS.length)]?.stars ?? 0) > 0 ? 'Open tomorrow' : `Escape all ${MANSIONS.length} first`}</span>
                 </button>
               </li>
             </ol>
@@ -542,7 +546,7 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
             </div>
             <p className="kk-credit">
               KleptoKitty is by Eoin McGrath (eoinmcg), made for the js13kGames 2025 game jam with LittleJS, MIT licence:
-              github.com/eoinmcg/kleptokitty. The first seven mansions, the rules and the sounds are his (mansions 8 to 20 are new, made in the same style); the pictures are painted for
+              github.com/eoinmcg/kleptokitty. Seven of the mansions, the rules and the sounds are his (the other thirteen are new, made in the same style); the pictures are painted for
               Games Hub.
             </p>
           </div>

@@ -16,7 +16,7 @@ export interface Best {
 export interface Stash {
   v: 1;
   diamonds: number;
-  /** Best run in each of the original mansions, by number (1..7). */
+  /** Best run in each mansion, by mansion id (1..20, see PLAY_ORDER in levels.ts). */
   best: Record<string, Best>;
   /** Night heists escaped (the next is nights + 1). */
   nights: number;
