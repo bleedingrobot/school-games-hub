@@ -1,0 +1,44 @@
+/* Catch Book: tabs, sections, sets, notes, trophy wall, aquarium. */
+.rb-tabs { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; padding: 0 var(--rb-pad); }
+.rb-tab { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.6); background: rgba(6, 44, 74, 0.72); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.rb-tab[aria-selected='true'] { background: #fff; color: #07344f; }
+.rb-tabpanel { position: relative; z-index: 1; padding: 0 var(--rb-pad); display: flex; flex-direction: column; gap: 12px; }
+.rb-booksec__h { margin: 8px 0; color: #fff; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.rb-booksec__h span { font-size: 0.9rem; font-weight: 700; opacity: 0.85; }
+.rb-logcards--book { padding: 0; }
+.rb-logcard__fact { margin: 4px 0 0; font-size: 0.85rem; }
+.rb-hear { margin-top: 4px; }
+.rb-looks { margin: 2px 0; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.rb-look { padding: 0 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: #cfe9f5; color: #07344f; border: 1.5px solid rgba(0, 0, 0, 0.25); }
+.rb-look[data-rare] { background: linear-gradient(90deg, #ffe27a, #ffb3e6, #9be7ff); }
+.rb-sets, .rb-notelist, .rb-plaques, .rb-pick { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rb-sets { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.rb-set { padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.95); color: #07344f; border: 2px solid #fff; }
+.rb-set[data-done] { background: linear-gradient(#fff6c8, #ffe27a); }
+.rb-set__name { margin: 0 0 4px; }
+.rb-set__done { margin-left: 6px; padding: 0 8px; border-radius: 999px; background: #1f9d55; color: #fff; font-size: 0.8rem; }
+.rb-set__what, .rb-set__reward { margin: 4px 0; font-weight: 700; }
+.rb-bar { height: 14px; border-radius: 999px; background: rgba(7, 52, 79, 0.2); overflow: hidden; }
+.rb-bar span { display: block; height: 100%; background: linear-gradient(#5ad1ff, #1d8fc9); }
+.rb-notelist { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.rb-note { padding: 14px; border-radius: 12px; background: #fff3cf center / cover; color: #3a2a10; border: 2px solid #e0c98a; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.rb-note__tag { margin: 0; font-weight: 900; font-size: 0.8rem; text-transform: uppercase; }
+.rb-note__text, .rb-note__answer { margin: 0; font-weight: 700; }
+.rb-note__answer { color: #a5301a; }
+.rb-plaques { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+.rb-plaque { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; border-radius: 14px; text-align: center; background: rgba(6, 44, 74, 0.8); color: #fff; border: 3px solid #8fa7b5; opacity: 0.7; }
+.rb-plaque[data-on] { opacity: 1; background: linear-gradient(#7a4a1c, #4a2c10); border-color: #ffd23a; }
+.rb-plaque__icon { font-size: 2rem; }
+.rb-plaque__value { font-size: 1.5rem; font-weight: 900; }
+.rb-plaque__label { font-size: 0.85rem; font-weight: 700; }
+.rb-tank { position: relative; height: 260px; border-radius: 18px; overflow: hidden; border: 3px solid #fff; background: center / cover linear-gradient(#5ad1ff, #0d5f8f); }
+.rb-swimmer { position: absolute; left: 0; animation: rb-swim linear infinite alternate; }
+@keyframes rb-swim { from { transform: translateX(0); } to { transform: translateX(calc(min(100vw, 700px) - 130px)); } }
+.rb-decos { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; align-items: flex-end; }
+.rb-deco { max-height: 70px; max-width: 80px; }
+.rb-deco--text { font-size: 0.75rem; font-weight: 800; color: #fff; background: rgba(0, 0, 0, 0.4); padding: 2px 6px; border-radius: 8px; }
+.rb-aqua { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.rb-pick { grid-template-columns: repeat(auto-fill, minmax(min(100%, 110px), 1fr)); }
+.rb-pickbtn { width: 100%; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.6); background: rgba(6, 44, 74, 0.72); color: #fff; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.rb-pickbtn[aria-pressed='true'] { background: #fff; color: #07344f; border-color: #ffd23a; }
+@media (prefers-reduced-motion: reduce) { .rb-swimmer { animation: none; } }

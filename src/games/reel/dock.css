@@ -1,0 +1,57 @@
+/* Dock extras: today's panel, bait picker, clue board, crab races. Works on upright phones and wide screens. */
+.rb-dot { display: inline-block; width: 10px; height: 10px; margin-left: 6px; border-radius: 50%; background: var(--rb-coral); vertical-align: middle; }
+.rb-today {
+  position: absolute; z-index: 4; right: var(--rb-pad); top: 92px; bottom: 150px; width: min(360px, calc(100% - 2 * var(--rb-pad))); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: var(--rb-panel); border: 2px solid rgba(255, 255, 255, 0.5);
+}
+.rb-today__row { margin: 0; font-size: 0.95rem; line-height: 1.3; }
+.rb-today__card { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); }
+.rb-today__card p { margin: 2px 0 0; }
+.rb-today__sub { font-size: 0.9rem; color: var(--rb-soft); }
+.rb-today__face { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none; }
+.rb-today__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.rb-looks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rb-looks strong { flex-basis: 100%; }
+.rb-look { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.6); background: rgba(6, 44, 74, 0.82); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.rb-look[aria-pressed='true'] { background: linear-gradient(#fff2b0, #ffd23a); color: #3a2210; border-color: #fff; }
+@media (max-width: 640px) { .rb-today { top: 120px; bottom: 190px; } }
+
+.rb-baits { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; flex-basis: 100%; width: 100%; max-width: 100%; }
+.rb-bait {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-height: 40px; padding: 4px 12px; max-width: 200px; justify-content: center; text-align: left;
+  border: 2px solid rgba(255, 255, 255, 0.7); border-radius: 12px; background: rgba(6, 44, 74, 0.82); color: #fff; font: inherit; cursor: pointer;
+}
+.rb-bait small { display: none; }
+.rb-bait[aria-pressed='true'] { background: linear-gradient(#fff2b0, #ffd23a); color: #3a2210; border-color: #fff; }
+.rb-bait[aria-pressed='true'] small { color: #6a4420; }
+.rb-bait:disabled { opacity: 0.55; cursor: default; }
+.rb-bait:focus-visible, .rb-look:focus-visible, .rb-crab:focus-visible, .rb-tab:focus-visible { outline: 3px solid var(--rb-gold); outline-offset: 3px; }
+@media (max-width: 640px) { .rb-bait small { display: none; } }
+
+.rb-pop { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(2, 24, 44, 0.7); overflow-y: auto; }
+.rb-pop__card { width: min(640px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; background: #0b4a74 center / cover; border: 3px solid var(--rb-gold); color: #fff; }
+.rb-pop__h { margin: 0; font-size: 1.5rem; }
+.rb-pop__sub { margin: 0; font-size: 0.95rem; }
+.rb-clues { background-color: #7a5230; }
+.rb-cluelist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rb-clue { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: #fff3d6; color: #3a2210; border: 2px solid #5a3a1c; }
+.rb-clue p { margin: 2px 0 0; font-size: 0.92rem; }
+.rb-clue[data-got='true'] { border-color: #2e9a5a; }
+
+.rb-crabpick { display: flex; flex-wrap: wrap; gap: 8px; }
+.rb-crab { display: flex; flex-direction: column; align-items: center; min-height: 44px; padding: 6px 8px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.6); background: rgba(6, 44, 74, 0.82); color: #fff; font: inherit; cursor: pointer; }
+.rb-crab[aria-pressed='true'] { background: linear-gradient(#fff2b0, #ffd23a); color: #3a2210; border-color: #fff; }
+.rb-crab:disabled { opacity: 0.6; cursor: default; }
+.rb-track { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 12px; background: #e8cf95 center / cover; border: 2px solid #5a3a1c; color: #3a2210; }
+.rb-lane { position: relative; height: 44px; border-bottom: 2px dashed rgba(90, 58, 28, 0.5); }
+.rb-lane[data-you='true'] { background: rgba(255, 255, 255, 0.35); }
+.rb-lane__name { position: absolute; left: 4px; top: 0; font-size: 0.72rem; font-weight: 800; }
+.rb-runner { position: absolute; top: 12px; font-size: 1.7rem; line-height: 1; transition-property: left; transition-timing-function: ease-in-out; }
+.rb-flag { position: absolute; right: 2px; top: 8px; font-size: 1.3rem; }
+.rb-raceresult { margin: 0; font-weight: 800; font-size: 1.1rem; }
+@media (prefers-reduced-motion: reduce) { .rb-runner { transition-duration: 0.01s !important; } }
+
+.rb-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.rb-tab { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.7); background: rgba(6, 44, 74, 0.82); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.rb-tab[aria-selected='true'] { background: linear-gradient(#fff2b0, #ffd23a); color: #3a2210; border-color: #fff; }
+.rb-pearl { font-weight: 800; }

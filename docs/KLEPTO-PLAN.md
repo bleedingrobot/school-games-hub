@@ -1,6 +1,6 @@
 # KleptoKitty (id `klepto`)
 
-**Status (18 Dec 2026 NZ):** built on branch `claude/project-thread-nkv99d`, code switch off until checked live.
+**Status (18 Dec 2026 NZ):** LIVE. Game PR #1429 (code switch off, publish green); switch-on PR with all paintings (home card, 12 sprites, 10 hats, 12 tiles, Golden Paw Trophy, 2 quest pictures) and game-klepto.mp3 follows.
 
 James, 18 Dec 2026 NZ: "KleptoKitty same treatment please" (the Citty / Snack Hole brief: "Stick as close to original games as possible, improve it where possible by painting. Plan where to add maths."). Picked from the Reusable games shortlist (https://claude.ai/artifact/LbQrX2XkxsJPHr11jh3SvU). Name kept: **KleptoKitty**.
 
