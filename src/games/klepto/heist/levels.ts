@@ -492,10 +492,28 @@ export const MORE_MANSIONS: readonly (readonly string[])[] = [
   ],
 ];
 
-/** All twenty: the original seven, then the thirteen made for Games Hub. */
-export const MANSIONS: readonly (readonly string[])[] = [...ORIGINAL_MANSIONS, ...MORE_MANSIONS];
+/**
+ * All twenty by id: 1-7 the original seven, 8-20 the thirteen made for Games Hub. The id is the number each had when it
+ * went live and is the key of its best run in a pupil's save, so it never changes.
+ */
+export const MANSIONS_BY_ID: readonly (readonly string[])[] = [...ORIGINAL_MANSIONS, ...MORE_MANSIONS];
+
+/**
+ * The order pupils play them (James, 18 Dec 2026: easier new ones early, the hard originals later), by id. Difficulty is
+ * the slides on the shortest way out: 4, 5, 6, 6, 6, 6, 7, 8, 8, 8, 10, 11, 11, 12, 12, 14, 15, 20, 22, 23.
+ */
+export const PLAY_ORDER: readonly number[] = [8, 9, 10, 11, 12, 13, 14, 2, 15, 16, 17, 18, 19, 1, 20, 6, 4, 3, 5, 7];
+
+/** Mansion n (1-20, in play order). */
+export const MANSIONS: readonly (readonly string[])[] = PLAY_ORDER.map((id) => MANSIONS_BY_ID[id - 1]);
+
+/** The id (save key) of mansion n in play order. */
+export const mansionId = (n: number): number => PLAY_ORDER[n - 1] ?? n;
 
 /** The original's palette letter for each mansion (Green, Blue, Stone, Red). */
 export const PALETTE_ORDER = 'GBSRBGRB';
 export type Palette = 'G' | 'B' | 'S' | 'R';
 export const paletteOf = (n: number): Palette => PALETTE_ORDER[n % PALETTE_ORDER.length] as Palette;
+
+/** Mansion n's walls (each keeps the colours of its id). */
+export const mansionPalette = (n: number): Palette => paletteOf(mansionId(n) - 1);
