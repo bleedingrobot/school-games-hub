@@ -192,7 +192,7 @@ const SHARK_BORROWS: Record<string, string> = { lagoon: 'jungle', reef: 'space',
  */
 const THRONE_TRACKS: Record<string, Calm> = { castle: 'boss', ice: 'skyclimb', jungle: 'serpent', pirate: 'island' };
 
-export function classLiveTrack(state: 'lobby' | 'live' | 'over' | null, kind: 'stars' | 'serpent' | 'mural' | 'corners' | 'ghost' | 'clash' | 'thrones' | 'lava' | 'crew' | 'relay' | 'jail' | 'rocket' | 'stand' | 'headsup' | 'hunt' | null, o: { guessing?: boolean; hot?: boolean; /** A Four Corners, Ghost Tag or Colour Clash map, or (with `shark`) a Shark Bay bay. */ map?: string; /** Shark Bay: `map` is a bay. */ shark?: boolean } = {}): Track {
+export function classLiveTrack(state: 'lobby' | 'live' | 'over' | null, kind: 'stars' | 'serpent' | 'mural' | 'corners' | 'ghost' | 'clash' | 'thrones' | 'lava' | 'crew' | 'relay' | 'jail' | 'rocket' | 'stand' | 'headsup' | 'hunt' | 'hearth' | null, o: { guessing?: boolean; hot?: boolean; /** A Four Corners, Ghost Tag or Colour Clash map, or (with `shark`) a Shark Bay bay. */ map?: string; /** Shark Bay: `map` is a bay. */ shark?: boolean } = {}): Track {
   if (state === 'over') return 'win';
   if (!state || !kind || state !== 'live') return 'picker';
   if (kind === 'thrones') {
@@ -218,6 +218,8 @@ export function classLiveTrack(state: 'lobby' | 'live' | 'over' | null, kind: 's
   // Stand Up If (docs/STAND-PLAN.md): its own track once made (stand[-hot].mp3), else Hill Climb's.
   // Heads Up Numbers (docs/HEADSUP-PLAN.md): its own track once made (headsup[-hot].mp3), else Stand Up If's (or Hill Climb's).
   // Code Hunt (docs/HUNT-PLAN.md): its own track once made (hunt[-hot].mp3), else the island's adventure.
+  // Hearthlight (docs/HEARTH-PLAN.md): the game plays its own music; the lobby has the island's adventure.
+  if (kind === 'hearth') return o.hot ? 'island-hot' : 'island';
   if (kind === 'hunt') return trackUrl(o.hot ? 'hunt-hot' : 'hunt') ? (o.hot ? 'hunt-hot' : 'hunt') : o.hot ? 'island-hot' : 'island';
   if (kind === 'headsup') {
     const own: Track = o.hot ? 'headsup-hot' : 'headsup';

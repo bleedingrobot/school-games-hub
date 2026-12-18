@@ -1,5 +1,6 @@
 import { allLavaLines } from './lavaVoice';
 import { allRelayLines } from './relayLines';
+import { allHearthLines } from './hearthLines';
 /**
  * Everything Class Live says on the projector, read by Bella (af_bella) like every game. No pupils' names (names are
  * shown, never spoken). iPads stay silent. Clips go in public/voice/classlive/, made with scripts/voice-clips.py classlive.
@@ -307,4 +308,5 @@ export const allVoiceLines = (): string[] => [
   ...HOWTO.stars, ...HOWTO.serpent, ...Object.values(HOWTO.serpentLevel), ...HOWTO.mural, ...HOWTO.corners, ...HOWTO.shark, ...GHOST_HOWTO, ...CREW_HOWTO, ...HOWTO.clash, ...HOWTO.thrones, ...HOWTO.jail, ...HOWTO.mingle, ...Object.values(MINGLE_SIZE_LINES), ...HOWTO.rocket, ...ROCKET_MOON_LINES, ...HOWTO.stand, ...Object.values(STAND_SIGN_LINES), ...HOWTO.headsup, ...HOWTO.hunt, ...HOWTO.huntCompass, ...HOWTO.huntChest,
   ...allLavaLines(),
   ...allRelayLines(),
+  ...allHearthLines(),
 ];
