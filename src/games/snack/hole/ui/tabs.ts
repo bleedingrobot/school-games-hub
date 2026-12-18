@@ -52,6 +52,7 @@ import { formatCash, formatDuration, formatNumber, formatPercent, formatRate } f
 import type { SaveData } from '../core/save';
 import { tourComplete, tourLockReason, tourStars, tourStartLevel } from '../core/tour';
 import { thumbInto } from '../render/thumbs';
+import { mapIcon, shopIcon } from '../art';
 import { card, lockedCard, section, type Card } from './cards';
 import { h, setText } from './dom';
 
@@ -109,7 +110,7 @@ function upgradesTab(api: HubApi, cards: Card[]): HTMLElement {
       continue;
     }
     const c = card({
-      icon: d.icon,
+      icon: shopIcon(d.id, d.icon),
       title: d.name,
       desc: d.desc,
       level: () => `Lv ${s.upgrades[d.id]}/${d.max}`,
@@ -194,7 +195,7 @@ function abilitiesTab(api: HubApi, cards: Card[]): HTMLElement {
       continue;
     }
     const c = card({
-      icon: a.icon,
+      icon: shopIcon(a.id, a.icon),
       title: a.name,
       desc: `${a.desc} Key: ${a.key}.`,
       level: () => (s.abilities[a.id] > 0 ? `Lv ${s.abilities[a.id]}/${a.maxLevel}` : 'Locked'),
@@ -232,7 +233,7 @@ function mapsTab(api: HubApi, cards: Card[]): HTMLElement {
     const next = MAPS[i + 1];
     const max = mapMaxLevel(m.id);
     const c = card({
-      icon: m.icon,
+      icon: mapIcon(m.id, m.icon),
       title: m.name,
       cls: s.selectedMap === m.id ? 'sn-selected' : '',
       desc: `${m.blurb}${m.sizeOffset ? ` A bigger world: you start ${m.sizeOffset} sizes smaller here.` : ''}`,
@@ -277,7 +278,7 @@ export function tourPanel(api: HubApi, cards: Card[]): HTMLElement {
       continue;
     }
     const c = card({
-      icon: m.icon,
+      icon: mapIcon(m.id, m.icon),
       title: m.name,
       cls: t.selectedMap === m.id ? 'sn-selected' : '',
       desc: `${m.blurb} You start at size ${tourStartLevel(m.id) + 1}.`,
@@ -392,7 +393,7 @@ function singularityTab(api: HubApi, cards: Card[]): HTMLElement {
   root.appendChild(section('Dark Matter Tree', `Unspent: ${formatNumber(s.dm)} DM`));
   for (const d of DM_UPGRADES) {
     const c = card({
-      icon: d.icon,
+      icon: shopIcon(d.id, d.icon),
       title: d.name,
       desc: d.desc,
       level: () => `Lv ${dmLevel(s, d.id)}/${d.max}`,
