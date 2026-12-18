@@ -18,20 +18,20 @@ export const MAX_INPUT_TEXT = 4000;
 export const POINTS = { trip: 2, newSpecies: 1 };
 export const POINT_TRIPS_A_DAY = 8;
 
-export type Habitat = 'shallows' | 'reef' | 'pier' | 'bay' | 'deep';
-export type SpotId = 'wharf' | 'beach' | 'rocks' | 'harbour' | 'deep';
+export type Habitat = 'shallows' | 'reef' | 'pier' | 'bay' | 'deep' | 'river' | 'wreck' | 'pool';
+export type SpotId = 'wharf' | 'beach' | 'rocks' | 'harbour' | 'deep' | 'river' | 'wreck' | 'pools';
 export type Time = 'morning' | 'day' | 'evening' | 'night';
 export type TimePref = 'day' | 'dawnDusk' | 'night' | 'any';
 
 export interface Spot {
   id: SpotId;
   name: string;
-  /** What opens it: nothing, one finished trip, the Dinghy or the Launch. */
-  needs: null | 'dinghy' | 'launch' | 'firstTrip';
+  /** What opens it: nothing, one finished trip, the Dinghy, the Launch, or the Rock Pools unlock (collection.ts poolsOpen). */
+  needs: null | 'dinghy' | 'launch' | 'firstTrip' | 'pools';
   habitat: Record<Habitat, number>;
 }
 
-const h = (p: Partial<Record<Habitat, number>>): Record<Habitat, number> => ({ shallows: 0, reef: 0, pier: 0, bay: 0, deep: 0, ...p });
+const h = (p: Partial<Record<Habitat, number>>): Record<Habitat, number> => ({ shallows: 0, reef: 0, pier: 0, bay: 0, deep: 0, river: 0, wreck: 0, pool: 0, ...p });
 
 export const SPOTS: Spot[] = [
   { id: 'wharf', name: 'The Wharf', needs: null, habitat: h({ pier: 1, shallows: 0.6 }) },
@@ -39,7 +39,12 @@ export const SPOTS: Spot[] = [
   { id: 'rocks', name: 'The Rocks', needs: 'firstTrip', habitat: h({ reef: 1, shallows: 0.2 }) },
   { id: 'harbour', name: 'The Harbour', needs: 'dinghy', habitat: h({ bay: 1, pier: 0.2 }) },
   { id: 'deep', name: 'The Deep', needs: 'launch', habitat: h({ deep: 1, bay: 0.2 }) },
+  { id: 'river', name: 'The River Mouth', needs: 'dinghy', habitat: h({ river: 1, shallows: 0.3 }) },
+  { id: 'wreck', name: 'The Shipwreck', needs: 'launch', habitat: h({ wreck: 1, deep: 0.3 }) },
+  { id: 'pools', name: 'The Rock Pools', needs: 'pools', habitat: h({ pool: 1 }) },
 ];
+/** Spots where you scoop from rock pools instead of casting a line. */
+export const isPoolSpot = (id: SpotId): boolean => id === 'pools';
 export const SPOT_IDS: SpotId[] = SPOTS.map((s) => s.id);
 export const spotById = (id: unknown): Spot | undefined => SPOTS.find((s) => s.id === id);
 

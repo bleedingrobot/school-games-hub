@@ -10,11 +10,12 @@ import { chances, planTrip, rollGrams } from './bites';
 import { addTrip, buyItem, emptyProgress, nextStep, readProgress, spotOpen, timeOpen } from './collection';
 import { FIRST_TRIP, MAX_FIGHT_STEPS, POINT_TRIPS_A_DAY, SPOTS, TIMES } from './config';
 import { decodeInputs, encodeInputs, newFight, replayFight, stepFight } from './fight';
-import { FISH, FISH_IDS, fishCoins, isGiant, sizeMedal } from './fish';
+import { FIRST_FISH, FISH, FISH_IDS, fishCoins, isGiant, sizeMedal } from './fish';
+import { LEGENDS } from './extras';
 import { emptyGear, fightStats } from './gear';
 import { hashSeed, makeRng } from './rng';
 import { memoryServices, type MemoryOptions } from './memoryServices';
-import { handleReel, makeAskQuestion, makeTripQuestions, type FinishReply, type StartReply } from './server';
+import { handleReel, makeAskQuestion, makeTripQuestions, noFight, type FinishReply, type StartReply } from './server';
 
 const START = fightStats(emptyGear());
 const bite = (fish: keyof typeof FISH, grams: number, fightSeed = 12345) => ({ fish, grams, waitSteps: 90, fightSeed });
@@ -32,6 +33,7 @@ describe('Reel Bay', () => {
     for (const spot of SPOTS) {
       for (const time of TIMES) {
         for (const c of chances(spot.id, time)) {
+          if (noFight(c.fish)) continue;
           const rng = makeRng(hashSeed(`${spot.id}-${time}-${c.fish}`));
           for (let i = 0; i < 6; i++) {
             const b = { fish: c.fish, grams: rollGrams(c.fish, rng), waitSteps: 90, fightSeed: 1 + i * 977 };
@@ -52,8 +54,18 @@ describe('Reel Bay', () => {
       }
       expect(caught / total, spot).toBeGreaterThan(0.9);
     }
-    // The list of fish: 22 catches, English names, te reo where there is one, a plan that is the same every time.
-    expect(FISH_IDS).toHaveLength(22);
+    // Legends (on their own bait at their own spot) are landed in Gentle with the shed's best line, reel and rod.
+    const BEST = fightStats({ ...emptyGear(), line: 3, reel: 2, rod: 2 });
+    for (const id of LEGENDS) {
+      const rng = makeRng(hashSeed(`legend-${id}`));
+      for (let i = 0; i < 6; i++) {
+        const b = { fish: id, grams: rollGrams(id, rng), waitSteps: 90, fightSeed: 1 + i * 977 };
+        expect(botFight(b, BEST, { gentle: true, safe: false }, 6).outcome, `${id} ${b.grams}`).toBe('caught');
+      }
+    }
+    // The catch book: the first 22 fish first, then the expansion; English names, te reo where there is one, a plan that is the same every time.
+    expect(FISH_IDS).toHaveLength(84);
+    expect(FIRST_FISH[21]).toBe('gumboot');
     expect([FISH.snapper.reo, FISH.kingfish.reo, FISH.hapuku.reo, FISH.hapuku.name]).toEqual(['tāmure', 'haku', undefined, 'Hāpuku']);
     expect(planTrip('abc', 'harbour', 'evening', 8, false)).toEqual(planTrip('abc', 'harbour', 'evening', 8, false));
     expect(chances('deep', 'day').reduce((n, c) => n + c.share, 0)).toBeCloseTo(1);
@@ -143,7 +155,7 @@ describe('Reel Bay', () => {
         if ('refused' in r) throw new Error(r.refused);
         s = r;
       }
-      expect(s.gear).toEqual({ line: 3, reel: 1, rod: 1, bait: 1, boat: 2, lantern: 1, finder: 1 });
+      expect(s.gear).toEqual({ ...emptyGear(), line: 3, reel: 1, rod: 1, bait: 1, boat: 2, lantern: 1, finder: 1 });
       expect(s.coins).toBe(3000 - (60 + 200 + 500) - (250 + 800) - 150 - 200 - 120 - 80 - 90);
       expect([spotOpen(s, 'rocks'), spotOpen(s, 'harbour'), spotOpen(s, 'deep'), timeOpen(s, 'night')]).toEqual([true, true, true, true]);
       expect([buyItem(s, 'boat'), buyItem(emptyProgress(), 'line'), buyItem(s, 'nope')]).toEqual([{ refused: 'maxed' }, { refused: 'coins' }, { refused: 'unknown' }]);

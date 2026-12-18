@@ -71,5 +71,15 @@ Deno.serve(
       const { error } = await admin.rpc('game_progress_changed', { player, game: 'reel' });
       if (error) console.error(`reel: achievements failed (${error.code ?? 'unknown'})`);
     },
+    async cleanBay(player) {
+      const { data, error } = await admin.rpc('reel_clean_bay', { player });
+      if (error || !data || typeof data !== 'object') return null;
+      const d = data as { n?: number; goal?: number; fullDay?: string };
+      return { n: Number(d.n ?? 0), goal: Number(d.goal ?? 60), fullDay: String(d.fullDay ?? '') };
+    },
+    async addTrash(player, n, once) {
+      const { error } = await admin.rpc('reel_add_trash', { player, n, once });
+      if (error) console.error(`reel: clean bay failed (${error.code ?? 'unknown'})`);
+    },
   }),
 );

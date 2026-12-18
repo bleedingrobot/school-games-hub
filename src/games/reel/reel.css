@@ -98,7 +98,8 @@
     linear-gradient(#35c0dc, #0d6a9a);
 }
 .rb-shed::before { background: radial-gradient(ellipse at 80% 10%, rgba(255, 220, 150, 0.22), transparent 40%), linear-gradient(#8a5a30, #4a2e18); }
-.rb-shed > *:not(.rb-top) { margin-left: var(--rb-pad); margin-right: var(--rb-pad); position: relative; z-index: 1; }
+.rb-shed > *:not(.rb-top):not(.question-backdrop) { margin-left: var(--rb-pad); margin-right: var(--rb-pad); position: relative; z-index: 1; }
+/* The buy question is a real pop-up over the whole shed, never a card at the foot of the list (James, 18 Dec 2026 NZ). */
 
 /* ---------------------------------------------------------------------------------------------------- dock -- */
 .rb-dock { position: absolute; inset: 0; overflow: hidden; }

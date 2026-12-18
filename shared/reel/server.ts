@@ -31,14 +31,20 @@ import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { nzDate } from '../kit/dayArc';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { planTrip, type Bite } from './bites';
+import { planTrip, rollGrams, type Bite } from './bites';
 import {
-  addTrip, buyItem, emptyProgress, nextStep, pointTripsLeft, priceOf, publicProgress, readProgress, spotOpen, timeOpen, type Progress,
+  addPot, addTrip, buyItem, emptyProgress, moanaToday, nextStep, pointTripsLeft, poolsKey, priceOf, publicProgress, readProgress, spotOpen,
+  timeOpen, type Progress, type TripFound,
 } from './collection';
-import { FIRST_TRIP, MAX_FIGHT_STEPS, spotById, STEPS_PER_SECOND, TIMES, type SpotId, type Time } from './config';
+import { FIRST_TRIP, isPoolSpot, MAX_FIGHT_STEPS, spotById, STEPS_PER_SECOND, TIMES, type SpotId, type Time } from './config';
+import {
+  BAIT_IDS, CRAB_SPEED, RACE_COINS, RACES_A_DAY, raceOrder, serpentSeen, tideAt, weatherFor, type MoanaAsk, type TideNow,
+  type Variant, type Weather,
+} from './extras';
 import { decodeInputs, replayFight, type FightStats } from './fight';
-import { fishCoins, type FishId } from './fish';
-import { fightStats, gearById, gearStats } from './gear';
+import { FISH, FISH_IDS, fishCoins, isPoolCatch, kindOf, type BaitId, type FishId } from './fish';
+import { DECO_IDS, LOOK_IDS, fightStats, gearById, gearStats, pearlsOf, type GearId } from './gear';
+import { makeRng } from './rng';
 import { castRightFrom, slotPlan } from './maths';
 
 export interface Saved {
@@ -60,6 +66,13 @@ export interface Settings {
   maths: boolean;
   /** The teacher's "gentle for all" for this class (`reel_gentle`): every fight is Gentle. */
   gentle?: boolean;
+}
+
+/** The class's Clean Bay meter: trash recycled since it last filled, the goal, and the NZ day it last filled ('' never). */
+export interface CleanBay {
+  n: number;
+  goal: number;
+  fullDay: string;
 }
 
 export interface MathsContext {
@@ -94,6 +107,7 @@ export interface TripResult {
   grams: number;
   outcome: 'caught' | 'snapped' | 'escaped' | 'missed';
   coins: number;
+  v?: Variant;
 }
 
 /** A finished trip as it's saved (the database's reel_finish arguments). */
@@ -127,6 +141,10 @@ export interface ReelServices {
   awardPoints(player: string, points: number, once: string): Promise<void>;
   /** Achievements are checked again. A failure is only logged. */
   progressChanged(player: string): Promise<void>;
+  /** The pupil's class's Clean Bay meter (null: no class or couldn't read; the boost is then off). */
+  cleanBay?(player: string): Promise<CleanBay | null>;
+  /** Adds recycled trash to the class's meter (once per `once`). A failure is only logged. */
+  addTrash?(player: string, n: number, once: string): Promise<void>;
 }
 
 export interface Reply {
@@ -145,6 +163,17 @@ export interface LoadReply {
   nextStep: string;
   /** Trips left today that still earn hub points. */
   pointTripsLeft: number;
+  tide: TideNow;
+  /** Today's weather for each time of day. */
+  weather: Record<Time, Weather>;
+  cleanBay: CleanBay | null;
+  /** Rare catches bite twice as often today (the class filled the Clean Bay meter). */
+  boost: boolean;
+  moana: MoanaAsk;
+  /** The crab pot can be pulled up (it went in on an earlier day). */
+  potReady: boolean;
+  /** Server time, ms since 1970 (tide clock). */
+  now: number;
 }
 
 export interface StartReply {
@@ -159,6 +188,12 @@ export interface StartReply {
   /** One question per cast slot (slot = the cast's number from 0). */
   questions: PublicQuestion[];
   firstTrip: boolean;
+  bait: BaitId;
+  weather: Weather;
+  tide: TideNow;
+  /** The friendly sea serpent pops up on this trip. */
+  serpent: boolean;
+  boost: boolean;
 }
 
 export interface AnswerReply {
@@ -176,6 +211,7 @@ export interface FinishReply {
   records: FishId[];
   points: number;
   progress: Omit<Progress, 'ask'>;
+  found: TripFound;
 }
 
 /** Every `shop` reply has the new progress; an ask has the question, an answer says whether it bought. */
@@ -186,6 +222,8 @@ export interface ShopReply {
   correct?: boolean;
   answer?: number;
   bought?: boolean;
+  /** A crab race (asked like a purchase: `shop {race: crab}`): where you came (0 = first), the finishing order, coins won. */
+  race?: { crab: FishId; place: number; order: string[]; times: number[]; coins: number; boosted: boolean };
 }
 
 export interface GuideReply {
@@ -202,7 +240,21 @@ const REFUSALS: Record<string, string> = {
   unknown: 'That isn’t in the tackle shed.',
   maxed: 'You have the best of that already.',
   coins: 'Not enough coins yet.',
+  pearls: 'Not enough pearls yet.',
+  crab: 'Race a crab from your catch book.',
 };
+
+/** Catches with no fight: scooped from a rock pool, or Marina (a right answer and she gives a pearl). */
+export const noFight = (id: FishId): boolean => isPoolCatch(id) || id === 'mermaid';
+
+async function cleanBayOf(services: ReelServices, player: string): Promise<CleanBay | null> {
+  if (!services.cleanBay) return null;
+  try {
+    return await services.cleanBay(player);
+  } catch {
+    return null;
+  }
+}
 
 /** A question for a bite or a shop purchase: from the focus pack, never one the server can't mark. */
 function packQuestions(context: MathsContext, count: number, random: () => number): Question[] {
@@ -241,9 +293,13 @@ export async function handleReel(services: ReelServices, player: string, body: R
     const day = today();
     const [settings, saved] = await Promise.all([services.settings(player), loadSaved(services, player)]);
     if (!settings || saved === 'busy') return busy();
+    const clean = await cleanBayOf(services, player);
+    const now = services.now();
     const reply: LoadReply = {
       enabled: settings.enabled, maths: settings.maths, gentle: settings.gentle === true, progress: publicProgress(saved.progress), today: day,
-      nextStep: nextStep(saved.progress), pointTripsLeft: pointTripsLeft(saved.progress, day),
+      nextStep: nextStep(saved.progress), pointTripsLeft: pointTripsLeft(saved.progress, day), tide: tideAt(now),
+      weather: Object.fromEntries(TIMES.map((t) => [t, weatherFor(day, t)])) as Record<Time, Weather>, cleanBay: clean,
+      boost: clean?.fullDay === day, moana: moanaToday(saved.progress, day), potReady: saved.progress.pot !== '' && saved.progress.pot < day, now,
     };
     return ok(reply);
   }
@@ -276,7 +332,17 @@ export async function handleReel(services: ReelServices, player: string, body: R
     if (!spotOpen(p, spot)) return { status: 409, body: { error: 'That spot isn’t open yet.', code: 'locked' } };
     if (!timeOpen(p, time)) return { status: 409, body: { error: 'You need the lantern to fish at night.', code: 'locked' } };
     const gentle = body.gentle === true || settings.gentle === true;
-    const casts = firstTrip ? FIRST_TRIP.casts : gearStats(p.gear).casts;
+    const bait = (BAIT_IDS.find((b) => b === body.bait) ?? 'plain') as BaitId;
+    if (bait !== 'plain' && !(p.gear[bait as GearId] > 0)) return { status: 409, body: { error: 'Buy that bait at Tama’s shed first.', code: 'locked' } };
+    const day = today();
+    const tide = tideAt(services.now());
+    const weather = weatherFor(day, time);
+    const clean = firstTrip ? null : await cleanBayOf(services, player);
+    const boost = clean?.fullDay === day;
+    const pool = isPoolSpot(spot);
+    // The tide map bottle from the 5th trip until the Rock Pools are open; the chest once all 4 map pieces are in.
+    const force: FishId | undefined = firstTrip ? undefined : p.mapPieces >= 4 && !pool ? 'chest' : p.trips >= 4 && poolsKey(p) === '' && !p.notes.includes('tidemap') ? 'bottle' : undefined;
+    const casts = firstTrip ? FIRST_TRIP.casts : gearStats(p.gear).casts + (pool && tide.tide === 'low' ? 2 : 0);
     const seed = seedText(services.random);
     let questions: Question[] = [];
     if (settings.maths) {
@@ -285,12 +351,13 @@ export async function handleReel(services: ReelServices, player: string, body: R
       questions = makeTripQuestions(context, casts, services.random);
     }
     const stats = fightStats(p.gear);
-    const bites = planTrip(seed, spot, time, casts, firstTrip);
+    const bites = planTrip(seed, spot, time, casts, firstTrip, { day, bait, weather, tide: tide.tide, boost, force });
     const kept = await services.start(player, seed, { spot, time, gentle, maths: settings.maths, firstTrip, stats, bites, questions });
     if (kept === 'busy') return busy();
     if (!kept) return again();
     const reply: StartReply = {
       seed, spot, time, maths: settings.maths, gentle, stats, bites, questions: questions.map((q, slot) => publicQuestion(q, slot)), firstTrip,
+      bait, weather, tide, serpent: serpentSeen(seed, spot), boost,
     };
     return ok(reply);
   }
@@ -338,11 +405,13 @@ export async function handleReel(services: ReelServices, player: string, body: R
     const opts = { gentle: run.gentle, safe: run.firstTrip };
     let steps = 0;
     const results: TripResult[] = run.bites.map((bite, slot) => {
-      if (!right[slot]) return { slot, fish: bite.fish, grams: bite.grams, outcome: 'missed', coins: 0 };
+      const v = bite.v ? { v: bite.v } : {};
+      if (!right[slot]) return { slot, fish: bite.fish, grams: bite.grams, outcome: 'missed', coins: 0, ...v };
+      if (noFight(bite.fish)) return { slot, fish: bite.fish, grams: bite.grams, outcome: 'caught', coins: fishCoins(bite.fish, bite.grams), ...v };
       const replay = replayFight(bite, run.stats, opts, inputs[slot]);
       if (texts[slot] !== '') steps += Math.min(replay.steps, MAX_FIGHT_STEPS);
       const outcome = replay.outcome === 'unfinished' ? 'escaped' : replay.outcome;
-      return { slot, fish: bite.fish, grams: bite.grams, outcome, coins: outcome === 'caught' ? fishCoins(bite.fish, bite.grams) : 0 };
+      return { slot, fish: bite.fish, grams: bite.grams, outcome, coins: outcome === 'caught' ? fishCoins(bite.fish, bite.grams) : 0, ...v };
     });
     // Questions pause the trip, so real time can't be shorter than the fights: a made-up trip can't be quicker than playing.
     if (services.now() - run.startedAt < (steps / STEPS_PER_SECOND) * 1000 * 0.8) {
@@ -350,7 +419,8 @@ export async function handleReel(services: ReelServices, player: string, body: R
     }
     const day = today();
     let current = saved;
-    let added = addTrip({ ...current.progress, guideDone: true, lastSpot: run.spot, lastTime: run.time }, results, day, run.time);
+    const where = { seed, spot: run.spot, serpent: serpentSeen(seed, run.spot) };
+    let added = addTrip({ ...current.progress, guideDone: true, lastSpot: run.spot, lastTime: run.time }, results, day, run.time, where);
     const fishCount = () => results.filter((r) => r.outcome === 'caught').length;
     for (let tries = 0; ; tries++) {
       const done = await services.finish(player, seed, current.version, added.progress, { fights: texts, results, coins: added.coins, fish: fishCount() });
@@ -360,18 +430,79 @@ export async function handleReel(services: ReelServices, player: string, body: R
       if (fresh === 'busy' || other === 'busy') return busy();
       if (!other || !other.open || tries >= 2) return { status: 409, body: { error: 'That trip is already saved.', code: 'ended' } };
       current = fresh;
-      added = addTrip({ ...current.progress, guideDone: true, lastSpot: run.spot, lastTime: run.time }, results, day, run.time);
+      added = addTrip({ ...current.progress, guideDone: true, lastSpot: run.spot, lastTime: run.time }, results, day, run.time, where);
     }
     if (added.points > 0) await services.awardPoints(player, added.points, `reel:${seed}`);
+    if (added.found.trash > 0 && services.addTrash) {
+      try {
+        await services.addTrash(player, added.found.trash, `reel:${seed}`);
+      } catch {
+        // The meter is a bonus: the trip is saved either way.
+      }
+    }
     await services.progressChanged(player);
     const reply: FinishReply = {
       valid: true, results, coins: added.coins, newSpecies: added.newSpecies, records: added.records, points: added.points, progress: publicProgress(added.progress),
+      found: added.found,
     };
     return ok(reply);
   }
 
+  if (action === 'pot' || action === 'tank' || action === 'look') return home(services, player, body, action);
+
   return bad();
 }
+
+/** Runs a crab race: the day's first RACES_A_DAY races pay coins for the place. */
+function runRace(p: Progress, crab: FishId, seed: string, boosted: boolean, day: string): { progress: Progress; race: NonNullable<ShopReply['race']> } {
+  const { place, order, times } = raceOrder(seed, crab, boosted);
+  const n = p.races.day === day ? p.races.n : 0;
+  const coins = n < RACES_A_DAY ? RACE_COINS[place] : 0;
+  const progress: Progress = {
+    ...p, coins: p.coins + coins, coinsTotal: p.coinsTotal + coins, races: { day, n: n + 1, wins: p.races.wins + (place === 0 ? 1 : 0) },
+  };
+  return { progress, race: { crab, place, order, times, coins, boosted } };
+}
+
+/** The crab pot (pull it up), the aquarium (which catches and decorations) and the boat look. No questions: nothing is bought. */
+async function home(services: ReelServices, player: string, body: Record<string, unknown>, action: 'pot' | 'tank' | 'look'): Promise<Reply> {
+  const saved = await loadSaved(services, player);
+  if (saved === 'busy') return busy();
+  const p = saved.progress;
+  let next: Progress;
+  let extra: Record<string, unknown> = {};
+  if (action === 'pot') {
+    const day = today(services);
+    if (p.pot === '' || p.pot >= day) return { status: 409, body: { error: 'The crab pot isn’t ready yet. Come back tomorrow.', code: 'not-ready' } };
+    const rng = makeRng(Math.floor(services.random() * 4294967294) + 1);
+    const crabs = FISH_IDS.filter((id) => kindOf(id) === 'crab' && !FISH[id].season);
+    const catches: { fish: FishId; grams: number }[] = [];
+    const n = 2 + Math.floor(rng() * 2);
+    for (let i = 0; i < n; i++) {
+      const fish = crabs[Math.floor(rng() * crabs.length)];
+      catches.push({ fish, grams: rollGrams(fish, rng) });
+    }
+    const potted = addPot(p, catches);
+    next = potted.progress;
+    extra = { catches, newSpecies: potted.newSpecies, coins: potted.coins };
+  } else if (action === 'tank') {
+    const fish = Array.isArray(body.fish) ? body.fish : [];
+    const deco = Array.isArray(body.deco) ? body.deco : [];
+    if (fish.length > 6 || !fish.every((f) => typeof f === 'string' && p.log[f as FishId] !== undefined)) return bad();
+    if (!deco.every((d) => DECO_IDS.includes(d as GearId) && p.gear[d as GearId] > 0)) return bad();
+    next = { ...p, tank: { fish: [...new Set(fish as FishId[])], deco: [...new Set(deco as GearId[])] } };
+  } else {
+    const look = body.look;
+    if (look !== '' && !(LOOK_IDS.includes(look as GearId) && p.gear[look as GearId] > 0)) return bad();
+    next = { ...p, look: look as GearId | '' };
+  }
+  const done = await services.saveProgress(player, saved.version, next);
+  if (done === 'busy') return busy();
+  if (!done) return again();
+  return ok({ progress: publicProgress(next), ...extra });
+}
+
+const today = (services: ReelServices) => nzDate(new Date(services.now()));
 
 async function shop(services: ReelServices, player: string, body: Record<string, unknown>, settings: Settings): Promise<Reply> {
   const saved = await loadSaved(services, player);
@@ -386,12 +517,26 @@ async function shop(services: ReelServices, player: string, body: Record<string,
   };
   const refuse = (code: string): Reply => ({ status: 409, body: { error: REFUSALS[code] ?? 'That didn’t work.', code } });
 
+  if (typeof body.race === 'string') {
+    const crab = body.race as FishId;
+    if (CRAB_SPEED[crab] === undefined || p.log[crab] === undefined) return refuse('crab');
+    if (!settings.maths) {
+      const { progress, race } = runRace(p, crab, `${services.now()}`, true, today(services));
+      return save(progress, { race });
+    }
+    const context = await services.maths(player);
+    if (context === 'busy') return busy();
+    const question = makeAskQuestion(context, services.random);
+    return save({ ...p, ask: { item: `race:${crab}`, question, at: services.now() } }, { item: `race:${crab}`, ask: publicQuestion(question, 0) });
+  }
+
   if (typeof body.ask === 'string') {
     const item = gearById(body.ask);
     if (!item) return refuse('unknown');
     const price = priceOf(p.gear, item.id);
     if (price === null) return refuse('maxed');
     if (p.coins < price) return refuse('coins');
+    if (p.pearls < pearlsOf(p.gear, item.id)) return refuse('pearls');
     if (!settings.maths) {
       const next = buyItem(p, item.id);
       if ('refused' in next) return refuse(next.refused);
@@ -414,6 +559,15 @@ async function shop(services: ReelServices, player: string, body: Record<string,
     const right = sameAnswer(value as number, marked.answer);
     const { ask: _ask, ...rest } = p;
     let next: Progress = rest;
+    if (ask.item.startsWith('race:')) {
+      // A race runs either way: a right answer gives your crab a burst of speed.
+      const { progress, race } = runRace(rest, ask.item.slice(5) as FishId, `${ask.at}`, right, today(services));
+      const reply = await save(progress, { correct: right, answer: marked.answer, item: ask.item, race });
+      if (reply.status !== 200) return reply;
+      const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
+      await services.recordAnswers(player, `${ask.at}:${ask.item}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value as number }) }]);
+      return reply;
+    }
     if (right) {
       const bought = buyItem(rest, ask.item);
       if ('refused' in bought) {
