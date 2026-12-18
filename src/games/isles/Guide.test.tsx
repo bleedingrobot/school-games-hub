@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { seededRandom } from '../../../shared/maths/serverQuestions';
 import { newIsland, type Island } from '../../../shared/isles/engine';
 import { IslesPlay } from './IslesPlay';
+import { skyTime } from './skyClock';
 import { createTrialBackend } from './trialBackend';
 import { goalWords } from './words';
 
@@ -82,6 +83,9 @@ describe("Pip's guided first go", () => {
     expect(goalWords(grand({ lighthouse: 0, coins: 600, crystals: 9.75 })).next).toContain('You need 1 more sky crystal.');
     expect(goalWords(grand({ lighthouse: 3, coins: 2000, crystals: 68 })).next).toContain('You have enough: build it on your turn!');
     expect(goalWords(grand({ lighthouse: 4 })).label).toBe('Sky Lighthouse lit!');
+
+    // The sky clock (looks only): the day's 6 turns walk from morning to twilight; saved-up turns are still morning.
+    expect([9, 6, 5, 4, 3, 2, 1, 0].map(skyTime)).toEqual(['morning', 'morning', 'morning', 'noon', 'noon', 'golden', 'twilight', 'twilight']);
   }, 30_000);
 
 });

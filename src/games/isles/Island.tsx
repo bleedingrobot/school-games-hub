@@ -14,6 +14,7 @@ import {
   coinArt, keeperArt, lighthouseArt, themeLook, walkerArt,
 } from './art';
 import { LookoutPicture } from './lookout';
+import { FIREFLIES, SKY_TIME_ICON, SKY_TIME_NAME, type SkyTime } from './skyClock';
 import { DECOR_EMOJI, KIND_NAME } from './words';
 
 /** A painted picture, or the drawn shape when it's missing or won't load. */
@@ -123,6 +124,7 @@ export function IslandPicture({
   pops,
   fresh = [],
   lookout = null,
+  sky,
   children,
 }: {
   island: Island;
@@ -147,6 +149,8 @@ export function IslandPicture({
   fresh?: number[];
   /** The Ladder Lookout's decoration place (Century Club look, kept on the device), when it is worn. */
   lookout?: number | null;
+  /** The sky clock's time of day (the pupil's own island only; left out, the painting is shown as painted). */
+  sky?: SkyTime;
   /** Laid over the painting (what the island has, the road to Grand Isle), in the sky round the island. */
   children?: ReactNode;
 }) {
@@ -154,6 +158,7 @@ export function IslandPicture({
   const places = SPOTS[base];
   // Which island this is (Sky Isle, Frost Isle ...): its own pictures, or Sky Isle's with its stand-in look.
   const theme = themeOf(island);
+  const baseSrc = baseArt(base, theme);
   const standIn = themeLook(theme);
   const tint = standIn.filter ? ({ filter: standIn.filter } as CSSProperties) : {};
   const landmark = THEME[theme].landmark;
@@ -217,14 +222,14 @@ export function IslandPicture({
 
   return (
     <div
-      className={`si-stage si-theme--${theme}${garden || extra > 0 ? ' si-stage--tall' : ''}`}
+      className={`si-stage si-theme--${theme}${garden || extra > 0 ? ' si-stage--tall' : ''}${sky ? ` si-sky--${sky}` : ''}`}
       style={{
         '--si-bg': bg.wide ? `url(${bg.wide})` : standIn.sky ?? 'none',
         '--si-bg-small': bg.small ? `url(${bg.small})` : standIn.sky ?? 'none',
       } as CSSProperties}
     >
       <div className="si-isle" style={{ aspectRatio: String(BASE_ASPECT[base]), '--si-aspect': BASE_ASPECT[base], ...tint } as CSSProperties}>
-        <Art src={baseArt(base, theme)} className="si-isle__base" fallback={<div className="si-isle__drawn" aria-hidden="true" />} />
+        <Art src={baseSrc} className="si-isle__base" fallback={<div className="si-isle__drawn" aria-hidden="true" />} />
         {island.lighthouse > 0 && (
           <Art
             src={lighthouseArt(island.lighthouse, theme)}
@@ -317,6 +322,21 @@ export function IslandPicture({
           const at = placeAt(base, p);
           return <PlaceButton key={`c${p}`} place={p} x={at.x} y={at.y} lit={lit === `place-${p}`} onPlace={onPlace!} />;
         })}
+        {sky && sky !== 'noon' && (
+          // The sky clock's light over the island, cut to the shape of the painting.
+          <span className="si-skylight" style={baseSrc ? ({ maskImage: `url(${baseSrc})`, WebkitMaskImage: `url(${baseSrc})` } as CSSProperties) : undefined} aria-hidden="true" />
+        )}
+        {(sky === 'golden' || sky === 'twilight') && shown.map((spot, i) => spot.kind === 'empty' ? null : (
+          <span key={`l${i}`} className="si-lamp" style={{ left: `${places[i][0]}%`, top: `${places[i][1]}%`, animationDelay: `${-(i % 5) * 0.7}s` }} aria-hidden="true" />
+        ))}
+        {sky === 'twilight' && FIREFLIES.map((f, i) => (
+          <span
+            key={`f${i}`}
+            className="si-firefly"
+            style={{ left: `${f.x}%`, top: `${f.y}%`, '--si-dx': `${f.dx}cqw`, '--si-dy': `${f.dy}cqw`, animationDuration: `${f.s}s, 2.${i}s`, animationDelay: `${-i * 0.9}s, ${-i * 0.4}s` } as CSSProperties}
+            aria-hidden="true"
+          />
+        ))}
         {keeperSrc && <img className="si-isle__keeper" src={keeperSrc} alt="Your Sky Keeper" />}
       </div>
       {garden && (
@@ -348,6 +368,7 @@ export function IslandPicture({
         </div>
       )}
       {island.spots.length >= GRAND_ISLE && <p className="si-stage__badge">Grand Isle!</p>}
+      {sky && <p className="si-skyclock" aria-label={`Time of day: ${SKY_TIME_NAME[sky]}`}><span aria-hidden="true">{SKY_TIME_ICON[sky]}</span> {SKY_TIME_NAME[sky]}</p>}
       {children}
     </div>
   );
