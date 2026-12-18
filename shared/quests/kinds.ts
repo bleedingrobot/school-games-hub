@@ -107,6 +107,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('snack-total', 'Snack Week', 'snack', 'Snack Hole', 'easy', 'total', 5, 'Finish 5 snack stacks (any result)', 'snack stack', 'snack stacks', '🍩'),
   k('klepto-daily', 'Heist Day', 'klepto', 'KleptoKitty', 'easy', 'days', 1, 'Finish 1 heist (any result)', 'heist', 'heists', '🐈'),
   k('klepto-total', 'Heist Week', 'klepto', 'KleptoKitty', 'easy', 'total', 5, 'Finish 5 heists (any result)', 'heist', 'heists', '💎'),
+  k('boat-daily', 'Sail Day', 'boat', 'Paper Boat', 'easy', 'days', 1, 'Finish 1 voyage (any result)', 'voyage', 'voyages', '⛵'),
+  k('boat-total', 'Sail Week', 'boat', 'Paper Boat', 'easy', 'total', 5, 'Finish 5 voyages (any result)', 'voyage', 'voyages', '🏮'),
   k('hearthlight-daily', 'Cove Morning', 'hearthlight', 'Hearthlight', 'easy', 'days', 1, 'Light 1 lantern (8 maths moments)', 'lantern', 'lanterns', '🏮'),
   k('hearthlight-total', 'Lantern Week', 'hearthlight', 'Hearthlight', 'easy', 'total', 5, 'Light 5 lanterns (8 maths moments each)', 'lantern', 'lanterns', '🕯️'),
   k('reel-daily', 'Daily Catch', 'reel', 'Reel Bay', 'easy', 'days', 1, 'Finish 1 fishing trip', 'trip', 'trips', '🎣'),

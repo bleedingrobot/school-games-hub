@@ -1104,5 +1104,16 @@
     "take_kept": 1,
     "lufs_target": -18,
     "note": "18 Dec 2026, JamesGaming. KleptoKitty. Take 1 (seed 42424) had no gaps inside the music; only 0.37 s of lead-in silence and a fade from 86.2 s into a 0.7 s silent tail, so it was trimmed to 0.37-86.2 s (30 ms fade in, 50 ms fade out). After the trim silencedetect -40 dB/0.08 s finds no gaps at all; -17.9 LUFS. 128 kbps. bpm is the asked tempo, not measured."
+  },
+  {
+    "name": "game-boat",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "gentle rainy night lofi tune for kids, soft electric piano, warm plucked harp, light brushed drums, soft rain ambience feel, dreamy neon city, calm and cosy, 84 bpm, instrumental, no vocals, video game soundtrack, kids game music, friendly, high quality, loopable, steady tempo, steady unbroken groove, no stops, no breaks",
+    "seed": 42424,
+    "bpm": 84,
+    "seconds": 87.2,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "18/19 Dec 2026, JamesGaming. Paper Boat. Take 1 (seed 42424) had no gaps inside the music and no lead-in silence; only a 0.78 s silent tail from 87.17 s, so it was trimmed to 0-87.17 s (30 ms fade in, 50 ms fade out). After the trim silencedetect -40 dB/0.08 s finds no gaps at all; -18.2 LUFS. 128 kbps. bpm is the asked tempo, not measured."
   }
 ]

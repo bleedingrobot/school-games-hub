@@ -1,0 +1,1 @@
+Paper Boat paintings: made for Games Hub on James's PC with ComfyUI (docs/BOAT-ART-PLAN.md). The river, boat, lanterns and debris are drawn in code, from Paper Boat by heybono, MIT (../river/LICENSE-paper-boat.txt).

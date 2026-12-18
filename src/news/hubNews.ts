@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'boat-new-game-2026-12-19',
+    date: '2026-12-19',
+    emoji: '⛵',
+    title: 'New game: Paper Boat',
+    text: 'Sail a paper boat down a rainy street. Maths bails out water and opens the lock gates!',
+    game: 'boat',
+  },
+  {
     id: 'marble-machines-2026-12-18',
     date: '2026-12-18',
     emoji: '⚙️',
