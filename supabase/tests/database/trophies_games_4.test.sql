@@ -46,8 +46,8 @@ create function pg_temp.mine(who text, lvl text, medal text) returns void langua
 select is((select count(*)::integer from public.trophy_types where id in
   ('marble-cup', 'marble-golden', 'bond-star', 'bond-perfect', 'mine-pickaxe', 'decree-crown', 'training-shield')), 7,
   'the seven trophies are there');
-select is((select count(*)::integer from public.achievement_types where game in ('marble', 'bond-match')), 6,
-  'Marble Rush and Bond Match have three achievements each');
+select is((select count(*)::integer from public.achievement_types where game in ('marble', 'bond-match')), 8,
+  'Marble Rush has five achievements (two for the machine courses, 18 Dec 2026) and Bond Match three');
 
 -- ---- Marble Rush ----
 -- Gold is 22 s on Boulder Beach (18 s with maths).
