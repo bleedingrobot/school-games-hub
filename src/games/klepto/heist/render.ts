@@ -179,8 +179,8 @@ export class Backdrop {
 }
 
 export interface DrawOptions {
-  /** The look the cat is wearing (a painted hat name), if any. */
-  hat: string | null;
+  /** The look the cat is wearing (its painted hat, or its emoji until painted), if any. */
+  hat: { id: string; emoji: string } | null;
   /** Seconds since the page opened (for bobbing and glints). */
   now: number;
 }
@@ -376,8 +376,15 @@ export function drawMansion(ctx: CanvasRenderingContext2D, m: Mansion, backdrop:
         }
       }
       if (o.hat) {
-        const hat = picture(`looks/${o.hat}`);
-        if (hat) drawPic(ctx, hat, p.x + (m.facingLeft ? -0.12 : 0.12) * T, p.y - T * 0.72 - hop, T * 0.7, m.facingLeft);
+        const hat = picture(`looks/${o.hat.id}`);
+        const hx = p.x + (m.facingLeft ? -0.12 : 0.12) * T;
+        if (hat) drawPic(ctx, hat, hx, p.y - T * 0.72 - hop, T * 0.7, m.facingLeft);
+        else {
+          ctx.font = `${Math.round(T * 0.55)}px system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(o.hat.emoji, hx, p.y - T * 0.62 - hop);
+        }
       }
     }
     if (m.lockedOut > 0) label(ctx, 'LOCKED', p.x, p.y - T * 1.4, T * 0.8, '#f33');

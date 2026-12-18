@@ -11,7 +11,7 @@ import { playSound } from './sfx';
 export interface HeistCanvasProps {
   mansion: Mansion;
   palette: Palette;
-  hat: string | null;
+  hat: { id: string; emoji: string } | null;
   paused: boolean;
   sound: boolean;
   /** Each frame's clock and loot, for the bar above (called only when they change). */
