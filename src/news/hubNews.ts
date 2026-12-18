@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'snack',
   },
   {
+    id: 'citty-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🐈',
+    title: 'New game: Citty',
+    text: 'Be a kitty in a spooky town at night. Every spell you cast is a maths question!',
+    game: 'citty',
+  },
+  {
     id: 'brawl-champion-2026-12-18',
     date: '2026-12-18',
     emoji: '👑',

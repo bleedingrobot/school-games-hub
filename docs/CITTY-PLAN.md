@@ -1,6 +1,6 @@
 # Citty (id `citty`)
 
-**Status (18 Dec 2026 NZ):** being built in the thread "Build Citty maths game" (branch `claude/project-thread-i87mi3`). Migration number `20261218183154` (renumber with `node scripts/migration-numbers.mjs` right before merging: Snack Hole is built at the same time).
+**Status (18 Dec 2026 NZ):** LIVE and on for pupils (build PR #1425, switch-on PR follows). Painted art, trophy, quest pictures and music done on JamesGaming.
 
 James, 18 Dec 2026 NZ (project chat): "Let's do citty and snack hole … Stick as close to original games as possible, improve it where possible by painting. Plan where to add maths." Then "Yes" to the sharper prompt: keep the gameplay, controls, levels and feel; keep the licence and credit; repaint plain art in the same style; plan maths into the game loop; build to live with server-checked answers, points, quests, a trophy, achievements, a painted home card and music.
 
