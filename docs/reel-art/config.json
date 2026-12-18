@@ -581,7 +581,7 @@
   },
   {
    "name": "fish-sunfish",
-   "prompt": "an ocean sunfish (mola), a huge round flat grey fish with a tall fin on top and bottom and almost no tail, friendly face. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "an ocean sunfish (mola mola): a giant fish shaped like a big round grey disc or dinner plate with a small face and small mouth at the front, one tall pointed fin sticking straight up from the top and one sticking straight down from the bottom, and a short wavy frill at the back instead of a tail, friendly. Seen from the side, facing left, whole body in view. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -617,7 +617,7 @@
   },
   {
    "name": "fish-rig",
-   "prompt": "a rig shark (lemon fish), a small slim grey shark with little white spots, friendly face, no visible teeth. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a rig shark (lemon fish), a small slim grey shark with little white spots, friendly face, no visible teeth. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Mouth closed, no teeth showing. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -677,7 +677,7 @@
   },
   {
    "name": "fish-mako",
-   "prompt": "a mako shark, a sleek deep blue shark with a white belly and pointed snout, mouth closed, friendly face. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a mako shark, a sleek deep blue shark with a white belly and pointed snout, mouth closed, friendly face. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Only the one shark and nothing else, no other fish. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -689,7 +689,7 @@
   },
   {
    "name": "fish-squid",
-   "prompt": "an arrow squid, a pinkish-brown see-through squid with big eyes, two fins at the back and short tentacles. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "an arrow squid, a pinkish-brown see-through squid with big eyes, two fins at the back and short tentacles. A single squid seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Only the one squid and nothing else, there are no fish in the picture at all. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -701,7 +701,7 @@
   },
   {
    "name": "fish-longfin",
-   "prompt": "a New Zealand longfin eel (tuna), a long dark brown-black eel with a long fin along its back, small eyes. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a New Zealand longfin eel (tuna), a long dark brown-black eel with a long fin along its back, small eyes. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. A very long thin snake-shaped eel, much longer than a fish, wavy body, no separate tail fin. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -713,7 +713,7 @@
   },
   {
    "name": "fish-moray",
-   "prompt": "a moray eel, a long mottled yellow-brown eel with its mouth a little open, friendly face. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a moray eel, a long mottled yellow-brown eel with its mouth a little open, friendly face. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. A very long thin snake-shaped eel, wavy body, much longer than a fish. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -1013,7 +1013,7 @@
   },
   {
    "name": "fish-teapot",
-   "prompt": "an old blue and white china teapot. One object on its own, slightly wet and shiny, seen from the side. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "an old blue and white china teapot. One object on its own, slightly wet and shiny, seen from the side. Just the object by itself, no scenery, no beach, no sea, no sky behind it. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -1025,7 +1025,7 @@
   },
   {
    "name": "fish-undies",
-   "prompt": "a pair of red and white spotty boxer shorts (underwear). One object on its own, slightly wet and shiny, seen from the side. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a pair of red and white spotty boxer shorts (underwear). One object on its own, slightly wet and shiny, seen from the side. Just the object by itself, no scenery, no beach, no sea, no sky behind it. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -1037,7 +1037,7 @@
   },
   {
    "name": "fish-plasticbottle",
-   "prompt": "an empty clear plastic drink bottle with a blue cap and no label. One object on its own, slightly wet and shiny, seen from the side. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "an empty clear plastic drink bottle with a blue cap and no label. One object on its own, slightly wet and shiny, seen from the side. Just the object by itself, no scenery, no beach, no sea, no sky behind it. Completely clear plastic with no label at all. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -1049,7 +1049,7 @@
   },
   {
    "name": "fish-can",
-   "prompt": "a crushed plain silver drink can with no writing. One object on its own, slightly wet and shiny, seen from the side. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a crushed plain silver drink can with no writing. One object on its own, slightly wet and shiny, seen from the side. Just the object by itself, no scenery, no beach, no sea, no sky behind it. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -1061,7 +1061,7 @@
   },
   {
    "name": "fish-chippacket",
-   "prompt": "an empty plain orange chip packet with no writing. One object on its own, slightly wet and shiny, seen from the side. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "an empty plain orange chip packet with no writing. One object on its own, slightly wet and shiny, seen from the side. Just the object by itself, no scenery, no beach, no sea, no sky behind it. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -1205,7 +1205,7 @@
   },
   {
    "name": "fish-hermit-teacup",
-   "prompt": "a cute hermit crab living in a small white china teacup with a blue flower pattern, red-orange legs peeking out. Seen from above at a slight angle, whole body in view, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a cute hermit crab living in a small white china teacup with a blue flower pattern, red-orange legs peeking out. Seen from above at a slight angle, whole body in view, natural colours made a little brighter. The teacup and crab are large, close up, filling most of the picture. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -1277,7 +1277,7 @@
   },
   {
    "name": "santa-hat",
-   "prompt": "a small red Santa hat with white fluffy trim and a white bobble, tilted. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a small red Santa hat with white fluffy trim and a white bobble, tilted. Just the hat on its own, nobody wearing it, no face, no character. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     1024
@@ -1289,7 +1289,7 @@
   },
   {
    "name": "crown",
-   "prompt": "a small shining gold crown with three points and red jewels. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a small shining gold crown with three points and red jewels. The crown fills most of the picture, large and close up, no grass, no ground. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     1024
@@ -1313,7 +1313,7 @@
   },
   {
    "name": "note",
-   "prompt": "a rolled-open sheet of old cream paper with torn edges, blank, no writing. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a rolled-open sheet of old cream paper with torn edges, blank, no writing. The paper is completely empty and plain cream, nothing drawn on it, no picture, no map. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     768
@@ -1372,7 +1372,7 @@
   },
   {
    "name": "spot-wreck",
-   "prompt": "Out at sea above an old wooden shipwreck: the broken mast and part of the hull poke out of deep blue water, seagulls, a sunny sky. Wide side view, the sea fills the lower half of the picture, open water in the middle for a fishing line, no people, no text.",
+   "prompt": "Out at sea above an old wooden shipwreck: the broken mast and part of the hull poke out of deep blue water, seagulls, a sunny sky. Wide side view, the sea fills the lower half of the picture, open water in the middle for a fishing line, no people, no text. The old ship is broken and sunk: only a broken leaning mast and a broken piece of the bow stick up out of the water, the rest is under the sea.",
    "size": [
     1536,
     864
@@ -1383,7 +1383,7 @@
   },
   {
    "name": "spot-pools",
-   "prompt": "Looking down at rocky shore rock pools at low tide in New Zealand: clear shallow pools between grey-brown rocks with seaweed, shells and sand, sunny. Wide view from above at an angle, the pools fill most of the picture, no animals, no people, no text.",
+   "prompt": "Looking down at rocky shore rock pools at low tide in New Zealand: clear shallow pools between grey-brown rocks with seaweed, shells and sand, sunny. Wide view from above at an angle, the pools fill most of the picture, no animals, no people, no text. No people, no children, nobody, no figures.",
    "size": [
     1536,
     864
@@ -1394,7 +1394,7 @@
   },
   {
    "name": "tank",
-   "prompt": "The inside of a big empty home aquarium: blue water, sand on the bottom, soft light from above, a few bubbles, glass edges at the sides. Wide view, plenty of empty water in the middle, no fish, no decorations, no text.",
+   "prompt": "The inside of a big empty home aquarium: blue water, sand on the bottom, soft light from above, a few bubbles, glass edges at the sides. Wide view, plenty of empty water in the middle, no fish, no decorations, no text. No people, no children, nobody, no figures, no fish.",
    "size": [
     1536,
     864
@@ -1452,7 +1452,7 @@
   },
   {
    "name": "decoChest",
-   "prompt": "a small aquarium treasure chest ornament with bubbles coming out. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a small toy wooden treasure chest with gold bands, lid open, gold coins inside, a few round bubbles floating up out of it, no glass, no bowl, no water. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     1024
@@ -1464,7 +1464,7 @@
   },
   {
    "name": "decoDiver",
-   "prompt": "a small aquarium ornament of a diver in an old brass diving helmet. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a small toy figure of a deep sea diver standing, in an old brass diving helmet with a round window, a canvas diving suit and heavy boots, whole figure, no glass bowl, no dome, no water. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1024,
     1024
@@ -1500,7 +1500,7 @@
   },
   {
    "name": "boat-lookRed",
-   "prompt": "a small wooden boat with an outboard motor, painted bright red, seen from the side, floating. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a small wooden boat with an outboard motor, painted bright red, seen from the side, floating. No sand, no beach. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1536,
     864
@@ -1524,7 +1524,7 @@
   },
   {
    "name": "boat-lookShark",
-   "prompt": "a small white boat with an outboard motor with big friendly shark teeth and an eye painted on the front, seen from the side, floating. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a small white boat with an outboard motor with big friendly shark teeth and an eye painted on the front, seen from the side, floating. A small open boat, no cabin: a big friendly cartoon mouth with white triangle shark teeth and one big eye painted on the bow, shark style paint job. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1536,
     864
@@ -1548,7 +1548,7 @@
   },
   {
    "name": "boat-lookGold",
-   "prompt": "a small boat with an outboard motor painted shining gold, seen from the side, floating. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "prompt": "a small boat with an outboard motor painted shining gold, seen from the side, floating. The whole hull is shiny polished metallic gold, gleaming like a trophy. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
    "size": [
     1536,
     864
