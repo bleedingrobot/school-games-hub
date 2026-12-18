@@ -8,10 +8,11 @@
  * The state is plain numbers: it can be saved, hashed and compared.
  */
 import {
+  BOOST, BRIDGE, CRUMBLE, PLATFORM, SWEEPER,
   AIR_GRAVITY, AIR_STEER, BALL_RADIUS, BOUNCE, BUMPER_RADIUS, BUMPER_SPEED, CHECKPOINT_BONUS_STEPS, DT, FALL_PENALTY_STEPS,
   CONVEYOR_PUSH, GEM_BONUS_STEPS, SAFE_SPOT_AGE, SAFE_SPOTS_KEPT, UNSAFE_TILES, GEM_PICKUP_RADIUS, MAX_GEM_BONUSES, JUMP_SPEED, KILL_BELOW, LEVEL, MAX_RUN_STEPS, OUCH_SPEED, SLOPE_GRAVITY, STEER, STEP_DOWN, STEP_UP, SURFACES, TIMED,
 } from './config';
-import type { Course, Tile } from './course';
+import type { Course, Lane, Tile } from './course';
 import { BONUS, HOLD, MAX_CODE, MAX_INPUT_STEPS, REFUND, type InputRuns } from './inputs';
 
 export type ClockMode = 'up' | 'down';
@@ -66,6 +67,10 @@ export interface RunState {
   pitsPaid: number[];
   /** The right gems picked up, in order (each took `GEM_BONUS_STEPS` off the clock; at most `MAX_GEM_BONUSES` count). */
   gemsTaken: number[];
+  /** Crumbling tiles touched and not yet back, as pairs: tile number, step first touched. */
+  crumbles: number[];
+  /** Steps left of a boost strip's launch (the speed limit is raised meanwhile). */
+  boost: number;
 }
 
 const R2 = 0.7071067811865476;
@@ -75,6 +80,7 @@ export const DIRS: ReadonlyArray<readonly [number, number]> = [
 ];
 
 const CONVEYORS: Record<string, readonly [number, number]> = { e: [1, 0], w: [-1, 0], n: [0, -1], o: [0, 1] };
+const BOOSTS: Record<string, readonly [number, number]> = { R: [1, 0], L: [-1, 0], U: [0, -1], V: [0, 1] };
 
 const WALL: Tile = { ch: '=', level: 0, surface: 'normal', slope: null, door: -1 };
 const VOID: Tile = { ch: '.', level: 0, surface: 'normal', slope: null, door: -1 };
@@ -87,10 +93,12 @@ export interface World {
   rightGems: readonly number[];
   /** The step being played (set by `stepRun`); timed hazards depend only on this. */
   t: number;
+  /** The crumbling tiles of the run being stepped (`RunState.crumbles`). */
+  crumbles: readonly number[];
 }
 
 export function makeWorld(course: Course, options: RunOptions = {}): World {
-  return { course, mode: options.mode ?? 'up', open: new Set(options.openDoors ?? []), rightGems: [...new Set(options.rightGems ?? [])].sort((a, b) => a - b), t: 0 };
+  return { course, mode: options.mode ?? 'up', open: new Set(options.openDoors ?? []), rightGems: [...new Set(options.rightGems ?? [])].sort((a, b) => a - b), t: 0, crumbles: [] };
 }
 
 function tileAt(w: World, tx: number, ty: number): Tile {
@@ -100,8 +108,61 @@ function tileAt(w: World, tx: number, ty: number): Tile {
   if (t.door >= 0) return w.open.has(t.door) ? { ...t, ch: '#' } : WALL;
   if (t.ch === 't') return trapdoorSolid(w.t, tx) ? t : VOID;
   if (t.ch === 'q') return gateOpen(w.t, tx) ? { ...t, ch: '#' } : WALL;
+  if (t.ch === 'x') return crumbleGone(w.crumbles, ty * c.width + tx, w.t) ? VOID : t;
+  if (t.ch === 'r') {
+    const i = ty * c.width + tx;
+    return bridgeSolid(w.t, c.bridgeRole[i], c.bridgeOffset[i]) ? t : VOID;
+  }
   return t;
 }
+
+/** True while a crumbling tile has fallen away (from `CRUMBLE.warn` steps after it was first touched, for `CRUMBLE.gone` steps). */
+export function crumbleGone(crumbles: readonly number[], id: number, t: number): boolean {
+  for (let i = 0; i < crumbles.length; i += 2) {
+    if (crumbles[i] === id) return t >= crumbles[i + 1] + CRUMBLE.warn;
+  }
+  return false;
+}
+
+/** How far along its lane (in tiles, 0 to len − PLATFORM.size) a moving platform is at step `t`. Rests at each end, slides between. */
+export function platformAt(lane: Lane, t: number): number {
+  const span = lane.len - PLATFORM.size;
+  const leg = span * PLATFORM.stepsPerTile;
+  const D = PLATFORM.dwell;
+  const p = (t + lane.offset) % (2 * (leg + D));
+  if (p < D) return 0;
+  if (p < D + leg) return (p - D) / PLATFORM.stepsPerTile;
+  if (p < 2 * D + leg) return span;
+  return span - (p - 2 * D - leg) / PLATFORM.stepsPerTile;
+}
+
+/** Where a turning bridge is in its turn: 0 east-west, 1 turning to north-south, 2 north-south, 3 turning back; with how far through it (0–1). */
+export function bridgePhase(t: number, offset: number): { phase: 0 | 1 | 2 | 3; through: number } {
+  const { hold, turn } = BRIDGE;
+  const p = (t + offset) % (2 * (hold + turn));
+  if (p < hold) return { phase: 0, through: p / hold };
+  if (p < hold + turn) return { phase: 1, through: (p - hold) / turn };
+  if (p < 2 * hold + turn) return { phase: 2, through: (p - hold - turn) / hold };
+  return { phase: 3, through: (p - 2 * hold - turn) / turn };
+}
+
+/** Is this part of a turning bridge there at step `t`? Role 0 the middle (always), 1 an east-west arm, 2 a north-south arm. */
+export function bridgeSolid(t: number, role: number, offset: number): boolean {
+  if (role === 0) return true;
+  const { phase } = bridgePhase(t, offset);
+  return role === 1 ? phase === 0 : phase === 2;
+}
+
+/**
+ * A sweeper bar's direction (cos, sin) at step `t`, from a table of 64 fixed numbers rather than Math.cos and Math.sin (those
+ * can differ slightly between browsers). The bar turns from +x towards +y.
+ */
+export function sweeperAngle(t: number, offset: number): readonly [number, number] {
+  return TURN[Math.floor((((t + offset) % SWEEPER.period) * 64) / SWEEPER.period)];
+}
+const TURN: ReadonlyArray<readonly [number, number]> = [
+  [1, 0], [0.995184726672197, 0.098017140329561], [0.98078528040323, 0.195090322016128], [0.956940335732209, 0.290284677254462], [0.923879532511287, 0.38268343236509], [0.881921264348355, 0.471396736825998], [0.831469612302545, 0.555570233019602], [0.773010453362737, 0.634393284163645], [0.707106781186548, 0.707106781186547], [0.634393284163645, 0.773010453362737], [0.555570233019602, 0.831469612302545], [0.471396736825998, 0.881921264348355], [0.38268343236509, 0.923879532511287], [0.290284677254462, 0.956940335732209], [0.195090322016128, 0.98078528040323], [0.098017140329561, 0.995184726672197], [0, 1], [-0.098017140329561, 0.995184726672197], [-0.195090322016128, 0.98078528040323], [-0.290284677254462, 0.956940335732209], [-0.38268343236509, 0.923879532511287], [-0.471396736825998, 0.881921264348355], [-0.555570233019602, 0.831469612302545], [-0.634393284163645, 0.773010453362737], [-0.707106781186547, 0.707106781186548], [-0.773010453362737, 0.634393284163645], [-0.831469612302545, 0.555570233019602], [-0.881921264348355, 0.471396736825998], [-0.923879532511287, 0.38268343236509], [-0.956940335732209, 0.290284677254462], [-0.98078528040323, 0.195090322016129], [-0.995184726672197, 0.098017140329561], [-1, 0], [-0.995184726672197, -0.098017140329561], [-0.98078528040323, -0.195090322016128], [-0.956940335732209, -0.290284677254462], [-0.923879532511287, -0.38268343236509], [-0.881921264348355, -0.471396736825998], [-0.831469612302545, -0.555570233019602], [-0.773010453362737, -0.634393284163645], [-0.707106781186548, -0.707106781186547], [-0.634393284163646, -0.773010453362737], [-0.555570233019602, -0.831469612302545], [-0.471396736825998, -0.881921264348355], [-0.38268343236509, -0.923879532511287], [-0.290284677254462, -0.956940335732209], [-0.195090322016129, -0.98078528040323], [-0.09801714032956, -0.995184726672197], [0, -1], [0.09801714032956, -0.995184726672197], [0.195090322016128, -0.98078528040323], [0.290284677254462, -0.956940335732209], [0.38268343236509, -0.923879532511287], [0.471396736825998, -0.881921264348355], [0.555570233019602, -0.831469612302545], [0.634393284163646, -0.773010453362737], [0.707106781186547, -0.707106781186548], [0.773010453362737, -0.634393284163646], [0.831469612302545, -0.555570233019602], [0.881921264348355, -0.471396736825998], [0.923879532511287, -0.38268343236509], [0.956940335732209, -0.290284677254462], [0.98078528040323, -0.195090322016129], [0.995184726672197, -0.098017140329561],
+];
 
 /** Hazards in the same column share a timer, so a row of them moves together. */
 export const trapdoorSolid = (t: number, tx: number) => (t + tx * 53) % TIMED.trapdoor.period < TIMED.trapdoor.solid;
@@ -125,6 +186,12 @@ function floorAt(w: World, x: number, y: number): number | null {
   const ty = Math.floor(y);
   const t = tileAt(w, tx, ty);
   if (t.ch === '.' || t.ch === '=') return null;
+  if (t.ch === 'l' || t.ch === 'd') {
+    const lane = w.course.lanes[w.course.laneAt[ty * w.course.width + tx]];
+    const at = lane.from + platformAt(lane, w.t);
+    const u = lane.axis === 'x' ? x : y;
+    return u >= at && u < at + PLATFORM.size ? t.level * LEVEL : null;
+  }
   if (!t.slope) return t.level * LEVEL;
   const u = x - tx;
   const v = y - ty;
@@ -154,7 +221,7 @@ export function newRun(w: World): RunState {
     x, y, z: floorAt(w, x, y) ?? 0, vx: 0, vy: 0, vz: 0, grounded: true,
     steps: 0, held: 0, penalty: 0, refundable: 0, bonus: 0, falls: 0,
     respawnX: x, respawnY: y, safeSpots: [], checkpoints: [], outcome: 'running', finishSteps: 0, padCooldown: 0,
-    gateChoices: w.course.gates.map(() => -1), pitStops: [], pitsPaid: [], gemsTaken: [],
+    gateChoices: w.course.gates.map(() => -1), pitStops: [], pitsPaid: [], gemsTaken: [], crumbles: [], boost: 0,
   };
 }
 
@@ -185,6 +252,7 @@ function fall(w: World, s: RunState): void {
   const id = Math.floor(s.y) * W + Math.floor(s.x);
   s.safeSpots = [id, s.steps - SAFE_SPOT_AGE];
   s.vx = s.vy = s.vz = 0;
+  s.boost = 0;
   s.grounded = true;
 }
 
@@ -218,9 +286,21 @@ export function stepRun(w: World, s: RunState, input: number): void {
   const c = w.course;
   s.steps++;
   w.t = s.steps;
+  // Crumbling tiles that have come back are forgotten (they can crumble again).
+  for (let i = s.crumbles.length - 2; i >= 0; i -= 2) {
+    if (w.t >= s.crumbles[i + 1] + CRUMBLE.warn + CRUMBLE.gone) s.crumbles.splice(i, 2);
+  }
+  w.crumbles = s.crumbles;
   const dir = DIRS[input] ?? DIRS[0];
   const here = tileAt(w, Math.floor(s.x), Math.floor(s.y));
   let max: number = SURFACES.normal.max;
+  // A moving platform carries the marble riding it.
+  if (s.grounded && (here.ch === 'l' || here.ch === 'd')) {
+    const lane = c.lanes[c.laneAt[Math.floor(s.y) * c.width + Math.floor(s.x)]];
+    const moved = platformAt(lane, w.t) - platformAt(lane, w.t - 1);
+    if (lane.axis === 'x') s.x += moved;
+    else s.y += moved;
+  }
 
   if (s.grounded) {
     const surf = SURFACES[here.surface];
@@ -241,6 +321,15 @@ export function stepRun(w: World, s: RunState, input: number): void {
     }
     s.vx = (s.vx + ax * DT) * (1 - surf.drag);
     s.vy = (s.vy + ay * DT) * (1 - surf.drag);
+    const launch = BOOSTS[here.ch];
+    if (launch) {
+      const along = s.vx * launch[0] + s.vy * launch[1];
+      if (along < BOOST.speed) {
+        s.vx += launch[0] * (BOOST.speed - along);
+        s.vy += launch[1] * (BOOST.speed - along);
+      }
+      s.boost = BOOST.steps;
+    }
   } else {
     s.vx += dir[0] * STEER * AIR_STEER * DT;
     s.vy += dir[1] * STEER * AIR_STEER * DT;
@@ -250,6 +339,10 @@ export function stepRun(w: World, s: RunState, input: number): void {
   if (wind && s.steps % wind.period < wind.on) {
     s.vx += wind.dx * wind.force * DT;
     s.vy += wind.dy * wind.force * DT;
+  }
+  if (s.boost > 0) {
+    s.boost--;
+    max = BOOST.speed;
   }
   const v2 = s.vx * s.vx + s.vy * s.vy;
   if (v2 > max * max) {
@@ -307,6 +400,13 @@ export function stepRun(w: World, s: RunState, input: number): void {
       if (spots.length > SAFE_SPOTS_KEPT * 2) spots.splice(0, 2);
     }
   }
+  if (on.ch === 'x' && s.grounded) {
+    const id = ty * c.width + tx;
+    let known = false;
+    for (let i = 0; i < s.crumbles.length; i += 2) if (s.crumbles[i] === id) known = true;
+    if (!known) s.crumbles.push(id, s.steps);
+  }
+  if (s.grounded) for (const sw of c.sweepers) sweep(w, s, sw.x, sw.y, sw.level, sw.offset);
   const tunnel = c.tunnelAt[ty * c.width + tx];
   if (tunnel) {
     const gate = (tunnel - 1) >> 3;
@@ -324,7 +424,7 @@ export function stepRun(w: World, s: RunState, input: number): void {
       if (s.gemsTaken.length <= MAX_GEM_BONUSES) s.penalty -= GEM_BONUS_STEPS;
     }
   }
-  if (on.ch === 'b') {
+  if (on.ch === 'b' || on.ch === 'y') {
     const cx = tx + 0.5;
     const cy = ty + 0.5;
     const dx = s.x - cx;
@@ -367,6 +467,39 @@ export function stepRun(w: World, s: RunState, input: number): void {
   checkClock(w, s);
 }
 
+/** A sweeper's bar shoves a marble it touches out to the side (forwards, if the bar is coming towards it). */
+function sweep(w: World, s: RunState, cx: number, cy: number, level: number, offset: number): void {
+  const L = SWEEPER.length;
+  const reach = L + BALL_RADIUS + SWEEPER.thick;
+  const dx = s.x - cx;
+  const dy = s.y - cy;
+  if (dx > reach || dx < -reach || dy > reach || dy < -reach || s.z > level * LEVEL + 0.4) return;
+  const [cs, sn] = sweeperAngle(w.t, offset);
+  const a = dx * cs + dy * sn;
+  const d = -dx * sn + dy * cs;
+  const near = BALL_RADIUS + SWEEPER.thick;
+  if (a > L + 0.05 || a < -L - 0.05 || d >= near || d <= -near) return;
+  const side = d >= 0 ? 1 : -1;
+  const nx = -sn * side;
+  const ny = cs * side;
+  const oldX = s.x;
+  const oldY = s.y;
+  s.x += nx * (near - d * side);
+  s.y += ny * (near - d * side);
+  if (isWall(w, s.x, s.y)) {
+    s.x = oldX;
+    s.y = oldY;
+  }
+  const into = s.vx * nx + s.vy * ny;
+  // The bar's side moving towards +d is the half with a > 0 (it turns from +x towards +y).
+  const front = (a >= 0 ? 1 : -1) === side;
+  const want = front ? SWEEPER.push : 0;
+  if (into < want) {
+    s.vx += nx * (want - into);
+    s.vy += ny * (want - into);
+  }
+}
+
 export interface ReplayResult {
   outcome: RunOutcome | 'unfinished';
   /** Clock steps at the finish (0 unless finished). */
@@ -405,7 +538,7 @@ export function replay(course: Course, runs: InputRuns, options: RunOptions = {}
 
 /** Every number in the state as text, so two runs can be compared exactly (and between browsers). */
 export function stateKey(s: RunState): string {
-  return [s.x, s.y, s.z, s.vx, s.vy, s.vz, s.grounded ? 1 : 0, s.steps, s.held, s.penalty, s.bonus, s.falls, s.checkpoints.join('.'), s.safeSpots.join('.'), s.gateChoices.join('.'), s.pitStops.join('.'), s.pitsPaid.join('.'), s.gemsTaken.join('.'), s.outcome, s.finishSteps].join('|');
+  return [s.x, s.y, s.z, s.vx, s.vy, s.vz, s.grounded ? 1 : 0, s.steps, s.held, s.penalty, s.bonus, s.falls, s.checkpoints.join('.'), s.safeSpots.join('.'), s.gateChoices.join('.'), s.pitStops.join('.'), s.pitsPaid.join('.'), s.gemsTaken.join('.'), s.outcome, s.finishSteps, s.crumbles.join('.'), s.boost].join('|');
 }
 
 /** Medal for a finish time in clock steps, or null. */

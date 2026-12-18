@@ -6,8 +6,8 @@
 import * as THREE from 'three';
 import { BALL_RADIUS, LEVEL } from '../../../shared/marble/config';
 import type { Course, Tile } from '../../../shared/marble/course';
-import { TIMED } from '../../../shared/marble/config';
-import { floorHeightAt, gateOpen, geyserPhase, trapdoorSolid, windBlowing, type RunState, type World } from '../../../shared/marble/engine';
+import { BRIDGE, CRUMBLE, PLATFORM, SWEEPER, TIMED } from '../../../shared/marble/config';
+import { bridgePhase, floorHeightAt, gateOpen, geyserPhase, platformAt, trapdoorSolid, windBlowing, type RunState, type World } from '../../../shared/marble/engine';
 import { createFx, makeMarble, makeSkyDome, makeSkyUniforms, makeTrail, runEvents, type Fx, type MarbleObject, type Trail } from './fx';
 import { lookFor } from './look';
 import { createScenery, type SceneryView } from './sceneryView';
@@ -56,6 +56,10 @@ type Corners = [number, number, number, number]; // nw, ne, se, sw
 
 /** Which way a conveyor belt carries you (grid x, y). */
 const CONVEYOR_DIR: Record<string, readonly [number, number]> = { e: [1, 0], w: [-1, 0], n: [0, -1], o: [0, 1] };
+/** Boost strips (drawn like belts, with bright arrows). */
+const BOOST_DIR: Record<string, readonly [number, number]> = { R: [1, 0], L: [-1, 0], U: [0, -1], V: [0, 1] };
+/** Tiles drawn as moving parts (crumbling slabs, moving platforms, turning bridges), not in the fixed layout. */
+const MOVING_TILES = 'xldr';
 
 function corners(t: Tile): Corners {
   const hi = t.level * LEVEL;
@@ -329,6 +333,7 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
     // With maths on, the doors at the ends of the answer tunnels are drawn as plain floor, shut or open, so the wall gives nothing away.
     if (t.door >= 0 && hideGateDoors.has(t.door)) return { ...t, ch: '#', door: -1 };
     if (t.door >= 0) return world.open.has(t.door) ? { ...t, ch: '#' } : WALL_TILE;
+    if (MOVING_TILES.includes(t.ch)) return VOID_TILE;
     return t.ch === 'q' ? { ...t, ch: '#' } : t;
   };
   const isFloor = (t: Tile) => t.ch !== '.' && t.ch !== '=';
@@ -358,6 +363,8 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
       else if (t.door >= 0) top = palette.door;
       else if (CONVEYOR_DIR[t.ch]) top = palette.belt;
       else if (t.ch === 'g') top = palette.geyser;
+      else if (t.ch === 'p') top = palette.brake;
+      else if (BOOST_DIR[t.ch]) top = palette.boost;
       const P = (cx: number, cy: number, h: number) => [x + cx, h, y + cy];
       const cornerH = [nw, ne, se, sw];
       /** The top surface's height at a spot in the tile (u across, v down); slopes are flat planes, so this is exact. */
@@ -422,7 +429,7 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
         }
       }
 
-      const belt = CONVEYOR_DIR[t.ch];
+      const belt = CONVEYOR_DIR[t.ch] ?? BOOST_DIR[t.ch];
       if (belt) {
         // Chevrons pointing the way the belt carries you (so it reads without colour).
         const h = nw + 0.012;
@@ -433,7 +440,7 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
           const fy = belt[1] * 0.16;
           const px = -belt[1] * 0.22;
           const py = belt[0] * 0.22;
-          soup.tri([cx + fx, h, cy + fy], [cx + px, h, cy + py], [cx - px, h, cy - py], 0xffffff);
+          soup.tri([cx + fx, h, cy + fy], [cx + px, h, cy + py], [cx - px, h, cy - py], BOOST_DIR[t.ch] ? 0xfff7c2 : 0xffffff);
         }
       }
 
@@ -729,7 +736,7 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
     for (let x = 0; x < W; x++) {
       const t = tile(x, y);
       const h = Math.max(...corners(t)) ;
-      if (t.ch === 'b' && dio) {
+      if ((t.ch === 'b' || t.ch === 'y') && dio) {
         // A chunky red-and-white buoy on the same footprint.
         const parts: Array<[number, number, number, number, number]> = [
           // top radius, bottom radius, height, centre height, colour
@@ -745,7 +752,7 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
         const knob = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 10), solid(0xffffff));
         knob.position.set(x + 0.5, h + 0.6, y + 0.5);
         scene.add(knob);
-      } else if (t.ch === 'b') {
+      } else if (t.ch === 'b' || t.ch === 'y') {
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.5, 20), solid(palette.bumper));
         post.position.set(x + 0.5, h + 0.25, y + 0.5);
         scene.add(post);
@@ -798,6 +805,81 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
       }
     }
   }
+  // ---- moving parts (Marble Loco ideas): crumbling slabs, moving platforms, turning bridges, sweepers ----
+  const crumbleSlabs: { mesh: THREE.Mesh; id: number; h: number; puffed: boolean }[] = [];
+  course.tiles.forEach((t, i) => {
+    if (t.ch !== 'x') return;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.28, 0.94), solid(palette.crumble));
+    const h = t.level * LEVEL;
+    mesh.position.set((i % W) + 0.5, h - 0.14, Math.floor(i / W) + 0.5);
+    mesh.castShadow = mesh.receiveShadow = true;
+    scene.add(mesh);
+    crumbleSlabs.push({ mesh, id: i, h, puffed: false });
+  });
+  const platforms = course.lanes.map((lane) => {
+    const wide = lane.across[1] - lane.across[0];
+    const along = PLATFORM.size;
+    const group = new THREE.Group();
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(lane.axis === 'x' ? along - 0.04 : wide - 0.06, 0.26, lane.axis === 'x' ? wide - 0.06 : along - 0.04), solid(palette.platform));
+    deck.position.y = -0.13;
+    deck.castShadow = deck.receiveShadow = true;
+    group.add(deck);
+    // Yellow-and-black edge strips, so the ends read.
+    for (const end of [-1, 1]) {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(lane.axis === 'x' ? 0.12 : wide - 0.06, 0.04, lane.axis === 'x' ? wide - 0.06 : 0.12), solid(0xfacc15));
+      strip.position.set(lane.axis === 'x' ? end * (along / 2 - 0.08) : 0, 0.005, lane.axis === 'x' ? 0 : end * (along / 2 - 0.08));
+      group.add(strip);
+    }
+    scene.add(group);
+    // Two guide rails along the lane, a little below the deck.
+    const h = lane.level * LEVEL;
+    for (const side of [lane.across[0] + 0.08, lane.across[1] - 0.08]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(lane.axis === 'x' ? lane.len : 0.06, 0.06, lane.axis === 'x' ? 0.06 : lane.len), solid(0x475569));
+      if (lane.axis === 'x') rail.position.set(lane.from + lane.len / 2, h - 0.3, side);
+      else rail.position.set(side, h - 0.3, lane.from + lane.len / 2);
+      scene.add(rail);
+    }
+    return { lane, group, h };
+  });
+  const bridges = course.bridges.map((b) => {
+    const h = b.level * LEVEL;
+    const size = 2 * b.arm + b.width;
+    const cx = b.x + size / 2;
+    const cy = b.y + size / 2;
+    const middle = new THREE.Mesh(new THREE.BoxGeometry(b.width - 0.04, 0.34, b.width - 0.04), solid(palette.bridge));
+    middle.position.set(cx, h - 0.17, cy);
+    middle.castShadow = middle.receiveShadow = true;
+    scene.add(middle);
+    const barMat = new THREE.MeshLambertMaterial({ color: palette.bridge, emissive: 0x000000 });
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(size - 0.04, 0.28, b.width - 0.08), barMat);
+    bar.castShadow = bar.receiveShadow = true;
+    const pivot = new THREE.Group();
+    pivot.position.set(cx, h - 0.15, cy);
+    pivot.add(bar);
+    // A gear in the middle, so it reads as a machine.
+    const gear = new THREE.Mesh(new THREE.CylinderGeometry(b.width * 0.32, b.width * 0.32, 0.06, 12), solid(0xb45309));
+    gear.position.y = 0.16;
+    pivot.add(gear);
+    scene.add(pivot);
+    return { b, pivot, barMat };
+  });
+  const sweepers = course.sweepers.map((sw) => {
+    const h = sw.level * LEVEL;
+    const pivot = new THREE.Group();
+    pivot.position.set(sw.x, h, sw.y);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(SWEEPER.length * 2, 0.18, SWEEPER.thick * 2 + 0.04), solid(palette.sweeper));
+    bar.position.y = 0.2;
+    bar.castShadow = true;
+    pivot.add(bar);
+    for (const end of [-1, 1]) {
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, SWEEPER.thick * 2 + 0.1), solid(0xfacc15));
+      cap.position.set(end * (SWEEPER.length - 0.08), 0.2, 0);
+      pivot.add(cap);
+    }
+    scene.add(pivot);
+    return { sw, pivot };
+  });
+
   // Wind streaks, shown while a gust blows (and a moment before, as a warning).
   const wind = course.def.wind;
   const streaks: THREE.Mesh[] = [];
@@ -1148,6 +1230,52 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
         d.mesh.visible = solidNow && !(warning && Math.floor(clock / 6) % 2 === 0);
       }
       for (const d of gates) d.mesh.visible = !gateOpen(clock, d.tx);
+      // Moving parts: placed between the last two steps, like the marble.
+      const tPrev = clock - 1 + alpha;
+      for (const c of crumbleSlabs) {
+        let touched = -1;
+        for (let i = 0; i < world.crumbles.length; i += 2) if (world.crumbles[i] === c.id) touched = world.crumbles[i + 1];
+        const since = touched < 0 ? -1 : tPrev - touched;
+        const x = (c.id % W) + 0.5;
+        const y = Math.floor(c.id / W) + 0.5;
+        if (since < 0) {
+          c.mesh.visible = true;
+          c.mesh.position.set(x, c.h - 0.14, y);
+          c.puffed = false;
+        } else if (since < CRUMBLE.warn) {
+          // Shaking: a warning before it drops.
+          const k = reducedMotion ? 0 : 0.035;
+          c.mesh.visible = true;
+          c.mesh.position.set(x + Math.sin(since * 2.3) * k, c.h - 0.14, y + Math.cos(since * 3.1) * k);
+        } else {
+          const drop = since - CRUMBLE.warn;
+          c.mesh.position.set(x, c.h - 0.14 - drop * drop * 0.002, y);
+          c.mesh.visible = drop < 40;
+          if (!c.puffed) {
+            c.puffed = true;
+            fx?.doorOpen(x, c.h, y);
+          }
+        }
+      }
+      for (const p of platforms) {
+        const at = platformAt(p.lane, Math.floor(tPrev)) + (platformAt(p.lane, Math.floor(tPrev) + 1) - platformAt(p.lane, Math.floor(tPrev))) * (tPrev - Math.floor(tPrev));
+        const mid = p.lane.from + at + PLATFORM.size / 2;
+        const side = (p.lane.across[0] + p.lane.across[1]) / 2;
+        if (p.lane.axis === 'x') p.group.position.set(mid, p.h, side);
+        else p.group.position.set(side, p.h, mid);
+      }
+      for (const br of bridges) {
+        const { phase, through } = bridgePhase(Math.max(0, Math.floor(tPrev)), br.b.offset);
+        const turn = phase === 0 ? 0 : phase === 1 ? through : phase === 2 ? 1 : 1 + through;
+        br.pivot.rotation.y = (turn * Math.PI) / 2;
+        // A soft glow on the bar in the last half second before it turns.
+        const soon = (phase === 0 || phase === 2) && through > 1 - 30 / BRIDGE.hold;
+        br.barMat.emissive.setHex(soon && Math.floor(clock / 8) % 2 === 0 ? 0x553300 : 0x000000);
+      }
+      for (const sp of sweepers) {
+        const turn = (((tPrev + sp.sw.offset) % SWEEPER.period) + SWEEPER.period) % SWEEPER.period;
+        sp.pivot.rotation.y = -(turn / SWEEPER.period) * Math.PI * 2;
+      }
       for (const d of geysers) {
         const phase = geyserPhase(clock, d.tx, d.ty);
         d.plume.visible = phase > 0;

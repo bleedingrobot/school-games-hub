@@ -58,6 +58,9 @@ const LOOKS: Record<string, Look> = {
   'windy-welly': { diorama: true, topPattern: 'concrete', wall: { base: 'hazard', top: 'pipe', post: 'bollard' }, skyTop: 0x82c4e8, skyBottom: 0xe3eef0, sunColour: WARM, ground: 0x8e99a3, backdrop: { full: welly, small: wellySmall } },
   'alpine-crossing': { diorama: true, topPattern: 'scoria', wall: { base: 'rock', top: 'none', post: 'none' }, skyTop: 0x87caea, skyBottom: 0xe6e2d2, sunColour: WARM, ground: 0x8c5640, backdrop: { full: alpineFull, small: alpineSmall } },
   'wide-hill': { diorama: true, topPattern: 'grass', wall: { base: 'planks', top: 'log', post: 'round', tint: 0xb89a74 }, skyTop: 0x7ec7ea, skyBottom: 0xeaf0d0, sunColour: WARM, ground: 0x9cbd5c, backdrop: { full: hillFull, small: hillSmall } },
+  // Machine courses (Marble Loco ideas, Dec 2026). Painted backdrops come later; the sky dome shows until then.
+  'harbour-cranes': { diorama: true, topPattern: 'concrete', wall: { base: 'hazard', top: 'pipe', post: 'bollard' }, skyTop: 0x6fb8e6, skyBottom: 0xe4f1f5, sunColour: WARM, ground: 0x2f6f8f },
+  'steampunk-works': { diorama: true, topPattern: 'concrete', wall: { base: 'rock', top: 'pipe', post: 'bollard', tint: 0xe9dcc0 }, skyTop: 0x9cc3dc, skyBottom: 0xf1e6cf, sunColour: WARM, ground: 0x8a7a5e },
   'gap-and-ice': { diorama: true, topPattern: 'snow', wall: { base: 'planks', top: 'log', post: 'round', snowy: true }, skyTop: 0xacd7e9, skyBottom: 0xe8eef0, sunColour: COOL, ground: 0xcfdde8, backdrop: { full: iceFull, small: iceSmall } },
 };
 

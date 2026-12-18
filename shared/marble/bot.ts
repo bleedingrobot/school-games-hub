@@ -3,8 +3,9 @@
  * reference run (the proof the course can be finished, and where the gold time comes from).
  */
 import type { Course } from './course';
-import { DIRS, clockSteps, gateOpen, geyserPhase, makeWorld, newRun, stepRun, trapdoorSolid, type RunOptions, type RunState, type World } from './engine';
+import { DIRS, bridgeSolid, clockSteps, gateOpen, geyserPhase, makeWorld, newRun, platformAt, stepRun, trapdoorSolid, type RunOptions, type RunState, type World } from './engine';
 import { BONUS, pushInput, type InputRuns } from './inputs';
+import { PLATFORM } from './config';
 
 /**
  * True if the next tile or two along the marble's way is a hazard it should wait for: a gate that is shut or about to
@@ -33,7 +34,39 @@ function mustWait(w: World, s: RunState, ux: number, uy: number): boolean {
     if (ch === 'q' && ![5, 30, 55, 80].every((d) => gateOpen(w.t + d, tx))) return true;
     if (ch === 't' && !(trapdoorSolid(w.t, tx) && trapdoorSolid(w.t + 70, tx))) return true;
   }
+  // Moving platforms and turning bridges: wait at the edge until the way on is there and will stay a while.
+  const c = w.course;
+  const hereIdx = Math.floor(s.y) * c.width + Math.floor(s.x);
+  const onLane = c.laneAt[hereIdx] >= 0;
+  for (const reach of [0.5, 0.9, 1.4]) {
+    const tx = Math.floor(s.x + ux * reach);
+    const ty = Math.floor(s.y + uy * reach);
+    if (tx < 0 || ty < 0 || tx >= c.width || ty >= c.height) continue;
+    const i = ty * c.width + tx;
+    if (i === hereIdx) continue;
+    if (c.bridgeRole[i] > 0 && ![0, 20, 40, 60, 80].every((d) => bridgeSolid(w.t + d, c.bridgeRole[i], c.bridgeOffset[i]))) return true;
+    if (!onLane && c.laneAt[i] >= 0) {
+      const lane = c.lanes[c.laneAt[i]];
+      const k = (lane.axis === 'x' ? tx : ty) - lane.from;
+      const end = k < lane.len / 2 ? 0 : lane.len - PLATFORM.size;
+      if (![0, 10, 20, 30].every((d) => Math.abs(platformAt(lane, w.t + d) - end) < 0.01)) return true;
+    }
+  }
   return false;
+}
+
+/** On a moving platform: the middle of the platform to stay on, unless it has reached the end the bot wants to get off at (then null). */
+function rideTarget(w: World, s: RunState, nx: number, ny: number): readonly [number, number] | null {
+  const c = w.course;
+  const li = c.laneAt[Math.floor(s.y) * c.width + Math.floor(s.x)];
+  if (li < 0 || !s.grounded) return null;
+  const lane = c.lanes[li];
+  const want = (lane.axis === 'x' ? nx : ny) >= lane.from + lane.len / 2 ? lane.len - PLATFORM.size : 0;
+  const at = platformAt(lane, w.t);
+  if (Math.abs(at - want) < 0.01 && Math.abs(platformAt(lane, w.t + 20) - want) < 0.01) return null;
+  const mid = lane.from + at + PLATFORM.size / 2;
+  const side = (lane.across[0] + lane.across[1]) / 2;
+  return lane.axis === 'x' ? [mid, side] : [side, mid];
 }
 
 export interface BotOptions extends RunOptions {
@@ -106,6 +139,8 @@ export function botRun(course: Course, options: BotOptions = {}, maxSteps = 60 *
       [tx, ty] = route[at];
     }
     // Aim at the waypoint, and push against any sideways drift (ice carries a marble off line).
+    const ride = rideTarget(w, s, tx, ty);
+    if (ride) [tx, ty] = ride;
     const rx = tx - s.x;
     const ry = ty - s.y;
     const dist = Math.sqrt(rx * rx + ry * ry) || 1;

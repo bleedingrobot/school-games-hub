@@ -54,5 +54,19 @@
   "silver": 37,
   "bronze": 77,
   "hard": 46
+ },
+ "harbour-cranes": {
+  "gold": 25,
+  "goldMaths": 21,
+  "silver": 43,
+  "bronze": 88,
+  "hard": 50
+ },
+ "steampunk-works": {
+  "gold": 36,
+  "goldMaths": 33,
+  "silver": 61,
+  "bronze": 126,
+  "hard": 72
  }
 }

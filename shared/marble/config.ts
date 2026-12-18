@@ -32,6 +32,8 @@ export const SURFACES = {
   normal: { steer: 1, drag: 0.012, max: MAX_SPEED },
   ice: { steer: 0.3, drag: 0.0015, max: MAX_SPEED },
   mud: { steer: 1.3, drag: 0.06, max: 2.5 },
+  /** Brake pads (`p`, Marble Loco ideas, Dec 2026): slow the marble right down before a tricky bit, but still steer well. */
+  brake: { steer: 1.2, drag: 0.1, max: 1.8 },
 } as const;
 export type Surface = keyof typeof SURFACES;
 
@@ -60,7 +62,7 @@ export const SAFE_SPOT_AGE = 1 * STEPS_PER_SECOND;
 /** How many recent safe tiles are remembered (more than enough to cover `SAFE_SPOT_AGE` at top speed). */
 export const SAFE_SPOTS_KEPT = 16;
 /** Tiles a marble is never put back on: gaps, walls, the finish, and anything timed, bouncy or pushing. */
-export const UNSAFE_TILES = '.=fqtgjbewno';
+export const UNSAFE_TILES = '.=fqtgjbewnoxldryRLUV';
 /** A right pit-stop answer takes this much off the clock. */
 export const PIT_BONUS_STEPS = 2 * STEPS_PER_SECOND;
 /**
@@ -106,3 +108,32 @@ export const TIMED = {
  * teacher's "Unlimited today" lifts it. The home card shows what's left (src/data/movesLeft.ts).
  */
 export const MARBLE_RUNS_A_DAY = 10;
+
+/*
+ * Moving and changing tiles (ideas from Marble Loco, MIT, github.com/johnwlockwood/marble-loco; written for our engine, Dec 2026).
+ * Like the timed hazards above, they only use the step number (and, for crumbling tiles, the step the marble touched them).
+ */
+
+/** Crumbling tiles (`x`): shake for `warn` steps after the marble first rolls on, then fall away for `gone` steps, then come back. */
+export const CRUMBLE = { warn: 40, gone: 240 } as const;
+
+/** Boost strips (`R` east, `L` west, `U` north, `V` south): launch the marble along the arrow at `speed`, above the usual speed limit for `steps` steps. */
+export const BOOST = { speed: 7, steps: 50 } as const;
+
+/**
+ * Moving platforms (`l` east-west, `d` north-south, a rectangle of them over a gap): a platform `size` tiles long slides along the
+ * lane and back, `stepsPerTile` steps a tile, resting `dwell` steps at each end so it is easy to get on and off. A marble on it is carried along.
+ */
+export const PLATFORM = { stepsPerTile: 40, dwell: 60, size: 2 } as const;
+
+/**
+ * Turning bridges (`r`, a plus shape): the middle is always there; the east-west arms are there for `hold` steps, then
+ * the bridge turns for `turn` steps (only the middle is there), then the north-south arms for `hold` steps, then it turns back.
+ */
+export const BRIDGE = { hold: 150, turn: 30 } as const;
+
+/**
+ * Sweepers (`y`, a post with a bar through it): the bar, `length` tiles each side of the post, goes round once every `period`
+ * steps and shoves a marble it hits sideways at least `push` tiles/s.
+ */
+export const SWEEPER = { period: 320, length: 1.4, thick: 0.12, push: 2.5 } as const;
