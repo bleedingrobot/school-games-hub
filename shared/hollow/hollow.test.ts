@@ -3,6 +3,7 @@ import { CROPS, ORDERS_PER_DAY, RAIN_MAX, RAIN_PER_RIGHT, SLOW_CAP, SLOW_SPEED }
 import { act, advance, ordersLeftToday, applyActions, growthBetween, makeOrder, newFarm, parseActions, parseFarm, rightAnswer, type Farm } from './engine';
 import { handleHollow } from './handle';
 import { memoryServices } from './memoryServices';
+import type { MathsFocus } from '../maths/focus';
 
 const T0 = Date.UTC(2026, 11, 17, 0, 0, 0);
 
@@ -79,6 +80,21 @@ describe('Harvest Hollow server', () => {
     // The same slot again is refused (only the first answer counts).
     const again = await handleHollow(s, 'p1', { type: 'act', version: wrong.body.version, answer: { slot: q.slot, value: 1 } });
     expect(again.status).toBe(409);
+    }
+    {
+    // A focus picked after the batch was made is used the next time the farm opens (James, 18 Dec 2026 NZ).
+    let focus: MathsFocus | undefined;
+    const s = memoryServices({ now: () => T0, facts, focus: () => focus });
+    const first = await handleHollow(s, 'p3', { type: 'load' });
+    const same = await handleHollow(s, 'p3', { type: 'load' });
+    expect(s.data.players.p3.row.batch?.seed).toBeDefined();
+    const seed = s.data.players.p3.row.batch!.seed;
+    expect((same.body.question as { slot: number }).slot).toBe((first.body.question as { slot: number }).slot);
+    focus = { source: 'student', skills: ['tables-7'], onlyThese: true, endsAt: null, canChoose: true, own: null, ladder: { on: false, placed: null, placement: null, furthest: null } };
+    await handleHollow(s, 'p3', { type: 'load' });
+    const batch = s.data.players.p3.row.batch!;
+    expect(batch.seed).not.toBe(seed);
+    expect(batch.list.every((q) => q.skill === 'times-tables' || q.skill === 'division')).toBe(true);
     }
     {
     let now = T0;

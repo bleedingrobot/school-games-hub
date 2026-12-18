@@ -9,6 +9,7 @@
  * Questions come from the pupil's maths focus, made and kept on the server (way A); only what to show is sent.
  */
 import type { FactAnswer } from '../maths/leitner';
+import { focusKey } from '../maths/focus';
 import { makeRunQuestions, publicQuestion, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import { nzDate } from '../kit/dayArc';
 import { CAULDRON_EACH, QUESTION_BATCH, RARE_AHEAD, ALL_BUBBLES, CLOVER_ANSWERS, FAST_MAX, GAME_BUBBLES, type GameBubble, LUCKY_MAX, STREAK_MAX, STREAK_STAY } from './config';
@@ -141,7 +142,7 @@ export const unplayed = (at: number): Saved => ({
 export function parseSaved(raw: unknown, version: number, at: number): Saved {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const b = r.batch as Batch | null | undefined;
-  const batch = b && typeof b.seed === 'string' && Array.isArray(b.list) ? { seed: b.seed, list: b.list } : null;
+  const batch = b && typeof b.seed === 'string' && Array.isArray(b.list) ? { seed: b.seed, list: b.list, ...(typeof b.focus === 'string' ? { focus: b.focus } : {}) } : null;
   return {
     shop: parseShop(r.shop, at),
     version,
@@ -212,12 +213,23 @@ export const toRow = (s: Saved) => ({
   luckyTaken: s.luckyTaken, rushTaken: s.rushTaken, fastTaken: s.fastTaken, fast: s.fast, gamesTaken: s.gamesTaken, game: s.game, lucky: s.lucky, streak: s.streak, streakBubble: s.streakBubble, paused: s.paused, openAt: s.openAt, guideSeen: s.guideSeen,
 });
 
-async function newBatch(services: PotionServices, player: string): Promise<Batch | null> {
-  const context = await services.maths(player);
+async function newBatch(services: PotionServices, player: string, known?: MathsContext): Promise<Batch | null> {
+  const context = known ?? (await services.maths(player));
   if (!context) return null;
   const seed = services.randomHex(12);
   const list = makeRunQuestions(context, QUESTION_BATCH, seededRandom(seed));
-  return list.length ? { seed, list } : null;
+  return list.length ? { seed, list, focus: focusKey(context.focus) } : null;
+}
+
+/**
+ * On opening the game: a new batch when there is none, it is used up, or the pupil's maths focus changed since it was made
+ * (a kept batch of 20 lasts days, so a focus picked after it would otherwise not show for days).
+ */
+async function freshBatch(services: PotionServices, player: string, had: Batch | null, slot: number): Promise<Batch | null | 'keep'> {
+  const context = await services.maths(player);
+  if (!context) return had && slot < had.list.length ? 'keep' : null;
+  if (had && slot < had.list.length && had.focus === focusKey(context.focus)) return 'keep';
+  return newBatch(services, player, context);
 }
 
 const view = (saved: Saved, version: number, now: number): ShopView => gameView(saved, version, now, now - saved.paused);
@@ -273,11 +285,9 @@ export async function handlePotion(services: PotionServices, player: string, bod
     // Opening the page ends any pause left from a question open when it closed.
     const unpaused = endPause(had, now, freeUntilOf(had));
     let next: Saved = { ...unpaused, shop: advance(unpaused.shop, now, freeUntilOf(had)), guideSeen: had.guideSeen || body.type === 'guide-seen' };
-    if (!next.batch || next.slot >= next.batch.list.length) {
-      const batch = await newBatch(services, player);
-      if (!batch) return BUSY;
-      next = { ...next, batch, slot: 0, askedAt: now };
-    }
+    const batch = await freshBatch(services, player, next.batch, next.slot);
+    if (!batch) return BUSY;
+    if (batch !== 'keep') next = { ...next, batch, slot: 0, askedAt: now };
     // What the shop sold while the pupil was away (shown as "While you were away ...").
     const awayCoins = had.version > 0 ? Math.max(0, next.shop.coins - had.shop.coins) : 0;
     const cauldron = await cauldronOf(services, player, next.shop, nzDate(new Date(now)));

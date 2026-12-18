@@ -14,6 +14,8 @@ import { drawFrom, sunHas, dayOrders, giftPrize, petLevel, schoolDayBefore, seco
 export interface Batch {
   seed: string;
   list: Question[];
+  /** focusKey of the maths focus the batch was made from: opening the game makes a new batch when the focus changed. */
+  focus?: string;
 }
 
 /** Everything the server keeps for one pupil (one `potion_shops` row). */

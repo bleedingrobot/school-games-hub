@@ -9,6 +9,7 @@
  * Questions come from the pupil's maths focus, made and kept on the server (way A); only what to show is sent.
  */
 import type { FactAnswer } from '../maths/leitner';
+import { focusKey } from '../maths/focus';
 import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
@@ -18,6 +19,8 @@ import { advance, applyActions, newFarm, parseActions, parseFarm, rightAnswer, t
 export interface Batch {
   seed: string;
   list: Question[];
+  /** focusKey of the maths focus the batch was made from: opening the game makes a new batch when the focus changed. */
+  focus?: string;
 }
 
 /** What is saved for a pupil. */
@@ -83,7 +86,7 @@ export const unplayed = (at: number, seed: string): Saved => ({
 export function parseSaved(raw: unknown, version: number, at: number): Saved {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const b = r.batch as Batch | null | undefined;
-  const batch = b && typeof b.seed === 'string' && Array.isArray(b.list) ? { seed: b.seed, list: b.list } : null;
+  const batch = b && typeof b.seed === 'string' && Array.isArray(b.list) ? { seed: b.seed, list: b.list, ...(typeof b.focus === 'string' ? { focus: b.focus } : {}) } : null;
   const int = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : 0);
   return {
     farm: parseFarm(r.farm, at, typeof (r.farm as { seed?: unknown } | undefined)?.seed === 'string' ? ((r.farm as { seed: string }).seed) : 'farm'),
@@ -103,12 +106,23 @@ export const toRow = (s: Saved) => ({
   farm: s.farm, batch: s.batch, slot: s.slot, askedAt: s.askedAt, day: s.day, rightToday: s.rightToday, rightAll: s.rightAll, guideSeen: s.guideSeen,
 });
 
-async function newBatch(services: HollowServices, player: string): Promise<Batch | null> {
-  const context = await services.maths(player);
+async function newBatch(services: HollowServices, player: string, known?: MathsContext): Promise<Batch | null> {
+  const context = known ?? (await services.maths(player));
   if (!context) return null;
   const seed = services.randomHex(12);
   const list = makeRunQuestions(context, QUESTION_BATCH, seededRandom(seed));
-  return list.length ? { seed, list } : null;
+  return list.length ? { seed, list, focus: focusKey(context.focus) } : null;
+}
+
+/**
+ * On opening the game: a new batch when there is none, it is used up, or the pupil's maths focus changed since it was made
+ * (a kept batch of 20 lasts days, so a focus picked after it would otherwise not show for days).
+ */
+async function freshBatch(services: HollowServices, player: string, had: Batch | null, slot: number): Promise<Batch | null | 'keep'> {
+  const context = await services.maths(player);
+  if (!context) return had && slot < had.list.length ? 'keep' : null;
+  if (had && slot < had.list.length && had.focus === focusKey(context.focus)) return 'keep';
+  return newBatch(services, player, context);
 }
 
 const view = (s: Saved, version: number, now: number): FarmView => ({
@@ -142,11 +156,9 @@ export async function handleHollow(services: HollowServices, player: string, bod
   if (body.type === 'load' || body.type === 'guide-seen') {
     let next: Saved = { ...had, farm: advance(had.farm, now), guideSeen: had.guideSeen || body.type === 'guide-seen' };
     if (next.day !== today) next = { ...next, day: today, rightToday: 0 };
-    if (!next.batch || next.slot >= next.batch.list.length) {
-      const batch = await newBatch(services, player);
-      if (!batch) return BUSY;
-      next = { ...next, batch, slot: 0, askedAt: now };
-    }
+    const batch = await freshBatch(services, player, next.batch, next.slot);
+    if (!batch) return BUSY;
+    if (batch !== 'keep') next = { ...next, batch, slot: 0, askedAt: now };
     const grown = had.version > 0 ? had.farm.plots.filter((p, i) => p.crop && next.farm.plots[i].grown > p.grown).length : 0;
     const r = await saveAndView(next, { awayGrown: grown });
     if (r === 'moved' && !body.again) return handleHollow(services, player, { ...body, again: true });
