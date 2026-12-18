@@ -376,7 +376,7 @@ to service_role;
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('hearthlight-hearth-trophy', 'hearthlight', 'Hearth Trophy', 'Light a Hearthlight lantern on 20 different days.', 'trophy', 'once', null, 494);
+  ('hearthlight-hearth-trophy', 'hearthlight', 'Hearth Trophy', 'Light a Hearthlight lantern on 20 different days.', 'trophy', 'once', null, 498);
 
 create function public.hearthlight_save_trophies()
 returns trigger
