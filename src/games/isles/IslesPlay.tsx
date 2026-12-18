@@ -27,6 +27,7 @@ import { NamePicker } from './Names';
 import { celebration, guideLine } from './guide';
 import { HELP_NAMES, TIPS, helpFor, markTipSeen, saveHelp, seenTips, tipNow, type Help, type Tip } from './help';
 import { Art, Card, IslandPicture, POP_GAP } from './Island';
+import { skyTime } from './skyClock';
 import { Keepers } from './Keepers';
 import { useLookoutPlace } from './lookout';
 import { Race } from './Race';
@@ -594,6 +595,7 @@ function IslesScreens({ backend = liveIsles }: { backend?: IslesBackend; level?:
           <div className="si-left">
             <IslandPicture
               island={shownIsland}
+              sky={skyTime(island.turnsLeft)}
               // The Sky Keeper is in the top bar, so it isn't drawn on the island too (James, 17 Nov 2026).
               keeper={null}
               lit={lit}
