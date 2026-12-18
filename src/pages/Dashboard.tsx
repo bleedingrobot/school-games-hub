@@ -618,11 +618,10 @@ function DashboardPage() {
             )}
           </section>
 
-          {pupil && (
-            <Suspense fallback={null}>
-              <MathsFocusCard homePage={cardsFrom} path={<MathsPathCard homePage={cardsFrom} folded />} />
-            </Suspense>
-          )}
+          {/* Teachers get the focus box too, so the games they play can stick to the maths they pick (James, 18 Dec 2026). */}
+          <Suspense fallback={null}>
+            <MathsFocusCard homePage={cardsFrom} path={pupil ? <MathsPathCard homePage={cardsFrom} folded /> : undefined} />
+          </Suspense>
 
           <section className="panel" aria-labelledby="achievements-title">
             <h2 id="achievements-title" className="panel__title">
