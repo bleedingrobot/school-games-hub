@@ -1,0 +1,72 @@
+{
+ "_from": "docs/klepto-art + docs/klepto-trophies-art configs. Hearthlight solo (docs/HEARTHLIGHT-PLAN.md): home card and the Hearth Trophy in bronze, silver and gold. One try each. The 2 quest pictures are in docs/quests-art/config.json (quest-hearthlight-daily, quest-hearthlight-total).",
+ "game": "hearthlight",
+ "filename_prefix": "hearthlight/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "p",
+ "seed_by": "name+style",
+ "styles": {
+  "p": "Cozy chunky pixel-art game scene for a children's game, small blocky low-poly 3D world with crisp pixel textures, warm golden lantern light against soft blue evening, rich friendly colours, gentle and calm, no text. ",
+  "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+ "inbox": "C:/Users/Giant/Games Hub/hearthlight-art-out",
+ "picks": "docs/hearthlight-art/picks.json",
+ "art_dir": "src",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-hearthlight",
+   "prompt": "A cozy seaside cove village at golden dusk, a small blocky cartoon hero with a straw hat holding up a glowing lantern on a wooden jetty, a little orange cat beside them, a striped-roof cottage with a vegetable garden, a white lighthouse on the cliff sending out a warm beam, fishing boats on calm blue water, fireflies, wide landscape picture for a game title card, no text.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "p",
+   "file": "hearthlight"
+  },
+  {
+   "name": "hearthlight-hearth-trophy-bronze",
+   "prompt": "Close-up of a trophy: an old-fashioned hanging lantern with a warm glowing flame inside its little glass windows, a small cottage roof shape on its top and a ring handle, standing on a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, a soft warm glow, ornate engraving. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "hearthlight-hearth-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "hearthlight-hearth-trophy-silver",
+   "prompt": "Close-up of a trophy: an old-fashioned hanging lantern with a warm glowing flame inside its little glass windows, a small cottage roof shape on its top and a ring handle, standing on a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, a cool silvery shimmer, ornate engraving. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "hearthlight-hearth-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "hearthlight-hearth-trophy-gold",
+   "prompt": "Close-up of a trophy: an old-fashioned hanging lantern with a warm glowing flame inside its little glass windows, a small cottage roof shape on its top and a ring handle, standing on a round stepped trophy stand with a plain smooth base, no writing, made of shining rich gold metal, a bright golden glow, ornate engraving. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "hearthlight-hearth-trophy-gold",
+   "max": 512,
+   "small": 160
+  }
+ ]
+}
