@@ -21,6 +21,10 @@ import wideHill from './art/wide-hill.webp';
 import wideHillSmall from './art/wide-hill-small.webp';
 import gapAndIce from './art/gap-and-ice.webp';
 import gapAndIceSmall from './art/gap-and-ice-small.webp';
+import harbourCranes from './art/harbour-cranes.webp';
+import harbourCranesSmall from './art/harbour-cranes-small.webp';
+import steampunkWorks from './art/steampunk-works.webp';
+import steampunkWorksSmall from './art/steampunk-works-small.webp';
 
 export interface CourseArt {
   /** The big picture. */
@@ -41,6 +45,8 @@ const ART: Record<string, CourseArt> = {
   'alpine-crossing': { card: alpineCrossing, small: alpineCrossingSmall },
   'wide-hill': { card: wideHill, small: wideHillSmall },
   'gap-and-ice': { card: gapAndIce, small: gapAndIceSmall },
+  'harbour-cranes': { card: harbourCranes, small: harbourCranesSmall },
+  'steampunk-works': { card: steampunkWorks, small: steampunkWorksSmall },
 };
 
 /** The pictures for a course, or null if it has none yet. */

@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'marble-machines-2026-12-18',
+    date: '2026-12-18',
+    emoji: '⚙️',
+    title: 'Marble Rush: two machine courses',
+    text: 'Ride crane platforms and dodge spinning bars! On an iPad you can tilt to steer.',
+    game: 'marble',
+  },
+  {
     id: 'hearthlight-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '🏮',

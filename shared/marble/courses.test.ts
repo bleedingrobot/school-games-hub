@@ -6,18 +6,19 @@ import { doorsForSeed } from './maths';
 import { COURSES } from './courses';
 import { makeWorld, medalFor, newRun, replay, stepRun } from './engine';
 import { NZ_COURSE_DEFS } from './nzCourses';
+import { LOCO_COURSE_DEFS } from './locoCourses';
 import { encodeInputs } from './inputs';
 import { checkGhost } from '../../src/games/marble/ghostCheck';
 import { along, QUESTION_GAP, questionOrder, questionToShow } from '../../src/games/marble/questionOrder';
 
-// The server's Marble Cup and Golden Marble use their own copy of the gold times (public.marble_gold_steps in
-// supabase/migrations/20261112002300_trophies_games_4.sql): if a course's medals change here, change that copy in a new migration.
+// The server's Marble Cup, Golden Marble and Machine Master use their own copy of the gold times (public.marble_gold_steps, newest in
+// supabase/migrations/20261218220807_marble_machines.sql): if a course's medals change here, change that copy in a new migration.
 it('the bot finishes every course without falling and earns gold, and replays to the same time (and as a ghost), meeting its questions in order and never crowded; the server knows the same golds', () => {
-  const sql = readFileSync(resolve(__dirname, '../../supabase/migrations/20261112002300_trophies_games_4.sql'), 'utf8');
+  const sql = readFileSync(resolve(__dirname, '../../supabase/migrations/20261218220807_marble_machines.sql'), 'utf8');
   const server = Object.fromEntries(
     [...sql.matchAll(/when '([a-z-]+)' then case when maths then (\d+) else (\d+) end/g)].map((m) => [m[1], { goldMaths: Number(m[2]), gold: Number(m[3]) }]),
   );
-  expect(server).toEqual(Object.fromEntries(NZ_COURSE_DEFS.map((c) => [c.id, { goldMaths: c.medals.goldMaths ?? c.medals.gold, gold: c.medals.gold }])));
+  expect(server).toEqual(Object.fromEntries([...NZ_COURSE_DEFS, ...LOCO_COURSE_DEFS].map((c) => [c.id, { goldMaths: c.medals.goldMaths ?? c.medals.gold, gold: c.medals.gold }])));
   for (const c of COURSES) {
     const openDoors = doorsForSeed(c, 'test-seed', null);
     const bot = botRun(c, { openDoors });

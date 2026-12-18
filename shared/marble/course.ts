@@ -16,10 +16,16 @@
  *   g  a geyser: steams, then throws the marble into the air, on a timer
  *   t  a trapdoor: solid, then drops away, on a timer
  *   q  a gate (a sweeping arm): open, then shut like a wall, on a timer. Gates and trapdoors in the same column share a timer.
+ *   p  a brake pad (sticky: slows the marble right down)
+ *   x  a crumbling tile: shakes when rolled on, falls away, comes back a few seconds later
+ *   R L U V  a boost strip launching the marble east, west, north (up the grid) or south
+ *   l d  a moving-platform lane over a gap (a rectangle of them): a platform slides along it and back, east-west (l) or north-south (d)
+ *   r  a turning bridge: a plus shape; the middle stays, the arms turn between east-west and north-south
+ *   y  a sweeper: a post (bounces like a bumper) with a bar going round that shoves the marble
  *   A–H  a shortcut door. Shut it is a wall; open it is flat floor. Which are open is decided
  *        before the run starts and never changes during it (this is how maths gates will work).
  */
-import { LEVEL, STOP_BONUS_STEPS, type Surface } from './config';
+import { LEVEL, PLATFORM, STOP_BONUS_STEPS, type Surface } from './config';
 
 export interface CourseDef {
   id: string;
@@ -100,6 +106,35 @@ export interface Tile {
   door: number;
 }
 
+/** A moving-platform lane: `len` tiles long from tile `from` along `axis`, spanning `across` (from, to) the other way. */
+export interface Lane {
+  axis: 'x' | 'y';
+  from: number;
+  len: number;
+  across: readonly [number, number];
+  level: number;
+  /** Steps added to the clock for this lane, so lanes don't all move together. */
+  offset: number;
+}
+
+/** A turning bridge: its box's corner tile, arm length and width (tiles), height and clock offset. */
+export interface Bridge {
+  x: number;
+  y: number;
+  arm: number;
+  width: number;
+  level: number;
+  offset: number;
+}
+
+/** A sweeper's post (tile middle) and its clock offset. */
+export interface Sweeper {
+  x: number;
+  y: number;
+  level: number;
+  offset: number;
+}
+
 export interface Course {
   def: CourseDef;
   width: number;
@@ -122,10 +157,19 @@ export interface Course {
   pitValue: readonly number[];
   /** Per stop: its tile letter (`c` pit stop, `k` or `h` question stop). */
   pitKind: readonly string[];
+  /** Per tile: its moving-platform lane (a number in `lanes`), else -1. */
+  laneAt: Int16Array;
+  lanes: readonly Lane[];
+  /** Per tile of a turning bridge: 0 the middle, 1 an east-west arm, 2 a north-south arm, else -1. */
+  bridgeRole: Int8Array;
+  /** Per tile of a turning bridge: its bridge's clock offset. */
+  bridgeOffset: Int32Array;
+  bridges: readonly Bridge[];
+  sweepers: readonly Sweeper[];
 }
 
 const SLOPES: Record<string, Slope> = { '>': 'E', '<': 'W', '^': 'N', v: 'S' };
-const KNOWN = new Set('.#im><^v=bjcsfABCDEFGHewnogtqkh'.split(''));
+const KNOWN = new Set('.#im><^v=bjcsfABCDEFGHewnogtqkhpxRLUVldry'.split(''));
 
 export function compileCourse(def: CourseDef): Course {
   const height = def.rows.length;
@@ -151,7 +195,7 @@ export function compileCourse(def: CourseDef): Course {
         start = { x: x + 0.5, y: y + 0.5 };
       }
       if (ch === 'f') finishes++;
-      const surface: Surface = ch === 'i' ? 'ice' : ch === 'm' ? 'mud' : 'normal';
+      const surface: Surface = ch === 'i' ? 'ice' : ch === 'm' ? 'mud' : ch === 'p' ? 'brake' : 'normal';
       const slope = SLOPES[ch] ?? null;
       if (ch !== '.' && ch !== '=') floorMin = Math.min(floorMin, (slope ? lv - 1 : lv) * LEVEL);
       tiles.push({ ch, level: lv, surface, slope, door });
@@ -219,5 +263,84 @@ export function compileCourse(def: CourseDef): Course {
     }
     pitCount++;
   }
-  return { def, width, height, tiles, start, floorMin, doorCount, gates, gems, gemList, tunnelAt, pitAt, pitCount, pitValue, pitKind };
+  const ch = (x: number, y: number) => (x < 0 || y < 0 || x >= width || y >= height ? '.' : tiles[y * width + x].ch);
+  // Connected blocks of one letter (for moving-platform lanes and turning bridges), as lists of tile numbers.
+  const blockOf = (start: number, letter: string, seen: Uint8Array): number[] => {
+    const out = [start];
+    seen[start] = 1;
+    for (let k = 0; k < out.length; k++) {
+      const x = out[k] % width;
+      const y = Math.floor(out[k] / width);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        if (ch(x + dx, y + dy) !== letter) continue;
+        const ni = (y + dy) * width + x + dx;
+        if (!seen[ni]) {
+          seen[ni] = 1;
+          out.push(ni);
+        }
+      }
+    }
+    return out;
+  };
+  const boxOf = (block: number[]) => {
+    const xs = block.map((i) => i % width);
+    const ys = block.map((i) => Math.floor(i / width));
+    return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+  };
+  // Moving-platform lanes: a rectangle of `l` (the platform slides east-west) or `d` (north-south), at least PLATFORM.size + 1 long.
+  const laneAt = new Int16Array(width * height).fill(-1);
+  const lanes: Lane[] = [];
+  const seenLane = new Uint8Array(width * height);
+  tiles.forEach((t, i) => {
+    if ((t.ch !== 'l' && t.ch !== 'd') || seenLane[i]) return;
+    const block = blockOf(i, t.ch, seenLane);
+    const { x0, y0, x1, y1 } = boxOf(block);
+    const axis = t.ch === 'l' ? 'x' : 'y';
+    const len = axis === 'x' ? x1 - x0 + 1 : y1 - y0 + 1;
+    if (block.length !== (x1 - x0 + 1) * (y1 - y0 + 1) || len < PLATFORM.size + 1) throw new Error(`${def.id}: moving-platform lane at ${x0},${y0} must be a rectangle at least ${PLATFORM.size + 1} long`);
+    if (block.some((j) => tiles[j].level !== t.level)) throw new Error(`${def.id}: moving-platform lane at ${x0},${y0} must be one height`);
+    for (const j of block) laneAt[j] = lanes.length;
+    lanes.push({ axis, from: axis === 'x' ? x0 : y0, len, across: axis === 'x' ? [y0, y1 + 1] : [x0, x1 + 1], level: t.level, offset: (x0 * 53 + y0 * 29) % 97 });
+  });
+  // Turning bridges: a plus shape of `r`, a square middle with an arm of the same width on each side, as long as each other.
+  const bridgeRole = new Int8Array(width * height).fill(-1);
+  const bridgeOffset = new Int32Array(width * height);
+  const bridges: Bridge[] = [];
+  const seenBridge = new Uint8Array(width * height);
+  tiles.forEach((t, i) => {
+    if (t.ch !== 'r' || seenBridge[i]) return;
+    const block = blockOf(i, 'r', seenBridge);
+    const { x0, y0, x1, y1 } = boxOf(block);
+    const size = x1 - x0 + 1;
+    // The middle square's width: the row through the top of the box is one arm's width.
+    const bw = block.filter((j) => Math.floor(j / width) === y0).length;
+    const arm = (size - bw) / 2;
+    const plus = (x: number, y: number) => {
+      const inX = x - x0 >= arm && x - x0 < arm + bw;
+      const inY = y - y0 >= arm && y - y0 < arm + bw;
+      return inX || inY;
+    };
+    let count = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (plus(x, y)) count++;
+    if (y1 - y0 + 1 !== size || arm < 1 || !Number.isInteger(arm) || count !== block.length || block.some((j) => !plus(j % width, Math.floor(j / width)))) {
+      throw new Error(`${def.id}: turning bridge at ${x0},${y0} must be a plus shape`);
+    }
+    const offset = (x0 * 53 + y0 * 29) % 131;
+    for (const j of block) {
+      const x = j % width - x0;
+      const y = Math.floor(j / width) - y0;
+      const midX = x >= arm && x < arm + bw;
+      const midY = y >= arm && y < arm + bw;
+      bridgeRole[j] = midX && midY ? 0 : midY ? 1 : 2;
+      bridgeOffset[j] = offset;
+    }
+    bridges.push({ x: x0, y: y0, arm, width: bw, level: t.level, offset });
+  });
+  const sweepers: Sweeper[] = [];
+  tiles.forEach((t, i) => {
+    const x = i % width;
+    const y = Math.floor(i / width);
+    if (t.ch === 'y') sweepers.push({ x: x + 0.5, y: y + 0.5, level: t.level, offset: (x * 53 + y * 29) % 160 });
+  });
+  return { def, width, height, tiles, start, floorMin, doorCount, gates, gems, gemList, tunnelAt, pitAt, pitCount, pitValue, pitKind, laneAt, lanes, bridgeRole, bridgeOffset, bridges, sweepers };
 }

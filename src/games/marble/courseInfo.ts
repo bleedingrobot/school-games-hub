@@ -52,6 +52,17 @@ export const COURSE_INFO: readonly CourseInfo[] = [
     blurb: 'A railed mountain path, two crumbly rocks and a breeze, ending at the Emerald Lakes.',
     didYouKnow: 'The Emerald Lakes get their bright colour from minerals washed into the water from the volcanic rock around them.',
   },
+  // The machine courses (ideas from the free game Marble Loco, Dec 2026: docs/plans/marble-loco/PLAN.md).
+  {
+    id: 'harbour-cranes', playable: 'harbour-cranes', name: 'Harbour Cranes', place: 'Port of Tauranga, Bay of Plenty', difficulty: 4,
+    blurb: 'Boost strips, brake pads, wharf boards that crumble, and a crane platform to ride across the water.',
+    didYouKnow: 'The Port of Tauranga is the biggest port in New Zealand: more cargo goes through it than any other port in the country.',
+  },
+  {
+    id: 'steampunk-works', playable: 'steampunk-works', name: 'Steampunk Works', place: 'Steampunk HQ, Ōamaru', difficulty: 5,
+    blurb: 'Spinning sweeper arms, a turning bridge, a crumbling floor and a sliding platform.',
+    didYouKnow: 'Many of Ōamaru\'s old buildings are made of Ōamaru stone, a creamy white limestone dug from the ground near the town.',
+  },
   // The practice courses (rebuilt 20 Oct 2026: the first ones were the engine's tiny test tracks, which stay in
   // shared/marble/courses.ts for the tests only and are not on the menu).
   {
