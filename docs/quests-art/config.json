@@ -965,6 +965,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-klepto-total"
+    },
+    {
+      "name": "quest-hearthlight-daily",
+      "prompt": "A wide cartoon picture of a cozy pixel-art seaside cove at sunrise, a small farmer hero in a straw hat carrying a glowing lantern past a little cottage, vegetable rows and a lighthouse on the cliff, warm golden light, calm and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hearthlight-daily"
+    },
+    {
+      "name": "quest-hearthlight-total",
+      "prompt": "A wide cartoon picture of a row of glowing lanterns hung along a wooden jetty in a cozy cove at dusk, a small hero lighting the last one, fishing boats, a lighthouse and a shop with a striped awning, warm and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hearthlight-total"
     }
   ]
 }
