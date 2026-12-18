@@ -29,8 +29,8 @@ SHEETS = {
     'c': ['block', 'throw', 'down', 'win'],
 }
 # A pose's height next to standing.
-USUAL = {'guard': 1, 'punch': 1, 'kick': 1, 'hit': 1, 'crouch': 0.72, 'sweep': 0.6, 'jump': 0.85, 'flykick': 0.8,
-         'block': 1, 'throw': 1, 'down': 0.42, 'win': 1.1}
+USUAL = {'guard': 1, 'punch': 1, 'kick': 1, 'hit': 1, 'crouch': 0.85, 'sweep': 0.72, 'jump': 0.95, 'flykick': 0.85,
+         'block': 1, 'throw': 1, 'down': 0.42, 'win': 1.1, 'glove': 0.3}
 CANVAS = (640, 512)
 ANCHOR = (320, 492)
 STAND = 360
@@ -72,6 +72,30 @@ def figures(rgba: np.ndarray, n: int) -> list[tuple[slice, slice, np.ndarray]]:
     return out
 
 
+def place(robot: str, nm: str, rgba: np.ndarray, ys: slice, xs: slice, m: np.ndarray, scale: float) -> dict:
+    """Writes one pose frame on the shared canvas; returns its info (the head's top point)."""
+    piece = rgba[ys, xs].copy()
+    piece[..., 3] = np.where(m[ys, xs], piece[..., 3], 0)
+    im = Image.fromarray(piece, 'RGBA')
+    w, h = im.size
+    im = im.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS)
+    al = np.asarray(im)[..., 3].astype(np.float32)
+    cx = float((al.sum(axis=0) * np.arange(al.shape[1])).sum() / max(1.0, al.sum()))
+    canvas = Image.new('RGBA', CANVAS, (0, 0, 0, 0))
+    ox = round(ANCHOR[0] - cx)
+    oy = ANCHOR[1] - im.size[1]
+    canvas.paste(im, (ox, oy), im)
+    ca = np.asarray(canvas)[..., 3]
+    rows = np.nonzero(ca.max(axis=1) > 60)[0]
+    top_y = int(rows[0]) if len(rows) else 0
+    top_xs = np.nonzero(ca[min(top_y + 12, CANVAS[1] - 1)] > 60)[0]
+    top_x = int(top_xs.mean()) if len(top_xs) else ANCHOR[0]
+    folder = OUT / robot
+    folder.mkdir(parents=True, exist_ok=True)
+    canvas.save(folder / f'{nm}.webp', quality=86, method=6)
+    return {'head': [top_x, top_y]}
+
+
 def slice_robot(robot: str, order: dict) -> None:
     frames: dict[str, dict] = {}
     for sheet, names in SHEETS.items():
@@ -85,30 +109,26 @@ def slice_robot(robot: str, order: dict) -> None:
         if len(figs) != len(names):
             print(f'  {robot}-{sheet}: found {len(figs)} shapes, wanted {len(names)}; skipped')
             continue
-        heights = [(f[0].stop - f[0].start) / USUAL[nm] for f, nm in zip(figs, names)]
+        heights = [(f[0].stop - f[0].start) / USUAL[nm] for f, nm in zip(figs, names) if nm != 'glove']
         scale = STAND / float(np.median(heights))
         for (ys, xs, m), nm in zip(figs, names):
-            piece = rgba[ys, xs].copy()
-            piece[..., 3] = np.where(m[ys, xs], piece[..., 3], 0)
-            im = Image.fromarray(piece, 'RGBA')
-            w, h = im.size
-            im = im.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS)
-            al = np.asarray(im)[..., 3].astype(np.float32)
-            cx = float((al.sum(axis=0) * np.arange(al.shape[1])).sum() / max(1.0, al.sum()))
-            canvas = Image.new('RGBA', CANVAS, (0, 0, 0, 0))
-            ox = round(ANCHOR[0] - cx)
-            oy = ANCHOR[1] - im.size[1]
-            canvas.paste(im, (ox, oy), im)
-            ca = np.asarray(canvas)[..., 3]
-            rows = np.nonzero(ca.max(axis=1) > 60)[0]
-            top_y = int(rows[0]) if len(rows) else 0
-            top_xs = np.nonzero(ca[min(top_y + 12, CANVAS[1] - 1)] > 60)[0]
-            top_x = int(top_xs.mean()) if len(top_xs) else ANCHOR[0]
-            folder = OUT / robot
-            folder.mkdir(parents=True, exist_ok=True)
-            canvas.save(folder / f'{nm}.webp', quality=86, method=6)
-            frames[nm] = {'head': [top_x, top_y]}
+            if nm == 'glove' or nm in frames:
+                continue
+            frames[nm] = place(robot, nm, rgba, ys, xs, m, scale)
         print(f'  {robot}-{sheet}: {", ".join(names)}')
+    # Single-pose paintings (<robot>-<pose>.webp) fill poses the sheets missed.
+    for nm in USUAL:
+        src = RAW / f'{robot}-{nm}.webp'
+        if nm == 'glove' or nm in frames or not src.exists():
+            continue
+        rgba = cut(Image.open(src))
+        figs = figures(rgba, 1)
+        if not figs:
+            continue
+        ys, xs, m = figs[0]
+        scale = STAND * USUAL[nm] / (ys.stop - ys.start)
+        frames[nm] = place(robot, nm, rgba, ys, xs, m, scale)
+        print(f'  {robot}-{nm}: single')
     if frames:
         (OUT / robot / 'frames.json').write_text(json.dumps(frames, sort_keys=True) + '\n')
 
