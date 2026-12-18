@@ -139,6 +139,8 @@ export const TROPHY_ART: Record<string, string> = {
   'champion-crown': 'champion-crown',
   // Cozy Island (docs/cozy-trophies-art/config.json).
   'cozy-island-cup': 'cozy-island-cup',
+  // Snack Hole (docs/snack-trophies-art/config.json; none shows until the file exists).
+  'snack-hole-cup': 'snack-hole-cup',
   // Harvest Hollow (docs/hollow-trophies-art/config.json).
   'hollow-farm': 'harvest-hollow',
   // Christmas Spirit (docs/xmas-art/config.json).
