@@ -19,79 +19,10 @@ export interface RobotLook extends RivalLook {
   top?: string | null;
   /** Visor eye colour. */
   eyes?: string;
-  /** Painted parts folder (art/paint/parts/<parts>/): 'hero' (painted white, tinted to the paint colour) or a rival's number. */
+  /** The painted whole robot: 'hero' (art/paint/hero/robot, recoloured to the paint colour) or a rival's number (rivals/<n>). */
   parts?: string;
-  /** A Champion rematch: painted robots get a gold glow (the drawn ones a gold trim). */
+  /** A Champion rematch: the painted robot gets a gold glow. */
   champion?: boolean;
-}
-
-type PartName = 'head' | 'body' | 'glove' | 'boot';
-const PART_NAMES: readonly PartName[] = ['head', 'body', 'glove', 'boot'];
-type Paintable = HTMLImageElement | HTMLCanvasElement;
-
-/** The robot's four painted parts once all have loaded (starting the downloads), else null: the drawn stand-in shows meanwhile. */
-function partsOf(look: RobotLook): Record<PartName, HTMLImageElement> | null {
-  if (!look.parts) return null;
-  const out = {} as Record<PartName, HTMLImageElement>;
-  let ok = true;
-  for (const n of PART_NAMES) {
-    const img = picture(`parts/${look.parts}/${n}`);
-    if (img) out[n] = img;
-    else ok = false;
-  }
-  return ok ? out : null;
-}
-
-/** True once a look's painted parts are ready to draw (or it has none), so a still picture knows it can stop redrawing. */
-export const robotReady = (look: RobotLook): boolean =>
-  !look.parts || PART_NAMES.some((n) => !artUrl(`parts/${look.parts}/${n}`)) || partsOf(look) !== null;
-
-const tints = new Map<string, HTMLCanvasElement>();
-/** A white painted part tinted to a colour (multiply keeps the painted shading), cached. */
-function tinted(img: HTMLImageElement, key: string, colour: string): Paintable {
-  const id = `${key}|${colour}`;
-  let c = tints.get(id);
-  if (!c && typeof document !== 'undefined') {
-    c = document.createElement('canvas');
-    c.width = img.naturalWidth;
-    c.height = img.naturalHeight;
-    const x = c.getContext('2d');
-    if (!x) return img;
-    x.drawImage(img, 0, 0);
-    x.globalCompositeOperation = 'multiply';
-    x.fillStyle = colour;
-    x.fillRect(0, 0, c.width, c.height);
-    x.globalCompositeOperation = 'destination-in';
-    x.drawImage(img, 0, 0);
-    tints.set(id, c);
-  }
-  return c ?? img;
-}
-
-const sizeOf = (img: Paintable): [number, number] =>
-  img instanceof HTMLCanvasElement ? [img.width, img.height] : [img.naturalWidth, img.naturalHeight];
-
-/**
- * Draws a painted part fitted inside a w x h box centred on (cx, cy), turned by `angle`. `flash` (0..1) brightens it for a hit;
- * `dim` darkens a powered-down robot.
- */
-function part(ctx: CanvasRenderingContext2D, img: Paintable, cx: number, cy: number, w: number, h: number, angle = 0, flash = 0, dim = false): void {
-  const [iw, ih] = sizeOf(img);
-  if (!iw || !ih) return;
-  const k = Math.min(w / iw, h / ih);
-  const dw = iw * k;
-  const dh = ih * k;
-  ctx.save();
-  ctx.translate(cx, cy);
-  if (angle) ctx.rotate(angle);
-  if (dim) ctx.globalAlpha = 0.75;
-  ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
-  if (flash > 0) {
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = flash * 0.7;
-    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
-  }
-  ctx.restore();
 }
 
 export interface RobotDraw {
@@ -467,6 +398,11 @@ function head(ctx: CanvasRenderingContext2D, d: RobotDraw, pose: Pose, col: (h: 
 
 /** Draws one robot at its feet (d.x, d.y) in stage units. The caller has set up the stage's scale. */
 export function drawRobot(ctx: CanvasRenderingContext2D, d: RobotDraw): void {
+  const whole = wholeOf(d.look);
+  if (whole) {
+    drawWhole(ctx, d, whole);
+    return;
+  }
   const pose = poseFor(d);
   const k = d.flash > 0 ? Math.min(0.8, d.flash / 6) : 0;
   const col = (hex: string, lift = 0): string => (k > 0 ? shade(shade(hex, lift), k) : shade(hex, lift));
@@ -509,92 +445,6 @@ export function drawRobot(ctx: CanvasRenderingContext2D, d: RobotDraw): void {
   const sB: Pt = [lean + 4, shoulderY];
 
   const trim = col(look.trim);
-  const painted = partsOf(look);
-  if (painted) {
-    const hero = look.parts === 'hero';
-    const gloveCol = look.colour === '#ff8a1f' ? '#e0372d' : shade(look.trim, 0.35);
-    const pic = (n: PartName, colour: string): Paintable => (hero ? tinted(painted[n], `hero-${n}`, colour) : painted[n]);
-    const body = pic('body', shade(look.colour, 0.1));
-    const headPic = pic('head', shade(look.colour, 0.15));
-    const glovePic = pic('glove', shade(gloveCol, 0.1));
-    const bootPic = pic('boot', shade(look.trim, 0.2));
-    const dim = !powered;
-    if (look.champion && powered) {
-      const g = ctx.createRadialGradient(lean, -80, 20, lean, -80, 110);
-      g.addColorStop(0, 'rgba(255, 213, 74, 0.45)');
-      g.addColorStop(1, 'rgba(255, 213, 74, 0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(-120, -200, 240, 210);
-    }
-    // Arms and legs: ribbed hoses in the robot's own colours, with a ball joint at the shoulder.
-    const hoseCol = hero ? shade(look.colour, -0.15) : shade(look.trim, 0.15);
-    const hoseEdge = shade(look.trim, -0.45);
-    const hose = (a: Pt, b: Pt, w: number, joint = true) => {
-      limb(ctx, a, b, w, hoseCol, hoseEdge);
-      const dx = b[0] - a[0];
-      const dy = b[1] - a[1];
-      const len = Math.hypot(dx, dy) || 1;
-      const nx = -dy / len;
-      const ny = dx / len;
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      ctx.lineWidth = w * 0.22;
-      ctx.beginPath();
-      ctx.moveTo(a[0] + nx * w * 0.2, a[1] + ny * w * 0.2);
-      ctx.lineTo(b[0] + nx * w * 0.2, b[1] + ny * w * 0.2);
-      ctx.stroke();
-      ctx.strokeStyle = shade(look.trim, -0.3);
-      ctx.lineWidth = 2;
-      ctx.lineCap = 'butt';
-      for (let t = 0.25; t < 0.9; t += 0.2) {
-        const cx = a[0] + dx * t;
-        const cy = a[1] + dy * t;
-        ctx.beginPath();
-        ctx.moveTo(cx - nx * w * 0.5, cy - ny * w * 0.5);
-        ctx.lineTo(cx + nx * w * 0.5, cy + ny * w * 0.5);
-        ctx.stroke();
-      }
-      if (!joint) return;
-      ctx.fillStyle = shade(hoseCol, -0.2);
-      ctx.strokeStyle = hoseEdge;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(a[0], a[1], w * 0.6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    };
-    const boot = (hip: Pt, at: Pt) => {
-      hose(hip, [at[0], at[1] - 10], 17, false);
-      part(ctx, bootPic, at[0] + 4, at[1] - 14, 40, 38, 0, k, dim);
-    };
-    // The painted gloves stand upright with the cuff at the bottom: turn each so its cuff meets the arm and it points away
-    // from the shoulder, sized to the stand-in fist.
-    const fist = (at: Pt, sh: Pt, r: number) => {
-      const dx = at[0] - sh[0];
-      const dy = at[1] - sh[1];
-      const len = Math.hypot(dx, dy) || 1;
-      hose(sh, at, 12);
-      const reach = r * 0.55;
-      part(ctx, glovePic, at[0] + (dx / len) * reach, at[1] + (dy / len) * reach, r * 2.5, r * 2.5, Math.atan2(dx, -dy), k, dim);
-    };
-    boot(hipB, pose.bf);
-    fist(pose.gb, sB, 14);
-    const torsoTop = shoulderY - 10;
-    const torsoBottom = hipY + 10;
-    part(ctx, body, lean, (torsoTop + torsoBottom) / 2, bodyW * 2 + 22, torsoBottom - torsoTop + 8, 0, k, dim);
-    const hy = shoulderY - 6 - 22 - rise * 0.15;
-    part(ctx, headPic, lean + 4, hy, 64, 60, powered ? 0 : 0.35, k, dim);
-    if (hero && look.top) {
-      ctx.save();
-      ctx.translate(lean + 4, hy + 2);
-      if (!powered) ctx.rotate(-0.5);
-      top(ctx, look.top, d.time, edge);
-      ctx.restore();
-    }
-    boot(hipF, pose.ff);
-    fist(pose.gf, sF, 16);
-    ctx.restore();
-    return;
-  }
   // Back limbs first.
   foot(ctx, hipB, pose.bf, col(look.trim, 0.1), edge, col(look.colour, -0.2));
   glove(ctx, pose.gb, sB, col(shade(look.trim, 0.25)), edge, trim, 14);
@@ -690,4 +540,287 @@ export function pupilLook(paint: string, topId: string | null): RobotLook {
 export function rivalLook(n: number, champion = false): RobotLook {
   const r = fightRival(n, champion) ?? rivalByN(n);
   return { ...(r?.look ?? { colour: '#7a8b99', trim: '#3d4852', shape: 'box', size: 1 }), eyes: champion ? '#ffd54a' : '#ff7ad0', parts: String(n), champion };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Painted robots (James 18 Dec 2026: the stitched parts looked strange). Each robot is ONE painted picture (the hero portrait or a
+// rival's portrait), moved as a whole on the same pose timings: a lunge and lean for a punch, a lean back for a kick, squash to
+// duck, stretch to jump, a shield to block, a wobble when hit and a tip-over with dizzy stars for a power-down, plus swooshes
+// and bursts so every hit reads. The drawn robot above shows until the picture has loaded.
+
+type Picture = HTMLImageElement | HTMLCanvasElement;
+
+const wholePath = (look: RobotLook): string | null => (!look.parts ? null : look.parts === 'hero' ? 'hero/robot' : `rivals/${look.parts}`);
+
+/** True once a look's painted robot is ready to draw (or it has none), so a still picture knows it can stop redrawing. */
+export const robotReady = (look: RobotLook): boolean => {
+  const path = wholePath(look);
+  return !path || !artUrl(path) || picture(path) !== null;
+};
+
+const recoloured = new Map<string, HTMLCanvasElement>();
+
+function hsl(r: number, g: number, b: number): [number, number, number] {
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const dd = mx - mn;
+  const s = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn);
+  const h = mx === r ? (g - b) / dd + (g < b ? 6 : 0) : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
+  return [h / 6, s, l];
+}
+function rgb(h: number, s: number, l: number): [number, number, number] {
+  if (s === 0) return [l, l, l];
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const pp = 2 * l - q;
+  const f = (t: number) => {
+    const u = t < 0 ? t + 1 : t > 1 ? t - 1 : t;
+    return u < 1 / 6 ? pp + (q - pp) * 6 * u : u < 1 / 2 ? q : u < 2 / 3 ? pp + (q - pp) * (2 / 3 - u) * 6 : pp;
+  };
+  return [f(h + 1 / 3), f(h), f(h - 1 / 3)];
+}
+
+/** The hero painting with its orange paint changed to the pupil's paint colour (the red gloves, visor and metal stay), cached. */
+function repaint(img: HTMLImageElement, colour: string): Picture {
+  if (colour.toLowerCase() === '#ff8a1f' || typeof document === 'undefined') return img;
+  let c = recoloured.get(colour);
+  if (c) return c;
+  c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  if (!x) return img;
+  x.drawImage(img, 0, 0);
+  try {
+    const data = x.getImageData(0, 0, c.width, c.height);
+    const px = data.data;
+    const t = hsl(parseInt(colour.slice(1, 3), 16) / 255, parseInt(colour.slice(3, 5), 16) / 255, parseInt(colour.slice(5, 7), 16) / 255);
+    const base = hsl(1, 0x8a / 255, 0x1f / 255);
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i + 3] === 0) continue;
+      const [h, s, l] = hsl(px[i] / 255, px[i + 1] / 255, px[i + 2] / 255);
+      // Only the orange paint: hues from about 14 to 50 degrees that have colour in them.
+      if (h < 0.04 || h > 0.14 || s < 0.3) continue;
+      const nl = Math.max(0, Math.min(1, l + (t[2] - base[2]) * 0.8));
+      const [r, g, b] = rgb(t[0], Math.min(1, s * (t[1] / base[1])), nl);
+      px[i] = r * 255;
+      px[i + 1] = g * 255;
+      px[i + 2] = b * 255;
+    }
+    x.putImageData(data, 0, 0);
+  } catch {
+    return img;
+  }
+  recoloured.set(colour, c);
+  return c;
+}
+
+function wholeOf(look: RobotLook): Picture | null {
+  const path = wholePath(look);
+  if (!path) return null;
+  const img = picture(path);
+  if (!img) return null;
+  return look.parts === 'hero' ? repaint(img, look.colour) : img;
+}
+
+const ATTACKS = new Set<AnimName>(['punch', 'kick', 'crouchKick', 'jumpKick', 'fireball', 'uppercut', 'spinKick', 'super']);
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+/** A white crescent swoosh at (x, y), radius r, opening toward +x; a = 0..1 strength. */
+function swoosh(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, a: number, from: number, to: number, colour: string): void {
+  if (a <= 0.05) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const [w, al] of [[14, 0.25], [7, 0.6], [3, 0.95]] as const) {
+    ctx.strokeStyle = colour;
+    ctx.globalAlpha = al * a;
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.arc(x, y, r, from, to);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** A spiky hit burst. */
+function burst(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, a: number): void {
+  if (a <= 0.05) return;
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.fillStyle = '#fff6a0';
+  ctx.strokeStyle = '#ff9a2a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const rr = i % 2 ? r * 0.45 : r;
+    const ang = (i / 16) * Math.PI * 2;
+    ctx.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawWhole(ctx: CanvasRenderingContext2D, d: RobotDraw, img: Picture): void {
+  const pose = poseFor(d);
+  const { look } = d;
+  const size = (look.size ?? 1) * (d.scale ?? 1);
+  const powered = d.anim !== 'ko' && !d.down;
+  const [iw, ih] = img instanceof HTMLCanvasElement ? [img.width, img.height] : [img.naturalWidth, img.naturalHeight];
+  if (!iw || !ih) return;
+  // About the engine's robot (150 tall, hurtbox ~60 wide): wide paintings shrink so two robots never hide each other.
+  const H = Math.min(156, (112 * ih) / iw);
+  const W = (iw / ih) * H;
+  // Rival paintings face left and the hero's faces right; local space faces the opponent (+x).
+  const flip = look.parts === 'hero' ? 1 : -1;
+
+  const anim = d.anim;
+  const reach = clamp01((pose.gf[0] - 40) / 56);
+  const kick = clamp01(Math.max((pose.ff[0] - 18) / 46, (-pose.ff[1] - 20) / 50));
+  const attacking = ATTACKS.has(anim);
+  const t = d.time;
+  let dx = pose.lean * 0.5;
+  let lift = 0;
+  let tilt = 0;
+  let sx = 1;
+  let sy = 1 + (anim === 'idle' ? Math.sin(t * 4.2) * 0.015 : 0);
+  if (anim === 'walk' || anim === 'back') {
+    const ph = t * 11;
+    lift = Math.abs(Math.sin(ph)) * 5;
+    tilt = Math.sin(ph) * 0.035 + (anim === 'walk' ? 0.04 : -0.04);
+  }
+  if (pose.crouch > 0) {
+    sy *= 1 - 0.26 * pose.crouch;
+    sx *= 1 + 0.1 * pose.crouch;
+  }
+  if (anim === 'jump') {
+    sy *= 1.07;
+    sx *= 0.94;
+  } else if (anim === 'fall') {
+    sy *= 0.97;
+    sx *= 1.03;
+  }
+  if (attacking) {
+    dx += reach * 26 + kick * 12;
+    tilt += reach * 0.14 - kick * 0.16;
+    sx *= 1 + reach * 0.06;
+    if (anim === 'uppercut') {
+      sy *= 1 + (pose.rise ?? 0) * 0.004;
+      tilt += 0.12;
+    }
+  }
+  if (anim === 'block' || anim === 'crouchBlock') {
+    dx -= 6;
+    tilt -= 0.08;
+  }
+  if (anim === 'hit') {
+    dx -= 10;
+    tilt -= 0.16;
+    dx += Math.sin(t * 70) * 3;
+  }
+  if (anim === 'win') {
+    lift += Math.abs(Math.sin(t * 6)) * 12;
+    sy *= 1 + Math.abs(Math.sin(t * 6)) * 0.04;
+  }
+
+  ctx.save();
+  ctx.translate(d.x, d.y);
+  ctx.scale(d.face * size, size);
+
+  // Behind: the Super aura and the Champion glow.
+  if (pose.glow || d.invuln || (look.champion && powered)) {
+    const gold = look.champion && !pose.glow && !d.invuln;
+    const g = ctx.createRadialGradient(0, -85, 14, 0, -85, 125);
+    g.addColorStop(0, gold ? 'rgba(255, 213, 74, 0.45)' : `rgba(255, 240, 140, ${0.6 * (pose.glow ?? 0.6)})`);
+    g.addColorStop(1, 'rgba(255, 140, 220, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-140, -230, 280, 250);
+  }
+
+  ctx.save();
+  ctx.translate(dx, -lift);
+  // Lying down after a power-down: tip over backwards about the feet.
+  const rot = pose.rot + tilt;
+  ctx.rotate(rot);
+  if (pose.spin) {
+    ctx.translate(0, -H / 2);
+    ctx.rotate(pose.spin);
+    ctx.translate(0, H / 2);
+  }
+  ctx.scale(sx * flip, sy);
+  if (!powered) ctx.globalAlpha = 0.85;
+  ctx.drawImage(img, -W / 2, -H, W, H);
+  if (d.flash > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.min(0.75, d.flash / 6);
+    ctx.drawImage(img, -W / 2, -H, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.globalAlpha = 1;
+  ctx.scale(flip, 1);
+  // The pupil's head top sits on the painted head.
+  if (look.parts === 'hero' && look.top) {
+    ctx.save();
+    ctx.translate(-6, -H * 0.8);
+    ctx.scale(1.15, 1.15);
+    top(ctx, look.top, t, shade(look.trim, -0.35));
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // In front: what the move is doing.
+  const glove = look.parts === 'hero' ? '#ffffff' : shade(look.colour, 0.55);
+  if (attacking && reach > 0.1 && anim !== 'fireball') {
+    swoosh(ctx, pose.gf[0] - 6, pose.gf[1], 30, reach, -0.9, 0.9, glove);
+    if (reach > 0.85) burst(ctx, pose.gf[0] + 26, pose.gf[1], 16, (reach - 0.85) * 6);
+  }
+  if (attacking && kick > 0.15) {
+    swoosh(ctx, pose.ff[0] - 4, pose.ff[1] - 30, 38, kick, -0.2, 1.3, glove);
+    if (kick > 0.85) burst(ctx, pose.ff[0] + 24, pose.ff[1] - 26, 15, (kick - 0.85) * 6);
+  }
+  if (anim === 'fireball') burst(ctx, 64, -96, 18, 0.7);
+  if (anim === 'block' || anim === 'crouchBlock') {
+    const cy = anim === 'crouchBlock' ? -55 : -92;
+    ctx.save();
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = '#7be0ff';
+    ctx.fillStyle = 'rgba(123, 224, 255, 0.22)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const ang = Math.PI / 6 + (i * Math.PI) / 3;
+      ctx.lineTo(52 + Math.cos(ang) * 22, cy + Math.sin(ang) * 46);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  // Powered down: dizzy stars circle the head.
+  if (!powered) {
+    const hy = -H * 0.45;
+    const lie = Math.min(1, Math.abs(pose.rot) / 1.5);
+    const cx = -H * 0.75 * lie;
+    const cy = -H * (1 - lie) - 10 + hy * lie * 0.2;
+    ctx.fillStyle = '#ffe14a';
+    ctx.strokeStyle = '#b8860b';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 3; i++) {
+      const a = t * 3 + (i * Math.PI * 2) / 3;
+      const x0 = cx + Math.cos(a) * 26;
+      const y0 = cy + Math.sin(a) * 8;
+      ctx.beginPath();
+      for (let j = 0; j < 10; j++) {
+        const rr = j % 2 ? 3 : 7;
+        const ang = (j / 10) * Math.PI * 2 - Math.PI / 2;
+        ctx.lineTo(x0 + Math.cos(ang) * rr, y0 + Math.sin(ang) * rr);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
