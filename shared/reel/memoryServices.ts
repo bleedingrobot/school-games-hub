@@ -25,6 +25,8 @@ export interface MemoryData {
   facts: Record<string, FactStats[]>;
   /** The `once` of every batch of answers or points, so one sent twice counts once. */
   recorded: string[];
+  /** The one class's Clean Bay meter (the preview has one class). */
+  clean?: { n: number; fullDay: string };
 }
 
 export interface MemoryOptions {
@@ -37,6 +39,9 @@ export interface MemoryOptions {
   /** Everything recorded, for tests. */
   log?: { answers: { player: string; once: string; answers: FactAnswer[] }[]; points: { player: string; points: number; once: string }[] };
 }
+
+/** Bits of trash a class recycles to fill the Clean Bay meter (the same number as the database's reel_add_trash). */
+export const CLEAN_BAY_GOAL = 60;
 
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 export const emptyData = (): MemoryData => ({ players: {}, runs: [], facts: {}, recorded: [] });
@@ -105,5 +110,18 @@ export function memoryServices(options: MemoryOptions = {}): ReelServices & { da
       saved();
     },
     progressChanged: async () => undefined,
+    cleanBay: async () => ({ n: data.clean?.n ?? 0, goal: CLEAN_BAY_GOAL, fullDay: data.clean?.fullDay ?? '' }),
+    async addTrash(_player, n, once) {
+      if (data.recorded.includes(once)) return;
+      data.recorded.push(once);
+      const c = data.clean ?? { n: 0, fullDay: '' };
+      c.n += n;
+      if (c.n >= CLEAN_BAY_GOAL) {
+        c.n = 0;
+        c.fullDay = nzDate(new Date(now()));
+      }
+      data.clean = c;
+      saved();
+    },
   };
 }

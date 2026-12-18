@@ -5,11 +5,11 @@
  * (Tidewater's `1 - exp(-dt k)` smoothing is a number per step, `pow(x, 0.55)` is `sqrt(x)`, `pow(x, 0.35)` is `sqrt(sqrt(x))`).
  *
  * Exports (keep stable): FightStats, FightOpts, FightEvent, FightOutcome, FightState, newFight(bite, stats, opts),
- * stepFight(state, reeling), encodeInputs(reels), decodeInputs(text), replayFight(bite, stats, opts, inputs).
+ * stepFight(state, reeling), encodeInputs(reels), decodeInputs(text), replayFight(bite, stats, opts, inputs), LEGEND_MOVES.
  */
 import { DT, FIGHT, FIRST_TRIP, GENTLE, MAX_FIGHT_STEPS, MAX_INPUT_TEXT } from './config';
 import type { Bite } from './bites';
-import { FISH } from './fish';
+import { FISH, kindOf } from './fish';
 import { makeRng } from './rng';
 
 export interface FightStats {
@@ -28,7 +28,8 @@ export interface FightOpts {
   safe: boolean;
 }
 
-export type FightEvent = 'surge' | 'jump' | 'snap' | 'escape' | 'caught';
+/** 'special': a legend's big move (every third surge is longer and harder: LEGEND_MOVES names it). */
+export type FightEvent = 'surge' | 'jump' | 'snap' | 'escape' | 'caught' | 'special';
 export type FightOutcome = 'caught' | 'snapped' | 'escaped';
 
 export interface FightState {
@@ -62,8 +63,17 @@ export interface FightState {
   jumped: boolean;
   nextSurge: number;
   surgeLeft: number;
+  /** A legend: every third surge is a special move. */
+  legend: boolean;
+  surges: number;
+  special: boolean;
   rng: () => number;
 }
+
+/** What each legend's special move is called (the browser shows it; the fight is the same for all). */
+export const LEGEND_MOVES: Partial<Record<string, string>> = {
+  goldie: 'Golden tail slap!', ghosteel: 'Ghost twist!', moonfish: 'Moon dive!', kingkahawai: 'King leap!', bertha: 'Wreck dash!',
+};
 
 export function newFight(bite: Bite, stats: FightStats, opts: FightOpts): FightState {
   const f = FISH[bite.fish];
@@ -80,7 +90,7 @@ export function newFight(bite: Bite, stats: FightStats, opts: FightOpts): FightS
     power, staminaMax, reelSpeed: stats.reelSpeed, maxDistance: Math.max(FIGHT.startDistance + 45, 60),
     slack: 0, overload: 0, slackLimit: opts.gentle || opts.safe ? GENTLE.slackSeconds : FIGHT.slackSeconds,
     neverSnaps: opts.gentle || opts.safe, neverEscapes: opts.safe, neverSpools: opts.gentle || opts.safe, jumpy: f.fight >= 0.4, jumped: false,
-    nextSurge: 1.2 + rng() * 2, surgeLeft: 0, rng,
+    nextSurge: 1.2 + rng() * 2, surgeLeft: 0, legend: kindOf(bite.fish) === 'legend', surges: 0, special: false, rng,
   };
 }
 
@@ -98,9 +108,15 @@ export function stepFight(s: FightState, reeling: boolean): FightState['state'] 
     s.nextSurge = (2 + s.rng() * 3) * (1 + tired);
     s.jumped = false;
     s.events.push('surge');
+    if (s.legend && ++s.surges % 3 === 0) {
+      s.special = true;
+      s.surgeLeft = 1.8 + s.rng() * 0.6;
+      s.events.push('special');
+    }
   }
   s.surgeLeft -= DT;
-  const surgeTarget = s.surgeLeft > 0 ? 1 : 0;
+  if (s.surgeLeft <= 0) s.special = false;
+  const surgeTarget = s.surgeLeft > 0 ? (s.special ? 1.35 : 1) : 0;
   s.surge += (surgeTarget - s.surge) * FIGHT.smoothSurge;
   if (s.jumpy && !s.jumped && s.surge > 0.8) {
     s.jumped = true;

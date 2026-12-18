@@ -323,6 +323,9 @@ const NEAR_POINT: Record<SpotId, Pt> = {
   rocks: { x: 0.52, y: 0.64 },
   harbour: { x: 0.6, y: 0.7 },
   deep: { x: 0.45, y: 0.6 },
+  river: { x: 0.5, y: 0.66 },
+  wreck: { x: 0.5, y: 0.66 },
+  pools: { x: 0.5, y: 0.66 },
 };
 
 export class FishScene {
@@ -764,6 +767,9 @@ export const BAY_POS: Record<SpotId, { l: [number, number]; p: [number, number] 
   wharf: { l: [82, 52], p: [74, 50] },
   beach: { l: [30, 74], p: [28, 66] },
   rocks: { l: [68, 74], p: [72, 66] },
+  river: { l: [8, 72], p: [14, 74] },
+  wreck: { l: [80, 34], p: [78, 30] },
+  pools: { l: [90, 80], p: [86, 80] },
 };
 
 /** The whole bay on the Dock screen: sky, far island, the sea, and a little picture for each spot under its sign. */

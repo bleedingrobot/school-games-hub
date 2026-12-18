@@ -67,6 +67,9 @@ export const SPOT_LOCK: Record<SpotId, string> = {
   rocks: 'Finish one trip to open',
   harbour: `Buy the ${GEAR.boat.levels[1].label} to open`,
   deep: `Buy the ${GEAR.boat.levels[2].label} to open`,
+  river: `Buy the ${GEAR.boat.levels[1].label} to open`,
+  wreck: `Buy the ${GEAR.boat.levels[2].label} to open`,
+  pools: 'Get 10 kinds in your catch book, find the tide map, or buy reef boots',
 };
 
 export const SPOT_BLURB: Record<SpotId, string> = {
@@ -75,6 +78,9 @@ export const SPOT_BLURB: Record<SpotId, string> = {
   rocks: 'Reef fish hide in the rocks.',
   harbour: 'Row out into the harbour.',
   deep: 'Deep water, giant fish.',
+  river: 'Where the river meets the sea: eels and flounder.',
+  wreck: 'An old shipwreck full of secrets.',
+  pools: 'Lift rocks and scoop up crabs and critters.',
 };
 
 /** How to play, one block per heading. Every number comes from the game's settings. */

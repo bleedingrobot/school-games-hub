@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh reel, then scripts/scratch-test.sh reel supabase/tests/database/reel.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(42);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -114,6 +114,20 @@ select ok(pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regpro
 select ok(pg_get_functiondef('public.pulse_plays(integer)'::regprocedure) like '%reel_trips%'
   and pg_get_functiondef('public.pulse_plays(integer)'::regprocedure) like '%falcon_runs%',
   'Site Pulse counts finished trips and still counts Falcon Flight''s flights');
+
+-- The expansion: new spots, the class's Clean Bay meter (once per trip, fills at 60), the new achievements and trophies.
+reset role;
+select lives_ok($$ insert into public.reel_trips (player, seed, spot, time) values ('00000000-0000-0000-0000-00000000000a', '777777', 'pools', 'day') $$,
+  'a Rock Pools trip can be kept');
+select public.reel_add_trash(m.student_id, 59, 'trip-1') from public.class_members m limit 1;
+select public.reel_add_trash(m.student_id, 59, 'trip-1') from public.class_members m limit 1;
+select is((select (public.reel_clean_bay(m.student_id) ->> 'n')::int from public.class_members m limit 1), 59, 'trash counts once per trip');
+select public.reel_add_trash(m.student_id, 1, 'trip-2') from public.class_members m limit 1;
+select is((select public.reel_clean_bay(m.student_id) ->> 'fullDay' from public.class_members m limit 1),
+  ((now() at time zone 'Pacific/Auckland')::date)::text, 'a full meter turns the boost on for today');
+select is((select count(*)::int from public.achievement_types where game = 'reel'), 23, 'Reel Bay has 23 achievements');
+select is((select count(*)::int from public.trophy_types where game = 'reel'), 6, '... and 6 trophies');
+select is((select (public.reel_counts(t.player) ->> 'reel_species')::int from public.reel_saves t limit 1) >= 0, true, 'the counts still read');
 
 select * from finish();
 rollback;
