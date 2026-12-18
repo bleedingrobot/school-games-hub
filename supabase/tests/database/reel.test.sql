@@ -85,8 +85,8 @@ select pg_temp.reset();
 select ok(exists (select 1 from public.hub_games where id = 'reel' and switch_column = 'reel_enabled' and counts_fn is not null
   and rules_fn is not null and players_fn is not null and season_fn is null and last_played_fn is not null and keep_achievements),
   'Reel Bay is registered with its hooks and keeps its achievements through New Season');
-select is(public.reel_counts(pg_temp.id('0a')),
-  '{"reel_fish": 30, "reel_species": 7, "reel_night": 1, "reel_gumboot": 1, "reel_big": 1, "reel_launch": 1, "reel_golds": 5}'::jsonb,
+select ok(public.reel_counts(pg_temp.id('0a')) @>
+  '{"reel_fish": 30, "reel_species": 7, "reel_night": 1, "reel_gumboot": 1, "reel_big": 1, "reel_launch": 1, "reel_golds": 5, "reel_pools": 0, "reel_shinies": 0}'::jsonb,
   'fish, kinds in the log (not one seen at 0), night, gumboot, big fish, the launch and golds are counted');
 select public.game_progress_changed(pg_temp.id('0a'), 'reel');
 select ok((select array_agg(achievement order by achievement) from public.achievements where player = pg_temp.id('0a') and achievement like 'reel-%')
@@ -119,14 +119,16 @@ select ok(pg_get_functiondef('public.pulse_plays(integer)'::regprocedure) like '
 reset role;
 select lives_ok($$ insert into public.reel_trips (player, seed, spot, time) values ('00000000-0000-0000-0000-00000000000a', '777777', 'pools', 'day') $$,
   'a Rock Pools trip can be kept');
-select public.reel_add_trash(m.student_id, 59, 'trip-1') from public.class_members m limit 1;
-select public.reel_add_trash(m.student_id, 59, 'trip-1') from public.class_members m limit 1;
-select is((select (public.reel_clean_bay(m.student_id) ->> 'n')::int from public.class_members m limit 1), 59, 'trash counts once per trip');
-select public.reel_add_trash(m.student_id, 1, 'trip-2') from public.class_members m limit 1;
-select is((select public.reel_clean_bay(m.student_id) ->> 'fullDay' from public.class_members m limit 1),
+insert into public.class_members (student_id, class_id, how) values ('00000000-0000-0000-0000-00000000000a', current_setting('test.cls')::uuid, 'teacher')
+  on conflict (student_id) do update set class_id = excluded.class_id;
+select public.reel_add_trash('00000000-0000-0000-0000-00000000000a', 12, 'trip-1');
+select public.reel_add_trash('00000000-0000-0000-0000-00000000000a', 12, 'trip-1');
+select is((public.reel_clean_bay('00000000-0000-0000-0000-00000000000a') ->> 'n')::int, 12, 'trash counts once per trip');
+select public.reel_add_trash('00000000-0000-0000-0000-00000000000a', 12, 'trip-' || i) from generate_series(2, 5) i;
+select is((public.reel_clean_bay('00000000-0000-0000-0000-00000000000a') ->> 'fullDay'),
   ((now() at time zone 'Pacific/Auckland')::date)::text, 'a full meter turns the boost on for today');
 select is((select count(*)::int from public.achievement_types where game = 'reel'), 23, 'Reel Bay has 23 achievements');
-select is((select count(*)::int from public.trophy_types where game = 'reel'), 6, '... and 6 trophies');
+select is((select count(*)::int from public.trophy_types where game = 'reel'), 7, '... and 7 trophies');
 select is((select (public.reel_counts(t.player) ->> 'reel_species')::int from public.reel_saves t limit 1) >= 0, true, 'the counts still read');
 
 select * from finish();

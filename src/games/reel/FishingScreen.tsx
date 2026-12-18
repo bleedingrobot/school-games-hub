@@ -11,10 +11,12 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { botReel } from '../../../shared/reel/bot';
-import { DT, FIRST_TRIP, STEPS_PER_SECOND } from '../../../shared/reel/config';
+import { DT, FIRST_TRIP, STEPS_PER_SECOND, isPoolSpot } from '../../../shared/reel/config';
+import { type Variant } from '../../../shared/reel/extras';
+import { noFight } from '../../../shared/reel/server';
 import type { FishId } from '../../../shared/reel/fish';
 import { FISH, fishCoins, fishLengthCm, sizeMedal, type Medal } from '../../../shared/reel/fish';
-import { encodeInputs, newFight, stepFight, type FightState } from '../../../shared/reel/fight';
+import { LEGEND_MOVES, encodeInputs, newFight, stepFight, type FightState } from '../../../shared/reel/fight';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { FirstTimeTip } from '../../kit';
@@ -25,6 +27,8 @@ import { Fx } from './effects';
 import { FishPic } from './FishPic';
 import { GusFace, GusSays } from './Gus';
 import { FishScene, initialView, type FishView } from './renderer';
+import { PoolTrip } from './PoolTrip';
+import { variantBadge } from './ResultsScreen';
 import { playSlice, preloadSounds, setLoop, stopLoops } from './sounds';
 import { GUS, SHORT, spotName } from './words';
 
@@ -88,6 +92,7 @@ interface CatchCard {
   isNew: boolean;
   isRecord: boolean;
   medal: Medal;
+  v?: Variant;
 }
 
 interface Hud {
@@ -102,7 +107,7 @@ interface Hud {
 const touchDevice = (): boolean => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 const reducedMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function FishingScreen({ backend, start, log, guide = false, talk = () => undefined, onGuideDone, seen, markSeen, onFinished, onLeave, autopilot = false }: {
+function LineTrip({ backend, start, log, guide = false, talk = () => undefined, onGuideDone, seen, markSeen, onFinished, onLeave, autopilot = false }: {
   backend: ReelBackend;
   start: StartReply;
   /** The fish log before this trip (to say which catches are new and which are records). */
@@ -266,6 +271,7 @@ export function FishingScreen({ backend, start, log, guide = false, talk = () =>
     const g = G.current as Game;
     const reduced = reducedMotion();
     const scene = new FishScene(start.spot, start.time);
+    scene.weather = start.weather ?? 'sun';
     const fx = new Fx(reduced);
     preload([spotArt(start.spot), 'gus']);
     preloadSounds();
@@ -285,6 +291,7 @@ export function FishingScreen({ backend, start, log, guide = false, talk = () =>
     const snd = (name: Parameters<typeof playSlice>[0], vol = 0.8, rate = 1) => {
       if (soundRef.current) playSlice(name, { vol, rate });
     };
+    let serpentSeen = false;
     const bite = () => start.bites[g.slot];
     const setPhase = (p: Phase) => {
       g.phase = p;
@@ -338,6 +345,12 @@ export function FishingScreen({ backend, start, log, guide = false, talk = () =>
         say(GUS.wait, 0);
       }
       if (start.time === 'night') showTip('night', GUS.night);
+      if (start.serpent && !serpentSeen && g.slot === Math.min(1, casts - 1)) {
+        serpentSeen = true;
+        scene.showSerpent = true;
+        showBanner('Look! The friendly sea serpent!', 'plain', undefined, 2800);
+        setAnnounce('Look! The friendly sea serpent!');
+      }
     };
     const bites = () => {
       const f = floatXY();
@@ -363,13 +376,31 @@ export function FishingScreen({ backend, start, log, guide = false, talk = () =>
     };
     const hook = () => {
       const b = bite();
+      if (noFight(b.fish)) {
+        // Marina the mermaid: a right answer is the catch. No fight.
+        g.fights[g.slot] = '';
+        g.outcomes[g.slot] = 'caught';
+        g.bin.push({ fish: b.fish, grams: b.grams });
+        g.view.fish = { id: b.fish, grams: b.grams, v: b.v };
+        const f = floatXY();
+        fx.splash(f.x, f.y, 1.2);
+        snd('big-splash', 0.7);
+        g.view.dist = 0.6;
+        g.view.lift = 0;
+        setHud((h) => ({ ...h, casts: [...g.outcomes], caught: g.bin.length, coins: g.bin.reduce((n, x) => n + fishCoins(x.fish, x.grams), 0) }));
+        setPhase('landed');
+        prompt('');
+        showBanner('Marina the mermaid swims up and gives you a pearl!', 'good', undefined, 3200);
+        setAnnounce('Marina the mermaid swims up and gives you a pearl!');
+        return;
+      }
       g.fight = newFight(b, start.stats, { gentle: start.gentle, safe: start.firstTrip });
       g.reels = [];
       g.started = false;
       g.acc = 0;
       g.slackT = 0;
       g.hold = g.key = g.btn = false;
-      g.view.fish = { id: b.fish, grams: b.grams };
+      g.view.fish = { id: b.fish, grams: b.grams, v: b.v };
       g.view.dist = g.fight.distance;
       g.view.tension = g.fight.tension;
       g.view.stamina = 1;
@@ -465,7 +496,7 @@ export function FishingScreen({ backend, start, log, guide = false, talk = () =>
       g.seen.add(b.fish);
       g.best[b.fish] = Math.max(g.best[b.fish] ?? 0, b.grams);
       g.paused = 'card';
-      setCard({ fish: b.fish, grams: b.grams, coins: fishCoins(b.fish, b.grams), isNew, isRecord, medal: sizeMedal(b.fish, b.grams) });
+      setCard({ fish: b.fish, grams: b.grams, coins: fishCoins(b.fish, b.grams), isNew, isRecord, medal: sizeMedal(b.fish, b.grams), v: b.v });
       talkRef.current(GUS.caught);
       if (guidingRef.current && g.guideStep !== 'done') {
         g.guideStep = casts > 1 ? 'cast' : 'done';
@@ -634,6 +665,9 @@ export function FishingScreen({ backend, start, log, guide = false, talk = () =>
                 if (guidingRef.current) say(GUS.surge, 4500);
                 else showTip('surge', GUS.surge);
               }
+            } else if (ev === 'special') {
+              const move = LEGEND_MOVES[bite().fish];
+              if (move) showBanner(move, 'good', undefined, 1500);
             } else if (ev === 'jump') {
               v.jump = 0.001;
               fx.splash(p.x, p.y, 1.1);
@@ -779,6 +813,7 @@ export function FishingScreen({ backend, start, log, guide = false, talk = () =>
         <div className="rb-cardwrap" role="dialog" aria-modal="true" aria-labelledby="rb-card-h" data-rbui>
           <div className="rb-card">
             <p className="rb-card__tag">{card.isNew ? <span className="rb-pill rb-pill--new">{SHORT.newFish}</span> : card.isRecord ? <span className="rb-pill rb-pill--record">{SHORT.newRecord}</span> : <span className="rb-pill">{SHORT.caught}</span>}</p>
+            {card.v && <p className="rb-card__tag"><span className="rb-pill rb-pill--new">{variantBadge(card.v)}</span></p>}
             <FishPic id={card.fish} width={220} height={130} label={FISH[card.fish].name} />
             <h2 id="rb-card-h" className="rb-card__name" tabIndex={-1}>{FISH[card.fish].name}</h2>
             {FISH[card.fish].reo && <p className="rb-card__reo">{FISH[card.fish].reo}</p>}
@@ -844,4 +879,12 @@ export function FishingScreen({ backend, start, log, guide = false, talk = () =>
       )}
     </div>
   );
+}
+
+type TripProps = Parameters<typeof LineTrip>[0];
+
+/** A trip: the Rock Pools are lifted rock by rock (PoolTrip.tsx); every other spot is the canvas and the fight. */
+export function FishingScreen(props: TripProps) {
+  if (isPoolSpot(props.start.spot)) return <PoolTrip backend={props.backend} start={props.start} talk={props.talk} onFinished={props.onFinished} onLeave={props.onLeave} />;
+  return <LineTrip {...props} />;
 }

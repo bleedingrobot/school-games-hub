@@ -6,6 +6,7 @@
  */
 import { askGameFunction } from '../../lib/gameFunction';
 import type { Progress } from '../../../shared/reel/collection';
+import type { FishId } from '../../../shared/reel/fish';
 import type { AnswerReply, FinishReply, GuideReply, LoadReply, Reply, ShopReply, StartReply } from '../../../shared/reel/server';
 
 export type { AnswerReply, FinishReply, GuideReply, LoadReply, ShopReply, StartReply };
@@ -15,8 +16,9 @@ export type PublicProgress = Omit<Progress, 'ask'>;
 
 export interface ReelBackend {
   load(): Promise<LoadReply>;
-  /** A fresh trip at a spot ('wharf' …) and time ('morning' …): its seed, the bites to play and one question per cast. */
-  start(spot: string, time: string): Promise<StartReply>;
+  /** A fresh trip at a spot ('wharf' …) and time ('morning' …) with a bait you own ('plain' default): its seed, the bites to
+   * play and one question per cast. */
+  start(spot: string, time: string, bait?: string): Promise<StartReply>;
   /** Marks a bite's answer once (slot = the cast's number); asking again gives the first mark. */
   answer(seed: string, slot: number, value: number, ms: number): Promise<AnswerReply>;
   /** `fights` is encodeInputs() of each cast's fight ('' for a cast with no fight). Null: the server couldn't check the trip (it isn't saved). */
@@ -27,6 +29,21 @@ export interface ReelBackend {
   shopAnswer(value: number, ms: number): Promise<ShopReply>;
   /** The guided first go is done (or skipped): it isn't offered again on any device. */
   guideDone(): Promise<PublicProgress>;
+  /** A crab race: a question first (maths on; answer it with shopAnswer, whose reply has `race`), or the race straight away. */
+  raceAsk(crab: string): Promise<ShopReply>;
+  /** Pull up the crab pot (set on an earlier day): its crabs go in the catch book. */
+  pullPot(): Promise<PotReply>;
+  /** The home aquarium: up to 6 kinds from the catch book and the decorations owned. */
+  setTank(fish: string[], deco: string[]): Promise<PublicProgress>;
+  /** The boat look in use ('' plain). */
+  setLook(look: string): Promise<PublicProgress>;
+}
+
+export interface PotReply {
+  progress: PublicProgress;
+  catches: { fish: FishId; grams: number }[];
+  newSpecies: FishId[];
+  coins: number;
 }
 
 /** A refusal or failure, with words a child (or their teacher) can be shown. */
@@ -49,7 +66,7 @@ export function fromServer(send: Send): ReelBackend {
   }
   return {
     load: async () => (await ask({ type: 'load' })) as unknown as LoadReply,
-    start: async (spot, time) => (await ask({ type: 'start', spot, time })) as unknown as StartReply,
+    start: async (spot, time, bait) => (await ask({ type: 'start', spot, time, ...(bait && bait !== 'plain' ? { bait } : {}) })) as unknown as StartReply,
     answer: async (seed, slot, value, ms) => (await ask({ type: 'answer', seed, slot, value, ms })) as unknown as AnswerReply,
     finish: async (seed, fights) => {
       try {
@@ -63,6 +80,10 @@ export function fromServer(send: Send): ReelBackend {
     shopAsk: async (item) => (await ask({ type: 'shop', ask: item })) as unknown as ShopReply,
     shopAnswer: async (value, ms) => (await ask({ type: 'shop', answer: value, ms })) as unknown as ShopReply,
     guideDone: async () => (await ask({ type: 'guide' })).progress as PublicProgress,
+    raceAsk: async (crab) => (await ask({ type: 'shop', race: crab })) as unknown as ShopReply,
+    pullPot: async () => (await ask({ type: 'pot' })) as unknown as PotReply,
+    setTank: async (fish, deco) => (await ask({ type: 'tank', fish, deco })).progress as PublicProgress,
+    setLook: async (look) => (await ask({ type: 'look', look })).progress as PublicProgress,
   };
 }
 
@@ -72,7 +93,7 @@ export const liveReel: ReelBackend = fromServer((body) =>
 );
 
 export const loadReel = (): Promise<LoadReply> => liveReel.load();
-export const startTrip = (spot: string, time: string): Promise<StartReply> => liveReel.start(spot, time);
+export const startTrip = (spot: string, time: string, bait?: string): Promise<StartReply> => liveReel.start(spot, time, bait);
 export const answerBite = (seed: string, slot: number, value: number, ms: number): Promise<AnswerReply> => liveReel.answer(seed, slot, value, ms);
 export const finishTrip = (seed: string, fights: string[]): Promise<FinishReply | null> => liveReel.finish(seed, fights);
 export const shopAsk = (item: string): Promise<ShopReply> => liveReel.shopAsk(item);

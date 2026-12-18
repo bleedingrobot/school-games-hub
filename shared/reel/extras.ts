@@ -261,7 +261,7 @@ export interface MoanaAsk {
   needs?: SpotId | 'night';
 }
 export const MOANA_REWARD = { coins: 50, pearls: 1 };
-const MOANA_ASKS: MoanaAsk[] = [
+export const MOANA_ASKS: MoanaAsk[] = [
   { id: 'fish5', text: 'Catch 5 fish for my fish and chips shop.', n: 5, kind: 'fish' },
   { id: 'snapper', text: 'I need a snapper for my nephew’s birthday.', n: 1, fish: 'snapper' },
   { id: 'kahawai', text: 'Bring me 2 kahawai for the smoker.', n: 2, fish: 'kahawai' },
