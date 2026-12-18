@@ -285,3 +285,12 @@ In the game's own migration, 20261218184704_klepto.sql (tested in supabase/tests
 |---|---|---|---|---|
 | KleptoKitty | **Heist Day** | days | Finish **1 heist** (any result), 5 of 7 days | `klepto_visits` closed with a finish time |
 | KleptoKitty | **Heist Week** | total | Finish **5 heists** this week | same |
+
+## Paper Boat (19 Dec 2026 NZ)
+
+In the game's own migration, 20261219063814_boat.sql (tested in supabase/tests/database/boat.test.sql). A voyage is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Paper Boat | **Sail Day** | days | Finish **1 voyage** (any result), 5 of 7 days | `boat_visits` closed with a finish time |
+| Paper Boat | **Sail Week** | total | Finish **5 voyages** this week | same |
