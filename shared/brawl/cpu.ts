@@ -54,6 +54,9 @@ function decide(s: FightState, st: CpuStyle): number {
   // The Super, when the bar is full and the pupil is close enough to rush.
   if (rival.usesSuper && me.supers < rival.superPerFight && me.meter >= METER_MAX && adx < 380 && foe.state !== 'ko') return BTN.SUPER;
 
+  // The pupil is down or getting up: give them room (no hitting a robot on the floor).
+  if (foe.state === 'down' || foe.state === 'getup') return adx < 170 ? away : 0;
+
   // A Spark Ball coming: block it.
   const ball = s.projectiles.find((p) => p.owner === 0 && (p.vx > 0 ? p.x < me.x : p.x > me.x) && Math.abs(p.x - me.x) < 240);
   if (ball && rand(s) < st.block) return BTN.BLOCK;
@@ -73,13 +76,16 @@ function decide(s: FightState, st: CpuStyle): number {
     if (st.fireball > 0 && rand(s) < st.fireball) return BTN.SPECIAL;
     return toward | (rand(s) < st.jump ? BTN.UP : 0);
   }
+  // Spacing (footsies): hover just outside reach, then step in to attack.
   if (adx > 110) {
     if (st.fireball > 0 && rand(s) < st.fireball * 0.3) return BTN.SPECIAL;
-    if (rand(s) < st.jump) return BTN.UP | toward;
-    return rand(s) < st.approach ? toward : away;
+    if (rand(s) < st.jump * 0.6) return BTN.UP | toward;
+    if (adx > 175) return rand(s) < 0.15 ? 0 : toward;
+    if (ai.attackT > 0) return rand(s) < 0.5 ? 0 : away;
+    return rand(s) < st.approach ? toward : rand(s) < 0.5 ? 0 : away;
   }
-  // Close.
-  if (ai.attackT > 0) return rand(s) < st.block * 0.5 ? BTN.BLOCK : 0;
+  // Close. Just attacked: mostly step back out, sometimes guard.
+  if (ai.attackT > 0) return rand(s) < st.block * 0.4 ? BTN.BLOCK : rand(s) < 0.6 ? away : 0;
   ai.attackT = st.gap + Math.floor(rand(s) * st.gapRand);
   const total = st.mix[0] + st.mix[1] + st.mix[2] + st.mix[3] + st.mix[4] + st.mix[5];
   let r = rand(s) * total;
