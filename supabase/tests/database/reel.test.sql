@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh reel, then scripts/scratch-test.sh reel supabase/tests/database/reel.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(43);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -117,8 +117,11 @@ select ok(pg_get_functiondef('public.pulse_plays(integer)'::regprocedure) like '
 
 -- The expansion: new spots, the class's Clean Bay meter (once per trip, fills at 60), the new achievements and trophies.
 reset role;
-select lives_ok($$ insert into public.reel_trips (player, seed, spot, time) values ('00000000-0000-0000-0000-00000000000a', '777777', 'pools', 'day') $$,
-  'a Rock Pools trip can be kept');
+select ok(public.reel_start(pg_temp.id('0a'), '777777', 'pools', 'evening', false, true, false, '{}', '[]', '[]'),
+  'a Rock Pools trip starts (reel_start takes every new spot)');
+select ok(public.reel_start(pg_temp.id('0a'), '777778', 'river', 'day', false, true, false, '{}', '[]', '[]')
+  and public.reel_start(pg_temp.id('0a'), '777779', 'wreck', 'day', false, true, false, '{}', '[]', '[]'),
+  'River Mouth and Shipwreck trips start too');
 insert into public.class_members (student_id, class_id, how) values ('00000000-0000-0000-0000-00000000000a', current_setting('test.cls')::uuid, 'teacher')
   on conflict (student_id) do update set class_id = excluded.class_id;
 select public.reel_add_trash('00000000-0000-0000-0000-00000000000a', 12, 'trip-1');
