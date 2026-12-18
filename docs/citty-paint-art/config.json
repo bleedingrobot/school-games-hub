@@ -85,7 +85,7 @@
     },
     {
       "name": "tile-water",
-      "prompt": "Seamless tile: dark blue-green night water with soft gentle ripples and a few moonlight glints. Even all over, the same pattern repeating.",
+      "prompt": "Seamless tile: dark blue-green night water seen from straight above, soft gentle ripples with small pale highlights spread evenly everywhere, no moon, no sky, no reflection streak. Even all over, the same pattern repeating.",
       "size": [
         1024,
         1024
