@@ -2,7 +2,7 @@
 
 James, 18 Dec 2026 NZ: "Could we use Ball Fall, Marble Loco to improve Marble Rush?" Then picked **all 5 stages** on a card.
 
-**Status:** L.1 LIVE (PR #1437), L.2 LIVE (PR #1438), L.3-L.5 + achievements and trophy in the PR after those. Paintings (two course backdrops, Machine Master trophy) from `docs/marble-machines-art/config.json`, painted on the gaming PC.
+**Status:** L.1 LIVE (PR #1437), L.2 LIVE (PR #1438), L.3-L.5 + achievements and trophy in the PR after those. Paintings (two course backdrops, Machine Master trophy) painted on the gaming PC 18 Dec 2026 and wired in (`look.ts`, `courseArt.ts`, `TROPHY_ART`).
 
 ## Sources
 | | Licence | Used |
