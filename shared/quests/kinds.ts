@@ -101,6 +101,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('cinderwatch-total', 'Beacon Week', 'cinderwatch', 'Cinderwatch', 'easy', 'total', 6, 'Finish 6 battles (win or lose)', 'battle', 'battles', '🏰'),
   k('cozy-daily', 'Island Day', 'cozy', 'Cozy Island', 'easy', 'days', 1, 'Finish 1 island visit (any result)', 'visit', 'visits', '🏝️'),
   k('cozy-total', 'Island Week', 'cozy', 'Cozy Island', 'easy', 'total', 5, 'Finish 5 island visits (any result)', 'visit', 'visits', '🎣'),
+  k('snack-daily', 'Snack Day', 'snack', 'Snack Hole', 'easy', 'days', 1, 'Finish 1 snack stack (any result)', 'snack stack', 'snack stacks', '🕳️'),
+  k('snack-total', 'Snack Week', 'snack', 'Snack Hole', 'easy', 'total', 5, 'Finish 5 snack stacks (any result)', 'snack stack', 'snack stacks', '🍩'),
   k('reel-daily', 'Daily Catch', 'reel', 'Reel Bay', 'easy', 'days', 1, 'Finish 1 fishing trip', 'trip', 'trips', '🎣'),
   k('reel-total', 'Big Haul', 'reel', 'Reel Bay', 'easy', 'total', 8, 'Finish 8 fishing trips', 'trip', 'trips', '🐟'),
   k('hollow-daily', 'Daily Harvest', 'hollow', 'Harvest Hollow', 'easy', 'days', 10, 'Get 10 right answers', 'right answer', 'right answers', '🌾'),
