@@ -23,6 +23,6 @@ file exists (`src/games/brawl/art.ts` lists the expected names). Nothing to wait
 - **Voice:** Bella clips from `src/games/brawl/voiceLines.ts` with `python3 -I scripts/voice-clips.py brawl`, then switch
   `voiceLines.test.ts` to `voiceLinesSuite`.
 
-## Painted robot parts (18 Dec 2026)
+## Painted fighters (18 Dec 2026)
 
-James asked for the fighters to be painted. Each robot (hero + rivals 1-12) has a painted head, body, glove and boot ([brawl-parts-art/config.json](brawl-parts-art/config.json), 52 pictures), drawn by `drawRobot` in src/games/brawl/sprites.ts on the same skeleton as the drawn stand-in, so every move and pose still works. The hero's parts are painted white and tinted to the pupil's paint colour in the game; Champion rivals get a gold glow. The drawn stand-in shows until all four parts load.
+James found stitched painted parts (head, body, glove, boot) strange, so they were removed. Each fighter is now its one whole painting (hero/robot, rivals/<n>), moved as a whole by `drawWhole` in src/games/brawl/sprites.ts: lunge and lean for punches, lean back for kicks, squash to duck, stretch to jump, a shield to block, a wobble when hit, a tip-over with dizzy stars for a power-down, plus swooshes and hit bursts. The hero painting's orange is recoloured to the pupil's paint. The drawn robot shows until the painting loads.
