@@ -6,7 +6,11 @@
 import { drawText, measure } from '../engine/font.js';
 import { audio } from '../engine/audio.js';
 
-export const HUB = !!(typeof window !== 'undefined' && window.HEARTHLIGHT && window.HEARTHLIGHT.hub);
+const MODE = typeof window !== 'undefined' && window.HEARTHLIGHT ? window.HEARTHLIGHT.hub : false;
+/** Class Live (the party on the big screen, crews on iPads). */
+export const HUB = MODE === true;
+/** The pupils' single-player page: the solo story, with maths at its shop, chests, town projects and mornings. */
+export const HUB_SOLO = MODE === 'solo';
 
 const WORDS = {
   heal: '♥ healed', revive: '♥ back up!', shield: 'shield up!', power: '★ power up', light: '★ lantern blast', dust: '+5 stardust', point: '+1 point',
@@ -81,4 +85,54 @@ export function hubLink(game) {
     }) : [];
     window.parent.postMessage({ hl: 'state', mode: game.mode, phase: party ? party.phase : null, act: party ? party.actKind || null : null, crews }, location.origin);
   }, 1000);
+}
+
+// ---- the single-player page (HUB_SOLO): a maths moment asks the page round the frame, which shows the
+// hub's question pop-up and marks it on the school's server. The game waits, paused, for the answer:
+// true (right), false (wrong: the page has shown the right answer) or null (no page, or it couldn't ask:
+// the game carries on as the original would).
+let soloGame = null, askN = 0;
+const waiting = new Map();
+export function hubAsk(kind) {
+  if (!HUB_SOLO || window.parent === window || !soloGame) return Promise.resolve(null);
+  const id = 'ask-' + (++askN) + '-' + Date.now();
+  const g = soloGame;
+  g.paused = true;
+  return new Promise((resolve) => {
+    waiting.set(id, resolve);
+    window.parent.postMessage({ hl: 'ask', id, kind }, location.origin);
+  }).then((right) => {
+    if (!waiting.size) {
+      g.paused = false;
+      // (keys and taps held while the pop-up was up are let go)
+      const I = g.input;
+      if (I) { I.keys.clear(); I.touchHeld.clear(); I.stick = null; I.mouse.down = false; I.mouse.pressed = false; }
+      audio.sfx(right ? 'confirm' : 'select', { volume: 0.5 });
+    }
+    return right;
+  });
+}
+// morning maths: three questions as the day starts, coins for each right one
+export async function hubMorning(world) {
+  if (!HUB_SOLO) return;
+  for (let i = 0; i < 3; i++) {
+    const right = await hubAsk('morning');
+    if (right === null) return;
+    if (right) { world.addCoins(15); world.fx && world.player && world.fx.emit('sparkle', world.player.pos.x, 1.2, world.player.pos.z, 12, { color: '#ffd66b' }); }
+  }
+}
+export function hubSoloLink(game) {
+  if (!HUB_SOLO || window.parent === window) return;
+  soloGame = game;
+  window.addEventListener('message', (e) => {
+    if (e.source !== window.parent || e.origin !== location.origin) return;
+    const m = e.data;
+    if (!m || m.hl !== 'asked' || typeof m.id !== 'string') return;
+    const done = waiting.get(m.id);
+    if (!done) return;
+    waiting.delete(m.id);
+    done(m.right === true ? true : m.right === false ? false : null);
+  });
+  // (the page saves what the game saved: it's told when, so it needn't wait for its clock)
+  window.parent.postMessage({ hl: 'ready' }, location.origin);
 }

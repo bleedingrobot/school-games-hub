@@ -1,5 +1,5 @@
 import { Game } from './game.js';
-import { hubLink } from './hub/hub.js';
+import { hubLink, hubSoloLink } from './hub/hub.js';
 
 const boot = document.getElementById('boot');
 
@@ -12,6 +12,7 @@ try {
   const game = new Game();
   window.game = game;
   hubLink(game);
+  hubSoloLink(game);
   game.start().then(() => boot && boot.remove(), fail);
 } catch (err) {
   fail(err);

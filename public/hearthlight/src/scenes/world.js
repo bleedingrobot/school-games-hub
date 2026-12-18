@@ -38,6 +38,7 @@ import { chimneySmoke } from '../models/buildings.js';
 import { windFor } from '../render/wind.js';
 import { PerchBirds } from '../systems/perches.js';
 import { WeatherDecor } from '../systems/weather.js';
+import { hubMorning } from '../hub/hub.js';
 
 const MINUTES_PER_SEC = 1.6; // game minutes per real second (≈12.5 real minutes per day)
 
@@ -535,6 +536,7 @@ export class World {
     this.updateMusic(true);
     this.busy--;
     await this.story.onWake();
+    await hubMorning(this);   // (School Games Hub: morning maths, coins for each right answer)
   }
 
   async passOut() {

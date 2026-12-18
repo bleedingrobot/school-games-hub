@@ -1,6 +1,6 @@
 # Hearthlight solo (id `hearthlight`)
 
-**Status (18 Dec 2026 NZ):** planned, being built. Class Live Hearthlight (activity `hearth`, docs/HEARTH-PLAN.md) is live; this is the single-player game on the pupils' home page. James asked "How challenging to do a single player hearthlight as well?" then "Yeah" (18 Dec 2026).
+**Status (18 Dec 2026 NZ):** built (stages 1-2), checked in the preview on iPad, phone and laptop sizes; going live. Class Live Hearthlight (activity `hearth`, docs/HEARTH-PLAN.md) is live; this is the single-player game on the pupils' home page. James asked "How challenging to do a single player hearthlight as well?" then "Yeah" (18 Dec 2026).
 
 ## What it is
 

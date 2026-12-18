@@ -49,6 +49,7 @@ import { Stage } from '../saga/stage.js';
 import { Saga } from '../saga/saga.js';
 import { shownLevel, xpBar } from '../saga/levels.js';
 import { drawXpBar, liftMark, liftInk, levelWords, XP_PAPER } from '../ui/levelbar.js';
+import { HUB_SOLO, hubAsk } from '../hub/hub.js';
 
 // ------------------------------------------------------------------ the hero's controls
 // Party Mode's systems read a player's input as A / B / X / Y (+ 'interact',
@@ -848,13 +849,18 @@ export class Wild {
 
   // what's inside a chest out here: gear, stardust, coins, a snack
   onChestOpen(c, p) {
-    const C = this.combat;
+    // (School Games Hub: open it with maths — right, and the chest gives half as much again)
+    if (HUB_SOLO) { hubAsk('chest').then((right) => this.chestLoot(c, p, right === true)); return; }
+    this.chestLoot(c, p, false);
+  }
+  chestLoot(c, p, bonus) {
+    const C = this.combat, more = bonus ? 1.5 : 1;
     if (C) {
-      for (let i = 0; i < (c.golden ? 40 : 14); i++) C.drop('dust', c.x, c.z);
+      for (let i = 0; i < Math.round((c.golden ? 40 : 14) * more); i++) C.drop('dust', c.x, c.z);
       C.drop(Math.random() < 0.6 ? 'tart' : 'coffee', c.x, c.z);
     }
     // (coins show up in their own toast)
-    this.world.addCoins(c.golden ? 120 + Math.floor(Math.random() * 60) : c.rich ? 60 + Math.floor(Math.random() * 40) : 20 + Math.floor(Math.random() * 25));
+    this.world.addCoins(Math.round(more * (c.golden ? 120 + Math.floor(Math.random() * 60) : c.rich ? 60 + Math.floor(Math.random() * 40) : 20 + Math.floor(Math.random() * 25))));
     if (this.progress) this.progress.chestLoot(c, p);
   }
 

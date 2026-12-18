@@ -13,6 +13,7 @@ import { ctl, device } from '../ui/ui.js';
 import { PROJECTS } from '../systems/projects.js';
 import { HOME_LEVELS } from '../world/interiors.js';
 import { t, num } from '../i18n.js';
+import { HUB_SOLO, hubAsk } from '../hub/hub.js';
 
 const bld = (id) => BUILDINGS.find((b) => b.id === id);
 const doorOf = (id) => { const b = bld(id); return { map: 'overworld', x: b.door + 0.5, z: b.y + b.h + 0.5 }; };
@@ -342,7 +343,8 @@ export class Story {
     w.fx.emit('sparkle', f.x, 1.0, f.z, 24, { color: '#ffd66b' });
     await w.say(null, 'The clasp gives way with a satisfying clunk! Inside: a heap of old coins, sea glass… and a tiny ship in a bottle.');
     w.takeItem('map', 1);
-    w.addCoins(600);
+    // (School Games Hub: count the treasure — right, and there's half as much again)
+    w.addCoins(HUB_SOLO && (await hubAsk('chest')) === true ? 900 : 600);
     w.giveItem('seaglass', 3);
     w.giveItem('f_shipbottle', 1);
     if (this.active('marlo_bottles') && this.stepOf('marlo_bottles') === 2) this.advance('marlo_bottles');
@@ -996,6 +998,8 @@ export class Story {
     const ok = await w.ask(null, pr.desc, ['Fund it ({cost}¢)', 'Not yet'], 1, { cost: num(pr.cost) });
     if (ok !== 0) return;
     if (s.coins < pr.cost) { await w.say(null, 'You’ll need {cost}¢ for that one. Every coin shipped from your crate helps!', undefined, { cost: num(pr.cost) }); return; }
+    // (School Games Hub: count out the donation with maths)
+    if (HUB_SOLO && (await hubAsk('project')) === false) { await w.say(null, 'Hmm, the count came out wrong. Come back to the board and try again!'); return; }
     w.addCoins(-pr.cost);
     s.flags.projectPending = pr.id;
     audio.jingle('purchase');

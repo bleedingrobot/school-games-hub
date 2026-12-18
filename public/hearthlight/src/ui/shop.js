@@ -7,6 +7,7 @@ import { ITEMS } from '../data/items.js';
 import { countItem, addItem, removeItem } from '../state.js';
 import { audio } from '../engine/audio.js';
 import { t, num } from '../i18n.js';
+import { HUB_SOLO, hubAsk } from '../hub/hub.js';
 
 export const SHOPS = {
   store: {
@@ -139,14 +140,24 @@ export class Shop {
     void s;
   }
 
-  transact(items) {
+  transact(items, paid = false) {
     const w = this.world, s = w.state;
     const id = items[this.sel];
-    if (!id) return;
+    if (!id || this.asking) return;
     const d = ITEMS[id];
     if (this.tab === 0) {
       if (this.owned(id)) { this.say(t('You already have that!')); audio.sfx('error'); return; }
       if (s.coins < d.price) { this.say(t('Not enough coins…')); audio.sfx('error'); return; }
+      // (School Games Hub: pay with maths — a right answer and the buy goes through)
+      if (HUB_SOLO && !paid) {
+        this.asking = true;
+        hubAsk('shop').then((right) => {
+          this.asking = false;
+          if (right === false) { this.say(t('Not quite! Try again.')); audio.sfx('error'); return; }
+          if (items[this.sel] === id) this.transact(items, true);
+        });
+        return;
+      }
       if (d.cat === 'upgrade') {
         if (id === 'u_rod') s.flags.rodUpgrade = true;
         if (id === 'u_can') s.flags.canUpgrade = true;
