@@ -525,9 +525,10 @@ export function RunScreen({
         // Slow device? After a couple of seconds, draw lighter, and check again once more later (Best can drop to Simple). The physics doesn't change.
         frames++;
         if (quality !== 'simple' && qualityChecks < 2 && frames > 30) {
-          if (dt > 0.026) slowFrames++;
+          // The picture first lowers its own resolution (view.atMinRenderScale); only if it is already as low as it goes and still slow do we drop a level.
+          if (dt > 0.026 && view.atMinRenderScale()) slowFrames++;
           if (frames === 150) {
-            if (slowFrames > 60) {
+            if (slowFrames > 30) {
               quality = lowerQuality(quality);
               view.setQuality(quality);
             }
