@@ -4,9 +4,10 @@
  */
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { createRiver } from './river';
-import type { Look } from './stash';
+import type { Level } from './levels';
+import type { Flag, Look, Wake } from './stash';
 
-export type RiverState = 'title' | 'play' | 'sink' | 'down' | 'lock' | 'over';
+export type RiverState = 'title' | 'play' | 'sink' | 'down' | 'lock' | 'home' | 'over';
 
 export interface RiverHud {
   state: RiverState;
@@ -14,6 +15,8 @@ export interface RiverHud {
   lanterns: number;
   /** Hits taken: three sinks the boat. */
   soak: number;
+  /** How far along the voyage, 0 to 100 (-1 in a Storm run). */
+  far: number;
 }
 
 export interface SailEnd {
@@ -22,8 +25,17 @@ export interface SailEnd {
   seconds: number;
 }
 
+/** Into a voyage's harbour. */
+export interface HomeEnd extends SailEnd {
+  /** Lanterns caught on the water (not from lock gates) and how many there were. */
+  caught: number;
+  spawned: number;
+  bumps: number;
+}
+
 export interface RiverControl {
-  start(): void;
+  /** A voyage, or the endless Storm run with none. */
+  start(level?: Level | null): void;
   bail(): void;
   endSail(): void;
   openLock(right: boolean): void;
@@ -34,11 +46,15 @@ interface River extends RiverControl {
   setSound(on: boolean): void;
   setPaused(paused: boolean): void;
   setLook(look: Look | null): void;
+  setFlag(flag: Flag | null): void;
+  setWake(wake: Wake | null): void;
   destroy(): void;
 }
 
 export interface RiverCanvasProps {
   look: Look | null;
+  flag: Flag | null;
+  wake: Wake | null;
   paused: boolean;
   sound: boolean;
   onHud(hud: RiverHud): void;
@@ -47,6 +63,8 @@ export interface RiverCanvasProps {
   /** Stopped at a lock gate. */
   onLock(): void;
   onOver(end: SailEnd): void;
+  /** Reached a voyage's harbour. */
+  onHome(end: HomeEnd): void;
 }
 
 export const RiverCanvas = forwardRef<RiverControl, RiverCanvasProps>(function RiverCanvas(p, ref) {
@@ -63,10 +81,13 @@ export const RiverCanvas = forwardRef<RiverControl, RiverCanvasProps>(function R
       onSunk: () => props.current.onSunk(),
       onLock: () => props.current.onLock(),
       onOver: (e: SailEnd) => props.current.onOver(e),
+      onHome: (e: HomeEnd) => props.current.onHome(e),
     }) as River;
     river.current = r;
     r.setSound(props.current.sound);
     r.setLook(props.current.look);
+    r.setFlag(props.current.flag);
+    r.setWake(props.current.wake);
     r.setPaused(props.current.paused);
     return () => {
       r.destroy();
@@ -76,10 +97,12 @@ export const RiverCanvas = forwardRef<RiverControl, RiverCanvasProps>(function R
 
   useEffect(() => river.current?.setSound(p.sound), [p.sound]);
   useEffect(() => river.current?.setLook(p.look), [p.look]);
+  useEffect(() => river.current?.setFlag(p.flag), [p.flag]);
+  useEffect(() => river.current?.setWake(p.wake), [p.wake]);
   useEffect(() => river.current?.setPaused(p.paused), [p.paused]);
 
   useImperativeHandle(ref, () => ({
-    start: () => river.current?.start(),
+    start: (level) => river.current?.start(level ?? null),
     bail: () => river.current?.bail(),
     endSail: () => river.current?.endSail(),
     openLock: (right) => river.current?.openLock(right),

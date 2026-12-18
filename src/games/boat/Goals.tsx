@@ -11,15 +11,15 @@ type Measure = keyof Tallies;
 
 /** The same goals as the migration (20261219063814_boat.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
-  { emoji: '⛵', name: 'First Voyage', how: 'Finish your first voyage (answer 5 maths questions).', measure: 'visits', goal: 1 },
+  { emoji: '⛵', name: 'First Voyage', how: 'Finish your first maths set (answer 5 maths questions).', measure: 'visits', goal: 1 },
   { emoji: '🪣', name: 'Bail Out', how: 'When your boat sinks, answer right to bail out.', measure: 'bail', goal: 1 },
   { emoji: '🚪', name: 'Lock Keeper', how: 'Win the lock keeper\'s lanterns 5 times.', measure: 'lock', goal: 5 },
   { emoji: '🏮', name: 'Lantern Bonus', how: 'Win 10 lantern bonuses after a sail.', measure: 'bonus', goal: 10 },
   { emoji: '🎨', name: 'Boat Builder', how: 'Buy 5 boats in the Boat Shed.', measure: 'shop', goal: 5 },
   { emoji: '🛟', name: 'Unsinkable', how: 'Bail out 25 times.', measure: 'bail', goal: 25 },
-  { emoji: '⚓', name: 'Old Salt', how: 'Finish 25 voyages.', measure: 'visits', goal: 25 },
-  { emoji: '🌧️', name: 'Rainy Days', how: 'Finish a voyage on 10 different days.', measure: 'days', goal: 10 },
-  { emoji: '🏆', name: 'Golden Boat Trophy', how: 'Finish a voyage on 20 different days.', measure: 'days', goal: 20, trophy: true },
+  { emoji: '⚓', name: 'Old Salt', how: 'Finish 25 maths sets.', measure: 'visits', goal: 25 },
+  { emoji: '🌧️', name: 'Rainy Days', how: 'Finish a maths set on 10 different days.', measure: 'days', goal: 10 },
+  { emoji: '🏆', name: 'Golden Boat Trophy', how: 'Finish a maths set on 20 different days.', measure: 'days', goal: 20, trophy: true },
 ];
 
 export function Goals({ load, onClose }: { load: () => Promise<Tallies | null>; onClose: () => void }) {
