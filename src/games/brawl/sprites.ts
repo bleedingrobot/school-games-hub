@@ -8,11 +8,11 @@
  * Local space: the feet's middle is (0, 0), x grows toward the opponent, y grows down (so up is negative), the robot is about
  * 150 units tall (the engine's hurtboxes).
  */
-import type { AnimName, MoveKey } from '../../../shared/brawl/moves';
+import { MOVES, type AnimName, type MoveKey } from '../../../shared/brawl/moves';
 import { paintColour } from '../../../shared/brawl/garage';
 import type { RivalLook } from '../../../shared/brawl/rivals';
 import { fightRival, rivalByN } from '../../../shared/brawl/rivals';
-import { artUrl, picture } from './art';
+import { artUrl, picture, POSE_CANVAS, poseInfo, type PoseName } from './art';
 
 export interface RobotLook extends RivalLook {
   /** The pupil's head top id (antenna, mohawk, cap, crown, horns, propeller) or null. */
@@ -113,6 +113,10 @@ export function poseFor(d: Pick<RobotDraw, 'anim' | 'animFrame' | 'move' | 'move
       return { ...base, lean: -9, rot: f === 0 ? -0.1 : -0.18, gf: [18, -88], gb: [8, -78], eyes: 'squint', ff: [18, 0], bf: [-22, 0] };
     case 'ko':
       return { ...base, rot: [-0.55, -1.15, -1.5][f] ?? -1.5, lean: -4, eyes: 'x', gf: [26, -86], gb: [10, -76], ff: [20, -6], bf: [-14, 0] };
+    case 'down':
+      return { ...base, rot: -1.5, lean: -4, eyes: 'x', gf: [26, -86], gb: [10, -76], ff: [20, -6], bf: [-14, 0] };
+    case 'getup':
+      return { ...base, crouch: 0.7, lean: -6, gf: [34, -70], gb: [18, -64], ff: [22, 0], bf: [-22, 0] };
     case 'win':
       return { ...base, eyes: 'happy', gf: [30, -158 - (f === 0 ? 0 : 10)], gb: [-4, -160 + (f === 0 ? 0 : 10)], ff: [16, f === 0 ? 0 : -6], bf: [-16, f === 0 ? 0 : -6] };
     case 'punch':
@@ -398,6 +402,7 @@ function head(ctx: CanvasRenderingContext2D, d: RobotDraw, pose: Pose, col: (h: 
 
 /** Draws one robot at its feet (d.x, d.y) in stage units. The caller has set up the stage's scale. */
 export function drawRobot(ctx: CanvasRenderingContext2D, d: RobotDraw): void {
+  if (drawPosed(ctx, d)) return;
   const whole = wholeOf(d.look);
   if (whole) {
     drawWhole(ctx, d, whole);
@@ -554,6 +559,7 @@ const wholePath = (look: RobotLook): string | null => (!look.parts ? null : look
 
 /** True once a look's painted robot is ready to draw (or it has none), so a still picture knows it can stop redrawing. */
 export const robotReady = (look: RobotLook): boolean => {
+  if (look.parts && poseInfo(look.parts)) return picture(`poses/${look.parts}/guard`) !== null;
   const path = wholePath(look);
   return !path || !artUrl(path) || picture(path) !== null;
 };
@@ -584,7 +590,8 @@ function rgb(h: number, s: number, l: number): [number, number, number] {
 /** The hero painting with its orange paint changed to the pupil's paint colour (the red gloves, visor and metal stay), cached. */
 function repaint(img: HTMLImageElement, colour: string): Picture {
   if (colour.toLowerCase() === '#ff8a1f' || typeof document === 'undefined') return img;
-  let c = recoloured.get(colour);
+  const key = `${img.src}|${colour}`;
+  let c = recoloured.get(key);
   if (c) return c;
   c = document.createElement('canvas');
   c.width = img.naturalWidth;
@@ -612,7 +619,7 @@ function repaint(img: HTMLImageElement, colour: string): Picture {
   } catch {
     return img;
   }
-  recoloured.set(colour, c);
+  recoloured.set(key, c);
   return c;
 }
 
@@ -823,4 +830,204 @@ function drawWhole(ctx: CanvasRenderingContext2D, d: RobotDraw, img: Picture): v
     }
   }
   ctx.restore();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Pose frames (docs/plans/brawl-combat/PLAN.md C1): 12 painted side-view poses per robot, picked from the move's frame data like a
+// classic fighter: a lean-back wind-up in the startup steps, the strike pose in the active steps (held through hit stop), then
+// back to guard. Falls back to the whole painting while frames load.
+
+interface PosePick {
+  name: PoseName;
+  dx: number;
+  lift: number;
+  tilt: number;
+  sx: number;
+  sy: number;
+  /** 0..1: how hard the strike lands (swooshes and bursts). */
+  strike: number;
+  shield?: 'high' | 'low';
+}
+
+function pickPose(d: RobotDraw): PosePick {
+  const p: PosePick = { name: 'guard', dx: 0, lift: 0, tilt: 0, sx: 1, sy: 1, strike: 0 };
+  const t = d.time;
+  if (d.move) {
+    const m = MOVES[d.move];
+    const n = d.moveFrame;
+    const phase = n < m.startup ? 's' : n < m.startup + m.active ? 'a' : 'r';
+    const rec = phase === 'r' ? (n - m.startup - m.active) / Math.max(1, m.recovery) : 0;
+    const windup = (base: PoseName) => {
+      p.name = base;
+      p.dx = -7;
+      p.tilt = -0.09;
+      p.sx = 0.96;
+      p.sy = 1.02;
+    };
+    const strike = (pose: PoseName, back: PoseName, hold = 0.5) => {
+      if (phase === 's') return windup(back);
+      if (phase === 'a' || rec < hold) {
+        p.name = pose;
+        p.dx = phase === 'a' ? 10 : 6;
+        p.strike = phase === 'a' ? 1 : 0;
+        p.tilt = 0.04;
+        return;
+      }
+      p.name = back;
+    };
+    switch (d.move) {
+      case 'punch': strike('punch', 'guard', 0.4); break;
+      case 'kick': strike('kick', 'guard', 0.45); break;
+      case 'lowKick': strike('sweep', 'crouch', 0.5); break;
+      case 'jumpKick': if (phase === 's') p.name = 'jump'; else { p.name = 'flykick'; p.strike = phase === 'a' ? 1 : 0; } break;
+      case 'fireball': strike('throw', 'guard', 0.6); break;
+      case 'uppercut':
+        if (phase === 's') { p.name = 'crouch'; p.sy = 0.95; }
+        else if (phase === 'a') { p.name = 'punch'; p.tilt = -0.75; p.strike = 1; p.sy = 1.06; }
+        else p.name = 'jump';
+        break;
+      case 'spinKick':
+        if (phase === 'a') { p.name = 'kick'; p.tilt = ((n * 0.45) % (Math.PI * 2)); p.strike = 1; }
+        else windup('guard');
+        break;
+      case 'super':
+        if (phase === 's') { p.name = 'throw'; p.sy = 1.04; }
+        else if (phase === 'a') { p.name = 'punch'; p.dx = 14; p.strike = 1; }
+        else p.name = 'guard';
+        break;
+    }
+    return p;
+  }
+  switch (d.anim) {
+    case 'walk':
+    case 'back': {
+      const ph = t * 11;
+      p.lift = Math.abs(Math.sin(ph)) * 4;
+      p.tilt = Math.sin(ph) * 0.03 + (d.anim === 'walk' ? 0.04 : -0.04);
+      break;
+    }
+    case 'crouch': p.name = 'crouch'; break;
+    case 'getup': p.name = 'crouch'; p.sy = 0.96; break;
+    case 'jump': p.name = 'jump'; p.sy = 1.04; break;
+    case 'fall': p.name = 'jump'; p.sy = 0.98; break;
+    case 'block': p.name = 'block'; p.dx = -4; p.shield = 'high'; break;
+    case 'crouchBlock': p.name = 'crouch'; p.shield = 'low'; break;
+    case 'hit': p.name = 'hit'; p.dx = -6; p.tilt = -0.06; break;
+    case 'ko':
+    case 'down': p.name = 'down'; break;
+    case 'win': p.name = 'win'; p.lift = Math.abs(Math.sin(t * 6)) * 10; break;
+    default: p.sy = 1 + Math.sin(t * 4.2) * 0.015; break;
+  }
+  return p;
+}
+
+function poseImage(look: RobotLook, name: PoseName): Picture | null {
+  const robot = look.parts;
+  if (!robot || !poseInfo(robot)) return null;
+  const img = picture(`poses/${robot}/${name}`) ?? picture(`poses/${robot}/guard`);
+  if (!img) return null;
+  return robot === 'hero' ? repaint(img, look.colour) : img;
+}
+
+/** Draws the robot from its painted pose frames; false while they aren't ready (the caller falls back). */
+function drawPosed(ctx: CanvasRenderingContext2D, d: RobotDraw): boolean {
+  const { look } = d;
+  const pick = pickPose(d);
+  const img = poseImage(look, pick.name);
+  if (!img) return false;
+  const info = poseInfo(look.parts ?? '')?.[pick.name] ?? poseInfo(look.parts ?? '')?.guard;
+  const size = (look.size ?? 1) * (d.scale ?? 1);
+  const k = 158 / POSE_CANVAS.stand;
+  const powered = d.anim !== 'ko' && d.anim !== 'down' && !d.down;
+  const pose = poseFor(d);
+  ctx.save();
+  ctx.translate(d.x, d.y);
+  ctx.scale(d.face * size, size);
+  if (pose.glow || d.invuln || (look.champion && powered)) {
+    const gold = look.champion && !pose.glow && !d.invuln;
+    const g = ctx.createRadialGradient(0, -85, 14, 0, -85, 125);
+    g.addColorStop(0, gold ? 'rgba(255, 213, 74, 0.45)' : `rgba(255, 240, 140, ${0.6 * (pose.glow ?? 0.6)})`);
+    g.addColorStop(1, 'rgba(255, 140, 220, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-140, -230, 280, 250);
+  }
+  ctx.save();
+  ctx.translate(pick.dx, -pick.lift);
+  if (pick.name === 'kick' && d.move === 'spinKick') {
+    ctx.translate(0, -75);
+    ctx.rotate(pick.tilt);
+    ctx.translate(0, 75);
+  } else ctx.rotate(pick.tilt);
+  ctx.scale(pick.sx, pick.sy);
+  const dw = POSE_CANVAS.w * k;
+  const dh = POSE_CANVAS.h * k;
+  const x0 = -POSE_CANVAS.ax * k;
+  const y0 = -POSE_CANVAS.ay * k;
+  if (!powered && d.down) ctx.globalAlpha = 0.85;
+  ctx.drawImage(img, x0, y0, dw, dh);
+  if (d.flash > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.min(0.75, d.flash / 6);
+    ctx.drawImage(img, x0, y0, dw, dh);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.globalAlpha = 1;
+  const head: [number, number] = info ? [(info.head[0] - POSE_CANVAS.ax) * k, (info.head[1] - POSE_CANVAS.ay) * k] : [0, -150];
+  if (look.parts === 'hero' && look.top && pick.name !== 'down') {
+    ctx.save();
+    ctx.translate(head[0], head[1] + 22);
+    top(ctx, look.top, d.time, shade(look.trim, -0.35));
+    ctx.restore();
+  }
+  ctx.restore();
+
+  const glove = look.parts === 'hero' ? '#ffffff' : shade(look.colour, 0.55);
+  if (pick.strike > 0) {
+    if (pick.name === 'punch') {
+      swoosh(ctx, 70, d.move === 'uppercut' ? -150 : -104, 34, 1, -0.9, 0.9, glove);
+      burst(ctx, 102, d.move === 'uppercut' ? -160 : -104, 14, 0.8);
+    } else if (pick.name === 'kick') swoosh(ctx, 60, -90, 44, 1, -0.5, 1.1, glove);
+    else if (pick.name === 'sweep') swoosh(ctx, 64, -30, 44, 1, -0.2, 1.3, glove);
+    else if (pick.name === 'flykick') swoosh(ctx, 56, -60, 42, 1, -0.3, 1.2, glove);
+  }
+  if (pick.shield) {
+    const cy = pick.shield === 'low' ? -55 : -92;
+    ctx.save();
+    ctx.globalAlpha = 0.7;
+    ctx.strokeStyle = '#7be0ff';
+    ctx.fillStyle = 'rgba(123, 224, 255, 0.2)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const ang = Math.PI / 6 + (i * Math.PI) / 3;
+      ctx.lineTo(56 + Math.cos(ang) * 22, cy + Math.sin(ang) * 46);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (!powered) {
+    const cx = head[0];
+    const cy = head[1] - 6;
+    ctx.fillStyle = '#ffe14a';
+    ctx.strokeStyle = '#b8860b';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 3; i++) {
+      const a = d.time * 3 + (i * Math.PI * 2) / 3;
+      const x1 = cx + Math.cos(a) * 26;
+      const y1 = cy + Math.sin(a) * 8;
+      ctx.beginPath();
+      for (let j = 0; j < 10; j++) {
+        const rr = j % 2 ? 3 : 7;
+        const ang = (j / 10) * Math.PI * 2 - Math.PI / 2;
+        ctx.lineTo(x1 + Math.cos(ang) * rr, y1 + Math.sin(ang) * rr);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+  return true;
 }

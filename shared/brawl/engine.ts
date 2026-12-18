@@ -35,7 +35,7 @@
  */
 import {
   BOLTS, BTN, BUFFER_STEPS, CHARGER_GAIN, CORE_DAMAGE, ARMOUR_HP, FIRST_FIGHT_FLOOR, FLOOR_Y, GENTLE_DAMAGE, GOLD_HP_PCT, HITSTOP, INTRO_FIGHT,
-  JUMP_DELAY, KO_HOLD, MASK_LIMIT, MAX_FIGHT_STEPS, MAX_INPUT_TEXT, MAX_ROUNDS, METER_MAX, PHYS, ROUND_END, ROUND_SECONDS, START_X,
+  JUMP_DELAY, KNOCKDOWN, KO_HOLD, MASK_LIMIT, MAX_FIGHT_STEPS, MAX_INPUT_TEXT, MAX_ROUNDS, METER_MAX, PHYS, ROUND_END, ROUND_SECONDS, START_X,
   CHAMPION_BOLTS, STEPS_PER_SECOND, SUPER_DAMAGE, SUPER_MISS_METER, SUPER_SLOTS, TIER_BOLTS, WALL_L, WALL_R, WINS_NEEDED,
 } from './config';
 import { cpuMask } from './cpu';
@@ -107,6 +107,11 @@ export interface Fighter {
   specials: { uppercut: boolean; spin: boolean };
   /** Supers done this fight. */
   supers: number;
+  /** Knocked down by the hit it's flying from (lies down when it lands). */
+  knock: boolean;
+  /** Extra wind-up steps before each attack (rivals, so kids can see attacks coming), and the ones left on this attack. */
+  slow: number;
+  windup: number;
   /** The computer player's memory (rival only): steps to the next decision, the mask it holds meanwhile, steps to its next close attack. */
   ai: { think: number; held: number; attackT: number };
 }
@@ -162,7 +167,7 @@ export interface FightState {
 
 export type FightEventType =
   | 'hit' | 'block' | 'whiff' | 'special' | 'projectile' | 'ko' | 'round-start' | 'round-end' | 'super-ask' | 'super-go' | 'super-hit'
-  | 'super-miss' | 'rival-super' | 'match-end' | 'jump' | 'land';
+  | 'super-miss' | 'rival-super' | 'match-end' | 'jump' | 'land' | 'down';
 
 export interface FightEvent {
   type: FightEventType;
@@ -175,6 +180,10 @@ export interface FightEvent {
   move?: MoveKey | 'sparkBall';
   index?: number;
   by?: 'ko' | 'time';
+  /** A hit during the other robot's wind-up. */
+  counter?: boolean;
+  /** The hit knocks the robot down. */
+  knock?: boolean;
 }
 
 export interface FightOptions {
@@ -224,7 +233,7 @@ function makeFighter(idx: 0 | 1, maxHp: number, damage: number, speed: number, m
     hitTargets: 0, multiTick: 0, canCancel: false, cancelUsed: false, stun: 0, hp: maxHp, maxHp, meter: 0, combo: 0, comboTimer: 0, comboDamage: 0,
     gravMul: 1, anim: 'idle', animFrame: 0, animTick: 0, onGround: true, invuln: 0, flash: 0, rounds: 0,
     buf: { prev: 0, held: 0, age: [99, 99, 99, 99, 99, 99], used: [false, false, false, false, false, false] },
-    damage, speed, meterGain, specials: { ...specials }, supers: 0, ai: { think: 0, held: 0, attackT: 0 },
+    damage, speed, meterGain, specials: { ...specials }, supers: 0, ai: { think: 0, held: 0, attackT: 0 }, knock: false, slow: 0, windup: 0,
   };
   return f;
 }
@@ -259,6 +268,8 @@ function resetFighter(f: Fighter): void {
   f.flash = 0;
   f.buf = { prev: 0, held: 0, age: [99, 99, 99, 99, 99, 99], used: [false, false, false, false, false, false] };
   f.ai = { think: 0, held: 0, attackT: 0 };
+  f.knock = false;
+  f.windup = 0;
 }
 
 export function newFight(rivalNo: number, loadout: Loadout, opts: FightOptions = {}): FightState {
@@ -270,6 +281,8 @@ export function newFight(rivalNo: number, loadout: Loadout, opts: FightOptions =
     uppercut: loadout.specials?.uppercut === true, spin: loadout.specials?.spin === true,
   });
   const foe = makeFighter(1, rival.hp, rival.damage * (gentle ? GENTLE_DAMAGE : 1), rival.speed, 1, rival.specials);
+  const windup = KNOCKDOWN.rivalWindup[Math.max(0, Math.min(2, rival.league - 1))];
+  foe.slow = Math.round(champion ? windup / 2 : windup) + (gentle ? KNOCKDOWN.gentleWindup : 0);
   return {
     rivalNo: rival.n, champion, gentle, maths: opts.maths !== false, firstFight: opts.firstFight === true, seed, rng: seed,
     step: 0, phase: 'intro', phaseT: 0, round: 1, timer: ROUND_SECONDS, timerSub: 0, hitstop: 0, roundWinner: null, roundBy: null,
@@ -356,6 +369,7 @@ function startMove(s: FightState, f: Fighter, key: MoveKey, isCancel: boolean, o
   f.multiTick = 0;
   f.canCancel = false;
   f.cancelUsed = isCancel;
+  f.windup = isCancel || m.key === 'super' ? 0 : f.slow;
   if (m.invuln) f.invuln = m.invuln[1];
   const st: FighterStateName = m.special ? 'special' : !f.onGround ? 'airAtk' : key === 'lowKick' ? 'crouchAtk' : 'attack';
   setState(f, st, m.anim);
@@ -416,8 +430,22 @@ function takeHit(s: FightState, f: Fighter, atk: Move, attacker: Fighter, out: F
     : Math.max(SCALING.minDamage, Math.round(atk.damage * scaleAt(SCALING.damage, n) * attacker.damage));
   f.hp = Math.max(0, f.hp - dmg);
   floorHp(s, f);
-  f.stun = Math.round(atk.hitstun * scaleAt(SCALING.hitstun, n));
+  // A counter: hit during its own wind-up.
+  const fm = f.move ? MOVES[f.move] : null;
+  const counter = !!fm && fm.key !== 'super' && f.moveFrame < fm.startup;
+  f.stun = Math.round(atk.hitstun * scaleAt(SCALING.hitstun, n) * (counter ? KNOCKDOWN.counterStun : 1));
   f.gravMul = scaleAt(SCALING.gravity, n);
+  f.move = null;
+  f.windup = 0;
+  // Knockdowns: sweeps, uppercuts, the Super, and a heavy hit that ends a combo of 3 or more.
+  const knock = atk.key === 'lowKick' || atk.key === 'uppercut' || atk.key === 'super' || (atk.weight === 'heavy' && n + 1 >= KNOCKDOWN.comboHits);
+  if (knock) {
+    f.knock = true;
+    if (!atk.launcher && f.onGround) {
+      f.vy = -6.5;
+      f.onGround = false;
+    }
+  }
   const airborne = !f.onGround || !!atk.launcher;
   setState(f, airborne ? 'airstun' : 'hitstun', 'hit');
   f.flash = 6;
@@ -439,8 +467,8 @@ function takeHit(s: FightState, f: Fighter, atk: Move, attacker: Fighter, out: F
   }
   if (atk.key === 'super') {
     if (attacker.idx === 0) s.supersLanded++;
-    ev(out, 'super-hit', cx, cy, attacker.idx, { damage: dmg, combo: attacker.combo, move: 'super' });
-  } else ev(out, 'hit', cx, cy, attacker.idx, { damage: dmg, combo: attacker.combo, move: atk.key });
+    ev(out, 'super-hit', cx, cy, attacker.idx, { damage: dmg, combo: attacker.combo, move: 'super', knock: true });
+  } else ev(out, 'hit', cx, cy, attacker.idx, { damage: dmg, combo: attacker.combo, move: atk.key, counter: counter || undefined, knock: knock || undefined });
 }
 
 /** The pupil's very first fight: power never drops below FIRST_FIGHT_FLOOR. */
@@ -466,7 +494,14 @@ function applyPhysics(s: FightState, f: Fighter, opp: Fighter, out: FightEvent[]
     f.vy = 0;
     f.onGround = true;
     f.gravMul = 1;
-    if (f.state === 'airstun') {
+    if (f.state === 'airstun' && f.knock) {
+      f.knock = false;
+      f.stun = KNOCKDOWN.down;
+      f.invuln = KNOCKDOWN.down + KNOCKDOWN.getup;
+      f.combo = 0;
+      setState(f, 'down');
+      ev(out, 'down', f.x, FLOOR_Y, f.idx);
+    } else if (f.state === 'airstun') {
       f.stun = Math.max(f.stun, 8);
       setState(f, 'hitstun', 'hit');
     } else if ((f.state === 'jump' || f.state === 'airAtk') && !f.move) setState(f, 'idle');
@@ -525,11 +560,26 @@ function updateFighter(s: FightState, f: Fighter, mask: number, opp: Fighter, ou
   };
 
   if (f.state === 'ko' || f.state === 'win' || f.state === 'frozen') return done();
+  if (f.state === 'down') {
+    if (--f.stun <= 0) {
+      f.stun = KNOCKDOWN.getup;
+      setState(f, 'getup');
+    }
+    return done();
+  }
+  if (f.state === 'getup') {
+    if (--f.stun <= 0) setState(f, 'idle');
+    return done();
+  }
   if (f.state === 'hitstun' || f.state === 'airstun' || f.state === 'blockstun') {
     if (--f.stun <= 0 && (f.onGround || f.state === 'blockstun')) setState(f, f.onGround ? 'idle' : 'jump');
     return done();
   }
 
+  if (f.move && f.windup > 0) {
+    f.windup--;
+    return done();
+  }
   if (f.move) {
     f.moveFrame++;
     const m = MOVES[f.move];

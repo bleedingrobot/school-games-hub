@@ -236,8 +236,11 @@ export class Scene {
     const order = a.move && !b.move ? [1, 0] : [0, 1];
     for (const i of order) {
       const f = s.fighters[i];
+      // Hit stop: the robot that was hit shakes while everything is frozen.
+      const struck = s.hitstop > 0 && (f.state === 'hitstun' || f.state === 'airstun' || f.state === 'blockstun');
+      const jolt = struck ? (s.hitstop % 2 ? 1 : -1) * (f.state === 'blockstun' ? 2 : 5) : 0;
       drawRobot(ctx, {
-        x: f.x, y: f.y, face: f.face, anim: f.anim, animFrame: f.animFrame, move: f.move, moveFrame: f.moveFrame, flash: f.flash,
+        x: f.x + jolt, y: f.y, face: f.face, anim: f.anim, animFrame: f.animFrame, move: f.move, moveFrame: f.moveFrame, flash: f.flash,
         invuln: f.move === 'super', time: d.time, look: d.looks[i], down: d.matchOver && f.anim === 'ko',
       });
     }
