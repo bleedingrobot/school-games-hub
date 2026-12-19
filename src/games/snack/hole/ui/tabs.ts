@@ -279,11 +279,33 @@ function abilitiesTab(api: HubApi, cards: Card[]): HTMLElement {
         doneText: () => (s.abilities[a.id] >= a.maxLevel ? 'MAXED' : null),
       },
     });
+    // Hub addition (James, 20 Dec 2026): Vortex and Mega Mouth can fire themselves whenever they are ready.
+    if (AUTO_ABILITIES.includes(a.id) && s.abilities[a.id] > 0) {
+      const flag = `auto_${a.id}`;
+      const btn = h('button', { class: 'sn-auto-toggle', 'aria-pressed': 'false' });
+      const show = () => {
+        const on = s.flags[flag] === true;
+        btn.textContent = on ? '🔁 Auto: on' : '🔁 Auto: off';
+        btn.classList.toggle('sn-on', on);
+        btn.setAttribute('aria-pressed', String(on));
+      };
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        if (s.flags[flag]) delete s.flags[flag];
+        else s.flags[flag] = true;
+        show();
+      };
+      show();
+      c.el.querySelector('.sn-card-body')?.appendChild(btn);
+    }
     cards.push(c);
     root.appendChild(c.el);
   }
   return root;
 }
+
+/** Abilities that can be set to fire on their own as soon as they are ready (save.flags.auto_<id>). */
+export const AUTO_ABILITIES: AbilityId[] = ['vortex', 'mega'];
 
 function mapsTab(api: HubApi, cards: Card[]): HTMLElement {
   const s = api.save;

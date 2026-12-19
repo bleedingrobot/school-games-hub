@@ -21,7 +21,7 @@ import { Hub } from './ui/hub';
 import { Hud } from './ui/hud';
 import { Input, PAD } from './ui/input';
 import { setKeysPaused, setUiRoots } from './ui/root';
-import type { HubApi } from './ui/tabs';
+import { AUTO_ABILITIES, type HubApi } from './ui/tabs';
 import { resetToasts, toast } from './ui/toast';
 
 /** Consecutive failing frames before the game stops and shows an error screen. */
@@ -264,7 +264,7 @@ export class Game implements HubApi {
     this.hub.show(false);
     this.world = new World(generateMap(cfg.mapId), cfg, { seed: (Date.now() & 0xffffff) + 1, offerOvertime: true });
     this.renderer.setWorld(this.world);
-    this.hud.setup(this.world);
+    this.hud.setup(this.world, AUTO_ABILITIES.filter((id) => this.save.flags[`auto_${id}`]));
     this.hud.show(true);
     this.input.enabled = true;
     this.fx.newRound();
@@ -421,6 +421,7 @@ export class Game implements HubApi {
         // Drop the batch even when a handler throws, so one bad event never replays every frame.
         w.events.length = 0;
       }
+      if (this.state === 'round') for (const id of AUTO_ABILITIES) if (s.flags[`auto_${id}`] && w.abilityReady(id)) this.useAbility(id);
       if (this.state === 'round' && w.cfg.casual) this.noteTourGoal(w);
       if (w.awaitingOvertime) this.askOvertime(w);
       if (this.state === 'hub') {

@@ -416,3 +416,6 @@
 .sn-root .sn-change-map { pointer-events: auto; margin-top: -4px; padding: 6px 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #4a2a9a; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .sn-root .sn-change-map:hover { background: #fff; }
 .sn-root .sn-buy-mode { width: fit-content; margin: 0 0 8px; box-shadow: none; background: #eee9fb; }
+.sn-root .sn-auto-toggle { margin-top: 6px; padding: 4px 12px; border: 0; border-radius: 999px; background: #eee9fb; color: var(--ink-soft); font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+.sn-root .sn-auto-toggle.sn-on { background: var(--violet); color: #fff; box-shadow: 0 2px 0 var(--violet-dark); }
+.sn-root .sn-ab-btn.sn-auto::after { content: 'AUTO'; position: absolute; top: 4px; left: 0; right: 0; font-size: 9px; font-weight: 900; letter-spacing: .5px; color: var(--violet); z-index: 3; }

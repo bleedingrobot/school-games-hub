@@ -67,3 +67,4 @@ The `.ts` files are the original's strict TypeScript, not shortcut-typed.
   New text is plain New Zealand English for ages 7 to 11; the rest keeps the original's words.
 - Hub adds a "Change map" button under the map name (Classic, once the Maps tab shows) that opens the Maps tab; the tab icons have no names on phones.
 - Upgrades, Helpers, Abilities and the Dark Matter tree have a Buy ×1 / Buy max switch (James, 19 Dec 2026; one remembered choice): max buys every level the cash (or DM) covers, for one maths question.
+- Vortex and Mega Mouth cards have an Auto on/off toggle (James, 20 Dec 2026): when on, the ability fires itself whenever it is ready in a round; its round button shows AUTO.
