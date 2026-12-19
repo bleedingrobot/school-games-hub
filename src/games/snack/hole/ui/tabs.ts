@@ -46,6 +46,10 @@ import {
   tierUpReady,
   upgradeCost,
   maxAffordable,
+  buyHelper,
+  buyHelperLevel,
+  buyAbility,
+  buyDmUpgrade,
   upgradeEffectText,
   type SingularityPreview,
 } from '../core/economy';
@@ -60,13 +64,13 @@ import { h, setText } from './dom';
 export interface HubApi {
   save: SaveData;
   buyUpgrade(id: UpgradeId, max?: boolean): void;
-  buyHelper(): void;
-  buyHelperLevel(): void;
-  buyAbility(id: AbilityId): void;
+  buyHelper(max?: boolean): void;
+  buyHelperLevel(max?: boolean): void;
+  buyAbility(id: AbilityId, max?: boolean): void;
   selectMap(id: MapId): void;
   selectTourMap(id: MapId): void;
   setTourMode(on: boolean): void;
-  buyDm(id: DmUpgradeId): void;
+  buyDm(id: DmUpgradeId, max?: boolean): void;
   prestige(): void;
   buySkin(id: string): void;
   equipSkin(id: string): void;
@@ -94,14 +98,11 @@ export const TABS: TabDef[] = [
 
 const cost = (n: number) => formatCash(n);
 
-function upgradesTab(api: HubApi, cards: Card[]): HTMLElement {
-  const s = api.save;
-  const root = h('div', { class: 'sn-tab-body' });
-  // First-run tip only. It must not call upgrades "permanent": a Singularity resets them.
-  if (s.stats.rounds >= 1 && s.stats.prestiges === 0 && Object.values(s.upgrades).every((v) => v === 0)) {
-    root.appendChild(h('div', { class: 'sn-tip' }, '💡 Upgrades carry over to every round. Buy one, then hit PLAY to go again!'));
-  }
-  // Hub addition: Buy ×1 / Buy max switch. Max buys every level the cash covers, for one maths question.
+/**
+ * Hub addition (James, 19 Dec 2026): Buy ×1 / Buy max switch at the top of a shop tab. The choice is kept in the save
+ * (flags.buyMax) and shared by every tab. Max buys every level the cash covers, for one maths question.
+ */
+function buyModeSwitch(s: SaveData, cards: Card[], root: HTMLElement): () => boolean {
   const isMax = () => s.flags.buyMax === true;
   const one = h('button', { class: 'sn-mode-btn', 'aria-pressed': 'false' }, 'Buy ×1');
   const max = h('button', { class: 'sn-mode-btn', 'aria-pressed': 'false' }, 'Buy max');
@@ -122,6 +123,25 @@ function upgradesTab(api: HubApi, cards: Card[]): HTMLElement {
   max.onclick = () => setMax(true);
   showMode();
   root.appendChild(h('div', { class: 'sn-mode-switch sn-buy-mode', role: 'group', 'aria-label': 'How many to buy' }, one, max));
+  return isMax;
+}
+
+/** How many times `buyOne` succeeds in a row on a copy of the save, and what that spends (cash, or DM). */
+export function bulkBuy(s: SaveData, buyOne: (c: SaveData) => boolean, spend: 'cash' | 'dm' = 'cash'): { count: number; cost: number } {
+  const c: SaveData = { ...s, upgrades: { ...s.upgrades }, abilities: { ...s.abilities }, dmUpgrades: { ...s.dmUpgrades } };
+  let count = 0;
+  while (count < 500 && buyOne(c)) count += 1;
+  return { count, cost: s[spend] - c[spend] };
+}
+
+function upgradesTab(api: HubApi, cards: Card[]): HTMLElement {
+  const s = api.save;
+  const root = h('div', { class: 'sn-tab-body' });
+  // First-run tip only. It must not call upgrades "permanent": a Singularity resets them.
+  if (s.stats.rounds >= 1 && s.stats.prestiges === 0 && Object.values(s.upgrades).every((v) => v === 0)) {
+    root.appendChild(h('div', { class: 'sn-tip' }, '💡 Upgrades carry over to every round. Buy one, then hit PLAY to go again!'));
+  }
+  const isMax = buyModeSwitch(s, cards, root);
   let teaser = false;
   for (const d of UPGRADES) {
     if (!isUpgradeVisible(s, d)) {
@@ -170,17 +190,24 @@ function helpersTab(api: HubApi, cards: Card[]): HTMLElement {
     root.appendChild(lockedCard('👯', 'Helper Holes', `Earn ${cost(HELPERS.unlockAt)} total to unlock.`));
     return root;
   }
+  const isMax = buyModeSwitch(s, cards, root);
+  const many = (one: (c: SaveData) => boolean) => (isMax() ? bulkBuy(s, one) : { count: 0, cost: 0 });
+  const plus = (one: (c: SaveData) => boolean) => `+${Math.max(1, many(one).count)}`;
+  const bulkCost = (one: (c: SaveData) => boolean, single: number) => {
+    const m = many(one);
+    return m.count > 1 ? m.cost : single;
+  };
   const count = card({
     icon: '🕳️',
     title: 'Helper Holes',
     desc: `Each one roams during rounds and eats small props for ${Math.round(HELPERS.roundCashShare * 100)}% of their value.`,
     level: () => `${s.helpers}/${HELPERS.countCosts.length}`,
-    effect: () => `${s.helpers} → ${Math.min(HELPERS.countCosts.length, s.helpers + 1)} helpers`,
+    effect: () => `${s.helpers} → ${Math.min(HELPERS.countCosts.length, s.helpers + Math.max(1, many(buyHelper).count))} helpers`,
     button: {
-      label: () => '+1',
-      cost: () => cost(helperCountCost(s.helpers, fixedPriceScale(s))),
+      label: () => plus(buyHelper),
+      cost: () => cost(bulkCost(buyHelper, helperCountCost(s.helpers, fixedPriceScale(s)))),
       can: () => s.cash >= helperCountCost(s.helpers, fixedPriceScale(s)),
-      onClick: () => api.buyHelper(),
+      onClick: () => api.buyHelper(isMax()),
       doneText: () => (s.helpers >= HELPERS.countCosts.length ? 'MAXED' : null),
     },
   });
@@ -194,13 +221,13 @@ function helpersTab(api: HubApi, cards: Card[]): HTMLElement {
       level: () => `Lv ${s.helperLevel}/${HELPERS.levelMax}`,
       effect: () => {
         const q = dmLevel(s, 'quantumHelpers');
-        return `radius ${helperRadius(s.helperLevel, q).toFixed(2)}m → ${helperRadius(s.helperLevel + 1, q).toFixed(2)}m`;
+        return `radius ${helperRadius(s.helperLevel, q).toFixed(2)}m → ${helperRadius(Math.min(HELPERS.levelMax, s.helperLevel + Math.max(1, many(buyHelperLevel).count)), q).toFixed(2)}m`;
       },
       button: {
-        label: () => '+1',
-        cost: () => cost(helperLevelCost(s.helperLevel, fixedPriceScale(s))),
+        label: () => plus(buyHelperLevel),
+        cost: () => cost(bulkCost(buyHelperLevel, helperLevelCost(s.helperLevel, fixedPriceScale(s)))),
         can: () => s.cash >= helperLevelCost(s.helperLevel, fixedPriceScale(s)),
-        onClick: () => api.buyHelperLevel(),
+        onClick: () => api.buyHelperLevel(isMax()),
         doneText: () => (s.helperLevel >= HELPERS.levelMax ? 'MAXED' : null),
       },
     });
@@ -214,6 +241,7 @@ function abilitiesTab(api: HubApi, cards: Card[]): HTMLElement {
   const s = api.save;
   const root = h('div', { class: 'sn-tab-body' });
   root.appendChild(section('Abilities', 'Use during rounds with the keys shown or the on-screen buttons.'));
+  const isMax = buyModeSwitch(s, cards, root);
   let teaser = false;
   for (const a of ABILITIES) {
     if (!isAbilityVisible(s, a)) {
@@ -223,6 +251,7 @@ function abilitiesTab(api: HubApi, cards: Card[]): HTMLElement {
       }
       continue;
     }
+    const many = () => (isMax() ? bulkBuy(s, (c) => buyAbility(c, a.id)) : { count: 0, cost: 0 });
     const c = card({
       icon: shopIcon(a.id, a.icon),
       title: a.name,
@@ -234,13 +263,21 @@ function abilitiesTab(api: HubApi, cards: Card[]): HTMLElement {
         if (l === 0) return `${size(1)}${abilityDuration(a.id, 1).toFixed(1)}s, every ${abilityCooldown(a.id, 1).toFixed(0)}s`;
         const now = `${size(l)}${abilityDuration(a.id, l).toFixed(1)}s / ${abilityCooldown(a.id, l).toFixed(1)}s cd`;
         if (l >= a.maxLevel) return now;
-        return `${now} → ${size(l + 1)}${abilityDuration(a.id, l + 1).toFixed(1)}s / ${abilityCooldown(a.id, l + 1).toFixed(1)}s`;
+        const to = Math.min(a.maxLevel, l + Math.max(1, many().count));
+        return `${now} → ${size(to)}${abilityDuration(a.id, to).toFixed(1)}s / ${abilityCooldown(a.id, to).toFixed(1)}s`;
       },
       button: {
-        label: () => (s.abilities[a.id] === 0 ? 'Unlock' : '+1'),
-        cost: () => cost(abilityCost(a.id, s.abilities[a.id], fixedPriceScale(s))),
+        label: () => {
+          const n = many().count;
+          if (s.abilities[a.id] === 0) return n > 1 ? `Unlock to Lv ${n}` : 'Unlock';
+          return `+${Math.max(1, n)}`;
+        },
+        cost: () => {
+          const m = many();
+          return cost(m.count > 1 ? m.cost : abilityCost(a.id, s.abilities[a.id], fixedPriceScale(s)));
+        },
         can: () => s.cash >= abilityCost(a.id, s.abilities[a.id], fixedPriceScale(s)),
-        onClick: () => api.buyAbility(a.id),
+        onClick: () => api.buyAbility(a.id, isMax()),
         doneText: () => (s.abilities[a.id] >= a.maxLevel ? 'MAXED' : null),
       },
     });
@@ -420,17 +457,22 @@ function singularityTab(api: HubApi, cards: Card[]): HTMLElement {
     },
   });
   root.appendChild(section('Dark Matter Tree', `Unspent: ${formatNumber(s.dm)} DM`));
+  const isMax = buyModeSwitch(s, cards, root);
   for (const d of DM_UPGRADES) {
+    const many = () => (isMax() ? bulkBuy(s, (c) => buyDmUpgrade(c, d.id), 'dm') : { count: 0, cost: 0 });
     const c = card({
       icon: shopIcon(d.id, d.icon),
       title: d.name,
       desc: d.desc,
       level: () => `Lv ${dmLevel(s, d.id)}/${d.max}`,
       button: {
-        label: () => '+1',
-        cost: () => `${formatNumber(dmUpgradeCost(d.id, dmLevel(s, d.id)))} DM`,
+        label: () => `+${Math.max(1, many().count)}`,
+        cost: () => {
+          const m = many();
+          return `${formatNumber(m.count > 1 ? m.cost : dmUpgradeCost(d.id, dmLevel(s, d.id)))} DM`;
+        },
         can: () => s.dm >= dmUpgradeCost(d.id, dmLevel(s, d.id)),
-        onClick: () => api.buyDm(d.id),
+        onClick: () => api.buyDm(d.id, isMax()),
         doneText: () => (dmLevel(s, d.id) >= d.max ? 'MAXED' : null),
       },
     });

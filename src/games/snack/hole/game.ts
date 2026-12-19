@@ -527,18 +527,18 @@ export class Game implements HubApi {
     );
   }
 
-  buyHelper(): void {
-    this.buyGated((s) => eco.buyHelper(s), (ok) => this.afterPurchase(ok, true));
+  buyHelper(max = false): void {
+    this.buyGated((s) => repeatBuy(s, max, eco.buyHelper), (ok) => this.afterPurchase(ok, true));
   }
 
-  buyHelperLevel(): void {
-    this.buyGated((s) => eco.buyHelperLevel(s), (ok) => this.afterPurchase(ok));
+  buyHelperLevel(max = false): void {
+    this.buyGated((s) => repeatBuy(s, max, eco.buyHelperLevel), (ok) => this.afterPurchase(ok));
   }
 
-  buyAbility(id: AbilityId): void {
+  buyAbility(id: AbilityId, max = false): void {
     const was = this.save.abilities[id];
     this.buyGated(
-      (s) => eco.buyAbility(s, id),
+      (s) => repeatBuy(s, max, (c) => eco.buyAbility(c, id)),
       (ok) => {
         this.afterPurchase(ok, was === 0);
         if (ok && was === 0) toast(`${eco.abilityDef(id).name} unlocked!`, `Press ${eco.abilityDef(id).key} during a round.`, { icon: eco.abilityDef(id).icon });
@@ -615,8 +615,8 @@ export class Game implements HubApi {
     this.hub.markDirty();
   }
 
-  buyDm(id: DmUpgradeId): void {
-    this.afterPurchase(eco.buyDmUpgrade(this.save, id), true);
+  buyDm(id: DmUpgradeId, max = false): void {
+    this.afterPurchase(repeatBuy(this.save, max, (c) => eco.buyDmUpgrade(c, id)), true);
   }
 
   buySkin(id: string): void {
@@ -714,4 +714,11 @@ export class Game implements HubApi {
     resetToasts();
     setUiRoots(null, null);
   }
+}
+
+/** Hub addition (Buy max): one buy, or as many in a row as the save affords. True if at least one went through. */
+function repeatBuy(s: SaveData, max: boolean, one: (s: SaveData) => boolean): boolean {
+  if (!one(s)) return false;
+  for (let n = 1; max && n < 500 && one(s); n++);
+  return true;
 }
