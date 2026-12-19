@@ -328,12 +328,13 @@ export interface DmUpgradeDef {
   max: number;
 }
 
+// Caps raised 20 Dec 2026 (James): Event Horizon 10→25, Dense Core 10→20, Head Start 6→10, Quantum Helpers 2→4, Gravity Well 6→10.
 export const DM_UPGRADES: DmUpgradeDef[] = [
-  { id: 'eventHorizon', name: 'Event Horizon', icon: '🕳️', desc: '+25% cash per level.', base: 2, growth: 1.5, max: 10 },
-  { id: 'denseCore', name: 'Dense Core', icon: '🟣', desc: '+1 starting size per level.', base: 3, growth: 1.7, max: 10 },
-  { id: 'headStart', name: 'Head Start', icon: '🎁', desc: 'Start each run with cash (x10 per level).', base: 2, growth: 2, max: 6 },
-  { id: 'quantumHelpers', name: 'Quantum Helpers', icon: '👯', desc: 'Helper holes are 50% bigger and faster per level.', base: 3, growth: 1.8, max: 2 },
-  { id: 'gravityWell', name: 'Gravity Well', icon: '🌌', desc: '+1 magnet level for free, per level.', base: 3, growth: 1.8, max: 6 },
+  { id: 'eventHorizon', name: 'Event Horizon', icon: '🕳️', desc: '+25% cash per level.', base: 2, growth: 1.5, max: 25 },
+  { id: 'denseCore', name: 'Dense Core', icon: '🟣', desc: '+1 starting size per level.', base: 3, growth: 1.7, max: 20 },
+  { id: 'headStart', name: 'Head Start', icon: '🎁', desc: 'Start each run with cash (x10 per level).', base: 2, growth: 2, max: 10 },
+  { id: 'quantumHelpers', name: 'Quantum Helpers', icon: '👯', desc: 'Helper holes are 50% bigger and faster per level.', base: 3, growth: 1.8, max: 4 },
+  { id: 'gravityWell', name: 'Gravity Well', icon: '🌌', desc: '+1 magnet level for free, per level.', base: 3, growth: 1.8, max: 10 },
   { id: 'hawking', name: 'Hawking Radiation', icon: '☢️', desc: '+4 h offline cap.', base: 10, growth: 1, max: 1 },
   { id: 'wormhole', name: 'Wormhole', icon: '🌀', desc: 'Keep unlocked maps through Singularity.', base: 40, growth: 1, max: 1 },
 ];
