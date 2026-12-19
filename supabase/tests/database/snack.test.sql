@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh snack, then scripts/scratch-test.sh snack supabase/tests/database/snack.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(38);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -55,7 +55,7 @@ select is(public.snack_claim(pg_temp.id('0a'), '123456', 0, false, 'overtime'), 
 select throws_ok($$ select public.snack_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'boat') $$, '22023', null, 'only the three moments count');
 select is(public.snack_claim(pg_temp.id('0a'), '123456', 1, false, 'shop'), '{"finished": true, "right": 1}'::jsonb, 'the last answer finishes the visit');
 select is(public.snack_open_visit(pg_temp.id('0a')), null, '... and closes it');
-select is(public.snack_load(pg_temp.id('0a')) -> 'tallies', '{"overtime": 1, "bonus": 0, "shop": 0, "visits": 1, "days": 1}'::jsonb, 'right answers and the visit are tallied');
+select is(public.snack_load(pg_temp.id('0a')) -> 'tallies', '{"overtime": 1, "bonus": 0, "shop": 0, "visits": 1, "days": 1, "singularities": 0, "tier": 0}'::jsonb, 'right answers and the visit are tallied');
 select ok(public.snack_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), 'the hole saves from its version');
 select ok(not public.snack_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), '... but not from an old one');
 select ok(public.snack_save(pg_temp.id('0b'), 0, '{"text": "{}"}'), 'a first hole save lands');
@@ -68,6 +68,13 @@ select is(public.snack_counts(pg_temp.id('0a')) -> 'snack_visits', '1'::jsonb, '
 select public.game_progress_changed(pg_temp.id('0a'), 'snack');
 select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'snack-first')
   and exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'snack-overtime1'), '... and First Snack Stack and Extra Time! with it');
+
+-- ---- Singularity and tier achievements come from the game's own save ----
+select ok(public.snack_save(pg_temp.id('0a'), (select version from public.snack_saves where player = pg_temp.id('0a')),
+  jsonb_build_object('text', '{"tier": 10, "stats": {"prestiges": 3}}')), 'a save with 3 Singularities and tier 10 lands');
+select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'snack-singularity')
+  and exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'snack-tier10')
+  and (select singularities from public.snack_saves where player = pg_temp.id('0a')) = 3, '... and gives Singularity! and End of Everything');
 
 -- ---- The Snack Hole Cup: 20 different days ----
 update public.snack_saves set days = 19 where player = pg_temp.id('0a');
