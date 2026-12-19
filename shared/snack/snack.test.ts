@@ -4,7 +4,7 @@ import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
 import { VISIT_POINTS, VISIT_QUESTIONS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
-import { handleSnack, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
+import { handleSnack, holeNumber, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
 // Snack Hole's one test (the suite's 650-test budget, docs/TESTING.md): questions, visits, saves, the switch and the request checks.
 it('makes markable visits for every ladder skill, marks in order and once, saves by version, obeys the switch and checks requests', async () => {
@@ -54,7 +54,9 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
     expect(log.answers[1].answers[0]).toMatchObject({ correct: false, given: right(1) + 1 });
 
     const after = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
-    expect(after.tallies).toEqual({ overtime: 1, bonus: 0, shop: VISIT_QUESTIONS - 2, visits: 1, days: 1 });
+    expect(after.tallies).toEqual({ overtime: 1, bonus: 0, shop: VISIT_QUESTIONS - 2, visits: 1, days: 1, singularities: 0, tier: 0 });
+    // Singularities and tier come from the game's own save text, like the database's snack_hole_number.
+    expect([holeNumber({ text: '{"tier":10,"stats":{"prestiges":3}}' }, ['tier']), holeNumber({ text: '{"tier":10,"stats":{"prestiges":3}}' }, ['stats', 'prestiges']), holeNumber({ text: 'nope' }, ['tier']), holeNumber({ text: '{"tier":5000}' }, ['tier'])]).toEqual([10, 3, 0, 1000]);
     expect(after.visit).toBeNull();
     const next = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(next.seed).not.toBe(visit.seed);

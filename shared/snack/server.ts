@@ -44,8 +44,22 @@ export interface Tallies {
   /** Visits (snack stacks) finished, and the NZ days with one. */
   visits: number;
   days: number;
+  /** From the game's own save (stats.prestiges and tier, 0..1000), copied by the database on each save. */
+  singularities: number;
+  tier: number;
 }
-export const emptyTallies = (): Tallies => ({ overtime: 0, bonus: 0, shop: 0, visits: 0, days: 0 });
+export const emptyTallies = (): Tallies => ({ overtime: 0, bonus: 0, shop: 0, visits: 0, days: 0, singularities: 0, tier: 0 });
+
+/** A whole number at `path` in the save's own JSON text, 0 if missing or unreadable, at most 1000 (as snack_hole_number). */
+export function holeNumber(hole: Record<string, unknown>, path: string[]): number {
+  try {
+    let v: unknown = JSON.parse(String(hole.text));
+    for (const k of path) v = v && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined;
+    return typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1000, Math.floor(v))) : 0;
+  } catch {
+    return 0;
+  }
+}
 
 export interface Saved {
   hole: Record<string, unknown>;

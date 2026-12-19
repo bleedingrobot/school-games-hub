@@ -10,7 +10,7 @@ import { VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
-/** The same goals as the migration (20261218181002_snack.sql: achievements and the trophy). */
+/** The same goals as the migrations (20261218181002_snack.sql, 20261220120330_snack_singularity.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🕳️', name: 'First Snack Stack', how: 'Finish your first snack stack (answer 5 maths questions).', measure: 'visits', goal: 1 },
   { emoji: '⏱️', name: 'Extra Time!', how: 'When the clock runs out, answer right for extra time.', measure: 'overtime', goal: 1 },
@@ -20,6 +20,9 @@ export const GOALS: { emoji: string; name: string; how: string; measure: Measure
   { emoji: '🍩', name: 'Hungry Hole', how: 'Finish 25 snack stacks.', measure: 'visits', goal: 25 },
   { emoji: '📅', name: 'Daily Snacker', how: 'Finish a snack stack on 10 different days.', measure: 'days', goal: 10 },
   { emoji: '🛍️', name: 'Big Spender', how: 'Buy 50 things in the shop.', measure: 'shop', goal: 50 },
+  { emoji: '🌌', name: 'Singularity!', how: 'Collapse your run into a Singularity for Dark Matter.', measure: 'singularities', goal: 1 },
+  { emoji: '☀️', name: 'Star Eater', how: 'Reach Singularity tier 5.', measure: 'tier', goal: 5 },
+  { emoji: '🕳️', name: 'End of Everything', how: 'Reach Singularity tier 10.', measure: 'tier', goal: 10 },
   { emoji: '🏆', name: 'Snack Hole Cup (trophy)', how: 'Finish a snack stack on 20 different days.', measure: 'days', goal: 20, trophy: true },
 ];
 
@@ -37,7 +40,7 @@ export function Goals({ load, onClose }: { load: () => Promise<Tallies | null>; 
         <p className="snk-goals__sub">Things to do in Snack Hole. Extra time, bonus bites and shop buys each need one maths answer.</p>
         <ul className="snk-goals__list">
           {GOALS.map((g) => {
-            const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;
+            const have = tallies ? Math.min(g.goal, tallies[g.measure] ?? 0) : 0;
             const done = !!tallies && have >= g.goal;
             return (
               <li key={g.name} className={`snk-goal${done ? ' snk-goal--done' : ''}${g.trophy ? ' snk-goal--trophy' : ''}`}>

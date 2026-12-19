@@ -9,7 +9,7 @@
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import { nzDate } from '../kit/dayArc';
 import type { Activity } from './config';
-import { emptyTallies, type SnackServices, type KeptVisit, type Saved, type Settings } from './server';
+import { emptyTallies, holeNumber, type SnackServices, type KeptVisit, type Saved, type Settings } from './server';
 
 export interface MemoryData {
   players: Record<string, Saved & { lastDay?: string }>;
@@ -85,6 +85,7 @@ export function memoryServices(options: MemoryOptions = {}): SnackServices & { d
       if (version === 0 ? !!had : had?.version !== version) return false;
       const p = player0(player);
       p.hole = copy(hole);
+      p.tallies = { ...emptyTallies(), ...p.tallies, singularities: holeNumber(hole, ['stats', 'prestiges']), tier: holeNumber(hole, ['tier']) };
       if (version > 0) p.version += 1;
       changed();
       return true;
