@@ -415,3 +415,4 @@
 .sn-root .sn-card-img--map { object-fit: cover; }
 .sn-root .sn-change-map { pointer-events: auto; margin-top: -4px; padding: 6px 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #4a2a9a; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .sn-root .sn-change-map:hover { background: #fff; }
+.sn-root .sn-buy-mode { width: fit-content; margin: 0 0 8px; box-shadow: none; background: #eee9fb; }

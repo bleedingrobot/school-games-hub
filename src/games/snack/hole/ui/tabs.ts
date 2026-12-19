@@ -45,6 +45,7 @@ import {
   tierDmMult,
   tierUpReady,
   upgradeCost,
+  maxAffordable,
   upgradeEffectText,
   type SingularityPreview,
 } from '../core/economy';
@@ -58,7 +59,7 @@ import { h, setText } from './dom';
 
 export interface HubApi {
   save: SaveData;
-  buyUpgrade(id: UpgradeId): void;
+  buyUpgrade(id: UpgradeId, max?: boolean): void;
   buyHelper(): void;
   buyHelperLevel(): void;
   buyAbility(id: AbilityId): void;
@@ -100,6 +101,27 @@ function upgradesTab(api: HubApi, cards: Card[]): HTMLElement {
   if (s.stats.rounds >= 1 && s.stats.prestiges === 0 && Object.values(s.upgrades).every((v) => v === 0)) {
     root.appendChild(h('div', { class: 'sn-tip' }, '💡 Upgrades carry over to every round. Buy one, then hit PLAY to go again!'));
   }
+  // Hub addition: Buy ×1 / Buy max switch. Max buys every level the cash covers, for one maths question.
+  const isMax = () => s.flags.buyMax === true;
+  const one = h('button', { class: 'sn-mode-btn', 'aria-pressed': 'false' }, 'Buy ×1');
+  const max = h('button', { class: 'sn-mode-btn', 'aria-pressed': 'false' }, 'Buy max');
+  const first = cards.length;
+  const showMode = () => {
+    for (const [b, on] of [[one, !isMax()], [max, isMax()]] as const) {
+      b.classList.toggle('sn-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    for (const c of cards.slice(first)) c.update();
+  };
+  const setMax = (on: boolean) => {
+    if (on) s.flags.buyMax = true;
+    else delete s.flags.buyMax;
+    showMode();
+  };
+  one.onclick = () => setMax(false);
+  max.onclick = () => setMax(true);
+  showMode();
+  root.appendChild(h('div', { class: 'sn-mode-switch sn-buy-mode', role: 'group', 'aria-label': 'How many to buy' }, one, max));
   let teaser = false;
   for (const d of UPGRADES) {
     if (!isUpgradeVisible(s, d)) {
@@ -117,13 +139,20 @@ function upgradesTab(api: HubApi, cards: Card[]): HTMLElement {
       effect: () => {
         const lvl = s.upgrades[d.id];
         if (lvl >= d.max) return `${upgradeEffectText(d.id, lvl)} (max)`;
-        return `${upgradeEffectText(d.id, lvl)} → ${upgradeEffectText(d.id, lvl + 1)}`;
+        const n = isMax() ? Math.max(1, maxAffordable(s, d.id).count) : 1;
+        return `${upgradeEffectText(d.id, lvl)} → ${upgradeEffectText(d.id, lvl + n)}`;
       },
       button: {
-        label: () => '+1',
-        cost: () => cost(upgradeCost(d.id, s.upgrades[d.id], priceScale(s))),
+        label: () => {
+          const n = isMax() ? maxAffordable(s, d.id).count : 0;
+          return n > 1 ? `+${n}` : '+1';
+        },
+        cost: () => {
+          const m = isMax() ? maxAffordable(s, d.id) : null;
+          return cost(m && m.count > 1 ? m.cost : upgradeCost(d.id, s.upgrades[d.id], priceScale(s)));
+        },
         can: () => s.upgrades[d.id] < d.max && s.cash >= upgradeCost(d.id, s.upgrades[d.id], priceScale(s)),
-        onClick: () => api.buyUpgrade(d.id),
+        onClick: () => api.buyUpgrade(d.id, isMax()),
         doneText: () => (s.upgrades[d.id] >= d.max ? 'MAXED' : null),
       },
     });

@@ -519,6 +519,22 @@ export function earn(save: SaveData, amount: number): void {
   save.lifetimeCash = Math.min(Number.MAX_VALUE, save.lifetimeCash + amount);
 }
 
+/** Hub addition (Buy max): how many levels of an upgrade the cash buys right now, and what they cost together. */
+export function maxAffordable(save: SaveData, id: UpgradeId): { count: number; cost: number } {
+  const d = upgradeDef(id);
+  const lvl = save.upgrades[id];
+  const scale = priceScale(save);
+  let count = 0;
+  let cost = 0;
+  while (count < d.max - lvl) {
+    const next = geomBulkCost(d.base, d.growth, lvl, count + 1) * scale;
+    if (!(next <= save.cash)) break;
+    count += 1;
+    cost = next;
+  }
+  return { count, cost };
+}
+
 export function buyUpgrade(save: SaveData, id: UpgradeId, n: number): number {
   const d = upgradeDef(id);
   const lvl = save.upgrades[id];
