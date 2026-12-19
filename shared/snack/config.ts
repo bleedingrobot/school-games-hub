@@ -42,3 +42,9 @@ export const MOMENT_LINE: Record<Activity, string> = {
   bonus: `Answer right for ${BONUS_SHARE * 100}% more cash from this round.`,
   shop: 'Answer right to buy it. A wrong answer keeps your cash.',
 };
+
+/**
+ * Rounds a day (James, 20 Dec 2026: "lets go 10 a day"): Tier 10 took him 245 rounds, so a child finishes in about a month.
+ * Classic and Tour rounds both count. Unlimited turns today lifts it; a Century Chest Double Turns Day doubles it.
+ */
+export const ROUNDS_A_DAY = 10;

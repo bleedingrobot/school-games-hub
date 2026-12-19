@@ -83,6 +83,7 @@ export class Game implements HubApi {
     this.renderer.setQuality(this.save.settings.quality);
     this.input = new Input(canvas);
     this.hud = new Hud(ui);
+    this.roundsLeft = hooks.roundsLeft ?? null;
     this.hub = new Hub(ui, this);
     const { renderer, audio, hud } = this;
     this.fx = new RoundFeedback({ renderer, audio, hud, save: () => this.save, state: () => this.state, onEnd: () => this.onRoundEnd() });
@@ -235,10 +236,34 @@ export class Game implements HubApi {
   }
 
   play(): void {
-    if (this.state !== 'hub' || anyModalOpen() || this.frozen()) return;
-    if (this.save.tour.active) this.startTour(this.save.tour.selectedMap);
-    else this.begin(() => eco.buildRoundConfig(this.save));
+    if (this.state !== 'hub' || anyModalOpen() || this.frozen() || this.roundAsking) return;
+    const go = () => {
+      if (this.save.tour.active) this.startTour(this.save.tour.selectedMap);
+      else this.begin(() => eco.buildRoundConfig(this.save));
+    };
+    if (!this.hooks.startRound) return go();
+    // Hub addition: the server counts each round (10 a day) before it starts.
+    this.roundAsking = true;
+    this.hooks
+      .startRound()
+      .catch(() => ({ ok: false, left: undefined, message: 'Snack Hole couldn’t be reached. Try again soon.' }))
+      .then((r) => {
+        this.roundAsking = false;
+        if (this.destroyed) return;
+        if (r.left !== undefined) this.roundsLeft = r.left;
+        this.hub.markDirty();
+        if (!r.ok) {
+          this.audio.deny();
+          toast(r.message ?? 'No more rounds today.', 'Your shop still works.', { icon: '🌙' });
+          return;
+        }
+        if (this.state === 'hub' && !anyModalOpen()) go();
+      });
   }
+
+  /** Hub addition: rounds left today (null: no limit), shown under PLAY. */
+  roundsLeft: number | null = null;
+  private roundAsking = false;
 
   /** Starts a casual Tour round on an open Tour map, selecting it for the hub's next PLAY. */
   private startTour(id: MapId): void {

@@ -24,7 +24,7 @@ Dark Matter tree, skins and Singularity have no question (they are rare, earned 
 
 1. **Big goal:** open all 7 maps, fill the Gulpedia, reach Singularity tiers; site achievements + the Snack Hole Cup.
 2. **Season game?** No.
-3. **Play a day:** no limit (rounds are 60-100 s). Points stop at 40 a day.
+3. **Play a day:** 10 rounds a day (James, 20 Dec 2026; his save took ~245 rounds to Tier 10, so about a month of play). Server-checked by `snack_round`; teacher "Unlimited today", Double Turns Day and "Reset my turns" all apply. The shop still works with no rounds left. Points stop at 40 a day.
 4. **Progress:** five dots (this snack stack) under the size ring; the game's own size goal per map.
 5. **Achievements:** First Snack Stack, Extra Time!, Bonus Muncher (10), Smart Shopper (10 buys), Clock Stopper (25), Big Spender (50), Hungry Hole (25 stacks), Daily Snacker (10 days). Moment tallies end `maths_right` so boards leave them out. Trophy: **Snack Hole Cup**, a stack finished on 20 different days.
 6. **Home card:** a toy town street with the hole swallowing a cone and a car (docs/snack-art/config.json).

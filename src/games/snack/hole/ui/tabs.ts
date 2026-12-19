@@ -64,6 +64,8 @@ import { h, setText } from './dom';
 export interface HubApi {
   save: SaveData;
   buyUpgrade(id: UpgradeId, max?: boolean): void;
+  /** Hub addition: rounds left today (null: no limit). */
+  readonly roundsLeft: number | null;
   buyHelper(max?: boolean): void;
   buyHelperLevel(max?: boolean): void;
   buyAbility(id: AbilityId, max?: boolean): void;

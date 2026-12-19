@@ -4,7 +4,7 @@
  * runs the very same rules in this browser. Nothing that counts is decided here: the server makes and marks every question.
  */
 import type { Activity } from '../../../shared/snack/config';
-import type { AnswerReply, LoadReply, Reply, VisitReply } from '../../../shared/snack/server';
+import type { AnswerReply, LoadReply, Reply, RoundReply, VisitReply } from '../../../shared/snack/server';
 
 export type { AnswerReply, LoadReply, VisitReply };
 
@@ -15,6 +15,8 @@ export interface SnackBackend {
   answer(seed: string, slot: number, value: number, ms: number, activity: Activity): Promise<AnswerReply>;
   /** Keeps the game's own save. Returns the new version; on a clash, the version now kept (try again with it). */
   save(version: number, hole: Record<string, unknown>): Promise<{ ok: boolean; version: number }>;
+  /** Counts one round (ROUNDS_A_DAY a day). Throws SnackError code 'turns' when the day's rounds are used up. */
+  round(): Promise<RoundReply>;
 }
 
 /** A refusal or failure, with words a child (or their teacher) can be shown. */
@@ -39,6 +41,7 @@ export function fromServer(send: Send): SnackBackend {
     load: async () => (await ask({ type: 'load' })) as unknown as LoadReply,
     start: async () => (await ask({ type: 'start' })) as unknown as VisitReply,
     answer: async (seed, slot, value, ms, activity) => (await ask({ type: 'answer', seed, slot, value, ms, activity })) as unknown as AnswerReply,
+    round: async () => (await ask({ type: 'round' })) as unknown as RoundReply,
     save: async (version, hole) => {
       const r = await send({ type: 'save', version, hole });
       if (r.status === 200) return { ok: true, version: Number(r.body.version) };

@@ -69,3 +69,4 @@ The `.ts` files are the original's strict TypeScript, not shortcut-typed.
 - Upgrades, Helpers, Abilities and the Dark Matter tree have a Buy ×1 / Buy max switch (James, 19 Dec 2026; one remembered choice): max buys every level the cash (or DM) covers, for one maths question.
 - Vortex and Mega Mouth cards have an Auto on/off toggle (James, 20 Dec 2026): when on, the ability fires itself whenever it is ready in a round; its round button shows AUTO.
 - Dark Matter tree caps raised (James, 20 Dec 2026): Event Horizon 25, Dense Core 20, Head Start 10, Quantum Helpers 4, Gravity Well 10.
+- 10 rounds a day (James, 20 Dec 2026): the server counts each round start; the hub shows "N rounds left today", and the shop keeps working when they run out.

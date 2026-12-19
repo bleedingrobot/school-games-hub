@@ -16,7 +16,8 @@
  *                            that counts: points, achievements and quests come only from the marked answers above.
  *
  * Exports (keep stable): handleSnack, SnackServices, Settings, MathsContext, KeptVisit, Tallies, Claimed, Reply, LoadReply,
- * VisitReply, AnswerReply, SaveReply, makeVisitQuestions, emptyTallies.
+ * VisitReply, AnswerReply, SaveReply, RoundReply, makeVisitQuestions, emptyTallies, holeNumber.
+ *   round   -> RoundReply     counts one round (ROUNDS_A_DAY a day; 409 code 'turns' when they're used up).
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
@@ -24,10 +25,14 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { MAX_ANSWER_MS, MAX_HOLE_BYTES, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
+import { nzToday, turnsToday } from '../unlimited';
+import { MAX_ANSWER_MS, MAX_HOLE_BYTES, ROUNDS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
+  /** Unlimited turns today (no round limit), or a Double Turns Day (twice the rounds). */
+  unlimited?: boolean;
+  double?: boolean;
 }
 
 export interface MathsContext {
@@ -66,6 +71,8 @@ export interface Saved {
   /** Goes up by one on every hole save; a save lands only if it still matches (0: no save yet). */
   version: number;
   tallies: Tallies;
+  /** Rounds started on `day` (NZ date). */
+  rounds?: { day: string | null; count: number };
 }
 
 /** A visit as it's kept: everything needed to mark it. */
@@ -108,6 +115,9 @@ export interface SnackServices {
   awardPoints(player: string, points: number, once: string): Promise<void>;
   /** Achievements are checked again. A failure is only logged. */
   progressChanged(player: string): Promise<void>;
+  /** Counts one round on NZ `day` if fewer than `allowance` were started (null: no limit). Returns rounds started today,
+   *  0 for a player with no save yet (not counted), or null when the day's rounds are used up. */
+  startRound(player: string, day: string, allowance: number | null): Promise<number | null | 'busy'>;
 }
 
 export interface Reply {
@@ -128,6 +138,13 @@ export interface LoadReply {
   version: number;
   tallies: Tallies;
   visit: VisitReply | null;
+  /** Rounds left today (null: no limit today). */
+  roundsLeft: number | null;
+}
+
+export interface RoundReply {
+  /** Rounds left today after this one (null: no limit today). */
+  roundsLeft: number | null;
 }
 
 export interface AnswerReply {
@@ -190,7 +207,9 @@ export async function handleSnack(services: SnackServices, player: string, body:
   const action = body.type ?? body.action;
   const settings = await services.settings(player);
   if (!settings) return busy();
-  if (!settings.enabled) return action === 'load' ? ok({ enabled: false, hole: null, version: 0, tallies: emptyTallies(), visit: null }) : off();
+  if (!settings.enabled) return action === 'load' ? ok({ enabled: false, hole: null, version: 0, tallies: emptyTallies(), visit: null, roundsLeft: 0 }) : off();
+  const day = nzToday(new Date(services.now()));
+  const allowance = settings.unlimited ? null : turnsToday(ROUNDS_A_DAY, settings.double === true);
 
   if (action === 'load') {
     const [saved, visit] = await Promise.all([services.load(player), services.openVisit(player)]);
@@ -201,7 +220,18 @@ export async function handleSnack(services: SnackServices, player: string, body:
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
       visit: hasRoom(visit) ? visitReply(visit) : null,
+      roundsLeft: allowance === null ? null : Math.max(0, allowance - (saved?.rounds?.day === day ? saved.rounds.count : 0)),
     };
+    return ok(reply);
+  }
+
+  if (action === 'round') {
+    const used = await services.startRound(player, day, allowance);
+    if (used === 'busy') return busy();
+    if (used === null) {
+      return { status: 409, body: { error: `That’s all ${allowance} rounds for today. Come back tomorrow for more!`, code: 'turns' } };
+    }
+    const reply: RoundReply = { roundsLeft: allowance === null ? null : Math.max(0, allowance - used) };
     return ok(reply);
   }
 

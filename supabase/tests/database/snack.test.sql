@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh snack, then scripts/scratch-test.sh snack supabase/tests/database/snack.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(40);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -75,6 +75,12 @@ select ok(public.snack_save(pg_temp.id('0a'), (select version from public.snack_
 select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'snack-singularity')
   and exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'snack-tier10')
   and (select singularities from public.snack_saves where player = pg_temp.id('0a')) = 3, '... and gives Singularity! and End of Everything');
+
+-- ---- 10 rounds a day (the function passes the allowance; null is no limit) ----
+select is(array[public.snack_round(pg_temp.id('0a'), '2027-02-01', 2), public.snack_round(pg_temp.id('0a'), '2027-02-01', 2),
+  public.snack_round(pg_temp.id('0a'), '2027-02-01', 2), public.snack_round(pg_temp.id('0a'), '2027-02-01', null),
+  public.snack_round(pg_temp.id('0a'), '2027-02-02', 2)], array[1, 2, null, 3, 1], 'rounds are counted a day, refused past the allowance, and start again the next day');
+select is(public.snack_reset_turns(pg_temp.id('0a')), 'Snack Hole', 'Reset my turns gives today''s rounds back');
 
 -- ---- The Snack Hole Cup: 20 different days ----
 update public.snack_saves set days = 19 where player = pg_temp.id('0a');

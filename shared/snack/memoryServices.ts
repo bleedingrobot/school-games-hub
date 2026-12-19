@@ -46,7 +46,7 @@ export function memoryServices(options: MemoryOptions = {}): SnackServices & { d
     settings: async () => (options.settings ? options.settings() : { enabled: true }),
     load: async (player) => {
       const p = data.players[player];
-      return p ? copy({ hole: p.hole, version: p.version, tallies: p.tallies }) : null;
+      return p ? copy({ hole: p.hole, version: p.version, tallies: p.tallies, rounds: p.rounds }) : null;
     },
     maths: async (player) => ({ facts: data.facts[player] ?? [], focus: null, settings: {} }),
     openVisit: async (player) => {
@@ -78,6 +78,15 @@ export function memoryServices(options: MemoryOptions = {}): SnackServices & { d
       }
       changed();
       return { finished, right: Object.values(v.marks).filter(Boolean).length };
+    },
+    startRound: async (player, day, allowance) => {
+      const p = data.players[player];
+      if (!p) return 0;
+      const count = p.rounds?.day === day ? p.rounds.count : 0;
+      if (allowance !== null && count >= allowance) return null;
+      p.rounds = { day, count: count + 1 };
+      changed();
+      return count + 1;
     },
     saveHole: async (player, version, hole) => {
       // Version 0: the first save (none kept yet). A row a marked answer made starts at version 1, like the database's.
