@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/snack/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { VISIT_POINTS, VISIT_QUESTIONS } from './config';
+import { ROUNDS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleSnack, holeNumber, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
@@ -55,6 +55,12 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
 
     const after = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
     expect(after.tallies).toEqual({ overtime: 1, bonus: 0, shop: VISIT_QUESTIONS - 2, visits: 1, days: 1, singularities: 0, tier: 0 });
+    // Rounds: ROUNDS_A_DAY a day, counted by the server (Unlimited today lifts it).
+    let left: unknown = null;
+    for (let i = 0; i < ROUNDS_A_DAY; i++) left = (await call('amy', { type: 'round' })).body.roundsLeft;
+    expect(left).toBe(0);
+    expect((await call('amy', { type: 'round' })).body.code).toBe('turns');
+    expect(((await call('amy', { type: 'load' })).body as unknown as LoadReply).roundsLeft).toBe(0);
     // Singularities and tier come from the game's own save text, like the database's snack_hole_number.
     expect([holeNumber({ text: '{"tier":10,"stats":{"prestiges":3}}' }, ['tier']), holeNumber({ text: '{"tier":10,"stats":{"prestiges":3}}' }, ['stats', 'prestiges']), holeNumber({ text: 'nope' }, ['tier']), holeNumber({ text: '{"tier":5000}' }, ['tier'])]).toEqual([10, 3, 0, 1000]);
     expect(after.visit).toBeNull();

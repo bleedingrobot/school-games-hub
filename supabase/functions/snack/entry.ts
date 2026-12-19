@@ -5,6 +5,7 @@ import type { FactStats } from '../../../shared/maths/leitner';
 import type { Claimed, KeptVisit, Saved } from '../../../shared/snack/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
+import { turnDay } from '../../../shared/unlimited';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -25,7 +26,7 @@ Deno.serve(
     async settings(player) {
       // The switches of this pupil's class (or their school's default if they have no class), read once a request.
       const row = await settingsRow(player);
-      return row ? { enabled: row.snack_enabled === true } : null;
+      return row ? { enabled: row.snack_enabled === true, ...turnDay(row, 'snack') } : null;
     },
     load: (player) => call<Saved | null>('snack_load', { player }),
     async maths(player) {
@@ -43,6 +44,7 @@ Deno.serve(
     startVisit: (player, seed, questions) => call<boolean>('snack_start', { player, seed, questions }),
     claim: (player, seed, slot, right, activity) => call<Claimed | null>('snack_claim', { player, seed, slot, right_answer: right, activity }),
     saveHole: (player, version, hole) => call<boolean>('snack_save', { player, version, hole }),
+    startRound: (player, day, allowance) => call<number | null>('snack_round', { player, day, allowance }),
     async recordAnswers(player, once, answers) {
       // Saved the one approved way: per pack, each pack's own quick time, and counted for the teacher's focus results.
       await recordMathsAnswers((name, args) => admin.rpc(name, args), player, answers, once, 'snack');

@@ -133,13 +133,22 @@ export function SnackGame({ backend, trial = false }: { backend: SnackBackend; t
   useEffect(() => {
     if (!ready || !stage.current) return;
     const savedText = typeof ready.hole?.text === 'string' ? ready.hole.text : null;
-    const handle = startSnackHole(stage.current, savedText, { ask, save: (text) => save({ text }) });
+    const startRound = async () => {
+      try {
+        const r = await backend.round();
+        return { ok: true, left: r.roundsLeft };
+      } catch (e) {
+        const full = e instanceof SnackError && e.code === 'turns';
+        return { ok: false, left: full ? 0 : undefined, message: e instanceof SnackError ? e.message : 'Snack Hole couldn’t be reached. Try again soon.' };
+      }
+    };
+    const handle = startSnackHole(stage.current, savedText, { ask, save: (text) => save({ text }), startRound, roundsLeft: ready.roundsLeft ?? null });
     hole.current = handle;
     return () => {
       handle.destroy();
       hole.current = null;
     };
-  }, [ready, ask, save]);
+  }, [ready, ask, save, backend]);
 
   useEffect(() => hole.current?.setSound(soundOn), [soundOn, ready]);
   useEffect(() => hole.current?.setPaused(asking !== null || guide !== null || help || goals), [asking, guide, help, goals]);

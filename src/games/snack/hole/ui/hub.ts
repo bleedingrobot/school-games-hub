@@ -31,6 +31,7 @@ export class Hub {
   /** Hub addition: an obvious way to the Maps tab (the tab icons have no names on phones). */
   private changeMap: HTMLButtonElement;
   private playInfo: HTMLDivElement;
+  private roundsInfo: HTMLDivElement;
   private playBtn: HTMLButtonElement;
   private cards: Card[] = [];
   private tab: TabId = 'upgrades';
@@ -66,6 +67,7 @@ export class Hub {
     this.playMap = h('div', { class: 'sn-play-map' }, this.playMapName, this.playMapStars);
     this.changeMap = h('button', { class: 'sn-change-map', onclick: () => this.openMaps() }, '🗺️ Change map');
     this.playInfo = h('div', { class: 'sn-play-info' });
+    this.roundsInfo = h('div', { class: 'sn-play-info sn-rounds-left sn-hidden' });
     this.playBtn = h('button', { class: 'sn-play-btn', onclick: () => this.onPlay?.() }, h('span', { class: 'sn-play-icon' }, '▶'), 'PLAY');
     this.root = h(
       'div',
@@ -77,7 +79,7 @@ export class Hub {
         h('div', { class: 'sn-top-stats' }, this.cashWrap, this.dm, this.stars),
         settings,
       ),
-      h('div', { class: 'sn-play-area' }, this.modeSwitch, h('div', { class: 'sn-play-map-row' }, this.prevMap, this.playMap, this.nextMap), this.changeMap, this.playBtn, this.playInfo),
+      h('div', { class: 'sn-play-area' }, this.modeSwitch, h('div', { class: 'sn-play-map-row' }, this.prevMap, this.playMap, this.nextMap), this.changeMap, this.playBtn, this.playInfo, this.roundsInfo),
       h('div', { class: 'sn-panel' }, this.tabBar, this.content),
     );
     parent.appendChild(this.root);
@@ -243,6 +245,7 @@ export class Hub {
         ? `${roundTimeFor(s)}s · steer with mouse, touch or WASD`
         : `${roundTimeFor(s)}s · start size ${start + 1}${maxed} · ${goalText(s)}`,
     );
+    this.showRoundsLeft();
     for (const c of this.cards) c.update();
   }
 
@@ -257,6 +260,14 @@ export class Hub {
     setText(this.playMapName, `${m.icon} ${m.name}`);
     setText(this.playMapStars, starText(tourStars(s, id)));
     setText(this.playInfo, `No timer · start size ${tourStartLevel(id) + 1} · goal size ${m.goal + 1} · par ${formatDuration(TOUR.par[id])}`);
+    this.showRoundsLeft();
+  }
+
+  /** Hub addition (10 rounds a day): how many are left, on its own line under PLAY. */
+  private showRoundsLeft(): void {
+    const n = this.api.roundsLeft;
+    setText(this.roundsInfo, n === null ? '' : n === 0 ? 'No rounds left today. Come back tomorrow!' : `${n} round${n === 1 ? '' : 's'} left today`);
+    toggleClass(this.roundsInfo, 'sn-hidden', n === null);
   }
 }
 

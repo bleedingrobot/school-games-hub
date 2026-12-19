@@ -23,6 +23,13 @@ export interface SnackHooks {
    * pagehide and destroy. Under 100 KB.
    */
   save(text: string): void;
+  /**
+   * Hub addition (James, 20 Dec 2026: 10 rounds a day): asked before each round. `ok` false keeps the player in the hub
+   * with `message`; `left` is rounds left today after this one (null: no limit; missing: unknown).
+   */
+  startRound?(): Promise<{ ok: boolean; left?: number | null; message?: string }>;
+  /** Rounds left today when the game opens (null or missing: no limit shown). */
+  roundsLeft?: number | null;
 }
 
 export interface SnackHandle {
