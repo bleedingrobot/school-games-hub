@@ -66,4 +66,4 @@ The `.ts` files are the original's strict TypeScript, not shortcut-typed.
 - **Words:** the trophies are called "Snack medals" (so they don't clash with the site's trophies; the icon is a medal).
   New text is plain New Zealand English for ages 7 to 11; the rest keeps the original's words.
 - Hub adds a "Change map" button under the map name (Classic, once the Maps tab shows) that opens the Maps tab; the tab icons have no names on phones.
-- Upgrades tab adds a Buy ×1 / Buy max switch (James, 19 Dec 2026): max buys every level the cash covers, for one maths question.
+- Upgrades, Helpers, Abilities and the Dark Matter tree have a Buy ×1 / Buy max switch (James, 19 Dec 2026; one remembered choice): max buys every level the cash (or DM) covers, for one maths question.

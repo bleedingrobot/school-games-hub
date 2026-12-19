@@ -535,6 +535,43 @@ export function maxAffordable(save: SaveData, id: UpgradeId): { count: number; c
   return { count, cost };
 }
 
+/** Hub addition (Buy max): how many steps up from `level` (to `limit`) the budget covers, each priced by `costAt`. */
+function maxSteps(level: number, limit: number, budget: number, costAt: (lv: number) => number): { count: number; cost: number } {
+  let count = 0;
+  let cost = 0;
+  while (level + count < limit) {
+    const c = costAt(level + count);
+    if (!(cost + c <= budget)) break;
+    cost += c;
+    count += 1;
+  }
+  return { count, cost };
+}
+
+/** Hub addition (Buy max): helper holes the cash buys right now, and what they cost together. */
+export function maxHelpers(save: SaveData): { count: number; cost: number } {
+  const scale = fixedPriceScale(save);
+  return maxSteps(save.helpers, HELPERS.countCosts.length, save.cash, (n) => helperCountCost(n, scale));
+}
+
+/** Hub addition (Buy max): Helper Training levels the cash buys right now. */
+export function maxHelperLevels(save: SaveData): { count: number; cost: number } {
+  if (save.helpers <= 0) return { count: 0, cost: 0 };
+  const scale = fixedPriceScale(save);
+  return maxSteps(save.helperLevel, HELPERS.levelMax, save.cash, (lv) => helperLevelCost(lv, scale));
+}
+
+/** Hub addition (Buy max): ability levels (the unlock counts as one) the cash buys right now. */
+export function maxAbility(save: SaveData, id: AbilityId): { count: number; cost: number } {
+  const scale = fixedPriceScale(save);
+  return maxSteps(save.abilities[id], abilityDef(id).maxLevel, save.cash, (lv) => abilityCost(id, lv, scale));
+}
+
+/** Hub addition (Buy max): Dark Matter tree levels the unspent DM buys right now. */
+export function maxDm(save: SaveData, id: DmUpgradeId): { count: number; cost: number } {
+  return maxSteps(dmLevel(save, id), dmUpgradeDef(id).max, save.dm, (lv) => dmUpgradeCost(id, lv));
+}
+
 export function buyUpgrade(save: SaveData, id: UpgradeId, n: number): number {
   const d = upgradeDef(id);
   const lvl = save.upgrades[id];
