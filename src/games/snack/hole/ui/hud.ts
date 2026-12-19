@@ -80,7 +80,8 @@ export class Hud {
     toggleClass(this.root, 'sn-hidden', !on);
   }
 
-  setup(world: World): void {
+  /** `auto`: abilities set to fire on their own; their buttons show AUTO. */
+  setup(world: World, auto: AbilityId[] = []): void {
     this.shownCash = 0;
     this.casual = world.cfg.casual;
     this.abilityBar.innerHTML = '';
@@ -98,6 +99,7 @@ export class Hud {
       el.addEventListener('click', (e) => {
         if (e.detail === 0) this.onAbility?.(a.id);
       });
+      if (auto.includes(a.id)) el.classList.add('sn-auto');
       this.abilityBar.appendChild(el);
       this.abilities.push({ id: a.id, el, cd, label });
     }
