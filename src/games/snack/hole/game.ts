@@ -512,13 +512,14 @@ export class Game implements HubApi {
       });
   }
 
-  buyUpgrade(id: UpgradeId): void {
+  /** `max`: buy every level the cash covers, for one maths question (hub addition, Buy max). */
+  buyUpgrade(id: UpgradeId, max = false): void {
     const before = this.save.upgrades[id];
     const firstEver = Object.values(this.save.upgrades).every((v) => v === 0);
     let got = 0;
     this.buyGated(
       (s) => {
-        const n = eco.buyUpgrade(s, id, 1);
+        const n = eco.buyUpgrade(s, id, max ? Math.max(1, eco.maxAffordable(s, id).count) : 1);
         if (s === this.save) got = n;
         return n > 0;
       },
