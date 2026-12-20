@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'doodle-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🏁',
+    title: 'New game: Doodle Drive',
+    text: 'Draw any machine and physics drives it to the flag. Maths wins turbos and magic paints!',
+    game: 'doodle',
+  },
+  {
     id: 'blocky-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🤖',
