@@ -347,14 +347,14 @@ $$;
 
 -- Unlimited today: the newest list has 'cinderwatch', 'snack' once (20261220120822_snack_rounds.sql).
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
-  E'''cinderwatch'', ''snack''',
-  E'''cinderwatch'', ''snack'', ''thrill'''
+  E'''snack'', ''spout''',
+  E'''snack'', ''spout'', ''thrill'''
 ]]);
 
--- The Progress tab's "Other games" column: park grants finished. The boat block is in the newest body (20261219063814_boat.sql).
+-- The Progress tab's "Other games" column: park grants finished. Anchored on the newest block (Spout Town's, 20261220163512_spout.sql).
 select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[array[
-  E'        from public.boat_saves pb join students s on s.id = pb.player\n',
-  E'        from public.boat_saves pb join students s on s.id = pb.player\n'
+  E'        from public.spout_saves sp join students s on s.id = sp.player\n',
+  E'        from public.spout_saves sp join students s on s.id = sp.player\n'
   || E'      union all\n'
   || E'      select th.player, ''thrill'', coalesce((th.progress ->> ''grants'')::int, 0), th.updated_at\n'
   || E'        from public.thrill_saves th join students s on s.id = th.player\n'
@@ -461,6 +461,7 @@ as $$
     'tinytown',
     'cinderwatch',
     'snack',
+    'spout',
     'thrill'
   ]::text[]
 $$;

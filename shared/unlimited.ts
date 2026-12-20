@@ -28,6 +28,7 @@ export const UNLIMITED_GAMES = [
   { id: 'tinytown', name: 'Tiny Town', lifts: 'brick carts' },
   { id: 'cinderwatch', name: 'Cinderwatch', lifts: 'new lands' },
   { id: 'snack', name: 'Snack Hole', lifts: 'rounds' },
+  { id: 'spout', name: 'Spout Town', lifts: 'rounds' },
   { id: 'thrill', name: 'Thrill Park', lifts: 'park grants' },
 ] as const;
 

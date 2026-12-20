@@ -277,6 +277,15 @@ In the game's own migration, 20261218181002_snack.sql (tested in supabase/tests/
 | Snack Hole | **Snack Day** | days | Finish **1 snack stack** (any result), 5 of 7 days | `snack_visits` closed with a finish time |
 | Snack Hole | **Snack Week** | total | Finish **5 snack stacks** this week | same |
 
+## Spout Town (20 Dec 2026 NZ)
+
+In the game's own migration (`20261220163512_spout.sql`, tested in supabase/tests/database/spout.test.sql). A brick cart is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Spout Town | **Spout Day** | days | Finish **1 brick cart** (any result), 5 of 7 days | `spout_visits` closed with a finish time |
+| Spout Town | **Spout Week** | total | Finish **5 brick carts** this week | same |
+
 ## KleptoKitty (18 Dec 2026 NZ)
 
 In the game's own migration, 20261218184704_klepto.sql (tested in supabase/tests/database/klepto.test.sql). A heist is five maths moments; it counts when its last answer closes it, right or wrong.
@@ -294,6 +303,15 @@ In the game's own migration, 20261219063814_boat.sql (tested in supabase/tests/d
 |---|---|---|---|---|
 | Paper Boat | **Sail Day** | days | Finish **1 voyage** (any result), 5 of 7 days | `boat_visits` closed with a finish time |
 | Paper Boat | **Sail Week** | total | Finish **5 voyages** this week | same |
+
+## Squirm (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220162021_squirm.sql (tested in supabase/tests/database/squirm.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Squirm | **Wiggle Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `squirm_visits` closed with a finish time |
+| Squirm | **Wiggle Week** | total | Finish **5 maths sets** this week | same |
 
 ## Thrill Park (20 Dec 2026 NZ)
 

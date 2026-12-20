@@ -143,10 +143,14 @@ export const TROPHY_ART: Record<string, string> = {
   'cozy-island-cup': 'cozy-island-cup',
   // Snack Hole (docs/snack-trophies-art/config.json; none shows until the file exists).
   'snack-hole-cup': 'snack-hole-cup',
+  // Spout Town (docs/spout-trophies-art/config.json; none shows until the file exists).
+  'spout-town-cup': 'spout-town-cup',
   // KleptoKitty (docs/klepto-trophies-art/config.json).
   'klepto-paw-trophy': 'klepto-paw-trophy',
   // Paper Boat (docs/boat-trophies-art/config.json).
   'boat-trophy': 'boat-trophy',
+  // Squirm (docs/squirm-trophies-art/config.json).
+  'squirm-trophy': 'squirm-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).
   'hearthlight-trophy': 'hearthlight-hearth-trophy',
   // Citty (not painted yet; the drawn stand-in shows until the files exist).

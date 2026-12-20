@@ -1031,6 +1031,50 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-hearthlight-total"
+    },
+    {
+      "name": "quest-squirm-daily",
+      "prompt": "A wide cartoon picture of a cheerful pink cartoon worm in a little 3D garden, peeking out of a round burrow in the grass at sunrise beside a big flower with calendar-page petals, dewdrops on the leaves, warm golden light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-squirm-daily"
+    },
+    {
+      "name": "quest-squirm-total",
+      "prompt": "A wide cartoon picture of a cheerful pink cartoon worm wearing a tiny hat, crossing a row of round stepping stones through a little 3D garden towards a burrow with a small flag on top, flowers and seeds around, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-squirm-total"
+    },
+    {
+      "name": "quest-spout-daily",
+      "prompt": "A wide cartoon picture of a bright low-poly toy town street from above on a sunny day: a glowing blue ring of water spouting in the ground with a little house, a bench and a tree rising up out of it, a yellow brick cart, a yellow digger, colourful sparkles, cheerful and playful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-spout-daily"
+    },
+    {
+      "name": "quest-spout-total",
+      "prompt": "A wide cartoon picture of a bare green meadow where a glowing blue ring spouts up a whole toy town seen from above: houses, a harbour with a cargo ship, an airport with a jumbo jet, a rocket on a launch pad, bright sunny colours, playful and exciting, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-spout-total"
     }
   ]
 }
