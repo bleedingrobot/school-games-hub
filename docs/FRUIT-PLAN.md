@@ -36,6 +36,12 @@ Easy 1 is open; winning a level opens the next; Easy 5 opens Busy, Busy 5 opens 
 the original's Expert (fruit 1.1× not 1.28×, bombs 8.5% not 12%, at most 3 fruit a throw not 4). Levels won are kept in
 the game's save only: they decide nothing that counts.
 
+**3 new levels a day** (James, 21 Dec 2026): a pupil can win at most `NEW_LEVELS_A_DAY` (3) levels they haven't won
+before each NZ day; replays are free. The game counts them in its save (`fsp-day {date, won}`); the server's `load`
+sends `newLevels` (3, 6 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`.
+Fruit is in `UNLIMITED_GAMES`, `teacher_set_unlimited_today()` and `century_turns_games()` (migration
+`20261221075432_fruit_levels_a_day.sql`). A locked-for-today level shows a moon.
+
 ## How the maths gets in (way A, from the pupil's ladder)
 
 | Moment | When | Right answer | Wrong / Not now |

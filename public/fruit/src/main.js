@@ -90,6 +90,17 @@ if (!Array.isArray(levels.won)) levels.won = [];
 levels.won = levels.won.filter((id) => typeof id === "string" && DIFFICULTIES[id]);
 const keepBest = () => store.setItem("fsp-best", JSON.stringify(best));
 const keepLevels = () => store.setItem("fsp-levels", JSON.stringify(levels));
+
+/** Games Hub (James, 21 Dec 2026): 3 new levels a NZ day; replays of levels already won are free. The school's server
+ *  sends today's allowance (6 on a Double Turns Day, null on an Unlimited today day) and today's date. */
+const TODAY = HUB.on && HUB.today ? HUB.today : new Date().toISOString().slice(0, 10);
+const NEW_A_DAY = HUB.on && typeof HUB.newLevels === "number" ? HUB.newLevels : null;
+let day = readJson("fsp-day", { date: TODAY, won: [] });
+if (day.date !== TODAY || !Array.isArray(day.won)) day = { date: TODAY, won: [] };
+const keepDay = () => store.setItem("fsp-day", JSON.stringify(day));
+const newLeft = () => (NEW_A_DAY === null ? Infinity : Math.max(0, NEW_A_DAY - day.won.length));
+/** Playable now: open by the level rules, and either won before or a new level is still allowed today. */
+const canPlay = (id) => levelOpen(id, levels.won) && (levels.won.includes(id) || newLeft() > 0);
 const keepBlades = () => store.setItem("fsp-blades", JSON.stringify(blades));
 const levelsWon = () => levels.won.length;
 const bladeOf = (id) => BLADES.find((b) => b.id === id) || BLADES[0];
@@ -151,18 +162,22 @@ function paintLevels() {
   const speed = SPEEDS.find((sp) => sp.id === speedTab);
   const cells = Array.from({ length: LEVELS_PER_SPEED }, (_, n) => {
     const level = DIFFICULTIES[`${speedTab}-${n + 1}`];
-    const open = levelOpen(level.id, levels.won);
     const won = levels.won.includes(level.id);
+    const open = canPlay(level.id);
+    const tomorrow = !open && levelOpen(level.id, levels.won);
     const b = best[level.id];
-    const label = `Level ${level.number}: ${level.targetScore} points to win${won ? ", won" : open ? "" : ", locked"}`;
+    const label = `Level ${level.number}: ${level.targetScore} points to win${won ? ", won" : open ? "" : tomorrow ? ", opens tomorrow" : ", locked"}`;
     return `<button type="button" class="level-cell level-cell--${speedTab}${won ? " is-won" : ""}${level.id === selectedDifficultyId ? " is-next" : ""}" data-difficulty="${level.id}" aria-label="${label}"${open ? "" : " disabled"}>
-      <span class="level-cell__n">${open ? level.number : "🔒"}</span>
+      <span class="level-cell__n">${open ? level.number : tomorrow ? "🌙" : "🔒"}</span>
       <span class="level-cell__goal">${level.targetScore}</span>
       <span class="level-cell__best">${won ? "★" : ""}${Number.isFinite(b) && b > 0 ? ` ${b}` : ""}</span>
     </button>`;
   }).join("");
   modeList.innerHTML = `<div class="level-tabs" role="group" aria-label="Speed">${tabs}</div>
     <p class="level-blurb">${speed.blurb} · about 3 minutes a level · tap a level to play</p>
+    ${NEW_A_DAY === null ? "" : `<p class="level-today${newLeft() === 0 ? " is-done" : ""}">${newLeft() === 0
+      ? `🌙 That's ${NEW_A_DAY} new levels today! Replay any level you've won, or come back tomorrow for more.`
+      : `New levels today: ${newLeft()} of ${NEW_A_DAY} left`}</p>`}
     <div class="level-grid">${cells}</div>`;
 }
 
@@ -258,7 +273,7 @@ modeList.addEventListener("click", (event) => {
     return;
   }
   const button = event.target.closest("[data-difficulty]");
-  if (button && !button.disabled) startRound(button.dataset.difficulty);
+  if (button && !button.disabled && canPlay(button.dataset.difficulty)) startRound(button.dataset.difficulty);
 });
 
 pauseButton.addEventListener("click", pauseRound);
@@ -406,6 +421,8 @@ function completeRound(delay) {
   if (round.status === "won" && !levels.won.includes(round.difficultyId)) {
     levels.won.push(round.difficultyId);
     keepLevels();
+    day.won.push(round.difficultyId);
+    keepDay();
     if (window.hubFlush) window.hubFlush();
   }
   const kept = best[round.difficultyId];
@@ -435,7 +452,9 @@ function showResult() {
     resultKicker.textContent = "Target reached";
     resultTitle.textContent = "Great job!";
     const next = nextLevel(round.difficultyId);
-    resultMessage.textContent = next
+    resultMessage.textContent = next && !canPlay(next)
+      ? `You beat level ${DIFFICULTIES[round.difficultyId].number}! Come back tomorrow for level ${DIFFICULTIES[next].number}.`
+      : next
       ? `You beat level ${DIFFICULTIES[round.difficultyId].number}! Level ${DIFFICULTIES[next].number} is open.`
       : `You beat all ${LEVELS_PER_SPEED} ${SPEEDS.find((sp) => sp.id === DIFFICULTIES[round.difficultyId].speedId).name} levels!`;
   } else if (round.endReason === "bomb") {
@@ -450,7 +469,8 @@ function showResult() {
     resultMessage.textContent = `Only ${Math.max(0, DIFFICULTIES[round.difficultyId].targetScore - round.score)} points to go!`;
   }
 
-  const following = round.status === "won" ? nextLevel(round.difficultyId) : null;
+  const after = round.status === "won" ? nextLevel(round.difficultyId) : null;
+  const following = after && canPlay(after) ? after : null;
   retryButton.textContent = following ? "Next level" : round.status === "won" ? "Play again" : "Try again";
   retryButton.dataset.next = following || "";
   resultHomeButton.textContent = "Pick a level";

@@ -12,7 +12,7 @@
  *   answer  {seed, slot, value, ms, activity} -> AnswerReply   marks the next unanswered question of the open visit, once,
  *                            and records it. A right answer adds one to the tally for that moment (bomb, extra,
  *                            boost, blade). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
- *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: best scores, blade colours). It decides nothing
+ *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: best scores, levels won, new levels won today, blade colours). It decides nothing
  *                            that counts: points, achievements and quests come only from the marked answers above.
  *
  * Exports (keep stable): handleFruit, FruitServices, Settings, MathsContext, KeptVisit, Tallies, Claimed, Reply, LoadReply,
@@ -24,10 +24,14 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { MAX_ANSWER_MS, MAX_STASH_BYTES, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
+import { nzToday, turnsToday } from '../unlimited';
+import { MAX_ANSWER_MS, MAX_STASH_BYTES, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
+  /** Today's turn switches (settings_of via turnDay): Unlimited today, a Double Turns Day. */
+  unlimited?: boolean;
+  double?: boolean;
 }
 
 export interface MathsContext {
@@ -115,6 +119,10 @@ export interface LoadReply {
   version: number;
   tallies: Tallies;
   visit: VisitReply | null;
+  /** New levels the pupil may win today (NEW_LEVELS_A_DAY, doubled on a Double Turns Day), null when unlimited. */
+  newLevels?: number | null;
+  /** Today's NZ date, which the game's own count of new levels is kept against. */
+  today?: string;
 }
 
 export interface AnswerReply {
@@ -188,6 +196,8 @@ export async function handleFruit(services: FruitServices, player: string, body:
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
       visit: hasRoom(visit) ? visitReply(visit) : null,
+      newLevels: settings.unlimited ? null : turnsToday(NEW_LEVELS_A_DAY, settings.double === true),
+      today: nzToday(new Date(services.now())),
     };
     return ok(reply);
   }

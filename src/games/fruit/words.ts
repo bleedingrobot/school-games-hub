@@ -4,7 +4,7 @@
  * voiceLines.ts builds the clip list from them, so text and clips can't drift. Maths questions are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { BOOST_SECONDS, EXTRA_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/fruit/config';
+import { BOOST_SECONDS, EXTRA_SECONDS, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/fruit/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/fruit/';
@@ -31,6 +31,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Each fruit is worth points. Bananas and dragon fruit are worth the most.',
   'There are 10 levels at each speed: Easy, Busy and Expert. Each takes about 3 minutes. Reach the target score before the time runs out to open the next level.',
   'Win Easy level 5 to open Busy, and Busy level 5 to open Expert.',
+  `You can win ${NEW_LEVELS_A_DAY} new levels a day. Replay the levels you have already won as often as you like.`,
   'Don’t slice the black bombs! A bomb sets your score to zero and ends the round.',
   'Slice a bomb, and you get one maths question a round. Answer right to keep your score and carry on.',
   `When the time runs out, answer a maths question right for ${EXTRA_SECONDS} more seconds. Once a round.`,

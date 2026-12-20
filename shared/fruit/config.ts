@@ -23,6 +23,10 @@ export const MAX_STASH_BYTES = 40_000;
 /** Levels won (of 30) that unlock each blade after the first (public/fruit/src/main.js has the same list). */
 export const BLADE_LEVELS = [0, 2, 5, 9, 14, 20, 28] as const;
 
+/** New levels a pupil can win each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited today.
+ *  Replays of levels already won are free. The game counts them in its own save; the server sends the allowance. */
+export const NEW_LEVELS_A_DAY = 3;
+
 /** Levels at each speed (Easy, Busy, Expert), each about 3 minutes (James, 21 Dec 2026); public/fruit/src/game-rules.js. */
 export const LEVELS_PER_SPEED = 10;
 

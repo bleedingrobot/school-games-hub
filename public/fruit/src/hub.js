@@ -92,6 +92,9 @@ var HUB = {
     if (d.fs === 'init' && !started) {
       HUB.data = d.data && typeof d.data === 'object' ? Object.assign({}, d.data) : {};
       HUB.muted = !!d.mute;
+      // Games Hub: new levels allowed today (null = no limit) and today's NZ date, from the school's server.
+      HUB.newLevels = typeof d.newLevels === 'number' ? d.newLevels : null;
+      HUB.today = typeof d.today === 'string' ? d.today : null;
       start();
     } else if (d.fs === 'answer') {
       var r = HUB.asks.get(d.id);
