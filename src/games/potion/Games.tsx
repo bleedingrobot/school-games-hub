@@ -7,26 +7,34 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { GAME_BUBBLES, RIVAL_SECONDS, RIVAL_TIMES, type GameBubble } from '../../../shared/potion/config';
 import { coinWords, gamePrize, type Shop } from '../../../shared/potion/engine';
 import { gameArt } from './art';
+import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+
+/**
+ * The pupil's own maths ladder question for the games that ask one (Swelling bubble, Double or nothing, Rival witch:
+ * James, 20 Dec 2026 NZ "can they please use the ladder"). Marked by the server like any shop question, so it counts on
+ * the ladder and pays its usual right-answer coins; `done` moves the shop on to the next question.
+ */
+export interface GameLadder {
+  question: ShownQuestion;
+  /** Tells the server the question is showing now (its answer time starts here). */
+  open(): void;
+  submit(answer: number, ms: number): Promise<MarkedAnswer>;
+  done(): void;
+}
+
+/** A ladder question inside a game; `onMarked` says if it was right once its feedback has shown. */
+function LadderAsk({ ladder, title, note, onMarked }: { ladder: GameLadder; title: string; note?: string; onMarked(correct: boolean): void }) {
+  useEffect(() => ladder.open(), [ladder.question.id]); // eslint-disable-line react-hooks/exhaustive-deps -- once per question
+  return (
+    <div className="pg-ladder">
+      <QuestionModal key={ladder.question.id} inline question={ladder.question} title={title} note={note} helpMe={false} scribble={false}
+        onSubmit={(a, ms) => ladder.submit(a, ms)} onDone={(r) => { ladder.done(); onMarked(r.correct); }} />
+    </div>
+  );
+}
 
 type Kind = GameBubble['id'];
 const rnd = (lo: number, hi: number) => lo + Math.floor(Math.random() * (hi - lo + 1));
-
-/** A quick sum for the games: level 1 easy adding, up to level 5 (bigger times and adding). */
-export function gameSum(level: number): { text: string; answer: number } {
-  const l = Math.max(1, Math.min(5, Math.round(level)));
-  if (l === 1) { const a = rnd(2, 9), b = rnd(2, 9); return { text: `${a} + ${b}`, answer: a + b }; }
-  if (l === 2) {
-    if (Math.random() < 0.5) { const a = rnd(11, 60), b = rnd(5, 39); return { text: `${a} + ${b}`, answer: a + b }; }
-    const a = rnd(30, 99), b = rnd(5, a - 10); return { text: `${a} − ${b}`, answer: a - b };
-  }
-  if (l === 3) { const a = rnd(2, 10), b = rnd(2, 10); return { text: `${a} × ${b}`, answer: a * b }; }
-  if (l === 4) {
-    if (Math.random() < 0.5) { const a = rnd(3, 12), b = rnd(6, 12); return { text: `${a} × ${b}`, answer: a * b }; }
-    const a = rnd(120, 480), b = rnd(45, 199); return { text: `${a} + ${b}`, answer: a + b };
-  }
-  if (Math.random() < 0.5) { const a = rnd(12, 39), b = rnd(3, 9); return { text: `${a} × ${b}`, answer: a * b }; }
-  const b = rnd(3, 12), q = rnd(6, 25); return { text: `${b * q} ÷ ${b}`, answer: q };
-}
 
 /** A number box with a Go button (Enter works too). */
 function NumberAsk({ label, onAnswer, disabled }: { label: string; onAnswer(n: number): void; disabled?: boolean }) {
@@ -49,7 +57,7 @@ function NumberAsk({ label, onAnswer, disabled }: { label: string; onAnswer(n: n
   );
 }
 
-interface GameProps { shop: Shop; finish(score: number, line: string): void }
+interface GameProps { shop: Shop; ladder: GameLadder; finish(score: number, line: string): void }
 
 /** Guess jar: beads shown for 4 seconds, then guess how many. */
 function Jar({ finish }: GameProps) {
@@ -165,12 +173,11 @@ function MapGame({ finish }: GameProps) {
   );
 }
 
-/** Swelling bubble: it grows; pop it before it bursts, then answer a sum as big as the bubble. */
-function Swell({ finish }: GameProps) {
+/** Swelling bubble: it grows; pop it before it bursts, then answer a ladder question to win it. */
+function Swell({ ladder, finish }: GameProps) {
   const burstAt = useMemo(() => 4 + Math.random() * 6.5, []);
   const [size, setSize] = useState(0);
   const [popped, setPopped] = useState<number | null>(null);
-  const q = useMemo(() => (popped === null ? null : gameSum(1 + Math.floor(popped / 2.2))), [popped]);
   useEffect(() => {
     if (popped !== null) return;
     const t0 = performance.now();
@@ -189,24 +196,23 @@ function Swell({ finish }: GameProps) {
         <button type="button" className="pg-swell" style={{ ['--s' as string]: String(0.35 + size * 0.09) }} disabled={size < 1} onClick={() => setPopped(s)} aria-label={`Pop the bubble at size ${s}`}>
           <span>{size < 1 ? '' : s}</span>
         </button>
-      ) : q && <NumberAsk label={`${q.text} =`} onAnswer={(a) => finish(a === q.answer ? popped : 0, a === q.answer ? `Right! A size ${popped} bubble.` : `Not quite: ${q.text} = ${q.answer}.`)} />}
+      ) : <LadderAsk ladder={ladder} title={`Size ${popped} bubble`} onMarked={(ok) => finish(ok ? popped : 0, ok ? `Right! A size ${popped} bubble.` : 'Not quite this time.')} />}
     </>
   );
 }
 
-/** Double or nothing: answer right, then keep the prize or double it with a harder sum (up to 3 times). */
-function Double({ shop, finish }: GameProps) {
+/** Double or nothing: answer right, then keep the prize or double it with another question (up to 3 times). */
+function Double({ shop, ladder, finish }: GameProps) {
   const [won, setWon] = useState(0);
   const [asking, setAsking] = useState(true);
-  const q = useMemo(() => gameSum(2 + won), [won]);
   const prize = (n: number) => coinWords(gamePrize(shop, 'double', n));
   return (
     <>
       {asking ? (
         <>
           <p className="pg-note">{won === 0 ? `Get this right for ${prize(1)} coins.` : `For ${prize(won + 1)} coins! Wrong and you get nothing.`}</p>
-          <NumberAsk label={`${q.text} =`} onAnswer={(a) => {
-            if (a !== q.answer) return finish(0, `Oh no! ${q.text} = ${q.answer}. Nothing this time.`);
+          <LadderAsk ladder={ladder} title={won === 0 ? 'Double or nothing' : `Double ${won}!`} onMarked={(ok) => {
+            if (!ok) return finish(0, 'Oh no! Nothing this time.');
             if (won + 1 >= 4) return finish(4, 'Three doubles! The biggest prize!');
             setWon(won + 1);
             setAsking(false);
@@ -214,7 +220,7 @@ function Double({ shop, finish }: GameProps) {
         </>
       ) : (
         <>
-          <p className="pg-note">Right! Keep <b>{prize(won)}</b> coins, or double to <b>{prize(won + 1)}</b> with a harder sum?</p>
+          <p className="pg-note">Right! Keep <b>{prize(won)}</b> coins, or double to <b>{prize(won + 1)}</b> with another question?</p>
           <div className="pg-row">
             <button type="button" className="ps-btn ps-btn--buy" onClick={() => finish(won, `You kept ${prize(won)} coins. Smart!`)}>Keep</button>
             <button type="button" className="ps-btn" onClick={() => setAsking(true)}>🎲 Double!</button>
@@ -226,12 +232,11 @@ function Double({ shop, finish }: GameProps) {
 }
 
 const RIVAL_N = 5;
-const RIVAL_TIME = 45;
-/** Rival witch: answer RIVAL_N sums before Madam Grizzle's brew is done. */
-function Rival({ finish }: GameProps) {
+const RIVAL_TIME = 90; // ladder questions show their answer after each one, so more time than the old quick sums (45 s)
+/** Rival witch: get RIVAL_N ladder questions right before Madam Grizzle's brew is done. */
+function Rival({ ladder, finish }: GameProps) {
   const [right, setRight] = useState(0);
   const [left, setLeft] = useState(RIVAL_TIME);
-  const q = useMemo(() => gameSum(rnd(1, 3)), [right]); // eslint-disable-line react-hooks/exhaustive-deps -- a new sum after each right one
   const over = useRef(false);
   useEffect(() => {
     const t0 = performance.now();
@@ -245,13 +250,13 @@ function Rival({ finish }: GameProps) {
   return (
     <>
       {gameArt('grizzle') && <img className="pg-grizzle" src={gameArt('grizzle')} alt="Madam Grizzle" />}
-      <p className="pg-note">🧹 Madam Grizzle bets she can brew faster than you! Answer {RIVAL_N} before her potion is done to win her secret ingredient.</p>
+      <p className="pg-note">🧹 Madam Grizzle bets she can brew faster than you! Get {RIVAL_N} right before her potion is done to win her secret ingredient.</p>
       <div className="pg-race">
         <span>You {'🧪'.repeat(right)}{'⚪'.repeat(RIVAL_N - right)}</span>
         <span>Grizzle <i className="pg-race__bar"><i style={{ width: `${(1 - left / RIVAL_TIME) * 100}%` }} /></i></span>
       </div>
-      <NumberAsk label={`${q.text} =`} onAnswer={(a) => {
-        if (over.current || a !== q.answer) return;
+      <LadderAsk ladder={ladder} title={`Question ${right + 1} of ${RIVAL_N}`} onMarked={(ok) => {
+        if (over.current || !ok) return;
         if (right + 1 >= RIVAL_N) { over.current = true; return finish(1, `You beat her with ${Math.ceil(left)} s to spare!`); }
         setRight(right + 1);
       }} />
@@ -291,7 +296,7 @@ function Mirror({ finish }: GameProps) {
 const GAMES: Record<Exclude<Kind, 'egg'>, (p: GameProps) => React.ReactElement> = { jar: Jar, hilo: Hilo, pour: Pour, map: MapGame, swell: Swell, double: Double, rival: Rival, mirror: Mirror };
 
 /** A game bubble's game, over the room. `onDone(score)` sends the score; the window then shows what it won. */
-export function GameBox({ kind, shop, onDone }: { kind: Kind; shop: Shop; onDone(score: number): void }) {
+export function GameBox({ kind, shop, ladder, onDone }: { kind: Kind; shop: Shop; ladder: GameLadder; onDone(score: number): void }) {
   const g = GAME_BUBBLES.find((x) => x.id === kind)!;
   const [end, setEnd] = useState<{ score: number; line: string } | null>(null);
   const Game = kind === 'egg' ? null : GAMES[kind];
@@ -302,7 +307,7 @@ export function GameBox({ kind, shop, onDone }: { kind: Kind; shop: Shop; onDone
         <header className="ps-decorate__top">
           <h2 id="pg-h" className="ps-h2">{gameArt(kind) ? <img className="pg-icon" src={gameArt(kind)} alt="" /> : g.emoji} {g.name}</h2>
         </header>
-        {!end && Game && <Game shop={shop} finish={(score, line) => setEnd((e) => e ?? { score, line })} />}
+        {!end && Game && <Game shop={shop} ladder={ladder} finish={(score, line) => setEnd((e) => e ?? { score, line })} />}
         {end && (
           <>
             <p className="pg-end">{end.line}</p>
