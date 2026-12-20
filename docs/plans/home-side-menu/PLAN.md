@@ -15,4 +15,7 @@ shelves, B game wall with filters, C short home + library page, D side menu of t
 - The pupil's chosen type is kept as `menu:<id>` inside `home_layouts.collapsed` (like `view:compact`), so it follows them to any
   device; none means My games.
 - Compact view still works (small tiles in the chosen type). Pins still work (My games); a pinned game also stays in its type.
+- Find a game (20 Dec 2026, James: scrolling for types was a pain): a search box above the menu matches any game's name or type
+  (no macrons, capitals or apostrophes needed) across every type; tapping a type clears it. On phones the type tabs wrap onto a few
+  rows instead of scrolling sideways.
 - Mock-ups: project files `home-dash-options/`.

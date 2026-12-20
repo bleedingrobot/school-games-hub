@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthState } from '../auth/AuthContext';
@@ -63,5 +63,11 @@ describe('the home page with the non-maths games switch', () => {
     await act(() => screen.getByRole('button', { name: /Board & card games/ }).click());
     expect(hrefs().some((h) => h.startsWith('/chess'))).toBe(true);
     expect(hrefs().some((h) => h.startsWith('/monsters'))).toBe(false);
+    // Find a game (James, 20 Dec 2026) looks through every type at once, without macrons or capitals mattering.
+    await act(() => fireEvent.change(screen.getByRole('searchbox', { name: 'Find a game' }), { target: { value: 'MONSTERS' } }));
+    expect(hrefs().some((h) => h.startsWith('/monsters'))).toBe(true);
+    expect(hrefs().some((h) => h.startsWith('/chess'))).toBe(false);
+    await act(() => fireEvent.change(screen.getByRole('searchbox', { name: 'Find a game' }), { target: { value: 'zzz' } }));
+    expect(screen.getByRole('heading', { name: /No game matches/ })).toBeInTheDocument();
   });
 });
