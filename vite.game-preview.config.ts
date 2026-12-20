@@ -36,6 +36,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   quimble: { voice: true }, // the ballroom (public/quimble) and the voice clips
   whisker: { voice: true }, // the crate puzzle (public/whisker) and the voice clips
   hockey: { voice: true }, // the air hockey table (public/hockey) and the voice clips
+  fruit: { voice: true }, // the fruit slicing game (public/fruit) and the voice clips
   lines: { voice: true }, // the railway (public/lines) and the voice clips
   moon: { voice: true }, // the lander (public/moon) and the voice clips
   blocky: { voice: true }, // the game itself (public/blocky) and the voice clips

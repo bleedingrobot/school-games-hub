@@ -1383,6 +1383,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-moon-total"
+    },
+    {
+      "name": "quest-fruit-daily",
+      "prompt": "A wide cartoon picture of bright juicy fruit flying up into a sunny orchard sky: a watermelon, an apple, a pineapple, a banana and strawberries, one watermelon just sliced in half by a white swoosh with juice droplets sparkling, green hills and fruit trees below, cheerful and inviting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-fruit-daily"
+    },
+    {
+      "name": "quest-fruit-total",
+      "prompt": "A wide cartoon picture of a big fruit party: dozens of fruit slices bursting with colourful juice splashes and confetti over an orchard at golden sunset, a pineapple, kiwifruit, dragon fruit and melons spinning in the air, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-fruit-total"
     }
   ]
 }
