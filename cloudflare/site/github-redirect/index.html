@@ -1,0 +1,27 @@
+<!doctype html>
+<!--
+  The old address (bleedingrobot.github.io/school-games-hub/) after the site moved to gameshub.nz on Cloudflare
+  (docs/plans/site-to-cloudflare/PLAN.md). The publish puts this page on GitHub Pages as index.html and 404.html, so
+  every old link, bookmark and printed QR badge (…/#/badge/<code>) lands on the same page and # at gameshub.nz.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>School Games Hub has moved</title>
+    <script>
+      (function () {
+        var path = location.pathname.replace(/^\/school-games-hub/, '') || '/';
+        location.replace('https://gameshub.nz' + path + location.search + location.hash);
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=https://gameshub.nz/" /></noscript>
+    <style>
+      body { font-family: system-ui, sans-serif; text-align: center; padding: 3rem 1rem; font-size: 1.25rem; }
+    </style>
+  </head>
+  <body>
+    <p>School Games Hub has moved to <a href="https://gameshub.nz/">gameshub.nz</a>.</p>
+  </body>
+</html>

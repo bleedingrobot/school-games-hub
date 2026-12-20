@@ -54,7 +54,7 @@ export function claudePrompt(notes: FeedbackNote[]): string {
   });
   return [
     `Please fix these ${notes.length} question feedback note${notes.length === 1 ? '' : 's'} from Admin > Question feedback`,
-    '(https://bleedingrobot.github.io/school-games-hub/#/teacher/admin/feedback) in the school-games-hub repo.',
+    '(https://gameshub.nz/#/teacher/admin/feedback) in the school-games-hub repo.',
     'Each note is a teacher saying what was wrong with a maths question, its picture or its Help me card, with a copy of exactly',
     'what the pop-up showed. Find where each question, picture or Help me card is made (the fact key and ladder skill point the',
     'way: shared/maths, src/maths), fix it at the source so every game gets the fix, and put all the fixes in one PR.',
