@@ -1,7 +1,7 @@
 // levelOutcomes.js - Handles win/lose outcomes for levels
 import { gameState } from './gameState.js';
 import { LEVELS } from './levels.js';
-import { getHighScore, saveHighScore, saveHighestLevel, saveLevelStart, addLeaderboardEntry } from './storage.js';
+import { getHighScore, getHighestLevel, saveHighScore, saveHighestLevel, saveLevelStart, addLeaderboardEntry } from './storage.js';
 import { announce, formatScore, prefersReducedMotion } from './utils.js';
 import { reportSaveFailureOnce, clearProgressOrReport } from './saveFailureNotice.js';
 import { stopTimer } from './timer.js';
@@ -9,6 +9,8 @@ import { MOVE_BONUS, TIME_BONUS, TIMER_MODES } from './constants.js';
 import { updateLivesDisplay, updateScoreDisplay, updateTotalScoreDisplay } from './ui.js';
 import { recordLevelWin, evaluateAchievements } from './achievements.js';
 import { offerMoreTime, refreshPowerBtn } from './hubMoments.js';
+import { playWin, playLose } from './sounds.js';
+import { canPlay, noteWin, newADay } from './hubDay.js';
 import {
     confirmNextLevelBtn,
     congratsFinalScore,
@@ -180,9 +182,12 @@ export function handleLevelWin() {
     gameState.timerActive = false;
     stopTimer(gameState);
     const isFinalLevel = gameState.level >= LEVELS.length;
+    // Games Hub: a level above the highest won before is one of today's new levels.
+    noteWin(gameState.level, getHighestLevel());
     recordLevelWin(gameState.level, gameState.movesLeft);
     evaluateAchievements();
     applyWinBonus();
+    playWin();
     // Games Hub: the encore bonus is a share of this level's score (kept before the final level zeroes it).
     gameState.lastLevelScore = gameState.score;
     refreshPowerBtn();
@@ -242,6 +247,14 @@ export function handleLevelWin() {
     }
     if (nextLevelModal) { nextLevelModal.classList.remove('hidden'); }
     if (confirmNextLevelBtn) { confirmNextLevelBtn.classList.remove('hidden'); }
+    // Games Hub: today's new levels used up: no Next Level until tomorrow.
+    const dayNotice = document.getElementById('dayNotice');
+    const tomorrow = !canPlay(gameState.level + 1);
+    if (tomorrow && confirmNextLevelBtn) { confirmNextLevelBtn.classList.add('hidden'); }
+    if (dayNotice) {
+        dayNotice.textContent = tomorrow ? `🌙 That's ${newADay()} new levels today! Come back tomorrow for level ${gameState.level + 1}.` : '';
+        dayNotice.classList.toggle('hidden', !tomorrow);
+    }
     launchWinCelebration(false);
     announce(`Level ${gameState.level} complete! Score: ${formatScore(gameState.score)}. Ready for the next challenge.`);
 }
@@ -255,6 +268,7 @@ export function handleLevelLose(restartContainer, restartBtn, nextLevelBtn) {
             () => import('./gameController.js').then((m) => m.restartTimerForLevel()),
             () => handleLevelLose(restartContainer, restartBtn, nextLevelBtn)
         )) { return; }
+    playLose();
     gameState.levelComplete = true;
     gameState.timerActive = false;
     stopTimer(gameState);

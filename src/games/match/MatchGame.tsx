@@ -3,7 +3,7 @@
  * Saga) runs as its own page in a full-window frame (public/match/), under a slim bar with the hub's buttons.
  * This page sends the frame the pupil's save (kept on the school's server, so a shared iPad never mixes two pupils' games)
  * and keeps every change it sends back. At each maths moment (five more moves when the moves run out, more time when the
- * clock runs out, a power note, the encore bonus after a level) the frame asks here, and the shared question
+ * clock runs out, a power note, the encore bonus after a level, a combo popping) the frame asks here, and the shared question
  * pop-up shows the next question of the maths set, which the server made from the pupil's own focus and marks (way A).
  * Only a right answer gives the reward.
  */
@@ -201,7 +201,8 @@ export function MatchGame({ backend, trial = false }: { backend: MatchBackend; t
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.mm !== 'string') return;
       if (d.mm === 'hello') {
-        post({ mm: 'init', data: save.current, mute: !soundOn, config: { bonusPercent: BONUS_PERCENT, moreTimeSeconds: MORE_TIME_SECONDS } });
+        const d = status.kind === 'ready' ? status.data : null;
+        post({ mm: 'init', data: save.current, mute: !soundOn, config: { bonusPercent: BONUS_PERCENT, moreTimeSeconds: MORE_TIME_SECONDS }, newLevels: d ? d.newLevels ?? null : null, today: d?.today ?? null });
       } else if (d.mm === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.mm === 'ask' && typeof d.id === 'number') {
@@ -212,7 +213,7 @@ export function MatchGame({ backend, trial = false }: { backend: MatchBackend; t
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn]);
+  }, [ask, keep, post, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);
@@ -364,5 +365,6 @@ function rewardLine(activity: Activity): string {
     case 'lucky': return 'Right! A power note lands on the board.';
     case 'bonus': return `Right! +${BONUS_PERCENT}% score.`;
     case 'clock': return `Right! +${MORE_TIME_SECONDS} seconds.`;
+    case 'combo': return 'Right! Combo points doubled, and one more move.';
   }
 }
