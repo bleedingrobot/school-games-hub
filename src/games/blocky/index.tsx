@@ -26,7 +26,7 @@ function BlockyIcon({ size = 64 }: { size?: number }) {
 
 /**
  * Blocky Survivors (docs/BLOCKY-PLAN.md; id blocky): a survivors-style arena game (Eduardo Sotero's MIT game, run in a
- * frame from public/blocky/). The Power crate, a Second wind and Double chest! need a right answer; the `blocky` server
+ * frame from public/blocky/). Every third level-up (as in Goblin Storm), a Second wind and Double chest! need a right answer; the `blocky` server
  * function makes and marks every question from the pupil's maths focus. On the dashboard only while `blockyOn()` is true
  * and the teacher has the game on for the pupil's class.
  */

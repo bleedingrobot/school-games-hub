@@ -1875,8 +1875,8 @@ export class GameScene extends Phaser.Scene implements GameSession {
   private onOfferKey(code: number): void {
     const offer = this.shownOffer;
     if (offer === null || !this.offerReady()) return;
-    const digit = [KEY.ONE, KEY.TWO, KEY.THREE].indexOf(code);
-    const numpad = [KEY.NUMPAD_ONE, KEY.NUMPAD_TWO, KEY.NUMPAD_THREE].indexOf(code);
+    const digit = [KEY.ONE, KEY.TWO, KEY.THREE, KEY.FOUR].indexOf(code);
+    const numpad = [KEY.NUMPAD_ONE, KEY.NUMPAD_TWO, KEY.NUMPAD_THREE, KEY.NUMPAD_FOUR].indexOf(code);
     const index = digit >= 0 ? digit : numpad;
     if (index >= 0) {
       if (index < offer.length) this.choose(index);

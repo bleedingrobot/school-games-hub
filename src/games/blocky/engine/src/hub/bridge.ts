@@ -3,9 +3,14 @@
  * site. The hub owns the maths questions and the pupil's save; this file only reports what happens in a run and applies
  * what a right answer wins. Outside the hub (no `hello` from a parent page) every hook stays off and the game is unchanged.
  *
- * Frame -> hub: ready, tick {playing} (each second), ask {kind: 'revive', id}, chest, dirty (a saved setting or best time).
- * Hub -> frame: hello, pause {on}, sound {on}, answer {id, right}, grant {what: 'card' | 'chest'}.
+ * Frame -> hub: ready, tick {playing} (each second), ask {kind: 'revive' | 'level', id}, chest, dirty (a saved setting or
+ * best time).
+ * Hub -> frame: hello, pause {on}, sound {on}, answer {id, right, cards?}, grant {what: 'card' | 'chest'}.
+ *
+ * Level-up questions (as in Goblin Storm): every ASK_EVERY-th level-up of a solo run holds the run for one question
+ * before its cards are drawn; the answer says how many cards (2 wrong, 3 right, 4 quick and right).
  */
+import { OFFER_SIZE } from '../core/balance';
 import { hubHooks } from '../core/hubHooks';
 import { maxHealth } from '../core/stats';
 import type { RunState } from '../core/types';
@@ -24,7 +29,13 @@ let nextId = 1;
 /** Runs that have had their Second wind question (one a run), and the ones whose answer was wrong. */
 const askedRuns = new WeakSet<RunState>();
 const fallenRuns = new WeakSet<RunState>();
-const waiting = new Map<number, (right: boolean) => void>();
+const waiting = new Map<number, (right: boolean, cards: number) => void>();
+/** Each run's level-up count so far, questions asked, and the card count an answered question has set (null = waiting). */
+interface Levels { count: number; asked: number; cards: number | null | undefined }
+const levels = new WeakMap<RunState, Levels>();
+/** Copied from shared/blocky/config.ts (ASK_EVERY, LEVEL_ASKS_PER_RUN); the frame doesn't import the hub's files. */
+const ASK_EVERY = 3;
+const LEVEL_ASKS_PER_RUN = 14;
 
 const post = (m: Record<string, unknown>): void => {
   if (window.parent !== window) window.parent.postMessage({ blocky: 1, ...m }, window.location.origin);
@@ -76,13 +87,40 @@ export function startBridge(sound: Sound): void {
     post({ type: 'ask', kind: 'revive', id });
     return true;
   };
+  hubHooks.levelCards = (state) => {
+    if (!hub || state.players.length !== 1) return OFFER_SIZE;
+    let l = levels.get(state);
+    if (!l) levels.set(state, (l = { count: 0, asked: 0, cards: undefined }));
+    if (l.cards === null) return null; // the question is up
+    if (typeof l.cards === 'number') {
+      const cards = l.cards;
+      l.cards = undefined;
+      l.count += 1;
+      return cards;
+    }
+    if (l.count % ASK_EVERY !== ASK_EVERY - 1 || l.asked >= LEVEL_ASKS_PER_RUN || asking) {
+      l.count += 1;
+      return OFFER_SIZE;
+    }
+    l.asked += 1;
+    l.cards = null;
+    asking = true;
+    hold();
+    const id = nextId++;
+    const mine = l;
+    waiting.set(id, (_right, cards) => {
+      mine.cards = cards;
+    });
+    post({ type: 'ask', kind: 'level', id });
+    return null;
+  };
   hubHooks.chest = (state) => {
     if (hub && state.players.length === 1) post({ type: 'chest' });
   };
 
   window.addEventListener('message', (e: MessageEvent) => {
     if (e.origin !== window.location.origin || e.source !== window.parent) return;
-    const m = e.data as { blocky?: number; type?: string; on?: boolean; id?: number; right?: boolean; what?: string };
+    const m = e.data as { blocky?: number; type?: string; on?: boolean; id?: number; right?: boolean; cards?: number; what?: string };
     if (!m || m.blocky !== 1) return;
     if (m.type === 'hello') hub = true;
     else if (m.type === 'pause') {
@@ -102,7 +140,8 @@ export function startBridge(sound: Sound): void {
       waiting.delete(m.id);
       asking = false;
       hold();
-      done?.(m.right === true);
+      const cards = typeof m.cards === 'number' && m.cards >= 1 && m.cards <= OFFER_SIZE + 1 ? Math.round(m.cards) : OFFER_SIZE;
+      done?.(m.right === true, cards);
     } else if (m.type === 'grant' && alive(run)) {
       const player = run.players[0]!;
       if (m.what === 'card') player.offersOwed += 1;
@@ -117,7 +156,7 @@ export function startBridge(sound: Sound): void {
     if (key.startsWith(PREFIX)) post({ type: 'dirty' });
   };
 
-  // Each second: is a run playing (for the hub's Power crate, which fills only during play)? No server calls here.
+  // Each second: is a run playing? (The hub used this for the old Power crate; kept as a cheap heartbeat.) No server calls.
   window.setInterval(() => post({ type: 'tick', playing: performance.now() - hubHooks.playingAt < 600 && alive(run) }), 1000);
   post({ type: 'ready' });
 }

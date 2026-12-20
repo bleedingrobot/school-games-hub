@@ -1,4 +1,5 @@
 import { BREATHER_HEAL, OFFER_SIZE, PASSIVE_SLOTS, WEAPON_SLOTS } from './balance';
+import { hubHooks } from './hubHooks';
 import { recordEvent, resetStepData } from './events';
 import { fuse, readyFusions } from './fusions';
 import {
@@ -155,6 +156,8 @@ export function eligibleCards(build: Build, limits: SlotLimits = SLOT_LIMITS): C
 export interface DrawOptions {
   /** The fusion place request: draw the first card from the fusion cards when any is eligible. */
   readonly fusionFirst?: boolean;
+  /** Games Hub: how many cards (the level-up question's answer sets it); OFFER_SIZE when left out. */
+  readonly size?: number;
 }
 
 /**
@@ -172,7 +175,8 @@ export function drawCards(
   options: DrawOptions = {},
 ): Card[] {
   const fusionFirst = options.fusionFirst === true;
-  if (eligible.length < OFFER_SIZE) {
+  const size = options.size ?? OFFER_SIZE;
+  if (eligible.length < size && eligible.length < OFFER_SIZE) {
     if (!fusionFirst) return [...eligible, BREATHER];
     const fusions = eligible.filter((card) => card.card === 'fusion');
     return [...fusions, ...eligible.filter((card) => card.card !== 'fusion'), BREATHER];
@@ -183,7 +187,7 @@ export function drawCards(
   // Level cards then fusion cards sit together at the front of the canonical order.
   const levelCards = levelOnly + fusionCards;
   const offer: Card[] = [];
-  for (let i = 0; i < OFFER_SIZE; i++) {
+  for (let i = 0; i < Math.min(size, eligible.length); i++) {
     let start = 0;
     let range = pool.length;
     if (i === 0 && fusionFirst && fusionCards > 0) {
@@ -203,16 +207,19 @@ export function drawCards(
  * a chest offer is owed, with the fusion place request (`offerSource` `'chest'`), else a level-up
  * offer (`'level'`).
  */
-function drawOffer(state: RunState, player: Player): void {
+function drawOffer(state: RunState, player: Player): boolean {
   if (player.chestsOwed > 0) {
     player.offer = drawCards(state.rng, eligibleCards(player.build), { fusionFirst: true });
     player.offerSource = 'chest';
     player.chestsOwed -= 1;
-    return;
+    return true;
   }
-  player.offer = drawCards(state.rng, eligibleCards(player.build));
+  const size = hubHooks.levelCards(state, player);
+  if (size === null) return false; // Games Hub: a level-up question is up; the offer is drawn once it is answered.
+  player.offer = drawCards(state.rng, eligibleCards(player.build), { size });
   player.offerSource = 'level';
   player.offersOwed -= 1;
+  return true;
 }
 
 /** Whether `offer` holds Breather alone (no item card is eligible, spec 009 FR-002). */
@@ -241,7 +248,7 @@ function autoPick(state: RunState, player: Player): void {
  */
 function settleOffers(state: RunState, player: Player): void {
   while (player.offer === null && (player.chestsOwed > 0 || player.offersOwed > 0)) {
-    drawOffer(state, player);
+    if (!drawOffer(state, player)) return;
     if (player.autoBreather && isBreatherAlone(player.offer)) autoPick(state, player);
   }
 }

@@ -211,7 +211,7 @@
 .bk-goal__count { font-weight: 800; font-size: 14px; white-space: nowrap; }
 
 
-/* ---- Blocky Survivors: the game's frame, the Treat crate and the Double stars! offer ---- */
+/* ---- Blocky Survivors: the game's frame and the Double chest! offer ---- */
 .bk-frame {
   position: absolute;
   inset: 0;
@@ -245,19 +245,6 @@
   .bk-top { left: 6px; transform: none; flex-direction: column; align-items: flex-start; gap: 4px; }
   .bk-top .bk-hbtn { min-height: 34px; min-width: 34px; padding: 0 7px; }
 }
-.bk-crate { gap: 8px; }
-.bk-crate:disabled { cursor: default; opacity: 0.9; }
-.bk-crate__bar {
-  display: inline-block;
-  width: 46px;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(70, 52, 34, 0.15);
-  overflow: hidden;
-}
-.bk-crate__bar > span { display: block; height: 100%; background: #4aa3ff; border-radius: inherit; transition: width 0.9s linear; }
-.bk-crate--full { background: #ffe8b0; border-color: #4aa3ff; animation: bk-crate-wiggle 1.2s ease-in-out infinite; }
-@keyframes bk-crate-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(0); } }
 .bk-offer {
   position: absolute;
   left: 50%;
@@ -280,4 +267,4 @@
 }
 .bk-offer b { font-size: 20px; }
 @keyframes bk-offer-in { from { transform: translate(-50%, -12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .bk-crate--full, .bk-offer { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bk-offer { animation: none; } }

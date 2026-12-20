@@ -27,9 +27,9 @@ c48af895881f008e src/core/fusions.ts
 9338a8efb07480d9 src/core/hash.ts
 a0efabb9ada90612 src/core/heroes.ts
 24eb75e2dc2abf15 src/core/hopwire.ts
-9024d8f620ed0589 src/core/hubHooks.ts
+4aeeafc8f31dee95 src/core/hubHooks.ts
 7a37b0bc5abd70db src/core/items.ts
-6bcea89166183ea6 src/core/offers.ts
+f96a95922362298b src/core/offers.ts
 7194b421976eb14f src/core/revive.ts
 dabb3d0c0a8fb850 src/core/rng.ts
 d8bebd8be255bf19 src/core/run.ts
@@ -47,7 +47,7 @@ d606d004730fa2d9 src/core/types.ts
 d148fae496bbfba7 src/core/weapons.ts
 b853cb7af94ec888 src/debug/api.ts
 5c827e0ecac789b6 src/debug/flags.ts
-3cd3213760d7b190 src/hub/bridge.ts
+84e511cf1a710634 src/hub/bridge.ts
 f0dbb9623f111220 src/input/activation.ts
 783e3f35b9cee573 src/input/command.ts
 107ae9546eb325b8 src/input/joystick.ts
@@ -94,10 +94,10 @@ e5e2244da3bafac2 src/save/soundSettings.ts
 38c7f42c9c20ceeb src/scenes/BossLayer.ts
 b7a5a8f3f6766b79 src/scenes/ChatView.ts
 a73b9ae8c9663009 src/scenes/EffectsLayer.ts
-b8a8821d2934ba22 src/scenes/GameScene.ts
+ca2342def9ce291c src/scenes/GameScene.ts
 d6be4f1162e4f873 src/scenes/GemMergeEffects.ts
 30f7b8166a5eedc2 src/scenes/GiveUpPanel.ts
-3dfc38a9acab17a3 src/scenes/OfferPanel.ts
+90b5b730faa3e565 src/scenes/OfferPanel.ts
 bf56bbed3396869d src/scenes/OpeningScene.ts
 3b7795f57030e9e5 src/scenes/OptionsScene.ts
 c8cce6a5c96611a1 src/scenes/RoomScene.ts

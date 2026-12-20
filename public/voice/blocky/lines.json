@@ -16,8 +16,8 @@
   "text": "Smashed blocks drop gems. Grab them to level up, then pick one of three cards to power up your robot."
  },
  {
-  "slug": "when-the-power-crate-is-full-tap-it-and-answer-right-for-a-bonus-card-if-you-fall-answer-right-for-a-second-wind-and-after-a-boss-chest-answer-to-open-it-again",
-  "text": "When the power crate is full, tap it and answer right for a bonus card. If you fall, answer right for a second wind. And after a boss chest, answer to open it again."
+  "slug": "every-third-level-up-asks-a-maths-question-answer-right-to-pick-from-three-cards-or-quickly-for-four-if-you-fall-answer-right-for-a-second-wind-and-after-a-boss-chest-answer-to-open-it-again",
+  "text": "Every third level up asks a maths question. Answer right to pick from three cards, or quickly for four. If you fall, answer right for a second wind. And after a boss chest, answer to open it again."
  },
  {
   "slug": "let-s-go",
@@ -48,8 +48,8 @@
   "text": "Big bosses come along every few minutes. Beat one for a boss chest."
  },
  {
-  "slug": "the-power-crate-fills-up-after-1-5-minutes-of-play-tap-it-and-answer-right-for-a-bonus-card",
-  "text": "The Power crate fills up after 1.5 minutes of play. Tap it and answer right for a bonus card."
+  "slug": "every-third-level-up-asks-a-maths-question-first-answer-right-to-pick-from-three-cards-quick-and-right-for-four-a-wrong-answer-leaves-two",
+  "text": "Every third level up asks a maths question first. Answer right to pick from three cards, quick and right for four. A wrong answer leaves two."
  },
  {
   "slug": "if-your-robot-falls-answer-right-for-a-second-wind-and-jump-back-up-with-full-health-you-get-one-second-wind-each-run",

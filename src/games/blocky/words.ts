@@ -4,7 +4,7 @@
  * the clip list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { CRATE_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/blocky/config';
+import { VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/blocky/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/blocky/';
@@ -17,7 +17,7 @@ export const GUIDE: readonly { title: string; say: string }[] = [
   { title: 'Welcome to Blocky Survivors!', say: 'Welcome to Blocky Survivors! Pick a robot and stay alive as long as you can while the blocks close in.' },
   { title: 'Just move', say: 'Your robot attacks all by itself. You only move: drag anywhere on a tablet, or use the arrow keys on a computer.' },
   { title: 'Collect and level up', say: 'Smashed blocks drop gems. Grab them to level up, then pick one of three cards to power up your robot.' },
-  { title: 'Maths moments', say: 'When the power crate is full, tap it and answer right for a bonus card. If you fall, answer right for a second wind. And after a boss chest, answer to open it again.' },
+  { title: 'Maths moments', say: 'Every third level up asks a maths question. Answer right to pick from three cards, or quickly for four. If you fall, answer right for a second wind. And after a boss chest, answer to open it again.' },
 ];
 export const GUIDE_DONE = 'Let’s go!';
 
@@ -33,7 +33,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Tap the special move button, or press Space, when it is charged.',
   'Smashed blocks drop gems. Collect them to level up, then pick one of three cards: a new weapon, a gadget, or a level up for one you have.',
   'Big bosses come along every few minutes. Beat one for a boss chest.',
-  `The Power crate fills up after ${Math.round(CRATE_SECONDS / 60 * 2) / 2} minutes of play. Tap it and answer right for a bonus card.`,
+  'Every third level up asks a maths question first. Answer right to pick from three cards, quick and right for four. A wrong answer leaves two.',
   'If your robot falls, answer right for a Second wind and jump back up with full health. You get one Second wind each run.',
   'Picked up a boss chest? Answer right with Double chest! and you open it again.',
   `A power set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,

@@ -19,7 +19,7 @@ Older-pupil route, **way A** (copied from Merry's Big Escape): the `blocky` func
 
 | Moment | When | Right answer | Wrong answer |
 |---|---|---|---|
-| **Power crate** (`crate`) | fills over 90 s of play (a run going, no pause, card or question up); tap it | a bonus level-up card (`offersOwed + 1`) | the crate starts filling again |
+| **Level up!** (`crate` in code and database; was the Power crate until 20 Dec 2026) | every 3rd level-up of a solo run (2nd, 5th, 8th …, at most 14 a run), as in Goblin Storm (James, 20 Dec 2026: "look at how we put maths into goblin swarm") | the level-up offer holds 3 cards; quick and right (server `quick`, the pack's quick time) 4 | 2 cards; the right answer shows |
 | **Second wind** (`revive`) | the robot falls (solo, once a run); the run waits | back up at full health, nearby blocks pushed away | the run ends, as in the original |
 | **Double chest!** (`chest`) | a boss chest is picked up; an offer shows for 9 s | one more chest card (`chestsOwed + 1`) | play on |
 
@@ -32,8 +32,8 @@ The game keeps its best times and settings in localStorage under `blocky-survivo
 ## Design answers (docs/game-guide/1-design.md)
 
 1. **Big goal:** the game's own (survive longer, best times per robot, beat the three bosses) plus the achievements and the Golden Block Trophy.
-2. **Season game?** No. 3. **Play a day:** no limit (points stop at 40). 4. **Progress:** five dots (this set) and the Power crate bar at the top.
-5. **Achievements:** First Power Set, Crate Cracker, Second Wind, Double Chest, Crate Collector (10), Never Give Up (10 second winds), Block Buster (25 sets), Daily Survivor (10 days). Trophy: **Golden Block Trophy**, a set on 20 different days.
+2. **Season game?** No. 3. **Play a day:** no limit (points stop at 40). 4. **Progress:** five dots (this set) at the top.
+5. **Achievements:** First Power Set, Power Up (right at a level-up; was Crate Cracker), Second Wind, Double Chest, Power Surge (10; was Crate Collector, renamed in migration 20261220215559), Never Give Up (10 second winds), Block Buster (25 sets), Daily Survivor (10 days). Trophy: **Golden Block Trophy**, a set on 20 different days.
 6. **Home card:** three little cube robots back to back against a swarm of blocks (`docs/blocky-art/config.json`).
 7. **Guide:** 4-card welcome (Bella), Skip, "Replay the guide" in How to play.
 8. **Learning design:** maths at pauses (the run holds), never mid-dodge; Help me and Hear it from the shared pop-up; nothing ranks by maths.

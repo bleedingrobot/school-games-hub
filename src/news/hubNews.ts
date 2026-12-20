@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'blocky-level-ups-2026-12-20',
+    date: '2026-12-20',
+    emoji: '⚡',
+    title: 'Blocky Survivors: maths at level ups',
+    text: 'Every third level up asks a question. Answer quickly and right to pick from 4 cards!',
+    game: 'blocky',
+  },
+  {
     id: 'quimble-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🎩',
