@@ -4,7 +4,7 @@
  * the clip list from them, so text and clips can't drift. Maths questions are never read aloud here (the question pop-up
  * has its own Hear it).
  */
-import { VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/doodle/config';
+import { NEW_COURSES_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/doodle/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/doodle/';
@@ -32,6 +32,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Press Go, then hold anywhere to drive. Let go to roll. The left edge of the screen goes backwards.',
   'Reach the flag, then answer a maths question to finish. Faster gets more stars, up to three on each course.',
   'Finish a course to open the next one. There are fifteen, and the last five are hard. Tap the course name to pick a course.',
+  `You can finish ${NEW_COURSES_A_DAY} new courses a day. Replay the courses you have already finished as often as you like.`,
   'Square wheels work, slowly. Tall towers fall over. If it goes wrong, tap Redraw and try again.',
   'Turbo: answer a maths question before you press Go for super-strong motors on that go.',
   'Tow truck: when you are stuck, answer a maths question and the tow truck puts your machine back on its wheels, a little further on. Once a go.',
