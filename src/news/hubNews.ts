@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'quimble-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🎩',
+    title: 'New game: Quimbleshaw',
+    text: 'Stack a tower of hats and knock the bots\' hats off before the bell. Maths wins lucky starts and feathers!',
+    game: 'quimble',
+  },
+  {
     id: 'catduck-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🦆',

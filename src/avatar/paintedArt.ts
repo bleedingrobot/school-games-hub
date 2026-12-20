@@ -155,6 +155,8 @@ export const TROPHY_ART: Record<string, string> = {
   'squirm-trophy': 'squirm-trophy',
   // CatDuck Pinball (docs/catduck-trophies-art/config.json).
   'catduck-trophy': 'catduck-trophy',
+  // Quimbleshaw (docs/quimble-trophies-art/config.json).
+  'quimble-trophy': 'quimble-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).
   'hearthlight-trophy': 'hearthlight-hearth-trophy',
   // Citty (not painted yet; the drawn stand-in shows until the files exist).

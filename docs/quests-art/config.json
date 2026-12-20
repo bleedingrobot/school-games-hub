@@ -1141,6 +1141,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-catduck-total"
+    },
+    {
+      "name": "quest-quimble-daily",
+      "prompt": "A wide cartoon picture of a grand candlelit manor ballroom at night, a cheerful cartoon kid in a red coat balancing a wobbly tower of colourful hats (top hat, bowler, fez, crown) while more hats float down from the ceiling, warm golden chandelier light, cosy and funny, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-quimble-daily"
+    },
+    {
+      "name": "quest-quimble-total",
+      "prompt": "A wide cartoon picture of a pompous cartoon lord with a big ginger moustache, a duchess in teal and a baron in green leaping between stone ledges in a manor ballroom to grab falling hats, a huge leaning tower of hats topped by a teapot, sparkles and flying feathers, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-quimble-total"
     }
   ]
 }
