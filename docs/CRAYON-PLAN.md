@@ -37,7 +37,7 @@ taken: `media/` (demo gif and screenshots), `docs/`, `tools/`, `dev/`, `test/`.
 level solved for the first time, or opened with a skip ticket); replays are free. The game counts them in its save
 (`cc-day {date, won}`); the server's `load` sends `newLevels` (3, 6 on a Double Turns Day, null on Unlimited today, from
 `settings_of` via `turnDay`) and `today`. Crayon is in `UNLIMITED_GAMES`, `teacher_set_unlimited_today()` and
-`century_turns_games()` (migration `20261221082914_crayon_levels_a_day.sql`). A level shut for today shows a moon.
+`century_turns_games()` (migration `20261221101956_crayon_levels_a_day.sql`). A level shut for today shows a moon.
 
 ## How the maths gets in (way A, from the pupil's ladder)
 
