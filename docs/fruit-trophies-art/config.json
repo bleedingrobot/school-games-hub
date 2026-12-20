@@ -1,0 +1,59 @@
+{
+ "_from": "docs/hockey-trophies-art/config.json. Fruit Slice Party's Golden Melon Trophy (docs/FRUIT-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+ "game": "fruit-trophies",
+ "filename_prefix": "fruit-trophies/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "epic",
+ "seed_by": "name+style",
+ "styles": {
+  "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright and cheerful, a still life of one lone object, no text, no letters, no numbers. "
+ },
+ "inbox": "~/dragon-art-inbox/fruit-trophies",
+ "picks": "docs/fruit-trophies-art/picks.json",
+ "art_dir": "src",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "fruit-trophy-bronze",
+   "prompt": "A prize cup with two curled handles on a round stepped base with a plain smooth front, all made of warm polished reddish-brown bronze metal. A whole round watermelon with a dark green and light green striped rind and a tiny curly stem sits in the top of the cup, uncut, no red flesh. Soft warm glow. Still life of a single object, the plain night-blue background runs right to every edge of the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "fruit-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "fruit-trophy-silver",
+   "prompt": "A metal prize cup ornament: one big round watermelon sculpture, a smooth ball with gentle engraved stripes and a tiny curly stem on top, standing on a round stepped pedestal with a plain smooth base. The melon and the pedestal are all made of gleaming polished silver metal, with a soft warm glow. Still life of a single object, only the melon on its pedestal.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "fruit-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "fruit-trophy-gold",
+   "prompt": "A metal prize cup ornament: one big round watermelon sculpture, a smooth ball with gentle engraved stripes and a tiny curly stem on top, standing on a round stepped pedestal with a plain smooth base. The melon and the pedestal are all made of shining polished gold metal, with a soft warm glow. Still life of a single object, only the melon on its pedestal.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "fruit-trophy-gold",
+   "max": 512,
+   "small": 160
+  }
+ ]
+}

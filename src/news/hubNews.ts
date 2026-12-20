@@ -80,6 +80,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'whisker',
   },
   {
+    id: 'fruit-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🍉',
+    title: 'New game: Fruit Slice Party',
+    text: 'Swipe the fruit, dodge the bombs. Maths saves you from a bomb and wins extra time!',
+    game: 'fruit',
+  },
+  {
     id: 'hockey-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🏒',
