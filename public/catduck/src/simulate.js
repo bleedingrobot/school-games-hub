@@ -229,7 +229,8 @@ export function stepGame(game, dt) {
     const dy = ball.y - ramp.mouth.y;
     const d = Math.sqrt(dx * dx + dy * dy);
     const ballSpeed = Math.hypot(ball.vx, ball.vy);
-    if (d < ramp.mouth.r && ballSpeed > LAUNCH_MIN_SPEED) {
+    // Games Hub: only a ball heading up the table rides a ramp (a falling ball rolls past the mouth).
+    if (d < ramp.mouth.r && ballSpeed > LAUNCH_MIN_SPEED && ball.vy < 0) {
       enterRamp(ball, ramp);
       addScore(score, 500, 'ramp-enter');
       pushMessage(score, 'RAMP!', 1.2, game.time);
@@ -247,6 +248,12 @@ export function stepGame(game, dt) {
     } else {
       loseBall(game);
     }
+  }
+  // Games Hub: the whole right outlane is the save lane, as the rules say. Its divider is at x 390, but only balls
+  // right of 408 were saved, and those between ran down the funnel into the drain (most lost balls, in a simulation).
+  if (ball.state === 'play' && ball.x > table.outlaneX && ball.y > 705) {
+    serveBall(ball, table.plunger);
+    pushMessage(score, 'SAVED!', 1.4, game.time);
   }
   if (ball.y > TABLE_HEIGHT + 40) loseBall(game);
   // A ball that came to rest on the plunger floor (a weak launch, or one

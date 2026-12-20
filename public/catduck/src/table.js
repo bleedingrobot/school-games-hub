@@ -34,7 +34,7 @@ export function buildTable() {
   // fast ball rolls along the arch instead of bouncing off it.
   walls.push(...archSegments(240, 200, 200, 32));
   walls.push(seg(40, 200, 40, 690, 0.4)); // left wall
-  walls.push(seg(440, 200, 440, 640, 0.4)); // right wall, plunger lane side
+  walls.push(seg(440, 200, 440, 712, 0.4)); // right wall, plunger lane side (Games Hub: down to the plunger floor; it stopped at 640 and balls escaped the table)
 
   // Plunger lane: divider, a curved roof that turns a launched ball left
   // into play, and the floor the ball rests on. The roof is a quarter
@@ -61,21 +61,24 @@ export function buildTable() {
   walls.push(seg(390, 590, 390, 700, 0.4)); // right divider
 
   // Inlane guides: shallow diagonals that carry a ball from its inlane
-  // onto its flipper's pivot. They slope gently, so the gap to the
+  // onto its flipper (Games Hub: they end just above the flipper's top, so
+  // the ball rolls onto the flipper; ending at the pivot left a crease the
+  // ball sat in for ever). They slope gently, so the gap to the
   // funnel below WIDENS toward the flipper and the ball cannot wedge.
-  walls.push(seg(90, 700, 176, 716, 0.4)); // left inlane guide
-  walls.push(seg(390, 700, 304, 716, 0.4)); // right inlane guide
+  walls.push(seg(90, 700, 170, 703, 0.4)); // left inlane guide
+  walls.push(seg(390, 700, 310, 703, 0.4)); // right inlane guide
 
   // Slingshot triangles: three faces each; the faces kick on contact.
-  // Each bottom tip nearly touches its inlane guide, so no ball slips
-  // between the slingshot and the guide.
+  // (Games Hub: each bottom tip now stops about 25 units above its inlane guide,
+  // so an inlane ball rolls under it onto the flipper; the tip used to
+  // nearly touch the guide and a ball in the inlane was trapped there.)
   const slingshots = [
     {
       id: 'sling-left',
       points: [
         [120, 640],
         [168, 662],
-        [145, 706],
+        [145, 676],
       ],
     },
     {
@@ -83,7 +86,7 @@ export function buildTable() {
       points: [
         [360, 640],
         [312, 662],
-        [335, 706],
+        [335, 676],
       ],
     },
   ];
@@ -122,7 +125,9 @@ export function buildTable() {
   ];
 
   // Ramps: the ball enters the mouth, rides a raised Bezier track, and
-  // comes out at the top on the other side. Each completed ramp lights
+  // comes out at the top on the other side. (Games Hub: the tracks now end
+  // pointing down into the lily pads; they used to throw the ball across
+  // into the far outlane, so nearly every ramp drained the ball.) Each completed ramp lights
   // the next DUCK letter.
   const ramps = [
     {
@@ -131,10 +136,10 @@ export function buildTable() {
       path: [
         { x: 96, y: 470 },
         { x: 50, y: 280 },
-        { x: 150, y: 120 },
-        { x: 380, y: 140 },
+        { x: 180, y: 40 },
+        { x: 270, y: 160 },
       ],
-      exitSpeed: 520,
+      exitSpeed: 320,
     },
     {
       id: 'ramp-right',
@@ -142,10 +147,10 @@ export function buildTable() {
       path: [
         { x: 384, y: 470 },
         { x: 430, y: 280 },
-        { x: 330, y: 120 },
-        { x: 100, y: 140 },
+        { x: 300, y: 40 },
+        { x: 210, y: 160 },
       ],
-      exitSpeed: 520,
+      exitSpeed: 320,
     },
   ];
 
@@ -167,5 +172,6 @@ export function buildTable() {
     plunger: { x: 424, restY: 703 },
     drainY: 780,
     saveLaneX: 408, // a ball right of this line at the bottom is saved to the plunger
+    outlaneX: 392, // Games Hub: a ball right of the right outlane's divider (x 390), low down, is saved too
   };
 }
