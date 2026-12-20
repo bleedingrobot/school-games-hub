@@ -134,6 +134,22 @@ Runners-up: Little Loop (mattias800/little-loop, 15, nine-tile 3D push-stone puz
 
 Ruled out (list 5): Puck Around (Swift iOS app), Gem Hunters (Godot desktop, gamepads), Clovercroft (analytics + save server), Fetch Maze (thin, Google Fonts), the many make.fun spot-the-difference look-alikes, Pixelquarium (already ruled out).
 
+## List 6 (20 Dec 2026), more missing genres
+
+Third search the same day (James: "find 5 more, same search and scoring"): ~300 repos screened by genre gap (draw-a-machine physics, moon lander, skate/BMX, slingshot, fruit slicing, sort puzzles, sledding, kart racing, bubble shooter, dress-up, cooking, nonograms), 19 cloned. All MIT code with art and sound made in code or by the author, no file over 25 MB. Skips everything built, in progress or on lists 1-5. Picked for fun and variety only; maths is ladder questions on top.
+
+| # | Game | Repo | Score | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Doodle Drive | pratyushshivam/doodle-drive | 16.5 | Draw any vehicle with a finger, press Go, real physics drives it over hills to the flag (square wheels work, badly) | ~0.2 MB (67 kB script gz) | planck.js (MIT), all sound WebAudio; CI + tests, saves in one localStorage file; skip the `assets/` README gifs (18 MB); drop the share-a-picture card |
+| 2 | Moon Touchdown | 499apps/game-moon-touchdown | 16 | Fly a lander down to six real Moon sites and touch down softly; a Help button flies the engine for younger pupils | ~1.8 MB | NASA LOLA heights (public domain), everything else drawn in code, LICENSES.md lists every package; no tracking; skip `docs/` (26 MB); make Help the default for Y1-3 |
+| 3 | Fruit Slice Party | kevinalliswell/fruit-slice-party | 15 | Swipe to slice flying fruit, juice splashes, 3 speeds | ~0.3 MB | Hand-drawn canvas fruit, WebAudio sound, CI + tests, made for kids; keep the bombs (James 20 Dec 2026: "Don't take out bombs"); own name and art, not a copy of the famous one |
+| 4 | Skateboard Halfpipe | locorida/skateboard-halfpipe | 15 | Pump for speed, spin, flip and grab in a halfpipe, street park and BMX yard (skateboard, scooter or BMX) | ~0.1 MB | One 1,100-line JS file, 3D with no library, touch buttons and a `window.Halfpipe` API already; German is the default text, set English; check iPad speed |
+| 5 | Cranky Coop | john-c-houser-tech/cranky-coop | 14.5 | Slingshot physics: fling hens with powers at raccoons hiding in barn forts | ~0.25 MB | Matter.js loads from cdnjs: bundle it (MIT); art and sound all in code; soften a couple of the jokes ("Assault with a deadly poultry!"); keep it looking our own, not like the famous bird game |
+
+Runners-up: Water Sort (Evgeny-/water-sort, 14, pour 3D water until each bottle holds one colour, Easy to Very hard; swap its `click.wav`, no source given), Mini Racing (jhammant/miniracing, 14, tiny cars, boats and helicopters racing round a house, solo vs 7 bots; strip the server and online rooms; overlaps Circuit Racer), One-Stroke Bell (shinystar09/one-stroke-bell, 12, draw a bridge so a marble rings the bell; tiny, Chinese UI; close to Doodle Drive), Bubble Shooter (BodhiProtocol/bubble-shooter, 12, kid mode with no losing; mouse-only aim, add pointer events), Starter Kit Racing (mrdoob/Starter-Kit-Racing, 11.5, Kenney CC0 cars; a starter, overlaps Circuit Racer).
+
+Ruled out (list 6): SledRun (art "all rights reserved", not MIT), Dolly Dress-Up (voice recorded from Microsoft's neural TTS, licence unclear; ages 3-6), Tibu (block building for 4-year-olds), Sizzle & Serve and Orange Bay Racing (keyboard only; overlap Order Up! and Circuit Racer), Dropline and Fallline (keyboard/gamepad only), Afterglow Ridge (built as an SSX copy), many make.fun kart and kite entries.
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
