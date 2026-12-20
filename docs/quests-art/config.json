@@ -1295,6 +1295,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-lines-total"
+    },
+    {
+      "name": "quest-moon-daily",
+      "prompt": "A wide cartoon picture of a little gold moon lander with springy legs touching down softly on the grey Moon inside a glowing green ring, a puff of moon dust, the blue Earth in a black starry sky, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-moon-daily"
+    },
+    {
+      "name": "quest-moon-total",
+      "prompt": "A wide cartoon picture of a row of little moon landers in different bright colours, red, blue, green, purple and gold, parked on the grey cratered Moon beside small glowing landing rings, the blue Earth and stars above, exciting and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-moon-total"
     }
   ]
 }
