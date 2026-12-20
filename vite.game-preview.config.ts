@@ -34,6 +34,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   catduck: { voice: true }, // the pinball table (public/catduck) and the voice clips
   whisker: { voice: true }, // the crate puzzle (public/whisker) and the voice clips
   hockey: { voice: true }, // the air hockey table (public/hockey) and the voice clips
+  blocky: { voice: true }, // the game itself (public/blocky) and the voice clips
 };
 
 const name = process.env.PREVIEW ?? '';
