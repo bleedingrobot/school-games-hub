@@ -6,11 +6,13 @@ import { PLOT, DORMANT, type World } from '../core/world';
 import type { Particles } from './particles';
 
 /**
- * "Underworld" look (a trial, Spout Town only): before the spout passes, the land is black, smoky and
+ * "Underworld" look (Spout Town only, on every map: James liked it on Sunny Suburb, 20 Dec 2026): before the spout passes, the land is black, smoky and
  * misty. Wherever the spout travels, and round every prop it builds, the land comes to life in full
  * colour, and never goes dark again. Add a map id here to try the look on it; empty the set to remove it.
  */
-export const UNDERWORLD_MAPS: ReadonlySet<MapId> = new Set<MapId>(['suburb']);
+export const UNDERWORLD_MAPS: ReadonlySet<MapId> = new Set<MapId>([
+  'suburb', 'farm', 'downtown', 'harbor', 'airport', 'spaceport', 'moon',
+]);
 
 /** The mask: one byte per cell over the map's square (0 = dark, 255 = alive). */
 const RES = 256;

@@ -1471,6 +1471,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-doodle-total"
+    },
+    {
+      "name": "quest-crayon-daily",
+      "prompt": "A wide cartoon picture of a sheet of squared paper taped to a wooden desk, with a child's crayon drawing of a ramp, a red ball rolling down it into a woven basket, the drawing coming to life, coloured crayons scattered around, a little alarm clock, warm morning light, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-crayon-daily"
+    },
+    {
+      "name": "quest-crayon-total",
+      "prompt": "A wide cartoon picture of a big crayon-drawn chain-reaction machine across a long sheet of paper on a wooden desk: dominoes toppling, a ball rolling down blue crayon ramps, a swinging purple pendulum, a bouncing green line, a little cannon puffing confetti at the end, bright and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-crayon-total"
     }
   ]
 }

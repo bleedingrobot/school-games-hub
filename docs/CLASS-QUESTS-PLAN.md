@@ -480,3 +480,12 @@ In the game's own migration (`*_doodle.sql`, tested in supabase/tests/database/d
 |---|---|---|---|---|
 | Doodle Drive | **Doodle Day** | days | Reach the flag **3 times**, 5 of 7 days | `doodle_saves.finishes` going up (doodle_finish) |
 | Doodle Drive | **Doodle Week** | total | Reach the flag **10 times** this week | same |
+
+## Crayon Contraptions (21 Dec 2026 NZ)
+
+In the game's own migration (`*_crayon.sql`, tested in supabase/tests/database/crayon.test.sql). A finish is a solved level, any stars, replays too; the server counts at most one every 8 seconds.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Crayon Contraptions | **Tinker Day** | days | Solve **3 levels**, 5 of 7 days | `crayon_saves.finishes` going up (crayon_finish) |
+| Crayon Contraptions | **Tinker Week** | total | Solve **10 levels** this week | same |
