@@ -1,0 +1,313 @@
+{
+ "_from": "docs/catduck-table-art/config.json. CatDuck Pinball's five new tables (James 21 Dec 2026): each table's painted floor and its cut-outs, into public/catduck/art/<table>/. One try each.",
+ "game": "catduck-tables",
+ "filename_prefix": "catduck-tables/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright storybook painting for a children's game, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters, people, hands",
+ "inbox": "~/dragon-art-inbox/catduck-tables",
+ "picks": "docs/catduck-tables-art/picks.json",
+ "art_dir": "public/catduck/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "candy-bg",
+   "prompt": "Looking straight down at a soft pastel candy land floor, tall portrait picture filling the frame, smooth pink and mint icing swirls getting lighter towards the middle, scattered tiny sprinkles, candy canes and sweets only along the far left and right edges, calm and plain in the middle, seen from directly above, no characters, no objects in the middle, no text.",
+   "size": [
+    768,
+    1280
+   ],
+   "kind": "scene",
+   "folder": "candy",
+   "file": "bg"
+  },
+  {
+   "name": "candy-left",
+   "prompt": "A single cute cartoon pink bunny face with big friendly eyes, smiling, head only, facing the viewer, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "candy",
+   "file": "left",
+   "max": 256
+  },
+  {
+   "name": "candy-right",
+   "prompt": "A single cute smiling cartoon cupcake with pink icing and a cherry on top, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "candy",
+   "file": "right",
+   "max": 256
+  },
+  {
+   "name": "candy-bumper",
+   "prompt": "A single round pink frosted donut with colourful sprinkles seen from directly above, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "candy",
+   "file": "bumper",
+   "max": 192
+  },
+  {
+   "name": "candy-target",
+   "prompt": "A single cute round red and white swirl lollipop, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "candy",
+   "file": "target",
+   "max": 128
+  },
+  {
+   "name": "snow-bg",
+   "prompt": "Looking straight down at a smooth pale blue frozen ice rink, tall portrait picture filling the frame, soft white frost patterns and gentle light reflections, snow drifts and little pine trees only along the far left and right edges, calm and plain in the middle, seen from directly above, no animals, no objects in the middle, no text.",
+   "size": [
+    768,
+    1280
+   ],
+   "kind": "scene",
+   "folder": "snow",
+   "file": "bg"
+  },
+  {
+   "name": "snow-left",
+   "prompt": "A single cute cartoon baby penguin, smiling, facing the viewer, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "snow",
+   "file": "left",
+   "max": 256
+  },
+  {
+   "name": "snow-right",
+   "prompt": "A single cute cartoon polar bear cub face with a big smile, head only, facing the viewer, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "snow",
+   "file": "right",
+   "max": 256
+  },
+  {
+   "name": "snow-bumper",
+   "prompt": "A single round snowball with a sparkly blue snowflake pattern seen from directly above, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "snow",
+   "file": "bumper",
+   "max": 192
+  },
+  {
+   "name": "snow-target",
+   "prompt": "A single sparkly light blue snowflake crystal, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "snow",
+   "file": "target",
+   "max": 128
+  },
+  {
+   "name": "jungle-bg",
+   "prompt": "Looking straight down at an old mossy stone temple floor in a jungle, tall portrait picture filling the frame, warm sandstone tiles with soft green moss, sunlight dappling through leaves, big green jungle leaves and vines only along the far left and right edges, calm and plain in the middle, seen from directly above, no animals, no objects in the middle, no text.",
+   "size": [
+    768,
+    1280
+   ],
+   "kind": "scene",
+   "folder": "jungle",
+   "file": "bg"
+  },
+  {
+   "name": "jungle-left",
+   "prompt": "A single cute cartoon baby monkey face with a big smile, head only, facing the viewer, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "jungle",
+   "file": "left",
+   "max": 256
+  },
+  {
+   "name": "jungle-right",
+   "prompt": "A single cute cartoon toucan bird with a big colourful beak, facing right, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "jungle",
+   "file": "right",
+   "max": 256
+  },
+  {
+   "name": "jungle-bumper",
+   "prompt": "A single round bright orange hibiscus flower seen from directly above, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "jungle",
+   "file": "bumper",
+   "max": 192
+  },
+  {
+   "name": "jungle-target",
+   "prompt": "A single cute bunch of three yellow bananas, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "jungle",
+   "file": "target",
+   "max": 128
+  },
+  {
+   "name": "space-bg",
+   "prompt": "Looking straight into deep space, tall portrait picture filling the frame, a soft glowing navy and purple nebula, many tiny twinkling stars, a few small colourful planets only along the far left and right edges, calm and dark in the middle, no spaceships, no objects in the middle, no text.",
+   "size": [
+    768,
+    1280
+   ],
+   "kind": "scene",
+   "folder": "space",
+   "file": "bg"
+  },
+  {
+   "name": "space-left",
+   "prompt": "A single cute cartoon friendly robot head with round glowing eyes, smiling, facing the viewer, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "space",
+   "file": "left",
+   "max": 256
+  },
+  {
+   "name": "space-right",
+   "prompt": "A single cute cartoon friendly green alien face with three eyes and a big smile, head only, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "space",
+   "file": "right",
+   "max": 256
+  },
+  {
+   "name": "space-bumper",
+   "prompt": "A single round glowing blue and teal planet with soft swirls seen from directly above, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "space",
+   "file": "bumper",
+   "max": 192
+  },
+  {
+   "name": "space-target",
+   "prompt": "A single cute small red and white cartoon rocket ship pointing up, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "space",
+   "file": "target",
+   "max": 128
+  },
+  {
+   "name": "pirate-bg",
+   "prompt": "Looking straight down at the wooden deck of a pirate ship, tall portrait picture filling the frame, warm honey coloured wooden planks running up and down, soft sunlight, coiled ropes, barrels and a few gold coins only along the far left and right edges, calm and plain in the middle, seen from directly above, no people, no objects in the middle, no text.",
+   "size": [
+    768,
+    1280
+   ],
+   "kind": "scene",
+   "folder": "pirate",
+   "file": "bg"
+  },
+  {
+   "name": "pirate-left",
+   "prompt": "A single cute cartoon red and green parrot, smiling, facing right, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "pirate",
+   "file": "left",
+   "max": 256
+  },
+  {
+   "name": "pirate-right",
+   "prompt": "A single cute cartoon orange crab with big friendly eyes, smiling, facing the viewer, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "pirate",
+   "file": "right",
+   "max": 256
+  },
+  {
+   "name": "pirate-bumper",
+   "prompt": "A single round shiny gold coin with a simple star pattern seen from directly above, no writing, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "pirate",
+   "file": "bumper",
+   "max": 192
+  },
+  {
+   "name": "pirate-target",
+   "prompt": "A single cute small wooden treasure chest with gold trim, closed, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "pirate",
+   "file": "target",
+   "max": 128
+  }
+ ]
+}
