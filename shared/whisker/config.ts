@@ -4,7 +4,7 @@
  *
  * A "visit" is one set of VISIT_QUESTIONS maths moments: an extra life when the last one is lost, a sleepy start before a
  * level, the cheese bonus on the level-cleared card, and trying a new mouse colour the first time. Each is a question from
- * the pupil's own maths focus (the ladder), made and marked by the server (way A). When the last one is answered the visit
+ * the pupil's own maths focus (and the cheese spell during a level, once a level, which turns every cat into cheese) (the ladder), made and marked by the server (way A). When the last one is answered the visit
  * is finished: points, quests and achievements count it, and the next maths moment starts a new visit.
  */
 
@@ -27,7 +27,7 @@ export const BONUS_POINTS = 300;
 export const NAP_SECONDS = 20;
 
 /** The four maths moments, as the game names them. */
-export const ACTIVITIES = ['life', 'nap', 'bonus', 'wear'] as const;
+export const ACTIVITIES = ['life', 'nap', 'bonus', 'wear', 'cheese'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -37,6 +37,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   nap: 'Sleepy start!',
   bonus: 'Cheese bonus!',
   wear: 'New colour!',
+  cheese: 'Cheese spell!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -45,4 +46,5 @@ export const MOMENT_LINE: Record<Activity, string> = {
   nap: `Answer right and the cats creep slowly for ${NAP_SECONDS} seconds.`,
   bonus: `Answer right for ${BONUS_POINTS} more points.`,
   wear: 'Answer right to try it. It stays yours after that.',
+  cheese: 'Answer right and every cat turns into cheese!',
 };

@@ -16,6 +16,7 @@ export const GOALS: { emoji: string; name: string; how: string; measure: Measure
   { emoji: '😴', name: 'Sleepy Cats', how: 'Win 5 sleepy starts.', measure: 'nap', goal: 5 },
   { emoji: '🧀', name: 'Cheese Feast', how: 'Win the cheese bonus 10 times.', measure: 'bonus', goal: 10 },
   { emoji: '🎨', name: 'Fancy Fur', how: 'Try 5 new mouse colours.', measure: 'wear', goal: 5 },
+  { emoji: '🪄', name: 'Say Cheese!', how: 'Turn the cats into cheese with the cheese spell 5 times.', measure: 'cheese', goal: 5 },
   { emoji: '🛟', name: 'Never Give Up', how: 'Win 10 extra lives.', measure: 'life', goal: 10 },
   { emoji: '🎓', name: 'Cheese Champion', how: 'Finish 25 maths sets.', measure: 'visits', goal: 25 },
   { emoji: '☀️', name: 'Mouse Days', how: 'Finish a maths set on 10 different days.', measure: 'days', goal: 10 },
@@ -33,7 +34,7 @@ export function Goals({ load, onClose }: { load: () => Promise<Tallies | null>; 
     <div className="wt-cover wt-cover--soft" onClick={onClose}>
       <div className="wt-card wt-goals" role="dialog" aria-modal="true" aria-labelledby="wt-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="wt-goals-title">Goals</h2>
-        <p className="wt-goals__sub">Things to do in Whisker Trap. Extra lives, sleepy starts, cheese bonuses and new mouse colours each need one maths answer.</p>
+        <p className="wt-goals__sub">Things to do in Whisker Trap. Extra lives, sleepy starts, cheese spells, cheese bonuses and new mouse colours each need one maths answer.</p>
         <ul className="wt-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;
