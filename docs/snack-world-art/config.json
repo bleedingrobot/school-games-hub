@@ -1,0 +1,111 @@
+{
+  "_from": "docs/century-looks-art/config.json textures. Sunny Suburb in-game look test (James, 20 Dec 2026 card): painted ground and house fronts, shared by Snack Hole and Spout Town (src/games/snack/art/world). Light, low-contrast detail: the game multiplies them by its own colours.",
+  "game": "snack-world",
+  "filename_prefix": "snack-world/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "tex",
+  "styles": {
+    "tex": "Seamless hand-painted game texture filling the whole picture edge to edge, flat and evenly lit, seen straight on, no perspective, no border, no shadows, soft painterly storybook brush strokes, bright cheerful colours, no text. "
+  },
+  "inbox": "~/dragon-art-inbox/snack-world",
+  "picks": "docs/snack-world-art/picks.json",
+  "art_dir": "src/games/snack/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "suburb-grass",
+      "prompt": "Top-down view of a soft green lawn with gentle brush-stroke grass tufts and a few tiny clover leaves, pale even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "suburb-grass",
+      "max": 512
+    },
+    {
+      "name": "suburb-road",
+      "prompt": "Top-down view of smooth grey asphalt road surface with fine speckled grain and soft worn patches, pale even grey, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "suburb-road",
+      "max": 512
+    },
+    {
+      "name": "suburb-pavement",
+      "prompt": "Top-down view of light grey square paving stones in a neat grid with thin soft gaps, pale even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "suburb-pavement",
+      "max": 512
+    },
+    {
+      "name": "suburb-wall",
+      "prompt": "Front view of a cosy painted cream weatherboard house wall with one neat white-framed window with blue glass in the middle, even soft light, flat.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "suburb-wall",
+      "max": 512
+    },
+    {
+      "name": "suburb-roof",
+      "prompt": "Top-down view of neat rows of overlapping terracotta clay roof tiles, warm even colour, flat.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "suburb-roof",
+      "max": 512
+    }
+  ]
+}
