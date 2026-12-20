@@ -10,5 +10,6 @@ The original draws everything in play in code (lanes, notes, effects), and that 
 | Quests | `docs/quests-art/config.json` (`quest-pulsegrid-*`) | Daily Beat, Groove Week | `src/quests/art/` |
 
 No music file: the game composes its songs in code. Painting: JamesGaming, `python3 scripts/game_art.py <config> paint <inbox>
---tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026). Not painted yet (James, 20 Dec 2026: save
-all painting for that evening); then take `pulsegrid` out of `NOT_PAINTED_YET` in `src/games/art.test.ts`.
+--tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026). All painted
+and filed on the evening of 20 Dec 2026. The bronze trophy is try 2, painted
+without the words "Epic collectible-card illustration" in its style (try 1 had "EPIC" written on the drum).

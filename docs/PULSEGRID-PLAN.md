@@ -1,6 +1,6 @@
 # Pulse Grid (id `pulsegrid`)
 
-**Status (20 Dec 2026 NZ):** built and switched on for pupils in one PR, with drawn stand-in art (see the git log for the number).
+**Status (20 Dec 2026 NZ):** built, painted and switched on for pupils in one PR (see the git log for the number).
 Paintings owed (home card, trophy x3, 2 quest pictures): James asked to save all painting for the evening.
 
 James, 20 Dec 2026 NZ: "build them all" (list 4 in `docs/handover/open-source-games.md`, game 4). Make it brighter and add an
