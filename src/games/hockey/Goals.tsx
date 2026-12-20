@@ -12,11 +12,11 @@ type Measure = keyof Tallies;
 /** The same goals as the migration (20261220184040_hockey.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🏒', name: 'First Face-off', how: 'Finish your first maths set (answer 5 maths questions).', measure: 'visits', goal: 1 },
-  { emoji: '🛟', name: 'Second Chance', how: 'Answer right to stop the computer’s winning goal.', measure: 'saved', goal: 1 },
+  { emoji: '🛟', name: 'Second Chance', how: 'Answer right to block a computer goal.', measure: 'saved', goal: 1 },
   { emoji: '⚡', name: 'Quick Start', how: 'Win 5 head starts.', measure: 'head', goal: 5 },
   { emoji: '🚪', name: 'Room Explorer', how: 'Open 3 tables with a maths answer.', measure: 'room', goal: 3 },
   { emoji: '🎨', name: 'Mallet Collector', how: 'Play with 5 new mallet colours.', measure: 'mallet', goal: 5 },
-  { emoji: '💪', name: 'Never Give Up', how: 'Win 10 second chances.', measure: 'saved', goal: 10 },
+  { emoji: '💪', name: 'Never Give Up', how: 'Block 10 computer goals.', measure: 'saved', goal: 10 },
   { emoji: '🎓', name: 'Table Champion', how: 'Finish 25 maths sets.', measure: 'visits', goal: 25 },
   { emoji: '☀️', name: 'Hockey Days', how: 'Finish a maths set on 10 different days.', measure: 'days', goal: 10 },
   { emoji: '🏆', name: 'Golden Puck Trophy', how: 'Finish a maths set on 20 different days.', measure: 'days', goal: 20, trophy: true },
@@ -33,7 +33,7 @@ export function Goals({ load, onClose }: { load: () => Promise<Tallies | null>; 
     <div className="ah-cover ah-cover--soft" onClick={onClose}>
       <div className="ah-card ah-goals" role="dialog" aria-modal="true" aria-labelledby="ah-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="ah-goals-title">Goals</h2>
-        <p className="ah-goals__sub">Things to do in Atelier Air Hockey. Second chances, head starts, opening tables and new mallet colours each need one maths answer.</p>
+        <p className="ah-goals__sub">Things to do in Atelier Air Hockey. Blocking goals, head starts, opening tables and new mallet colours each need one maths answer.</p>
         <ul className="ah-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;
