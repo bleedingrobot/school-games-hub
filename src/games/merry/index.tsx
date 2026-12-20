@@ -45,6 +45,7 @@ export const merryEscape: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  kind: 'action',
   inDevelopment: true,
   teacherSwitch: true,
   teacher: {
