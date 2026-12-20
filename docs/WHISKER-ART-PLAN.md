@@ -13,4 +13,4 @@ No music file: the original has none (only synthesised effects). Painting: James
 paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026). Then take `whisker` out of
 `NOT_PAINTED_YET` in `src/games/art.test.ts`.
 
-**Status (20 Dec 2026 NZ):** not painted yet (James said painting can happen now).
+**Status:** painted 20 Dec 2026 NZ.
