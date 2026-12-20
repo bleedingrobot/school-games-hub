@@ -1,6 +1,6 @@
 # Spout Town: plan (id `spout`)
 
-**Status (20 Dec 2026 NZ): planning only, nothing built.** Plan PR from the "Plan Spout Town, the reverse Snack Hole" thread. James's answers to the design cards go in the Decisions table; build starts from the Games Hub Prompts board once he says go.
+**Status (20 Dec 2026 NZ): planned, nothing built.** Plan PR #1461; all four design cards answered (Decisions table). Build starts from the Games Hub Prompts board card "Build Spout Town" once James says go.
 
 James, 20 Dec 2026 NZ: "i want the maths added just like it is at the moment in snack hole, where questions grant upgrades, i want to reuse as much of tiny town and snack holes maths, progression etc as possible ... this needs to be planned very very carefully." The idea comes from the Snack Hole spin-off ideas card (Spout Town reverse builder / Number Hole / Hole Battle); the card's details were lost in the account move, so this plan starts again from Snack Hole as it is now (docs/SNACK-PLAN.md, `src/games/snack/`, `shared/snack/`).
 
@@ -19,7 +19,7 @@ James, 20 Dec 2026 NZ: "i want the maths added just like it is at the moment in 
 |---|---|---|
 | What should the spout be? | Glowing ring, buildings rise out (exact reverse of the hole, reuses its look and code) | Glowing ring, buildings rise out |
 | Should the town stay built between rounds? | Fresh bare map each round, plus a My Town keepsake of the best-built town per map | Fresh bare map each round (no keepsake) |
-| Rounds a day | Its own 10 a day (not shared with Snack Hole) | _waiting_ |
+| Rounds a day | Its own 10 a day (not shared with Snack Hole) | Its own 10 a day |
 | Which maps? | Snack Hole's 7 now, new build-only maps as a later expansion | Snack Hole's 7 maps, built up |
 
 My calls (not his goal, so not on cards; say if you want them changed):
@@ -74,7 +74,7 @@ Balance: no numbers change. Copy Snack Hole's sim (`npm run sim:tour`) to `sim:s
 
 1. **Big goal:** build all 7 maps, fill the Town Book, reach Big Bang tiers; site achievements and the Spout Town Cup.
 2. **Season game?** No.
-3. **Play a day:** 10 rounds a day (if James picks its own allowance), server-checked by `spout_round`; Unlimited today, Double Turns Day and Reset my turns apply; the shop works with no rounds left. Points stop at 40 a day.
+3. **Play a day:** Its own 10 rounds a day (James's card), server-checked by `spout_round`; Unlimited today, Double Turns Day and Reset my turns apply; the shop works with no rounds left. Points stop at 40 a day.
 4. **Progress:** five dots (this brick cart) under the size ring; % built on the map; the game's own size goal per map.
 5. **Achievements** (mirroring Snack Hole's, same measures and goals; painted art per James's standing rule):
 
