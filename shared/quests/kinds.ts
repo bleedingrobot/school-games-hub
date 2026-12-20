@@ -107,6 +107,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('snack-total', 'Snack Week', 'snack', 'Snack Hole', 'easy', 'total', 5, 'Finish 5 snack stacks (any result)', 'snack stack', 'snack stacks', '🍩'),
   k('spout-daily', 'Spout Day', 'spout', 'Spout Town', 'easy', 'days', 1, 'Finish 1 brick cart (any result)', 'brick cart', 'brick carts', '🧱'),
   k('spout-total', 'Spout Week', 'spout', 'Spout Town', 'easy', 'total', 5, 'Finish 5 brick carts (any result)', 'brick cart', 'brick carts', '🏗️'),
+  k('menagerie-daily', 'Zoo Day', 'menagerie', 'Menagerie', 'easy', 'days', 1, 'Finish 1 zoo crate (any result)', 'zoo crate', 'zoo crates', '📦'),
+  k('menagerie-total', 'Zoo Week', 'menagerie', 'Menagerie', 'easy', 'total', 5, 'Finish 5 zoo crates (any result)', 'zoo crate', 'zoo crates', '🦒'),
   k('klepto-daily', 'Heist Day', 'klepto', 'KleptoKitty', 'easy', 'days', 1, 'Finish 1 heist (any result)', 'heist', 'heists', '🐈'),
   k('klepto-total', 'Heist Week', 'klepto', 'KleptoKitty', 'easy', 'total', 5, 'Finish 5 heists (any result)', 'heist', 'heists', '💎'),
   k('boat-daily', 'Sail Day', 'boat', 'Paper Boat', 'easy', 'days', 1, 'Finish 1 voyage (any result)', 'voyage', 'voyages', '⛵'),

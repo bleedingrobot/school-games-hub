@@ -286,6 +286,15 @@ In the game's own migration (`20261220163512_spout.sql`, tested in supabase/test
 | Spout Town | **Spout Day** | days | Finish **1 brick cart** (any result), 5 of 7 days | `spout_visits` closed with a finish time |
 | Spout Town | **Spout Week** | total | Finish **5 brick carts** this week | same |
 
+## Menagerie (20 Dec 2026 NZ)
+
+In the game's own migration (`20261220211754_menagerie.sql`, tested in supabase/tests/database/menagerie.test.sql). A zoo crate is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Menagerie | **Zoo Day** | days | Finish **1 zoo crate** (any result), 5 of 7 days | `menagerie_visits` closed with a finish time |
+| Menagerie | **Zoo Week** | total | Finish **5 zoo crates** this week | same |
+
 ## KleptoKitty (18 Dec 2026 NZ)
 
 In the game's own migration, 20261218184704_klepto.sql (tested in supabase/tests/database/klepto.test.sql). A heist is five maths moments; it counts when its last answer closes it, right or wrong.
