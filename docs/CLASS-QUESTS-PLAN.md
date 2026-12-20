@@ -339,3 +339,12 @@ In the game's own migration, 20261220170746_merry.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Merry's Big Escape | **Walkies Day** | days | Finish **1 walk** (any result), 5 of 7 days | `merry_visits` closed with a finish time |
 | Merry's Big Escape | **Walkies Week** | total | Finish **5 walks** this week | same |
+
+## CatDuck Pinball (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220180725_catduck.sql (tested in supabase/tests/database/catduck.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| CatDuck Pinball | **Pinball Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `catduck_visits` closed with a finish time |
+| CatDuck Pinball | **Pinball Week** | total | Finish **5 maths sets** this week | same |

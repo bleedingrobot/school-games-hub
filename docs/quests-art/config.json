@@ -1119,6 +1119,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-salvage-total"
+    },
+    {
+      "name": "quest-catduck-daily",
+      "prompt": "A wide cartoon picture of a cheerful orange cartoon cat and a yellow cartoon duck sitting on big lily pads in a sunny pond at sunrise, a shiny silver ball bouncing between them, pink water lilies and dragonflies, warm golden light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-catduck-daily"
+    },
+    {
+      "name": "quest-catduck-total",
+      "prompt": "A wide cartoon picture of a cartoon pinball table shaped like a pond, a cheerful orange cat and a yellow duck cheering as a shiny silver ball flies up a ramp past glowing lily pad bumpers, sparkles and splashes, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-catduck-total"
     }
   ]
 }
