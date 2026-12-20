@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'golf',
   },
   {
+    id: 'catduck-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🦆',
+    title: 'New game: CatDuck Pinball',
+    text: 'Flip a pinball round a cat and duck pond. Maths wins rescue balls and lucky starts!',
+    game: 'catduck',
+  },
+  {
     id: 'merry-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🐶',

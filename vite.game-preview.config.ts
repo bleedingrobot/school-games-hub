@@ -29,6 +29,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   squirm: { voice: true }, // the garden (public/squirm) and the voice clips
   thrill: { voice: true }, // the theme park itself (public/thrill) and the voice clips
   merry: { voice: true }, // the game itself (public/merry) and the voice clips
+  catduck: { voice: true }, // the pinball table (public/catduck) and the voice clips
 };
 
 const name = process.env.PREVIEW ?? '';

@@ -52,7 +52,7 @@ Help me and Hear it come from the shared pop-up; nothing ranks by maths.
 one was at least 90 s ago. The score isn't sent (nothing that counts depends on it).
 
 **Teacher:** on/off switch (starts on), Progress tab "rounds" column. **Class quests:** Tee Time (1 round on 5 of 7 days),
-Golf Week (5 rounds). Migration `20261220180714_golf.sql` (copied from Squirm's), function `supabase/functions/golf/`
+Golf Week (5 rounds). Migration `20261220183439_golf.sql` (copied from Squirm's), function `supabase/functions/golf/`
 (rules `shared/golf/server.ts`).
 
 Preview: `PREVIEW=golf npx vite --config vite.game-preview.config.ts`.

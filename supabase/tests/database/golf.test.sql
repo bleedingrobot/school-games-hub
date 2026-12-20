@@ -1,4 +1,4 @@
--- Mini Golf (migration 20261220180714_golf.sql, id golf): saves, maths sets, rounds, the switch and the hub hooks.
+-- Mini Golf (migration 20261220183439_golf.sql, id golf): saves, maths sets, rounds, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh golf, then scripts/scratch-test.sh golf supabase/tests/database/golf.test.sql
 begin;
