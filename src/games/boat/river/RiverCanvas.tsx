@@ -40,6 +40,8 @@ export interface RiverControl {
   endSail(): void;
   openLock(right: boolean): void;
   toTitle(): void;
+  /** 'title', 'play', 'lock', 'sink', 'over' and so on. */
+  state(): string;
 }
 
 interface River extends RiverControl {
@@ -106,6 +108,7 @@ export const RiverCanvas = forwardRef<RiverControl, RiverCanvasProps>(function R
     bail: () => river.current?.bail(),
     endSail: () => river.current?.endSail(),
     openLock: (right) => river.current?.openLock(right),
+    state: () => river.current?.state() ?? 'title',
     toTitle: () => river.current?.toTitle(),
   }), []);
 

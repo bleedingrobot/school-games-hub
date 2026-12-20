@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'spout-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '⛲',
+    title: 'New game: Spout Town',
+    text: 'Snack Hole in reverse! Steer a magic spout and build the town. Maths wins extra time.',
+    game: 'spout',
+  },
+  {
     id: 'salvage-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🤿',

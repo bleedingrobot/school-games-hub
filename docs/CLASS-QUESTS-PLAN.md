@@ -330,3 +330,12 @@ In the game's own migration, 20261220164739_thrill.sql (tested in supabase/tests
 |---|---|---|---|---|
 | Thrill Park | **Park Day** | days | Finish **1 park grant** (any result), 5 of 7 days | `thrill_grants` closed with a finish time |
 | Thrill Park | **Park Week** | total | Finish **8 park grants** this week | same |
+
+## Merry's Big Escape (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220170746_merry.sql (tested in supabase/tests/database/merry.test.sql). A walk is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Merry's Big Escape | **Walkies Day** | days | Finish **1 walk** (any result), 5 of 7 days | `merry_visits` closed with a finish time |
+| Merry's Big Escape | **Walkies Week** | total | Finish **5 walks** this week | same |
