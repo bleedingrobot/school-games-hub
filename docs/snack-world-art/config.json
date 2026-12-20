@@ -1,5 +1,5 @@
 {
-  "_from": "docs/century-looks-art/config.json textures. Sunny Suburb in-game look test (James, 20 Dec 2026 card): painted ground and house fronts, shared by Snack Hole and Spout Town (src/games/snack/art/world). Light, low-contrast detail: the game multiplies them by its own colours.",
+  "_from": "docs/century-looks-art/config.json textures. Sunny Suburb in-game look test (James, 20 Dec 2026 card): painted ground and house fronts, shared by Snack Hole and Spout Town (src/games/snack/art/world). Light, low-contrast detail: the game multiplies them by its own colours. Extended (James, 20 Dec 2026 cards): ground and big-building textures for the other 6 maps (<map>-<surface>; a map reuses suburb/other maps' pictures where the surface is the same) and 6 shared prop material textures (prop-<material>) wrapped onto the 3D models. Rules for which surface takes which picture: render/paint.ts in src/games/snack/hole and src/games/spout/town.",
   "game": "snack-world",
   "filename_prefix": "snack-world/img",
   "comfy": "http://127.0.0.1:8188",
@@ -105,6 +105,443 @@
       "blend": true,
       "folder": "world",
       "file": "suburb-roof",
+      "max": 512
+    },
+    {
+      "name": "farm-wheat",
+      "prompt": "Top-down view of a ripe golden wheat field, dense soft stalks and ears in gentle brush strokes, pale even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "farm-wheat",
+      "max": 512
+    },
+    {
+      "name": "farm-dirt",
+      "prompt": "Top-down view of soft brown ploughed earth with gentle furrows, tiny pebbles and crumbly soil, pale even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "farm-dirt",
+      "max": 512
+    },
+    {
+      "name": "farm-planks",
+      "prompt": "Front view of plain painted vertical wooden barn boards with thin soft gaps and faint wood grain, no windows, no doors, even soft light, flat, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "farm-planks",
+      "max": 512
+    },
+    {
+      "name": "farm-shingles",
+      "prompt": "Top-down view of neat rows of overlapping wooden roof shingles, soft weathered brown, even colour, flat, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "farm-shingles",
+      "max": 512
+    },
+    {
+      "name": "downtown-plaza",
+      "prompt": "Top-down view of a light grey and beige stone plaza of large rectangular paving slabs in a neat grid with thin soft joints, pale even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "downtown-plaza",
+      "max": 512
+    },
+    {
+      "name": "downtown-wall",
+      "prompt": "Front view of a plain smooth concrete building wall with faint large square panel joints and soft speckle, no windows, no doors, even soft light, flat, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "downtown-wall",
+      "max": 512
+    },
+    {
+      "name": "downtown-roof",
+      "prompt": "Top-down view of a flat building roof of pale grey gravel and tar with tiny pebbles, even colour, flat, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "downtown-roof",
+      "max": 512
+    },
+    {
+      "name": "harbor-dock",
+      "prompt": "Top-down view of a pale grey concrete dockside of big square slabs with soft joints, faint weathered stains and fine grain, even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "harbor-dock",
+      "max": 512
+    },
+    {
+      "name": "harbor-planks",
+      "prompt": "Top-down view of a weathered wooden pier deck of long boards running side to side with thin soft gaps and faint grain, even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "harbor-planks",
+      "max": 512
+    },
+    {
+      "name": "harbor-metal",
+      "prompt": "Front view of plain light grey corrugated metal sheeting with soft vertical ridges, no windows, no doors, even soft light, flat, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "harbor-metal",
+      "max": 512
+    },
+    {
+      "name": "airport-apron",
+      "prompt": "Top-down view of a pale grey airport apron of very large square concrete slabs with thin soft joints and fine speckle, even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "airport-apron",
+      "max": 512
+    },
+    {
+      "name": "airport-panel",
+      "prompt": "Front view of plain smooth white metal cladding panels in a neat grid with thin soft seams, no windows, no doors, even soft light, flat, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "airport-panel",
+      "max": 512
+    },
+    {
+      "name": "spaceport-sand",
+      "prompt": "Top-down view of soft pale beach sand with gentle ripples and tiny grains, even warm colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "spaceport-sand",
+      "max": 512
+    },
+    {
+      "name": "spaceport-pad",
+      "prompt": "Top-down view of a pale grey concrete launch pad of big square slabs with soft joints and faint scorch-free weathering, even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "spaceport-pad",
+      "max": 512
+    },
+    {
+      "name": "moon-dust",
+      "prompt": "Top-down view of soft pale grey moon dust with tiny pebbles and faint footprint-free ripples, even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "moon-dust",
+      "max": 512
+    },
+    {
+      "name": "moon-plate",
+      "prompt": "Top-down view of pale grey metal floor plates in a neat square grid with small rivets at the corners, even colour, flat, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "moon-plate",
+      "max": 512
+    },
+    {
+      "name": "moon-panel",
+      "prompt": "Front view of plain white spacecraft hull panels in a neat grid with thin soft seams and small rivets, no windows, no doors, even soft light, flat, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "moon-panel",
+      "max": 512
+    },
+    {
+      "name": "prop-leaves",
+      "prompt": "Close-up view of a dense mass of small soft green leaves in gentle brush strokes, pale even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "prop-leaves",
+      "max": 512
+    },
+    {
+      "name": "prop-bark",
+      "prompt": "Close-up front view of soft brown tree bark with gentle vertical ridges and grooves, even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "prop-bark",
+      "max": 512
+    },
+    {
+      "name": "prop-wood",
+      "prompt": "Close-up front view of light natural wooden planks running sideways with soft grain lines and thin gaps, even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "prop-wood",
+      "max": 512
+    },
+    {
+      "name": "prop-carpaint",
+      "prompt": "Close-up view of smooth glossy pale grey car paint with very fine soft metallic flecks, almost plain, even colour, very low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "prop-carpaint",
+      "max": 512
+    },
+    {
+      "name": "prop-stone",
+      "prompt": "Close-up front view of pale grey stone with soft speckles and faint chisel marks, even colour, low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "prop-stone",
+      "max": 512
+    },
+    {
+      "name": "prop-cloth",
+      "prompt": "Close-up view of soft pale woven cotton fabric with a fine even weave, plain colour, very low contrast.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "region": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "blend": true,
+      "folder": "world",
+      "file": "prop-cloth",
       "max": 512
     }
   ]
