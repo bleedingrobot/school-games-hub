@@ -1,0 +1,191 @@
+# Project memory notes (index)
+
+One note per subject, copied from the old account's project memory on 20 Dec 2026 NZ (private details of pupils and devices removed). Treat them as working notes: check the code before trusting a detail.
+
+- [activities-section](memory/activities-section.md): New "Activities" part of the site (13 Nov 2026); Order Up (order of operations, James doc "bedmas"): levels 1-3 LIVE for pupils 14 Nov 2026 NZ (PR #500); stage 4 next
+- [admin-side-menu](memory/admin-side-menu.md): School admin page redesign LIVE 4 Dec 2026 NZ (PR #1196): grouped side menu (AdminNav.tsx), phone Menu button, Overview to-do cards
+- [agent-models](memory/agent-models.md): James wants helper agents on Sonnet for routine work, with the main (Opus) session steering and reviewing — agents are welcome
+- [answer-totals](memory/answer-totals.md): Running total of maths questions answered (answer_totals table + hub_answer_totals()), PR #223, 5 Nov 2026
+- [archery-maths-on-path](memory/archery-maths-on-path.md): Archery Challenge "maths on the path" (supply chest, loot chest, restock, halved prices) live 28 Oct 2026, plus lessons from going live
+- [art-fetching](memory/art-fetching.md): James 12 Nov 2026: fetch painted art from his Mac/PC yourself, never ask him to drag or upload files
+- [ask-with-question-cards](memory/ask-with-question-cards.md): James wants choices put to him as question cards (request_decision), not as offers buried in a message
+- [badge-sign-in](memory/badge-sign-in.md): QR sign-in badges for Years 1-4 (PR #199, 4 Nov 2026): how it works, the 11 Nov review (PR #406) and fix cards B1-B6
+- [bitbot](memory/bitbot.md): Neon Jump neon robot maths platformer (id neonjump, hero Bit Bot): built R1-R6 and merged PR #1014 29 Nov 2026 NZ, on for pupils
+- [boat](memory/boat.md): Paper Boat (id boat) rainy-street boat maths game from heybono's MIT paper-boat: build, PR, art
+- [bolt-brawlers](memory/bolt-brawlers.md): Bolt Brawlers (id brawl), robot fighting maths game from neon-fist (MIT): picks, PRs, what's left
+- [bonkers-content-plan](memory/bonkers-content-plan.md): Smash Quest more content C1-C6 + achievements (17 Dec 2026 NZ): what's live, numbers, gotchas
+- [bonkers-quest](memory/bonkers-quest.md): Smash Quest (id bonkers), wacky Dragon Maths for Years 2-4: ALL stages B.1-B.6 LIVE, ON for pupils 29 Nov 2026 NZ (#991), phone scroll fix (#992), in What's new (#993)
+- [boostball](memory/boostball.md): Boost Ball (id boostball) rocket-car football maths game from patch.gg KICKOFF (MIT): licence, design, build state, PRs
+- [card101-look](memory/card101-look.md): 101 card game graphics upgrade "card night at the bach" + unlockable card backs + animations (PR #981) + all 17 paintings and bird bots (PR #982), 28 Nov 2026 NZ; finished
+- [cinderwatch](memory/cinderwatch.md): Cinderwatch (id cinderwatch) 3D tower defence maths game from MIT repo kevintngo/cinderwatch: picks, design, build state
+- [citty](memory/citty.md): Citty (id citty) 3D kitty maths spell game from r4nt/citty (MIT): build, PRs, what's left
+- [clan-quest-my-village](memory/clan-quest-my-village.md): Clan Quest "My Village" redesign (own village per clan, no class groups) went live 28 Oct 2026; how deploys were done
+- [clan-quest-season-goals](memory/clan-quest-season-goals.md): Clan Quest end of season goals (full village + a monster in the last week): part 1 live (PR #84), part 2 monster live (PR #88), giant art live (PR #89)
+- [clans-battle-cry](memory/clans-battle-cry.md): Clans Battle Cry pace: one question per mine fight at every depth (James 26 Nov 2026, PR #903); monster fight keeps every round
+- [clans-mine-depth](memory/clans-mine-depth.md): Clan Quest Mines keep the pupil's last chosen depth (localStorage cq-mine-depth:<clan>), Recommended is a hint only; LIVE 27 Nov 2026 NZ (PR #924)
+- [clans-village-scene](memory/clans-village-scene.md): Clan Quest clickable village scene plan (My Village as a painted village you tap, picture per level), V1 + V2 LIVE 13 Nov 2026 NZ (PRs #477, #483); paintings by the art thread
+- [class-showdown](memory/class-showdown.md): Class Showdown (id showdown, live whole-class boss game): stages 1-6 LIVE 23 Nov 2026 (PRs #765-#774), on for every class; stage 7 arenas Sky Climb, Island live; all 6 arenas LIVE with painted art (#796), How to play screen (#794), harder boss (#792)
+- [classlive-auto](memory/classlive-auto.md): Class Live set-time games (server starts them, no teacher, iPads only, Admin "Class Live times"): LIVE 25 Nov 2026 NZ (PR #831)
+- [classlive-changes](memory/classlive-changes.md): Class Live changes after launch: mural timers/end guess (#803), lobby codes (#807), one page with Showdown (#808), sounds (#809), class tiles + CC0 music (#810); mural grid scales with players+time (#819)
+- [classlive-edge](memory/classlive-edge.md): Class Live on Cloudflare Durable Objects: Ghost Tag every teacher LIVE (PR #932); every Class Live game + Showdown LIVE for all teachers by 2 Dec 2026 (finished)
+- [classlive-gallery](memory/classlive-gallery.md): Class Live New Games screenshot gallery artifact for the new games; how to re-shoot and update it when paintings land
+- [classlive-no-question-30nov](memory/classlive-no-question-30nov.md): 30 Nov 2026 NZ Class Live trouble (Lava + Real-life Four Corners) was NOT the database: untimed-ladder pupils got no questions; jail stuck on "already answered"
+- [classlive-picker](memory/classlive-picker.md): Class Live page opens on a game grid (pick a game, then its options) + Class Live card on teacher Today page, LIVE 25 Nov 2026 NZ (PR #841)
+- [classlive-powerup-time](memory/classlive-powerup-time.md): Class Live moving games earn power-ups BEFORE rounds, tap during play (16 Dec 2026); the pattern and where
+- [classlive-wide](memory/classlive-wide.md): Every joystick Class Live game is widescreen like Ghost Tag (1.6 wide board, wide paintings), LIVE 27 Nov 2026 NZ (PR #935)
+- [classlive](memory/classlive.md): Class Live (id classlive, whole-class games Star Web, Serpent Chain, Mystery Mural): stages 1-2 LIVE and switched on 24 Nov 2026 NZ; ALL stages LIVE 24 Nov 2026 NZ incl. art, Bella voice and rewards (#771-#782)
+- [cloudflare-move](memory/cloudflare-move.md): Cloudflare: 27 Nov full-move research (stay hybrid); 2 Dec plan to move ALL multiplayer play (docs/plans/cloudflare-move/PLAN.md, C1-C9); ALL Class Live + Showdown on Cloudflare for every teacher 2 Dec (PRs #1118-#1120)
+- [code-hunt](memory/code-hunt.md): Code Hunt (real-life QR clue-poster treasure trail) write-up with 10 modes; Grid Map mode built 16 Dec 2026 (PR #1282), waiting on James's 10 spots
+- [colour-clash](memory/colour-clash.md): Colour Clash Class Live game (team floor painting, paint bombs): PR #834, plan docs/CLASH-PLAN.md, art plan, open steps
+- [compass-turn-wording](memory/compass-turn-wording.md): Compass turning ladder questions (comp5:*) reworded + clock-arrow help, LIVE 27 Nov 2026 (PR #963)
+- [cozy-island](memory/cozy-island.md): Cozy Island (id cozy) 3D island maths game from MIT code by juw12: licence, design, build state
+- [dashboard-review](memory/dashboard-review.md): Pupils' home page review + plan D1-D9: all built and live 12 Nov 2026 (PRs #437-#448); doc, artifact, decisions
+- [db-crash-26nov](memory/db-crash-26nov.md): 26 Nov 2026 ~12pm NZ the Supabase database crashed during Ghost Tag (iPads piling up position calls); fix PR #885; database is the small 1 GB size
+- [db-tidy-dec](memory/db-tidy-dec.md): 9 Dec 2026 DB tidy-up: FK indexes + faster RLS (PR #1264); unused indexes kept by James
+- [deepglow](memory/deepglow.md): Deepglow (id deepglow), isometric dungeon maths game ported from wyrdloom (MIT): picks, build, PRs, what's left
+- [diamond-fossils](memory/diamond-fossils.md): Diamond Drop Fossil Dig (beds 21-30, Fossil Museum, Fit the bone) LIVE 4 Dec 2026 NZ (PR #1169); Rare Bone Book (8 finds, rarest Lily White Bone) LIVE 4 Dec 2026 NZ (PR #1177); Sunken Treasure NOT to be built
+- [diamond-four-expansions](memory/diamond-four-expansions.md): Diamond Drop Asteroid Mine, Burrow Boss, Jeweller's Bench, Dig Pet (17 Dec 2026): PRs, migrations, merge order, art
+- [diamond-fullscreen](memory/diamond-fullscreen.md): Diamond Drop play picture fills the whole screen (canvas covers window, painting mirrored past field), PR #1158, 4 Dec 2026 NZ
+- [diamond-menu](memory/diamond-menu.md): Diamond Drop menu (level map) redesign LIVE 25 Nov 2026 NZ (PR #839): slim bar, Levels/Monster Dig tabs, phone strip, settings pop-out
+- [diamond-monsters](memory/diamond-monsters.md): Diamond Drop "Monster Dig" expansion (caverns 11-20, catch Maths Monsters, Monster Book) LIVE 25 Nov 2026 (PR #822), art painted + live (PR #829); finished
+- [diamond-reroll](memory/diamond-reroll.md): Diamond Drop anti-reroll: field kept until a go ends (PR #887, 26 Nov); Leave-button reroll of Fablet Rose closed (PR #1121, 2 Dec 2026)
+- [discount-day](memory/discount-day.md): Archery "Discount day" teacher switch (every arrow half price until NZ midnight), LIVE 13 Nov 2026 (PR #481)
+- [dragon-season-timeline](memory/dragon-season-timeline.md): Dragon Maths season road (village + home page strip), LIVE 29 Oct 2026 (PR #96); stops Forest/Masters/Dragon week/New season; plan docs/DRAGON-SEASON-TIMELINE-PLAN.md
+- [early-games-plan](memory/early-games-plan.md): Shortlist of 5 more early-years (age 5-7) maths games after Beanstalk and Hop: docs/EARLY-GAMES-PLAN.md (LIVE on main, PR #183)
+- [facts-check](memory/facts-check.md): Basic facts check (same 24 facts every 4 weeks in Training, Progress tab panel) LIVE 15 Nov 2026 (PR #503); how to read the results
+- [floor-is-lava](memory/floor-is-lava.md): Floor is Lava Class Live map game (id lava): built 25 Nov 2026, PR #837, migration 1000, James's rule choices, painted art LIVE (#851)
+- [four-corners-room](memory/four-corners-room.md): Real-life Four Corners classroom page (artifact AsFYTDr4fBKNLQ2puJevxn, 27 Nov 2026 NZ): countdown + dice roll, Games Hub art/music/Bella
+- [four-corners](memory/four-corners.md): Four Corners (Class Live game: avatars run to corners, dice picks one, jail + 3 maths questions) ALL stages LIVE 25 Nov 2026 NZ (PRs #813, #815, #816)
+- [function-edit-needles](memory/function-edit-needles.md): Migrations that patch a live function via pg_get_functiondef + replace must not put line endings in the needle (live defs have \r\n)
+- [game-guide-review](memory/game-guide-review.md): The game development guide now lives in docs/game-guide/ (README + 8 parts + templates); review and plan G1-G7 all merged 11 Nov 2026
+- [game-music-button](memory/game-music-button.md): Maths games' 🎵 music switch lives in each game's top button row (MusicButton), not floating; 2 Dec 2026
+- [game-music-quality](memory/game-music-quality.md): How to check an ACE-Step game music track for "laggy"/stuttery dropouts; Diamond Drop track remade 27 Nov 2026 (PR #947)
+- [game-voice](memory/game-voice.md): Read-aloud voice for ALL games is Kokoro af_bella (James, 4 Nov 2026); record with scripts/voice-clips.py
+- [gem-keep-world2](memory/gem-keep-world2.md): Gem Keep World 2 "Underdeep" expansion (17 Dec 2026 NZ): votes, stages W.1-W.9, PRs, art waiting on the PC
+- [ghost-tag](memory/ghost-tag.md): Ghost Tag Class Live game (id ghost): LIVE 25 Nov 2026 NZ (PR #836), art PR #842; wide 1.6 map + wide paintings 26 Nov (PRs #895, #896)
+- [glyph-gates](memory/glyph-gates.md): Glyph Gates (id glyph), equivalent fractions jungle temple game: stages 1-6 merged 13-14 Nov 2026 (PRs #493, #495), switch-on PR #498; only Escape run left
+- [goblinstorm-evolve4](memory/goblinstorm-evolve4.md): Goblin Storm Full Power achievement + Four Storms Star trophy (4 evolutions in ONE run), PR #1003, 29 Nov 2026 NZ, back-awarded
+- [goblinstorm-rounds](memory/goblinstorm-rounds.md): Goblin Storm round bonuses (beat every boss again: +10, +20, +30 … gold), per-map "beaten N×" counts; PR #955, 27 Nov 2026
+- [going-live-approval](memory/going-live-approval.md): James's standing OK (28 Oct 2026) to carry work through to live — merge PRs, apply migrations, publish — without asking each step
+- [hall-of-fame-names](memory/hall-of-fame-names.md): Hall of fame + New trophies strip show approved own names (not "A classmate"), LIVE 28 Nov 2026 NZ (PR #979)
+- [harvest-hollow](memory/harvest-hollow.md): Harvest Hollow (id hollow) 3D farm maths game from MIT repo KrasimirKralev/harvest-hollow: licence, design, build state
+- [heads-up-numbers](memory/heads-up-numbers.md): Heads Up Numbers (Class Live `headsup`, real-life team game, iPad on forehead/chest, team gives maths clues) LIVE 29 Nov 2026 NZ, PR #997
+- [hearthlight](memory/hearthlight.md): Hearthlight (Class Live `hearth`, MIT pixel adventure, phones as controllers): design, PRs, testing tips
+- [help-beside-ladder](memory/help-beside-ladder.md): Help me for skills beside the ladder (inAuto:false: equal rows, see-saw, counting, number lines), LIVE 9 Dec 2026 (PR #1262)
+- [help-materials](memory/help-materials.md): Classroom materials pictures (Base 10, hundreds board...) in Years 1-3 Help me cards, LIVE 5 Dec 2026 NZ (PR #1210)
+- [help-me-plan](memory/help-me-plan.md): Help me on every ladder question ALL LIVE 26 Nov 2026 NZ (PRs #915 rule, #916 cards, #917 pictures + teacher panel); picks page XvzFv8cT5ahDxji9gR6LU4
+- [help-me-review](memory/help-me-review.md): Full Help me quality review of all 339 ladder question types (26 Nov 2026): page link, picks collection, fixes LIVE 27 Nov 2026 (PR #931, round 2 #933 + #934)
+- [hero-titles](memory/hero-titles.md): Hero Title quest rewards: 52 pickable titles (20 silly ones added 30 Nov 2026 NZ, PR #1031) + 4 gold special titles; where the list lives
+- [holiday-quests](memory/holiday-quests.md): Holiday quests (one whole-school quest per NZ public holiday, 2027), PR #1250, 6 Dec 2026 NZ
+- [home-art-plan](memory/home-art-plan.md): Home page game cards in the Marble Rush course-card look, painted scenes for all 14 games, LIVE 29 Oct 2026 (PR #103)
+- [home-layout](memory/home-layout.md): Pupils' home page layout after the dashboard plan (12 Nov 2026): My games, one switches read, chips, phone cards, how a game gets a card
+- [hop](memory/hop.md): Hop's Glow-worm Pond (skip counting, ages 5-7): plan file, branch, stage reached, key rule choices
+- [iron-thunder](memory/iron-thunder.md): Iron Thunder (id iron) heavy-car racing game: stages 1-5 LIVE 2 Dec 2026 (solo game on), solo pause LIVE (#1127); Stage 6 live races LIVE (#1128); ALL stages 1-8 LIVE 3 Dec 2026 NZ (#1129 arena, #1132 rewards, #1134 Garage + Salvage)
+- [isles-expansions](memory/isles-expansions.md): Sky Isles expansion islands (8 themes, kids pick next, own landmarks): plan, branch, art, decisions
+- [isles-solis](memory/isles-solis.md): Sky Isles sky clock from Solis Isle (MIT), PR #1443 18 Dec 2026; other ideas declined
+- [jail-four-corners](memory/jail-four-corners.md): Real-life Four Corners (Class Live id `jail`, hybrid real-room game with iPad jail stations), LIVE 27 Nov 2026 NZ (PR #941)
+- [keep-awake](memory/keep-awake.md): Screen stays on during every game + Class Live (useKeepAwake), LIVE 5 Dec 2026
+- [klepto](memory/klepto.md): KleptoKitty (id klepto) cat burglar maths game from eoinmcg's MIT js13k game: build, PRs
+- [ladder-100](memory/ladder-100.md): Century Club (id century): daily 100 ladder questions page, ALL stages L1-L8 LIVE and on for pupils 3 Dec 2026 NZ (PRs #1125-#1136)
+- [ladder-7-8](memory/ladder-7-8.md): Year 7-8 maths ladder 24 Nov 2026: cards Y1-Y8 all built (Y1 #802, Y2+Y3 #804 live; Y4-Y8 PR #805), one page per card
+- [ladder-cheers](memory/ladder-cheers.md): Ladder pop-ups in every maths game (halfway, ticked off, secure, fluent + what's next), PR #1238, 6 Dec 2026 NZ
+- [ladder-pat](memory/ladder-pat.md): PAT Maths test vs maths ladder + "PAT" focus (5 Dec 2026 NZ): 21 skills LIVE (PR #1224), rules
+- [ladder-review-9dec](memory/ladder-review-9dec.md): Ladder questions + Help me full review 9 Dec 2026 NZ (~80 fixes, PR #1268) + number-choice typing bug (PR #1267)
+- [ladder-skills-process](memory/ladder-skills-process.md): How ladder skills get added/changed/removed since 4 Dec 2026 NZ: docs/game-guide/ladder-skills.md, ladder guard + lock, question sheet (PR #1167)
+- [ladder-y1](memory/ladder-y1.md): Year 1 ladder skills: all 10 LIVE on the ladder 4 Dec 2026 NZ (PR #1176); picks page T7rVkA5QYb5skt37Ms365a
+- [ladder-y2](memory/ladder-y2.md): Year 2 ladder review 4 Dec 2026 NZ: 17 skills, plan PR #1175, picks page CWf1DKFZDNLhto1dQ64s5t; ALL 17 LIVE 4 Dec 2026 NZ (PR #1175)
+- [ladder-y3](memory/ladder-y3.md): Year 3 ladder plan 4 Dec 2026 NZ (PR #1174): 17 proposed skills, picks page AMDr2CxpW6SxY19f9c1pCc; all 16 picks LIVE 4 Dec 2026 NZ (PRs #1181 number, #1183 fractions/time/units/area)
+- [ladder-y4](memory/ladder-y4.md): 18 Year 4 ladder skills LIVE 4 Dec 2026 NZ (PR #1172, Yes + Maybes easy versions), first build on the ladder-skills process
+- [ladder-y5](memory/ladder-y5.md): Year 5 ladder: 15 skills LIVE 26 Nov 2026 NZ (PR #899); Help me for angles and for < > ≤ ≥ ≠ signs (PR #900)
+- [ladder-y6](memory/ladder-y6.md): 18 Year 6 ladder skills LIVE 26 Nov 2026 NZ (PR #878, #879 DB tags); shape-clue + rot-symmetry taken off (PR #880); plan docs/plans/ladder-y6/PLAN.md
+- [leaderboard-redesign](memory/leaderboard-redesign.md): Leaderboard redesign + homework achievements/trophies (13 Nov 2026 NZ, PRs #471-#474): boards, filters, trophies board, James's choices
+- [legacy-players](memory/legacy-players.md): Year 6 leavers keep their account via a new Google email (sign-in "Keep my account", Admin → Leaving pupils), PR #1168, 4 Dec 2026 NZ
+- [live-deploy-pipeline](memory/live-deploy-pipeline.md): How migrations/functions go live: GitHub Actions on merge (PR #87), sped up and made catch-up-safe 4 Nov (PR #203); hold list, destructive marker
+- [live-names](memory/live-names.md): Class Live + Showdown player names rule (own name, else made-up first word + number "Brave 7"), shared/liveNames.ts, LIVE 25 Nov 2026 (PR #868)
+- [marble-art-plan](memory/marble-art-plan.md): Marble Rush ("Marble Maths") graphics upgrade: new look live on all 8 courses 29 Oct (PR #90, #95); G.4 scenery in progress, straight to live
+- [marble-loco](memory/marble-loco.md): Marble Rush upgrade from Marble Loco (MIT), L.1-L.5 ALL merged 18 Dec 2026 NZ; tiles, courses, trophy, art
+- [maths-review-2](memory/maths-review-2.md): "Foundational maths games" fix plan (Maths review 2, cards S1-S36): where the list lives and how to run it
+- [mine-flight](memory/mine-flight.md): Mine Runner rescue plan 13 Nov 2026 (kids: hard controls, claustrophobic): M1-M5 all live, rock textures painted (PR #490)
+- [mmo-idea](memory/mmo-idea.md): Open source MMO for Games Hub: RPG-JS / CodeQuest findings, PARKED by James 19 Dec 2026 NZ
+- [money-pictures](memory/money-pictures.md): Money questions show real NZ coin/note pictures (RBNZ designs, rules followed), PR #1195, 4 Dec 2026 NZ
+- [monster-repaints](memory/monster-repaints.md): How to repaint one Maths Monsters monster picture (Sumsplash done 26 Nov 2026, PR #888)
+- [monsters-alien-world](memory/monsters-alien-world.md): Maths Monsters alien world (second world after finishing Earth) ideas vote page, 17 Dec 2026 NZ
+- [monsters-ladder](memory/monsters-ladder.md): Maths Monsters moved onto the maths ladder (26 Nov 2026) + rare/shiny fanfare (PR #907) and type wheel beside the menu
+- [monsters-puzzle-art](memory/monsters-puzzle-art.md): Maths Monsters puzzle spots painted makeover, BUILT + painted and merged 28 Nov 2026 NZ (PR #983, plan PR #978)
+- [musical-thrones](memory/musical-thrones.md): Musical Thrones (Class Live activity thrones, musical chairs with thrones): James's answers 25 Nov 2026 NZ, files, status; plus the shared Class Live activities base (PR #832)
+- [new-art-gallery](memory/new-art-gallery.md): "New art and trophies" gallery artifact of 17 Dec 2026 NZ work; how to add more
+- [next-part-chips](memory/next-part-chips.md): "Today's leaf is ready / Next leaf tomorrow" chips on Foundational daily games LIVE (PR #213, 4 Nov 2026): how a new game joins
+- [online-now](memory/online-now.md): "Online now" count of pupils with the hub open, on teacher header + pupils' home page, LIVE 25 Nov 2026 (PR #830)
+- [own-names-3-weeks](memory/own-names-3-weeks.md): Typed own names (from a Name Scroll) last 3 weeks then revert to a made-up name; unused scrolls never expire (PR #980, 28 Nov 2026 NZ)
+- [page-away](memory/page-away.md): "Leaving the game" tracking (pupil alt-tabs / switches app): LIVE 14 Nov 2026 NZ (PR #502); what it counts, thresholds, follow-ups
+- [parrot-seesaw](memory/parrot-seesaw.md): Parrot's See-saw 11 Nov 2026: new home line, mirrored right-pan placement, big slow "Let's look together" LIVE (PR #377)
+- [pat-ltp](memory/pat-ltp.md): PAT questions marked on the 2027 Maths LTP "by week" tabs (5 Dec 2026 NZ): layout, colours, status
+- [penguin-pairs](memory/penguin-pairs.md): Penguin Pairs (id korora): LIVE 4 Nov (PR #204); Two-Shoes, stepping stones, dancing shoes, tens-frame rows (PR #207); art state
+- [pipi](memory/pipi.md): Pipi's Hidden Shells (part-whole within 10, ages 5-7) LIVE 4 Nov 2026 (PR #193): James's picks, shared `part` keys, where things are
+- [potion-bonkers-quests](memory/potion-bonkers-quests.md): Class quests for Potion Shop + Smash Quest (Daily Brew/Master Brewer, Daily Smash/Smash Week), PR #1008, 29 Nov 2026 NZ
+- [potion-bubbles-20](memory/potion-bubbles-20.md): 20 new Potion Shop gameplay bubble ideas page with James's Yes/No votes (5 Dec 2026 NZ)
+- [potion-crystals-fast](memory/potion-crystals-fast.md): Potion Shop 6 Dec 2026 NZ: moonstone price balance, Fast fingers bubble, Crystals, phone fixes; James's own shop
+- [potion-late-game](memory/potion-late-game.md): Potion Shop late-game speed-ups (#1213) and Bubble charms (#1214), 5 Dec 2026 NZ; why late game stalls
+- [potion-more-bubbles](memory/potion-more-bubbles.md): Potion Shop lucky/rush/streak/shiny/Christmas bauble bubbles, picked by James from a 10-idea brainstorm, PR #1162, 4 Dec 2026 NZ
+- [potion-more](memory/potion-more.md): Potion Shop Workshop (orders, pets grow up, class cauldron, lab, sunstones), daily gift, event decor; 14 Dec 2026 NZ
+- [potion-shop](memory/potion-shop.md): Potion Shop (id potion, was "Honey Hive"), maths idle game: LIVE and on for pupils 29 Nov 2026 NZ (#999, #1000), wizard's challenge PR #1001
+- [publish-step-visibility](memory/publish-step-visibility.md): James reads a silent "Publishing" checklist line as stalling; show start time and expected finish of the GitHub publish run
+- [pulse-edges](memory/pulse-edges.md): Admin Pulse "Before and after school, and Sundays" panel with real names (PR #1202, 4 Dec 2026 NZ)
+- [pupil-years](memory/pupil-years.md): Each pupil's school year, asked on first sign-in (PR #470, 12 Nov 2026); replaces the class year level; table/functions
+- [question-popup-fit](memory/question-popup-fit.md): Question pop-up rules from James 26 Nov 2026 (PR #901): one line, Help me kinds, figures passed through, no carrying in more/less
+- [question-popup-keys](memory/question-popup-keys.md): Maths question pop-ups ready to type on open + 1-4 keys for every pick-one question, LIVE 24 Nov 2026 (PR #795)
+- [question-popup-phones](memory/question-popup-phones.md): Question pop-up on upright phones fits (picture shrinks, scrolls, music buttons hidden, ? inside words is the answer box), PR #954, 27 Nov 2026
+- [quick-looks-review](memory/quick-looks-review.md): Quick looks (subitising) 4 Nov 2026: review fixes (#166), garden (#169), 7 stages (#170) LIVE; Missing Spots + binary starting check + voice re-record LIVE (#185); Q.A2 art painted 13 Nov (PR #487)
+- [read-aloud-words](memory/read-aloud-words.md): Hear it / Help me read-aloud says symbols as words (sayAloud), LIVE 4 Dec 2026 NZ (PR #1207)
+- [real-life-games-ideas](memory/real-life-games-ideas.md): Brainstorm of hybrid real-life + Games Hub maths games (27 Nov 2026 NZ): 32 ideas, shortlist of 7, 12 question cards out to James 27 Nov 2026
+- [reel-bay](memory/reel-bay.md): Reel Bay (id reel) fishing maths game from Tidewater (MIT); LIVE 18 Dec 2026 NZ (PR #1367, #1381)
+- [refactor-29nov](memory/refactor-29nov.md): refactors: call guard #1033, games by folder #1034, preview config #1036, junior teacher parts #1039-#1042 (T4 waits); Dec shared-code items 1-8 (docs/plans/shared-code-dec/PLAN.md)
+- [reset-my-turns](memory/reset-my-turns.md): Teacher "Reset my turns in every game" (Profile) covers every hub_games game automatically since PR #1012 (29 Nov 2026); how new games join
+- [reuse-shortlist](memory/reuse-shortlist.md): Reusable open source games shortlist (18 Dec 2026): page, top picks, ruled-out list
+- [ruru](memory/ruru.md): Ruru's Number Trail (number line, id ruru): full plan merged 5 Nov 2026 (PR #216), how help fades, art reuse, open question
+- [saboteur-crew](memory/saboteur-crew.md): Glitches (was Saboteur Crew; Class Live hidden-role game, id crew): ALL LIVE 25 Nov 2026 NZ: game PR #863, 30 paintings + 2 tracks PR #865
+- [season-timeline-plan](memory/season-timeline-plan.md): Season timeline for kids: Clan Quest home "season road" + site home "This season" strip, both LIVE 29 Oct 2026 (PR #92); shown once the season clock is on
+- [seasons-review](memory/seasons-review.md): Seasons review 13 Nov 2026 NZ: four season clocks today, proposed 3-group model (Season/Year/Keeps), plan page 1qGwNQsBXSapLbV53mPuyX; nothing built, waiting on James
+- [second-school](memory/second-school.md): Adding a second, very small school (25 Nov 2026): plan docs/plans/second-school/PLAN.md, audit result, stages S1-S6, open questions
+- [shape-things](memory/shape-things.md): Year 1 "A ball is shaped like a ?" questions show a painting of the thing (picture kind `thing`), LIVE 4 Dec 2026 NZ (PR #1203)
+- [shark-bay](memory/shark-bay.md): Shark Bay Class Live map game (activity shark, Four Corners variant, Simon the shark): ALL stages LIVE 25 Nov 2026 NZ (PR #835 game, #849 paintings + music)
+- [site-dashboard](memory/site-dashboard.md): "Games Hub Pulse": James's Claude dashboard artifact + the teachers' live Pulse tab on the site (PR #928, 27 Nov 2026); counting rule
+- [site-health](memory/site-health.md): Error log from pupils' screens + Admin -> Site health panel (PR #1265, 9 Dec 2026)
+- [site-overview-page](memory/site-overview-page.md): "Games Hub overview" artifact explaining the whole site; where its source file is
+- [skill-map-plan](memory/skill-map-plan.md): Skill map (Teacher > Maths > Skill map) plan K1-K8 ALL LIVE 12 Nov 2026 (PRs #431-#436); plan page 8pmT7dEjGECiDBvAbDxqJU; follow-ups
+- [sky-dash-length](memory/sky-dash-length.md): Sky Dash used to stop dead at ~wall 143 (5-min cap); now runs up to 20 minutes (PR #886, 26 Nov 2026)
+- [sky-shooter](memory/sky-shooter.md): Falcon Flight (id falcon), vertical sky shooter maths game (Raptor-like genre, own world): picks, build, PRs, what's left
+- [slowdown-3dec-ci](memory/slowdown-3dec-ci.md): 3 Dec 2026 12:45-1:05pm NZ class slowdown + unmarked answers were caused by CI test runs hitting the LIVE Supabase, plus a migration's schema-cache reload; not the home page
+- [snack-hole](memory/snack-hole.md): Snack Hole (id snack), hole.io-style maths game from SamadiPour's MIT snack-hole-game: maths, PRs, art
+- [stand-up-if](memory/stand-up-if.md): Stand Up If (Class Live `stand`, real-life > < ≥ ≤ signs game, own iPad each) LIVE 29 Nov 2026 NZ (PR #994), art painted
+- [star-trader-forge](memory/star-trader-forge.md): Star Trader's Star Forge (build your own solar system) went LIVE and ON for every class 4 Nov 2026 (PR #187, #190); what's next
+- [starweb](memory/starweb.md): Star Web solo (single-player Star Web on the pupils' home page, id starweb): LIVE, switched on, painted art, 25 Nov 2026 NZ (PRs #846, #848)
+- [supabase-bill](memory/supabase-bill.md): Supabase bill check 26 Nov 2026: Pro + Micro = ~US$25/mo, all usage far under Pro quotas, nothing to trim; Small would add ~US$15
+- [supabase-connector-prompts](memory/supabase-connector-prompts.md): Supabase MCP asks the user to confirm any SQL containing delete/drop; that prompt never reaches James in the project app, so such SQL must be pasted by him
+- [teacher-controls](memory/teacher-controls.md): Teacher controls (how teachers switch games/settings on and off): plan C1-C9 ALL LIVE 12 Nov 2026 NZ (PRs #420-#428); what exists now
+- [teacher-own-focus](memory/teacher-own-focus.md): Teachers can pick their own maths focus (home page box), LIVE 18 Dec 2026 NZ (PR #1434)
+- [teacher-progress-plan](memory/teacher-progress-plan.md): Teacher progress plan P1-P12 ALL LIVE 11 Nov 2026 (Progress tab, ladder board, pills, pupil steps card, slips, first try, step history, wrong answers, other games, guide 1b); follow-ups
+- [teacher-view-progress](memory/teacher-view-progress.md): Where the teacher-view rebuild (docs/TEACHER-VIEW-PLAN.md) stands: stages live, and what comes next
+- [test-suite-health](memory/test-suite-health.md): Test suite trimmed 11 Nov 2026 (PRs #410-#412): ~570 tests, budgets per game and site area, why CI used to fail at random
+- [tide-pool](memory/tide-pool.md): Tide Pool Engineers (id tidepool) shared class rock pool game: proposal only, 16 Dec 2026 NZ
+- [time-pictures](memory/time-pictures.md): Time question pictures checked against their questions 4 Dec 2026 NZ (PR #1201): 4 fixes, test guards every ladder clock
+- [tinytown](memory/tinytown.md): Tiny Town (id tinytown), town builder from Little City (MIT) with maths brick carts: build, PRs, what's left
+- [toon-flap-christmas](memory/toon-flap-christmas.md): Toon Flap Christmas Coast seasonal level (Dec-Jan only), PR #862 25 Nov 2026; pupils' ideas + drawings PR #910 26 Nov; how seasonal levels and the art fetch work
+- [toon-flap](memory/toon-flap.md): Toon Flap (id toonflap), flappy-style easy-maths game: LIVE 11 Nov 2026 (PR #388); Sky Dash F.7 LIVE 12 Nov (PR #467); F.6 art all LIVE 12 Nov (PR #468)
+- [toon-relay](memory/toon-relay.md): Toon Flap Relay (Class Live team flappy relay, id relay) LIVE 26 Nov 2026 NZ (PRs #864, #881); paintings LIVE (PR #884); big screen = one painted race track, no lane copies, LIVE 2 Dec 2026 (PR #1123)
+- [toonflap-expansions](memory/toonflap-expansions.md): Toon Flap expansions (World 2 Toon Studios + Showdowns): James's picks, build state, PRs
+- [trader-flight-ideas](memory/trader-flight-ideas.md): Star Trader flight F.1-F.6 (junk runs, dogfights, flee chase, Gear specials, Rust-Beard phases, bounty board) ALL LIVE 3 Dec 2026 NZ (PRs #1152, #1153, Bounties tab #1166)
+- [trader-ideas-32](memory/trader-ideas-32.md): 32 new Star Trader ideas vote page (ships, pirates, places, gear...), 17 Dec 2026 NZ
+- [trader-no-season](memory/trader-no-season.md): Star Trader has no season (17 Dec 2026 NZ, PR #1302): New Season leaves it alone, trophies once
+- [trader-quests-3](memory/trader-quests-3.md): Star Trader quests 11-15 ("Hero quests") R.1-R.4 LIVE 3 Dec 2026 NZ (PR #1146), plan docs/plans/trader-quests-3/PLAN.md
+- [trader-quests-4](memory/trader-quests-4.md): Star Trader quests 16-20 "Ace quests" ALL LIVE 17 Dec 2026 NZ (PR #1292); plan PR #1290; how built
+- [training-excused](memory/training-excused.md): per-pupil "No Training" tick (excused from Training before games) on Students tab, LIVE 30 Nov 2026 NZ (PR #1046); who is excused
+- [training-on-ladder](memory/training-on-ladder.md): Training (basic facts) answers count on the maths ladder + skipped skills shown as "Skipped", PR #1028, 29 Nov 2026 NZ
+- [tui](memory/tui.md): Tūī's Ten Tree (teen numbers, id tui): plan PR #205, help levels that follow the child, clay art script, painting status
+- [unlimited-turns](memory/unlimited-turns.md): Per-game "Unlimited turns today" teacher switches (LIVE 4 Nov 2026, PR #198): where they live and the points rule James accepted
+- [weka](memory/weka.md): Weka's Stepping Stones (making ten, id weka) LIVE 4 Nov 2026 (PR #214): James's choices, how help fades, where things are, art painted and live 5 Nov
+- [work-board](memory/work-board.md): Where threads post work updates: "Games Hub Prompts" artifact (collection `prompts`), replacing the old work board from 3 Nov 2026
+- [xmas-spirit](memory/xmas-spirit.md): Christmas Spirit whole-school December 2026 quest (Years 4-6 + teachers), PR #1186 4 Dec 2026 NZ; admin starts it; how it counts
+- [years-1-3-friendly](memory/years-1-3-friendly.md): Years 1-3 question child-friendly review, LIVE 5 Dec 2026 NZ (PR #1208); rules for young-pupil questions
+- [years-4-6-review](memory/years-4-6-review.md): Years 4-6 question review 5 Dec 2026 NZ: 20 fixes LIVE (PR #1211), all 13 Help me materials (PR #1212)
+- [years-7-8-review](memory/years-7-8-review.md): Years 7-8 question review 5 Dec 2026 NZ: 8 fixes LIVE (PR #1215), all 13 Help me materials LIVE (PR #1216)

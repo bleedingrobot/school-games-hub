@@ -1,0 +1,18 @@
+---
+name: site-dashboard
+description: "Games Hub Pulse": James's Claude dashboard artifact + the teachers' live Pulse tab on the site (PR #928, 27 Nov 2026); counting rule
+metadata:
+  type: reference
+  modified: 2026-10-28T02:55:59.608Z
+---
+
+James's site dashboard "Games Hub Pulse" (built 28 Oct 2026): https://claude.ai/artifact/MggPrvpiLtq65tFyqALDBS (Dashboard artifact type; content lives in its store, edit with ArtifactData).
+
+- Live (refresh on open): datasets `kpis`, `daily`, `by_game`, `school_hours` (Mon–Fri 9–3 NZ vs outside, last 7 days) = Supabase connector `execute_sql` on project `zqzhetlzvtptnkmeiumi`, aggregate counts only, students only (role='student', not hidden), NZ days. "Plays": see counting rule below. "Maths answers so far" tile (total, today, games, training) reads dataset `answers` = public.answer_totals (never-reset running total, students only, null-day rows = 5 Nov starting numbers). kpis still has old answers_* columns, unused. A shared loader strips Supabase's untrusted-data wrapper to get rows.
+- Not live: `prs` (open PRs) and `deploys` (last 8 "Test and publish" runs) are JSON file snapshots, because GitHub isn't a claude.ai connector (no GitHub entry in the connector directory). To refresh: re-fetch via GitHub MCP, upload new JSON as asset, update dataset `url`, `name`, `updated`.
+- New game: follow game guide README step 22a (site pulse_plays + artifact `by_game` games list + reset button). Artifact plays union is in SIX queries (by_game, daily, kpis, school_hours, by_class, by_hour). Page is one-writer: edit files/index.html with str_replace.
+- 11 Nov 2026 rework (James asked for "much more information"): added datasets `answers_daily` (28 days, answer_totals answered/correct), `answers_kind` (answer_totals by source: answers, right %, week, today), `by_class` (non-archived classes: students, playing 7d, plays, change), `by_hour` (plays per NZ hour, 28 days, weekday vs weekend), and a `groups` calc on by_game. New page sections: By kind of game, Maths answers, Classes, When students play. Kind labels are a KIND map in the page script; add new answer_totals sources there.
+
+- 27 Nov 2026 NZ (PR #928): teachers' live **Pulse tab** on the site (/teacher/:classId/pulse, src/teacher/pulse/), because teachers can't open a Claude artifact. One request: teacher_pulse() -> pulse_summary(school, today) -> pulse_plays(school) (migration 20261127074205). Counts only. Games list comes from the registry + Quick looks + Basic facts training; Class Live table from LIVE_GAMES.
+- Counting rule (both the tab and the artifact since 27 Nov): each game from ONE table. scored_games minus games with their own table (toonflap, goblinstorm, decree, mine, starweb, circuit, gem-keep, trader, classlive, showdown, kingdom, marble); glyph/orderup = goes started; classlive/showdown = pupils joining (classlive_players/showdown_players x rooms); training_sessions quick/facts. Old artifact double-counted Toon Flap and missed ~12 games. Star Forge dropped (trader_systems empty). A new game with its own table needs a create-or-replace of pulse_plays (game guide step 22a) AND the artifact's plays union.
+- 29 Nov 2026 NZ (PR #1013): Potion Shop = days played (question_log game='potion', excluded from scored_games, which holds its mid-game point awards); Smash Quest via scored_games (1 per finished adventure). Artifact by_game now has one row per Class Live game ('classlive:<activity>') and a fallback row "<id> (new: add to list)" for any counted game missing from the list. Neon Jump added 29 Nov (neonjump_runs finishes, excluded from scored_games) in pulse_plays + all six artifact queries.
