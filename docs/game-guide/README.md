@@ -29,6 +29,7 @@ For a Claude thread building one game, from an empty branch to live, while other
 | Pace | steps, move up on good goes or Secure facts | levels or runs; maybe a daily allowance or one new level a day |
 | Teacher | a Progress tab column with steps, stuck and nearly ready | an "Other games" column with one number |
 | Card group | `'foundational'` | `'easy-maths'`, `'complex-maths'` or `'no-maths'` |
+| Side-menu type (`kind`) | `'early'` | `'build'`, `'race'`, `'action'`, `'puzzle'`, `'class'` or `'board'` |
 | Learning design | [LEARNING-DESIGN.md](../LEARNING-DESIGN.md) section 5 | LEARNING-DESIGN.md if there is maths |
 
 ## Start-to-live checklist

@@ -39,6 +39,7 @@ export const circuitRacer: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  kind: 'race',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useCircuitClassSwitch, save: saveCircuitEnabled, about: CIRCUIT_ABOUT },
