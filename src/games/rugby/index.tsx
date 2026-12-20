@@ -31,7 +31,7 @@ function RugbyIcon({ size = 64 }: { size?: number }) {
  * teacher has the game on for the pupil's class.
  */
 export const rugbyGoalKick: GameDefinition = {
-  order: 567,
+  order: 568,
   on: rugbyOn,
   id: 'rugby',
   name: 'Rugby Goal Kick',

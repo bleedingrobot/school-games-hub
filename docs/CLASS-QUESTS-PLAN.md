@@ -480,3 +480,12 @@ In the game's own migration, 20261221053429_rugby.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Rugby Goal Kick | **Kicking Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `rugby_visits` closed with a finish time |
 | Rugby Goal Kick | **Goal Kick Week** | total | Finish **5 maths sets** this week | same |
+
+## Crayon Contraptions (21 Dec 2026 NZ)
+
+In the game's own migration (`*_crayon.sql`, tested in supabase/tests/database/crayon.test.sql). A finish is a solved level, any stars, replays too; the server counts at most one every 8 seconds.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Crayon Contraptions | **Tinker Day** | days | Solve **3 levels**, 5 of 7 days | `crayon_saves.finishes` going up (crayon_finish) |
+| Crayon Contraptions | **Tinker Week** | total | Solve **10 levels** this week | same |
