@@ -1143,6 +1143,28 @@
       "file": "quest-spout-total"
     },
     {
+      "name": "quest-menagerie-daily",
+      "prompt": "A wide cartoon picture of a sunny mint-green garden with a round white plinth where cute chunky glazed toy animals are being stacked: a teal tortoise, an orange capybara and a toucan in a shimmering soap bubble about to drop on top, a little wooden zoo crate, sparkles, cheerful and playful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-menagerie-daily"
+    },
+    {
+      "name": "quest-menagerie-total",
+      "prompt": "A wide cartoon picture of an amazingly tall tower of cute chunky glazed toy animals reaching up into fluffy clouds: tortoises, capybaras, armadillos, rams, skunks and toucans balanced on each other, a golden honey glue pot at the bottom, bright sunny colours, playful and exciting, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-menagerie-total"
+    },
+    {
       "name": "quest-salvage-daily",
       "prompt": "A wide cartoon picture of a little yellow submarine with its lamps on gliding over a sunny coral reef, a small treasure chest on the sand below it, a school of colourful fish and rays of light from above, bright and cheerful, no words.",
       "size": [
@@ -1295,6 +1317,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-lines-total"
+    },
+    {
+      "name": "quest-quimble-daily",
+      "prompt": "A wide cartoon picture of a grand candlelit manor ballroom at night, a cheerful cartoon kid in a red coat balancing a wobbly tower of colourful hats (top hat, bowler, fez, crown) while more hats float down from the ceiling, warm golden chandelier light, cosy and funny, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-quimble-daily"
+    },
+    {
+      "name": "quest-quimble-total",
+      "prompt": "A wide cartoon picture of a pompous cartoon lord with a big ginger moustache, a duchess in teal and a baron in green leaping between stone ledges in a manor ballroom to grab falling hats, beside them a very tall wobbly stack of colourful hats piled one on top of another (top hats, bowlers, red fezzes, a crown) with a teapot on the very top hat, sparkles and flying feathers, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-quimble-total"
     },
     {
       "name": "quest-doodle-daily",

@@ -145,6 +145,8 @@ export const TROPHY_ART: Record<string, string> = {
   'snack-hole-cup': 'snack-hole-cup',
   // Spout Town (docs/spout-trophies-art/config.json; none shows until the file exists).
   'spout-town-cup': 'spout-town-cup',
+  // Menagerie (docs/menagerie-trophies-art/config.json; none shows until the file exists).
+  'menagerie-cup': 'menagerie-cup',
   // KleptoKitty (docs/klepto-trophies-art/config.json).
   'klepto-paw-trophy': 'klepto-paw-trophy',
   // Paper Boat (docs/boat-trophies-art/config.json).
@@ -159,6 +161,8 @@ export const TROPHY_ART: Record<string, string> = {
   'merry-trophy': 'merry-trophy',
   // CatDuck Pinball (docs/catduck-trophies-art/config.json).
   'catduck-trophy': 'catduck-trophy',
+  // Quimbleshaw (docs/quimble-trophies-art/config.json).
+  'quimble-trophy': 'quimble-trophy',
   // Whisker Trap (docs/whisker-trophies-art/config.json).
   'whisker-trophy': 'whisker-trophy',
   // Atelier Air Hockey (docs/hockey-trophies-art/config.json).

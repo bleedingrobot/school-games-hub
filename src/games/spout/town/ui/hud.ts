@@ -2,7 +2,10 @@ import { ABILITIES, type AbilityId } from '../config/balance';
 import { OBJECT_TYPES } from '../config/objects';
 import { levelToEat, mapDef } from '../core/economy';
 import { formatCash, formatDuration, formatPercent } from '../core/format';
-import type { World } from '../core/world';
+import type { PerspectiveCamera } from 'three';
+import { Vector3 } from 'three';
+import { HINT_FIT, type PlotMarks } from '../render/plotMarks';
+import { PLOT, type World } from '../core/world';
 import { h, setText, toggleClass } from './dom';
 
 interface AbilityButton {
@@ -11,6 +14,10 @@ interface AbilityButton {
   cd: HTMLDivElement;
   label: HTMLDivElement;
 }
+
+/** Arrows at the screen edge toward the nearest off-screen plots that fit now (last 10% help). */
+const MAX_ARROWS = 3;
+const _v = new Vector3();
 
 /**
  * In-round overlay: timer, size badge, cash, combo meter, ability buttons, floaters, banners. A
@@ -34,6 +41,10 @@ export class Hud {
   private bannerEl: HTMLDivElement;
   private hintEl: HTMLDivElement;
   private hintTimer = 0;
+  private left: HTMLDivElement;
+  private arrows: HTMLDivElement[] = [];
+  private arrowDist = new Float32Array(MAX_ARROWS);
+  private arrowPick = new Int32Array(MAX_ARROWS);
   private pool: HTMLDivElement[] = [];
   private shownCash = 0;
   private casual = false;
@@ -47,6 +58,8 @@ export class Hud {
     this.snack = h('div', { class: 'spt-size-snack' });
     this.cash = h('div', { class: 'spt-hud-cash' }, '$0');
     this.pct = h('div', { class: 'spt-hud-pct' }, '0% built');
+    this.left = h('div', { class: 'spt-hud-left spt-hidden', role: 'status' }, '');
+    for (let i = 0; i < MAX_ARROWS; i++) this.arrows.push(h('div', { class: 'spt-edge-arrow spt-hidden', 'aria-hidden': 'true' }, h('span', null, '➤')));
     const pauseBtn = h('button', { class: 'spt-icon-btn spt-hud-pause', title: 'Pause (Esc)', 'aria-label': 'Pause' }, '⏸');
     pauseBtn.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
@@ -66,12 +79,13 @@ export class Hud {
     this.root = h(
       'div',
       { class: 'spt-hud spt-hidden' },
-      h('div', { class: 'spt-hud-top' }, h('div', { class: 'spt-hud-size' }, this.sizeRing, h('div', { class: 'spt-size-info' }, h('div', { class: 'spt-size-label' }, 'SIZE'), this.snack)), this.timer, h('div', { class: 'spt-hud-right' }, this.cash, this.pct, pauseBtn)),
+      h('div', { class: 'spt-hud-top' }, h('div', { class: 'spt-hud-size' }, this.sizeRing, h('div', { class: 'spt-size-info' }, h('div', { class: 'spt-size-label' }, 'SIZE'), this.snack)), this.timer, h('div', { class: 'spt-hud-right' }, this.cash, this.pct, this.left, pauseBtn)),
       this.combo,
       this.abilityBar,
       this.floaterLayer,
       this.bannerEl,
       this.hintEl,
+      ...this.arrows,
     );
     parent.appendChild(this.root);
   }
@@ -166,6 +180,70 @@ export class Hud {
       toggleClass(b.el, 'spt-ready', frac <= 0 && world.running);
       toggleClass(b.el, 'spt-active', st.active > 0);
       setText(b.label, st.cd > 0 ? String(Math.ceil(st.cd)) : (ABILITIES.find((a) => a.id === b.id)!.key.split(' / ').pop() ?? ''));
+    }
+  }
+
+  /**
+   * The last-10% help: "3 plots left" under the percent, and up to three arrows at the screen edge
+   * pointing to the nearest plots that fit now and are off screen. Cheap: only runs for a few plots.
+   */
+  updatePlotHelp(w: World, marks: PlotMarks, camera: PerspectiveCamera, width: number, height: number): void {
+    const on = marks.helping && w.running;
+    toggleClass(this.left, 'spt-hidden', !on);
+    if (!on) {
+      for (const a of this.arrows) toggleClass(a, 'spt-hidden', true);
+      return;
+    }
+    setText(this.left, marks.left === 1 ? '✨ 1 plot left!' : `✨ ${marks.left} plots left`);
+    // Keep the MAX_ARROWS nearest off-screen green plots (insertion into two tiny arrays).
+    let n = 0;
+    const objs = w.objects;
+    for (let i = 0; i < objs.length; i++) {
+      const o = objs[i];
+      if (o.state !== PLOT || o.event || marks.hint[i] !== HINT_FIT) continue;
+      _v.set(o.x, 0, o.z).project(camera);
+      if (_v.z <= 1 && Math.abs(_v.x) < 0.94 && Math.abs(_v.y) < 0.9) continue;
+      const d = (o.x - w.main.x) ** 2 + (o.z - w.main.z) ** 2;
+      let k: number;
+      if (n < MAX_ARROWS) k = n++;
+      else if (d < this.arrowDist[MAX_ARROWS - 1]) k = MAX_ARROWS - 1;
+      else continue;
+      while (k > 0 && this.arrowDist[k - 1] > d) {
+        this.arrowDist[k] = this.arrowDist[k - 1];
+        this.arrowPick[k] = this.arrowPick[k - 1];
+        k--;
+      }
+      this.arrowDist[k] = d;
+      this.arrowPick[k] = i;
+    }
+    const cx = width / 2;
+    const cy = height / 2;
+    const mx = 40;
+    const top = 110;
+    const bottom = 120;
+    for (let a = 0; a < MAX_ARROWS; a++) {
+      const el = this.arrows[a];
+      if (a >= n) {
+        toggleClass(el, 'spt-hidden', true);
+        continue;
+      }
+      const o = objs[this.arrowPick[a]];
+      _v.set(o.x, 0, o.z).project(camera);
+      // Behind the camera the projection mirrors: flip it so the arrow still points the right way.
+      if (_v.z > 1) {
+        _v.x = -_v.x;
+        _v.y = -_v.y;
+      }
+      const dx = _v.x * cx;
+      const dy = -_v.y * cy;
+      const tx = dx === 0 ? Infinity : (dx > 0 ? width - mx - cx : cx - mx) / Math.abs(dx);
+      const ty = dy === 0 ? Infinity : (dy > 0 ? height - bottom - cy : cy - top) / Math.abs(dy);
+      let t = Math.min(tx, ty);
+      if (!Number.isFinite(t)) t = 0;
+      const x = cx + dx * t;
+      const y = cy + dy * t;
+      toggleClass(el, 'spt-hidden', false);
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) rotate(${Math.atan2(dy, dx).toFixed(3)}rad)`;
     }
   }
 
