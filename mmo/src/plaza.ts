@@ -1,26 +1,33 @@
 /**
- * Village Plaza server module: the Number Line Gate (see numberLine.ts for the rules).
+ * Village Plaza server module: the class gate.
  *
- * Everything that counts happens here on the server: the round, where each player stands, and whether the gate
- * opens. The browser only draws. No chat module is registered (kids rule) and names are generated, never typed.
+ * The world is for fun; the maths is always the pupil's own ladder question (ladderQuestion.ts). To open the gate out
+ * of the plaza, each player walks to a gate stone and answers their own question. When everyone in the room has
+ * answered right, the gate opens for all. Everything that counts is on the server; the browser only draws.
+ * No chat module is registered (kids rule) and names are generated, never typed.
  */
 import { Components, EventMode, type EventDefinition, type RpgMap, type RpgPlayer, type RpgPlayerHooks } from '@rpgjs/server';
-import { gateOpens, makeName, makeRound, spaced, stoneAt, stonePosition, stoneValue, STONE_COUNT, TILE, type Round } from './numberLine';
+import { askFor, gateOpens, makeName, randomPlace } from './ladderQuestion';
 
 export const PLAZA = 'plaza';
+export const TILE = 32;
 const GATE_TILES = [14, 15];
 const GATE_ROW = 5;
-/** How long the gate stays open before the next round. */
-export const OPEN_MS = 8000;
+/** Gate stones in front of the gate (tile column, row). */
+export const GATE_STONES: [number, number][] = [[12, 7], [17, 7], [12, 9], [17, 9]];
+/** How long the gate stays open before it closes and everyone is asked again. */
+export const OPEN_MS = 20_000;
 const HEROES = ['hero-blue', 'hero-teal', 'hero-green'];
 
 interface RoomState {
-  round: Round;
   /** Players connected right now. RPG-JS can bring back saved players after a restart with no one behind them, so only these count. */
   here: Set<string>;
+  /** Players who have answered their question right since the gate last closed. */
+  ready: Set<string>;
+  /** Each player's ladder place (prototype stand-in until sign-in gives the real one). */
+  place: Map<string, string>;
   open: boolean;
   timer?: ReturnType<typeof setTimeout>;
-  rounds: number;
 }
 const rooms = new Map<string, RoomState>();
 let rng: () => number = Math.random;
@@ -30,28 +37,14 @@ export function useRandom(r: () => number) {
   rooms.clear();
 }
 
-function roomKey(map: RpgMap | null | undefined): string {
-  return (map as { id?: string } | null | undefined)?.id ?? PLAZA;
-}
-
 function stateOf(map: RpgMap): RoomState {
-  const key = roomKey(map);
+  const key = (map as { id?: string }).id ?? PLAZA;
   let s = rooms.get(key);
   if (!s) {
-    s = { round: makeRound(rng), here: new Set(), open: false, rounds: 1 };
+    s = { here: new Set(), ready: new Set(), place: new Map(), open: false };
     rooms.set(key, s);
   }
   return s;
-}
-
-function sizeOf(p: RpgPlayer): { w: number; h: number } {
-  const hb = (p as unknown as { hitbox?: () => { w?: number; h?: number } }).hitbox?.();
-  return { w: hb?.w ?? TILE, h: hb?.h ?? TILE };
-}
-
-export function standingOn(p: RpgPlayer): number | null {
-  const { w, h } = sizeOf(p);
-  return stoneAt(p.x(), p.y(), w, h);
 }
 
 function setGate(map: RpgMap, open: boolean) {
@@ -63,55 +56,102 @@ function setGate(map: RpgMap, open: boolean) {
   }
 }
 
-function tellAll(map: RpgMap, text: string, time = 4000) {
-  for (const p of map.getPlayers()) p.showNotification(text, { time });
-}
-
-/** Rua the guide holds the puzzle up for everyone: her sign shows the current prompt. */
-function showSign(map: RpgMap, text: string) {
+function showSign(map: RpgMap) {
+  const s = stateOf(map);
+  const here = [...s.here];
+  const done = here.filter((id) => s.ready.has(id)).length;
+  const text = s.open ? 'The gate is open! Off you go.' : `Gate: ${done} of ${here.length} ready. Tap a gate stone for your question!`;
   map.getEvent('guide')?.setComponentsTop(Components.text(text, { fill: '#fff6c2', fontSize: 13 }));
 }
 
-/** Check the room after anyone moves or leaves. Exported for tests. */
+function markReady(player: RpgPlayer, ready: boolean) {
+  player.setComponentsTop(Components.text(ready ? '{name} ✓' : '{name}', { fill: ready ? '#c8ff9e' : '#ffffff', fontSize: 11 }));
+}
+
+/** Check the room after someone answers, joins or leaves. Exported for tests. */
 export function checkGate(map: RpgMap): boolean {
   const s = stateOf(map);
-  if (s.open) return true;
-  const stones = map.getPlayers().filter((p) => s.here.has(p.id)).map(standingOn);
-  if (!gateOpens(stones, s.round.target)) return false;
-  s.open = true;
-  setGate(map, true);
-  const done = `Ka pai! ${spaced(stoneValue(s.round.target))} is right. The gate is open!`;
-  showSign(map, done);
-  tellAll(map, done);
-  s.timer = setTimeout(() => nextRound(map), OPEN_MS);
-  return true;
+  if (!s.open && gateOpens(s.here, s.ready)) {
+    s.open = true;
+    setGate(map, true);
+    for (const p of map.getPlayers()) p.showNotification('Ka pai, team! The gate is open!', { time: 4000 });
+    s.timer = setTimeout(() => closeGate(map), OPEN_MS);
+  }
+  showSign(map);
+  return s.open;
 }
 
-export function nextRound(map: RpgMap) {
+export function closeGate(map: RpgMap) {
   const s = stateOf(map);
   clearTimeout(s.timer);
-  s.round = makeRound(rng, s.round.target);
-  s.rounds += 1;
   s.open = false;
+  s.ready.clear();
   setGate(map, false);
-  showSign(map, s.round.prompt);
-  tellAll(map, s.round.prompt, 6000);
+  for (const p of map.getPlayers()) markReady(p, false);
+  showSign(map);
 }
 
-export function currentRound(map: RpgMap): Round {
-  return stateOf(map).round;
+export function isReady(map: RpgMap, playerId: string): boolean {
+  return stateOf(map).ready.has(playerId);
 }
 
-function NumberStone(i: number): EventDefinition {
+/** Ask the player their own ladder question. `pick` lets tests answer without a dialog. Exported for tests. */
+export async function askQuestion(player: RpgPlayer, pick?: (choices: { text: string; value: number }[], right: number) => number | null): Promise<boolean> {
+  const map = player.getCurrentMap();
+  if (!map) return false;
+  const s = stateOf(map);
+  if (s.open) {
+    await player.showText('The gate is already open. Off you go!');
+    return true;
+  }
+  if (s.ready.has(player.id)) {
+    await player.showText('You are ready! Wait for your classmates, or help them find a gate stone.');
+    return true;
+  }
+  const place = s.place.get(player.id) ?? randomPlace(rng);
+  s.place.set(player.id, place);
+  const ask = askFor(place, rng);
+  if (!ask) return false;
+  const chosen = pick ? pick(ask.choices, ask.right) : ((await player.showChoices(ask.text, ask.choices))?.value ?? null);
+  if (chosen === null || chosen === undefined) return false;
+  if (chosen === ask.right) {
+    s.ready.add(player.id);
+    markReady(player, true);
+    checkGate(map);
+    if (!pick) await player.showText('Ka pai! You are ready.');
+    return true;
+  }
+  if (!pick) await player.showText(`Nearly! It was ${ask.choices[ask.right].text}. Tap a stone again for a new one.`);
+  return false;
+}
+
+function GateStone(): EventDefinition {
   return {
-    name: `stone-${i}`,
     mode: EventMode.Shared,
     onInit() {
-      this.setGraphic('stone');
-      this.through = true;
-      this.setComponentsTop(Components.text(spaced(stoneValue(i)), { fill: '#ffffff', fontSize: 11 }));
+      this.setGraphic('stone-lit');
+      this.setComponentsTop(Components.text('?', { fill: '#fff6c2', fontSize: 14 }));
+    },
+    // Walking into a stone asks (no action button needed on phones); tapping it works too.
+    async onPlayerTouch(player: RpgPlayer) {
+      await askOnce(player);
+    },
+    async onAction(player: RpgPlayer) {
+      await askOnce(player);
     },
   };
+}
+
+/** One question at a time per player: touching a stone fires again while the dialog is open. */
+const asking = new Set<string>();
+async function askOnce(player: RpgPlayer) {
+  if (asking.has(player.id)) return;
+  asking.add(player.id);
+  try {
+    await askQuestion(player);
+  } finally {
+    asking.delete(player.id);
+  }
 }
 
 function Gate(): EventDefinition {
@@ -130,15 +170,10 @@ function Guide(): EventDefinition {
     mode: EventMode.Shared,
     onInit() {
       this.setGraphic('guide');
-      const map = this.getCurrentMap();
-      this.setComponentsTop(Components.text(map ? stateOf(map).round.prompt : 'Rua', { fill: '#fff6c2', fontSize: 13 }));
+      this.setComponentsTop(Components.text('Tap a gate stone for your question!', { fill: '#fff6c2', fontSize: 13 }));
     },
     async onAction(player: RpgPlayer) {
-      const map = player.getCurrentMap();
-      if (!map) return;
-      const s = stateOf(map);
-      if (s.open) await player.showText('The gate is open! Walk through, or wait for the next puzzle.');
-      else await player.showText(`${s.round.prompt} Everyone has to stand on it to open the gate.`);
+      await player.showText('Kia ora! The gate opens when everyone has answered their own question at a gate stone. Everyone gets a different one.');
     },
   };
 }
@@ -148,24 +183,21 @@ export const player: RpgPlayerHooks = {
     player.name = makeName(rng);
     player.throughOtherPlayer = true;
     player.setGraphic(HEROES[Math.floor(rng() * HEROES.length)]);
-    player.setComponentsTop(Components.text('{name}', { fill: '#ffffff', fontSize: 11 }));
+    markReady(player, false);
     player.changeMap(PLAZA, { x: 15 * TILE, y: 10 * TILE });
   },
   onJoinMap(player: RpgPlayer) {
     const map = player.getCurrentMap();
     if (!map) return;
-    const s = stateOf(map);
-    s.here.add(player.id);
-    player.showNotification(s.open ? 'The gate is open!' : s.round.prompt, { time: 6000 });
-  },
-  onMove(player: RpgPlayer) {
-    const map = player.getCurrentMap();
-    if (map) checkGate(map);
+    stateOf(map).here.add(player.id);
+    checkGate(map);
   },
   onLeaveMap(player: RpgPlayer, map: RpgMap) {
     if (!map) return;
-    stateOf(map).here.delete(player.id);
-    // Someone leaving can mean everyone left is now on the right stone.
+    const s = stateOf(map);
+    s.here.delete(player.id);
+    s.ready.delete(player.id);
+    // Someone leaving can mean everyone left is now ready.
     checkGate(map);
   },
 };
@@ -174,8 +206,8 @@ export const plazaMap = {
   id: PLAZA,
   file: 'src/tiled/plaza.tmx',
   events: [
-    ...Array.from({ length: STONE_COUNT }, (_, i) => ({ id: `stone-${i}`, ...stonePosition(i), event: NumberStone(i) })),
+    ...GATE_STONES.map(([c, r], i) => ({ id: `gate-stone-${i}`, x: c * TILE, y: r * TILE, event: GateStone() })),
     ...GATE_TILES.map((col) => ({ id: `gate-${col}`, x: col * TILE, y: GATE_ROW * TILE, event: Gate() })),
-    { id: 'guide', x: 13 * TILE, y: 10 * TILE, event: Guide() },
+    { id: 'guide', x: 10 * TILE, y: 11 * TILE, event: Guide() },
   ],
 };

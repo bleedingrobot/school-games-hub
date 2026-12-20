@@ -63,7 +63,7 @@ grass = [(0, 12)] * 5 + [(1, 12), (2, 12), (3, 12), (4, 12), (2, 11), (3, 11)]
 for y in range(H):
     for x in range(W):
         put(g, x, y, F(*random.choice(grass)))
-# number line path (row 12-14) and the path north to the gate
+# a wide path along the bottom and the path north to the gate
 patch(2, 12, 26, 3)
 for y in range(5, 12):
     put(g, 14, y, F(1, 8)); put(g, 15, y, F(1, 8))
