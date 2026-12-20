@@ -1,6 +1,6 @@
 # Rugby Goal Kick (id `rugby`): plan
 
-**Status (21 Dec 2026 NZ):** stage 1 built (code switch off); paintings and switch-on next.
+**Status (21 Dec 2026 NZ):** game and paintings in PR #1527 (code switch off); switch-on next.
 
 James, 21 Dec 2026 NZ: "Build all five" (list 7 in `docs/handover/open-source-games.md`, game 3), reskinned as a Kiwi park. Maths is ladder questions on top, never designed into the kicking (James: "stop trying to build the maths into the games, it's just going to use the ladder").
 
