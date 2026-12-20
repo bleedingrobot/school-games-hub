@@ -1385,6 +1385,28 @@
       "file": "quest-lines-total"
     },
     {
+      "name": "quest-rails-daily",
+      "prompt": "A wide cartoon picture of a bright low-poly countryside of faceted green hills, a little orange steam train with red carriages puffing smoke towards a tiny new station with a pointed blue roof, a cheerful passenger waving on the platform, a winding blue river and round trees, warm morning light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rails-daily"
+    },
+    {
+      "name": "quest-rails-total",
+      "prompt": "A wide cartoon picture of a busy low-poly railway network over faceted green hills, snowy mountains and a river, orange, blue and yellow trains crossing red bridges and going into a mountain tunnel, many little stations with colourful roofs joined by curving track, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rails-total"
+    },
+    {
       "name": "quest-quimble-daily",
       "prompt": "A wide cartoon picture of a grand candlelit manor ballroom at night, a cheerful cartoon kid in a red coat balancing a wobbly tower of colourful hats (top hat, bowler, fez, crown) while more hats float down from the ceiling, warm golden chandelier light, cosy and funny, no letters, no signs, no words.",
       "size": [

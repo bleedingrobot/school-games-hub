@@ -191,6 +191,8 @@ export const TROPHY_ART: Record<string, string> = {
   'blocky-trophy': 'blocky-trophy',
   // Little Lines (docs/lines-trophies-art/config.json).
   'lines-trophy': 'lines-trophy',
+  // Rail Builder (docs/rails-trophies-art/config.json).
+  'rails-trophy': 'rails-trophy',
   // Moon Touchdown (docs/moon-trophies-art/config.json; none shows until the file exists).
   'moon-trophy': 'moon-trophy',
   // Rugby Goal Kick (docs/rugby-trophies-art/config.json; none shows until the file exists).

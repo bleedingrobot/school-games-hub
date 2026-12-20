@@ -120,6 +120,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'blocky',
   },
   {
+    id: 'rails-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🚂',
+    title: 'New game: Rail Builder',
+    text: 'Tap the map to build stations, then watch the trains carry passengers. Maths wins gold!',
+    game: 'rails',
+  },
+  {
     id: 'lines-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🚂',
