@@ -9,7 +9,7 @@ import { VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
-/** The same goals as the migration (20261220184012_quimble.sql: achievements and the trophy). */
+/** The same goals as the migration (20261220190613_quimble.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🎩', name: 'Hat Trick', how: 'Finish your first maths set (answer 5 maths questions).', measure: 'visits', goal: 1 },
   { emoji: '🪶', name: 'Feather Saver', how: 'Answer right to keep your feathers after a bad round.', measure: 'rescue', goal: 1 },

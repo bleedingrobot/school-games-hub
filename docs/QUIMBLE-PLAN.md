@@ -53,7 +53,7 @@ Stand Trophy** (`quimble-trophy`), sets on 20 days. 6. **Home card:** the lord's
 pop-up; nothing ranks pupils (the rank is against the bots only).
 
 **Teacher:** on/off switch (starts on), Progress tab "maths sets" column. **Class quests:** Hat Day (1 set on 5 of 7 days),
-Hat Week (5 sets). Migration `20261220184012_quimble.sql` (copied from CatDuck's), function `supabase/functions/quimble/`.
+Hat Week (5 sets). Migration `20261220190613_quimble.sql` (copied from CatDuck's), function `supabase/functions/quimble/`.
 
 Preview: `PREVIEW=quimble npx vite --config vite.game-preview.config.ts`. Bots-only sim check: none kept (the original's
 `checks/` was left out; `sim.js` is unchanged apart from `startHats`).
