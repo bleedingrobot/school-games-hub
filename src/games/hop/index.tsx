@@ -46,6 +46,7 @@ export const hopsGlowwormPond: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'foundational',
+  kind: 'early',
   // The home page card's chip: today's lily pad ready, or come back tomorrow.
   nextPart: { noun: WORDS.part },
   teacherSwitch: true,

@@ -71,6 +71,62 @@ function frameGeometry(border: number, fillAlpha: number, dashes = 0): THREE.Buf
   return g;
 }
 
+/** The help (arrows over the plots, edge arrows, count) turns on for this share of the round's plots, and at least one. */
+export const LAST_PLOTS_SHARE = 0.1;
+
+/** How many plots count as "the last ones" in a round of `total` buildable plots (at least 1). */
+export function lastPlotsLimit(total: number): number {
+  return Math.max(1, Math.round(total * LAST_PLOTS_SHARE));
+}
+
+/** True when `left` unbuilt plots (of `total`) are the last 10%: time to point them out. */
+export function inLastPlots(left: number, total: number): boolean {
+  return total > 0 && left > 0 && left <= lastPlotsLimit(total);
+}
+
+/**
+ * Buildable plots still waiting. Only props that count toward the map % do (weight > 0): event
+ * props (UFO drops, stampedes) are DORMANT off stage or just visiting, so they never count.
+ */
+export function countPlotsLeft(w: World): number {
+  let left = 0;
+  for (const o of w.objects) if (o.state === PLOT && o.w > 0) left++;
+  return left;
+}
+
+const ARROW_FILES = import.meta.glob<string>('../../art/marks/smoke-arrow.webp', { eager: true, query: '?url', import: 'default' });
+/** The painted smoky dark arrow (points straight down): the last-plots marker, in the world and at the screen edge. */
+export const SMOKE_ARROW_URL: string = Object.values(ARROW_FILES)[0] ?? '';
+
+/** Glow colours behind the arrow, by fit state (light, so the dark arrow reads on dark ground too). */
+const GLOW_COLORS: Record<Exclude<Hint, 0>, number> = { [HINT_FIT]: 0x6dffa0, [HINT_NEXT]: 0xf3e6ff, [HINT_BIG]: 0x9aa0aa };
+const ARROW_ASPECT = 192 / 256;
+/** Seconds per bounce, and the bounce height in world units. */
+const BOUNCE_PERIOD = 0.6;
+const BOUNCE_AMP = 1.3;
+
+function haloTexture(): THREE.Texture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+  grad.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+  grad.addColorStop(0.7, 'rgba(200,170,255,0.18)');
+  grad.addColorStop(1, 'rgba(200,170,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** One bouncing arrow over a plot: the glow sprite behind and the arrow sprite in front. */
+interface ArrowSlot {
+  glow: THREE.Sprite;
+  arrow: THREE.Sprite;
+}
+
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
 const _p = new THREE.Vector3();
@@ -94,6 +150,23 @@ export class PlotMarks {
   private mats: THREE.MeshBasicMaterial[] = [];
   private lastFit = -1;
   private lastNext = -1;
+  /** Buildable plots in the round, and how many are still unbuilt (as of the last rebuild). */
+  total = 0;
+  left = 0;
+  /** The last-10% help is on: arrows are drawn over the plots and the HUD shows arrows and the count. */
+  helping = false;
+  /** Only in a real round (not the hub's demo). Set by the renderer each frame. */
+  helpAllowed = false;
+  /** Low graphics or reduced motion: arrows stay, but do not bounce or pulse. */
+  calm = false;
+  private lastAllowed = false;
+  /** Bouncing smoky arrows (camera-facing sprites) over the plots left in the last 10%. */
+  private slots: ArrowSlot[] = [];
+  private targets: { x: number; z: number; h: number; size: number; hint: Hint }[] = [];
+  private arrowTex: THREE.Texture | null = null;
+  private haloTex: THREE.Texture | null = null;
+  /** Camera distance / normal distance: keeps the arrows a readable size on screen when zoomed out. Set by the renderer. */
+  viewScale = 1;
   /** Where each plot was drawn at the last rebuild (NaN: not drawn), to spot plots that moved. */
   private px = new Float32Array(0);
   private pz = new Float32Array(0);
@@ -138,6 +211,12 @@ export class PlotMarks {
       }
       this.meshes[k].count = 0;
     }
+    this.targets.length = 0;
+    this.showArrows(0);
+    this.total = 0;
+    for (const o of w.objects) if (o.w > 0) this.total++;
+    this.left = this.total;
+    this.helping = false;
     this.hint = new Uint8Array(w.objects.length);
     this.px = new Float32Array(w.objects.length).fill(NaN);
     this.pz = new Float32Array(w.objects.length).fill(NaN);
@@ -157,9 +236,12 @@ export class PlotMarks {
   update(w: World, time: number): boolean {
     // Green outlines breathe so they read as "go here" on a busy phone screen.
     this.mats[0].opacity = 0.8 + 0.2 * Math.sin(time * 5);
+    this.animateArrows(time);
     const { fitNow, fitNext } = hintLimits(w);
+    const flipped = this.helpAllowed !== this.lastAllowed;
+    this.lastAllowed = this.helpAllowed;
     const moved = Math.abs(fitNow - this.lastFit) > this.lastFit * 0.004 || Math.abs(fitNext - this.lastNext) > this.lastNext * 0.004;
-    if (!this.dirty && !moved) return false;
+    if (!this.dirty && !moved && !flipped) return false;
     this.dirty = false;
     this.lastFit = fitNow;
     this.lastNext = fitNext;
@@ -170,6 +252,9 @@ export class PlotMarks {
     }
     const counts = [0, 0, 0];
     const objs = w.objects;
+    this.left = countPlotsLeft(w);
+    this.helping = this.helpAllowed && inLastPlots(this.left, this.total);
+    this.targets.length = 0;
     for (let i = 0; i < objs.length; i++) {
       const o = objs[i];
       if (o.state !== PLOT) {
@@ -192,7 +277,14 @@ export class PlotMarks {
       const k = counts[hint - 1]++;
       mesh.setMatrixAt(k, _m);
       mesh.setColorAt(k, _c.setHex(HINT_COLORS[hint as 1 | 2 | 3]));
+      if (this.helping && !o.event) {
+        // A big smoky arrow over the plot, a bit bigger and higher for bigger plots so it clears the rooftops.
+        const big = Math.max(sx, sz);
+        this.targets.push({ x: o.x, z: o.z, h: 1.4 + big * 0.12, size: 2.7 + Math.min(1.5, big * 0.1), hint });
+      }
     }
+    this.showArrows(this.targets.length);
+    this.animateArrows(time);
     for (let k = 0; k < 3; k++) {
       const mesh = this.meshes[k];
       mesh.count = counts[k];
@@ -203,11 +295,66 @@ export class PlotMarks {
     return true;
   }
 
+  /** Makes sure `n` arrow slots exist and only the first `n` show. */
+  private showArrows(n: number): void {
+    if (n > 0 && typeof document !== 'undefined') {
+      if (!this.arrowTex) {
+        this.arrowTex = new THREE.TextureLoader().load(SMOKE_ARROW_URL);
+        this.arrowTex.colorSpace = THREE.SRGBColorSpace;
+        this.haloTex = haloTexture();
+      }
+      while (this.slots.length < n) {
+        const gm = new THREE.SpriteMaterial({ map: this.haloTex, transparent: true, depthTest: false, depthWrite: false, opacity: 0.9 });
+        const am = new THREE.SpriteMaterial({ map: this.arrowTex, transparent: true, depthTest: false, depthWrite: false });
+        const glow = new THREE.Sprite(gm);
+        const arrow = new THREE.Sprite(am);
+        arrow.center.set(0.5, 0); // the tip is the anchor
+        glow.renderOrder = 20;
+        arrow.renderOrder = 21;
+        glow.frustumCulled = arrow.frustumCulled = false;
+        this.group.add(glow, arrow);
+        this.slots.push({ glow, arrow });
+      }
+    }
+    for (let i = 0; i < this.slots.length; i++) this.slots[i].glow.visible = this.slots[i].arrow.visible = i < n && i < this.slots.length;
+  }
+
+  /** Bounce every arrow (a smooth hop with a little squash and a breathing glow); static when calm. */
+  private animateArrows(time: number): void {
+    const n = Math.min(this.targets.length, this.slots.length);
+    for (let i = 0; i < n; i++) {
+      const t = this.targets[i];
+      const sl = this.slots[i];
+      // Phase is offset per arrow so a row of them does not hop in lockstep.
+      const ph = this.calm ? 0.25 : (time / BOUNCE_PERIOD + i * 0.17) % 1;
+      const hop = this.calm ? 0.5 : Math.abs(Math.sin(ph * Math.PI)); // 0 on the ground, 1 at the top
+      const k = this.viewScale;
+      const hgt = t.size * k;
+      const squash = this.calm ? 1 : 1 + 0.08 * (1 - hop) * (1 - hop);
+      sl.arrow.position.set(t.x, t.h + hop * BOUNCE_AMP * k, t.z);
+      sl.arrow.scale.set(hgt * ARROW_ASPECT * (2 - squash), hgt * squash, 1);
+      sl.glow.position.set(t.x, sl.arrow.position.y + hgt * 0.5, t.z);
+      const g = hgt * 1.45;
+      sl.glow.scale.set(g, g, 1);
+      const m = sl.glow.material as THREE.SpriteMaterial;
+      m.color.setHex(GLOW_COLORS[t.hint as 1 | 2 | 3]);
+      m.opacity = this.calm ? 0.95 : 0.85 + 0.15 * Math.sin(time * 5 + i);
+    }
+  }
+
   dispose(): void {
     for (const m of this.meshes) {
       m.geometry.dispose();
       m.dispose();
     }
     for (const m of this.mats) m.dispose();
+    for (const sl of this.slots) {
+      this.group.remove(sl.glow, sl.arrow);
+      sl.glow.material.dispose();
+      sl.arrow.material.dispose();
+    }
+    this.slots.length = 0;
+    this.arrowTex?.dispose();
+    this.haloTex?.dispose();
   }
 }

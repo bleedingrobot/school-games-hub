@@ -30,6 +30,7 @@ export const powerClash: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'no-maths',
+  kind: 'board',
 };
 
 export default powerClash;

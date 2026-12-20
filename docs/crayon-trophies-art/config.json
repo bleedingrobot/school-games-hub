@@ -1,0 +1,59 @@
+{
+ "_from": "docs/doodle-trophies-art/config.json. Crayon Contraptions's Golden Gizmo Trophy (docs/CRAYON-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+ "game": "crayon-trophies",
+ "filename_prefix": "crayon-trophies/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "epic",
+ "seed_by": "name+style",
+ "styles": {
+  "epic": "Luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no text, no letters, no numbers. "
+ },
+ "inbox": "~/dragon-art-inbox/crayon-trophies",
+ "picks": "docs/crayon-trophies-art/picks.json",
+ "art_dir": "src",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "crayon-trophy-bronze",
+   "prompt": "Still life of a single object: a solid warm polished brown bronze statue of a big chunky wax crayon with a pointed tip standing upright, its sides completely smooth and bare, with a little bronze gear wheel and a small bronze ball resting on a tiny ramp beside its foot, both on top of a round stepped bronze stand with a plain blank base. Everything, the crayon, the gear, the ball and the stand, is cast from the same warm polished brown bronze metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "crayon-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "crayon-trophy-silver",
+   "prompt": "Still life of a single object: a solid gleaming polished cool grey-white silver statue of a big chunky wax crayon with a pointed tip standing upright, its sides completely smooth and bare, with a little silver gear wheel and a small silver ball resting on a tiny ramp beside its foot, both on top of a round stepped silver stand with a plain blank base. Everything, the crayon, the gear, the ball and the stand, is cast from the same gleaming polished cool grey-white silver metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "crayon-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "crayon-trophy-gold",
+   "prompt": "Still life of a single object: a solid shining polished yellow gold statue of a big chunky wax crayon with a pointed tip standing upright, its sides completely smooth and bare, with a little gold gear wheel and a small gold ball resting on a tiny ramp beside its foot, both on top of a round stepped gold stand with a plain blank base. Everything, the crayon, the gear, the ball and the stand, is cast from the same shining polished yellow gold metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "crayon-trophy-gold",
+   "max": 512,
+   "small": 160
+  }
+ ]
+}

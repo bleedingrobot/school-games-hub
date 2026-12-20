@@ -8,7 +8,8 @@
  * Only a right answer gives the reward.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BONUS_PERCENT, LUCKY_SECONDS, MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/catduck/config';
+import { BONUS_PERCENT, LEVEL_TARGETS, LEVELS, LEVELS_PER_DAY, LUCKY_SECONDS, MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, isTableId, type Activity } from '../../../shared/catduck/config';
+import { emptyLevels, type Levels } from '../../../shared/catduck/server';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
@@ -90,8 +91,14 @@ export function CatDuckGame({ backend, trial = false }: { backend: CatDuckBacken
   const saveTimer = useRef<number | null>(null);
   const saving = useRef<Promise<void>>(Promise.resolve());
 
-  /** Fresh tallies for the Goals list (the same numbers the achievements count). */
-  const loadTallies = useCallback(async () => (await backend.load()).tallies ?? null, [backend]);
+  /** Every table's levels, as the server keeps them (sent to the table with the save). */
+  const levels = useRef<Levels>(emptyLevels());
+
+  /** Fresh tallies and levels for the Goals list (the same numbers the achievements count). */
+  const loadTallies = useCallback(async () => {
+    const r = await backend.load();
+    return { tallies: r.tallies, levels: r.levels ?? emptyLevels() };
+  }, [backend]);
 
   const load = useCallback(async () => {
     setStatus({ kind: 'loading' });
@@ -101,6 +108,7 @@ export function CatDuckGame({ backend, trial = false }: { backend: CatDuckBacken
       version.current = data.version;
       visit.current = data.visit;
       save.current = readSave(data.stash);
+      levels.current = data.levels ?? emptyLevels();
       setAnswered(data.visit?.answered ?? 0);
       setStatus({ kind: 'ready', data });
       if (!data.stash && data.tallies.visits === 0) setGuide(0);
@@ -201,9 +209,27 @@ export function CatDuckGame({ backend, trial = false }: { backend: CatDuckBacken
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.cd !== 'string') return;
       if (d.cd === 'hello') {
-        post({ cd: 'init', data: save.current, mute: !soundOn, config: { luckySeconds: LUCKY_SECONDS, bonusPercent: BONUS_PERCENT } });
+        post({
+          cd: 'init', data: save.current, mute: !soundOn,
+          config: { luckySeconds: LUCKY_SECONDS, bonusPercent: BONUS_PERCENT, targets: LEVEL_TARGETS, levelsCount: LEVELS, levelsPerDay: LEVELS_PER_DAY, levels: levels.current },
+        });
       } else if (d.cd === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
+      } else if (d.cd === 'level' && typeof d.id === 'number') {
+        // A level cleared on the table: the server keeps it (or says why not) and the table gets the levels back.
+        const id = d.id;
+        if (!isTableId(d.table) || typeof d.level !== 'number' || typeof d.score !== 'number') return post({ cd: 'levelDone', id, ok: false, levels: levels.current });
+        backend.level(d.table, d.level, d.score).then(
+          (r) => {
+            levels.current = r.levels;
+            post({ cd: 'levelDone', id, ok: true, levels: r.levels });
+            setEarnKey((k) => (k ?? 0) + 1);
+          },
+          (e: unknown) => {
+            post({ cd: 'levelDone', id, ok: false, why: e instanceof CatDuckError ? e.message : 'That level couldn’t be saved. Check the internet.', levels: levels.current });
+            void backend.load().then((r) => { if (r.levels) levels.current = r.levels; post({ cd: 'levels', levels: levels.current }); }).catch(() => {});
+          },
+        );
       } else if (d.cd === 'ask' && typeof d.id === 'number') {
         const id = d.id;
         if (!isActivity(d.what)) return post({ cd: 'answer', id, ok: false });
@@ -347,9 +373,9 @@ export function CatDuckGame({ backend, trial = false }: { backend: CatDuckBacken
               <button type="button" className="cd-hbtn cd-hbtn--main" onClick={() => setHelp(false)} autoFocus>Close</button>
             </div>
             <p className="cd-credit">
-              CatDuck Pinball is by bindy, MIT licence: github.com/bindy/makefun-pinball-20261209. The pond table, the cat and
-              the duck, the rules and the sounds are from that game; touch flippers, ball colours and the maths moments were
-              added for Games Hub.
+              CatDuck Pinball is by bindy, MIT licence: github.com/bindy/makefun-pinball-20261209. The pond table, the rules and
+              the sounds are from that game; touch flippers, ball colours, the five other tables, levels, Endless mode, the
+              paintings and the maths moments were added for Games Hub.
             </p>
           </div>
         </div>
@@ -364,5 +390,6 @@ function rewardLine(activity: Activity): string {
     case 'lucky': return `Right! Double score for ${LUCKY_SECONDS} seconds.`;
     case 'bonus': return `Right! +${BONUS_PERCENT}% score.`;
     case 'wear': return 'Right! The new ball is yours.';
+    case 'endless': return 'Right! Here comes the ball. Keep going!';
   }
 }

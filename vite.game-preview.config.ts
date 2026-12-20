@@ -32,10 +32,20 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   merry: { voice: true }, // the game itself (public/merry) and the voice clips
   attic: { voice: true }, // the rooms (public/attic) and the voice clips
   catduck: { voice: true }, // the pinball table (public/catduck) and the voice clips
+  cranky: { voice: true }, // the farmyard (public/cranky) and the voice clips
+  snowdrift: { voice: true }, // the valley (public/snowdrift) and the voice clips
+  match: { voice: true }, // the board (public/match) and the voice clips
+  halfpipe: { voice: true }, // the skate park (public/halfpipe) and the voice clips
+  quimble: { voice: true }, // the ballroom (public/quimble) and the voice clips
   whisker: { voice: true }, // the crate puzzle (public/whisker) and the voice clips
   hockey: { voice: true }, // the air hockey table (public/hockey) and the voice clips
+  fruit: { voice: true }, // the fruit slicing game (public/fruit) and the voice clips
   lines: { voice: true }, // the railway (public/lines) and the voice clips
+  moon: { voice: true }, // the lander (public/moon) and the voice clips
+  doodle: { voice: true }, // the game (public/doodle) and the voice clips
+  crayon: { voice: true }, // the game (public/crayon) and the voice clips
   blocky: { voice: true }, // the game itself (public/blocky) and the voice clips
+  menagerie: { voice: true }, // the voice clips (public/voice/menagerie)
 };
 
 const name = process.env.PREVIEW ?? '';

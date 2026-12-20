@@ -40,6 +40,7 @@ export const skyIsles: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'complex-maths',
+  kind: 'class',
   teacherSwitch: true,
   // The teacher's Games table: the on/off switch in the row (the game and its points behind its "?"), "Follows focus" for its
   // maths, and a drawer with Sky Races on or off, the class's islands and its Hall of the Skies.

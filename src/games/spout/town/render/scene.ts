@@ -5,11 +5,13 @@ import type { MapData } from '../core/mapgen/builder';
 import { PLOT, type World } from '../core/world';
 import { DashTrail } from './dashTrail';
 import { Ground } from './ground';
+import { setPaintQuality } from './paint';
 import { HoleView } from './holeView';
 import { holeUniforms } from './materials';
 import { reducedMotion } from './motion';
 import { ObjectsView, geometryCacheClear } from './objectsView';
 import { Particles } from './particles';
+import { Underworld } from './underworld';
 
 export type CameraMode = 'round' | 'hub';
 
@@ -41,6 +43,8 @@ export class GameRenderer {
   readonly objects = new ObjectsView();
   readonly particles = new Particles();
   private dashTrail = new DashTrail();
+  /** Dark-to-colour look of the first map (see underworld.ts). */
+  private underworld = new Underworld();
   /** 0..1 FOV punch while dashing. */
   private fovKick = 0;
   /** 0..1 camera pull-back after building a landmark. */
@@ -89,7 +93,7 @@ export class GameRenderer {
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.03;
     this.scene.add(this.hemi, this.sun, this.sun.target);
-    this.scene.add(this.objects.group, this.particles.points, this.dashTrail.group);
+    this.scene.add(this.objects.group, this.particles.points, this.dashTrail.group, this.underworld.group);
     const beamGeo = new THREE.CylinderGeometry(0.6, 3.2, 1, 20, 1, true);
     beamGeo.translate(0, -0.5, 0);
     this.beam = new THREE.Mesh(
@@ -109,6 +113,7 @@ export class GameRenderer {
     this.objects.clear();
     this.ground?.dispose();
     this.ground = null;
+    this.underworld.dispose();
     for (const v of this.holeViews) v.dispose();
     this.holeViews = [];
     this.scene.traverse((o) => {
@@ -128,6 +133,9 @@ export class GameRenderer {
 
   /** Render resolution: high = up to 2x, low = 1x with smaller shadow maps, auto adapts (from AUTO_RATIO). */
   setQuality(q: Quality): void {
+    // Sunny Suburb's painted detail is off on low (module-wide, so set it even when q is unchanged).
+    setPaintQuality(q);
+    this.objects.marks.calm = q === 'low' || reducedMotion();
     if (q === this.quality) return;
     this.quality = q;
     this.autoRatio = autoRatioStart();
@@ -198,10 +206,12 @@ export class GameRenderer {
     this.hemi.groundColor.set(th.hemiGround);
     this.sun.color.set(th.sun);
     this.sun.intensity = th.sunIntensity;
+    this.underworld.theme = { sky: new THREE.Color(th.sky), fog: new THREE.Color(th.fog), hemi: this.hemi.intensity, sun: th.sunIntensity };
   }
 
   setWorld(world: World): void {
     this.setMap(world.map);
+    this.underworld.reset(world.map, world);
     this.objects.setWorld(world, this.shadowsOn);
     while (this.holeViews.length < world.holes.length) {
       const v = new HoleView(this.holeViews.length === 0 ? this.skin : HELPER_SKIN, this.holeViews.length > 0);
@@ -300,8 +310,11 @@ export class GameRenderer {
       holeUniforms.uTime.value = this.time;
       this.updateCamera(dt, world, mode);
       this.updateDash(dt, world);
+      this.underworld.update(dt, world, this.camTarget.x, this.camTarget.z, this.camDist, { scene: this.scene, hemi: this.hemi, sun: this.sun, particles: this.particles, low: this.quality === 'low' || reducedMotion() });
       this.updateGoldAndEvents(dt, world);
       const ts = performance.now();
+      this.objects.marks.helpAllowed = mode === 'round';
+      this.objects.marks.viewScale = Math.min(3, Math.max(0.8, this.camDist / 24));
       this.objects.updateOcclusion(dt, mode === 'round' ? this.camera.position : null);
       let shadowCam: THREE.Camera | null = null;
       if (this.shadowsOn) {

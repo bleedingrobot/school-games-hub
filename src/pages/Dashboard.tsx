@@ -29,7 +29,8 @@ import { useNonMathsGamesOpen } from '../data/nonMathsGames';
 import { useHomeLayout } from '../data/homeLayout';
 import { useNextParts } from '../data/nextParts';
 import { readRememberedCards, rememberCards, useClassSwitches } from '../data/classSwitches';
-import { BOT_LEVELS, type BotLevel, type DashboardGroup, type GameDefinition } from '../games/types';
+import { BOT_LEVELS, type BotLevel, type DashboardGroup, type GameDefinition, type GameKind } from '../games/types';
+import { GAME_KINDS, kindOf } from '../games/kinds';
 import { RecentTrophies } from '../trophies/RecentTrophies';
 import { SeasonNote } from '../trophies/SeasonNote';
 import { QuestBar } from '../quests/QuestBar';
@@ -63,6 +64,13 @@ function placeAfter(tiles: Tile[], tile: Tile & { after?: string }): void {
  * (James asked to keep that way back, 12 Nov 2026).
  */
 const MY_GAMES_ON = true;
+
+/**
+ * The side menu home page (James, 20 Dec 2026, option D in docs/plans/home-side-menu/PLAN.md): a menu of game types down the side
+ * (a row of tabs on phones) shows one type at a time, in place of every group one under the other. Set to false to go back to the
+ * folding groups exactly as before.
+ */
+const SIDE_MENU_ON = true;
 
 /** How many games My games fills up to with most-played games (pinned games always all show). */
 const MY_GAMES_SHOWN = 4;
@@ -155,6 +163,11 @@ function useMyGames(me: string | undefined) {
   return { homePage, recent, inProgress, spaceGoing, cardGoing, powerGoing, progress, moves, topGames, answer, failed };
 }
 
+/** Text for matching a search: lower case, no macrons or accents (Tūī finds with "tui"), no apostrophes, single spaces. */
+function plain(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
 /** A game still going: a chip that carries on (dashboard plan D4: all of them on one line, not a row each). */
 interface Going {
   key: string;
@@ -171,7 +184,11 @@ const GOING_SHOWN = 4;
 /** A card on the home page and the group it sits in. */
 interface Tile {
   id: string;
+  /** For the A to Z order of All games. */
+  name: string;
   group: DashboardGroup | undefined;
+  /** Where the side menu lists it: a game type, or Training (Training and Century Club). */
+  kind: GameKind | 'training' | undefined;
   card: ReactNode;
   /** The same game as a small tile, for the compact page. */
   mini: ReactNode;
@@ -306,7 +323,7 @@ function DashboardPage() {
   const gamesLocked = trainingOn() && gate.ready && gate.locked;
 
   // Each person's own layout: folded-away sections and games pinned to the top (James, 4 Nov 2026).
-  const { isCollapsed, toggleCollapsed, isPinned, togglePinned, layout, compact, setCompact } = useHomeLayout(meId);
+  const { isCollapsed, toggleCollapsed, isPinned, togglePinned, layout, compact, setCompact, menu, setMenu } = useHomeLayout(meId);
   // The compact page (James, 17 Dec 2026): every game as a small tile, a slim top line, and the extras left to their own pages.
   const [xmasFound, setXmasFound] = useState(false);
   const [holidayFound, setHolidayFound] = useState(false);
@@ -318,7 +335,9 @@ function DashboardPage() {
     .filter((game) => GAME_GROUPS.some((g) => g.group === game.group))
     .map((game) => ({
       id: game.id,
+      name: game.name,
       group: game.group,
+      kind: kindOf(game),
       card: (
         <GameCard
           key={game.id}
@@ -354,7 +373,9 @@ function DashboardPage() {
   if (trainingOn())
     placeAfter(tiles, {
       id: 'quick-looks',
+      name: 'Quick looks',
       group: 'foundational',
+      kind: 'early',
       after: 'robin',
       card: (
         <ActivityCard
@@ -374,7 +395,9 @@ function DashboardPage() {
   const trainingTile: Tile | null = trainingOn()
     ? {
         id: 'training',
+        name: 'Multiplication and division training',
         group: undefined,
+        kind: 'training',
         card: (
           <ActivityCard
             key="training"
@@ -396,7 +419,9 @@ function DashboardPage() {
     centuryOn() && myCentury
       ? {
           id: 'century',
+          name: 'Century Club',
           group: undefined,
+          kind: 'training',
           card: (
             <ActivityCard
               key="century"
@@ -424,6 +449,22 @@ function DashboardPage() {
   const popular = pinnedTiles.length === 0 && played.length === 0;
   const myTiles = [...pinnedTiles, ...(popular ? fill(top?.classGames ?? []) : played)].slice(0, Math.max(MY_GAMES_SHOWN, pinnedTiles.length));
   const topTiles = MY_GAMES_ON ? myTiles : pinnedTiles;
+  // The side menu: My games, each game type, Training, then All games A to Z. A type with no games for this class is left out.
+  const menuItems = [
+    { id: 'mine', emoji: '⭐', title: !MY_GAMES_ON ? 'Pinned' : popular ? 'Popular in your class' : 'My games', tiles: topTiles },
+    ...GAME_KINDS.map((k) => ({ id: k.kind, emoji: k.emoji, title: k.title, tiles: tiles.filter((t) => t.kind === k.kind) })),
+    { id: 'training', emoji: '🎯', title: 'Training', tiles: tiles.filter((t) => t.kind === 'training') },
+    { id: 'all', emoji: '🎮', title: 'All games', tiles: [...tiles].sort((a, b) => a.name.localeCompare(b.name)) },
+  ].filter((m) => m.tiles.length > 0);
+  const chosen = menuItems.find((m) => m.id === menu) ?? menuItems[0];
+  // Find a game (James, 20 Dec 2026): any game whose name (or type) has the words typed, from every type at once.
+  const [search, setSearch] = useState('');
+  const looking = plain(search);
+  const found = looking
+    ? [...tiles]
+        .filter((t) => plain(`${t.name} ${GAME_KINDS.find((k) => k.kind === t.kind)?.title ?? ''}`).includes(looking))
+        .sort((a, b) => a.name.localeCompare(b.name))
+    : null;
   return (
     <div className={compact ? 'dashboard dashboard--compact' : 'dashboard'}>
       <section className="hero" aria-labelledby="hero-title">
@@ -527,7 +568,66 @@ function DashboardPage() {
           <h2 id="games-title" className="sr-only">
             Pick a game
           </h2>
-          {topTiles.length > 0 && (
+          {SIDE_MENU_ON && chosen && (
+            <div className="home-menu">
+              <div className="home-menu__search" role="search">
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="🔍 Find a game…"
+                  aria-label="Find a game"
+                  enterKeyHint="search"
+                  autoComplete="off"
+                />
+                {search && (
+                  <button type="button" className="home-menu__clear" onClick={() => setSearch('')} aria-label="Clear the search">
+                    ✕
+                  </button>
+                )}
+              </div>
+              <nav className="home-menu__list" aria-label="Game types">
+                {menuItems.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className="home-menu__item"
+                    aria-pressed={!found && m.id === chosen.id}
+                    onClick={() => {
+                      setSearch('');
+                      setMenu(m.id);
+                    }}
+                  >
+                    <span className="home-menu__emoji" aria-hidden="true">
+                      {m.emoji}
+                    </span>
+                    <span className="home-menu__name">{m.title}</span>
+                    <span className="home-menu__count" aria-label={`${m.tiles.length} game${m.tiles.length === 1 ? '' : 's'}`}>
+                      {m.tiles.length}
+                    </span>
+                  </button>
+                ))}
+              </nav>
+              {/* game-group--<id> keeps Training's look while the training gate rests the other cards (training/gate.css). */}
+              {found ? (
+                <div className="home-menu__panel game-group game-group--found">
+                  <h2 className="home-menu__title" aria-live="polite">
+                    {found.length === 0 ? `No game matches “${search.trim()}”` : `${found.length} game${found.length === 1 ? '' : 's'} for “${search.trim()}”`}
+                  </h2>
+                  {found.length > 0 && <div className={grid(' game-grid--menu')}>{found.map(show)}</div>}
+                </div>
+              ) : (
+                <div className={`home-menu__panel game-group game-group--${chosen.id === 'training' ? 'training' : chosen.id}`}>
+                  <h2 className="home-menu__title">
+                    <span aria-hidden="true">{chosen.emoji} </span>
+                    {chosen.title}
+                  </h2>
+                  <div className={grid(chosen.id === 'mine' && MY_GAMES_ON ? ' game-grid--mine' : ' game-grid--menu')}>{chosen.tiles.map(show)}</div>
+                </div>
+              )}
+            </div>
+          )}
+          {!SIDE_MENU_ON && topTiles.length > 0 && (
             <GameGroup
               id="pinned"
               title={!MY_GAMES_ON ? 'Pinned' : popular ? 'Popular in your class' : 'My games'}
@@ -538,7 +638,7 @@ function DashboardPage() {
               <div className={grid(MY_GAMES_ON ? ' game-grid--mine' : '')}>{topTiles.map(show)}</div>
             </GameGroup>
           )}
-          {GAME_GROUPS.map((group) => {
+          {!SIDE_MENU_ON && GAME_GROUPS.map((group) => {
             const groupTiles = tiles.filter((t) => t.group === group.group && !isPinned(t.id));
             // Training sits under the non-maths games, and stays when they are switched off.
             const training = group.group === 'no-maths' && (trainingOn() || !!centuryTile);

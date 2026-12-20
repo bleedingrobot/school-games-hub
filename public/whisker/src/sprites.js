@@ -297,6 +297,11 @@ export const FURS = {
     black: ["#4a4458", "#2d2938"],
 };
 let fur = "grey";
+/** Games Hub: the chosen fur's colours [fur, shade] (for the 3D board). */
+export function furColours() {
+    const f = FURS[fur];
+    return f ? f : [PALETTE.g, PALETTE.G];
+}
 export function setFur(name) {
     fur = FURS[name] !== undefined ? name : "grey";
 }

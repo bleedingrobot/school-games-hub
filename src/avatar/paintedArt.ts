@@ -145,6 +145,8 @@ export const TROPHY_ART: Record<string, string> = {
   'snack-hole-cup': 'snack-hole-cup',
   // Spout Town (docs/spout-trophies-art/config.json; none shows until the file exists).
   'spout-town-cup': 'spout-town-cup',
+  // Menagerie (docs/menagerie-trophies-art/config.json; none shows until the file exists).
+  'menagerie-cup': 'menagerie-cup',
   // KleptoKitty (docs/klepto-trophies-art/config.json).
   'klepto-paw-trophy': 'klepto-paw-trophy',
   // Paper Boat (docs/boat-trophies-art/config.json).
@@ -159,10 +161,28 @@ export const TROPHY_ART: Record<string, string> = {
   'merry-trophy': 'merry-trophy',
   // CatDuck Pinball (docs/catduck-trophies-art/config.json).
   'catduck-trophy': 'catduck-trophy',
+  // CatDuck Pinball's tables (docs/catduck-table-trophies-art/config.json).
+  'catduck-candy-trophy': 'catduck-candy-trophy',
+  'catduck-snow-trophy': 'catduck-snow-trophy',
+  'catduck-jungle-trophy': 'catduck-jungle-trophy',
+  'catduck-space-trophy': 'catduck-space-trophy',
+  'catduck-pirate-trophy': 'catduck-pirate-trophy',
+  // Cranky Coop (docs/cranky-trophies-art/config.json).
+  'cranky-trophy': 'cranky-trophy',
+  // Snowdrift Valley (docs/snowdrift-trophies-art/config.json).
+  'snowdrift-trophy': 'snowdrift-trophy',
+  // Musical Match Saga (docs/match-trophies-art/config.json).
+  'match-trophy': 'match-trophy',
+  // Skateboard Halfpipe (docs/halfpipe-trophies-art/config.json).
+  'halfpipe-trophy': 'halfpipe-trophy',
+  // Quimbleshaw (docs/quimble-trophies-art/config.json).
+  'quimble-trophy': 'quimble-trophy',
   // Whisker Trap (docs/whisker-trophies-art/config.json).
   'whisker-trophy': 'whisker-trophy',
   // Atelier Air Hockey (docs/hockey-trophies-art/config.json).
   'hockey-trophy': 'hockey-trophy',
+  // Fruit Slice Party (docs/fruit-trophies-art/config.json).
+  'fruit-trophy': 'fruit-trophy',
   // Mini Golf (docs/golf-trophies-art/config.json).
   'golf-trophy': 'golf-trophy',
   // Magic Attic (docs/attic-trophies-art/config.json).
@@ -171,6 +191,12 @@ export const TROPHY_ART: Record<string, string> = {
   'blocky-trophy': 'blocky-trophy',
   // Little Lines (docs/lines-trophies-art/config.json).
   'lines-trophy': 'lines-trophy',
+  // Moon Touchdown (docs/moon-trophies-art/config.json; none shows until the file exists).
+  'moon-trophy': 'moon-trophy',
+  // Doodle Drive (docs/doodle-trophies-art/config.json).
+  'doodle-trophy': 'doodle-trophy',
+  // Crayon Contraptions (docs/crayon-trophies-art/config.json).
+  'crayon-trophy': 'crayon-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).
   'hearthlight-trophy': 'hearthlight-hearth-trophy',
   // Citty (not painted yet; the drawn stand-in shows until the files exist).
