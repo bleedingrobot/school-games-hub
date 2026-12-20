@@ -1,4 +1,4 @@
--- Whisker (migration 20261220183958_whisker.sql, id whisker): saves, maths sets, the switch and the hub hooks.
+-- Whisker (migration 20261220190653_whisker.sql, id whisker): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh whisker, then scripts/scratch-test.sh whisker supabase/tests/database/whisker.test.sql
 begin;

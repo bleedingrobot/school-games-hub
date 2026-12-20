@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'whisker',
   },
   {
+    id: 'hockey-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🏒',
+    title: 'New game: Atelier Air Hockey',
+    text: 'Air hockey on ten fancy tables. Maths wins second chances and head starts!',
+    game: 'hockey',
+  },
+  {
     id: 'golf-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '⛳',
