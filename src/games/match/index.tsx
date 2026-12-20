@@ -50,7 +50,6 @@ export const match: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'puzzle',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useMatchClassSwitch, save: saveMatchClassSwitch, about: MATCH_ABOUT },

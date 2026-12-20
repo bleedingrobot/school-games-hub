@@ -48,7 +48,6 @@ export const lines: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'build',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useLinesClassSwitch, save: saveLinesClassSwitch, about: LINES_ABOUT },

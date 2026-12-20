@@ -45,7 +45,6 @@ export const deepSalvage: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'action',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useSalvageClassSwitch, save: saveSalvageClassSwitch, about: SALVAGE_ABOUT },

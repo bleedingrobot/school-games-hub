@@ -42,7 +42,6 @@ export const kleptoKitty: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'action',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useKleptoClassSwitch, save: saveKleptoClassSwitch, about: KLEPTO_ABOUT },
