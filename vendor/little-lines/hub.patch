@@ -817,8 +817,35 @@ index 91d5c47..6710d2e 100644
                  {b.unlockAt > 0 && `, opens at ${b.unlockAt} people`}
                </span>
              </h3>
+diff --git a/src/world/RailView.tsx b/src/world/RailView.tsx
+index 574c3f9..7221210 100644
+--- a/src/world/RailView.tsx
++++ b/src/world/RailView.tsx
+@@ -1,4 +1,5 @@
+ import { useEffect, useMemo } from 'react'
++import { Line as FatLine } from '@react-three/drei'
+ import { BufferAttribute, BufferGeometry, Line, LineBasicMaterial } from 'three'
+ import type { Heightfield } from './heightfield'
+ import type { RailNetwork, Vec3 } from './rail'
+@@ -24,6 +25,8 @@ export function RailView({ field, network }: { field: Heightfield; network: Rail
+           sleepers: toGeometry(meshes.sleepers),
+           rails: toGeometry(meshes.rails),
+           structure: toGeometry(meshes.structure),
++          // Games Hub: a line a few pixels wide along the track, so it shows from far away too (James: "you can't really see the track").
++          trace: edge.points.map((p) => [p[0], p[1] + 0.12, p[2]] as [number, number, number]),
+         }
+       }),
+     [field, network],
+@@ -57,6 +60,7 @@ export function RailView({ field, network }: { field: Heightfield; network: Rail
+           <mesh geometry={b.rails} castShadow raycast={() => null}>
+             <meshStandardMaterial color="#b9bec2" roughness={0.34} metalness={0.85} />
+           </mesh>
++          {b.trace.length >= 2 && <FatLine points={b.trace} color="#3a2a22" lineWidth={4} raycast={() => null} />}
+         </group>
+       ))}
+     </group>
 diff --git a/src/world/RegionScene.tsx b/src/world/RegionScene.tsx
-index 8b71f8b..d3d5060 100644
+index 8b71f8b..f73c3b4 100644
 --- a/src/world/RegionScene.tsx
 +++ b/src/world/RegionScene.tsx
 @@ -1,3 +1,4 @@
@@ -988,7 +1015,22 @@ index 8b71f8b..d3d5060 100644
  
    const trainStates = useTrains(network, roster, speed)
  
-@@ -438,6 +500,7 @@ export function RegionScene(props: RegionSceneProps) {
+@@ -420,9 +482,12 @@ export function RegionScene(props: RegionSceneProps) {
+   )
+   const nearRail = useMemo(() => keepClear(railPoints, 26), [railPoints])
+ 
++  // Games Hub: houses keep only a narrow strip clear of the rails (trees still keep the wider one), so a line
++  // past a village doesn't clear the village away (James: "the town turned the grass colour").
++  const nearRailTown = useMemo(() => keepClear(railPoints, 9), [railPoints])
+   const country = useMemo(
+-    () => planCountry(field, settlements, nearRail),
+-    [field, settlements, nearRail],
++    () => planCountry(field, settlements, nearRailTown),
++    [field, settlements, nearRailTown],
+   )
+ 
+   const trees = useMemo(() => {
+@@ -438,6 +503,7 @@ export function RegionScene(props: RegionSceneProps) {
  
    /* ---- pointer work */
    const beginDrag = (point: { x: number; z: number }) => {
@@ -996,7 +1038,7 @@ index 8b71f8b..d3d5060 100644
      if (tool !== 'rail') return
      anchor.current = point
      setPreview(null)
-@@ -455,6 +518,11 @@ export function RegionScene(props: RegionSceneProps) {
+@@ -455,6 +521,11 @@ export function RegionScene(props: RegionSceneProps) {
    }
  
    const endDrag = (point: { x: number; z: number }) => {
@@ -1008,7 +1050,7 @@ index 8b71f8b..d3d5060 100644
      if (tool === 'build') {
        onPlace(point.x, point.z, heightAt(field, point.x, point.z))
        return
-@@ -527,6 +595,7 @@ export function RegionScene(props: RegionSceneProps) {
+@@ -527,6 +598,7 @@ export function RegionScene(props: RegionSceneProps) {
          ridePose={ridePose}
          focus={focus}
          distance={distance}
