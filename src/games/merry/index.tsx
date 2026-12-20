@@ -34,7 +34,7 @@ function MerryIcon({ size = 64 }: { size?: number }) {
  * while `merryOn()` is true and the teacher has the game on for the pupil's class.
  */
 export const merryEscape: GameDefinition = {
-  order: 498,
+  order: 499,
   on: merryOn,
   id: 'merry',
   name: 'Merry’s Big Escape',
