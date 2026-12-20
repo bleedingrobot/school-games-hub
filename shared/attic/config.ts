@@ -26,8 +26,13 @@ export const BOOST_GIFT = 2;
 /** Seconds a right answer adds when time is up (public/attic/src/game.js TIME_ADD). */
 export const RESCUE_SECONDS = 30;
 
-/** The three maths moments, as the game names them. */
-export const ACTIVITIES = ['boost', 'rescue', 'bonus'] as const;
+/** The maths moments, as the game names them. `relax` (Relaxed mode, no clock, for one level) and `half` (halfway
+ * through a room: +HALF_SECONDS, or HALF_COINS in Relaxed mode) keep no tally (James, 20 Dec 2026). */
+export const ACTIVITIES = ['boost', 'rescue', 'bonus', 'relax', 'half'] as const;
+
+/** The halfway question's reward (public/attic/src/game.js HALF_TIME, HALF_COINS). */
+export const HALF_SECONDS = 10;
+export const HALF_COINS = 10;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -36,6 +41,8 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   boost: 'More boosters!',
   rescue: 'More time!',
   bonus: 'Room bonus!',
+  relax: 'Relaxed mode!',
+  half: 'Halfway there!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -43,4 +50,6 @@ export const MOMENT_LINE: Record<Activity, string> = {
   boost: `Answer right for ${BOOST_GIFT} more.`,
   rescue: `Answer right for ${RESCUE_SECONDS} more seconds.`,
   bonus: 'Answer right to double this room’s coins.',
+  relax: 'Answer right for no clock in this room.',
+  half: `Answer right for ${HALF_SECONDS} more seconds.`,
 };
