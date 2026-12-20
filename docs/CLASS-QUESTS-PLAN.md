@@ -378,7 +378,7 @@ In the game's own migration, 20261220212543_cranky.sql (tested in supabase/tests
 
 ## Musical Match Saga (21 Dec 2026 NZ)
 
-In the game's own migration, 20261221053119_match.sql (tested in supabase/tests/database/match.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+In the game's own migration, 20261221062245_match.sql (tested in supabase/tests/database/match.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|

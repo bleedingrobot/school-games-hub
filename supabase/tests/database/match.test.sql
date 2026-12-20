@@ -1,4 +1,4 @@
--- Musical Match Saga (migration 20261221053119_match.sql, id match): saves, maths sets, the switch and the hub hooks.
+-- Musical Match Saga (migration 20261221062245_match.sql, id match): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh match, then scripts/scratch-test.sh match supabase/tests/database/match.test.sql
 begin;

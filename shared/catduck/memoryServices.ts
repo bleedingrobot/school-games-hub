@@ -8,13 +8,15 @@
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import { nzDate } from '../kit/dayArc';
-import type { Activity } from './config';
-import { emptyTallies, type CatDuckServices, type KeptVisit, type Saved, type Settings } from './server';
+import { LEVELS, LEVELS_PER_DAY, TABLE_IDS, type Activity } from './config';
+import { emptyLevels, emptyTallies, type CatDuckServices, type KeptVisit, type Saved, type Settings } from './server';
 
 export interface MemoryData {
   players: Record<string, Saved & { lastDay?: string }>;
   visits: (KeptVisit & { player: string })[];
   facts: Record<string, FactStats[]>;
+  /** Each pupil's levels per table, with the NZ day of the last one cleared. */
+  levels?: Record<string, Record<string, { cleared: number; today: number; day: string }>>;
   /** The `once` of every batch of answers or points, so one sent twice counts once. */
   recorded: string[];
 }
@@ -65,7 +67,7 @@ export function memoryServices(options: MemoryOptions = {}): CatDuckServices & {
       if (!v || String(slot) in v.marks) return null;
       v.marks[String(slot)] = right;
       const p = player0(player);
-      if (right) p.tallies[activity] += 1;
+      if (right) p.tallies[activity] = (p.tallies[activity] ?? 0) + 1;
       const finished = Object.keys(v.marks).length >= v.questions.length;
       if (finished) {
         v.open = false;
@@ -78,6 +80,27 @@ export function memoryServices(options: MemoryOptions = {}): CatDuckServices & {
       }
       changed();
       return { finished, right: Object.values(v.marks).filter(Boolean).length };
+    },
+    levels: async (player) => {
+      const out = emptyLevels();
+      const day = nzDate(new Date(now()));
+      for (const t of TABLE_IDS) {
+        const row = data.levels?.[player]?.[t];
+        if (row) out[t] = { cleared: row.cleared, today: row.day === day ? row.today : 0 };
+      }
+      return out;
+    },
+    clearLevel: async (player, table, level) => {
+      const day = nzDate(new Date(now()));
+      data.levels ??= {};
+      const mine = (data.levels[player] ??= {});
+      const row = (mine[table] ??= { cleared: 0, today: 0, day });
+      if (row.day !== day) Object.assign(row, { today: 0, day });
+      if (level !== row.cleared + 1 || level > LEVELS || row.today >= LEVELS_PER_DAY) return null;
+      row.cleared = level;
+      row.today += 1;
+      changed();
+      return { cleared: row.cleared, today: row.today };
     },
     saveStash: async (player, version, stash) => {
       // Version 0: the first save (none kept yet). A row a marked answer made starts at version 1, like the database's.

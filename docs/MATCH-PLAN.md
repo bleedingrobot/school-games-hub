@@ -50,6 +50,6 @@ the first game. 8. **Learning design:** maths sits at stops (out of moves or tim
 Power note, never mid-swap; Help me and Hear it come from the shared pop-up; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Progress tab "maths sets" column. **Class quests:** Music Day (1 set on 5 of 7 days),
-Music Week (5 sets). Migration `20261221053119_match.sql` (copied from Cranky Coop's), function `supabase/functions/match/`.
+Music Week (5 sets). Migration `20261221062245_match.sql` (copied from Cranky Coop's), function `supabase/functions/match/`.
 
 Preview: `PREVIEW=match npx vite --config vite.game-preview.config.ts`.
