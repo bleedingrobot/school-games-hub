@@ -57,6 +57,7 @@ const UNITS: Record<string, string> = {
   spout: 'brick carts',
   klepto: 'heists',
   boat: 'voyages',
+  salvage: 'trips',
   squirm: 'maths sets',
   hearthlight: 'lanterns',
   reel: 'trips',

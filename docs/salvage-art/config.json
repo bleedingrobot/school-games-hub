@@ -1,0 +1,29 @@
+{
+  "_from": "docs/boat-art/config.json. Deep Salvage (docs/SALVAGE-ART-PLAN.md): the home card. One try each.",
+  "game": "salvage",
+  "filename_prefix": "salvage/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, warm friendly colours, soft light rays through clear blue sea water, cosy and adventurous, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/salvage-art",
+  "picks": "docs/salvage-art/picks.json",
+  "art_dir": "src/games/salvage/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-salvage",
+      "prompt": "A little yellow submarine with its lamps switched on, seen from the side, over a colourful coral reef next to a sunken old wooden shipwreck, golden light rays from the surface above, schools of small fish, bubbles and a treasure chest glinting on the sand, bright flat storybook style, wide landscape picture for a game title card, no text, no letters.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "salvage"
+    }
+  ]
+}
