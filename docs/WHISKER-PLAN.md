@@ -72,3 +72,9 @@ WebGL, or `?flat=1`, the original 2D board is used.
 that is bigger; upright phones get a slim HUD row, a smaller d-pad and a round cheese button beside it. When cells
 would be under 27 CSS px the camera zooms in and glides after the mouse, and cats out of sight show as badges at the
 edge. Sideways phones get a d-pad that fits the short screen.
+
+**Cheese spell, reworked (James, 20 Dec 2026: "turn trapped cats into cheese, not all of them"):** trapped cats fall
+asleep and stay asleep; they no longer turn into cheese by themselves. The Cheese spell button shows (and pulses)
+whenever a cat is trapped; a right answer turns every trapped cat into cheese (`cheeseCats` in rules.js). When a wave's
+cats are all cheese the next wave comes, so each wave needs at least one spell. A wrong answer leaves them asleep to try
+again.
