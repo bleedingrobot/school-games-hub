@@ -1,0 +1,676 @@
+diff --git a/app/assets/icon.svg b/app/assets/icon.svg
+new file mode 100644
+index 0000000..7d40600
+--- /dev/null
++++ b/app/assets/icon.svg
+@@ -0,0 +1,45 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
++  <defs>
++    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
++      <stop offset="0" stop-color="#ffd35e"/>
++      <stop offset="0.72" stop-color="#ffc94a"/>
++      <stop offset="0.86" stop-color="#ffe3a0"/>
++      <stop offset="1" stop-color="#ffe3a0"/>
++    </linearGradient>
++    <linearGradient id="eye" x1="0" y1="0" x2="0" y2="1">
++      <stop offset="0" stop-color="#1a110c"/>
++      <stop offset="0.42" stop-color="#1a110c"/>
++      <stop offset="1" stop-color="#c98a4e"/>
++    </linearGradient>
++  </defs>
++  <!-- Honeycomb cell -->
++  <path d="M256 24 456 140v232L256 488 56 372V140z" fill="#fff1cc" stroke="#6b4a2b" stroke-width="20" stroke-linejoin="round"/>
++  <path d="M256 70 414 162v36" fill="none" stroke="#fffaf0" stroke-width="12" stroke-linecap="round"/>
++  <g transform="translate(256 282) scale(1.12) translate(-256 -290)">
++  <!-- Wings, peeking up behind the body -->
++  <g fill="#e3f4ff" stroke="#9cc3dc" stroke-width="7" opacity="0.95">
++    <ellipse cx="170" cy="186" rx="72" ry="40" transform="rotate(-28 170 186)"/>
++    <ellipse cx="342" cy="186" rx="72" ry="40" transform="rotate(28 342 186)"/>
++  </g>
++  <!-- Antennae -->
++  <path d="M226 218C222 186 210 166 190 154M286 218C290 186 302 166 322 154" fill="none" stroke="#4a2c1c" stroke-width="13" stroke-linecap="round"/>
++  <circle cx="186" cy="150" r="16" fill="#4a2c1c"/>
++  <circle cx="326" cy="150" r="16" fill="#4a2c1c"/>
++  <!-- Little legs -->
++  <rect x="198" y="404" width="26" height="30" rx="13" fill="#4a2c1c"/>
++  <rect x="288" y="404" width="26" height="30" rx="13" fill="#4a2c1c"/>
++  <!-- Soft rounded block of a body -->
++  <rect x="140" y="208" width="232" height="212" rx="46" fill="url(#body)" stroke="#6e4128" stroke-width="10"/>
++  <path d="M186 226h140" stroke="#fff0b8" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
++  <!-- Big rectangular eyes: dark, warming towards the bottom, with two catchlights -->
++  <rect x="174" y="258" width="70" height="104" rx="20" fill="url(#eye)" stroke="#1c120d" stroke-width="7"/>
++  <rect x="268" y="258" width="70" height="104" rx="20" fill="url(#eye)" stroke="#1c120d" stroke-width="7"/>
++  <rect x="207" y="270" width="24" height="25" rx="8" fill="#fff"/>
++  <rect x="301" y="270" width="24" height="25" rx="8" fill="#fff"/>
++  <rect x="188" y="320" width="12" height="12" rx="4" fill="#fff"/>
++  <rect x="282" y="320" width="12" height="12" rx="4" fill="#fff"/>
++  <!-- Blush under the outer corners -->
++  <ellipse cx="166" cy="370" rx="16" ry="10" fill="#ff8fa8" opacity="0.8"/>
++  <ellipse cx="346" cy="370" rx="16" ry="10" fill="#ff8fa8" opacity="0.8"/>
++  </g>
++</svg>
+diff --git a/app/audio/engine.ts b/app/audio/engine.ts
+index 6857eef..804758a 100644
+--- a/app/audio/engine.ts
++++ b/app/audio/engine.ts
+@@ -87,6 +87,14 @@ export class GameAudio {
+     this.musicFilter.frequency.setTargetAtTime(this.filterFor(mood), this.ctx.currentTime, 1.5)
+   }
+ 
++  /** Games Hub: the hub's sound switch (its bar) silences everything. */
++  private hubMuted = false
++  setHubMuted(on: boolean) {
++    this.hubMuted = on
++    if (!this.ctx) return
++    this.master.gain.setTargetAtTime(on ? 0 : 2.2, this.ctx.currentTime, 0.05)
++  }
++
+   /** Pause everything while the tab is hidden. */
+   setSuspended(hidden: boolean) {
+     if (!this.ctx) return
+@@ -101,7 +109,7 @@ export class GameAudio {
+   private build() {
+     const ctx = this.ctx!
+     this.master = ctx.createGain()
+-    this.master.gain.value = 2.2
++    this.master.gain.value = this.hubMuted ? 0 : 2.2
+     // Gentle limiter so stacked sounds never clip.
+     const comp = ctx.createDynamicsCompressor()
+     comp.threshold.value = -14
+diff --git a/app/components/ui/BefriendDance.vue b/app/components/ui/BefriendDance.vue
+index f836c1a..fc74743 100644
+--- a/app/components/ui/BefriendDance.vue
++++ b/app/components/ui/BefriendDance.vue
+@@ -78,6 +78,7 @@ const message = computed(() => {
+   if (!d || !species.value) return ''
+   if (d.result === 'hit') return 'Friends!'
+   if (d.result === 'fled') return 'Too shy this time…'
++  if (d.result === 'coax') return 'So shy! Answer to coax it back'
+   if (d.result === 'miss') return 'Almost! Try again'
+   return 'Press F in the green'
+ })
+diff --git a/app/components/ui/GameHud.vue b/app/components/ui/GameHud.vue
+index 8db8473..49357cf 100644
+--- a/app/components/ui/GameHud.vue
++++ b/app/components/ui/GameHud.vue
+@@ -6,6 +6,7 @@ import { useSettings } from '~/stores/settings'
+ import { RESOURCE_INFO, tileSource } from '~/utils/resources'
+ import { useWorldData } from '~/utils/world'
+ import { minutesUntilChange, timeOfDay } from '~/utils/daylight'
++import { ask } from '~/utils/hub'
+ 
+ const game = useGame()
+ const hive = useHive()
+@@ -43,6 +44,23 @@ function openBuild() {
+   else game.toast('Pick an empty cell to build on.')
+ }
+ 
++// Games Hub: Busy Buzz, won with a right answer to a maths question (the hub's server makes and marks it).
++const buzzLeft = computed(() => (hive.buzzing ? Math.max(0, Math.ceil((hive.buzzEnds - now.value) / 1000)) : 0))
++let buzzAsking = false
++async function busyBuzz() {
++  if (hive.buzzing || buzzAsking) return
++  buzzAsking = true
++  try {
++    if (await ask('buzz')) {
++      hive.startBuzz()
++      game.toast('Busy Buzz! Fast wings and quick gathering for a while.')
++    }
++  }
++  finally {
++    buzzAsking = false
++  }
++}
++
+ function lookAround() {
+   game.announce(game.describeHere())
+   game.toast(game.describeHere())
+@@ -108,6 +126,10 @@ function lookAround() {
+           <span>Home</span>
+           <span class="kbd hide-touch" aria-hidden="true">H</span>
+         </button>
++        <button class="chip-btn buzz-btn" :class="{ on: hive.buzzing }" :aria-label="hive.buzzing ? `Busy Buzz, ${buzzLeft} seconds left` : 'Busy Buzz: answer a maths question for fast wings'" @click="busyBuzz">
++          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#f2a33a" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
++          <span>{{ hive.buzzing ? `Buzz ${buzzLeft}s` : 'Busy Buzz' }}</span>
++        </button>
+       </template>
+       <template v-else>
+         <button class="chip-btn" :class="{ on: game.buildMenuOpen }" aria-label="Build on the selected cell" @click="game.buildMenuOpen ? (game.buildMenuOpen = false) : openBuild()">
+@@ -404,4 +426,7 @@ function lookAround() {
+     display: none;
+   }
+ }
++.buzz-btn.on {
++  background: #ffd84a;
++}
+ </style>
+diff --git a/app/components/ui/ThanksCard.vue b/app/components/ui/ThanksCard.vue
+index e68dde0..cdb795e 100644
+--- a/app/components/ui/ThanksCard.vue
++++ b/app/components/ui/ThanksCard.vue
+@@ -30,7 +30,7 @@ function close() {
+ <template>
+   <UiDialog :open="queen.showThanks" title="Thank you for playing!" @close="close">
+     <div class="thanks">
+-      <img class="art" src="/icon.svg" alt="" width="140" height="140">
++      <img class="art" src="~/assets/icon.svg" alt="" width="140" height="140">
+       <p class="queen">
+         “You flew further than any bee in a hundred summers, and brought a whole meadow home with you. The hive will hum about this for a very long time.”
+         <span class="who">The Queen</span>
+diff --git a/app/plugins/0.hub.client.ts b/app/plugins/0.hub.client.ts
+new file mode 100644
+index 0000000..6c9b8aa
+--- /dev/null
++++ b/app/plugins/0.hub.client.ts
+@@ -0,0 +1,9 @@
++import { gameAudio } from '~/audio/engine'
++import { hubReady, onMute } from '~/utils/hub'
++
++// Games Hub: in the hub's frame the pupil's save arrives from the hub and lands in storage before any store reads it
++// (this plugin runs first and the page waits for it). On its own the game starts straight away.
++export default defineNuxtPlugin(async () => {
++  await hubReady()
++  onMute(m => gameAudio.setHubMuted(m))
++})
+diff --git a/app/plugins/posthog.client.ts b/app/plugins/posthog.client.ts
+deleted file mode 100644
+index ed0a3bf..0000000
+--- a/app/plugins/posthog.client.ts
++++ /dev/null
+@@ -1,42 +0,0 @@
+-/*
+- * PostHog, kept small and gentle: pageviews plus a handful of named game milestones
+- * (see utils/analytics.ts). No autocaptured clicks, no session recordings, no surveys,
+- * no cookies (an anonymous id lives in localStorage), no person profiles, and Do Not Track
+- * is respected. Only the live site reports, so local dev, previews and forks send nothing.
+- */
+-import { connectAnalytics, track } from '~/utils/analytics'
+-
+-const LIVE_HOST = 'hivebound.zernonia.workers.dev'
+-// Project API key for the "Hivebound" PostHog project: public by design (it can only send events).
+-const KEY = 'phc_pVzBg9uMAkVEcNBnXCQAHLpyTQnhBMUtrkHBXXZJLQmX'
+-
+-export default defineNuxtPlugin(() => {
+-  if (import.meta.dev || location.hostname !== LIVE_HOST) return
+-  // Checked now, before the game makes its first save, so new players aren't counted as returning.
+-  const returning = !!localStorage.getItem('hivebound:save:v1')
+-  // Loaded after the game starts so it never slows the first frame.
+-  const start = async () => {
+-    const { default: posthog } = await import('posthog-js')
+-    posthog.init(KEY, {
+-      api_host: 'https://us.i.posthog.com',
+-      defaults: '2026-08-30',
+-      persistence: 'localStorage',
+-      person_profiles: 'identified_only',
+-      autocapture: false,
+-      capture_pageview: true,
+-      capture_pageleave: true,
+-      capture_dead_clicks: false,
+-      capture_heatmaps: false,
+-      capture_exceptions: false,
+-      disable_session_recording: true,
+-      disable_surveys: true,
+-      disable_web_experiments: true,
+-      advanced_disable_flags: true,
+-      respect_dnt: true,
+-    })
+-    connectAnalytics((event, props) => posthog.capture(event, props))
+-    track('game_opened', { returning })
+-  }
+-  if (document.readyState === 'complete') setTimeout(start, 0)
+-  else window.addEventListener('load', () => setTimeout(start, 0), { once: true })
+-})
+diff --git a/app/plugins/sw.client.ts b/app/plugins/sw.client.ts
+deleted file mode 100644
+index 259d286..0000000
+--- a/app/plugins/sw.client.ts
++++ /dev/null
+@@ -1,10 +0,0 @@
+-// Offline play and "Add to Home Screen": register the service worker in built sites only,
+-// so dev never serves stale files. Waiting for load keeps it off the first-paint path.
+-export default defineNuxtPlugin(() => {
+-  if (import.meta.dev || !('serviceWorker' in navigator)) return
+-  const register = () => {
+-    navigator.serviceWorker.register('/sw.js').catch(() => { /* offline support is a bonus */ })
+-  }
+-  if (document.readyState === 'complete') register()
+-  else window.addEventListener('load', register, { once: true })
+-})
+diff --git a/app/stores/colony.ts b/app/stores/colony.ts
+index 1126929..d7f7c14 100644
+--- a/app/stores/colony.ts
++++ b/app/stores/colony.ts
+@@ -9,6 +9,7 @@ import { useGame } from './game'
+ import { useHive } from './hive'
+ import { useSettings } from './settings'
+ import { isNight } from '~/utils/daylight'
++import { ask } from '~/utils/hub'
+ 
+ /*
+  * Helper bees: meeting wild bees, befriending them with a little timing dance, giving them a
+@@ -85,7 +86,7 @@ export interface Dance {
+   turns: number
+   misses: number
+   /** Last result, for the flash; cleared when a new try starts. */
+-  result: 'hit' | 'miss' | 'fled' | null
++  result: 'hit' | 'miss' | 'fled' | 'coax' | null
+ }
+ 
+ /** A dismissed bee waiting on a tile to be found again. */
+@@ -239,7 +240,7 @@ export const useColony = defineStore('colony', {
+     /** F during the dance. */
+     danceHit(at = performance.now()) {
+       const d = this.dance
+-      if (!d || d.result === 'hit' || d.result === 'fled') return
++      if (!d || d.result === 'hit' || d.result === 'fled' || d.result === 'coax') return
+       const game = useGame()
+       const name = SPECIES[d.species].name
+       if (this.inZone(this.danceAngle(at))) {
+@@ -249,10 +250,19 @@ export const useColony = defineStore('colony', {
+       }
+       d.misses++
+       if (d.misses >= DANCE_TRIES) {
+-        d.result = 'fled'
+-        this.used.push(encounterKey(d.tileKey, Date.now()))
+-        game.announce(`The ${name} got shy and flew off. You'll meet another one.`)
+-        this.changed()
++        // Games Hub: a right answer coaxes the shy bee back (once a bee).
++        d.result = 'coax'
++        const tileKey = d.tileKey
++        const species = d.species
++        void ask('shy', name).then((right) => {
++          if (this.dance !== d) return
++          if (right) {
++            d.result = 'hit'
++            this.befriend(species, tileKey)
++            return
++          }
++          this.fled(d)
++        })
+         return
+       }
+       d.result = 'miss'
+@@ -261,6 +271,14 @@ export const useColony = defineStore('colony', {
+       game.announce(`Almost! ${DANCE_TRIES - d.misses} ${DANCE_TRIES - d.misses === 1 ? 'try' : 'tries'} left.`)
+     },
+ 
++    /** The wild bee got shy and flew off. */
++    fled(d: Dance) {
++      d.result = 'fled'
++      this.used.push(encounterKey(d.tileKey, Date.now()))
++      useGame().announce(`The ${SPECIES[d.species].name} got shy and flew off. You'll meet another one.`)
++      this.changed()
++    },
++
+     endDance() {
+       this.dance = null
+     },
+diff --git a/app/stores/hive.ts b/app/stores/hive.ts
+index abfeb94..536f588 100644
+--- a/app/stores/hive.ts
++++ b/app/stores/hive.ts
+@@ -24,6 +24,15 @@ import type { Tile } from '~/utils/world'
+ import { useColony } from './colony'
+ import { useGame } from './game'
+ import { useQueen } from './queen'
++import { ask } from '~/utils/hub'
++
++/** Games Hub: Busy Buzz lasts this long, with wings this much faster and gathering in this share of the time. */
++export const BUZZ_MS = 90_000
++const BUZZ_WINGS = 1.6
++const BUZZ_GATHER = 0.5
++/** Games Hub: golden pollen a right answer finds beside a golden spot. */
++const GOLDEN_BONUS = 2
++let buzzTimer: ReturnType<typeof setTimeout> | undefined
+ 
+ /* ------------------------------------------------------------------ */
+ /* Hive layout: a radius-2 honeycomb of cells around the Queen        */
+@@ -106,6 +115,10 @@ export const useHive = defineStore('hive', {
+     rev: 0,
+     /** Alternates up/down when stepping sideways, so ← / → travel in a straight line. */
+     lateralFlip: false,
++    /** Games Hub: Busy Buzz (won with a right answer) is on: faster wings and gathering. Not saved. */
++    buzzing: false,
++    /** When Busy Buzz ends (ms since 1970), for the HUD's countdown. */
++    buzzEnds: 0,
+   }),
+ 
+   getters: {
+@@ -119,10 +132,10 @@ export const useHive = defineStore('hive', {
+       return this.pouchTotal >= this.pouchCapacity
+     },
+     wingBoost(s) {
+-      return UPGRADES.wings.values[s.upgrades.wings]!
++      return UPGRADES.wings.values[s.upgrades.wings]! * (s.buzzing ? BUZZ_WINGS : 1)
+     },
+     secondsPerGather(s) {
+-      return UPGRADES.gathering.values[s.upgrades.gathering]!
++      return UPGRADES.gathering.values[s.upgrades.gathering]! * (s.buzzing ? BUZZ_GATHER : 1)
+     },
+     storageCap(s) {
+       const larders = Object.values(s.cells).filter(c => c.building === 'larder').length
+@@ -282,6 +295,17 @@ export const useHive = defineStore('hive', {
+       return picked == null || now - picked >= GOLDEN_REGROW_MS
+     },
+ 
++    /** Games Hub: Busy Buzz for BUZZ_MS (after a right answer). */
++    startBuzz() {
++      this.buzzing = true
++      this.buzzEnds = Date.now() + BUZZ_MS
++      clearTimeout(buzzTimer)
++      buzzTimer = setTimeout(() => {
++        this.buzzing = false
++        this.buzzEnds = 0
++      }, BUZZ_MS)
++    },
++
+     /** Picks up golden pollen (straight into the store). Returns true if some was taken. */
+     pickGolden(tile: Tile, now = Date.now()) {
+       if (!this.goldenHere(tile, now)) return false
+@@ -294,6 +318,15 @@ export const useHive = defineStore('hive', {
+       const game = useGame()
+       game.toast('Golden pollen! It went straight to the store.')
+       game.announce('You found golden pollen. It went straight to the store.')
++      // Games Hub: a right answer finds GOLDEN_BONUS more beside it.
++      void ask('golden').then((right) => {
++        if (!right) return
++        const got = this.addStock('golden', GOLDEN_BONUS)
++        if (got > 0) {
++          game.toast(`${got} more golden pollen! Into the store it went.`)
++          this.changed()
++        }
++      })
+       if (this.first('golden')) {
+         game.addJournal({
+           id: 'first-golden',
+@@ -362,6 +395,7 @@ export const useHive = defineStore('hive', {
+         const msg = parts.join(' ')
+         game.toast(msg)
+         game.announce(msg)
++        track('pouch_home')
+         this.tick()
+         this.changed()
+       }
+diff --git a/app/utils/analytics.ts b/app/utils/analytics.ts
+index 07f9f27..8512525 100644
+--- a/app/utils/analytics.ts
++++ b/app/utils/analytics.ts
+@@ -1,20 +1,14 @@
+ /*
+- * Game analytics: a thin wrapper so the stores can note milestones without knowing about
+- * PostHog. Until the plugin connects (production site only), track() quietly does nothing.
++ * Games Hub: the original sent a few named milestones to PostHog. Here nothing leaves the page:
++ * track() only tells the hub about the moments it counts (a pouch flown home), see utils/hub.ts.
+  */
+-type Capture = (event: string, props?: Record<string, unknown>) => void
+-
+-let capture: Capture | null = null
+-
+-export function connectAnalytics(fn: Capture) {
+-  capture = fn
+-}
++import { hubEvent } from './hub'
+ 
+ export function track(event: string, props?: Record<string, unknown>) {
+   try {
+-    capture?.(event, props)
++    hubEvent(event, props)
+   }
+   catch {
+-    // Analytics must never get in the way of the game.
++    // Must never get in the way of the game.
+   }
+ }
+diff --git a/app/utils/hub.ts b/app/utils/hub.ts
+new file mode 100644
+index 0000000..d2a3d93
+--- /dev/null
++++ b/app/utils/hub.ts
+@@ -0,0 +1,177 @@
++/*
++ * ---------- Games Hub bridge (not in the original Hivebound) ----------
++ * When Hivebound runs inside the hub's page (an iframe), the pupil's save comes from the hub (it keeps it on the school's
++ * server, so a shared iPad never mixes two pupils' hives), every change goes back to it, the maths moments ask the hub for a
++ * question (the hub's server makes and marks it), and a pouch flown home is told to the hub. Messages go to and come from
++ * the same origin only (key `hb`). Opened on its own, the game plays as the original did, with this browser's storage, and
++ * every maths moment just says yes.
++ */
++import { SAVE_KEYS } from './saveTransfer'
++
++export type HubMoment = 'buzz' | 'shy' | 'golden'
++
++const on = typeof window !== 'undefined' && window.parent !== window
++const asks = new Map<number, (ok: boolean) => void>()
++let n = 0
++let saveT = 0
++let start: (() => void) | null = null
++let muteFn: ((muted: boolean) => void) | null = null
++/** While the hub writes the pupil's save into storage, those writes aren't sent back. */
++let quiet = false
++
++export const HUB = { on, muted: false }
++
++function send(type: string, d?: Record<string, unknown>) {
++  if (!on) return
++  try {
++    window.parent.postMessage({ hb: type, ...(d ?? {}) }, location.origin)
++  }
++  catch { /* the hub is gone */ }
++}
++
++/** A maths moment: true after a right answer, false after a wrong one or "Not now". Played on its own: always true. */
++export function ask(what: HubMoment, name?: string): Promise<boolean> {
++  return new Promise((res) => {
++    if (!on) {
++      res(true)
++      return
++    }
++    const id = ++n
++    asks.set(id, res)
++    send('ask', { id, what, ...(name ? { name } : {}) })
++  })
++}
++
++function collect(): Record<string, string> {
++  const data: Record<string, string> = {}
++  for (const key of SAVE_KEYS) {
++    try {
++      const raw = localStorage.getItem(key)
++      if (raw !== null) data[key] = raw
++    }
++    catch { /* storage unavailable */ }
++  }
++  return data
++}
++
++/* The whole journey (the map, the journal, the hive) is packed small for the school's server: gzip, then base64, under the
++ * one key `z`. A browser without CompressionStream sends the keys as they are. */
++const toB64 = (bytes: Uint8Array) => {
++  let bin = ''
++  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
++  return btoa(bin)
++}
++
++async function pack(data: Record<string, string>): Promise<Record<string, string>> {
++  if (typeof CompressionStream === 'undefined') return data
++  try {
++    const stream = new Blob([JSON.stringify(data)]).stream().pipeThrough(new CompressionStream('gzip'))
++    return { z: toB64(new Uint8Array(await new Response(stream).arrayBuffer())) }
++  }
++  catch {
++    return data
++  }
++}
++
++async function unpack(data: Record<string, unknown>): Promise<Record<string, unknown>> {
++  if (typeof data.z !== 'string') return data
++  try {
++    const bytes = Uint8Array.from(atob(data.z), c => c.charCodeAt(0))
++    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
++    const o = JSON.parse(await new Response(stream).text()) as unknown
++    return o && typeof o === 'object' ? o as Record<string, unknown> : {}
++  }
++  catch {
++    return {}
++  }
++}
++
++/** The save goes to the hub a moment after it changes (now = true: straight away). */
++export function changed(now = false) {
++  if (!on || quiet) return
++  clearTimeout(saveT)
++  const flush = () => {
++    saveT = 0
++    void pack(collect()).then(data => send('save', { data, now }))
++  }
++  if (now) flush()
++  else saveT = window.setTimeout(flush, 1000)
++}
++
++/** Milestones the game notes (utils/analytics.ts track()): a pouch flown home is counted by the hub's server. */
++export function hubEvent(event: string, _props?: Record<string, unknown>) {
++  if (event === 'pouch_home') send('finish')
++  else if (event === 'bee_befriended' || event === 'request_completed' || event === 'building_built') changed(true)
++}
++
++export function onMute(f: (muted: boolean) => void) {
++  muteFn = f
++  f(HUB.muted)
++}
++
++/** Resolves once the hub has sent the pupil's save and it is in storage (on its own: straight away). */
++export function hubReady(): Promise<void> {
++  if (!on) return Promise.resolve()
++  return new Promise((res) => {
++    start = res
++    send('hello')
++  })
++}
++
++function writeSave(data: Record<string, unknown>) {
++  quiet = true
++  try {
++    for (const key of SAVE_KEYS) {
++      const v = data[key]
++      // Keys missing from the pupil's save are cleared, so nothing from another pupil's hive leaks in.
++      if (typeof v === 'string') localStorage.setItem(key, v)
++      else localStorage.removeItem(key)
++    }
++  }
++  catch { /* private mode: the game starts fresh */ }
++  quiet = false
++}
++
++if (on) {
++  // Every write of a save key (the stores' own save()) goes back to the hub.
++  const proto = Storage.prototype
++  const set = proto.setItem
++  const remove = proto.removeItem
++  const watched = new Set<string>(SAVE_KEYS)
++  proto.setItem = function (this: Storage, key: string, value: string) {
++    set.call(this, key, value)
++    if (watched.has(key)) changed()
++  }
++  proto.removeItem = function (this: Storage, key: string) {
++    remove.call(this, key)
++    if (watched.has(key)) changed()
++  }
++
++  window.addEventListener('message', (e) => {
++    if (e.origin !== location.origin || e.source !== window.parent || !e.data || typeof e.data.hb !== 'string') return
++    const d = e.data as { hb: string, data?: unknown, mute?: unknown, id?: unknown, ok?: unknown, on?: unknown }
++    if (d.hb === 'init' && start) {
++      const f = start
++      start = null
++      HUB.muted = !!d.mute
++      void unpack(d.data && typeof d.data === 'object' ? d.data as Record<string, unknown> : {}).then((data) => {
++        writeSave(data)
++        f()
++      })
++    }
++    else if (d.hb === 'answer' && typeof d.id === 'number') {
++      const r = asks.get(d.id)
++      asks.delete(d.id)
++      if (r) r(d.ok === true)
++    }
++    else if (d.hb === 'mute') {
++      HUB.muted = !!d.on
++      if (muteFn) muteFn(HUB.muted)
++    }
++  })
++
++  // Leaving: the hub also saves what it last had when it closes the game.
++  window.addEventListener('pagehide', () => {
++    if (saveT) changed(true)
++  })
++}
+diff --git a/nuxt.config.ts b/nuxt.config.ts
+index efbd18c..5eb5550 100644
+--- a/nuxt.config.ts
++++ b/nuxt.config.ts
+@@ -1,47 +1,37 @@
+ // https://nuxt.com/docs/api/configuration/nuxt-config
++// Games Hub: built as a plain static page for public/hivebound/ (an iframe inside the hub). No service worker, manifest,
++// analytics, share tags or web fonts from other sites: the fonts are bundled (@fontsource, SIL Open Font Licence).
+ export default defineNuxtConfig({
+   compatibilityDate: '2026-09-01',
+-  devtools: { enabled: true },
++  devtools: { enabled: false },
+   modules: ['@tresjs/nuxt', '@pinia/nuxt'],
+-  css: ['~/assets/css/main.css'],
++  css: [
++    '@fontsource/fredoka/latin-400.css',
++    '@fontsource/fredoka/latin-500.css',
++    '@fontsource/fredoka/latin-600.css',
++    '@fontsource/fredoka/latin-700.css',
++    '@fontsource/patrick-hand/latin-400.css',
++    '~/assets/css/main.css',
++  ],
+   // Components are named by file name only (ui/Minimap.vue → <Minimap>).
+   components: [{ path: '~/components', pathPrefix: false }],
++  ssr: false,
+   app: {
++    // The hub serves the game from <site>/hivebound/; build.sh makes the asset paths relative after the build.
++    baseURL: '/hivebound/',
++    buildAssetsDir: '_nuxt/',
+     head: {
+       title: 'Hivebound',
+       htmlAttrs: { lang: 'en' },
+       meta: [
+         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no' },
+-        { name: 'description', content: 'A cozy bee exploration game. Hop hex to hex, grow your hive, and fill your journal.' },
+-        // Warm honey (--honey), matching the manifest so the installed app's title bar agrees.
+         { name: 'theme-color', content: '#ffb627' },
+-        { name: 'apple-mobile-web-app-title', content: 'Hivebound' },
+-        // Link previews when the game is shared.
+-        { property: 'og:type', content: 'website' },
+-        { property: 'og:title', content: 'Hivebound' },
+-        { property: 'og:description', content: 'A cozy bee exploration game. Hop hex to hex, befriend wild bees, grow your hive, and fill your journal.' },
+-        { property: 'og:url', content: 'https://hivebound.zernonia.workers.dev/' },
+-        { property: 'og:image', content: 'https://hivebound.zernonia.workers.dev/icons/icon-512.png' },
+-        { name: 'twitter:card', content: 'summary' },
+-      ],
+-      link: [
+-        // Installable + offline: manifest here, service worker from plugins/sw.client.ts.
+-        { rel: 'manifest', href: '/manifest.webmanifest' },
+-        { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' },
+-        { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
+-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Patrick+Hand&display=swap' },
+       ],
+     },
+   },
+-  // The game itself is client-only (WebGL). Marketing / Beedex pages can be SSR'd later.
+-  routeRules: {
+-    '/': { ssr: false },
+-  },
+-  // Always emit a plain static site, even inside Cloudflare's CI (which would otherwise
+-  // auto-select the cloudflare-module preset and override wrangler.jsonc).
++  router: { options: { hashMode: true } },
++  experimental: { appManifest: false },
+   nitro: { preset: 'static' },
+-  tres: { devtools: true },
++  tres: { devtools: false },
+   typescript: { strict: true },
+ })

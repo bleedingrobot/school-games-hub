@@ -73,6 +73,7 @@ const UNITS: Record<string, string> = {
   moon: 'missions',
   menagerie: 'zoo crates',
   doodle: 'courses finished',
+  hivebound: 'pouches flown home',
   merry: 'walks',
   blocky: 'power sets',
   hearthlight: 'lanterns',

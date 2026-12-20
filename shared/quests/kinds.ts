@@ -155,6 +155,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('moon-total', 'Moon Week', 'moon', 'Moon Touchdown', 'easy', 'total', 5, 'Finish 5 missions (any result)', 'mission', 'missions', '🌙'),
   k('doodle-daily', 'Doodle Day', 'doodle', 'Doodle Drive', 'easy', 'days', 3, 'Reach the flag 3 times (any time)', 'finish', 'finishes', '🏁'),
   k('doodle-total', 'Doodle Week', 'doodle', 'Doodle Drive', 'easy', 'total', 10, 'Reach the flag 10 times (any time)', 'finish', 'finishes', '🚩'),
+  k('hivebound-daily', 'Hive Day', 'hivebound', 'Hivebound', 'easy', 'days', 5, 'Fly a pouch home 5 times', 'pouch', 'pouches', '🍯'),
+  k('hivebound-total', 'Hive Week', 'hivebound', 'Hivebound', 'easy', 'total', 20, 'Fly a pouch home 20 times', 'pouch', 'pouches', '🐝'),
   k('thrill-daily', 'Park Day', 'thrill', 'Thrill Park', 'easy', 'days', 1, 'Finish 1 park grant (any result)', 'park grant', 'park grants', '🎡'),
   k('thrill-total', 'Park Week', 'thrill', 'Thrill Park', 'easy', 'total', 8, 'Finish 8 park grants (any result)', 'park grant', 'park grants', '🎢'),
 ];

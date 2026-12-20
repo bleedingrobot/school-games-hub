@@ -41,6 +41,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   lines: { voice: true }, // the railway (public/lines) and the voice clips
   moon: { voice: true }, // the lander (public/moon) and the voice clips
   doodle: { voice: true }, // the game (public/doodle) and the voice clips
+  hivebound: { voice: true }, // the game (public/hivebound) and the voice clips
   blocky: { voice: true }, // the game itself (public/blocky) and the voice clips
   menagerie: { voice: true }, // the voice clips (public/voice/menagerie)
 };

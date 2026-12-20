@@ -185,6 +185,8 @@ export const TROPHY_ART: Record<string, string> = {
   'moon-trophy': 'moon-trophy',
   // Doodle Drive (docs/doodle-trophies-art/config.json).
   'doodle-trophy': 'doodle-trophy',
+  // Hivebound (docs/hivebound-trophies-art/config.json).
+  'hivebound-trophy': 'hivebound-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).
   'hearthlight-trophy': 'hearthlight-hearth-trophy',
   // Citty (not painted yet; the drawn stand-in shows until the files exist).
