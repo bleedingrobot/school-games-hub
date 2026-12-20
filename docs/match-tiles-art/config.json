@@ -6,7 +6,7 @@
  "style": "t",
  "seed_by": "name+style",
  "styles": {
-  "t": "Cute glossy cartoon game icon for a children's puzzle game, one object, large and centred, bold clean outline, soft painterly shading, bright saturated colour, on a plain pure white background, no shadow on the ground, no text. ",
+  "t": "Cute glossy cartoon drawing of a single musical instrument, the instrument alone, large and centred, bold clean outline, soft painterly shading, bright saturated colour, on a plain pure white background, no shadow on the ground, no text. ",
   "stage": "Bright flat storybook painting for a children's game background, soft rounded shapes, gentle painterly shading, warm light, no text. "
  },
  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, people, hands, existing game characters, copyrighted characters",
@@ -17,7 +17,7 @@
  "pictures": [
   {
    "name": "tile-violin",
-   "prompt": "a cute red-brown cartoon violin standing upright with its bow beside it, one object only, centred.",
+   "prompt": "a cute red-brown cartoon violin standing upright with its bow beside it, nothing behind it, only white around it, centred.",
    "size": [
     1024,
     1024
@@ -45,7 +45,7 @@
   },
   {
    "name": "tile-trumpet",
-   "prompt": "a cute shiny golden cartoon trumpet, tilted, with a sparkle on the bell, one object only, centred.",
+   "prompt": "a cute shiny golden cartoon trumpet, tilted, with three valves and a wide bell, nothing behind it, only white around it, centred.",
    "size": [
     1024,
     1024
