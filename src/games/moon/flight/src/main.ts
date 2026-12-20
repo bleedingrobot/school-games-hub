@@ -961,6 +961,9 @@ function updateUi(): void {
   appEl.classList.toggle('mt-touch-on', showTouch);
   assistBtn.hidden = !flyingish || paused || cardOpen;
   if (phase !== 'landed') debriefEl.hidden = true;
+  // School Games Hub: the touchdown card steps aside while the site picker or help card is open
+  // (it came back when the picker closed), so the two cards never sit on top of each other.
+  debriefEl.style.visibility = cardOpen ? 'hidden' : '';
   if (!flyingish) {
     hideCallout();
     hideToast();
