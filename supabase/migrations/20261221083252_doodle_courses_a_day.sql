@@ -21,14 +21,14 @@ begin
 end;
 $$;
 
--- Unlimited today: the newest list ends 'thrill', 'fruit' (20261221075432_fruit_levels_a_day.sql).
+-- Unlimited today: the newest list ends 'fruit', 'match' (20261221081840_match_more.sql).
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
-  E'''thrill'', ''fruit''',
-  E'''thrill'', ''fruit'', ''doodle'''
+  E'''fruit'', ''match''',
+  E'''fruit'', ''match'', ''doodle'''
 ]]);
 
 -- Century Chests can give a Bonus Turns Day in Doodle Drive too (mirrors UNLIMITED_GAMES): the newest body
--- (20261221075432_fruit_levels_a_day.sql) plus doodle, made whole.
+-- (20261221081840_match_more.sql) plus doodle, made whole.
 create or replace function public.century_turns_games()
 returns text[]
 language sql
@@ -59,6 +59,7 @@ as $$
     'spout',
     'thrill',
     'fruit',
+    'match',
     'doodle'
   ]::text[]
 $$;

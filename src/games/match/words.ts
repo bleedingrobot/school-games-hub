@@ -4,7 +4,7 @@
  * voiceLines.ts builds the clip list from them, so text and clips can't drift. Maths questions are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { BONUS_PERCENT, KEEP_GOING_MOVES, MORE_TIME_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/match/config';
+import { BONUS_PERCENT, COMBO_ASKS, KEEP_GOING_MOVES, NEW_LEVELS_A_DAY, MORE_TIME_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/match/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/match/';
@@ -32,8 +32,10 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Make a row or column of three or more of the same instrument to clear them. Only swaps that make a match count as a move.',
   'Collect the instruments shown at the top before your moves or the clock run out. Moves and seconds left give bonus points.',
   'Match four in a row for a line note, and five for a note that clears every instrument of one kind.',
+  `You can win ${NEW_LEVELS_A_DAY} new levels each day. Replay any level you have already won as often as you like.`,
   `Out of moves? Answer a maths question right for ${KEEP_GOING_MOVES} more moves, once a level.`,
   `Out of time? Answer a maths question right for ${MORE_TIME_SECONDS} more seconds, once a level.`,
+  `When a combo pops, answer a maths question to double its points and get one more move (up to ${COMBO_ASKS} a level).`,
   'Tap Power note during a level: a right answer drops a special note on the board, once a level.',
   `After a level, try the encore bonus: a right answer adds ${BONUS_PERCENT} percent to the level's score.`,
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,

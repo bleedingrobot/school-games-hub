@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/match/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { VISIT_POINTS, VISIT_QUESTIONS } from './config';
+import { NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleMatch, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
@@ -54,8 +54,13 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
     expect(log.answers[1].answers[0]).toMatchObject({ correct: false, given: right(1) + 1 });
 
     const after = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
-    expect(after.tallies).toEqual({ rescue: 1, bonus: 0, lucky: 0, clock: VISIT_QUESTIONS - 2, visits: 1, days: 1 });
+    expect(after.tallies).toEqual({ rescue: 1, bonus: 0, lucky: 0, clock: VISIT_QUESTIONS - 2, combo: 0, visits: 1, days: 1 });
     expect(after.visit).toBeNull();
+    expect(after.newLevels).toBe(NEW_LEVELS_A_DAY); // 3 new levels a NZ day
+    const twiceDay = memoryServices({ settings: () => ({ enabled: true, double: true }) });
+    expect(((await handleMatch(twiceDay, 'amy', { type: 'load' })).body as unknown as LoadReply).newLevels).toBe(2 * NEW_LEVELS_A_DAY);
+    const free = memoryServices({ settings: () => ({ enabled: true, unlimited: true }) });
+    expect(((await handleMatch(free, 'amy', { type: 'load' })).body as unknown as LoadReply).newLevels).toBeNull();
     const next = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(next.seed).not.toBe(visit.seed);
   }

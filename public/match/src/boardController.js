@@ -35,6 +35,8 @@ import { autoSaveProgress } from './gameController.js';
 import { announce, prefersReducedMotion } from './utils.js';
 import { recordSwap, recordMatchInfo, recordMatchGroup, recordChain, recordClearAll, evaluateAchievements } from './achievements.js';
 import { pauseTimerForModal } from './timer.js';
+import { playSwap, playNope, playPop, playCombo, playSpecial } from './sounds.js';
+import { askCombo } from './hubMoments.js';
 import {
   confirmNextLevelBtn,
   confirmRestartBtn,
@@ -194,11 +196,14 @@ export async function trySwap(sourceCell, targetCell) {
     });
     setSelectedCell(null);
 
+    gameState.swapCombo = { level: 0, bonus: 0 };
     const swapResult = await swapAndCheckMatch(sourceCell, targetCell, session);
     if (gameState.levelComplete || isStaleSwap(session)) { return; }
+    if (swapResult) { playSwap(); } else { playNope(); }
 
     if (swapResult) {
       recordSwap();
+      gameState.movesSinceCombo = (Number(gameState.movesSinceCombo) || 0) + 1;
       const result = await resolveAllMatchesAndDrop(swapResult, session);
       if (gameState.levelComplete || isStaleSwap(session)) { return; }
       const { scoreGained, matchedCounts, config } = result;
@@ -218,6 +223,12 @@ export async function trySwap(sourceCell, targetCell) {
         const { handleLevelWin } = await import('./levelOutcomes.js');
         if (!gameState.levelComplete && !isStaleSwap(session)) { handleLevelWin(); }
         return;
+      }
+
+      // Games Hub: a combo pops a maths question (a few a level); a right answer doubles its combo points and gives a move.
+      if (!wasZen && gameState.swapCombo.bonus > 0) {
+        await askCombo(gameState.swapCombo.level, gameState.swapCombo.bonus);
+        if (gameState.levelComplete || isStaleSwap(session)) { return; }
       }
     }
 
@@ -460,6 +471,16 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
       gameState.longestCombo = comboLevel;
     }
     const comboBonus = matches.length > 0 ? getComboBonus(matches, chainCount) : (chainCount > 1 ? chainCount * 20 : 0);
+    if (comboBonus > 0) {
+      gameState.swapCombo = {
+        level: Math.max(gameState.swapCombo?.level || 0, comboLevel),
+        bonus: (gameState.swapCombo?.bonus || 0) + comboBonus
+      };
+      playCombo(comboLevel);
+    } else {
+      playPop(chainCount);
+    }
+    if (activatedSpecials.length > 0) { playSpecial(); }
     if (comboBonus > 0) {
       scoreGained += comboBonus;
       showScorePopup(comboBonus, clearedCellsList.length ? clearedCellsList : Array.from(cellsToClear), 'combo', comboLevel);
