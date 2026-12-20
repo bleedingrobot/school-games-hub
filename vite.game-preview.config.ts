@@ -26,6 +26,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   hearthlight: { voice: true }, // the game itself (public/hearthlight) and the voice clips
   salvage: { voice: true }, // the 3D sea (public/salvage) and the voice clips
   squirm: { voice: true }, // the garden (public/squirm) and the voice clips
+  thrill: { voice: true }, // the theme park itself (public/thrill) and the voice clips
 };
 
 const name = process.env.PREVIEW ?? '';
