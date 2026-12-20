@@ -2,9 +2,9 @@
  * Night heists: a fresh mansion for every night after the original seven (docs/KLEPTO-PLAN.md). The original game came
  * with a mansion maker page (public/procgen.html); this is the same idea, made for its sliding cat: rooms of wall bars and
  * pillars, then the cat, key, way out, loot and guards placed only where a sliding cat can reach, and the whole mansion
- * thrown away and made again unless `canEscape` says it can be won. Same night number, same mansion, on any device.
+ * thrown away and made again unless `canEscape` and `canTakeAllLoot` say it can be won with all its loot. Same night number, same mansion, on any device.
  */
-import { canEscape, passable } from './engine';
+import { canEscape, canTakeAllLoot, passable } from './engine';
 
 /** A small seeded random (mulberry32). */
 function seeded(seed: number): () => number {
@@ -124,7 +124,8 @@ function tryNight(night: number, rnd: () => number): string[] | null {
     spikes++;
   }
   const done = g.map((row) => row.join(''));
-  return canEscape(done) ? done : null;
+  // Every piece of loot must be takeable in one run (none past the way out or in a room with no way back).
+  return canEscape(done) && canTakeAllLoot(done) ? done : null;
 }
 
 /** Tiles a sliding cat passes over so far (a key or way out not placed yet waits in a walled-in corner nothing reaches). */
