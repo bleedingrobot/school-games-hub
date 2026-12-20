@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'cranky',
   },
   {
+    id: 'menagerie-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🐢',
+    title: 'New game: Menagerie',
+    text: 'Stack the animals into a tall wobbly tower. Maths wins rescues, glue pots and swaps!',
+    game: 'menagerie',
+  },
+  {
     id: 'quimble-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🎩',
