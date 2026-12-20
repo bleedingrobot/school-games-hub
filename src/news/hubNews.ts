@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-20',
     emoji: '🐛',
     title: 'New game: Squirm',
-    text: 'Wiggle a little worm home through 390 garden puzzles. Answer maths questions for hints, bonus seeds, garden gates and new hats.',
+    text: 'Wiggle a little worm home through 390 garden puzzles. Maths opens gates and wins hints!',
     game: 'squirm',
   },
   {
