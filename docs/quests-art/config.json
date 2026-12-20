@@ -1141,6 +1141,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-catduck-total"
+    },
+    {
+      "name": "quest-attic-daily",
+      "prompt": "A wide cartoon picture of a cosy witch's attic in warm candlelight, shelves of potions, teacups, books and keys, a little golden mouse peeking out from behind a jar, a magnifying glass on the floorboards, round window with moonlight, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-attic-daily"
+    },
+    {
+      "name": "quest-attic-total",
+      "prompt": "A wide cartoon picture of a row of magical cosy rooms in a witch's house seen in cross-section: an attic, a kitchen, a library and a potion lab, sparkles over hidden treasures, golden mice in each room, warm glowing lights, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-attic-total"
     }
   ]
 }

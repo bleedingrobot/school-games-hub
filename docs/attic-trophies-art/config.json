@@ -1,0 +1,59 @@
+{
+ "_from": "docs/catduck-trophies-art/config.json. Magic Attic's Golden Mouse Trophy (docs/ATTIC-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+ "game": "attic-trophies",
+ "filename_prefix": "attic-trophies/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "epic",
+ "seed_by": "name+style",
+ "styles": {
+  "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no text, no letters, no numbers. "
+ },
+ "inbox": "~/dragon-art-inbox/attic-trophies",
+ "picks": "docs/attic-trophies-art/picks.json",
+ "art_dir": "src",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "attic-trophy-bronze",
+   "prompt": "Close-up of a trophy: a small cute cartoon mouse sitting up holding a tiny magnifying glass, on top of a little stack of old books, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "attic-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "attic-trophy-silver",
+   "prompt": "Close-up of a trophy: a small cute cartoon mouse sitting up holding a tiny magnifying glass, on top of a little stack of old books, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "attic-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "attic-trophy-gold",
+   "prompt": "Close-up of a trophy: a small cute cartoon mouse sitting up holding a tiny magnifying glass, on top of a little stack of old books, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "attic-trophy-gold",
+   "max": 512,
+   "small": 160
+  }
+ ]
+}

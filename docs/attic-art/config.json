@@ -1,0 +1,29 @@
+{
+ "_from": "docs/catduck-art/config.json. Magic Attic (docs/ATTIC-ART-PLAN.md): the home card. The rooms and everything in play are drawn in code by the original; one try.",
+ "game": "attic",
+ "filename_prefix": "attic/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, cosy magical attic in warm candlelight, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/attic-art",
+ "picks": "docs/attic-art/picks.json",
+ "art_dir": "src/games/attic/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-attic",
+   "prompt": "A cosy cartoon witch's attic full of cheerful clutter seen from inside: wooden beams, a round window with a big moon, shelves of colourful potion bottles, teacups, books, keys, a rubber duck and glowing crystals, a little golden mouse peeking out from behind a jar, a big magnifying glass resting on the floorboards, purple and gold colours, warm candlelight and sparkles, wide landscape picture for a game title card, no text, no letters, no numbers, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "attic"
+  }
+ ]
+}
