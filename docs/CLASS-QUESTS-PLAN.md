@@ -428,6 +428,14 @@ In the game's own migration, 20261220203830_lines.sql (tested in supabase/tests/
 | Little Lines | **Railway Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `lines_visits` closed with a finish time |
 | Little Lines | **Railway Week** | total | Finish **5 maths sets** this week | same |
 
+## Skateboard Halfpipe (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220212549_halfpipe.sql (tested in supabase/tests/database/halfpipe.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Skateboard Halfpipe | **Skate Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `halfpipe_visits` closed with a finish time |
+| Skateboard Halfpipe | **Skate Week** | total | Finish **5 maths sets** this week | same |
 ## Doodle Drive (20 Dec 2026 NZ)
 
 In the game's own migration (`*_doodle.sql`, tested in supabase/tests/database/doodle.test.sql). A finish is a doodle reaching the flag, any time; the server counts at most one every 15 seconds.

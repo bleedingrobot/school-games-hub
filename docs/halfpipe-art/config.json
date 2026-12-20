@@ -1,0 +1,29 @@
+{
+ "_from": "docs/catduck-art/config.json. Skateboard Halfpipe (docs/HALFPIPE-ART-PLAN.md): the home card. The parks and riders are drawn in code by the original; one try.",
+ "game": "halfpipe",
+ "filename_prefix": "halfpipe/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, sunny cartoon skate park, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/halfpipe-art",
+ "picks": "docs/halfpipe-art/picks.json",
+ "art_dir": "src/games/halfpipe/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-halfpipe",
+   "prompt": "A colourful cartoon skate park on a sunny day seen from the side, a big curved wooden halfpipe, a cheerful kid in a helmet flying high above the edge on a red skateboard doing a grab, a friend on a stunt scooter and another on a BMX waiting on the deck, blue sky with fluffy clouds, trees and a fence behind, motion lines and sparkles, wide landscape picture for a game title card, no text, no letters, no numbers, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "halfpipe"
+  }
+ ]
+}
