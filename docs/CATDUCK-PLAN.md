@@ -22,6 +22,12 @@ code and every sound is synthesised, so there are no other assets.
   flipper; while the ball waits on the plunger any press charges it and letting go launches), keys kept. The title and game-over
   screens are page buttons (`index.html` menu: Play, Lucky start, the pond bonus, ball colours) instead of "press Space/Enter".
   `skins.js` adds seven ball colours unlocked by best score. `hub.js` is the bridge; `audio.js` obeys the hub's sound switch.
+- **Fair table (20 Dec 2026, James: "it seems like I can't win"):** a simulation showed skill made no difference in the
+  original: about 9 balls in 10 fell down the left outlane in 4 seconds without reaching a flipper, every strong launch took the
+  same path (speed cap), the inlanes were pockets that trapped the ball, and balls off the ramp fell back down the launch lane.
+  Now: banks over both outlanes, higher slingshots, inlane guides level with the flippers, a one-way gate on the launch lane,
+  launches that differ, 240 steps a second, and a trapped ball is served again free. The only way to lose a ball is between the
+  flippers; `shared/catduck/catduck.test.ts` checks that.
 - **Save:** `catduck-best`, `catduck-games`, `catduck-tried`, `catduck-ball` in `HUB.data`, sent by the hub at start (`init`);
   each change goes back (`save`), and the hub sends it to the server as `stash = { text }` at most every 20 s, at once for a new
   best. Messages (same origin only): frame to hub `hello`, `save {data, now}`, `ask {id, what, name}`; hub to frame

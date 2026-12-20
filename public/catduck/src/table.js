@@ -54,6 +54,11 @@ export function buildTable() {
   walls.push(seg(40, 690, 150, 772, 0.4)); // left funnel
   walls.push(seg(440, 690, 330, 772, 0.4)); // right funnel
 
+  // Games Hub: a bank across the old left outlane. Nearly nine balls in ten fell down it without ever reaching a flipper;
+  // now a ball on the left wall rolls over the bank into the inlane and on to the left flipper.
+  walls.push(seg(40, 545, 90, 590, 0.3));
+  walls.push(seg(408, 572, 390, 590, 0.3)); // and the thin slot on the right, which dropped a ball past the flipper too
+
   // Outlane / inlane dividers. The dividers stop above the funnels and
   // meet the inlane guides: a divider that runs down to the funnel makes
   // a V that wedges the ball instead of draining it.
@@ -63,27 +68,28 @@ export function buildTable() {
   // Inlane guides: shallow diagonals that carry a ball from its inlane
   // onto its flipper's pivot. They slope gently, so the gap to the
   // funnel below WIDENS toward the flipper and the ball cannot wedge.
-  walls.push(seg(90, 700, 176, 716, 0.4)); // left inlane guide
-  walls.push(seg(390, 700, 304, 716, 0.4)); // right inlane guide
+  // Games Hub: they end level with the top of the flipper, not at its pivot: the step there was a notch a ball sat in for good.
+  walls.push(seg(90, 692, 174, 709, 0.4)); // left inlane guide
+  walls.push(seg(390, 692, 306, 709, 0.4)); // right inlane guide
 
   // Slingshot triangles: three faces each; the faces kick on contact.
-  // Each bottom tip nearly touches its inlane guide, so no ball slips
-  // between the slingshot and the guide.
+  // Games Hub: each bottom tip sits well above its inlane guide, so a ball (18 wide) rolls under it to the flipper. In the
+  // original the tips nearly touched the guides, which closed the inlanes into pockets that trapped the ball for good.
   const slingshots = [
     {
       id: 'sling-left',
       points: [
-        [120, 640],
-        [168, 662],
-        [145, 706],
+        [120, 612],
+        [168, 638],
+        [145, 674],
       ],
     },
     {
       id: 'sling-right',
       points: [
-        [360, 640],
-        [312, 662],
-        [335, 706],
+        [360, 612],
+        [312, 638],
+        [335, 674],
       ],
     },
   ];
@@ -165,6 +171,9 @@ export function buildTable() {
     ramps,
     flippers,
     plunger: { x: 424, restY: 703 },
+    // Games Hub: a one-way gate at the top of the launch lane, shut once the ball is on the table. Without it, balls off the
+    // ramp fell back down the lane and were lost with no flipper near them.
+    gate: seg(408, 138, 408, 250, 0.4),
     drainY: 780,
     saveLaneX: 408, // a ball right of this line at the bottom is saved to the plunger
   };
