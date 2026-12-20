@@ -364,5 +364,6 @@ function rewardLine(activity: Activity): string {
     case 'nap': return `Right! The cats are sleepy for ${NAP_SECONDS} seconds.`;
     case 'bonus': return `Right! +${BONUS_POINTS} points.`;
     case 'wear': return 'Right! The new colour is yours.';
+    case 'cheese': return 'Right! Every cat turns into cheese!';
   }
 }
