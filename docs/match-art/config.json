@@ -1,0 +1,29 @@
+{
+ "_from": "docs/cranky-art/config.json. Musical Match Saga (docs/MATCH-ART-PLAN.md): the home card; one try.",
+ "game": "match",
+ "filename_prefix": "match/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, cheerful cartoon music stage, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/match-art",
+ "picks": "docs/match-art/picks.json",
+ "art_dir": "src/games/match/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-match",
+   "prompt": "A cheerful cartoon concert stage with purple velvet curtains and warm spotlights, two neat rows of three big round glossy tiles floating in the air, one cute cartoon object on each tile: the top row is three matching red violins bursting into sparkles, the bottom row is a golden trumpet, a blue drum and a pink music note, little music notes floating around, confetti, wide landscape picture for a game title card, no people, no text, no letters, no numbers, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "match"
+  }
+ ]
+}

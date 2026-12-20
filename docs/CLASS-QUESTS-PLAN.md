@@ -384,6 +384,14 @@ In the game's own migration, 20261221053040_snowdrift.sql (tested in supabase/te
 |---|---|---|---|---|
 | Snowdrift Valley | **Snow Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `snowdrift_visits` closed with a finish time |
 | Snowdrift Valley | **Snow Week** | total | Finish **5 maths sets** this week | same |
+## Musical Match Saga (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221062245_match.sql (tested in supabase/tests/database/match.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Musical Match Saga | **Music Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `match_visits` closed with a finish time |
+| Musical Match Saga | **Music Week** | total | Finish **5 maths sets** this week | same |
 
 ## Quimbleshaw (20 Dec 2026 NZ)
 

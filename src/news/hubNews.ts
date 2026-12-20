@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'snowdrift',
   },
   {
+    id: 'match-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🎵',
+    title: 'New game: Musical Match Saga',
+    text: 'Swap instruments into rows of three. Maths wins extra moves, more time and power notes!',
+    game: 'match',
+  },
+  {
     id: 'catduck-tables-2026-12-21',
     date: '2026-12-21',
     emoji: '🎱',
