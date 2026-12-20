@@ -126,8 +126,9 @@ describe('dashboard', () => {
     renderAt('/');
     expect(screen.getByRole('heading', { level: 1, name: 'Speedy Otter 27' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^Play$/ })).not.toBeInTheDocument();
-    // The cards arrive together once the home page has answered (dashboard plan D5).
-    expect(await screen.findByRole('article', { name: 'Chess' }, LAZY_PAGE)).toBeInTheDocument();
+    // The cards arrive together once the home page has answered (dashboard plan D5); the side menu shows one type at a time.
+    await userEvent.click(await screen.findByRole('button', { name: /Board & card games/ }, LAZY_PAGE));
+    expect(screen.getByRole('article', { name: 'Chess' })).toBeInTheDocument();
     expect(screen.getByRole('article', { name: 'Checkers' })).toBeInTheDocument();
   });
 });
@@ -138,7 +139,8 @@ const LAZY_PAGE = { timeout: 10_000 };
 describe('pages', () => {
   it('shows Power Clash on the dashboard and opens it at its address', async () => {
     const { unmount } = renderAt('/');
-    expect(await screen.findByRole('article', { name: /Power Clash/ }, LAZY_PAGE)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: /Board & card games/ }, LAZY_PAGE));
+    expect(screen.getByRole('article', { name: /Power Clash/ })).toBeInTheDocument();
     unmount();
     renderAt('/power-clash?bot=medium');
     expect(await screen.findByRole('heading', { level: 1, name: /Power Clash/ }, LAZY_PAGE)).toBeInTheDocument();

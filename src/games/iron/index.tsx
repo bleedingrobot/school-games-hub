@@ -45,6 +45,7 @@ export const ironThunder: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  kind: 'race',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useIronClassSwitch, save: saveIronEnabled, about: IRON_ABOUT },

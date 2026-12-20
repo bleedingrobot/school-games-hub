@@ -40,6 +40,7 @@ export const citty: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'complex-maths',
+  kind: 'action',
   inDevelopment: true,
   teacherSwitch: true,
   teacher: {

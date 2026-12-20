@@ -49,6 +49,8 @@ const asked = () => sent.filter((s) => s !== 'from app_settings' && s !== 'rpc m
 describe('the home page in one request', () => {
 
   it('shows a busy pupil the same cards and numbers', async () => {
+    // The side menu's All games (James, 20 Dec 2026), so every card is on the page.
+    localStorage.setItem('home-layout:me', JSON.stringify({ collapsed: ['menu:all'], pinned: [] }));
     await show(busyPupil());
     // Profile card P6: no level any more; the trophy count and favourite three instead.
     expect(screen.getByText(/2 trophies/)).toBeInTheDocument();
@@ -81,7 +83,7 @@ describe('the home page in one request', () => {
     expect(screen.getByText(/You can’t change it until it ends/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Show my path' })).not.toBeInTheDocument();
     // Christmas Spirit (December 2026 only) asks for its own small card once; everything else is the one home page answer.
-    expect(asked().filter((r) => r !== 'rpc my_xmas' && r !== 'rpc my_holiday')).toEqual(['rpc my_home_page']);
+    expect(asked().filter((r) => r !== 'rpc my_xmas' && r !== 'rpc my_holiday' && r !== 'rpc save_my_home_layout')).toEqual(['rpc my_home_page']);
     // One settings request still serves every switch on the page.
     expect(sent.filter((s) => s === 'from app_settings')).toHaveLength(1);
     // D5: until the answers are in, grey cards hold the space; then every card arrives at once, the same as last time.
@@ -97,7 +99,7 @@ describe('the home page in one request', () => {
     expect(games()).toEqual(before);
     // The compact page (James, 17 Dec 2026): the same games as small tiles that play in one tap, and no extras below.
     cleanup();
-    localStorage.setItem('home-layout:me', JSON.stringify({ collapsed: ['view:compact'], pinned: [] }));
+    localStorage.setItem('home-layout:me', JSON.stringify({ collapsed: ['view:compact', 'menu:all'], pinned: [] }));
     // Every quest sits in one Quests panel that folds like the game sections (James, 17 Dec 2026).
     const quester = busyPupil();
     quester.jobs.my_class_quests = [{ quest: { id: 'q1', kind: 'clans', startsOn: '2026-10-12', endsOn: '2026-10-18', daysNeeded: 5, rule: 'turns' }, today: '2026-10-15', days: ['2026-10-13'], won: false, classWon: 0, questsDone: 0 }];
