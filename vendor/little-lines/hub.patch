@@ -55,6 +55,27 @@ index d6a7d89..28c6434 100644
      <script type="module" src="/src/main.tsx"></script>
    </body>
  </html>
+diff --git a/src/App.tsx b/src/App.tsx
+index ef0fc92..fabc640 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -41,6 +41,7 @@ export default function App() {
+     () =>
+       objectiveFor({
+         network,
++        settlements,
+         structures,
+         reports,
+         balance,
+@@ -49,7 +50,7 @@ export default function App() {
+         trains,
+         capacity: trainCapacity(structures),
+       }),
+-    [network, structures, reports, balance, running, served, trains],
++    [network, settlements, structures, reports, balance, running, served, trains],
+   )
+ 
+   useShortcuts()
 diff --git a/src/audio/engine.ts b/src/audio/engine.ts
 index 1982eac..40ac73d 100644
 --- a/src/audio/engine.ts
@@ -585,7 +606,7 @@ index ef79f07..4af57d1 100644
 +  }
 +}
 diff --git a/src/ui/RegionHUD.tsx b/src/ui/RegionHUD.tsx
-index afe6552..9b58ce8 100644
+index afe6552..6274f87 100644
 --- a/src/ui/RegionHUD.tsx
 +++ b/src/ui/RegionHUD.tsx
 @@ -15,6 +15,7 @@ import {
@@ -661,17 +682,20 @@ index afe6552..9b58ce8 100644
                {def.range > 0 && <em style={{ color: 'var(--text-faint)' }}>{def.range} m reach</em>}
              </h3>
              <p>{def.blurb}</p>
-@@ -315,7 +337,8 @@ const STATE_COLOUR: Record<TownReport['state'], string> = {
+@@ -315,7 +337,11 @@ const STATE_COLOUR: Record<TownReport['state'], string> = {
  }
  
  export function RegionPanel({ reports }: { reports: TownReport[] }) {
 -  const [open, setOpen] = useState(true)
 +  // Games Hub: on phones the panel starts folded away, so the map shows.
-+  const [open, setOpen] = useState(() => typeof window === 'undefined' || window.innerWidth > 860)
++  // Games Hub: also folded until the first line is down, so it doesn't cover the villages.
++  const [open, setOpen] = useState(
++    () => typeof window === 'undefined' || (window.innerWidth > 860 && useRegion.getState().network.edges.length > 0),
++  )
    const trains = useRegion((s) => s.trains)
    const capacity = useRegion(selectCapacity)
    const setTrains = useRegion((s) => s.setTrains)
-@@ -515,12 +538,15 @@ export function RegionObjective({ objective }: { objective: Objective }) {
+@@ -515,12 +541,15 @@ export function RegionObjective({ objective }: { objective: Objective }) {
  export function RegionFanfare() {
    const fanfare = useRegion((s) => s.fanfare)
    const clear = useRegion((s) => s.clearFanfare)
@@ -689,7 +713,7 @@ index afe6552..9b58ce8 100644
  
    if (!fanfare) return null
    const opened = fanfare.unlocks ? buildingById(fanfare.unlocks) : null
-@@ -532,7 +558,7 @@ export function RegionFanfare() {
+@@ -532,7 +561,7 @@ export function RegionFanfare() {
        <p>{fanfare.blurb}</p>
        <div className="fanfare__rewards">
          <span>
@@ -698,7 +722,7 @@ index afe6552..9b58ce8 100644
          </span>
          {opened && (
            <span>
-@@ -540,8 +566,14 @@ export function RegionFanfare() {
+@@ -540,8 +569,14 @@ export function RegionFanfare() {
            </span>
          )}
        </div>
@@ -794,7 +818,7 @@ index 91d5c47..6710d2e 100644
                </span>
              </h3>
 diff --git a/src/world/RegionScene.tsx b/src/world/RegionScene.tsx
-index 8b71f8b..4460b52 100644
+index 8b71f8b..d3d5060 100644
 --- a/src/world/RegionScene.tsx
 +++ b/src/world/RegionScene.tsx
 @@ -1,3 +1,4 @@
@@ -802,7 +826,24 @@ index 8b71f8b..4460b52 100644
  import { useEffect, useMemo, useRef, useState } from 'react'
  import { MeshReflectorMaterial } from '@react-three/drei'
  import { useFrame, useThree } from '@react-three/fiber'
-@@ -174,6 +175,9 @@ interface CameraProps {
+@@ -26,6 +27,7 @@ import { buildSurface } from './terrainSurface'
+ import { planCountry } from './townLayout'
+ import type { Settlement, TownReport } from './towns'
+ import { TownLabels } from './TownLabels'
++import { firstPair } from './objective'
+ import { Buildings, Roads, Woods } from './TownView'
+ import { Steam, Trains, useTrains } from './TrainView'
+ import type { Pose, SpeedName } from './trainRun'
+@@ -164,6 +166,8 @@ const PAN_KEYS: Record<string, [number, number]> = {
+ }
+ 
+ interface CameraProps {
++  /** Games Hub: which way the view faces at the start. */
++  startYaw: number
+   field: Heightfield
+   /** Left-drag travels only when the look tool is out. */
+   freeDrag: boolean
+@@ -174,28 +178,62 @@ interface CameraProps {
    distance: React.RefObject<number>
  }
  
@@ -812,7 +853,16 @@ index 8b71f8b..4460b52 100644
  /**
   * Three ways to watch the country: travel over it freely, follow a train from
   * behind, or ride in the cab. The free camera flattens its pitch as it comes
-@@ -188,14 +192,45 @@ function RegionCamera({ field, freeDrag, view, ridePose, focus, distance }: Came
+  * down, so street level looks along the ground rather than down at it.
+  */
+-function RegionCamera({ field, freeDrag, view, ridePose, focus, distance }: CameraProps) {
++function RegionCamera({ field, freeDrag, view, ridePose, focus, distance, startYaw }: CameraProps) {
+   const camera = useThree((s) => s.camera)
+   const gl = useThree((s) => s.gl)
+-  const yaw = useRef(0.6)
++  const yaw = useRef(startYaw)
+   const held = useRef(new Set<string>())
+   const dragging = useRef<{ x: number; y: number; button: number } | null>(null)
  
    useEffect(() => {
      const el = gl.domElement
@@ -859,7 +909,20 @@ index 8b71f8b..4460b52 100644
        const drag = dragging.current
        if (!drag) return
        const dx = e.clientX - drag.x
-@@ -220,12 +255,14 @@ function RegionCamera({ field, freeDrag, view, ridePose, focus, distance }: Came
+@@ -209,8 +247,10 @@ function RegionCamera({ field, freeDrag, view, ridePose, focus, distance }: Came
+       const speed = distance.current * 0.0016
+       const sin = Math.sin(yaw.current)
+       const cos = Math.cos(yaw.current)
+-      focus.current.x -= (dx * cos - dy * sin) * speed
+-      focus.current.z -= (dx * sin + dy * cos) * speed
++      // Games Hub: the original mirrored the view's right-hand side, so drags went the wrong way when turned.
++      // Forward is (sin, cos) and screen right is (-cos, sin): the ground follows the pointer.
++      focus.current.x += (dx * cos + dy * sin) * speed
++      focus.current.z += (-dx * sin + dy * cos) * speed
+     }
+     const wheel = (e: WheelEvent) => {
+       e.preventDefault()
+@@ -220,12 +260,14 @@ function RegionCamera({ field, freeDrag, view, ridePose, focus, distance }: Came
  
      el.addEventListener('pointerdown', down)
      window.addEventListener('pointerup', up)
@@ -874,7 +937,19 @@ index 8b71f8b..4460b52 100644
        window.removeEventListener('pointermove', move)
        el.removeEventListener('wheel', wheel)
        el.removeEventListener('contextmenu', context)
-@@ -362,7 +399,7 @@ function Sun({
+@@ -276,8 +318,9 @@ function RegionCamera({ field, freeDrag, view, ridePose, focus, distance }: Came
+       const cos = Math.cos(yaw.current)
+       for (const key of held.current) {
+         const [kx, kz] = PAN_KEYS[key]
+-        focus.current.x += (kx * cos - kz * sin) * speed
+-        focus.current.z += (kx * sin + kz * cos) * speed
++        // Games Hub: up goes forward into the screen and right goes right, whichever way the view is turned.
++        focus.current.x += (-kx * cos - kz * sin) * speed
++        focus.current.z += (kx * sin - kz * cos) * speed
+       }
+     }
+ 
+@@ -362,7 +405,7 @@ function Sun({
          intensity={mood.sun.intensity}
          color={mood.sun.colour}
          castShadow
@@ -883,7 +958,37 @@ index 8b71f8b..4460b52 100644
          shadow-bias={-0.0008}
          shadow-normalBias={0.9}
          shadow-camera-near={200}
-@@ -438,6 +475,7 @@ export function RegionScene(props: RegionSceneProps) {
+@@ -408,8 +451,27 @@ export function RegionScene(props: RegionSceneProps) {
+   const anchor = useRef<{ x: number; z: number } | null>(null)
+   const ridePose = useRef<Pose | null>(null)
+   // shared by the camera and the sun, so shadows follow what you are looking at
+-  const focus = useRef(new Vector3(0, 0, 0))
+-  const distance = useRef(2000)
++  // Games Hub: a new country starts close in on the two nearest villages, side by side across the screen,
++  // so the first line is easy to see and drag (James: "very hard to start").
++  const start = useMemo(() => {
++    const pair = network.edges.length === 0 ? firstPair(settlements) : null
++    if (!pair) return { x: 0, z: 0, d: 2000, yaw: 0.6 }
++    const [a, b] = pair
++    const gap = Math.hypot(a.x - b.x, a.z - b.z)
++    const yaw = Math.atan2(b.x - a.x, b.z - a.z) - Math.PI / 2
++    // On phones the "Next" card sits over the left of the map, so slide the villages to the right of it.
++    const slide = typeof window !== 'undefined' && window.innerWidth <= 900 ? gap * 0.4 : 0
++    return {
++      x: (a.x + b.x) / 2 + Math.cos(yaw) * slide,
++      z: (a.z + b.z) / 2 - Math.sin(yaw) * slide,
++      d: Math.max(320, Math.min(2000, gap * (slide ? 1.9 : 1.5))),
++      yaw,
++    }
++    // only on the first draw
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [])
++  const focus = useRef(new Vector3(start.x, 0, start.z))
++  const distance = useRef(start.d)
+ 
+   const trainStates = useTrains(network, roster, speed)
+ 
+@@ -438,6 +500,7 @@ export function RegionScene(props: RegionSceneProps) {
  
    /* ---- pointer work */
    const beginDrag = (point: { x: number; z: number }) => {
@@ -891,7 +996,7 @@ index 8b71f8b..4460b52 100644
      if (tool !== 'rail') return
      anchor.current = point
      setPreview(null)
-@@ -455,6 +493,11 @@ export function RegionScene(props: RegionSceneProps) {
+@@ -455,6 +518,11 @@ export function RegionScene(props: RegionSceneProps) {
    }
  
    const endDrag = (point: { x: number; z: number }) => {
@@ -903,6 +1008,14 @@ index 8b71f8b..4460b52 100644
      if (tool === 'build') {
        onPlace(point.x, point.z, heightAt(field, point.x, point.z))
        return
+@@ -527,6 +595,7 @@ export function RegionScene(props: RegionSceneProps) {
+         ridePose={ridePose}
+         focus={focus}
+         distance={distance}
++        startYaw={start.yaw}
+       />
+       <Inspector />
+     </>
 diff --git a/src/world/RegionStage.tsx b/src/world/RegionStage.tsx
 index 9d1bc1f..e2ec306 100644
 --- a/src/world/RegionStage.tsx
@@ -925,10 +1038,57 @@ index 9d1bc1f..e2ec306 100644
          gl={{ antialias: true, powerPreference: 'high-performance' }}
          onCreated={({ gl }) => {
 diff --git a/src/world/objective.ts b/src/world/objective.ts
-index 5c76515..9d70ca5 100644
+index 5c76515..1c2f586 100644
 --- a/src/world/objective.ts
 +++ b/src/world/objective.ts
-@@ -45,7 +45,7 @@ export function objectiveFor(state: ObjectiveInput): Objective {
+@@ -11,7 +11,25 @@
+ import { buildingById, type Structure } from './buildings'
+ import type { RailNetwork } from './rail'
+ import { nextMilestone } from './milestones'
+-import type { TownReport } from './towns'
++import type { Settlement, TownReport } from './towns'
++
++/** Games Hub: the two villages closest together, the easiest first line (the camera starts on them). */
++export function firstPair(settlements: Settlement[]): [Settlement, Settlement] | null {
++  let best: [Settlement, Settlement] | null = null
++  let bestD = Infinity
++  for (let i = 0; i < settlements.length; i++) {
++    for (let j = i + 1; j < settlements.length; j++) {
++      const a = settlements[i]
++      const b = settlements[j]
++      const d = Math.hypot(a.x - b.x, a.z - b.z)
++      if (d < bestD) {
++        bestD = d
++        best = [a, b]
++      }
++    }
++  }
++  return best
++}
+ 
+ export interface Objective {
+   /** Short imperative, shown large. */
+@@ -28,6 +46,8 @@ export interface Objective {
+ 
+ export interface ObjectiveInput {
+   network: RailNetwork
++  /** Games Hub: lets the first step name the two villages to join. */
++  settlements?: Settlement[]
+   structures: Structure[]
+   reports: TownReport[]
+   balance: number
+@@ -42,10 +62,18 @@ export function objectiveFor(state: ObjectiveInput): Objective {
+   const stations = structures.filter((s) => buildingById(s.kind).onRail && s.kind !== 'watertower')
+ 
+   if (network.edges.length === 0) {
++    const pair = state.settlements ? firstPair(state.settlements) : null
++    if (pair) {
++      return {
++        title: `Join ${pair[0].name} to ${pair[1].name}`,
++        detail: `The rail tool is ready. Press on ${pair[0].name}, keep your finger down, and drag to ${pair[1].name}. Let go to lay the rails.`,
++        tool: 'rail',
++      }
++    }
      return {
        title: 'Lay your first line',
        detail:
@@ -937,7 +1097,7 @@ index 5c76515..9d70ca5 100644
        tool: 'rail',
      }
    }
-@@ -53,7 +53,7 @@ export function objectiveFor(state: ObjectiveInput): Objective {
+@@ -53,7 +81,7 @@ export function objectiveFor(state: ObjectiveInput): Objective {
    if (stations.length === 0) {
      return {
        title: 'Build a station',
@@ -946,7 +1106,7 @@ index 5c76515..9d70ca5 100644
        tool: 'build',
        building: 'station',
      }
-@@ -66,7 +66,7 @@ export function objectiveFor(state: ObjectiveInput): Objective {
+@@ -66,7 +94,7 @@ export function objectiveFor(state: ObjectiveInput): Objective {
      return {
        title: 'Reach somewhere else',
        detail:
@@ -955,7 +1115,7 @@ index 5c76515..9d70ca5 100644
        tool: 'rail',
      }
    }
-@@ -74,7 +74,7 @@ export function objectiveFor(state: ObjectiveInput): Objective {
+@@ -74,7 +102,7 @@ export function objectiveFor(state: ObjectiveInput): Objective {
    if (!running) {
      return {
        title: 'Start the trains',
@@ -964,7 +1124,7 @@ index 5c76515..9d70ca5 100644
      }
    }
  
-@@ -82,7 +82,7 @@ export function objectiveFor(state: ObjectiveInput): Objective {
+@@ -82,7 +110,7 @@ export function objectiveFor(state: ObjectiveInput): Objective {
    if (declining.length > 0) {
      return {
        title: `${declining[0].settlement.name} is emptying`,
@@ -973,7 +1133,7 @@ index 5c76515..9d70ca5 100644
        tool: 'build',
        building: 'station',
      }
-@@ -90,9 +90,9 @@ export function objectiveFor(state: ObjectiveInput): Objective {
+@@ -90,9 +118,9 @@ export function objectiveFor(state: ObjectiveInput): Objective {
  
    if (balance < 0) {
      return {
@@ -985,7 +1145,7 @@ index 5c76515..9d70ca5 100644
        idle: true,
      }
    }
-@@ -100,9 +100,9 @@ export function objectiveFor(state: ObjectiveInput): Objective {
+@@ -100,9 +128,9 @@ export function objectiveFor(state: ObjectiveInput): Objective {
    // Not enough trains to work the stations that exist.
    if (state.trains >= state.capacity && stations.length > state.capacity * 2) {
      return {
@@ -997,7 +1157,7 @@ index 5c76515..9d70ca5 100644
        tool: 'build',
        building: 'shed',
      }
-@@ -113,7 +113,7 @@ export function objectiveFor(state: ObjectiveInput): Objective {
+@@ -113,7 +141,7 @@ export function objectiveFor(state: ObjectiveInput): Objective {
      return {
        title: `${full[0].settlement.name} has stopped growing`,
        detail:
