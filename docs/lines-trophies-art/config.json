@@ -15,7 +15,7 @@
   "pictures": [
     {
       "name": "lines-trophy-bronze",
-      "prompt": "Close-up of a trophy: a cute little cartoon steam locomotive with a round chimney and a puff of smoke, standing on a short curved piece of railway track, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "prompt": "Close-up of a trophy: a cute little cartoon steam locomotive with a round chimney and a puff of smoke, standing on a short curved piece of railway track, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture. The dark night background runs right to every edge of the picture.",
       "size": [
         1024,
         1024
@@ -43,7 +43,7 @@
     },
     {
       "name": "lines-trophy-gold",
-      "prompt": "Close-up of a trophy: a cute little cartoon steam locomotive with a round chimney and a puff of smoke, standing on a short curved piece of railway track, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "prompt": "Close-up of a golden model train on a stand: a big cute little cartoon steam locomotive with a round chimney and a puff of smoke, standing on a short curved piece of railway track, on top of a round stepped stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The locomotive is the only thing on the stand, with only smoke and light rays above it. Nothing else in the picture.",
       "size": [
         1024,
         1024
