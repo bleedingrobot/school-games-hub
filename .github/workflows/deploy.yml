@@ -283,18 +283,23 @@ jobs:
           done
           grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/wrangler.txt" | head -1
       # Google sign-in only returns to addresses on Supabase's allow list. Adds the copy's address once; never removes any.
-      - name: Let sign-in return to the Cloudflare copy
+      - name: Let sign-in return to the Cloudflare addresses
         env:
-          SITE: https://school-games-hub.giantjamez-f98.workers.dev/**
+          SITES: https://school-games-hub.giantjamez-f98.workers.dev/** https://gameshub.nz/** https://www.gameshub.nz/**
         run: |
           if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::notice::No SUPABASE_ACCESS_TOKEN, sign-in list not checked."; exit 0; fi
           api=https://api.supabase.com/v1/projects/zqzhetlzvtptnkmeiumi/config/auth
           list=$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" | jq -r '.uri_allow_list // ""')
-          if printf '%s' ",$list," | grep -qF ",$SITE,"; then echo "Sign-in already allows the Cloudflare copy."; exit 0; fi
-          new=$(jq -rn --arg l "$list" --arg s "$SITE" '[$l | split(",")[] | select(length > 0)] + [$s] | join(",")')
+          set -f  # the addresses end in /**, which must not be read as file names
+          new="$list"
+          for site in $SITES; do
+            printf '%s' ",$new," | grep -qF ",$site," && continue
+            new=$(jq -rn --arg l "$new" --arg s "$site" '[$l | split(",")[] | select(length > 0)] + [$s] | join(",")')
+            echo "Adding $site to the sign-in list."
+          done
+          if [ "$new" = "$list" ]; then echo "Sign-in already allows every Cloudflare address."; exit 0; fi
           jq -n --arg u "$new" '{uri_allow_list: $u}' \
             | curl -sf -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' -d @- "$api" > /dev/null
-          echo "Added $SITE to the sign-in list."
 
   deploy:
     needs: [functions]
