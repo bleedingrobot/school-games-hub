@@ -1,6 +1,7 @@
 // Games Hub: the maths moments added to Atelier Air Hockey (docs/HOCKEY-PLAN.md). Each needs one right answer to a
 // question from the pupil's own maths ladder, asked by the hub (hub.js `hubAsk`):
-//   saved   the computer scores its winning goal: a right answer and it doesn't count (once a match, vs the computer)
+//   saved   the computer scores a goal: a right answer and it doesn't count (vs the computer)
+//   goal    two players on one screen: every goal counts only after a right answer
 //   head    a menu button: the next match against the computer starts 1-0 up
 //   room    a locked table: a right answer opens it for good (the original's ways to open it still work too)
 //   mallet  a new mallet colour (unlocked by wins against the computer), the first time it is picked
@@ -21,7 +22,6 @@ var HubGlue = (function () {
   ];
   var state = { rooms: [], tried: ['own'], mallet: 'own' };
   var headReady = false;
-  var chanceUsed = false;
   var asking = false;
 
   function load() {
@@ -129,9 +129,8 @@ var HubGlue = (function () {
     /** The left mallet's colours, or null for the table's own. */
     malletColours: function () { return malletOf(state.mallet).c; },
 
-    /** startGame: a head start counts only against the computer, and every match gets one fresh second chance. */
+    /** startGame: a head start counts only against the computer. */
     onStart: function (mode) {
-      chanceUsed = false;
       if (mode === 'ai' && headReady) {
         headReady = false;
         G.score[0] = 1;
@@ -140,27 +139,27 @@ var HubGlue = (function () {
       }
     },
 
-    /** The rival's winning goal against a pupil: offer the maths. True: the hub is asking, so the game waits. */
-    secondChance: function () {
-      if (G.mode !== 'ai' || chanceUsed || asking || G.score[1] < Settings.firstTo || G.score[0] >= Settings.firstTo) return false;
-      chanceUsed = true;
+    /** After each goal's ceremony (James, 20 Dec 2026): against the computer, a computer goal can be blocked with a right
+     *  answer; with two players, every goal is confirmed with a right answer. True: the hub is asking, so the game waits. */
+    checkGoal: function () {
+      if (!G.hubGoalPending) return false;
+      G.hubGoalPending = false;
+      var side = G.goalSide;
+      var vsComputer = G.mode === 'ai' && side === 1;
+      var twoPlayers = G.mode === '2p';
+      if (!vsComputer && !twoPlayers) return false;
       G.state = 'hubask';
       $('topbar').classList.add('hidden');
-      ask('saved').then(function (ok) {
+      ask(vsComputer ? 'saved' : 'goal', twoPlayers ? (side === 0 ? 'Player One' : 'Player Two') : null).then(function (ok) {
         if (G.state !== 'hubask') return;
-        if (ok) {
-          G.score[1] -= 1;
-          boardKick(1);
-          resetPositions();
-          rollServe(G.goalSide === 0 ? 1 : -1);
-          startCount();
-          $('topbar').classList.remove('hidden');
-          toast('Second chance! That goal doesn’t count.');
-        } else {
-          G.winSide = 1;
-          G.state = 'win';
-          showWin();
+        var undo = vsComputer ? ok : !ok;
+        if (undo && G.score[side] > 0) {
+          G.score[side] -= 1;
+          boardKick(side);
         }
+        toast(vsComputer ? (ok ? 'Blocked! That goal doesn’t count.' : 'The goal counts.') : (ok ? 'Goal confirmed!' : 'No goal this time.'));
+        G.state = 'goal';
+        advanceAfterGoal();
       });
       return true;
     },

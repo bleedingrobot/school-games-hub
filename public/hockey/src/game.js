@@ -4049,6 +4049,7 @@ function onGoal(scorer) {
     return;
   }
   G.score[scorer]++; // the single place a goal changes the score
+  G.hubGoalPending = true; // Games Hub: a maths check after the ceremony (hub-glue.js checkGoal)
   // match-point lift: the music gains its pulse layer when someone is one away
   MusicSys.setIntensity(G.score[0] >= Settings.firstTo - 1 || G.score[1] >= Settings.firstTo - 1 ? 1 : 0);
   if (G.mode !== 'online' && G.stats) {
@@ -4211,7 +4212,7 @@ function advanceAfterGoal() {
   const keepOffer = !winningGoal && Replay.hasPending();
   clearCeremony();
   Replay.hideOffer();
-  if (winningGoal && typeof HubGlue !== 'undefined' && HubGlue.secondChance()) return; // Games Hub: maths can stop the rival's winning goal
+  if (typeof HubGlue !== 'undefined' && HubGlue.checkGoal()) return; // Games Hub: maths can block a computer goal, or confirms a two-player goal
   if (winningGoal) {
     G.winSide = G.score[0] > G.score[1] ? 0 : 1;
     G.state = 'win';
