@@ -41,4 +41,10 @@ nothing. The biggest single file is 4 MB.
 
 ## Status
 
-- 20 Dec 2026: stages 1-2 built (this PR). Stage 3 next.
+- 20 Dec 2026: stages 1-2 live (PRs #1473, #1475). James checked Google sign-in and a QR badge on the workers.dev copy.
+- 20 Dec 2026: James bought **gameshub.nz** (Cloudflare Registrar). The Worker serves gameshub.nz and www.gameshub.nz;
+  both are in CORS and the sign-in list. Next: stage 5 switch with James's OK.
+- Switch PR: the build uploads the full site as artifact `site` (to Cloudflare) and a one-page redirect
+  (`cloudflare/site/github-redirect/index.html`, also as 404.html) as `github-pages`. GitHub Pages deploys only after
+  gameshub.nz has the new build. `keep-old-assets.mjs` reads gameshub.nz. Supabase `site_url` becomes gameshub.nz.
+  Undo: revert the switch PR (one publish puts the full site back on GitHub Pages).

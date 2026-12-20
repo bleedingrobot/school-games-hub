@@ -1,6 +1,6 @@
 # Merry's Big Escape (id `merry`)
 
-**Status (20 Dec 2026 NZ):** live (PR #1466) and switched on for pupils in the switch-on PR. Paintings wait for James's go tonight (stand-ins until then).
+**Status (20 Dec 2026 NZ):** live (PR #1466), switched on (PR #1477), painted the same evening (home card, trophy x3, 2 quest pictures).
 
 James, 20 Dec 2026 NZ: pick open source games for fun, engagement and variety; "stop trying to build the maths into the games, it's just going to use the ladder". Merry's Big Escape was the first of five re-picked games (docs/handover/open-source-games.md, list 3).
 

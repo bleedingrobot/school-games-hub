@@ -1,0 +1,29 @@
+{
+ "_from": "docs/squirm-art/config.json. CatDuck Pinball (docs/CATDUCK-ART-PLAN.md): the home card. The table and everything in play are drawn in code by the original; one try.",
+ "game": "catduck",
+ "filename_prefix": "catduck/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, cosy cartoon pond at golden hour, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/catduck-art",
+ "picks": "docs/catduck-art/picks.json",
+ "art_dir": "src/games/catduck/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-catduck",
+   "prompt": "A colourful cartoon pinball table shaped like a teal pond seen from slightly above, glowing green lily pad bumpers, a shiny silver ball flying up a curved wooden ramp, a cheerful orange cartoon cat on one side and a friendly yellow cartoon duck on the other side cheering, two orange flippers at the bottom, pink water lilies and little fish in the water, sparkles of light, wide landscape picture for a game title card, no text, no letters, no numbers, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "catduck"
+  }
+ ]
+}

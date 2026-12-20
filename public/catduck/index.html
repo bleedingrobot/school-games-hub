@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CatDuck Pinball</title>
+<!-- CatDuck Pinball by bindy (MIT licence, see LICENSE.txt): github.com/bindy/makefun-pinball-20261209.
+     Games Hub added touch flippers, the menu buttons, ball colours and the maths moments. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1520; font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #wrap { position: fixed; inset: 0; margin: auto; width: min(100vw, 60vh); height: min(100vh, calc(100vw / 0.6)); }
+  #game { display: block; width: 100%; height: 100%; touch-action: none; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .panel { position: absolute; left: 6%; right: 6%; top: 32%; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    color: #e2e8f0; text-align: center; }
+  .panel[hidden] { display: none; }
+  .panel h2 { margin: 0; font-size: clamp(20px, 4.5vh, 32px); color: #fde047; }
+  .panel p { margin: 0; font-size: clamp(14px, 2.4vh, 18px); }
+  .btn { font: inherit; font-weight: 800; font-size: clamp(16px, 2.8vh, 22px); min-height: 48px; padding: 8px 22px; border-radius: 999px;
+    border: 3px solid #0e7490; background: #ecfeff; color: #164e63; cursor: pointer; box-shadow: 0 3px 0 #0e7490; width: min(100%, 320px); }
+  .btn.main { background: #facc15; border-color: #a16207; color: #422006; box-shadow: 0 3px 0 #a16207; }
+  .btn.maths { background: #f0fdf4; border-color: #15803d; color: #14532d; box-shadow: 0 3px 0 #15803d; }
+  .btn:disabled { opacity: 0.6; }
+  .btn:focus-visible, .ball:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .chip { font-weight: 800; color: #14532d; background: #bbf7d0; border-radius: 999px; padding: 6px 14px; }
+  .balls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+  .ball { width: clamp(36px, 5.5vh, 46px); height: clamp(36px, 5.5vh, 46px); border-radius: 50%; border: 3px solid transparent; cursor: pointer;
+    font-size: 16px; padding: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+  .ball.on { border-color: #fde047; }
+  .ball.locked { filter: grayscale(0.85) brightness(0.6); }
+  .small { font-size: clamp(12px, 2vh, 15px) !important; color: #cbd5e1; }
+  .note { background: rgba(15, 23, 42, 0.85); color: #fde047; border-radius: 12px; padding: 8px 14px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" aria-label="CatDuck Pinball: press the left or right half of the table to flip, hold to launch"></canvas>
+  <div class="panel" id="menu" hidden>
+    <p id="best"></p>
+    <button type="button" class="btn main" id="play">Play</button>
+    <button type="button" class="btn maths" id="lucky" hidden>🍀 Lucky start (maths)</button>
+    <span class="chip" id="luckyOn" hidden>🍀 Lucky start ready: score x2!</span>
+    <button type="button" class="btn maths" id="bonus" hidden>Pond bonus</button>
+    <p class="small">Your ball</p>
+    <div class="balls" id="balls"></div>
+    <p class="small" id="ballNote"></p>
+    <p class="note" id="menuNote" role="status" hidden></p>
+  </div>
+  <div class="panel" id="rescue" hidden>
+    <h2>Last ball gone!</h2>
+    <p>Answer a maths question for a rescue ball.</p>
+    <button type="button" class="btn maths" id="rescueYes">🦆 Rescue ball (maths)</button>
+    <button type="button" class="btn" id="rescueNo">No thanks</button>
+  </div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
