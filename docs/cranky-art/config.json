@@ -1,0 +1,29 @@
+{
+ "_from": "docs/catduck-art/config.json. Cranky Coop (docs/CRANKY-ART-PLAN.md): the home card. The farmyard and everything in play are drawn in code by the original; one try.",
+ "game": "cranky",
+ "filename_prefix": "cranky/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, sunny cartoon farmyard, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/cranky-art",
+ "picks": "docs/cranky-art/picks.json",
+ "art_dir": "src/games/cranky/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-cranky",
+   "prompt": "A sunny cartoon farmyard, a round cranky red cartoon hen with a cross frown flying through the air from a wooden slingshot on the left, a yellow chick and a blue chick and a round black hen waiting in line beside it, on the right a wobbly fort of wooden planks, glass panes and grey stones with cheeky grey cartoon raccoons peeking out, a red barn, white picket fence, green hills and fluffy clouds, feathers flying, wide landscape picture for a game title card, no text, no letters, no numbers, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "cranky"
+  }
+ ]
+}

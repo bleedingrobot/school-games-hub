@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'cranky-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🐔',
+    title: 'New game: Cranky Coop',
+    text: 'Fling cranky hens at the raccoons’ barn forts. Maths wins spare hens and new hats!',
+    game: 'cranky',
+  },
+  {
     id: 'blocky-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🤖',

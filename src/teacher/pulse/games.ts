@@ -61,6 +61,7 @@ const UNITS: Record<string, string> = {
   squirm: 'maths sets',
   pulsegrid: 'maths sets',
   catduck: 'maths sets',
+  cranky: 'maths sets',
   whisker: 'maths sets',
   hockey: 'maths sets',
   golf: 'rounds',

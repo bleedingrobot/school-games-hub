@@ -66,6 +66,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   squirm: 'squirm_enabled',
   pulsegrid: 'pulsegrid_enabled',
   catduck: 'catduck_enabled',
+  cranky: 'cranky_enabled',
   whisker: 'whisker_enabled',
   hockey: 'hockey_enabled',
   golf: 'golf_enabled',

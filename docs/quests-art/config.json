@@ -1209,6 +1209,28 @@
       "file": "quest-catduck-total"
     },
     {
+      "name": "quest-cranky-daily",
+      "prompt": "A wide cartoon picture of a sunny farmyard at sunrise, three round cartoon hens in red, yellow and blue lined up proudly beside a wooden slingshot, a red barn and a white picket fence, a wobbly wooden fort with a cheeky grey raccoon peeking out in the distance, warm golden light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cranky-daily"
+    },
+    {
+      "name": "quest-cranky-total",
+      "prompt": "A wide cartoon picture of a cranky red cartoon hen flying through the air towards a tumbling fort of wooden planks, glass panes and grey stones, cheeky grey cartoon raccoons running away, feathers and splinters flying, a red barn and green hills behind, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cranky-total"
+    },
+    {
       "name": "quest-golf-daily",
       "prompt": "A wide cartoon picture of a sunny morning mini golf course, a white golf ball sitting on the tee mat ready to go, a winding green lane with wooden borders leading to a red flag, dew on the grass, a little alarm clock beside the tee, warm golden light, cosy and cheerful, no people, no letters, no signs, no words.",
       "size": [
