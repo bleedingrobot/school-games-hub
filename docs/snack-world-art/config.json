@@ -71,7 +71,7 @@
     },
     {
       "name": "suburb-wall",
-      "prompt": "Front view of a cosy painted cream weatherboard house wall with one neat white-framed window with blue glass in the middle, even soft light, flat.",
+      "prompt": "Front view of plain painted cream weatherboard house wall planks running sideways, no windows, no doors, even soft light, flat, low contrast.",
       "size": [
         1024,
         1024

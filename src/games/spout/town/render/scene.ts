@@ -5,6 +5,7 @@ import type { MapData } from '../core/mapgen/builder';
 import { PLOT, type World } from '../core/world';
 import { DashTrail } from './dashTrail';
 import { Ground } from './ground';
+import { setPaintQuality } from './paint';
 import { HoleView } from './holeView';
 import { holeUniforms } from './materials';
 import { reducedMotion } from './motion';
@@ -128,6 +129,8 @@ export class GameRenderer {
 
   /** Render resolution: high = up to 2x, low = 1x with smaller shadow maps, auto adapts (from AUTO_RATIO). */
   setQuality(q: Quality): void {
+    // Sunny Suburb's painted detail is off on low (module-wide, so set it even when q is unchanged).
+    setPaintQuality(q);
     if (q === this.quality) return;
     this.quality = q;
     this.autoRatio = autoRatioStart();

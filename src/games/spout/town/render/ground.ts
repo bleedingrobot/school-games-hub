@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { MapData, Paint } from '../core/mapgen/builder';
 import { applyHoleCut } from './materials';
+import { GROUND_NONE, groundKind, groundPainted, patchGroundPaint } from './paint';
 
 /**
  * Ground = one flat mesh of painted shapes (roads, lawns, water...) drawn in array order with
@@ -16,11 +17,20 @@ export class Ground {
   constructor(map: MapData) {
     const pos: number[] = [];
     const col: number[] = [];
+    // Painted ground detail (Sunny Suburb, when its paintings exist): a texture kind per vertex, from its colour.
+    const painted = groundPainted(map.id);
+    const kinds: number[] = [];
+    let kind = GROUND_NONE;
     const c = new THREE.Color();
+    const setColour = (v: string) => {
+      c.set(v);
+      if (painted) kind = groundKind(c);
+    };
     const tri = (ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => {
       // Counter-clockwise when seen from above (+Y).
       pos.push(ax, 0, az, cx, 0, cz, bx, 0, bz);
       for (let i = 0; i < 3; i++) col.push(c.r, c.g, c.b);
+      if (painted) kinds.push(kind, kind, kind);
     };
     const quad = (pts: [number, number][]) => {
       tri(pts[0][0], pts[0][1], pts[1][0], pts[1][1], pts[2][0], pts[2][1]);
@@ -36,7 +46,7 @@ export class Ground {
     };
     const segs = (r: number) => Math.max(12, Math.min(64, Math.round(r * 4)));
     const paint = (p: Paint) => {
-      c.set(p.c);
+      setColour(p.c);
       if (p.k === 'rect') rect(p.x, p.z, p.w, p.d, p.r ?? 0);
       else if (p.k === 'circle') {
         const n = segs(p.r);
@@ -63,20 +73,21 @@ export class Ground {
 
     // Outside apron (a frame round the map, 1 m under its edge, so the map's pixels are not shaded
     // one extra time), then the map's base colour, then every painted feature.
-    c.set(map.outside);
+    setColour(map.outside);
     const out = map.size * 3;
     const band = out - map.half + 1;
     for (const k of [-1, 1]) {
       rect(0, k * (out - band / 2), out * 2, band);
       rect(k * (out - band / 2), 0, band, out * 2);
     }
-    c.set(map.base);
+    setColour(map.base);
     rect(0, 0, map.size, map.size);
     for (const p of map.paint) paint(p);
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    if (painted) geo.setAttribute('gpaint', new THREE.Float32BufferAttribute(kinds, 1));
     const normals = new Float32Array(pos.length);
     for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
     geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
@@ -84,6 +95,7 @@ export class Ground {
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, depthWrite: false });
     applyHoleCut(mat);
+    if (painted) patchGroundPaint(mat);
     this.decal = new THREE.Mesh(geo, mat);
     this.decal.receiveShadow = true;
     this.decal.renderOrder = -2;
