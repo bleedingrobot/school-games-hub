@@ -60,3 +60,10 @@ days), Cheese Week (5 sets). Migration `20261220190653_whisker.sql` (copied from
 `supabase/functions/whisker/`.
 
 Preview: `PREVIEW=whisker npx vite --config vite.game-preview.config.ts`; the game alone: `public/whisker/index.html`.
+
+**3D board (James, 20 Dec 2026: "something cool like Cinderwatch ... and effects"):** `public/whisker/src/render3d.js`
+draws the same game as a lit evening diorama in chunky pixels with three.js r170 (copied from Cinderwatch's vendor
+folder, MIT, `public/whisker/vendor/`). The original floor/furniture pixel art is the ground and raised blocks; the
+mouse and cats are toy figures; effects for every event (dust, sparkles, glowing rings, floating points, Zzz, camera
+shake), a lantern on the mouse, glowing cheese, drifting motes and a vignette. Same interface as `render.js`; with no
+WebGL, or `?flat=1`, the original 2D board is used.
