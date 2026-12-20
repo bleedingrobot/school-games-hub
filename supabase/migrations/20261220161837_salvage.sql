@@ -325,8 +325,8 @@ $$;
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('salvage-daily', 'salvage_enabled', 364, 'days', 'salvage_finishes', 1),
-  ('salvage-total', 'salvage_enabled', 365, 'total', 'salvage_finishes', 5);
+  ('salvage-daily', 'salvage_enabled', 366, 'days', 'salvage_finishes', 1),
+  ('salvage-total', 'salvage_enabled', 367, 'total', 'salvage_finishes', 5);
 
 create function public.salvage_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$

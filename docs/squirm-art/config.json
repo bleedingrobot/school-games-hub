@@ -1,0 +1,29 @@
+{
+ "_from": "docs/boat-art/config.json. Squirm (docs/SQUIRM-ART-PLAN.md): the home card. The garden, worm, hats and everything in play are drawn in code by the original; one try.",
+ "game": "squirm",
+ "filename_prefix": "squirm/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook landscape painting for a children's game card, cosy pastel cartoon garden, soft rounded shapes, gentle painterly shading, warm sunny light, calm pale sky at the top, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, slimy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/squirm-art",
+ "picks": "docs/squirm-art/picks.json",
+ "art_dir": "src/games/squirm/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-squirm",
+   "prompt": "A cute smiling pink cartoon worm with rosy cheeks and a tiny flower crown peeking up out of a round burrow hole in the middle of a little square garden patch made of soft green grass tiles, a small pink flag on a pole nearby, a red apple snack and a mushroom on the tiles, the patch sits in a cosy garden of round bushy trees, pastel flowers, a little wooden fence and butterflies, seen from slightly above, wide landscape picture for a game title card, no text, no letters, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "squirm"
+  }
+ ]
+}
