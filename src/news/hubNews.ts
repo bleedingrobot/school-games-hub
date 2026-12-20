@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'cranky',
   },
   {
+    id: 'crayon-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🖍️',
+    title: 'New game: Crayon Contraptions',
+    text: 'Draw crayon parts to finish 100 chain-reaction machines. Maths wins hints and stickers!',
+    game: 'crayon',
+  },
+  {
     id: 'doodle-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🏁',
