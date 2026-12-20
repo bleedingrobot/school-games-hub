@@ -52,7 +52,7 @@ days). Trophy **Golden Melon Trophy** (`fruit-trophy`), sets on 20 days. 6. **Ho
 from the shared pop-up; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Progress tab "maths sets" column. **Class quests:** Fruit Day (1 set on 5 of 7
-days), Fruit Week (5 sets). Migration `20261220212538_fruit.sql` (copied from Atelier Air Hockey's), function
+days), Fruit Week (5 sets). Migration `20261220215254_fruit.sql` (copied from Atelier Air Hockey's), function
 `supabase/functions/fruit/`.
 
 Preview: `PREVIEW=fruit npx vite --config vite.game-preview.config.ts`. The game alone: `public/fruit/index.html` (plays

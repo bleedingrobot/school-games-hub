@@ -1,4 +1,4 @@
--- Fruit Slice Party (migration 20261220212538_fruit.sql, id fruit): saves, maths sets, the switch and the hub hooks.
+-- Fruit Slice Party (migration 20261220215254_fruit.sql, id fruit): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh fruit, then scripts/scratch-test.sh fruit supabase/tests/database/fruit.test.sql
 begin;
