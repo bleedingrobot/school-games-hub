@@ -367,6 +367,14 @@ In the game's own migration, 20261220180725_catduck.sql (tested in supabase/test
 | CatDuck Pinball | **Pinball Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `catduck_visits` closed with a finish time |
 | CatDuck Pinball | **Pinball Week** | total | Finish **5 maths sets** this week | same |
 
+## Quimbleshaw (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220213925_quimble.sql (tested in supabase/tests/database/quimble.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Quimbleshaw | **Hat Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `quimble_visits` closed with a finish time |
+| Quimbleshaw | **Hat Week** | total | Finish **5 maths sets** this week | same |
 ## Mini Golf (20 Dec 2026 NZ)
 
 In the game's own migration (`*_golf.sql`, tested in supabase/tests/database/golf.test.sql). A round is all nine holes, any score; the server counts at most one every 90 seconds.
