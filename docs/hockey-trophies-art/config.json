@@ -6,7 +6,7 @@
  "style": "epic",
  "seed_by": "name+style",
  "styles": {
-  "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no text, no letters, no numbers. "
+  "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright and cheerful, a still life of one lone object, no text, no letters, no numbers. "
  },
  "inbox": "~/dragon-art-inbox/hockey-trophies",
  "picks": "docs/hockey-trophies-art/picks.json",
@@ -15,7 +15,7 @@
  "pictures": [
   {
    "name": "hockey-trophy-bronze",
-   "prompt": "Close-up of a trophy: a round air hockey puck standing on its edge with a small air hockey mallet leaning against it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "prompt": "A metal prize cup ornament: one big thick round flat disc, like a giant coin with a smooth blank face and a ridged rim, standing upright on its edge on top of a round stepped pedestal with a plain smooth base. The disc and the pedestal are all made of warm polished bronze metal, with delicate swirling engraving around the rim, a soft warm glow. Still life of a single object, only the disc on its pedestal.",
    "size": [
     1024,
     1024
@@ -29,7 +29,7 @@
   },
   {
    "name": "hockey-trophy-silver",
-   "prompt": "Close-up of a trophy: a round air hockey puck standing on its edge with a small air hockey mallet leaning against it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "prompt": "A metal prize cup ornament: one big thick round flat disc, like a giant coin with a smooth blank face and a ridged rim, standing upright on its edge on top of a round stepped pedestal with a plain smooth base. The disc and the pedestal are all made of gleaming polished silver metal, with delicate swirling engraving around the rim, a soft warm glow. Still life of a single object, only the disc on its pedestal.",
    "size": [
     1024,
     1024
@@ -43,7 +43,7 @@
   },
   {
    "name": "hockey-trophy-gold",
-   "prompt": "Close-up of a trophy: a round air hockey puck standing on its edge with a small air hockey mallet leaning against it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "prompt": "A metal prize cup ornament: one big thick round flat disc, like a giant coin with a smooth blank face and a ridged rim, standing upright on its edge on top of a round stepped pedestal with a plain smooth base. The disc and the pedestal are all made of shining polished gold metal, with delicate swirling engraving around the rim, a soft warm glow. Still life of a single object, only the disc on its pedestal.",
    "size": [
     1024,
     1024
