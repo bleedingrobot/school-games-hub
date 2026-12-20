@@ -34,6 +34,7 @@ export const gemKeep: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  kind: 'puzzle',
   // The teacher's Games table: always on, so no switch; a summary of its settings in the Maths column; its settings and the
   // class report in its Settings.
   teacher: {

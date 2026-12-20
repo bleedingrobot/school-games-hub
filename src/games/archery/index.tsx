@@ -39,6 +39,7 @@ export const archeryChallenge: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  kind: 'action',
   teacherSwitch: true,
   // The teacher's Games table: the on/off switch in the row, whether classmate fights are on as its summary, and classmate
   // fights, the points and the class's week in its Settings.

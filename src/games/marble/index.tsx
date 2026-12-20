@@ -35,6 +35,7 @@ export const marbleRush: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  kind: 'race',
   // The teacher's Games table: the maths switch in the row, and the rescue questions in its Settings.
   teacher: {
     maths: { useValue: useMarbleMaths, save: (mode, classId) => saveMarbleMaths(mode, classId), about: MARBLE_MATHS_ABOUT },
