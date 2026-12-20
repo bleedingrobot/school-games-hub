@@ -1,6 +1,6 @@
 # Deep Salvage (id `salvage`): plan
 
-**Status (20 Dec 2026 NZ):** being built on `claude/project-thread-bi7v1t`.
+**Status (20 Dec 2026 NZ):** live (PR #1465). Switched on for pupils in the switch-on PR. Art still stand-in until painted on the gaming PC.
 
 James, 20 Dec 2026 NZ: build Deep Salvage (re-picked for fun from the open source list, `docs/handover/open-source-games.md`). "Stop trying to build the maths into the games, it's just going to use the ladder": maths is ladder questions on top, like Snack Hole and Paper Boat.
 
