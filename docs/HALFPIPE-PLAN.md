@@ -1,7 +1,7 @@
 # Skateboard Halfpipe (id `halfpipe`)
 
-**Status (20 Dec 2026 NZ):** built and switched on for pupils with drawn stand-in art (see the git log for the PR).
-Paintings owed (docs/HALFPIPE-ART-PLAN.md).
+**Status (20 Dec 2026 NZ):** built and switched on for pupils with its paintings (home card, trophy, quest pictures),
+PR #1517.
 
 James, 20 Dec 2026 NZ: "Yes build them" (list 6 of `docs/handover/open-source-games.md`, game 4), maths only from the ladder
 on top. Name kept: **Skateboard Halfpipe**.
