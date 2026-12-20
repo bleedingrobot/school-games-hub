@@ -138,7 +138,7 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
   );
 
   const ask = useCallback(
-    async (activity: Activity): Promise<boolean> => {
+    async (activity: Activity): Promise<boolean | null> => {
       let v = visit.current;
       try {
         if (!v || v.answered >= v.questions.length) {
@@ -148,10 +148,10 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
         }
       } catch (e) {
         flash(e instanceof BoatError ? e.message : 'Paper Boat couldn’t get a question. Try again in a moment.');
-        return false;
+        return null;
       }
       const question = v.questions[v.answered];
-      if (!question) return false;
+      if (!question) return null;
       return new Promise<boolean>((resolve) => {
         resolver.current = resolve;
         setAsking({ activity, seed: v.seed, question });
@@ -172,6 +172,8 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
     }
     resolve?.(right);
   }
+
+  const markFailed = useRef(false);
 
   async function mark(a: Asking, value: number, ms: number): Promise<MarkedAnswer> {
     try {
@@ -195,6 +197,7 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
     } catch (e) {
       // Not marked (the voyage moved on, or no internet): it counts as not right, and a fresh voyage is fetched next time.
       if (e instanceof BoatError && e.code === 'ended') visit.current = null;
+      markFailed.current = true;
       return { correct: false, fact: '', boxBefore: 0, boxAfter: 0 };
     }
   }
@@ -214,7 +217,16 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
   const onSunk = useCallback(() => setScreen((s) => (s.kind === 'sail' ? { ...s, sunk: true } : s)), []);
 
   const onLock = useCallback(() => {
-    void ask('lock').then((right) => river.current?.openLock(right));
+    // The gate opens only on a right answer (James, 20 Dec 2026): a wrong one shows the answer and asks again. If no
+    // question can be fetched or marked (no internet), it opens anyway so the boat isn't stuck.
+    void (async () => {
+      for (;;) {
+        markFailed.current = false;
+        const right = await ask('lock');
+        if (river.current?.state() !== 'lock') return;
+        if (right !== false || markFailed.current) return river.current.openLock(right === true);
+      }
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ask]);
 
@@ -699,7 +711,7 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
 
 /** The Storm run's lines where pearls stand in for lanterns. */
 const STORM_LINE = {
-  lock: `Answer right for ${LOCK_LANTERNS} pearls and calmer water. The gate opens either way.`,
+  lock: `Answer right to open the gate, for ${LOCK_LANTERNS} pearls and calmer water.`,
   bonus: 'Answer right to double the pearls from this storm.',
 } as const;
 
