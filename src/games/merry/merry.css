@@ -1,0 +1,278 @@
+/* Merry’s Big Escape’s hub screens (docs/MERRY-PLAN.md). Every class starts mb-. The game itself runs in .mb-frame. */
+.mb-window {
+  font-family: "Nunito", "Segoe UI", Tahoma, system-ui, sans-serif;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #04060b;
+  color: #2c2620;
+}
+.mb-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mb-top {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: 5;
+  pointer-events: none;
+}
+.mb-top > * {
+  pointer-events: auto;
+}
+.mb-hubbtns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+}
+.mb-hbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(70, 52, 34, 0.18);
+  background: rgba(252, 248, 240, 0.92);
+  color: #2c2620;
+  font: 600 15px/1 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(40, 30, 20, 0.15);
+}
+.mb-hbtn:hover {
+  background: #fff;
+}
+.mb-hbtn:focus-visible,
+.mb-say:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+.mb-hbtn--main {
+  background: #e2701e;
+  border-color: #b85512;
+  color: #fff;
+}
+.mb-hbtn--main:hover {
+  background: #b85512;
+}
+.mb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.mb-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(252, 248, 240, 0.92);
+  box-shadow: 0 2px 8px rgba(40, 30, 20, 0.15);
+  font: 600 14px/1 system-ui, sans-serif;
+}
+.mb-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #e2701e;
+  background: transparent;
+}
+.mb-dot--done {
+  background: #e2701e;
+}
+.mb-visit__words {
+  margin-left: 4px;
+}
+.mb-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: #2c2620;
+  color: #fff;
+  font: 600 17px/1.3 system-ui, sans-serif;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  max-width: calc(100% - 32px);
+  text-align: center;
+}
+.mb-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #1a1033;
+}
+.mb-cover--soft {
+  background: rgba(30, 40, 45, 0.45);
+}
+.mb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 18px;
+  background: #fcf8f0;
+  color: #2c2620;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  font: 17px/1.45 system-ui, sans-serif;
+}
+.mb-card h2 {
+  margin: 0;
+  font: 700 24px/1.2 Georgia, 'Times New Roman', serif;
+}
+.mb-card p {
+  margin: 0;
+}
+.mb-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mb-card li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.mb-card__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.mb-guide__count,
+.mb-credit {
+  font-size: 14px;
+  color: #6b5f52;
+}
+.mb-say {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #efe6d6;
+  cursor: pointer;
+  font-size: 18px;
+}
+/* "?" shows only on phones; the words only on wider screens. */
+.mb-hbtn__icon {
+  display: inline;
+  font-weight: 800;
+}
+.mb-cover--painted {
+  background-size: cover;
+  background-position: center;
+}
+/* Goals list (Goals.tsx). */
+.mb-goals { width: min(560px, 100%); overflow-y: auto; }
+.mb-goals h3 { margin: 6px 0 0; font-size: 17px; }
+.mb-goals__sub { margin: 0; font-size: 14px; opacity: 0.8; }
+.mb-goals__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mb-goals__list .mb-goal { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: rgba(60, 45, 30, 0.06); }
+.mb-goal--done { background: rgba(106, 168, 79, 0.16) !important; }
+.mb-goal--trophy { background: rgba(240, 190, 60, 0.18) !important; }
+.mb-goal__emoji { font-size: 24px; width: 32px; text-align: center; flex: none; }
+.mb-goal__words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.3; }
+.mb-goal__words b { font-size: 15px; }
+.mb-goal__bar { height: 6px; margin-top: 3px; border-radius: 4px; background: rgba(60, 45, 30, 0.12); overflow: hidden; }
+.mb-goal__bar > span { display: block; height: 100%; background: #6aa84f; border-radius: 4px; }
+.mb-goal__count { font-weight: 800; font-size: 14px; white-space: nowrap; }
+
+
+/* ---- Merry’s Big Escape: the game's frame, the Treat tin and the Double stars! offer ---- */
+.mb-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #f6efe0;
+}
+.mb-window { background: #f6efe0; }
+.mb-top {
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.mb-top__row { display: flex; gap: 6px; align-items: center; pointer-events: auto; }
+/* The game's own buttons fill the corners: the hub's sit small in the middle of the top, as icons. */
+.mb-top .mb-hubbtns { flex-wrap: nowrap; gap: 4px; }
+.mb-top .mb-hbtn { min-height: 38px; min-width: 38px; padding: 0 10px; font-size: 14px; }
+.mb-top .mb-hubbtns .mb-hbtn__word { display: none; }
+.mb-visit__words { display: none; }
+@media (max-width: 900px), (max-height: 500px) {
+  .mb-top { flex-direction: row; top: auto; bottom: max(6px, env(safe-area-inset-bottom)); }
+  .mb-top .mb-hbtn { min-height: 34px; min-width: 34px; padding: 0 8px; }
+}
+.mb-tin { gap: 8px; }
+.mb-tin:disabled { cursor: default; opacity: 0.9; }
+.mb-tin__bar {
+  display: inline-block;
+  width: 46px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(70, 52, 34, 0.15);
+  overflow: hidden;
+}
+.mb-tin__bar > span { display: block; height: 100%; background: #d8893a; border-radius: inherit; transition: width 0.9s linear; }
+.mb-tin--full { background: #ffe8b0; border-color: #d8893a; animation: mb-tin-wiggle 1.2s ease-in-out infinite; }
+@keyframes mb-tin-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(0); } }
+.mb-offer {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 22px;
+  border-radius: 18px;
+  border: 2px solid #d8a93a;
+  background: rgba(255, 250, 230, 0.96);
+  color: #3b2b25;
+  font: 600 15px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(60, 40, 10, 0.25);
+  animation: mb-offer-in 0.35s ease-out;
+}
+.mb-offer b { font-size: 20px; }
+@keyframes mb-offer-in { from { transform: translate(-50%, -12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mb-tin--full, .mb-offer { animation: none; } }

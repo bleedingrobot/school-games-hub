@@ -1,0 +1,952 @@
+:root {
+  --paper: #f6efe0;
+  --ink: #3b2b25;
+  --wash: rgba(246, 239, 224, 0.86);
+  /* Everything that floats over the world while playing is see-through, so the world shows */
+  --glass: rgba(246, 239, 224, 0.66);
+  --glass-line: rgba(59, 43, 37, 0.18);
+  --accent: #e9c99a;
+  --wobbly: 18px 22px 16px 24px / 22px 16px 24px 18px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font-family: 'Patrick Hand', 'Comic Sans MS', cursive; user-select: none; -webkit-user-select: none; }
+#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+#hud { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+button { font: inherit; color: var(--ink); }
+
+.pill {
+  pointer-events: auto; cursor: pointer; background: var(--wash); border: 2px solid rgba(59, 43, 37, 0.3);
+  border-radius: var(--wobbly); padding: 4px 12px; font-size: 18px; box-shadow: 0 2px 0 rgba(59, 43, 37, 0.15);
+}
+.pill:hover { border-color: rgba(59, 43, 37, 0.6); }
+.pill.big { font-size: 24px; padding: 8px 22px; background: var(--accent); }
+
+/* Objective */
+.objective {
+  position: absolute; left: 16px; top: 14px; max-width: min(440px, calc(100vw - 32px));
+  padding: 8px 16px 10px; background: var(--glass); border-radius: var(--wobbly);
+  box-shadow: 0 2px 0 rgba(59, 43, 37, 0.15);
+}
+.objective.pulse { animation: pulse 0.6s ease-out; }
+@keyframes pulse { 0% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.obj-title { font-size: 15px; opacity: 0.6; letter-spacing: 0.5px; }
+.obj-text { font-size: 22px; line-height: 1.15; }
+.obj-sub { font-size: 16px; opacity: 0.75; margin-top: 2px; }
+
+.top-right { position: absolute; right: 16px; top: 14px; display: flex; gap: 8px; }
+
+/* Prompt: what you can do right here. Light and see-through like the news notes (it was a dark bar) */
+.prompt {
+  position: absolute; left: 50%; bottom: 120px; transform: translate(-50%, 10px); opacity: 0;
+  width: max-content; max-width: min(560px, calc(100vw - 32px)); text-align: center;
+  background: var(--glass); color: var(--ink); font-size: 20px; line-height: 1.2; padding: 3px 14px 4px;
+  border: 1.5px solid var(--glass-line); border-radius: 14px;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.prompt.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Stamina */
+.stamina {
+  position: absolute; left: 50%; bottom: 84px; width: 180px; height: 18px; transform: translateX(-50%);
+  background: var(--glass); border-radius: 10px; border: 2px solid rgba(59, 43, 37, 0.3); overflow: hidden;
+  opacity: 0; transition: opacity 0.3s;
+}
+.stamina.show { opacity: 1; }
+.stamina .fill { height: 100%; width: 100%; background: #e39a52; border-radius: 8px; transition: width 0.1s; }
+.stamina span { position: absolute; inset: 0; text-align: center; font-size: 14px; line-height: 15px; }
+.stamina.flash { animation: shake 0.35s; }
+.stamina.flash .fill { background: #d9534f; }
+@keyframes shake { 25% { transform: translateX(calc(-50% - 6px)); } 75% { transform: translateX(calc(-50% + 6px)); } }
+/* Snack power-ups, to the right of the zoomies bar */
+.boosts { position: absolute; left: calc(50% + 98px); bottom: 81px; display: flex; gap: 5px; pointer-events: none; }
+.boost { background: var(--glass); border: 2px solid rgba(59, 43, 37, 0.3); border-radius: 12px; padding: 0 8px; font-size: 16px; line-height: 20px; white-space: nowrap; }
+.boost.ending { animation: blinky 0.4s infinite alternate; }
+@keyframes blinky { to { opacity: 0.35; } }
+body.touch-mode .boosts { bottom: 177px; }
+/* My dog: speed and zoomies */
+.big-card .powers { display: flex; gap: 10px; justify-content: center; margin: 6px 0; flex-wrap: wrap; }
+.big-card .power { background: #fbf3e2; border-radius: 12px; padding: 4px 12px; display: flex; flex-direction: column; }
+.big-card .power b { font-weight: normal; font-size: 19px; }
+.big-card .power span { font-size: 13px; opacity: 0.7; }
+.witem .wb { font-size: 12px; opacity: 0.8; }
+/* 😀 Emote menu */
+.emote-bar { position: absolute; right: calc(16px + var(--sa-r, 0px)); top: calc(62px + var(--sa-t, 0px)); display: grid; grid-template-columns: repeat(3, 64px); gap: 6px; pointer-events: auto; z-index: 5; }
+.emote-bar button { background: var(--wash); border: 2px solid rgba(59, 43, 37, 0.3); border-radius: var(--wobbly); font-size: 24px; padding: 4px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.emote-bar button small { font-size: 11px; line-height: 1.1; }
+.emote-btn { font-size: 18px; }
+/* Games with friends */
+.game-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+.game-btns .pill small { display: block; font-size: 13px; opacity: 0.75; }
+.game-banner { position: absolute; left: 50%; top: calc(64px + var(--sa-t, 0px)); transform: translateX(-50%); background: var(--glass); border-radius: var(--wobbly); padding: 4px 16px; font-size: 20px; pointer-events: none; box-shadow: 0 2px 0 rgba(59, 43, 37, 0.15); white-space: nowrap; }
+.game-banner.big { top: 30%; font-size: 64px; padding: 8px 28px; }
+.big-card .results { text-align: left; display: inline-block; font-size: 19px; line-height: 1.6; list-style: none; padding-left: 0; }
+/* Games & challenges, and the 🏆 pack records */
+.game-btns.challenges { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); max-width: 520px; margin: 0 auto 8px; }
+.game-btns.challenges .pill { padding: 6px 8px; }
+.rec-link { margin: 4px 0 10px; }
+.big-card .records li.me { background: #fbe8a6; border-radius: 8px; padding: 0 6px; }
+.big-card .records li.none { opacity: 0.6; list-style: none; }
+.rec-badge { font-size: 24px; margin: 6px 0; color: #9a6a10; }
+.rec-badge.small { font-size: 19px; }
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 16px; text-align: left; }
+.rec-grid .rec { background: #fbf3e2; border-radius: 12px; padding: 4px 12px 6px; }
+.rec-grid .rec.focus { box-shadow: 0 0 0 3px #f2c14e; }
+.rec-grid h3 { margin: 4px 0; }
+.rec-grid .records { margin: 0; padding-left: 4px; list-style: none; font-size: 16px; line-height: 1.5; }
+.rec-grid .mine { margin: 2px 0 0; font-size: 14px; opacity: 0.75; }
+
+/* While a world is built and first painted: a small note in the middle, so the wait isn't a blank screen */
+.loading-note {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 50; pointer-events: none;
+  background: rgba(246, 239, 224, 0.85); border: 1.5px solid rgba(59, 43, 37, 0.15); border-radius: 14px;
+  padding: 6px 16px 8px; font-size: 22px; white-space: nowrap; animation: loading-bob 1.4s ease-in-out infinite;
+}
+@keyframes loading-bob { 50% { transform: translate(-50%, calc(-50% - 4px)); } }
+
+/* News notes: small, see-through, stacked on the left under the goal panel (tap one for the rest) */
+.toasts {
+  position: absolute; left: calc(16px + var(--sa-l, 0px)); top: 64px; display: flex; flex-direction: column; align-items: flex-start;
+  gap: 5px; max-width: min(380px, calc(100vw - 28px)); transition: top 0.25s ease;
+}
+.toast {
+  pointer-events: auto; cursor: pointer; display: flex; gap: 7px; align-items: center; line-height: 1.15;
+  background: rgba(246, 239, 224, 0.7); border: 1.5px solid rgba(59, 43, 37, 0.15); border-radius: 12px; padding: 3px 11px 4px 7px;
+  opacity: 0; transform: translateX(-14px); transition: opacity 0.3s, transform 0.3s ease-out;
+}
+.toast.show { opacity: 1; transform: none; }
+.toast .emoji { font-size: 22px; line-height: 1; flex: none; }
+.toast .t-text { display: flex; flex-direction: column; min-width: 0; }
+.t-head { font-size: 18px; }
+.t-blurb { font-size: 14px; opacity: 0.78; }
+.t-head:empty, .t-blurb:empty { display: none; }
+
+/* Speech bubbles & floaters */
+.bubble {
+  position: absolute; left: 0; top: 0; max-width: 240px; padding: 8px 14px; font-size: 19px; line-height: 1.15;
+  background: #fffaf0; border: 2px solid var(--ink); border-radius: var(--wobbly); white-space: normal; text-align: center;
+  margin-top: -12px;
+}
+.bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -14px; border: 7px solid transparent; border-top-color: var(--ink); transform: translateX(-50%);
+}
+.bubble.merry { background: #fdf0dc; }
+.floater { position: absolute; left: 0; top: 0; font-size: 26px; font-weight: bold; color: var(--ink); text-shadow: 0 2px 0 var(--paper), 0 -2px 0 var(--paper), 2px 0 0 var(--paper), -2px 0 0 var(--paper); white-space: nowrap; }
+.floater.sniff { font-size: 20px; color: #9a6a3a; }
+.floater.dig { font-size: 22px; color: #7a5236; }
+/* Points ride on the word as a green +N (hud.points); on their own when there's no word. */
+.floater .pts { color: #2e8b3d; margin-left: 0.3em; }
+.floater .pts:empty, .floater .w:empty { display: none; }
+.floater.pts-only .pts { margin-left: 0; }
+
+/* A pin over something to fetch: an emoji and an arrow, bobbing (hud.mark). */
+.spot-pin { position: absolute; left: 0; top: 0; pointer-events: none; transform-origin: 50% 100%; }
+.spot-pin span { display: block; font-size: 34px; line-height: 1; text-align: center; animation: pin-bob 0.7s ease-in-out infinite alternate; filter: drop-shadow(0 0 3px #fffaf0); }
+.spot-pin span::after { content: '▼'; display: block; font-size: 22px; color: #f2c14e; text-shadow: 0 0 2px var(--ink), 0 0 1px var(--ink); }
+@keyframes pin-bob { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+/* …or pointing up at it, just under the top row of buttons (it's further on), or round to one side (off the screen,
+   or behind you). Sizes and bob as PIN_TALL etc. in hud.js. */
+.spot-pin.up { transform-origin: 50% 0; }
+.spot-pin.up span, .spot-pin.left span, .spot-pin.right span { display: flex; align-items: center; }
+.spot-pin.up span { flex-direction: column-reverse; }
+.spot-pin.up span::after { transform: rotate(180deg); }
+.spot-pin.left span { flex-direction: row-reverse; animation-name: pin-bob-l; }
+.spot-pin.right span { animation-name: pin-bob-r; }
+.spot-pin.left span::after { transform: rotate(90deg); }
+.spot-pin.right span::after { transform: rotate(-90deg); }
+@keyframes pin-bob-l { from { transform: translateX(0); } to { transform: translateX(-14px); } }
+@keyframes pin-bob-r { from { transform: translateX(0); } to { transform: translateX(14px); } }
+.safe-probe { position: absolute; top: var(--sa-t); right: var(--sa-r); bottom: var(--sa-b); left: var(--sa-l); visibility: hidden; pointer-events: none; }
+
+/* Sniff Book & big cards */
+.sniff-book, .big-card {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: auto;
+  background: rgba(59, 43, 37, 0.25); padding: 16px;
+}
+.hidden { display: none !important; }
+.page {
+  position: relative; background: var(--paper); max-width: 560px; width: 100%; max-height: calc(100vh - 32px); overflow: auto;
+  border-radius: 24px 30px 22px 28px / 28px 22px 30px 24px; padding: 20px 24px; box-shadow: 0 6px 0 rgba(59, 43, 37, 0.25);
+  text-align: center;
+}
+.page h2 { margin: 0 0 4px; font-weight: normal; font-size: 32px; }
+.page .intro { margin: 0 0 14px; opacity: 0.75; font-size: 18px; }
+.page .close { position: absolute; right: 12px; top: 10px; }
+.slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.slot { border: 2px dashed rgba(59, 43, 37, 0.3); border-radius: var(--wobbly); padding: 10px 8px; opacity: 0.6; }
+.slot.got { border-style: solid; background: #fbf3e2; opacity: 1; }
+.slot .emoji { font-size: 40px; }
+.slot .name { font-size: 20px; }
+.slot .blurb { font-size: 15px; opacity: 0.75; }
+.slot .go { margin-top: 8px; font-size: 16px; padding: 4px 14px; }
+/* Fast travel: the page turns to plain paper while the dog's underground (no blur, just paper). */
+.travel-fade { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
+/* Off on a trip (down a drain…): the town's own overlays wait until she's back. */
+.away .spot-pin, .away .name-tag, .away .game-banner, .away .tug-meter, .away .lookout:not(.trip), .away .compass { display: none !important; }
+.trip-note { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 20px; color: var(--ink, #4a4038); opacity: 0.85; pointer-events: none; }
+.big-card .page h1 { font-weight: normal; font-size: 40px; margin: 0; }
+.big-card .page p { font-size: 20px; }
+.big-card .page .keys { font-size: 17px; opacity: 0.8; }
+.btns { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+/* A card docked to one side (🐶 My dog, 👕 Dress up), not dimmed: the dog stays in view beside it (ui/frame.js),
+   so what she's wearing shows as you pick it. Along the bottom on a phone held upright. */
+.big-card.dock { justify-content: flex-end; background: none; }
+.big-card.dock .page { max-width: 460px; margin-right: 4vw; }
+@media (max-height: 520px) {
+  .big-card.dock { --edge: 6px; }
+  .big-card.dock .page { max-width: min(440px, 54vw); margin-right: 1vw; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .big-card.dock { align-items: flex-end; justify-content: center; --edge: 6px; }
+  .big-card.dock .page { margin: 0; max-height: 58vh; }
+}
+
+/* Touch controls */
+.touch { display: none; }
+body.touch-mode .touch { display: block; }
+.stick { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(246, 239, 224, 0.35); border: 3px solid rgba(59, 43, 37, 0.25); opacity: 0.45; left: 90px; top: calc(100% - 110px); }
+.stick.active { opacity: 1; }
+.knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: var(--wash); border: 3px solid rgba(59, 43, 37, 0.45); }
+.buttons { position: absolute; right: 14px; bottom: 14px; display: grid; grid-template-columns: repeat(2, 76px); gap: 10px; }
+.buttons button {
+  pointer-events: auto; width: 76px; height: 76px; border-radius: 50%; border: 2.5px solid rgba(59, 43, 37, 0.3);
+  background: rgba(246, 239, 224, 0.42); font-size: 15px; line-height: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none;
+  text-shadow: 0 0 3px rgba(246, 239, 224, 0.95), 0 0 6px rgba(246, 239, 224, 0.8); /* (the words stay readable over the world) */
+}
+.buttons button span { font-size: 28px; margin-bottom: 2px; }
+.buttons button.down { background: var(--accent); transform: scale(0.94); }
+@media (max-width: 600px) {
+  .obj-text { font-size: 18px; }
+  .objective { padding: 6px 12px 8px; max-width: calc(100vw - 140px); }
+  .top-right { flex-direction: column; align-items: flex-end; }
+  .pill { font-size: 16px; }
+}
+
+/* Style picker (only with ?styles in the URL) */
+.style-picker {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  max-width: calc(100vw - 32px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 12px; background: var(--wash); pointer-events: auto; border-radius: var(--wobbly);
+}
+.style-picker .label { font-size: 18px; margin-right: 4px; }
+.style-picker button { font-size: 17px; cursor: pointer; background: transparent; border: 2px solid rgba(59, 43, 37, 0.25); border-radius: 14px; padding: 3px 10px; }
+.style-picker button.active { background: var(--accent); border-color: var(--ink); }
+.style-picker kbd { font-family: inherit; font-size: 13px; opacity: 0.6; }
+.style-blurb { width: 100%; text-align: center; font-size: 15px; opacity: 0.75; }
+.bubble.offscreen::after { display: none; }
+.bubble.offscreen.cat::before { /* (Pickles' painted face: a ::before can only show 🐱 as text, so not swapped for a picture) */
+  content: ""; display: inline-block; width: 1.2em; height: 1.2em; margin-right: 0.35em; vertical-align: -0.24em; background: url(../pics/ico-pickles.webp) center / contain no-repeat;
+}
+.bubble.hint { background: #fff1b8 !important; border-color: #b8901f; font-weight: bold; } /* (Pickles; everyone in town says their own emoji) */
+
+/* Compass toward the next place: top middle on a big screen; on a phone it goes with the goal, top left
+   (it's in .top-left, so 'fixed' here keeps it in the middle of the screen) */
+.compass {
+  position: fixed; left: 50%; top: 14px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; padding: 4px 14px 4px 8px;
+  background: var(--glass); border-radius: var(--wobbly); box-shadow: 0 2px 0 rgba(59, 43, 37, 0.15);
+}
+.compass .arrow { font-size: 26px; line-height: 1; transition: transform 0.15s linear; color: #c9783a; }
+.compass .label { font-size: 18px; white-space: nowrap; }
+
+/* Lobby: sits to the right so your dog stays visible on the left */
+.lobby { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding: 16px; pointer-events: none; }
+.lobby .page { pointer-events: auto; max-width: 470px; margin-right: 4vw; }
+.lobby h1 { font-weight: normal; font-size: 36px; margin: 0; }
+.lobby .sub { margin: 0 0 10px; font-size: 18px; opacity: 0.8; }
+.lobby .breeds {
+  max-height: min(44vh, 400px); overflow-y: auto; overscroll-behavior: contain; padding: 0 4px 4px 0;
+  border-radius: 12px; scrollbar-width: thin;
+}
+.lobby .breeds h4 { margin: 8px 0 4px; font-weight: normal; font-size: 16px; opacity: 0.7; text-align: left; }
+.lobby .breeds h4:first-child { margin-top: 0; }
+.lobby .bgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.lobby .surprise { margin: 0 0 6px; }
+/* Your saved dogs (from the game server) */
+.lobby .dogrow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 2px 0 8px; max-height: 120px; overflow-y: auto; }
+.lobby .dogchip {
+  cursor: pointer; background: #fbf3e2; border: 2px solid rgba(59, 43, 37, 0.2); border-radius: var(--wobbly);
+  padding: 4px 10px 4px 5px; display: flex; align-items: center; gap: 7px; min-width: 76px; --bface: 36px; /* (its face, then its name and level) */
+}
+.lobby .dogchip.active { border-color: var(--ink); background: var(--accent); }
+.lobby .dogchip .dn { font-size: 18px; line-height: 1.1; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lobby .dogchip .dl { font-size: 13px; opacity: 0.75; }
+.lobby .dogchip .dt { display: flex; flex-direction: column; align-items: flex-start; }
+.lobby .dogchip.new { border-style: dashed; justify-content: center; flex-direction: column; gap: 0; padding: 5px 10px 4px; }
+.lobby .dogchip .plus { font-size: 20px; line-height: 1; }
+.lobby .rebreed { margin: 0 0 6px; }
+.lobby .breed {
+  cursor: pointer; background: #fbf3e2; border: 2px solid rgba(59, 43, 37, 0.2); border-radius: var(--wobbly);
+  padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; --bface: 48px;
+}
+.lobby .breed.active { border-color: var(--ink); background: var(--accent); }
+.lobby .breed .bface { margin-bottom: 1px; }
+.lobby .sw { display: flex; }
+.lobby .sw i { width: 16px; height: 16px; border-radius: 50%; margin: 0 -2px; border: 1.5px solid rgba(59, 43, 37, 0.35); display: inline-block; }
+.lobby .bn { font-size: 18px; line-height: 1.1; }
+.lobby .bb { font-size: 12.5px; opacity: 0.7; line-height: 1.1; text-align: center; }
+.lobby .blurb { font-size: 17px; min-height: 22px; margin: 8px 0; }
+.lobby .name { font-size: 18px; display: inline-flex; gap: 8px; align-items: center; }
+.lobby input {
+  font: inherit; font-size: 20px; color: var(--ink); background: #fffaf0; border: 2px solid rgba(59, 43, 37, 0.3);
+  border-radius: 12px; padding: 3px 10px; width: 170px; user-select: text; -webkit-user-select: text;
+}
+.lobby .join-row { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+.lobby .join-row input { width: 210px; text-transform: uppercase; }
+.lobby .err { color: #b4443a; min-height: 20px; margin: 6px 0 0; font-size: 17px; }
+.lobby .small { font-size: 16px; opacity: 0.8; }
+.lobby .link { background: none; border: none; cursor: pointer; font-size: 16px; text-decoration: underline; padding: 0; }
+.lobby.busy .page { opacity: 0.7; }
+/* Phones: the big Go button stays in view while the rest of the lobby scrolls. */
+.lobby .btns { position: sticky; bottom: -20px; z-index: 2; padding: 8px 0 6px; background: linear-gradient(rgba(0, 0, 0, 0), var(--paper) 35%); }
+/* Short screens (phones held sideways): a compact lobby docked on the right, the dog on the left (ui/frame.js). */
+@media (max-height: 520px) {
+  .lobby { align-items: center; --edge: 6px; }
+  .lobby .page { max-height: calc(100vh - 12px); max-width: min(440px, 54vw); margin-right: 1vw; padding: 8px 12px; }
+  .lobby h1 { font-size: 22px; }
+  .lobby .sub { display: none; }
+  .lobby .breeds { max-height: 42vh; }
+  .lobby .blurb { font-size: 14px; margin: 4px 0; min-height: 0; }
+  .lobby .dogrow { max-height: 64px; }
+  .lobby .btns { bottom: -8px; }
+}
+/* Phones either way up: smaller dog chips and breeds (still big enough for small fingers). */
+@media (max-width: 700px), (max-height: 520px) {
+  .lobby .dogrow { gap: 5px; margin: 0 0 6px; }
+  .lobby .dogchip { min-width: 62px; padding: 3px 7px 2px; }
+  .lobby .dogchip .dn { font-size: 15px; max-width: 96px; }
+  .lobby .dogchip .dl { font-size: 12px; }
+  .lobby .bgrid { gap: 5px; }
+  .lobby .breed { padding: 4px 3px 3px; gap: 1px; --bface: 40px; }
+  .lobby .dogchip { --bface: 30px; gap: 5px; padding: 3px 7px 3px 4px; }
+  .lobby .bn { font-size: 15px; }
+  .lobby .bb { font-size: 11px; }
+  .lobby .name { font-size: 16px; }
+  .lobby input { font-size: 17px; width: 150px; }
+  .lobby .link { min-height: 44px; padding: 0 6px; }
+  .lobby .btns { margin-top: 4px; padding: 6px 0 4px; }
+  .lobby .page h3, .lobby .page .friends h3 { font-size: 17px; margin: 6px 0 4px; }
+}
+/* Phones held sideways: smaller faces, so two rows of breeds fit. */
+@media (max-height: 520px) { .lobby .breed { --bface: 34px; } }
+/* No joystick or buttons while choosing a dog, on the title screen, or reading a card or the Sniff Book
+   (on a phone held sideways they sat over the card's words). */
+body:has(.lobby) .touch, body:has(.title-screen) .touch, body:has(.big-card:not(.hidden)) .touch, body:has(.sniff-book:not(.hidden)) .touch { display: none; }
+/* Phones held upright: the card along the bottom, short enough that the dog shows above it. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .lobby { align-items: flex-end; justify-content: center; --edge: 6px; }
+  .lobby .page { margin: 0; max-height: 56vh; padding: 10px 12px; }
+  .lobby h1 { font-size: 24px; }
+  .lobby .sub { display: none; }
+  .lobby .bgrid { grid-template-columns: repeat(3, 1fr); }
+  .lobby .breeds { max-height: 25vh; }
+  .lobby .dogrow { max-height: 92px; }
+  .lobby .btns { bottom: -10px; }
+}
+
+/* Other players */
+.name-tag {
+  position: absolute; left: 0; top: 0; font-size: 16px; padding: 1px 8px; white-space: nowrap;
+  background: rgba(255, 250, 240, 0.85); border: 1.5px solid rgba(59, 43, 37, 0.4); border-radius: 10px;
+}
+.pack-badge { font-size: 17px; }
+
+/* Landing page */
+.title-screen {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px;
+  pointer-events: auto; background: radial-gradient(ellipse at 50% 40%, #fbf6ea 0%, #efe4cc 70%, #e2d3b4 100%);
+}
+.title-screen .page { max-width: 620px; background: transparent; box-shadow: none; }
+.title-screen .paws { font-size: 26px; opacity: 0.5; letter-spacing: 10px; }
+.title-screen h1 { font-weight: normal; font-size: clamp(40px, 9vw, 72px); margin: 4px 0 0; line-height: 1; }
+.title-screen .tag { font-size: 20px; opacity: 0.75; margin: 8px 0 6px; }
+/* The beta's version and date, and ✨ What's new. */
+.title-screen .version { font-size: 15px; margin: 0 0 16px; opacity: 0.85; }
+.title-screen .version .beta { background: #f2c94c; border-radius: 10px; padding: 1px 8px; }
+.title-screen .version .link { font-size: 15px; }
+.version .new, .news-btn .new, .puzzle-slot .new { background: #d9534f; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 12px; font-weight: normal; margin-left: 4px; }
+.big-card .news-ver { margin: -4px 0 8px; opacity: 0.75; }
+.big-card .news h3 { margin: 10px 0 2px; font-size: 19px; }
+.big-card .news h3 small { opacity: 0.6; font-size: 14px; }
+.big-card .news ul { margin: 4px 0 0; padding-left: 20px; text-align: left; }
+.big-card .news li { margin: 3px 0; }
+.big-card .news-coming { margin-top: 12px; font-size: 17px; }
+.title-screen .pack { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 16px; margin-bottom: 22px; }
+.title-screen .pack span { display: flex; align-items: center; gap: 6px; font-size: 18px; }
+.title-screen .pack i { width: 14px; height: 14px; border-radius: 50%; margin-right: -4px; border: 1.5px solid rgba(59, 43, 37, 0.35); display: inline-block; }
+.title-screen .pack b { font-weight: normal; margin-left: 6px; }
+.title-screen .pack .bface { --bface: 36px; }
+.title-screen .pack .more { opacity: 0.7; }
+.title-screen .choices { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.title-screen .choices .pill { width: min(420px, 100%); }
+.title-screen small { display: block; font-size: 15px; opacity: 0.7; }
+/* ▶ Play with (her face) Mochi (her colours, if the picture's missing) */
+.title-screen .choices .sw { display: inline-flex; margin: 0 7px 0 8px; vertical-align: 1px; }
+.title-screen .choices .sw i { width: 15px; height: 15px; border-radius: 50%; margin: 0 -1px; border: 1.5px solid rgba(59, 43, 37, 0.35); display: inline-block; }
+.title-screen .choices .dn { font-weight: normal; }
+.title-screen .choices .bface { --bface: 30px; margin: -6px 6px -4px 8px; vertical-align: middle; }
+/* Short screens (phones held sideways): everything that matters without scrolling, the big buttons side by side */
+@media (max-height: 520px) {
+  .title-screen { --edge: 8px; }
+  .title-screen .page { padding: 4px 10px; max-width: 760px; }
+  .title-screen .paws { font-size: 18px; letter-spacing: 6px; }
+  .title-screen h1 { font-size: clamp(34px, 12vh, 56px); margin: 0; }
+  .title-screen .tag { font-size: 15px; margin: 2px 0 4px; }
+  .title-screen .version { font-size: 13px; margin: 0 0 10px; }
+  .title-screen .version .link { font-size: 13px; }
+  .title-screen .pack { display: none; }
+  .title-screen .choices { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .title-screen .choices .pill { width: auto; min-width: 200px; font-size: 21px; padding: 5px 16px; }
+  .title-screen small { font-size: 13px; }
+  .title-screen .page .locked { font-size: 15px; align-self: center; max-width: 260px; }
+  .title-screen .page .walk-line { margin: 8px 0 0; } /* (.page: these beat the plain rules further down) */
+  .title-screen .page .extras { margin-top: 6px; font-size: 15px; }
+  .title-screen .page .link { font-size: 15px; }
+}
+/* Small phones held upright */
+@media (max-width: 400px) and (max-height: 700px) {
+  .title-screen .paws { font-size: 20px; }
+  .title-screen .tag { font-size: 16px; margin: 4px 0; }
+  .title-screen .version { margin: 0 0 10px; }
+  .title-screen .pack { gap: 4px 12px; margin-bottom: 12px; font-size: 15px; }
+  .title-screen .pack span { font-size: 15px; }
+  .title-screen .choices { gap: 8px; }
+  .title-screen .choices .pill { font-size: 21px; padding: 6px 16px; }
+}
+
+/* Share links & QR codes */
+.share-box { display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; text-align: left; }
+.share-box .qr { width: 150px; height: 150px; background: #fffaf0; border-radius: 12px; padding: 6px; border: 2px solid rgba(59, 43, 37, 0.25); }
+.share-box .qr svg { width: 100%; height: 100%; display: block; }
+.share-side { display: flex; flex-direction: column; gap: 8px; min-width: 220px; max-width: 300px; }
+.share-side .hint { font-size: 16px; opacity: 0.8; }
+.share-side .link {
+  font: 15px ui-monospace, monospace; color: var(--ink); background: #fffaf0; border: 2px solid rgba(59, 43, 37, 0.25);
+  border-radius: 10px; padding: 6px 8px; width: 100%; user-select: all; -webkit-user-select: all;
+}
+.share-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.title-screen .extras { margin-top: 18px; font-size: 17px; }
+.title-screen .phone, .title-screen .settings { margin-top: 12px; }
+.title-screen .phone p { margin: 0 0 8px; font-size: 17px; }
+.title-screen .settings { display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 18px; }
+.title-screen .link { background: none; border: none; cursor: pointer; font-size: 17px; text-decoration: underline; padding: 0; }
+.title-screen { overflow-y: auto; }
+.invite { margin: 10px 0; }
+.title-screen .locked { font-size: 17px; opacity: 0.7; max-width: 420px; margin: 0; }
+.buttons button.jump { grid-column: span 2; width: 100%; height: 64px; border-radius: 34px; flex-direction: row; gap: 8px; font-size: 18px; }
+.buttons button.jump span { margin: 0; }
+.pill.mischief { pointer-events: auto; } /* (tap it: what it means, in pictures) */
+/* 🎒 The collar pouch: the bits in it, and empty slots (game/bits.js); tap it for the pouch and the Den. */
+.pill.pouch-pill { pointer-events: auto; }
+.pill.pouch-pill.pulse { animation: pulse 0.5s ease-out; }
+.pill.pouch-pill .slots { display: inline-flex; gap: 2px; margin-left: 4px; vertical-align: -2px; align-items: center; }
+.pill.pouch-pill .slots b { font-weight: normal; font-size: 0.9em; }
+.pill.pouch-pill .slots i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px dashed rgba(59, 43, 37, 0.4); }
+.pill.pouch-pill.full { background: #fbe3b0; }
+.pouch-slots { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; font-size: 34px; }
+.pouch-slots i { width: 40px; height: 40px; border-radius: 12px; border: 2px dashed rgba(59, 43, 37, 0.35); }
+.den-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 8px 0; }
+.den-grid div { display: flex; flex-direction: column; align-items: center; background: rgba(255, 255, 255, 0.5); border-radius: 12px; padding: 6px 4px; }
+.den-grid span { font-size: 30px; line-height: 1.1; }
+.den-grid b { font-size: 18px; }
+.den-grid small { font-size: 13px; opacity: 0.75; }
+.away .pill.pouch-pill { display: none; } /* (off on a trip: it waits) */
+.pill.mischief.pulse { animation: pulse 0.5s ease-out; }
+/* 😈 tapped: naughty things → the meter → 🚐 Doug → run home (or, without the meter, just the count) */
+.mm-pics { display: flex; align-items: center; justify-content: center; gap: 4px 8px; flex-wrap: wrap; margin: 8px 0; }
+.mm-step { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
+.mm-step small { font-size: 14px; opacity: 0.75; }
+.mm-big { font-size: 34px; line-height: 1.15; }
+.mm-arrow { font-size: 22px; font-weight: normal; opacity: 0.45; }
+.mm-meter { display: inline-flex; gap: 4px; height: 39px; align-items: center; }
+.mm-meter i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(59, 43, 37, 0.45); background: linear-gradient(to right, var(--meter, #f6d06a) calc(var(--f) * 100%), rgba(59, 43, 37, 0.1) 0); }
+.mm-meter.lv2 { --meter: #f2b134; }
+.mm-meter.lv3 { --meter: #e8843a; }
+.mm-meter.lv4 { --meter: #d9534f; }
+.big-card .page p.mm-say { font-size: 18px; margin: 6px 0 0; }
+/* The naughty meter (in town): four dots, filling yellow → orange → red; full, the warden's coming (it flashes). */
+.pill.mischief .dots { display: inline-flex; gap: 3px; margin-left: 5px; vertical-align: -1px; }
+.pill.mischief .dots i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid rgba(59, 43, 37, 0.45); background: linear-gradient(to right, var(--meter, #f6d06a) calc(var(--f) * 100%), rgba(59, 43, 37, 0.1) 0); }
+.pill.mischief.lv2 { --meter: #f2b134; }
+.pill.mischief.lv3 { --meter: #e8843a; }
+.pill.mischief.lv4 { --meter: #d9534f; }
+.pill.mischief.called, .pill.mischief.chase { --meter: #d9534f; animation: wanted 0.9s ease-in-out infinite; }
+.pill.mischief.search { --meter: #d9534f; } /* (he's lost sight of her: draining…) */
+@keyframes wanted { 50% { background: #f6c9c3; transform: scale(1.06); } }
+.away .pill.mischief { display: none; } /* (off on a trip: the town's meter waits) */
+.bubble.angry { background: #fde8e0; border-color: #a2463a; }
+
+/* ---------- Phones: safe areas, no stray page gestures, fullscreen ---------- */
+:root {
+  --sa-t: env(safe-area-inset-top, 0px);
+  --sa-r: env(safe-area-inset-right, 0px);
+  --sa-b: env(safe-area-inset-bottom, 0px);
+  --sa-l: env(safe-area-inset-left, 0px);
+}
+html, body { overscroll-behavior: none; -webkit-touch-callout: none; }
+button { touch-action: manipulation; }
+#game { width: 100%; height: 100%; } /* the visible area, not 100vh (which hides under mobile toolbars) */
+.objective { left: calc(16px + var(--sa-l)); top: calc(14px + var(--sa-t)); }
+.top-right { right: calc(16px + var(--sa-r)); top: calc(14px + var(--sa-t)); }
+.compass { top: calc(14px + var(--sa-t)); }
+.buttons { right: calc(14px + var(--sa-r)); bottom: calc(14px + var(--sa-b)); }
+.stick:not(.active) { left: calc(90px + var(--sa-l)); top: calc(100% - 110px - var(--sa-b)); }
+.prompt { bottom: calc(120px + var(--sa-b)); }
+.stamina { bottom: calc(84px + var(--sa-b)); }
+.boosts { bottom: calc(81px + var(--sa-b)); }
+body.touch-mode .boosts { bottom: calc(177px + var(--sa-b)); }
+body.touch-mode .prompt { bottom: calc(200px + var(--sa-b)); }
+body.touch-mode .stamina { bottom: calc(180px + var(--sa-b)); }
+.sniff-book, .big-card, .lobby, .title-screen {
+  padding: max(var(--edge, 16px), var(--sa-t)) max(var(--edge, 16px), var(--sa-r)) max(var(--edge, 16px), var(--sa-b)) max(var(--edge, 16px), var(--sa-l));
+}
+.pill.fs-btn.active { background: var(--accent); }
+.title-screen .tip { font-size: 17px; margin: 6px 0 0; }
+.big-card .steps { text-align: left; display: inline-block; line-height: 1.6; }
+.ios-share { display: inline-block; border: 1.5px solid currentColor; border-radius: 4px; padding: 0 4px; font-size: 14px; }
+@media (max-width: 600px) {
+  .book-btn .lbl { display: none; }
+}
+
+/* Friends playing now */
+.friends { margin: 4px 0 14px; }
+.friends h3, .big-card h3 { margin: 6px 0; font-weight: normal; font-size: 22px; }
+.friends .list, .big-card .list { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.pill.pack-row { width: min(440px, 100%); background: #d8ecc8; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.pill.pack-row small { font-size: 15px; opacity: 0.75; }
+.pill.pack-row:disabled { opacity: 0.55; }
+.lobby .friends h3 { font-size: 19px; margin: 8px 0 4px; }
+.lobby .code-link { background: none; border: none; cursor: pointer; text-decoration: underline; font-size: 15px; opacity: 0.7; margin-top: 6px; }
+.big-card .none { opacity: 0.7; margin: 4px 0; }
+.big-card details.newphone { margin-top: 12px; font-size: 17px; }
+.big-card details.newphone summary { cursor: pointer; }
+
+/* Goal panel: an icon that pops open with news */
+.objective {
+  pointer-events: auto; cursor: pointer; font: inherit; color: var(--ink); text-align: left;
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 2px solid rgba(59, 43, 37, 0.2);
+  border-radius: 999px; max-width: min(460px, calc(100vw - 150px));
+}
+.objective .obj-icon { font-size: 24px; line-height: 1; }
+.objective .obj-short { font-size: 18px; white-space: nowrap; }
+.objective .obj-short:empty { display: none; }
+.objective .obj-body { display: flex; flex-direction: column; overflow: hidden; max-width: 0; opacity: 0; transition: max-width 0.4s ease, opacity 0.3s ease; }
+.objective.open { border-radius: var(--wobbly); }
+.objective.open .obj-short { display: none; }
+.objective.open .obj-body { max-width: 420px; opacity: 1; }
+.objective .obj-text { font-size: 21px; line-height: 1.15; }
+.objective .obj-sub { font-size: 16px; opacity: 0.75; margin-top: 2px; }
+
+/* Menu & help: the game's things in a grid of big buttons, the settings underneath, smaller */
+.menu-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px auto; max-width: 480px; }
+.menu-list .menu-item { width: 100%; font-size: 20px; padding: 6px 10px; min-height: 48px; line-height: 1.15; }
+.menu-settings { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px auto 0; max-width: 480px; }
+.pill.menu-set { font-size: 16px; padding: 4px 10px; min-height: 44px; background: #fbf3e2; }
+.pill.menu-btn { font-size: 20px; padding: 2px 12px; }
+.help-keys { font-size: 17px; line-height: 1.5; margin: 0 0 6px; }
+.help-tips { text-align: left; font-size: 17px; line-height: 1.4; margin: 4px auto; max-width: 460px; padding-left: 22px; }
+/* collapsed = just the icon (hide the text entirely so it can't make the pill tall) */
+.objective .obj-body { display: none; max-width: none; opacity: 1; transition: none; }
+.objective.open .obj-body { display: flex; animation: objIn 0.35s ease-out; }
+@keyframes objIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+.title-screen .settings select { font: inherit; font-size: 17px; margin-left: 6px; border-radius: 8px; border: 2px solid rgba(59, 43, 37, 0.3); background: #fffaf0; color: var(--ink); }
+
+/* Level & stars */
+.pill.xp-pill { display: flex; align-items: center; gap: 6px; }
+.xp-pill .bar { width: 46px; height: 8px; border-radius: 4px; background: rgba(59, 43, 37, 0.15); overflow: hidden; display: inline-block; }
+.xp-pill .bar i { display: block; height: 100%; background: #e0b04a; border-radius: 4px; transition: width 0.5s ease; }
+.floater.xp { font-size: 20px; color: #a87a1a; }
+.levelup {
+  position: absolute; left: 50%; top: 22%; transform: translate(-50%, -30px) scale(0.7); opacity: 0; pointer-events: none;
+  text-align: center; padding: 14px 26px; background: #fff3d1; border: 3px solid #e0b04a; border-radius: var(--wobbly);
+  box-shadow: 0 4px 0 rgba(59, 43, 37, 0.2); transition: opacity 0.4s, transform 0.45s cubic-bezier(.3, 1.7, .5, 1);
+}
+.levelup.show { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; cursor: pointer; }
+.levelup .big { font-size: 34px; }
+.levelup .ttl { font-size: 22px; }
+.levelup .new { font-size: 18px; margin-top: 6px; }
+.big-card .lvl { font-size: 22px; margin: 2px 0 6px; }
+.big-card .xpbar { height: 12px; border-radius: 6px; background: rgba(59, 43, 37, 0.12); overflow: hidden; max-width: 340px; margin: 0 auto; }
+.big-card .xpbar i { display: block; height: 100%; background: #e0b04a; }
+.big-card .small { font-size: 16px; opacity: 0.75; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.stat { background: #fbf3e2; border-radius: 12px; padding: 6px 4px; display: flex; flex-direction: column; }
+.stat b { font-size: 20px; font-weight: normal; }
+.stat span { font-size: 14px; opacity: 0.7; }
+.wardrobe .wrow h3 { margin: 8px 0 4px; }
+.witems { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.witem {
+  width: 84px; padding: 6px 2px; border-radius: 14px; border: 2px solid rgba(59, 43, 37, 0.2); background: #fffaf0;
+  font-size: 24px; display: flex; flex-direction: column; align-items: center; cursor: pointer; font-family: inherit; color: var(--ink);
+}
+.witem small { font-size: 13px; line-height: 1.1; }
+.witem.on { border-color: var(--ink); background: var(--accent); }
+.witem:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 600px) { .xp-pill .bar { width: 30px; } .stats { grid-template-columns: repeat(2, 1fr); } }
+
+@media (max-height: 520px) { .book-btn .lbl { display: none; } }
+
+/* 📋 The Lost & Found board: pick a job */
+.job-offers { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 2px; }
+.pill.job-offer { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 8px 14px; background: #fbf3e2; font-size: 18px; line-height: 1.25; }
+.job-offer .je { font-size: 34px; line-height: 1; flex: none; }
+.job-offer .jt small { display: block; font-size: 15px; opacity: 0.75; margin-top: 3px; }
+.big-card .page p.job-now { font-size: 20px; }
+@media (max-height: 520px) { .pill.job-offer { padding: 4px 10px; font-size: 16px; } .job-offer .je { font-size: 26px; } .job-offer .jt small { font-size: 13px; } }
+
+/* Heists: what the baker (or butcher, or BBQ cook) is up to, over their head:
+   🎵 busy · ❗ about to look round · 👀 watching · ❓ distracted */
+.lookout { position: absolute; left: 0; top: 0; font-size: 28px; line-height: 1; pointer-events: none; white-space: nowrap;
+  text-shadow: 0 2px 0 var(--paper), 0 -2px 0 var(--paper), 2px 0 0 var(--paper), -2px 0 0 var(--paper); }
+.lookout.busy { font-size: 24px; }
+.lookout.warn { font-size: 38px; animation: lookwarn 0.22s ease-in-out infinite alternate; }
+.lookout.look { font-size: 50px; }
+@keyframes lookwarn { from { margin-top: 0; } to { margin-top: -8px; } }
+/* Heists: a tug of war over the butcher's sausages (your side fills from the left) */
+.tug-meter { position: absolute; left: 50%; top: calc(64px + var(--sa-t, 0px)); transform: translateX(-50%); background: var(--glass); border-radius: var(--wobbly);
+  padding: 4px 14px 8px; text-align: center; pointer-events: none; box-shadow: 0 2px 0 rgba(59, 43, 37, 0.15); }
+.tug-meter .tug-text { font-size: 18px; white-space: nowrap; }
+.tug-bar { width: min(260px, 70vw); height: 14px; margin-top: 4px; border-radius: 7px; background: #c4786c; overflow: hidden; border: 2px solid rgba(59, 43, 37, 0.3); }
+.tug-bar i { display: block; height: 100%; width: 50%; background: #e0b04a; border-radius: 6px; transition: width 0.2s; }
+
+/* 🌦️ Seasons (☰ → Seasons): Auto or a season, and (if it's yours to pick) some weather */
+.season-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; max-width: 540px; margin: 6px auto; }
+.pill.season-pick { padding: 6px 10px; font-size: 21px; background: #fbf3e2; }
+.pill.season-pick small { display: block; font-size: 13px; opacity: 0.75; line-height: 1.15; }
+.pill.season-pick.on, .pill.weather-pick.on { background: var(--accent); border-color: rgba(59, 43, 37, 0.65); }
+.pill.weather-pick { font-size: 22px; padding: 2px 10px; margin: 0 2px; }
+.big-card .page p.season-note { font-size: 17px; background: #fbf3e2; border-radius: var(--wobbly); padding: 6px 10px; }
+@media (max-height: 520px) { .pill.season-pick { font-size: 17px; padding: 3px 8px; } .pill.season-pick small { font-size: 12px; } }
+
+/* ---------- Phones (either way up): compact, see-through overlays, so the world shows through ---------- */
+.levelup { background: rgba(255, 243, 209, 0.86); }
+.bubble { background: rgba(255, 250, 240, 0.9); }
+.bubble.merry { background: rgba(253, 240, 220, 0.9); }
+.bubble.angry { background: rgba(253, 232, 224, 0.9); }
+.name-tag {
+  font-size: 14px; padding: 0 6px 1px; background: rgba(255, 250, 240, 0.6); border: 1px solid rgba(59, 43, 37, 0.22); border-radius: 8px;
+  transform-origin: 50% 100%; transition: opacity 0.2s;
+}
+.name-tag small { font-size: 0.85em; opacity: 0.8; }
+@media (max-width: 700px), (max-height: 520px) {
+  .toasts { max-width: min(300px, 64vw); gap: 4px; }
+  .toast { padding: 2px 9px 3px 6px; border-radius: 10px; }
+  .toast .emoji { font-size: 18px; }
+  .t-head { font-size: 15px; }
+  .t-blurb { font-size: 13px; }
+  .toast:not(.open):not(.tip) .t-head:not(:empty) + .t-blurb { display: none; } /* (just the first line: a tap shows the rest) */
+  .objective { padding: 3px 10px 4px; background: rgba(246, 239, 224, 0.74); }
+  .objective .obj-icon { font-size: 20px; }
+  .objective .obj-short { font-size: 15px; }
+  .objective .obj-text { font-size: 16px; }
+  .objective .obj-sub { font-size: 13px; }
+  .objective.open:not(.full) .obj-sub { display: none; } /* (popped open with news: the headline; tap it for the details) */
+  .levelup { top: 14%; padding: 6px 14px; border-width: 2px; }
+  .levelup .big { font-size: 24px; }
+  .levelup .ttl { font-size: 17px; }
+  .levelup .new { font-size: 14px; margin-top: 3px; }
+  .bubble { font-size: 15px; padding: 3px 9px 4px; max-width: 200px; border-width: 1.5px; }
+  .floater { font-size: 20px; }
+  .floater.xp, .floater.sniff { font-size: 16px; }
+  .floater.dig { font-size: 17px; }
+  .name-tag { font-size: 12px; padding: 0 5px; }
+  /* Cards, the menu and the Sniff Book: tighter, so less of the screen goes (buttons stay big enough for small fingers) */
+  .sniff-book, .big-card { --edge: 8px; }
+  .page { padding: 12px 14px; max-height: calc(100vh - 16px); border-radius: 20px 24px 18px 22px / 22px 18px 24px 20px; }
+  .page h2 { font-size: 26px; }
+  .page .intro { font-size: 15px; margin: 0 0 8px; }
+  .big-card .page h3, .sniff-book .page h3 { font-size: 18px; margin: 10px 0 4px; } /* (.page …: these beat the plain rules further down) */
+  .page .close { right: 8px; top: 6px; min-width: 44px; min-height: 44px; }
+  .rec-link .pill, .pill.weather-pick, .share-btns .pill { min-height: 44px; }
+  .big-card .page h1 { font-size: 28px; line-height: 1.1; }
+  .big-card .page p { font-size: 17px; margin: 8px 0; }
+  .big-card .small { font-size: 14px; }
+  .pill.big { font-size: 20px; padding: 6px 16px; min-height: 44px; }
+  .btns { margin-top: 8px; gap: 8px; }
+  .slots { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+  .slot { padding: 6px 5px; }
+  .slot .emoji { font-size: 30px; }
+  .slot .name { font-size: 17px; line-height: 1.15; }
+  .slot .blurb { font-size: 13px; }
+  .slot .go { font-size: 15px; padding: 2px 12px; min-height: 44px; margin-top: 4px; }
+  .page .puzzles .p-play { font-size: 18px; padding: 2px 14px; margin-top: 4px; }
+  .big-card .lvl { font-size: 18px; margin: 0 0 4px; }
+  .big-card .powers { gap: 6px; margin: 4px 0; }
+  .big-card .power { padding: 2px 10px; }
+  .big-card .power b { font-size: 16px; }
+  .big-card .power span { font-size: 12px; }
+  .stats { grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 6px; }
+  .stat { padding: 3px 3px 4px; }
+  .stat b { font-size: 17px; }
+  .stat span { font-size: 12px; line-height: 1.1; }
+  .wardrobe .wrow h3 { margin: 6px 0 3px; }
+  .witems { gap: 5px; }
+  .witem { width: 70px; font-size: 22px; padding: 4px 2px; border-radius: 12px; }
+  .witem small { font-size: 12px; }
+  .menu-list { gap: 6px; margin: 6px auto; }
+  .menu-list .menu-item { font-size: 17px; min-height: 46px; padding: 4px 8px; }
+  .menu-settings { gap: 5px; margin-top: 8px; }
+  .pill.menu-set { font-size: 15px; padding: 3px 9px; }
+  .page .walk-goals { gap: 6px; margin: 6px 0; }
+  .page .walk-goal { padding: 5px 8px; gap: 8px; }
+  .page .walk-goal .g-emoji { font-size: 24px; width: 30px; }
+  .page .walk-goal .g-text b { font-size: 17px; }
+  .page .walk-streak { font-size: 17px; }
+  .help-keys, .help-tips { font-size: 15px; }
+  .page .book-tabs { margin: 2px 0 8px; padding: 4px 0; top: -12px; }
+  .page .book-tabs .pill { font-size: 15px; padding: 3px 10px; min-height: 44px; }
+  .big-card .news h3 { font-size: 17px; }
+  .big-card .news li { font-size: 15px; }
+  .page .medal-rows { gap: 5px; margin: 6px 0; }
+  .page .medal-row { padding: 4px 8px; }
+  .rec-badge { font-size: 20px; }
+  .mm-pics { gap: 2px 4px; }
+  .mm-step { min-width: 0; }
+  .mm-step small { font-size: 12px; }
+  .mm-big { font-size: 26px; }
+  .mm-arrow { font-size: 16px; }
+  .mm-meter i { width: 15px; height: 15px; }
+}
+/* Phones held sideways: the menu three across (and less to scroll everywhere) */
+@media (max-height: 520px) {
+  .menu-list { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 560px; }
+  .big-card .page h1 { font-size: 24px; }
+  .page h2 { font-size: 22px; }
+}
+
+/* ---------- The playing screen's layout ---------- */
+/* Top left: the goal, then the compass (in .top-left; on a big screen the compass sits top middle) */
+.top-left {
+  position: absolute; left: calc(16px + var(--sa-l)); top: calc(14px + var(--sa-t));
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 8px;
+  max-width: var(--room, calc(100vw - 150px)); /* (--room: up to the pills top right, measured by the HUD) */
+}
+.top-left > .objective { position: relative; left: 0; top: 0; max-width: min(460px, 100%); }
+.top-right .pill { background: var(--glass); border-color: var(--glass-line); }
+.pack-badge .num { display: none; }
+
+/* Phones, either way up: smaller see-through pills (the friends pill just says how many dogs) */
+@media (max-width: 700px), (max-height: 520px) {
+  .top-right { gap: 6px; }
+  .top-right .pill { font-size: 16px; padding: 2px 9px 3px; }
+  .top-right .pill.menu-btn { font-size: 18px; padding: 0 10px 1px; }
+  .xp-pill .bar { width: 30px; }
+  .pack-badge .lbl { display: none; }
+  .pack-badge .num { display: inline; }
+  .compass { padding: 2px 10px 3px 6px; gap: 5px; border-radius: 999px; }
+  .compass .arrow { font-size: 20px; }
+  .compass .label { font-size: 15px; }
+  .prompt { font-size: 16px; padding: 2px 11px 3px; border-radius: 11px; }
+  .game-banner:not(.big) { font-size: 16px; padding: 2px 12px 3px; }
+  .tug-meter { padding: 2px 10px 5px; }
+  .tug-meter .tug-text { font-size: 15px; }
+}
+
+/* Phones held upright: the compass under the goal; the zoomies bar over the joystick and the prompt over
+   the buttons (in the middle they were on top of the Jump button); a game's scores at the top. */
+@media (max-width: 600px) {
+  .top-left { flex-direction: column; }
+  .compass { position: static; transform: none; }
+  body.touch-mode .stamina { left: calc(16px + var(--sa-l)); transform: none; width: 140px; bottom: calc(184px + var(--sa-b)); }
+  body.touch-mode .stamina.flash { animation-name: shake-left; }
+  body.touch-mode .boosts { left: calc(16px + var(--sa-l)); bottom: calc(208px + var(--sa-b)); }
+  body.touch-mode .prompt { bottom: calc(262px + var(--sa-b)); }
+  .game-banner:not(.big), .tug-meter { top: calc(14px + var(--sa-t)); max-width: calc(100vw - 200px); white-space: normal; text-align: center; }
+  .tug-meter .tug-text { white-space: normal; }
+  .tug-bar { width: min(240px, calc(100vw - 230px)); }
+}
+@keyframes shake-left { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* Phones held sideways: the compass in the top row beside the goal (it floated under the dog), the
+   prompt and zoomies bar low in the middle between the joystick and the buttons, smaller buttons. */
+@media (max-height: 520px) {
+  .top-left { flex-direction: row; }
+  .compass { position: static; transform: none; }
+  body.touch-mode .stamina { bottom: calc(10px + var(--sa-b)); }
+  body.touch-mode .boosts { bottom: calc(7px + var(--sa-b)); }
+  body.touch-mode .prompt { bottom: calc(36px + var(--sa-b)); max-width: calc(100vw - 340px - var(--sa-l) - var(--sa-r)); }
+  .buttons { grid-template-columns: repeat(2, 64px); gap: 8px; }
+  .buttons button { width: 64px; height: 64px; font-size: 13px; }
+  .buttons button span { font-size: 24px; }
+  .buttons button.jump { height: 50px; }
+  .toasts { max-width: min(300px, 42vw); }
+}
+
+/* 🧩 Puzzles (src/ui/puzzles/): big things to tap, no blur. */
+.puzzles .p-play { margin-top: 8px; font-size: 20px; padding: 4px 18px; }
+.slot.puzzle-slot.fresh { box-shadow: 0 0 0 3px #f2c14e; } /* (found, never played: New!) */
+/* A game Pickles has just brought out, on a finished puzzle's card: ▶ Play it straight away */
+.big-card .page p.p-new-row { margin: 4px 0 8px; }
+.pill.big.p-new { background: #cfe8b8; border-color: rgba(59, 43, 37, 0.45); animation: pulse 0.7s ease-out 3; }
+.big-card .btns .pill small { display: block; font-size: 13px; opacity: 0.75; }
+.big-card .page p.pm-cat { margin: 2px 0 8px; font-size: 18px; }
+.pm-who { opacity: 0.7; }
+.pm-grid { display: grid; grid-template-columns: repeat(4, minmax(60px, 1fr)); gap: 8px; max-width: 400px; margin: 0 auto; }
+.pm-card {
+  pointer-events: auto; cursor: pointer; aspect-ratio: 1; min-height: 60px; padding: 0; font-size: 30px; line-height: 1;
+  border: 2px solid rgba(59, 43, 37, 0.3); border-radius: var(--wobbly); background: var(--accent); box-shadow: 0 2px 0 rgba(59, 43, 37, 0.15);
+  display: flex; align-items: center; justify-content: center; transition: transform 0.12s;
+}
+.pm-card:active { transform: scale(0.95); }
+.pm-card .pm-face { display: none; flex-direction: column; align-items: center; }
+.pm-card .pm-face small { font-size: 12px; margin-top: 3px; opacity: 0.75; }
+.pm-card.up { background: #fffaf0; }
+.pm-card.up .pm-back { display: none; }
+.pm-card.up .pm-face { display: flex; }
+.pm-card.done { background: #e2edd0; border-color: #8fae6a; }
+.big-card .page p.pm-moves { margin: 8px 0 0; }
+.jg-card, .jg-board { width: min(100%, calc((100vh - 210px) * var(--ar))); aspect-ratio: var(--ar); margin: 8px auto; }
+.jg-card {
+  background-size: cover; background-position: center; border: 6px solid #fffaf0; border-radius: 4px;
+  box-shadow: 0 0 0 2px rgba(59, 43, 37, 0.2), 0 3px 0 rgba(59, 43, 37, 0.2); transform: rotate(-1.2deg);
+}
+.jg-card.done { transform: rotate(1deg); }
+.jg-board { display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); gap: 3px; transition: gap 0.4s; }
+.jg-board.solved { gap: 0; }
+.jg-tile {
+  pointer-events: auto; cursor: pointer; border: 0; padding: 0; min-width: 0; min-height: 0; border-radius: 3px;
+  background-color: var(--accent); background-size: calc(var(--n) * 100%) calc(var(--n) * 100%); transition: transform 0.12s;
+}
+.jg-tile.sel { outline: 4px solid #f2c14e; outline-offset: -4px; transform: scale(0.92); }
+.jg-tile.ok { cursor: default; }
+.jg-board.solved .jg-tile { border-radius: 0; }
+@media (max-height: 520px) {
+  .big-card .page:has(.pm-grid, .jg-board, .jg-card) { padding: 10px 16px; }
+  .big-card .page:has(.pm-grid, .jg-board, .jg-card) h1 { font-size: 26px; }
+  .big-card .page:has(.pm-grid, .jg-board, .jg-card) .btns { margin-top: 6px; }
+  .pm-grid { grid-template-columns: repeat(6, minmax(52px, 1fr)); max-width: 480px; gap: 6px; }
+  .pm-card { min-height: 52px; font-size: 24px; }
+  .big-card .page p.pm-cat { font-size: 16px; margin-bottom: 4px; }
+  .big-card .page:has(.pm-grid, .jg-board, .jg-card) p { margin: 4px 0; }
+  .jg-card, .jg-board { width: min(100%, calc((100vh - 190px) * var(--ar))); margin: 4px auto; }
+  .jg-card.done, .jg-card.pick { width: min(100%, calc((100vh - 250px) * var(--ar))); }
+}
+/* A new pal's card on a sideways phone: all of it fits, the four buttons of a full crew too (no scrolling to find them). */
+@media (max-height: 520px) {
+  .big-card .page:has(.pal-new) { padding: 10px 18px 12px; }
+  .big-card .page:has(.pal-new) h1 { font-size: 28px; }
+  .big-card .page:has(.pal-new) p { font-size: 17px; margin: 4px 0; }
+  .big-card .page:has(.pal-new) .btns { margin-top: 8px; gap: 8px; }
+  .big-card .page:has(.pal-new) .pill.big { font-size: 19px; padding: 5px 16px; }
+}
+/* (A friend's speech bubble from just before stays out of the way of a puzzle, or the menu.) */
+.big-card:not(.hidden):has(.pm-grid, .jg-board, .jg-card, .puzzles, .pm-offer, .menu-list) ~ .bubble { visibility: hidden; }
+
+/* 🚌 The bus stop's timetable, and your towns in the lobby. */
+.bus-sub { margin: 0 0 8px; }
+.bus-list h3 { margin: 10px 0 4px; font-size: 1rem; opacity: 0.8; }
+.bus-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed rgba(59, 43, 37, 0.15); }
+.bus-row .bus-name { flex: 1; font-weight: bold; font-size: 1.05rem; text-align: left; }
+.bus-row .bus-meta { font-size: 0.85rem; opacity: 0.75; white-space: nowrap; }
+.bus-row .bus-go { padding: 4px 12px; }
+.lobby .mytowns .list { display: flex; flex-wrap: wrap; gap: 6px; }
+.lobby .town-chip { font-size: 0.9rem; padding: 4px 10px; }
+
+/* ===== 🧩 Pickles' games, part 2 (src/ui/puzzles/: riddles, sliding postcard, spot the difference, arcade) ===== */
+.big-card .page p.rd-q { font-size: 21px; margin: 4px 0 10px; }
+.rd-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; max-width: 620px; margin: 0 auto; }
+.rd-opt {
+  pointer-events: auto; cursor: pointer; font: inherit; font-size: 20px; color: var(--ink); padding: 10px 12px; min-height: 52px;
+  border: 2px solid rgba(59, 43, 37, 0.3); border-radius: var(--wobbly); background: #fffaf0; box-shadow: 0 2px 0 rgba(59, 43, 37, 0.15);
+}
+.rd-opt:active { transform: scale(0.97); }
+.rd-opt.right { background: #e2edd0; border-color: #8fae6a; }
+.rd-opt.wrong { background: #f6d9d4; border-color: #d9534f; }
+.rd-opt:disabled { cursor: default; }
+.big-card .page p.rd-say { min-height: 1.4em; margin: 8px 0 4px; font-size: 18px; }
+.rd-next { pointer-events: auto; margin: 0 auto; display: block; font-size: 20px; }
+.sl-board .jg-tile.gap { background: rgba(59, 43, 37, 0.08); cursor: default; }
+.sl-board .jg-tile { transition: none; }
+.big-card .page:has(.sd-pair, .ar-canvas) { max-width: min(1100px, 100%); }
+.sd-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, calc((100vh - 230px) * var(--ar, 1.6) * 2 + 10px)); margin: 6px auto; }
+.sd-pair.done { grid-template-columns: 1fr; width: min(100%, calc((100vh - 290px) * var(--ar, 1.6))); }
+.sd-pic { position: relative; pointer-events: auto; cursor: crosshair; aspect-ratio: var(--ar); border: 5px solid #fffaf0; border-radius: 4px; box-shadow: 0 0 0 2px rgba(59, 43, 37, 0.2); overflow: hidden; touch-action: manipulation; }
+.sd-pic img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.sd-pic.miss { animation: sd-miss 0.3s; }
+@keyframes sd-miss { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.sd-ring { position: absolute; transform: translate(-50%, -50%); border: 4px solid #d9534f; border-radius: 50%; box-shadow: 0 0 0 2px #fffaf0; pointer-events: none; }
+.sd-ring.hint { border-style: dashed; border-color: #f2c14e; animation: sd-hint 0.8s ease-in-out 2; }
+@keyframes sd-hint { 50% { transform: translate(-50%, -50%) scale(1.25); } }
+@media (orientation: portrait) { .sd-pair { grid-template-columns: 1fr; width: min(100%, calc((100vh - 290px) / 2 * var(--ar, 1.6))); } }
+.ar-wrap { width: min(100%, 720px, calc((100vh - 230px) * 4 / 3)); margin: 6px auto; }
+.ar-canvas { display: block; width: 100%; aspect-ratio: 4 / 3; pointer-events: auto; touch-action: none; border-radius: 10px; box-shadow: 0 0 0 2px rgba(59, 43, 37, 0.2), 0 3px 0 rgba(59, 43, 37, 0.15); }
+@media (max-height: 520px) {
+  .big-card .page:has(.rd-opts, .sd-pair, .ar-canvas, .sl-board) { padding: 8px 14px; }
+  .big-card .page:has(.rd-opts, .sd-pair, .ar-canvas, .sl-board) h1 { font-size: 24px; margin: 0; }
+  .big-card .page:has(.rd-opts, .sd-pair, .ar-canvas, .sl-board) p { margin: 3px 0; }
+  .rd-opt { font-size: 17px; min-height: 42px; padding: 6px 10px; }
+  .sd-pair { width: min(100%, calc((100vh - 170px) * var(--ar, 1.6) * 2 + 10px)); }
+  .ar-wrap { width: min(100%, calc((100vh - 170px) * 4 / 3)); }
+}
+.big-card:not(.hidden):has(.rd-opts, .sd-pair, .ar-canvas) ~ .bubble { visibility: hidden; }
+/* ===== end of Pickles' games, part 2 ===== */
+
+/* 📅 Today's walk: three goals, each with how far along it is */
+.walk-goals { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; text-align: left; }
+.walk-goal { display: flex; align-items: center; gap: 10px; background: #fbf3e2; border: 2px solid rgba(59, 43, 37, 0.18); border-radius: var(--wobbly); padding: 8px 10px; }
+.walk-goal.done { background: #e9f2dc; border-color: rgba(90, 140, 70, 0.45); }
+.walk-goal .g-emoji { font-size: 30px; flex: none; width: 38px; text-align: center; }
+.walk-goal .g-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.walk-goal .g-text b { font-weight: normal; font-size: 20px; line-height: 1.15; }
+.walk-goal .g-text small { font-size: 14px; opacity: 0.7; line-height: 1.2; }
+.walk-goal .g-bar { display: block; height: 8px; border-radius: 4px; background: rgba(59, 43, 37, 0.12); overflow: hidden; margin-top: 4px; }
+.walk-goal .g-bar i { display: block; height: 100%; background: #e0b04a; }
+.walk-goal.done .g-bar i { background: #7fae64; }
+.walk-goal .g-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-size: 16px; line-height: 1.2; }
+.walk-goal .g-side small { font-size: 12px; opacity: 0.6; }
+.walk-goal .g-side b { font-weight: normal; }
+.walk-streak { font-size: 19px; margin: 4px 0; }
+.walk-streak b { font-weight: normal; color: #c0632d; }
+.title-screen .walk-line { margin: 12px 0 0; }
+.title-screen .walk-line .new { background: #d9534f; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 12px; margin-left: 4px; text-decoration: none; display: inline-block; }
+/* A new day's goals not looked at yet: a dot on ☰ (and on the menu's Today's walk) */
+.pill.menu-btn.dot, .menu-item.dot { position: relative; }
+.pill.menu-btn.dot::after, .menu-item.dot::after { content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #d9534f; border: 2px solid #fffaf0; }
+/* 🥇 Medals */
+.medal-line { font-size: 22px; margin: 6px 0; }
+.medal-line b { font-weight: normal; color: #9a6a10; }
+.medal-line small { font-size: 16px; opacity: 0.8; }
+.medal-line.small { font-size: 18px; }
+.medal-tag { font-size: 0.9em; }
+.medal-rows { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; text-align: left; }
+.medal-row { display: flex; align-items: center; gap: 10px; background: #fbf3e2; border-radius: var(--wobbly); padding: 6px 10px; border: 2px dashed rgba(59, 43, 37, 0.2); }
+.medal-row.got { border-style: solid; }
+.medal-row .m-best { font-size: 30px; flex: none; width: 36px; text-align: center; }
+.medal-row .m-name { flex: 1; min-width: 0; font-size: 19px; display: flex; flex-direction: column; line-height: 1.15; }
+.medal-row .m-name small { font-size: 13px; opacity: 0.65; }
+.medal-row .m-targets { flex: none; display: flex; flex-direction: column; font-size: 13px; line-height: 1.3; text-align: right; }
+.medal-row .m-targets i { font-style: normal; opacity: 0.45; }
+.medal-row .m-targets i.on { opacity: 1; }
+@media (max-width: 520px) {
+  .medal-row { flex-wrap: wrap; }
+  .medal-row .m-targets { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 2px 10px; text-align: left; padding-left: 46px; }
+  .walk-goal .g-emoji { font-size: 24px; width: 30px; }
+}
+/* 🎒 Sniff Book tabs: places, treasures, friends */
+.book-tabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 4px 0 12px; position: sticky; top: -20px; z-index: 2; padding: 6px 0; background: var(--paper); }
+.book-tabs .pill { font-size: 17px; padding: 3px 12px; opacity: 0.75; }
+.book-tabs .pill.on { opacity: 1; background: var(--accent, #f2c94c); border-color: var(--ink); }
+.book-tabs .pill b { font-weight: normal; font-size: 14px; opacity: 0.8; }
+.page h3 { font-weight: normal; font-size: 21px; margin: 14px 0 6px; }
+.page h3 small { font-size: 15px; opacity: 0.6; }
+.slots.minis { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 6px; }
+.slot.mini { padding: 5px 4px; }
+.slot.mini .emoji { font-size: 28px; }
+.slot.mini .name { font-size: 14px; line-height: 1.1; }
+.slot .blurb.times { margin-top: 4px; opacity: 0.9; color: #9a6a10; }
+.notes { text-align: left; }
+.notes .note { font-size: 16px; margin: 6px 0; padding: 6px 10px; border-radius: var(--wobbly); border: 2px dashed rgba(59, 43, 37, 0.25); opacity: 0.75; }
+.notes .note.got { background: #fbf3e2; border-style: solid; opacity: 1; }
+.notes .note b { display: block; font-weight: normal; font-size: 14px; opacity: 0.65; }
+/* 🔧 Mr Sprocket's workbench (game/town/workbench.js): what he can make, what each needs, Make! */
+.recipes { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.recipe { display: flex; align-items: center; gap: 10px; background: rgba(255, 255, 255, 0.5); border-radius: 14px; padding: 8px 10px; text-align: left; }
+.recipe.ready { background: #fbefc8; }
+.recipe.got { opacity: 0.7; }
+.recipe .r-out { font-size: 40px; line-height: 1; }
+.recipe .r-mid { flex: 1; display: flex; flex-direction: column; }
+.recipe .r-mid small { font-size: 14px; opacity: 0.8; }
+.recipe .r-needs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 3px; font-size: 22px; }
+.recipe .r-needs span { display: inline-flex; align-items: center; gap: 2px; }
+.recipe .r-needs i { font-style: normal; font-size: 13px; }
+.recipe .r-needs .short { opacity: 0.45; }
+.recipe button { white-space: nowrap; }
