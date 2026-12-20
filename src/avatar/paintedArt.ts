@@ -159,6 +159,8 @@ export const TROPHY_ART: Record<string, string> = {
   'merry-trophy': 'merry-trophy',
   // CatDuck Pinball (docs/catduck-trophies-art/config.json).
   'catduck-trophy': 'catduck-trophy',
+  // Skateboard Halfpipe (docs/halfpipe-trophies-art/config.json).
+  'halfpipe-trophy': 'halfpipe-trophy',
   // Whisker Trap (docs/whisker-trophies-art/config.json).
   'whisker-trophy': 'whisker-trophy',
   // Atelier Air Hockey (docs/hockey-trophies-art/config.json).

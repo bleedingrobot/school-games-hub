@@ -133,6 +133,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('whisker-daily', 'Cheese Day', 'whisker', 'Whisker Trap', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🐭'),
   k('whisker-total', 'Cheese Week', 'whisker', 'Whisker Trap', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🧀'),
   k('catduck-total', 'Pinball Week', 'catduck', 'CatDuck Pinball', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🦆'),
+  k('halfpipe-daily', 'Skate Day', 'halfpipe', 'Skateboard Halfpipe', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🛹'),
+  k('halfpipe-total', 'Skate Week', 'halfpipe', 'Skateboard Halfpipe', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🛴'),
   k('hockey-daily', 'Hockey Day', 'hockey', 'Atelier Air Hockey', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🏒'),
   k('hockey-total', 'Hockey Week', 'hockey', 'Atelier Air Hockey', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🥅'),
   k('golf-daily', 'Tee Time', 'golf', 'Mini Golf', 'easy', 'days', 1, 'Play 1 round (any score)', 'round', 'rounds', '⛳'),

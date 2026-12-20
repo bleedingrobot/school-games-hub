@@ -1295,6 +1295,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-lines-total"
+    },
+    {
+      "name": "quest-halfpipe-daily",
+      "prompt": "A wide cartoon picture of a cheerful kid on a red skateboard rolling along the deck of a big wooden halfpipe at sunrise, a scooter and a BMX leaning on the rail, blue sky and soft clouds, warm golden light, bright and friendly, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-halfpipe-daily"
+    },
+    {
+      "name": "quest-halfpipe-total",
+      "prompt": "A wide cartoon picture of a cheerful kid on a skateboard flying high above a wooden halfpipe doing a grab, friends on a scooter and a BMX cheering on the deck, sparkles and motion lines, sunny skate park, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-halfpipe-total"
     }
   ]
 }
