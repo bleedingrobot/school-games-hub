@@ -39,6 +39,7 @@ export const potionShop: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'complex-maths',
+  kind: 'build',
   inDevelopment: true,
   teacherSwitch: true,
   teacher: {
