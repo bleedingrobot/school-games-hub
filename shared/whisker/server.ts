@@ -11,7 +11,7 @@
  *                            pupil's own focus, kept on the server (the browser gets only what to show)
  *   answer  {seed, slot, value, ms, activity} -> AnswerReply   marks the next unanswered question of the open visit, once,
  *                            and records it. A right answer adds one to the tally for that moment (life, bonus, nap,
- *                            wear). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
+ *                            wear, cheese). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
  *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: stars, wardrobe, life seeds). It decides nothing
  *                            that counts: points, achievements and quests come only from the marked answers above.
  *
@@ -42,11 +42,13 @@ export interface Tallies {
   bonus: number;
   nap: number;
   wear: number;
+  /** Cheese spells won (every cat turned into cheese). */
+  cheese: number;
   /** Visits (maths sets) finished, and the NZ days with one. */
   visits: number;
   days: number;
 }
-export const emptyTallies = (): Tallies => ({ life: 0, bonus: 0, nap: 0, wear: 0, visits: 0, days: 0 });
+export const emptyTallies = (): Tallies => ({ life: 0, bonus: 0, nap: 0, wear: 0, cheese: 0, visits: 0, days: 0 });
 
 export interface Saved {
   stash: Record<string, unknown>;

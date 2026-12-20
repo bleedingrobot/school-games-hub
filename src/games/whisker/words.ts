@@ -14,7 +14,7 @@ export const GUIDE: readonly { title: string; say: string }[] = [
   { title: 'Welcome to Whisker Trap!', say: 'Welcome to Whisker Trap! You are a little mouse, and the cats are after you.' },
   { title: 'Push crates', say: 'Walk into a crate to push it. A whole line of crates moves together. Use the arrow buttons, swipe, or the arrow keys.' },
   { title: 'Trap the cats', say: 'Push crates all round a cat until it has nowhere to go. When every cat is trapped, they turn into cheese. Eat it up!' },
-  { title: 'Maths moments', say: 'Lost your last life? Answer a maths question for an extra life. You can also win a sleepy start, a cheese bonus, and new mouse colours.' },
+  { title: 'Maths moments', say: 'Tap Cheese spell and answer a maths question to turn every cat into cheese. You can also win extra lives, sleepy starts, a cheese bonus, and new mouse colours.' },
 ];
 
 export const GUIDE_DONE = 'Off you scamper!';
@@ -33,6 +33,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'When every cat in a wave is asleep, they all turn into cheese. Each piece is worth 100 points. Eat the last cheese to clear the level.',
   'A cat that reaches you costs a life. You have three lives a level. Furniture never moves.',
   'Lost your last life? Answer a maths question right for an extra life, once a level.',
+  'Cats closing in? Tap Cheese spell. Answer a maths question right and every cat turns into cheese, once a level.',
   `Try a sleepy start before a level: a right answer makes the cats move slowly for ${NAP_SECONDS} seconds.`,
   `After a level, try the cheese bonus: a right answer adds ${BONUS_POINTS} points.`,
   'New mouse colours unlock as you clear levels. The first time you pick one, answer a maths question to try it.',

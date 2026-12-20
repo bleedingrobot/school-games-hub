@@ -12,8 +12,8 @@
   "text": "Push crates all round a cat until it has nowhere to go. When every cat is trapped, they turn into cheese. Eat it up!"
  },
  {
-  "slug": "lost-your-last-life-answer-a-maths-question-for-an-extra-life-you-can-also-win-a-sleepy-start-a-cheese-bonus-and-new-mouse-colours",
-  "text": "Lost your last life? Answer a maths question for an extra life. You can also win a sleepy start, a cheese bonus, and new mouse colours."
+  "slug": "tap-cheese-spell-and-answer-a-maths-question-to-turn-every-cat-into-cheese-you-can-also-win-extra-lives-sleepy-starts-a-cheese-bonus-and-new-mouse-colours",
+  "text": "Tap Cheese spell and answer a maths question to turn every cat into cheese. You can also win extra lives, sleepy starts, a cheese bonus, and new mouse colours."
  },
  {
   "slug": "off-you-scamper",
@@ -46,6 +46,10 @@
  {
   "slug": "lost-your-last-life-answer-a-maths-question-right-for-an-extra-life-once-a-level",
   "text": "Lost your last life? Answer a maths question right for an extra life, once a level."
+ },
+ {
+  "slug": "cats-closing-in-tap-cheese-spell-answer-a-maths-question-right-and-every-cat-turns-into-cheese-once-a-level",
+  "text": "Cats closing in? Tap Cheese spell. Answer a maths question right and every cat turns into cheese, once a level."
  },
  {
   "slug": "try-a-sleepy-start-before-a-level-a-right-answer-makes-the-cats-move-slowly-for-20-seconds",
