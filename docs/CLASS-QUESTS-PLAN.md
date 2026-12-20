@@ -384,6 +384,14 @@ In the game's own migration, 20261220190653_whisker.sql (tested in supabase/test
 |---|---|---|---|---|
 | Whisker Trap | **Cheese Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `whisker_visits` closed with a finish time |
 | Whisker Trap | **Cheese Week** | total | Finish **5 maths sets** this week | same |
+## Blocky Survivors (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220202447_blocky.sql (tested in supabase/tests/database/blocky.test.sql). A power set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Blocky Survivors | **Block Buster Day** | days | Finish **1 power set** (any result), 5 of 7 days | `blocky_visits` closed with a finish time |
+| Blocky Survivors | **Block Buster Week** | total | Finish **5 power sets** this week | same |
 
 ## Magic Attic (20 Dec 2026 NZ)
 
@@ -396,7 +404,7 @@ In the game's own migration, 20261220191951_attic.sql (tested in supabase/tests/
 
 ## Little Lines (20 Dec 2026 NZ)
 
-In the game's own migration, 20261220192117_lines.sql (tested in supabase/tests/database/lines.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+In the game's own migration, 20261220203830_lines.sql (tested in supabase/tests/database/lines.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|

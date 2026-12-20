@@ -67,6 +67,7 @@ const UNITS: Record<string, string> = {
   attic: 'maths sets',
   lines: 'maths sets',
   merry: 'walks',
+  blocky: 'power sets',
   hearthlight: 'lanterns',
   reel: 'trips',
   hollow: 'days played',

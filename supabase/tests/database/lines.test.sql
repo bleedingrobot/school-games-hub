@@ -1,4 +1,4 @@
--- Little Lines (migration 20261220192117_lines.sql, id lines): saves, maths sets, the switch and the hub hooks.
+-- Little Lines (migration 20261220203830_lines.sql, id lines): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh lines, then scripts/scratch-test.sh lines supabase/tests/database/lines.test.sql
 begin;

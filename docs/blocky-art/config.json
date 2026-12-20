@@ -1,0 +1,29 @@
+{
+  "_from": "docs/merry-art/config.json. Blocky Survivors (docs/BLOCKY-ART-PLAN.md): the home card. The game's own sprites are PixelLab pixel art made for it (MIT) and stay. One try.",
+  "game": "blocky",
+  "filename_prefix": "blocky/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright cartoon game key art for a children's game, chunky pixel-art inspired shapes painted smoothly, bold clean outlines, glowing neon accents on a dark arena, vivid colours, fun and energetic, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/blocky-art",
+  "picks": "docs/blocky-art/picks.json",
+  "art_dir": "src/games/blocky/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-blocky",
+      "prompt": "Three cute little cube robots, a blue one, a chunky orange one and a round green one, standing back to back in the middle of a dark tiled arena, zapping a huge swarm of grumpy purple and red toy blocks closing in from every side with bright yellow sparks and swipes, glowing green gems scattered on the floor, a big angry boss block looming in the background, exciting and fun, wide landscape picture for a game title card, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "blocky"
+    }
+  ]
+}

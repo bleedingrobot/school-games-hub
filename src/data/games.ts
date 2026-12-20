@@ -72,6 +72,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   attic: 'attic_enabled',
   lines: 'lines_enabled',
   merry: 'merry_enabled',
+  blocky: 'blocky_enabled',
   hearthlight: 'hearthlight_enabled',
   reel: 'reel_enabled',
   hollow: 'hollow_enabled',

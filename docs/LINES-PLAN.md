@@ -50,7 +50,7 @@ the 40 a day). Numbers in `shared/lines/config.ts`.
    at stops, never mid-build; Help me and Hear it come from the shared pop-up; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Progress tab "maths sets" column. **Class quests:** Railway Day (1 set on 5 of 7 days),
-Railway Week (5 sets). Migration `20261220192117_lines.sql` (copied from Squirm's), function `supabase/functions/lines/`
+Railway Week (5 sets). Migration `20261220203830_lines.sql` (copied from Squirm's), function `supabase/functions/lines/`
 (rules `shared/lines/server.ts`).
 
 Preview: `PREVIEW=lines npx vite --config vite.game-preview.config.ts`; the game alone: `public/lines/index.html` (no maths
