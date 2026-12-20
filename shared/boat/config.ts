@@ -44,7 +44,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
 /** One line under the title: what a right answer does. */
 export const MOMENT_LINE: Record<Activity, string> = {
   bail: 'Answer right to bail out the water and keep sailing.',
-  lock: `Answer right for ${LOCK_LANTERNS} lanterns and calmer water. The gate opens either way.`,
+  lock: `Answer right to open the gate, for ${LOCK_LANTERNS} lanterns and calmer water.`,
   bonus: 'Answer right to double the lanterns from this sail.',
   shop: 'Answer right to buy it. A wrong answer keeps your lanterns.',
 };

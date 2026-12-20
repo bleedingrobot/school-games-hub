@@ -39,7 +39,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'A voyage pays its lanterns the first time. After that, only lanterns past your best, and new stars, earn more.',
   'The Storm run never ends, and the water gets faster the longer you sail. It gives pearls instead of lanterns.',
   'Sinking? Answer a maths question to bail out and keep sailing.',
-  `At a lock gate, answer a maths question for ${LOCK_LANTERNS} lanterns, or ${LOCK_LANTERNS} pearls in a storm, and calmer water. The gate opens either way.`,
+  `At a lock gate, answer a maths question for ${LOCK_LANTERNS} lanterns, or ${LOCK_LANTERNS} pearls in a storm, and calmer water. The gate opens only on a right answer.`,
   `After a sail, try the bonus: a right answer gives ${BONUS_MULTIPLIER === 2 ? 'double' : `${BONUS_MULTIPLIER} times`} the lanterns or pearls from that sail.`,
   'In the Boat Shed, lanterns buy boats, and pearls buy flags and wakes. Every buy needs a right answer. A wrong answer keeps what you have.',
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
