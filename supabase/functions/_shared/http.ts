@@ -3,6 +3,8 @@ const ALLOWED_ORIGINS = [
   'https://bleedingrobot.github.io',
   // The Cloudflare copy of the site (docs/plans/site-to-cloudflare/PLAN.md).
   'https://school-games-hub.giantjamez-f98.workers.dev',
+  'https://gameshub.nz',
+  'https://www.gameshub.nz',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:4173',
