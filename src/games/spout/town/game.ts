@@ -457,7 +457,11 @@ export class Game implements HubApi {
     }
     this.renderer.noteFrame(realDt);
     this.renderer.render(paused ? 0 : realDt * timeScale, this.world, this.state === 'hub' ? 'hub' : 'round');
-    if (w && this.state !== 'hub') this.hud.update(w, paused ? 0 : realDt);
+    if (w && this.state !== 'hub') {
+      this.hud.update(w, paused ? 0 : realDt);
+      const cv = this.renderer.renderer.domElement;
+      this.hud.updatePlotHelp(w, this.renderer.objects.marks, this.renderer.camera, cv.clientWidth, cv.clientHeight);
+    }
     this.hub.update(realDt);
     this.audio.endFrame();
 

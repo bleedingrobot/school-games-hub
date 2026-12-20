@@ -2,6 +2,7 @@ import { LEVELS } from "./game/levels.js";
 import { LEVEL_BONUS, START_LIVES, createGame, finishLevel, heat, move, cheeseCats, revive, tick, transpose } from "./game/rules.js";
 import { Input } from "./input.js";
 import { Renderer } from "./render.js";
+import { Renderer3D, canUse3D } from "./render3d.js";
 import { FURS, SPRITE_PX, setFur } from "./sprites.js";
 import { CAT_INTERVAL, loadSettings, saveSettings } from "./settings.js";
 import { Sound } from "./sound.js";
@@ -62,7 +63,8 @@ let bonusTaken = false;
 /** Games Hub: the cheese spell (turn every cat into cheese for a right maths answer) is used, once a level. */
 let spellUsed = false;
 const catInterval = () => CAT_INTERVAL[settings.speed] * (napLeft > 0 ? 2 : 1);
-const renderer = new Renderer(canvas);
+// Games Hub: the 3D board when WebGL works (?flat=1 or no WebGL keeps the original 2D board).
+const renderer = canUse3D() && !new URLSearchParams(location.search).has("flat") ? new Renderer3D(canvas) : new Renderer(canvas);
 const sound = new Sound();
 sound.enabled = settings.sound && !HUB.muted;
 const reducedMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
