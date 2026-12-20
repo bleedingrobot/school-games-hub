@@ -27,6 +27,7 @@ export const checkers: GameDefinition = {
   Play: CheckersPlay,
   Live: CheckersFriendGame,
   group: 'no-maths',
+  kind: 'board',
 };
 
 export default checkers;

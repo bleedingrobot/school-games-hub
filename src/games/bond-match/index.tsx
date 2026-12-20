@@ -36,6 +36,7 @@ export const bondMatch: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  kind: 'puzzle',
   teacherSwitch: true,
   // The teacher's Games table: just the on/off switch (nothing to open), and the student page's stars.
   teacher: {
