@@ -324,7 +324,7 @@ In the game's own migration, 20261220162021_squirm.sql (tested in supabase/tests
 
 ## Pulse Grid (20 Dec 2026 NZ)
 
-In the game's own migration, 20261220185934_pulsegrid.sql (tested in supabase/tests/database/pulsegrid.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+In the game's own migration, 20261220191738_pulsegrid.sql (tested in supabase/tests/database/pulsegrid.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|
@@ -375,3 +375,12 @@ In the game's own migration, 20261220184040_hockey.sql (tested in supabase/tests
 |---|---|---|---|---|
 | Atelier Air Hockey | **Hockey Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `hockey_visits` closed with a finish time |
 | Atelier Air Hockey | **Hockey Week** | total | Finish **5 maths sets** this week | same |
+
+## Whisker Trap (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220190653_whisker.sql (tested in supabase/tests/database/whisker.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Whisker Trap | **Cheese Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `whisker_visits` closed with a finish time |
+| Whisker Trap | **Cheese Week** | total | Finish **5 maths sets** this week | same |

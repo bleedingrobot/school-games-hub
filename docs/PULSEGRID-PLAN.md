@@ -52,7 +52,7 @@ A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer (insi
    from the shared pop-up; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Progress tab "maths sets" column. **Class quests:** Daily Beat (1 set on 5 of 7 days),
-Groove Week (5 sets). Migration `20261220185934_pulsegrid.sql` (copied from Squirm's), function `supabase/functions/pulsegrid/`
+Groove Week (5 sets). Migration `20261220191738_pulsegrid.sql` (copied from Squirm's), function `supabase/functions/pulsegrid/`
 (rules `shared/pulsegrid/server.ts`).
 
 Preview: `PREVIEW=pulsegrid npx vite --config vite.game-preview.config.ts`.

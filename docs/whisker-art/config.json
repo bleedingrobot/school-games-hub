@@ -1,0 +1,29 @@
+{
+ "_from": "docs/catduck-art/config.json. Whisker Trap (docs/WHISKER-ART-PLAN.md): the home card. The board and everything in play are pixel art drawn in code by the original; one try.",
+ "game": "whisker",
+ "filename_prefix": "whisker/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, cosy cartoon pantry at golden hour, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/whisker-art",
+ "picks": "docs/whisker-art/picks.json",
+ "art_dir": "src/games/whisker/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-whisker",
+   "prompt": "A cosy cartoon pantry floor seen from slightly above, a brave little grey cartoon mouse pushing a row of wooden crates, two fluffy cartoon cats boxed in by crates curled up asleep, a big wedge of yellow cheese with holes glowing in the corner, a dresser and an armchair at the edges, pink and cream checked floor, warm sunlight, wide landscape picture for a game title card, no text, no letters, no numbers, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "whisker"
+  }
+ ]
+}
