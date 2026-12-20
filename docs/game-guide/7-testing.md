@@ -43,3 +43,7 @@ const sizes = [[1366, 640], [1024, 768], [820, 1180], [844, 390], [390, 844]];
 ```
 
 James doesn't need to approve screenshots. Keep them in `/mnt/project-files/<id>/` so a later thread can compare.
+
+**A new game folder doesn't show in `registry.test.ts`?** Vitest keeps transformed files in `node_modules/.vitest-cache`, keyed by the file's text, so `registry.ts`'s folder search (`import.meta.glob`) can be an old list after another game's folder arrives with a merge. Delete `node_modules/.vitest-cache` and run the test again before changing any list. CI starts fresh, so it always sees every folder.
+
+**A 3D game on WebGL in headless Chromium** (Deep Salvage, Babylon.js): launch with `args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']`; it draws, but slowly, so wait 20 to 30 s for a scene and use `waitForTimeout` rather than `waitForSelector`.

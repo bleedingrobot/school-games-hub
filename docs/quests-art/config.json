@@ -1053,6 +1053,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-spout-total"
+    },
+    {
+      "name": "quest-salvage-daily",
+      "prompt": "A wide cartoon picture of a little yellow submarine with its lamps on gliding over a sunny coral reef, a small treasure chest on the sand below it, a school of colourful fish and rays of light from above, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-salvage-daily"
+    },
+    {
+      "name": "quest-salvage-total",
+      "prompt": "A wide cartoon picture of a little yellow submarine hauling a big net full of golden treasure, gold coins, pearls and a crate up from a sunken wooden shipwreck, its lamps shining through deep blue water with bubbles, exciting and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-salvage-total"
     }
   ]
 }
