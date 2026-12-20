@@ -1,0 +1,227 @@
+{
+ "_from": "docs/catduck-trophies-art/config.json. CatDuck Pinball's five table trophies (clear all 10 levels of a table) in bronze, silver and gold (--style epic).",
+ "game": "catduck-table-trophies",
+ "filename_prefix": "catduck-table-trophies/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "epic",
+ "seed_by": "name+style",
+ "styles": {
+  "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no text, no letters, no numbers. "
+ },
+ "inbox": "~/dragon-art-inbox/catduck-table-trophies",
+ "picks": "docs/catduck-table-trophies-art/picks.json",
+ "art_dir": "src",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "catduck-candy-trophy-bronze",
+   "prompt": "Close-up of a trophy: a giant swirly rainbow lollipop with a small cute cupcake at its foot and a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-candy-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-candy-trophy-silver",
+   "prompt": "Close-up of a trophy: a giant swirly rainbow lollipop with a small cute cupcake at its foot and a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-candy-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-candy-trophy-gold",
+   "prompt": "Close-up of a trophy: a giant swirly rainbow lollipop with a small cute cupcake at its foot and a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-candy-trophy-gold",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-snow-trophy-bronze",
+   "prompt": "Close-up of a trophy: a large sparkling snowflake crystal with a small cute penguin standing in front of it and a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-snow-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-snow-trophy-silver",
+   "prompt": "Close-up of a trophy: a large sparkling snowflake crystal with a small cute penguin standing in front of it and a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-snow-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-snow-trophy-gold",
+   "prompt": "Close-up of a trophy: a large sparkling snowflake crystal with a small cute penguin standing in front of it and a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-snow-trophy-gold",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-jungle-trophy-bronze",
+   "prompt": "Close-up of a trophy: a golden bunch of bananas with a small cute cartoon monkey hugging it and a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-jungle-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-jungle-trophy-silver",
+   "prompt": "Close-up of a trophy: a golden bunch of bananas with a small cute cartoon monkey hugging it and a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-jungle-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-jungle-trophy-gold",
+   "prompt": "Close-up of a trophy: a golden bunch of bananas with a small cute cartoon monkey hugging it and a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-jungle-trophy-gold",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-space-trophy-bronze",
+   "prompt": "Close-up of a trophy: a sleek rocket ship flying around a small ringed planet, with a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-space-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-space-trophy-silver",
+   "prompt": "Close-up of a trophy: a sleek rocket ship flying around a small ringed planet, with a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-space-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-space-trophy-gold",
+   "prompt": "Close-up of a trophy: a sleek rocket ship flying around a small ringed planet, with a shiny pinball beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-space-trophy-gold",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-pirate-trophy-bronze",
+   "prompt": "Close-up of a trophy: a treasure chest overflowing with gold coins and jewels, with a shiny pinball resting on top, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-pirate-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-pirate-trophy-silver",
+   "prompt": "Close-up of a trophy: a treasure chest overflowing with gold coins and jewels, with a shiny pinball resting on top, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-pirate-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "catduck-pirate-trophy-gold",
+   "prompt": "Close-up of a trophy: a treasure chest overflowing with gold coins and jewels, with a shiny pinball resting on top, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "catduck-pirate-trophy-gold",
+   "max": 512,
+   "small": 160
+  }
+ ]
+}

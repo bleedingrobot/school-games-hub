@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'catduck-tables-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🎱',
+    title: 'CatDuck Pinball: six tables!',
+    text: 'Five new pinball tables, ten levels on each, and Endless mode once you clear them all.',
+    game: 'catduck',
+  },
+  {
     id: 'cranky-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🐔',
