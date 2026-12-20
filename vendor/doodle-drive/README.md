@@ -27,6 +27,8 @@ It is TypeScript built with its own Vite and needs planck, which the hub doesn't
 - Harder (James, 21 Dec 2026): five more courses after the original ten in `engine/courses.ts` (Goat Track, Leap of Faith,
   Crate Canyon, Slippery Slope, The Gauntlet), courses open in order (`unlocked(i)`: the one before has a best time), and
   the ready-made starter buttons are gone from the paper (`STARTERS` stays for the tests and the drawing hint).
+  3 new courses a NZ day (`newLeft()`/`canPlay(i)`, count in `saved.day`, allowance `HUB.newCourses` from the hub's
+  `init`; replays free).
   `tests/courses.test.ts` checks each harder course is finished by a starter but not by every doodle.
 - In the hub: the frame's own mute button is hidden (the hub's bar has the sound switch); the share picture, Share buttons
   and social/meta pictures are gone everywhere.

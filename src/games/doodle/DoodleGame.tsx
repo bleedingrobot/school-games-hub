@@ -205,7 +205,8 @@ export function DoodleGame({ backend, trial = false }: { backend: DoodleBackend;
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.dd !== 'string') return;
       if (d.dd === 'hello') {
-        post({ dd: 'init', data: save.current, mute: !soundOn });
+        const r = status.kind === 'ready' ? status.data : null;
+        post({ dd: 'init', data: save.current, mute: !soundOn, newCourses: r ? r.newCourses ?? null : null, today: r?.today ?? null });
       } else if (d.dd === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.dd === 'ask' && typeof d.id === 'number') {
@@ -216,7 +217,7 @@ export function DoodleGame({ backend, trial = false }: { backend: DoodleBackend;
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn]);
+  }, [ask, keep, post, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);

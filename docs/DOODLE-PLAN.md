@@ -25,6 +25,12 @@ Font Licence). Licence files travel in `public/doodle/`; credited in How to play
   frame `init {data, mute}`, `answer {id, ok}`, `mute {on}`.
 - Nothing is shared out: the original's share picture and buttons are gone.
 
+**3 new courses a day** (James, 21 Dec 2026, same as Fruit Slice Party): a pupil can finish at most `NEW_COURSES_A_DAY`
+(3) courses they haven't finished before each NZ day; replays are free. The game counts them in its save (`day {date,
+won}`); the server's `load` sends `newCourses` (3, 6 on a Double Turns Day, null on Unlimited today, via `turnDay`) and
+`today`. Doodle is in `UNLIMITED_GAMES`, `teacher_set_unlimited_today()` and `century_turns_games()` (migration
+`20261221101849_doodle_courses_a_day.sql`). A course closed for today shows a moon.
+
 ## How the maths gets in (way A, from the pupil's ladder)
 
 | Moment | When | Right answer | Wrong answer / Not now |
