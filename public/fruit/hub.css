@@ -84,3 +84,5 @@ html.boost-offer #blade-button small { display: none; }
 .level-cell.is-next { outline: 3px dashed #e8590c; outline-offset: 2px; }
 .level-cell:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
 #mode-list.mode-list { display: block; }
+.level-today { margin: -2px 2px 8px; font-size: 0.85rem; font-weight: 800; color: #2b6a3f; }
+.level-today.is-done { padding: 8px 10px; border-radius: 12px; background: #e9e4ff; color: #3b2d7a; }
