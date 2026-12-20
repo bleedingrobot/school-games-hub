@@ -59,6 +59,7 @@ const UNITS: Record<string, string> = {
   boat: 'voyages',
   salvage: 'trips',
   squirm: 'maths sets',
+  menagerie: 'zoo crates',
   merry: 'walks',
   hearthlight: 'lanterns',
   reel: 'trips',
