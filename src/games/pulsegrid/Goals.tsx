@@ -9,7 +9,7 @@ import { VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
-/** The same goals as the migration (20261220182046_pulsegrid.sql: achievements and the trophy). */
+/** The same goals as the migration (20261220185934_pulsegrid.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🥁', name: 'First Beat', how: 'Finish your first maths set (answer 5 maths questions).', measure: 'visits', goal: 1 },
   { emoji: '💖', name: 'Second Wind', how: 'Answer right to keep a song going.', measure: 'revive', goal: 1 },
