@@ -52,7 +52,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-20',
     emoji: '🥁',
     title: 'New game: Pulse Grid',
-    text: 'Tap the lanes to the beat! Easy has two big lanes. Maths keeps the song going and buys new skies.',
+    text: 'Tap the lanes to the beat! Easy has two big lanes. Maths keeps songs going and buys skies.',
     game: 'pulsegrid',
   },
   {
