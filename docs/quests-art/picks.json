@@ -88,10 +88,16 @@
   "quest-boat-total": 2,
   "quest-squirm-daily": 1,
   "quest-squirm-total": 2,
+  "quest-golf-daily": 1,
+  "quest-golf-total": 1,
   "quest-whisker-daily": 1,
   "quest-whisker-total": 1,
   "quest-thrill-daily": 1,
   "quest-thrill-total": 1,
   "quest-spout-daily": 1,
-  "quest-spout-total": 1
+  "quest-spout-total": 1,
+  "quest-merry-daily": 2,
+  "quest-merry-total": 2,
+  "quest-attic-daily": 1,
+  "quest-attic-total": 1
 }

@@ -153,6 +153,8 @@ export const TROPHY_ART: Record<string, string> = {
   'salvage-trophy': 'salvage-trophy',
   // Squirm (docs/squirm-trophies-art/config.json).
   'squirm-trophy': 'squirm-trophy',
+  // Merry's Big Escape (docs/merry-trophies-art/config.json).
+  'merry-trophy': 'merry-trophy',
   // CatDuck Pinball (docs/catduck-trophies-art/config.json).
   'catduck-trophy': 'catduck-trophy',
   // Whisker Trap (docs/whisker-trophies-art/config.json).
@@ -161,6 +163,8 @@ export const TROPHY_ART: Record<string, string> = {
   'hockey-trophy': 'hockey-trophy',
   // Mini Golf (docs/golf-trophies-art/config.json).
   'golf-trophy': 'golf-trophy',
+  // Magic Attic (docs/attic-trophies-art/config.json).
+  'attic-trophy': 'attic-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).
   'hearthlight-trophy': 'hearthlight-hearth-trophy',
   // Citty (not painted yet; the drawn stand-in shows until the files exist).
