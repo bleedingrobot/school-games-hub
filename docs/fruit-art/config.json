@@ -1,0 +1,29 @@
+{
+ "_from": "docs/hockey-art/config.json. Fruit Slice Party (docs/FRUIT-ART-PLAN.md): the home card. The fruit, bombs and orchard in play are drawn in code by the original; one try.",
+ "game": "fruit",
+ "filename_prefix": "fruit/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, sunny cartoon orchard, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/fruit-art",
+ "picks": "docs/fruit-art/picks.json",
+ "art_dir": "src/games/fruit/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-fruit",
+   "prompt": "Bright juicy cartoon fruit flying high through the air over a sunny green orchard: a big watermelon sliced cleanly in two halves with red flesh and black seeds, a red apple, a golden pineapple, a yellow banana, a pink dragon fruit and strawberries, with a curving white swoosh streak where the slice happened and sparkling juice droplets splashing. One round black cartoon bomb with a short lit fuse tumbles among the fruit. Blue sky with fluffy clouds, fruit trees and rolling hills below. Full bleed wide landscape painting, no border, no people, no hands.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "fruit"
+  }
+ ]
+}
