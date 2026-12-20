@@ -348,3 +348,12 @@ In the game's own migration, 20261220180725_catduck.sql (tested in supabase/test
 |---|---|---|---|---|
 | CatDuck Pinball | **Pinball Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `catduck_visits` closed with a finish time |
 | CatDuck Pinball | **Pinball Week** | total | Finish **5 maths sets** this week | same |
+
+## Atelier Air Hockey (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220184040_hockey.sql (tested in supabase/tests/database/hockey.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Atelier Air Hockey | **Hockey Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `hockey_visits` closed with a finish time |
+| Atelier Air Hockey | **Hockey Week** | total | Finish **5 maths sets** this week | same |

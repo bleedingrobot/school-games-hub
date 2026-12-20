@@ -127,6 +127,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('squirm-total', 'Wiggle Week', 'squirm', 'Squirm', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🌱'),
   k('catduck-daily', 'Pinball Day', 'catduck', 'CatDuck Pinball', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🐱'),
   k('catduck-total', 'Pinball Week', 'catduck', 'CatDuck Pinball', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🦆'),
+  k('hockey-daily', 'Hockey Day', 'hockey', 'Atelier Air Hockey', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🏒'),
+  k('hockey-total', 'Hockey Week', 'hockey', 'Atelier Air Hockey', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🥅'),
   k('thrill-daily', 'Park Day', 'thrill', 'Thrill Park', 'easy', 'days', 1, 'Finish 1 park grant (any result)', 'park grant', 'park grants', '🎡'),
   k('thrill-total', 'Park Week', 'thrill', 'Thrill Park', 'easy', 'total', 8, 'Finish 8 park grants (any result)', 'park grant', 'park grants', '🎢'),
 ];
