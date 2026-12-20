@@ -17,7 +17,7 @@ export const GUIDE: readonly { title: string; say: string }[] = [
   { title: 'Welcome to Rugby Goal Kick!', say: 'Welcome to Rugby Goal Kick! Your team has scored a try. Now kick the ball between the posts for two more points.' },
   { title: 'Place the tee', say: 'First, slide the tee along the line. Further back makes the angle easier but the kick longer. The gold ring is a good spot.' },
   { title: 'Aim and kick', say: 'Pull back from the ball like a slingshot, then let go to kick. Watch the wind arrow. It pushes the ball as it flies.' },
-  { title: 'Maths moments', say: 'A coach’s tip, a second chance and a new ball each need a maths answer. A wrong answer is fine. You see the right one and carry on.' },
+  { title: 'Maths moments', say: 'Every goal in a match gives a bonus question. A coach’s tip, a second chance and a new ball need a maths answer too. A wrong answer is fine. You see the right one and carry on.' },
 ];
 
 export const GUIDE_DONE = 'Kick off!';
@@ -36,6 +36,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'The Height slider sets how high the ball flies. Watch the wind arrow: it pushes the ball as it flies.',
   'Match is ten kicks. Pressure keeps going until you miss. Daily is the same ten kicks for everyone today. Practice lets you pick the wind.',
   'Coach’s tip shows the whole aim line for one kick. A right answer turns it on.',
+  'Kick a goal in Match or Daily and a bonus question pops up. A right answer adds 1 bonus point.',
   'Missed a kick? Second chance comes up once a game. A right answer lets you take that kick again.',
   `Pick a ball on the title screen. The Classic ball is free, and the other ${BALLS_TO_UNLOCK} each need one right answer.`,
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
