@@ -142,6 +142,19 @@
       "folder": "icons",
       "file": "wormhole",
       "max": 160
+    },
+    {
+      "name": "smoke-arrow",
+      "prompt": "One big chunky arrow pointing straight down, its whole shape made of thick swirling dark charcoal black smoke with a few deep violet wisps, clear bold arrow shape with a wide arrowhead at the bottom and a short thick shaft at the top, soft curling smoky edges, seen flat from the front, centred on a plain pure white background, nothing else in the picture, no ground, no shadow, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "marks",
+      "file": "smoke-arrow",
+      "max": 256,
+      "cut_by": "white"
     }
   ]
 }

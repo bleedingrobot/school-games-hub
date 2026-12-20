@@ -4,7 +4,7 @@ import { levelToEat, mapDef } from '../core/economy';
 import { formatCash, formatDuration, formatPercent } from '../core/format';
 import type { PerspectiveCamera } from 'three';
 import { Vector3 } from 'three';
-import { HINT_FIT, type PlotMarks } from '../render/plotMarks';
+import { HINT_FIT, SMOKE_ARROW_URL, type PlotMarks } from '../render/plotMarks';
 import { PLOT, type World } from '../core/world';
 import { h, setText, toggleClass } from './dom';
 
@@ -59,7 +59,7 @@ export class Hud {
     this.cash = h('div', { class: 'spt-hud-cash' }, '$0');
     this.pct = h('div', { class: 'spt-hud-pct' }, '0% built');
     this.left = h('div', { class: 'spt-hud-left spt-hidden', role: 'status' }, '');
-    for (let i = 0; i < MAX_ARROWS; i++) this.arrows.push(h('div', { class: 'spt-edge-arrow spt-hidden', 'aria-hidden': 'true' }, h('span', null, '➤')));
+    for (let i = 0; i < MAX_ARROWS; i++) this.arrows.push(h('div', { class: 'spt-edge-arrow spt-hidden', 'aria-hidden': 'true' }, h('span', null, h('img', { src: SMOKE_ARROW_URL, alt: '', draggable: 'false' }))));
     const pauseBtn = h('button', { class: 'spt-icon-btn spt-hud-pause', title: 'Pause (Esc)', 'aria-label': 'Pause' }, '⏸');
     pauseBtn.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
@@ -189,12 +189,13 @@ export class Hud {
    */
   updatePlotHelp(w: World, marks: PlotMarks, camera: PerspectiveCamera, width: number, height: number): void {
     const on = marks.helping && w.running;
+    toggleClass(this.root, 'spt-calm', marks.calm);
     toggleClass(this.left, 'spt-hidden', !on);
     if (!on) {
       for (const a of this.arrows) toggleClass(a, 'spt-hidden', true);
       return;
     }
-    setText(this.left, marks.left === 1 ? '✨ 1 plot left!' : `✨ ${marks.left} plots left`);
+    setText(this.left, marks.left === 1 ? '1 plot left!' : `${marks.left} plots left`);
     // Keep the MAX_ARROWS nearest off-screen green plots (insertion into two tiny arrays).
     let n = 0;
     const objs = w.objects;
@@ -221,6 +222,10 @@ export class Hud {
     const mx = 40;
     const top = 110;
     const bottom = 120;
+    // Keep clear of the top corners: the size badge and Hub button (left), cash and pause (right).
+    const cornerL = width < 700 ? 200 : 290;
+    const cornerR = width < 700 ? 150 : 220;
+    const cornerH = width < 700 ? 150 : 175;
     for (let a = 0; a < MAX_ARROWS; a++) {
       const el = this.arrows[a];
       if (a >= n) {
@@ -240,10 +245,16 @@ export class Hud {
       const ty = dy === 0 ? Infinity : (dy > 0 ? height - bottom - cy : cy - top) / Math.abs(dy);
       let t = Math.min(tx, ty);
       if (!Number.isFinite(t)) t = 0;
-      const x = cx + dx * t;
-      const y = cy + dy * t;
+      let x = cx + dx * t;
+      let y = cy + dy * t;
+      if (y < cornerH) {
+        // In a top corner: slide along the edge it hit, out of the button block.
+        const onTop = ty <= tx;
+        if (x < cornerL) onTop ? (x = cornerL) : (y = cornerH);
+        else if (x > width - cornerR) onTop ? (x = width - cornerR) : (y = cornerH);
+      }
       toggleClass(el, 'spt-hidden', false);
-      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) rotate(${Math.atan2(dy, dx).toFixed(3)}rad)`;
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) rotate(${(Math.atan2(dy, dx) - Math.PI / 2).toFixed(3)}rad)`;
     }
   }
 
