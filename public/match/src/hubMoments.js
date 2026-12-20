@@ -4,6 +4,7 @@
 //   clock   out of time: more seconds (once a level attempt)
 //   lucky   the Power note button: one tile becomes a "clear all" note (once a level attempt)
 //   bonus   the encore bonus on the level-complete card: +20% of the level's score (once a level)
+//   combo   a combo pops: its points again and one more move (up to 3 a level attempt, 3 moves apart)
 // Opened on its own (not in the hub) every ask says yes, so the game plays as before.
 import { HUB, ask } from './hub.js';
 import { gameState, isZenMode } from './gameState.js';
@@ -11,7 +12,8 @@ import { SPECIAL_TYPES, TIMER_MODES } from './constants.js';
 import { getTileData, setTileData } from './board.js';
 import { announce, formatScore } from './utils.js';
 import { saveHighScore, saveLevelStart } from './storage.js';
-import { updateScoreDisplay, updateTotalScoreDisplay } from './ui.js';
+import { updateMovesDisplay, updateScoreDisplay, updateTotalScoreDisplay } from './ui.js';
+import { autoSaveProgress } from './gameController.js';
 import * as dom from './domElements.js';
 
 const powerBtn = () => document.getElementById('powerNoteBtn');
@@ -28,6 +30,8 @@ export function resetMoments() {
   gameState.powerNoteUsed = false;
   gameState.moreTimeUsed = false;
   gameState.encoreUsed = false;
+  gameState.comboAsks = 0;
+  gameState.movesSinceCombo = COMBO_GAP;
   refreshPowerBtn();
   encoreBtns().forEach((b) => { b.disabled = false; b.classList.remove('hidden'); });
 }
@@ -39,6 +43,40 @@ export function refreshPowerBtn() {
   const show = !isZenMode() && gameState.mode === 'levels' && !gameState.powerNoteUsed && !gameState.levelComplete;
   b.classList.toggle('hidden', !show);
   b.disabled = asking;
+}
+
+/** Combo questions a level attempt, and the moves between two of them, so play isn't stopped too often. */
+const COMBO_ASKS = 3;
+const COMBO_GAP = 3;
+
+/**
+ * A combo popped (after the swap settles, unless it won the level): a maths question, at most COMBO_ASKS a level attempt
+ * and COMBO_GAP moves apart. A right answer adds the combo's points again and one more move.
+ */
+export async function askCombo(level, bonus) {
+  if (asking || isZenMode() || gameState.levelComplete || (gameState.comboAsks || 0) >= COMBO_ASKS || gameState.movesSinceCombo < COMBO_GAP) {return;}
+  gameState.comboAsks = (gameState.comboAsks || 0) + 1;
+  gameState.movesSinceCombo = 0;
+  asking = true;
+  refreshPowerBtn();
+  const was = pauseClock();
+  let ok = false;
+  try {
+    ok = await ask('combo', { name: `x${level}` });
+  } finally {
+    asking = false;
+    if (was && !gameState.levelComplete) {gameState.timerActive = true;}
+    refreshPowerBtn();
+  }
+  if (!ok || gameState.levelComplete) {return;}
+  gameState.score += bonus;
+  gameState.totalScore += bonus;
+  gameState.movesLeft += 1;
+  if (dom.scoreDisplay) {updateScoreDisplay(dom.scoreDisplay, gameState.score);}
+  if (dom.totalScoreDisplay) {updateTotalScoreDisplay(dom.totalScoreDisplay, gameState.totalScore);}
+  if (dom.movesDisplay) {updateMovesDisplay(dom.movesDisplay, gameState.movesLeft);}
+  autoSaveProgress();
+  announce(`Combo bonus: ${formatScore(bonus)} more points and one more move.`);
 }
 
 // Pauses the clock while a question is open; gives back whether it was running.

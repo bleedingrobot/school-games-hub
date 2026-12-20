@@ -44,12 +44,20 @@
   "text": "Match four in a row for a line note, and five for a note that clears every instrument of one kind."
  },
  {
+  "slug": "you-can-win-3-new-levels-each-day-replay-any-level-you-have-already-won-as-often-as-you-like",
+  "text": "You can win 3 new levels each day. Replay any level you have already won as often as you like."
+ },
+ {
   "slug": "out-of-moves-answer-a-maths-question-right-for-5-more-moves-once-a-level",
   "text": "Out of moves? Answer a maths question right for 5 more moves, once a level."
  },
  {
   "slug": "out-of-time-answer-a-maths-question-right-for-30-more-seconds-once-a-level",
   "text": "Out of time? Answer a maths question right for 30 more seconds, once a level."
+ },
+ {
+  "slug": "when-a-combo-pops-answer-a-maths-question-to-double-its-points-and-get-one-more-move-up-to-3-a-level",
+  "text": "When a combo pops, answer a maths question to double its points and get one more move (up to 3 a level)."
  },
  {
   "slug": "tap-power-note-during-a-level-a-right-answer-drops-a-special-note-on-the-board-once-a-level",

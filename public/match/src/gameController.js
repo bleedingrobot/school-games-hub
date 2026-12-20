@@ -22,6 +22,7 @@ import { BOARD_SIZE, SYMBOLS, INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE, TI
 import { gameState, isZenMode, invalidateGameSession, setSelectedCell, resetGameState, resetZenState } from './gameState.js';
 import { handleLevelLose, restoreBestScoreAtStart } from './levelOutcomes.js';
 import { resetMoments, refreshPowerBtn } from './hubMoments.js';
+import { canPlay, dayLine } from './hubDay.js';
 import { setGameBoardRef, boardEventHandlers } from './boardEventHandlers.js';
 import { startTimer, stopTimer, pauseTimerForModal } from './timer.js';
 import { showKeepGoingModal } from './boardController.js';
@@ -219,6 +220,7 @@ export function showMenu({ moveFocus = true } = {}) {
     dom.highestLevelDisplay.textContent = `Highest Level: ${highestLevel}`;
     showElement(dom.highestLevelDisplay);
   }
+  showDayLine();
   
   // Show/hide continue button, restart button, and play button based on saved progress
   const savedProgress = loadGameProgress();
@@ -785,8 +787,29 @@ export function continueGame() {
   focusLevelScreen();
 }
 
+// Games Hub: the menu's "new levels today" line (empty with no daily limit).
+function showDayLine() {
+  const line = document.getElementById('dayLine');
+  if (!line) {return;}
+  const text = dayLine();
+  line.textContent = text;
+  line.classList.toggle('hidden', !text);
+  line.classList.toggle('is-done', text.startsWith('🌙'));
+}
+
+// Games Hub: a new level when today's new levels are used up: back to the menu with the line saying so.
+function blockedForToday(levelNumber) {
+  showMenu();
+  showDayLine();
+  announce(`Level ${levelNumber} opens tomorrow. You can replay any level you've won.`);
+}
+
 function continueSavedGame() {
   const savedProgress = loadGameProgress();
+  if (savedProgress && Number.isInteger(savedProgress.level) && !canPlay(savedProgress.level)) {
+    blockedForToday(savedProgress.level);
+    return;
+  }
   
   if (!savedProgress) {
     // No saved progress, start new game
@@ -967,6 +990,10 @@ function restoreBoardState(boardState) {
 
 export function startLevel(levelNumber, transition = null) {
   const config = getLevelConfig(levelNumber);
+  if (config && !canPlay(levelNumber)) {
+    blockedForToday(levelNumber);
+    return;
+  }
 
   if (!config) {
     showMenu();
