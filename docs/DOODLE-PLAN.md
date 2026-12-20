@@ -49,7 +49,7 @@ play; the original's own "Draw a car" prompt and example stay. 8. **Learning des
 paint box), never mid-drive; Help me and Hear it come from the shared pop-up; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Progress tab "courses finished" column. **Class quests:** Doodle Day (3 finishes on
-5 of 7 days), Doodle Week (10 finishes). Migration `20261220215045_doodle.sql` (copied from Mini Golf's), function
+5 of 7 days), Doodle Week (10 finishes). Migration `20261220224048_doodle.sql` (copied from Mini Golf's), function
 `supabase/functions/doodle/` (rules `shared/doodle/server.ts`).
 
 Preview: `PREVIEW=doodle npx vite --config vite.game-preview.config.ts`; the game alone: `public/doodle/index.html` (every

@@ -169,6 +169,8 @@ export const TROPHY_ART: Record<string, string> = {
   'whisker-trophy': 'whisker-trophy',
   // Atelier Air Hockey (docs/hockey-trophies-art/config.json).
   'hockey-trophy': 'hockey-trophy',
+  // Fruit Slice Party (docs/fruit-trophies-art/config.json).
+  'fruit-trophy': 'fruit-trophy',
   // Mini Golf (docs/golf-trophies-art/config.json).
   'golf-trophy': 'golf-trophy',
   // Magic Attic (docs/attic-trophies-art/config.json).
