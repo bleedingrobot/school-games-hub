@@ -1,7 +1,7 @@
 # Rail Builder (id `rails`)
 
 **Status (21 Dec 2026 NZ):** built and switched on for pupils in one PR (see the git log); art painted on the gaming PC
-alongside. It replaces Little Lines, which James asked to take off (another thread removes it).
+alongside. It replaces Little Lines, which James asked to take off the same day.
 
 James, 21 Dec 2026 NZ: "remove and delete little lines, search for an alternate train building game", then picked Rail
 Builder from a shortlist of three after seeing screenshots (Train Track Builder 3D and Switchyard were the others;
@@ -58,7 +58,7 @@ Scholar (25 sets), Timetable Days (10 days). Trophy **Golden Whistle Trophy** (`
 sits beside the building, never in the way; Help me and Hear it come from the shared pop-up; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Progress tab "maths sets" column. **Class quests:** Station Day (1 set on 5 of
-7 days), Station Week (5 sets). Migration `20261221123235_rails.sql`, function `supabase/functions/rails/` (rules
+7 days), Station Week (5 sets). Migration `20261221124251_rails.sql`, function `supabase/functions/rails/` (rules
 `shared/rails/server.ts`).
 
 Preview: `PREVIEW=rails npx vite --config vite.game-preview.config.ts`; the railway alone: `public/rails/index.html`

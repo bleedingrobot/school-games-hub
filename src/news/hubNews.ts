@@ -128,14 +128,6 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'rails',
   },
   {
-    id: 'lines-new-game-2026-12-20',
-    date: '2026-12-20',
-    emoji: '🚂',
-    title: 'New game: Little Lines',
-    text: 'Lay a railway across the hills and watch villages grow into towns. Maths wins grants!',
-    game: 'lines',
-  },
-  {
     id: 'attic-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🔍',
