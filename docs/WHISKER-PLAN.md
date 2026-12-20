@@ -1,0 +1,62 @@
+# Whisker Trap (id `whisker`)
+
+**Status (20 Dec 2026 NZ):** built and switched on for pupils with drawn stand-in art (see the git log for the PR). Paintings
+owed (docs/WHISKER-ART-PLAN.md).
+
+James, 20 Dec 2026 NZ: "build them all" (list 5 of `docs/handover/open-source-games.md`, game 1), maths only from the ladder on
+top. Name kept: **Whisker Trap**. Kept small: the original's five levels.
+
+## Where it comes from (licence)
+
+Based on Whisker Trap by jcackowski, https://github.com/jcackowski/whisker-trap, **MIT licence** (kept in
+`public/whisker/LICENSE.txt`, credited in How to play and the page's own head). An original game inspired by the classic
+Rodent's Revenge, with its own name, art, levels and sounds. All pixel art is drawn in code and every sound is synthesised,
+so there are no other assets.
+
+Taken out: Google Tag Manager / Analytics (`public/gtm-init.js`, `src/analytics.ts` and every `track` call), the service
+worker and install (`src/pwa.ts`, the update banner), the share image and SEO pages, the art preview page.
+
+## How it fits together
+
+- **Game:** the original's TypeScript turned into plain ES modules once (`tsc`, types stripped, comments kept) in
+  `public/whisker/src/` (no build step), served as `public/whisker/index.html` in a full-window iframe like CatDuck Pinball.
+  `WhiskerGame.tsx` owns the bar (⌂ Hub, Goals, How to play, sound, full screen, maths dots), the question pop-up, the
+  guide and saving.
+- **Changed from the original** (all in `src/main.js` unless said): progress lives in the hub's save; `game/rules.js` gains
+  `revive()`; `sprites.js` gains eight mouse colours (`FURS`, `setFur`), picked on the title card and unlocked by levels
+  cleared (replays count: 0, 1, 2, 3, 5, 7, 10, 15); `style.css` adds `.btn-maths` and `.fur`. `hub.js` is the bridge (message
+  key `wt`), copied from CatDuck's.
+- **Save:** `whisker-progress` (JSON `{level, best, cleared, tried, fur}`) in `HUB.data`, sent by the hub at start (`init`);
+  each change goes back (`save`), and the hub sends it to the server as `stash = { text }` at most every 20 s, at once when a
+  level ends. Settings (cat speed, buttons, swipe, sound) stay on the device. Messages (same origin only): frame to hub
+  `hello`, `save {data, now}`, `ask {id, what, name}`; hub to frame `init {data, mute, config}`, `answer {id, ok}`, `mute {on}`.
+
+## How the maths gets in (way A, from the pupil's ladder)
+
+| Moment | When | Right answer | Wrong / Not now |
+|---|---|---|---|
+| **Extra life** (`life`) | the last life is lost, once a level (the board waits) | one more life, the mouse comes back | out of lives |
+| **Sleepy start** (`nap`) | title, level-cleared and out-of-lives cards | cats move at half speed for `NAP_SECONDS` (20) | a normal start |
+| **Cheese bonus** (`bonus`) | level-cleared card, once a level | +`BONUS_POINTS` (300) score | no bonus this time |
+| **New colour** (`wear`) | the first pick of a mouse colour unlocked by levels cleared | the colour is yours | not chosen |
+
+A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer (inside the 40 a day). Numbers in
+`shared/whisker/config.ts`; the server is CatDuck's, copied (`shared/whisker/server.ts`).
+
+## Design answers (docs/game-guide/1-design.md)
+
+1. **Big goal:** clear all five levels, beat your best score, unlock all eight mouse colours; the hub's achievements and the
+Golden Cheese Trophy.
+2. **Season game?** No. 3. **Play a day:** no limit (short puzzle levels; maths is optional). 4. **Progress:** level reached,
+best score and levels cleared on the title card, maths dots on the bar. 5. **Achievements:** First Trap, Back for More, Sleepy
+Cats (5), Cheese Feast (10), Fancy Fur (5), Never Give Up (10), Cheese Champion (25 sets), Mouse Days (10 days). Trophy
+**Golden Cheese Trophy** (`whisker-trophy`), sets on 20 days. 6. **Home card:** a mouse pushing crates past sleeping cats
+(`docs/whisker-art/config.json`). 7. **Guide:** 4-card welcome (Bella), Skip, "Replay the guide" in How to play. 8.
+**Learning design:** maths sits at stops (cards, a lost last life), never mid-move; Help me and Hear it come from the shared
+pop-up; nothing ranks by maths.
+
+**Teacher:** on/off switch (starts on), Progress tab "maths sets" column. **Class quests:** Cheese Day (1 set on 5 of 7
+days), Cheese Week (5 sets). Migration `20261220183958_whisker.sql` (copied from CatDuck's), function
+`supabase/functions/whisker/`.
+
+Preview: `PREVIEW=whisker npx vite --config vite.game-preview.config.ts`; the game alone: `public/whisker/index.html`.
