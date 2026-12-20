@@ -63,7 +63,7 @@ export class Markers {
       let edge = false;
       if (p.z > 0.5) {
         const s = toScreen(p);
-        if (s.x > safe.l && s.x < safe.r && s.y > safe.t && s.y < safe.b) spot = beside(s, sub, free);
+        if (s.x > safe.l && s.x < safe.r && s.y > safe.t && s.y < safe.b) spot = beside(s, sub, free, this.entries.get(marker.key));
       }
       if (!spot) {
         edge = true;
@@ -75,7 +75,7 @@ export class Markers {
         if (!spot) continue;
         if (marker.kind === "cargo") edgeCargo++;
       }
-      const placed = this.place(marker, spot, edge, free);
+      const placed = this.place(marker, spot, edge);
       taken.push(around(placed.x, placed.y, SIGN, SIGN));
       shown.push({ marker, meters, ...placed });
     }
@@ -117,8 +117,8 @@ export class Markers {
     return "";
   }
 
-  /** Signs at the edge glide, those over something stay on it. */
-  private place(marker: Marker, spot: { x: number; y: number }, edge: boolean, free: (x: number, y: number) => boolean) {
+  /** Every sign glides to its spot, so a sign never hops when its spot moves or another sign takes its place. */
+  private place(marker: Marker, spot: { x: number; y: number }, edge: boolean) {
     let entry = this.entries.get(marker.key);
     if (!entry) {
       const symbol = el("span", "ds-marker-sign");
@@ -129,9 +129,10 @@ export class Markers {
       entry = { node, text, label: "", ...spot, edge };
       this.entries.set(marker.key, entry);
     }
-    const next = { x: entry.x + (spot.x - entry.x) * 0.3, y: entry.y + (spot.y - entry.y) * 0.3 };
-    const glides = edge && entry.edge && Math.hypot(spot.x - entry.x, spot.y - entry.y) < 90 && free(next.x, next.y);
-    Object.assign(entry, glides ? next : spot);
+    const far = Math.hypot(spot.x - entry.x, spot.y - entry.y);
+    const pull = far > 400 ? 1 : edge ? 0.3 : 0.4;
+    const next = { x: entry.x + (spot.x - entry.x) * pull, y: entry.y + (spot.y - entry.y) * pull };
+    Object.assign(entry, far < 0.5 ? spot : next);
     entry.edge = edge;
     entry.node.classList.toggle("is-edge", edge);
     entry.node.style.transform = `translate(${entry.x.toFixed(1)}px, ${entry.y.toFixed(1)}px)`;
@@ -139,9 +140,18 @@ export class Markers {
   }
 }
 
-/** The spot itself, or the closest free one beside the submarine or the next sign. */
-function beside(s: { x: number; y: number }, sub: Box, free: (x: number, y: number) => boolean) {
+/** The spot itself, or the closest free one beside the submarine or the next sign. A sign already moved aside keeps its side while it stays free. */
+function beside(s: { x: number; y: number }, sub: Box, free: (x: number, y: number) => boolean, was?: { x: number; y: number }) {
   const spots = [s];
+  if (was) {
+    const dx = was.x - s.x;
+    const dy = was.y - s.y;
+    const off = Math.hypot(dx, dy);
+    if (off > SIGN && off < GAP * 1.5) {
+      const kept = { x: s.x + (dx / off) * GAP, y: s.y + (dy / off) * GAP };
+      if (!free(s.x, s.y) && free(kept.x, kept.y)) return kept;
+    }
+  }
   if (meet(around(s.x, s.y, SIGN, SIGN), sub)) spots.push({ x: s.x, y: sub.t - SIGN - 1 }, { x: sub.l - SIGN - 1, y: s.y }, { x: sub.r + SIGN + 1, y: s.y });
   else spots.push({ x: s.x, y: s.y - GAP }, { x: s.x + GAP, y: s.y }, { x: s.x - GAP, y: s.y });
   return spots.sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y)).find(({ x, y }) => free(x, y));
