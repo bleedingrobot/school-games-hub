@@ -76,6 +76,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   attic: 'attic_enabled',
   lines: 'lines_enabled',
   moon: 'moon_enabled',
+  rugby: 'rugby_enabled',
   menagerie: 'menagerie_enabled',
   doodle: 'doodle_enabled',
   merry: 'merry_enabled',

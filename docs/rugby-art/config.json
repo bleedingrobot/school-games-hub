@@ -1,0 +1,29 @@
+{
+  "_from": "docs/moon-art/config.json. Rugby Goal Kick (docs/RUGBY-ART-PLAN.md): the home card. One try each.",
+  "game": "rugby",
+  "filename_prefix": "rugby/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, warm friendly colours, a sunny blue sky with soft white clouds, cheerful and sporty, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/rugby-art",
+  "picks": "docs/rugby-art/picks.json",
+  "art_dir": "src/games/rugby/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-rugby",
+      "prompt": "A sunny green rugby field in a New Zealand park: tall white H-shaped rugby goal posts with black padding at the bottom, a cream rugby ball with red and gold stripes flying end over end high between the posts, a small orange kicking tee on the grass in the front, rolling green hills and a few cabbage trees with spiky round tufts behind, a little wooden club stand, a bright blue sky with fluffy clouds. Wide landscape picture for a game title picture, no people, no text, no letters, no numbers, no logos, no flags.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "rugby"
+    }
+  ]
+}
