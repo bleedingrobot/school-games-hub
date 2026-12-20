@@ -334,7 +334,8 @@ function trappedCats(s) {
     }
     return trapped;
 }
-/** Marks cats asleep or awake by whether they're trapped, and turns a fully asleep wave into cheese. */
+/** Marks cats asleep or awake by whether they're trapped. Games Hub: trapped cats stay asleep until the cheese spell
+ *  (a right maths answer) turns them into cheese (James, 20 Dec 2026), so they no longer turn by themselves. */
 function updateSleep(s) {
     const trapped = trappedCats(s);
     for (const cat of s.cats) {
@@ -347,17 +348,6 @@ function updateSleep(s) {
             cat.asleep = false;
             s.events.push({ type: "cat-woke", id: cat.id, at: { x: cat.x, y: cat.y } });
         }
-    }
-    if (s.cats.length > 0 && s.cats.every((c) => c.asleep)) {
-        const at = s.cats.map((c) => ({ x: c.x, y: c.y }));
-        for (const p of at)
-            setTile(s, p.x, p.y, "cheese");
-        s.cats = [];
-        s.events.push({ type: "cheese", at });
-        if (s.wave < s.waves.length - 1)
-            s.spawnTimer = WAVE_DELAY_MS;
-        else
-            s.lastWaveTrapped = true;
     }
 }
 function catch_(s) {
@@ -426,21 +416,24 @@ export function revive(prev) {
     respawn(s);
     return s;
 }
-/** Games Hub: the cheese spell (a right maths answer): every cat on the board turns into cheese at once, as if trapped. */
+/** Games Hub: the cheese spell (a right maths answer): every trapped (asleep) cat turns into cheese. Once a wave's cats
+ *  are all cheese, the next wave comes (or, after the last wave, the level can be finished). */
 export function cheeseCats(prev) {
-    if ((prev.phase !== "playing" && prev.phase !== "overheated") || prev.cats.length === 0)
+    if ((prev.phase !== "playing" && prev.phase !== "overheated") || !prev.cats.some((c) => c.asleep))
         return prev;
     const s = clone(prev);
     s.events = [];
-    const at = s.cats.map((c) => ({ x: c.x, y: c.y }));
+    const at = s.cats.filter((c) => c.asleep).map((c) => ({ x: c.x, y: c.y }));
     for (const p of at)
         setTile(s, p.x, p.y, "cheese");
-    s.cats = [];
+    s.cats = s.cats.filter((c) => !c.asleep);
     s.events.push({ type: "cheese", at });
-    if (s.wave < s.waves.length - 1)
-        s.spawnTimer = WAVE_DELAY_MS;
-    else
-        s.lastWaveTrapped = true;
+    if (s.cats.length === 0) {
+        if (s.wave < s.waves.length - 1)
+            s.spawnTimer = WAVE_DELAY_MS;
+        else
+            s.lastWaveTrapped = true;
+    }
     return s;
 }
 export function finishLevel(prev) {

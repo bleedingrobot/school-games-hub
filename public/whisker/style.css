@@ -695,3 +695,14 @@ button {
   color: inherit;
   opacity: 0.8;
 }
+/* The cheese spell button pulses when a cat is trapped, so it's noticed. */
+@keyframes wt-spell-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(125 220 164 / 0.7); }
+  50% { box-shadow: 0 0 0 10px rgb(125 220 164 / 0); }
+}
+.cheese-btn:not([hidden]) {
+  animation: wt-spell-pulse 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cheese-btn:not([hidden]) { animation: none; }
+}
