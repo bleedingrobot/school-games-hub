@@ -1,7 +1,7 @@
 # Class launch checklist
 
 For running a whole-class lesson (up to about 30 students) on School Games Hub: bots, friends, points, leaderboards, the teacher view, the space game (Wormholes & Black Holes) and the card game 101.
-Live site: https://bleedingrobot.github.io/school-games-hub/
+Live site: https://gameshub.nz (the old github.io address redirects there)
 
 ## The day before
 

@@ -126,6 +126,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('squirm-daily', 'Wiggle Day', 'squirm', 'Squirm', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🐛'),
   k('squirm-total', 'Wiggle Week', 'squirm', 'Squirm', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🌱'),
   k('catduck-daily', 'Pinball Day', 'catduck', 'CatDuck Pinball', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🐱'),
+  k('whisker-daily', 'Cheese Day', 'whisker', 'Whisker Trap', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🐭'),
+  k('whisker-total', 'Cheese Week', 'whisker', 'Whisker Trap', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🧀'),
   k('catduck-total', 'Pinball Week', 'catduck', 'CatDuck Pinball', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🦆'),
   k('hockey-daily', 'Hockey Day', 'hockey', 'Atelier Air Hockey', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🏒'),
   k('hockey-total', 'Hockey Week', 'hockey', 'Atelier Air Hockey', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🥅'),

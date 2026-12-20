@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'lines',
   },
   {
+    id: 'whisker-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🐭',
+    title: 'New game: Whisker Trap',
+    text: 'Push crates to trap the cats and eat the cheese. Maths wins extra lives and sleepy starts!',
+    game: 'whisker',
+  },
+  {
     id: 'hockey-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🏒',
