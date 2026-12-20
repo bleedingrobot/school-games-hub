@@ -36,7 +36,7 @@ function LinesIcon({ size = 64 }: { size?: number }) {
  * true and the teacher has the game on for the pupil's class.
  */
 export const lines: GameDefinition = {
-  order: 540,
+  order: 545,
   on: linesOn,
   id: 'lines',
   name: 'Little Lines',
