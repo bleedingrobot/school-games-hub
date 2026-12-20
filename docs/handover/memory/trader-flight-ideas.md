@@ -9,7 +9,7 @@ metadata:
 Plan docs/plans/trader-flight/PLAN.md (merged PR #1150; section 7 records build choices). James approved "looks good, push on" 3 Dec 2026.
 
 - All of F.1-F.6 built in one PR #1152 (3 Dec 2026 NZ): shared/trader/flight.ts + bounty.ts, scenes in src/games/trader/flight/ (JunkRun, Dogfight incl. chase), Bolt's autopilot = old turn-based FightPanel/JunkPanel (remembered per device, prefs.autopilot).
-- 17 paintings done on James's gaming PC via Remote Control (pushed to branch claude/trader-flight-art, cut out with rembg in a scratch venv): art/paint/specials, wanted, flight. Not painted: Rust-Beard phase looks and raider top-down (drawn), gates (drawn, they carry numbers).
+- 17 paintings done on JamesGaming (James's gaming PC) via Remote Control (pushed to branch claude/trader-flight-art, cut out with rembg in a scratch venv): art/paint/specials, wanted, flight. Not painted: Rust-Beard phase looks and raider top-down (drawn), gates (drawn, they carry numbers).
 - No new Bella clips (no new spoken lines).
 
 - James, 3 Dec 2026: bounties looked small, so WANTED_BOUNTY_MULT 3 -> 10 (PR #1153).

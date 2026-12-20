@@ -11,7 +11,7 @@ James, 25 Nov 2026 NZ (thread "Build Shark Bay class game"): one of five map gam
 - James's picks: quarters spin round a round bay; boats with seats, nearest fit; 4 bays (lagoon, reef, pirate, icy); Shark's Cave jail like Four Corners; strike style leap/spot mixed; the shark is called **Simon** (James, not Chomper).
 - Trophies via PupilReward.extra (shark_safe/boats/wins/escapes), migration 20261125001400; progress_access.test.sql counts +4.
 - Shark Bay test folded into the Four Corners test in shared/classlive/classlive.test.ts.
-- Stage 2: Remote Control on James's gaming PC started 25 Nov ~07:00 UTC painting + 8 ACE-Step tracks (shark-<bay>, -hot) into branch shark-art-inbox; music.ts falls back to corners tracks until then.
+- Stage 2: Remote Control on JamesGaming (James's gaming PC) started 25 Nov ~07:00 UTC painting + 8 ACE-Step tracks (shark-<bay>, -hot) into branch shark-art-inbox; music.ts falls back to corners tracks until then.
 - Gotcha: after renaming voice lines run `WRITE_VOICE_LINES=1 npx vitest run src/games/classlive/voiceLines.test.ts` before scripts/voice-clips.py, else old lines get recorded.
 Related: [[four-corners]], [[classlive-changes]].
 - When the paintings PR merges, message the thread "Show new Class Live games gallery" with the PR number (it re-shoots James's gallery).

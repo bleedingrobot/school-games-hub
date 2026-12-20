@@ -6,7 +6,7 @@ metadata:
   modified: 2026-11-13T06:09:04.079Z
 ---
 
-James, 13 Nov 2026: wants a new part of the site, "Activities" (not games as such). The first one is order of operations, from his Google Doc "bedmas" (id [removed]). Pupils tap the next step on a take-away bag, type the answer and the expression collapses. It has an order card (colour per rule), a ticket of working, mistake hints, a worked example on the first go, and 7 levels (left to right, × ÷ first, brackets, exponents, all together, place the brackets, diner word problems).
+James, 13 Nov 2026: wants a new part of the site, "Activities" (not games as such). The first one is order of operations, from his Google Doc "bedmas" (id 1hDLgfY7ewHxfCooOiXqWvUYEX6RivhBYc9JQPzwCYtg). Pupils tap the next step on a take-away bag, type the answer and the expression collapses. It has an order card (colour per rule), a ticket of working, mistake hints, a worked example on the first go, and 7 levels (left to right, × ÷ first, brackets, exponents, all together, place the brackets, diner word problems).
 
 Plan: docs/ORDERUP-PLAN.md (PR #491, id `orderup`, migration 20261113000700; copy in /mnt/project-files/activities/order-up-plan.md) (7 stages, each live on its own). It reuses the existing order-of-operations skill (shared/maths/skillPacks/bedmas.ts, which has no exponents).
 

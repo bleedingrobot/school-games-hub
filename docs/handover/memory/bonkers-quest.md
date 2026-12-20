@@ -14,7 +14,7 @@ James, 27 Nov 2026: a Dragon Maths for younger pupils, streamlined like a Sky Is
 
 **Gotcha:** profiles→schools embeds must name `schools!profiles_school_id_fkey` (#974; ambiguous FK broke load).
 
-**Art (#986, #987):** 127 pictures painted on James's gaming PC (docs/BONKERS-ART-PLAN.md, docs/bonkers-art/config.json, picks.json), wired via art.tsx with emoji fallback; full-screen paintings, POW bursts, flash/shake. Stale vitest transform cache can hide new glob'd files: delete node_modules/.vitest-cache.
+**Art (#986, #987):** 127 pictures painted on JamesGaming (James's gaming PC) (docs/BONKERS-ART-PLAN.md, docs/bonkers-art/config.json, picks.json), wired via art.tsx with emoji fallback; full-screen paintings, POW bursts, flash/shake. Stale vitest transform cache can hide new glob'd files: delete node_modules/.vitest-cache.
 
 **B.2 (#988):** 10 achievements, Smash Quest Trophy, sticker shop (hats/pets), Monster Book. Test budget bonkers 10 in scripts/test-budget.test.ts; new achievements must bump BOTH counts in progress_access.test.sql.
 

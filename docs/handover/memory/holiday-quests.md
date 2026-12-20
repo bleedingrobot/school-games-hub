@@ -18,5 +18,5 @@ migration 20261206102927_holiday_quests.sql, plan docs/plans/holiday-quests/PLAN
   holiday-<quest>-pic, given by trigger trophies_quest_picture with each quest trophy step (bronze = picture, ring follows).
   Art docs/profile-art quest-*; Matariki drawn by scripts/matariki-sky.py. James OK'd as-is (kiwi/kea not true-to-life, left).
 - Any newer migration replacing quest_add / special_title_ids / owned_frames check must keep the Christmas AND holiday parts.
-- Art: docs/holiday-art/config.json (game_art.py holiday, 49 paintings) painted on James's gaming PC via Remote Control. Bella clips
+- Art: docs/holiday-art/config.json (game_art.py holiday, 49 paintings) painted on JamesGaming (James's gaming PC) via Remote Control. Bella clips
   public/voice/holidays (recorded in the cloud container with kokoro-onnx: works there too).

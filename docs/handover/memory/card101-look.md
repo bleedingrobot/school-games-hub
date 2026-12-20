@@ -12,7 +12,7 @@ metadata:
 - Card backs: 10, each unlocked by an existing server-earned achievement read via my_progress (no migration); Rock Pool back = Bond Match `bond-first`. Choice in localStorage `sgh-101-back`. Code: src/games/card101/backs.ts, CardBack.tsx, Window.tsx, motion.ts.
 - Borrows Bond Match painted sea glass, Pip and sparkle (read only).
 - card101 test budget is 8 (full): no room for new tests.
-- Painted 28 Nov via RC on James's gaming PC, one try each (James: "just do one version of each, and repaint what is needed"). PR #982. game_art.py's default Tailscale ComfyUI address refuses on the PC itself: use a config copy with 127.0.0.1:8188. Card backs: say "filling the whole tall picture right out to every edge like a phone wallpaper" or the house style paints a framed card on white. Felt came out pale lime (CSS green wash). Kea back is a whole kea, not a pattern.
+- Painted 28 Nov via RC on JamesGaming (James's gaming PC), one try each (James: "just do one version of each, and repaint what is needed"). PR #982. game_art.py's default Tailscale ComfyUI address refuses on the PC itself: use a config copy with 127.0.0.1:8188. Card backs: say "filling the whole tall picture right out to every edge like a phone wallpaper" or the house style paints a framed card on white. Felt came out pale lime (CSS green wash). Kea back is a whole kea, not a pattern.
 - Tidy in the container: rembg venv + config copy pointing inbox/picks at local files.
 
 Related: [[marble-art-plan]], [[art-fetching]].

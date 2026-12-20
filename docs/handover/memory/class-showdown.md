@@ -14,7 +14,7 @@ Class Showdown (docs/SHOWDOWN-PLAN.md, plan PRs #763/#764, all decisions answere
 - Test budget 14 (stage 6).
 - All 60 pictures painted 23 Nov 2026 and copied into src/games/showdown/art/paint/ (+ home card) in the stage 4 PR. Questions leave out untimed ladder skills (James 23 Nov).
 - James 23 Nov: other whole-class games will be built in a separate thread reusing Showdown's live server/controller; keep those parts reusable and documented.
-- Art: docs/SHOWDOWN-ART-PLAN.md + docs/showdown-art/config.json (50 pictures); painted on James's gaming PC (ComfyUI 127.0.0.1:8188) via Remote Control into <James's PC folder>\Games Hub\showdown-art-out\, fetched from there.
+- Art: docs/SHOWDOWN-ART-PLAN.md + docs/showdown-art/config.json (50 pictures); painted on JamesGaming (James's gaming PC) (ComfyUI 127.0.0.1:8188) via Remote Control into C:\Users\Giant\Games Hub\showdown-art-out\, fetched from there.
 - James, 23 Nov 2026: wants flashy, immersive graphics/animation; wants cheap parallel helpers (Sonnet/Haiku) to speed things up; keep going through ALL stages without stopping, resume if usage runs out; controller must work on MacBook Chrome too (keyboard typing).
 - James, 23 Nov 2026 NZ: don't wait on him for decisions at all, make the best call and keep working (no decision cards for routine choices). PC may push art batches straight to the branch (said yes 23 Nov).
 
