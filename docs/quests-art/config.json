@@ -1009,6 +1009,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-hearthlight-total"
+    },
+    {
+      "name": "quest-squirm-daily",
+      "prompt": "A wide cartoon picture of a cheerful pink cartoon worm in a little 3D garden, peeking out of a round burrow in the grass at sunrise beside a big flower with calendar-page petals, dewdrops on the leaves, warm golden light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-squirm-daily"
+    },
+    {
+      "name": "quest-squirm-total",
+      "prompt": "A wide cartoon picture of a cheerful pink cartoon worm wearing a tiny hat, crossing a row of round stepping stones through a little 3D garden towards a burrow with a small flag on top, flowers and seeds around, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-squirm-total"
     }
   ]
 }
