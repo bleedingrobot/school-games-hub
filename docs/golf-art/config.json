@@ -1,0 +1,29 @@
+{
+ "_from": "docs/squirm-art/config.json. Mini Golf (docs/GOLF-ART-PLAN.md): the home card. The holes, ball and everything in play are drawn in code by the original; one try.",
+ "game": "golf",
+ "filename_prefix": "golf/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook landscape painting for a children's game card, cheerful pastel cartoon mini golf course, soft rounded shapes, gentle painterly shading, warm sunny light, calm pale sky at the top, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/golf-art",
+ "picks": "docs/golf-art/picks.json",
+ "art_dir": "src/games/golf/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-golf",
+   "prompt": "A bright cartoon mini golf course on a sunny day, seen from slightly above: a winding green putting lane with smooth wooden borders curving round a little blue pond and a small sand bunker, a white golf ball rolling towards the round cup with a red flag on a pole, a colourful windmill-free bumper post and a little wooden bridge, round bushy trees and pastel flowers around the edges, wide landscape picture for a game title card, no people, no text, no letters, no signs, no numbers.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "golf"
+  }
+ ]
+}

@@ -320,8 +320,8 @@ $$;
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('attic-daily', 'attic_enabled', 396, 'days', 'attic_finishes', 1),
-  ('attic-total', 'attic_enabled', 397, 'total', 'attic_finishes', 5);
+  ('attic-daily', 'attic_enabled', 398, 'days', 'attic_finishes', 1),
+  ('attic-total', 'attic_enabled', 399, 'total', 'attic_finishes', 5);
 
 create function public.attic_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$

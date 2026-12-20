@@ -1067,7 +1067,7 @@
     },
     {
       "name": "quest-squirm-total",
-      "prompt": "A wide cartoon picture of a cheerful pink cartoon worm wearing a tiny hat, crossing a row of round stepping stones through a little 3D garden towards a burrow with a small flag on top, flowers and seeds around, bright and exciting, no letters, no signs, no words.",
+      "prompt": "A wide cartoon picture of a cheerful long pink cartoon worm wearing a tiny hat, a smooth legless body like a soft tube, wriggling on its tummy along a row of round stepping stones through a little 3D garden towards a burrow with a small flag on top, flowers and seeds around, bright and exciting, no letters, no signs, no words.",
       "size": [
         1536,
         640
@@ -1141,6 +1141,50 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-catduck-total"
+    },
+    {
+      "name": "quest-golf-daily",
+      "prompt": "A wide cartoon picture of a sunny morning mini golf course, a white golf ball sitting on the tee mat ready to go, a winding green lane with wooden borders leading to a red flag, dew on the grass, a little alarm clock beside the tee, warm golden light, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-golf-daily"
+    },
+    {
+      "name": "quest-golf-total",
+      "prompt": "A wide cartoon picture of a row of five little mini golf holes winding through a bright park, each with a red flag, a golf ball dropping into the last cup with sparkles, a pond and a small bridge, bright and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-golf-total"
+    },
+    {
+      "name": "quest-hockey-daily",
+      "prompt": "A wide cartoon picture of a shiny air hockey table in a cosy games room at sunrise, a bright red mallet and a blue mallet and a white puck gliding across the glossy table with little air trails, warm golden lamps, cheerful and inviting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hockey-daily"
+    },
+    {
+      "name": "quest-hockey-total",
+      "prompt": "A wide cartoon picture of a puck zooming into a glowing goal on a fancy air hockey table, sparks and confetti bursting, a red mallet raised in victory, neon lights in a stylish games room at night, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hockey-total"
     },
     {
       "name": "quest-attic-daily",
