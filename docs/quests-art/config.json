@@ -1405,6 +1405,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-fruit-total"
+    },
+    {
+      "name": "quest-doodle-daily",
+      "prompt": "A wide cartoon picture of a sheet of paper on a sunny desk with a child's felt-tip drawing of a little car on it, the drawing coming to life and rolling off the paper onto green crayon hills towards a chequered flag, coloured crayons scattered around, a little alarm clock, warm morning light, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-doodle-daily"
+    },
+    {
+      "name": "quest-doodle-total",
+      "prompt": "A wide cartoon picture of a parade of funny hand-drawn doodle machines in bold felt-tip lines, a car, a banana on wheels, a boot on wheels and a box with square wheels, all driving over bright rolling hills towards a chequered flag with confetti, bright and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-doodle-total"
     }
   ]
 }
