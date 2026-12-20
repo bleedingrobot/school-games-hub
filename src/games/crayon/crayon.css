@@ -1,0 +1,231 @@
+/* Crayon Contraptions's hub screen (docs/CRAYON-PLAN.md). Every class starts cy-. The game itself is its own page (public/crayon/) in
+   .cy-frame, under a slim bar with the hub's buttons and the maths set dots. */
+.cy-window {
+  font-family: "Nunito", "Segoe UI", Tahoma, system-ui, sans-serif;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #3a2616;
+  color: #3b2a22;
+}
+.cy-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: max(6px, env(safe-area-inset-top)) 8px 6px;
+  background: #3a2616;
+  border-bottom: 3px solid #f6c421;
+}
+.cy-hubbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cy-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  display: block;
+  background: #c49a6c;
+}
+.cy-window .cy-hbtn {
+  min-height: 40px;
+  min-width: 40px;
+  border-color: #e0c99f;
+  background: #fffaf0;
+  color: #3b2a22;
+  box-shadow: 0 2px 0 #e0c99f;
+}
+.cy-window .cy-hbtn--main {
+  background: #6aae4f;
+  border-color: #4f8f3a;
+  color: #fff;
+  box-shadow: 0 2px 0 #4f8f3a;
+}
+.cy-window .cy-hbtn--main:hover { background: #4f8f3a; }
+.cy-hbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(70, 52, 34, 0.18);
+  background: rgba(252, 248, 240, 0.92);
+  color: #2c2620;
+  font: 600 15px/1 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(40, 30, 20, 0.15);
+}
+.cy-hbtn:hover {
+  background: #fff;
+}
+.cy-hbtn:focus-visible,
+.cy-say:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+.cy-hbtn--main {
+  background: #e2701e;
+  border-color: #b85512;
+  color: #fff;
+}
+.cy-hbtn--main:hover {
+  background: #b85512;
+}
+.cy-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.cy-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(252, 248, 240, 0.92);
+  box-shadow: 0 2px 8px rgba(40, 30, 20, 0.15);
+  font: 600 14px/1 system-ui, sans-serif;
+}
+.cy-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #e2701e;
+  background: transparent;
+}
+.cy-dot--done {
+  background: #e2701e;
+}
+.cy-visit__words {
+  margin-left: 4px;
+}
+.cy-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: #2c2620;
+  color: #fff;
+  font: 600 17px/1.3 system-ui, sans-serif;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  max-width: calc(100% - 32px);
+  text-align: center;
+}
+.cy-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #1a1033;
+}
+.cy-cover--soft {
+  background: rgba(30, 40, 45, 0.45);
+}
+.cy-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 18px;
+  background: #fcf8f0;
+  color: #2c2620;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  font: 17px/1.45 system-ui, sans-serif;
+}
+.cy-card h2 {
+  margin: 0;
+  font: 700 24px/1.2 Georgia, 'Times New Roman', serif;
+}
+.cy-card p {
+  margin: 0;
+}
+.cy-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cy-card li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.cy-card__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.cy-guide__count,
+.cy-credit {
+  font-size: 14px;
+  color: #6b5f52;
+}
+.cy-say {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #efe6d6;
+  cursor: pointer;
+  font-size: 18px;
+}
+/* "?" shows only on phones; the words only on wider screens. */
+.cy-hbtn__icon {
+  display: inline;
+  font-weight: 800;
+}
+.cy-cover--painted {
+  background-size: cover;
+  background-position: center;
+}
+/* Goals list (Goals.tsx). */
+.cy-goals { width: min(560px, 100%); overflow-y: auto; }
+.cy-goals h3 { margin: 6px 0 0; font-size: 17px; }
+/* Words beside the bar's buttons only on wide screens. */
+.cy-hbtn__word { display: none; }
+.cy-hbtn { padding: 0 10px; }
+@media (min-width: 1000px) {
+  .cy-hbtn__word { display: inline; }
+  .cy-hbtn__icon { display: none; }
+}
+@media (max-width: 420px) {
+  .cy-visit__words { display: none; }
+}
+/* Crayon's colours over the shared shapes above. */
+.cy-cover { background: #3a2616; }
+.cy-cover--soft { background: rgba(40, 60, 30, 0.4); }
+.cy-cover--painted { background: #8cc673 center / cover no-repeat; }
+.cy-dot { border-color: #6aae4f; }
+.cy-dot--done { background: #6aae4f; }
+.cy-visit { box-shadow: none; background: #fffaf0; border: 1px solid #e0c99f; }
+.cy-card h2 { font-family: "Baloo 2", "Trebuchet MS", Verdana, sans-serif; color: #d94f7a; }
+.cy-toast { bottom: 96px; }

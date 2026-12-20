@@ -1,0 +1,29 @@
+{
+ "_from": "docs/doodle-art/config.json. Crayon Contraptions (docs/CRAYON-ART-PLAN.md): the home card. The levels, machines and paper are drawn in code by the original; one try.",
+ "game": "crayon",
+ "filename_prefix": "crayon/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, cheerful cartoon crayon-and-paper look, soft rounded shapes, bold dark outlines like a crayon drawing, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/crayon-art",
+ "picks": "docs/crayon-art/picks.json",
+ "art_dir": "src/games/crayon/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-crayon",
+   "prompt": "A bright cartoon picture of a sheet of squared paper taped to a warm wooden desk, with a child's wobbly crayon drawing coming to life on it: a red ball rolling down a thick blue crayon ramp, knocking a row of toppling dominoes that tip a little wooden cup, a bouncy green crayon line and a swinging purple pendulum, a woven basket waiting at the end, a few chunky coloured crayons lying on the desk, a yellow crayon sun drawn in the corner of the paper, wide landscape picture for a game title card, no people, no text, no letters, no signs, no numbers.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "crayon"
+  }
+ ]
+}
