@@ -1077,6 +1077,28 @@
       "file": "quest-squirm-total"
     },
     {
+      "name": "quest-pulsegrid-daily",
+      "prompt": "A wide cartoon picture of four bright glowing lanes (blue, purple, pink, orange) on a sunny sky with fluffy clouds, colourful note blocks sliding down to a shining white line, a happy cartoon drum with a calendar page sticker bouncing beside it, sparkles, cheerful and musical, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pulsegrid-daily"
+    },
+    {
+      "name": "quest-pulsegrid-total",
+      "prompt": "A wide cartoon picture of a sunny outdoor dance stage with four bright light-up lanes, star-shaped and heart-shaped notes raining down, a row of seven little glowing stars along the top like a week of progress, balloons and confetti, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pulsegrid-total"
+    },
+    {
       "name": "quest-spout-daily",
       "prompt": "A wide cartoon picture of a bright low-poly toy town street from above on a sunny day: a glowing blue ring of water spouting in the ground with a little house, a bench and a tree rising up out of it, a yellow brick cart, a yellow digger, colourful sparkles, cheerful and playful, no words.",
       "size": [
