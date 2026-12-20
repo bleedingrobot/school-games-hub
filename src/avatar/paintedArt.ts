@@ -155,6 +155,8 @@ export const TROPHY_ART: Record<string, string> = {
   'squirm-trophy': 'squirm-trophy',
   // Pulse Grid (docs/pulsegrid-trophies-art/config.json).
   'pulsegrid-trophy': 'pulsegrid-trophy',
+  // Merry's Big Escape (docs/merry-trophies-art/config.json).
+  'merry-trophy': 'merry-trophy',
   // CatDuck Pinball (docs/catduck-trophies-art/config.json).
   'catduck-trophy': 'catduck-trophy',
   // Whisker Trap (docs/whisker-trophies-art/config.json).
