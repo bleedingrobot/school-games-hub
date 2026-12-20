@@ -1,6 +1,6 @@
 # Spout Town: plan (id `spout`)
 
-**Status (20 Dec 2026 NZ): planned, nothing built.** Plan PR #1461; all four design cards answered (Decisions table). Build starts from the Games Hub Prompts board card "Build Spout Town" once James says go.
+**Status (20 Dec 2026 NZ): LIVE.** Game PR #1467 (code switch off; migration, `spout` function deployed, Test and publish green), switch-on PR with a What's new line. Paintings (home card, 10 shop icons, cup, 2 quest pictures) are still to paint that evening (James was using the PC): docs/SPOUT-ART-PLAN.md. Until then the game shows emoji icons and its drawn card icon; Snack Hole's music, map postcards and 9 icons and Tiny Town's Pip are reused.
 
 James, 20 Dec 2026 NZ: "i want the maths added just like it is at the moment in snack hole, where questions grant upgrades, i want to reuse as much of tiny town and snack holes maths, progression etc as possible ... this needs to be planned very very carefully." The idea comes from the Snack Hole spin-off ideas card (Spout Town reverse builder / Number Hole / Hole Battle); the card's details were lost in the account move, so this plan starts again from Snack Hole as it is now (docs/SNACK-PLAN.md, `src/games/snack/`, `shared/snack/`).
 
