@@ -1,0 +1,39 @@
+{
+  "_from": "docs/tinytown-art/config.json. docs/THRILL-ART-PLAN.md",
+  "game": "thrill",
+  "filename_prefix": "thrill/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "s",
+  "styles": {
+    "s": "Bright storybook video game art for children, soft painterly shading, warm sunny light, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/thrill-art",
+  "picks": "docs/thrill-art/picks.json",
+  "art_dir": "src/games/thrill/art/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "guide-kiri",
+      "prompt": "Kiri, a friendly cartoon kea (a New Zealand mountain parrot): olive-green feathers with dark edges, bright orange under the wings, a long curved grey beak, wearing a small red and white striped park-staff cap and holding a ride ticket, cheerful and cheeky, front view, whole body. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "guide",
+      "file": "kiri",
+      "max": 512
+    },
+    {
+      "name": "home-thrill",
+      "prompt": "A cheerful little theme park seen from slightly above on a sunny day: a colourful wooden rollercoaster with a big loop, a spinning teacup ride, a carousel with striped roof, a Ferris wheel, food stalls with bunting, paths with tiny happy crowds, green trees and a pond, bright toy-like colours, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "thrill"
+    }
+  ]
+}
