@@ -40,6 +40,7 @@ export const goblinStorm: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  kind: 'action',
   teacherSwitch: true,
   // The teacher's Games table: the on/off switch in the row, "Follows focus" in the Maths column, and bosses beaten on the
   // Progress tab.

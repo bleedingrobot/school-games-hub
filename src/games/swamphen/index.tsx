@@ -42,6 +42,7 @@ export const swamphenReedRows: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'foundational',
+  kind: 'early',
   inDevelopment: true,
   nextPart: { noun: WORDS.part },
   teacherSwitch: true,

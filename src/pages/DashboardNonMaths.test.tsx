@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthState } from '../auth/AuthContext';
@@ -32,6 +32,8 @@ async function show(nonMaths: boolean | undefined, role?: string) {
     </AuthContext.Provider>,
   );
   await settle();
+  // The side menu shows one type of game at a time (James, 20 Dec 2026): All games puts every card on the page.
+  await act(() => screen.getByRole('button', { name: /All games/ }).click());
 }
 
 const hrefs = () => screen.getAllByRole('link').map((a) => a.getAttribute('href') ?? '');
@@ -46,6 +48,10 @@ describe('the home page with the non-maths games switch', () => {
     }
     expect(links.some((h) => h.startsWith('/space'))).toBe(true);
     expect(links.some((h) => h.startsWith('/monsters'))).toBe(true);
+    // Board & card games leaves the side menu with them; the pupil's choice of type is kept.
+    expect(within(screen.getByRole('navigation', { name: 'Game types' })).queryByRole('button', { name: /Board & card games/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /All games/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(localStorage.getItem('home-layout:me')).toContain('menu:all');
     // No big Play button (James, 11 Nov 2026: My games takes its place), so nothing can point at a non-maths game from the top.
     expect(screen.queryByRole('link', { name: /^▶?\s*Play$/ })).toBeNull();
   });
@@ -53,5 +59,9 @@ describe('the home page with the non-maths games switch', () => {
   it('still shows a teacher every card', async () => {
     await show(false, 'teacher');
     expect(hrefs().some((h) => h.startsWith('/chess'))).toBe(true);
+    // Each type shows only its own games.
+    await act(() => screen.getByRole('button', { name: /Board & card games/ }).click());
+    expect(hrefs().some((h) => h.startsWith('/chess'))).toBe(true);
+    expect(hrefs().some((h) => h.startsWith('/monsters'))).toBe(false);
   });
 });
