@@ -5,6 +5,11 @@
 name = "school-games-hub"
 compatibility_date = "2025-09-24"
 workers_dev = true
+# gameshub.nz (bought by James in Cloudflare Registrar, 20 Dec 2026) is the site's own address; www sends people there too.
+routes = [
+  { pattern = "gameshub.nz", custom_domain = true },
+  { pattern = "www.gameshub.nz", custom_domain = true },
+]
 
 [assets]
 directory = "../../dist"
