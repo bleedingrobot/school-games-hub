@@ -29,7 +29,7 @@ Font Licence). Licence files travel in `public/doodle/`; credited in How to play
 (3) courses they haven't finished before each NZ day; replays are free. The game counts them in its save (`day {date,
 won}`); the server's `load` sends `newCourses` (3, 6 on a Double Turns Day, null on Unlimited today, via `turnDay`) and
 `today`. Doodle is in `UNLIMITED_GAMES`, `teacher_set_unlimited_today()` and `century_turns_games()` (migration
-`20261221083252_doodle_courses_a_day.sql`). A course closed for today shows a moon.
+`20261221101849_doodle_courses_a_day.sql`). A course closed for today shows a moon.
 
 ## How the maths gets in (way A, from the pupil's ladder)
 
