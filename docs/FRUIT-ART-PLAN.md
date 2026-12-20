@@ -12,4 +12,6 @@ is the look. Paintings add only what the hub needs around it.
 No music file. Painting: JamesGaming, `python3 scripts/game_art.py <config> paint <inbox> --tries 1`, then `tidy`; one
 try each, repaint only weak ones. Then take `fruit` out of `NOT_PAINTED_YET` in `src/games/art.test.ts`.
 
-**Status (20 Dec 2026 NZ):** not painted yet.
+**Status (20 Dec 2026 NZ):** all painted on JamesGaming: the home card, the trophy in bronze, silver and gold, and both quest
+pictures. First tries kept, except bronze (try 2). Prompt lesson: "collectible-card" can paint a picture frame; say the
+background runs right to every edge.
