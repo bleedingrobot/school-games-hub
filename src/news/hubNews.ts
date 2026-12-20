@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-20',
     emoji: '🏒',
     title: 'New game: Atelier Air Hockey',
-    text: 'Air hockey on ten fancy tables, against the computer or a friend. Maths wins second chances and head starts!',
+    text: 'Air hockey on ten fancy tables. Maths wins second chances and head starts!',
     game: 'hockey',
   },
   {
