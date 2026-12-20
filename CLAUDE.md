@@ -9,3 +9,5 @@ Merging to main (many threads merge at once, and every red "Test and publish" em
 - Never commit a server function bundle (`supabase/functions/<id>/index.ts`): it is built and deployed by "Test and publish" and is in .gitignore. If merging main gives a conflict on one, `git rm` it.
 
 Moved from another Claude account (20 Dec 2026)? Standing rules, open work, all old project memory notes and the open source games research are in [docs/handover/README.md](docs/handover/README.md).
+
+Maths MMO (Number Valley, RPG-JS v5 on Cloudflare): plan in [docs/plans/mmo/PLAN.md](docs/plans/mmo/PLAN.md); the prototype in `mmo/` has its own package.json and is outside the site build, typecheck and tests.
