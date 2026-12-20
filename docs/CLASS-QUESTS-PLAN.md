@@ -401,3 +401,12 @@ In the game's own migration, 20261220191951_attic.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Magic Attic | **Attic Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `attic_visits` closed with a finish time |
 | Magic Attic | **Attic Week** | total | Finish **5 maths sets** this week | same |
+
+## Little Lines (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220203830_lines.sql (tested in supabase/tests/database/lines.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Little Lines | **Railway Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `lines_visits` closed with a finish time |
+| Little Lines | **Railway Week** | total | Finish **5 maths sets** this week | same |
