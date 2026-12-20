@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh snack, then scripts/scratch-test.sh snack supabase/tests/database/snack.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(41);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -75,6 +75,7 @@ select ok(public.snack_save(pg_temp.id('0a'), (select version from public.snack_
 select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'snack-singularity')
   and exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'snack-tier10')
   and (select singularities from public.snack_saves where player = pg_temp.id('0a')) = 3, '... and gives Singularity! and End of Everything');
+select ok(exists (select 1 from public.owned_titles where player = pg_temp.id('0a') and title = 'the-destroyer'), '... and the gold title The Destroyer');
 
 -- ---- 10 rounds a day (the function passes the allowance; null is no limit) ----
 select is(array[public.snack_round(pg_temp.id('0a'), '2027-02-01', 2), public.snack_round(pg_temp.id('0a'), '2027-02-01', 2),

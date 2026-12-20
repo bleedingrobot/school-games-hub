@@ -11,7 +11,7 @@ import { VOICE_FOLDER } from './words';
 type Measure = keyof Tallies;
 
 /** The same goals as the migrations (the spout migration: achievements and the trophy). */
-export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
+export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean; reward?: string }[] = [
   { emoji: '🧱', name: 'First Brick Cart', how: 'Finish your first brick cart (answer 5 maths questions).', measure: 'visits', goal: 1 },
   { emoji: '⏱️', name: 'Beat the Clock', how: 'When the clock runs out, answer right for extra time.', measure: 'overtime', goal: 1 },
   { emoji: '💰', name: 'Rent Collector', how: 'Win 10 rent days after rounds.', measure: 'bonus', goal: 10 },
@@ -22,7 +22,7 @@ export const GOALS: { emoji: string; name: string; how: string; measure: Measure
   { emoji: '🏙️', name: 'Master Builder', how: 'Buy 50 things in the shop.', measure: 'shop', goal: 50 },
   { emoji: '💥', name: 'Big Bang!', how: 'Start your town again with a Big Bang for Stardust.', measure: 'singularities', goal: 1 },
   { emoji: '⭐', name: 'Star Maker', how: 'Reach Big Bang tier 5.', measure: 'tier', goal: 5 },
-  { emoji: '🌌', name: 'Whole New Universe', how: 'Reach Big Bang tier 10.', measure: 'tier', goal: 10 },
+  { emoji: '🌌', name: 'Whole New Universe', how: 'Reach Big Bang tier 10.', measure: 'tier', goal: 10, reward: 'Wins the gold title “The Creator”!' },
   { emoji: '🏆', name: 'Spout Town Cup (trophy)', how: 'Finish a brick cart on 20 different days.', measure: 'days', goal: 20, trophy: true },
 ];
 
@@ -48,6 +48,7 @@ export function Goals({ load, onClose }: { load: () => Promise<Tallies | null>; 
                 <span className="spg-goal__words">
                   <b>{g.name}</b>
                   <span>{g.how}</span>
+                  {g.reward && <span className="spg-goal__reward">🏅 {g.reward}</span>}
                   <span className="spg-goal__bar" aria-hidden="true"><span style={{ width: `${(have / g.goal) * 100}%` }} /></span>
                 </span>
                 <span className="spg-goal__count">{tallies ? `${have}/${g.goal}` : '…'}</span>
