@@ -1,0 +1,29 @@
+{
+ "_from": "docs/catduck-art/config.json. Atelier Air Hockey (docs/HOCKEY-ART-PLAN.md): the home card. The tables and everything in play are drawn in code by the original; one try.",
+ "game": "hockey",
+ "filename_prefix": "hockey/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, stylish cartoon games room with warm lamps, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/hockey-art",
+ "picks": "docs/hockey-art/picks.json",
+ "art_dir": "src/games/hockey/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-hockey",
+   "prompt": "An air hockey table seen from slightly above, filling the whole picture edge to edge, in a stylish cosy games room. The table has a glossy smooth playing surface with a glowing centre circle, dark wood sides and shiny brass rails, and a narrow slot goal at each end. On the surface sit two air hockey strikers: one bright red and one bright blue, each a low wide flat round plastic disc with a short stubby rounded knob in the middle of its top, shaped like a little sombrero hat, with no handle and no stick. A thin flat white puck zooms between them with speed streaks. Warm hanging lamps, soft neon strip lights on the walls, sparkles of light. Full bleed wide landscape painting, no border, nobody in the room.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "hockey"
+  }
+ ]
+}

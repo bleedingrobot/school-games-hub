@@ -319,8 +319,8 @@ $$;
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('menagerie-daily', 'menagerie_enabled', 392, 'days', 'menagerie_finishes', 1),
-  ('menagerie-total', 'menagerie_enabled', 393, 'total', 'menagerie_finishes', 5);
+  ('menagerie-daily', 'menagerie_enabled', 412, 'days', 'menagerie_finishes', 1),
+  ('menagerie-total', 'menagerie_enabled', 413, 'total', 'menagerie_finishes', 5);
 
 create function public.menagerie_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -342,7 +342,7 @@ for each row execute function public.menagerie_quest_tally();
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('menagerie-cup', 'menagerie', 'Menagerie Cup', 'Finish a Menagerie zoo crate on 20 different days.', 'trophy', 'once', null, 530);
+  ('menagerie-cup', 'menagerie', 'Menagerie Cup', 'Finish a Menagerie zoo crate on 20 different days.', 'trophy', 'once', null, 550);
 
 create function public.menagerie_save_trophies()
 returns trigger

@@ -1,0 +1,50 @@
+# Blocky Survivors (id `blocky`)
+
+**Status (20 Dec 2026 NZ):** LIVE. Game, server and migration `20261220202447_blocky.sql` merged in PR #1484; switched on with all paintings (home card, 3 trophies, 2 quest pictures) in the switch-on PR.
+
+James, 20 Dec 2026 NZ: "build them all" (list 4 in docs/handover/open-source-games.md, genres the hub is missing). Picked for fun; maths only from the pupil's ladder, added on top.
+
+## Where it comes from (licence)
+
+Blocky Survivors by Eduardo Sotero, https://github.com/dudusotero/blocky-survivors (commit 9d71c8b, v0.29.1), **MIT licence**, copy in `src/games/blocky/engine/LICENSE` and `public/blocky/LICENSE.txt`, credited in How to play. Sprites and icons are PixelLab art and the title theme is ACE-Step music, both made for that game and released with it (its `CREDITS.md`, kept in `engine/`). Phaser 4 (MIT) comes from the hub's dev dependencies.
+
+- The game's `src/` (about 34,000 lines of TypeScript, Phaser 4) is kept in `src/games/blocky/engine/` and built by `node scripts/blocky-engine.mjs` into `public/blocky/` (`index.html`, `build/`, about 2.4 MB). `scripts/blocky-engine.test.ts` fails while the build is older than the engine, or if a GitHub link creeps back in.
+- It runs in a full-window frame on the same site (`BlockyGame.tsx`), like Merry's Big Escape. The hub page owns the maths and the saves; the two talk by postMessage (`engine/src/hub/bridge.ts`).
+- **Changed for the hub:** no online co-op (it needs the author's relay server and has a chat: `main.ts` sets `coop = null`, so no Play together button); no links on the title screen (`ui/titleLinks.ts`); no test flags from the address (`?debug`, `?seed`, `?invulnerable`); the hub's sound switch mutes the game. The tests, balance lab, relay and specs of the original are left out.
+- **Hooks** (`engine/src/core/hubHooks.ts`, empty outside the hub): `run.ts` asks `fall` before ending a run when every player is down; `bosses.ts` calls `chest` when a chest is picked up; `GameScene` holds still while `held` and notes when a run is playing.
+
+## How the maths gets in
+
+Older-pupil route, **way A** (copied from Merry's Big Escape): the `blocky` function makes every question from the pupil's focus and marks it.
+
+| Moment | When | Right answer | Wrong answer |
+|---|---|---|---|
+| **Power crate** (`crate`) | fills over 90 s of play (a run going, no pause, card or question up); tap it | a bonus level-up card (`offersOwed + 1`) | the crate starts filling again |
+| **Second wind** (`revive`) | the robot falls (solo, once a run); the run waits | back up at full health, nearby blocks pushed away | the run ends, as in the original |
+| **Double chest!** (`chest`) | a boss chest is picked up; an offer shows for 9 s | one more chest card (`chestsOwed + 1`) | play on |
+
+A **power set** (`VISIT_QUESTIONS` = 5 maths moments) gives 2 points + 1 per right answer (inside 40 a day). Every number is in `shared/blocky/config.ts`. While a question or a hub card is up, the run holds still.
+
+## The save
+
+The game keeps its best times and settings in localStorage under `blocky-survivors.*`. `BlockyGame.tsx` clears those keys and writes the pupil's own save (from `blocky_saves.stash.text`, at most 20 KB) before the frame opens, saves them when the game writes one (at most every 20 s, one save at a time) and on leaving, then clears them. The save decides nothing that counts.
+
+## Design answers (docs/game-guide/1-design.md)
+
+1. **Big goal:** the game's own (survive longer, best times per robot, beat the three bosses) plus the achievements and the Golden Block Trophy.
+2. **Season game?** No. 3. **Play a day:** no limit (points stop at 40). 4. **Progress:** five dots (this set) and the Power crate bar at the top.
+5. **Achievements:** First Power Set, Crate Cracker, Second Wind, Double Chest, Crate Collector (10), Never Give Up (10 second winds), Block Buster (25 sets), Daily Survivor (10 days). Trophy: **Golden Block Trophy**, a set on 20 different days.
+6. **Home card:** three little cube robots back to back against a swarm of blocks (`docs/blocky-art/config.json`).
+7. **Guide:** 4-card welcome (Bella), Skip, "Replay the guide" in How to play.
+8. **Learning design:** maths at pauses (the run holds), never mid-dodge; Help me and Hear it from the shared pop-up; nothing ranks by maths.
+
+**Teacher:** on/off switch (starts on), Maths column line, Progress tab "power sets" column. **Class quests:** Block Buster Day (1 set on 5 of 7 days), Block Buster Week (5 sets).
+
+## Stages
+
+1. Engine port, bridge, hub screen ✓
+2. Server, migration, tests, voice ✓
+3. Go live with the code switch off, check, switch on
+4. Paintings (docs/BLOCKY-ART-PLAN.md) on JamesGaming when James says go
+
+Preview: `PREVIEW=blocky npx vite --config vite.game-preview.config.ts`.

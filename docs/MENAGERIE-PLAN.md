@@ -1,6 +1,6 @@
 # Menagerie: plan
 
-**Status: built behind the code switch (id `menagerie`), migration `20261220182053_menagerie.sql`; stand-in art (paint tonight, docs/MENAGERIE-ART-PLAN.md).** (Update this line after every merge.)
+**Status: built behind the code switch (id `menagerie`), migration `20261220211754_menagerie.sql`; stand-in art (paint tonight, docs/MENAGERIE-ART-PLAN.md).** (Update this line after every merge.)
 
 ## The short version
 - From Fidget Robot's MIT [Menagerie](https://github.com/fidgetbot/menagerie): a 3D animal in a soap bubble; drag to turn it, tap the bubble to pop it, and it drops onto the tower. Each animal that stays scores one; one touching the ground ends the run.

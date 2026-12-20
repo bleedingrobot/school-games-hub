@@ -1012,7 +1012,7 @@
     },
     {
       "name": "quest-merry-daily",
-      "prompt": "A wide watercolour cartoon picture of a happy brown and white whippet dog trotting out of an open garden gate onto a sunny English-style village street, wagging its tail, a picket fence, flowers and a little lost-and-found board, gentle and cheerful, no words.",
+      "prompt": "A wide watercolour cartoon picture of a happy brown and white whippet dog trotting out of an open garden gate onto a sunny English-style village street, wagging its tail, a picket fence and flowers, gentle and cheerful, no signs, no boards, no words.",
       "size": [
         1536,
         640
@@ -1023,7 +1023,7 @@
     },
     {
       "name": "quest-merry-total",
-      "prompt": "A wide watercolour cartoon picture of a pack of four happy cartoon dogs of different breeds running together through a sunny park towards a seaside town with a red bus, a farm and a beach in the distance, golden stars sparkling around them, joyful and adventurous, no words.",
+      "prompt": "A wide watercolour storybook picture of exactly four happy dogs running on all four legs side by side, a slim brown and white whippet in front, a black and white border collie, a golden retriever and a small grey terrier, natural dog bodies with soft painted fur and no thick outlines, through a sunny park towards a seaside town with a red bus, a farm and a beach in the distance, golden stars sparkling around them, joyful and adventurous, no words.",
       "size": [
         1536,
         640
@@ -1031,6 +1031,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-merry-total"
+    },
+    {
+      "name": "quest-blocky-daily",
+      "prompt": "A wide cartoon picture of a cute little blue cube robot with big friendly eyes zapping a crowd of grumpy red and purple toy blocks with a bright yellow spark, glowing green gems scattered on a dark tiled arena floor, chunky pixel-art inspired style, colourful and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-blocky-daily"
+    },
+    {
+      "name": "quest-blocky-total",
+      "prompt": "A wide cartoon picture of three cute little cube robots, blue, orange and green, standing back to back on a glowing arena floor surrounded by a huge ring of toy blocks, a big golden treasure chest opening with light pouring out, chunky pixel-art inspired style, heroic and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-blocky-total"
     },
     {
       "name": "quest-hearthlight-daily",
@@ -1067,7 +1089,7 @@
     },
     {
       "name": "quest-squirm-total",
-      "prompt": "A wide cartoon picture of a cheerful pink cartoon worm wearing a tiny hat, crossing a row of round stepping stones through a little 3D garden towards a burrow with a small flag on top, flowers and seeds around, bright and exciting, no letters, no signs, no words.",
+      "prompt": "A wide cartoon picture of a cheerful long pink cartoon worm wearing a tiny hat, a smooth legless body like a soft tube, wriggling on its tummy along a row of round stepping stones through a little 3D garden towards a burrow with a small flag on top, flowers and seeds around, bright and exciting, no letters, no signs, no words.",
       "size": [
         1536,
         640
@@ -1075,6 +1097,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-squirm-total"
+    },
+    {
+      "name": "quest-pulsegrid-daily",
+      "prompt": "A wide cartoon picture of four bright glowing lanes (blue, purple, pink, orange) on a sunny sky with fluffy clouds, colourful note blocks sliding down to a shining white line, a happy cartoon drum with a calendar page sticker bouncing beside it, sparkles, cheerful and musical, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pulsegrid-daily"
+    },
+    {
+      "name": "quest-pulsegrid-total",
+      "prompt": "A wide cartoon picture of a sunny outdoor dance stage with four bright light-up lanes, star-shaped and heart-shaped notes raining down, a row of seven little glowing stars along the top like a week of progress, balloons and confetti, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pulsegrid-total"
     },
     {
       "name": "quest-spout-daily",
@@ -1141,6 +1185,138 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-salvage-total"
+    },
+    {
+      "name": "quest-catduck-daily",
+      "prompt": "A wide cartoon picture of a cheerful orange cartoon cat and a yellow cartoon duck sitting on big lily pads in a sunny pond at sunrise, a shiny silver ball bouncing between them, pink water lilies and dragonflies, warm golden light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-catduck-daily"
+    },
+    {
+      "name": "quest-catduck-total",
+      "prompt": "A wide cartoon picture of a cartoon pinball table shaped like a pond, a cheerful orange cat and a yellow duck cheering as a shiny silver ball flies up a ramp past glowing lily pad bumpers, sparkles and splashes, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-catduck-total"
+    },
+    {
+      "name": "quest-golf-daily",
+      "prompt": "A wide cartoon picture of a sunny morning mini golf course, a white golf ball sitting on the tee mat ready to go, a winding green lane with wooden borders leading to a red flag, dew on the grass, a little alarm clock beside the tee, warm golden light, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-golf-daily"
+    },
+    {
+      "name": "quest-golf-total",
+      "prompt": "A wide cartoon picture of a row of five little mini golf holes winding through a bright park, each with a red flag, a golf ball dropping into the last cup with sparkles, a pond and a small bridge, bright and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-golf-total"
+    },
+    {
+      "name": "quest-hockey-daily",
+      "prompt": "A wide cartoon picture of a shiny air hockey table in a cosy games room at sunrise. On the glossy table sit two air hockey strikers, one bright red and one bright blue, each a low wide flat round plastic disc with a short stubby rounded knob in the middle of its top, shaped like a little sombrero hat, with no handle and no stick. A thin flat white puck glides between them with little air trails. Warm golden lamps, plain walls, cheerful and inviting, an empty room with nobody in it.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hockey-daily"
+    },
+    {
+      "name": "quest-hockey-total",
+      "prompt": "A wide cartoon picture seen from slightly above of a fancy air hockey table with a glossy white playing surface in a stylish games room at night. On the surface sit two air hockey strikers, one bright red and one bright blue, each a low wide flat round plastic disc with a short stubby rounded knob in the middle of its top. The glowing slot goal at the far end of the table erupts with a big burst of golden light, sparks and colourful confetti. One thin flat yellow puck rests in the middle of the clean, empty table. Pink and blue neon strip lights on plain walls, bright and exciting, nobody in the room.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hockey-total"
+    },
+    {
+      "name": "quest-whisker-daily",
+      "prompt": "A wide cartoon picture of a brave little grey cartoon mouse at sunrise in a cosy pantry, pushing a wooden crate towards a sleepy orange cat, a wedge of yellow cheese waiting, warm golden light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-whisker-daily"
+    },
+    {
+      "name": "quest-whisker-total",
+      "prompt": "A wide cartoon picture of a happy little grey cartoon mouse standing on top of a big pile of cheese wedges, wooden crates all around and three cartoon cats curled up asleep inside crate pens, sparkles and confetti, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-whisker-total"
+    },
+    {
+      "name": "quest-attic-daily",
+      "prompt": "A wide cartoon picture of a cosy witch's attic in warm candlelight, shelves of potions, teacups, books and keys, a little golden mouse peeking out from behind a jar, a magnifying glass on the floorboards, round window with moonlight, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-attic-daily"
+    },
+    {
+      "name": "quest-attic-total",
+      "prompt": "A wide cartoon picture of a row of magical cosy rooms in a witch's house seen in cross-section: an attic, a kitchen, a library and a potion lab, sparkles over hidden treasures, golden mice in each room, warm glowing lights, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-attic-total"
+    },
+    {
+      "name": "quest-lines-daily",
+      "prompt": "A wide cartoon picture of a little red steam train puffing white smoke along a curving railway through green rolling hills at sunrise, a tiny village with a small station beside the line, sheep in the fields and a river below, warm golden light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-lines-daily"
+    },
+    {
+      "name": "quest-lines-total",
+      "prompt": "A wide cartoon picture of a busy toy-like railway network across green hills and a sparkling river, several little red and blue steam trains crossing a stone viaduct, small towns with colourful roofs growing beside stations, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-lines-total"
     }
   ]
 }

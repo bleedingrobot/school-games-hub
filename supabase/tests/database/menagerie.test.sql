@@ -1,4 +1,4 @@
--- Menagerie (migration 20261220182053_menagerie.sql, id menagerie): tallies, zoo crates, runs, the switch and the hub hooks.
+-- Menagerie (migration 20261220211754_menagerie.sql, id menagerie): tallies, zoo crates, runs, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh menagerie, then scripts/scratch-test.sh menagerie supabase/tests/database/menagerie.test.sql
 begin;
