@@ -13,4 +13,5 @@ No music file: the original has none (only synthesised effects). Painting: James
 paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026). Then take `cranky` out of
 `NOT_PAINTED_YET` in `src/games/art.test.ts`.
 
-**Status (20 Dec 2026 NZ):** not painted yet.
+**Status (20 Dec 2026 NZ):** painted, one try each. Repainted once: the home card (try 2 used; try 1 had the hen standing on a
+stool) and the bronze trophy (try 1 kept: in both tries the hen and the egg came out as one, and try 2 had an X for an eye).
