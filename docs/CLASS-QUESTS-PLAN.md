@@ -445,3 +445,12 @@ In the game's own migration, 20261220212549_halfpipe.sql (tested in supabase/tes
 |---|---|---|---|---|
 | Skateboard Halfpipe | **Skate Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `halfpipe_visits` closed with a finish time |
 | Skateboard Halfpipe | **Skate Week** | total | Finish **5 maths sets** this week | same |
+
+## Moon Touchdown (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220212638_moon.sql (tested in supabase/tests/database/moon.test.sql). A mission is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Moon Touchdown | **Touchdown Day** | days | Finish **1 mission** (any result), 5 of 7 days | `moon_visits` closed with a finish time |
+| Moon Touchdown | **Moon Week** | total | Finish **5 missions** this week | same |
