@@ -23,7 +23,7 @@ export const KEEP_HOURS = 48;
 export const MANIFEST = 'assets-manifest.json';
 /** How many old files to fetch from the live site at once. */
 const PARALLEL = 16;
-const SITE = 'https://bleedingrobot.github.io/school-games-hub/';
+const SITE = 'https://gameshub.nz/';
 
 /**
  * What the new list holds, and which old files to fetch back.
