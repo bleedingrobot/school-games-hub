@@ -1319,6 +1319,28 @@
       "file": "quest-lines-total"
     },
     {
+      "name": "quest-quimble-daily",
+      "prompt": "A wide cartoon picture of a grand candlelit manor ballroom at night, a cheerful cartoon kid in a red coat balancing a wobbly tower of colourful hats (top hat, bowler, fez, crown) while more hats float down from the ceiling, warm golden chandelier light, cosy and funny, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-quimble-daily"
+    },
+    {
+      "name": "quest-quimble-total",
+      "prompt": "A wide cartoon picture of a pompous cartoon lord with a big ginger moustache, a duchess in teal and a baron in green leaping between stone ledges in a manor ballroom to grab falling hats, beside them a very tall wobbly stack of colourful hats piled one on top of another (top hats, bowlers, red fezzes, a crown) with a teapot on the very top hat, sparkles and flying feathers, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-quimble-total"
+    },
+    {
       "name": "quest-halfpipe-daily",
       "prompt": "A wide cartoon picture of a cheerful kid in a helmet and knee pads standing on a plain red skateboard, arms stretched out to the sides for balance, hands empty, rolling along the deck of a big wooden halfpipe at sunrise, one BMX bike leaning on the rail far behind, blue sky and soft clouds, warm golden light, bright and friendly, no letters, no signs, no words.",
       "size": [

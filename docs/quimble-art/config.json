@@ -1,0 +1,29 @@
+{
+ "_from": "docs/catduck-art/config.json. Quimbleshaw (docs/QUIMBLE-ART-PLAN.md): the home card. The ballroom and everything in play are drawn in code by the original; one try.",
+ "game": "quimble",
+ "filename_prefix": "quimble/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, cosy candlelit manor ballroom at night, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/quimble-art",
+ "picks": "docs/quimble-art/picks.json",
+ "art_dir": "src/games/quimble/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-quimble",
+   "prompt": "A funny cartoon manor ballroom at night with a glowing golden chandelier and tall windows, a pompous cartoon lord with a big ginger moustache and monocle balancing a very tall leaning tower of colourful hats (top hat, bowler, red fez, crown, a teapot on top), a duchess in a teal gown and a baron in a green coat leaping from stone ledges to knock the hats off, more hats tumbling down from the ceiling, warm golden light, wide landscape picture for a game title card, no text, no letters, no numbers, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "quimble"
+  }
+ ]
+}
