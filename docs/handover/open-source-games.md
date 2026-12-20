@@ -100,6 +100,22 @@ James: "stop trying to build the maths into the games, it's just going to use th
 
 Re-picked for fun: Merry's Big Escape, OpenCoaster, Deep Salvage, Squirm, Yarn Planet. Runners-up: Pixel Princess Platformer, Starlight, Brick Mart, Pocket Maine.
 
+## List 4 (20 Dec 2026), genres the hub is missing
+
+Search 20 Dec 2026 NZ (thread "Find five more games for Games Hub"): ~250 repos screened by genre gap (golf, pinball, rhythm, stacking, survivors, pets, sokoban, physics building), 20 cloned and read. All MIT, no file over 25 MB (Cloudflare Pages limit). Picked for fun and variety only; maths is ladder questions on top (questions grant upgrades, extra balls, cards). Sizes are what the game itself ships, not the repo.
+
+| # | Game | Repo | Score | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Blocky Survivors | dudusotero/blocky-survivors | 16 | Survivors-style arena (auto-attack robots vs blocks, pick 1 of 3 cards each level) | ~2 MB | Art made with PixelLab, theme with ACE-Step, all MIT with CREDITS.md; CI + tests; remove the title-screen GitHub links; Phaser |
+| 2 | Pocket Links | ctbot000/pocket-links | 15.5 | 3D mini golf, 9 holes, drag to putt | ~0.8 MB | No network, no build; three.js vendored (MIT); skip docs/ screenshots |
+| 3 | Menagerie | fidgetbot/menagerie | 15 | Phone-first 3D animal stacking (rotate, pop, stack) | ~3.5 MB | Animals made in Blender by script (own work); ceramic/pop sounds are Stable Audio outputs: swap for our own to be safe; leave out assets/previews (big PNGs) |
+| 4 | PULSEGRID | ctbot000/rhythm-game | 14.5 | 4-lane rhythm game, tap lanes | ~0.2 MB | No audio files at all (music synthesised, charts from the music); neon look: reskin brighter, add Easy for Y1-3 |
+| 5 | CatDuck Pinball | bindy/makefun-pinball-20261209 | 14 | Pond pinball (lily-pad bumpers, C-A-T and D-U-C-K lights) | ~0.1 MB | Mouse-only flippers: switch to pointer events for iPads; drop out/ make.fun files |
+
+Runners-up: Quimbleshaw (marcusquinn/quimbleshaw, 14.5, hat-stacking party platformer vs 3 labelled bots, MIT code and art, OFL font; swap the lit keg for something not a bomb, drop the SEO site pages), Lantern Night Pinball (cookie1122357/makefun-pinball-lantern-night, 13.5, already pointer/touch), Crane Tower Builder (Bot-Dot-Net/crane-tower-builder, 13, swinging-crane stacking, three.js), Hollowlight (vishnu2007dev/hollowlight, 13, survivors, all art in code; strip Cloudflare Insights + share links), Sweet Stack (cvkissing-tech/Cake-Stack--Sweet-Rush, 12.5, cake stacking, check its assets).
+
+Ruled out (list 4): Rhythmism (music by emex, licence not stated), Krepagotchi (PHP server), DigiCritter and FreeGameStore minigolf (store SDK + platform analytics + Google Fonts), Mini Golf Mania (Firebase saves, 74 MB), SokoBun (Pokémon-based sprites), SHIP IT Pinball (adult vibe-coding theme), Finger Dancer (song charts, Chinese only), most make.fun flight entries (no licence file, overlap Falcon Flight).
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
