@@ -12,6 +12,8 @@ export const HUB = {
   muted: false,
   config: {},
   onMute: null,
+  onLevels: null,
+  levelAsks: new Map(),
 };
 
 const send = (type, d) => {
@@ -33,6 +35,19 @@ export function ask(what, extra) {
     const id = ++HUB.n;
     HUB.asks.set(id, res);
     send('ask', Object.assign({ id, what }, extra || {}));
+  });
+}
+
+/** Games Hub: a level cleared. The hub's server keeps it: resolves {ok, levels, why}. On its own: always kept. */
+export function sendLevel(table, level, score) {
+  return new Promise((res) => {
+    if (!HUB.on) {
+      res({ ok: true, levels: null });
+      return;
+    }
+    const id = ++HUB.n;
+    HUB.levelAsks.set(id, res);
+    send('level', { id, table, level, score });
   });
 }
 
@@ -91,6 +106,14 @@ export function ready(start) {
       const r = HUB.asks.get(d.id);
       HUB.asks.delete(d.id);
       if (r) r(d.ok === true);
+    } else if (d.cd === 'levelDone') {
+      const r = HUB.levelAsks.get(d.id);
+      HUB.levelAsks.delete(d.id);
+      if (d.levels && typeof d.levels === 'object') HUB.config.levels = d.levels;
+      if (r) r({ ok: d.ok === true, levels: HUB.config.levels, why: typeof d.why === 'string' ? d.why : '' });
+    } else if (d.cd === 'levels') {
+      if (d.levels && typeof d.levels === 'object') HUB.config.levels = d.levels;
+      if (HUB.onLevels) HUB.onLevels(HUB.config.levels);
     } else if (d.cd === 'mute') {
       HUB.muted = !!d.on;
       if (HUB.onMute) HUB.onMute(HUB.muted);
