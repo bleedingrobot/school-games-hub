@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-21',
     emoji: '🐧',
     title: 'New game: Snowdrift Valley',
-    text: 'Waddle, slide and fish in a cozy Christmas penguin valley. Maths wins gift bonuses and Outfitter deals!',
+    text: 'Slide, fish and find gifts in a cozy penguin valley. Maths wins coins and Outfitter deals!',
     game: 'snowdrift',
   },
   {
