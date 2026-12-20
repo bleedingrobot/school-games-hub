@@ -60,6 +60,7 @@ const UNITS: Record<string, string> = {
   salvage: 'trips',
   squirm: 'maths sets',
   merry: 'walks',
+  blocky: 'power sets',
   hearthlight: 'lanterns',
   reel: 'trips',
   hollow: 'days played',

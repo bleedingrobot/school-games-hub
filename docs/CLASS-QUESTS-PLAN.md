@@ -339,3 +339,12 @@ In the game's own migration, 20261220170746_merry.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Merry's Big Escape | **Walkies Day** | days | Finish **1 walk** (any result), 5 of 7 days | `merry_visits` closed with a finish time |
 | Merry's Big Escape | **Walkies Week** | total | Finish **5 walks** this week | same |
+
+## Blocky Survivors (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220180752_blocky.sql (tested in supabase/tests/database/blocky.test.sql). A power set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Blocky Survivors | **Block Buster Day** | days | Finish **1 power set** (any result), 5 of 7 days | `blocky_visits` closed with a finish time |
+| Blocky Survivors | **Block Buster Week** | total | Finish **5 power sets** this week | same |
