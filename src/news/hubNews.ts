@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'halfpipe-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🛹',
+    title: 'New game: Skateboard Halfpipe',
+    text: 'Pump, spin and grab on a board, scooter or BMX. Maths wins extra time!',
+    game: 'halfpipe',
+  },
+  {
     id: 'menagerie-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🐢',
