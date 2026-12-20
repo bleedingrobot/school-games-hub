@@ -1,0 +1,333 @@
+diff --git a/index.html b/index.html
+index 1f5459a..88eff83 100644
+--- a/index.html
++++ b/index.html
+@@ -7,9 +7,7 @@
+       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+     />
+     <meta name="theme-color" content="#10151b" />
+-    <link rel="manifest" href="/manifest.webmanifest" />
+-    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+-    <title>OpenCoaster</title>
++    <title>Thrill Park</title>
+     <link rel="icon" href="data:," />
+     <style>
+       :root {
+diff --git a/src/app/bootstrap/index.ts b/src/app/bootstrap/index.ts
+index 51cd95a..fb90d84 100644
+--- a/src/app/bootstrap/index.ts
++++ b/src/app/bootstrap/index.ts
+@@ -1,4 +1,5 @@
+ import { track } from '../../browser-events';
++import { HUB, hubScenarioProgress } from '../../hub';
+ import { MultiplayerRoom } from '../../multiplayer/room';
+ import { readJoinCodeFromUrl } from '../../multiplayer/signaling';
+ import { MultiplayerModal } from '../../ui/multiplayer-modal';
+@@ -99,7 +100,7 @@ export async function bootstrap(): Promise<void> {
+   const canvas = selection.canvas;
+   const renderer = selection.renderer;
+   track('opencoaster_renderer_selected', { renderer: renderer.backend });
+-  registerPwa();
++  if (!HUB) registerPwa();
+ 
+   const parkReveal = new ParkReveal(canvas);
+   if (import.meta.env.DEV) {
+@@ -165,6 +166,8 @@ export async function bootstrap(): Promise<void> {
+   let speed: GameSpeed = settings.speed;
+   let userPaused = settings.paused;
+   let hiddenPaused = document.visibilityState === 'hidden';
++  /** The hub holds the park still while a maths question is open. */
++  let hubHold = false;
+   audio.setVisible(!hiddenPaused);
+   let remotePaused = false;
+   let lastSentPause: boolean | null = null;
+@@ -612,7 +615,7 @@ export async function bootstrap(): Promise<void> {
+       if (sim.isRemote) multiplayer.open();
+       else saveLoad.openSaveMenu();
+     },
+-    openMultiplayer: () => multiplayer.open(),
++    openMultiplayer: HUB ? undefined : () => multiplayer.open(),
+     parkName: () => saveLoad.current()?.scenarioName ?? null,
+     canControlTime: () => !sim.isRemote,
+     canUseCheats: () => !sim.sharedPark,
+@@ -818,8 +821,8 @@ export async function bootstrap(): Promise<void> {
+       loadSlot: (slot) => void saveLoad.loadSlotFromTitle(slot),
+       importFile: (file) => void saveLoad.importFromTitle(file),
+     },
+-    readScenarioProgress,
+-    customScenarios,
++    HUB ? hubScenarioProgress : readScenarioProgress,
++    HUB ? undefined : customScenarios,
+   );
+ 
+   const saveMenu = new SaveMenu(root, slots, {
+@@ -828,7 +831,7 @@ export async function bootstrap(): Promise<void> {
+     remove: (slot) => saveLoad.removeSave(slot),
+     exportFile: () => saveLoad.exportSave(),
+     importFile: (file) => saveLoad.importSave(file),
+-    openMultiplayer: () => multiplayer.open(),
++    openMultiplayer: HUB ? undefined : () => multiplayer.open(),
+     backToTitle: () => saveLoad.goToTitle(),
+   });
+ 
+@@ -964,6 +967,7 @@ export async function bootstrap(): Promise<void> {
+     const menuOpen = titleScreen.visible || saveMenu.isOpen || outcomeDialog.visible;
+     const effective =
+       userPaused ||
++      hubHold ||
+       scenarioEditor.forcesPause ||
+       (hiddenPaused && room.role !== 'host') ||
+       menuOpen;
+@@ -976,6 +980,25 @@ export async function bootstrap(): Promise<void> {
+     saveLoad.persistSettings();
+   }
+ 
++  if (HUB) {
++    // What the Thrill Park page may ask of the game (see src/hub.ts).
++    (window as unknown as { __oc?: unknown }).__oc = {
++      save: () => sim.save(),
++      load: (bytes: Uint8Array, park: { scenarioId: string; scenarioName: string }) => saveLoad.loadBytes(bytes, park),
++      park: () => saveLoad.current(),
++      addCash: (cents: number) => sim.command({ type: 'cheat', action: { type: 'addCash', cents } }),
++      stats: () => {
++        const park = sim.latest?.park;
++        return park ? { cash: park.cash, loan: park.loan, rides: park.rides } : null;
++      },
++      hold: (on: boolean) => {
++        hubHold = on;
++        syncPause();
++      },
++      toTitle: () => saveLoad.goToTitle(),
++    };
++    root.classList.add('oc-hub');
++  }
+   root.classList.add('title-open');
+   titleScreen.show();
+   if (storeNote) titleScreen.showError(storeNote);
+@@ -1689,7 +1712,7 @@ export async function bootstrap(): Promise<void> {
+     rideSetupState.current.drawPreview(viewport.width, viewport.height);
+     requestAnimationFrame(frame);
+   }
+-  const initialJoinCode = readJoinCodeFromUrl(window.location.search);
++  const initialJoinCode = HUB ? null : readJoinCodeFromUrl(window.location.search);
+   if (initialJoinCode) multiplayer.openJoinCode(initialJoinCode, true);
+   requestAnimationFrame(frame);
+ 
+diff --git a/src/app/save-load/index.ts b/src/app/save-load/index.ts
+index c647b70..747636b 100644
+--- a/src/app/save-load/index.ts
++++ b/src/app/save-load/index.ts
+@@ -1,3 +1,4 @@
++import { hubHost } from '../../hub';
+ import { track } from '../../browser-events';
+ import type { CustomScenarioRecord } from '../../editor/custom-scenarios-store';
+ import { decodeScenarioImport, draftToScenarioDef } from '../../editor/ocscenario-format';
+@@ -85,6 +86,7 @@ export function createSaveLoadController(deps: SaveLoadDependencies) {
+     deps.saveMenu.close();
+     deps.outcomeDialog.hide();
+     deps.syncPause();
++    hubHost()?.changed(resumed ? 'loaded' : 'started', { scenarioId: game.scenarioId, scenarioName: game.scenarioName });
+     track('opencoaster_game_started', {
+       mode: resumed ? 'resume' : game.scenarioId === SANDBOX_ID ? 'sandbox' : 'scenario',
+     });
+@@ -216,6 +218,7 @@ export function createSaveLoadController(deps: SaveLoadDependencies) {
+     deps.root.classList.add('title-open');
+     deps.titleScreen.show();
+     deps.syncPause();
++    hubHost()?.changed('title', null);
+   }
+ 
+   function requireSession(): Session {
+diff --git a/src/browser-events.ts b/src/browser-events.ts
+index fe1043d..bcc8908 100644
+--- a/src/browser-events.ts
++++ b/src/browser-events.ts
+@@ -31,6 +31,8 @@ export const track: Capture = (event, properties) => {
+ };
+ 
+ export function startAnalytics(surface: Surface): void {
++  // School Games Hub: analytics never load (no PostHog, nothing leaves the school site).
++  if (!import.meta.env.VITE_ALLOW_ANALYTICS) return;
+   const key = import.meta.env.VITE_POSTHOG_KEY;
+   if (!import.meta.env.PROD || !key || location.hostname !== host || navigator.webdriver) return;
+ 
+diff --git a/src/hub.ts b/src/hub.ts
+new file mode 100644
+index 0000000..d709bcf
+--- /dev/null
++++ b/src/hub.ts
+@@ -0,0 +1,40 @@
++/**
++ * School Games Hub mode (Thrill Park). The hub opens this game in a frame as `index.html?hub=1` and
++ * talks to it through `window.__thrillHost` (set by the hub page, same origin) and `window.__oc`
++ * (set here). In hub mode there is no analytics, offline worker, multiplayer, sandbox, scenario
++ * editor, cheats or save slots: the hub keeps each pupil's one park on the school server.
++ */
++export const HUB = typeof location !== 'undefined' && new URLSearchParams(location.search).has('hub');
++
++export interface HubPark {
++  scenarioId: string;
++  scenarioName: string;
++}
++
++/** What the hub page offers the game. */
++export interface HubHost {
++  /** True when the pupil has a saved park to carry on with. */
++  hasPark(): boolean;
++  /** Loads the pupil's saved park (the hub calls `__oc.load`). */
++  continuePark(): void;
++  /** Saves the park now (Game menu: Save my park). */
++  saveNow(): Promise<void>;
++  /** Scenario ids this pupil has won (kept on the school server, not in this browser). */
++  wins?(): readonly string[];
++  /** A new park started, a park loaded, or the game went back to its title. */
++  changed(kind: 'started' | 'loaded' | 'title', park: HubPark | null): void;
++}
++
++export function hubHost(): HubHost | null {
++  if (!HUB) return null;
++  try {
++    return ((window.parent as unknown as { __thrillHost?: HubHost }).__thrillHost ?? null) as HubHost | null;
++  } catch {
++    return null;
++  }
++}
++
++/** The title screen's ticks for won parks: this pupil's, from the hub (a shared iPad would show everyone's otherwise). */
++export function hubScenarioProgress(): Record<string, { completedAt: number }> {
++  return Object.fromEntries((hubHost()?.wins?.() ?? []).map((id) => [id, { completedAt: 1 }]));
++}
+diff --git a/src/main.ts b/src/main.ts
+index be69279..d3bc1da 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1,5 +1,7 @@
+ import { startAnalytics } from './browser-events';
+ import { bootstrap } from './app/bootstrap';
+ 
+-startAnalytics('game');
++import { HUB } from './hub';
++
++if (!HUB) startAnalytics('game');
+ await bootstrap();
+diff --git a/src/ui/game-ui.ts b/src/ui/game-ui.ts
+index aa9691f..dca198b 100644
+--- a/src/ui/game-ui.ts
++++ b/src/ui/game-ui.ts
+@@ -1,3 +1,4 @@
++import { HUB } from '../hub';
+ import { InspectionViewportRenderer, type InspectionViewport } from './live-viewport';
+ import type { Stats, UndoState } from '../worker/protocol';
+ import type { Snapshot } from '../worker/snapshot';
+@@ -381,7 +382,7 @@ export class GameUI {
+       item('view'),
+       item('map'),
+       item('tile-inspector'),
+-      item('cheats'),
++      ...(HUB ? [] : [item('cheats')]),
+     ];
+     const right: ToolbarItem[] = [
+       'clear',
+@@ -1030,6 +1031,7 @@ export class GameUI {
+       case 'options':
+         return this.openOptions();
+       case 'cheats':
++        if (HUB) return null;
+         return openCheatsWindow(this.ctx);
+       case 'view':
+         return openViewWindow(this.ctx, {
+@@ -1089,7 +1091,7 @@ export class GameUI {
+         'ui-button button-with-icon',
+       );
+       cheatsBtn.prepend(icon('cheats', 16));
+-      gamePane.append(cheatsBtn);
++      if (!HUB) gamePane.append(cheatsBtn);
+       gamePane.append(element('p', 'ui-help', 'Game speed'));
+       const row = element('div', 'button-row');
+       for (const speed of GAME_SPEEDS) {
+diff --git a/src/ui/save-menu.ts b/src/ui/save-menu.ts
+index aa4c860..5f943bb 100644
+--- a/src/ui/save-menu.ts
++++ b/src/ui/save-menu.ts
+@@ -2,6 +2,7 @@ import type { SaveSlotMeta, SlotStore } from '../save/slot-store';
+ import { scenarioDisplayName } from '../sim/scenario/catalog';
+ import { button, element, fileChooser, iconButton } from './dom';
+ import { slotRow } from './slot-list';
++import { HUB, hubHost } from '../hub';
+ 
+ export interface SaveMenuActions {
+   /** Saves the running game under this id and name, replacing any slot with the same id. */
+@@ -153,6 +154,19 @@ export class SaveMenu {
+     );
+     header.append(element('span', 'save-header-title', 'Game menu'), closeHeader);
+     const body = element('div', 'save-body');
++    if (HUB) {
++      // Thrill Park: one park per pupil, kept on the school server by the hub.
++      body.append(
++        element('h3', 'save-section', 'Save'),
++        button('Save my park', () => void this.run(async () => { await hubHost()?.saveNow(); }, 'Park saved.'), 'menu-button save-primary'),
++        element('p', 'slot-empty', 'Your park also saves by itself every few minutes and when you leave.'),
++        button('Back to title', () => this.actions.backToTitle(), 'menu-button secondary'),
++        button('Close', () => this.close(), 'menu-button secondary'),
++        this.message,
++      );
++      this.panel.replaceChildren(header, body);
++      return;
++    }
+     body.append(
+       element('h3', 'save-section', 'Save'),
+       saveNew,
+diff --git a/src/ui/title-screen.ts b/src/ui/title-screen.ts
+index 6427fa4..9f9810c 100644
+--- a/src/ui/title-screen.ts
++++ b/src/ui/title-screen.ts
+@@ -1,3 +1,4 @@
++import { HUB, hubHost } from '../hub';
+ import { createScenarioEditor } from '../editor/scenario-editor';
+ import type {
+   CustomScenarioMeta,
+@@ -98,6 +99,22 @@ export class TitleScreen {
+ 
+   private async showMenu(restoreEditorFocus = false): Promise<void> {
+     this.panel.classList.remove('scenario-panel');
++    if (HUB) {
++      // Thrill Park: carry on with the pupil's own park, or start a new one.
++      this.trailerBadge.hidden = true;
++      const host = hubHost();
++      const carryOn = button('Continue my park', () => host?.continuePark());
++      carryOn.disabled = !host?.hasPark();
++      this.panel.replaceChildren(
++        element('h1', 'title-heading', 'Thrill Park'),
++        element('p', 'title-tagline', 'Build rides, keep your guests happy and grow your park.'),
++        carryOn,
++        button('New park', () => this.showScenarios(), host?.hasPark() ? 'menu-button secondary' : undefined),
++        ...(host?.hasPark() ? [element('p', 'title-tagline', 'A new park takes the place of your saved park.')] : []),
++        this.message,
++      );
++      return;
++    }
+     this.trailerBadge.hidden = false;
+     const saves = await this.listSaves();
+     const continueButton = button('Continue', () => {
+diff --git a/vite.config.ts b/vite.config.ts
+index d96fc8c..76c906c 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -91,7 +91,7 @@ export default defineConfig(({ command, mode }) => {
+     command === 'build' &&
+     mode === 'production' &&
+     (!process.env.CI || process.env.GITHUB_WORKFLOW === 'Deploy to GitHub Pages');
+-  const marketingKey = 'phc_pULmTrwj3nqetonmJEVuwvjNUGMXgqxxHbVnuQNXmjtf';
++  const marketingKey = 'none';
+   const publicDirectory = resolve('public');
+   const release = command === 'build' ? spriteRelease(publicDirectory) : '';
+   return {
+@@ -111,7 +111,7 @@ export default defineConfig(({ command, mode }) => {
+     build: {
+       target: 'es2022',
+       copyPublicDir: false,
+-      rolldownOptions: { input: ['index.html', 'trailer/index.html'] },
++      rolldownOptions: { input: ['index.html'] },
+     },
+     server: {
+       headers: isolationHeaders,

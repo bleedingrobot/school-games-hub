@@ -1,0 +1,194 @@
+{
+  "rendererVersion": 2,
+  "scenarios": {
+    "acacia-reserve": {
+      "sourceHash": "5806964233a81dc6e4c518b2ed0c4fd8993f216d54f505e52d9ea99878429d5c",
+      "oneX": "acacia-reserve@1x.png",
+      "twoX": "acacia-reserve@2x.png",
+      "width": 64,
+      "height": 64
+    },
+    "basalt-reach": {
+      "sourceHash": "b714232f2265f903a01142881516ec1eb64742b0ac0281a76f75e86973b4ae26",
+      "oneX": "basalt-reach@1x.png",
+      "twoX": "basalt-reach@2x.png",
+      "width": 88,
+      "height": 88
+    },
+    "bramblewood-hollow": {
+      "sourceHash": "9f57ff95c917f0b34aca4e111ba851e71a13c5acd450dde0d48d4d282d54e960",
+      "oneX": "bramblewood-hollow@1x.png",
+      "twoX": "bramblewood-hollow@2x.png",
+      "width": 72,
+      "height": 72
+    },
+    "cinderworks-yard": {
+      "sourceHash": "ad7c8cc137d08349096e7bb6b009eda62348a3b3e8c8a38822c5aa83f64e6a38",
+      "oneX": "cinderworks-yard@1x.png",
+      "twoX": "cinderworks-yard@2x.png",
+      "width": 72,
+      "height": 72
+    },
+    "copper-ridge": {
+      "sourceHash": "79b4ec6ccf0eafb1e06c5aec782a86477cd5754fe7a4e3443ea3ec9378f0c8f1",
+      "oneX": "copper-ridge@1x.png",
+      "twoX": "copper-ridge@2x.png",
+      "width": 96,
+      "height": 96
+    },
+    "ember-canyon": {
+      "sourceHash": "657b81853344731abf9e5b08f474d7b971fa38df4ce7f08716aa317a0a18325e",
+      "oneX": "ember-canyon@1x.png",
+      "twoX": "ember-canyon@2x.png",
+      "width": 88,
+      "height": 88
+    },
+    "emerald-lakefront": {
+      "sourceHash": "031d22518f20f60eaf51d0859f42afcf2394bbea3f68fe674404aade22c3302f",
+      "oneX": "emerald-lakefront@1x.png",
+      "twoX": "emerald-lakefront@2x.png",
+      "width": 80,
+      "height": 80
+    },
+    "everbloom-manor": {
+      "sourceHash": "9870830b599d5f14d6efdb110907bb9f406313f3d6dbc58deffbf3a1c8d7c917",
+      "oneX": "everbloom-manor@1x.png",
+      "twoX": "everbloom-manor@2x.png",
+      "width": 80,
+      "height": 80
+    },
+    "frostfall-summit": {
+      "sourceHash": "5bf37ca7213b52d96dafae11aa78d56eda87d6d06488c691ac71c6f2b89dee6d",
+      "oneX": "frostfall-summit@1x.png",
+      "twoX": "frostfall-summit@2x.png",
+      "width": 96,
+      "height": 96
+    },
+    "glacier-point": {
+      "sourceHash": "36d2c66b1d860da7d1497bb6fc8dec6b4fb727cbabb87f515f8a83fe5908f3f4",
+      "oneX": "glacier-point@1x.png",
+      "twoX": "glacier-point@2x.png",
+      "width": 96,
+      "height": 96
+    },
+    "hollow-oak-show": {
+      "sourceHash": "1c50cf195d86c83d18aea50293970e810694cf9dbb40a081585fb84fd9971637",
+      "oneX": "hollow-oak-show@1x.png",
+      "twoX": "hollow-oak-show@2x.png",
+      "width": 88,
+      "height": 88
+    },
+    "juniper-crossing": {
+      "sourceHash": "4da54d9a1220fffd09682acda0abd53982ea72a5edb28370c1ed441077bc3218",
+      "oneX": "juniper-crossing@1x.png",
+      "twoX": "juniper-crossing@2x.png",
+      "width": 88,
+      "height": 88
+    },
+    "kingsmere-gardens": {
+      "sourceHash": "3955226d11e1b56bf2b43261c033a72273c8e1c312fe94649e1eb3a02d79c168",
+      "oneX": "kingsmere-gardens@1x.png",
+      "twoX": "kingsmere-gardens@2x.png",
+      "width": 80,
+      "height": 80
+    },
+    "lantern-bay": {
+      "sourceHash": "021097ed1f651d00564eb13e47026fb84177e043281a0d9417129539caf9837d",
+      "oneX": "lantern-bay@1x.png",
+      "twoX": "lantern-bay@2x.png",
+      "width": 80,
+      "height": 80
+    },
+    "meadowbrook": {
+      "sourceHash": "75bf9527454e16bb092ec8a386efd63c756dc74c0ca98b69a27eefb9f84fd63f",
+      "oneX": "meadowbrook@1x.png",
+      "twoX": "meadowbrook@2x.png",
+      "width": 72,
+      "height": 72
+    },
+    "mossgrove-isle": {
+      "sourceHash": "51d9307cd54103c32210a28035bf7bec1c72d8ba632f449e8448bb83ba422e50",
+      "oneX": "mossgrove-isle@1x.png",
+      "twoX": "mossgrove-isle@2x.png",
+      "width": 72,
+      "height": 72
+    },
+    "open-grounds": {
+      "sourceHash": "28477f069b68989e7912238b9b4ce760577f7b233d262f675594dbabf405e88b",
+      "oneX": "open-grounds@1x.png",
+      "twoX": "open-grounds@2x.png",
+      "width": 96,
+      "height": 96
+    },
+    "puffin-point": {
+      "sourceHash": "fb78f5a606f35691087c0f119a969a14b7fc84f0b74fc6f098d99551a3072212",
+      "oneX": "puffin-point@1x.png",
+      "twoX": "puffin-point@2x.png",
+      "width": 80,
+      "height": 80
+    },
+    "quillwater-basin": {
+      "sourceHash": "998aab548ce3a2125d8489c92d8478acd3cb6aa94f0247d47ecda29c37ed07d4",
+      "oneX": "quillwater-basin@1x.png",
+      "twoX": "quillwater-basin@2x.png",
+      "width": 80,
+      "height": 80
+    },
+    "riverside-fairground": {
+      "sourceHash": "b6b10ccf6c8827f4bfe2f03b5fd37b14159eb138727a387ab2f3778a32d0f9eb",
+      "oneX": "riverside-fairground@1x.png",
+      "twoX": "riverside-fairground@2x.png",
+      "width": 88,
+      "height": 88
+    },
+    "saltmarsh-flats": {
+      "sourceHash": "1d57dc6d2b6b52c2282b276d19ddc7a24afe5a61088dab06de7e18b685a0ef78",
+      "oneX": "saltmarsh-flats@1x.png",
+      "twoX": "saltmarsh-flats@2x.png",
+      "width": 80,
+      "height": 80
+    },
+    "seaside-promenade": {
+      "sourceHash": "55f10901eeccb88d4920479636c37d36e28927561e7936359784378c7a8d2070",
+      "oneX": "seaside-promenade@1x.png",
+      "twoX": "seaside-promenade@2x.png",
+      "width": 80,
+      "height": 80
+    },
+    "starter": {
+      "sourceHash": "52bc25c7cd30c3c25669b1fb9313e886318f9f7aa77bc6df568c897fe6a041a8",
+      "oneX": "starter@1x.png",
+      "twoX": "starter@2x.png",
+      "width": 64,
+      "height": 64
+    },
+    "sunspire-dunes": {
+      "sourceHash": "b2dc4eb92f8530b4532a8d545d22017e8c7aa60d62d96467fb55579b66b8ec63",
+      "oneX": "sunspire-dunes@1x.png",
+      "twoX": "sunspire-dunes@2x.png",
+      "width": 80,
+      "height": 80
+    },
+    "thunderhead-mesa": {
+      "sourceHash": "93e996818a0906744e1bf7a06cd6c2ceebbdfb87e045015ad1b8b431bc608a21",
+      "oneX": "thunderhead-mesa@1x.png",
+      "twoX": "thunderhead-mesa@2x.png",
+      "width": 96,
+      "height": 96
+    },
+    "tidewater-docks": {
+      "sourceHash": "b8ec2542405fc363857037ba92eda5f9b239f3304d331ac7b0ce428e38327229",
+      "oneX": "tidewater-docks@1x.png",
+      "twoX": "tidewater-docks@2x.png",
+      "width": 80,
+      "height": 80
+    },
+    "willow-creek": {
+      "sourceHash": "f6d594d961c9077bf83b8a9e91521cc7427057d3f1e31bf02daf99c3239790bc",
+      "oneX": "willow-creek@1x.png",
+      "twoX": "willow-creek@2x.png",
+      "width": 72,
+      "height": 72
+    }
+  }
+}

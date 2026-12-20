@@ -65,6 +65,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   reel: 'reel_enabled',
   hollow: 'hollow_enabled',
   tinytown: 'tinytown_enabled',
+  thrill: 'thrill_enabled',
 };
 
 /**

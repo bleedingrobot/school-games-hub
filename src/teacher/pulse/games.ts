@@ -60,6 +60,7 @@ const UNITS: Record<string, string> = {
   reel: 'trips',
   hollow: 'days played',
   tinytown: 'carts',
+  thrill: 'park grants',
   mine: 'runs',
   starweb: 'skies finished',
   century: 'days played',

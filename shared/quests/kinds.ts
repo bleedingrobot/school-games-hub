@@ -117,6 +117,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('hollow-total', 'Busy Farmer', 'hollow', 'Harvest Hollow', 'easy', 'total', 15, 'Fill 15 orders', 'order', 'orders', '🧺'),
   k('tinytown-daily', 'Daily Bricks', 'tinytown', 'Tiny Town', 'easy', 'days', 1, 'Finish 1 brick cart', 'cart', 'carts', '🧱'),
   k('tinytown-total', 'Town Builder', 'tinytown', 'Tiny Town', 'easy', 'total', 8, 'Finish 8 brick carts', 'cart', 'carts', '🏘️'),
+  k('thrill-daily', 'Park Day', 'thrill', 'Thrill Park', 'easy', 'days', 1, 'Finish 1 park grant (any result)', 'park grant', 'park grants', '🎡'),
+  k('thrill-total', 'Park Week', 'thrill', 'Thrill Park', 'easy', 'total', 8, 'Finish 8 park grants (any result)', 'park grant', 'park grants', '🎢'),
 ];
 
 export const questKind = (id: string | null | undefined): QuestKindInfo | undefined => QUEST_KINDS.find((q) => q.id === id);

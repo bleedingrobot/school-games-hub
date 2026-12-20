@@ -294,3 +294,12 @@ In the game's own migration, 20261219063814_boat.sql (tested in supabase/tests/d
 |---|---|---|---|---|
 | Paper Boat | **Sail Day** | days | Finish **1 voyage** (any result), 5 of 7 days | `boat_visits` closed with a finish time |
 | Paper Boat | **Sail Week** | total | Finish **5 voyages** this week | same |
+
+## Thrill Park (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220164739_thrill.sql (tested in supabase/tests/database/thrill.test.sql). A park grant is five maths questions; it counts when it is paid, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Thrill Park | **Park Day** | days | Finish **1 park grant** (any result), 5 of 7 days | `thrill_grants` closed with a finish time |
+| Thrill Park | **Park Week** | total | Finish **8 park grants** this week | same |
