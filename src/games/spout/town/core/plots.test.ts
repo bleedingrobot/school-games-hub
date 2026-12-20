@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SIZE } from '../config/balance';
-import { HINT_BIG, HINT_FIT, HINT_NEXT, plotHint } from '../render/plotMarks';
+import { HINT_BIG, HINT_FIT, HINT_NEXT, countPlotsLeft, inLastPlots, lastPlotsLimit, plotHint } from '../render/plotMarks';
 import { buildRoundConfig } from './economy';
 import { generateMap } from './mapgen';
 import { defaultSave } from './save';
@@ -59,5 +59,22 @@ describe('Spout Town plots', () => {
     expect(plotHint(1.2, 1.2, 2)).toBe(HINT_FIT);
     expect(plotHint(1.5, 1.2, 2)).toBe(HINT_NEXT);
     expect(plotHint(2.5, 1.2, 2)).toBe(HINT_BIG);
+  });
+
+  it('the last-10% help: 10% of the plots, at least one, never when nothing is left', () => {
+    expect(lastPlotsLimit(200)).toBe(20);
+    expect(lastPlotsLimit(30)).toBe(3);
+    expect(lastPlotsLimit(4)).toBe(1);
+    expect(inLastPlots(20, 200)).toBe(true);
+    expect(inLastPlots(21, 200)).toBe(false);
+    expect(inLastPlots(0, 200)).toBe(false);
+    expect(inLastPlots(1, 4)).toBe(true);
+    const w = suburbWorld();
+    const total = w.objects.filter((o) => o.w > 0).length;
+    expect(countPlotsLeft(w)).toBe(total);
+    const o = parkOnSmallestPlot(w);
+    w.step(1 / 60);
+    expect(o.state).toBe(RISING);
+    expect(countPlotsLeft(w)).toBe(total - 1);
   });
 });

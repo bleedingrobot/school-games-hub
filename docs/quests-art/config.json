@@ -1143,6 +1143,28 @@
       "file": "quest-spout-total"
     },
     {
+      "name": "quest-menagerie-daily",
+      "prompt": "A wide cartoon picture of a sunny mint-green garden with a round white plinth where cute chunky glazed toy animals are being stacked: a teal tortoise, an orange capybara and a toucan in a shimmering soap bubble about to drop on top, a little wooden zoo crate, sparkles, cheerful and playful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-menagerie-daily"
+    },
+    {
+      "name": "quest-menagerie-total",
+      "prompt": "A wide cartoon picture of an amazingly tall tower of cute chunky glazed toy animals reaching up into fluffy clouds: tortoises, capybaras, armadillos, rams, skunks and toucans balanced on each other, a golden honey glue pot at the bottom, bright sunny colours, playful and exciting, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-menagerie-total"
+    },
+    {
       "name": "quest-salvage-daily",
       "prompt": "A wide cartoon picture of a little yellow submarine with its lamps on gliding over a sunny coral reef, a small treasure chest on the sand below it, a school of colourful fish and rays of light from above, bright and cheerful, no words.",
       "size": [

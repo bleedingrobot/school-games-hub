@@ -166,6 +166,11 @@
 .spt-root .spt-hud-cash.spt-bump { animation: spt-bump .25s ease-out; }
 @keyframes spt-bump { 40% { transform: scale(1.1); } }
 .spt-root .spt-hud-pct { background: rgba(20, 10, 50, .55); color: #fff; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; }
+.spt-root .spt-hud-left { background: rgba(53, 240, 106, .9); color: #0b3b1c; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 900; box-shadow: var(--shadow); animation: spt-leftPop .4s ease-out; }
+@keyframes spt-leftPop { from { transform: scale(.7); } to { transform: scale(1); } }
+.spt-root .spt-edge-arrow { position: absolute; left: 0; top: 0; width: 38px; height: 38px; border-radius: 50%; background: rgba(53, 240, 106, .92); border: 3px solid #fff; box-shadow: 0 0 14px rgba(53, 240, 106, .9), var(--shadow); pointer-events: none; display: flex; align-items: center; justify-content: center; color: #0b3b1c; font-size: 24px; line-height: 1; }
+.spt-root .spt-edge-arrow span { display: block; animation: spt-arrowNudge .7s ease-in-out infinite alternate; }
+@keyframes spt-arrowNudge { from { transform: translateX(-2px); } to { transform: translateX(3px); } }
 .spt-root .spt-hud-pause { width: 44px; height: 44px; font-size: 17px; }
 .spt-root .spt-pause { text-align: center; min-width: 260px; }
 .spt-root .spt-pause .spt-btn.spt-big { margin: 6px 0 4px; }
@@ -313,6 +318,8 @@
   .spt-root .spt-size-snack { font-size: 11px; max-width: 120px; }
   .spt-root .spt-hud-cash { font-size: 18px; padding: 4px 12px; }
   .spt-root .spt-hud-pct { font-size: 11px; }
+  .spt-root .spt-hud-left { font-size: 11px; }
+  .spt-root .spt-edge-arrow { width: 32px; height: 32px; font-size: 15px; }
   .spt-root .spt-hud-combo { top: calc(100px + var(--sat)); }
   .spt-root .spt-combo-text { font-size: 22px; }
   .spt-root .spt-ab-btn { width: 58px; height: 58px; }
@@ -388,6 +395,8 @@
 /* ------------------------------------------------------------------ reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .spt-root .spt-play-btn,
+.spt-root .spt-edge-arrow span,
+.spt-root .spt-hud-left,
 .spt-root .spt-tab-new,
 .spt-root .spt-new-badge,
 .spt-root .spt-tip,
