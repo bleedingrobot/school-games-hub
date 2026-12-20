@@ -297,7 +297,7 @@ select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[
   || E'      union all\n'
   || E'      select qh.player, ''quimble'', qh.visits,\n'
   || E'             coalesce((select max(v.started_at) from public.quimble_visits v where v.player = qh.player), qh.updated_at)\n'
-  || E'        from public.quimble_saves qh join students s on s.id = pb.player\n'
+  || E'        from public.quimble_saves qh join students s on s.id = qh.player\n'
 ]]);
 
 -- ---------------------------------------------------------------------------
