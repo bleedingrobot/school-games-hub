@@ -396,6 +396,14 @@ export function draw(ctx, game) {
     ctx.lineTo(w.bx, w.by);
     ctx.stroke();
   }
+  if (game.ball.out) {
+    // Games Hub: the launch lane's one-way gate, shut behind the ball.
+    ctx.strokeStyle = '#fb923c';
+    ctx.beginPath();
+    ctx.moveTo(table.gate.ax, table.gate.ay);
+    ctx.lineTo(table.gate.bx, table.gate.by);
+    ctx.stroke();
+  }
   ctx.restore();
 
   // Slingshot bodies, from the table's own points.
