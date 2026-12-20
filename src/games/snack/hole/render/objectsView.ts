@@ -3,7 +3,7 @@ import { SIZE } from '../config/balance';
 import { OBJECT_TYPES } from '../config/objects';
 import { ALIVE, DORMANT, FALLING, GONE, MV_NONE, type World, type WObj } from '../core/world';
 import { createGhostMaterial, createPropMaterial } from './materials';
-import { FACADE_TYPES, facadeAttributes, facadesExist, facadesPainted, patchFacadePaint } from './paint';
+import { facadeAttributes, facadesExist, facadesPainted, facadeTypeExists, loadPropPaint, patchPaint, propAttributes, propPaintExists } from './paint';
 import { BUILDERS } from './props';
 
 const geoCache = new Map<number, THREE.BufferGeometry>();
@@ -16,8 +16,10 @@ export function geometryFor(t: number): THREE.BufferGeometry {
     const b = BUILDERS[def.id];
     if (!b) throw new Error(`no builder for ${def.id}`);
     g = b();
-    // House walls and roofs can take Sunny Suburb's paintings (only when they exist).
-    if (FACADE_TYPES.has(def.id) && facadesExist()) facadeAttributes(g);
+    // Building walls and roofs can take their map's paintings, and parts of every prop the shared material
+    // paintings (only when they exist).
+    if (facadeTypeExists(def.id)) facadeAttributes(g, def.id);
+    if (propPaintExists()) propAttributes(g, def.id);
     geoCache.set(t, g);
   }
   return g;
@@ -54,10 +56,20 @@ interface Ghost {
   mat: THREE.MeshLambertMaterial;
   tint: THREE.Color;
   gold: { value: number };
-  /** 1 while the ghost is a painted house (see paint.ts). */
+  /** 1 while the ghost is a painted building (see paint.ts). */
   facade: { value: number };
   alpha: number;
   hold: number;
+}
+
+/** The prop material, with the shared material paintings when any exist (they start loading here). */
+function propMaterial(): THREE.MeshLambertMaterial {
+  const mat = createPropMaterial();
+  if (propPaintExists()) {
+    patchPaint(mat, { props: true });
+    loadPropPaint();
+  }
+  return mat;
 }
 
 const depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, depthWrite: true });
@@ -88,12 +100,12 @@ interface CullView {
  */
 export class ObjectsView {
   readonly group = new THREE.Group();
-  readonly material = createPropMaterial();
+  readonly material = propMaterial();
   readonly goldMaterial = createPropMaterial(true);
-  /** Prop material plus the wall and roof paintings, for house meshes on painted maps. */
+  /** Prop material plus the wall and roof paintings, for building meshes on painted maps. */
   private facadeMaterial: THREE.MeshLambertMaterial | null = null;
-  /** Do this world's houses take the paintings? */
-  private facades = false;
+  /** The prop types whose walls and roofs take this world's map paintings, or null. */
+  private facades: ReadonlySet<string> | null = null;
   /** Instanced mesh per prop type, golden props in their own mesh: key = type * 2 + gold. */
   private meshes = new Map<number, THREE.InstancedMesh>();
   /** The props each mesh draws, in slot order. */
@@ -116,7 +128,7 @@ export class ObjectsView {
     this.facades = facadesPainted(world.map.id);
     if (this.facades && !this.facadeMaterial) {
       this.facadeMaterial = createPropMaterial();
-      patchFacadePaint(this.facadeMaterial);
+      patchPaint(this.facadeMaterial, { facade: true, props: propPaintExists() });
     }
     const counts = new Map<number, number>();
     for (const o of world.objects) counts.set(meshKey(o), (counts.get(meshKey(o)) ?? 0) + 1);
@@ -138,7 +150,7 @@ export class ObjectsView {
 
   /** Does a prop type take the wall and roof paintings in this world? */
   private isFacade(t: number): boolean {
-    return this.facades && FACADE_TYPES.has(OBJECT_TYPES[t].id);
+    return this.facades !== null && this.facades.has(OBJECT_TYPES[t].id);
   }
 
   /** Is the prop's bounding sphere (plus the margin) in the camera's or the shadow's view? */
@@ -265,7 +277,7 @@ export class ObjectsView {
     if (!g) {
       const { mat, tint, gold } = createGhostMaterial();
       const facade = { value: 0 };
-      if (facadesExist()) patchFacadePaint(mat, facade);
+      patchPaint(mat, { gate: facadesExist() ? facade : undefined, props: propPaintExists() });
       const depth = new THREE.Mesh(undefined, depthOnly);
       const color = new THREE.Mesh(undefined, mat);
       for (const m of [depth, color]) {

@@ -17,14 +17,14 @@ export class Ground {
   constructor(map: MapData) {
     const pos: number[] = [];
     const col: number[] = [];
-    // Painted ground detail (Sunny Suburb, when its paintings exist): a texture kind per vertex, from its colour.
+    // Painted ground detail (when the map's paintings exist): a texture kind per vertex, from its colour.
     const painted = groundPainted(map.id);
     const kinds: number[] = [];
     let kind = GROUND_NONE;
     const c = new THREE.Color();
     const setColour = (v: string) => {
       c.set(v);
-      if (painted) kind = groundKind(c);
+      if (painted) kind = groundKind(map.id, c);
     };
     const tri = (ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => {
       // Counter-clockwise when seen from above (+Y).
