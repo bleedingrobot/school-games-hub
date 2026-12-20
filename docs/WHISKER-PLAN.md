@@ -56,7 +56,7 @@ Cats (5), Cheese Feast (10), Fancy Fur (5), Never Give Up (10), Cheese Champion 
 pop-up; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Progress tab "maths sets" column. **Class quests:** Cheese Day (1 set on 5 of 7
-days), Cheese Week (5 sets). Migration `20261220183958_whisker.sql` (copied from CatDuck's), function
+days), Cheese Week (5 sets). Migration `20261220190653_whisker.sql` (copied from CatDuck's), function
 `supabase/functions/whisker/`.
 
 Preview: `PREVIEW=whisker npx vite --config vite.game-preview.config.ts`; the game alone: `public/whisker/index.html`.

@@ -349,9 +349,27 @@ In the game's own migration, 20261220180725_catduck.sql (tested in supabase/test
 | CatDuck Pinball | **Pinball Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `catduck_visits` closed with a finish time |
 | CatDuck Pinball | **Pinball Week** | total | Finish **5 maths sets** this week | same |
 
+## Mini Golf (20 Dec 2026 NZ)
+
+In the game's own migration (`*_golf.sql`, tested in supabase/tests/database/golf.test.sql). A round is all nine holes, any score; the server counts at most one every 90 seconds.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Mini Golf | **Tee Time** | days | Play **1 round** (any score), 5 of 7 days | `golf_saves.rounds` going up (golf_round) |
+| Mini Golf | **Golf Week** | total | Play **5 rounds** this week | same |
+
+## Atelier Air Hockey (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220184040_hockey.sql (tested in supabase/tests/database/hockey.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Atelier Air Hockey | **Hockey Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `hockey_visits` closed with a finish time |
+| Atelier Air Hockey | **Hockey Week** | total | Finish **5 maths sets** this week | same |
+
 ## Whisker Trap (20 Dec 2026 NZ)
 
-In the game's own migration, 20261220183958_whisker.sql (tested in supabase/tests/database/whisker.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+In the game's own migration, 20261220190653_whisker.sql (tested in supabase/tests/database/whisker.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|
