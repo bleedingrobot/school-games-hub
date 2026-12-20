@@ -1451,6 +1451,28 @@
       "file": "quest-moon-total"
     },
     {
+      "name": "quest-rugby-daily",
+      "prompt": "A wide cartoon picture of a sunny green rugby field in a park: tall white H-shaped goal posts on the right, a cream rugby ball flying high between them, a small orange kicking tee on the grass on the left, a few cabbage trees and green hills behind, a bright blue sky, nobody around, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rugby-daily"
+    },
+    {
+      "name": "quest-rugby-total",
+      "prompt": "A wide cartoon picture of five rugby balls lined up on five small kicking tees on a sunny green rugby field, the first ball red, the next blue, the next green, the next yellow, the last gold, tall white H-shaped goal posts in the distance, green hills and cabbage trees behind, a blue sky, nobody around, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rugby-total"
+    },
+    {
       "name": "quest-fruit-daily",
       "prompt": "A wide cartoon picture of bright juicy fruit flying up into a sunny orchard sky: a watermelon, an apple, a pineapple, a banana and strawberries, one watermelon just sliced in half by a white swoosh with juice droplets sparkling, green hills and fruit trees below, cheerful and inviting, no letters, no signs, no words.",
       "size": [

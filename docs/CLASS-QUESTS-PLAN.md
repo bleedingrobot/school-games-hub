@@ -489,6 +489,15 @@ In the game's own migration (`*_doodle.sql`, tested in supabase/tests/database/d
 | Doodle Drive | **Doodle Day** | days | Reach the flag **3 times**, 5 of 7 days | `doodle_saves.finishes` going up (doodle_finish) |
 | Doodle Drive | **Doodle Week** | total | Reach the flag **10 times** this week | same |
 
+## Rugby Goal Kick (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221053429_rugby.sql (tested in supabase/tests/database/rugby.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Rugby Goal Kick | **Kicking Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `rugby_visits` closed with a finish time |
+| Rugby Goal Kick | **Goal Kick Week** | total | Finish **5 maths sets** this week | same |
+
 ## Crayon Contraptions (21 Dec 2026 NZ)
 
 In the game's own migration (`*_crayon.sql`, tested in supabase/tests/database/crayon.test.sql). A finish is a solved level, any stars, replays too; the server counts at most one every 8 seconds.
