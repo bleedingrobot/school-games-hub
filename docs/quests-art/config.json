@@ -1033,6 +1033,28 @@
       "file": "quest-merry-total"
     },
     {
+      "name": "quest-blocky-daily",
+      "prompt": "A wide cartoon picture of a cute little blue cube robot with big friendly eyes zapping a crowd of grumpy red and purple toy blocks with a bright yellow spark, glowing green gems scattered on a dark tiled arena floor, chunky pixel-art inspired style, colourful and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-blocky-daily"
+    },
+    {
+      "name": "quest-blocky-total",
+      "prompt": "A wide cartoon picture of three cute little cube robots, blue, orange and green, standing back to back on a glowing arena floor surrounded by a huge ring of toy blocks, a big golden treasure chest opening with light pouring out, chunky pixel-art inspired style, heroic and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-blocky-total"
+    },
+    {
       "name": "quest-hearthlight-daily",
       "prompt": "A wide cartoon picture of a cozy pixel-art seaside cove at sunrise, a small farmer hero in a straw hat carrying a glowing lantern past a little cottage, vegetable rows and a lighthouse on the cliff, warm golden light, calm and cheerful, no words.",
       "size": [
