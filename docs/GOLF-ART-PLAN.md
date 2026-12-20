@@ -13,4 +13,6 @@ No music file: the original has only small synthesised sounds. Painting: JamesGa
 paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026). Then take `golf` out of
 `NOT_PAINTED_YET` in `src/games/art.test.ts`.
 
-**Status (20 Dec 2026 NZ):** not painted yet. James asked to save all painting for the evening (he was using the PC).
+**Status (20 Dec 2026 NZ):** all painted on JamesGaming, one try each, nothing repainted: the home card, the Golden Putter
+Trophy in bronze, silver and gold, and the two quest pictures. Small oddities kept: the home card has a windmill, and the silver
+trophy has a thin gold card frame round it that bronze and gold do not.
