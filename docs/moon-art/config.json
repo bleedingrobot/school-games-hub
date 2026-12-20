@@ -1,0 +1,29 @@
+{
+  "_from": "docs/salvage-art/config.json. Moon Touchdown (docs/MOON-ART-PLAN.md): the home card. One try each.",
+  "game": "moon",
+  "filename_prefix": "moon/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, warm friendly colours, a deep starry space sky, cosy and adventurous, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/moon-art",
+  "picks": "docs/moon-art/picks.json",
+  "art_dir": "src/games/moon/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-moon",
+      "prompt": "A small toy spacecraft, like the Apollo lunar module, touching down on a grey cratered plain: a wide eight-sided lower body wrapped in crinkled shiny gold foil, a smooth white metal cabin on top with one dark triangular window and a little dish antenna, a rocket nozzle underneath, and four long thin splayed legs ending in flat round foot pads. A soft puff of grey dust around the feet and a glowing green landing ring on the ground. The big blue and green Earth in a black starry sky. Wide landscape picture for a game title picture, only the spacecraft, no people, no text, no letters, no flags.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "moon"
+    }
+  ]
+}

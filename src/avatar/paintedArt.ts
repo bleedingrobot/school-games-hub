@@ -177,6 +177,8 @@ export const TROPHY_ART: Record<string, string> = {
   'blocky-trophy': 'blocky-trophy',
   // Little Lines (docs/lines-trophies-art/config.json).
   'lines-trophy': 'lines-trophy',
+  // Moon Touchdown (docs/moon-trophies-art/config.json; none shows until the file exists).
+  'moon-trophy': 'moon-trophy',
   // Doodle Drive (docs/doodle-trophies-art/config.json).
   'doodle-trophy': 'doodle-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).
