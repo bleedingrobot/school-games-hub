@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'spout',
   },
   {
+    id: 'salvage-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🤿',
+    title: 'New game: Deep Salvage',
+    text: 'Dive a little yellow submarine down to old wrecks. Maths fits your upgrades!',
+    game: 'salvage',
+  },
+  {
     id: 'squirm-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🐛',
