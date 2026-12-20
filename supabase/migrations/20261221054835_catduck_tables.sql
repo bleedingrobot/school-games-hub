@@ -31,11 +31,11 @@ security definer
 set search_path = ''
 as $$
 declare
-  today date := (now() at time zone 'Pacific/Auckland')::date;
+  nz_today date := (now() at time zone 'Pacific/Auckland')::date;
 begin
   perform public.gem_keep_check_player(player);
   return coalesce((select jsonb_object_agg(l.table_id, jsonb_build_object('cleared', l.cleared,
-                                           'today', case when l.last_day = today then l.today else 0 end))
+                                           'today', case when l.last_day = nz_today then l.today else 0 end))
                    from public.catduck_levels l where l.player = catduck_levels.player), '{}'::jsonb);
 end;
 $$;
@@ -49,7 +49,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  today date := (now() at time zone 'Pacific/Auckland')::date;
+  nz_today date := (now() at time zone 'Pacific/Auckland')::date;
   r record;
 begin
   perform public.gem_keep_check_player(player);
@@ -60,12 +60,12 @@ begin
   on conflict on constraint catduck_levels_pkey do nothing;
   update public.catduck_levels l
   set cleared = level,
-      today = case when l.last_day = today then l.today + 1 else 1 end,
-      last_day = today,
+      today = case when l.last_day = nz_today then l.today + 1 else 1 end,
+      last_day = nz_today,
       updated_at = now()
   where l.player = catduck_clear_level.player and l.table_id = catduck_clear_level.table_id
     and l.cleared = level - 1
-    and (l.last_day is distinct from today or l.today < 2)
+    and (l.last_day is distinct from nz_today or l.today < 2)
   returning l.cleared, l.today into r;
   if not found then
     return null;
@@ -100,7 +100,7 @@ set search_path = ''
 as $$
 declare
   v record;
-  today date := (now() at time zone 'Pacific/Auckland')::date;
+  nz_today date := (now() at time zone 'Pacific/Auckland')::date;
   done boolean;
 begin
   if slot is null or slot < 0 or slot > 19 or right_answer is null or activity not in ('rescue', 'bonus', 'lucky', 'wear', 'endless') then
@@ -124,13 +124,13 @@ begin
       wear = s.wear + case when right_answer and activity = 'wear' then 1 else 0 end,
       endless = s.endless + case when right_answer and activity = 'endless' then 1 else 0 end,
       visits = s.visits + case when done then 1 else 0 end,
-      days = s.days + case when done and s.last_day is distinct from today then 1 else 0 end,
-      last_day = case when done then today else s.last_day end,
+      days = s.days + case when done and s.last_day is distinct from nz_today then 1 else 0 end,
+      last_day = case when done then nz_today else s.last_day end,
       updated_at = now()
   where s.player = catduck_claim.player;
 
   if done then
-    update public.catduck_visits t set open = false, finished_at = now(), finished_day = today where t.id = v.id;
+    update public.catduck_visits t set open = false, finished_at = now(), finished_day = nz_today where t.id = v.id;
   end if;
   return jsonb_build_object('finished', done, 'right', v.right_count);
 end;
