@@ -1163,6 +1163,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-catduck-total"
+    },
+    {
+      "name": "quest-golf-daily",
+      "prompt": "A wide cartoon picture of a sunny morning mini golf course, a white golf ball sitting on the tee mat ready to go, a winding green lane with wooden borders leading to a red flag, dew on the grass, a little alarm clock beside the tee, warm golden light, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-golf-daily"
+    },
+    {
+      "name": "quest-golf-total",
+      "prompt": "A wide cartoon picture of a row of five little mini golf holes winding through a bright park, each with a red flag, a golf ball dropping into the last cup with sparkles, a pond and a small bridge, bright and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-golf-total"
     }
   ]
 }

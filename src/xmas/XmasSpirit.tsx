@@ -69,6 +69,11 @@ export function XmasCard({ me, data }: { me: string; data: MyXmas }) {
 
   const won = data.challenges.filter((c) => c.done).length;
   const left = daysLeft(data.today);
+  // Counts as seen the moment it shows, not when it's closed: a pupil who reloads or leaves without tapping the button
+  // (or opens the site on a new address, where nothing is remembered yet) would otherwise hear Bella on every visit.
+  useEffect(() => {
+    if (party) saveSeen(me, party.done.length);
+  }, [me, party]);
 
   return (
     <>
