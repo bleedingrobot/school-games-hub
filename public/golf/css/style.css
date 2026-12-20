@@ -137,8 +137,9 @@ button.primary:hover { background: #96eda1; }
 
 .stage {
   position: relative;
-  width: min(100cqw, calc(100cqh * 16 / 10));
-  height: min(100cqh, calc(100cqw * 10 / 16));
+  /* Games Hub: the board fills the space; the camera frames the hole to any shape. */
+  width: 100cqw;
+  height: 100cqh;
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line);
@@ -301,17 +302,10 @@ kbd {
   .tools button { padding: 6px 10px; font-size: 12px; }
   .legend { font-size: 11px; gap: 4px 12px; }
 }
-@media (orientation: portrait) and (pointer: coarse) {
-  .rotate-note { display: inline; }
-}
+
 /* A 16:10 board is a thin strip on a portrait phone. Squaring it up roughly
    doubles the playing area; the camera reframes itself from the new aspect. */
-@media (orientation: portrait) and (max-width: 760px) {
-  .stage {
-    width: min(100cqw, 100cqh);
-    height: min(100cqh, 100cqw);
-  }
-}
+
 /* Keyboard shortcuts are noise on a device without a keyboard. */
 @media (pointer: coarse) and (hover: none) {
   .legend .key-only { display: none; }
