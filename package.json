@@ -114,6 +114,9 @@
     "url": "git+https://github.com/bleedingrobot/school-games-hub.git"
   },
   "dependencies": {
+    "@babylonjs/core": "9.36.0",
+    "@babylonjs/havok": "1.3.14",
+    "@babylonjs/loaders": "9.36.0",
     "@supabase/supabase-js": "^2.117.3",
     "chess.js": "1.4.0",
     "jsqr": "1.4.0",

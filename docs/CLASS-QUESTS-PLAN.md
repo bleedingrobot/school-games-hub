@@ -294,3 +294,12 @@ In the game's own migration, 20261219063814_boat.sql (tested in supabase/tests/d
 |---|---|---|---|---|
 | Paper Boat | **Sail Day** | days | Finish **1 voyage** (any result), 5 of 7 days | `boat_visits` closed with a finish time |
 | Paper Boat | **Sail Week** | total | Finish **5 voyages** this week | same |
+
+## Deep Salvage (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220161837_salvage.sql (tested in supabase/tests/database/salvage.test.sql). A trip is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Deep Salvage | **Dive Day** | days | Finish **1 trip** (any result), 5 of 7 days | `salvage_visits` closed with a finish time |
+| Deep Salvage | **Dive Week** | total | Finish **5 trips** this week | same |

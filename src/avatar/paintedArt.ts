@@ -147,6 +147,8 @@ export const TROPHY_ART: Record<string, string> = {
   'klepto-paw-trophy': 'klepto-paw-trophy',
   // Paper Boat (docs/boat-trophies-art/config.json).
   'boat-trophy': 'boat-trophy',
+  // Deep Salvage (docs/salvage-trophies-art/config.json; none shows until the file exists).
+  'salvage-trophy': 'salvage-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).
   'hearthlight-trophy': 'hearthlight-hearth-trophy',
   // Citty (not painted yet; the drawn stand-in shows until the files exist).
