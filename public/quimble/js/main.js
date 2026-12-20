@@ -531,7 +531,12 @@ function showAfter() {
   const lost = before && before.won < 0 && (before.rank !== data.rank || before.feathers !== data.feathers);
   const b = $("after");
   b.hidden = !HUB.on || afterDone || !before || (!lost && before.won <= 0);
-  b.textContent = lost ? "🪶 Keep your feathers (maths)" : "🪶 Bonus feather (maths)";
+  b.replaceChildren(lost ? "🪶 Keep your feathers!" : "🪶 Bonus feather!");
+  const sub = document.createElement("small");
+  sub.textContent = "Answer a maths question";
+  b.append(sub);
+  // (James 20 Dec 2026: the offer is big and glowing, skipping it is small)
+  b.closest(".card").classList.toggle("offer-waiting", !b.hidden);
   b.dataset.what = lost ? "rescue" : "bonus";
 }
 

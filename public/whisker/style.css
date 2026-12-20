@@ -651,3 +651,47 @@ button {
     font-size: var(--step-2);
   }
 }
+
+/* (James 20 Dec 2026: the offer is big and glowing, skipping it is small) */
+.btn-bonus {
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 14px;
+  border: 3px solid #fff6c2;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%);
+  color: #4a2600;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.15;
+  box-shadow: 0 0 18px 6px rgba(255, 200, 40, 0.75), 0 0 42px 14px rgba(255, 170, 0, 0.35);
+  animation: bonus-glow 1.4s ease-in-out infinite;
+}
+
+.btn-bonus small {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@keyframes bonus-glow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-bonus { animation: none; }
+}
+
+.card-actions.offer-waiting .btn:not(.btn-bonus) {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-width: 1px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  opacity: 0.8;
+}

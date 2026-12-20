@@ -22,7 +22,18 @@
     border: 3px solid #0e7490; background: #ecfeff; color: #164e63; cursor: pointer; box-shadow: 0 3px 0 #0e7490; width: min(100%, 320px); }
   .btn.main { background: #facc15; border-color: #a16207; color: #422006; box-shadow: 0 3px 0 #a16207; }
   .btn.maths { background: #f0fdf4; border-color: #15803d; color: #14532d; box-shadow: 0 3px 0 #15803d; }
+  /* (James 20 Dec 2026: the offer is big and glowing, skipping it is small) */
+  .btn.offer { width: 100%; min-height: 68px; padding: 6px 14px; font-size: clamp(20px, 3.4vh, 25px); font-weight: 900; line-height: 1.15;
+    background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%); color: #4a2600; border: 3px solid #fff6c2; border-radius: 20px;
+    box-shadow: 0 0 18px 6px rgba(255, 200, 40, 0.75), 0 0 42px 14px rgba(255, 170, 0, 0.35); animation: offer-glow 1.4s ease-in-out infinite; }
+  .btn.offer small { display: block; font-size: 13px; font-weight: 700; opacity: 0.85; }
+  .btn.offer:disabled { animation: none; }
+  @keyframes offer-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) { .btn.offer { animation: none; } }
+  .panel.offer-waiting .skip { font-size: 13px; min-height: 34px; padding: 2px 14px; width: auto; background: transparent; border-width: 1px;
+    border-color: rgba(203, 213, 225, 0.5); color: #cbd5e1; box-shadow: none; opacity: 0.8; }
   .btn:disabled { opacity: 0.6; }
+  .btn.offer:disabled { opacity: 1; }
   .btn:focus-visible, .ball:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .chip { font-weight: 800; color: #14532d; background: #bbf7d0; border-radius: 999px; padding: 6px 14px; }
   .balls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
@@ -51,12 +62,12 @@
     </div>
     <p class="dots" id="dots" role="img"></p>
     <p class="level" id="levelLine"></p>
-    <button type="button" class="btn main" id="play">Play</button>
-    <button type="button" class="btn" id="free" hidden>Free play</button>
+    <button type="button" class="btn main skip" id="play">Play</button>
+    <button type="button" class="btn skip" id="free" hidden>Free play</button>
     <p class="small" id="best"></p>
-    <button type="button" class="btn maths" id="lucky" hidden>🍀 Lucky start (maths)</button>
+    <button type="button" class="btn maths offer" id="lucky" hidden>🍀 Lucky start: score x2!<small>Answer a maths question</small></button>
     <span class="chip" id="luckyOn" hidden>🍀 Lucky start ready: score x2!</span>
-    <button type="button" class="btn maths" id="bonus" hidden>Pond bonus</button>
+    <button type="button" class="btn maths offer" id="bonus" hidden>Pond bonus</button>
     <p class="small">Your ball</p>
     <div class="balls" id="balls"></div>
     <p class="small" id="ballNote"></p>

@@ -33,6 +33,27 @@
 }
 .hub-toast[hidden], .hud__boost[hidden] { display: none; }
 
+/* (James 20 Dec 2026: the offer is big and glowing, skipping it is small) */
+.hub-offer { margin: 0 0 12px; }
+.hub-button.is-offer {
+  width: 100%; min-height: 68px; align-items: center; justify-content: center; text-align: center; padding: 10px 14px;
+  border: 3px solid #fff6c2; border-radius: 20px; color: #4a2600; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%);
+  box-shadow: 0 0 18px 6px rgba(255, 200, 40, 0.75), 0 0 42px 14px rgba(255, 170, 0, 0.35), inset 0 -4px 0 rgba(150, 70, 0, 0.35);
+  animation: boost-glow 1.4s ease-in-out infinite;
+}
+.hub-button.is-offer b { font-size: 24px; font-weight: 900; }
+.hub-button.is-offer small { font-size: 13px; font-weight: 700; opacity: 0.85; }
+@keyframes boost-glow {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 14px 4px rgba(255, 200, 40, 0.65), 0 0 32px 10px rgba(255, 170, 0, 0.25), inset 0 -4px 0 rgba(150, 70, 0, 0.35); }
+  50% { transform: scale(1.04); box-shadow: 0 0 26px 10px rgba(255, 215, 60, 0.95), 0 0 60px 22px rgba(255, 170, 0, 0.45), inset 0 -4px 0 rgba(150, 70, 0, 0.35); }
+}
+@media (prefers-reduced-motion: reduce) { .hub-button.is-offer { animation: none; } }
+/* Everything else on the menu is plainer while the boost is on offer. */
+html.boost-offer .hub-row { grid-template-columns: 1fr; }
+html.boost-offer #blade-button { min-height: 36px; padding: 4px 12px; box-shadow: none; opacity: 0.85; }
+html.boost-offer #blade-button b { font-size: 0.8rem; }
+html.boost-offer #blade-button small { display: none; }
 /* Levels (James, 21 Dec 2026): ten at each speed. */
 .level-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .level-tab {

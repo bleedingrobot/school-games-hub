@@ -7823,9 +7823,9 @@ function onWin(){ shareText=''; newBest=false; chapterDone=null; const coloursBe
   // the rewards first, then progress notes
   gifts.sort((a,b)=>(b.hot?1:0)-(a.hot?1:0));
   gifts.sort((a,b)=>(a.act?1:0)-(b.act?1:0)); // a nudge goes last (Games Hub: the maths bonus)
-  $('winGifts').innerHTML=gifts.map(g=>g.act?`<button class="gift go" id="${g.act}"><span class="gi" aria-hidden="true">${g.ico}</span><span><b>${g.t}</b><small>${g.sub}</small></span>${UI_ICON.chev||''}</button>`
+  $('winGifts').innerHTML=gifts.map(g=>g.act?`<button class="gift go${g.act==='winBonus'?' bonus-offer':''}" id="${g.act}"><span class="gi" aria-hidden="true">${g.ico}</span><span><b>${g.t}</b><small>${g.sub}</small></span>${UI_ICON.chev||''}</button>`
     :`<div class="gift ${g.hot?'hot':''}"><span class="gi" aria-hidden="true">${g.ico}</span><span><b>${g.t}</b><small>${g.sub}</small></span></div>`).join('');
-  wireBonus(); HUB.flush(true);
+  $('winOv').querySelector('.dialog').classList.toggle('offer-waiting',!!$('winBonus')); wireBonus(); HUB.flush(true);
   if($('winRace')) $('winRace').onclick=()=>{ window.addEventListener('popstate',()=>setTimeout(()=>{ ensureAudio(); raceOpen(); },60),{once:true}); window.history.back(); };
   $('winGifts').scrollTop=0;
   for(let i=0;i<st;i++) setTimeout(()=>buzz(12),200+i*180);
@@ -9559,13 +9559,13 @@ function tryOn(k,name,el,wear){ if(triedOn(k)){ wear(); outfitChanged(el); retur
 
 // --- Bonus seeds on the win card: a right answer grows BONUS_SEEDS hint seeds ---
 const BONUS_SEEDS=Math.max(1,+HUB.config.bonusSeeds||2);
-function bonusGift(){ return HUB.on&&progress.seeds<SEED_MAX?{ ico:art('hintseed',26), t:`Bonus: +${BONUS_SEEDS} hint seeds`, sub:'Answer a maths question to grow them', act:'winBonus' }:null; }
+function bonusGift(){ return HUB.on&&progress.seeds<SEED_MAX?{ ico:art('hintseed',26), t:`Bonus: +${BONUS_SEEDS} hint seeds!`, sub:'Answer a maths question', act:'winBonus' }:null; }
 function wireBonus(){ const b=$('winBonus'); if(!b) return;
   b.onclick=()=>{ if(b.disabled) return; b.disabled=true;
     HUB.ask('bonus').then(ok=>{ const got=ok?addSeeds(BONUS_SEEDS):0; if(ok){ save(); HUB.flush(true); sfx('ready'); }
       const row=document.createElement('div'); row.className='gift'+(ok?' hot':'');
       row.innerHTML=`<span class="gi" aria-hidden="true">${art('hintseed',26)}</span><span><b>${ok?`+${got} hint ${got===1?'seed':'seeds'}`:'No bonus this time'}</b><small>${ok?`${progress.seeds} in your pouch`:'There\'s another bonus after your next win'}</small></span>`;
-      b.replaceWith(row); }); }; }
+      b.replaceWith(row); $('winOv').querySelector('.dialog').classList.remove('offer-waiting'); }); }; }
 // ---------- boot ----------
 // Calm motion: a copy of the CSS reduced-motion block under body.calm, so the setting needs no second list of rules
 (function calmCSS(){ for(const sh of document.styleSheets){ let rules; try{ rules=[...sh.cssRules]; }catch(e){ continue; }

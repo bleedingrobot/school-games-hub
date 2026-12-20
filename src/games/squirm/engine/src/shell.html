@@ -271,6 +271,15 @@ body[data-mode="race"] #hintBtn{display:none}
 .gift.hot b,.gift.hot small{color:var(--deep)}.gift.hot small{opacity:.75}
 .gift.go{width:100%;font:inherit;cursor:pointer;background:var(--tint-leaf);border-color:var(--leaf-dark);transition:scale var(--dur-fast) var(--ease-out)}
 .gift.go>span:nth-child(2){flex:1}.gift.go b,.gift.go small{color:var(--deep)}.gift.go small{opacity:.75}.gift.go .ui-ic{flex:none;color:var(--deep)}
+/* (James 20 Dec 2026: the offer is big and glowing, skipping it is small) */
+.win-gifts{padding-top:12px;padding-bottom:12px;margin-top:-10px;margin-bottom:-10px}
+.gift.go.bonus-offer{min-height:68px;padding:8px 12px 8px 8px;border:3px solid #fff6c2;border-radius:20px;background:linear-gradient(180deg,#ffe066 0%,#ffb627 55%,#f08c00 100%);box-shadow:0 0 18px 6px rgba(255,200,40,.75),0 0 42px 14px rgba(255,170,0,.35);animation:bonus-glow 1.4s ease-in-out infinite}
+.gift.go.bonus-offer b{font-size:22px;line-height:1.1;font-weight:900;color:#4a2600}
+.gift.go.bonus-offer small{font-size:14px;font-weight:700;color:#4a2600;opacity:1}
+.gift.go.bonus-offer .ui-ic{color:#4a2600}
+@keyframes bonus-glow{0%,100%{scale:1}50%{scale:1.04}}
+.dialog.offer-waiting .win-next,.dialog.offer-waiting .win-acts .btn{min-height:36px;padding:4px 10px;font-size:13px;font-weight:600;background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-soft);opacity:.8}
+.dialog.offer-waiting .win-acts .btn .ui-ic{width:16px;height:16px}
 .win-next{width:100%;font-size:21px;padding:12px}
 .win-acts{display:flex;gap:8px}
 .btn.act{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;font-size:13px}
@@ -810,6 +819,7 @@ body.big-text .hud-stats{zoom:.9}
   .scene:not(.later){grid-column:1/-1}
 }
 @media (prefers-reduced-motion: reduce){
+  .gift.go.bonus-offer{animation:none}
   .dialog,.ov.show:not(.home),.ov.show.out,.ov.out .dialog,.pop,.w-card.pop>.b-medal,.enter,.rise,.nope,#flash.go,.bubble.say,.intro-art .ia,.intro-art i,#introBody.swap>*,.gen-ico [data-art],.pick.swap,#winNext,
   .tab.on.pop svg,.stat.cheer,.stat.cheer .ic,.stat.lost .mini,.gbtn.pop .disc,.gbtn.hint .disc svg,#hintBtn.busy svg,
   #tutorial .hand,.brand span,.node.cur::after{animation:none}

@@ -151,7 +151,7 @@
     $('newBest').textContent = o.newBest ? '⭐ New best score!' : '';
     $('newBest').hidden = !o.newBest;
     $('bonus').hidden = o.freeRide || o.score <= 0;
-    $('bonus').textContent = `📣 Bonus +${cfg().bonusPercent}% (maths)`;
+    $('bonus').innerHTML = `✨ Bonus: +${cfg().bonusPercent}% score!<small>Answer a maths question</small>`;
     showMenu(true);
     unlockLine(before);
   };

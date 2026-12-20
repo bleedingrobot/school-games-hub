@@ -263,16 +263,22 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 12px 22px;
-  border-radius: 18px;
-  border: 2px solid #d8a93a;
-  background: rgba(255, 250, 230, 0.96);
-  color: #3b2b25;
-  font: 600 15px/1.2 system-ui, sans-serif;
+  border-radius: 22px;
+  border: 3px solid #fff6c2;
+  background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%);
+  color: #4a2600;
+  font: 700 16px/1.2 system-ui, sans-serif;
+  min-width: min(340px, 86vw);
+  padding: 16px 26px;
   cursor: pointer;
-  box-shadow: 0 6px 22px rgba(60, 40, 10, 0.25);
-  animation: mb-offer-in 0.35s ease-out;
+  box-shadow: 0 0 18px 6px rgba(255, 200, 40, 0.75), 0 0 42px 14px rgba(255, 170, 0, 0.35);
+  animation: mb-offer-in 0.35s ease-out, mb-offer-glow 1.4s ease-in-out 0.35s infinite;
 }
-.mb-offer b { font-size: 20px; }
+.mb-offer b { font-size: 26px; font-weight: 900; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
+/* The double offer is big, gold and glowing (James 20 Dec 2026). */
+@keyframes mb-offer-glow {
+  0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 14px 4px rgba(255, 200, 40, 0.65), 0 0 32px 10px rgba(255, 170, 0, 0.25); }
+  50% { transform: translateX(-50%) scale(1.05); box-shadow: 0 0 26px 10px rgba(255, 215, 60, 0.95), 0 0 60px 22px rgba(255, 170, 0, 0.45); }
+}
 @keyframes mb-offer-in { from { transform: translate(-50%, -12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mb-tin--full, .mb-offer { animation: none; } }

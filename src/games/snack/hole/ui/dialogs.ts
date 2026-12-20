@@ -388,9 +388,16 @@ export function showResults(r: RoundResult, onContinue: () => void): void {
   let total = r.cash;
   const bonusNote = h('div', { class: 'sn-res-small sn-hidden' });
   let bonusBtn: HTMLButtonElement | null = null;
+  const continueBtn = h('button', { class: 'sn-btn sn-primary sn-big', onclick: () => m.close() }, 'Continue');
   if (r.bonus && r.cash > 0) {
     const ask = r.bonus;
-    const btn = h('button', { class: 'sn-btn sn-ghost sn-bonus-btn' }, 'Bonus bite: +25% cash');
+    // (James 20 Dec 2026: the offer is big and glowing, skipping it is small)
+    const btn = h('button', { class: 'sn-btn sn-bonus-offer' }, h('span', null, '💰 Bonus bite: +25% cash!', h('small', null, 'Answer a maths question')));
+    const settle = (text: string) => {
+      btn.className = 'sn-btn sn-ghost sn-bonus-btn';
+      btn.textContent = text;
+      continueBtn.classList.remove('sn-skip');
+    };
     btn.addEventListener('click', () => {
       if (btn.disabled) return;
       btn.disabled = true;
@@ -402,11 +409,12 @@ export function showResults(r: RoundResult, onContinue: () => void): void {
             if (cashEl.firstChild) cashEl.firstChild.textContent = `+${formatCash(total)}`;
             bonusNote.textContent = `incl. ${formatCash(extra)} from the Bonus bite`;
             bonusNote.classList.remove('sn-hidden');
-            btn.textContent = 'Bonus added!';
-          } else btn.textContent = 'No bonus this time';
+            settle('Bonus added!');
+          } else settle('No bonus this time');
         });
     });
     bonusBtn = btn;
+    continueBtn.classList.add('sn-skip');
   }
   const stat = (label: string, value: string, isNew = false) =>
     h('div', { class: 'sn-res-stat' }, h('div', { class: 'sn-res-label' }, label), h('div', { class: 'sn-res-value' }, value, isNew ? h('span', { class: 'sn-new-badge' }, 'NEW BEST') : null));
@@ -441,7 +449,7 @@ export function showResults(r: RoundResult, onContinue: () => void): void {
     r.completed ? h('div', { class: 'sn-res-bonus' }, '+25% permanent cash bonus for clearing this map!') : null,
     disc,
     bonusBtn ? h('div', { class: 'sn-modal-actions' }, bonusBtn) : null,
-    h('button', { class: 'sn-btn sn-primary sn-big', onclick: () => m.close() }, 'Continue'),
+    continueBtn,
   );
   // Focus stays on the box: Space and gamepad A are Dash, and a late press must not skip the results.
   const m = modal(content, { cls: 'sn-results-modal', dismissable: false, onClose: onContinue, focusBox: true });

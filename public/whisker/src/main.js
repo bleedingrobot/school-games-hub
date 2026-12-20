@@ -146,13 +146,22 @@ function showOverlay(opts) {
     overlayTitle.classList.toggle("is-logo", !!opts.logo);
     overlayText.textContent = opts.text ?? "";
     overlayActions.replaceChildren();
+    overlayActions.classList.toggle("offer-waiting", opts.actions.some((a) => a.offer));
     if (opts.body)
         overlayActions.append(opts.body);
     for (const a of opts.actions) {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = a.primary ? "btn btn-primary" : a.maths ? "btn btn-maths" : "btn";
-        b.textContent = a.label;
+        b.className = a.offer ? "btn btn-bonus" : a.primary ? "btn btn-primary" : a.maths ? "btn btn-maths" : "btn";
+        if (a.offer) {
+            // (James 20 Dec 2026: the offer is big and glowing, skipping it is small)
+            b.append(a.label);
+            const sub = document.createElement("small");
+            sub.textContent = "Answer a maths question";
+            b.append(sub);
+        }
+        else
+            b.textContent = a.label;
         b.dataset.track = a.track;
         b.addEventListener("click", () => {
             sound.unlock();
@@ -163,7 +172,7 @@ function showOverlay(opts) {
     }
     overlay.hidden = false;
     setBehindInert(true);
-    (overlayActions.querySelector(".btn-primary") ?? overlayActions.querySelector(".btn"))?.focus({ preventScroll: true });
+    (overlayActions.querySelector(".btn-bonus") ?? overlayActions.querySelector(".btn-primary") ?? overlayActions.querySelector(".btn"))?.focus({ preventScroll: true });
 }
 function hideOverlay() {
     overlay.hidden = true;
@@ -418,7 +427,7 @@ function showCleared() {
     const breakdown = `Level bonus: ${LEVEL_BONUS}.${bonusTaken ? ` Cheese bonus: ${BONUS()}.` : ""}`;
     const isLast = levelIndex === LEVELS.length - 1;
     const bonus = bonusTaken ? [] : [{
-            label: `🧀 Cheese bonus: +${BONUS()} points`, track: "bonus", maths: true,
+            label: `🧀 Cheese bonus: +${BONUS()} points!`, track: "bonus", maths: true, offer: true,
             onClick: () => {
                 bonusTaken = true;
                 void ask("bonus").then((ok) => {

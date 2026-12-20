@@ -500,7 +500,7 @@
     HUB.finish();
     const sticker = st.stickers[lv.id]
       ? '<p class="sticker-line"><span class="gold-sticker" aria-hidden="true">&#9733;</span> Gold sticker on this level!</p>'
-      : '<p class="sticker-line"><button class="chip sticker-btn" data-act="sticker" type="button"><span class="gold-sticker" aria-hidden="true">&#9733;</span> Win a gold sticker</button></p>';
+      : '<p class="sticker-line"><button class="chip sticker-btn" data-act="sticker" type="button"><span class="gold-sticker" aria-hidden="true">&#9733;</span> Win a gold sticker!<small>Answer a maths question</small></button></p>';
     const lastLevel = st.li === LEVELS.length - 1;
     let line;
     if (lv.goal && lv.goal.need) line = `You saved <b>${st.sim.delivered}</b> of ${lv.goal.of}. ${stars < 3 ? 'Save them all for three stars.' : 'Every single one. Wow.'}`;
@@ -508,7 +508,7 @@
     else line = `You used <b>${inkUsed().toFixed(1)}</b> of ${lv.ink} crayon. ${stars < 3 ? `Use ${lv.par[0]} or less for three stars.` : 'Three stars. Tidy machine!'}`;
     const bossLine = lv.bossLevel ? `<p><b>${lv.boss || lv.name}</b> is beaten!${lv.world < WORLDS.length - 1 ? ` Next up: ${WORLDS[lv.world + 1].name}.` : ''}</p>` : '';
     showOverlay(`
-      <div class="panel card" role="dialog" aria-label="Level complete">
+      <div class="panel card${st.stickers[lv.id] ? '' : ' offer-waiting'}" role="dialog" aria-label="Level complete">
         <p class="verb">${lv.verb}</p>
         <div class="stars" aria-label="${stars} of 3 stars"><span class="${stars >= 1 ? 'on' : ''}">&#9733;</span><span class="${stars >= 2 ? 'on' : ''}">&#9733;</span><span class="${stars >= 3 ? 'on' : ''}">&#9733;</span></div>
         <p>${line}</p>
@@ -781,6 +781,7 @@
     btn.disabled = true;
     HUB.ask('sticker', lv.name).then(ok => {
       st.asking = false;
+      const card = btn.closest('.card'); if (card) card.classList.remove('offer-waiting'); /* the buttons go back to normal */
       if (ok) {
         st.stickers[lv.id] = 1;
         store.set('cc-stickers', st.stickers, true);

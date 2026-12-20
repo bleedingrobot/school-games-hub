@@ -181,7 +181,22 @@ button:focus-visible { outline: 3px solid var(--straw); outline-offset: 2px; }
 .hat-note { min-height: 1.3em; font-size: 14px !important; margin-top: 8px !important; }
 #nolib { position: fixed; inset: 0; display: grid; place-items: center; padding-inline: 16px; text-align: center; font-weight: 800; }
 
+/* (James 20 Dec 2026: the offer is big and glowing, skipping it is small) */
+.btn.offer { display: block; width: 100%; min-height: 68px; padding: 6px 14px; font-size: 24px; line-height: 1.1;
+  background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%); color: #4a2600; border: 3px solid #fff6c2; border-radius: 20px;
+  box-shadow: 0 0 18px 6px rgba(255,200,40,.75), 0 0 42px 14px rgba(255,170,0,.35); animation: offer-glow 1.4s ease-in-out infinite; }
+.btn.offer small { display: block; font-family: var(--font-body); font-size: 13px; font-weight: 800; opacity: .85; }
+.btn.offer:active { transform: scale(.97); box-shadow: 0 0 18px 6px rgba(255,200,40,.75); }
+@keyframes offer-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.actions.offer-row { margin-top: 16px; }
+.sign:has(.btn.offer:not([hidden])) .skip-row { margin-top: 12px; }
+.sign:has(.btn.offer:not([hidden])) .skip-row .btn { font-size: 13px; padding: 4px 14px; min-height: 34px; background: transparent; box-shadow: none;
+  border-width: 2px; border-color: rgba(60,40,20,.45); opacity: .8; }
+.chip.offer-chip { background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%); color: #4a2600; border-color: #fff6c2; height: 48px;
+  box-shadow: 0 0 14px 5px rgba(255,200,40,.75), 0 0 30px 10px rgba(255,170,0,.35); animation: offer-glow 1.4s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
+  .btn.offer, .chip.offer-chip { animation: none; }
   #hint, .big-stars svg.on, #banner.show { animation: none; }
   #banner.show { opacity: 0; }
 }
@@ -199,7 +214,7 @@ button:focus-visible { outline: 3px solid var(--straw); outline-offset: 2px; }
     <button class="chip" id="btn-restart" aria-label="Restart level" title="Restart (R)">
       <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>
     </button>
-    <button class="chip maths" id="btn-bonushen" hidden aria-label="Bonus hen: answer a maths question" title="Bonus hen (maths)">🐣 Bonus hen</button>
+    <button class="chip maths offer-chip" id="btn-bonushen" hidden aria-label="Bonus hen: answer a maths question" title="Bonus hen (maths)">🐣 Bonus hen</button>
     <button class="chip" id="btn-sound" aria-label="Toggle sound" title="Sound (M)">
       <svg viewBox="0 0 24 24" id="ico-sound"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="M16 9l6 6M22 9l-6 6"/></svg>
     </button>
@@ -235,12 +250,12 @@ button:focus-visible { outline: 3px solid var(--straw); outline-offset: 2px; }
     <div class="result-score" id="res-score">0</div>
     <div class="result-best" id="res-best"></div>
     <p id="res-sub"></p>
-    <div class="actions">
+    <div class="actions offer-row"><button class="btn maths offer" id="res-bonus" hidden>🥚 Egg bonus: +20% score!<small>Answer a maths question</small></button></div>
+    <div class="actions skip-row">
       <button class="btn" id="res-levels">Levels</button>
       <button class="btn" id="res-retry">Retry</button>
       <button class="btn primary" id="res-next">Next level</button>
     </div>
-    <div class="actions"><button class="btn maths" id="res-bonus" hidden>🥚 Egg bonus +20% (maths)</button></div>
   </div>
 </div>
 
@@ -248,10 +263,8 @@ button:focus-visible { outline: 3px solid var(--straw); outline-offset: 2px; }
   <div class="sign">
     <h2>Out of hens!</h2>
     <p>Answer a maths question for a spare hen.</p>
-    <div class="actions">
-      <button class="btn maths" id="rescue-yes">🪺 Spare hen (maths)</button>
-      <button class="btn" id="rescue-no">No thanks</button>
-    </div>
+    <div class="actions offer-row"><button class="btn maths offer" id="rescue-yes">🪺 Spare hen!<small>Answer a maths question</small></button></div>
+    <div class="actions skip-row"><button class="btn" id="rescue-no">No thanks</button></div>
   </div>
 </div>
 

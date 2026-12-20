@@ -57,6 +57,16 @@
   .btn.main { background: var(--gold); border-color: #8a5a10; color: #2a1406; box-shadow: 0 3px 0 #8a5a10; }
   .btn.maths { background: #f0fdf4; border-color: #15803d; color: #14532d; box-shadow: 0 3px 0 #15803d; }
   .btn:disabled { opacity: 0.6; }
+  /* (James 20 Dec 2026: the offer is big and glowing, skipping it is small) */
+  .btn.offer { width: 100%; min-height: 68px; padding: 8px 14px; border: 3px solid #fff6c2; border-radius: 20px; font-size: 24px; font-weight: 900; line-height: 1.15;
+    background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%); color: #4a2600;
+    box-shadow: 0 0 18px 6px rgba(255, 200, 40, 0.75), 0 0 42px 14px rgba(255, 170, 0, 0.35); animation: bonus-glow 1.4s ease-in-out infinite; }
+  .btn.offer small { display: block; font-size: 14px; font-weight: 700; }
+  @keyframes bonus-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) { .btn.offer { animation: none; } }
+  .card.offer-waiting { overflow: visible; }
+  .card.offer-waiting .row .btn { min-height: 36px; padding: 4px 12px; font-size: 13px; font-weight: 600; background: transparent; border-color: transparent;
+    box-shadow: none; color: inherit; opacity: 0.8; }
   .btn:focus-visible, .coat:focus-visible, .small-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .btn[hidden] { display: none; }
   .chip-ready { font-weight: 800; color: #14532d; background: #bbf7d0; border-radius: 999px; padding: 6px 14px; }
@@ -131,7 +141,7 @@
         <tbody id="result-rows"></tbody>
       </table>
       <p id="result-rank"></p>
-      <button type="button" class="btn maths" id="after" hidden>🪶 Bonus feather (maths)</button>
+      <button type="button" class="btn maths offer" id="after" hidden>🪶 Bonus feather<small>Answer a maths question</small></button>
       <p class="soft" id="result-best"></p>
       <div class="row">
         <button type="button" class="btn main" id="again">Play again</button>

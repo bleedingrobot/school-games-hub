@@ -514,10 +514,42 @@ index d154262..0860caf 100644
    }
  })
 diff --git a/src/styles/app.css b/src/styles/app.css
-index ef79f07..ee17cad 100644
+index ef79f07..4af57d1 100644
 --- a/src/styles/app.css
 +++ b/src/styles/app.css
-@@ -1200,3 +1200,34 @@ input[type='range'] {
+@@ -1176,6 +1176,31 @@ input[type='range'] {
+   align-self: flex-end;
+   margin-top: 4px;
+ }
++/* Games Hub: the double offer is big, gold and glowing; skipping it is small (James 20 Dec 2026). */
++.fanfare .fanfare__double {
++  align-self: stretch;
++  flex-wrap: wrap;
++  justify-content: center;
++  min-height: 68px;
++  padding: 12px 18px;
++  border: 3px solid #fff6c2;
++  border-radius: 20px;
++  background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%);
++  color: #4a2600;
++  font-size: 22px;
++  font-weight: 900;
++  white-space: normal;
++  box-shadow: 0 0 18px 6px rgba(255, 200, 40, 0.75), 0 0 42px 14px rgba(255, 170, 0, 0.35);
++  animation: fanfare-glow 1.4s ease-in-out infinite;
++}
++.fanfare .fanfare__double:hover:not(:disabled) { background: linear-gradient(180deg, #ffe680 0%, #ffc040 55%, #f59a10 100%); }
++.fanfare__double small { flex-basis: 100%; text-align: center; font-size: 13px; font-weight: 700; opacity: 0.85; }
++@keyframes fanfare-glow {
++  0%, 100% { transform: scale(1); box-shadow: 0 0 14px 4px rgba(255, 200, 40, 0.65), 0 0 32px 10px rgba(255, 170, 0, 0.25); }
++  50% { transform: scale(1.04); box-shadow: 0 0 26px 10px rgba(255, 215, 60, 0.95), 0 0 60px 22px rgba(255, 170, 0, 0.45); }
++}
++.fanfare .fanfare__skip { min-height: 0; padding: 4px 10px; font-size: 12px; opacity: 0.75; }
++@media (prefers-reduced-motion: reduce) { .fanfare .fanfare__double { animation: none; } }
+ 
+ @media (prefers-reduced-motion: reduce) {
+   .fanfare {
+@@ -1200,3 +1225,34 @@ input[type='range'] {
      bottom: calc(var(--gap) + 74px + var(--gap) + 190px);
    }
  }
@@ -553,7 +585,7 @@ index ef79f07..ee17cad 100644
 +  }
 +}
 diff --git a/src/ui/RegionHUD.tsx b/src/ui/RegionHUD.tsx
-index afe6552..09cb175 100644
+index afe6552..9b58ce8 100644
 --- a/src/ui/RegionHUD.tsx
 +++ b/src/ui/RegionHUD.tsx
 @@ -15,6 +15,7 @@ import {
@@ -666,20 +698,23 @@ index afe6552..09cb175 100644
          </span>
          {opened && (
            <span>
-@@ -540,7 +566,12 @@ export function RegionFanfare() {
+@@ -540,8 +566,14 @@ export function RegionFanfare() {
            </span>
          )}
        </div>
 -      <button type="button" className="btn btn--quiet" onClick={clear}>
+-        Good
 +      {offer && (
-+        <button type="button" className="btn btn--accent" onClick={() => { clear(); void doubleGrant() }}>
-+          <Icon name="coin" size={15} /> Double the grant (maths question)
++        <button type="button" className="btn fanfare__double" onClick={() => { clear(); void doubleGrant() }}>
++          <Icon name="coin" size={22} /> Double the grant!
++          <small>Answer a maths question</small>
 +        </button>
 +      )}
-+      <button type="button" className="btn btn--quiet" onClick={() => { clear(); useRegion.setState({ bonusFor: null }) }}>
-         Good
++      <button type="button" className={offer ? 'btn btn--quiet fanfare__skip' : 'btn btn--quiet'} onClick={() => { clear(); useRegion.setState({ bonusFor: null }) }}>
++        {offer ? 'No thanks' : 'Good'}
        </button>
      </div>
+   )
 diff --git a/src/ui/RegionTutorial.tsx b/src/ui/RegionTutorial.tsx
 index 91d5c47..6710d2e 100644
 --- a/src/ui/RegionTutorial.tsx
