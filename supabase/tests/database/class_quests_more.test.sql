@@ -39,7 +39,7 @@ create function pg_temp.quest(class_no text, which text) returns uuid language s
   returning id
 $$;
 
-select is((select count(*)::integer from public.quest_kinds), 104, '104 quests: the 3 first ones, 27 new, Goblin Storm''s 2 (20261120000400), Potion Shop''s and Smash Quest''s 2 each, Neon Jump''s 2, 12 for six more games (20261217234604), Cinderwatch''s 2, Bolt Brawlers'' 2, Cozy Island''s 2 (20261218012309), Deepglow''s 2, Reel Bay''s 2, Harvest Hollow''s 2, Boost Ball''s 2, Tiny Town''s 2, Snack Hole''s 2, Citty''s 2, KleptoKitty''s 2, Paper Boat''s 2, Squirm''s 2, Spout Town''s 2, Thrill Park''s 2, Merry''s Big Escape''s 2, CatDuck Pinball''s 2, Atelier Air Hockey''s 2, Fruit Slice Party''s 2, Mini Golf''s 2, Whisker Trap''s 2, Magic Attic''s 2, Pulse Grid''s 2, Blocky Survivors'' 2, Little Lines'' 2');
+select is((select count(*)::integer from public.quest_kinds), 106, '106 quests: the 3 first ones, 27 new, Goblin Storm''s 2 (20261120000400), Potion Shop''s and Smash Quest''s 2 each, Neon Jump''s 2, 12 for six more games (20261217234604), Cinderwatch''s 2, Bolt Brawlers'' 2, Cozy Island''s 2 (20261218012309), Deepglow''s 2, Reel Bay''s 2, Harvest Hollow''s 2, Boost Ball''s 2, Tiny Town''s 2, Snack Hole''s 2, Citty''s 2, KleptoKitty''s 2, Paper Boat''s 2, Squirm''s 2, Spout Town''s 2, Thrill Park''s 2, Merry''s Big Escape''s 2, CatDuck Pinball''s 2, Atelier Air Hockey''s 2, Fruit Slice Party''s 2, Mini Golf''s 2, Whisker Trap''s 2, Magic Attic''s 2, Pulse Grid''s 2, Blocky Survivors'' 2, Little Lines'' 2, Menagerie''s 2');
 
 -- ---- Nothing is kept without a quest ----
 select public.quest_add(pg_temp.id('a'), 'marble_runs', 3);

@@ -71,6 +71,54 @@ function frameGeometry(border: number, fillAlpha: number, dashes = 0): THREE.Buf
   return g;
 }
 
+/** The help (beams, edge arrows, count) turns on for this share of the round's plots, and at least one. */
+export const LAST_PLOTS_SHARE = 0.1;
+
+/** How many plots count as "the last ones" in a round of `total` buildable plots (at least 1). */
+export function lastPlotsLimit(total: number): number {
+  return Math.max(1, Math.round(total * LAST_PLOTS_SHARE));
+}
+
+/** True when `left` unbuilt plots (of `total`) are the last 10%: time to point them out. */
+export function inLastPlots(left: number, total: number): boolean {
+  return total > 0 && left > 0 && left <= lastPlotsLimit(total);
+}
+
+/**
+ * Buildable plots still waiting. Only props that count toward the map % do (weight > 0): event
+ * props (UFO drops, stampedes) are DORMANT off stage or just visiting, so they never count.
+ */
+export function countPlotsLeft(w: World): number {
+  let left = 0;
+  for (const o of w.objects) if (o.state === PLOT && o.w > 0) left++;
+  return left;
+}
+
+/** Tapered open tube, 1 high, bright at the foot and fading to nothing at the top (vertex alpha). */
+function beamGeometry(): THREE.BufferGeometry {
+  const sides = 10;
+  const pos: number[] = [];
+  const col: number[] = [];
+  const ring = (k: number, y: number, r: number) => [Math.cos((k / sides) * Math.PI * 2) * r, y, Math.sin((k / sides) * Math.PI * 2) * r];
+  const vert = (k: number, top: boolean) => {
+    pos.push(...ring(k, top ? 1 : 0, top ? 0.55 : 1));
+    col.push(1, 1, 1, top ? 0 : 0.6);
+  };
+  for (let k = 0; k < sides; k++) {
+    const n = k + 1;
+    vert(k, false);
+    vert(n, false);
+    vert(n, true);
+    vert(k, false);
+    vert(n, true);
+    vert(k, true);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  return g;
+}
+
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
 const _p = new THREE.Vector3();
@@ -94,6 +142,18 @@ export class PlotMarks {
   private mats: THREE.MeshBasicMaterial[] = [];
   private lastFit = -1;
   private lastNext = -1;
+  /** Buildable plots in the round, and how many are still unbuilt (as of the last rebuild). */
+  total = 0;
+  left = 0;
+  /** The last-10% help is on: beams are drawn and the HUD shows arrows and the count. */
+  helping = false;
+  /** Only in a real round (not the hub's demo). Set by the renderer each frame. */
+  helpAllowed = false;
+  /** Low graphics or reduced motion: beams stay, but do not pulse. */
+  calm = false;
+  private lastAllowed = false;
+  private beams: THREE.InstancedMesh;
+  private beamMat: THREE.MeshBasicMaterial;
   /** Where each plot was drawn at the last rebuild (NaN: not drawn), to spot plots that moved. */
   private px = new Float32Array(0);
   private pz = new Float32Array(0);
@@ -119,6 +179,19 @@ export class PlotMarks {
       this.meshes.push(mesh);
       this.group.add(mesh);
     }
+    this.beamMat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.8,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+    this.beams = new THREE.InstancedMesh(beamGeometry(), this.beamMat, 1);
+    this.beams.count = 0;
+    this.beams.frustumCulled = false;
+    this.beams.renderOrder = 2;
+    this.group.add(this.beams);
   }
 
   /** New round: sizes the meshes for every prop of the world. */
@@ -138,6 +211,22 @@ export class PlotMarks {
       }
       this.meshes[k].count = 0;
     }
+    const nb = Math.max(1, w.objects.length);
+    if (this.beams.instanceMatrix.count < nb) {
+      const old = this.beams;
+      this.beams = new THREE.InstancedMesh(old.geometry, this.beamMat, nb);
+      this.beams.frustumCulled = false;
+      this.beams.renderOrder = old.renderOrder;
+      this.beams.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this.group.remove(old);
+      old.dispose();
+      this.group.add(this.beams);
+    }
+    this.beams.count = 0;
+    this.total = 0;
+    for (const o of w.objects) if (o.w > 0) this.total++;
+    this.left = this.total;
+    this.helping = false;
     this.hint = new Uint8Array(w.objects.length);
     this.px = new Float32Array(w.objects.length).fill(NaN);
     this.pz = new Float32Array(w.objects.length).fill(NaN);
@@ -157,9 +246,13 @@ export class PlotMarks {
   update(w: World, time: number): boolean {
     // Green outlines breathe so they read as "go here" on a busy phone screen.
     this.mats[0].opacity = 0.8 + 0.2 * Math.sin(time * 5);
+    // Beams breathe too (slower), unless graphics are low or motion is reduced.
+    this.beamMat.opacity = this.calm ? 0.65 : 0.6 + 0.2 * Math.sin(time * 2.4);
     const { fitNow, fitNext } = hintLimits(w);
+    const flipped = this.helpAllowed !== this.lastAllowed;
+    this.lastAllowed = this.helpAllowed;
     const moved = Math.abs(fitNow - this.lastFit) > this.lastFit * 0.004 || Math.abs(fitNext - this.lastNext) > this.lastNext * 0.004;
-    if (!this.dirty && !moved) return false;
+    if (!this.dirty && !moved && !flipped) return false;
     this.dirty = false;
     this.lastFit = fitNow;
     this.lastNext = fitNext;
@@ -170,6 +263,9 @@ export class PlotMarks {
     }
     const counts = [0, 0, 0];
     const objs = w.objects;
+    this.left = countPlotsLeft(w);
+    this.helping = this.helpAllowed && inLastPlots(this.left, this.total);
+    let nBeams = 0;
     for (let i = 0; i < objs.length; i++) {
       const o = objs[i];
       if (o.state !== PLOT) {
@@ -192,7 +288,21 @@ export class PlotMarks {
       const k = counts[hint - 1]++;
       mesh.setMatrixAt(k, _m);
       mesh.setColorAt(k, _c.setHex(HINT_COLORS[hint as 1 | 2 | 3]));
+      if (this.helping && !o.event) {
+        // A soft column of light over the plot, taller for bigger plots so it clears the rooftops.
+        const r = Math.max(0.8, Math.min(sx, sz) * 0.32);
+        _p.set(o.x, 0, o.z);
+        _s.set(r, 12 + Math.max(sx, sz) * 0.8, r);
+        _m.compose(_p, _q.identity(), _s);
+        this.beams.setMatrixAt(nBeams, _m);
+        this.beams.setColorAt(nBeams, _c.setHex(HINT_COLORS[hint as 1 | 2 | 3]));
+        nBeams++;
+      }
     }
+    this.beams.count = nBeams;
+    this.beams.visible = nBeams > 0;
+    this.beams.instanceMatrix.needsUpdate = true;
+    if (this.beams.instanceColor) this.beams.instanceColor.needsUpdate = true;
     for (let k = 0; k < 3; k++) {
       const mesh = this.meshes[k];
       mesh.count = counts[k];
@@ -209,5 +319,8 @@ export class PlotMarks {
       m.dispose();
     }
     for (const m of this.mats) m.dispose();
+    this.beams.geometry.dispose();
+    this.beams.dispose();
+    this.beamMat.dispose();
   }
 }

@@ -348,7 +348,7 @@ for each row execute function public.fruit_quest_tally();
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('fruit-trophy', 'fruit', 'Golden Melon Trophy', 'Finish a Fruit Slice Party maths set on 20 different days.', 'trophy', 'once', null, 550);
+  ('fruit-trophy', 'fruit', 'Golden Melon Trophy', 'Finish a Fruit Slice Party maths set on 20 different days.', 'trophy', 'once', null, 555);
 
 create function public.fruit_save_trophies()
 returns trigger

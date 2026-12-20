@@ -1,0 +1,183 @@
+/* Menagerie's 3D stack (from "Menagerie" by Fidget Robot, MIT): every rule is under .mn-root and every class starts with mn-. */
+.mn-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #dce8dd;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Nunito', 'Segoe UI', Tahoma, system-ui, sans-serif;
+}
+.mn-root .mn-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.mn-root .mn-score {
+  position: absolute;
+  z-index: 4;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  min-width: 54px;
+  height: 54px;
+  color: #173c3a;
+  font-size: clamp(30px, 8vw, 44px);
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 2px 12px #ffffffaa;
+  pointer-events: none;
+  transition: color 180ms ease, transform 180ms ease;
+}
+.mn-root .mn-score.mn-bump { transform: translateX(-50%) scale(1.16); }
+.mn-root .mn-score.mn-lost { color: #b94c42; }
+
+.mn-root .mn-bubble {
+  position: absolute;
+  z-index: 2;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(.975);
+  border: 1px solid #3a817942;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 28% 18%, #ffffff70 0 2%, #ffffff30 6%, #ffffff10 15%, transparent 28%),
+    radial-gradient(ellipse at 76% 20%, #9dcaff22 0 7%, transparent 29%),
+    radial-gradient(ellipse at 25% 79%, #ffd2db20 0 8%, transparent 31%),
+    radial-gradient(ellipse at 72% 82%, #29796f18 0 10%, transparent 33%),
+    radial-gradient(circle at 46% 43%, #d9fff012 0 38%, #77bcb11c 70%, #2672692b 100%);
+  box-shadow:
+    inset 18px 20px 40px #ffffff25,
+    inset -25px -22px 44px #286f681f,
+    0 5px 22px #315f5a12;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 110ms ease-out, transform 150ms ease-out, filter 140ms ease-out;
+}
+.mn-root .mn-bubble[hidden] { display: none; }
+.mn-root .mn-bubble.mn-held {
+  opacity: .96;
+  transform: translate(-50%, -50%) scale(1);
+  animation: mn-bubble-breathe 4.8s ease-in-out infinite;
+}
+.mn-root .mn-bubble.mn-active { opacity: 1; }
+.mn-root .mn-bubble.mn-held.mn-exploring {
+  opacity: 0;
+  filter: saturate(.72) brightness(.98);
+}
+.mn-root .mn-bubble .mn-bubble-loops {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 90ms ease-out;
+}
+.mn-root .mn-bubble[data-loops-enabled="true"].mn-active.mn-looping .mn-bubble-loops {
+  opacity: .86;
+  transition-duration: 170ms;
+  transition-delay: 55ms;
+}
+.mn-root .mn-bubble .mn-bubble-loop {
+  fill: none;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.mn-root .mn-bubble .mn-loop-back {
+  opacity: .25;
+  stroke-dasharray: 2.4 3.2;
+}
+.mn-root .mn-bubble .mn-loop-front {
+  opacity: .82;
+  filter: drop-shadow(0 0 1.5px #ffffff88);
+}
+.mn-root .mn-bubble .mn-loop-a { stroke: #d68ca9; }
+.mn-root .mn-bubble .mn-loop-b { stroke: #3b8f88; }
+.mn-root .mn-bubble .mn-loop-c { stroke: #7b82c5; }
+.mn-root .mn-bubble.mn-popping {
+  animation: mn-bubble-pop 145ms cubic-bezier(.2, .7, .35, 1) forwards;
+}
+.mn-root .mn-bubble::before {
+  content: "";
+  position: absolute;
+  left: 13%;
+  top: 15%;
+  width: 19%;
+  height: 52%;
+  border-radius: 50%;
+  background: linear-gradient(105deg, #ffffff3d, #d8fff015 44%, transparent 72%);
+  filter: blur(7px);
+  transform: rotate(22deg);
+  animation: mn-bubble-shimmer 5.6s ease-in-out infinite;
+}
+.mn-root .mn-bubble::after {
+  content: "";
+  position: absolute;
+  right: 14%;
+  bottom: 11%;
+  width: 36%;
+  height: 18%;
+  border-bottom: 2px solid #2c746c38;
+  border-radius: 50%;
+  filter: blur(.35px);
+  transform: rotate(-12deg);
+}
+.mn-root .mn-bubble .mn-bubble-highlight {
+  position: absolute;
+  left: 12%;
+  top: 8%;
+  width: 49%;
+  height: 28%;
+  border-top: 3px solid #ffffffb5;
+  border-left: 1px solid #d8fff057;
+  border-radius: 50%;
+  filter: blur(.2px);
+  transform: rotate(-18deg);
+  opacity: .82;
+  animation: mn-bubble-glint 4.4s ease-in-out infinite;
+}
+
+@keyframes mn-bubble-breathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(.994); }
+  50% { transform: translate(-50%, -50%) scale(1.008); }
+}
+
+@keyframes mn-bubble-shimmer {
+  0%, 100% { opacity: .68; transform: translate(-1%, 1%) rotate(22deg); }
+  50% { opacity: 1; transform: translate(3%, -2%) rotate(18deg); }
+}
+
+@keyframes mn-bubble-glint {
+  0%, 100% { opacity: .64; transform: translate(-1%, 1%) rotate(-18deg); }
+  50% { opacity: .92; transform: translate(2%, -2%) rotate(-15deg); }
+}
+
+@keyframes mn-bubble-pop {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: saturate(1); }
+  45% { opacity: .9; transform: translate(-50%, -50%) scale(1.035); filter: saturate(1.3) brightness(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.105); filter: saturate(1.1) brightness(1.16); }
+}
+.mn-root .mn-bubble .mn-bubble-highlight::after {
+  content: "";
+  position: absolute;
+  right: 8%;
+  top: -7%;
+  width: 8px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffffff78;
+  filter: blur(.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mn-root .mn-bubble { transition: none; }
+  .mn-root .mn-bubble.mn-held { animation: none; }
+  .mn-root .mn-bubble::before,
+  .mn-root .mn-bubble .mn-bubble-highlight { animation: none; }
+  .mn-root .mn-bubble .mn-bubble-loops { transition: none; }
+}
