@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'blocky-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🤖',
+    title: 'New game: Blocky Survivors',
+    text: 'Pick a robot and survive the waves. Maths wins power crates and double chests!',
+    game: 'blocky',
+  },
+  {
     id: 'lines-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🚂',

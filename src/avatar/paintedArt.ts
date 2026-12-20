@@ -167,6 +167,8 @@ export const TROPHY_ART: Record<string, string> = {
   'golf-trophy': 'golf-trophy',
   // Magic Attic (docs/attic-trophies-art/config.json).
   'attic-trophy': 'attic-trophy',
+  // Blocky Survivors (docs/blocky-trophies-art/config.json).
+  'blocky-trophy': 'blocky-trophy',
   // Little Lines (docs/lines-trophies-art/config.json).
   'lines-trophy': 'lines-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).

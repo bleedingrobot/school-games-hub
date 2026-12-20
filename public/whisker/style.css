@@ -214,7 +214,8 @@ button {
   background: var(--plum-3);
 }
 
-.finish-btn {
+.finish-btn,
+.cheese-btn {
   grid-column: 1 / -1;
   margin-top: var(--s-3);
 }

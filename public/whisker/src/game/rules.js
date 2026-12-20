@@ -426,6 +426,23 @@ export function revive(prev) {
     respawn(s);
     return s;
 }
+/** Games Hub: the cheese spell (a right maths answer): every cat on the board turns into cheese at once, as if trapped. */
+export function cheeseCats(prev) {
+    if ((prev.phase !== "playing" && prev.phase !== "overheated") || prev.cats.length === 0)
+        return prev;
+    const s = clone(prev);
+    s.events = [];
+    const at = s.cats.map((c) => ({ x: c.x, y: c.y }));
+    for (const p of at)
+        setTile(s, p.x, p.y, "cheese");
+    s.cats = [];
+    s.events.push({ type: "cheese", at });
+    if (s.wave < s.waves.length - 1)
+        s.spawnTimer = WAVE_DELAY_MS;
+    else
+        s.lastWaveTrapped = true;
+    return s;
+}
 export function finishLevel(prev) {
     if (!prev.lastWaveTrapped || (prev.phase !== "playing" && prev.phase !== "overheated"))
         return prev;
