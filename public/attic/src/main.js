@@ -229,6 +229,16 @@ function hitButton(x, y) {
 function button(id, x, y, w, h, label, onTap, o = {}) {
   const down = press.id === id, base = o.disabled ? '#9a8fa8' : (o.color || '#4cc35a');
   g.save();
+  // HUB: a glowing offer (the double coins button): a pulsing gold halo behind it
+  if (o.glow && !o.disabled) {
+    const k = 0.5 + 0.5 * Math.sin(performance.now() / 220);
+    g.save(); g.shadowColor = `rgba(255,${200 + 30 * k | 0},40,1)`;
+    for (const blur of [60 + 40 * k, 24 + 16 * k]) {
+      g.shadowBlur = blur;
+      rrect(g, x - 10, y - 10, w + 20, h + 26, Math.min(h / 2, 24) + 10); g.fillStyle = `rgba(255,220,90,${0.65 + 0.35 * k})`; g.fill();
+    }
+    g.restore();
+  }
   if (o.pulse && !o.disabled) { const s = 1 + 0.045 * Math.sin(performance.now() / 140); g.translate(x + w / 2, y + h / 2); g.scale(s, s); g.translate(-(x + w / 2), -(y + h / 2)); }
   const dy = down ? 4 : 0, r = Math.min(h / 2, 24);
   rrect(g, x, y + 6, w, h, r); g.fillStyle = shade(base, -0.4); g.fill(); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke();
@@ -648,15 +658,18 @@ function drawPopup(t) {
     text(g, `Mice collected: ${P.mice.length}`, 228, y + 382, 20, '#8a6aa0', { stroke: false, weight: 700, align: 'left' });
     if (!P.relaxed) text(g, `Time left: ${Math.ceil(G.timeLeft)}s`, 360, y + 420, 22, '#8a6aa0', { stroke: false, weight: 700 });
     // HUB: the room bonus: a right maths answer doubles this room's coins, once
-    if (!p.doubled) button('w-bonus', 160, y + 448, 400, 62, `${adLabel}  double coins`, () => rewardedThen('bonus', () => { p.doubled = true; addCoins(p.d.coins); const c = popPt(300, 590); floatText(c.x, c.y - 40, `+${p.d.coins}`, '#ffe14a', 40); sfx.coin(); }), { color: '#3aa8d8', icon: coinIcon(px(50)), size: 26 });
+    // (James 20 Dec 2026: the offer is big, gold and glowing; skipping it is a small button underneath)
+    if (!p.doubled) button('w-bonus', 135, y + 440, 450, 100, 'Double my coins!', () => rewardedThen('bonus', () => { p.doubled = true; addCoins(p.d.coins); const c = popPt(300, 590); floatText(c.x, c.y - 40, `+${p.d.coins}`, '#ffe14a', 40); sfx.coin(); }), { color: '#f5a300', icon: coinIcon(px(64)), size: 36, glow: true, pulse: true });
     else text(g, `Room bonus! +${p.d.coins}`, 360, y + 480, 28, '#e69a00', { stroke: false });
-    button('next', 210, y + h - 100, 300, 72, 'Next Room', () => {
+    if (!p.doubled) text(g, `${adLabel} question: +${p.d.coins} more coins`, 360, y + 572, 18, '#8a6aa0', { stroke: false, weight: 700 });
+    const small = !p.doubled;
+    button('next', small ? 260 : 210, small ? y + h - 54 : y + h - 100, small ? 200 : 300, small ? 40 : 72, small ? 'No thanks' : 'Next Room', () => {
       popup = null;
       const c = popPt(300, 650);
       flyCoins(c.x, c.y, p.d.bonus, 8);
       // no interstitial right after a "watch to keep playing" ad in the same room
       startLevel(P.level);
-    }, { pulse: age > 1.2, color: '#43b94f' });
+    }, small ? { color: '#a99bb8', size: 18 } : { pulse: age > 1.2, color: '#43b94f' });
     moreLink(y + h + 44);
   } else if (p.type === 'lose') {
     const y = 380, h = 520;

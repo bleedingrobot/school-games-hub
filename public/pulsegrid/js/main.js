@@ -208,10 +208,14 @@ function wireBonus(result) {
   $('#result-stars-n').textContent = `+${result.stars}`;
   b.hidden = !(HUB.on && result.stars > 0);
   b.disabled = false;
-  b.textContent = `Bonus: double to +${result.stars * 2} ⭐`;
+  b.textContent = `✨ Double my stars to +${result.stars * 2} ⭐`;
+  // Games Hub: while the double offer waits, the other buttons are small.
+  const acts = $('#btn-result-back').parentElement;
+  acts.classList.toggle('offer-waiting', !b.hidden);
   b.onclick = () => {
     b.disabled = true;
     ask('bonus', { name: result.songTitle }).then((ok) => {
+      acts.classList.remove('offer-waiting');
       if (ok) {
         progress.stars += result.stars;
         saveProgress(true);
