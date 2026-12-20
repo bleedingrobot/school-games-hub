@@ -7,7 +7,7 @@ Research done 18-19 Dec 2026 NZ in the old account (thread "Find reusable open s
 - MIT, BSD, Apache or CC0 covering code AND art AND music (OFL fonts fine). CC BY art is out (credit burden), fan art is out.
 - Runs in a browser, JS/TS, on iPads and laptops (touch matters).
 - No ads, analytics, tracking, online servers, open chat. A switch that turns them off is OK only if our build sends nothing.
-- Suits primary kids (ages 5-12), with a loop a maths question sits in naturally.
+- Suits primary kids (ages 5-12) and is fun on its own; maths comes from ladder questions dropped into the loop.
 - Not already in Games Hub, and not a copy of a famous game.
 
 ## Score (out of 20)
@@ -96,7 +96,9 @@ Ruled out (list 3): Pixelquarium (gacha packs, predator fish kill), Klarbase (an
 
 ### Picks put to James (20 Dec 2026)
 
-Squirm, Brick Mart, OpenCoaster, Merry's Big Escape, Yarn Planet. Runners-up: Deep Salvage, Pocket Maine, Starlight, Capybara Afternoon.
+James: "stop trying to build the maths into the games, it's just going to use the ladder". Pick for fun, engagement and variety; maths is always ladder questions dropped into the loop (the "Maths idea" columns above are old thinking).
+
+Re-picked for fun: Merry's Big Escape, OpenCoaster, Deep Salvage, Squirm, Yarn Planet. Runners-up: Pixel Princess Platformer, Starlight, Brick Mart, Pocket Maine.
 
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
