@@ -12,3 +12,5 @@ them; the emoji stay in the tiles' text (the game's logic reads it) but are hidd
 
 No music: the original has none. Painting: JamesGaming, `python3 scripts/game_art.py <config> paint <inbox> --tries 1`, then
 `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026).
+
+**Status (21 Dec 2026 NZ):** painted on JamesGaming, one try each; repainted once: violin and trumpet tiles (backgrounds), home card (a broken instrument), Music Week quest. Trumpet and piano cut-outs re-cut by hand to clear white gaps: `tidy --force` on match-tiles would undo that.

@@ -52,3 +52,36 @@
   opacity: 0.7;
   text-align: center;
 }
+
+/* Painted instruments (docs/MATCH-ART-PLAN.md). The emoji stay in each tile's text, which the game's logic reads, but
+   are hidden (font-size 0); the special-note badges get their size back. */
+.cell {
+  font-size: 0;
+  background-size: 82% auto;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.cell-special::before {
+  font-size: clamp(9px, 2.3cqmin, 17px);
+}
+.cell-violin { --inst: url('../art/violin.webp'); --fill: var(--tile-violin); }
+.cell-piano { --inst: url('../art/piano.webp'); --fill: var(--tile-piano); }
+.cell-trumpet { --inst: url('../art/trumpet.webp'); --fill: var(--tile-trumpet); }
+.cell-drum { --inst: url('../art/drum.webp'); --fill: var(--tile-drum); }
+.cell-saxophone { --inst: url('../art/saxophone.webp'); --fill: var(--tile-saxophone); }
+.cell-musicalnote { --inst: url('../art/musicalnote.webp'); --fill: var(--tile-musicalnote); }
+.cell.cell-violin, .cell.cell-piano, .cell.cell-trumpet, .cell.cell-drum, .cell.cell-saxophone, .cell.cell-musicalnote {
+  background-image: var(--inst), linear-gradient(var(--fill), var(--fill));
+  background-size: 82% auto, cover;
+}
+.cell.cell-special-color-bomb {
+  background-image: var(--inst), radial-gradient(circle, #fffbe6 0%, #fde68a 100%);
+}
+.cell.selected {
+  background-image: var(--inst), linear-gradient(#f6c453, #f6c453);
+}
+
+/* The painted stage behind the board while playing. */
+.container.game-active {
+  background: #2d1b69 url('../art/stage.webp') center / cover no-repeat;
+}

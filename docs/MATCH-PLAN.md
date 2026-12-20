@@ -1,6 +1,6 @@
 # Musical Match Saga (id `match`)
 
-**Status (21 Dec 2026 NZ):** built and switched on for pupils (see the git log for the PR); paintings in docs/MATCH-ART-PLAN.md.
+**Status (21 Dec 2026 NZ):** built, painted and switched on for pupils (PR #1525).
 
 James, 21 Dec 2026 NZ: "Build all five" (list 7 of `docs/handover/open-source-games.md`, game 4), maths only from the ladder
 on top. Name kept: **Musical Match Saga**. The hub's first match-3.
