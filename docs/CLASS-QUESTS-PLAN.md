@@ -410,3 +410,12 @@ In the game's own migration, 20261220203830_lines.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Little Lines | **Railway Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `lines_visits` closed with a finish time |
 | Little Lines | **Railway Week** | total | Finish **5 maths sets** this week | same |
+
+## Fruit Slice Party (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220212538_fruit.sql (tested in supabase/tests/database/fruit.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Fruit Slice Party | **Fruit Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `fruit_visits` closed with a finish time |
+| Fruit Slice Party | **Fruit Week** | total | Finish **5 maths sets** this week | same |

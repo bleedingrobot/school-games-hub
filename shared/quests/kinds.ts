@@ -135,6 +135,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('catduck-total', 'Pinball Week', 'catduck', 'CatDuck Pinball', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🦆'),
   k('hockey-daily', 'Hockey Day', 'hockey', 'Atelier Air Hockey', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🏒'),
   k('hockey-total', 'Hockey Week', 'hockey', 'Atelier Air Hockey', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🥅'),
+  k('fruit-daily', 'Fruit Day', 'fruit', 'Fruit Slice Party', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🍉'),
+  k('fruit-total', 'Fruit Week', 'fruit', 'Fruit Slice Party', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🍍'),
   k('golf-daily', 'Tee Time', 'golf', 'Mini Golf', 'easy', 'days', 1, 'Play 1 round (any score)', 'round', 'rounds', '⛳'),
   k('golf-total', 'Golf Week', 'golf', 'Mini Golf', 'easy', 'total', 5, 'Play 5 rounds (any score)', 'round', 'rounds', '🏌️'),
   k('attic-daily', 'Attic Day', 'attic', 'Magic Attic', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🔍'),
