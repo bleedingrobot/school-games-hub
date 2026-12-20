@@ -1840,13 +1840,14 @@ ready(() => {
   const starsHtml = (n) => [0, 1, 2].map((i) => STAR.replace('<svg', `<svg class="${i < n ? 'on' : ''}"`)).join('');
   let lastHud = '';
   function updateHud() {
-    const key = `${Math.round(shownScore)}|${levelIdx}|${state}|${loaded?.type}|${dragging}`;
+    const key = `${Math.round(shownScore)}|${levelIdx}|${state}|${loaded?.type}|${dragging}|${loaded && loaded.tipAt !== undefined && time - loaded.tipAt < 4}`;
     if (key === lastHud) return; lastHud = key;
     $('score').textContent = Math.round(shownScore).toLocaleString();
     $('best').textContent = `Best ${(save.best[levelIdx] || 0).toLocaleString()}`;
     $('lvl-num').textContent = `Level ${levelIdx + 1}`;
     $('lvl-name').textContent = LEVELS[levelIdx].name;
-    const showTip = state === 'aim' && loaded && !dragging;
+    if (loaded && state === 'aim' && loaded.tipAt === undefined) loaded.tipAt = time;
+    const showTip = state === 'aim' && loaded && !dragging && time - loaded.tipAt < 4;
     tip.hidden = !showTip;
     if (showTip) tip.innerHTML = `<b>${HENS[loaded.type].name}</b>${HENS[loaded.type].tip}`;
     hint.hidden = !(state === 'aim' && !firstShotDone && !dragging);

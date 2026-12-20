@@ -1,7 +1,6 @@
 # Cranky Coop (id `cranky`)
 
-**Status (20 Dec 2026 NZ):** built and switched on for pupils with the original's drawn art (see the git log for the PR).
-Paintings owed (docs/CRANKY-ART-PLAN.md).
+**Status (21 Dec 2026 NZ):** LIVE for pupils with paintings (PR #1516). Hen tip moved to the top and fades after 4 s (James: it covered the hens on phones).
 
 James, 20 Dec 2026 NZ: "Yes build them" (list 6 of `docs/handover/open-source-games.md`, game 5), maths only from the ladder
 on top. Name kept: **Cranky Coop**.
