@@ -21,6 +21,8 @@ const TILT = 0.84;
 /** Cheese glows: a fixed pool, so adding or eating cheese never rebuilds the shaders. */
 const CHEESE_LIGHTS = 4;
 const MOTES = 26;
+/** On small screens the camera zooms in to at least this many CSS pixels per cell and follows the mouse. */
+const MIN_CELL = 27;
 const WALL_H = 0.7;
 const CRATE = 0.92;
 const CRATE_H = 0.62;
@@ -325,14 +327,28 @@ export class Renderer3D {
         this.dustMat = new THREE.SpriteMaterial({ map: this.glow, color: col("#e9dfcf"), transparent: true, depthWrite: false });
     }
 
-    /** Sizes the canvas to the board at `cell` device pixels per cell, drawn in chunky pixels. */
-    resize(state, cell, dpr) {
-        this.cell = cell;
-        const cssW = (state.width * cell) / dpr;
-        const cssH = (state.height * cell) / dpr;
+    /** The 3D board fills the area it is given (main.js asks fitScale which way up is bigger). */
+    fillsArea = true;
+
+    /** CSS pixels per cell if a cols x rows board is fitted into a w x h area, seen through the tilted camera. */
+    fitScale(cols, rows, w, h) {
+        const projW = cols * 1.02;
+        const projH = (rows * Math.sin(TILT) + WALL_H * Math.cos(TILT)) * 1.02;
+        return Math.min(w / projW, h / projH);
+    }
+
+    /** Sizes the canvas to fill the area (CSS pixels), drawn in chunky pixels but never fewer than ~18 per cell. */
+    resize(state, cell, dpr, areaW, areaH) {
+        const cssW = Math.max(2, Math.floor(areaW ?? (state.width * cell) / dpr));
+        const cssH = Math.max(2, Math.floor(areaH ?? (state.height * cell) / dpr));
+        this.canvas.classList.add("board-3d");
         this.canvas.style.width = `${cssW}px`;
         this.canvas.style.height = `${cssH}px`;
-        const scale = Math.max(1, Math.round((dpr * PIXEL) / 2));
+        this.cssCell = this.fitScale(state.width, state.height, cssW, cssH);
+        this.zoom = Math.max(1, MIN_CELL / this.cssCell);
+        this.follow = null;
+        const cellDevice = this.cssCell * this.zoom * dpr;
+        const scale = Math.max(1, Math.min(Math.round((dpr * PIXEL) / 2), Math.floor(cellDevice / 18)));
         this.renderer.setSize(Math.max(2, Math.round((cssW * dpr) / scale)), Math.max(2, Math.round((cssH * dpr) / scale)), false);
         this.boardKey = "";
         this.clearAnimations();
@@ -475,11 +491,55 @@ export class Renderer3D {
         else
             w = h * aspect;
         const mx = (minX + maxX) / 2, my = (minY + maxY) / 2;
-        Object.assign(this.camera, { left: mx - w / 2, right: mx + w / 2, top: my + h / 2, bottom: my - h / 2 });
-        this.camera.updateProjectionMatrix();
-        this.vignette.position.set(mx, my, -1);
-        this.vignette.scale.set(w, h, 1);
-        this.view = { left: this.camera.left, right: this.camera.right, top: this.camera.top, bottom: this.camera.bottom };
+        // The whole board, and (zoomed in on phones) the window onto it that follows the mouse.
+        this.full = { mx, my, w, h, x0: minX - 0.2, x1: maxX + 0.2, y0: minY - 0.2, y1: maxY + 0.2 };
+        const z = this.zoom ?? 1;
+        this.view = { w: w / z, h: h / z };
+        this.follow = null;
+    }
+
+    /** Zoomed in on a phone, a cat out of sight shows as a little cat badge at the edge, pointing to where it is. */
+    edgeMarkers(cx, cy, v) {
+        this.markers ??= [];
+        if (!this.markerTex) {
+            const c = document.createElement("canvas");
+            c.width = c.height = 64;
+            const g = c.getContext("2d");
+            g.fillStyle = "rgba(255,90,110,0.9)";
+            g.beginPath();
+            g.arc(32, 32, 28, 0, Math.PI * 2);
+            g.fill();
+            g.lineWidth = 5;
+            g.strokeStyle = "#fff4e0";
+            g.stroke();
+            g.font = "34px sans-serif";
+            g.textAlign = "center";
+            g.textBaseline = "middle";
+            g.fillText("🐱", 32, 35);
+            this.markerTex = new THREE.CanvasTexture(c);
+        }
+        let i = 0;
+        const zoomed = v.w < this.full.w - 1e-6 || v.h < this.full.h - 1e-6;
+        if (zoomed)
+            for (const m of this.cats.values()) {
+                const p = m.position.clone().applyMatrix4(this.camera.matrixWorldInverse);
+                const hx = v.w / 2, hy = v.h / 2;
+                if (Math.abs(p.x - cx) < hx - 0.3 && Math.abs(p.y - cy) < hy - 0.3)
+                    continue;
+                let mk = this.markers[i];
+                if (!mk) {
+                    mk = this.markers[i] = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.markerTex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+                    mk.renderOrder = 11;
+                    this.camera.add(mk);
+                }
+                const size = Math.min(v.w, v.h) * 0.09;
+                mk.scale.set(size, size, 1);
+                mk.position.set(cx + Math.max(-hx + size * 0.6, Math.min(hx - size * 0.6, p.x - cx)), cy + Math.max(-hy + size * 0.6, Math.min(hy - size * 0.6, p.y - cy)), -0.9);
+                mk.visible = true;
+                i++;
+            }
+        for (; i < this.markers.length; i++)
+            this.markers[i].visible = false;
     }
 
     // ---------------------------------------------------------------- events
@@ -853,9 +913,24 @@ export class Renderer3D {
         });
         this.tickParticles(now, dt);
 
-        // Camera shake.
+        // The camera: the whole board, or on phones a zoomed window that glides after the mouse. Then shake.
         const v = this.view;
-        if (v) {
+        if (v && this.full) {
+            const f = this.full;
+            let cx = f.mx, cy = f.my;
+            if (v.w < f.w - 1e-6 || v.h < f.h - 1e-6) {
+                const mp = this.mouse.position.clone().applyMatrix4(this.camera.matrixWorldInverse);
+                const along = (lo, hi, size, at) => (size >= hi - lo ? (lo + hi) / 2 : Math.min(hi - size / 2, Math.max(lo + size / 2, at)));
+                const tx = along(f.x0, f.x1, v.w, mp.x);
+                const ty = along(f.y0, f.y1, v.h, mp.y);
+                if (!this.follow)
+                    this.follow = { x: tx, y: ty };
+                const k = motion ? 1 - Math.exp(-dt * 6) : 1;
+                this.follow.x += (tx - this.follow.x) * k;
+                this.follow.y += (ty - this.follow.y) * k;
+                cx = this.follow.x;
+                cy = this.follow.y;
+            }
             let ox = 0, oy = 0;
             if (this.shake) {
                 const t = (now - this.shake.start) / 400;
@@ -867,8 +942,11 @@ export class Renderer3D {
                     oy = (Math.random() - 0.5) * a;
                 }
             }
-            Object.assign(this.camera, { left: v.left + ox, right: v.right + ox, top: v.top + oy, bottom: v.bottom + oy });
+            Object.assign(this.camera, { left: cx - v.w / 2 + ox, right: cx + v.w / 2 + ox, top: cy + v.h / 2 + oy, bottom: cy - v.h / 2 + oy });
             this.camera.updateProjectionMatrix();
+            this.vignette.position.set(cx, cy, -1);
+            this.vignette.scale.set(v.w, v.h, 1);
+            this.edgeMarkers(cx, cy, v);
         }
         this.renderer.render(this.scene, this.camera);
     }

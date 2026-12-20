@@ -67,3 +67,8 @@ folder, MIT, `public/whisker/vendor/`). The original floor/furniture pixel art i
 mouse and cats are toy figures; effects for every event (dust, sparkles, glowing rings, floating points, Zzz, camera
 shake), a lantern on the mouse, glowing cheese, drifting motes and a vignette. Same interface as `render.js`; with no
 WebGL, or `?flat=1`, the original 2D board is used.
+
+**Phones (James, 20 Dec 2026: "Unplayable on Mobile"):** the 3D board fills its whole area and turns upright when
+that is bigger; upright phones get a slim HUD row, a smaller d-pad and a round cheese button beside it. When cells
+would be under 27 CSS px the camera zooms in and glides after the mouse, and cats out of sight show as badges at the
+edge. Sideways phones get a d-pad that fits the short screen.
