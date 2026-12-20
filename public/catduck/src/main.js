@@ -178,9 +178,11 @@ function showMenu() {
   $('dots').setAttribute('aria-label', `${lv.cleared} of ${LEVELS()} levels cleared`);
   $('best').textContent = game.best > 0 ? `Best score: ${fmt(game.best)}` : '';
   $('bonus').hidden = !over || bonusDone || !HUB.on || game.score.score <= 0 || game.mode === 'endless' || game.screen === 'cleared';
-  $('bonus').textContent = `${t.bonus[0]}${t.bonus.slice(1).toLowerCase()} bonus: +${BONUS_PERCENT()}% score`;
+  $('bonus').innerHTML = `✨ ${t.bonus[0]}${t.bonus.slice(1).toLowerCase()} bonus: +${BONUS_PERCENT()}% score!<small>Answer a maths question</small>`;
   $('lucky').hidden = !HUB.on || lucky;
   $('luckyOn').hidden = !lucky;
+  // (James 20 Dec 2026: the offer is big and glowing, skipping it is small) Play/Free play shrink while an offer is unclaimed.
+  $('menu').classList.toggle('offer-waiting', !$('bonus').hidden);
   $('play').textContent = done ? '♾️ Endless' : capped ? 'Free play' : over && game.mode === 'level' && game.screen !== 'cleared' ? `Try level ${lv.cleared + 1} again` : `Play level ${lv.cleared + 1}`;
   $('free').hidden = !done;
   renderBalls();

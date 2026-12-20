@@ -243,9 +243,9 @@ function onWin(){ shareText=''; newBest=false; chapterDone=null; const coloursBe
   // the rewards first, then progress notes
   gifts.sort((a,b)=>(b.hot?1:0)-(a.hot?1:0));
   gifts.sort((a,b)=>(a.act?1:0)-(b.act?1:0)); // a nudge goes last (Games Hub: the maths bonus)
-  $('winGifts').innerHTML=gifts.map(g=>g.act?`<button class="gift go" id="${g.act}"><span class="gi" aria-hidden="true">${g.ico}</span><span><b>${g.t}</b><small>${g.sub}</small></span>${UI_ICON.chev||''}</button>`
+  $('winGifts').innerHTML=gifts.map(g=>g.act?`<button class="gift go${g.act==='winBonus'?' bonus-offer':''}" id="${g.act}"><span class="gi" aria-hidden="true">${g.ico}</span><span><b>${g.t}</b><small>${g.sub}</small></span>${UI_ICON.chev||''}</button>`
     :`<div class="gift ${g.hot?'hot':''}"><span class="gi" aria-hidden="true">${g.ico}</span><span><b>${g.t}</b><small>${g.sub}</small></span></div>`).join('');
-  wireBonus(); HUB.flush(true);
+  $('winOv').querySelector('.dialog').classList.toggle('offer-waiting',!!$('winBonus')); wireBonus(); HUB.flush(true);
   if($('winRace')) $('winRace').onclick=()=>{ window.addEventListener('popstate',()=>setTimeout(()=>{ ensureAudio(); raceOpen(); },60),{once:true}); window.history.back(); };
   $('winGifts').scrollTop=0;
   for(let i=0;i<st;i++) setTimeout(()=>buzz(12),200+i*180);

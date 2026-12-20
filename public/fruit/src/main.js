@@ -92,6 +92,7 @@ const topBest = () => Math.max(0, ...Object.values(best).filter(Number.isFinite)
 const bladeOf = (id) => BLADES.find((b) => b.id === id) || BLADES[0];
 
 let boostReady = false;
+let boostTried = false;
 let boostLeft = 0;
 let bombSaveUsed = false;
 let extraUsed = false;
@@ -113,6 +114,9 @@ function toast(text) {
 
 function paintHub() {
   boostButton.classList.toggle("is-ready", boostReady);
+  // (James 20 Dec 2026: the offer is big and glowing, skipping it is small)
+  boostButton.classList.toggle("is-offer", !boostReady && !boostTried);
+  document.documentElement.classList.toggle("boost-offer", !boostReady && !boostTried);
   boostButton.querySelector("small").textContent = boostReady
     ? `Ready: double points for ${BOOST_SECONDS} seconds next round`
     : "Answer a question: double points to start";
@@ -149,7 +153,10 @@ async function moment(what, name) {
 boostButton.addEventListener("click", async () => {
   if (asking || boostReady) return;
   await sound.unlock();
-  if (await moment("boost")) {
+  const won = await moment("boost");
+  boostTried = true;
+  paintHub();
+  if (won) {
     boostReady = true;
     paintHub();
     toast("Juice boost ready! Double points to start your next round.");

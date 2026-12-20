@@ -266,7 +266,7 @@ function land() {
   ui.card.innerHTML = `<div class="cc-stamp">${first ? 'NEW!' : record ? 'RECORD!' : SIZES[size]}</div>
     <div class="cc-icon">${f.icon}</div><div class="cc-name">${f.name}</div>
     <div class="cc-meta"><span class="cc-rarity">${r.label}</span> · <b>${weight} kg</b> · <span class="cc-size">${SIZES[size]}</span></div>
-    <div class="cc-desc">${f.desc}</div><div class="cc-coins">+${coins} 🪙</div>${HUB.on ? '<button type="button" class="cc-double">✖2 Double coins</button>' : ''}`;
+    <div class="cc-desc">${f.desc}</div><div class="cc-coins">+${coins} 🪙</div>${HUB.on ? '<button type="button" class="cc-double">✨ Double my coins!<small>Answer a maths question</small></button>' : ''}`;
   ui.card.classList.remove('hidden');
   clearTimeout(ui.card.hideT); ui.card.hideT = setTimeout(() => ui.card.classList.add('hidden'), HUB.on ? 6500 : 3800);
   // Games Hub maths moment: double the coins for this catch
