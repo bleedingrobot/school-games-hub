@@ -13,13 +13,13 @@ bb4902c69b08aa7f src/audio/engine.js
 f50aed4bd6dc9fc1 src/core/loop.js
 a8316be6a82fb192 src/core/rng.js
 7b2dad16cf65648a src/fonts.css
-4bb779e8b3adccb6 src/game/game.js
+72553ac223ff57dc src/game/game.js
 01ad5f80fd6f1ada src/game/meter.js
 63aa767f7813f8e3 src/game/round.js
 fc6c7d529425e510 src/hub.js
 be38042fca101aff src/input/bindings.js
 c9a91543c6e3b2f7 src/input/input.js
-860d333dfa601d7f src/main.js
+eadd52ee95b73624 src/main.js
 0ab0a82150f389b8 src/modes/modes.js
 de3da3cade241ad8 src/physics/conversion.js
 9b8dabe953422ab5 src/physics/explain.js

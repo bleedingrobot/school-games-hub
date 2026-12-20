@@ -52,10 +52,10 @@ select is(public.rugby_open_visit(pg_temp.id('0b')), null, 'another pupil has no
 select is(public.rugby_open_visit(pg_temp.id('0a')) -> 'questions', '[{"answer": 4}, {"answer": 6}]'::jsonb, 'the questions are kept as the server made them');
 select is(public.rugby_claim(pg_temp.id('0a'), '123456', 0, true, 'tip'), '{"finished": false, "right": 1}'::jsonb, 'an answer is marked');
 select is(public.rugby_claim(pg_temp.id('0a'), '123456', 0, false, 'tip'), null, '... once');
-select throws_ok($$ select public.rugby_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'dive') $$, '22023', null, 'only the four moments count');
+select throws_ok($$ select public.rugby_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'dive') $$, '22023', null, 'only the maths moments count');
 select is(public.rugby_claim(pg_temp.id('0a'), '123456', 1, false, 'ball'), '{"finished": true, "right": 1}'::jsonb, 'the last answer finishes the visit');
 select is(public.rugby_open_visit(pg_temp.id('0a')), null, '... and closes it');
-select is(public.rugby_load(pg_temp.id('0a')) -> 'tallies', '{"tip": 1, "retry": 0, "ball": 0, "visits": 1, "days": 1}'::jsonb, 'right answers and the visit are tallied');
+select is(public.rugby_load(pg_temp.id('0a')) -> 'tallies', '{"tip": 1, "retry": 0, "ball": 0, "bonus": 0, "visits": 1, "days": 1}'::jsonb, 'right answers and the visit are tallied');
 select ok(public.rugby_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), 'the stash saves from its version');
 select ok(not public.rugby_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), '... but not from an old one');
 select ok(public.rugby_save(pg_temp.id('0b'), 0, '{"text": "{}"}'), 'a first stash save lands');

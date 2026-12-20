@@ -23,13 +23,14 @@ Rugby Goal Kick by Neo Malesa, https://github.com/n30dyn4m1c/rugbygoalkick, **MI
 |---|---|---|---|
 | **Coach's tip!** (`tip`) | button while placing the tee or aiming, once a kick, in Match, Daily and Pressure while the aim line is short | the whole aim line this kick | the normal aim line |
 | **Second chance!** (`retry`) | button on a missed kick's card, once a game (the card waits 9 s instead of 2.8) | the miss is forgotten (streak kept) and the same kick is taken again | the game carries on |
+| **Goal bonus!** (`bonus`, added 21 Dec 2026 after James asked for more maths) | after every goal in Match and Daily (`main.js` `goalBonus`) | +1 point on the match score (`game.addBonus`) | the game carries on |
 | **New ball!** (`ball`) | first pick of each of 6 ball designs (Classic is free) | ball unlocked and used | stays locked |
 
 ## Design answers (docs/game-guide/1-design.md)
 
 1. **Big goal:** best scores in each mode, every ball; achievements and the Golden Boot Trophy.
 2. **Season game?** No. 3. **Play a day:** no limit (points stop at 40). 4. **Progress:** the original's bests and summary, and five dots for the maths set.
-5. **Achievements:** First Set (1 set), Coach's Pet (5 tips), Second Chance (1 retry), Ball Bag (3 balls), Coach's Star (25 tips), Park Days (10 days), Full Kit Bag (6 balls), Kicking Captain (25 sets). Trophy: **Golden Boot Trophy**, a set on 20 different days.
+5. **Achievements:** First Set (1 set), Coach's Pet (5 tips), Second Chance (1 retry), Ball Bag (3 balls), Coach's Star (25 tips), Park Days (10 days), Full Kit Bag (6 balls), Kicking Captain (25 sets), Bonus Boot (10 goal bonuses, migration `20261221080643_rugby_goal_bonus.sql`). Trophy: **Golden Boot Trophy**, a set on 20 different days.
 6. **Home card:** a sunny Kiwi park with white posts, a ball flying between them and cabbage trees (docs/rugby-art/config.json).
 7. **Guide:** a 4-card welcome read by Bella (Replay in Goals), plus the original's own interactive first kick.
 8. **Learning design:** maths at stops (before a kick, after a miss, in the ball picker); Help me and Hear it from the shared pop-up; a wrong answer shows the right one; nothing ranks by maths.

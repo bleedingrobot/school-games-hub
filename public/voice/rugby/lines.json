@@ -16,8 +16,8 @@
   "text": "Pull back from the ball like a slingshot, then let go to kick. Watch the wind arrow. It pushes the ball as it flies."
  },
  {
-  "slug": "a-coach-s-tip-a-second-chance-and-a-new-ball-each-need-a-maths-answer-a-wrong-answer-is-fine-you-see-the-right-one-and-carry-on",
-  "text": "A coach’s tip, a second chance and a new ball each need a maths answer. A wrong answer is fine. You see the right one and carry on."
+  "slug": "every-goal-in-a-match-gives-a-bonus-question-a-coach-s-tip-a-second-chance-and-a-new-ball-need-a-maths-answer-too-a-wrong-answer-is-fine-you-see-the-right-one-and-carry-on",
+  "text": "Every goal in a match gives a bonus question. A coach’s tip, a second chance and a new ball need a maths answer too. A wrong answer is fine. You see the right one and carry on."
  },
  {
   "slug": "kick-off",
@@ -50,6 +50,10 @@
  {
   "slug": "coach-s-tip-shows-the-whole-aim-line-for-one-kick-a-right-answer-turns-it-on",
   "text": "Coach’s tip shows the whole aim line for one kick. A right answer turns it on."
+ },
+ {
+  "slug": "kick-a-goal-in-match-or-daily-and-a-bonus-question-pops-up-a-right-answer-adds-1-bonus-point",
+  "text": "Kick a goal in Match or Daily and a bonus question pops up. A right answer adds 1 bonus point."
  },
  {
   "slug": "missed-a-kick-second-chance-comes-up-once-a-game-a-right-answer-lets-you-take-that-kick-again",
@@ -94,6 +98,10 @@
  {
   "slug": "full-kit-bag-unlock-all-6-new-balls",
   "text": "Full Kit Bag. Unlock all 6 new balls."
+ },
+ {
+  "slug": "bonus-boot-win-10-goal-bonuses",
+  "text": "Bonus Boot. Win 10 goal bonuses."
  },
  {
   "slug": "kicking-captain-finish-25-maths-sets",
