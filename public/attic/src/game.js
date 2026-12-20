@@ -1,12 +1,13 @@
 // Rules + state for Magic Attic: Hidden Objects. Emits events, never draws.
-// Games Hub changes (marked HUB): the save key starts attic- (the hub keeps it), a gentler clock (more time, a smaller
-// miss penalty) and a Relaxed mode with no clock at all (tap the clock), for younger pupils.
+// Games Hub changes (marked HUB): the save key starts attic- (the hub keeps it), a clock of 7 seconds a thing to find, a
+// smaller miss penalty and a Relaxed mode with no clock at all (tap the clock), for younger pupils. P.relaxed is the pupil's
+// choice; G.relaxed is this level's, on only after a right maths answer at the level's start (James, 20 Dec 2026).
 import { generateScene } from './data.js';
 
 const KEY = 'attic-save-v1';   // HUB: the hub keeps keys that start attic-
 export const BOOST_COST = 60, TIME_COST = 80, TIME_ADD = 30, FREEZE_TIME = 15, MISS_PENALTY = 2;   // HUB: was 3
-/** HUB: every room's clock is this much longer than the original's. */
-export const TIME_STRETCH = 1.4;
+/** HUB: seconds on the clock for each thing on the list (James, 20 Dec 2026: 7 seconds an object). */
+export const SECONDS_PER_ITEM = 7;
 export let P = null;   // profile (saved)
 let store = typeof localStorage !== 'undefined' ? localStorage : null;
 export const setStore = s => { if (s) store = s; };   // portal.store: CrazyGames Data module or localStorage
@@ -42,10 +43,10 @@ let dims = { w: 700, h: 880 };
 export const setDims = d => { dims = { w: Math.round(d.w), h: Math.round(d.h) }; };
 export function startLevel(L = P.level) {
   const sc = generateScene(L, dims.w, dims.h);
-  sc.time = Math.round(sc.time * TIME_STRETCH / 5) * 5;   // HUB: gentler clock
+  sc.time = sc.targets.length * SECONDS_PER_ITEM;   // HUB: 7 seconds a thing to find
   G = {
     level: L, ...sc, timeLeft: sc.time, started: false, found: new Set(), combo: 0, lastFind: -99,
-    freeze: 0, misses: 0, coinsEarned: 0, mouseFound: false, state: 'play', taps: 0,
+    freeze: 0, misses: 0, coinsEarned: 0, mouseFound: false, state: 'play', taps: 0, relaxed: false,
   };
   G.byId = new Map(sc.items.map(it => [it.id, it]));
   emit('start', { level: L });
@@ -91,7 +92,7 @@ export function tap(x, y, pad = 1, minR = 0) {
   }
   if (!best) {
     G.misses++;
-    const penalty = P.relaxed ? 0 : MISS_PENALTY;   // HUB: no clock in Relaxed mode
+    const penalty = G.relaxed ? 0 : MISS_PENALTY;   // HUB: no clock in Relaxed mode
     G.timeLeft = Math.max(0, G.timeLeft - penalty);
     emit('miss', { x, y, penalty });
     if (G.timeLeft <= 0) { G.state = 'lose'; emit('lose'); }
@@ -112,7 +113,7 @@ function win() {
   G.state = 'win';
   const r = G.timeLeft / G.time;
   // HUB: in Relaxed mode stars come from careful tapping (few misses) instead of time left
-  const stars = P.relaxed ? (G.misses <= 2 ? 3 : G.misses <= 6 ? 2 : 1) : r >= 0.5 ? 3 : r >= 0.25 ? 2 : 1;
+  const stars = G.relaxed ? (G.misses <= 2 ? 3 : G.misses <= 6 ? 2 : 1) : r >= 0.5 ? 3 : r >= 0.25 ? 2 : 1;
   const coins = 10 + stars * 5 + G.coinsEarned;
   P.coins += coins;
   P.stars[G.level] = Math.max(P.stars[G.level] || 0, stars);
@@ -123,7 +124,7 @@ function win() {
 }
 
 export function tick(dt) {
-  if (G.state !== 'play' || !G.started || P.relaxed) return;   // HUB: Relaxed mode has no clock
+  if (G.state !== 'play' || !G.started || G.relaxed) return;   // HUB: Relaxed mode has no clock
   if (G.freeze > 0) { G.freeze = Math.max(0, G.freeze - dt); return; }
   const before = Math.ceil(G.timeLeft);
   G.timeLeft = Math.max(0, G.timeLeft - dt);
@@ -157,7 +158,12 @@ export function buyBoost(kind) {
   P.coins -= cost; grantBoost(kind, 1); return true;
 }
 /** HUB: Relaxed mode on or off (no clock, no miss penalty). */
-export function setRelaxed(on) { P.relaxed = !!on; saveProfile(); emit('relaxed', { on: P.relaxed }); }
+export function setRelaxed(on) { P.relaxed = !!on; saveProfile(); }
+/** HUB: this level's Relaxed mode (after a right maths answer), or the clock back on. */
+export function relaxLevel(on) { G.relaxed = !!on; emit('relaxed', { on: G.relaxed }); }
 /** HUB: the room bonus (a right maths answer on the win card) adds coins. */
 export function addCoins(n) { P.coins += Math.max(0, Math.floor(n)); saveProfile(); }
+/** HUB: the halfway question's reward with the clock on. */
+export const HALF_TIME = 10, HALF_COINS = 10;
+export function addTime(n) { G.timeLeft += n; emit('time', { add: n }); }
 export function reviveTime() { G.timeLeft += TIME_ADD; G.state = 'play'; emit('time', { add: TIME_ADD }); }

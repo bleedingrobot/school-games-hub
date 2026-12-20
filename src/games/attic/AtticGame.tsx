@@ -362,5 +362,7 @@ function rewardLine(activity: Activity): string {
     case 'boost': return `Right! +${BOOST_GIFT} boosters.`;
     case 'rescue': return `Right! +${RESCUE_SECONDS} seconds.`;
     case 'bonus': return 'Right! Double coins for this room.';
+    case 'relax': return 'Right! No clock in this room.';
+    case 'half': return 'Right! Halfway bonus.';
   }
 }

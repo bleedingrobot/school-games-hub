@@ -5,7 +5,7 @@
 import { CATALOG, MOUSE } from './data.js';
 import {
   P, G, on, loadProfile, saveProfile, setStore, setDims, startLevel, tap, tick, remaining, useBoost, grantBoost, buyBoost,
-  reviveTime, BOOST_COST, TIME_COST, TIME_ADD, FREEZE_TIME, setRelaxed, addCoins,
+  reviveTime, BOOST_COST, TIME_COST, TIME_ADD, FREEZE_TIME, setRelaxed, relaxLevel, addCoins, addTime, HALF_TIME, HALF_COINS,
 } from './game.js';
 import { ask } from './hub.js';
 import { itemSprite, coinIcon, starIcon, rrect, sprite, clearArtCache, lg, rg, circle, sparkle, shade, OUT } from './art.js';
@@ -132,6 +132,7 @@ on((type, d) => {
       popup = null; hint = null; marks.length = 0; cardBump.clear(); ptrs.clear(); gesture = null;
       Object.assign(cam, { z: 1, x: 0, y: 0 }); Object.assign(camT, cam);
       fitScene();
+      if (P.relaxed) askRelax();   // HUB: Relaxed mode costs one maths question each level
       banner = { s: G.theme.name, sub: { picture: `Find the ${G.targets.length} items shown on the list`, shadow: `Find the ${G.targets.length} items by their shadows`, words: `Find the ${G.targets.length} items named on the list` }[G.mode], t0: t };
       break;
     case 'find': {
@@ -149,6 +150,8 @@ on((type, d) => {
       }, 0.5, () => { cardBump.set(d.index, nowS()); sfx.coin(); }, 0, -120);
       holdCoins += d.coins; flyCoins(p.x, p.y, d.coins, Math.min(3, d.coins));
       if (d.combo >= 3) addShake(2 + d.combo);
+      // HUB: a maths question when half the list is found (James, 20 Dec 2026)
+      if (!G.halfAsked && G.state === 'play' && G.found.size === Math.ceil(G.targets.length / 2)) { G.halfAsked = true; const room = G; setTimeout(() => askHalf(room), 700); }
       break;
     }
     case 'mouse': {
@@ -311,14 +314,18 @@ function drawHUD(t) {
   rrect(g, -100, -30, 200, 60, 30);
   g.fillStyle = frozen ? '#3a8ac8' : low ? (Math.sin(t * 10) > 0 ? '#c0304a' : '#8a1e34') : 'rgba(43,26,61,0.92)'; g.fill();
   g.lineWidth = 4; g.strokeStyle = '#140a24'; g.stroke();
-  if (P.relaxed) { text(g, 'Relaxed', 0, 2, 30, '#bff6ff'); }   // HUB: Relaxed mode has no clock
+  if (G.relaxed) { text(g, 'Relaxed', 0, 2, 30, '#bff6ff'); }   // HUB: Relaxed mode has no clock
   else {
     if (frozen) iconSnow(-62, 0, 34); else iconClock(-62, 0, 36, low ? '#ffd0d0' : '#bff6ff');
     text(g, `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, 18, 2, 34, '#fff');
   }
   g.restore();
   // HUB: tap the clock to switch Relaxed mode on or off
-  reg('clock', tx - 100, 14, 200, 60, () => { if (G.state === 'play') setRelaxed(!P.relaxed); });
+  reg('clock', tx - 100, 14, 200, 60, () => {
+    if (G.state !== 'play') return;
+    if (G.relaxed) { setRelaxed(false); relaxLevel(false); }
+    else { setRelaxed(true); askRelax(); }
+  });
   pill(cx, 20, 150, 46);
   const cs = 1 + bump.coins * 0.3;
   g.save(); g.translate(cx + 24, 43); g.scale(cs, cs); g.drawImage(coinIcon(px(50)), -25, -25, 50, 50); g.restore();
@@ -614,6 +621,34 @@ function rewardedThen(what, fn) {
   });
 }
 const adLabel = 'Maths';
+// HUB: the halfway question: the clock waits; a right answer adds time (coins in Relaxed mode); a wrong one carries on.
+function askHalf(room) {
+  if (asking || G !== room || G.state !== 'play') return;
+  asking = true;
+  pause();
+  ask('half').then(ok => {
+    asking = false;
+    resume();
+    if (!ok || G !== room || G.state !== 'play') return;
+    if (G.relaxed) { addCoins(HALF_COINS); floatText(StW / 2, LY.box.y + 150, `Halfway! +${HALF_COINS} coins`, '#ffe14a', 36); sfx.coin(); }
+    else addTime(HALF_TIME);
+  });
+}
+// HUB: Relaxed mode for this level: a right answer turns the clock off; a wrong one (or Not now) keeps it on this level.
+// The clock waits while the question is open (paused).
+function askRelax() {
+  if (asking) return;
+  asking = true;
+  const lv = G.level, room = G;
+  pause();
+  ask('relax').then(ok => {
+    asking = false;
+    resume();
+    if (G !== room || G.level !== lv || G.state !== 'play') return;
+    if (ok) relaxLevel(true);
+    else floatText(StW / 2, LY.box.y + 150, 'Clock on this time', '#ffd0d0', 34);
+  });
+}
 function drawPopup(t) {
   if (!popup) return;
   layer = 1;
@@ -646,7 +681,7 @@ function drawPopup(t) {
     g.save(); g.globalAlpha = p.d.mouse ? 1 : 0.4; g.drawImage(typeSprite(MOUSE, 64), 150, y + 330, 64, 64); g.restore();
     text(g, p.d.mouse ? 'Golden mouse found!' : 'The golden mouse escaped…', 228, y + 352, 22, p.d.mouse ? '#c07a00' : '#8a6aa0', { stroke: false, align: 'left' });
     text(g, `Mice collected: ${P.mice.length}`, 228, y + 382, 20, '#8a6aa0', { stroke: false, weight: 700, align: 'left' });
-    if (!P.relaxed) text(g, `Time left: ${Math.ceil(G.timeLeft)}s`, 360, y + 420, 22, '#8a6aa0', { stroke: false, weight: 700 });
+    if (!G.relaxed) text(g, `Time left: ${Math.ceil(G.timeLeft)}s`, 360, y + 420, 22, '#8a6aa0', { stroke: false, weight: 700 });
     // HUB: the room bonus: a right maths answer doubles this room's coins, once
     if (!p.doubled) button('w-bonus', 160, y + 448, 400, 62, `${adLabel}  double coins`, () => rewardedThen('bonus', () => { p.doubled = true; addCoins(p.d.coins); const c = popPt(300, 590); floatText(c.x, c.y - 40, `+${p.d.coins}`, '#ffe14a', 40); sfx.coin(); }), { color: '#3aa8d8', icon: coinIcon(px(50)), size: 26 });
     else text(g, `Room bonus! +${p.d.coins}`, 360, y + 480, 28, '#e69a00', { stroke: false });
