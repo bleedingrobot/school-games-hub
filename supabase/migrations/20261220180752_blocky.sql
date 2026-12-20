@@ -321,8 +321,8 @@ $$;
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('blocky-daily', 'blocky_enabled', 394, 'days', 'blocky_finishes', 1),
-  ('blocky-total', 'blocky_enabled', 395, 'total', 'blocky_finishes', 5);
+  ('blocky-daily', 'blocky_enabled', 398, 'days', 'blocky_finishes', 1),
+  ('blocky-total', 'blocky_enabled', 399, 'total', 'blocky_finishes', 5);
 
 create function public.blocky_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$
