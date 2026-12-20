@@ -60,15 +60,16 @@ button:focus-visible { outline: 3px solid var(--straw); outline-offset: 2px; }
 #best { font-family: var(--font-body); font-weight: 900; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 
 #tip {
-  position: fixed; left: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
-  background: var(--cream); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink);
-  padding: 8px 14px; font-weight: 800; font-size: 14px; max-width: calc(100% - 64px);
-  pointer-events: none;
+  /* Games Hub: at the top, under the buttons, and gone after a few seconds, so it never covers the slingshot (James, 21 Dec 2026). */
+  position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 72px);
+  background: var(--cream); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink);
+  padding: 5px 12px; font-weight: 800; font-size: 13px; max-width: calc(100% - 32px); text-align: center;
+  pointer-events: none; opacity: .95;
 }
 #tip b { font-family: var(--font-display); font-weight: 400; color: var(--barn); margin-right: 6px; }
 
 #hint {
-  position: fixed; left: 50%; top: 22%; transform: translateX(-50%);
+  position: fixed; left: 50%; top: 38%; transform: translateX(-50%);
   font-family: var(--font-display); font-size: clamp(18px, 3vw, 28px); color: var(--cream);
   text-shadow: 0 3px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 0 0 14px var(--shadow);
   text-align: center; pointer-events: none; width: min(90%, 640px);
