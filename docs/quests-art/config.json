@@ -1012,7 +1012,7 @@
     },
     {
       "name": "quest-merry-daily",
-      "prompt": "A wide watercolour cartoon picture of a happy brown and white whippet dog trotting out of an open garden gate onto a sunny English-style village street, wagging its tail, a picket fence, flowers and a little lost-and-found board, gentle and cheerful, no words.",
+      "prompt": "A wide watercolour cartoon picture of a happy brown and white whippet dog trotting out of an open garden gate onto a sunny English-style village street, wagging its tail, a picket fence and flowers, gentle and cheerful, no signs, no boards, no words.",
       "size": [
         1536,
         640
@@ -1023,7 +1023,7 @@
     },
     {
       "name": "quest-merry-total",
-      "prompt": "A wide watercolour cartoon picture of a pack of four happy cartoon dogs of different breeds running together through a sunny park towards a seaside town with a red bus, a farm and a beach in the distance, golden stars sparkling around them, joyful and adventurous, no words.",
+      "prompt": "A wide watercolour storybook picture of exactly four happy dogs running on all four legs side by side, a slim brown and white whippet in front, a black and white border collie, a golden retriever and a small grey terrier, natural dog bodies with soft painted fur and no thick outlines, through a sunny park towards a seaside town with a red bus, a farm and a beach in the distance, golden stars sparkling around them, joyful and adventurous, no words.",
       "size": [
         1536,
         640
@@ -1207,6 +1207,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-whisker-total"
+    },
+    {
+      "name": "quest-attic-daily",
+      "prompt": "A wide cartoon picture of a cosy witch's attic in warm candlelight, shelves of potions, teacups, books and keys, a little golden mouse peeking out from behind a jar, a magnifying glass on the floorboards, round window with moonlight, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-attic-daily"
+    },
+    {
+      "name": "quest-attic-total",
+      "prompt": "A wide cartoon picture of a row of magical cosy rooms in a witch's house seen in cross-section: an attic, a kitchen, a library and a potion lab, sparkles over hidden treasures, golden mice in each room, warm glowing lights, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-attic-total"
     },
     {
       "name": "quest-lines-daily",

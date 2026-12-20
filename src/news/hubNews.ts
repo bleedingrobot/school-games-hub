@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'lines',
   },
   {
+    id: 'attic-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🔍',
+    title: 'New game: Magic Attic',
+    text: 'Find the hidden things in a witch’s cosy house. Maths wins boosters and extra time!',
+    game: 'attic',
+  },
+  {
     id: 'whisker-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🐭',

@@ -63,6 +63,7 @@ const UNITS: Record<string, string> = {
   whisker: 'maths sets',
   hockey: 'maths sets',
   golf: 'rounds',
+  attic: 'maths sets',
   lines: 'maths sets',
   merry: 'walks',
   hearthlight: 'lanterns',
