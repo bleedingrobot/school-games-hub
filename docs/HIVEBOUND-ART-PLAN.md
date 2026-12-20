@@ -12,4 +12,4 @@ what the hub needs around it.
 No music file: the original synthesises its own music. Painting: JamesGaming, `python3 scripts/game_art.py <config> paint
 <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026).
 
-**Status (21 Dec 2026 NZ):** painting on JamesGaming.
+**Status (21 Dec 2026 NZ):** all painted on JamesGaming, first tries: the home card, the Golden Honeycomb Trophy in bronze, silver and gold, and the two quest pictures. Small oddities kept: the trophy bees keep their stripes, Hive Day shows two hives, Hive Week has two crowned bees, the home card's small bees are all yellow.
