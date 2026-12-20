@@ -44,3 +44,14 @@ Moonstones = cube root of all-time coins, so doubling them needs 8 times the coi
 shop took about 4 times as long as the one before. From Shop 15 (`NEW_SHOP_EASY_FROM`) a new shop needs only half as
 many moonstones as you have (`NEW_SHOP_EASY_SHARE`, `newShopNeed`): about 2.25 times as long each. Moonstones still come
 from all-time coins, so nothing is given away; you just reach the next shop (and sunstones from Shop 20) sooner.
+
+## Spell ranks, tabs, net fix (James, 20 Dec 2026 NZ)
+- Shop fronts and Spells are Workshop tabs of their own (DecoratePanel `only`); the gold dot is per tab (newToBuy).
+- More ranks of every spell (SHOP_SPELLS `open` = levels open from the start; the rest from Shop `SPELL_LATE_SHOP` 20,
+  `nextSpell().locked`). Streak shield's 2 new ranks (keeps 3/4, 9/10 of the streak: SHIELD_KEEP) are open from Shop 1.
+  Wizard's call 2 = twice a day (`callDay` "day#2"). Frost/net/sense/burst/crazy/clover/shine tables grew; LONGEST_STAY
+  follows the longest frost.
+- Bubble net (and frost) bubbles were invisible while waiting: RareBubbleButton paused an animation whose delay moved
+  each render, past its fade-out. Now a waiting bubble stands still at 85% of its rise (HELD_AT); `hold` = net ready.
+- Crazy time ranks also raise the start: x2, x2, x4, x4, x8 (CRAZY_START), still doubling per pop up to x16.
+- Fast fingers: no 120 cap; only an anti-cheat 15 taps a second over its time (FAST_PER_SECOND), FAST_MAX 1200.

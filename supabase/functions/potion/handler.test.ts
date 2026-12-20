@@ -140,7 +140,8 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   // Rare bubbles (docs/plans/potion-bubbles/PLAN.md): the server's list of what floats up when; only a real one, still
   // there, popped once, goes in the book; a right answer to its question pays its prize; a made-up one counts for nothing.
   let w = (await send('pupil-a', { type: 'load' })).body;
-  const rare = w.rares[0] as { at: number; tier: number };
+  // One still to come, from the Bubble Book's year-round list (seasonal ones are counted in seasonFound instead).
+  const rare = (w.rares as { at: number; tier: number }[]).find((x) => x.at > w.serverNow && x.tier < RARE_BUBBLES.length)!;
   expect(rare).toBeDefined();
   expect(w.rares.every((x: { at: number }) => x.at % 10_000 === 0)).toBe(true);
   w = (await send('pupil-a', { type: 'act', version: w.version, open: true, rareAt: rare.at })).body; // not floated up yet
@@ -252,7 +253,7 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   expect(s.fast.asked).toBe(true);
   wait(3);
   s = (await send('pupil-s', { type: 'act', version: s.version, answer: { slot: s.question.slot, value: rightAnswer('pupil-s') } })).body;
-  expect([s.marked.fastBubbles, s.marked.fast > 0, s.fast]).toEqual([120, true, null]);
+  expect([s.marked.fastBubbles, s.marked.fast > 0, s.fast]).toEqual([450, true, null]) // 15 a second over the 30 s, no lower cap (was 120);
   // Game bubbles (docs/plans/potion-games/PLAN.md): popped once, one game at a time, the score pays once; the egg hatches.
   const bubbleNext = (kind: Special) => {
     const row = data.players['pupil-s'].row;

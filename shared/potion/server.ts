@@ -7,8 +7,8 @@
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
-import { ALL_BUBBLES, CAULDRON_SECONDS, DAWN_FROM_ODDS, GOLDEN_SECONDS, RARE_BUBBLES, SHOWER_BURSTS, SHOWER_EVERY, TWIN_ODDS, GAME_BUBBLES, PET_LEVELS, GAME_LIMIT_SECONDS, PETS, type GameBubble, FAST_MAX, LUCKY_MAX, PAUSE_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_STAY, TOO_QUICK_MS } from './config';
-import { drawFrom, sunHas, dayOrders, giftPrize, petLevel, schoolDayBefore, secondsPrize, weekId, addCoins, advance, eggWarmth, fastSeconds, specialBoost, starBoost, streakEvery, bubbleStay, burstWait, callReady, callWizard, crazySeconds, luckyAnswers, netReady, rareStay, shinyOdds, spellLevel, NET_SECONDS, LONGEST_STAY, chanceCharm, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, fastPrize, findBubble, gamePrize, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
+import { ALL_BUBBLES, CAULDRON_SECONDS, DAWN_FROM_ODDS, GOLDEN_SECONDS, RARE_BUBBLES, SHOWER_BURSTS, SHOWER_EVERY, TWIN_ODDS, GAME_BUBBLES, PET_LEVELS, GAME_LIMIT_SECONDS, PETS, type GameBubble, FAST_MAX, FAST_PER_SECOND, LUCKY_MAX, PAUSE_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_STAY, TOO_QUICK_MS } from './config';
+import { drawFrom, sunHas, dayOrders, giftPrize, petLevel, schoolDayBefore, secondsPrize, weekId, addCoins, advance, eggWarmth, fastSeconds, specialBoost, starBoost, streakEvery, bubbleStay, burstWait, callReady, callWizard, shieldKeeps, crazySeconds, crazyStart, luckyAnswers, netReady, rareStay, shinyOdds, NET_SECONDS, LONGEST_STAY, chanceCharm, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, fastPrize, findBubble, gamePrize, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
 /** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
 export interface Batch {
@@ -50,7 +50,7 @@ export interface Kept {
   fastTaken: number;
   /**
    * Fast fingers running or just ended: when it ends (game time), and once time is up the question that pays for it
-   * (`slot`) and the ordinary bubbles popped (at most FAST_MAX).
+   * (`slot`) and the ordinary bubbles popped (at most FAST_PER_SECOND a second).
    */
   fast: { until: number; slot?: number; bubbles?: number } | null;
   /** Game bubbles: the last chance popped of each kind (crazyChance), so each can be popped once only. */
@@ -267,7 +267,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
   };
   const crazyK = realSpecial('crazy', input.crazyAt, crazyTaken);
   if (crazyK !== null) {
-    crazy = popCrazy(crazy, gnow, crazySeconds(shop));
+    crazy = popCrazy(crazy, gnow, crazySeconds(shop), crazyStart(shop));
     crazyTaken = crazyK;
     crazyNow = crazyLevelAt(crazy, gnow);
   }
@@ -369,7 +369,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     const from = crazyChance(gnow - stay * 1000);
     for (let k = Math.max(from, crazyTaken + 1); k <= crazyChance(gnow); k++) {
       if (specialAt(kept.rareSeed, 'crazy', k, chanceCharm(kept.shop, 'crazy')) && rareHere(k * RARE_EVERY * 1000, gnow, stay)) {
-        crazy = popCrazy(crazy, gnow, crazySeconds(shop));
+        crazy = popCrazy(crazy, gnow, crazySeconds(shop), crazyStart(shop));
         crazyTaken = k;
         crazyNow = crazyLevelAt(crazy, gnow);
         popped++;
@@ -526,7 +526,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
           awards.push({ points: 1, once: `potion-right:${day}:${earnedPoints}` });
         }
       }
-    } else streak = spellLevel(shop, 'shield') > 0 ? Math.floor(streak / 2) : 0;
+    } else streak = shieldKeeps(shop, streak);
     slot = kept.slot + 1;
     askedAt = now;
     // A rare bubble caught by a burst: the next question is its question.
@@ -556,7 +556,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     }
     // Fast fingers time is up: this question pays for every bubble popped, and collects every rare one caught.
     if (fast && fast.slot === undefined && gnow >= fast.until - 3000) {
-      fast = { until: fast.until, slot: kept.slot, bubbles: Math.min(FAST_MAX, Math.max(0, Math.floor(input.fastBubbles ?? 0))) };
+      fast = { until: fast.until, slot: kept.slot, bubbles: Math.min(FAST_MAX, Math.ceil(fastSeconds(shop) * FAST_PER_SECOND), Math.max(0, Math.floor(input.fastBubbles ?? 0))) };
       if (!rare && rareQueue.length) {
         const [next, ...rest] = rareQueue;
         rare = { tier: next.tier, slot: kept.slot, ...(next.shiny ? { shiny: true } : {}), ...(next.twin ? { twin: true } : {}) };

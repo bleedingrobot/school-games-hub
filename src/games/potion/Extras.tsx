@@ -10,7 +10,7 @@ import { nzDate } from '../../../shared/kit/dayArc';
 import type { CauldronView } from '../../../shared/potion/handle';
 import { customerArt, grownPetArt, petArt, potionArt, sunArt, uiArt } from './art';
 
-export type WorkshopTab = 'orders' | 'decorate' | 'pets' | 'lab' | 'cauldron' | 'sun';
+export type WorkshopTab = 'orders' | 'decorate' | 'fronts' | 'spells' | 'pets' | 'lab' | 'cauldron' | 'sun';
 type Tab = WorkshopTab;
 
 export interface ExtrasProps {
@@ -22,10 +22,12 @@ export interface ExtrasProps {
   /** A finished order's tip collected (its index in today's list). */
   onCollect: (i: number) => void;
   onClose: () => void;
-  /** The Decorate panel (decorations, shop fronts, spells), shown as the Decorate tab. */
-  decorate: ReactNode;
-  /** A dot on the Decorate tab: something can be bought. */
+  /** The Decorate panel showing just decorations, shop fronts or spells, for those three tabs. */
+  decorate: (only: 'decor' | 'fronts' | 'spells') => ReactNode;
+  /** A dot on the Decorate tab: a decoration newly affordable ... */
   decorateDot: boolean;
+  /** ... and on the Shop fronts tab, a shop front. */
+  frontsDot?: boolean;
   /** Told each tab the pupil opens (so Decorate's dot can stop once it's been looked at). */
   onTab?: (tab: WorkshopTab) => void;
   initialTab?: WorkshopTab;
@@ -41,7 +43,7 @@ function Pic({ src, emoji, size, alt = '' }: { src?: string; emoji: string; size
 export const ordersLeft = (shop: Shop): number => (shop.orders?.list ?? []).filter((o) => o.done < o.need).length;
 export { ordersReady };
 
-export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onCollect, onClose, decorate, decorateDot, onTab, initialTab = 'orders' }: ExtrasProps) {
+export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onCollect, onClose, decorate, decorateDot, frontsDot, onTab, initialTab = 'orders' }: ExtrasProps) {
   const [tab, setTab] = useState<Tab>(initialTab);
   useEffect(() => onTab?.(tab), [tab]); // eslint-disable-line react-hooks/exhaustive-deps
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -51,7 +53,7 @@ export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onCollect, 
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [onClose]);
-  const tabs: [Tab, string][] = [['orders', '🧾 Orders'], ['decorate', '🌙 Decorate'], ['pets', '🐾 Pets'], ['lab', '⚗️ Lab'], ['cauldron', '🫕 Class cauldron'], ['sun', '☀️ Sunstones']];
+  const tabs: [Tab, string][] = [['orders', '🧾 Orders'], ['decorate', '🌙 Decorate'], ['fronts', '🏰 Shop fronts'], ['spells', '🪄 Spells'], ['pets', '🐾 Pets'], ['lab', '⚗️ Lab'], ['cauldron', '🫕 Class cauldron'], ['sun', '☀️ Sunstones']];
   return (
     <div className="ps-confirmbox" role="dialog" aria-modal="true" aria-labelledby="ps-extras-h" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <section className="ps-decorate ps-extras">
@@ -64,12 +66,15 @@ export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onCollect, 
             <button key={id} type="button" role="tab" aria-selected={tab === id} className="ps-tab" onClick={() => setTab(id)}>
               {words}{id === 'orders' && ordersReady(shop) > 0 && <span className="ps-dot" aria-hidden="true" />}
               {id === 'decorate' && decorateDot && <span className="ps-dot" aria-hidden="true" />}
+              {id === 'fronts' && frontsDot && <span className="ps-dot" aria-hidden="true" />}
               {id === 'cauldron' && cauldron && !cauldron.claimed && cauldron.filled >= cauldron.goal && <span className="ps-dot" aria-hidden="true" />}
             </button>
           ))}
         </div>
         {tab === 'orders' && <Orders shop={shop} onCollect={onCollect} />}
-        {tab === 'decorate' && decorate}
+        {tab === 'decorate' && decorate('decor')}
+        {tab === 'fronts' && decorate('fronts')}
+        {tab === 'spells' && decorate('spells')}
         {tab === 'pets' && <Pets shop={shop} />}
         {tab === 'lab' && <Lab shop={shop} onMix={onMix} />}
         {tab === 'cauldron' && <Cauldron shop={shop} cauldron={cauldron} onClaim={onClaim} />}
