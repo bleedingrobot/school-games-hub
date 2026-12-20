@@ -10,4 +10,6 @@ Merging to main (many threads merge at once, and every red "Test and publish" em
 
 Moved from another Claude account (20 Dec 2026)? Standing rules, open work, all old project memory notes and the open source games research are in [docs/handover/README.md](docs/handover/README.md).
 
+The live site is **https://gameshub.nz**, served from Cloudflare (Workers static assets) since 20 Dec 2026; the old `bleedingrobot.github.io/school-games-hub/` address only redirects there and must keep doing so (printed QR badges carry it). Check live work on gameshub.nz. Plan and limits: [docs/plans/site-to-cloudflare/PLAN.md](docs/plans/site-to-cloudflare/PLAN.md).
+
 Maths MMO (Number Valley, RPG-JS v5 on Cloudflare): plan in [docs/plans/mmo/PLAN.md](docs/plans/mmo/PLAN.md); the prototype in `mmo/` has its own package.json and is outside the site build, typecheck and tests.
