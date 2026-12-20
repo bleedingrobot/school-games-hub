@@ -36,7 +36,7 @@ function CrankyIcon({ size = 64 }: { size?: number }) {
  * class.
  */
 export const cranky: GameDefinition = {
-  order: 560,
+  order: 565,
   on: crankyOn,
   id: 'cranky',
   name: 'Cranky Coop',
