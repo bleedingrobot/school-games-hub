@@ -715,6 +715,13 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     // Closed without an answer: tell the server, so the pause ends now (an answer ends it by itself).
     if (!nextQuestion.current) send(undefined, false, { close: true }).catch(() => undefined);
   };
+  /** A ladder question answered inside a game bubble's game: the coins burst out and the next question comes. */
+  const gameQuestionDone = () => {
+    showBurst();
+    const q = nextQuestion.current;
+    nextQuestion.current = null;
+    if (q) setView((v) => (v ? { ...v, question: q } : v));
+  };
   const onDone = () => {
     showBurst();
     setAsking(false);
@@ -1083,7 +1090,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       {bookOpen && <BubbleBook shop={shop} onClose={() => setBookOpen(false)} />}
       {extrasOpen && <ExtrasPanel shop={shop} cauldron={cauldron} onMix={mixLab} onSun={buySunUp} onClaim={claimCauldron} onCollect={collectTip} onClose={closeWorkshop} initialTab={extrasTab} decorateDot={newToBuy(shop, decorSeen).some((id) => !id.startsWith('front:'))} frontsDot={newToBuy(shop, decorSeen).some((id) => id.startsWith('front:'))} onTab={(t) => { setExtrasTab(t); if (t === 'decorate' || t === 'fronts') setDecorLooked((was) => [...new Set([...was, t])]); }}
         decorate={(only) => <DecoratePanel embedded only={only} shop={shop} onBuy={buyDecor} onHide={(id, on) => buy({ hide: id, on })} onBuyFront={(id) => moveIn({ front: id }, id)} onShowFront={(id) => moveIn({ show: id }, id)} onSpell={buySpell} onClose={closeWorkshop} days={days} worn={looks.worn} onLook={looks.toggle} seen={decorSeen} />} />}
-      {gameKind && <GameBox kind={gameKind} shop={shop} onDone={(score) => endGame(gameKind, score)} />}
+      {gameKind && <GameBox kind={gameKind} shop={shop} onDone={(score) => endGame(gameKind, score)} ladder={{ question: { ...view.question, id: view.question.slot }, open: () => void send(undefined, true).catch(() => undefined), submit: onSubmit, done: gameQuestionDone }} />}
 
 
       {decorTip && !guideStep && (

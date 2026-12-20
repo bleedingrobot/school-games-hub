@@ -55,3 +55,6 @@ from all-time coins, so nothing is given away; you just reach the next shop (and
   each render, past its fade-out. Now a waiting bubble stands still at 85% of its rise (HELD_AT); `hold` = net ready.
 - Crazy time ranks also raise the start: x2, x2, x4, x4, x8 (CRAZY_START), still doubling per pop up to x16.
 - Fast fingers: no 120 cap; only an anti-cheat 15 taps a second over its time (FAST_PER_SECOND), FAST_MAX 1200.
+- Game bubbles use the ladder (James, 20 Dec 2026 NZ): Swelling bubble, Double or nothing and Rival witch ask the
+  pupil's own ladder question (GameLadder in Games.tsx: the shop's current question, marked by the server, counts on the
+  ladder and pays its usual coins). Rival witch: 5 right in 90 s (was 45 s of quick sums). gameSum is gone.
