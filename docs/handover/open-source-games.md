@@ -112,9 +112,27 @@ Search 20 Dec 2026 NZ (thread "Find five more games for Games Hub"): ~250 repos 
 | 4 | PULSEGRID | ctbot000/rhythm-game | 14.5 | 4-lane rhythm game, tap lanes | ~0.2 MB | No audio files at all (music synthesised, charts from the music); neon look: reskin brighter, add Easy for Y1-3 |
 | 5 | CatDuck Pinball | bindy/makefun-pinball-20261209 | 14 | Pond pinball (lily-pad bumpers, C-A-T and D-U-C-K lights) | ~0.1 MB | Mouse-only flippers: switch to pointer events for iPads; drop out/ make.fun files |
 
+All five being built (James 20 Dec 2026: "build them all, pocket links can just be called mini golf").
+
 Runners-up: Quimbleshaw (marcusquinn/quimbleshaw, 14.5, hat-stacking party platformer vs 3 labelled bots, MIT code and art, OFL font; swap the lit keg for something not a bomb, drop the SEO site pages), Lantern Night Pinball (cookie1122357/makefun-pinball-lantern-night, 13.5, already pointer/touch), Crane Tower Builder (Bot-Dot-Net/crane-tower-builder, 13, swinging-crane stacking, three.js), Hollowlight (vishnu2007dev/hollowlight, 13, survivors, all art in code; strip Cloudflare Insights + share links), Sweet Stack (cvkissing-tech/Cake-Stack--Sweet-Rush, 12.5, cake stacking, check its assets).
 
 Ruled out (list 4): Rhythmism (music by emex, licence not stated), Krepagotchi (PHP server), DigiCritter and FreeGameStore minigolf (store SDK + platform analytics + Google Fonts), Mini Golf Mania (Firebase saves, 74 MB), SokoBun (Pokémon-based sprites), SHIP IT Pinball (adult vibe-coding theme), Finger Dancer (song charts, Chinese only), most make.fun flight entries (no licence file, overlap Falcon Flight).
+
+## List 5 (20 Dec 2026), more missing genres
+
+Second search the same day (James: "find another 5 games, use that same prompt"): ~350 more repos screened (air hockey, bowling, basketball, push puzzles, hidden object, spot the difference, mazes, party games, cozy builders), 14 cloned. All MIT, no file over 25 MB. Skips everything built or in progress, including the five List 4 games.
+
+| # | Game | Repo | Score | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Whisker Trap | jcackowski/whisker-trap | 16 | iPad-first pixel puzzle-chase: a mouse pushes crates to trap cats, cats turn to cheese | ~0.5 MB | Strip Google Tag Manager/Analytics (`public/gtm-init.js`, `src/analytics.ts`; only fires on its own domain but remove it); inspired by Rodent's Revenge with its own name, art, levels and sounds |
+| 2 | Magic Attic | BeastX889/magic-attic | 15.5 | Hidden objects in 6 cosy rooms, pinch to zoom, picture/shadow/word lists | ~0.3 MB | Everything drawn in code, sound and music synthesised; no build; make the timer gentle for Y1-3 |
+| 3 | Little Lines | draphael123/little-lines | 15 | Cosy 3D railway builder: lay track and stations and hamlets grow around them | ~1 MB | React Three Fiber; all sound made in code (AUDIO_CREDITS.md); some overlap with Tiny Town (building), check iPad speed |
+| 4 | Atelier Air Hockey | builtbysai/atelier-air-hockey | 14.5 | Air hockey vs 3 computer rivals or 2 players on one screen, 10 themed tables | ~4.5 MB | Remove online play (Trystero over Nostr relays: `src/net.js`, `src/net-server.js`, vendor) and its service worker; brighten the "after dark" tables |
+| 5 | Quimbleshaw | marcusquinn/quimbleshaw | 14.5 | Hat-stacking party platformer vs 3 labelled bots, 3-minute rounds | ~5 MB | MIT code and art, OFL font; swap the lit keg for something that isn't a bomb; drop the SEO site pages |
+
+Runners-up: Little Loop (mattias800/little-loop, 15, nine-tile 3D push-stone puzzles, no services, very tidy; same push-puzzle genre as Whisker Trap), Twin Atlas (wsaddede/twin-atlas-spot-the-difference, 13.5, 14 canvas scenes; Lantern Lane on List 2 is similar), Whimsy Hollow (sonnymay/whimsy-hollow, 13.5, gorgeous painted hidden-object scenes but ~135 MB of art with no credits file; Magic Attic is leaner), Hoops '88 (CarlosSardo/hoops88, 12, tiny retro basketball shots), Rainbow Strike Bowling (laurenarandall/rainbow-strike-bowling, 12, kid bowling; FreeGameStore base, Google Fonts).
+
+Ruled out (list 5): Puck Around (Swift iOS app), Gem Hunters (Godot desktop, gamepads), Clovercroft (analytics + save server), Fetch Maze (thin, Google Fonts), the many make.fun spot-the-difference look-alikes, Pixelquarium (already ruled out).
 
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
