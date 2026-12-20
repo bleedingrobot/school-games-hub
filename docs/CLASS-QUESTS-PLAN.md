@@ -378,7 +378,7 @@ In the game's own migration, 20261220190653_whisker.sql (tested in supabase/test
 
 ## Little Lines (20 Dec 2026 NZ)
 
-In the game's own migration, 20261220184233_lines.sql (tested in supabase/tests/database/lines.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+In the game's own migration, 20261220192117_lines.sql (tested in supabase/tests/database/lines.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|
