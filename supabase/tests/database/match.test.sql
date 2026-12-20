@@ -52,10 +52,10 @@ select is(public.match_open_visit(pg_temp.id('0b')), null, 'another pupil has no
 select is(public.match_open_visit(pg_temp.id('0a')) -> 'questions', '[{"answer": 4}, {"answer": 6}]'::jsonb, 'the questions are kept as the server made them');
 select is(public.match_claim(pg_temp.id('0a'), '123456', 0, true, 'rescue'), '{"finished": false, "right": 1}'::jsonb, 'an answer is marked');
 select is(public.match_claim(pg_temp.id('0a'), '123456', 0, false, 'rescue'), null, '... once');
-select throws_ok($$ select public.match_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'sprint') $$, '22023', null, 'only the four moments count');
+select throws_ok($$ select public.match_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'sprint') $$, '22023', null, 'only the five moments count');
 select is(public.match_claim(pg_temp.id('0a'), '123456', 1, false, 'clock'), '{"finished": true, "right": 1}'::jsonb, 'the last answer finishes the visit');
 select is(public.match_open_visit(pg_temp.id('0a')), null, '... and closes it');
-select is(public.match_load(pg_temp.id('0a')) -> 'tallies', '{"rescue": 1, "bonus": 0, "lucky": 0, "clock": 0, "visits": 1, "days": 1}'::jsonb, 'right answers and the visit are tallied');
+select is(public.match_load(pg_temp.id('0a')) -> 'tallies', '{"rescue": 1, "bonus": 0, "lucky": 0, "clock": 0, "combo": 0, "visits": 1, "days": 1}'::jsonb, 'right answers and the visit are tallied');
 select ok(public.match_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), 'the stash saves from its version');
 select ok(not public.match_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), '... but not from an old one');
 select ok(public.match_save(pg_temp.id('0b'), 0, '{"text": "{}"}'), 'a first stash save lands');

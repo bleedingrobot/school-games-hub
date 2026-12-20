@@ -72,6 +72,7 @@
             <div class="score-group">
                 <div id="highScoreDisplay" class="high-score" aria-live="polite">Best Score: 0</div>
                 <div id="highestLevelDisplay" class="highest-level" aria-live="polite">Highest Level: 0</div>
+                <p id="dayLine" class="hub-day-line hidden" role="status"></p>
             </div>
             <div class="menu">
                 <button id="playBtn"><span class="menu-icon" aria-hidden="true">🎮</span>Play Game</button>
@@ -160,6 +161,7 @@
                 <h2 id="nextLevelTitle">Level Complete!</h2>
                 <p>Congratulations! Ready for the next challenge?</p>
                 <p id="levelScore" class="level-score hidden result-score">Score: </p>
+                <p id="dayNotice" class="hub-day-line is-done hidden" role="status"></p>
                 <div class="modal-actions">
                     <button id="encoreNextBtn" type="button" class="hub-encore-btn"><span aria-hidden="true">✨</span> Encore bonus: +20% score!<small>Answer a maths question</small></button>
                     <button id="confirmNextLevelBtn">Next Level</button>

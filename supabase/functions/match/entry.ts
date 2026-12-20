@@ -3,6 +3,7 @@
 import { parseFocus } from '../../../shared/maths/focus';
 import type { FactStats } from '../../../shared/maths/leitner';
 import type { Claimed, KeptVisit, Saved } from '../../../shared/match/server';
+import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
 import { userIdFromToken } from '../_shared/signIn';
@@ -25,7 +26,7 @@ Deno.serve(
     async settings(player) {
       // The switches of this pupil's class (or their school's default if they have no class), read once a request.
       const row = await settingsRow(player);
-      return row ? { enabled: row.match_enabled === true } : null;
+      return row ? { enabled: row.match_enabled === true, ...turnDay(row, 'match') } : null;
     },
     load: (player) => call<Saved | null>('match_load', { player }),
     async maths(player) {

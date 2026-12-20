@@ -11,7 +11,7 @@
  *                            pupil's own focus, kept on the server (the browser gets only what to show)
  *   answer  {seed, slot, value, ms, activity} -> AnswerReply   marks the next unanswered question of the open visit, once,
  *                            and records it. A right answer adds one to the tally for that moment (rescue, bonus, lucky,
- *                            clock). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
+ *                            clock, combo). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
  *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: stars, wardrobe, rescue seeds). It decides nothing
  *                            that counts: points, achievements and quests come only from the marked answers above.
  *
@@ -24,10 +24,14 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { MAX_ANSWER_MS, MAX_STASH_BYTES, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
+import { nzToday, turnsToday } from '../unlimited';
+import { MAX_ANSWER_MS, MAX_STASH_BYTES, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
+  /** Today's turn switches (settings_of via turnDay): Unlimited today, a Double Turns Day. */
+  unlimited?: boolean;
+  double?: boolean;
 }
 
 export interface MathsContext {
@@ -42,11 +46,12 @@ export interface Tallies {
   bonus: number;
   lucky: number;
   clock: number;
+  combo: number;
   /** Visits (maths sets) finished, and the NZ days with one. */
   visits: number;
   days: number;
 }
-export const emptyTallies = (): Tallies => ({ rescue: 0, bonus: 0, lucky: 0, clock: 0, visits: 0, days: 0 });
+export const emptyTallies = (): Tallies => ({ rescue: 0, bonus: 0, lucky: 0, clock: 0, combo: 0, visits: 0, days: 0 });
 
 export interface Saved {
   stash: Record<string, unknown>;
@@ -115,6 +120,10 @@ export interface LoadReply {
   version: number;
   tallies: Tallies;
   visit: VisitReply | null;
+  /** New levels the pupil may win today (NEW_LEVELS_A_DAY, doubled on a Double Turns Day), null when unlimited. */
+  newLevels?: number | null;
+  /** Today's NZ date, which the game's own count of new levels is kept against. */
+  today?: string;
 }
 
 export interface AnswerReply {
@@ -188,6 +197,8 @@ export async function handleMatch(services: MatchServices, player: string, body:
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
       visit: hasRoom(visit) ? visitReply(visit) : null,
+      newLevels: settings.unlimited ? null : turnsToday(NEW_LEVELS_A_DAY, settings.double === true),
+      today: nzToday(new Date(services.now())),
     };
     return ok(reply);
   }
