@@ -1,6 +1,6 @@
 # Blocky Survivors (id `blocky`)
 
-**Status (20 Dec 2026 NZ):** built (game, server, migration `20261220201442_blocky.sql`, tests); code switch off until checked live, then switched on. Paintings wait for James's go (stand-ins until then).
+**Status (20 Dec 2026 NZ):** built (game, server, migration `20261220202447_blocky.sql`, tests); code switch off until checked live, then switched on. Paintings wait for James's go (stand-ins until then).
 
 James, 20 Dec 2026 NZ: "build them all" (list 4 in docs/handover/open-source-games.md, genres the hub is missing). Picked for fun; maths only from the pupil's ladder, added on top.
 

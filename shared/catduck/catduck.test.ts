@@ -87,4 +87,37 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
     for (let i = 0; i < MAX_REQUESTS_PER_MINUTE; i++) await post('pupil-b', '{"type":"load"}');
     expect((await post('pupil-b', '{"type":"load"}')).status).toBe(429);
   }
+  {
+    // A fair table: every ball lost went between the flippers (never down a side), none is trapped, and steady tapping beats not flipping.
+    const path = '../../public/catduck/src/simulate.js';
+    const { createGame, startGame, stepGame, STEP } = await import(/* @vite-ignore */ path);
+    const real = Math.random;
+    Math.random = seededRandom('catduck-table');
+    try {
+      const average = (flip: boolean) => {
+        let total = 0;
+        for (let n = 0; n < 25; n++) {
+          const game = createGame();
+          startGame(game);
+          let waited = 0;
+          let t = 0;
+          for (; game.screen === 'playing' && t < 600; t += STEP) {
+            const { ball } = game;
+            waited = ball.state === 'plunger' ? waited + STEP : 0;
+            game.input.space = waited > 0.1 && waited < 1.3;
+            game.input.left = flip && t % 0.4 < 0.15;
+            game.input.right = flip && (t + 0.2) % 0.4 < 0.15;
+            stepGame(game, STEP);
+            if (ball.state === 'lost') expect(Math.abs(ball.x - 240)).toBeLessThan(110);
+          }
+          expect(t).toBeLessThan(600);
+          total += game.score.score;
+        }
+        return total / 25;
+      };
+      expect(average(true)).toBeGreaterThan(average(false) * 2);
+    } finally {
+      Math.random = real;
+    }
+  }
 });

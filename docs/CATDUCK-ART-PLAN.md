@@ -13,4 +13,5 @@ No music file: the original has none (only synthesised effects). Painting: James
 paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026). Then take `catduck` out of
 `NOT_PAINTED_YET` in `src/games/art.test.ts`.
 
-**Status (20 Dec 2026 NZ):** not painted yet. James asked to save all painting for that evening (he was using the PC).
+**Status (20 Dec 2026 NZ):** painted and tidied. One try each; the home card uses try 2 (try 1 had fish on the grass). The
+home card reads as a pond tub more than a pinball table, so it is the one to reword if it is ever repainted.
