@@ -21,14 +21,14 @@ begin
 end;
 $$;
 
--- Unlimited today: the newest list ends 'fruit', 'match' (20261221081840_match_more.sql).
+-- Unlimited today: the newest list ends 'match', 'doodle' (20261221101849_doodle_courses_a_day.sql).
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
-  E'''fruit'', ''match''',
-  E'''fruit'', ''match'', ''crayon'''
+  E'''match'', ''doodle''',
+  E'''match'', ''doodle'', ''crayon'''
 ]]);
 
 -- Century Chests can give a Bonus Turns Day in Crayon Contraptions too (mirrors UNLIMITED_GAMES): the newest body
--- (20261221081840_match_more.sql) plus crayon, made whole.
+-- (20261221101849_doodle_courses_a_day.sql) plus crayon, made whole.
 create or replace function public.century_turns_games()
 returns text[]
 language sql
@@ -60,6 +60,7 @@ as $$
     'thrill',
     'fruit',
     'match',
+    'doodle',
     'crayon'
   ]::text[]
 $$;

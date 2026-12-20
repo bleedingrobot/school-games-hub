@@ -26,6 +26,10 @@ export const MAX_STASH_BYTES = 60_000;
 export const MIN_FINISH_MS = 15_000;
 
 /** The three maths moments, as the game names them. */
+/** New courses a pupil can finish each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited
+ *  today. Replays of courses already finished are free. The game counts them in its own save; the server sends the allowance. */
+export const NEW_COURSES_A_DAY = 3;
+
 export const ACTIVITIES = ['turbo', 'tow', 'paint', 'flag'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);

@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index 1cdcb8a..7948c8c 100644
+index 1cdcb8a..c566275 100644
 --- a/index.html
 +++ b/index.html
 @@ -8,12 +8,6 @@
@@ -43,6 +43,14 @@ index 1cdcb8a..7948c8c 100644
          <button id="stuck-redraw" class="pill small" type="button">Redraw</button>
          <button id="stuck-share" class="pill small ghost" type="button">Share the flop</button>
        </div>
+@@ -108,6 +106,7 @@
+           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+         </button>
+       </div>
++      <p class="course-today" id="course-today" hidden></p>
+       <div class="course-grid" id="course-grid"></div>
+     </section>
+ 
 diff --git a/src/engine/courses.ts b/src/engine/courses.ts
 index decaa54..97822fd 100644
 --- a/src/engine/courses.ts
@@ -265,7 +273,7 @@ index 4b4f0bf..8dc4812 100644
  
  /** Small deterministic random source, so wobble is the same every frame it should be. */
 diff --git a/src/game/store.ts b/src/game/store.ts
-index 3bcafb2..19ed15c 100644
+index 3bcafb2..245d0d4 100644
 --- a/src/game/store.ts
 +++ b/src/game/store.ts
 @@ -1,7 +1,9 @@
@@ -278,12 +286,14 @@ index 3bcafb2..19ed15c 100644
  
  export interface Best {
    time: number;
-@@ -17,15 +19,19 @@ export interface Saved {
+@@ -17,15 +19,21 @@ export interface Saved {
    driven: boolean;
    course: number;
    strokes: Stroke[];
 +  /** Games Hub: the magic paints won (indexes into COLORS past the free five). */
 +  paints: number[];
++  /** Games Hub: new courses finished on `date` (NZ), for the 3 new courses a day. */
++  day: { date: string; won: string[] };
  }
  
  const KEY = "doodle-drive:v1";
@@ -291,7 +301,7 @@ index 3bcafb2..19ed15c 100644
 +const MAX_TEXT = 50_000;
  
 -const fresh = (): Saved => ({ best: {}, muted: false, drawn: false, driven: false, course: 0, strokes: [] });
-+const fresh = (): Saved => ({ best: {}, muted: false, drawn: false, driven: false, course: 0, strokes: [], paints: [] });
++const fresh = (): Saved => ({ best: {}, muted: false, drawn: false, driven: false, course: 0, strokes: [], paints: [], day: { date: "", won: [] } });
  
  export function load(): Saved {
    try {
@@ -300,11 +310,15 @@ index 3bcafb2..19ed15c 100644
      if (!raw) return fresh();
      const s = JSON.parse(raw) as Partial<Saved>;
      return {
-@@ -33,20 +39,27 @@ export function load(): Saved {
+@@ -33,20 +41,31 @@ export function load(): Saved {
        ...s,
        best: s.best && typeof s.best === "object" ? s.best : {},
        strokes: Array.isArray(s.strokes) ? s.strokes.filter((k) => Array.isArray(k?.pts)) : [],
 +      paints: Array.isArray(s.paints) ? s.paints.filter((p) => Number.isInteger(p)) : [],
++      day:
++        s.day && typeof s.day.date === "string" && Array.isArray(s.day.won)
++          ? { date: s.day.date, won: s.day.won.filter((w) => typeof w === "string") }
++          : { date: "", won: [] },
      };
    } catch {
      return fresh();
@@ -332,10 +346,10 @@ index 3bcafb2..19ed15c 100644
    }
 diff --git a/src/hub.ts b/src/hub.ts
 new file mode 100644
-index 0000000..c4f7600
+index 0000000..6a43c7f
 --- /dev/null
 +++ b/src/hub.ts
-@@ -0,0 +1,94 @@
+@@ -0,0 +1,99 @@
 +// ---------- Games Hub bridge (not in the original Doodle Drive) ----------
 +// When Doodle Drive runs inside the hub's page (an iframe), the pupil's save comes from the hub (it keeps it on the school's
 +// server, so a shared iPad never mixes two pupils' doodles), every change goes back to it, the maths moments ask the hub
@@ -354,6 +368,9 @@ index 0000000..c4f7600
 +  /** The pupil's save: plain string values only (key `save`). */
 +  data: {} as Record<string, string>,
 +  muted: false,
++  /** New courses the pupil may finish today (null: no limit) and today's NZ date, from the school's server. */
++  newCourses: null as number | null,
++  today: null as string | null,
 +};
 +
 +function send(type: string, d?: Record<string, unknown>) {
@@ -406,7 +423,7 @@ index 0000000..c4f7600
 +
 +window.addEventListener("message", (e) => {
 +  if (e.origin !== location.origin || e.source !== window.parent || !e.data || typeof e.data.dd !== "string") return;
-+  const d = e.data as { dd: string; data?: unknown; mute?: unknown; id?: unknown; ok?: unknown; on?: unknown };
++  const d = e.data as { dd: string; data?: unknown; mute?: unknown; newCourses?: unknown; today?: unknown; id?: unknown; ok?: unknown; on?: unknown };
 +  if (d.dd === "init" && start) {
 +    const data: Record<string, string> = {};
 +    if (d.data && typeof d.data === "object") {
@@ -414,6 +431,8 @@ index 0000000..c4f7600
 +    }
 +    HUB.data = data;
 +    HUB.muted = !!d.mute;
++    HUB.newCourses = typeof d.newCourses === "number" ? d.newCourses : null;
++    HUB.today = typeof d.today === "string" ? d.today : null;
 +    const f = start;
 +    start = null;
 +    f();
@@ -431,7 +450,7 @@ index 0000000..c4f7600
 +  if (saveT) changed(true);
 +});
 diff --git a/src/main.ts b/src/main.ts
-index deb6634..97b644f 100644
+index deb6634..8133fda 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -2,30 +2,29 @@
@@ -544,7 +563,7 @@ index deb6634..97b644f 100644
  }
  
  function setState(s: State) {
-@@ -89,46 +138,41 @@ function refreshDraw() {
+@@ -89,46 +138,56 @@ function refreshDraw() {
    persist();
  }
  
@@ -608,10 +627,25 @@ index deb6634..97b644f 100644
 +/** Games Hub: a course opens once the one before it is finished (the first is always open). */
 +function unlocked(i: number): boolean {
 +  return i <= 0 || !!saved.best[COURSES[i - 1].id];
++}
++
++/** Games Hub (James, 21 Dec 2026): 3 new courses a NZ day (6 on a Bonus Turns Day, no limit on Unlimited today, from the
++ *  school's server); courses already finished can be replayed as often as you like. */
++function today(): string {
++  return HUB.on && HUB.today ? HUB.today : new Date().toISOString().slice(0, 10);
++}
++function newLeft(): number {
++  if (!HUB.on || HUB.newCourses === null) return Infinity;
++  if (saved.day.date !== today()) saved.day = { date: today(), won: [] };
++  return Math.max(0, HUB.newCourses - saved.day.won.length);
++}
++/** Playable now: open in order, and either finished before or a new course is still allowed today. */
++function canPlay(i: number): boolean {
++  return unlocked(i) && (!!saved.best[COURSES[i].id] || newLeft() > 0);
  }
  
  // ---------- driving ----------
-@@ -153,7 +197,9 @@ function launch() {
+@@ -153,7 +212,9 @@ function launch() {
    clearTimeout(overTimer);
    $("result").hidden = true;
    body.classList.remove("is-stuck");
@@ -622,7 +656,7 @@ index deb6634..97b644f 100644
    view.reset();
    input = 0;
    started = false;
-@@ -172,6 +218,7 @@ function toDraw() {
+@@ -172,6 +233,7 @@ function toDraw() {
    body.classList.remove("is-stuck");
    sim = null;
    input = 0;
@@ -630,7 +664,7 @@ index deb6634..97b644f 100644
    sound.motorOff();
    setState("draw");
    requestAnimationFrame(() => pad.resize());
-@@ -225,7 +272,7 @@ function tick(dt: number) {
+@@ -225,7 +287,7 @@ function tick(dt: number) {
        sound.thud(worst * 4);
      }
      view.wheelDust(sim, input);
@@ -639,7 +673,7 @@ index deb6634..97b644f 100644
      if (!wasDone && sim.fell) flop(true);
    }
    if (state !== "drive") return;
-@@ -236,33 +283,52 @@ function tick(dt: number) {
+@@ -236,33 +298,67 @@ function tick(dt: number) {
    body.classList.toggle("is-stuck", started && idle > 4.5);
  }
  
@@ -660,6 +694,18 @@ index deb6634..97b644f 100644
    $<HTMLElement>("dot").style.left = "100%";
    setState("over");
 +  const info: CardInfo = { doodle, course, index: courseIndex, total: COURSES.length, time, stars };
++  if (!saved.best[course.id] && newLeft() === 0) {
++    showResult({
++      win: false,
++      title: "Come back tomorrow",
++      num: formatTime(time),
++      unit: "s",
++      stars: 0,
++      note: `That's ${HUB.newCourses} new courses today! Replay a course you've finished, or come back tomorrow.`,
++      info,
++    });
++    return;
++  }
 +  sound.pop();
 +  const right = await maths("flag");
 +  if (state !== "over") return;
@@ -679,6 +725,7 @@ index deb6634..97b644f 100644
 +  const best = !old || time < old.time;
 +  const opens = courseIndex < COURSES.length - 1 && !unlocked(courseIndex + 1);
 +  if (best) saved.best[course.id] = { time, stars: Math.max(stars, old?.stars ?? 0) };
++  if (!old && newLeft() !== Infinity) saved.day.won.push(course.id);
 +  persist(true);
    view.party();
    sound.win();
@@ -692,7 +739,9 @@ index deb6634..97b644f 100644
        unit: "s",
        stars,
 -      note: best && old ? `<b>New best</b> You beat ${formatTime(old.time)} s.` : best ? "<b>First finish</b> on this course." : `Your best is ${formatTime(old!.time)} s.`,
-+      note: opens ? `${note} <b>${COURSES[courseIndex + 1].name}</b> is open.` : note,
++      note: opens && !canPlay(courseIndex + 1)
++        ? `${note} Come back tomorrow for <b>${COURSES[courseIndex + 1].name}</b>.`
++        : opens ? `${note} <b>${COURSES[courseIndex + 1].name}</b> is open.` : note,
        info,
      });
 -  }, 900);
@@ -700,7 +749,14 @@ index deb6634..97b644f 100644
  }
  
  function flop(fell: boolean) {
-@@ -317,7 +383,8 @@ function showResult(r: Result) {
+@@ -311,13 +407,14 @@ function showResult(r: Result) {
+   $("result-note").innerHTML = r.note;
+   $("stars").innerHTML = [0, 1, 2].map((i) => STAR.replace("<svg", `<svg style="--i:${i}" class="${i < r.stars ? "on" : ""}"`)).join("");
+   const next = $("next");
+-  next.hidden = !r.win;
++  next.hidden = !r.win || !canPlay((courseIndex + 1) % COURSES.length);
+   next.querySelector("span")!.textContent = courseIndex === COURSES.length - 1 ? "Back to course 1" : "Next course";
+   $("share-label").textContent = canShareFiles() ? (r.win ? "Share" : "Share the flop") : "Save picture";
    el.hidden = false;
    if (r.win) for (let i = 0; i < r.stars; i++) window.setTimeout(() => sound.star(i), 500 + i * 280);
    ($(r.win ? "next" : "result-redraw") as HTMLButtonElement).focus({ preventScroll: true });
@@ -710,29 +766,43 @@ index deb6634..97b644f 100644
  }
  
  async function makeCard(info: CardInfo) {
-@@ -415,6 +482,12 @@ function openCourses() {
+@@ -409,12 +506,26 @@ function openCourses() {
+   sound.tick();
+   const grid = $("course-grid");
+   grid.innerHTML = "";
++  const left = newLeft();
++  const todayLine = $("course-today");
++  todayLine.hidden = left === Infinity;
++  todayLine.textContent =
++    left === 0
++      ? `🌙 That's ${HUB.newCourses} new courses today! Replay any course you've finished, or come back tomorrow.`
++      : `New courses today: ${left} of ${HUB.newCourses} left`;
+   COURSES.forEach((c, i) => {
+     const b = document.createElement("button");
+     b.type = "button";
      b.className = "course";
      b.style.setProperty("--i", String(i));
      if (i === courseIndex) b.setAttribute("aria-current", "true");
-+    const open = unlocked(i);
++    const open = canPlay(i);
++    const tomorrow = !open && unlocked(i);
 +    if (!open) {
 +      b.disabled = true;
 +      b.classList.add("is-locked");
-+      b.setAttribute("aria-label", `${c.name}: finish ${COURSES[i - 1].name} to open it`);
++      b.setAttribute("aria-label", tomorrow ? `${c.name}: opens tomorrow` : `${c.name}: finish ${COURSES[i - 1].name} to open it`);
 +    }
      const cv = document.createElement("canvas");
      cv.width = 500;
      cv.height = 200;
-@@ -425,7 +498,7 @@ function openCourses() {
+@@ -425,7 +536,7 @@ function openCourses() {
      info.className = "course-body";
      info.innerHTML = `<strong></strong><em></em><span class="mini-stars"><div>${stars}</div><span>${best ? formatTime(best.time) + " s" : ""}</span></span>`;
      info.querySelector("strong")!.textContent = c.name;
 -    info.querySelector("em")!.textContent = c.blurb;
-+    info.querySelector("em")!.textContent = open ? c.blurb : `🔒 Finish ${COURSES[i - 1].name} first`;
++    info.querySelector("em")!.textContent = open ? c.blurb : tomorrow ? `🌙 Opens tomorrow (${HUB.newCourses} new courses a day)` : `🔒 Finish ${COURSES[i - 1].name} first`;
      const no = document.createElement("span");
      no.className = "no";
      no.textContent = String(i + 1).padStart(2, "0");
-@@ -467,6 +540,8 @@ function wire() {
+@@ -467,6 +578,8 @@ function wire() {
      launch();
    });
    $("stuck-redraw").addEventListener("click", toDraw);
@@ -741,7 +811,7 @@ index deb6634..97b644f 100644
    $("stuck-share").addEventListener("click", () => {
      if (!sim) return;
      void share({ doodle, course, index: courseIndex, total: COURSES.length, distance: sim.distance(), fell: false });
-@@ -525,6 +600,7 @@ function wire() {
+@@ -525,6 +638,7 @@ function wire() {
        return;
      }
      const tag = (e.target as HTMLElement).tagName;
@@ -749,7 +819,7 @@ index deb6634..97b644f 100644
      if (!$("courses").hidden) {
        if (e.code === "Escape") closeCourses();
        return;
-@@ -581,7 +657,7 @@ let last = 0;
+@@ -581,7 +695,7 @@ let last = 0;
  function frame(now: number) {
    const dt = Math.min(0.05, (now - last) / 1000 || 0);
    last = now;
@@ -758,13 +828,13 @@ index deb6634..97b644f 100644
    if (sim && sim.lead) {
      const p = sim.lead.getPosition();
      const v = sim.lead.getLinearVelocity();
-@@ -597,11 +673,22 @@ function frame(now: number) {
+@@ -597,11 +711,22 @@ function frame(now: number) {
  }
  
  function boot() {
 +  saved = load();
 +  courseIndex = Math.max(0, Math.min(COURSES.length - 1, saved.course | 0));
-+  while (!unlocked(courseIndex)) courseIndex--;
++  while (!canPlay(courseIndex)) courseIndex--;
 +  course = COURSES[courseIndex];
 +  sound.muted = HUB.on ? HUB.muted : saved.muted;
 +  if (HUB.on) {
@@ -782,7 +852,7 @@ index deb6634..97b644f 100644
    wire();
    view.resize();
    setCourse(courseIndex);
-@@ -617,7 +704,7 @@ function boot() {
+@@ -617,7 +742,7 @@ function boot() {
    });
  }
  
@@ -792,10 +862,10 @@ index deb6634..97b644f 100644
  // A handle for automated play-throughs. Harmless, and it keeps the tests honest
  // about using the real page.
 diff --git a/src/style.css b/src/style.css
-index 658bf7f..2807d5e 100644
+index 658bf7f..5639f7b 100644
 --- a/src/style.css
 +++ b/src/style.css
-@@ -1320,3 +1320,115 @@ body[data-state="drive"] .pedal.is-down {
+@@ -1320,3 +1320,121 @@ body[data-state="drive"] .pedal.is-down {
      animation: none;
    }
  }
@@ -910,6 +980,12 @@ index 658bf7f..2807d5e 100644
 +.course.is-locked:hover,
 +.course.is-locked:active {
 +  transform: none;
++}
++
++.course-today {
++  margin: 0 0 12px;
++  font-weight: 700;
++  text-align: center;
 +}
 diff --git a/tests/courses.test.ts b/tests/courses.test.ts
 index 35dadf9..7d711e8 100644
