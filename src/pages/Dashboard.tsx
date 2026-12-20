@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { bonkersOn, bonkersQuest } from '../games/bonkers';
@@ -161,6 +161,11 @@ function useMyGames(me: string | undefined) {
     };
   }, [me]);
   return { homePage, recent, inProgress, spaceGoing, cardGoing, powerGoing, progress, moves, topGames, answer, failed };
+}
+
+/** Text for matching a search: lower case, no macrons or accents (Tūī finds with "tui"), no apostrophes, single spaces. */
+function plain(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
 /** A game still going: a chip that carries on (dashboard plan D4: all of them on one line, not a row each). */
@@ -452,14 +457,14 @@ function DashboardPage() {
     { id: 'all', emoji: '🎮', title: 'All games', tiles: [...tiles].sort((a, b) => a.name.localeCompare(b.name)) },
   ].filter((m) => m.tiles.length > 0);
   const chosen = menuItems.find((m) => m.id === menu) ?? menuItems[0];
-  // On phones the menu is a row of tabs that scrolls sideways: keep the chosen one in sight.
-  const menuList = useRef<HTMLElement>(null);
-  const chosenId = chosen?.id;
-  useEffect(() => {
-    const list = menuList.current;
-    const tab = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (list && tab && list.scrollWidth > list.clientWidth) list.scrollLeft = tab.offsetLeft - list.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
-  }, [chosenId, waiting]);
+  // Find a game (James, 20 Dec 2026): any game whose name (or type) has the words typed, from every type at once.
+  const [search, setSearch] = useState('');
+  const looking = plain(search);
+  const found = looking
+    ? [...tiles]
+        .filter((t) => plain(`${t.name} ${GAME_KINDS.find((k) => k.kind === t.kind)?.title ?? ''}`).includes(looking))
+        .sort((a, b) => a.name.localeCompare(b.name))
+    : null;
   return (
     <div className={compact ? 'dashboard dashboard--compact' : 'dashboard'}>
       <section className="hero" aria-labelledby="hero-title">
@@ -565,9 +570,34 @@ function DashboardPage() {
           </h2>
           {SIDE_MENU_ON && chosen && (
             <div className="home-menu">
-              <nav ref={menuList} className="home-menu__list" aria-label="Game types">
+              <div className="home-menu__search" role="search">
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="🔍 Find a game…"
+                  aria-label="Find a game"
+                  enterKeyHint="search"
+                  autoComplete="off"
+                />
+                {search && (
+                  <button type="button" className="home-menu__clear" onClick={() => setSearch('')} aria-label="Clear the search">
+                    ✕
+                  </button>
+                )}
+              </div>
+              <nav className="home-menu__list" aria-label="Game types">
                 {menuItems.map((m) => (
-                  <button key={m.id} type="button" className="home-menu__item" aria-pressed={m.id === chosen.id} onClick={() => setMenu(m.id)}>
+                  <button
+                    key={m.id}
+                    type="button"
+                    className="home-menu__item"
+                    aria-pressed={!found && m.id === chosen.id}
+                    onClick={() => {
+                      setSearch('');
+                      setMenu(m.id);
+                    }}
+                  >
                     <span className="home-menu__emoji" aria-hidden="true">
                       {m.emoji}
                     </span>
@@ -579,13 +609,22 @@ function DashboardPage() {
                 ))}
               </nav>
               {/* game-group--<id> keeps Training's look while the training gate rests the other cards (training/gate.css). */}
-              <div className={`home-menu__panel game-group game-group--${chosen.id === 'training' ? 'training' : chosen.id}`}>
-                <h2 className="home-menu__title">
-                  <span aria-hidden="true">{chosen.emoji} </span>
-                  {chosen.title}
-                </h2>
-                <div className={grid(chosen.id === 'mine' && MY_GAMES_ON ? ' game-grid--mine' : ' game-grid--menu')}>{chosen.tiles.map(show)}</div>
-              </div>
+              {found ? (
+                <div className="home-menu__panel game-group game-group--found">
+                  <h2 className="home-menu__title" aria-live="polite">
+                    {found.length === 0 ? `No game matches “${search.trim()}”` : `${found.length} game${found.length === 1 ? '' : 's'} for “${search.trim()}”`}
+                  </h2>
+                  {found.length > 0 && <div className={grid(' game-grid--menu')}>{found.map(show)}</div>}
+                </div>
+              ) : (
+                <div className={`home-menu__panel game-group game-group--${chosen.id === 'training' ? 'training' : chosen.id}`}>
+                  <h2 className="home-menu__title">
+                    <span aria-hidden="true">{chosen.emoji} </span>
+                    {chosen.title}
+                  </h2>
+                  <div className={grid(chosen.id === 'mine' && MY_GAMES_ON ? ' game-grid--mine' : ' game-grid--menu')}>{chosen.tiles.map(show)}</div>
+                </div>
+              )}
             </div>
           )}
           {!SIDE_MENU_ON && topTiles.length > 0 && (
