@@ -209,12 +209,14 @@ export function drawCards(
  */
 function drawOffer(state: RunState, player: Player): boolean {
   if (player.chestsOwed > 0) {
-    player.offer = drawCards(state.rng, eligibleCards(player.build), { fusionFirst: true });
+    const cards = hubHooks.levelCards(state, player, 'chest');
+    if (cards === null) return false; // Games Hub: the chest's maths question is up.
+    player.offer = drawCards(state.rng, eligibleCards(player.build), { fusionFirst: true, size: cards });
     player.offerSource = 'chest';
     player.chestsOwed -= 1;
     return true;
   }
-  const size = hubHooks.levelCards(state, player);
+  const size = hubHooks.levelCards(state, player, 'level');
   if (size === null) return false; // Games Hub: a level-up question is up; the offer is drawn once it is answered.
   player.offer = drawCards(state.rng, eligibleCards(player.build), { size });
   player.offerSource = 'level';

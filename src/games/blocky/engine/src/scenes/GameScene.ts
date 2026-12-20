@@ -1150,8 +1150,12 @@ export class GameScene extends Phaser.Scene implements GameSession {
     // A rejoined page starts from the run state it got (specs/022-coop-revive-four research.md R8).
     const rejoined = setup !== null ? (this.coop?.takeRejoinState() ?? null) : null;
     // In a room both browsers create the run from the host's setup (research.md R9).
+    // Games Hub: carrying on from a saved level (src/hub/bridge.ts) comes before everything else.
+    const saved = setup === null ? hubHooks.startState() : null;
     this.state =
-      rejoined !== null
+      saved !== null
+        ? saved
+        : rejoined !== null
         ? rejoined
         : setup !== null
           ? createRun({
@@ -1606,6 +1610,7 @@ export class GameScene extends Phaser.Scene implements GameSession {
           this.effects.tick(this.state);
           this.collectMerges();
         }
+        hubHooks.step(this.state);
         if (this.offerPending()) break;
       }
       this.startMergeEffects();

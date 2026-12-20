@@ -4,6 +4,8 @@
 
 James, 20 Dec 2026 NZ: "build them all" (list 4 in docs/handover/open-source-games.md, genres the hub is missing). Picked for fun; maths only from the pupil's ladder, added on top.
 
+**Save points (James, 20 Dec 2026, picked "One run with save points"):** a solo run saves every 3 minutes of play (once no boss is left), in engine/src/hub/bridge.ts. The save holds the robot, its build and the clock with a clear field and full health, kept as the localStorage key `blocky-survivors.hub-level` so it rides in the pupil's server save (under 1 KB). A fall the Second wind doesn't save shows "Your robot fell" with Try again (back to the last save point) or Stop here; the next visit offers "Carry on from N minutes?" or New run.
+
 ## Where it comes from (licence)
 
 Blocky Survivors by Eduardo Sotero, https://github.com/dudusotero/blocky-survivors (commit 9d71c8b, v0.29.1), **MIT licence**, copy in `src/games/blocky/engine/LICENSE` and `public/blocky/LICENSE.txt`, credited in How to play. Sprites and icons are PixelLab art and the title theme is ACE-Step music, both made for that game and released with it (its `CREDITS.md`, kept in `engine/`). Phaser 4 (MIT) comes from the hub's dev dependencies.
@@ -19,9 +21,8 @@ Older-pupil route, **way A** (copied from Merry's Big Escape): the `blocky` func
 
 | Moment | When | Right answer | Wrong answer |
 |---|---|---|---|
-| **Level up!** (`crate` in code and database; was the Power crate until 20 Dec 2026) | every 3rd level-up of a solo run (2nd, 5th, 8th …, at most 14 a run), as in Goblin Storm (James, 20 Dec 2026: "look at how we put maths into goblin swarm") | the level-up offer holds 3 cards; quick and right (server `quick`, the pack's quick time) 4 | 2 cards; the right answer shows |
-| **Second wind** (`revive`) | the robot falls (solo, once a run); the run waits | back up at full health, nearby blocks pushed away | the run ends, as in the original |
-| **Double chest!** (`chest`) | a boss chest is picked up; an offer shows for 9 s | one more chest card (`chestsOwed + 1`) | play on |
+| **Level up!** (`crate` in code and database; was the Power crate) and **Boss chest!** (`chest`; was the optional Double chest! offer) | EVERY level-up and boss chest of a solo run holds for one question before the cards (James, 20 Dec 2026: "the maths power up should not be optional, and happen for each upgrade"; card counts as in Goblin Storm) | 3 cards; quick and right (server `quick`, the pack's quick time) 4 | 2 cards; the right answer shows |
+| **Second wind** (`revive`) | the robot falls (solo, once between save points); the run waits | back up at full health, nearby blocks pushed away | Try again from the last save point |
 
 A **power set** (`VISIT_QUESTIONS` = 5 maths moments) gives 2 points + 1 per right answer (inside 40 a day). Every number is in `shared/blocky/config.ts`. While a question or a hub card is up, the run holds still.
 

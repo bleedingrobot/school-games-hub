@@ -24,11 +24,11 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
-    id: 'blocky-level-ups-2026-12-20',
-    date: '2026-12-20',
+    id: 'blocky-levels-2026-12-21',
+    date: '2026-12-21',
     emoji: '⚡',
-    title: 'Blocky Survivors: maths at level ups',
-    text: 'Every third level up asks a question. Answer quickly and right to pick from 4 cards!',
+    title: 'Blocky Survivors: save points',
+    text: 'Your run saves every 3 minutes. Every level up asks a maths question!',
     game: 'blocky',
   },
   {

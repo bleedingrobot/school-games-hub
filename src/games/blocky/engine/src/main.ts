@@ -115,4 +115,4 @@ const game = new Phaser.Game({
 // A hidden page is silent: whatever still plays stops at once.
 game.events.on(Phaser.Core.Events.HIDDEN, () => sound.stopAll());
 // Games Hub: the maths moments and the save (src/hub/bridge.ts).
-startBridge(sound);
+startBridge(sound, game);

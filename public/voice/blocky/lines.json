@@ -4,8 +4,8 @@
   "text": "Three little robots against a never-ending army of blocks. How long can you last?"
  },
  {
-  "slug": "welcome-to-blocky-survivors-pick-a-robot-and-stay-alive-as-long-as-you-can-while-the-blocks-close-in",
-  "text": "Welcome to Blocky Survivors! Pick a robot and stay alive as long as you can while the blocks close in."
+  "slug": "welcome-to-blocky-survivors-pick-a-robot-and-survive-the-blocks-every-three-minutes-your-run-is-saved-so-a-fall-sends-you-back-to-the-last-save",
+  "text": "Welcome to Blocky Survivors! Pick a robot and survive the blocks. Every three minutes your run is saved, so a fall sends you back to the last save."
  },
  {
   "slug": "your-robot-attacks-all-by-itself-you-only-move-drag-anywhere-on-a-tablet-or-use-the-arrow-keys-on-a-computer",
@@ -16,8 +16,8 @@
   "text": "Smashed blocks drop gems. Grab them to level up, then pick one of three cards to power up your robot."
  },
  {
-  "slug": "every-third-level-up-asks-a-maths-question-answer-right-to-pick-from-three-cards-or-quickly-for-four-if-you-fall-answer-right-for-a-second-wind-and-after-a-boss-chest-answer-to-open-it-again",
-  "text": "Every third level up asks a maths question. Answer right to pick from three cards, or quickly for four. If you fall, answer right for a second wind. And after a boss chest, answer to open it again."
+  "slug": "every-level-up-and-every-boss-chest-asks-a-maths-question-answer-right-to-pick-from-three-cards-or-quickly-for-four-if-you-fall-answer-right-for-a-second-wind",
+  "text": "Every level up and every boss chest asks a maths question. Answer right to pick from three cards, or quickly for four. If you fall, answer right for a second wind."
  },
  {
   "slug": "let-s-go",
@@ -28,8 +28,20 @@
   "text": "Power set done! Great work."
  },
  {
+  "slug": "saved",
+  "text": "Saved!"
+ },
+ {
   "slug": "pick-one-of-three-robots-each-has-its-own-weapon-and-its-own-special-move",
   "text": "Pick one of three robots. Each has its own weapon and its own special move."
+ },
+ {
+  "slug": "every-three-minutes-your-run-is-saved-you-can-stop-and-carry-on-from-there-another-time",
+  "text": "Every three minutes your run is saved. You can stop and carry on from there another time."
+ },
+ {
+  "slug": "if-your-robot-falls-and-the-second-wind-does-not-save-it-try-again-from-the-last-save-point",
+  "text": "If your robot falls and the Second wind does not save it, try again from the last save point."
  },
  {
   "slug": "your-robot-attacks-by-itself-you-just-move-drag-anywhere-on-a-tablet-or-phone-or-use-the-arrow-keys-or-wasd-on-a-computer",
@@ -48,16 +60,12 @@
   "text": "Big bosses come along every few minutes. Beat one for a boss chest."
  },
  {
-  "slug": "every-third-level-up-asks-a-maths-question-first-answer-right-to-pick-from-three-cards-quick-and-right-for-four-a-wrong-answer-leaves-two",
-  "text": "Every third level up asks a maths question first. Answer right to pick from three cards, quick and right for four. A wrong answer leaves two."
+  "slug": "every-level-up-and-every-boss-chest-asks-a-maths-question-first-answer-right-to-pick-from-three-cards-quick-and-right-for-four-a-wrong-answer-leaves-two",
+  "text": "Every level up and every boss chest asks a maths question first. Answer right to pick from three cards, quick and right for four. A wrong answer leaves two."
  },
  {
-  "slug": "if-your-robot-falls-answer-right-for-a-second-wind-and-jump-back-up-with-full-health-you-get-one-second-wind-each-run",
-  "text": "If your robot falls, answer right for a Second wind and jump back up with full health. You get one Second wind each run."
- },
- {
-  "slug": "picked-up-a-boss-chest-answer-right-with-double-chest-and-you-open-it-again",
-  "text": "Picked up a boss chest? Answer right with Double chest! and you open it again."
+  "slug": "if-your-robot-falls-answer-right-for-a-second-wind-and-jump-back-up-with-full-health-you-get-one-second-wind-between-save-points",
+  "text": "If your robot falls, answer right for a Second wind and jump back up with full health. You get one Second wind between save points."
  },
  {
   "slug": "a-power-set-is-5-maths-moments-finish-one-for-2-points-plus-1-for-each-right-answer",
