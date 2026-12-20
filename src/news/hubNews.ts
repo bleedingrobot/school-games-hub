@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'rugby-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🏉',
+    title: 'New game: Rugby Goal Kick',
+    text: 'Kick goals at a sunny Kiwi park. Maths wins tips, second chances and new balls!',
+    game: 'rugby',
+  },
+  {
     id: 'snowdrift-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🐧',
