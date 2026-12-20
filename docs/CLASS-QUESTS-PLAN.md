@@ -376,6 +376,14 @@ In the game's own migration, 20261220212543_cranky.sql (tested in supabase/tests
 | Cranky Coop | **Coop Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `cranky_visits` closed with a finish time |
 | Cranky Coop | **Coop Week** | total | Finish **5 maths sets** this week | same |
 
+## Snowdrift Valley (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221053040_snowdrift.sql (tested in supabase/tests/database/snowdrift.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Snowdrift Valley | **Snow Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `snowdrift_visits` closed with a finish time |
+| Snowdrift Valley | **Snow Week** | total | Finish **5 maths sets** this week | same |
 ## Musical Match Saga (21 Dec 2026 NZ)
 
 In the game's own migration, 20261221062245_match.sql (tested in supabase/tests/database/match.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.

@@ -1,0 +1,59 @@
+{
+ "_from": "docs/cranky-trophies-art/config.json. Snowdrift Valley's Snowflake Trophy (docs/SNOWDRIFT-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+ "game": "snowdrift-trophies",
+ "filename_prefix": "snowdrift-trophies/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "epic",
+ "seed_by": "name+style",
+ "styles": {
+  "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no text, no letters, no numbers. "
+ },
+ "inbox": "~/dragon-art-inbox/snowdrift-trophies",
+ "picks": "docs/snowdrift-trophies-art/picks.json",
+ "art_dir": "src",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "snowdrift-trophy-bronze",
+   "prompt": "Close-up of a trophy: a big sparkling six-pointed snowflake with a small cute cartoon penguin in a woolly hat hugging its middle, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate frosty engraving, a soft cool glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "snowdrift-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "snowdrift-trophy-silver",
+   "prompt": "Close-up of a trophy: a big sparkling six-pointed snowflake with a small cute cartoon penguin in a woolly hat hugging its middle, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate frosty engraving, a soft cool glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "snowdrift-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "snowdrift-trophy-gold",
+   "prompt": "Close-up of a trophy: a big sparkling six-pointed snowflake with a small cute cartoon penguin in a woolly hat hugging its middle, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate frosty engraving, a soft cool glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "snowdrift-trophy-gold",
+   "max": 512,
+   "small": 160
+  }
+ ]
+}
