@@ -1,6 +1,6 @@
 # Merry's Big Escape (id `merry`)
 
-**Status (20 Dec 2026 NZ):** built (game, server, migration `20261220162150_merry.sql`, tests); code switch off until checked live, then switched on. Paintings wait for James's go (stand-ins until then).
+**Status (20 Dec 2026 NZ):** built (game, server, migration `20261220170746_merry.sql`, tests); code switch off until checked live, then switched on. Paintings wait for James's go (stand-ins until then).
 
 James, 20 Dec 2026 NZ: pick open source games for fun, engagement and variety; "stop trying to build the maths into the games, it's just going to use the ladder". Merry's Big Escape was the first of five re-picked games (docs/handover/open-source-games.md, list 3).
 

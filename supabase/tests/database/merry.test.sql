@@ -1,4 +1,4 @@
--- Merry’s Big Escape (migration 20261220162150_merry.sql, id merry): saves, walks, the switch and the hub hooks.
+-- Merry’s Big Escape (migration 20261220170746_merry.sql, id merry): saves, walks, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh merry, then scripts/scratch-test.sh merry supabase/tests/database/merry.test.sql
 begin;
