@@ -251,7 +251,7 @@ function auto(gentle){
 }
 
 /* ---------------- input ---------------- */
-const keys={};let ptr=null;
+const keys={};let ptr=null;const KEY_SPEED=1.7;
 const steering=()=>G.state==='play'&&!paused;
 const onKeyDown=e=>{if(!steering())return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;if(/Arrow|^Key[AD]$/.test(e.code)){if(/Arrow/.test(e.code))e.preventDefault();keys[e.code]=1}};
 const onKeyUp=e=>{keys[e.code]=0};
@@ -279,10 +279,13 @@ function step(dt){
  if(st==='play'||st==='title'){
   if(st==='title')auto(true);else if(G.autoplay)auto(false);
   let ax=0,moved=0;if(keys.ArrowLeft||keys.KeyA)ax--;if(keys.ArrowRight||keys.KeyD)ax++;
-  if(ax&&st==='play'){G.tx=null;G.bvx=cl(G.bvx+ax*16*dt,-2.6,2.6)}
-  else if(G.drag){G.bx+=G.drag;G.bvx+=(G.drag/dt*.5-G.bvx)*Math.min(1,dt*20);G.drag=0;moved=1}
+  // Keys (Hub change): ease towards a steady sideways speed while held and stop almost at once on release, so a
+  // tap is a small nudge. The original sped up to 2.6 and then glided about a third of the river after letting go.
+  if(ax&&st==='play'){G.tx=null;G.keyed=1;G.bvx+=(ax*KEY_SPEED-G.bvx)*Math.min(1,dt*9)}
+  else if(G.drag){G.keyed=0;G.bx+=G.drag;G.bvx+=(G.drag/dt*.5-G.bvx)*Math.min(1,dt*20);G.drag=0;moved=1}
   else if(ptr&&ptr.type!=='mouse'){G.bvx*=Math.pow(.001,dt);moved=1}
-  else if(G.tx!=null){const tv=cl((G.tx-G.bx)*9,-2.7,2.7);G.bvx+=(tv-G.bvx)*Math.min(1,dt*12)}
+  else if(G.tx!=null){G.keyed=0;const tv=cl((G.tx-G.bx)*9,-2.7,2.7);G.bvx+=(tv-G.bvx)*Math.min(1,dt*12)}
+  else if(G.keyed){G.bvx*=Math.pow(1e-5,dt);if(Math.abs(G.bvx)<.02){G.bvx=0;G.keyed=0}}
   else G.bvx*=Math.pow(.01,dt);
   if(!moved)G.bx+=G.bvx*dt;
   if(G.bx<-.86){G.bx=-.86;G.bvx=Math.max(0,G.bvx)}if(G.bx>.86){G.bx=.86;G.bvx=Math.min(0,G.bvx)}
