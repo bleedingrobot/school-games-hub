@@ -19,6 +19,12 @@ export interface HomeLayout {
  */
 export const COMPACT_VIEW = 'view:compact';
 
+/**
+ * The side menu's chosen type (James, 20 Dec 2026): one more entry in `collapsed`, `menu:<id>` (`menu:build`, `menu:all` ...), so it
+ * follows the pupil to any device too. None means My games.
+ */
+const MENU = 'menu:';
+
 const EMPTY: HomeLayout = { collapsed: [], pinned: [] };
 const MAX = 40;
 
@@ -131,6 +137,11 @@ export function useHomeLayout(me: string | undefined) {
     compact: layout.collapsed.includes(COMPACT_VIEW),
     setCompact: (on: boolean) =>
       change((old) => ({ ...old, collapsed: on === old.collapsed.includes(COMPACT_VIEW) ? old.collapsed : flip(old.collapsed, COMPACT_VIEW) })),
+    menu: layout.collapsed.find((c) => c.startsWith(MENU))?.slice(MENU.length) ?? null,
+    setMenu: (id: string) =>
+      change((old) =>
+        old.collapsed.includes(MENU + id) ? old : { ...old, collapsed: [...old.collapsed.filter((c) => !c.startsWith(MENU)), MENU + id] },
+      ),
     isPinned: (game: string) => layout.pinned.includes(game),
     toggleCollapsed: (section: string) => change((old) => ({ ...old, collapsed: flip(old.collapsed, section) })),
     togglePinned: (game: string) => change((old) => ({ ...old, pinned: flip(old.pinned, game) })),

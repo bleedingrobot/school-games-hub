@@ -47,6 +47,7 @@ export const lines: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  kind: 'build',
   inDevelopment: true,
   teacherSwitch: true,
   teacher: {

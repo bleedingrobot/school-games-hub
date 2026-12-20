@@ -38,6 +38,7 @@ export const mineRunner: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  kind: 'race',
   teacherSwitch: true,
   // The teacher's Games table: the on/off switch and the maths switch, both in the row, and nothing to open.
   teacher: {
