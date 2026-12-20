@@ -262,12 +262,12 @@ ready(() => {
     last = now;
     acc += elapsed;
     let n = 0;
-    while (acc >= STEP && n < 8) {
+    while (acc >= STEP && n < 16) {
       stepGame(game, STEP);
       acc -= STEP;
       n += 1;
     }
-    if (n === 8) acc = 0; // dropped too far behind: skip ahead, never spiral
+    if (n === 16) acc = 0; // dropped too far behind: skip ahead, never spiral
     render();
     requestAnimationFrame(frame);
   }
