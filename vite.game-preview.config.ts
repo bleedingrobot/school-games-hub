@@ -40,7 +40,6 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   whisker: { voice: true }, // the crate puzzle (public/whisker) and the voice clips
   hockey: { voice: true }, // the air hockey table (public/hockey) and the voice clips
   fruit: { voice: true }, // the fruit slicing game (public/fruit) and the voice clips
-  lines: { voice: true }, // the railway (public/lines) and the voice clips
   moon: { voice: true }, // the lander (public/moon) and the voice clips
   rugby: { voice: true }, // the kicking game (public/rugby) and the voice clips
   doodle: { voice: true }, // the game (public/doodle) and the voice clips
