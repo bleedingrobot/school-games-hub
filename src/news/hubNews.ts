@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'thrill-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🎢',
+    title: 'New game: Thrill Park',
+    text: 'Build your own theme park with rollercoasters and rides. Maths wins you park grants!',
+    game: 'thrill',
+  },
+  {
     id: 'spout-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '⛲',

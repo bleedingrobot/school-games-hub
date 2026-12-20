@@ -1,6 +1,6 @@
 # Thrill Park plan (id `thrill`)
 
-**Status (20 Dec 2026 NZ):** built, behind `THRILL_ON = false` (src/games/thrill/switch.ts) until the switch-on PR. Art not painted yet.
+**Status (20 Dec 2026 NZ):** LIVE and on for pupils (build PR #1469, then the switch-on PR). Teachers switch it on per class. Art not painted yet.
 
 James picked the name Thrill Park for a game from [OpenCoaster](https://github.com/tilework-tech/opencoaster) (MIT, Tilework).
 Pick for fun only (James, 20 Dec 2026): the maths is the pupil's own ladder added on top, never built into the park.
