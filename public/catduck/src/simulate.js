@@ -10,7 +10,11 @@ import { makeBall, serveBall, launchBall, enterRamp } from './ball.js';
 import { makeScore, addScore, pushMessage, lightRollover, lightTarget, rampDone, tickScore } from './scoring.js';
 import { playSound } from './audio.js';
 
-export const STEP = 1 / 120;
+// Games Hub: 240 steps a second (the original had 120), so a ball at full speed can't jump through a wall and be trapped.
+export const STEP = 1 / 240;
+const STUCK_SECONDS = 4; // a ball that stays within STUCK_SPACE this long is trapped: it is served again, free
+const AIM_SECONDS = 12; // longer by the flippers, where a pupil may hold the ball on a raised flipper to aim
+const STUCK_SPACE = 25;
 const RAMP_RIDE_SECONDS = 0.9;
 const CHARGE_SECONDS = 1.2;
 const LAUNCH_MIN_SPEED = 300;
@@ -29,6 +33,7 @@ export function createGame() {
     charging: false,
     prevSpace: false,
     respawnTimer: 0,
+    still: { x: 0, y: 0, time: 0 },
     input: { left: false, right: false, space: false },
     frozen: false,
     // Games Hub: the best score comes from the pupil's save (main.js); a rescue ball can be offered once a game.
@@ -194,6 +199,10 @@ export function stepGame(game, dt) {
     }
   }
 
+  // The launch lane's gate shuts behind the ball.
+  if (ball.x < table.gate.ax - ball.r) ball.out = true;
+  if (ball.out) collideCircleSegment(ball, table.gate.ax, table.gate.ay, table.gate.bx, table.gate.by, table.gate.rest);
+
   // Pop bumpers.
   for (const b of table.bumpers) {
     const hit = collideCircleCircle(ball, b.x, b.y, b.r, 0.4, 520);
@@ -229,14 +238,33 @@ export function stepGame(game, dt) {
     const dy = ball.y - ramp.mouth.y;
     const d = Math.sqrt(dx * dx + dy * dy);
     const ballSpeed = Math.hypot(ball.vx, ball.vy);
-    // Games Hub: only a ball heading up the table rides a ramp (a falling ball rolls past the mouth).
-    if (d < ramp.mouth.r && ballSpeed > LAUNCH_MIN_SPEED && ball.vy < 0) {
+    if (d < ramp.mouth.r && ballSpeed > LAUNCH_MIN_SPEED) {
       enterRamp(ball, ramp);
       addScore(score, 500, 'ramp-enter');
       pushMessage(score, 'RAMP!', 1.2, game.time);
       playSound('ramp');
       break;
     }
+  }
+
+  // Games Hub: a trapped ball is served again, never stuck.
+  const aiming = ball.y > 670 && ball.x > 130 && ball.x < 350;
+  if (Math.hypot(ball.x - game.still.x, ball.y - game.still.y) > STUCK_SPACE) {
+    game.still = { x: ball.x, y: ball.y, time: 0 };
+  } else {
+    game.still.time += dt;
+    if (game.still.time > (aiming ? AIM_SECONDS : STUCK_SECONDS)) {
+      serveBall(ball, table.plunger);
+      pushMessage(score, 'SAVED!', 1.4, game.time);
+      return;
+    }
+  }
+
+  // A weak launch that falls back down the lane is always served again.
+  if (!ball.out && ball.vy > 0 && ball.y > 670) {
+    serveBall(ball, table.plunger);
+    pushMessage(score, 'SAVED!', 1.4, game.time);
+    return;
   }
 
   // Drain or save.
@@ -248,12 +276,6 @@ export function stepGame(game, dt) {
     } else {
       loseBall(game);
     }
-  }
-  // Games Hub: the whole right outlane is the save lane, as the rules say. Its divider is at x 390, but only balls
-  // right of 408 were saved, and those between ran down the funnel into the drain (most lost balls, in a simulation).
-  if (ball.state === 'play' && ball.x > table.outlaneX && ball.y > 705) {
-    serveBall(ball, table.plunger);
-    pushMessage(score, 'SAVED!', 1.4, game.time);
   }
   if (ball.y > TABLE_HEIGHT + 40) loseBall(game);
   // A ball that came to rest on the plunger floor (a weak launch, or one
