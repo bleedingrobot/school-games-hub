@@ -367,6 +367,24 @@ In the game's own migration, 20261220180725_catduck.sql (tested in supabase/test
 | CatDuck Pinball | **Pinball Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `catduck_visits` closed with a finish time |
 | CatDuck Pinball | **Pinball Week** | total | Finish **5 maths sets** this week | same |
 
+## Cranky Coop (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220212543_cranky.sql (tested in supabase/tests/database/cranky.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Cranky Coop | **Coop Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `cranky_visits` closed with a finish time |
+| Cranky Coop | **Coop Week** | total | Finish **5 maths sets** this week | same |
+
+## Musical Match Saga (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221062245_match.sql (tested in supabase/tests/database/match.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Musical Match Saga | **Music Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `match_visits` closed with a finish time |
+| Musical Match Saga | **Music Week** | total | Finish **5 maths sets** this week | same |
+
 ## Quimbleshaw (20 Dec 2026 NZ)
 
 In the game's own migration, 20261220213925_quimble.sql (tested in supabase/tests/database/quimble.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
@@ -427,3 +445,47 @@ In the game's own migration, 20261220203830_lines.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Little Lines | **Railway Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `lines_visits` closed with a finish time |
 | Little Lines | **Railway Week** | total | Finish **5 maths sets** this week | same |
+
+## Skateboard Halfpipe (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220212549_halfpipe.sql (tested in supabase/tests/database/halfpipe.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Skateboard Halfpipe | **Skate Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `halfpipe_visits` closed with a finish time |
+| Skateboard Halfpipe | **Skate Week** | total | Finish **5 maths sets** this week | same |
+
+## Moon Touchdown (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220212638_moon.sql (tested in supabase/tests/database/moon.test.sql). A mission is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Moon Touchdown | **Touchdown Day** | days | Finish **1 mission** (any result), 5 of 7 days | `moon_visits` closed with a finish time |
+| Moon Touchdown | **Moon Week** | total | Finish **5 missions** this week | same |
+
+## Fruit Slice Party (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220215254_fruit.sql (tested in supabase/tests/database/fruit.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Fruit Slice Party | **Fruit Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `fruit_visits` closed with a finish time |
+| Fruit Slice Party | **Fruit Week** | total | Finish **5 maths sets** this week | same |
+## Doodle Drive (20 Dec 2026 NZ)
+
+In the game's own migration (`*_doodle.sql`, tested in supabase/tests/database/doodle.test.sql). A finish is a doodle reaching the flag, any time; the server counts at most one every 15 seconds.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Doodle Drive | **Doodle Day** | days | Reach the flag **3 times**, 5 of 7 days | `doodle_saves.finishes` going up (doodle_finish) |
+| Doodle Drive | **Doodle Week** | total | Reach the flag **10 times** this week | same |
+
+## Crayon Contraptions (21 Dec 2026 NZ)
+
+In the game's own migration (`*_crayon.sql`, tested in supabase/tests/database/crayon.test.sql). A finish is a solved level, any stars, replays too; the server counts at most one every 8 seconds.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Crayon Contraptions | **Tinker Day** | days | Solve **3 levels**, 5 of 7 days | `crayon_saves.finishes` going up (crayon_finish) |
+| Crayon Contraptions | **Tinker Week** | total | Solve **10 levels** this week | same |

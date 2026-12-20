@@ -29,6 +29,7 @@ export function trialBackend(o: { storageKey: string }): { backend: CatDuckBacke
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);
+      if (services.data.levels) delete services.data.levels[PLAYER];
       keep(services.data);
     },
   };

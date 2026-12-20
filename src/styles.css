@@ -2883,6 +2883,139 @@ main:focus {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 12px;
 }
+/* The side menu home page (James, 20 Dec 2026, option D): game types down the left, the chosen type's cards on the right. On phones
+   the menu is one row of tabs that scrolls sideways, above the cards. */
+.home-menu {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.home-menu__search {
+  position: relative;
+  grid-column: 1 / -1;
+}
+.home-menu__search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 48px 10px 16px;
+  border: 2px solid transparent;
+  border-radius: var(--h-r);
+  background: var(--h-surface);
+  box-shadow: var(--h-shadow-sm);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+.home-menu__search input:focus-visible {
+  outline: none;
+  border-color: var(--h-focus);
+}
+.home-menu__search input::-webkit-search-cancel-button {
+  display: none;
+}
+.home-menu__clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 50%;
+  background: var(--h-box-soft);
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.home-menu__list {
+  position: sticky;
+  top: 12px;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-radius: var(--h-r);
+  background: var(--h-surface);
+  box-shadow: var(--h-shadow-sm);
+}
+.home-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--h-box-ink, inherit);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+.home-menu__item:hover {
+  background: var(--h-box-soft);
+}
+.home-menu__item:focus-visible {
+  outline: 3px solid var(--h-focus);
+  outline-offset: 1px;
+}
+.home-menu__item[aria-pressed='true'] {
+  background: var(--h-brand);
+  color: #fff;
+}
+.home-menu__name {
+  flex: 1;
+}
+.home-menu__count {
+  font-weight: 600;
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+.home-menu__item[aria-pressed='true'] .home-menu__count {
+  opacity: 0.85;
+}
+.home-menu__panel {
+  min-width: 0;
+}
+.home-menu__title {
+  margin: 0;
+  font-family: var(--h-display);
+  font-size: 1.15rem;
+  color: var(--h-label);
+}
+.game-grid--menu {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+@media (max-width: 700px) {
+  .home-menu {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  /* Every type in sight at once (James, 20 Dec 2026: scrolling sideways for them was a pain): the tabs wrap onto a few rows. */
+  .home-menu__list {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .home-menu__item {
+    flex: none;
+    gap: 5px;
+    min-height: 40px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--h-surface);
+    font-size: 0.82rem;
+  }
+  .home-menu__count {
+    display: none;
+  }
+}
 /* My games at the top of the home page (dashboard plan D2): smaller cards, no tagline or bot level, so four fit across a laptop. */
 .game-grid--mine {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));

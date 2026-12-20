@@ -26,6 +26,7 @@ export const chess: GameDefinition = {
   Play: ChessPlay,
   Live: ChessFriendGame,
   group: 'no-maths',
+  kind: 'board',
 };
 
 export default chess;

@@ -34,7 +34,7 @@ The game keeps its best times and settings in localStorage under `blocky-survivo
 
 1. **Big goal:** the game's own (survive longer, best times per robot, beat the three bosses) plus the achievements and the Golden Block Trophy.
 2. **Season game?** No. 3. **Play a day:** no limit (points stop at 40). 4. **Progress:** five dots (this set) at the top.
-5. **Achievements:** First Power Set, Power Up (right at a level-up; was Crate Cracker), Second Wind, Double Chest, Power Surge (10; was Crate Collector, renamed in migration 20261220215559), Never Give Up (10 second winds), Block Buster (25 sets), Daily Survivor (10 days). Trophy: **Golden Block Trophy**, a set on 20 different days.
+5. **Achievements:** First Power Set, Power Up (right at a level-up; was Crate Cracker), Second Wind, Double Chest, Power Surge (10; was Crate Collector, renamed in migration 20261221064341), Never Give Up (10 second winds), Block Buster (25 sets), Daily Survivor (10 days). Trophy: **Golden Block Trophy**, a set on 20 different days.
 6. **Home card:** three little cube robots back to back against a swarm of blocks (`docs/blocky-art/config.json`).
 7. **Guide:** 4-card welcome (Bella), Skip, "Replay the guide" in How to play.
 8. **Learning design:** maths at pauses (the run holds), never mid-dodge; Help me and Hear it from the shared pop-up; nothing ranks by maths.

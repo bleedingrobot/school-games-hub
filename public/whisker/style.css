@@ -587,3 +587,67 @@ button {
   opacity: 0.45;
   cursor: default;
 }
+
+/* ---- Games Hub: phones (James, 20 Dec 2026: "Unplayable on Mobile") ----
+   Upright phones give the board every spare pixel: one slim HUD row, a smaller d-pad, and the cheese spell as a round
+   button beside the d-pad instead of a whole row of its own. The 3D board fills its area (no frame). */
+.app[data-layout="portrait"] {
+  gap: var(--s-2);
+  padding-top: calc(var(--s-2) + var(--safe-t));
+  padding-bottom: calc(var(--s-2) + var(--safe-b));
+}
+.app[data-layout="portrait"] .hud {
+  gap: var(--s-3);
+}
+.app[data-layout="portrait"] .hud-level {
+  white-space: nowrap;
+}
+.app[data-layout="portrait"] .hud-lives svg {
+  width: 26px;
+  height: 26px;
+}
+.app[data-layout="portrait"] .pause-btn {
+  width: 52px;
+  height: 52px;
+}
+.app[data-layout="portrait"] {
+  --dpad: clamp(150px, min(44vw, 24vh), 240px);
+}
+.app[data-layout="portrait"] .cheese-btn,
+.app[data-layout="portrait"] .finish-btn {
+  position: absolute;
+  left: calc(var(--s-3) + var(--safe-l));
+  bottom: calc(var(--s-3) + var(--safe-b));
+  width: clamp(76px, 24vw, 104px);
+  margin: 0;
+  padding: var(--s-2);
+  font-size: 0.95rem;
+  line-height: 1.15;
+  white-space: normal;
+  z-index: 2;
+}
+.app[data-layout="portrait"] .finish-btn {
+  left: auto;
+  right: calc(var(--s-3) + var(--safe-r));
+}
+#board.board-3d {
+  box-shadow: none;
+  border-radius: 10px;
+}
+/* Sideways phones: a d-pad that fits the short screen, and a slimmer cheese button. */
+@media (max-height: 500px) {
+  .app[data-layout="landscape"] {
+    --dpad: clamp(120px, 44vh, 216px);
+    padding-top: calc(var(--s-2) + var(--safe-t));
+    padding-bottom: calc(var(--s-2) + var(--safe-b));
+  }
+  .app[data-layout="landscape"] .cheese-btn,
+  .app[data-layout="landscape"] .finish-btn {
+    margin-top: var(--s-1);
+    padding-block: var(--s-1);
+    font-size: 0.95rem;
+  }
+  .app[data-layout="landscape"] .hud-score {
+    font-size: var(--step-2);
+  }
+}

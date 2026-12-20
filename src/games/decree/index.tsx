@@ -42,6 +42,7 @@ export const royalDecree: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  kind: 'puzzle',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useDecreeClassSwitch, save: (on, classId) => saveDecreeEnabled(on, classId), about: DECREE_ABOUT },

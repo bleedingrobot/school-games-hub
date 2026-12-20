@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { MapData, Paint } from '../core/mapgen/builder';
 import { applyHoleCut } from './materials';
+import { UNDERWORLD_MAPS, patchUnderworld } from './underworld';
 import { GROUND_NONE, groundKind, groundPainted, patchGroundPaint } from './paint';
 
 /**
@@ -96,6 +97,7 @@ export class Ground {
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, depthWrite: false });
     applyHoleCut(mat);
     if (painted) patchGroundPaint(mat);
+    if (UNDERWORLD_MAPS.has(map.id)) patchUnderworld(mat);
     this.decal = new THREE.Mesh(geo, mat);
     this.decal.receiveShadow = true;
     this.decal.renderOrder = -2;

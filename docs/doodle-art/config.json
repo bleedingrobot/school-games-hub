@@ -1,0 +1,29 @@
+{
+ "_from": "docs/golf-art/config.json. Doodle Drive (docs/DOODLE-ART-PLAN.md): the home card. The courses, machines and paper are drawn in code by the original; one try.",
+ "game": "doodle",
+ "filename_prefix": "doodle/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook landscape painting for a children's game card, cheerful cartoon crayon-and-paper look, soft rounded shapes, bold dark outlines like a felt-tip drawing, gentle painterly shading, warm sunny light, calm pale yellow sky at the top, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/doodle-art",
+ "picks": "docs/doodle-art/picks.json",
+ "art_dir": "src/games/doodle/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-doodle",
+   "prompt": "A bright cartoon picture of a wobbly hand-drawn red car with two round black wheels and a blue window, drawn in thick felt-tip lines as if a child doodled it, driving happily over rolling green hand-drawn hills towards a black-and-white chequered flag, a sheet of paper with a pencil floating in the yellow sky, a big round orange sun, little doodled trees and puffs of dust behind the wheels, wide landscape picture for a game title card, no people, no text, no letters, no signs, no numbers.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "doodle"
+  }
+ ]
+}

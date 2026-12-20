@@ -5,7 +5,6 @@
 import { TABLE_WIDTH, TABLE_HEIGHT } from './table.js';
 import { flipperTip } from './flippers.js';
 import { bezierPoint, bezierTangent } from './physics.js';
-import { DUCK_LETTERS } from './scoring.js';
 import { skinOf } from './skins.js';
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -120,16 +119,23 @@ function drawFish(ctx, x, y, s, lit) {
 // have loaded; until then (or with no images, as in the tests) the original's drawn shapes stand in. ----
 const ART = {};
 const STATIC = { canvas: null, key: '' };
-if (typeof Image !== 'undefined') {
-  for (const name of ['pond', 'cat', 'duck', 'lilypad', 'fish']) {
-    const img = new Image();
-    img.onload = () => {
-      ART[name] = img;
-    };
-    img.src = new URL(`../art/table/${name}.webp`, import.meta.url).href;
+/** The pond's first paintings kept their own names; the other tables' are named by what they are. */
+const POND_FILES = { bg: 'pond', left: 'cat', right: 'duck', bumper: 'lilypad', target: 'fish' };
+let CUR = null; // the table being drawn (tables.js)
+/** A table's painting for one role (bg, left, right, bumper, target), once it has loaded; null until then. */
+function pic(role, layout) {
+  const t = layout || CUR;
+  if (!t || typeof Image === 'undefined') return null;
+  const key = `${t.art}/${role}`;
+  let img = ART[key];
+  if (!img) {
+    img = new Image();
+    ART[key] = img;
+    const file = t.art === 'table' ? POND_FILES[role] : role;
+    img.src = new URL(`../art/${t.art}/${file}.webp`, import.meta.url).href;
   }
+  return img.complete && img.naturalWidth > 0 ? img : null;
 }
-const ready = (name) => ART[name] && ART[name].complete && ART[name].naturalWidth > 0;
 
 /** The playfield: the top arch and the two side walls, down to the bottom of the table. */
 function playfieldPath(ctx) {
@@ -143,10 +149,11 @@ function playfieldPath(ctx) {
 
 /** A painted wooden cabinet around the pond. */
 function drawCabinet(ctx) {
+  const [dark, light] = CUR.theme.wood;
   const wood = ctx.createLinearGradient(0, 0, TABLE_WIDTH, 0);
-  wood.addColorStop(0, '#2a170c');
-  wood.addColorStop(0.5, '#4a2a15');
-  wood.addColorStop(1, '#2a170c');
+  wood.addColorStop(0, dark);
+  wood.addColorStop(0.5, light);
+  wood.addColorStop(1, dark);
   ctx.fillStyle = wood;
   ctx.fillRect(0, 0, TABLE_WIDTH, TABLE_HEIGHT);
   ctx.strokeStyle = 'rgba(255, 214, 160, 0.06)';
@@ -163,16 +170,18 @@ function drawPond(ctx) {
   ctx.save();
   playfieldPath(ctx);
   ctx.clip();
-  if (ready('pond')) {
-    ctx.drawImage(ART.pond, 0, 0, TABLE_WIDTH, TABLE_HEIGHT);
-    // The painting is bright; a deeper teal over it keeps the silver ball easy to see.
-    ctx.fillStyle = 'rgba(8, 60, 84, 0.34)';
+  const bg = pic('bg');
+  if (bg) {
+    ctx.drawImage(bg, 0, 0, TABLE_WIDTH, TABLE_HEIGHT);
+    // A wash over the painting keeps the silver ball easy to see.
+    ctx.fillStyle = CUR.theme.tint;
     ctx.fillRect(0, 0, TABLE_WIDTH, TABLE_HEIGHT);
   } else {
+    const [c0, c1, c2] = CUR.theme.water;
     const water = ctx.createRadialGradient(240, 380, 40, 240, 400, 460);
-    water.addColorStop(0, '#22b8cf');
-    water.addColorStop(0.6, '#0e7490');
-    water.addColorStop(1, '#134e5e');
+    water.addColorStop(0, c0);
+    water.addColorStop(0.6, c1);
+    water.addColorStop(1, c2);
     ctx.fillStyle = water;
     ctx.fillRect(0, 0, TABLE_WIDTH, TABLE_HEIGHT);
   }
@@ -255,8 +264,8 @@ function drawRails(ctx, walls) {
     }
     ctx.stroke();
   };
-  pass('#334155', 8, 0, 0, true);
-  pass('#b8c4d2', 5.5, 0, 0, false);
+  pass(CUR.theme.rail[0], 8, 0, 0, true);
+  pass(CUR.theme.rail[1], 5.5, 0, 0, false);
   pass('rgba(255, 255, 255, 0.85)', 1.6, -0.8, -1, false);
   ctx.restore();
 }
@@ -345,7 +354,7 @@ function drawRamps(ctx, ramps) {
 /** Everything that never moves, drawn once into a picture and redrawn when a painting arrives. */
 function staticLayer(table) {
   if (typeof document === 'undefined') return null;
-  const key = ['pond', 'cat', 'duck'].map((n) => (ready(n) ? 1 : 0)).join('');
+  const key = CUR.art + ['bg', 'left', 'right'].map((n) => (pic(n) ? 1 : 0)).join('');
   if (STATIC.canvas && STATIC.key === key) return STATIC.canvas;
   const layer = document.createElement('canvas');
   layer.width = TABLE_WIDTH * 2;
@@ -363,15 +372,17 @@ function staticLayer(table) {
   g.lineWidth = 1.5;
   g.stroke();
   // Decorations.
-  if (ready('cat')) g.drawImage(ART.cat, 60, 78, 54, 54);
-  else drawCatFace(g, 85, 100, 1);
-  if (ready('duck')) {
+  const left = pic('left');
+  const right = pic('right');
+  if (left) g.drawImage(left, 60, 78, 54, 54);
+  else if (CUR.art === 'table') drawCatFace(g, 85, 100, 1);
+  if (right) {
     g.save();
     g.translate(386, 108);
-    g.scale(-1, 1);
-    g.drawImage(ART.duck, -26, -26, 52, 52);
+    if (CUR.art === 'table') g.scale(-1, 1); // the duck faces into the table
+    g.drawImage(right, -26, -26, 52, 52);
     g.restore();
-  } else drawDuck(g, 395, 100, 1);
+  } else if (CUR.art === 'table') drawDuck(g, 395, 100, 1);
   drawRamps(g, table.ramps);
   drawRails(g, table.walls.filter((w) => w.tag !== 'target' && w.tag !== 'slingshot'));
   STATIC.canvas = layer;
@@ -396,15 +407,16 @@ function drawBumper(ctx, b, index) {
   ctx.fill();
   ctx.shadowColor = 'transparent';
   const grow = 1 + 0.1 * glow;
-  if (ready('lilypad')) {
+  const pad = pic('bumper');
+  if (pad) {
     const s = (b.r + 3) * 2 * grow;
     ctx.translate(b.x, b.y);
     ctx.rotate(index * 2.1);
-    ctx.drawImage(ART.lilypad, -s / 2, -s / 2, s, s);
+    ctx.drawImage(pad, -s / 2, -s / 2, s, s);
     if (glow > 0) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.45 * glow;
-      ctx.drawImage(ART.lilypad, -s / 2, -s / 2, s, s);
+      ctx.drawImage(pad, -s / 2, -s / 2, s, s);
     }
   } else {
     const pad = ctx.createRadialGradient(b.x - 8, b.y - 8, 3, b.x, b.y, b.r);
@@ -436,8 +448,8 @@ function drawSlingshot(ctx, s) {
   ctx.shadowBlur = 6;
   ctx.shadowOffsetY = 3;
   const body = ctx.createLinearGradient(a[0], a[1], c[0], c[1]);
-  body.addColorStop(0, '#fdba74');
-  body.addColorStop(1, '#c2410c');
+  body.addColorStop(0, CUR.theme.sling[0]);
+  body.addColorStop(1, CUR.theme.sling[1]);
   ctx.fillStyle = body;
   ctx.strokeStyle = '#fff7ed';
   ctx.lineWidth = 5;
@@ -539,8 +551,21 @@ function drawHud(ctx, game) {
   ctx.fillStyle = '#fff';
   ctx.font = 'bold 30px system-ui, sans-serif';
   ctx.fillText(String(s.score).padStart(6, '0'), 240, 42);
+  // Games Hub: the level's target (or Endless) under the score glass.
+  const tag = game.mode === 'level' && game.target > 0 ? `Level ${game.level}: ${game.target.toLocaleString('en-NZ')}` : game.mode === 'endless' ? '∞ Endless' : '';
+  if (tag && game.screen !== 'title') {
+    ctx.font = 'bold 13px system-ui, sans-serif';
+    const w = ctx.measureText(tag).width + 20;
+    ctx.fillStyle = 'rgba(6, 24, 34, 0.7)';
+    roundRect(ctx, 240 - w / 2, 96, w, 22, 11);
+    ctx.fill();
+    const reached = game.mode === 'level' && s.score >= game.target;
+    ctx.fillStyle = reached ? '#86efac' : '#fde047';
+    ctx.fillText(tag, 240, 108);
+    ctx.font = 'bold 30px system-ui, sans-serif';
+  }
   // Balls left, as small balls.
-  for (let i = 0; i < Math.max(0, s.ballsLeft); i += 1) {
+  for (let i = 0; game.mode !== 'endless' && i < Math.max(0, s.ballsLeft); i += 1) {
     ctx.fillStyle = '#e2e8f0';
     ctx.beginPath();
     ctx.arc(146 + i * 15, 76, 5, 0, Math.PI * 2); // Games Hub: inside the score glass
@@ -553,11 +578,11 @@ function drawHud(ctx, game) {
     ctx.fillText(`x${s.multiplier}`, 332, 76);
   }
   // DUCK letters.
-  for (let i = 0; i < DUCK_LETTERS.length; i += 1) {
+  for (let i = 0; i < s.rampWord.length; i += 1) {
     const lit = i < s.duckIndex;
     ctx.fillStyle = lit ? '#ffd93b' : 'rgba(255,255,255,0.25)';
     ctx.font = 'bold 16px system-ui, sans-serif';
-    ctx.fillText(DUCK_LETTERS[i], 210 + i * 20, 76);
+    ctx.fillText(s.rampWord[i], 240 + (i - (s.rampWord.length - 1) / 2) * 20, 76);
   }
   ctx.restore();
 }
@@ -586,15 +611,15 @@ function drawTitle(ctx, game) {
   ctx.save();
   ctx.fillStyle = 'rgba(8, 20, 30, 0.72)';
   ctx.fillRect(0, 0, TABLE_WIDTH, TABLE_HEIGHT);
-  if (game.screen === 'rescue') {
+  if (game.screen !== 'title') {
     ctx.restore();
     return;
   }
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff';
   ctx.font = 'bold 44px system-ui, sans-serif';
-  ctx.fillText('CATDUCK', 240, 170);
-  ctx.fillText('PINBALL', 240, 220);
+  ctx.font = 'bold 36px system-ui, sans-serif';
+  ctx.fillText('CATDUCK PINBALL', 240, 128);
   ctx.restore();
 }
 
@@ -604,11 +629,11 @@ function drawGameOver(ctx, game) {
   ctx.fillRect(0, 0, TABLE_WIDTH, TABLE_HEIGHT);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff';
-  ctx.font = 'bold 40px system-ui, sans-serif';
-  ctx.fillText('GAME OVER', 240, 160);
+  ctx.font = 'bold 26px system-ui, sans-serif';
+  ctx.fillText('GAME OVER', 240, 84);
   ctx.fillStyle = '#fde047';
   ctx.font = 'bold 34px system-ui, sans-serif';
-  ctx.fillText(String(game.score.score), 240, 212);
+  ctx.fillText(game.score.score.toLocaleString('en-NZ'), 240, 126);
   ctx.restore();
 }
 
@@ -633,6 +658,7 @@ export function draw(ctx, game) {
   ctx.save();
   ctx.clearRect(0, 0, TABLE_WIDTH, TABLE_HEIGHT);
 
+  CUR = table.layout;
   const layer = staticLayer(table);
   if (layer) {
     ctx.drawImage(layer, 0, 0, TABLE_WIDTH, TABLE_HEIGHT);
@@ -677,19 +703,28 @@ export function draw(ctx, game) {
       ctx.shadowColor = 'transparent';
     }
     ctx.globalAlpha = t.lit ? 1 : 0.75;
-    if (t.kind === 'fish') {
-      if (ready('fish')) ctx.drawImage(ART.fish, mx - 26, my - 10, 28, 21);
-      else drawFish(ctx, mx - 12, my, 1, t.lit);
-    } else if (ready('duck')) {
-      ctx.translate(mx - 12, my);
-      ctx.scale(-1, 1);
-      ctx.drawImage(ART.duck, -13, -13, 26, 26);
-    } else drawDuck(ctx, mx - 12, my, 0.55, t.lit);
+    const sprite = pic('target');
+    const onLane = t.ax > 300;
+    const cx = onLane ? mx - 14 : mx - 12;
+    if (sprite) {
+      const w = CUR.art === 'table' ? 28 : 26;
+      const h = CUR.art === 'table' ? 21 : 26;
+      ctx.translate(cx, my);
+      if (onLane && CUR.art === 'table') ctx.scale(-1, 1); // fish on the lane swim into the table
+      ctx.drawImage(sprite, -w / 2, -h / 2, w, h);
+    } else if (CUR.art === 'table') drawFish(ctx, cx, my, 1, t.lit);
+    else {
+      ctx.fillStyle = t.lit ? '#fde047' : 'rgba(255,255,255,0.7)';
+      ctx.beginPath();
+      ctx.arc(cx, my, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
   // Rollovers: lamps set into the table, with letters; lit ones glow.
-  for (const r of table.rollovers) {
+  table.rollovers.forEach((r, place) => {
+    r.lit = !!game.score.cat[place];
     ctx.save();
     ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
     ctx.beginPath();
@@ -713,7 +748,7 @@ export function draw(ctx, game) {
     ctx.textBaseline = 'middle';
     ctx.fillText(r.letter, r.x, r.y + 1);
     ctx.restore();
-  }
+  });
 
   // Plunger: a steel spring that squashes as it charges, a knob, and the charge meter.
   const plunger = table.plunger;
@@ -760,7 +795,7 @@ export function draw(ctx, game) {
   drawMessages(ctx, game);
   if (game.screen === 'playing' && ball.state === 'plunger' && !game.charging && game.launches < 2) drawLaunchTip(ctx);
 
-  if (game.screen === 'title' || game.screen === 'rescue') drawTitle(ctx, game);
+  if (game.screen === 'title' || game.screen === 'rescue' || game.screen === 'cleared' || game.screen === 'endless') drawTitle(ctx, game);
   if (game.screen === 'gameover') drawGameOver(ctx, game);
 
   ctx.restore();

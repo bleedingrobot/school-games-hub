@@ -150,6 +150,22 @@ Runners-up: Water Sort (Evgeny-/water-sort, 14, pour 3D water until each bottle 
 
 Ruled out (list 6): SledRun (art "all rights reserved", not MIT), Dolly Dress-Up (voice recorded from Microsoft's neural TTS, licence unclear; ages 3-6), Tibu (block building for 4-year-olds), Sizzle & Serve and Orange Bay Racing (keyboard only; overlap Order Up! and Circuit Racer), Dropline and Fallline (keyboard/gamepad only), Afterglow Ridge (built as an SSX copy), many make.fun kart and kite entries.
 
+## List 7 (20 Dec 2026), more missing genres
+
+Fourth search (James: "find 5 more games, same process as last time"): ~320 repos screened by genre gap (Rube Goldberg, colony/cozy exploration, rugby, match-3, basketball, Lemmings-likes, escape rooms, solitaire, mahjong, surfing, hill climb, dominoes), 16 cloned. All MIT code with art and sound made in code, no file over 25 MB. Skips everything built or on lists 1-6. Picked for fun and variety only; maths is ladder questions on top.
+
+| # | Game | Repo | Score | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Crayon Contraptions | winchxyz/crayon-contraptions | 16.5 | Draw crayon ramps and parts to build Rube Goldberg machines: 100 levels in 10 worlds, 7 crayons with their own physics, a boss each world | ~0.6 MB | planck.js (MIT), WebAudio sound, no build; Google Fonts (Cabin Sketch, Patrick Hand, OFL): bundle them; skip `media/` demo gif; some feel shared with Doodle Drive (drawing + physics), but it is a puzzle, not a driver |
+| 2 | Hivebound | zernonia/hivebound | 16 | Cozy 3D bee game: fly hex to hex, gather nectar, befriend wild bees, build the hive for the Queen, explore past the mist | ~1.5 MB | Everything made in code, synth music; strip the PostHog plugin (`utils/analytics.ts`, only connects on its own site) and Google Fonts; Nuxt + TresJS, port the scene into our React shell; on-screen hex pad for touch already |
+| 3 | Rugby Goal Kick | n30dyn4m1c/rugbygoalkick | 15.5 | 3D conversion kicking: pick your tee spot, read the wind, kick between the posts; Match, Practice, Pressure and Daily modes | ~0.5 MB | All geometry, sound and music in code, self-hosted font; touch, left-handed layout; reskin the Papua New Guinea ground to a Kiwi park, switch league to union scoring if wanted |
+| 4 | Musical Match Saga | hannahro15/Musical-Match-Saga | 15 | Match-3: swap instruments into rows, 20 levels with goals, moves and timers | ~0.4 MB | No analytics (privacy page says so); Unicode emoji tiles (system emoji, look varies by device: paint our own tiles); Pacifico font OFL; make the timer gentle for Y1-3 |
+| 5 | Snowdrift Valley | zaydm2/test-penguin-game | 14.5 | Cozy 3D Christmas penguin valley: belly-slide a chute, scarf-glide, roll giant snowballs, ice fish, brew cocoa, find 15 hidden gifts | ~1 MB | Three.js, touch joystick; strip Google Fonts; the author's first project ("test build"), so expect tidy-up; some overlap with Cozy Island (cozy wander) |
+
+Runners-up: Vibe Basketball (mike007jd/vibebasketball, 14, 1v1 street ball and a 3-point contest, all in code; keyboard only, needs touch controls), Mah (ffalt/mah, 14, mahjong solitaire with 84 layouts, no tracking; Angular, check tile art licence), Lemmicorns (DerBenniBanni/lemmicorns_js13k_2026, 13.5, Lemmings-like with unicorns and rainbows in 13 kB; touch is fiddly), Four Walls (ctbot000/room-escape-game, 13.5, four escape rooms drawn in code; no touch yet), Driftlings (emmettl/driftlings, 13, 2.5D Lemmings-like with a solver; no touch).
+
+Ruled out (list 7): Hills Riding (ad manager, a Hill Climb Racing copy), Breakloom (live forecast and map data, 24 MB), Lineworld (sad theme about a missing owner), Red Cyan Ringmaster (remake of an older game, keyboard only), All Fives Dominoes (adult trash-talk lines), Legend of Elara (a Zelda copy), Doodle Cricket (Google Doodle copies).
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.

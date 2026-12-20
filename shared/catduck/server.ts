@@ -12,11 +12,14 @@
  *   answer  {seed, slot, value, ms, activity} -> AnswerReply   marks the next unanswered question of the open visit, once,
  *                            and records it. A right answer adds one to the tally for that moment (rescue, bonus, lucky,
  *                            wear). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
+ *   level   {table, level, score} -> LevelReply   a level was cleared on one table: the server keeps it if it is that
+ *                            table's next level, the score reaches its target and the pupil has cleared fewer than
+ *                            LEVELS_PER_DAY on that table today (NZ). Achievements and trophies count the levels.
  *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: stars, wardrobe, rescue seeds). It decides nothing
  *                            that counts: points, achievements and quests come only from the marked answers above.
  *
  * Exports (keep stable): handleCatDuck, CatDuckServices, Settings, MathsContext, KeptVisit, Tallies, Claimed, Reply, LoadReply,
- * VisitReply, AnswerReply, SaveReply, makeVisitQuestions, emptyTallies.
+ * VisitReply, AnswerReply, SaveReply, LevelReply, Levels, TableLevels, makeVisitQuestions, emptyTallies, emptyLevels, readLevels.
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
@@ -24,7 +27,7 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { MAX_ANSWER_MS, MAX_STASH_BYTES, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
+import { LEVEL_TARGETS, LEVELS, LEVELS_PER_DAY, MAX_ANSWER_MS, MAX_STASH_BYTES, TABLE_IDS, VISIT_POINTS, VISIT_QUESTIONS, isActivity, isTableId, type Activity, type TableId } from './config';
 
 export interface Settings {
   enabled: boolean;
@@ -42,11 +45,37 @@ export interface Tallies {
   bonus: number;
   lucky: number;
   wear: number;
+  /** Endless mode's maths checks answered right (each kept the game going). */
+  endless: number;
   /** Visits (maths sets) finished, and the NZ days with one. */
   visits: number;
   days: number;
 }
-export const emptyTallies = (): Tallies => ({ rescue: 0, bonus: 0, lucky: 0, wear: 0, visits: 0, days: 0 });
+export const emptyTallies = (): Tallies => ({ rescue: 0, bonus: 0, lucky: 0, wear: 0, endless: 0, visits: 0, days: 0 });
+
+/** One table's levels: how many are cleared (0-LEVELS) and how many of them today (NZ). */
+export interface TableLevels {
+  cleared: number;
+  today: number;
+}
+export type Levels = Record<TableId, TableLevels>;
+export const emptyLevels = (): Levels => Object.fromEntries(TABLE_IDS.map((t) => [t, { cleared: 0, today: 0 }])) as Levels;
+/** Whatever the database sent, as six tables' levels (anything missing or odd counts as none). */
+export function readLevels(v: unknown): Levels {
+  const out = emptyLevels();
+  if (!v || typeof v !== 'object') return out;
+  for (const t of TABLE_IDS) {
+    const row = (v as Record<string, unknown>)[t] as { cleared?: unknown; today?: unknown } | undefined;
+    if (!row || typeof row !== 'object') continue;
+    const cleared = Number(row.cleared);
+    const today = Number(row.today);
+    out[t] = {
+      cleared: Number.isInteger(cleared) ? Math.max(0, Math.min(LEVELS, cleared)) : 0,
+      today: Number.isInteger(today) ? Math.max(0, Math.min(LEVELS_PER_DAY, today)) : 0,
+    };
+  }
+  return out;
+}
 
 export interface Saved {
   stash: Record<string, unknown>;
@@ -87,6 +116,11 @@ export interface CatDuckServices {
   /** Marks one answer of an open visit once, adding to the tally for `activity` when right, and closes the visit after its
    *  last answer. Null: already marked or the visit isn't open (or isn't theirs). */
   claim(player: string, seed: string, slot: number, right: boolean, activity: Activity): Promise<Claimed | null | 'busy'>;
+  /** Every table's levels (cleared, and cleared today). */
+  levels(player: string): Promise<Levels | 'busy'>;
+  /** Keeps `level` cleared on `table` if it is the next one and fewer than LEVELS_PER_DAY were cleared there today.
+   *  Null: refused (not the next level, or the day's levels are used). */
+  clearLevel(player: string, table: TableId, level: number): Promise<TableLevels | null | 'busy'>;
   /** Saves the stash's own save if the version still matches (0: first save). False if it moved on. */
   saveStash(player: string, version: number, stash: Record<string, unknown>): Promise<boolean | 'busy'>;
   /** Adds answers to the pupil's maths records (sent twice, counted once, by `once`). A failure is only logged. */
@@ -114,7 +148,12 @@ export interface LoadReply {
   stash: Record<string, unknown> | null;
   version: number;
   tallies: Tallies;
+  levels: Levels;
   visit: VisitReply | null;
+}
+
+export interface LevelReply {
+  levels: Levels;
 }
 
 export interface AnswerReply {
@@ -177,16 +216,17 @@ export async function handleCatDuck(services: CatDuckServices, player: string, b
   const action = body.type ?? body.action;
   const settings = await services.settings(player);
   if (!settings) return busy();
-  if (!settings.enabled) return action === 'load' ? ok({ enabled: false, stash: null, version: 0, tallies: emptyTallies(), visit: null }) : off();
+  if (!settings.enabled) return action === 'load' ? ok({ enabled: false, stash: null, version: 0, tallies: emptyTallies(), levels: emptyLevels(), visit: null }) : off();
 
   if (action === 'load') {
-    const [saved, visit] = await Promise.all([services.load(player), services.openVisit(player)]);
-    if (saved === 'busy' || visit === 'busy') return busy();
+    const [saved, visit, levels] = await Promise.all([services.load(player), services.openVisit(player), services.levels(player)]);
+    if (saved === 'busy' || visit === 'busy' || levels === 'busy') return busy();
     const reply: LoadReply = {
       enabled: true,
       stash: saved?.stash ?? null,
       version: saved?.version ?? 0,
-      tallies: saved?.tallies ?? emptyTallies(),
+      tallies: { ...emptyTallies(), ...(saved?.tallies ?? {}) },
+      levels,
       visit: hasRoom(visit) ? visitReply(visit) : null,
     };
     return ok(reply);
@@ -242,6 +282,23 @@ export async function handleCatDuck(services: CatDuckServices, player: string, b
     }
     if (right || claimed.finished) await services.progressChanged(player);
     const reply: AnswerReply = { correct: right, answer: marked.answer, finished: claimed.finished, points };
+    return ok(reply);
+  }
+
+  if (action === 'level') {
+    const { table, level, score } = body;
+    if (!isTableId(table) || !Number.isInteger(level) || (level as number) < 1 || (level as number) > LEVELS || typeof score !== 'number' || !Number.isFinite(score)) return bad();
+    if (score < LEVEL_TARGETS[table][(level as number) - 1]) return bad('That score doesn’t clear the level.');
+    const kept = await services.clearLevel(player, table, level as number);
+    if (kept === 'busy') return busy();
+    const levels = await services.levels(player);
+    if (levels === 'busy') return busy();
+    if (!kept) {
+      const why = levels[table].today >= LEVELS_PER_DAY ? 'That’s today’s levels done on this table. Come back tomorrow!' : 'That level isn’t the next one.';
+      return { status: 409, body: { error: why, code: levels[table].today >= LEVELS_PER_DAY ? 'limit' : 'level', levels } };
+    }
+    await services.progressChanged(player);
+    const reply: LevelReply = { levels };
     return ok(reply);
   }
 

@@ -59,6 +59,7 @@ export const dragonMaths: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'complex-maths',
+  kind: 'action',
   teacherSwitch: true,
   // The teacher's Games table: the on/off switch in the row, where the season is as its summary, and the school's season
   // box, forest fights and the class report in its Settings.

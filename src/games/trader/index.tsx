@@ -38,6 +38,7 @@ export const starTrader: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'complex-maths',
+  kind: 'build',
   teacherSwitch: true,
   // The teacher's Games table: on/off and the maths checks in the row, jumps a day and the bank in its Settings.
   teacher: {

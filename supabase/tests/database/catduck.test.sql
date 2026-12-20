@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh catduck, then scripts/scratch-test.sh catduck supabase/tests/database/catduck.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(44);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -35,6 +35,7 @@ select throws_ok($$ select public.catduck_open_visit(auth.uid()) $$, '42501', nu
 select throws_ok($$ select public.catduck_claim(auth.uid(), '123456', 0, true, 'wear') $$, '42501', null, '... or mark their own answer');
 select throws_ok($$ select public.catduck_save(auth.uid(), 0, '{"text": "x"}') $$, '42501', null, '... or save their stash');
 select throws_ok($$ select public.teacher_set_catduck(true) $$, null, null, 'a pupil cannot switch the game on');
+select throws_ok($$ select * from public.catduck_levels $$, '42501', null, '... or read the tables'' levels (20261221054835_catduck_tables.sql)');
 
 -- ---- The teacher's switch ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e', 'eve@douglaspark.school.nz');
@@ -55,7 +56,7 @@ select is(public.catduck_claim(pg_temp.id('0a'), '123456', 0, false, 'rescue'), 
 select throws_ok($$ select public.catduck_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'sprint') $$, '22023', null, 'only the four moments count');
 select is(public.catduck_claim(pg_temp.id('0a'), '123456', 1, false, 'wear'), '{"finished": true, "right": 1}'::jsonb, 'the last answer finishes the visit');
 select is(public.catduck_open_visit(pg_temp.id('0a')), null, '... and closes it');
-select is(public.catduck_load(pg_temp.id('0a')) -> 'tallies', '{"rescue": 1, "bonus": 0, "lucky": 0, "wear": 0, "visits": 1, "days": 1}'::jsonb, 'right answers and the visit are tallied');
+select is(public.catduck_load(pg_temp.id('0a')) -> 'tallies', '{"rescue": 1, "bonus": 0, "lucky": 0, "wear": 0, "endless": 0, "visits": 1, "days": 1}'::jsonb, 'right answers and the visit are tallied');
 select ok(public.catduck_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), 'the stash saves from its version');
 select ok(not public.catduck_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), '... but not from an old one');
 select ok(public.catduck_save(pg_temp.id('0b'), 0, '{"text": "{}"}'), 'a first stash save lands');
@@ -86,6 +87,18 @@ select ok(public.catduck_start(pg_temp.id('0a'), '900002', '[{"answer": 1}, {"an
 select ok(public.catduck_start(pg_temp.id('0a'), '900003', '[{"answer": 1}]'), '... (the fourth)');
 select pg_temp.reset();
 select is((select coalesce(sum(n), 0)::int from public.quest_tallies where player = pg_temp.id('0a') and measure = 'catduck_finishes'), 1, 'only the finished visit counts for the class quest');
+
+-- ---- Levels (20261221054835_catduck_tables.sql): the next level only, two a day on each table ----
+select pg_temp.act_as_server();
+select is(public.catduck_clear_level(pg_temp.id('0a'), 'pond', 1), '{"cleared": 1, "today": 1}'::jsonb, 'level 1 clears');
+select is(public.catduck_clear_level(pg_temp.id('0a'), 'pond', 3), null, '... a level can''t be skipped');
+select is(public.catduck_clear_level(pg_temp.id('0a'), 'pond', 2), '{"cleared": 2, "today": 2}'::jsonb, '... level 2 clears');
+select is(public.catduck_clear_level(pg_temp.id('0a'), 'pond', 3), null, '... and a third the same day is refused');
+select is(public.catduck_levels(pg_temp.id('0a')) -> 'pond', '{"cleared": 2, "today": 2}'::jsonb, 'the levels are read back');
+select pg_temp.reset();
+select is(public.catduck_counts(pg_temp.id('0a')) -> 'catduck_pond_levels', '2'::jsonb, 'the counts give each table''s levels');
+insert into public.catduck_levels (player, table_id, cleared) values (pg_temp.id('0a'), 'candy', 10);
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'catduck-candy-trophy'), 1, 'all ten levels of Candy Castle win its trophy');
 
 -- ---- The teacher's read and the shared function ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');

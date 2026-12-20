@@ -44,6 +44,7 @@ export const kingdomKeeper: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'complex-maths',
+  kind: 'build',
   teacherSwitch: true,
   // The teacher's Games table: the on/off switch in the row (the game and its points behind its "?"), "Follows focus" for its
   // maths, and nothing to open.

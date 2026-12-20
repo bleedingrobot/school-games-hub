@@ -41,6 +41,7 @@ export const kiwisBeanstalk: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'foundational',
+  kind: 'early',
   // The home page card's chip: today's leaf ready, or come back tomorrow.
   nextPart: { noun: WORDS.part },
   teacherSwitch: true,
