@@ -25,10 +25,12 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   citty: { voice: true }, // the Kenney models (public/citty/kenney)
   hearthlight: { voice: true }, // the game itself (public/hearthlight) and the voice clips
   salvage: { voice: true }, // the 3D sea (public/salvage) and the voice clips
+  golf: { voice: true }, // the course (public/golf) and the voice clips
   squirm: { voice: true }, // the garden (public/squirm) and the voice clips
   thrill: { voice: true }, // the theme park itself (public/thrill) and the voice clips
   merry: { voice: true }, // the game itself (public/merry) and the voice clips
   catduck: { voice: true }, // the pinball table (public/catduck) and the voice clips
+  hockey: { voice: true }, // the air hockey table (public/hockey) and the voice clips
   lines: { voice: true }, // the railway (public/lines) and the voice clips
 };
 

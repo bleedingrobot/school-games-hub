@@ -155,6 +155,10 @@ export const TROPHY_ART: Record<string, string> = {
   'squirm-trophy': 'squirm-trophy',
   // CatDuck Pinball (docs/catduck-trophies-art/config.json).
   'catduck-trophy': 'catduck-trophy',
+  // Atelier Air Hockey (docs/hockey-trophies-art/config.json).
+  'hockey-trophy': 'hockey-trophy',
+  // Mini Golf (docs/golf-trophies-art/config.json).
+  'golf-trophy': 'golf-trophy',
   // Little Lines (docs/lines-trophies-art/config.json).
   'lines-trophy': 'lines-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).
