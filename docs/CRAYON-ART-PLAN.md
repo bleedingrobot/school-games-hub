@@ -13,4 +13,5 @@ No music file: the original has only small synthesised sounds. Painting: JamesGa
 paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026). Then take `crayon` out of
 `NOT_PAINTED_YET` in `src/games/art.test.ts`.
 
-**Status (21 Dec 2026 NZ):** not painted yet.
+**Status (21 Dec 2026 NZ):** all painted: home card, bronze, silver and gold trophies and both quest pictures. Only
+`quest-crayon-daily` was repainted (try 2: try 1 had lettering on a book and a second ball); the rest are first tries.
