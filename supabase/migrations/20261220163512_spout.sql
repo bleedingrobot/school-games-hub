@@ -466,8 +466,8 @@ $$;
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('spout-daily', 'spout_enabled', 364, 'days', 'spout_finishes', 1),
-  ('spout-total', 'spout_enabled', 365, 'total', 'spout_finishes', 5);
+  ('spout-daily', 'spout_enabled', 366, 'days', 'spout_finishes', 1),
+  ('spout-total', 'spout_enabled', 367, 'total', 'spout_finishes', 5);
 
 create function public.spout_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$
