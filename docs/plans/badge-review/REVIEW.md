@@ -208,3 +208,11 @@ Asked on question cards in the review thread:
 | B4 | | to do |
 | B5 | | to do (decided: Not you? button) |
 | B6 | (add-pupils PR) | done 26 Nov 2026: teacher adds pupils by school email (paste, or a shared Google Doc/Sheet link), badges made at once, Google first sign-in still works; also find any pupil, Print this card, Show big. See ADD-PUPILS.md |
+
+## Address change (20 Dec 2026)
+
+The site moved to **https://gameshub.nz** (docs/plans/site-to-cloudflare/PLAN.md). Badges print the address of the page
+they were made on (`badgeLink` uses `location.origin`), so new badges say gameshub.nz. Badges printed before 20 Dec say
+`bleedingrobot.github.io/school-games-hub/#/badge/<code>`: the old address's redirect page (`cloudflare/site/github-redirect/`)
+keeps the `#/badge/<code>` part, so they still work and never need reprinting. Never take that redirect down. James
+checked badge sign-in on the Cloudflare copy on 20 Dec 2026.

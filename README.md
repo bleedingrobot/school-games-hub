@@ -2,7 +2,7 @@
 
 A chess and checkers website for Year 4–6 students. Students will sign in with their school Google account, build an avatar, and play against computer bots or each other.
 
-**Live site:** https://bleedingrobot.github.io/school-games-hub/
+**Live site:** https://gameshub.nz (Cloudflare; the old https://bleedingrobot.github.io/school-games-hub/ address redirects there)
 
 **Where it's up to:** all 8 stages are done, and it's ready for a whole class. Students sign in with their Douglas Park Google account, pick a safe player name, build an avatar, and play chess or checkers against three bots or against each other. Every game is checked by the server, saved, and turned into points, levels, badges and achievements, with weekly and all-time leaderboards. Teachers have their own screen to look after students. The full plan is in [docs/PLAN.md](docs/PLAN.md).
 
@@ -357,7 +357,7 @@ This part is for whoever looks after the site, including someone who isn't James
 
 | Account | What it holds | Who owns it |
 |---|---|---|
-| **GitHub** `bleedingrobot` | The code (public repo `school-games-hub`) and the website (GitHub Pages) | James |
+| **GitHub** `bleedingrobot` | The code (public repo `school-games-hub`) and the old address's redirect page (GitHub Pages) | James |
 | **Supabase** organisation "Douglas Park Games", project `zqzhetlzvtptnkmeiumi` (Sydney, free plan) | The database, sign-in and the four server functions | James (logs in to supabase.com with the GitHub account above) |
 | **Google Cloud** project "School Games Hub", inside the douglaspark.school.nz organisation | The Google sign-in button (an "Internal" app). Its client secret is stored only in Supabase | James's school Google account |
 
@@ -408,7 +408,7 @@ Then add its number to the `migration repair` note at the bottom of [docs/PLAN.m
 - **Free plan limits.** Check supabase.com/pricing once a year and update the numbers in [docs/PLAN.md](docs/PLAN.md). A class uses a small part of them (see PLAN.md, "Stage 8: classroom load"). If a limit is passed, Supabase emails the account owner and allows a grace period, then may slow or stop the project until the next month. It can't bill without a card. **Organization → Usage** in Supabase shows how much has been used.
 - **The sign-in limit.** Supabase allows about 150 sign-ins and session refreshes every 5 minutes from one internet address. The school shares one address. If whole-class sign-in errors happen, raise **Authentication → Rate Limits → Token refreshes** (e.g. to 600).
 - **The Google sign-in screen.** If Google asks for the app to be verified, or students see *access_not_configured*, check in Google Cloud that **Google Auth Platform → Audience** still says **Internal**. Internal apps for your own school don't need Google's verification. The school's Google admin can also allow it under **Security → API controls → Manage third-party app access**, using the Client ID in PLAN.md.
-- **Supabase's sign-in settings** (not stored in the code; check them if sign-in behaves oddly): **Authentication → Sign In / Providers**: Google on, Email off. **Authentication → URL Configuration**: Site URL `https://bleedingrobot.github.io/school-games-hub/`. **Authentication → Auth Hooks**: *Before User Created* on, pointing at `public.hook_before_user_created`.
+- **Supabase's sign-in settings** (not stored in the code; check them if sign-in behaves oddly): **Authentication → Sign In / Providers**: Google on, Email off. **Authentication → URL Configuration**: Site URL `https://gameshub.nz` (set by the publish), with gameshub.nz, www.gameshub.nz, the workers.dev copy and the old github.io address on the redirect list. **Authentication → Auth Hooks**: *Before User Created* on, pointing at `public.hook_before_user_created`.
 - **If Supabase or GitHub ever stopped being free:** the code doesn't depend on anything special. The website can move to any static host, and the database to another Supabase project (paid or free) by running the migrations in order.
 
 ## Licences

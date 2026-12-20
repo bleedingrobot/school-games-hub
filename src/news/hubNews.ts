@@ -24,6 +24,30 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'whisker-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🐭',
+    title: 'New game: Whisker Trap',
+    text: 'Push crates to trap the cats and eat the cheese. Maths wins extra lives and sleepy starts!',
+    game: 'whisker',
+  },
+  {
+    id: 'hockey-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🏒',
+    title: 'New game: Atelier Air Hockey',
+    text: 'Air hockey on ten fancy tables. Maths wins second chances and head starts!',
+    game: 'hockey',
+  },
+  {
+    id: 'golf-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '⛳',
+    title: 'New game: Mini Golf',
+    text: 'Putt your way round nine twisty 3D holes. Maths shows the putt line and wins new balls!',
+    game: 'golf',
+  },
+  {
     id: 'catduck-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🦆',
