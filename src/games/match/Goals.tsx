@@ -17,6 +17,7 @@ export const GOALS: { emoji: string; name: string; how: string; measure: Measure
   { emoji: '👏', name: 'Encore!', how: 'Win the encore bonus 10 times.', measure: 'bonus', goal: 10 },
   { emoji: '⏱️', name: 'Beat the Clock', how: 'Win more time 5 times.', measure: 'clock', goal: 5 },
   { emoji: '🥁', name: 'Never Miss a Beat', how: 'Win 5 more moves 10 times.', measure: 'rescue', goal: 10 },
+  { emoji: '🎶', name: 'Combo Crescendo', how: 'Win the combo bonus 10 times.', measure: 'combo', goal: 10 },
   { emoji: '🎼', name: 'Maestro', how: 'Finish 25 maths sets.', measure: 'visits', goal: 25 },
   { emoji: '🎺', name: 'On Tour', how: 'Finish a maths set on 10 different days.', measure: 'days', goal: 10 },
   { emoji: '🏆', name: 'Golden Treble Clef', how: 'Finish a maths set on 20 different days.', measure: 'days', goal: 20, trophy: true },
@@ -33,7 +34,7 @@ export function Goals({ load, onClose }: { load: () => Promise<Tallies | null>; 
     <div className="mm-cover mm-cover--soft" onClick={onClose}>
       <div className="mm-card mm-goals" role="dialog" aria-modal="true" aria-labelledby="mm-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="mm-goals-title">Goals</h2>
-        <p className="mm-goals__sub">Things to do in Musical Match Saga. More moves, more time, power notes and encore bonuses each need one maths answer.</p>
+        <p className="mm-goals__sub">Things to do in Musical Match Saga. More moves, more time, power notes, combo bonuses and encore bonuses each need one maths answer.</p>
         <ul className="mm-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;
