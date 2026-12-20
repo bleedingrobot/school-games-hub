@@ -339,3 +339,12 @@ In the game's own migration, 20261220170746_merry.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Merry's Big Escape | **Walkies Day** | days | Finish **1 walk** (any result), 5 of 7 days | `merry_visits` closed with a finish time |
 | Merry's Big Escape | **Walkies Week** | total | Finish **5 walks** this week | same |
+
+## Mini Golf (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220180714_golf.sql (tested in supabase/tests/database/golf.test.sql). A round is all nine holes, any score; the server counts at most one every 90 seconds.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Mini Golf | **Tee Time** | days | Play **1 round** (any score), 5 of 7 days | `golf_saves.rounds` going up (golf_round) |
+| Mini Golf | **Golf Week** | total | Play **5 rounds** this week | same |

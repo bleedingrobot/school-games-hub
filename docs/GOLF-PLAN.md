@@ -1,0 +1,58 @@
+# Mini Golf (id `golf`)
+
+**Status (20 Dec 2026 NZ):** built and switched on for pupils in one PR, with stand-in art (the drawn icon); paintings owed
+(docs/GOLF-ART-PLAN.md).
+
+James, 20 Dec 2026 NZ: "build them all, pocket links can just be called mini golf" (list 4, game 2 in
+`docs/handover/open-source-games.md`). Maths comes only from the pupil's ladder, added on top.
+
+## Where it comes from (licence)
+
+Pocket Links by CTBot000, https://github.com/ctbot000/pocket-links (commit d94ed71), **MIT licence**; three.js (MIT), vendored
+by the original. Both notices travel in `public/golf/LICENSE.txt`; credited in How to play. No network, no fonts, no assets:
+every hole, the ball and the sounds are made in code. Left out: `docs/` screenshots, `tools/` (dev server, solver, validator).
+
+## How it fits together
+
+- **Course:** the original's files, as browser modules, in `public/golf/` (no build step), changed where marked "Games Hub":
+  `js/hub.js` (the bridge, new), `js/storage.js` (the record lives in the hub's save), `js/game.js` (mulligan, back to tee
+  keeps strokes, round finished), `js/scene.js` (putt line dots, ball colour), `js/main.js` (starts after the hub's save, the
+  three maths buttons, the ball picker, the hub's mute), `index.html` and `css/style.css` (buttons). Like Squirm it runs in a
+  full-window iframe; `src/games/golf/GolfGame.tsx` owns the bar (⌂ Hub, Goals, How to play, sound, full screen, maths dots),
+  the question pop-up, the guide and saving.
+- **Save:** `HUB.data.record` (JSON: best, rounds, balls won, ball in use), sent by the hub at start; each change is posted
+  back (`save`), and the hub sends it to the server as `stash = { text }` at most every 20 s, straight away after a round or a
+  reward, and when the page is left.
+- Messages (same origin only, key `mg`): frame to hub `hello`, `save {data, now}`, `ask {id, what, name}`, `round`; hub to
+  frame `init {data, mute}`, `answer {id, ok}`, `mute {on}`.
+
+## How the maths gets in (way A, from the pupil's ladder)
+
+| Moment | When | Right answer | Wrong answer / Not now |
+|---|---|---|---|
+| **Putt line** (`line`) | the Putt line button while lining up | dots show where this putt will roll (the same physics run ahead) | toast, try again |
+| **Mulligan** (`mulligan`) | the Mulligan button after a stroke, once a hole | the last stroke (and any water penalty) is taken back | toast |
+| **New ball** (`ball`) | first go with one of 7 coloured golf balls (white is free) | it's yours for good | not used |
+
+A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer (inside the 40 a day). "Back to tee" keeps the
+strokes (the original reset them), so a mulligan is worth having. Numbers in `shared/golf/config.ts`.
+
+## Design answers (docs/game-guide/1-design.md)
+
+1. **Big goal:** beat par 30 on the nine holes, the coloured balls, the hub's achievements and the Golden Putter Trophy.
+2. **Season game?** No. 3. **Play a day:** no limit (it is practice; points stop at 40 a day). 4. **Progress:** best round
+on the scorecard, rounds on the Goals list. 5. **Achievements:** First Round, Read the Green, Second Chance (3), Ball
+Collector (4), Club Regular (10 rounds), Eagle Eye (25), Golf Scholar (25 sets), Golf Days (rounds on 10 days). Trophy
+**Golden Putter Trophy** (`golf-trophy`), rounds on 20 days. 6. **Home card:** a sunny cartoon mini golf lane
+(`docs/golf-art/config.json`). 7. **Guide:** 4-card welcome (Bella), Skip, "Replay the guide" in How to play; the original's
+opening flyover of each hole. 8. **Learning design:** maths sits at stops (before a putt, after a stroke), never mid-roll;
+Help me and Hear it come from the shared pop-up; nothing ranks by maths.
+
+**Rounds:** the frame tells the server when all nine holes are played (`round`); `golf_round` counts it if the last counted
+one was at least 90 s ago. The score isn't sent (nothing that counts depends on it).
+
+**Teacher:** on/off switch (starts on), Progress tab "rounds" column. **Class quests:** Tee Time (1 round on 5 of 7 days),
+Golf Week (5 rounds). Migration `20261220180714_golf.sql` (copied from Squirm's), function `supabase/functions/golf/`
+(rules `shared/golf/server.ts`).
+
+Preview: `PREVIEW=golf npx vite --config vite.game-preview.config.ts`.

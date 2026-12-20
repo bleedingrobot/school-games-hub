@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'golf-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '⛳',
+    title: 'New game: Mini Golf',
+    text: 'Putt your way round nine twisty 3D holes. Maths shows the putt line and wins new balls!',
+    game: 'golf',
+  },
+  {
     id: 'thrill-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🎢',
