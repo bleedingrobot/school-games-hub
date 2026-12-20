@@ -6,7 +6,7 @@
  "style": "epic",
  "seed_by": "name+style",
  "styles": {
-  "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no text, no letters, no numbers. "
+  "epic": "Luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no text, no letters, no numbers. "
  },
  "inbox": "~/dragon-art-inbox/doodle-trophies",
  "picks": "docs/doodle-trophies-art/picks.json",
@@ -15,7 +15,7 @@
  "pictures": [
   {
    "name": "doodle-trophy-bronze",
-   "prompt": "Close-up of a trophy: a big chunky crayon standing upright with a little toy car with round wheels resting against it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "prompt": "Still life of a single object: a solid warm polished brown bronze statue of a big chunky wax crayon with a pointed tip standing upright, its sides completely smooth and bare, with a little bronze model car with round wheels parked beside its foot, both on top of a round stepped bronze stand with a plain blank base. Everything, the crayon, the car and the stand, is cast from the same warm polished brown bronze metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
    "size": [
     1024,
     1024
@@ -29,7 +29,7 @@
   },
   {
    "name": "doodle-trophy-silver",
-   "prompt": "Close-up of a trophy: a big chunky crayon standing upright with a little toy car with round wheels resting against it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "prompt": "Still life of a single object: a solid gleaming polished cool grey-white silver statue of a big chunky wax crayon with a pointed tip standing upright, its sides completely smooth and bare, with a little silver model car with round wheels parked beside its foot, both on top of a round stepped silver stand with a plain blank base. Everything, the crayon, the car and the stand, is cast from the same gleaming polished cool grey-white silver metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
    "size": [
     1024,
     1024
@@ -43,7 +43,7 @@
   },
   {
    "name": "doodle-trophy-gold",
-   "prompt": "Close-up of a trophy: a big chunky crayon standing upright with a little toy car with round wheels resting against it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "prompt": "Still life of a single object: a solid shining polished yellow gold statue of a big chunky wax crayon with a pointed tip standing upright, its sides completely smooth and bare, with a little gold model car with round wheels parked beside its foot, both on top of a round stepped gold stand with a plain blank base. Everything, the crayon, the car and the stand, is cast from the same shining polished yellow gold metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
    "size": [
     1024,
     1024
