@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LUCKY_HATS, MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/quimble/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
@@ -279,6 +280,7 @@ export function QuimbleGame({ backend, trial = false }: { backend: QuimbleBacken
         </div>
       )}
       {ready && <iframe ref={frame} className="qs-frame" title="Quimbleshaw ballroom" src={FRAME_URL} allow="autoplay" />}
+      {ready && <TurnPhoneCard want="landscape" game="quimble" />}
       {status.kind !== 'ready' && (
         <div className="qs-cover qs-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="qs-card" role="status">
