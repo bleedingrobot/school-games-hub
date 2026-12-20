@@ -348,3 +348,12 @@ In the game's own migration, 20261220180725_catduck.sql (tested in supabase/test
 |---|---|---|---|---|
 | CatDuck Pinball | **Pinball Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `catduck_visits` closed with a finish time |
 | CatDuck Pinball | **Pinball Week** | total | Finish **5 maths sets** this week | same |
+
+## Little Lines (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220184233_lines.sql (tested in supabase/tests/database/lines.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Little Lines | **Railway Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `lines_visits` closed with a finish time |
+| Little Lines | **Railway Week** | total | Finish **5 maths sets** this week | same |

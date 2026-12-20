@@ -1141,6 +1141,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-catduck-total"
+    },
+    {
+      "name": "quest-lines-daily",
+      "prompt": "A wide cartoon picture of a little red steam train puffing white smoke along a curving railway through green rolling hills at sunrise, a tiny village with a small station beside the line, sheep in the fields and a river below, warm golden light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-lines-daily"
+    },
+    {
+      "name": "quest-lines-total",
+      "prompt": "A wide cartoon picture of a busy toy-like railway network across green hills and a sparkling river, several little red and blue steam trains crossing a stone viaduct, small towns with colourful roofs growing beside stations, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-lines-total"
     }
   ]
 }

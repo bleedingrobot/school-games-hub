@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'lines-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🚂',
+    title: 'New game: Little Lines',
+    text: 'Lay a railway across the hills and watch villages grow into towns. Maths wins grants!',
+    game: 'lines',
+  },
+  {
     id: 'catduck-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🦆',
