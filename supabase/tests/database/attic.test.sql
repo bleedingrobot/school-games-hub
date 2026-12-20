@@ -1,4 +1,4 @@
--- Magic Attic (migration 20261220184203_attic.sql, id attic): saves, maths sets, the switch and the hub hooks.
+-- Magic Attic (migration 20261220191951_attic.sql, id attic): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh attic, then scripts/scratch-test.sh attic supabase/tests/database/attic.test.sql
 begin;

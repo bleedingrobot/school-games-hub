@@ -31,6 +31,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   merry: { voice: true }, // the game itself (public/merry) and the voice clips
   attic: { voice: true }, // the rooms (public/attic) and the voice clips
   catduck: { voice: true }, // the pinball table (public/catduck) and the voice clips
+  whisker: { voice: true }, // the crate puzzle (public/whisker) and the voice clips
   hockey: { voice: true }, // the air hockey table (public/hockey) and the voice clips
 };
 

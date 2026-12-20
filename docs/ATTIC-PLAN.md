@@ -50,7 +50,7 @@ time up, the win card), never mid-search; Help me and Hear it come from the shar
 pupils (Years 1 to 3): the gentler clock and Relaxed mode; word lists start at level 4 (pictures before that).
 
 **Teacher:** on/off switch (starts on), Progress tab "maths sets" column. **Class quests:** Attic Day (1 set on 5 of 7 days),
-Attic Week (5 sets). Migration `20261220184203_attic.sql` (copied from CatDuck Pinball's), function `supabase/functions/attic/`.
+Attic Week (5 sets). Migration `20261220191951_attic.sql` (copied from CatDuck Pinball's), function `supabase/functions/attic/`.
 
 Preview: `PREVIEW=attic npx vite --config vite.game-preview.config.ts`; the rooms alone: `public/attic/index.html` (plays as
 the original, on this browser's storage; `window.__ha` is the original's test handle).

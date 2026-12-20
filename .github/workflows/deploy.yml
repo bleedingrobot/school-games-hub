@@ -1,10 +1,11 @@
 # Checks and puts it live every time main is pushed, in the go-live order:
 #   0. changes: what changed since the last publish that went green (scripts/ci-changes.sh)
-#   1. checks, side by side: the site's (typecheck + build, and the tests split across 4 machines) and the
+#   1. checks, side by side: the site's (typecheck + build + half the tests, and the other half on a second machine) and the
 #      database rules (db, in db-tests.yml, only when database files changed)
 #   2. live database: applies new migrations (scripts/apply-live-migrations.sh)
 #   3. server functions: builds each one and deploys those whose build differs from the last green publish's
-#   4. the site, to Cloudflare at gameshub.nz (cloudflare-site); GitHub Pages only sends the old address there
+#   4. the site, to Cloudflare at gameshub.nz (cloudflare-site); GitHub Pages only sends the old address there, and is
+#      put up again only when that page changes
 # If any step fails, the later ones don't run. A push that only changes notes and plans (docs/, top-level .md)
 # does nothing. Because everything is measured from the last green publish, a run that was dropped from the
 # queue or failed is caught up by the next one. Steps 2 and 3 need the repo secret SUPABASE_ACCESS_TOKEN;
@@ -39,6 +40,7 @@ jobs:
       site: ${{ steps.what.outputs.site }}
       db: ${{ steps.what.outputs.db }}
       base: ${{ steps.what.outputs.base }}
+      redirect: ${{ steps.what.outputs.redirect }}
     env:
       GH_TOKEN: ${{ github.token }}
       EVENT: ${{ github.event_name }}
@@ -57,6 +59,11 @@ jobs:
           echo "Last green publish: ${base:-none found}"
           echo "base=$base" >> "$GITHUB_OUTPUT"
           scripts/ci-changes.sh "$base"
+          # The GitHub Pages page that sends the old address to gameshub.nz never changes, so it's only put up again when it does.
+          redirect=true
+          if [ -n "$base" ] && git diff --quiet "$base" HEAD -- cloudflare/site/github-redirect; then redirect=false; fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then redirect=true; fi
+          echo "redirect=$redirect" >> "$GITHUB_OUTPUT"
           # Run by hand: always check and publish everything, whatever changed.
           if [ "$EVENT" = "workflow_dispatch" ]; then echo "site=true" >> "$GITHUB_OUTPUT"; echo "db=true" >> "$GITHUB_OUTPUT"; fi
 
@@ -64,7 +71,7 @@ jobs:
     needs: [changes]
     if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -76,6 +83,9 @@ jobs:
       - run: npm run build
       # Every server function must still build (they are built again, and deployed, after the database step).
       - run: npm run build:functions
+      # Half the tests (test:all) here, the other half in the tests job. GitHub bills each machine by the minute, rounded
+      # up, and each spends about a minute getting ready, so 2 machines instead of 5 (20 Dec 2026, Actions minutes ran low).
+      - run: npm run test:all -- --shard=1/2
       # Put back the files the last publish used for a while, so pages already open still load their games.
       - run: node scripts/keep-old-assets.mjs dist
       # The whole site goes to Cloudflare (gameshub.nz, cloudflare-site job); GitHub Pages only keeps a page that sends
@@ -84,8 +94,10 @@ jobs:
         with:
           name: site
           path: dist
-      - run: mkdir -p "$RUNNER_TEMP/old-address" && cp cloudflare/site/github-redirect/index.html "$RUNNER_TEMP/old-address/index.html" && cp cloudflare/site/github-redirect/index.html "$RUNNER_TEMP/old-address/404.html"
-      - uses: actions/upload-pages-artifact@v4
+      - if: needs.changes.outputs.redirect == 'true'
+        run: mkdir -p "$RUNNER_TEMP/old-address" && cp cloudflare/site/github-redirect/index.html "$RUNNER_TEMP/old-address/index.html" && cp cloudflare/site/github-redirect/index.html "$RUNNER_TEMP/old-address/404.html"
+      - if: needs.changes.outputs.redirect == 'true'
+        uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/old-address
 
@@ -93,12 +105,8 @@ jobs:
     needs: [changes]
     if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: true
-      matrix:
-        shard: [1, 2, 3, 4]
-    name: tests (${{ matrix.shard }} of 4)
+    timeout-minutes: 20
+    name: tests (2 of 2)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -106,8 +114,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Always the full set of tests (test:all), never the quick one: a quarter of the files on each machine.
-      - run: npm run test:all -- --shard=${{ matrix.shard }}/4
+      # Always the full set of tests (test:all), never the quick one: the half the build job doesn't run.
+      - run: npm run test:all -- --shard=2/2
 
   db:
     needs: [changes]
@@ -310,8 +318,10 @@ jobs:
 
   # GitHub Pages: only the page that sends the old address to gameshub.nz, put up after gameshub.nz has the new build.
   deploy:
-    needs: [functions, cloudflare-site]
-    if: ${{ !cancelled() && needs.functions.result == 'success' && needs.cloudflare-site.result == 'success' }}
+    needs: [changes, functions, cloudflare-site]
+    if: >-
+      !cancelled() && needs.changes.outputs.redirect == 'true' &&
+      needs.functions.result == 'success' && needs.cloudflare-site.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
