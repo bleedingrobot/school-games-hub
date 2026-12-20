@@ -1,0 +1,29 @@
+{
+ "_from": "docs/squirm-art/config.json. Little Lines (docs/LINES-ART-PLAN.md): the home card. The country, track, towns and trains are drawn in code by the original; one try.",
+ "game": "lines",
+ "filename_prefix": "lines/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook landscape painting for a children's game card, cosy pastel cartoon countryside, soft rounded shapes, gentle painterly shading, warm sunny light, calm pale sky at the top, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/lines-art",
+ "picks": "docs/lines-art/picks.json",
+ "art_dir": "src/games/lines/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-lines",
+   "prompt": "A little red cartoon steam train with a puff of white smoke chugging along a curving railway line through soft green rolling hills, the track crosses a small stone viaduct over a sparkling blue river, a tiny village of colourful cottages grows beside a little wooden station, round trees, sheep in the fields and the sea in the distance, seen from slightly above like a model railway, wide landscape picture for a game title card, no text, no letters, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "lines"
+  }
+ ]
+}
