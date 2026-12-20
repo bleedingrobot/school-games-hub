@@ -13,4 +13,4 @@ No music file: the original makes its own music in code (a marimba in town, chor
 Painting: JamesGaming, `python3 scripts/game_art.py <config> paint <inbox> --tries 1`, then `tidy`; one try each, repaint
 only weak ones (James, 14 Dec 2026). Then take `snowdrift` out of `NOT_PAINTED_YET` in `src/games/art.test.ts`.
 
-**Status (21 Dec 2026 NZ):** not painted yet.
+**Status (21 Dec 2026 NZ):** painted, one try each; the home card was repainted once (try 2, the first sat on a wheeled board).

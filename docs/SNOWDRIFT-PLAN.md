@@ -1,7 +1,6 @@
 # Snowdrift Valley (id `snowdrift`)
 
-**Status (21 Dec 2026 NZ):** built and switched on for pupils (see the git log for the PR). Paintings owed
-(docs/SNOWDRIFT-ART-PLAN.md).
+**Status (21 Dec 2026 NZ):** built and switched on for pupils (see the git log for the PR).
 
 James, 20 Dec 2026 NZ: "Build all five" (list 7 of `docs/handover/open-source-games.md`, game 5), maths only from the ladder
 on top. Name kept: **Snowdrift Valley**. Side-menu type `build` (cozy wander, like Cozy Island).
