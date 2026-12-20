@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'merry-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🐶',
+    title: "New game: Merry's Big Escape",
+    text: 'Help a cheeky dog escape the garden and explore the town. Maths earns double stars!',
+    game: 'merry',
+  },
+  {
     id: 'spout-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '⛲',
