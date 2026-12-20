@@ -44,6 +44,29 @@ export function initHub({ interact, prompt }) {
     });
   }
 
+  // ---- speech bubbles never sit on top of each other: a bubble that would overlap one lower down moves up above it
+  const labels = $('labels');
+  G.systems.push({ update() {
+    const els = [...labels.querySelectorAll('.bubble')];
+    if (els.length < 2) { if (els[0]) els[0].style.marginTop = ''; return; }
+    els.forEach((el) => { el.style.marginTop = ''; });
+    const boxes = els.map((el) => ({ el, r: el.getBoundingClientRect() })).filter((b) => b.r.width).sort((x, y) => y.r.bottom - x.r.bottom);
+    const placed = [];
+    for (const b of boxes) {
+      let top = b.r.top, bottom = b.r.bottom, moved = true;
+      for (let guard = 0; moved && guard < 6; guard++) {
+        moved = false;
+        for (const o of placed) {
+          if (b.r.left < o.right && b.r.right > o.left && top < o.bottom && bottom > o.top) {
+            const up = bottom - o.top + 4; top -= up; bottom -= up; moved = true;
+          }
+        }
+      }
+      if (top !== b.r.top) b.el.style.marginTop = `${top - b.r.top}px`;
+      placed.push({ left: b.r.left, right: b.r.right, top, bottom });
+    }
+  } });
+
   // ---- touch controls
   const touchy = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   if (touchy) buildTouch();

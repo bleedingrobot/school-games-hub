@@ -231,6 +231,7 @@ game.on('result', ({ scored, focus }) => {
     hud.floatPoints(2);
     confetti.burst({ x: focus.x, y: Math.max(focus.y, 4), z: focus.z }, { calm: reduced() });
     cheer = 1;
+    goalBonus();
   } else {
     crowdAudio.groan();
     haptics.miss();
@@ -489,6 +490,15 @@ async function hubMoment(kind) {
   const right = await askHub(kind);
   hubAsking = false;
   return right;
+}
+
+// Goal bonus: every goal in Match or Daily asks one ladder question; right = +1 point.
+const BONUS_MODES = ['match', 'daily'];
+async function goalBonus() {
+  if (!inHub() || !BONUS_MODES.includes(game.state.mode)) return;
+  await new Promise((r) => setTimeout(r, 900)); // let the cheer land first
+  if (await hubMoment('bonus')) game.addBonus(1);
+  refreshHubButtons();
 }
 
 tipBtn.addEventListener('click', async () => {

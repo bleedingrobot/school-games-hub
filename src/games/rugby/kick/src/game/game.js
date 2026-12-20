@@ -713,6 +713,13 @@ export function createGame({ world, rig, camera, input, settings, rng, onPhase =
       updateScore();
       go('tee');
     },
+    /** School Games Hub: Goal bonus won: extra points on the match score. */
+    addBonus(n) {
+      if (!g.active || g.state === 'over') return;
+      g.points += n;
+      updateScore();
+      hud.floatPoints(n);
+    },
     setActive(on) {
       g.active = on;
       if (!on) {

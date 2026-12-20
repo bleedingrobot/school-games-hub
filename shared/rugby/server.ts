@@ -41,11 +41,13 @@ export interface Tallies {
   tip: number;
   retry: number;
   ball: number;
+  /** Goal bonuses won (a question after each goal in Match and Daily). */
+  bonus: number;
   /** Visits (maths sets) finished, and the NZ days with one. */
   visits: number;
   days: number;
 }
-export const emptyTallies = (): Tallies => ({ tip: 0, retry: 0, ball: 0, visits: 0, days: 0 });
+export const emptyTallies = (): Tallies => ({ tip: 0, retry: 0, ball: 0, bonus: 0, visits: 0, days: 0 });
 
 export interface Saved {
   stash: Record<string, unknown>;
