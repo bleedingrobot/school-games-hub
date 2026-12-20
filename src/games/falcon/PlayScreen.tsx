@@ -19,7 +19,6 @@ import { courseFor, RUSH_BOSSES } from '../../../shared/falcon/modes';
 import { buildCourse, WAVES, type Course } from '../../../shared/falcon/waves';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
-import { FirstTimeTip } from '../../kit';
 import { useSound } from '../../sound';
 import { playSound, type GameSound } from '../sounds';
 import { laserHum, sfx, type FalconSfx } from './sfx';
@@ -27,7 +26,6 @@ import { useMusic } from '../classlive/music';
 import { preload } from './art';
 import type { FalconBackend, FinishReply, StartReply } from './api';
 import { Fx } from './effects';
-import { KeaFace, KeaSays } from './Kea';
 import { layoutFor, Scene, type Layout } from './renderer';
 import { storyKey } from './hints';
 import { clock, KEA, KEA_CHEER, KEA_HAZARD, KEA_MODE, KEA_ROBOT, KEA_STORY, PRIZE_LINE, PRIZE_SUB, SHORT } from './words';
@@ -184,8 +182,6 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
   const [layout, setLayout] = useState<Layout>(() => layoutFor(390, 844));
   const [question, setQuestion] = useState<{ q: PublicQuestion; index: number } | null>(null);
   const [menu, setMenu] = useState(false);
-  const [bubble, setBubble] = useState<string | null>(null);
-  const [tip, setTip] = useState<string | null>(null);
   const [banner, setBanner] = useState<{ text: string; sub?: string; key: number; kind: 'good' | 'boss' | 'plain' } | null>(null);
   const [saving, setSaving] = useState<'saving' | 'failed' | null>(null);
   const [savingWhy, setSavingWhy] = useState('');
@@ -195,8 +191,6 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
   const guidingRef = useRef(guide);
   const talkRef = useRef(talk);
   talkRef.current = talk;
-  const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const tipTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const bannerTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const touchy = useMemo(() => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches, []);
   const onFinishedRef = useRef(onFinished);
@@ -206,12 +200,9 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
   // The boss track plays while a boss is on screen (the hub's GameMusic plays the wave track the rest of the time).
   useMusic(boss ? 'game-falcon-boss' : null, soundOn);
 
-  const say = (text: string, ms = 5000) => {
+  const say = (text: string) => {
     talkRef.current(text);
-    setBubble(text);
     setAnnounce(text);
-    clearTimeout(bubbleTimer.current);
-    if (ms) bubbleTimer.current = setTimeout(() => setBubble(null), ms);
   };
   // Tips shown this flight: the seen list from the parent updates a render later, so without this a tip checked every frame
   // (the bomb tip) came straight back after Got it / X (James, 17 Dec 2026).
@@ -221,9 +212,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
     tipsShown.current.add(kind);
     markSeen?.([kind]);
     talkRef.current(text);
-    setTip(text);
-    clearTimeout(tipTimer.current);
-    tipTimer.current = setTimeout(() => setTip(null), 6500);
+    setAnnounce(text);
   };
   const showBanner = (text: string, kind: 'good' | 'boss' | 'plain', sub?: string, ms = 1700) => {
     setBanner({ text, sub, kind, key: Date.now() });
@@ -234,7 +223,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
     guidingRef.current = false;
     setGuiding(false);
     (G.current as Game).guideStep = 'done';
-    say(KEA.skipped, 3500);
+    say(KEA.skipped);
     onGuideDone?.(true);
   };
 
@@ -323,14 +312,14 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
     g.hands.x = g.state.x;
     g.hands.y = g.state.y;
 
-    if (guide) say(touchy ? KEA.hello : KEA.helloKeys, 0);
-    else if (mode) say(mode === 'rush' ? KEA_MODE.rushStart : KEA_MODE.endlessStart, 5000);
+    if (guide) say(touchy ? KEA.hello : KEA.helloKeys);
+    else if (mode) say(mode === 'rush' ? KEA_MODE.rushStart : KEA_MODE.endlessStart);
     else {
       // The first wave of a Far Islands area: one short story line from Kea (once, until the wave is cleared).
       const sk = storyKey(def.n, def.sector);
       if (sk && !seen?.(sk) && KEA_STORY[def.sector]) {
         markSeen?.([sk]);
-        say(KEA_STORY[def.sector], 7000);
+        say(KEA_STORY[def.sector]);
       }
     }
 
@@ -439,8 +428,8 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           showBanner(SHORT.bossBeaten, 'boss', undefined, 2200);
           // A Far Islands boss gets Kea's cheer (the Swarm Queen's is the happy ending); the others the plain line.
           if (mode === 'rush') {
-            if (s.rushDown < RUSH_BOSSES.length) setTimeout(() => say(KEA_MODE.rushNext, 3500), 1400);
-          } else if (ev.kind && KEA_CHEER[ev.kind] && !guidingRef.current) setTimeout(() => say(KEA_CHEER[ev.kind as string], 6500), 1400);
+            if (s.rushDown < RUSH_BOSSES.length) setTimeout(() => say(KEA_MODE.rushNext), 1400);
+          } else if (ev.kind && KEA_CHEER[ev.kind] && !guidingRef.current) setTimeout(() => say(KEA_CHEER[ev.kind as string]), 1400);
           else talkRef.current(SHORT.bossBeaten);
           setBoss(false);
           snd('bossDown');
@@ -610,7 +599,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
               g.hands.clear();
               setQuestion({ q, index: p.index });
               const line = p.prize === 'gate' ? KEA_MODE.checkpoint : KEA.paused;
-              if (guidingRef.current && g.guideStep !== 'done') say(line, 0);
+              if (guidingRef.current && g.guideStep !== 'done') say(line);
               else talkRef.current(line);
               setAnnounce(line);
             }
@@ -626,23 +615,22 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
       // Guide steps and first-time tips.
       if (guidingRef.current && g.guideStep === 'hello' && g.started) {
         g.guideStep = 'fly';
-        setBubble(null);
       }
       if (g.started && !g.paused) g.flyTime += real;
       if (guidingRef.current && g.guideStep === 'fly' && g.flyTime > 2) {
         g.guideStep = 'done';
-        say(KEA.guns, 5000);
+        say(KEA.guns);
       }
       const crateIn = s.foes.some((f) => f.kind === 'crate' && f.y > 0.3);
       if (crateIn && !g.seenCrate) {
         g.seenCrate = true;
-        if (guidingRef.current) say(KEA.crate, 6000);
+        if (guidingRef.current) say(KEA.crate);
         else showTip('crate', KEA.crate);
       }
       if (!g.lowShield && s.outcome === 'flying' && shieldFraction(s) < 0.4) {
         g.lowShield = true;
         snd('lowShield');
-        if (guidingRef.current) say(KEA.shield, 5000);
+        if (guidingRef.current) say(KEA.shield);
         else showTip('shield', KEA.shield);
       }
       if (g.flyTime > 6 && bombsLeft(s) > 0 && !guidingRef.current) showTip('bomb', KEA.bomb);
@@ -720,8 +708,6 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
       stage.removeEventListener('pointerup', onUp);
       stage.removeEventListener('pointercancel', onUp);
       stage.removeEventListener('lostpointercapture', onUp);
-      clearTimeout(bubbleTimer.current);
-      clearTimeout(tipTimer.current);
       clearTimeout(bannerTimer.current);
     };
     // The flight is made once for this start reply.
@@ -788,12 +774,13 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           {banner.sub && <span className="ff-banner__sub">{banner.sub}</span>}
         </div>
       )}
-      <div className="ff-talk">
-        {bubble && <KeaSays text={bubble} onSkip={guiding ? skipGuide : undefined} />}
-        {tip && !bubble && (
-          <FirstTimeTip prefix="ff" who="Kea" face={<KeaFace size={44} />} say={tip} n={0} of={1} nextLabel="Next" lastLabel="Got it" closeLabel="Close the tip" onNext={() => setTip(null)} onClose={() => setTip(null)} />
-        )}
-      </div>
+      {/* Kea talks in Bella's voice only: no speech bubbles or Got it tips over the flight (James, 21 Dec 2026). The words
+          still go to screen readers through the live line at the bottom; the first flight keeps a small Skip guide button. */}
+      {guiding && (
+        <div className="ff-talk">
+          <button type="button" className="ff-btn ff-btn--small ff-btn--ghost" data-ffplay onClick={skipGuide}>Skip guide</button>
+        </div>
+      )}
 
       {menu && (
         <div className="ff-confirm" role="dialog" aria-label="Paused" data-ffplay>
@@ -846,7 +833,6 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
             resolveRef.current(res.correct);
             g.paused = null;
             setQuestion(null);
-            setBubble(null);
           }}
         />
       )}
