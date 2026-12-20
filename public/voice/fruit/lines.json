@@ -8,8 +8,8 @@
   "text": "Don’t slice the black bombs! A bomb ends your round, unless you answer a maths question right."
  },
  {
-  "slug": "easy-busy-or-expert-reach-the-target-score-before-the-time-runs-out",
-  "text": "Easy, Busy or Expert. Reach the target score before the time runs out."
+  "slug": "start-at-easy-level-1-reach-the-target-score-before-the-time-runs-out-to-open-the-next-level",
+  "text": "Start at Easy level 1. Reach the target score before the time runs out to open the next level."
  },
  {
   "slug": "answer-maths-questions-to-keep-going-after-a-bomb-win-extra-time-get-a-juice-boost-and-try-new-blades",
@@ -32,8 +32,12 @@
   "text": "Each fruit is worth points. Bananas and dragon fruit are worth the most."
  },
  {
-  "slug": "reach-the-target-score-before-the-time-runs-out-to-win-the-round",
-  "text": "Reach the target score before the time runs out to win the round."
+  "slug": "there-are-10-levels-at-each-speed-easy-busy-and-expert-each-takes-about-3-minutes-reach-the-target-score-before-the-time-runs-out-to-open-the-next-level",
+  "text": "There are 10 levels at each speed: Easy, Busy and Expert. Each takes about 3 minutes. Reach the target score before the time runs out to open the next level."
+ },
+ {
+  "slug": "win-easy-level-5-to-open-busy-and-busy-level-5-to-open-expert",
+  "text": "Win Easy level 5 to open Busy, and Busy level 5 to open Expert."
  },
  {
   "slug": "don-t-slice-the-black-bombs-a-bomb-sets-your-score-to-zero-and-ends-the-round",
@@ -52,8 +56,8 @@
   "text": "Tap Juice boost before a round. A right answer makes every fruit score double for the first 20 seconds."
  },
  {
-  "slug": "new-blades-unlock-as-your-best-score-grows-the-first-time-you-pick-one-answer-a-maths-question-to-try-it",
-  "text": "New blades unlock as your best score grows. The first time you pick one, answer a maths question to try it."
+  "slug": "new-blades-unlock-as-you-win-more-levels-the-first-time-you-pick-one-answer-a-maths-question-to-try-it",
+  "text": "New blades unlock as you win more levels. The first time you pick one, answer a maths question to try it."
  },
  {
   "slug": "a-maths-set-is-5-maths-moments-finish-one-for-2-points-plus-1-for-each-right-answer",

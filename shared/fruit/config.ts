@@ -20,8 +20,11 @@ export const MAX_ANSWER_MS = 120_000;
 /** The game's own save ({ text }: the original's best scores and blade colours): no bigger than this (bytes of JSON). */
 export const MAX_STASH_BYTES = 40_000;
 
-/** Best score (any speed) that unlocks each blade after the first (public/fruit/src/hub-glue.js has the same list). */
-export const BLADE_BEST = [0, 100, 250, 500, 900, 1400, 2000] as const;
+/** Levels won (of 30) that unlock each blade after the first (public/fruit/src/main.js has the same list). */
+export const BLADE_LEVELS = [0, 2, 5, 9, 14, 20, 28] as const;
+
+/** Levels at each speed (Easy, Busy, Expert), each about 3 minutes (James, 21 Dec 2026); public/fruit/src/game-rules.js. */
+export const LEVELS_PER_SPEED = 10;
 
 /** Seconds added by a right answer when the clock runs out (once a round). */
 export const EXTRA_SECONDS = 20;
