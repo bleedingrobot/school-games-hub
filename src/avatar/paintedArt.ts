@@ -153,6 +153,8 @@ export const TROPHY_ART: Record<string, string> = {
   'salvage-trophy': 'salvage-trophy',
   // Squirm (docs/squirm-trophies-art/config.json).
   'squirm-trophy': 'squirm-trophy',
+  // Merry's Big Escape (docs/merry-trophies-art/config.json).
+  'merry-trophy': 'merry-trophy',
   // CatDuck Pinball (docs/catduck-trophies-art/config.json).
   'catduck-trophy': 'catduck-trophy',
   // Whisker Trap (docs/whisker-trophies-art/config.json).
