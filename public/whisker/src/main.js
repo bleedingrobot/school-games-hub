@@ -1,5 +1,5 @@
 import { LEVELS } from "./game/levels.js";
-import { LEVEL_BONUS, START_LIVES, createGame, finishLevel, heat, move, revive, tick, transpose } from "./game/rules.js";
+import { LEVEL_BONUS, START_LIVES, createGame, finishLevel, heat, move, cheeseCats, revive, tick, transpose } from "./game/rules.js";
 import { Input } from "./input.js";
 import { Renderer } from "./render.js";
 import { FURS, SPRITE_PX, setFur } from "./sprites.js";
@@ -21,6 +21,7 @@ const hudLevel = $("hud-level");
 const hudScore = $("hud-score");
 const hudLives = $("hud-lives");
 const finishBtn = $("finish-btn");
+const cheeseBtn = $("cheese-btn");
 const settings = loadSettings();
 /** Games Hub: progress (levels reached, best score, levels cleared, mouse colours) is kept in the hub's save. */
 const PROGRESS_KEY = "whisker-progress";
@@ -58,6 +59,8 @@ const BONUS = () => Number(HUB.config.bonusPoints) || 300;
 let napLeft = 0;
 let lifeAsked = false;
 let bonusTaken = false;
+/** Games Hub: the cheese spell (turn every cat into cheese for a right maths answer) is used, once a level. */
+let spellUsed = false;
 const catInterval = () => CAT_INTERVAL[settings.speed] * (napLeft > 0 ? 2 : 1);
 const renderer = new Renderer(canvas);
 const sound = new Sound();
@@ -112,11 +115,13 @@ let hudKey = "";
 function updateHud() {
     // Once the last wave is cheese, the player can stop hunting for pieces they can't reach.
     const canFinish = state.lastWaveTrapped && state.phase !== "level-clear";
-    const key = `${state.levelIndex}|${state.score}|${state.lives}|${canFinish}|${napLeft > 0}`;
+    const canSpell = !spellUsed && state.cats.length > 0 && (state.phase === "playing" || state.phase === "overheated");
+    const key = `${state.levelIndex}|${state.score}|${state.lives}|${canFinish}|${napLeft > 0}|${canSpell}`;
     if (key === hudKey)
         return;
     hudKey = key;
     finishBtn.hidden = !canFinish;
+    cheeseBtn.hidden = !canSpell;
     hudLevel.textContent = `Level ${state.levelIndex + 1}${napLeft > 0 ? " 😴" : ""}`;
     hudScore.textContent = String(state.score);
     hudLives.innerHTML = Array.from({ length: START_LIVES }, (_, i) => (i < state.lives ? HEART : HEART_EMPTY)).join("");
@@ -231,6 +236,7 @@ function startLevel(levelIndex, score, source, nap = false) {
     napLeft = nap ? NAP_MS() : 0;
     lifeAsked = false;
     bonusTaken = false;
+    spellUsed = false;
     state = newGame(levelIndex, score);
     finishing = false;
     layout();
@@ -488,6 +494,26 @@ const input = new Input({
 }, $("dpad"), boardArea);
 input.dpadEnabled = settings.dpad;
 input.swipeEnabled = settings.swipe;
+cheeseBtn.addEventListener("click", () => {
+    if (screen !== "playing" || spellUsed || state.cats.length === 0)
+        return;
+    sound.unlock();
+    sound.play("click");
+    spellUsed = true;
+    hudKey = "";
+    updateHud();
+    // The cats wait while the question is open.
+    screen = "asking";
+    input.releaseAll();
+    void ask("cheese").then((ok) => {
+        if (screen !== "asking")
+            return;
+        screen = "playing";
+        last = performance.now();
+        if (ok)
+            apply(cheeseCats(state), last);
+    });
+});
 finishBtn.addEventListener("click", () => {
     if (screen !== "playing")
         return;

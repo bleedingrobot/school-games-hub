@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh whisker, then scripts/scratch-test.sh whisker supabase/tests/database/whisker.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -55,7 +55,7 @@ select is(public.whisker_claim(pg_temp.id('0a'), '123456', 0, false, 'life'), nu
 select throws_ok($$ select public.whisker_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'sprint') $$, '22023', null, 'only the four moments count');
 select is(public.whisker_claim(pg_temp.id('0a'), '123456', 1, false, 'wear'), '{"finished": true, "right": 1}'::jsonb, 'the last answer finishes the visit');
 select is(public.whisker_open_visit(pg_temp.id('0a')), null, '... and closes it');
-select is(public.whisker_load(pg_temp.id('0a')) -> 'tallies', '{"life": 1, "bonus": 0, "nap": 0, "wear": 0, "visits": 1, "days": 1}'::jsonb, 'right answers and the visit are tallied');
+select is(public.whisker_load(pg_temp.id('0a')) -> 'tallies', '{"life": 1, "bonus": 0, "nap": 0, "wear": 0, "cheese": 0, "visits": 1, "days": 1}'::jsonb, 'right answers and the visit are tallied');
 select ok(public.whisker_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), 'the stash saves from its version');
 select ok(not public.whisker_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), '... but not from an old one');
 select ok(public.whisker_save(pg_temp.id('0b'), 0, '{"text": "{}"}'), 'a first stash save lands');
@@ -77,6 +77,7 @@ select is((select count(*)::int from public.trophies where player = pg_temp.id('
 
 -- ---- Class quests: a finished visit counts, a replaced one doesn't ----
 select is((select count(*)::int from public.quest_kinds where id like 'whisker-%'), 2, 'Whisker has its two class quests');
+select ok(exists (select 1 from public.achievement_types where id = 'whisker-cheese5' and measure = 'whisker_cheese_maths_right'), 'the cheese spell has its Say Cheese! achievement');
 insert into public.class_quests (class_id, kind, starts_on, ends_on)
   values (current_setting('test.cls')::uuid, 'whisker-total', public.nz_day(now()), public.nz_day(now()) + 6);
 select pg_temp.act_as_server();
