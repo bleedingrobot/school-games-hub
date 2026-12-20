@@ -73,6 +73,7 @@ const UNITS: Record<string, string> = {
   attic: 'maths sets',
   lines: 'maths sets',
   moon: 'missions',
+  rugby: 'maths sets',
   menagerie: 'zoo crates',
   doodle: 'courses finished',
   crayon: 'levels solved',
