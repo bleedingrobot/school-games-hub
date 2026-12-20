@@ -798,6 +798,18 @@ body.big-text .hud-stats{zoom:.9}
 
 /* ==== 11. Reduced motion: every animation and transition above stops ==== */
 /* Calm motion (Settings > Comfort) applies the same rules under body.calm: calmCSS in core/boot.js copies this block */
+/* PC and iPad: the home cards and tab bar use more of the screen; lists go two across */
+@media (min-width:820px) and (min-height:560px){
+  .panel,.tabbar,.home-top{width:min(calc(100% - 48px),820px)}
+  .home-inner{width:min(100%,600px)}
+  .panel{padding:22px 24px}
+  .ch-strip{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}
+  .b-cards,#wardGrid.w-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #wardGrid.w-list>*{width:auto;min-width:0}
+  .hat-grid,.mech-grid{grid-template-columns:repeat(6,1fr)}
+  .map{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .scene:not(.later){grid-column:1/-1}
+}
 @media (prefers-reduced-motion: reduce){
   .dialog,.ov.show:not(.home),.ov.show.out,.ov.out .dialog,.pop,.w-card.pop>.b-medal,.enter,.rise,.nope,#flash.go,.bubble.say,.intro-art .ia,.intro-art i,#introBody.swap>*,.gen-ico [data-art],.pick.swap,#winNext,
   .tab.on.pop svg,.stat.cheer,.stat.cheer .ic,.stat.lost .mini,.gbtn.pop .disc,.gbtn.hint .disc svg,#hintBtn.busy svg,
