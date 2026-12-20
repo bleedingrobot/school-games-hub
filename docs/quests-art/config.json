@@ -989,6 +989,28 @@
       "file": "quest-boat-total"
     },
     {
+      "name": "quest-thrill-daily",
+      "prompt": "A wide cartoon picture of a bright cheerful theme park on a sunny morning seen from above at an angle, a colourful merry-go-round, a big ferris wheel and striped food stalls along winding paths, happy little guests holding balloons, flower beds and trees, isometric style, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-thrill-daily"
+    },
+    {
+      "name": "quest-thrill-total",
+      "prompt": "A wide cartoon picture of a huge exciting roller coaster with a big loop and a twisting corkscrew racing over a busy theme park at golden sunset, crowds cheering, a log flume splashing and a drop tower, fireworks starting in the sky, isometric style, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-thrill-total"
+    },
+    {
       "name": "quest-merry-daily",
       "prompt": "A wide watercolour cartoon picture of a happy brown and white whippet dog trotting out of an open garden gate onto a sunny English-style village street, wagging its tail, a picket fence, flowers and a little lost-and-found board, gentle and cheerful, no words.",
       "size": [
