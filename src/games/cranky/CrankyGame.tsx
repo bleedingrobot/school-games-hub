@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BONUS_PERCENT, MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/cranky/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
@@ -279,6 +280,7 @@ export function CrankyGame({ backend, trial = false }: { backend: CrankyBackend;
         </div>
       )}
       {ready && <iframe ref={frame} className="ck-frame" title="Cranky Coop farmyard" src={FRAME_URL} allow="autoplay" />}
+      {ready && <TurnPhoneCard want="landscape" game="cranky" />}
       {status.kind !== 'ready' && (
         <div className="ck-cover ck-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="ck-card" role="status">

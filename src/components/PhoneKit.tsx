@@ -9,6 +9,19 @@
  */
 import { useEffect, useState } from 'react';
 import { canFullScreen, enterFullScreen, exitFullScreen, useFullScreen } from './phoneFullScreen';
+
+type LockableOrientation = ScreenOrientation & { lock?: (way: string) => Promise<void> };
+/** Android phones can turn a full-screen page round for the player; iPhones can't (no full screen, no lock). */
+const canLockTurn = () => canFullScreen() && typeof screen !== 'undefined' && typeof (screen.orientation as LockableOrientation | undefined)?.lock === 'function';
+
+/** Goes full screen, then locks the screen the game's way round (Android). Must run straight after a tap. */
+function turnForMe(want: PhoneWay) {
+  enterFullScreen();
+  // The lock only works once full screen has begun, so wait for it a moment.
+  const lock = () => (screen.orientation as LockableOrientation).lock?.(want).catch(() => {});
+  if (document.fullscreenElement) lock();
+  else document.addEventListener('fullscreenchange', lock, { once: true });
+}
 import './phoneKit.css';
 
 export function PhoneFullScreenButton({ className = '' }: { className?: string }) {
@@ -33,6 +46,7 @@ export function PhoneFullScreenButton({ className = '' }: { className?: string }
 export type PhoneWay = 'landscape' | 'portrait';
 
 /**
+ * On Android phones a "Turn it for me" button goes full screen and locks the screen the right way round.
  * Shown over the game only on a phone held the wrong way: a landscape game on a narrow upright phone (max-width 480px),
  * or a portrait game on a short sideways phone (max-height 520px). "Play anyway" hides it until the game is opened again;
  * with `game` set it stays hidden for that game until the browser tab closes (so a menu shown again and again asks once).
@@ -49,6 +63,9 @@ export function TurnPhoneCard({ want, game }: { want: PhoneWay; game?: string })
         <span className="turn-phone__phone" aria-hidden="true"><span /></span>
         <p className="turn-phone__title">{want === 'landscape' ? 'Turn your phone sideways' : 'Turn your phone upright'}</p>
         <p className="turn-phone__why">This game fits your screen best that way round.</p>
+        {canLockTurn() && (
+          <button type="button" className="turn-phone__turn" onClick={() => turnForMe(want)}>Turn it for me</button>
+        )}
         <button type="button" className="turn-phone__anyway" onClick={() => {
           setShut(true);
           try { if (key) sessionStorage.setItem(key, '1'); } catch { /* private mode: it just asks again next time */ }

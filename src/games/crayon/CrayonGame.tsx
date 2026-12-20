@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/crayon/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
@@ -294,6 +295,7 @@ export function CrayonGame({ backend, trial = false }: { backend: CrayonBackend;
         </div>
       )}
       {ready && <iframe ref={frame} className="cy-frame" title="Crayon Contraptions" src={FRAME_URL} allow="autoplay" />}
+      {ready && <TurnPhoneCard want="landscape" game="crayon" />}
       {status.kind !== 'ready' && (
         <div className="cy-cover cy-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="cy-card" role="status">

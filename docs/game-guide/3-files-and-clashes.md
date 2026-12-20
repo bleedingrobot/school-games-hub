@@ -129,6 +129,9 @@ red page and hub bar just don't show while the game is open.
 - **Phones:** below about 760px wide nothing scrolls sideways and nothing important is cut off. To go edge to edge from
   inside a padded column, use negative margins equal to the padding, not `100vw`/`100cqw` (they include the scroll
   bar and make the page scroll sideways).
+- **Way round on phones:** if play is cramped on an upright phone (side-on scenes, wide boards, builder toolbars), put
+  `<TurnPhoneCard want="landscape" game="<id>" />` from `src/components/PhoneKit.tsx` beside the game (for an iframe game,
+  next to the `<iframe>`). It shows only on a phone held the wrong way, with "Turn it for me" on Android and "Play anyway".
 
 [docs/FULL-WINDOW.md](../FULL-WINDOW.md) has the details, gotchas and CSS for each of these (it was written to convert
 old games; steps 3 to 7 apply as written to a new one).
