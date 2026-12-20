@@ -1,7 +1,7 @@
 /**
- * Is Moon Touchdown in the hub at all? Off until it has been checked live. `VITE_MOON_ON=true` in .env.local shows it on
- * your own computer. Even when on, the card hides until the teacher's switch is on for the class (it starts on).
+ * Is Moon Touchdown in the hub at all? On for pupils since it went live (20 Dec 2026 NZ). `VITE_MOON_ON=true` in .env.local
+ * shows it on your own computer. Even when on, the card hides until the teacher's switch is on for the class (it starts on).
  */
-const MOON_ON = false;
+const MOON_ON = true;
 
 export const moonOn = (): boolean => MOON_ON || import.meta.env.VITE_MOON_ON === 'true';

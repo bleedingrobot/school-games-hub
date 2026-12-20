@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'halfpipe',
   },
   {
+    id: 'moon-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🚀',
+    title: 'New game: Moon Touchdown',
+    text: 'Land a little rocket gently on the real Moon. Maths wins extra fuel and new paint!',
+    game: 'moon',
+  },
+  {
     id: 'menagerie-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🐢',

@@ -1,6 +1,6 @@
 # Moon Touchdown (id `moon`): plan
 
-**Status (20 Dec 2026 NZ):** built, code switch off (game PR). Art stand-in until painted on the gaming PC.
+**Status (20 Dec 2026 NZ):** LIVE with paintings (game PR #1515), switched on for pupils in the switch-on PR.
 
 James, 20 Dec 2026 NZ: "Yes build them" (list 6 in `docs/handover/open-source-games.md`, game 2). Maths is ladder questions on top, never designed into the flying (James: "stop trying to build the maths into the games, it's just going to use the ladder").
 
