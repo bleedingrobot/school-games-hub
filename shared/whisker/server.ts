@@ -42,7 +42,7 @@ export interface Tallies {
   bonus: number;
   nap: number;
   wear: number;
-  /** Cheese spells won (every cat turned into cheese). */
+  /** Cheese spells won (trapped cats turned into cheese). */
   cheese: number;
   /** Visits (maths sets) finished, and the NZ days with one. */
   visits: number;

@@ -60,8 +60,9 @@ const BONUS = () => Number(HUB.config.bonusPoints) || 300;
 let napLeft = 0;
 let lifeAsked = false;
 let bonusTaken = false;
-/** Games Hub: the cheese spell (turn every cat into cheese for a right maths answer) is used, once a level. */
-let spellUsed = false;
+/** Games Hub: the cheese spell turns trapped (asleep) cats into cheese for a right maths answer. It shows whenever a cat
+ *  is trapped, and is the only way trapped cats become cheese (James, 20 Dec 2026). */
+const anyTrapped = () => state.cats.some((c) => c.asleep);
 const catInterval = () => CAT_INTERVAL[settings.speed] * (napLeft > 0 ? 2 : 1);
 // Games Hub: the 3D board when WebGL works (?flat=1 or no WebGL keeps the original 2D board).
 const renderer = canUse3D() && !new URLSearchParams(location.search).has("flat") ? new Renderer3D(canvas) : new Renderer(canvas);
@@ -129,7 +130,7 @@ let hudKey = "";
 function updateHud() {
     // Once the last wave is cheese, the player can stop hunting for pieces they can't reach.
     const canFinish = state.lastWaveTrapped && state.phase !== "level-clear";
-    const canSpell = !spellUsed && state.cats.length > 0 && (state.phase === "playing" || state.phase === "overheated");
+    const canSpell = anyTrapped() && (state.phase === "playing" || state.phase === "overheated");
     const key = `${state.levelIndex}|${state.score}|${state.lives}|${canFinish}|${napLeft > 0}|${canSpell}`;
     if (key === hudKey)
         return;
@@ -201,7 +202,7 @@ function showTitle() {
         logo: true,
         text: progress.best > 0
             ? `Push the crates to box in the cats. Best score: ${progress.best}. Levels cleared: ${progress.cleared}.`
-            : "Push the crates to box in the cats. When every cat is asleep, they turn into cheese.",
+            : "Push the crates to box in the cats. When a cat is trapped, tap Cheese spell to turn it into cheese.",
         actions,
         body: furPicker(),
     });
@@ -259,7 +260,6 @@ function startLevel(levelIndex, score, source, nap = false) {
     napLeft = nap ? NAP_MS() : 0;
     lifeAsked = false;
     bonusTaken = false;
-    spellUsed = false;
     state = newGame(levelIndex, score);
     finishing = false;
     layout();
@@ -518,13 +518,10 @@ const input = new Input({
 input.dpadEnabled = settings.dpad;
 input.swipeEnabled = settings.swipe;
 cheeseBtn.addEventListener("click", () => {
-    if (screen !== "playing" || spellUsed || state.cats.length === 0)
+    if (screen !== "playing" || !anyTrapped())
         return;
     sound.unlock();
     sound.play("click");
-    spellUsed = true;
-    hudKey = "";
-    updateHud();
     // The cats wait while the question is open.
     screen = "asking";
     input.releaseAll();
