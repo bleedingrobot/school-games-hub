@@ -28,7 +28,7 @@ let gateGo=null;
 function openGate(i,go){ const c=chapterOf(i), ch=CHAPTERS[c], waits=gatesToday()>=GATES_A_DAY(), daily=!progress.daily.results[todayKey()];
   gateGo={ c, go };
   $('gateTitle').textContent=waits?`${ch.name} opens tomorrow`:`The gate to ${ch.name}`;
-  $('gateText').textContent=waits?'One new chapter opens each day. Until then, play today\'s patch, grow a meadow patch, or win 3 stars on a patch you\'ve grown.'
+  $('gateText').textContent=waits?`${GATES_A_DAY()===1?'One new chapter opens':GATES_A_DAY()+' new chapters open'} each day. Until then, play today's patch, grow a meadow patch, or win 3 stars on a patch you've grown.`
     :'Answer a maths question to open the garden gate. Not right? Just try another one.';
   $('gateOpen').hidden=waits; $('gateDaily').hidden=!waits||!daily; $('gateMeadow').hidden=!waits;
   $('gateMeadow').classList.toggle('primary',waits&&!daily); $('gateNo').textContent=waits?'Back':'Not now';

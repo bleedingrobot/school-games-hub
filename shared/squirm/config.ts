@@ -24,7 +24,7 @@ export const MAX_STASH_BYTES = 150_000;
 export const BONUS_SEEDS = 2;
 
 /** A new chapter of garden patches opens at most this many times a NZ day (enforced in the game, not here). */
-export const CHAPTERS_A_DAY = 1;
+export const CHAPTERS_A_DAY: number = 2;
 
 /** The four maths moments, as the game names them. */
 export const ACTIVITIES = ['hint', 'bonus', 'gate', 'wear'] as const;

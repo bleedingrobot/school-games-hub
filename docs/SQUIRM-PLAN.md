@@ -36,7 +36,7 @@ no other assets. Its own font (Baloo 2) isn't downloaded: the hub never download
 |---|---|---|---|
 | **Hint** (`hint`) | Hint with no hint seeds left (hints stay free in chapter 1 and the meadow, as in the original) | the hint, no seed used | toast, try again |
 | **Bonus seeds** (`bonus`) | a row on every win card while the pouch isn't full (pouch raised from 9 to 15) | +2 hint seeds | "no bonus this time" |
-| **Garden gate** (`gate`) | the first patch of chapters 2 to 39; at most one new chapter a NZ day (`CHAPTERS_A_DAY`) | the chapter opens | gate stays shut, try again |
+| **Garden gate** (`gate`) | the first patch of chapters 2 to 39; at most two new chapters a NZ day (`CHAPTERS_A_DAY`, James 20 Dec) | the chapter opens | gate stays shut, try again |
 | **Try it on** (`wear`) | first wear of an earned hat, extra, colour or pattern (defaults are free) | it's yours for good | not worn |
 
 When today's gate is used, the gate dialog offers today's patch and the meadow instead. A maths set = `VISIT_QUESTIONS` (5)
@@ -45,7 +45,7 @@ moments: 2 points + 1 per right answer (inside the 40 a day). Numbers in `shared
 ## Design answers (docs/game-guide/1-design.md)
 
 1. **Big goal:** grow all 390 garden patches (39 chapters), 3 stars each, the wardrobe and the original's badges; the hub's
-   achievements and the Golden Burrow Trophy. 2. **Season game?** No. 3. **Play a day:** no limit, one new chapter a day; the
+   achievements and the Golden Burrow Trophy. 2. **Season game?** No. 3. **Play a day:** no limit, two new chapters a day; the
    daily patch and the endless meadow are always open. 4. **Progress:** the original's map, stars and badges; the maths dots on
    the bar. 5. **Achievements:** First Wiggle, Bright Idea, Gatekeeper (5), Seed Saver (10), Dress Up (5), Seed Hoarder (25),
    Worm Scholar (25 sets), Garden Days (10 days). Trophy **Golden Burrow Trophy** (`squirm-trophy`), sets on 20 days.
