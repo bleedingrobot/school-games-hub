@@ -6,7 +6,7 @@ metadata:
   modified: 2026-11-25T11:35:27.384Z
 ---
 
-Thread "Plan Saboteur Crew class game", 25 Nov 2026 NZ. Plan docs/CREW-PLAN.md merged (PR #860). GAME BUILT + MERGED 25 Nov 2026 NZ (PR #863; migration 20261126000200_classlive_crew, 3 trophies, classlive_crew_move, Bella clips). Not in AUTO_ACTIVITIES (set-time games). Sliding doors dropped. Art plan docs/CREW-ART-PLAN.md (30 pictures + crew-factory[-hot] music) made via Remote Control on James's gaming PC, LIVE in PR #865. Repainted on James's "Repaint" (PR #866, 25 Nov): broken machines painted over the working ones (img2img, so game_art.py won't reproduce them), busier floor, hot track remade (~158 bpm). Paint sprayer and recycler sparks are faint. Left: balance tuning after a class plays it.
+Thread "Plan Saboteur Crew class game", 25 Nov 2026 NZ. Plan docs/CREW-PLAN.md merged (PR #860). GAME BUILT + MERGED 25 Nov 2026 NZ (PR #863; migration 20261126000200_classlive_crew, 3 trophies, classlive_crew_move, Bella clips). Not in AUTO_ACTIVITIES (set-time games). Sliding doors dropped. Art plan docs/CREW-ART-PLAN.md (30 pictures + crew-factory[-hot] music) made via Remote Control on JamesGaming (James's gaming PC), LIVE in PR #865. Repainted on James's "Repaint" (PR #866, 25 Nov): broken machines painted over the working ones (img2img, so game_art.py won't reproduce them), busier floor, hot track remade (~158 bpm). Paint sprayer and recycler sparks are faint. Left: balance tuning after a class plays it.
 Gotcha: a new Class Live trophy set needs the counts in supabase/tests/database/progress_access.test.sql (lines ~78, ~135) and any new RPC in security.test.sql's list.
 Preview: npx vite --config vite.classlive-preview.config.ts, ?pretend=16.
 

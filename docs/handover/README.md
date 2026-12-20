@@ -4,10 +4,18 @@ Everything the old Claude project knew, so a new account can carry on. Written f
 
 - [NEW-PROJECT-PROMPT.md](NEW-PROJECT-PROMPT.md): the prompt James pastes into the new account, plus the project instructions to paste into project settings.
 - [open-source-games.md](open-source-games.md): the open source game research (35 scored games, ruled-out list, checklist, MMO findings, how to repeat the search).
-- [MEMORY-INDEX.md](MEMORY-INDEX.md) + [memory/](memory/): all 187 project memory notes, one per subject (game, feature, incident). Read the ones that bear on a task before starting it.
+- [MEMORY-INDEX.md](MEMORY-INDEX.md) + [memory/](memory/): all 187 project memory notes, one per subject (game, feature, incident). Pupil names were left out; everything else is as the old project had it. Read the ones that bear on a task before starting it.
 - The repo map is still `CLAUDE.md`, `docs/game-guide/README.md` (start here for any game) and `docs/<ID>-PLAN.md` / `docs/plans/`.
 
 Links to `claude.ai/artifact/...` pages in the notes belong to the OLD account. The new account can't open or save to them. Ask James to open one in the old account if its content is needed, or rebuild it.
+
+## James's computers and folders
+
+- Mac: `/Users/jriley/Games Hub` (also used before: `/Users/jriley/dragon-art-inbox/trader-forge-art`, `/Users/jriley/games-hub-trader-system/src/games/trader/forge/art/paint`).
+- Gaming PC "JamesGaming" (Windows, NVIDIA GPU, ComfyUI): `C:\Users\Giant\Games Hub` (art comes out in sub-folders such as `showdown-art-out\`, `<game>-art-wt\`). Not a git clone: art is copied in, then fetched with folder access (`device_stage_files`) or pushed from a Remote Control session.
+- ComfyUI: `D:\ComfyUI\ComfyUI_windows_portable`, reached over Tailscale at `100.97.96.115:8188` (start steps in `memory/home-art-plan.md`; full painting method in `docs/prompts/` and `docs/MONSTER-PLAN.md`).
+- Painting runs through a Remote Control session on JamesGaming. Reuse an existing session and the approved folders; never ask James to drag files.
+- Supabase project ref `zqzhetlzvtptnkmeiumi`; Class Live Cloudflare Worker `https://classlive-edge.giantjamez-f98.workers.dev` (deployed by "Test and publish").
 
 ## Standing rules from James (newest wins)
 

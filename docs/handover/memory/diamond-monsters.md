@@ -9,7 +9,7 @@ James, 25 Nov 2026: Diamond Drop expansion where kids catch Maths Monsters, unlo
 
 What's in it: 10 caverns (levels 11-20, one new a day, reset at New Season), all 75 forms in tiers common/uncommon/rare/giant/ultra (ultras caverns 18+), shiny 1 in 64, wriggle = Hold on! question, Monster Book kept for good (own book, no link to Maths Monsters), Monster Lure + Net boosts, 7 achievements, Monster Book Trophy 15/40/75 + Full Book picture, 3 claw looks at 10/30/50 kinds. Plan: docs/DIAMOND-MONSTERS-PLAN.md.
 
-Art painted 25 Nov 2026 via Remote Control on the PC (<James's PC folder>\Games Hub is served for RC, ComfyUI local) and merged PR #829. Configs docs/diamond-monsters-art/.
+Art painted 25 Nov 2026 via Remote Control on the PC (C:\Users\Giant\Games Hub is served for RC, ComfyUI local) and merged PR #829. Configs docs/diamond-monsters-art/.
 
 Prompt lesson (z-image model): naming what to leave out ("no monsters", "no octopus", "no silhouettes") draws it. Say what IS there instead ("a quiet, empty place ... nobody there"; "arcade claw machine grabber"). Trophy/heroic style puts a person on an open book; a closed book worked.
 

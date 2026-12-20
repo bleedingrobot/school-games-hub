@@ -9,6 +9,6 @@ Floor is Lava (Class Live activity `lava`), idea 1 of James's Class Live shortli
 
 James's card answers: fall in = out until a friend rescues (Claude added: or 5 right answers on the raft); right answers = bricks (1 rebuilds a lava tile, 2 rescue a friend); cracking = mix of patterns, harder each round; win = most rounds survived.
 
-Paintings LIVE 25 Nov 2026 (PR #851, made on James's gaming PC via Remote Control, branch lava-art-inbox; forge lake is one big swirl, could repaint). Left: own music `lava-<map>` (falls back to boss track), balance tuning after a class tries it.
+Paintings LIVE 25 Nov 2026 (PR #851, made on JamesGaming (James's gaming PC) via Remote Control, branch lava-art-inbox; forge lake is one big swirl, could repaint). Left: own music `lava-<map>` (falls back to boss track), balance tuning after a class tries it.
 
 Sibling map games (same day, migration numbers): Thrones 1100, Clash 1200, Ghost 1300, Shark 1400. Built on [[four-corners]].

@@ -6,7 +6,7 @@ metadata:
   modified: 2026-11-26T06:50:14.276Z
 ---
 
-25 Nov 2026: Christmas Coast seasonal level (id xmas, world 11, Dec+Jan NZ only, after Toon Garden) PR #862: SEASONAL_LEVELS in levels.ts, saved under progress.seasonal, presents pickup, Surf Sleigh / Santa Fantail flyers, candy-canes trail. Art painted via RC on James's gaming PC into <James's PC folder>/Games Hub/toonflap-xmas-art-out, fetched with device_stage_files, tidied in the container (rembg venv). Next seasonal level = new SEASONAL_LEVELS entry (plan section 13).
+25 Nov 2026: Christmas Coast seasonal level (id xmas, world 11, Dec+Jan NZ only, after Toon Garden) PR #862: SEASONAL_LEVELS in levels.ts, saved under progress.seasonal, presents pickup, Surf Sleigh / Santa Fantail flyers, candy-canes trail. Art painted via RC on JamesGaming (James's gaming PC) into C:\Users\Giant\Games Hub/toonflap-xmas-art-out, fetched with device_stage_files, tidied in the container (rembg venv). Next seasonal level = new SEASONAL_LEVELS entry (plan section 13).
 
 26 Nov 2026 (PR #910, James: "take it live now"): pupils' ideas AND their own scanned crayon drawings in the game (James asked to include their art). 3 presents = 1 potion (Progress.sack), grumpy Santa ghost zones, walls rotate candy cane / kids' tree / kids' present stack, Santa's factory back (ComfyUI `w11-factory-back` try 1, folder toonflap-xmas2-art-out), Elf Snow Globe flyer 1-26 Dec only, Grumpy Santa flyer (clean flight), Bauble lights trail (30 presents), Sky Dash Christmas (beat + jingle per wall, Dec-Jan). Plan section 13a. Screenshots in project files toonflap-xmas-kids/.
 

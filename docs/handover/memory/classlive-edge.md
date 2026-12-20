@@ -8,7 +8,7 @@ metadata:
 
 26 Nov 2026 NZ: James asked to try Class Live on Cloudflare Durable Objects "with my log on only". PR #892 (plan docs/plans/classlive-edge/PLAN.md).
 
-- Only James's teacher id [removed] (`EDGE_TEACHERS`, shared/classlive/edge.ts) and only Ghost Tag. Everyone else stays on Supabase with the one-live-game lock (PR #891).
+- Only James's teacher id e5dfc120-92de-4a09-a3fa-acc400dd4990 (`EDGE_TEACHERS`, shared/classlive/edge.ts) and only Ghost Tag. Everyone else stays on Supabase with the one-live-game lock (PR #891).
 - Stage 1 = spots only: pads -> Worker `cloudflare/classlive-edge` (DO `GhostRoom`, locationHint oc) over WebSocket at 10/s; the classlive function syncs roles after each save, reads spots for catches, hands out HMAC tickets (`action: 'edge'`). Questions/answers/catches/points still in Supabase.
 - Deploy: "edge" job in deploy.yml; skipped until repo secrets CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID exist (James asked to add them 26 Nov, Workers Paid US$5). Job sets function secrets CLASSLIVE_EDGE_URL/SECRET (secret = sha256 of SUPABASE_ACCESS_TOKEN); if that token changes, run Test and publish by hand.
 - LIVE 26 Nov 2026 ~5:15pm NZ: secrets added, Worker at https://classlive-edge.giantjamez-f98.workers.dev (~20 ms from James's Mac). Before/after stats PR #893: table classlive_netstats, card toggle Cloudflare/School server (James only); report /mnt/project-files/classlive-edge/before-after.md. The container's proxy blocks workers.dev: probe via James's built-in browser.

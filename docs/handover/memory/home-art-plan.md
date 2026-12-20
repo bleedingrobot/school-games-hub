@@ -9,4 +9,4 @@ metadata:
 
 LIVE 29 Oct (PR #103): src/components/GameCard.tsx + gameCardArt.ts, art in src/assets/home/<game-id>(-small).webp; a new game needs one painted scene (falls back to its colours). All tries on branch `home-art-inbox`. Space and mine scenes repainted with space sky / crystal cave (PR #104). Mock-up method: build `vite.home-preview.config.ts`, serve, inject DOM/CSS with Playwright. Related: [[marble-art-plan]], [[work-board]].
 
-Starting ComfyUI (James's PC, Tailscale [removed]:8188): in `D:\ComfyUI\ComfyUI_windows_portable` run `.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --listen 0.0.0.0` (or add `--listen 0.0.0.0` to run_nvidia_gpu.bat). Check: `curl http://[removed]:8188/system_stats`. Full method: docs/prompts/ and docs/MONSTER-PLAN.md.
+Starting ComfyUI (James's PC, Tailscale 100.97.96.115:8188): in `D:\ComfyUI\ComfyUI_windows_portable` run `.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --listen 0.0.0.0` (or add `--listen 0.0.0.0` to run_nvidia_gpu.bat). Check: `curl http://100.97.96.115:8188/system_stats`. Full method: docs/prompts/ and docs/MONSTER-PLAN.md.

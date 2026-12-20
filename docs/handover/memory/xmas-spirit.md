@@ -12,7 +12,7 @@ James, 4 Dec 2026 NZ: Christmas spirit whole-school quest, easy challenges in 10
 - 10 challenges (one December total each): Toon Flap 5 runs, Goblin Storm 3, Archery 2 bot fights, Diamond Drop 3 levels, Neon Jump 2, Marble Rush 3, Potion Shop 20 right answers, Dragon Maths 2 arena fights, Sky Isles 2 races, Smash Quest 1 adventure. List in shared/xmas/challenges.ts = public.xmas_challenges.
 - Counting: quest_add() (class-quest watchers) also keeps tallies for Christmas players while xmas_runs says it runs at their school; xmas_check/xmas_awards. Rewards: titles xmas-elf/snow-wizard/reindeer/legend, frames xmas-candy/lights/star, trophy xmas-spirit (steps 3/6/10), snow at 5, Santa sleigh + Bella at 10.
 - School meter milestones 25/75/150/250/400/600 light the painted tree.
-- Art painted on James's gaming PC (docs/xmas-art/, inbox xmas-art-out); Bella clips public/voice/xmas (no voice-lines test: suite at its 650 test limit).
+- Art painted on JamesGaming (James's gaming PC) (docs/xmas-art/, inbox xmas-art-out); Bella clips public/voice/xmas (no voice-lines test: suite at its 650 test limit).
 - Any newer migration replacing quest_add or special_title_ids must keep the Christmas parts (copy the body from 20261204071553).
 
 Related: [[potion-bonkers-quests]], [[hero-titles]].

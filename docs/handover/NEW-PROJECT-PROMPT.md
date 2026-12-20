@@ -6,7 +6,7 @@ Three steps for James. Step 1 and 2 are one-off settings, step 3 is the message 
 
 1. In the new account, connect GitHub (https://claude.ai/connect-github) and make sure the Claude GitHub App can see `bleedingrobot/school-games-hub`.
 2. Create a new Claude Code project called "Games Hub" and add the repo `https://github.com/bleedingrobot/school-games-hub`.
-3. Connect the same connectors you used before: Supabase (the Games Hub project), Gmail/Google Drive if wanted, and the Claude desktop app on your Mac and gaming PC (for folder access and Remote Control painting with ComfyUI). Approve your "Games Hub" folders on both computers once.
+3. Connect the same connectors you used before: Supabase (the Games Hub project), Gmail/Google Drive if wanted, and the Claude desktop app on your Mac and gaming PC (for folder access and Remote Control painting with ComfyUI). Approve these folders once: Mac `/Users/jriley/Games Hub`, gaming PC (JamesGaming) `C:\Users\Giant\Games Hub` and `C:\Users\Giant\Games Hub\showdown-art-out`. Keep ComfyUI reachable over Tailscale as before.
 4. Cloud environment: the GitHub Actions secrets ("Test and publish") live in the repo, so nothing there changes.
 
 ## 2. Paste this into the project's instructions (Project settings)
@@ -33,7 +33,7 @@ Handover: this project moved from another Claude account on 20 Dec 2026. Everyth
 ```
 Hi! This Games Hub project has just moved here from my other Claude account. All the work and notes are in the repo bleedingrobot/school-games-hub under docs/handover/. Please set the project up:
 
-1. Read docs/handover/README.md (standing rules + open work), then CLAUDE.md and docs/game-guide/README.md.
+1. Read docs/handover/README.md (computers and folders, standing rules, open work), then CLAUDE.md and docs/game-guide/README.md.
 2. Import project memory: for each file in docs/handover/memory/, save one memory note with the same name and content (one note per subject, keep front matter), and build the memory index from docs/handover/MEMORY-INDEX.md. Put the "Standing rules from James" from the handover README at the top of the index. Use cheap Sonnet helpers for the copying.
 3. Read docs/handover/open-source-games.md and save a memory note for it: it's our research on MIT/CC0 open source browser games we can turn into maths games (35 scored, which are already built, what's ruled out, how to repeat the search). When I ask for more games, extend this list and that file.
 4. Make a new "Games Hub Prompts" work board artifact in this account (cards with a copy-ready prompt for each open item in the handover README's "Open work" list) and save its link in memory.
