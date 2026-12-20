@@ -43,7 +43,6 @@ export const rugbyGoalKick: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'action',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useRugbyClassSwitch, save: saveRugbyClassSwitch, about: RUGBY_ABOUT },

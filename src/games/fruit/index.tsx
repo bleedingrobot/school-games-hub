@@ -48,7 +48,6 @@ export const fruit: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'action',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useFruitClassSwitch, save: saveFruitClassSwitch, about: FRUIT_ABOUT },

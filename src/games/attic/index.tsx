@@ -46,7 +46,6 @@ export const attic: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'puzzle',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useAtticClassSwitch, save: saveAtticClassSwitch, about: ATTIC_ABOUT },

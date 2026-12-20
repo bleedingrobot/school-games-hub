@@ -51,7 +51,6 @@ export const snowdrift: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'build',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useSnowdriftClassSwitch, save: saveSnowdriftClassSwitch, about: SNOWDRIFT_ABOUT },

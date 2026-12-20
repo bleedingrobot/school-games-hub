@@ -41,7 +41,6 @@ export const menagerie: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'puzzle',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useMenagerieClassSwitch, save: saveMenagerieClassSwitch, about: MENAGERIE_ABOUT },

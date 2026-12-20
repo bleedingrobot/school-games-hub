@@ -43,7 +43,6 @@ export const doodle: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'race',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useDoodleClassSwitch, save: saveDoodleClassSwitch, about: DOODLE_ABOUT },

@@ -49,7 +49,6 @@ export const catduck: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'puzzle',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useCatDuckClassSwitch, save: saveCatDuckClassSwitch, about: CATDUCK_ABOUT },

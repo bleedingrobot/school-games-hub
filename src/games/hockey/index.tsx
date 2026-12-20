@@ -45,7 +45,6 @@ export const hockey: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'puzzle',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useHockeyClassSwitch, save: saveHockeyClassSwitch, about: HOCKEY_ABOUT },

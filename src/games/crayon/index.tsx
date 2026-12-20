@@ -44,7 +44,6 @@ export const crayon: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'puzzle',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useCrayonClassSwitch, save: saveCrayonClassSwitch, about: CRAYON_ABOUT },

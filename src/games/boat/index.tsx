@@ -42,7 +42,6 @@ export const paperBoat: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'race',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useBoatClassSwitch, save: saveBoatClassSwitch, about: BOAT_ABOUT },

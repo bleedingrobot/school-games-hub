@@ -41,7 +41,6 @@ export const thrill: GameDefinition = {
   noBots: true,
   group: 'complex-maths',
   kind: 'build',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useThrillClassSwitch, save: saveThrillEnabled, about: THRILL_ABOUT },
