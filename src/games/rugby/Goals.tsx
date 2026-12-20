@@ -18,6 +18,7 @@ export const GOALS: { emoji: string; name: string; how: string; measure: Measure
   { emoji: '🎯', name: 'Coach’s Star', how: 'Win a coach’s tip 25 times.', measure: 'tip', goal: 25 },
   { emoji: '☀️', name: 'Park Days', how: 'Kick on 10 different days.', measure: 'days', goal: 10 },
   { emoji: '🌈', name: 'Full Kit Bag', how: 'Unlock all 6 new balls.', measure: 'ball', goal: 6 },
+  { emoji: '👟', name: 'Bonus Boot', how: 'Win 10 goal bonuses.', measure: 'bonus', goal: 10 },
   { emoji: '🥇', name: 'Kicking Captain', how: 'Finish 25 maths sets.', measure: 'visits', goal: 25 },
   { emoji: '🏆', name: 'Golden Boot Trophy', how: 'Finish a maths set on 20 different days.', measure: 'days', goal: 20, trophy: true },
 ]
@@ -33,7 +34,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="rk-cover rk-cover--soft" onClick={onClose}>
       <div className="rk-card rk-goals" role="dialog" aria-modal="true" aria-labelledby="rk-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="rk-goals-title">Goals</h2>
-        <p className="rk-goals__sub">Things to do in Rugby Goal Kick. A coach’s tip, a second chance and a new ball each need one maths answer.</p>
+        <p className="rk-goals__sub">Things to do in Rugby Goal Kick. A coach’s tip, a second chance, a goal bonus and a new ball each need one maths answer.</p>
         <ul className="rk-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

@@ -54,7 +54,7 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
     expect(log.answers[1].answers[0]).toMatchObject({ correct: false, given: right(1) + 1 });
 
     const after = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
-    expect(after.tallies).toEqual({ tip: 1, retry: 0, ball: VISIT_QUESTIONS - 2, visits: 1, days: 1 });
+    expect(after.tallies).toEqual({ tip: 1, retry: 0, ball: VISIT_QUESTIONS - 2, bonus: 0, visits: 1, days: 1 });
     expect(after.visit).toBeNull();
     const next = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(next.seed).not.toBe(visit.seed);

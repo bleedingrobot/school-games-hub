@@ -876,6 +876,13 @@ function updatePlayer(dt) {
     prompt.classList.remove('hidden');
     if (prompt.dataset.label !== interactTarget.label) { prompt.innerHTML = `<b>F</b> ${interactTarget.label}`; prompt.dataset.label = interactTarget.label; }
     prompt.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%, -100%)`;
+    // Games Hub: never cover a speech bubble (the mayor's words were hidden): move the prompt under their feet instead
+    const pr = prompt.getBoundingClientRect();
+    const covers = [...labels.querySelectorAll('.bubble')].some(el => { const r = el.getBoundingClientRect(); return r.width && r.left < pr.right && r.right > pr.left && r.top < pr.bottom && r.bottom > pr.top; });
+    if (covers) {
+      const f = toScreen(interactTarget.x, (interactTarget.y !== undefined ? interactTarget.y : player.y), interactTarget.z);
+      prompt.style.transform = `translate(${f.x}px, ${f.y + 34}px) translate(-50%, 0)`;
+    }
   } else prompt.classList.add('hidden');
 }
 G.lastSafe = lastSafe;
