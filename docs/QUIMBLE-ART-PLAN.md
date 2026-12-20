@@ -13,4 +13,5 @@ No music file: the original has none (only synthesised effects). Painting: James
 paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026). Then take `quimble` out of
 `NOT_PAINTED_YET` in `src/games/art.test.ts`.
 
-**Status (20 Dec 2026 NZ):** not painted yet (James OK'd painting on 20 Dec).
+**Status (20 Dec 2026 NZ):** painted and filed. The home card's pick (2) is try 1 with a painted white frame cropped off, not a new painting; Hat Week is a
+repaint (2) with clearer words for the hat tower.
