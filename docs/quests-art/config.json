@@ -1185,6 +1185,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-hockey-total"
+    },
+    {
+      "name": "quest-whisker-daily",
+      "prompt": "A wide cartoon picture of a brave little grey cartoon mouse at sunrise in a cosy pantry, pushing a wooden crate towards a sleepy orange cat, a wedge of yellow cheese waiting, warm golden light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-whisker-daily"
+    },
+    {
+      "name": "quest-whisker-total",
+      "prompt": "A wide cartoon picture of a happy little grey cartoon mouse standing on top of a big pile of cheese wedges, wooden crates all around and three cartoon cats curled up asleep inside crate pens, sparkles and confetti, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-whisker-total"
     }
   ]
 }
