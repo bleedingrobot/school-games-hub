@@ -1,0 +1,27 @@
+{
+  "_from": "docs/spout-art/config.json. docs/MENAGERIE-ART-PLAN.md. The 3D animals are the original Blender models; only the home card is painted.",
+  "game": "menagerie",
+  "filename_prefix": "menagerie/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "s",
+  "styles": {
+    "s": "Bright flat storybook illustration for a children's game, soft painterly shading, clean simple shapes, rich warm colours, friendly and inviting, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, people's faces, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/menagerie-art",
+  "picks": "docs/menagerie-art/picks.json",
+  "art_dir": "src/games/menagerie/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-menagerie",
+      "prompt": "A tall wobbly tower of cute chunky glazed ceramic toy animals stacked on a round white plinth: a teal tortoise at the bottom, then a sleepy orange capybara, a red armadillo, a cream ram with curly horns, a black and white striped skunk and a toucan with a big orange beak balancing on top inside a shimmering soap bubble, soft mint-green background, warm sunlight, playful and cheerful, wide landscape picture for a game title card, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "menagerie"
+    }
+  ]
+}
