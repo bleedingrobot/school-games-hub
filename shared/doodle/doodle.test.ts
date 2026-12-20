@@ -62,14 +62,22 @@ it('makes markable visits for every ladder skill, marks in order and once, count
   {
     let t = Date.UTC(2026, 11, 1);
     const services = memoryServices({ now: () => t });
-    const finish = async () => (await handleDoodle(services, 'amy', { type: 'finish' })).body.counted;
-    expect(await finish()).toBe(true);
+    const visit = (await handleDoodle(services, 'amy', { type: 'start' })).body as unknown as VisitReply;
+    const kept = services.data.visits[0].questions;
+    // The flag check: a right answer finishes the course (at most one every MIN_FINISH_MS); a wrong one doesn't.
+    const flag = async (slot: number, right = true) => {
+      const value = markQuestion(kept[slot])!.answer + (right ? 0 : 1);
+      await handleDoodle(services, 'amy', { type: 'answer', seed: visit.seed, slot, value, ms: 900, activity: 'flag' });
+      return ((await handleDoodle(services, 'amy', { type: 'load' })).body as unknown as LoadReply).tallies.finishes;
+    };
+    expect(await flag(0)).toBe(1);
     t += 5_000;
-    expect(await finish()).toBe(false);
+    expect(await flag(1)).toBe(1);
     t += MIN_FINISH_MS;
-    expect(await finish()).toBe(true);
-    t += 86_400_000;
-    expect(await finish()).toBe(true);
+    expect(await flag(2, false)).toBe(1);
+    expect(await flag(3)).toBe(2);
+    t += 3_600_000 * 20;
+    expect(await flag(4)).toBe(3);
     const tallies = ((await handleDoodle(services, 'amy', { type: 'load' })).body as unknown as LoadReply).tallies;
     expect([tallies.finishes, tallies.finishDays]).toEqual([3, 2]);
   }
