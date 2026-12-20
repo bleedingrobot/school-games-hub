@@ -65,7 +65,7 @@ export function memoryServices(options: MemoryOptions = {}): HockeyServices & { 
       if (!v || String(slot) in v.marks) return null;
       v.marks[String(slot)] = right;
       const p = player0(player);
-      if (right) p.tallies[activity] += 1;
+      if (right && activity !== 'goal') p.tallies[activity] += 1; // a confirmed two-player goal has no tally
       const finished = Object.keys(v.marks).length >= v.questions.length;
       if (finished) {
         v.open = false;
