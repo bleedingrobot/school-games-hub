@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'menagerie-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🐢',
+    title: 'New game: Menagerie',
+    text: 'Stack the animals into a tall wobbly tower. Maths wins rescues, glue pots and swaps!',
+    game: 'menagerie',
+  },
+  {
     id: 'blocky-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🤖',
