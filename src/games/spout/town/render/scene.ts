@@ -314,6 +314,7 @@ export class GameRenderer {
       this.updateGoldAndEvents(dt, world);
       const ts = performance.now();
       this.objects.marks.helpAllowed = mode === 'round';
+      this.objects.marks.viewScale = Math.min(3, Math.max(0.8, this.camDist / 24));
       this.objects.updateOcclusion(dt, mode === 'round' ? this.camera.position : null);
       let shadowCam: THREE.Camera | null = null;
       if (this.shadowsOn) {
