@@ -131,6 +131,7 @@ export class GameRenderer {
   setQuality(q: Quality): void {
     // Sunny Suburb's painted detail is off on low (module-wide, so set it even when q is unchanged).
     setPaintQuality(q);
+    this.objects.marks.calm = q === 'low' || reducedMotion();
     if (q === this.quality) return;
     this.quality = q;
     this.autoRatio = autoRatioStart();
@@ -305,6 +306,7 @@ export class GameRenderer {
       this.updateDash(dt, world);
       this.updateGoldAndEvents(dt, world);
       const ts = performance.now();
+      this.objects.marks.helpAllowed = mode === 'round';
       this.objects.updateOcclusion(dt, mode === 'round' ? this.camera.position : null);
       let shadowCam: THREE.Camera | null = null;
       if (this.shadowsOn) {
