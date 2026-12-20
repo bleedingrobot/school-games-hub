@@ -1,0 +1,54 @@
+/* Games Hub additions (not in the original Musical Match Saga): the maths moment buttons. */
+
+.hub-power-btn,
+.hub-encore-btn {
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.45em 1.1em;
+  color: #2d1b69;
+  background: linear-gradient(180deg, #ffe58a, #f6c453);
+  box-shadow: 0 3px 0 #c98f1a, 0 4px 10px rgba(45, 27, 105, 0.25);
+  cursor: pointer;
+}
+
+.hub-power-btn {
+  margin: 0.35rem auto 0;
+  display: block;
+}
+
+.hub-power-btn:disabled,
+.hub-encore-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.hub-power-btn.hidden,
+.hub-encore-btn.hidden {
+  display: none;
+}
+
+.cell.hub-power-pop {
+  animation: hub-power-pop 0.6s ease-in-out 2;
+}
+
+@keyframes hub-power-pop {
+  50% {
+    transform: scale(1.25);
+    box-shadow: 0 0 0 4px #ffe58a, 0 0 18px #f6c453;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell.hub-power-pop {
+    animation: none;
+    box-shadow: 0 0 0 4px #ffe58a;
+  }
+}
+
+.site-footer-credit {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  text-align: center;
+}

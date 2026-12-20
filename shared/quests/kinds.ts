@@ -137,6 +137,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('catduck-total', 'Pinball Week', 'catduck', 'CatDuck Pinball', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🦆'),
   k('cranky-daily', 'Coop Day', 'cranky', 'Cranky Coop', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🐔'),
   k('cranky-total', 'Coop Week', 'cranky', 'Cranky Coop', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🥚'),
+  k('match-daily', 'Music Day', 'match', 'Musical Match Saga', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🎵'),
+  k('match-total', 'Music Week', 'match', 'Musical Match Saga', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🎻'),
   k('halfpipe-daily', 'Skate Day', 'halfpipe', 'Skateboard Halfpipe', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🛹'),
   k('halfpipe-total', 'Skate Week', 'halfpipe', 'Skateboard Halfpipe', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🛴'),
   k('quimble-daily', 'Hat Day', 'quimble', 'Quimbleshaw', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🎩'),
