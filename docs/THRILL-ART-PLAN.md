@@ -1,8 +1,7 @@
 # Thrill Park art plan
 
 The park itself is OpenCoaster's own sprite art (vendor/opencoaster, shrunk to 1x and WebP by build.sh). Painted on JamesGaming via
-Remote Control, one try per picture, repaint only weak ones. **Not painted yet** (James, 20 Dec 2026: painting waits until he says
-go); the game uses stand-ins (Kiri is an SVG, the home card and trophy use the default pictures).
+Remote Control, one try per picture, repaint only weak ones. **Painted 20 Dec 2026 NZ** (one try each; Kiri repainted once to drop text on the ticket). The SVG Kiri stays as the fallback.
 
 | Config | Pictures | Goes to |
 | --- | --- | --- |
