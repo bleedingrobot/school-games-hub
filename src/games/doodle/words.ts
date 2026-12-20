@@ -14,7 +14,7 @@ export const GUIDE: readonly { title: string; say: string }[] = [
   { title: 'Welcome to Doodle Drive!', say: 'Welcome to Doodle Drive! Whatever you draw on the paper becomes a real machine. Can you drive it to the flag?' },
   { title: 'Draw', say: 'Draw a body with your finger. Then draw circles touching it. Circles become wheels.' },
   { title: 'Go', say: 'Press Go, then hold anywhere on the screen to drive. Hold the left edge to go backwards.' },
-  { title: 'Maths moments', say: 'Answer a maths question for a turbo, to call the tow truck when you are stuck, or to win a new magic paint.' },
+  { title: 'Maths moments', say: 'At the flag, answer a maths question to finish the course. You can also answer one for a turbo, the tow truck, or a new magic paint.' },
 ];
 
 export const GUIDE_DONE = 'Off you go! Draw something silly.';
@@ -30,7 +30,8 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Draw a body: any closed shape, like a car, a boot or a banana. Then draw circles touching it. Circles become wheels with motors.',
   'A line that does not close becomes a stick. A small shape inside the body becomes a window. Tap a shape to swap it between body and wheel.',
   'Press Go, then hold anywhere to drive. Let go to roll. The left edge of the screen goes backwards.',
-  'Reach the flag to finish. Faster gets more stars, up to three on each course. Tap the course name to pick another course.',
+  'Reach the flag, then answer a maths question to finish. Faster gets more stars, up to three on each course.',
+  'Finish a course to open the next one. There are fifteen, and the last five are hard. Tap the course name to pick a course.',
   'Square wheels work, slowly. Tall towers fall over. If it goes wrong, tap Redraw and try again.',
   'Turbo: answer a maths question before you press Go for super-strong motors on that go.',
   'Tow truck: when you are stuck, answer a maths question and the tow truck puts your machine back on its wheels, a little further on. Once a go.',

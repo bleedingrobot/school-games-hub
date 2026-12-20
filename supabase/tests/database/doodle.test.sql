@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh doodle, then scripts/scratch-test.sh doodle supabase/tests/database/doodle.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(46);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -53,7 +53,7 @@ select is(public.doodle_open_visit(pg_temp.id('0b')), null, 'another pupil has n
 select is(public.doodle_open_visit(pg_temp.id('0a')) -> 'questions', '[{"answer": 4}, {"answer": 6}]'::jsonb, 'the questions are kept as the server made them');
 select is(public.doodle_claim(pg_temp.id('0a'), '123456', 0, true, 'turbo'), '{"finished": false, "right": 1}'::jsonb, 'an answer is marked');
 select is(public.doodle_claim(pg_temp.id('0a'), '123456', 0, false, 'turbo'), null, '... once');
-select throws_ok($$ select public.doodle_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'sprint') $$, '22023', null, 'only the three moments count');
+select throws_ok($$ select public.doodle_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'sprint') $$, '22023', null, 'only the four moments count');
 select is(public.doodle_claim(pg_temp.id('0a'), '123456', 1, false, 'paint'), '{"finished": true, "right": 1}'::jsonb, 'the last answer finishes the visit');
 select is(public.doodle_open_visit(pg_temp.id('0a')), null, '... and closes it');
 select is(public.doodle_load(pg_temp.id('0a')) -> 'tallies', '{"turbo": 1, "tow": 0, "paint": 0, "visits": 1, "days": 1, "finishes": 0, "finishDays": 0}'::jsonb, 'right answers and the visit are tallied');
@@ -63,6 +63,14 @@ select ok(public.doodle_save(pg_temp.id('0b'), 0, '{"text": "{}"}'), 'a first st
 select ok(public.doodle_finish(pg_temp.id('0a'), 15000), 'a finish counts');
 select ok(not public.doodle_finish(pg_temp.id('0a'), 15000), '... but not another one straight after');
 select ok(public.doodle_finish(pg_temp.id('0a'), 0), '... unless the gap has passed');
+-- The flag check (21 Dec 2026): only a right answer at the flag finishes a course, at most one every 15 seconds.
+select ok(public.doodle_start(pg_temp.id('0b'), '654321', '[{"answer": 4}, {"answer": 6}, {"answer": 8}]'), 'Ben starts a visit');
+select is(public.doodle_claim(pg_temp.id('0b'), '654321', 0, false, 'flag'), '{"finished": false, "right": 0}'::jsonb, 'a wrong flag answer is marked');
+select is(public.doodle_load(pg_temp.id('0b')) -> 'tallies' -> 'finishes', '0'::jsonb, '... and finishes nothing');
+select is(public.doodle_claim(pg_temp.id('0b'), '654321', 1, true, 'flag'), '{"finished": false, "right": 1}'::jsonb, 'a right flag answer is marked');
+select is(public.doodle_load(pg_temp.id('0b')) -> 'tallies' -> 'finishes', '1'::jsonb, '... and finishes the course');
+select is(public.doodle_claim(pg_temp.id('0b'), '654321', 2, true, 'flag'), '{"finished": true, "right": 2}'::jsonb, 'another right one straight after');
+select is(public.doodle_load(pg_temp.id('0b')) -> 'tallies' -> 'finishes', '1'::jsonb, '... counts no second finish within 15 seconds');
 select pg_temp.reset();
 
 -- ---- In the hub ----

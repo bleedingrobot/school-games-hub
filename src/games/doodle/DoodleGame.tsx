@@ -5,7 +5,7 @@
  * so a shared iPad never mixes two pupils' doodles) and keeps every change it sends back. At each maths moment (a turbo, the
  * tow truck, the first go with a new magic paint) the frame asks here, and the shared question pop-up shows the next question
  * of the maths set, which the server made from the pupil's own focus and marks (way A). Only a right answer gives the
- * reward. A finished course is told to the server, which counts it for quests and achievements.
+ * reward. Reaching the flag asks one question: right finishes the course, and the server counts it for quests and achievements.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/doodle/config';
@@ -198,17 +198,7 @@ export function DoodleGame({ backend, trial = false }: { backend: DoodleBackend;
     [backend, flash, post],
   );
 
-  /** A course reached the flag: the server counts it (at most one every 15 seconds), then achievements and the trophy look again. */
-  const finishDone = useCallback(async () => {
-    try {
-      const r = await backend.finish();
-      if (r.counted) setEarnKey((k) => (k ?? 0) + 1);
-    } catch {
-      // Not counted this time (no internet): the course was still finished.
-    }
-  }, [backend]);
-
-  // What the course says: it's ready for the save, it changed, it needs a maths question, or a course is finished.
+  // What the course says: it's ready for the save, it changed, or it needs a maths question.
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
@@ -222,13 +212,11 @@ export function DoodleGame({ backend, trial = false }: { backend: DoodleBackend;
         const id = d.id;
         if (!isActivity(d.what)) return post({ dd: 'answer', id, ok: false });
         void ask(d.what, typeof d.name === 'string' ? d.name.slice(0, 60) : null, id);
-      } else if (d.dd === 'finish') {
-        void finishDone();
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, finishDone, soundOn]);
+  }, [ask, keep, post, soundOn]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);
@@ -364,7 +352,7 @@ export function DoodleGame({ backend, trial = false }: { backend: DoodleBackend;
             </div>
             <p className="dd-credit">
               Doodle Drive is based on Doodle Drive by Pratyush Shivam, MIT licence: github.com/pratyushshivam/doodle-drive. The
-              ten courses, the drawing, the physics and the sounds are from that game; the maths moments, the turbo, the tow
+              first ten courses, the drawing, the physics and the sounds are from that game; the maths moments, the flag check, the harder courses, the turbo, the tow
               truck, the magic paints and the pictures were added for Games Hub. Made with planck.js (MIT), poly-decomp-es
               (MIT) and the Bricolage Grotesque font (SIL Open Font Licence).
             </p>
@@ -380,5 +368,6 @@ function rewardLine(activity: Activity): string {
     case 'turbo': return 'Right! Turbo on. Hold to go!';
     case 'tow': return 'Right! Here comes the tow truck.';
     case 'paint': return 'Right! The paint is yours.';
+    case 'flag': return 'Right! Course finished.';
   }
 }

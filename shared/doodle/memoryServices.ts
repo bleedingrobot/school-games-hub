@@ -8,7 +8,7 @@
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import { nzDate } from '../kit/dayArc';
-import type { Activity } from './config';
+import { MIN_FINISH_MS, type Activity } from './config';
 import { emptyTallies, type DoodleServices, type KeptVisit, type Saved, type Settings } from './server';
 
 export interface MemoryData {
@@ -65,7 +65,17 @@ export function memoryServices(options: MemoryOptions = {}): DoodleServices & { 
       if (!v || String(slot) in v.marks) return null;
       v.marks[String(slot)] = right;
       const p = player0(player);
-      if (right) p.tallies[activity] += 1;
+      if (right && activity !== 'flag') p.tallies[activity] += 1;
+      // The flag check: a right answer finishes the course, at most one counted every MIN_FINISH_MS (as doodle_claim does).
+      if (right && activity === 'flag' && (p.lastFinishAt === undefined || now() - p.lastFinishAt >= MIN_FINISH_MS)) {
+        p.lastFinishAt = now();
+        p.tallies.finishes += 1;
+        const today = nzDate(new Date(now()));
+        if (p.lastFinishDay !== today) {
+          p.tallies.finishDays += 1;
+          p.lastFinishDay = today;
+        }
+      }
       const finished = Object.keys(v.marks).length >= v.questions.length;
       if (finished) {
         v.open = false;
@@ -86,19 +96,6 @@ export function memoryServices(options: MemoryOptions = {}): DoodleServices & { 
       const p = player0(player);
       p.stash = copy(stash);
       if (version > 0) p.version += 1;
-      changed();
-      return true;
-    },
-    finishCourse: async (player, gapMs) => {
-      const p = player0(player);
-      if (p.lastFinishAt !== undefined && now() - p.lastFinishAt < gapMs) return false;
-      p.lastFinishAt = now();
-      p.tallies.finishes += 1;
-      const day = nzDate(new Date(now()));
-      if (p.lastFinishDay !== day) {
-        p.tallies.finishDays += 1;
-        p.lastFinishDay = day;
-      }
       changed();
       return true;
     },
