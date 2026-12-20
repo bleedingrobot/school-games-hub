@@ -153,6 +153,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('golf-total', 'Golf Week', 'golf', 'Mini Golf', 'easy', 'total', 5, 'Play 5 rounds (any score)', 'round', 'rounds', '🏌️'),
   k('attic-daily', 'Attic Day', 'attic', 'Magic Attic', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🔍'),
   k('attic-total', 'Attic Week', 'attic', 'Magic Attic', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🗝️'),
+  k('rails-daily', 'Station Day', 'rails', 'Rail Builder', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🚉'),
+  k('rails-total', 'Station Week', 'rails', 'Rail Builder', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🚆'),
   k('moon-daily', 'Touchdown Day', 'moon', 'Moon Touchdown', 'easy', 'days', 1, 'Finish 1 mission (any result)', 'mission', 'missions', '🚀'),
   k('moon-total', 'Moon Week', 'moon', 'Moon Touchdown', 'easy', 'total', 5, 'Finish 5 missions (any result)', 'mission', 'missions', '🌙'),
   k('rugby-daily', 'Kicking Day', 'rugby', 'Rugby Goal Kick', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🏉'),

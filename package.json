@@ -49,6 +49,7 @@
     "lord:preview": "PREVIEW=lord vite build --config vite.game-preview.config.ts",
     "clans:preview": "PREVIEW=clans vite build --config vite.game-preview.config.ts",
     "clans:frame": "vite build --config vite.clans-frame.config.ts",
+    "rails:frame": "vite build --config vite.rails-frame.config.ts && cp vendor/rail-builder/LICENSE-MIT vendor/rail-builder/LICENSE-APACHE public/rails/",
     "clans:tryout": "vite build --config vite.clans-tryout.config.ts",
     "home:preview": "vite build --config vite.home-preview.config.ts",
     "home:single": "HOME_INLINE=1 vite build --config vite.home-preview.config.ts && node scripts/inline-monsters-preview.mjs dist-preview-home home-themes-test-page.html",

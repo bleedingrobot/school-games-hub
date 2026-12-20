@@ -134,6 +134,20 @@ Runners-up: Little Loop (mattias800/little-loop, 15, nine-tile 3D push-stone puz
 
 Ruled out (list 5): Puck Around (Swift iOS app), Gem Hunters (Godot desktop, gamepads), Clovercroft (analytics + save server), Fetch Maze (thin, Google Fonts), the many make.fun spot-the-difference look-alikes, Pixelquarium (already ruled out).
 
+## Train list (21 Dec 2026 NZ, to replace Little Lines)
+
+James took Little Lines off and asked for another train building game. Same search (about 200 repos from 20 GitHub searches, 16 cloned). He picked **Rail Builder** after screenshots (built: docs/RAILS-PLAN.md).
+
+| # | Game | Repo | Score | Genre | Watch out |
+|---|---|---|---|---|---|
+| 1 | Rail Builder | SimonSoliloquy/railbuilder | 16 | Tap the ground to build a station; track and a train follow; endless low-poly 3D map | MIT or Apache; plain JS + three.js; no services. Built |
+| 2 | Train Track Builder 3D | rsamwilson2323-cloud/train-track-builder | 15 | Toy train set: snap straights, curves, bridges, slopes, run the train | three.js WebGPU (falls back to WebGL), heavy; HDRs from polyhaven (CC0, self-host); Google Fonts |
+| 3 | Switchyard | ctkrug/switchyard | 14 | Shunting puzzle: throw switches to send each wagon to its siding, par moves | MIT; live demo was down 21 Dec |
+
+Runners-up: The Signal Box (namdev-muse/signal-box, signalling puzzle, three from a CDN), Full Steam Quest (nicholaskmurphy/full-steam-quest, drive a train, has its own questions), tinytrains (lukacslacko, modern editor), Rail Rush (multiplayeragent/rail-rush, lay track ahead of a train; close to Unrailed, strip its multiplayer SDK).
+
+Ruled out: Linevale/micro-subway (art CC BY-NC-SA, Mini Metro genre copy), Terepasztal (about 1 GB, deep tycoon), Railyard (3 levels, mouse only), Magnate of the Iron Road (Railroad Tycoon tribute), Plarail Meme (toy brand, self-described buggy), Train of Thought (needs live Wikipedia), Kingdoms Railway (no touch).
+
 ## List 6 (20 Dec 2026), more missing genres
 
 Third search the same day (James: "find 5 more, same search and scoring"): ~300 repos screened by genre gap (draw-a-machine physics, moon lander, skate/BMX, slingshot, fruit slicing, sort puzzles, sledding, kart racing, bubble shooter, dress-up, cooking, nonograms), 19 cloned. All MIT code with art and sound made in code or by the author, no file over 25 MB. Skips everything built, in progress or on lists 1-5. Picked for fun and variety only; maths is ladder questions on top.
