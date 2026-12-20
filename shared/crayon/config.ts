@@ -24,6 +24,11 @@ export const MAX_STASH_BYTES = 60_000;
 /** A solved level counts only if the last one counted was at least this long ago (the quickest machines run about 3 s). */
 export const MIN_FINISH_MS = 8_000;
 
+/** New levels a pupil can open each NZ day (solved for the first time, or opened with a skip ticket; James, 21 Dec 2026);
+ *  twice on a Double Turns Day, no limit on Unlimited today. Replays are free. The game counts them in its own save; the
+ *  server sends the allowance. */
+export const NEW_LEVELS_A_DAY = 3;
+
 /** The extra box of crayon: this share more crayon on the level (once a level, when it runs out). */
 export const INK_PERCENT = 50;
 
@@ -48,5 +53,5 @@ export const MOMENT_LINE: Record<Activity, string> = {
   hint: 'Answer right to see a known answer, drawn faintly. Hints are free for the rest of this level.',
   ink: `Answer right for ${INK_PERCENT}% more crayon on this level.`,
   skip: 'Answer right to open the next level. You can come back to this one any time.',
-  sticker: 'Answer right to stick a gold sticker on this level.',
+  sticker: 'You solved it! Answer right for a gold sticker on this level.',
 };

@@ -33,6 +33,12 @@ taken: `media/` (demo gif and screenshots), `docs/`, `tools/`, `dev/`, `test/`.
   frame `init {data, mute}`, `answer {id, ok}`, `mute {on}`. Opened on its own, the page plays on this browser's storage and
   every maths moment says yes.
 
+**3 new levels a day** (James, 21 Dec 2026): a pupil can open at most `NEW_LEVELS_A_DAY` (3) new levels each NZ day (a
+level solved for the first time, or opened with a skip ticket); replays are free. The game counts them in its save
+(`cc-day {date, won}`); the server's `load` sends `newLevels` (3, 6 on a Double Turns Day, null on Unlimited today, from
+`settings_of` via `turnDay`) and `today`. Crayon is in `UNLIMITED_GAMES`, `teacher_set_unlimited_today()` and
+`century_turns_games()` (migration `20261221082914_crayon_levels_a_day.sql`). A level shut for today shows a moon.
+
 ## How the maths gets in (way A, from the pupil's ladder)
 
 | Moment | When | Right answer | Wrong answer / Not now |
@@ -40,7 +46,7 @@ taken: `media/` (demo gif and screenshots), `docs/`, `tools/`, `dev/`, `test/`.
 | **Hint** (`hint`) | the Hint button (or Show a hint on the "stopped" note) | the known answer drawn faintly; hints free on that level for the rest of the visit | no hint |
 | **More crayon** (`ink`) | a level (not a live one) runs out of crayon, once a level | `INK_PERCENT` (50%) more crayon on that level, kept | nothing |
 | **Skip ticket** (`skip`) | the "stopped" note after `SKIP_AFTER_FAILS` (3) tries, when the next level is still shut | the next level opens and loads | nothing |
-| **Gold sticker** (`sticker`) | the level-complete card, until the level has one | a gold sticker on the level | none this time (solve it again for another go) |
+| **Gold sticker** (`sticker`) | asked by itself on the level-complete card every time a level is solved (James, 21 Dec 2026: "ask a maths question when the ball lands in the basket") | one more gold sticker on the level (the count shows on the level picker) | none this time (solve it again for another question) |
 
 Stars never depend on maths (extra crayon doesn't move the star lines). The machine is rewound before a hint question, so a
 live level never runs on under the pop-up. A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer

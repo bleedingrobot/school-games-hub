@@ -1,4 +1,4 @@
-import { VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/crayon/config';
+import { NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/crayon/config';
 import { fetchCrayonEnabled, saveCrayonEnabled } from '../../data/crayon';
 import { useOtherGameCells, useOtherGameRows } from '../../data/otherGames';
 import { useSetting } from '../../teacher/useSetting';
@@ -14,7 +14,7 @@ export function useCrayonClassSwitch(classId: string) {
 
 export const saveCrayonClassSwitch = (on: boolean, classId: string) => saveCrayonEnabled(on, classId);
 
-export const CRAYON_ABOUT = `Crayon Contraptions (Years 3 to 6): draw the missing crayon parts of a chain-reaction machine, press GO, and real physics sets every piece off the next: 100 levels in ten worlds (from the open-source Crayon Contraptions by winchxyz). Four moments need a right answer to a question from the student's own maths ladder (made and marked on the server): a hint (the known answer drawn faintly, free for the rest of that level), an extra box of crayon when a level runs out, a skip ticket past a level that keeps beating them, and a gold sticker on a level they just solved. A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. The Progress tab counts levels solved. Nobody is ranked. Off hides it from students.`;
+export const CRAYON_ABOUT = `Crayon Contraptions (Years 3 to 6): draw the missing crayon parts of a chain-reaction machine, press GO, and real physics sets every piece off the next: 100 levels in ten worlds, ${NEW_LEVELS_A_DAY} new levels a day (Unlimited today lifts it; replays are free) (from the open-source Crayon Contraptions by winchxyz). Four moments need a right answer to a question from the student's own maths ladder (made and marked on the server): a hint (the known answer drawn faintly, free for the rest of that level), an extra box of crayon when a level runs out, a skip ticket past a level that keeps beating them, and a gold sticker each time they solve a level (the question comes up by itself). A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. The Progress tab counts levels solved. Nobody is ranked. Off hides it from students.`;
 
 /** The Maths column: how the class is going once anyone has played. Null while loading. */
 export function useCrayonSummary(classId: string): string | null {
