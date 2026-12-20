@@ -1,0 +1,665 @@
+diff --git a/index.html b/index.html
+index 1cdcb8a..ae9b188 100644
+--- a/index.html
++++ b/index.html
+@@ -8,12 +8,6 @@
+     <meta name="author" content="Pratyush Shivam" />
+     <link rel="author" href="https://www.pratyushshivam.com/projects/doodle-drive/" />
+     <meta name="theme-color" content="#ffd447" />
+-    <meta property="og:title" content="Doodle Drive" />
+-    <meta property="og:description" content="Draw any vehicle with one finger. Press Go. Real physics does the rest." />
+-    <meta property="og:type" content="website" />
+-    <meta property="og:image" content="https://pratyushshivam.github.io/doodle-drive/og.png" />
+-    <meta name="twitter:card" content="summary_large_image" />
+-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+     <script type="module" src="/src/main.ts"></script>
+   </head>
+   <body data-state="draw">
+@@ -53,12 +47,16 @@
+           </button>
+           <div class="starters" id="starters" role="group" aria-label="Ready-made doodles"></div>
+         </div>
+-        <button id="go" class="go" type="button"><span>Go</span></button>
++        <div class="go-row">
++          <button id="turbo" class="pill turbo" type="button" aria-pressed="false" title="Turbo: answer a maths question for super-strong motors">🔥 <span>Turbo</span></button>
++          <button id="go" class="go" type="button"><span>Go</span></button>
++        </div>
+       </div>
+     </main>
+ 
+     <section id="hud" class="hud" aria-hidden="true">
+       <div id="zone" class="zone"></div>
++      <div class="turbo-chip" aria-hidden="true">🔥 Turbo</div>
+       <div class="hud-top">
+         <button id="redraw" class="pill" type="button">
+           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4z" /></svg><span>Redraw</span>
+@@ -77,6 +75,7 @@
+       <div class="pedal fwd" id="pedal-go" aria-hidden="true"><em id="hold">Hold</em><svg viewBox="0 0 24 24"><path d="M8 5l10 7-10 7z" /></svg></div>
+       <div class="stuck" id="stuck">
+         <b>Stuck?</b>
++        <button id="stuck-tow" class="pill small tow" type="button">🛻 Tow truck</button>
+         <button id="stuck-redraw" class="pill small" type="button">Redraw</button>
+         <button id="stuck-share" class="pill small ghost" type="button">Share the flop</button>
+       </div>
+diff --git a/src/engine/sim.ts b/src/engine/sim.ts
+index 3296dde..ada87c2 100644
+--- a/src/engine/sim.ts
++++ b/src/engine/sim.ts
+@@ -68,6 +68,8 @@ export class Sim {
+   constructor(
+     readonly course: Course,
+     readonly doodle: Doodle,
++    /** Games Hub: a turbo (won with a maths answer) makes the motors stronger and faster. */
++    readonly turbo = false,
+   ) {
+     this.world = new World({ gravity: Vec2(0, course.gravity) });
+     this.buildGround();
+@@ -251,8 +253,8 @@ export class Sim {
+     const gScale = Math.pow(g / 10, 0.75);
+     for (const w of wheelParts) {
+       const r = Math.max(0.18, w.part.circle ? w.part.circle.r : w.part.radius);
+-      w.torque = (TORQUE * mass * 10 * r * gScale) / Math.pow(Math.max(1, wheelParts.length), 0.75);
+-      w.speed = Math.min(30, Math.max(5, TOP_SPEED / r));
++      w.torque = ((this.turbo ? 1.7 : 1) * TORQUE * mass * 10 * r * gScale) / Math.pow(Math.max(1, wheelParts.length), 0.75);
++      w.speed = (this.turbo ? 1.35 : 1) * Math.min(30, Math.max(5, TOP_SPEED / r));
+     }
+ 
+     // The camera and the finish line follow the heaviest group.
+@@ -335,6 +337,60 @@ export class Sim {
+     }
+   }
+ 
++  /**
++   * Games Hub: the tow truck. Lifts the whole machine, turns it upright, and sets it down `ahead` metres further on
++   * (never past the flag), standing still. Stays where it is over a hole with no ground.
++   */
++  tow(ahead = 3): boolean {
++    for (const step of [ahead, ahead + 3, ahead + 6, ahead - 1.5]) if (this.towTo(step)) return true;
++    return false;
++  }
++
++  private towTo(ahead: number): boolean {
++    const lead = this.lead;
++    if (!lead || this.finished || this.fell) return false;
++    const p0 = lead.getPosition();
++    const turn = -Math.atan2(Math.sin(lead.getAngle()), Math.cos(lead.getAngle()));
++    const toX = Math.min(this.course.finishX - 2, p0.x + ahead);
++    const bodies = new Set<Body>();
++    for (const p of this.parts) bodies.add(p.body);
++    // Upright about the lead body, then find how low the machine reaches.
++    const cos = Math.cos(turn);
++    const sin = Math.sin(turn);
++    const placed = new Map<Body, { x: number; y: number; a: number }>();
++    for (const b of bodies) {
++      const q = b.getPosition();
++      const dx = q.x - p0.x;
++      const dy = q.y - p0.y;
++      placed.set(b, { x: toX + dx * cos - dy * sin, y: p0.y + dx * sin + dy * cos, a: b.getAngle() + turn });
++    }
++    // The machine's lowest point once moved (y grows downwards), and the highest ground under it.
++    let bottom = -Infinity;
++    for (const p of this.parts) {
++      const at = placed.get(p.body)!;
++      const c = Math.cos(at.a);
++      const s = Math.sin(at.a);
++      for (const pt of p.local) bottom = Math.max(bottom, at.y + pt.x * s + pt.y * c);
++    }
++    let ground = Infinity;
++    for (let x = toX - 2.5; x <= toX + 2.5; x += 0.25) {
++      const g = groundAt(this.course, x);
++      if (g === null || g > this.course.killY - 1) return false; // a hole: try somewhere else
++      ground = Math.min(ground, g);
++    }
++    if (!Number.isFinite(ground) || !Number.isFinite(bottom)) return false;
++    const lift = ground - 0.4 - bottom;
++    for (const [b, { x, y, a }] of placed) {
++      b.setTransform(Vec2(x, y + lift), a);
++      b.setLinearVelocity(Vec2(0, 0));
++      b.setAngularVelocity(0);
++      b.setAwake(true);
++    }
++    this.lastGain = this.t;
++    this.maxX = Math.max(this.maxX, lead.getPosition().x);
++    return true;
++  }
++
+   /** 0 at the start line, 1 at the flag. */
+   progress(): number {
+     if (!this.lead) return 0;
+diff --git a/src/game/ink.ts b/src/game/ink.ts
+index 4b4f0bf..8dc4812 100644
+--- a/src/game/ink.ts
++++ b/src/game/ink.ts
+@@ -7,7 +7,13 @@ import { type Pt, smoothRing } from "../engine/geom";
+ 
+ export const INK = "#17150f";
+ export const PAPER = "#fbf6ea";
+-export const COLORS = ["#ff4b33", "#ffc928", "#3b82ff", "#17b884", "#ff7ac0"];
++export const COLORS = [
++  "#ff4b33", "#ffc928", "#3b82ff", "#17b884", "#ff7ac0",
++  // Games Hub: the magic paints, each won with a right maths answer the first time (FREE_COLORS are free).
++  "#8b5cf6", "#ff8a1f", "#38bdf8", "#a3e635", "#9a5b2e", "#e2b007",
++];
++export const FREE_COLORS = 5;
++export const COLOR_NAMES = ["Red", "Yellow", "Blue", "Green", "Pink", "Purple", "Orange", "Sky blue", "Lime", "Brown", "Gold"];
+ export const FONT = '"Bricolage Grotesque Variable", "Helvetica Neue", Arial, sans-serif';
+ 
+ /** Small deterministic random source, so wobble is the same every frame it should be. */
+diff --git a/src/game/store.ts b/src/game/store.ts
+index 3bcafb2..19ed15c 100644
+--- a/src/game/store.ts
++++ b/src/game/store.ts
+@@ -1,7 +1,9 @@
+ // Progress lives in localStorage and nowhere else. Private windows and
+ // blocked storage make every call here throw, so each one is wrapped.
++// Games Hub: inside the hub the save lives in HUB.data.save instead (kept on the school's server), see src/hub.ts.
+ 
+ import type { Stroke } from "../engine/doodle";
++import { HUB, changed } from "../hub";
+ 
+ export interface Best {
+   time: number;
+@@ -17,15 +19,19 @@ export interface Saved {
+   driven: boolean;
+   course: number;
+   strokes: Stroke[];
++  /** Games Hub: the magic paints won (indexes into COLORS past the free five). */
++  paints: number[];
+ }
+ 
+ const KEY = "doodle-drive:v1";
++/** Games Hub: the server keeps at most 60 000 bytes; a drawing bigger than this is left out of the save. */
++const MAX_TEXT = 50_000;
+ 
+-const fresh = (): Saved => ({ best: {}, muted: false, drawn: false, driven: false, course: 0, strokes: [] });
++const fresh = (): Saved => ({ best: {}, muted: false, drawn: false, driven: false, course: 0, strokes: [], paints: [] });
+ 
+ export function load(): Saved {
+   try {
+-    const raw = localStorage.getItem(KEY);
++    const raw = HUB.on ? HUB.data.save : localStorage.getItem(KEY);
+     if (!raw) return fresh();
+     const s = JSON.parse(raw) as Partial<Saved>;
+     return {
+@@ -33,20 +39,27 @@ export function load(): Saved {
+       ...s,
+       best: s.best && typeof s.best === "object" ? s.best : {},
+       strokes: Array.isArray(s.strokes) ? s.strokes.filter((k) => Array.isArray(k?.pts)) : [],
++      paints: Array.isArray(s.paints) ? s.paints.filter((p) => Number.isInteger(p)) : [],
+     };
+   } catch {
+     return fresh();
+   }
+ }
+ 
+-export function save(s: Saved) {
++export function save(s: Saved, now = false) {
+   try {
+     // Round the strokes so a big doodle stays a small string.
+     const strokes = s.strokes.slice(0, 40).map((k) => ({
+       ...k,
+       pts: k.pts.map((p) => ({ x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 })),
+     }));
+-    localStorage.setItem(KEY, JSON.stringify({ ...s, strokes }));
++    let text = JSON.stringify({ ...s, strokes });
++    if (text.length > MAX_TEXT) text = JSON.stringify({ ...s, strokes: [] });
++    if (HUB.on) {
++      if (HUB.data.save === text) return;
++      HUB.data.save = text;
++      changed(now);
++    } else localStorage.setItem(KEY, text);
+   } catch {
+     /* storage is off: the game still works, it just forgets */
+   }
+diff --git a/src/hub.ts b/src/hub.ts
+new file mode 100644
+index 0000000..46f68de
+--- /dev/null
++++ b/src/hub.ts
+@@ -0,0 +1,99 @@
++// ---------- Games Hub bridge (not in the original Doodle Drive) ----------
++// When Doodle Drive runs inside the hub's page (an iframe), the pupil's save comes from the hub (it keeps it on the school's
++// server, so a shared iPad never mixes two pupils' doodles), every change goes back to it, the maths moments ask the hub
++// for a question (the hub's server makes and marks it), and a finished course is told to the hub. Messages go to and come
++// from the same origin only (key `dd`). Opened on its own, the game plays as the original did, with this browser's storage.
++
++const on = window.parent !== window;
++const asks = new Map<number, (ok: boolean) => void>();
++let n = 0;
++let saveT = 0;
++let start: (() => void) | null = null;
++let muteFn: ((muted: boolean) => void) | null = null;
++
++export const HUB = {
++  on,
++  /** The pupil's save: plain string values only (key `save`). */
++  data: {} as Record<string, string>,
++  muted: false,
++};
++
++function send(type: string, d?: Record<string, unknown>) {
++  if (!on) return;
++  try {
++    window.parent.postMessage({ dd: type, ...(d ?? {}) }, location.origin);
++  } catch {
++    /* the hub is gone */
++  }
++}
++
++/** A maths moment: resolves true after a right answer, false after a wrong one or "Not now". Played on its own: always true. */
++export function ask(what: "turbo" | "tow" | "paint", extra?: { name?: string }): Promise<boolean> {
++  return new Promise((res) => {
++    if (!on) {
++      res(true);
++      return;
++    }
++    const id = ++n;
++    asks.set(id, res);
++    send("ask", { id, what, ...(extra ?? {}) });
++  });
++}
++
++/** The save goes to the hub a moment after it changes (now = true: straight away, after a reward or a finish). */
++export function changed(now = false) {
++  if (!on) return;
++  clearTimeout(saveT);
++  const flush = () => {
++    saveT = 0;
++    send("save", { data: { ...HUB.data }, now });
++  };
++  if (now) flush();
++  else saveT = window.setTimeout(flush, 1000);
++}
++
++/** A course reached the flag (the hub's server counts it for quests and achievements). */
++export function finished() {
++  send("finish");
++}
++
++export function onMute(f: (muted: boolean) => void) {
++  muteFn = f;
++}
++
++/** The game starts once the hub has sent the save (on its own: straight away). */
++export function ready(f: () => void) {
++  if (!on) {
++    f();
++    return;
++  }
++  start = f;
++  send("hello");
++}
++
++window.addEventListener("message", (e) => {
++  if (e.origin !== location.origin || e.source !== window.parent || !e.data || typeof e.data.dd !== "string") return;
++  const d = e.data as { dd: string; data?: unknown; mute?: unknown; id?: unknown; ok?: unknown; on?: unknown };
++  if (d.dd === "init" && start) {
++    const data: Record<string, string> = {};
++    if (d.data && typeof d.data === "object") {
++      for (const [k, v] of Object.entries(d.data as Record<string, unknown>)) if (typeof v === "string") data[k] = v;
++    }
++    HUB.data = data;
++    HUB.muted = !!d.mute;
++    const f = start;
++    start = null;
++    f();
++  } else if (d.dd === "answer" && typeof d.id === "number") {
++    const r = asks.get(d.id);
++    asks.delete(d.id);
++    if (r) r(d.ok === true);
++  } else if (d.dd === "mute") {
++    HUB.muted = !!d.on;
++    if (muteFn) muteFn(HUB.muted);
++  }
++});
++
++window.addEventListener("pagehide", () => {
++  if (saveT) changed(true);
++});
+diff --git a/src/main.ts b/src/main.ts
+index deb6634..e2cf024 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -7,25 +7,26 @@ import { STEP, Sim, starsFor } from "./engine/sim";
+ import { STARTERS } from "./engine/starters";
+ import { paintDoodleIn } from "./game/art";
+ import { Sound } from "./game/audio";
+-import { COLORS, INK, formatTime } from "./game/ink";
++import { COLORS, COLOR_NAMES, FREE_COLORS, INK, formatTime } from "./game/ink";
+ import { Pad } from "./game/pad";
+ import { WorldView } from "./game/render";
+ import { type CardInfo, canShareFiles, cardBlob, drawCard, shareCard } from "./game/share";
+-import { load, save } from "./game/store";
++import { type Saved, load, save } from "./game/store";
++import { HUB, ask, finished, onMute, ready } from "./hub";
+ 
+ type State = "draw" | "drive" | "over";
+ 
+ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+ const body = document.body;
+-const saved = load();
++// Games Hub: the save arrives from the hub before the game starts (boot runs inside ready()).
++let saved: Saved;
+ const sound = new Sound();
+-sound.muted = saved.muted;
+ 
+ const view = new WorldView($<HTMLCanvasElement>("world"));
+ const pad = new Pad($<HTMLCanvasElement>("pad"), sound);
+ 
+ let state: State = "draw";
+-let courseIndex = Math.max(0, Math.min(COURSES.length - 1, saved.course | 0));
++let courseIndex = 0;
+ let course: Course = COURSES[courseIndex];
+ let sim: Sim | null = null;
+ let doodle: Doodle = pad.doodle;
+@@ -36,6 +37,11 @@ let acc = 0;
+ let stuckSince = 0;
+ let overTimer = 0;
+ let card: { blob: Blob; name: string; text: string } | null = null;
++/** Games Hub: a turbo won for this drawing (until back to the paper), the tow truck used this go, and the pause while a
++ *  maths question is open. */
++let turbo = false;
++let towed = false;
++let paused = false;
+ 
+ const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z"/></svg>';
+ 
+@@ -50,11 +56,56 @@ function toast(msg: string) {
+   toastTimer = window.setTimeout(() => el.classList.remove("is-on"), 2200);
+ }
+ 
+-function persist() {
++function persist(now = false) {
+   saved.course = courseIndex;
+   saved.strokes = pad.strokes;
+-  saved.muted = sound.muted;
+-  save(saved);
++  if (!HUB.on) saved.muted = sound.muted;
++  save(saved, now);
++}
++
++/** Games Hub: a maths moment. The world holds still while the question is open. */
++async function maths(what: "turbo" | "tow" | "paint", name?: string): Promise<boolean> {
++  if (paused) return false;
++  paused = true;
++  input = 0;
++  setPedals();
++  sound.motorOff();
++  try {
++    return await ask(what, name ? { name } : undefined);
++  } finally {
++    paused = false;
++  }
++}
++
++function setTurbo(on: boolean) {
++  turbo = on;
++  body.classList.toggle("has-turbo", on);
++  const b = $("turbo");
++  b.setAttribute("aria-pressed", String(on));
++  b.querySelector("span")!.textContent = on ? "Turbo on" : "Turbo";
++}
++
++async function getTurbo() {
++  sound.wake();
++  if (turbo) return;
++  if (await maths("turbo")) {
++    setTurbo(true);
++    sound.star(2);
++    toast("Turbo on! Press Go");
++  }
++}
++
++async function tow() {
++  if (!sim || towed || state !== "drive") return;
++  if (!(await maths("tow"))) return;
++  if (sim && state === "drive" && sim.tow()) {
++    towed = true;
++    body.classList.add("towed");
++    body.classList.remove("is-stuck");
++    stuckSince = sim.t;
++    sound.pop();
++    toast("Towed! Off you go");
++  } else toast("The tow truck can't reach here. Try Redraw.");
+ }
+ 
+ function setState(s: State) {
+@@ -89,20 +140,33 @@ function refreshDraw() {
+   persist();
+ }
+ 
++const hasPaint = (i: number) => i < FREE_COLORS || saved.paints.includes(i);
++
+ function buildSwatches() {
+   const box = $("swatches");
++  box.innerHTML = "";
++  if (!hasPaint(pad.color)) pad.color = 0;
+   COLORS.forEach((c, i) => {
+     const b = document.createElement("button");
+     b.type = "button";
+     b.className = "swatch";
+     b.style.background = c;
+-    b.setAttribute("aria-label", ["Red", "Yellow", "Blue", "Green", "Pink"][i]);
++    // Games Hub: a magic paint shows a star until it is won.
++    b.classList.toggle("is-magic", !hasPaint(i));
++    b.setAttribute("aria-label", hasPaint(i) ? COLOR_NAMES[i] : `${COLOR_NAMES[i]}: magic paint, answer a maths question to win it`);
+     b.setAttribute("aria-pressed", String(i === pad.color));
+-    b.addEventListener("click", () => {
+-      pad.color = i;
++    b.addEventListener("click", async () => {
+       sound.wake();
++      if (!hasPaint(i)) {
++        if (!(await maths("paint", COLOR_NAMES[i]))) return;
++        if (!saved.paints.includes(i)) saved.paints.push(i);
++        persist(true);
++        sound.star(1);
++        toast(`${COLOR_NAMES[i]} paint is yours!`);
++      }
++      pad.color = i;
+       sound.tick();
+-      box.querySelectorAll(".swatch").forEach((s, k) => s.setAttribute("aria-pressed", String(k === i)));
++      buildSwatches();
+     });
+     box.appendChild(b);
+   });
+@@ -153,7 +217,9 @@ function launch() {
+   clearTimeout(overTimer);
+   $("result").hidden = true;
+   body.classList.remove("is-stuck");
+-  sim = new Sim(course, doodle);
++  sim = new Sim(course, doodle, turbo);
++  towed = false;
++  body.classList.remove("towed");
+   view.reset();
+   input = 0;
+   started = false;
+@@ -172,6 +238,7 @@ function toDraw() {
+   body.classList.remove("is-stuck");
+   sim = null;
+   input = 0;
++  setTurbo(false);
+   sound.motorOff();
+   setState("draw");
+   requestAnimationFrame(() => pad.resize());
+@@ -243,7 +310,8 @@ function finish() {
+   const old = saved.best[course.id];
+   const best = !old || time < old.time;
+   if (best) saved.best[course.id] = { time, stars: Math.max(stars, old?.stars ?? 0) };
+-  persist();
++  persist(true);
++  finished();
+   input = 0;
+   setPedals();
+   $("time").textContent = formatTime(time);
+@@ -317,7 +385,8 @@ function showResult(r: Result) {
+   el.hidden = false;
+   if (r.win) for (let i = 0; i < r.stars; i++) window.setTimeout(() => sound.star(i), 500 + i * 280);
+   ($(r.win ? "next" : "result-redraw") as HTMLButtonElement).focus({ preventScroll: true });
+-  void makeCard(r.info);
++  // Games Hub: no share picture (nothing leaves the game).
++  void r.info;
+ }
+ 
+ async function makeCard(info: CardInfo) {
+@@ -467,6 +536,8 @@ function wire() {
+     launch();
+   });
+   $("stuck-redraw").addEventListener("click", toDraw);
++  $("stuck-tow").addEventListener("click", () => void tow());
++  $("turbo").addEventListener("click", () => void getTurbo());
+   $("stuck-share").addEventListener("click", () => {
+     if (!sim) return;
+     void share({ doodle, course, index: courseIndex, total: COURSES.length, distance: sim.distance(), fell: false });
+@@ -525,6 +596,7 @@ function wire() {
+       return;
+     }
+     const tag = (e.target as HTMLElement).tagName;
++    if (paused) return;
+     if (!$("courses").hidden) {
+       if (e.code === "Escape") closeCourses();
+       return;
+@@ -581,7 +653,7 @@ let last = 0;
+ function frame(now: number) {
+   const dt = Math.min(0.05, (now - last) / 1000 || 0);
+   last = now;
+-  if (sim) tick(dt);
++  if (sim && !paused) tick(dt);
+   if (sim && sim.lead) {
+     const p = sim.lead.getPosition();
+     const v = sim.lead.getLinearVelocity();
+@@ -597,6 +669,17 @@ function frame(now: number) {
+ }
+ 
+ function boot() {
++  saved = load();
++  courseIndex = Math.max(0, Math.min(COURSES.length - 1, saved.course | 0));
++  course = COURSES[courseIndex];
++  sound.muted = HUB.on ? HUB.muted : saved.muted;
++  if (HUB.on) {
++    body.classList.add("in-hub");
++    onMute((m) => {
++      sound.setMuted(m);
++      if (m) sound.motorOff();
++    });
++  }
+   document.querySelectorAll<HTMLElement>(".brand i").forEach((el, i) => el.style.setProperty("--i", String(i)));
+   $("mute").setAttribute("aria-pressed", String(sound.muted));
+   if (saved.driven) body.classList.add("driven");
+@@ -617,7 +700,7 @@ function boot() {
+   });
+ }
+ 
+-boot();
++ready(boot);
+ 
+ // A handle for automated play-throughs. Harmless, and it keeps the tests honest
+ // about using the real page.
+diff --git a/src/style.css b/src/style.css
+index 658bf7f..7075681 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -1320,3 +1320,104 @@ body[data-state="drive"] .pedal.is-down {
+     animation: none;
+   }
+ }
++
++/* ---------- Games Hub additions (not in the original) ---------- */
++
++/* Inside the hub its own bar has the sound switch, and nothing is shared out of the game. */
++body.in-hub #mute,
++#share,
++#stuck-share,
++#card {
++  display: none !important;
++}
++
++.go-row {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  flex: none;
++}
++
++.turbo {
++  height: 56px;
++  font-weight: 800;
++  white-space: nowrap;
++}
++
++.turbo[aria-pressed="true"] {
++  background: var(--sun);
++  animation: turbo-glow 1.2s ease-in-out infinite alternate;
++}
++
++@keyframes turbo-glow {
++  to {
++    box-shadow: 0 5px 0 var(--ink), 0 0 0 6px rgba(255, 138, 31, 0.45);
++  }
++}
++
++.turbo-chip {
++  position: absolute;
++  left: 50%;
++  top: calc(var(--pad) + var(--safe-t) + 74px);
++  transform: translateX(-50%);
++  background: var(--sun);
++  border: var(--edge) solid var(--ink);
++  border-radius: 999px;
++  box-shadow: 0 4px 0 var(--ink);
++  padding: 4px 14px;
++  font-weight: 800;
++  pointer-events: none;
++  display: none;
++}
++
++body.has-turbo[data-state="drive"] .turbo-chip {
++  display: block;
++}
++
++.stuck .tow {
++  background: var(--sun);
++}
++
++body.towed .stuck .tow {
++  display: none;
++}
++
++/* Eleven paints: they wrap into a second column instead of running off a short sheet. */
++.swatches {
++  flex-wrap: wrap;
++  max-height: calc(100% - 28px);
++  align-content: flex-end;
++}
++
++.swatch.is-magic {
++  position: relative;
++  opacity: 0.72;
++}
++
++.swatch.is-magic::after {
++  content: "★";
++  position: absolute;
++  inset: 0;
++  display: grid;
++  place-items: center;
++  color: var(--paper);
++  font-size: 18px;
++  text-shadow: 0 1px 0 var(--ink), 0 -1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink);
++}
++
++@media (max-width: 640px) {
++  .turbo {
++    height: 48px;
++    padding: 0 12px;
++  }
++  .turbo span {
++    display: none;
++  }
++  .go-row {
++    width: 100%;
++  }
++  .go-row .go {
++    flex: 1;
++    min-width: 0;
++  }
++}
