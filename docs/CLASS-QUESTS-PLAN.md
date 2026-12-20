@@ -321,3 +321,12 @@ In the game's own migration, 20261220162021_squirm.sql (tested in supabase/tests
 |---|---|---|---|---|
 | Squirm | **Wiggle Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `squirm_visits` closed with a finish time |
 | Squirm | **Wiggle Week** | total | Finish **5 maths sets** this week | same |
+
+## Thrill Park (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220164739_thrill.sql (tested in supabase/tests/database/thrill.test.sql). A park grant is five maths questions; it counts when it is paid, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Thrill Park | **Park Day** | days | Finish **1 park grant** (any result), 5 of 7 days | `thrill_grants` closed with a finish time |
+| Thrill Park | **Park Week** | total | Finish **8 park grants** this week | same |
