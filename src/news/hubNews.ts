@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'squirm-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🐛',
+    title: 'New game: Squirm',
+    text: 'Wiggle a little worm home through 390 garden puzzles. Answer maths questions for hints, bonus seeds, garden gates and new hats.',
+    game: 'squirm',
+  },
+  {
     id: 'boat-new-game-2026-12-19',
     date: '2026-12-19',
     emoji: '⛵',
