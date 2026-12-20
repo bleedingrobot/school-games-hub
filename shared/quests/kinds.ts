@@ -125,6 +125,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('tinytown-total', 'Town Builder', 'tinytown', 'Tiny Town', 'easy', 'total', 8, 'Finish 8 brick carts', 'cart', 'carts', '🏘️'),
   k('squirm-daily', 'Wiggle Day', 'squirm', 'Squirm', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🐛'),
   k('squirm-total', 'Wiggle Week', 'squirm', 'Squirm', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🌱'),
+  k('pulsegrid-daily', 'Daily Beat', 'pulsegrid', 'Pulse Grid', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🥁'),
+  k('pulsegrid-total', 'Groove Week', 'pulsegrid', 'Pulse Grid', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🎵'),
   k('catduck-daily', 'Pinball Day', 'catduck', 'CatDuck Pinball', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🐱'),
   k('whisker-daily', 'Cheese Day', 'whisker', 'Whisker Trap', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'set', 'sets', '🐭'),
   k('whisker-total', 'Cheese Week', 'whisker', 'Whisker Trap', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'set', 'sets', '🧀'),

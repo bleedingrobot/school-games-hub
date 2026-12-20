@@ -322,6 +322,15 @@ In the game's own migration, 20261220162021_squirm.sql (tested in supabase/tests
 | Squirm | **Wiggle Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `squirm_visits` closed with a finish time |
 | Squirm | **Wiggle Week** | total | Finish **5 maths sets** this week | same |
 
+## Pulse Grid (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220201523_pulsegrid.sql (tested in supabase/tests/database/pulsegrid.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Pulse Grid | **Daily Beat** | days | Finish **1 maths set** (any result), 5 of 7 days | `pulsegrid_visits` closed with a finish time |
+| Pulse Grid | **Groove Week** | total | Finish **5 maths sets** this week | same |
+
 ## Thrill Park (20 Dec 2026 NZ)
 
 In the game's own migration, 20261220164739_thrill.sql (tested in supabase/tests/database/thrill.test.sql). A park grant is five maths questions; it counts when it is paid, right or wrong.
