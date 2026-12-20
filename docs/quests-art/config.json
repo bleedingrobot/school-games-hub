@@ -1361,6 +1361,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-halfpipe-total"
+    },
+    {
+      "name": "quest-moon-daily",
+      "prompt": "A wide cartoon picture of one small spacecraft, like the Apollo lunar module, coming down to land on a flat grey cratered plain: eight-sided lower body in crinkled gold foil, white metal cabin on top with a dark triangular window, a small flame from the rocket nozzle underneath, four long thin splayed legs with flat round foot pads. Below it a glowing green ring painted on the ground and a puff of grey dust, the blue Earth in a black starry sky, a plain machine, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-moon-daily"
+    },
+    {
+      "name": "quest-moon-total",
+      "prompt": "A wide cartoon picture of five small spacecraft, like Apollo lunar modules, parked in a row on a flat grey cratered plain, each with an eight-sided foil-wrapped lower body, a boxy metal cabin on top with small dark triangular windows and a dish antenna, and four long thin splayed legs with flat round foot pads. The first is red, the next blue, the next green, the next purple, the last gold. Each stands in a small glowing landing ring, the blue Earth and stars above, plain machines, nobody around, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-moon-total"
     }
   ]
 }
