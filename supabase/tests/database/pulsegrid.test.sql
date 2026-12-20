@@ -1,4 +1,4 @@
--- Pulse Grid (migration 20261220180736_pulsegrid.sql, id pulsegrid): saves, maths sets, the switch and the hub hooks.
+-- Pulse Grid (migration 20261220182046_pulsegrid.sql, id pulsegrid): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh pulsegrid, then scripts/scratch-test.sh pulsegrid supabase/tests/database/pulsegrid.test.sql
 begin;

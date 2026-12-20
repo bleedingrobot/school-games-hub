@@ -324,7 +324,7 @@ In the game's own migration, 20261220162021_squirm.sql (tested in supabase/tests
 
 ## Pulse Grid (20 Dec 2026 NZ)
 
-In the game's own migration, 20261220180736_pulsegrid.sql (tested in supabase/tests/database/pulsegrid.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+In the game's own migration, 20261220182046_pulsegrid.sql (tested in supabase/tests/database/pulsegrid.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|
