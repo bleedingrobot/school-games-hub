@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snowdrift Valley</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐧</text></svg>" />
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="labels"></div>
+
+  <!-- ===== Title screen ===== -->
+  <div id="title-screen" class="screen">
+    <div class="title-card parchment stitched">
+      <div class="logo">
+        <span class="logo-small">Welcome to</span>
+        <span class="logo-big">Snowdrift Valley</span>
+        <span class="logo-sub">❄ A cozy Christmas penguin valley ❄</span>
+      </div>
+      <div class="field-label">Feather color</div>
+      <div class="swatch-row" id="title-colors"></div>
+      <button id="play-btn" class="big-btn" disabled>Loading valley…</button>
+      <div class="controls-hint">
+        <span class="wood-tag small"><kbd>WASD</kbd>Waddle</span>
+        <span class="wood-tag small"><kbd>Space</kbd>Jump · hold to Glide</span>
+        <span class="wood-tag small"><kbd>Shift</kbd>Belly Slide</span>
+        <span class="wood-tag small"><kbd>E</kbd>Roll Snowball</span>
+        <span class="wood-tag small"><kbd>F</kbd>Interact</span>
+        <span class="wood-tag small"><kbd>Tab</kbd>Field Guide</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud" class="hidden">
+    <div id="hud-tl">
+      <div id="coin-pouch" class="wood-plank" title="Coin Pouch">
+        <span class="pouch">👛</span><b id="coin-count">0</b>
+        <span class="divider"></span>
+        <span class="gift-ico">🎁</span><b id="gift-count">0/15</b>
+      </div>
+      <button id="sundial" class="sundial" title="Atmosphere Sundial — click or press N">
+        <span class="dial"><span class="dial-ticks"></span><span class="gnomon"></span></span>
+        <span class="dial-label"><b id="atmos-icon">☀️</b><small id="atmos-name">Golden Alpine Afternoon</small></span>
+      </button>
+      <div id="zone-tag" class="parchment-tag"><span id="room-icon">🎄</span><span id="room-name">Town Square</span></div>
+      <div id="warmth" class="warmth off" title="Cozy Warmth"><span>🔥</span><i><b id="warmth-fill"></b></i></div>
+    </div>
+    <div id="hud-tr">
+      <button class="wood-tag icon" id="btn-guide" title="Field Guide (Tab)">📔</button>
+      <button class="wood-tag icon" id="btn-photo" title="Photo Mode (P)">📷</button>
+      <button class="wood-tag icon" id="btn-music" title="Music on/off">🎵</button>
+    </div>
+
+    <div id="hotkeys">
+      <span class="wood-tag"><kbd>Space</kbd>Jump / Glide</span>
+      <span class="wood-tag"><kbd>Shift</kbd>Slide</span>
+      <span class="wood-tag"><kbd>E</kbd>Roll</span>
+      <span class="wood-tag"><kbd>T</kbd>Throw</span>
+      <span class="wood-tag"><kbd>Tab</kbd>Field Guide</span>
+      <span class="wood-tag"><kbd>P</kbd>Photo</span>
+    </div>
+
+    <div id="chat-wrap">
+      <button type="button" id="btn-emote" class="wood-tag icon" title="Emotes">😊</button>
+    </div>
+    <button type="button" id="btn-flake" class="flake hidden" title="Lucky snowflake: answer a maths question for coins">❄️</button>
+    <div class="popover parchment" id="emote-menu"></div>
+  </div>
+
+  <!-- ===== Field Guide (two-page notebook) ===== -->
+  <div id="guide" class="hidden">
+    <div class="notebook">
+      <div class="bookmarks">
+        <button data-page="gear" class="bm bm-1">🧣<span>Outfitter</span></button>
+        <button data-page="stamps" class="bm bm-2">🐟<span>Stamp Book</span></button>
+        <button data-page="quests" class="bm bm-3">📜<span>Quests</span></button>
+        <button data-page="settings" class="bm bm-4">📷<span>Photo &amp; Settings</span></button>
+      </div>
+      <div class="page left"><div class="page-inner" id="page-left"></div></div>
+      <div class="spine"></div>
+      <div class="page right"><div class="page-inner" id="page-right"></div></div>
+      <button class="close-x" id="guide-close" title="Close (Tab / Esc)">✕</button>
+    </div>
+  </div>
+
+  <!-- ===== Photo mode ===== -->
+  <div id="photo-ui" class="hidden">
+    <div id="photo-frame"></div>
+    <div class="photo-bar wood-plank">
+      <span><kbd>Drag</kbd> orbit</span><span><kbd>Wheel</kbd> zoom</span><span><kbd>1-4</kbd> frame: <b id="frame-name">None</b></span>
+      <span><kbd>Space</kbd> snap</span><span><kbd>Esc</kbd> exit</span>
+    </div>
+  </div>
+  <div id="flash"></div>
+
+  <div id="mg-hud" class="hidden"><div class="mg-title"></div><div class="mg-main"></div><div class="mg-sub"></div></div>
+  <div id="letterbox"><div class="lb-bar top"></div><div class="lb-bar bottom"><span class="lb-title"></span><span class="lb-hint">any key to return</span></div></div>
+  <div id="toasts"></div>
+  <div id="fade"></div>
+
+  <script type="module" src="boot.js"></script>
+</body>
+</html>

@@ -1253,6 +1253,28 @@
       "file": "quest-match-total"
     },
     {
+      "name": "quest-snowdrift-daily",
+      "prompt": "A wide cartoon picture of a cosy snowy Christmas town square at golden morning light, a round cute cartoon penguin in a red Santa hat and scarf waving beside a giant Christmas tree with coloured lights, timber cabins with snowy roofs and glowing windows, a little wrapped gift with a bow half hidden in the snow, gentle falling snow, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-snowdrift-daily"
+    },
+    {
+      "name": "quest-snowdrift-total",
+      "prompt": "A wide cartoon picture of a round cute cartoon penguin in a woolly hat belly-sliding fast down a candy-striped ice chute on a snowy mountain, snow spraying, icebergs and a red and white lighthouse below by the frozen harbour, a green aurora in the evening sky, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-snowdrift-total"
+    },
+    {
       "name": "quest-golf-daily",
       "prompt": "A wide cartoon picture of a sunny morning mini golf course, a white golf ball sitting on the tee mat ready to go, a winding green lane with wooden borders leading to a red flag, dew on the grass, a little alarm clock beside the tee, warm golden light, cosy and cheerful, no people, no letters, no signs, no words.",
       "size": [
