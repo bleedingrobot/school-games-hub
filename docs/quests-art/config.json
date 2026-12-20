@@ -1231,6 +1231,28 @@
       "file": "quest-cranky-total"
     },
     {
+      "name": "quest-match-daily",
+      "prompt": "A wide cartoon picture of a cosy music room in the morning sun, a row of cute cartoon instruments lined up on a wooden shelf, a red violin, a golden trumpet, a blue drum and a small piano, little gold music notes floating up from them, a window with a sunrise, warm golden light, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-match-daily"
+    },
+    {
+      "name": "quest-match-total",
+      "prompt": "A wide cartoon picture of a grand empty concert stage with purple curtains and bright spotlights, only musical instruments on it: two red violins, a golden trumpet lying on a stand, a blue drum, a golden saxophone and a black grand piano, plain instruments with no faces, gold music notes and sparkles swirling above them, confetti raining down, bright and exciting, nobody on the stage, no characters, no animals, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-match-total"
+    },
+    {
       "name": "quest-golf-daily",
       "prompt": "A wide cartoon picture of a sunny morning mini golf course, a white golf ball sitting on the tee mat ready to go, a winding green lane with wooden borders leading to a red flag, dew on the grass, a little alarm clock beside the tee, warm golden light, cosy and cheerful, no people, no letters, no signs, no words.",
       "size": [
