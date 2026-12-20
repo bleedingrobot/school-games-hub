@@ -1,0 +1,147 @@
+{
+  "_from": "docs/snack-art/config.json. docs/SPOUT-ART-PLAN.md. Only what Snack Hole's paintings can't cover: the home card and the 10 shop icons that show a hole (map postcards and 9 icons are Snack Hole's, see src/games/spout/town/art.ts).",
+  "game": "spout",
+  "filename_prefix": "spout/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "s",
+  "styles": {
+    "s": "Bright flat storybook illustration for a children's game, soft painterly shading, clean simple shapes, rich warm colours, friendly and inviting, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, people's faces, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/spout-art",
+  "picks": "docs/spout-art/picks.json",
+  "art_dir": "src/games/spout/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-spout",
+      "prompt": "A bright toy town seen from above at an angle: a glowing blue magic fountain ring on bare green ground spraying sparkly water up, a little house with a red roof rising up out of the ground in a puff of sparkles, half the street already built with low-poly houses, round trees and a small yellow car, the other half still faint dotted outlines on the grass, gold coins flying, sunny and playful, wide landscape picture for a game title card, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "spout"
+    },
+    {
+      "name": "icon-startSize",
+      "prompt": "Close-up of one bigger glowing blue fountain ring on the ground with sparkly water spraying up and an up arrow beside it, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "startSize",
+      "max": 160
+    },
+    {
+      "name": "icon-speed",
+      "prompt": "Close-up of one swoosh of fast blue wind lines with a little glowing blue fountain ring zooming, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "speed",
+      "max": 160
+    },
+    {
+      "name": "icon-magnet",
+      "prompt": "Close-up of one long arc of sparkly blue water spraying from a little fountain ring onto a tiny toy house, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "magnet",
+      "max": 160
+    },
+    {
+      "name": "icon-vortex",
+      "prompt": "Close-up of one burst of sparkly blue water drops spraying out in a circle with tiny toy houses popping up, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "vortex",
+      "max": 160
+    },
+    {
+      "name": "icon-mega",
+      "prompt": "Close-up of one very wide glowing blue fountain ring spraying a big fan of sparkly water, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "mega",
+      "max": 160
+    },
+    {
+      "name": "icon-eventHorizon",
+      "prompt": "Close-up of one bright shining yellow star with a glowing ring of light, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "eventHorizon",
+      "max": 160
+    },
+    {
+      "name": "icon-denseCore",
+      "prompt": "Close-up of one strong tall jet of blue fountain water shooting straight up from a glowing ring, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "denseCore",
+      "max": 160
+    },
+    {
+      "name": "icon-quantumHelpers",
+      "prompt": "Close-up of one two small glowing blue fountain rings side by side with sparkles, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "quantumHelpers",
+      "max": 160
+    },
+    {
+      "name": "icon-gravityWell",
+      "prompt": "Close-up of one wide fan of sparkly blue water spray with little rainbows, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "gravityWell",
+      "max": 160
+    },
+    {
+      "name": "icon-wormhole",
+      "prompt": "Close-up of one folded paper town map with a glowing gold star pin on it, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "wormhole",
+      "max": 160
+    }
+  ]
+}

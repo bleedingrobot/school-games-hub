@@ -1031,6 +1031,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-squirm-total"
+    },
+    {
+      "name": "quest-spout-daily",
+      "prompt": "A wide cartoon picture of a bright low-poly toy town street from above on a sunny day: a glowing blue ring of water spouting in the ground with a little house, a bench and a tree rising up out of it, a yellow brick cart, a yellow digger, colourful sparkles, cheerful and playful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-spout-daily"
+    },
+    {
+      "name": "quest-spout-total",
+      "prompt": "A wide cartoon picture of a bare green meadow where a glowing blue ring spouts up a whole toy town seen from above: houses, a harbour with a cargo ship, an airport with a jumbo jet, a rocket on a launch pad, bright sunny colours, playful and exciting, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-spout-total"
     }
   ]
 }
