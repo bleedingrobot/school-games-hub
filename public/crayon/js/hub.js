@@ -68,6 +68,9 @@
         started = true;
         HUB.data = d.data && typeof d.data === 'object' ? Object.assign({}, d.data) : {};
         HUB.muted = !!d.mute;
+        // New levels allowed today (null = no limit) and today's NZ date, from the school's server (James, 21 Dec 2026).
+        HUB.newLevels = typeof d.newLevels === 'number' ? d.newLevels : null;
+        HUB.today = typeof d.today === 'string' ? d.today : null;
         start();
       } else if (d.cy === 'answer') {
         const r = HUB.asks.get(d.id);

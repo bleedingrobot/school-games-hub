@@ -2,8 +2,10 @@
    Games Hub changes (marked "Hub:"): the save goes through js/hub.js (one JSON text, `save`); levels open one at a time
    (solve one, or win a skip ticket, to open the next); four maths moments ask the hub for a question: a hint (then free for
    the rest of the level), more crayon (once a level, when it runs out), a skip ticket (after a few tries) and a gold
-   sticker (on the level-complete card); a solved level is told to the hub; the hub owns sound and How to play. */
-(function () {
+   sticker (asked by itself each time a level is solved, James 21 Dec 2026); a solved level is told to the hub; the hub
+   owns sound and How to play; NEW_A_DAY (3) new levels a NZ day, replays free (James, 21 Dec 2026). */
+/* Hub: everything starts once the hub has sent the save (straight away when the page is opened on its own). */
+window.HUB.ready(function () {
   'use strict';
   const CC = window.CC;
   const { Sim, geom, LEVELS, WORLDS, PAL, Crayon, Draw, Audio } = CC;
@@ -58,6 +60,19 @@
   /* Hub: an old save made before levels were locked still opens every level with stars. */
   LEVELS.forEach((l, i) => { if (st.progress[l.id] && i + 1 > st.open) st.open = Math.min(LEVELS.length - 1, i + 1); });
   const isOpen = i => i <= st.open;
+  /* Hub (James, 21 Dec 2026): 3 new levels a NZ day (solved for the first time, or opened with a skip ticket); replays of
+     solved levels are free. The school's server sends today's allowance (6 on a Double Turns Day, null on an Unlimited
+     today day) and today's date. On its own the page has no limit. */
+  const TODAY = HUB.on && HUB.today ? HUB.today : new Date().toISOString().slice(0, 10);
+  const NEW_A_DAY = HUB.on && typeof HUB.newLevels === 'number' ? HUB.newLevels : null;
+  let day = store.get('cc-day', null);
+  if (!day || day.date !== TODAY || !Array.isArray(day.won)) day = { date: TODAY, won: [] };
+  const newLeft = () => (NEW_A_DAY === null ? Infinity : Math.max(0, NEW_A_DAY - day.won.length));
+  function useNew(id) { if (!day.won.includes(id)) { day.won.push(id); store.set('cc-day', day); } }
+  const solved = i => (st.progress[LEVELS[i].id] || 0) > 0;
+  /** Playable now: open, and either solved before, already started today, or a new level is still allowed today. */
+  const canPlay = i => isOpen(i) && (solved(i) || day.won.includes(LEVELS[i].id) || newLeft() > 0);
+  const todayLine = () => `That's ${NEW_A_DAY} new levels today! Replay any level you've solved, or come back tomorrow for more.`;
   const SKIP_AFTER = 3;
   let k = 1, bg = [], acc = 0, last = performance.now(), toastTimer = 0;
 
@@ -142,6 +157,7 @@
   function loadLevel(i) {
     finishStroke();
     if (!isOpen(i)) { toast('Solve the level before it to open this one'); return; }
+    if (!canPlay(i)) { toast(todayLine(), 3200); return; }
     st.inkAsked = false; $('#inkNote').hidden = true;
     st.li = Math.max(0, Math.min(LEVELS.length - 1, i));
     st.level = LEVELS[st.li];
@@ -181,7 +197,7 @@
     });
     $('#lvlTip').textContent = lv.tip;
     $('#btnPrev').disabled = st.li === 0;
-    $('#btnNext').disabled = st.li === LEVELS.length - 1 || !isOpen(st.li + 1);
+    $('#btnNext').disabled = st.li === LEVELS.length - 1 || !canPlay(st.li + 1);
     syncHintBtn();
   }
   function renderTools() {
@@ -494,13 +510,14 @@
     st.wonShown = true; st.mode = 'won'; syncGo();
     const lv = st.level, stars = starsFor(lv, st.sim);
     const prev = st.progress[lv.id] || 0;
+    if (!prev) useNew(lv.id);
     if (stars > prev) { st.progress[lv.id] = stars; store.set('cc-progress', st.progress); syncTotal(); }
     if (st.li + 1 > st.open && st.li < LEVELS.length - 1) { st.open = st.li + 1; store.set('cc-open', st.open); renderCaption(); }
     keepSave(true);
     HUB.finish();
-    const sticker = st.stickers[lv.id]
-      ? '<p class="sticker-line"><span class="gold-sticker" aria-hidden="true">&#9733;</span> Gold sticker on this level!</p>'
-      : '<p class="sticker-line"><button class="chip sticker-btn" data-act="sticker" type="button"><span class="gold-sticker" aria-hidden="true">&#9733;</span> Win a gold sticker!<small>Answer a maths question</small></button></p>';
+    const have = stickerCount(lv.id);
+    const sticker = `<p class="sticker-line"><button class="chip sticker-btn" data-act="sticker" type="button"><span class="gold-sticker" aria-hidden="true">&#9733;</span> ${have ? `Win another gold sticker! (you have ${have})` : 'Win a gold sticker!'}<small>Answer a maths question</small></button></p>`;
+    const nextShut = st.li < LEVELS.length - 1 && !canPlay(st.li + 1);
     const lastLevel = st.li === LEVELS.length - 1;
     let line;
     if (lv.goal && lv.goal.need) line = `You saved <b>${st.sim.delivered}</b> of ${lv.goal.of}. ${stars < 3 ? 'Save them all for three stars.' : 'Every single one. Wow.'}`;
@@ -508,19 +525,25 @@
     else line = `You used <b>${inkUsed().toFixed(1)}</b> of ${lv.ink} crayon. ${stars < 3 ? `Use ${lv.par[0]} or less for three stars.` : 'Three stars. Tidy machine!'}`;
     const bossLine = lv.bossLevel ? `<p><b>${lv.boss || lv.name}</b> is beaten!${lv.world < WORLDS.length - 1 ? ` Next up: ${WORLDS[lv.world + 1].name}.` : ''}</p>` : '';
     showOverlay(`
-      <div class="panel card${st.stickers[lv.id] ? '' : ' offer-waiting'}" role="dialog" aria-label="Level complete">
+      <div class="panel card offer-waiting" role="dialog" aria-label="Level complete">
         <p class="verb">${lv.verb}</p>
         <div class="stars" aria-label="${stars} of 3 stars"><span class="${stars >= 1 ? 'on' : ''}">&#9733;</span><span class="${stars >= 2 ? 'on' : ''}">&#9733;</span><span class="${stars >= 3 ? 'on' : ''}">&#9733;</span></div>
         <p>${line}</p>
         ${bossLine}
         ${sticker}
         ${lastLevel ? '<p>That was the Crayon Dragon. You finished all 100 contraptions!</p>' : ''}
+        ${nextShut ? `<p class="today-line">&#127769; ${todayLine()}</p>` : ''}
         <div class="row">
-          ${lastLevel ? '<button class="chip primary" data-act="levels" type="button">All levels</button>' : '<button class="chip primary" data-act="next" type="button">Next level &rarr;</button>'}
+          ${lastLevel || nextShut ? '<button class="chip primary" data-act="levels" type="button">All levels</button>' : '<button class="chip primary" data-act="next" type="button">Next level &rarr;</button>'}
           <button class="chip" data-act="replay" type="button">${live() ? 'Play again' : 'Watch again'}</button>
           <button class="chip" data-act="tinker" type="button">Keep tinkering</button>
         </div>
       </div>`, true);
+    // Hub (James, 21 Dec 2026): the ball is in, so the maths question comes up by itself.
+    setTimeout(() => {
+      const b = $('#overlay').querySelector('[data-act=sticker]');
+      if (b && !b.disabled && st.mode === 'won' && st.level === lv) askSticker(b);
+    }, 1100);
   }
   const FAIL_TEXT = {
     stopped: 'The machine stopped. Rewind, change your drawing, and try again.',
@@ -535,7 +558,7 @@
     const why = st.sim.failReason || 'stopped';
     $('#failText').textContent = st.fails >= 2 && why === 'stopped' ? 'Still stuck. Rewind and peek at a hint, or nudge your line a little.' : (FAIL_TEXT[why] || FAIL_TEXT.stopped);
     $('#btnFailRewind').textContent = live() ? 'Restart' : 'Rewind';
-    $('#btnFailSkip').hidden = !(st.fails >= SKIP_AFTER && st.li < LEVELS.length - 1 && !isOpen(st.li + 1));
+    $('#btnFailSkip').hidden = !(st.fails >= SKIP_AFTER && st.li < LEVELS.length - 1 && !isOpen(st.li + 1) && newLeft() > 0);
     $('#failNote').hidden = false;
     syncGo();
   }
@@ -573,18 +596,21 @@
     const cards = LEVELS.map((lv, i) => ({ lv, i })).filter(x => x.lv.world === w).map(({ lv, i }) => {
       const s = st.progress[lv.id] || 0;
       const stars = [1, 2, 3].map(n => `<span class="${n <= s ? '' : 'off'}">&#9733;</span>`).join('');
-      if (!isOpen(i)) {
-        return `<button class="lvl locked${lv.bossLevel ? ' boss' : ''}" type="button" disabled aria-label="Level ${lv.n}: locked">
-        <span class="lock" aria-hidden="true">&#128274;</span>
+      if (!canPlay(i)) {
+        const moon = isOpen(i);
+        return `<button class="lvl locked${lv.bossLevel ? ' boss' : ''}" type="button" disabled aria-label="Level ${lv.n}: ${moon ? 'opens tomorrow' : 'locked'}">
+        <span class="lock" aria-hidden="true">${moon ? '&#127769;' : '&#128274;'}</span>
         <span class="ln"><b>${lv.n}. ${lv.name}</b><span class="st">${stars}</span></span></button>`;
       }
-      const stk = st.stickers[lv.id] ? '<span class="gold-sticker on-card" aria-hidden="true">&#9733;</span>' : '';
+      const nStk = stickerCount(lv.id);
+      const stk = nStk ? `<span class="gold-sticker on-card" aria-hidden="true">${nStk > 1 ? nStk : '&#9733;'}</span>` : '';
       return `<button class="lvl${i === st.li ? ' current' : ''}${lv.bossLevel ? ' boss' : ''}" type="button" data-act="pick" data-i="${i}" aria-label="Level ${lv.n}: ${lv.name}${lv.bossLevel ? ', boss' : ''}${lv.live ? ', live' : ''}, ${s} stars${st.stickers[lv.id] ? ', gold sticker' : ''}">
         ${stk}<canvas width="320" height="180" data-thumb="${i}"></canvas>
         <span class="ln"><b>${lv.n}. ${lv.name}</b><span class="st">${stars}</span></span></button>`;
     }).join('');
     showOverlay(`<div class="panel" style="max-width:none;width:100%">
       <div class="levels-head"><h2>${WORLDS[w].name}</h2><span class="total">&#9733; ${totalStars()} of ${LEVELS.length * 3}</span><button class="chip" type="button" data-act="close">Close</button></div>
+      ${NEW_A_DAY === null ? '' : `<p class="today-line">${newLeft() === 0 ? `&#127769; ${todayLine()}` : `New levels today: ${newLeft()} of ${NEW_A_DAY} left`}</p>`}
       <div class="world-tabs" role="tablist">${tabs}</div>
       <div class="level-grid">${cards}</div></div>`);
     document.querySelectorAll('canvas[data-thumb]').forEach(c => {
@@ -768,12 +794,14 @@
       st.asking = false;
       if (!ok || st.level !== lv) return;
       if (li + 1 > st.open) { st.open = li + 1; store.set('cc-open', st.open, true); }
+      useNew(LEVELS[li + 1].id);
       $('#failNote').hidden = true;
       loadLevel(li + 1);
       toast('Skip ticket used! Come back to ' + lv.name + ' any time.', 2600);
     });
   }
-  /* Hub: a gold sticker on the level just solved. */
+  /* Hub: gold stickers on the level just solved (one more for each right answer). */
+  function stickerCount(id) { const n = Number(st.stickers[id]); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; }
   function askSticker(btn) {
     if (st.asking) return;
     const lv = st.level;
@@ -783,14 +811,14 @@
       st.asking = false;
       const card = btn.closest('.card'); if (card) card.classList.remove('offer-waiting'); /* the buttons go back to normal */
       if (ok) {
-        st.stickers[lv.id] = 1;
+        st.stickers[lv.id] = stickerCount(lv.id) + 1;
         store.set('cc-stickers', st.stickers, true);
         Audio.play('star');
         const line = btn.closest('.sticker-line');
-        if (line) line.innerHTML = '<span class="gold-sticker pop" aria-hidden="true">&#9733;</span> Gold sticker on this level!';
+        if (line) line.innerHTML = `<span class="gold-sticker pop" aria-hidden="true">&#9733;</span> ${st.stickers[lv.id] > 1 ? `Gold sticker! You have ${st.stickers[lv.id]} on this level.` : 'Gold sticker on this level!'}`;
       } else {
         const line = btn.closest('.sticker-line');
-        if (line) line.textContent = 'No sticker this time. Solve it again for another go!';
+        if (line) line.textContent = 'No sticker this time. Solve it again for another question!';
       }
     });
   }
@@ -830,7 +858,9 @@
     for (const id in saved) st.strokes[id] = saved[id];
     Audio.setMuted(HUB.on ? HUB.muted : store.get('cc-muted', false)); syncSound(); syncTotal();
     const want = data && data.li != null ? data.li : store.get('cc-level', 0);
-    loadLevel(isOpen(want) ? want : st.open);
+    let first = isOpen(want) ? want : st.open;
+    while (first > 0 && !canPlay(first)) first--;
+    loadLevel(first);
     resize();
     if (document.fonts && document.fonts.load) {
       Promise.all([document.fonts.load('700 30px "Cabin Sketch"'), document.fonts.load('30px "Patrick Hand"')]).then(() => { CC.clearSprites(); cr.pats.clear(); buildStatic(); }).catch(() => {});
@@ -870,4 +900,4 @@
     drawStroke(kind, raw) { st.drawing = { kind, raw, len: 0, lastT: 0 }; finishStroke(); },
     openAll() { st.open = LEVELS.length - 1; renderCaption(); }
   };
-})();
+});

@@ -215,7 +215,8 @@ export function CrayonGame({ backend, trial = false }: { backend: CrayonBackend;
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.cy !== 'string') return;
       if (d.cy === 'hello') {
-        post({ cy: 'init', data: save.current, mute: !soundOn });
+        const r = status.kind === 'ready' ? status.data : null;
+        post({ cy: 'init', data: save.current, mute: !soundOn, newLevels: r ? r.newLevels ?? null : null, today: r?.today ?? null });
       } else if (d.cy === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.cy === 'ask' && typeof d.id === 'number') {
@@ -228,7 +229,7 @@ export function CrayonGame({ backend, trial = false }: { backend: CrayonBackend;
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, finishDone, soundOn]);
+  }, [ask, keep, post, finishDone, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);
