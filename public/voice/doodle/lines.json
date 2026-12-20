@@ -12,8 +12,8 @@
   "text": "Press Go, then hold anywhere on the screen to drive. Hold the left edge to go backwards."
  },
  {
-  "slug": "answer-a-maths-question-for-a-turbo-to-call-the-tow-truck-when-you-are-stuck-or-to-win-a-new-magic-paint",
-  "text": "Answer a maths question for a turbo, to call the tow truck when you are stuck, or to win a new magic paint."
+  "slug": "at-the-flag-answer-a-maths-question-to-finish-the-course-you-can-also-answer-one-for-a-turbo-the-tow-truck-or-a-new-magic-paint",
+  "text": "At the flag, answer a maths question to finish the course. You can also answer one for a turbo, the tow truck, or a new magic paint."
  },
  {
   "slug": "off-you-go-draw-something-silly",
@@ -36,8 +36,12 @@
   "text": "Press Go, then hold anywhere to drive. Let go to roll. The left edge of the screen goes backwards."
  },
  {
-  "slug": "reach-the-flag-to-finish-faster-gets-more-stars-up-to-three-on-each-course-tap-the-course-name-to-pick-another-course",
-  "text": "Reach the flag to finish. Faster gets more stars, up to three on each course. Tap the course name to pick another course."
+  "slug": "reach-the-flag-then-answer-a-maths-question-to-finish-faster-gets-more-stars-up-to-three-on-each-course",
+  "text": "Reach the flag, then answer a maths question to finish. Faster gets more stars, up to three on each course."
+ },
+ {
+  "slug": "finish-a-course-to-open-the-next-one-there-are-fifteen-and-the-last-five-are-hard-tap-the-course-name-to-pick-a-course",
+  "text": "Finish a course to open the next one. There are fifteen, and the last five are hard. Tap the course name to pick a course."
  },
  {
   "slug": "square-wheels-work-slowly-tall-towers-fall-over-if-it-goes-wrong-tap-redraw-and-try-again",
