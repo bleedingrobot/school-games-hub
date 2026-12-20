@@ -751,3 +751,47 @@ i.pg-cell { cursor: default; }
   font-size: 0.72rem; font-weight: 900; color: #2a1640; background: #ffe27a; pointer-events: none; z-index: 40; }
 .ps-xorder[data-ready] { border-color: #ffe27a; box-shadow: 0 0 14px rgba(255, 226, 122, 0.6); }
 @media (prefers-reduced-motion: reduce) { .ps-btn--extras[data-ready] { animation: none; } }
+
+/* ===== Mock-up only (?look=A|B|C): tidy-up options to compare ===== */
+.ps-window[data-look] .ps-floaters--maker, .ps-window[data-look] .ps-spot__recipes, .ps-window[data-look] .ps-spot__crystals { display: none; }
+.ps-window[data-look] .ps-spot__count { font-size: clamp(0.62rem, 0.95cqw, 0.95rem); min-width: 0; padding: 0 0.45em; border-width: 1.5px; }
+.ps-window[data-look] .ps-maker__text > small, .ps-window[data-look] .ps-recipe:not([data-ready]), .ps-window[data-look] .ps-need { display: none; }
+.ps-window[data-look] .ps-maker__buy { grid-column: 2; }
+.ps-window[data-look] .ps-maker__buy { flex-wrap: nowrap; }
+.ps-window[data-look] .ps-maker__buy .ps-btn--small:not(:last-child) { display: none; }
+.ps-window[data-look] .ps-maker__buy .ps-btn--buy { font-size: 0.8rem; }
+
+/* A: the room stays the shop, but only what you can buy now shows, as a small coin chip. */
+.ps-window[data-look='A'] .ps-spot:not(.ps-spot--ghost) .ps-spot__buy:disabled { display: none; }
+.ps-window[data-look='A'] .ps-spot__bword { display: none; }
+.ps-window[data-look='A'] .ps-spot:not(.ps-spot--ghost) .ps-spot__buy::before { content: '🪙 '; }
+.ps-window[data-look='A'] .ps-spot__buy { font-size: clamp(0.62rem, 0.9cqw, 0.9rem); padding: 0.1em 0.6em; min-height: 0; box-shadow: 0 0 12px rgba(255, 226, 122, 0.7); }
+.ps-window[data-look='A'] .ps-spot__rword { display: none; }
+.ps-window[data-look='A'] .ps-spot__recipe { padding: 0.05em 0.35em; font-size: clamp(0.7rem, 1cqw, 1rem); border-radius: 50%; }
+
+/* B: the room is just the picture; all buying is in the makers list. */
+.ps-window[data-look='B'] .ps-spot__buy, .ps-window[data-look='B'] .ps-spot__recipe, .ps-window[data-look='C'] .ps-spot__buy, .ps-window[data-look='C'] .ps-spot__recipe { display: none; }
+
+/* C: no side panel; a shelf of maker cards along the bottom. */
+.ps-window[data-look='C'] .ps-spot { left: calc(max(var(--x), 50 + (var(--x) - 50) * 1.6) * 1%); top: calc(var(--y) * 0.86%); }
+.ps-window[data-look='C'] .ps-room { --pot-bottom: 15%; }
+.ps-window[data-look='C'] .ps-bigpot { bottom: 15%; }
+.ps-shelf { position: absolute; left: 50%; translate: -50% 0; bottom: 0.6rem; z-index: 12; display: flex; gap: 0.4rem; padding: 0.4rem; max-width: calc(100% - 1.2rem); overflow-x: auto;
+  background: rgba(22, 12, 40, 0.86); border: 2px solid rgba(201, 166, 255, 0.5); border-radius: 18px; backdrop-filter: blur(4px); }
+.ps-shelf__card { position: relative; flex: 0 0 auto; width: 92px; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.35rem 0.25rem; border-radius: 12px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.08); border: 2px solid #ffe27a; color: #fff; font: inherit; box-shadow: 0 0 10px rgba(255, 226, 122, 0.45); }
+.ps-shelf__card:disabled { cursor: default; border-color: rgba(255, 255, 255, 0.2); box-shadow: none; opacity: 0.6; }
+.ps-shelf__card[data-ghost] .ps-shelf__art { filter: grayscale(1) brightness(0.5); }
+.ps-shelf__art img, .ps-shelf__art svg { display: block; height: 44px; width: auto; }
+.ps-shelf__n { position: absolute; top: 2px; right: 4px; padding: 0 0.4em; border-radius: 999px; background: #6b3fb0; border: 1.5px solid #fff; font-size: 0.72rem; font-weight: 900; }
+.ps-shelf__up { position: absolute; top: 2px; left: 4px; width: 1.3em; height: 1.3em; border-radius: 50%; background: #ffd34d; color: #5a3300; font-size: 0.75rem; font-weight: 900; display: grid; place-items: center; }
+.ps-shelf__price { font-size: 0.72rem; font-weight: 800; color: #ffe27a; line-height: 1.1; text-align: center; }
+@media (max-aspect-ratio: 1/1) {
+  .ps-window[data-look='C'] .ps-spot { left: calc(var(--px) * 1%); top: calc(var(--py) * 0.84%); }
+  .ps-window[data-look='C'] .ps-bigpot { bottom: 13%; }
+  .ps-window[data-look='C'] .ps-room { --pot-bottom: 13%; }
+  .ps-shelf { left: 0.4rem; right: 0.4rem; translate: none; max-width: none; justify-content: flex-start; }
+  .ps-shelf__card { width: 70px; }
+  .ps-shelf__art img, .ps-shelf__art svg { height: 34px; }
+  .ps-shelf__price { font-size: 0.62rem; }
+}

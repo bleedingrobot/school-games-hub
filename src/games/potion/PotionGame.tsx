@@ -122,6 +122,8 @@ const SPOTS = [
 /** A landscape screen big enough to keep the makers list open beside the room. */
 // Tall enough too: a big phone on its side (932×430) used to count as wide, so the makers list stayed open over the
 // game and never paused it (James, 6 Dec 2026 NZ). Now it gets the makers button, and the list pauses the game.
+/** Mock-up only: ?look=A|B|C picks a tidy-up option to compare. */
+const LOOK = typeof location === 'undefined' ? '' : new URLSearchParams(location.search).get('look') ?? '';
 const WIDE = '(min-aspect-ratio: 3/2) and (min-width: 900px) and (min-height: 560px)';
 /** localStorage: decorations and shop fronts already looked at on Decorate (see newToBuy). */
 const DECOR_SEEN_KEY = 'potion-decor-seen';
@@ -773,7 +775,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const backs = back.big ? { ['--back' as string]: `url(${back.big})`, ['--back-small' as string]: `url(${back.small ?? back.big})` } : undefined;
 
   return (
-    <div className="ps-window ps-window--workshop" style={backs}>
+    <div className="ps-window ps-window--workshop" style={backs} data-look={LOOK || undefined}>
       {/* The cauldron is tall and the bubbles rise: on a phone it plays best upright (James, 30 Nov 2026). */}
       <TurnPhoneCard want="portrait" game="potion" />
       {/* One big picture of the wizard's workshop (James, 29 Nov 2026): what the pupil builds stands in the room, and each
@@ -992,7 +994,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         </div>
       )}
 
-      {(drawer || wide) && (
+      {(drawer || (wide && LOOK !== 'C')) && (
         <section className="ps-drawer" aria-label="Potion-makers">
           <div className="ps-drawer__top">
             <h2 className="ps-h2">Potion-makers</h2>
@@ -1067,8 +1069,27 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         </section>
       </div>
 
+      {LOOK === 'C' && (
+        <nav className="ps-shelf" aria-label="Buy makers">
+          {MAKERS.map((m, i) => {
+            const owned = shop.owned[i];
+            if (owned === 0 && i !== nextKind) return null;
+            const price = costOf(i, owned);
+            const rec = nextRecipe(shop, i);
+            const up = (!!rec && rec.open && rec.cost <= shop.coins) || (() => { const c = nextCrystal(shop, i); return !!c && c.open && c.cost <= shop.coins; })();
+            return (
+              <button key={m.id} type="button" className="ps-shelf__card" data-ghost={owned === 0 || undefined} disabled={price > shop.coins} onClick={() => buy({ buy: i, n: 1 })}>
+                <span className="ps-shelf__art"><MakerArt kind={i} size={44} /></span>
+                {owned > 0 && <span className="ps-shelf__n">{owned}</span>}
+                {up && <span className="ps-shelf__up" aria-label="Upgrade ready">⬆</span>}
+                <span className="ps-shelf__price">🪙 {coinWords(Math.ceil(price))}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
       {/* Outside the room, so on a squarer screen it sits below the painting rather than over the makers. */}
-      {!wide && <div className="ps-bottom">
+      {!wide && LOOK !== 'C' && <div className="ps-bottom">
         <button type="button" className={`ps-btn ps-btn--makers${lit('shop')}`} aria-expanded={drawer} onClick={() => setDrawer((d) => !d)}>
           <span aria-hidden="true">🧪</span> All makers
         </button>
