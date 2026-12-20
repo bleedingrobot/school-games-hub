@@ -100,6 +100,18 @@ function layout() {
         const fit = Math.min(w / cols, h / rows);
         return fit >= SPRITE_PX * 2 ? Math.floor(fit / SPRITE_PX) * SPRITE_PX : Math.max(SPRITE_PX / 2, Math.floor(fit));
     };
+    // Games Hub: the 3D board fills the whole area and turns upright whenever that makes it bigger (phones).
+    if (renderer.fillsArea) {
+        const cw = boardArea.clientWidth, ch = boardArea.clientHeight;
+        const asIs3 = renderer.fitScale(state.width, state.height, cw, ch);
+        const flipped3 = renderer.fitScale(state.height, state.width, cw, ch);
+        if (flipped3 > asIs3 * 1.04) {
+            state = transpose(state);
+            transposed = !transposed;
+        }
+        renderer.resize(state, 0, dpr, cw, ch);
+        return;
+    }
     const asIs = cellFor(state.width, state.height);
     const flipped = cellFor(state.height, state.width);
     if (flipped > asIs) {
