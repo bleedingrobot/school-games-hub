@@ -7,17 +7,19 @@
 // only way a maze hole makes sense from behind the ball.
 
 import * as THREE from 'three';
-import { H, W, terrainZ } from './course.js';
+import { H, W, WALL_H, terrainZ } from './course.js';
 
 const FOLLOW_DIST = 205;
 const FOLLOW_UP = 122;
 const LOOK_AHEAD = 92;
 
-const OVER_TILT = (54 * Math.PI) / 180; // from horizontal
-const OVER_MARGIN = 118;                // world units of air around the board
+// Games Hub: a near top-down overview is the default view (the whole hole is easy to read and aim at),
+// and on a tall screen the board turns so its long side runs up the screen.
+const OVER_TILT = (74 * Math.PI) / 180; // from horizontal
+const OVER_MARGIN = 40;                 // world units of air around the board
 
 const OVER_EYE = new THREE.Vector3();
-const OVER_AIM = new THREE.Vector3(W / 2, H / 2 - 40, 0);
+const OVER_AIM = new THREE.Vector3(W / 2, H / 2 - 16, 0);
 
 /** Shortest signed way round from a to b. */
 function angleDelta(a, b) {
@@ -48,16 +50,22 @@ export class CameraRig {
   frameBoard() {
     const vFov = (this.camera.fov * Math.PI) / 180;
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * this.camera.aspect);
-    const needW = (W / 2 + OVER_MARGIN) / Math.tan(hFov / 2);
+    // Games Hub: on a tall screen, look along +x so the 800-wide board runs up the screen.
+    this.tall = this.camera.aspect < 1;
+    const across = this.tall ? H : W; // board size across the screen
+    const deep = this.tall ? W : H;   // board size up the screen
+    const needW = (across / 2 + OVER_MARGIN) / Math.tan(hFov / 2);
     // The board's depth foreshortens with the tilt; its height does not.
-    const half = (H / 2) * Math.sin(OVER_TILT) + OVER_MARGIN;
+    const half = (deep / 2) * Math.sin(OVER_TILT) + OVER_MARGIN + WALL_H * Math.cos(OVER_TILT);
     const needH = half / Math.tan(vFov / 2);
     const dist = Math.max(needW, needH);
-    OVER_EYE.set(
-      W / 2,
-      H / 2 - Math.cos(OVER_TILT) * dist,
-      Math.sin(OVER_TILT) * dist,
-    );
+    if (this.tall) {
+      OVER_AIM.set(W / 2 - 16, H / 2, 0);
+      OVER_EYE.set(OVER_AIM.x - Math.cos(OVER_TILT) * dist, H / 2, Math.sin(OVER_TILT) * dist);
+    } else {
+      OVER_AIM.set(W / 2, H / 2 - 16, 0);
+      OVER_EYE.set(W / 2, OVER_AIM.y - Math.cos(OVER_TILT) * dist, Math.sin(OVER_TILT) * dist);
+    }
     if (this.blend === 1) { this.eye.copy(OVER_EYE); this.aim.copy(OVER_AIM); }
   }
 
