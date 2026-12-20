@@ -111,6 +111,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('klepto-total', 'Heist Week', 'klepto', 'KleptoKitty', 'easy', 'total', 5, 'Finish 5 heists (any result)', 'heist', 'heists', '💎'),
   k('boat-daily', 'Sail Day', 'boat', 'Paper Boat', 'easy', 'days', 1, 'Finish 1 voyage (any result)', 'voyage', 'voyages', '⛵'),
   k('boat-total', 'Sail Week', 'boat', 'Paper Boat', 'easy', 'total', 5, 'Finish 5 voyages (any result)', 'voyage', 'voyages', '🏮'),
+  k('salvage-daily', 'Dive Day', 'salvage', 'Deep Salvage', 'easy', 'days', 1, 'Finish 1 trip (any result)', 'trip', 'trips', '🤿'),
+  k('salvage-total', 'Dive Week', 'salvage', 'Deep Salvage', 'easy', 'total', 5, 'Finish 5 trips (any result)', 'trip', 'trips', '🪙'),
   k('merry-daily', 'Walkies Day', 'merry', 'Merry’s Big Escape', 'easy', 'days', 1, 'Finish 1 maths walk (any result)', 'walk', 'walks', '🐾'),
   k('merry-total', 'Walkies Week', 'merry', 'Merry’s Big Escape', 'easy', 'total', 5, 'Finish 5 maths walks (any result)', 'walk', 'walks', '🦴'),
   k('hearthlight-daily', 'Cove Morning', 'hearthlight', 'Hearthlight', 'easy', 'days', 1, 'Light 1 lantern (8 maths moments)', 'lantern', 'lanterns', '🏮'),

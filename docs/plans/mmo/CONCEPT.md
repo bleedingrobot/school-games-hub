@@ -6,6 +6,10 @@ Planning, 20 Dec 2026 NZ. Our own kids' maths MMO on RPG-JS v5. Resources resear
 
 A small, bright valley that a class explores together, built to be **fun first**: explore, find things, help classmates, build up your hut and the class garden. **All the maths comes from each pupil's own ladder place** (James, 20 Dec 2026), in the site's normal question box, so any child can play any part of the world at their own level. Two classmates at the same gate get different questions.
 
+## Single player first
+
+Everything works for one pupil on their own; playing with classmates is a bonus, never needed. Groups come later ([PLAN.md](PLAN.md) P7).
+
 ## Who and where
 
 - Years 1 to 8: anyone on the ladder can play, because the world never sets the level; the ladder does.

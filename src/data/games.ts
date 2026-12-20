@@ -62,6 +62,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   spout: 'spout_enabled',
   klepto: 'klepto_enabled',
   boat: 'boat_enabled',
+  salvage: 'salvage_enabled',
   squirm: 'squirm_enabled',
   merry: 'merry_enabled',
   hearthlight: 'hearthlight_enabled',
