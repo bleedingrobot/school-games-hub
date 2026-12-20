@@ -47,6 +47,8 @@ export interface GameDefinition {
    * game plays, not by its maths. Left out, the home page guesses from `group` (src/games/kinds.ts).
    */
   kind?: GameKind;
+  /** Left off the home page altogether (Class Live, Class Showdown: James, 20 Dec 2026, pupils join those from the pop-up). */
+  noHomeCard?: boolean;
   /**
    * An Activity: calm practice of one skill, listed on the Activities page (/activities), never on the home page. Give it no
    * `group`. It earns achievements only (measures ending `_step`, so not on the Leaderboard) and no points
@@ -161,7 +163,7 @@ export interface TeacherAlert {
 export type DashboardGroup = 'foundational' | 'no-maths' | 'easy-maths' | 'complex-maths';
 
 /** The home page's side menu of game types (src/games/kinds.ts has their names and the order they are listed in). */
-export type GameKind = 'class' | 'early' | 'build' | 'race' | 'action' | 'puzzle' | 'board';
+export type GameKind = 'early' | 'build' | 'race' | 'action' | 'puzzle' | 'board';
 
 /** Games that count for leaderboards, rank badges and won/lost stats. */
 export const isRanked = (game: GameDefinition) => game.ranked !== false;
