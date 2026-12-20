@@ -1,0 +1,11 @@
+---
+name: hearthlight
+description: Hearthlight (Class Live `hearth`, MIT pixel adventure, phones as controllers): design, PRs, testing tips
+---
+James, 18 Dec 2026 NZ: build Hearthlight (github.com/Hearthlight/hearthlight.github.io, MIT) from the reuse shortlist as a Class Live game, close to original. Card pick: **crews of 3 or 4** share one of Hearthlight's 8 heroes; one steers on Hearthlight's own pad, the rest answer maths for sparks -> boons (heal/shield/power/light/dust); steer swaps every 3 min.
+- LIVE 18 Dec 2026 NZ: PR #1430 (migration 20261218185635_classlive_hearth, achievements Lamplighter + Hero Helper), What's new PR #1432. Plan docs/HEARTH-PLAN.md, art docs/HEARTH-ART-PLAN.md (pick/hearth + hearth/back painted, first tries). Screenshots /mnt/project-files/new-games-18dec/hearth/ (sent to the Citty thread for the showcase).
+- Game copied whole into public/hearthlight/ (README-HUB.md lists patches). Relay = HearthRelay in the Cloudflare GhostRoom (role=host|pad, stable pad id crew-<n>, PAD_KINDS allowlist; 'start' + 'rejoin' needed). Boons reach the game by postMessage (src/hub/hub.js applyBoon, id must be a string).
+- E2E tip: `npx -y wrangler@4.40.0 dev --port 8787 --var EDGE_SECRET:testsecret` in cloudflare/classlive-edge, mint tickets with makeTicket, POST /room/<n>/sync with `hl` crews, serve public/ and drive index.html/pad.html in Playwright (swiftshader works). Class Live preview has no edge, so the big screen shows "Opening Hearthlight..." there.
+- New achievements need +N in supabase/tests/database/progress_access.test.sql (two counts).
+- Single-player (id `hearthlight`, docs/HEARTHLIGHT-PLAN.md) merged + switched on 18 Dec 2026 NZ, PR #1433 (migration 20261218195333_hearthlight). Same public/hearthlight in hub mode 'solo' ({solo:true} hash): hubAsk -> page QuestionModal at shop buy, chests (+50%), town projects, 3 morning qs. Page owns the save (localStorage hearthlight.save.v1 <-> server). Art painted first tries (docs/hearthlight-art). Preview: PREVIEW=hearthlight. Showcase shots /mnt/project-files/new-games-18dec/hearthlight-solo/ (sent to Citty thread).
+- Gotchas: trophy_types id max 24 chars (so `hearthlight-trophy`, art files still hearthlight-hearth-trophy-*); vitest caches import.meta.glob + registry results locally, run `npx vitest --clearCache` before trusting registry/art tests.

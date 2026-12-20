@@ -1,0 +1,95 @@
+# Open source games we can reuse as maths games
+
+Research done 18-19 Dec 2026 NZ in the old account (thread "Find reusable open source games"). Two deep GitHub searches: 816 + 750 repos screened, 50 + 34 cloned and read, 15 + 20 scored. Old pages (old account only): first 15 https://claude.ai/artifact/LbQrX2XkxsJPHr11jh3SvU, second 20 https://claude.ai/artifact/1XwYtWLXDh5Je4gEY4QMG2, checklist doc https://claude.ai/artifact/YY3PCaV5oH6abe7fqTy7tz. This file holds everything from them.
+
+## Must pass (every game)
+
+- MIT, BSD, Apache or CC0 covering code AND art AND music (OFL fonts fine). CC BY art is out (credit burden), fan art is out.
+- Runs in a browser, JS/TS, on iPads and laptops (touch matters).
+- No ads, analytics, tracking, online servers, open chat. A switch that turns them off is OK only if our build sends nothing.
+- Suits primary kids (ages 5-12), with a loop a maths question sits in naturally.
+- Not already in Games Hub, and not a copy of a famous game.
+
+## Score (out of 20)
+
+Checklist 10 lines (1 yes, 0.5 partly) + Games Hub fit /5 counted twice (kid appeal, iPad touch, how naturally maths fits, low overlap with our games, port size).
+
+The 10 checklist lines, from James's doc "What the perfect reusable open source game has":
+1. LICENSE file and CREDITS.md (every outside asset with author, source, licence; no unclear assets)
+2. README with screenshot, demo link and run in 3 commands
+3. Folder map and "How to change it" (add a level, change questions, swap art)
+4. Engine apart from content, content in data files (JSON/config)
+5. Event hooks (question asked, answer given, level done, game over) and one start function like `startGame(container, options)`
+6. All art/sound in one assets folder, sizes listed, sources kept (layers, prompts)
+7. All on-screen text in one file
+8. Static build, a few tests for rules that matter, CI on PRs
+9. No tracking; saves go through one swappable save function
+10. Works embedded (page element or iframe), host can mute, accessible (text size, colour-blind safe, pause)
+
+## Already built from open source (in `src/games/`)
+
+Citty (`citty`, r4nt/citty), Snack Hole (`snack`), Hearthlight (Class Live `hearth`), KleptoKitty (`klepto`), Paper Boat (`boat`, heybono/paper-boat), Solis Isle (only its sky clock, into Sky Isles), plus earlier ports: Cozy Island (`cozy`), Tiny Town (`tinytown`, Little City), Harvest Hollow (`hollow`), Reel Bay (`reel`, Tidewater), Cinderwatch (`cinderwatch`), Deepglow (`deepglow`, wyrdloom), Bolt Brawlers (`brawl`, neon-fist), Boost Ball (`boostball`, KICKOFF), Marble Rush upgrade (Marble Loco). Each has a note in `memory/` and a `docs/<ID>-PLAN.md`. Keep each port's licence and a "Based on X by Y" credit.
+
+## List 1 (18 Dec 2026), best first
+
+| # | Game | Repo | Score | Maths idea | Watch out |
+|---|---|---|---|---|---|
+| 1 | Citty | r4nt/citty | 17 | Maths gates on gems, Spark asks a ladder question | BUILT |
+| 2 | Snack Hole | SamadiPour/snack-hole-game | 15.5 | Swallow only props that answer (multiples of 4…) | BUILT; swap the little people it swallows |
+| 3 | Pocket Maine | jamesccupps/PocketMaine | 15 | Fares and change, weight limits, distance/time before each LOAD | One HTML file, no tests; reskin to NZ ports |
+| 4 | Capybara Afternoon | gridlocdev/capybara-afternoon-game | 15 | Telling time, "how long until…" (Y1-4) | Small, docs; bundle Google Fonts |
+| 5 | Moon Garden | gibeontool/moon-garden | 15 | Grid coordinates, patterns, fractions of water | One HTML file, tests, no CI; easy first port |
+| 6 | Penguin Idle | Atsukio/penguin-idle | 15 | x1/x10/x100 buys = place value, golden fish question | Overlaps Potion Shop (idle) |
+| 7 | Hearthlight | Hearthlight/hearthlight.github.io | 15 | Party Mode as Class Live, answers charge specials | BUILT; turn off relay visit counts |
+| 8 | Bee Garden | arnicas/bee-garden-game | 14 | Nectar jar fractions, trips to 1 L | iPad landscape only; 72 tests |
+| 9 | Storm Passage | heldeneye/storm-passage | 13 | Sail to the right-answer buoy, compass bearings | Make no-lightning the default |
+| 10 | Regolith (Moon Rover) | winchxyz/moon-rover | 13 | Coordinates, distance, battery %, bearings (Y5-8) | Eerie, older pupils |
+| 11 | Lumi and the Longest Night | Zem0m0/lumi-longest-night | 12.5 | Light the flower with the answer (Y1-3) | One file, no docs |
+| 12 | Cozy Island Match | JGreene510/Cozy-Island-Match | 11.5 | Match tiles making 10/100, equivalent fractions | No tests/docs |
+| 13 | KleptoKitty | eoinmcg/kleptokitty | 11.5 | Safe codes from maths | BUILT; reskinned away from stealing |
+| 14 | Hose Rodeo | oddurs/hose-rodeo | 10.5 | Tank litres, spread rules | No touch controls |
+| 15 | Cube Composer | sharkdp/cube-composer | 9 | Function machines (Y7-8) | PureScript, no touch |
+
+Ruled out (list 1): Merge Attic and Pillar Valley (ad SDKs), Kids World (live stock APIs), Swingverse (live radio, outside calls), Fernreach (open chat), Ashfolk (disaster god game, huge), Stardust Isles and StarKnightt games (need a graphics card), Cinderbelt (CC BY art, overlaps Star Trader), CubeCity/Mykonos (overlap Tiny Town/Cozy), Duskcreel/Tideline (overlap Reel Bay), Ball Fall (overlaps Marble Rush), Crossy Road/Breakout/Snake clones, BS3D (C#), Glowbit/Night Nabbers/Keikoku Camp (no source licence).
+
+## List 2 (19 Dec 2026), best first
+
+| # | Game | Repo | Score | Maths idea | Watch out |
+|---|---|---|---|---|---|
+| 1 | Brick Mart | brepre109/brick-mart | 17 | Pay with coins + change, count bricks by colour (Y1-3) | Sets in one catalogue file; tablet-ready |
+| 2 | OpenCoaster | tilework-tech/opencoaster | 17 | Ticket prices, budget, queue times, ride stats (Y4-8) | Huge, 571 tests; PostHog only with its key (leave unset) |
+| 3 | Deep Salvage | oryn-dev/babylonjs-submarine-game | 15.5 | Negative depths, sonar distance, cargo weight, prices | ASSETS.md is excellent; GSAP has its own licence |
+| 4 | Pixel Princess Platformer | VTvito/pixel-princess-platformer | 15.5 | Answer coins, checkpoint questions, quick-fire boss | Remove online leaderboard |
+| 5 | One More Machine | diablo-1029/OneMoreMachine | 15 | Rates and ratios (Y5-8) | Phones cramped |
+| 6 | Little Lantern | gridlocdev/little-lantern-game | 15 | Journal page tasks: count, time, measure | Small fishing overlap with Reel Bay |
+| 7 | Animal Detective | 5hun/detective-game | 15 | Find which animals' maths claims are true | Swap its sound effects (not open licence) |
+| 8 | PetriPals | jessicasogge/petripals | 14.5 | Doubling growth, mm zones (Y3-6) | 47 tests |
+| 9 | Tumbleworks | coreyus1/tumbleworks | 13.5 | Fill cups: 3 red + 4 blue, make 12 from 2s and 5s | No top-level LICENSE file: check first |
+| 10 | Hippo Pond Zoo | keng14/hippo-pond-zoo | 13.5 | Feed the hippo its number (Y1-2) | Thai first, translate |
+| 11 | Weezy3D | matthewod11-stack/games-weezy3d | 13.5 | Numbered star tokens in order, counting (ages 4-8) | No touch; reskin the maker's child's character |
+| 12 | Shadow Game | Haseeb35/Shadow-Game | 13.5 | Shadow holds the answer switch | Tiny, no deps |
+| 13 | Windward | huangyi1979/windward | 13.5 | Buy low/sell high, journey times | Overlaps Star Trader |
+| 14 | Tangram | IonicaBizau/tangram | 12.5 | Shapes, fractions of the square | Needs touch dragging |
+| 15 | Lantern Lane: Spot the Seven | js2005happy/lantern-lane-spot-seven | 12 | Maths differences (clock time, price, 5 vs 6 boats) | Small, new |
+| 16 | Lantern Pier | kittisora/lantern-pier | 12 | Prices, profit, stock, forecast chart (Y4-6) | No touch |
+| 17 | Country Defense | bunlongheng/country-defense | 12 | Tower costs, groups | Overlaps Cinderwatch; Next.js |
+| 18 | Paper Boat | heybono/paper-boat | 11.5 | Steer into the answer lane | BUILT (`boat`) |
+| 19 | Memory Garden | matt-bentley/MemoryGarden | 11.5 | Dig at C4, count and sort | Built on one family's photos; new content |
+| 20 | Solis Isle | AaronSanthosh/solis-isle | 11 | Café order word problems | Only sky clock used (Sky Isles) |
+
+Ruled out (list 2): Hatch Garden (Peppa fan art), Race-Off (analytics), Kart Royale (Mario Kart-like), Dog Squad (Firebase), Windsurf Simulator (Google Analytics), Dustbot Dash/Snackerpillar (Pac-Man/Snake), Tostik Town (no source), Shift Buddies/Build a Boat/Roundcraft (PC only), Hehku (little room for maths), many look-alike make.fun contest games.
+
+## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
+
+- Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
+- James's call: "I think we will just design our own game", "with rpg js". So our own design on RPG-JS; adi555j/codequest-rpg (MIT, RPG-JS v5 quiz RPG, JSON packs) only as a reference.
+- Runner-up: tech-leads-club/nj-mmo (MIT, Colyseus, CC0 KayKit/Quaternius models; has open chat).
+- Ruled out: Kaetram/BrowserQuest (MPL + CC-BY-SA art), Biomes (huge, CC BY music), Reldens (Firebase, PvP, chat), Unfinished Hand (Rust+Postgres+Redis).
+- Kids rule: chat off, or preset phrases only.
+
+## How the search was done (repeatable)
+
+- GitHub search API works from the cloud container (`gh api -X GET search/repositories -f q='topic:game license:mit language:typescript pushed:>2026-06-01'`, also `license:cc0-1.0`, JS, keywords like cozy, puzzle, idle, platformer, threejs, phaser, littlejs). The `repos/{owner}/{repo}` API is blocked for repos outside the session's scope, but `git clone --depth 1 https://github.com/<owner>/<repo>` works.
+- For each clone: read LICENSE + CREDITS/ASSETS, README, grep for `fetch(`, `analytics`, `posthog`, `gtag`, `firebase`, `ads`, websocket URLs; check touch controls; open the live demo.
+- Skip anything overlapping a built game, and check `src/games/` first.
+- Port process: follow `docs/game-guide/README.md` (plan file, branch, migration number, shared files, tests ≤5 per new game, art plan, switch-on PR).

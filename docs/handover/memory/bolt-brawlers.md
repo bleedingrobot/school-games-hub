@@ -1,0 +1,15 @@
+---
+name: bolt-brawlers
+description: Bolt Brawlers (id brawl), robot fighting maths game from neon-fist (MIT): picks, PRs, what's left
+---
+
+James, 17 Dec 2026 NZ: "Same again" for https://github.com/developerrutu/neon-fist (MIT, © Rutu; notice in shared/brawl/NEON-FIST-LICENSE.txt + file headers). His card picks: name **Bolt Brawlers** (over Robo Rumble, Neon Knockout, Circuit Champs); maths **Super charge + Garage** (full Super bar pauses the fight for one ladder question, right = unblockable Super, wrong = bar to half; every Garage part costs one question).
+
+Build: id `brawl`, CSS `.bb-`, easy-maths, helper Sprocket Sue, currency bolts, 12 rivals / 3 leagues (Rookie Yard, Neon City, Sky Tower; champions Boiler Bob, Volt Queen, Mega Bolt), one new rival a day. Plan docs/BRAWL-PLAN.md, contract docs/plans/brawl/CONTRACT.md, art docs/BRAWL-ART-PLAN.md + docs/brawl-art, docs/brawl-trophies-art. Engine deterministic (server replays fights). Simple buttons (Special / Up+Special / Down+Special), no motion inputs. Migration 20261218001930_brawl.sql (also century_turns_games full body, pulse_plays, class quests brawl-daily/brawl-total sort 282/283). Preview: PREVIEW=brawl npx vite --config vite.game-preview.config.ts. Sim: npm run brawl:sim.
+
+LIVE 18 Dec 2026 NZ: PR #1373 (build, publish green), PR #1379 (switch on, 124 Bella clips, paintings via RC on James's gaming PC, trophies, quest pictures, music game-brawl.mp3). Pulse dashboard artifact: brawl row + brawl_runs in all six queries.
+Test cap 650: folded two shared/kit tests + brawl rules/server into one test to fit; coordinator to raise the cap question with James.
+Weak art: Garage and Results backdrops have small robots at the edges (repaint only if James asks). Champion mode LIVE 18 Dec 2026 NZ (PR #1389, James "Sort the small extras"; plan docs/plans/brawl-champion/PLAN.md, migration 20261218062108_brawl_champion.sql): champion rematches of all 12 rivals after Mega Bolt, one a day, 1.3x damage, champion medals, 1.5x bolts, rival paints, 5 achievements, Champion Crown trophy (painted via RC).
+Keys (James 18 Dec NZ: old J/K/L/I/U "very very hard"): now arrows, Z punch, X kick, C special, Space SUPER, hold back to block (client-side mask only, src/games/brawl/hands.ts backBlock), LIVE PR #1392. Long voice lines can exceed the 255-byte clip filename: keep how-to texts short.
+Fighters: stitched painted parts (PRs #1406, #1408) looked "super strange" to James and were REMOVED. Since PR #1420 (18 Dec NZ) each fighter is its one whole portrait (hero/robot recoloured to the paint, rivals/<n>) moved as a whole by drawWhole in sprites.ts (lunge, squash, tilt, swooshes, shield, dizzy stars). Don't go back to rigged parts.
+Combat rework LIVE 18 Dec NZ (PR #1423, James "combat very lame"; plan docs/plans/brawl-combat/PLAN.md): 144 painted pose frames (poses/<robot>/, sliced by scripts/brawl-poses.py; STAND_IN fallbacks), knockdowns, counters, rival wind-up by league, footsies AI, hit-stop shake. Painting lesson: 4-pose sheets come out with 3 robots; paint one pose per picture; kicks/sweeps/jumps/lying-down/crossed-arm blocks often fail for chunky robots.
