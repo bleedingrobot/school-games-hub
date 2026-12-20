@@ -221,7 +221,7 @@ function bail(){
 }
 /** The boat has reached a lock gate (hub). */
 function atLock(o){G.state='lock';G.speed=0;G.bvx=0;G.tx=null;G.lockAt=o;ui();hooks.onLock()}
-/** The gate swings open (hub); a right answer adds the lock keeper's lanterns and calmer water. */
+/** The gate swings open (hub) once the question is answered right (or couldn't be asked); `right` adds the lock keeper's lanterns and calmer water. */
 function openLock(right){
  const o=G.lockAt;if(G.state!=='lock'||!o)return;
  o.opening=true;G.state='play';G.lockAt=null;G.lockOut=false;G.nextLock=G.pt+LOCK_EVERY;G.inv=Math.max(G.inv,1);gateSnd();
