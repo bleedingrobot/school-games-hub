@@ -79,6 +79,25 @@ Ruled out (list 1): Merge Attic and Pillar Valley (ad SDKs), Kids World (live st
 
 Ruled out (list 2): Hatch Garden (Peppa fan art), Race-Off (analytics), Kart Royale (Mario Kart-like), Dog Squad (Firebase), Windsurf Simulator (Google Analytics), Dustbot Dash/Snackerpillar (Pac-Man/Snake), Tostik Town (no source), Shift Buddies/Build a Boat/Roundcraft (PC only), Hehku (little room for maths), many look-alike make.fun contest games.
 
+## List 3 (20 Dec 2026), new finds
+
+Wider search 20 Dec 2026 NZ (thread "Pick five new games for Games Hub"): ~210 repos screened, 10 cloned. All MIT; scores use the same /20.
+
+| # | Game | Repo | Score | Maths idea | Watch out |
+|---|---|---|---|---|---|
+| 1 | Squirm | farzinmirzaie/squirm | 16.5 | Worm must reach the burrow at an exact length: snacks become +3, -2, x2 tiles, so every patch is an add/subtract puzzle (Y2-8); par moves | Three.js, all models and sounds in code, solver + generator + daily; remove the two-phone race (Nostr relays) |
+| 2 | Merry's Big Escape | ucdev-io/merrys-big-escape | 15.5 | Neighbours' Lost & Found jobs as word problems, count/measure/money errands, shop prices | Huge 3D; CC0 sounds (CREDITS.md), MIT emoji; LAN Dog Park server optional (leave off); reskin pinching food from shops |
+| 3 | Yarn Planet | makerjackie/yarn-planet | 15 | Thread length = measuring (m, estimate), lasso loops round sheep = perimeter/area (Y4-8) | Online presence + /api/threads worker: turn off; Chinese/English, all art in code |
+| 4 | Starlight | bilzz1326/starlight | 14 | One-tap launch to the planet with the answer; quiz slot already exists in data.js (Y1-4) | Supabase leaderboard + accounts: strip; overlaps our space games |
+| 5 | Clackworks | mati-sme/clackworks | 13.5 | Idle marble machine: x10/x100 buys, rates per second, place value | Overlaps Marble Rush and Potion Shop (idle); kid-safe, OFL fonts, good phone tests |
+| 6 | What Would You Do? | jpeckenpaugh/wwyd-livive-net | 13 | Day plan from wake-up to bedtime = telling time, durations (Y1-3) | Overlaps Capybara Afternoon idea; small, CI, canvas art in code |
+
+Ruled out (list 3): Pixelquarium (gacha packs, predator fish kill), Klarbase (analytics + sign-in server), Coop & Company (tiny, personal gift game, Chinese), Emerald Bayou (53 MB, little maths room), StarKnightt games (graphics card), anything quiz-only (Math Sprint etc: no game loop).
+
+### Picks put to James (20 Dec 2026)
+
+Squirm, Brick Mart, OpenCoaster, Merry's Big Escape, Yarn Planet. Runners-up: Deep Salvage, Pocket Maine, Starlight, Capybara Afternoon.
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
