@@ -1,4 +1,4 @@
--- Blocky Survivors (migration 20261220180752_blocky.sql, id blocky): saves, power sets, the switch and the hub hooks.
+-- Blocky Survivors (migration 20261220201442_blocky.sql, id blocky): saves, power sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh blocky, then scripts/scratch-test.sh blocky supabase/tests/database/blocky.test.sql
 begin;
