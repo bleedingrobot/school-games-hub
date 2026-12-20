@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ALL_BUBBLES, CUSTOMERS, GAME_BUBBLES, LAB_BONUS, LAB_POTIONS, PETS, PET_BONUS, PET_LEVELS, SUN_UPGRADES, type GameBubble, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, STONE_BONUS } from '../../../shared/potion/config';
+import { ALL_BUBBLES, CUSTOMERS, GAME_BUBBLES, LAB_BONUS, LAB_POTIONS, PETS, PET_BONUS, PET_LEVELS, SUN_UPGRADES, type GameBubble, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, CRAZY_MAX, CRAZY_TIMES, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -47,6 +47,8 @@ import {
   netReady,
   rareStay,
   spellLevel,
+  senseSeconds,
+  crazyStart,
   NET_SECONDS,
   timeWords,
   crazySeconds,
@@ -176,12 +178,14 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const openWorkshop = (tab: WorkshopTab) => { setExtrasTab(tab); setExtrasOpen(true); };
   // Decorations and fronts already looked at on Decorate: they no longer light the gold dot (newToBuy). Kept on this device.
   const [decorSeen, setDecorSeen] = useState<string[]>(() => { try { const v = JSON.parse(localStorage.getItem(DECOR_SEEN_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } });
-  const [decorLooked, setDecorLooked] = useState(false);
+  const [decorLooked, setDecorLooked] = useState<string[]>([]);
   const closeWorkshop = () => {
     setExtrasOpen(false);
-    if (!decorLooked || !view) return;
-    setDecorLooked(false);
-    const next = [...new Set([...decorSeen, ...decorToBuy(view.shop)])];
+    if (!decorLooked.length || !view) return;
+    const fronts = decorLooked.includes('fronts');
+    const decor = decorLooked.includes('decorate');
+    setDecorLooked([]);
+    const next = [...new Set([...decorSeen, ...decorToBuy(view.shop).filter((id) => (id.startsWith('front:') ? fronts : decor))])];
     setDecorSeen(next);
     try { localStorage.setItem(DECOR_SEEN_KEY, JSON.stringify(next)); } catch { /* private mode: it just won't be kept */ }
   };
@@ -682,7 +686,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     if (!shop || !view || dayFull) return undefined;
     const l = spellLevel(shop, 'farsight');
     if (!l) return undefined;
-    const next = (view.rares ?? []).find((r) => r.at > gnow && r.at - gnow <= SENSE_SECONDS * 1000 && ALL_BUBBLES[r.tier]);
+    const next = (view.rares ?? []).find((r) => r.at > gnow && r.at - gnow <= senseSeconds(shop) * 1000 && ALL_BUBBLES[r.tier]);
     if (!next) return undefined;
     if (l < 2) return 'on';
     const odds = ALL_BUBBLES[next.tier].odds;
@@ -848,9 +852,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             {!dayFull && floating(view.crazies).filter((at) => !popped('crazyAt', at)).map((at) => (
               <button
                 key={`crazy-${at}`} type="button" className="ps-bubble ps-bubble--crazy" style={{ animationDuration: `${bubbleStay(view.shop)}s`, animationDelay: `${-(gnow - at) / 1000}s` }}
-                onClick={tapOr(`crazy${at}`, () => popSpecial({ crazyAt: at }))} data-taps={tapsLeft(`crazy${at}`) || undefined} disabled={asking} aria-label={`A crazy bubble! Pop it for ${crazyLevel * CRAZY_TIMES} times as many bubbles`}
+                onClick={tapOr(`crazy${at}`, () => popSpecial({ crazyAt: at }))} data-taps={tapsLeft(`crazy${at}`) || undefined} disabled={asking} aria-label={`A crazy bubble! Pop it for ${Math.min(CRAZY_MAX, Math.max(crazyStart(shop), crazyLevel * CRAZY_TIMES))} times as many bubbles`}
               >
-                <span aria-hidden="true">×{Math.min(CRAZY_MAX, crazyLevel * CRAZY_TIMES)}</span>
+                <span aria-hidden="true">×{Math.min(CRAZY_MAX, Math.max(crazyStart(shop), crazyLevel * CRAZY_TIMES))}</span>
               </button>
             ))}
             {/* Lucky, rush and streak bubbles (James, 4 Dec 2026 NZ): popped with no question. */}
@@ -883,7 +887,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
               const stay = rareStay(view.shop, r.tier);
               const since = (gnow - r.at) / 1000;
               return (
-                <RareBubbleButton key={r.at} tier={r.tier} shiny={!!r.shiny} since={since} stay={stay} frozen={stay > bubbleStay(view.shop)} netted={since >= stay} onPop={tapOr(`rare${r.at}`, () => (fastOn ? popSpecial({ catchAt: r.at }) : popBubble(false, r.at)))} tapsLeft={tapsLeft(`rare${r.at}`)} disabled={asking} />
+                <RareBubbleButton key={r.at} tier={r.tier} shiny={!!r.shiny} since={since} stay={stay} frozen={stay > bubbleStay(view.shop)} netted={since >= stay} hold={netReady(view.shop, gnow)} onPop={tapOr(`rare${r.at}`, () => (fastOn ? popSpecial({ catchAt: r.at }) : popBubble(false, r.at)))} tapsLeft={tapsLeft(`rare${r.at}`)} disabled={asking} />
               );
             })}
             {wizardIn && !fastOn && (
@@ -1077,8 +1081,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       )}
 
       {bookOpen && <BubbleBook shop={shop} onClose={() => setBookOpen(false)} />}
-      {extrasOpen && <ExtrasPanel shop={shop} cauldron={cauldron} onMix={mixLab} onSun={buySunUp} onClaim={claimCauldron} onCollect={collectTip} onClose={closeWorkshop} initialTab={extrasTab} decorateDot={newToBuy(shop, decorSeen).length > 0} onTab={(t) => { setExtrasTab(t); if (t === 'decorate') setDecorLooked(true); }}
-        decorate={<DecoratePanel embedded shop={shop} onBuy={buyDecor} onHide={(id, on) => buy({ hide: id, on })} onBuyFront={(id) => moveIn({ front: id }, id)} onShowFront={(id) => moveIn({ show: id }, id)} onSpell={buySpell} onClose={closeWorkshop} days={days} worn={looks.worn} onLook={looks.toggle} seen={decorSeen} />} />}
+      {extrasOpen && <ExtrasPanel shop={shop} cauldron={cauldron} onMix={mixLab} onSun={buySunUp} onClaim={claimCauldron} onCollect={collectTip} onClose={closeWorkshop} initialTab={extrasTab} decorateDot={newToBuy(shop, decorSeen).some((id) => !id.startsWith('front:'))} frontsDot={newToBuy(shop, decorSeen).some((id) => id.startsWith('front:'))} onTab={(t) => { setExtrasTab(t); if (t === 'decorate' || t === 'fronts') setDecorLooked((was) => [...new Set([...was, t])]); }}
+        decorate={(only) => <DecoratePanel embedded only={only} shop={shop} onBuy={buyDecor} onHide={(id, on) => buy({ hide: id, on })} onBuyFront={(id) => moveIn({ front: id }, id)} onShowFront={(id) => moveIn({ show: id }, id)} onSpell={buySpell} onClose={closeWorkshop} days={days} worn={looks.worn} onLook={looks.toggle} seen={decorSeen} />} />}
       {gameKind && <GameBox kind={gameKind} shop={shop} onDone={(score) => endGame(gameKind, score)} />}
 
 

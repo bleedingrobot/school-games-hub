@@ -4,7 +4,7 @@
  * moonstones EARNED (shop.stones), and buying only lowers moonstones TO SPEND (stonesToSpend).
  */
 import { useEffect, useRef, useState } from 'react';
-import { DECOR, FRONTS, SHOP_SPELLS, STONE_BONUS } from '../../../shared/potion/config';
+import { DECOR, FRONTS, SHOP_SPELLS, SPELL_LATE_SHOP, STONE_BONUS } from '../../../shared/potion/config';
 import { coinWords, decorOnSale, nextSpell, spellLevel, stonesToSpend, type Shop } from '../../../shared/potion/engine';
 import { CenturyLock } from '../../century/unlocks';
 import { hasUnlock } from '../../../shared/century/unlocks';
@@ -85,12 +85,15 @@ export interface DecoratePanelProps {
   embedded?: boolean;
   /** Things already looked at (see newToBuy): the Shop fronts dot shows only for a new one. */
   seen?: readonly string[];
+  /** In the Workshop, decorations, shop fronts and spells are tabs of their own (James, 20 Dec 2026 NZ): show just this one. */
+  only?: 'decor' | 'fronts' | 'spells';
 }
 
 /** The Decorate panel: moonstones earned and to spend, and a card for each decoration. */
-export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, onSpell, onClose, days, worn, onLook, embedded, seen }: DecoratePanelProps) {
+export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, onSpell, onClose, days, worn, onLook, embedded, seen, only }: DecoratePanelProps) {
   const spend = stonesToSpend(shop);
-  const [tab, setTab] = useState<'decor' | 'fronts' | 'spells'>('decor');
+  const [picked, setTab] = useState<'decor' | 'fronts' | 'spells'>('decor');
+  const tab = only ?? picked;
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => closeRef.current?.focus(), []);
   useEffect(() => {
@@ -107,13 +110,13 @@ export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, on
           <span className="ps-decorate__spend"><b>{spend}</b> to spend</span>
         </p>
         <p className="ps-decorate__note">Spending moonstones never slows your shop. Your speed comes from every moonstone you’ve earned.</p>
-        <div className="ps-decorate__tabs" role="tablist" aria-label="What to buy">
+        {!only && <div className="ps-decorate__tabs" role="tablist" aria-label="What to buy">
           <button type="button" role="tab" aria-selected={tab === 'decor'} className="ps-tab" onClick={() => setTab('decor')}>Decorations</button>
           <button type="button" role="tab" aria-selected={tab === 'fronts'} className="ps-tab" onClick={() => setTab('fronts')}>
             Shop fronts{newToBuy(shop, seen ?? []).some((id) => id.startsWith('front:')) && <span className="ps-dot" aria-hidden="true" />}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'spells'} className="ps-tab" onClick={() => setTab('spells')}>Spells</button>
-        </div>
+        </div>}
         {tab === 'spells' ? (
           <ul className="ps-decorate__grid ps-decorate__grid--spells">
             {SHOP_SPELLS.map((sp) => {
@@ -128,6 +131,8 @@ export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, on
                   {next && level > 0 && <small className="ps-scard__next">Next: {sp.levels[next.level - 1]}</small>}
                   {!next ? (
                     <small className="ps-dcard__owned">All yours</small>
+                  ) : next.locked ? (
+                    <small className="ps-scard__next">🔒 More ranks from Shop {SPELL_LATE_SHOP}</small>
                   ) : short > 0 ? (
                     <button type="button" className="ps-btn ps-btn--small" disabled aria-label={`${sp.name}: ${next.cost} moonstones, you need ${short} more`}>
                       <MoonstoneArt size={16} /> {coinWords(next.cost)} · need {coinWords(short)} more

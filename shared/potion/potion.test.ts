@@ -54,11 +54,14 @@ import {
   rareStay,
   netReady,
   crazySeconds,
+  burstEvery,
   luckyAnswers,
   shinyOdds,
   burstWait,
   callReady,
   nextSpell,
+  callWizard,
+  shieldKeeps,
   dayOrders,
   labCost,
   petBoost,
@@ -77,6 +80,7 @@ import { endPause, freeUntilOf, nzDayEnd, takeTurn, type Kept } from './server';
 import { rivalPrize } from './engine';
 
 const T0 = 1_800_000_000_000;
+const frostyFound = () => RARE_BUBBLES.map((_, i) => (i === 0 ? 1 : 0));
 const keptOf = (shop: Shop): Kept => ({ shop, version: 1, batch: null, slot: 0, askedAt: T0, day: '2027-01-15', rightToday: 0, rareSeed: 'seed', rareTaken: -1, crazy: [], crazyTaken: -1, rare: null, rareQueue: [], luckyTaken: -1, rushTaken: -1, fastTaken: -1, fast: null, gamesTaken: {}, game: null, lucky: 0, streak: 0, streakBubble: null, paused: 0, openAt: 0 });
 const withCoins = (coins: number, extra: Partial<Shop> = {}): Shop => ({ ...newShop(T0), coins, ...extra });
 
@@ -219,10 +223,16 @@ describe('Potion Shop rules', () => {
     expect(sp.spent).toBe(eight);
     expect(applyActions(sp, [{ spell: 'call' }]).done).toBe(0); // 30 left, it costs more
     expect(speed(sp)).toBe(speed(plain));
-    expect(nextSpell(sp, 'slowmo')).toBeNull();
+    expect(nextSpell(sp, 'slowmo')?.locked).toBe(true); // more ranks only from Shop 20 (James, 20 Dec 2026 NZ) ...
+    const lateShop = { ...sp, shops: 19, stones: sp.stones + 3e6 };
+    const lateSp = applyActions(lateShop, [{ spell: 'slowmo' }, { spell: 'net' }, { spell: 'frost' }, { spell: 'shield' }, { spell: 'shield' }, { spell: 'call' }, { spell: 'call' }]).shop;
+    expect([bubbleStay(lateSp), netReady({ ...lateSp, netAt: T0 }, T0 + 1800_000), rareStay({ ...lateSp, found: frostyFound() }, 1), shieldKeeps(lateSp, 20), shieldKeeps(sp, 20)]).toEqual([35, true, 180, 15, 0]);
+    expect(applyActions({ ...sp, stones: sp.stones + 3e5 }, [{ spell: 'shield' }, { spell: 'shield' }]).done).toBe(2); // ... but Streak shield's from the start
+    const called = callWizard(callWizard(lateSp, T0, '2026-12-20'), T0, '2026-12-20');
+    expect([callReady(callWizard(lateSp, T0, '2026-12-20'), '2026-12-20'), callReady(called, '2026-12-20'), parseShop(called, T0).callDay]).toEqual([true, false, '2026-12-20#2']);
     expect([bubbleStay(sp), crazySeconds(sp), luckyAnswers(sp), shinyOdds(sp), burstWait(sp, T0)]).toEqual([28, 90, 7, 15, 0]);
     expect(burstWait({ ...sp, burstAt: T0 }, T0 + 60_000)).toBe(540);
-    const frosty = { ...sp, found: RARE_BUBBLES.map((_, i) => (i === 0 ? 1 : 0)) };
+    const frosty = { ...sp, found: frostyFound() };
     expect([rareStay(frosty, 0), rareStay(frosty, 1)]).toEqual([28, 120]); // only bubbles not yet in the book freeze
     expect([netReady(sp, T0), netReady({ ...sp, netAt: T0 }, T0 + 60_000), netReady(plain, T0)]).toEqual([true, false, false]);
     const caller = { ...sp, spells: sp.spells.map((n, i) => (i === 6 ? 1 : n)) };
@@ -234,10 +244,12 @@ describe('Potion Shop rules', () => {
     // Spells of 13 Dec 2026 NZ (James picked all 7): their top levels.
     const lv = (id: string, n: number) => ({ ...plain, spells: plain.spells.map((x, i) => (SHOP_SPELLS[i].id === id ? n : x)) });
     expect([rushSeconds(lv('longrush', 3)), fastSeconds(lv('quickhands', 2)), eggWarmth(lv('nest', 2)), streakEvery(lv('hotstreak', 1)), specialBoost(lv('gamemaster', 1), 'jar'), specialBoost(lv('gamemaster', 1), 'rush'), starBoost(lv('star', 3))]).toEqual([90, 50, 10, 4, 2, 1, 2]);
+    expect([rushSeconds(lv('longrush', 4)), fastSeconds(lv('quickhands', 4)), eggWarmth(lv('nest', 4)), streakEvery(lv('hotstreak', 2)), specialBoost(lv('gamemaster', 2), 'jar'), starBoost(lv('star', 5)), crazySeconds(lv('crazytime', 4)), luckyAnswers(lv('clover', 4)), shinyOdds(lv('shine', 4)), burstEvery(lv('burst', 5))]).toEqual([120, 70, 5, 3, 3, 3, 180, 16, 5, 180]);
     expect(wizardPrize(lv('gift', 2))).toBeCloseTo(wizardPrize(plain) * 2);
+    expect(wizardPrize(lv('gift', 4))).toBeCloseTo(wizardPrize(plain) * 4);
     const starred = (star: number) => Array.from({ length: 300_000 }, (_, k) => rareTier('seed', k, 1, star)).filter((t) => t >= STAR_FROM).length;
     expect(starred(2) / starred(1)).toBeGreaterThan(1.6);
-    expect(parseShop({ spells: [9, 'x', -1] }, T0).spells.slice(0, 3)).toEqual([2, 0, 0]);
+    expect(parseShop({ spells: [9, 'x', -1] }, T0).spells.slice(0, 3)).toEqual([4, 0, 0]);
     // More to do (14 Dec 2026 NZ, docs/plans/potion-more/PLAN.md): lab, sunstones, pets growing up, event decor, orders, days.
     const labbed = applyActions({ ...plain, coins: 10 * labCost(plain) }, [{ mix: [1, 0] }, { mix: [0, 1] }, { mix: [2, 3] }]);
     expect([labbed.done, labbed.shop.lab.filter((n) => n).length, speed(labbed.shop) / speed(plain)]).toEqual([1, 1, 1.02]); // the same pair twice is refused
@@ -307,6 +319,7 @@ describe('Potion Shop rules', () => {
     spells = popCrazy(spells, T0 + 30_000);
     expect([crazyLevelAt(spells, T0 + 10_000), crazyLevelAt(spells, T0 + 40_000), crazyLevelAt(spells, T0 + 95_000)]).toEqual([2, 4, 1]);
     for (let i = 0; i < 5; i++) spells = popCrazy(spells, T0 + 40_000);
+    expect([popCrazy([], T0, 60, 4)[0].level, popCrazy(popCrazy([], T0, 60, 8), T0 + 1000, 60, 8)[1].level]).toEqual([4, 16]); // Crazy time starts higher (James, 20 Dec 2026 NZ)
     expect(crazyLevelAt(spells, T0 + 41_000)).toBe(16);
     const open = (sp: typeof spells, from: number) => Array.from({ length: 96 }, (_, i) => rareChance(from) + i).filter((k) => rareOpen(sp, k)).length;
     expect([open([], T0 + 41_000), open(spells, T0 + 41_000)]).toEqual([6, 96]);

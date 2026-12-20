@@ -51,11 +51,22 @@ export function BubbleArt({ tier, size, shiny = false }: { tier: number; size: n
  * A rare bubble rising out of the cauldron over RARE_STAY seconds, then gone. `since`: seconds since it floated up (the
  * animation starts that far in, so a reload shows it where it should be). Its spot across the cauldron comes from its tier.
  */
-export function RareBubbleButton({ tier, shiny = false, since, stay = RARE_STAY, frozen = false, netted = false, onPop, tapsLeft = 0, disabled }: { tier: number; shiny?: boolean; since: number; stay?: number; frozen?: boolean; netted?: boolean; onPop(): void; tapsLeft?: number; disabled: boolean }) {
+/** Where a waiting bubble stops in its rise: before the fade-out at 88% (ps-rare-rise in potion.css). */
+const HOLD_AT = 0.85;
+const HELD_AT = { animation: 'none', translate: '-0.5cqw -29.5cqh', opacity: 1 } as const;
+
+export function RareBubbleButton({ tier, shiny = false, since, stay = RARE_STAY, frozen = false, netted = false, hold = false, onPop, tapsLeft = 0, disabled }: { tier: number; shiny?: boolean; since: number; stay?: number; frozen?: boolean; netted?: boolean; hold?: boolean; onPop(): void; tapsLeft?: number; disabled: boolean }) {
   const b = ALL_BUBBLES[tier];
-  // A frozen one (frost spell) rises over the usual time then waits at the top; one in the net (net spell) waits there too.
-  const rise = frozen || netted ? Math.min(stay, RARE_STAY) : stay;
-  const style = { ['--rt' as string]: tier, left: `${20 + ((tier * 37) % 55)}%`, animationDuration: `${rise}s`, animationDelay: `${-Math.min(since, rise - 0.05)}s`, ...(frozen || netted ? { animationPlayState: since >= rise - 0.1 ? 'paused' : 'running' } : {}) };
+  // A frozen one (frost spell) rises over the usual time then waits near the top; with the net ready (net spell) it waits
+  // there too. `hold`: it stops at HOLD_AT of its rise, before the fade-out (it used to stop at the very end, where it is
+  // see-through, so frozen and netted bubbles were invisible: James, 20 Dec 2026 NZ "never seen the net").
+  const keep = frozen || netted || hold;
+  const rise = frozen ? Math.min(stay, RARE_STAY) : stay;
+  const stop = keep ? rise * HOLD_AT : rise;
+  // Once it reaches its stop it stands still there (no animation: pausing one whose delay moves on each render left it
+  // past its end, faded out). HELD_AT is ps-rare-rise at 85%, halfway from its 70% to its 100% frame.
+  const held = keep && since >= stop - 0.1;
+  const style = { ['--rt' as string]: tier, left: `${20 + ((tier * 37) % 55)}%`, ...(held ? HELD_AT : { animationDuration: `${rise}s`, animationDelay: `${-Math.min(since, rise - 0.05)}s` }) };
   return (
     <button type="button" className={`ps-bubble ps-bubble--rare${frozen ? ' ps-bubble--frozen' : ''}${netted ? ' ps-bubble--netted' : ''}`} data-tier={tier} data-taps={tapsLeft || undefined} style={style} onClick={onPop} disabled={disabled}
       aria-label={`A ${shiny ? 'shiny ' : ''}rare bubble: the ${b.name}${frozen ? ', frozen and waiting' : ''}${netted ? ', caught in your net' : ''}! Pop it for a maths question`}>

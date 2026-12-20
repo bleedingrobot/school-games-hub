@@ -61,6 +61,7 @@ import {
   CRAZY_ODDS,
   CRAZY_SECONDS,
   CRAZY_TIMES,
+  CRAZY_START,
   ALL_BUBBLES,
   LUCKY_ODDS,
   RUSH_ODDS,
@@ -110,6 +111,10 @@ import {
   SHINE_ODDS,
   NET_SECONDS,
   NET_EVERY,
+  SENSE_LONG_SECONDS,
+  SENSE_SECONDS,
+  SHIELD_KEEP,
+  SPELL_LATE_SHOP,
   LONGEST_STAY,
 } from './config';
 
@@ -244,7 +249,7 @@ export function parseShop(raw: unknown, at: number): Shop {
     rushFrom: finite(r.rushFrom),
     rushUntil: finite(r.rushUntil),
     spells: SHOP_SPELLS.map((sp, i) => whole((Array.isArray(r.spells) ? r.spells : [])[i], sp.costs.length)),
-    callDay: typeof r.callDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.callDay) ? r.callDay : '',
+    callDay: typeof r.callDay === 'string' && /^\d{4}-\d{2}-\d{2}(#2)?$/.test(r.callDay) ? r.callDay : '',
     pets: PETS.map((_, i) => whole((Array.isArray(r.pets) ? r.pets : [])[i], 10_000)),
     egg: eggOf(r.egg),
     burstAt: finite(r.burstAt),
@@ -1081,8 +1086,8 @@ export const crazyAt = (seed: string, k: number): boolean => specialAt(seed, 'cr
 export const crazySchedule = (seed: string, from: number, to: number, taken: number, boost = 1): number[] => specialSchedule(seed, 'crazy', from, to, taken, boost);
 
 /** A crazy bubble popped at `now`: twice as crazy as now (at most CRAZY_MAX) for CRAZY_SECONDS. Old spells drop off. */
-export function popCrazy(spells: readonly CrazySpell[], now: number, seconds = CRAZY_SECONDS): CrazySpell[] {
-  const level = Math.min(CRAZY_MAX, crazyLevelAt(spells, now) * CRAZY_TIMES);
+export function popCrazy(spells: readonly CrazySpell[], now: number, seconds = CRAZY_SECONDS, start = CRAZY_TIMES): CrazySpell[] {
+  const level = Math.min(CRAZY_MAX, Math.max(start, crazyLevelAt(spells, now) * CRAZY_TIMES));
   const keep = spells.filter((s) => s.until > now - (LONGEST_STAY + 2) * 1000).slice(-3);
   return [...keep, { from: now, until: now + seconds * 1000, level }];
 }
@@ -1102,17 +1107,19 @@ export const spellLevel = (shop: Partial<Pick<Shop, 'spells'>>, id: string): num
 };
 
 /** A spell's next level: its price, or null when it is all bought (or unknown). */
-export function nextSpell(shop: Pick<Shop, 'spells'>, id: string): { level: number; cost: number } | null {
+export function nextSpell(shop: Pick<Shop, 'spells'> & Partial<Pick<Shop, 'shops'>>, id: string): { level: number; cost: number; locked: boolean } | null {
   const sp = SHOP_SPELLS.find((x) => x.id === id);
   if (!sp) return null;
   const level = spellLevel(shop, id);
-  return level < sp.costs.length ? { level: level + 1, cost: sp.costs[level] } : null;
+  // Extra ranks (past `open`) only from Shop SPELL_LATE_SHOP (James, 20 Dec 2026 NZ).
+  const locked = sp.open !== undefined && level >= sp.open && (shop.shops ?? 0) + 1 < SPELL_LATE_SHOP;
+  return level < sp.costs.length ? { level: level + 1, cost: sp.costs[level], locked } : null;
 }
 
 /** Buys a spell's next level with moonstones. Null for an unknown one, one all bought, or one too dear. */
 export function buySpell(shop: Shop, id: string): Shop | null {
   const next = nextSpell(shop, id);
-  if (!next || stonesToSpend(shop) < next.cost) return null;
+  if (!next || next.locked || stonesToSpend(shop) < next.cost) return null;
   const i = SHOP_SPELLS.findIndex((sp) => sp.id === id);
   const spells = [...shop.spells];
   spells[i] = next.level;
@@ -1124,11 +1131,14 @@ export const bubbleStay = (shop: Partial<Pick<Shop, 'spells'>>): number => RARE_
 
 /** Seconds a rare bubble stays: a frozen one (frost spell, not yet in the book) waits FROST_STAY. */
 export const rareStay = (shop: Pick<Shop, 'spells' | 'found' | 'seasonFound'>, tier: number): number =>
-  spellLevel(shop, 'frost') > 0 && timesFound(shop, tier) === 0 ? Math.max(FROST_STAY, bubbleStay(shop)) : bubbleStay(shop);
+  spellLevel(shop, 'frost') > 0 && timesFound(shop, tier) === 0 ? Math.max(FROST_STAY[Math.min(FROST_STAY.length, spellLevel(shop, 'frost')) - 1], bubbleStay(shop)) : bubbleStay(shop);
 
 /** Is the bubble net ready to catch a missed rare bubble at `gnow` (game time)? */
 export const netReady = (shop: Pick<Shop, 'spells' | 'netAt'>, gnow: number): boolean =>
-  spellLevel(shop, 'net') > 0 && (shop.netAt <= 0 || gnow - shop.netAt >= NET_EVERY * 1000);
+  spellLevel(shop, 'net') > 0 && (shop.netAt <= 0 || gnow - shop.netAt >= NET_EVERY[Math.min(NET_EVERY.length, spellLevel(shop, 'net')) - 1] * 1000);
+
+/** Seconds a crazy spell lasts (crazy time spell). */
+export const crazyStart = (shop: Partial<Pick<Shop, 'spells'>>): number => CRAZY_START[spellLevel(shop, 'crazytime')] ?? CRAZY_TIMES;
 
 /** Seconds a crazy spell lasts (crazy time spell). */
 export const crazySeconds = (shop: Partial<Pick<Shop, 'spells'>>): number => {
@@ -1162,9 +1172,18 @@ export function burstWait(shop: Pick<Shop, 'spells' | 'burstAt'>, gnow: number):
 }
 
 /** Can the Wizard's call be used today? */
-export const callReady = (shop: Pick<Shop, 'spells' | 'callDay'>, day: string): boolean => spellLevel(shop, 'call') > 0 && shop.callDay !== day;
+export const callReady = (shop: Pick<Shop, 'spells' | 'callDay'>, day: string): boolean => callsUsed(shop, day) < spellLevel(shop, 'call');
+
+/** Wizard's calls used on `day`: callDay is the day of the first call, or the day with "#2" after it for the second (level 2). */
+export const callsUsed = (shop: Pick<Shop, 'callDay'>, day: string): number => (shop.callDay === day ? 1 : shop.callDay === `${day}#2` ? 2 : 0);
 
 /** The Wizard's call: the wizard comes now (and from now on every WIZARD_EVERY seconds). */
-export const callWizard = (shop: Shop, now: number, day: string): Shop => ({ ...shop, owned: [...shop.owned], wizardAt: now, callDay: day });
+export const callWizard = (shop: Shop, now: number, day: string): Shop => ({ ...shop, owned: [...shop.owned], wizardAt: now, callDay: callsUsed(shop, day) === 0 ? day : `${day}#2` });
+
+/** Streak shield: what is left of a streak after a wrong answer (0 with no shield; half, three quarters, nine tenths). */
+export const shieldKeeps = (shop: Partial<Pick<Shop, 'spells'>>, streak: number): number => Math.floor(streak * (SHIELD_KEEP[spellLevel(shop, 'shield')] ?? 0));
+
+/** Bubble sense: seconds the cauldron shimmers before a rare bubble (longer at level 3). */
+export const senseSeconds = (shop: Partial<Pick<Shop, 'spells'>>): number => (spellLevel(shop, 'farsight') >= 3 ? SENSE_LONG_SECONDS : SENSE_SECONDS);
 
 export { NET_SECONDS, LONGEST_STAY };
