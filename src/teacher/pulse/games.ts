@@ -59,6 +59,7 @@ const UNITS: Record<string, string> = {
   boat: 'voyages',
   salvage: 'trips',
   squirm: 'maths sets',
+  pulsegrid: 'maths sets',
   merry: 'walks',
   hearthlight: 'lanterns',
   reel: 'trips',

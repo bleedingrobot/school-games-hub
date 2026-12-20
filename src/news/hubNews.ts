@@ -48,6 +48,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'salvage',
   },
   {
+    id: 'pulsegrid-new-game-2026-12-20',
+    date: '2026-12-20',
+    emoji: '🥁',
+    title: 'New game: Pulse Grid',
+    text: 'Tap the lanes to the beat! Easy has two big lanes. Maths keeps the song going and buys new skies.',
+    game: 'pulsegrid',
+  },
+  {
     id: 'squirm-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🐛',
