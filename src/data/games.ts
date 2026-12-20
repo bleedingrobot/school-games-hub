@@ -61,6 +61,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   snack: 'snack_enabled',
   klepto: 'klepto_enabled',
   boat: 'boat_enabled',
+  merry: 'merry_enabled',
   hearthlight: 'hearthlight_enabled',
   reel: 'reel_enabled',
   hollow: 'hollow_enabled',

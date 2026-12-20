@@ -294,3 +294,12 @@ In the game's own migration, 20261219063814_boat.sql (tested in supabase/tests/d
 |---|---|---|---|---|
 | Paper Boat | **Sail Day** | days | Finish **1 voyage** (any result), 5 of 7 days | `boat_visits` closed with a finish time |
 | Paper Boat | **Sail Week** | total | Finish **5 voyages** this week | same |
+
+## Merry's Big Escape (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220162150_merry.sql (tested in supabase/tests/database/merry.test.sql). A walk is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Merry's Big Escape | **Walkies Day** | days | Finish **1 walk** (any result), 5 of 7 days | `merry_visits` closed with a finish time |
+| Merry's Big Escape | **Walkies Week** | total | Finish **5 walks** this week | same |

@@ -1,0 +1,29 @@
+{
+  "_from": "docs/boat-art/config.json. Merry’s Big Escape (docs/MERRY-ART-PLAN.md): the home card. The game's own pictures are drawn in code (watercolour shader) or are its own painted icons. One try.",
+  "game": "merry",
+  "filename_prefix": "merry/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Soft hand-painted watercolour storybook illustration for a children's game, loose wet-on-wet washes, gentle ink outlines, warm cream paper showing through, sunny and cosy English-village feel, bright but soft colours, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/merry-art",
+  "picks": "docs/merry-art/picks.json",
+  "art_dir": "src/games/merry/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-merry",
+      "prompt": "A happy skinny brown and white whippet dog with a long nose squeezing out through a gap in a white picket garden gate, wagging its tail, onto a sunny village street with colourful little houses, a bakery with a striped awning, a red bus in the distance, flowers and a ball on the grass, muddy paw prints on the path, joyful and adventurous, seen from low down at dog height, wide landscape picture for a game title card, no text, no letters on the signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "merry"
+    }
+  ]
+}
