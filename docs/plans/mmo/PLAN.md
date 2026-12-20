@@ -29,13 +29,18 @@ Checked 20 Dec 2026: runs locally on the Cloudflare set-up (Wrangler Durable Obj
 4. **Install:** npm needs `legacy-peer-deps` (in `mmo/.npmrc`) and the CSS imports are `@rpgjs/ui-css/index.css` etc.
 5. **Pin versions:** packages ship every few weeks.
 
+## Single player first (James, 20 Dec 2026)
+
+The game must play well for one pupil on their own before anything social is added: every job, zone and reward works solo, and a class gate counts only the pupils in the room right now (one pupil alone opens it with their own right answer, as the prototype already does). Multiplayer is a bonus on top, never needed to make progress.
+
 ## Stages (when James says go)
 
 1. **P1 Sign-in and saving:** `auth()` hook reading the site's pupil session; save adapter to Supabase (progress, hut, achievements). Rooms per class (`map-plaza-<class>`), teacher switch.
 2. **P2 Ladder questions properly:** the pupil's real ladder place and review (`makeRunQuestions` / focus pack on the server), the site's question box with pictures and Help me in the client, answers recorded like other games (`question_log`, `recordMathsAnswers`). Picture questions (such as the hundred frame) need the picture, so the prototype's text-only choices are a stand-in.
-3. **P3 Plaza done properly:** preset-phrase chat, generated names, painted plaza, Bella reading Rua's lines, achievements and trophies, home-time bell.
+3. **P3 Plaza done properly, single player first:** a solo pupil can do everything; preset-phrase chat, generated names, painted plaza, Bella reading Rua's lines, achievements and trophies, home-time bell.
 4. **P4 Harvest Fields and Market Lane** (easiest to draw, most jobs).
 5. **P5 Teacher view, pulse, quests** (game guide go-live list) and a class trial.
-6. **P6 More zones** (River Crossing, Paddock Builders, then the rest).
+6. **P6 More zones** (River Crossing, Whispering Woods, then the rest).
+7. **P7 Groups (later, James is keen once single player works well):** groups of 2 to 4 within the class only (teacher sets them, or tap a classmate and they tap Yes), a shared group job bar filled by everyone's own ladder answers, a private copy of a zone for the group, preset phrases only. RPG-JS has no group feature, so the server keeps the groups.
 
 Hosting: own Worker next to Class Live (`cloudflare/`), deployed by "Test and publish" once it goes live. Until then `mmo/` is outside the site build, typecheck and tests.
