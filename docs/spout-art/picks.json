@@ -1,13 +1,13 @@
 {
   "home-spout": 1,
-  "icon-startSize": 1,
-  "icon-speed": 1,
-  "icon-magnet": 1,
-  "icon-vortex": 1,
-  "icon-mega": 1,
+  "icon-startSize": 2,
+  "icon-speed": 2,
+  "icon-magnet": 2,
+  "icon-vortex": 2,
+  "icon-mega": 2,
   "icon-eventHorizon": 1,
-  "icon-denseCore": 1,
-  "icon-quantumHelpers": 1,
-  "icon-gravityWell": 1,
-  "icon-wormhole": 1
+  "icon-denseCore": 2,
+  "icon-quantumHelpers": 2,
+  "icon-gravityWell": 2,
+  "icon-wormhole": 2
 }
