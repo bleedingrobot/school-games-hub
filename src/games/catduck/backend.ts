@@ -4,15 +4,18 @@
  * runs the very same rules in this browser. Nothing that counts is decided here: the server makes and marks every question.
  */
 import type { Activity } from '../../../shared/catduck/config';
-import type { AnswerReply, LoadReply, Reply, VisitReply } from '../../../shared/catduck/server';
+import type { TableId } from '../../../shared/catduck/config';
+import type { AnswerReply, LevelReply, Levels, LoadReply, Reply, VisitReply } from '../../../shared/catduck/server';
 
-export type { AnswerReply, LoadReply, VisitReply };
+export type { AnswerReply, LevelReply, Levels, LoadReply, VisitReply };
 
 export interface CatDuckBackend {
   load(): Promise<LoadReply>;
   /** The open visit if it has questions left, else a new one. */
   start(): Promise<VisitReply>;
   answer(seed: string, slot: number, value: number, ms: number, activity: Activity): Promise<AnswerReply>;
+  /** A level cleared on a table: the levels as the server keeps them (refused: a CatDuckError with code 'limit' or 'level'). */
+  level(table: TableId, level: number, score: number): Promise<LevelReply>;
   /** Keeps the game's own save. Returns the new version; on a clash, the version now kept (try again with it). */
   save(version: number, stash: Record<string, unknown>): Promise<{ ok: boolean; version: number }>;
 }
@@ -39,6 +42,7 @@ export function fromServer(send: Send): CatDuckBackend {
     load: async () => (await ask({ type: 'load' })) as unknown as LoadReply,
     start: async () => (await ask({ type: 'start' })) as unknown as VisitReply,
     answer: async (seed, slot, value, ms, activity) => (await ask({ type: 'answer', seed, slot, value, ms, activity })) as unknown as AnswerReply,
+    level: async (table, level, score) => (await ask({ type: 'level', table, level, score })) as unknown as LevelReply,
     save: async (version, stash) => {
       const r = await send({ type: 'save', version, stash });
       if (r.status === 200) return { ok: true, version: Number(r.body.version) };
