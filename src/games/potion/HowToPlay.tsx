@@ -64,6 +64,7 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
       <section>
         <h2 className="ps-h2">Grow your shop</h2>
         <p>Spend coins on potion-makers. Each one makes coins by itself. Every one you own makes the next one {Math.round((COST_GROWTH - 1) * 100)}% dearer. Owning {MILESTONES.join(', ')} of one kind doubles what that kind makes each time.</p>
+        <p>Buy makers from the <b>shelf</b> along the bottom: tap a card to buy one. A gold 📜 or 💎 on a card buys its next Recipe or Crystal. <b>More</b> shows every maker, with ×10, Max and the quick brews.</p>
         <ol className="ps-howto__kinds">
           {MAKERS.map((m) => <li key={m.id}><b>{m.name}</b>: costs {coinWords(m.cost)} coins</li>)}
         </ol>
