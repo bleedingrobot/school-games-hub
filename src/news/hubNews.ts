@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'snowdrift-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🐧',
+    title: 'New game: Snowdrift Valley',
+    text: 'Waddle, slide and fish in a cozy Christmas penguin valley. Maths wins gift bonuses and Outfitter deals!',
+    game: 'snowdrift',
+  },
+  {
     id: 'cranky-new-game-2026-12-20',
     date: '2026-12-20',
     emoji: '🐔',

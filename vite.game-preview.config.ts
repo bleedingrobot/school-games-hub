@@ -33,6 +33,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   attic: { voice: true }, // the rooms (public/attic) and the voice clips
   catduck: { voice: true }, // the pinball table (public/catduck) and the voice clips
   cranky: { voice: true }, // the farmyard (public/cranky) and the voice clips
+  snowdrift: { voice: true }, // the valley (public/snowdrift) and the voice clips
   halfpipe: { voice: true }, // the skate park (public/halfpipe) and the voice clips
   quimble: { voice: true }, // the ballroom (public/quimble) and the voice clips
   whisker: { voice: true }, // the crate puzzle (public/whisker) and the voice clips

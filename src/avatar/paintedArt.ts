@@ -163,6 +163,8 @@ export const TROPHY_ART: Record<string, string> = {
   'catduck-trophy': 'catduck-trophy',
   // Cranky Coop (docs/cranky-trophies-art/config.json).
   'cranky-trophy': 'cranky-trophy',
+  // Snowdrift Valley (docs/snowdrift-trophies-art/config.json).
+  'snowdrift-trophy': 'snowdrift-trophy',
   // Skateboard Halfpipe (docs/halfpipe-trophies-art/config.json).
   'halfpipe-trophy': 'halfpipe-trophy',
   // Quimbleshaw (docs/quimble-trophies-art/config.json).
