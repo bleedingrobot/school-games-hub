@@ -113,6 +113,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('boat-total', 'Sail Week', 'boat', 'Paper Boat', 'easy', 'total', 5, 'Finish 5 voyages (any result)', 'voyage', 'voyages', '🏮'),
   k('salvage-daily', 'Dive Day', 'salvage', 'Deep Salvage', 'easy', 'days', 1, 'Finish 1 trip (any result)', 'trip', 'trips', '🤿'),
   k('salvage-total', 'Dive Week', 'salvage', 'Deep Salvage', 'easy', 'total', 5, 'Finish 5 trips (any result)', 'trip', 'trips', '🪙'),
+  k('merry-daily', 'Walkies Day', 'merry', 'Merry’s Big Escape', 'easy', 'days', 1, 'Finish 1 maths walk (any result)', 'walk', 'walks', '🐾'),
+  k('merry-total', 'Walkies Week', 'merry', 'Merry’s Big Escape', 'easy', 'total', 5, 'Finish 5 maths walks (any result)', 'walk', 'walks', '🦴'),
   k('hearthlight-daily', 'Cove Morning', 'hearthlight', 'Hearthlight', 'easy', 'days', 1, 'Light 1 lantern (8 maths moments)', 'lantern', 'lanterns', '🏮'),
   k('hearthlight-total', 'Lantern Week', 'hearthlight', 'Hearthlight', 'easy', 'total', 5, 'Light 5 lanterns (8 maths moments each)', 'lantern', 'lanterns', '🕯️'),
   k('reel-daily', 'Daily Catch', 'reel', 'Reel Bay', 'easy', 'days', 1, 'Finish 1 fishing trip', 'trip', 'trips', '🎣'),

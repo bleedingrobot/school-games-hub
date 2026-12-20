@@ -1011,6 +1011,28 @@
       "file": "quest-thrill-total"
     },
     {
+      "name": "quest-merry-daily",
+      "prompt": "A wide watercolour cartoon picture of a happy brown and white whippet dog trotting out of an open garden gate onto a sunny English-style village street, wagging its tail, a picket fence, flowers and a little lost-and-found board, gentle and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-merry-daily"
+    },
+    {
+      "name": "quest-merry-total",
+      "prompt": "A wide watercolour cartoon picture of a pack of four happy cartoon dogs of different breeds running together through a sunny park towards a seaside town with a red bus, a farm and a beach in the distance, golden stars sparkling around them, joyful and adventurous, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-merry-total"
+    },
+    {
       "name": "quest-hearthlight-daily",
       "prompt": "A wide cartoon picture of a cozy pixel-art seaside cove at sunrise, a small farmer hero in a straw hat carrying a glowing lantern past a little cottage, vegetable rows and a lighthouse on the cliff, warm golden light, calm and cheerful, no words.",
       "size": [
