@@ -1,0 +1,62 @@
+{
+ "_from": "docs/catduck-art/config.json. CatDuck Pinball's painted table (James 20 Dec 2026: the flat drawn table looked plain): the pond under the playfield and the cut-outs drawn on it; the iframe game loads them from public/catduck/art. One try each.",
+ "game": "catduck-table",
+ "filename_prefix": "catduck-table/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright storybook painting for a children's game, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters, people, hands",
+ "inbox": "~/dragon-art-inbox/catduck-table",
+ "picks": "docs/catduck-table-art/picks.json",
+ "art_dir": "public/catduck/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "pond",
+   "prompt": "Looking straight down into a clear shallow pond, tall portrait picture filling the frame, glowing teal and turquoise water getting deeper blue towards the middle, soft sunlight ripples and caustic light patterns on the sandy pond floor, smooth round pebbles and green reeds only along the far left and right edges, a few tiny floating petals, calm and empty in the middle, seen from directly above, no animals, no objects in the middle, no text.",
+   "size": [768, 1280],
+   "kind": "scene",
+   "folder": "table",
+   "file": "pond"
+  },
+  {
+   "name": "cat",
+   "prompt": "A single cute cartoon white kitten face with big friendly blue eyes, pink nose and grey-tipped ears, smiling, head only, facing the viewer, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [1024, 1024],
+   "kind": "cut",
+   "folder": "table",
+   "file": "cat",
+   "max": 256
+  },
+  {
+   "name": "duck",
+   "prompt": "A single cute shiny yellow rubber duck toy with an orange beak, seen from the side facing right, smiling, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [1024, 1024],
+   "kind": "cut",
+   "folder": "table",
+   "file": "duck",
+   "max": 256
+  },
+  {
+   "name": "lilypad",
+   "prompt": "A single round green lily pad seen from directly above with a small notch cut into one side, glossy leaf with soft veins, a pink water lily flower blooming in the middle, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [1024, 1024],
+   "kind": "cut",
+   "folder": "table",
+   "file": "lilypad",
+   "max": 192
+  },
+  {
+   "name": "fish",
+   "prompt": "A single cute cartoon orange goldfish seen from the side facing right, big round eye, flowing tail fin, centred on a plain pure white background, sticker style with a soft dark outline.",
+   "size": [1024, 1024],
+   "kind": "cut",
+   "folder": "table",
+   "file": "fish",
+   "max": 128
+  }
+ ]
+}
