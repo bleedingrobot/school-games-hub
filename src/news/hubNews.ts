@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-20',
     emoji: '🎩',
     title: 'New game: Quimbleshaw',
-    text: 'Stack a tower of hats and knock the bots\' hats off before the bell. Maths wins lucky starts and feathers!',
+    text: 'Stack the most hats before the bell. Maths wins lucky starts and feathers!',
     game: 'quimble',
   },
   {
