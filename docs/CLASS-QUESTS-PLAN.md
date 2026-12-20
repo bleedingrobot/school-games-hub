@@ -463,3 +463,11 @@ In the game's own migration, 20261220215254_fruit.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Fruit Slice Party | **Fruit Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `fruit_visits` closed with a finish time |
 | Fruit Slice Party | **Fruit Week** | total | Finish **5 maths sets** this week | same |
+## Doodle Drive (20 Dec 2026 NZ)
+
+In the game's own migration (`*_doodle.sql`, tested in supabase/tests/database/doodle.test.sql). A finish is a doodle reaching the flag, any time; the server counts at most one every 15 seconds.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Doodle Drive | **Doodle Day** | days | Reach the flag **3 times**, 5 of 7 days | `doodle_saves.finishes` going up (doodle_finish) |
+| Doodle Drive | **Doodle Week** | total | Reach the flag **10 times** this week | same |
