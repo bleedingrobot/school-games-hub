@@ -19,12 +19,11 @@ import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
-import { countRun, readRuns } from '../runsToday';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { HotAirError, type LoadReply, type HotAirBackend, type VisitReply } from './backend';
 import { Goals } from './Goals';
-import { GUIDE, GUIDE_DONE, OPENING, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine, runsDone, runsLeft } from './words';
+import { GUIDE, GUIDE_DONE, OPENING, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine } from './words';
 import './hotair.css';
 
 /** The painted home card behind "Opening Hot Air…" (docs/hotair-art/config.json), if it's painted yet. */
@@ -93,11 +92,6 @@ export function HotAirGame({ backend, trial = false }: { backend: HotAirBackend;
   const [guide, setGuide] = useState<number | null>(null);
   const [goals, setGoals] = useState(false);
   const [gameUp, setGameUp] = useState(false);
-  /** Today's allowance of flights (null: unlimited), how many are started, and whether they are used up (the game is shut). */
-  const [runs, setRuns] = useState<{ allowed: number | null; used: number }>({ allowed: null, used: 0 });
-  const [locked, setLocked] = useState(false);
-  const allowed = useRef<number | null>(null);
-  const today = useRef('');
   const [playing, setPlaying] = useState(false);
   const [earnKey, setEarnKey] = useState<number | null>(null);
   const marked = useRef(false);
@@ -124,11 +118,6 @@ export function HotAirGame({ backend, trial = false }: { backend: HotAirBackend;
       setAnswered(data.visit?.answered ?? 0);
       const text = typeof data.stash?.text === 'string' ? data.stash.text : null;
       writeGameKeys(window.localStorage, text);
-      allowed.current = typeof data.runs === 'number' ? data.runs : null;
-      today.current = data.today ?? '';
-      const used = allowed.current === null ? 0 : readRuns(window.localStorage, PREFIX, today.current);
-      setRuns({ allowed: allowed.current, used });
-      setLocked(allowed.current !== null && used >= allowed.current);
       lastSaved.current = readGameKeys(window.localStorage);
       setStatus({ kind: 'ready', data });
       if (!data.stash && data.tallies.visits === 0) setGuide(0);
@@ -263,18 +252,6 @@ export function HotAirGame({ backend, trial = false }: { backend: HotAirBackend;
 
   // ---------------------------------------------------------------- messages from the game
 
-  /** The game started a new run: count it against today's flights, or shut the game if they are used up. */
-  const onRun = useCallback(() => {
-    const cap = allowed.current;
-    if (cap === null) return;
-    if (readRuns(window.localStorage, PREFIX, today.current) >= cap) {
-      setLocked(true);
-      return;
-    }
-    setRuns({ allowed: cap, used: countRun(window.localStorage, PREFIX, today.current) });
-    saveSoon();
-  }, [saveSoon]);
-
   useEffect(() => {
     if (status.kind !== 'ready') return;
     const onMessage = (e: MessageEvent) => {
@@ -284,7 +261,6 @@ export function HotAirGame({ backend, trial = false }: { backend: HotAirBackend;
       if (m.type === 'ready') setGameUp(true);
       else if (m.type === 'dirty') saveSoon();
       else if (m.type === 'phase') setPlaying(m.playing === true);
-      else if (m.type === 'run') onRun();
       else if (m.type === 'home') window.location.hash = '#/';
       else if (m.type === 'goals') setGoals(true);
       else if (m.type === 'sound') setSoundOn(m.on === true);
@@ -295,7 +271,7 @@ export function HotAirGame({ backend, trial = false }: { backend: HotAirBackend;
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [status.kind, ask, post, saveSoon, setSoundOn, onRun]);
+  }, [status.kind, ask, post, saveSoon, setSoundOn]);
 
   // ---------------------------------------------------------------- the guide
 
@@ -325,15 +301,7 @@ export function HotAirGame({ backend, trial = false }: { backend: HotAirBackend;
 
   return (
     <div className="ha-window">
-      {ready && !locked && <iframe ref={frame} className="ha-frame" title="Hot Air" src={KICK_URL} allow="autoplay; fullscreen" />}
-      {ready && locked && runs.allowed !== null && (
-        <div className="ha-cover ha-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
-          <div className="ha-card" role="status">
-            <p>{runsDone(runs.allowed)}</p>
-            <a className="ha-hbtn ha-hbtn--main" href="#/"><span aria-hidden="true">⌂</span> Back to the hub</a>
-          </div>
-        </div>
-      )}
+      {ready && <iframe ref={frame} className="ha-frame" title="Hot Air" src={KICK_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="ha-cover ha-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="ha-card" role="status">
@@ -354,7 +322,6 @@ export function HotAirGame({ backend, trial = false }: { backend: HotAirBackend;
 
       {ready && gameUp && !playing && !asking && (
         <div className="ha-top">
-          {runs.allowed !== null && <span className="ha-visit">{runsLeft(runs.used, runs.allowed)}</span>}
           <span className="ha-visit" aria-label={visitLine(answered)}>
             {visitLine(answered)}
             <span className="ha-dots" aria-hidden="true">

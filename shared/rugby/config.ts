@@ -53,7 +53,3 @@ export const REWARD: Record<Activity, string> = {
   ball: 'New ball unlocked!',
   bonus: `+${GOAL_BONUS} bonus point!`,
 };
-
-/** Matches a pupil can start each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited today.
- *  The game counts them in its own save; the server sends the allowance. */
-export const MATCHES_A_DAY = 10;

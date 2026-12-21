@@ -41,5 +41,3 @@ Function `menagerie` (shared/menagerie/server.ts: load, start, answer, run). Tab
 | 1 | Game, server, migration, teacher parts, quests, trophy, voice, stand-in art (behind the code switch) | |
 | 2 | Switch on (code switch, registry), Pulse | |
 | 3 | Paint the home card, Menagerie Cup x3 and two quest pictures | |
-
-**Runs a day** (James, 21 Dec 2026): a pupil can start `RUNS_A_DAY` (10) runs each NZ day, so the game lasts weeks; the tower starts one run and Play again starts the next; MenagerieGame.tsx counts them in this browser's localStorage (`menagerie-day:<pupil id> {date, n, open}`), because the game has no stash on the server. The server's `load` sends `turns` (10, 20 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`. `menagerie` is in `UNLIMITED_GAMES`, `teacher_set_unlimited_today()` and `century_turns_games()` (migration `20261221…` from the shared Daily turns commit). When none are left the game shows "🌙 That's 10 runs today! Come back tomorrow" (MenagerieGame.tsx).

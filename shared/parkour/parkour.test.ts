@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/parkour/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from './config';
+import { VISIT_POINTS, VISIT_QUESTIONS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleParkour, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
@@ -23,7 +23,6 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
 
     const first = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
     expect([first.enabled, first.visit, first.version]).toEqual([true, null, 0]);
-    expect(first.newLevels).toBe(NEW_LEVELS_A_DAY);
 
     const visit = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(visit.questions).toHaveLength(VISIT_QUESTIONS);
@@ -72,10 +71,6 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
     expect(((await call({ type: 'load' })).body as unknown as LoadReply).stash).toEqual({ text: 'a' });
   }
   {
-    const twice = memoryServices({ settings: () => ({ enabled: true, double: true }) });
-    expect(((await handleParkour(twice, 'amy', { type: 'load' })).body as unknown as LoadReply).newLevels).toBe(2 * NEW_LEVELS_A_DAY);
-    const free = memoryServices({ settings: () => ({ enabled: true, unlimited: true }) });
-    expect(((await handleParkour(free, 'amy', { type: 'load' })).body as unknown as LoadReply).newLevels).toBeNull();
     const services = memoryServices({ settings: () => ({ enabled: false }) });
     expect((await handleParkour(services, 'amy', { type: 'load' })).body.enabled).toBe(false);
     expect((await handleParkour(services, 'amy', { type: 'start' })).status).toBe(403);

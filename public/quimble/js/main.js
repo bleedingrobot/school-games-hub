@@ -52,7 +52,7 @@ const calm = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 // ---------------------------------------------------------------- saved data
 
-const data = { rounds: 0, wins: 0, best: 0, day: 0, dayBest: 0, streak: 0, rank: 0, feathers: 0, outfit: "red", tried: {}, turns: { date: "", n: 0 } };
+const data = { rounds: 0, wins: 0, best: 0, day: 0, dayBest: 0, streak: 0, rank: 0, feathers: 0, outfit: "red", tried: {} };
 
 function readSave() {
   try {
@@ -64,8 +64,6 @@ function readSave() {
   data.rank = Math.min(RANKS.length - 1, Math.max(0, Math.floor(Number(data.rank)) || 0));
   data.feathers = Math.max(0, Math.floor(Number(data.feathers)) || 0);
   if (!data.tried || typeof data.tried !== "object") data.tried = {};
-  if (!data.turns || typeof data.turns.date !== "string") data.turns = { date: "", n: 0 };
-  data.turns.n = Math.max(0, Math.floor(Number(data.turns.n)) || 0);
   if (!OUTFITS.some((o) => o.id === data.outfit)) data.outfit = "red";
 }
 
@@ -78,12 +76,6 @@ function today() {
   const d = new Date();
   return Math.max(1, Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 86400000) + 1);
 }
-
-// Games Hub (James, 21 Dec 2026): rounds a pupil may start each NZ day. The school's server sends the allowance (20 on a
-// Double Turns Day, null on an Unlimited today day) and today's date. On its own there is no limit.
-const turnDate = () => (HUB.on && HUB.today) || new Date().toISOString().slice(0, 10);
-const roundsLeft = () =>
-  HUB.on && typeof HUB.turns === "number" ? Math.max(0, HUB.turns - (data.turns.date === turnDate() ? data.turns.n : 0)) : Infinity;
 
 function seedFor(day) {
   return ((Math.imul(day, 0x9e3779b1) ^ 0x51b1e) >>> 0) || 1;
@@ -359,12 +351,6 @@ function outfit() {
 
 function begin() {
   if (busy) return;
-  if (roundsLeft() <= 0) {
-    showMenu();
-    return;
-  }
-  data.turns = { date: turnDate(), n: (data.turns.date === turnDate() ? data.turns.n : 0) + 1 };
-  save();
   const o = outfit();
   setOutfit(o.coat, o.label);
   renderer = createRenderer($("arena"), { calm });
@@ -487,12 +473,7 @@ function showMenu() {
   $("rankLine").textContent = rankLine();
   $("daily").textContent = "Ballroom #" + day + ". The same hats fall in the same places all day.";
   $("best").textContent = data.rounds > 0 ? "Best: " + data.best + " hats. Wins: " + data.wins + "." : "";
-  const left = roundsLeft();
-  $("roundsLeft").hidden = left === Infinity;
-  $("roundsLeft").textContent =
-    left <= 0 ? "🌙 That's " + HUB.turns + " rounds today! Come back tomorrow for more." : "Rounds today: " + left + " of " + HUB.turns + " left";
-  $("play").disabled = left <= 0;
-  $("lucky").hidden = !HUB.on || lucky || left <= 0;
+  $("lucky").hidden = !HUB.on || lucky;
   $("luckyOn").hidden = !lucky;
   $("luckyOn").textContent = "🍀 Lucky start ready: " + LUCKY_HATS() + " hats on your head!";
   renderOutfits();

@@ -2,7 +2,7 @@
  * Hearthlight solo's own words (docs/HEARTHLIGHT-PLAN.md): How to play, the pop-up titles at each maths moment and the
  * lantern lines. The fixed lines are read aloud by Bella (public/voice/hearthlight, voiceLines.ts).
  */
-import { NEW_DAYS_A_DAY, LANTERN_POINTS, LANTERN_QUESTIONS, type Activity } from '../../../shared/hearthlight/config';
+import { LANTERN_POINTS, LANTERN_QUESTIONS, type Activity } from '../../../shared/hearthlight/config';
 
 export const VOICE_FOLDER = 'hearthlight';
 
@@ -14,7 +14,6 @@ export const HOW_TO_PLAY: readonly string[] = [
   'You have moved into a little cottage in Marigold Cove. Farm, fish, forage, make friends and help the town grow.',
   'On a laptop, walk with the arrow keys or W A S D. Press E to talk, open and use things. Press Escape for the menu.',
   'On an iPad, drag on the left side to walk, and tap the buttons on the right.',
-  `You can start ${NEW_DAYS_A_DAY} new days a day. When they are used up, come back tomorrow for the next one.`,
   'Pay with maths! When you buy something at a shop, answer a question to pay for it.',
   'Open a chest with maths. A right answer finds half as much treasure again.',
   'Fund a town project by counting out the coins with a maths question.',

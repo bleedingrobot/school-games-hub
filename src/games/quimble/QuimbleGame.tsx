@@ -202,8 +202,7 @@ export function QuimbleGame({ backend, trial = false }: { backend: QuimbleBacken
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.qs !== 'string') return;
       if (d.qs === 'hello') {
-        const l = status.kind === 'ready' ? status.data : null;
-        post({ qs: 'init', data: save.current, mute: !soundOn, config: { luckyHats: LUCKY_HATS }, turns: l ? l.turns ?? null : null, today: l?.today ?? null });
+        post({ qs: 'init', data: save.current, mute: !soundOn, config: { luckyHats: LUCKY_HATS } });
       } else if (d.qs === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.qs === 'ask' && typeof d.id === 'number') {
@@ -214,7 +213,7 @@ export function QuimbleGame({ backend, trial = false }: { backend: QuimbleBacken
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn, status]);
+  }, [ask, keep, post, soundOn]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);

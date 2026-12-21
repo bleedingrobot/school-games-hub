@@ -12,12 +12,12 @@ e634e8a1661d8f18 src/fx/beam.ts
 cc9c067a5e8ab2a8 src/fx/particles.ts
 3eb68288283a83ec src/fx/sfxText.ts
 6b1d88b02eb01f1a src/game/cameraRig.ts
-918cfd30f7ca8f08 src/game/game.ts
+aeb5632a6367d487 src/game/game.ts
 bb92c8028665cfe9 src/game/scoring.ts
 b9821b7195f5e70f src/game/session.ts
 29e7cc938594fe09 src/game/settings.ts
 b885729b1d758846 src/game/world.ts
-85453134658e17c8 src/hub.ts
+d5930f6bc4ffd8d7 src/hub.ts
 32483ad16798868a src/kaijuColours.ts
 a1ee536a62a283c4 src/main.ts
 4a75a27eb6455733 src/stages/stages.ts

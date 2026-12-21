@@ -86,9 +86,6 @@ export function ready(start) {
       HUB.data = d.data && typeof d.data === 'object' ? Object.assign({}, d.data) : {};
       HUB.muted = !!d.mute;
       HUB.config = d.config && typeof d.config === 'object' ? d.config : {};
-      // Games Hub: new rooms allowed today (null = no limit) and today's NZ date, from the school's server.
-      HUB.newRooms = typeof d.newRooms === 'number' ? d.newRooms : null;
-      HUB.today = typeof d.today === 'string' ? d.today : null;
       start();
     } else if (d.ma === 'answer') {
       const r = HUB.asks.get(d.id);

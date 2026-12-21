@@ -4,7 +4,7 @@
  * voiceLines.ts builds the clip list from them, so text and clips can't drift. Maths questions are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { BONUS_PERCENT, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/cranky/config';
+import { BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/cranky/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/cranky/';
@@ -28,7 +28,6 @@ export const visitLine = (answered: number) => `Maths: ${answered} of ${VISIT_QU
 export const visitDone = (points: number) => `Maths set done! +${points} points`;
 
 export const HOW_TO_PLAY: readonly string[] = [
-  `You can clear ${NEW_LEVELS_A_DAY} new levels a day. Replay the levels you have already cleared as often as you like.`,
   'Drag the hen back from the slingshot, aim, and let go. The dotted line shows where she will fly.',
   'Knock down the wood, glass and stone forts. Every raccoon must run away to clear the level.',
   'Tap while a hen is flying to use her power. Zippy dashes, Big Bertha goes boom, and the Triplets split into three.',

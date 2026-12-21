@@ -677,7 +677,7 @@ function updateStartLabel() {
     label.textContent = 'TABLE LOCKED';
     s.textContent = tableLockReason(G.themeId).toUpperCase();
     if (start) start.disabled = true;
-    if (typeof HubGlue !== 'undefined' && HubGlue.canAsk(G.themeId)) { // Games Hub: or open it with a maths answer
+    if (typeof HubGlue !== 'undefined' && HubGlue.canAsk()) { // Games Hub: or open it with a maths answer
       label.textContent = 'OPEN THIS TABLE';
       s.textContent = 'ANSWER A MATHS QUESTION · OR ' + tableLockReason(G.themeId).toUpperCase();
       if (start) start.disabled = false;

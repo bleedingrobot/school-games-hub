@@ -4,7 +4,7 @@
  * voiceLines.ts builds the clip list from them, so text and clips can't drift. Maths questions are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { BONUS_PERCENT, EXTRA_SECONDS, LUCKY_SECONDS, VISIT_POINTS, VISIT_QUESTIONS, SESSIONS_A_DAY } from '../../../shared/halfpipe/config';
+import { BONUS_PERCENT, EXTRA_SECONDS, LUCKY_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/halfpipe/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/halfpipe/';
@@ -39,6 +39,5 @@ export const HOW_TO_PLAY: readonly string[] = [
   `Before a session, try a lucky start: a right answer doubles your points for the first ${LUCKY_SECONDS} seconds.`,
   `After a session, try the session bonus: a right answer adds ${BONUS_PERCENT} percent to your score.`,
   'Free ride has no clock. Its points don\'t count for your best score.',
-  `You can skate ${SESSIONS_A_DAY} sessions a day. Come back tomorrow for more.`,
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
 ];

@@ -258,10 +258,7 @@ export function TanksGame({ backend, trial = false }: { backend: TanksBackend; t
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
       const m = e.data as { tanks?: number; type?: string; id?: number; kind?: string; playing?: boolean; on?: boolean } | null;
       if (!m || m.tanks !== 1) return;
-      if (m.type === 'ready') {
-        setGameUp(true);
-        post({ type: 'init', newStages: status.data.newStages ?? null, today: status.data.today ?? null });
-      }
+      if (m.type === 'ready') setGameUp(true);
       else if (m.type === 'dirty') saveSoon();
       else if (m.type === 'phase') setPlaying(m.playing === true);
       else if (m.type === 'home') window.location.hash = '#/';
@@ -274,7 +271,7 @@ export function TanksGame({ backend, trial = false }: { backend: TanksBackend; t
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [status, ask, post, saveSoon, setSoundOn]);
+  }, [status.kind, ask, post, saveSoon, setSoundOn]);
 
   // ---------------------------------------------------------------- the guide
 

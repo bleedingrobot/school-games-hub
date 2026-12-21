@@ -7,10 +7,6 @@
  * pupil's own maths focus (the ladder), made and marked by the server (way A). When the last one is answered the visit
  * is finished: points, quests and achievements count it, and the next maths moment starts a new visit.
  */
-/** New levels a pupil can clear each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited today.
- *  Replays of levels already cleared are free. The game counts them in its own save; the server sends the allowance. */
-export const NEW_LEVELS_A_DAY = 2;
-
 /** Maths moments in one visit. */
 export const VISIT_QUESTIONS = 5;
 

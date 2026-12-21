@@ -22,10 +22,6 @@ export const MAX_STASH_BYTES = 20_000;
 /** Seconds of speed bones a point bonus gives every dog at the next kickoff (public/discdogs/game.js BONUS_BONE_TIME). */
 export const BONUS_BONE_SECONDS = 6;
 
-/** Matches a pupil can start each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited today. The
- *  game counts them in its own save (zoomies-day); the server sends the allowance. */
-export const MATCHES_A_DAY = 10;
-
 /** The four maths moments, as the game names them. */
 export const ACTIVITIES = ['bonus', 'treat', 'rematch', 'disc'] as const;
 export type Activity = (typeof ACTIVITIES)[number];

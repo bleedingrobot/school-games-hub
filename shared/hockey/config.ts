@@ -14,11 +14,6 @@ export const VISIT_QUESTIONS = 5;
 /** Points for finishing a visit, plus one for each right answer in it (the hub's 40-a-day cap still applies). */
 export const VISIT_POINTS = 2;
 
-/** New tables (of the 6 that start locked) a pupil can open each NZ day (James, 21 Dec 2026): max(1, ceil(10 / 15)). Twice on a Double
- *  Turns Day, no limit on Unlimited today. A table counts when a match is first started on it (or opened with a right answer); the four
- *  first tables, and tables already opened, are free. The game counts them in its own save; the server sends the allowance. */
-export const NEW_TABLES_A_DAY = 1;
-
 /** The longest answer time kept (ms): a pupil who wandered off isn't recorded as slow for an hour. */
 export const MAX_ANSWER_MS = 120_000;
 

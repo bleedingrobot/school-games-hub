@@ -38,7 +38,7 @@ import { chimneySmoke } from '../models/buildings.js';
 import { windFor } from '../render/wind.js';
 import { PerchBirds } from '../systems/perches.js';
 import { WeatherDecor } from '../systems/weather.js';
-import { hubMorning, newDaysLeft, countNewDay, HUB_NEW_DAYS } from '../hub/hub.js';
+import { hubMorning } from '../hub/hub.js';
 
 const MINUTES_PER_SEC = 1.6; // game minutes per real second (≈12.5 real minutes per day)
 
@@ -490,23 +490,12 @@ export class World {
     // (no night falls on you in a dungeon: its clock waits at the edge of the night)
     const W = this.wild, deep = W && W.dungeons && W.dungeons.heroIn(W.me);
     if (deep && s.hour >= DAY_END - 0.05) { s.hour = DAY_END - 0.05; return; }
-    // (Games Hub: with today's new days used up the night waits at its edge; the next day comes tomorrow)
-    if (HUB_NEW_DAYS !== null && newDaysLeft(s) <= 0 && s.hour >= DAY_END - 0.05) {
-      s.hour = DAY_END - 0.05;
-      if (!this.lateTold) { this.lateTold = true; this.hud.toast(t('🌙 That’s all the new days for today! Come back tomorrow.'), null, '#c8454f'); }
-      return;
-    }
     if (before < 24 && s.hour >= 24) this.hud.toast(t('It’s getting very late…'), null, '#c8454f');
     if (s.hour >= DAY_END) this.run(() => this.passOut());
   }
 
   async sleep(passedOut = false, wakeAt = 'home') {
     const s = this.state;
-    if (!passedOut && newDaysLeft(s) <= 0) {
-      await this.say(null, `🌙 That’s ${HUB_NEW_DAYS} new days today! The next day comes tomorrow. You can still look around until then.`);
-      return;
-    }
-    countNewDay(s);
     this.busy++;
     audio.jingle('sleep');
     await this.fade(1, 0.8);
@@ -544,7 +533,6 @@ export class World {
     await this.fade(0, 0.8);
     this.hud.showBanner(dayLabel(s.day), t(s.weather === 'rain' ? 'A rainy day' : s.weather === 'cloudy' ? 'A cloudy day' : 'A sunny day'));
     audio.jingle('newDay');
-    if (HUB_NEW_DAYS !== null) this.hud.toast(newDaysLeft(s) > 0 ? t(`New days today: ${newDaysLeft(s)} of ${HUB_NEW_DAYS} left`) : t('🌙 That was the last new day for today. Come back tomorrow!'), null, '#8a5234');
     this.updateMusic(true);
     this.busy--;
     await this.story.onWake();

@@ -19,12 +19,11 @@ import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
-import { countRun, readRuns } from '../runsToday';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { KaijuError, type LoadReply, type KaijuBackend, type VisitReply } from './backend';
 import { Goals } from './Goals';
-import { GUIDE, GUIDE_DONE, OPENING, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine, runsDone, runsLeft } from './words';
+import { GUIDE, GUIDE_DONE, OPENING, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine } from './words';
 import './kaiju.css';
 
 /** The painted home card behind "Opening Kaiju Dokan…" (docs/kaiju-art/config.json), if it's painted yet. */
@@ -93,11 +92,6 @@ export function KaijuGame({ backend, trial = false }: { backend: KaijuBackend; t
   const [guide, setGuide] = useState<number | null>(null);
   const [goals, setGoals] = useState(false);
   const [gameUp, setGameUp] = useState(false);
-  /** Today's allowance of rampages (null: unlimited), how many are started, and whether they are used up (the game is shut). */
-  const [runs, setRuns] = useState<{ allowed: number | null; used: number }>({ allowed: null, used: 0 });
-  const [locked, setLocked] = useState(false);
-  const allowed = useRef<number | null>(null);
-  const today = useRef('');
   const [playing, setPlaying] = useState(false);
   const [earnKey, setEarnKey] = useState<number | null>(null);
   const marked = useRef(false);
@@ -124,11 +118,6 @@ export function KaijuGame({ backend, trial = false }: { backend: KaijuBackend; t
       setAnswered(data.visit?.answered ?? 0);
       const text = typeof data.stash?.text === 'string' ? data.stash.text : null;
       writeGameKeys(window.localStorage, text);
-      allowed.current = typeof data.runs === 'number' ? data.runs : null;
-      today.current = data.today ?? '';
-      const used = allowed.current === null ? 0 : readRuns(window.localStorage, PREFIX, today.current);
-      setRuns({ allowed: allowed.current, used });
-      setLocked(allowed.current !== null && used >= allowed.current);
       lastSaved.current = readGameKeys(window.localStorage);
       setStatus({ kind: 'ready', data });
       if (!data.stash && data.tallies.visits === 0) setGuide(0);
@@ -263,18 +252,6 @@ export function KaijuGame({ backend, trial = false }: { backend: KaijuBackend; t
 
   // ---------------------------------------------------------------- messages from the game
 
-  /** The game started a new run: count it against today's rampages, or shut the game if they are used up. */
-  const onRun = useCallback(() => {
-    const cap = allowed.current;
-    if (cap === null) return;
-    if (readRuns(window.localStorage, PREFIX, today.current) >= cap) {
-      setLocked(true);
-      return;
-    }
-    setRuns({ allowed: cap, used: countRun(window.localStorage, PREFIX, today.current) });
-    saveSoon();
-  }, [saveSoon]);
-
   useEffect(() => {
     if (status.kind !== 'ready') return;
     const onMessage = (e: MessageEvent) => {
@@ -284,7 +261,6 @@ export function KaijuGame({ backend, trial = false }: { backend: KaijuBackend; t
       if (m.type === 'ready') setGameUp(true);
       else if (m.type === 'dirty') saveSoon();
       else if (m.type === 'phase') setPlaying(m.playing === true);
-      else if (m.type === 'run') onRun();
       else if (m.type === 'home') window.location.hash = '#/';
       else if (m.type === 'goals') setGoals(true);
       else if (m.type === 'sound') setSoundOn(m.on === true);
@@ -295,7 +271,7 @@ export function KaijuGame({ backend, trial = false }: { backend: KaijuBackend; t
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [status.kind, ask, post, saveSoon, setSoundOn, onRun]);
+  }, [status.kind, ask, post, saveSoon, setSoundOn]);
 
   // ---------------------------------------------------------------- the guide
 
@@ -325,15 +301,7 @@ export function KaijuGame({ backend, trial = false }: { backend: KaijuBackend; t
 
   return (
     <div className="kd-window">
-      {ready && !locked && <iframe ref={frame} className="kd-frame" title="Kaiju Dokan" src={KICK_URL} allow="autoplay; fullscreen" />}
-      {ready && locked && runs.allowed !== null && (
-        <div className="kd-cover kd-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
-          <div className="kd-card" role="status">
-            <p>{runsDone(runs.allowed)}</p>
-            <a className="kd-hbtn kd-hbtn--main" href="#/"><span aria-hidden="true">⌂</span> Back to the hub</a>
-          </div>
-        </div>
-      )}
+      {ready && <iframe ref={frame} className="kd-frame" title="Kaiju Dokan" src={KICK_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="kd-cover kd-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="kd-card" role="status">
@@ -354,7 +322,6 @@ export function KaijuGame({ backend, trial = false }: { backend: KaijuBackend; t
 
       {ready && gameUp && !playing && !asking && (
         <div className="kd-top">
-          {runs.allowed !== null && <span className="kd-visit">{runsLeft(runs.used, runs.allowed)}</span>}
           <span className="kd-visit" aria-label={visitLine(answered)}>
             {visitLine(answered)}
             <span className="kd-dots" aria-hidden="true">

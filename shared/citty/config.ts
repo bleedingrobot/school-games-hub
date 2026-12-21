@@ -19,10 +19,6 @@ export const MAX_ANSWER_MS = 120_000;
 /** The story save (chapter, monsters beaten, shards, locks, sparks, looks): a plain object no bigger than this (bytes of JSON). */
 export const MAX_STORY_BYTES = 30_000;
 
-/** Adventures (maths sets of spell casts) a pupil can start each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no
- *  limit on Unlimited today. The game counts them in its story save (day); the server sends the allowance. */
-export const ADVENTURES_A_DAY = 10;
-
 /** The kinds of maths moment, as the server tallies them. */
 export const ACTIVITIES = ['dummy', 'monster', 'boss', 'lock', 'lumia'] as const;
 export type Activity = (typeof ACTIVITIES)[number];

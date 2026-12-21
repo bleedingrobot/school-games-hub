@@ -202,8 +202,7 @@ export function CrankyGame({ backend, trial = false }: { backend: CrankyBackend;
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.ck !== 'string') return;
       if (d.ck === 'hello') {
-        const loaded = status.kind === 'ready' ? status.data : null;
-        post({ ck: 'init', data: save.current, mute: !soundOn, newLevels: loaded?.newLevels ?? null, today: loaded?.today ?? null, config: { bonusPercent: BONUS_PERCENT } });
+        post({ ck: 'init', data: save.current, mute: !soundOn, config: { bonusPercent: BONUS_PERCENT } });
       } else if (d.ck === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.ck === 'ask' && typeof d.id === 'number') {
@@ -214,7 +213,7 @@ export function CrankyGame({ backend, trial = false }: { backend: CrankyBackend;
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn, status]);
+  }, [ask, keep, post, soundOn]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);

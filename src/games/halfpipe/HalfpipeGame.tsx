@@ -202,9 +202,7 @@ export function HalfpipeGame({ backend, trial = false }: { backend: HalfpipeBack
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.hp !== 'string') return;
       if (d.hp === 'hello') {
-        // Sessions allowed today (null = no limit) and today's NZ date: the park counts its own starts against them.
-        const loaded = status.kind === 'ready' ? status.data : null;
-        post({ hp: 'init', data: save.current, mute: !soundOn, turns: loaded?.turns ?? null, today: loaded?.today ?? null, config: { luckySeconds: LUCKY_SECONDS, bonusPercent: BONUS_PERCENT, extraSeconds: EXTRA_SECONDS } });
+        post({ hp: 'init', data: save.current, mute: !soundOn, config: { luckySeconds: LUCKY_SECONDS, bonusPercent: BONUS_PERCENT, extraSeconds: EXTRA_SECONDS } });
       } else if (d.hp === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.hp === 'ask' && typeof d.id === 'number') {
@@ -215,7 +213,7 @@ export function HalfpipeGame({ backend, trial = false }: { backend: HalfpipeBack
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn, status]);
+  }, [ask, keep, post, soundOn]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);

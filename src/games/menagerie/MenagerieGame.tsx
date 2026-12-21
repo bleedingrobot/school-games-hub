@@ -5,11 +5,10 @@
  * question pop-up; the server made it from the pupil's own focus and marks it (way A). A right answer lets the stack do
  * the thing; a wrong one shows the right answer.
  */
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { GLUE_EVERY, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, type Activity } from '../../../shared/menagerie/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
-import { AuthContext } from '../../auth/AuthContext';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
@@ -37,32 +36,6 @@ function factText(parts: readonly string[], answer: number): string {
 
 const REWARD: Record<Activity, string> = { rescue: 'Rescued! The tower is back.', glue: 'Glued! That part can’t fall now.', swap: 'Swapped!' };
 
-/** Runs started today by one pupil on this device (James, 21 Dec 2026): `open` is a run that began and hasn't ended yet, so
- *  leaving and coming back to it isn't counted twice. Kept in this browser, per pupil and NZ date. */
-interface DayCount {
-  date: string;
-  n: number;
-  open: boolean;
-}
-
-export function readDay(storage: Storage, key: string, today: string): DayCount {
-  try {
-    const d = JSON.parse(storage.getItem(key) ?? 'null') as Partial<DayCount> | null;
-    if (d && d.date === today && typeof d.n === 'number') return { date: today, n: d.n, open: d.open === true };
-  } catch {
-    // Nothing kept, or unreadable: a fresh day.
-  }
-  return { date: today, n: 0, open: false };
-}
-
-function writeDay(storage: Storage, key: string, d: DayCount): void {
-  try {
-    storage.setItem(key, JSON.stringify(d));
-  } catch {
-    // Private window: the count lives for this visit only.
-  }
-}
-
 interface Asking {
   activity: Activity;
   seed: string;
@@ -89,17 +62,6 @@ export function MenagerieGame({ backend, trial = false }: { backend: MenagerieBa
   const marked = useRef(false);
   const best = useRef(0);
   const { soundOn } = useSound();
-  // Runs a day: the server says how many (null = no limit) and today's NZ date; this page counts the starts.
-  const me = useContext(AuthContext)?.profile?.id ?? 'pupil';
-  const allowance = status.kind === 'ready' ? status.data.turns ?? null : null;
-  const today = status.kind === 'ready' && status.data.today ? status.data.today : new Date().toISOString().slice(0, 10);
-  const dayKey = `menagerie-day:${me}`;
-  const day = useRef({ key: dayKey, today });
-  day.current = { key: dayKey, today };
-  const [used, setUsed] = useState(0);
-  const [noRuns, setNoRuns] = useState(false);
-  const left = allowance === null ? Infinity : Math.max(0, allowance - used);
-  const dayLine = allowance === null ? null : left === 0 ? `🌙 That’s ${allowance} runs today! Come back tomorrow for more.` : `Runs today: ${left} of ${allowance} left`;
 
   const stage = useRef<HTMLDivElement>(null);
   const stack = useRef<MenagerieHandle | null>(null);
@@ -158,7 +120,6 @@ export function MenagerieGame({ backend, trial = false }: { backend: MenagerieBa
       const before = best.current;
       best.current = Math.max(before, height);
       setEnded({ height, best: best.current });
-      writeDay(window.localStorage, day.current.key, { ...readDay(window.localStorage, day.current.key, day.current.today), open: false });
       void backend.run(height).then((r) => { best.current = Math.max(best.current, r.best); }).catch(() => {});
     },
     [backend],
@@ -195,32 +156,10 @@ export function MenagerieGame({ backend, trial = false }: { backend: MenagerieBa
     };
   }, [ready, ask, runEnded, engineKey]);
 
-  /** Uses one of today's runs; false (and nothing used) when none are left. */
-  function startRun(): boolean {
-    if (allowance === null) return true;
-    const d = readDay(window.localStorage, dayKey, today);
-    if (d.n >= allowance) {
-      setUsed(d.n);
-      return false;
-    }
-    writeDay(window.localStorage, dayKey, { date: today, n: d.n + 1, open: true });
-    setUsed(d.n + 1);
-    return true;
-  }
-
-  // The first run starts when the tower is up (a run left open by leaving the page carries on, and isn't counted again).
-  useEffect(() => {
-    if (!ready || starting || allowance === null) return;
-    const d = readDay(window.localStorage, dayKey, today);
-    if (d.open) setUsed(d.n);
-    else if (!startRun()) setNoRuns(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, starting, allowance, dayKey, today]);
-
   const soundOnRef = useRef(soundOn);
   soundOnRef.current = soundOn;
   useEffect(() => stack.current?.setSound(soundOn), [soundOn, starting]);
-  useEffect(() => stack.current?.setPaused(asking !== null || guide !== null || help || goals || noRuns), [asking, guide, help, goals, noRuns, starting]);
+  useEffect(() => stack.current?.setPaused(asking !== null || guide !== null || help || goals), [asking, guide, help, goals, starting]);
   useEffect(() => () => stopSpeaking(), []);
 
   function finishAsk(right: boolean) {
@@ -270,7 +209,6 @@ export function MenagerieGame({ backend, trial = false }: { backend: MenagerieBa
   }
 
   function playAgain() {
-    if (!startRun()) return; // today's runs are used up
     setEnded(null);
     stack.current?.restart();
   }
@@ -313,7 +251,6 @@ export function MenagerieGame({ backend, trial = false }: { backend: MenagerieBa
         <>
           <div className="mng-top">
             <HubButtons onHelp={() => setHelp(true)} onGoals={() => setGoals(true)} />
-            {allowance !== null && <span className="mng-turns">Runs today: {left} of {allowance} left</span>}
             <span className="mng-visit" aria-label={visitLine(answered)}>
               {Array.from({ length: VISIT_QUESTIONS }, (_, i) => (
                 <span key={i} className={`mng-dot ${i < answered ? 'mng-dot--done' : ''}`} aria-hidden="true" />
@@ -339,14 +276,7 @@ export function MenagerieGame({ backend, trial = false }: { backend: MenagerieBa
             <div className="mng-end">
               <div className="mng-card">
                 <h2>{runOver(ended.height, ended.best)}</h2>
-                {dayLine && left === 0 ? (
-                  <>
-                    <p className="mng-turns mng-turns--done">{dayLine}</p>
-                    <a className="mng-hbtn mng-hbtn--main" href="#/">Back to the hub</a>
-                  </>
-                ) : (
-                  <button type="button" className="mng-hbtn mng-hbtn--main" onClick={playAgain} autoFocus>Play again</button>
-                )}
+                <button type="button" className="mng-hbtn mng-hbtn--main" onClick={playAgain} autoFocus>Play again</button>
               </div>
             </div>
           )}
@@ -378,14 +308,6 @@ export function MenagerieGame({ backend, trial = false }: { backend: MenagerieBa
                 {guide >= GUIDE.length - 1 ? 'Let’s go!' : 'Next'}
               </button>
             </div>
-          </div>
-        </div>
-      )}
-      {noRuns && dayLine && (
-        <div className="mng-cover mng-cover--soft">
-          <div className="mng-card" role="status">
-            <p className="mng-turns mng-turns--done">{dayLine}</p>
-            <a className="mng-hbtn mng-hbtn--main" href="#/">Back to the hub</a>
           </div>
         </div>
       )}

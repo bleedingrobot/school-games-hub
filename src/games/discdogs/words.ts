@@ -4,7 +4,7 @@
  * clip list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { BONUS_BONE_SECONDS, MATCHES_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/discdogs/config';
+import { BONUS_BONE_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/discdogs/config';
 import { DISCS_TO_UNLOCK } from './discs';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
@@ -48,7 +48,6 @@ export const HOW_TO_PLAY: readonly string[] = [
   'The wind box in the bottom corner shows the wind. The aim line bends to show where the disc will land.',
   'Good plays fill your meter. Tap it when it is full for zoomies: fast dogs and rocket throws. Run over a bone, a star or a squeaky duck to grab it.',
   'Win the Park Cup against five cat teams to open the City Cup at night. Win a match for a bronze paw, by 2 for silver, 3 to 0 for gold.',
-  `You can play ${MATCHES_A_DAY} matches a day. Come back tomorrow for more.`,
   `Score a point and a bonus question pops up. A right answer gives every dog speed bones for ${BONUS_BONE_SECONDS} seconds at the next kickoff.`,
   'Before each cup match, a pre-match treat can start the match with Zoomies ready. A right answer turns it on.',
   'Lost a cup match? A rematch comes up once a round. A right answer lets you play that match again.',

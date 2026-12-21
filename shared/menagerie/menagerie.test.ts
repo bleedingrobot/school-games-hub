@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/menagerie/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { RUNS_A_DAY, MAX_TOWER, VISIT_POINTS, VISIT_QUESTIONS } from './config';
+import { MAX_TOWER, VISIT_POINTS, VISIT_QUESTIONS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleMenagerie, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
@@ -20,7 +20,6 @@ it('makes markable crates for every ladder skill, marks in order and once, keeps
     const call = (player: string, body: Record<string, unknown>) => handleMenagerie(services, player, body);
 
     const first = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
-    expect(first.turns).toBe(RUNS_A_DAY);
     expect([first.enabled, first.visit, first.tallies.visits]).toEqual([true, null, 0]);
 
     const visit = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
@@ -63,10 +62,6 @@ it('makes markable crates for every ladder skill, marks in order and once, keeps
     expect(((await call('amy', { type: 'start' })).body as unknown as VisitReply).seed).not.toBe(visit.seed);
   }
   {
-    const twice = memoryServices({ settings: () => ({ enabled: true, double: true }) });
-    expect((((await handleMenagerie(twice, 'amy', { type: 'load' })).body as unknown) as LoadReply).turns).toBe(2 * RUNS_A_DAY);
-    const free = memoryServices({ settings: () => ({ enabled: true, unlimited: true }) });
-    expect((((await handleMenagerie(free, 'amy', { type: 'load' })).body as unknown) as LoadReply).turns).toBeNull();
     const services = memoryServices({ settings: () => ({ enabled: false }) });
     expect((await handleMenagerie(services, 'amy', { type: 'load' })).body.enabled).toBe(false);
     expect((await handleMenagerie(services, 'amy', { type: 'start' })).status).toBe(403);

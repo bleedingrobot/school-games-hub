@@ -149,7 +149,6 @@
   .lbtn { background:#16204a; color:#fff; border:2px solid #4a63a8; border-radius:10px; min-height:54px; padding:6px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .lbtn span { font-weight:700; font-size:16px; } .lbtn small { font-size:10px; opacity:.7; }
   .lbtn:hover { background:#25357a; } .lbtn.done { background:#154a2a; }
-  .lbtn.rest { opacity:.55; }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0; }
   input[type=text] { background:#0a0e20; color:#fff; border:1px solid #4a63a8; border-radius:10px; padding:10px 12px; font-size:18px; width:min(360px,100%); letter-spacing:2px; min-height:48px; -webkit-user-select:text; user-select:text; }
   .preview { margin:8px 0 14px; padding:10px 12px; background:#0a0e20; border-radius:10px; border:1px solid #2d3f78; min-height:44px; font-size:14px; }
@@ -943,20 +942,6 @@ const DB = (() => {
 })();
 
 const save = { v: 1, completed: {}, bestTime: {}, recent: [], lastWorld: null, settings: null, touchHelp: false, skins: [0], skin: 0, worlds: ["earth"] };
-// School Games Hub (James, 21 Dec 2026): a few NEW levels a NZ day (campaign levels and codes not cleared before; the school's server
-// sends the allowance: 7, 14 on a Double Turns Day, null on Unlimited today) so the 100 levels last weeks. Replays, worlds, Turbo
-// and the Moon are free. save.day counts today's first clears.
-function dayWon() {
-  const today = PKHub.inHub && PKHub.today ? PKHub.today : new Date().toISOString().slice(0, 10);
-  if (!save.day || save.day.date !== today || !Array.isArray(save.day.won)) save.day = { date: today, won: [] };
-  return save.day.won;
-}
-const newAllowed = () => PKHub.inHub && typeof PKHub.newLevels === "number" ? PKHub.newLevels : null;
-const newLeft = () => newAllowed() === null ? Infinity : Math.max(0, newAllowed() - dayWon().length);
-const countsNew = key => /^[ck]:/.test(key);
-const canStart = key => !countsNew(key) || !!save.completed[key] || newLeft() > 0;
-const restNote = () => "\uD83C\uDF19 That's " + newAllowed() + " new levels today! Replay a level you've cleared, or come back tomorrow for more.";
-const leftLine = () => newAllowed() === null ? "" : newLeft() === 0 ? restNote() : "New levels today: " + newLeft() + " of " + newAllowed() + " left";
 let saveTimer = null;
 function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { DB.set("kv", "save", save); }, 400); }
 let toastTimer = null;
@@ -1392,7 +1377,6 @@ function loadCampaign(i) {
 function loadCode(raw) {
   const def = buildLevel(raw);
   if (!def) { toast("Enter some digits first"); return false; }
-  if (!canStart(def.key)) { toast(restNote()); return false; }
   loadDef(def);
   save.recent = [{ code: def.code, t: Date.now() }].concat(save.recent.filter(r => r.code !== def.code)).slice(0, 12);
   saveSoon();
@@ -1430,14 +1414,12 @@ async function completeLevel() {
   }
   const prev = save.bestTime[def.key], isBest = prev === undefined || t < prev;
   if (isBest) save.bestTime[def.key] = t;
-  if (countsNew(def.key) && !save.completed[def.key] && newAllowed() !== null) dayWon().push(def.key);
   save.completed[def.key] = 1; saveSoon();
   buzz(40);
   showBanner(def.returnTo ? "Flag planted!" : "Level Complete!", fmt(t) + (bonus ? "  (" + TIME_BONUS + "% time bonus!)" : "") + (isBest ? "  -  NEW BEST" : ""), 2500);
   setTimeout(() => {
     if (cur !== def) return;
-    if (def.campaign && def.campaign < 100 && !canStart("c:" + (def.campaign + 1))) { transitioning = false; openMenu("campaign"); toast(restNote()); }
-    else if (def.campaign && def.campaign < 100) loadCampaign(def.campaign + 1);
+    if (def.campaign && def.campaign < 100) loadCampaign(def.campaign + 1);
     else if (def.returnTo === "turbo") loadSpecial("turbo");
     else { transitioning = false; openMenu(def.campaign ? "campaign" : "codes"); toast(def.campaign ? "Campaign complete!" : "Nice! Try another code."); }
   }, 2600);
@@ -1891,17 +1873,15 @@ function renderCampaign(root) {
   mk("The Moon (VERY HARD)", "Slippery low gravity, 12 pillars in order, one turbo charge, oxygen." + (mb !== undefined ? " Best " + fmt(mb) : ""), "Play", () => { loadSpecial("moon"); closeMenu(true); });
   root.appendChild(feat);
   root.appendChild(el("div", "prog", "<div class='bar'><i style='width:" + done + "%'></i></div><span>" + done + " / 100 cleared</span>"));
-  if (leftLine()) root.appendChild(el("p", "hint", leftLine()));
   for (let s = 0; s < 10; s++) {
     root.appendChild(el("div", "sec", "Levels " + (s * 10 + 1) + "\u2013" + (s * 10 + 10) + "<small>" + (s === 0 ? "1\u20137 hand-made \u00B7 " : "") + "difficulty " + (s + 1) + "</small>"));
     const grid = el("div", "lgrid");
     for (let i = s * 10 + 1; i <= s * 10 + 10; i++) {
       const info = campaignInfo(i), best = save.bestTime["c:" + i];
-      const rest = !canStart("c:" + i);
-      const b = el("button", "lbtn" + (save.completed["c:" + i] ? " done" : "") + (rest ? " rest" : ""), "<span>" + i + "</span><small>" + (rest ? "\uD83C\uDF19" : info.short) + "</small>");
+      const b = el("button", "lbtn" + (save.completed["c:" + i] ? " done" : ""), "<span>" + i + "</span><small>" + info.short + "</small>");
       b.style.borderColor = typeColor(info.type);
       b.title = info.name + (info.code ? "  (code " + info.code + ")" : "") + (best !== undefined ? "  best " + fmt(best) : "");
-      b.onclick = () => { if (!canStart("c:" + i)) { toast(restNote()); return; } loadCampaign(i); closeMenu(true); };
+      b.onclick = () => { loadCampaign(i); closeMenu(true); };
       grid.appendChild(b);
     }
     root.appendChild(grid);
@@ -1918,7 +1898,6 @@ function dailyCode() {
   return "" + (ymd % 10) + ((d.getDate() % 7) + 2) + ymd;
 }
 function renderCodes(root) {
-  if (leftLine()) root.appendChild(el("p", "hint", leftLine()));
   root.appendChild(el("p", "hint", "<b>Same code = same level.</b> First digit = type, second = difficulty (0 easy \u2026 9 insane), the rest = seed. Example <b>4-5-83712</b> is a Maze, difficulty 6."));
   const input = el("input"); input.type = "text"; input.placeholder = "e.g. 4 5 83712"; input.id = "codeIn";
   input.setAttribute("inputmode", "numeric"); input.setAttribute("autocomplete", "off"); input.setAttribute("enterkeyhint", "go");
@@ -2078,7 +2057,7 @@ async function askHub(kind) {
   keys.w = keys.a = keys.s = keys.d = keys.shift = false;
   try { return await PKHub.ask(kind); } finally { asking = false; updateOverlay(); }
 }
-PKHub.on({ init: () => { if (menuOpen) renderMenu(undefined, true); }, pause: (on) => {
+PKHub.on({ pause: (on) => {
   hubPaused = on;
   if (on) { if (document.pointerLockElement) document.exitPointerLock(); keys.w = keys.a = keys.s = keys.d = keys.shift = false; }
   updateOverlay();
