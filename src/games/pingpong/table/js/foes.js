@@ -21,30 +21,30 @@ const F = (name, look, style, goal, extra = {}) => ({ name, look, style, goal, .
 
 const LIST = [
   // look: [body colour, eye colour, head shape, hat]
-  F('Wobbles', ['#ffb84d', '#1b2a4a', 'round', 'none'], 'steady', ['margin', 2], { say: 'I only learned to hold a bat yesterday!' }),
-  F('Dotty', ['#ff7eb6', '#1b2a4a', 'round', 'bow'], 'steady', ['rally', 8], { say: 'Nice and gentle. Keep the rally going!' }),
-  F('Toastie', ['#c9d2dc', '#e8541e', 'box', 'toast'], 'high', ['smash', 1], { say: 'I pop my shots up high. Swipe fast to smash them!' }),
+  F('Wobbles', ['#ffb84d', '#7dffd6', 'round', 'none'], 'steady', ['margin', 2], { say: 'I only learned to hold a bat yesterday!' }),
+  F('Dotty', ['#ff7eb6', '#ffe27a', 'round', 'bow'], 'steady', ['rally', 8], { say: 'Nice and gentle. Keep the rally going!' }),
+  F('Toastie', ['#c9d2dc', '#ff9a5a', 'box', 'toast'], 'high', ['smash', 1], { say: 'I pop my shots up high. Swipe fast to smash them!' }),
   F('Captain Kettle', ['#e2463f', '#fff3c4', 'kettle', 'captain'], 'steady', ['margin', 3], { boss: 'bigpaddle', say: 'My giant bat reaches everything!' }),
 
-  F('Shelly', ['#5fd0c0', '#0f3b46', 'round', 'shell'], 'curve', ['banana', 2], { say: 'Swipe sideways to bend the ball like me.' }),
-  F('Scoops', ['#ffd9ec', '#7a3b5c', 'cone', 'cherry'], 'drop', ['topspin', 6], { say: 'I drop them short and sweet.' }),
+  F('Shelly', ['#5fd0c0', '#fff27a', 'round', 'shell'], 'curve', ['banana', 2], { say: 'Swipe sideways to bend the ball like me.' }),
+  F('Scoops', ['#ffd9ec', '#ff9ad5', 'cone', 'cherry'], 'drop', ['topspin', 6], { say: 'I drop them short and sweet.' }),
   F('Snorkel', ['#3f8fe8', '#fff27a', 'box', 'snorkel'], 'wide', ['rally', 12], { say: 'I hit to the sides. Get swimming!' }),
   F('Queen Crabby', ['#ff6a4d', '#fff3c4', 'crab', 'crown'], 'curve', ['banana', 4], { boss: 'banana', say: 'Everything I hit curves!' }),
 
   F('Blinky', ['#9a6bff', '#7dffd6', 'box', 'antenna'], 'steady', ['streak', 3], { say: 'Blink and you will miss it.' }),
-  F('Zip', ['#34e0a1', '#10324a', 'cone', 'bolt'], 'fast', ['smash', 3], { say: 'Fast, faster, zip!' }),
+  F('Zip', ['#34e0a1', '#b8ffe6', 'cone', 'bolt'], 'fast', ['smash', 3], { say: 'Fast, faster, zip!' }),
   F('Disco', ['#e9ecf7', '#ff4fd8', 'ball', 'none'], 'wide', ['topspin', 10], { say: 'Left, right, left. Dance with me!' }),
   F('DJ Turbo', ['#ff4fd8', '#fff27a', 'box', 'phones'], 'fast', ['rally', 14], { boss: 'speedup', say: 'Every hit turns the speed up!' }),
 
-  F('Flurry', ['#f3fbff', '#2f6fb0', 'round', 'beanie'], 'drop', ['under', 4], { say: 'Soft as snow, but tricky.' }),
-  F('Skidoo', ['#ffcf33', '#1b2a4a', 'box', 'goggles'], 'fast', ['smash', 3], { say: 'Full speed down the mountain!' }),
-  F('Icicle', ['#8fdcff', '#143a66', 'cone', 'none'], 'wide', ['streak', 4], { say: 'I stay cool and aim for corners.' }),
-  F('Big Yeti Bot', ['#e4f0fa', '#2456a6', 'yeti', 'horns'], 'smash', ['margin', 3], { boss: 'smash', say: 'YETI SMASH! Get those back and I am worn out.' }),
+  F('Flurry', ['#f3fbff', '#8fd0ff', 'round', 'beanie'], 'drop', ['under', 4], { say: 'Soft as snow, but tricky.' }),
+  F('Skidoo', ['#ffcf33', '#8ff0ff', 'box', 'goggles'], 'fast', ['smash', 3], { say: 'Full speed down the mountain!' }),
+  F('Icicle', ['#8fdcff', '#d8f6ff', 'cone', 'none'], 'wide', ['streak', 4], { say: 'I stay cool and aim for corners.' }),
+  F('Big Yeti Bot', ['#e4f0fa', '#8fc4ff', 'yeti', 'horns'], 'smash', ['margin', 3], { boss: 'smash', say: 'YETI SMASH! Get those back and I am worn out.' }),
 
   F('Orbit', ['#7c8cff', '#ffe27a', 'ball', 'ring'], 'curve', ['banana', 5], { say: 'My shots go round the planet.' }),
-  F('Comet', ['#ff9a3d', '#1b1440', 'cone', 'flame'], 'fast', ['rally', 16], { say: 'Catch me if you can!' }),
-  F('Nova', ['#ffe66b', '#7a2ad0', 'round', 'star'], 'smash', ['smash', 4], { say: 'Bright, brave and very quick.' }),
-  F('Emperor Pong', ['#ffd23f', '#3a1a6a', 'emperor', 'crown'], 'wide', ['margin', 2], { boss: 'all', say: 'I know every trick there is. Ready?' }),
+  F('Comet', ['#ff9a3d', '#ffe27a', 'cone', 'flame'], 'fast', ['rally', 16], { say: 'Catch me if you can!' }),
+  F('Nova', ['#ffe66b', '#d9a8ff', 'round', 'star'], 'smash', ['smash', 4], { say: 'Bright, brave and very quick.' }),
+  F('Emperor Pong', ['#ffd23f', '#ff8ae8', 'emperor', 'crown'], 'wide', ['margin', 2], { boss: 'all', say: 'I know every trick there is. Ready?' }),
 ];
 
 /** What the boss does, in the words shown before the match. */

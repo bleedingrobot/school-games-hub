@@ -41,12 +41,14 @@ export function makeRobot(look) {
   if (shape === 'crab') for (const s of [-1, 1]) { const claw = mesh(new THREE.TorusGeometry(0.065, 0.032, 10, 18, 4.6), main, s * 0.34, 0.1, 0); claw.rotation.z = s > 0 ? 0.9 : 1.7; head.add(claw); }
   if (shape === 'ball') { const band = mesh(new THREE.TorusGeometry(0.222, 0.018, 8, 34), trim); band.rotation.x = Math.PI / 2; head.add(band); }
 
-  const face = mesh(new THREE.SphereGeometry(0.17, 24, 16), dark, 0, 0, 0.115);
+  // The screen sits just proud of the head, however deep that is.
+  const out = shape === 'emperor' ? 0.07 : shape === 'round' || shape === 'ball' ? 0.042 : 0;
+  const face = mesh(new THREE.SphereGeometry(0.17, 24, 16), dark, 0, 0, 0.115 + out);
   face.scale.set(1.05, 0.72, 0.52);
   face.castShadow = false;
   head.add(face);
-  const eyes = [-0.065, 0.065].map((x) => { const e = mesh(new THREE.SphereGeometry(0.03, 14, 10), glow, x, 0.02, 0.196); e.scale.set(1, 1.35, 0.5); e.castShadow = false; head.add(e); return e; });
-  const mouth = mesh(new THREE.TorusGeometry(0.034, 0.008, 8, 16, Math.PI), glow, 0, -0.045, 0.2);
+  const eyes = [-0.065, 0.065].map((x) => { const e = mesh(new THREE.SphereGeometry(0.03, 14, 10), glow, x, 0.02, 0.196 + out); e.scale.set(1, 1.35, 0.5); e.castShadow = false; head.add(e); return e; });
+  const mouth = mesh(new THREE.TorusGeometry(0.034, 0.008, 8, 16, Math.PI), glow, 0, -0.045, 0.2 + out);
   mouth.rotation.z = Math.PI;
   mouth.castShadow = false;
   head.add(mouth);

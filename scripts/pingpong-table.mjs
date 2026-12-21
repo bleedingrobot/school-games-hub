@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Builds Hyper Ping Pong (src/games/pingpong/table/, MIT, from github.com/Larryzpl123/PingPong--Protocol) into public/pingpong/build/
+ * Builds Hyper Ping Pong (src/games/pingpong/table/, MIT, from github.com/danjitosaka/hyper-ping-pong) into public/pingpong/build/
  * and public/pingpong/index.html, the page the game opens in a full-window frame. three.js comes from the hub's own
  * node_modules; the theme (music/theme.mp3) is our own ACE-Step track. Run `node scripts/pingpong-table.mjs` after
- * changing anything in protocol/; the test scripts/pingpong-table.test.ts fails while public/pingpong/build/SOURCE.txt doesn't match
+ * changing anything in table/; the test scripts/pingpong-table.test.ts fails while public/pingpong/build/SOURCE.txt doesn't match
  * the game source as it is now.
  */
 import { createHash } from 'node:crypto';
@@ -29,7 +29,7 @@ export function sourceList() {
 }
 
 export function licence() {
-  return `Hyper Ping Pong (Larryzpl123):\n${readFileSync(join(ENGINE, 'LICENSE'), 'utf8')}\n----\nthree.js:\n${readFileSync(join(ROOT, 'node_modules/three/LICENSE'), 'utf8')}`;
+  return `Hyper Ping Pong (Danji Tosaka):\n${readFileSync(join(ENGINE, 'LICENSE'), 'utf8')}\n----\nthree.js:\n${readFileSync(join(ROOT, 'node_modules/three/LICENSE'), 'utf8')}`;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

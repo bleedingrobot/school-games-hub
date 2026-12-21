@@ -9,6 +9,7 @@
  *                { type: 'ask', id, kind }                     a maths moment the game waits on (power, rescue, star, bat)
  *                { type: 'finish' }                            a match or a Hyper Rally ended
  *                { type: 'home' } / { type: 'goals' }          the menu's Hub and Goals buttons
+ *                { type: 'say', text }                         a robot's hello, read aloud
  *                { type: 'sound', on }                         the menu's sound button
  *   hub -> game  { type: 'answer', id, right }                 the answer to an 'ask'
  *                { type: 'pause', on }                         a question or card is up: the game waits

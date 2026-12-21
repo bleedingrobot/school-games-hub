@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/pingpong/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { MIN_FINISH_MS, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from './config';
+import { MIN_FINISH_MS, NEW_FOES_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handlePingPong, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
@@ -23,7 +23,7 @@ it('makes markable visits for every ladder skill, marks in order and once, count
 
     const first = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
     expect([first.enabled, first.visit, first.version]).toEqual([true, null, 0]);
-    expect([first.newLevels, first.today]).toEqual([NEW_LEVELS_A_DAY, '2026-12-01']); // 3 new levels a NZ day
+    expect([first.newFoes, first.today]).toEqual([NEW_FOES_A_DAY, '2026-12-01']); // one new player a NZ day
 
     const visit = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(visit.questions).toHaveLength(VISIT_QUESTIONS);
@@ -34,20 +34,20 @@ it('makes markable visits for every ladder skill, marks in order and once, count
     const kept = services.data.visits[0].questions;
     const right = (n: number) => markQuestion(kept[n])!.answer;
     // Out of order, another pupil, bad moment: refused.
-    expect((await call('amy', { type: 'answer', seed: visit.seed, slot: 1, value: right(1), ms: 900, activity: 'hint' })).status).toBe(409);
-    expect((await call('ben', { type: 'answer', seed: visit.seed, slot: 0, value: right(0), ms: 900, activity: 'hint' })).status).toBe(409);
+    expect((await call('amy', { type: 'answer', seed: visit.seed, slot: 1, value: right(1), ms: 900, activity: 'power' })).status).toBe(409);
+    expect((await call('ben', { type: 'answer', seed: visit.seed, slot: 0, value: right(0), ms: 900, activity: 'power' })).status).toBe(409);
     expect((await call('amy', { type: 'answer', seed: visit.seed, slot: 0, value: right(0), ms: 900, activity: 'sprint' })).status).toBe(400);
 
-    const a0 = (await call('amy', { type: 'answer', seed: visit.seed, slot: 0, value: right(0), ms: 900, activity: 'hint' })).body as unknown as AnswerReply;
+    const a0 = (await call('amy', { type: 'answer', seed: visit.seed, slot: 0, value: right(0), ms: 900, activity: 'power' })).body as unknown as AnswerReply;
     expect([a0.correct, a0.finished]).toEqual([true, false]);
-    const twice = (await call('amy', { type: 'answer', seed: visit.seed, slot: 0, value: -1, ms: 900, activity: 'hint' })).body as unknown as AnswerReply;
+    const twice = (await call('amy', { type: 'answer', seed: visit.seed, slot: 0, value: -1, ms: 900, activity: 'power' })).body as unknown as AnswerReply;
     expect([twice.correct, twice.again]).toEqual([true, true]);
-    const wrong = (await call('amy', { type: 'answer', seed: visit.seed, slot: 1, value: right(1) + 1, ms: 900, activity: 'skip' })).body as unknown as AnswerReply;
+    const wrong = (await call('amy', { type: 'answer', seed: visit.seed, slot: 1, value: right(1) + 1, ms: 900, activity: 'rescue' })).body as unknown as AnswerReply;
     expect([wrong.correct, wrong.answer]).toEqual([false, right(1)]);
 
     let last: AnswerReply | null = null;
     for (let n = 2; n < VISIT_QUESTIONS; n++) {
-      last = (await call('amy', { type: 'answer', seed: visit.seed, slot: n, value: right(n), ms: 900, activity: 'sticker' })).body as unknown as AnswerReply;
+      last = (await call('amy', { type: 'answer', seed: visit.seed, slot: n, value: right(n), ms: 900, activity: 'star' })).body as unknown as AnswerReply;
     }
     expect([last?.finished, last?.points]).toEqual([true, VISIT_POINTS + VISIT_QUESTIONS - 1]);
     expect(log.points).toEqual([{ player: 'amy', points: VISIT_POINTS + VISIT_QUESTIONS - 1, once: `pingpong:${visit.seed}` }]);
@@ -55,7 +55,7 @@ it('makes markable visits for every ladder skill, marks in order and once, count
     expect(log.answers[1].answers[0]).toMatchObject({ correct: false, given: right(1) + 1 });
 
     const after = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
-    expect(after.tallies).toEqual({ hint: 1, ink: 0, skip: 0, sticker: VISIT_QUESTIONS - 2, visits: 1, days: 1, finishes: 0, finishDays: 0 });
+    expect(after.tallies).toEqual({ power: 1, rescue: 0, star: VISIT_QUESTIONS - 2, bat: 0, visits: 1, days: 1, finishes: 0, finishDays: 0 });
     expect(after.visit).toBeNull();
     const next = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(next.seed).not.toBe(visit.seed);
@@ -87,9 +87,9 @@ it('makes markable visits for every ladder skill, marks in order and once, count
   }
   {
     const twice = memoryServices({ settings: () => ({ enabled: true, double: true }) });
-    expect(((await handlePingPong(twice, 'amy', { type: 'load' })).body as unknown as LoadReply).newLevels).toBe(2 * NEW_LEVELS_A_DAY);
+    expect(((await handlePingPong(twice, 'amy', { type: 'load' })).body as unknown as LoadReply).newFoes).toBe(2 * NEW_FOES_A_DAY);
     const free = memoryServices({ settings: () => ({ enabled: true, unlimited: true }) });
-    expect(((await handlePingPong(free, 'amy', { type: 'load' })).body as unknown as LoadReply).newLevels).toBeNull();
+    expect(((await handlePingPong(free, 'amy', { type: 'load' })).body as unknown as LoadReply).newFoes).toBeNull();
     const services = memoryServices({ settings: () => ({ enabled: false }) });
     expect((await handlePingPong(services, 'amy', { type: 'load' })).body.enabled).toBe(false);
     expect((await handlePingPong(services, 'amy', { type: 'start' })).status).toBe(403);

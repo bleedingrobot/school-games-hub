@@ -1,7 +1,6 @@
 /**
  * The place a match is played in: the table and net (Danji Tosaka's), and around them one place a cup: floor, low fence with
- * its light strip, and a painted view behind (art/backdrops/<cup>.webp; a plain sky until it's painted). Indoors (Neon City
- * and Space) the original's big hanging scoreboard is up too.
+ * its light strip, and a painted view behind (art/backdrops/<cup>.webp; a plain sky until it has loaded).
  */
 import * as THREE from 'three';
 import { CUPS } from './foes.js';
@@ -9,7 +8,7 @@ import { NET_H, NET_HALF_W, NET_W, TABLE_HALF_L, TABLE_HALF_W, TABLE_L, TABLE_TH
 import { floorTop, makeCanvas, tableTop } from './textures.js';
 
 const BACKDROPS = import.meta.glob('../art/backdrops/*.webp', { eager: true, query: '?url', import: 'default' });
-const backdropUrl = (id) => BACKDROPS[`../art/backdrops/${id}.webp`] ?? null;
+const backdropUrl = (id) => BACKDROPS[`../art/backdrops/${id}${Math.max(innerWidth, innerHeight) <= 900 ? '-800' : ''}.webp`];
 
 function plainSky([top, low], floor) {
   const [c, g] = makeCanvas(64, 256);
@@ -25,47 +24,10 @@ function plainSky([top, low], floor) {
   return t;
 }
 
-class Scoreboard {
-  constructor() {
-    [this.canvas, this.g] = makeCanvas(1024, 256);
-    this.texture = new THREE.CanvasTexture(this.canvas);
-    this.texture.colorSpace = THREE.SRGBColorSpace;
-    this.key = '';
-  }
-  show(you, them, foe, rally) {
-    const key = `${you}|${them}|${foe}|${rally}`;
-    if (key === this.key) return;
-    this.key = key;
-    const g = this.g;
-    g.fillStyle = '#050a16';
-    g.fillRect(0, 0, 1024, 256);
-    g.strokeStyle = '#38bdf8';
-    g.lineWidth = 6;
-    g.strokeRect(8, 8, 1008, 240);
-    g.textAlign = 'center';
-    g.font = '800 40px Arial, sans-serif';
-    g.fillStyle = '#67e8f9';
-    g.fillText('YOU', 210, 66);
-    g.fillStyle = '#fda4af';
-    g.fillText(foe.toUpperCase(), 794, 66, 380);
-    g.fillStyle = '#fff';
-    g.font = '900 140px Arial, sans-serif';
-    g.fillText(String(you), 210, 206);
-    g.fillText(String(them), 794, 206);
-    g.fillStyle = '#fbbf24';
-    g.font = '900 34px Arial, sans-serif';
-    g.fillText('RALLY', 512, 120);
-    g.font = '900 80px Arial, sans-serif';
-    g.fillText(String(rally), 512, 206);
-    this.texture.needsUpdate = true;
-  }
-}
-
 export class Arena {
   constructor(scene, tex, aniso) {
     this.scene = scene;
     this.aniso = aniso;
-    this.board = new Scoreboard();
     this.#table(tex);
     this.#around();
     this.cup = null;
@@ -138,13 +100,6 @@ export class Arena {
       g.rotation.y = ry;
       scene.add(g);
     }
-    this.jumbo = new THREE.Group();
-    this.jumbo.add(new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.05, 0.16), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.35 })));
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(3.62, 0.9), new THREE.MeshBasicMaterial({ map: this.board.texture }));
-    screen.position.z = 0.085;
-    this.jumbo.add(screen);
-    this.jumbo.position.set(0, 2.55, -5.6);
-    scene.add(this.jumbo);
   }
 
   /** Moves everything to a cup's place (its number, 0 to 4). */
@@ -162,14 +117,12 @@ export class Arena {
     for (const m of [this.led, this.strip]) { m.color.set(c.led); m.emissive.set(c.led); m.emissiveIntensity = 0.9; }
     this.ledColour = c.led;
     const inside = c.id === 'neon' || c.id === 'space';
-    this.jumbo.visible = inside;
     this.inside = inside;
     lights(inside);
     this.viewMat.map?.dispose();
     this.viewMat.map = plainSky(c.sky, c.floor);
     this.viewMat.needsUpdate = true;
-    const url = backdropUrl(c.id);
-    if (url) new THREE.TextureLoader().load(url, (t) => {
+    new THREE.TextureLoader().load(backdropUrl(c.id), (t) => {
       if (this.cup !== c.id) return t.dispose();
       t.colorSpace = THREE.SRGBColorSpace;
       this.viewMat.map.dispose();

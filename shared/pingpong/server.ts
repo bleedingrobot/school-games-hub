@@ -2,19 +2,19 @@
  * What the `pingpong` (Hyper Ping Pong) server function does with a request from a signed-in pupil (docs/PINGPONG-PLAN.md).
  * The Deno function (supabase/functions/pingpong/handler.ts) checks the sign-in and the rate first, then calls `handlePingPong`
  * with services backed by the database; the preview calls it with services kept in the browser (memoryServices.ts), so
- * both run exactly the same rules. Copied from Doodle Drive (shared/doodle/server.ts), way A.
+ * both run exactly the same rules. Copied from Crayon Contraptions (shared/crayon/server.ts), way A.
  *
  * Actions (`body.type`):
- *   load    -> LoadReply     the class switch, the stash's own save and its version, the pupil's tallies, and the open
+ *   load    -> LoadReply     the class switch, the game's own save and its version, the pupil's tallies, and the open
  *                            visit (its questions as the pupil sees them, and how many are answered)
  *   start   -> VisitReply    the open visit if it still has questions; else a new visit: VISIT_QUESTIONS questions from the
  *                            pupil's own focus, kept on the server (the browser gets only what to show)
- *   finish  -> FinishReply   a level was solved: counted (finishes, and NZ days with one) if the last counted finish
- *                            was at least MIN_FINISH_MS ago. The time and stars aren't sent: nothing that counts depends on them.
+ *   finish  -> FinishReply   a match or a Hyper Rally ended: counted (finishes, and NZ days with one) if the last
+ *                            counted finish was at least MIN_FINISH_MS ago. The score isn't sent: nothing that counts depends on it.
  *   answer  {seed, slot, value, ms, activity} -> AnswerReply   marks the next unanswered question of the open visit, once,
- *                            and records it. A right answer adds one to the tally for that moment (hint, ink,
- *                            skip, sticker). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
- *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: stars, stickers, levels open, the drawings). It decides nothing
+ *                            and records it. A right answer adds one to the tally for that moment (power, rescue,
+ *                            star, bat). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
+ *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: stars, bats, bests). It decides nothing
  *                            that counts: points, achievements and quests come only from the marked answers above.
  *
  * Exports (keep stable): handlePingPong, PingPongServices, Settings, MathsContext, KeptVisit, Tallies, Claimed, Reply, LoadReply,
@@ -27,7 +27,7 @@ import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
 import { nzToday, turnsToday } from '../unlimited';
-import { MAX_ANSWER_MS, MAX_STASH_BYTES, MIN_FINISH_MS, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
+import { MAX_ANSWER_MS, MAX_STASH_BYTES, MIN_FINISH_MS, NEW_FOES_A_DAY, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
@@ -44,18 +44,18 @@ export interface MathsContext {
 
 /** The pupil's tallies, kept by the database as answers are marked (never sent by the browser). */
 export interface Tallies {
-  hint: number;
-  ink: number;
-  skip: number;
-  sticker: number;
+  power: number;
+  rescue: number;
+  star: number;
+  bat: number;
   /** Visits (maths sets) finished, and the NZ days with one. */
   visits: number;
   days: number;
-  /** Levels solved counted, and the NZ days with one. */
+  /** Matches finished (counted), and the NZ days with one. */
   finishes: number;
   finishDays: number;
 }
-export const emptyTallies = (): Tallies => ({ hint: 0, ink: 0, skip: 0, sticker: 0, visits: 0, days: 0, finishes: 0, finishDays: 0 });
+export const emptyTallies = (): Tallies => ({ power: 0, rescue: 0, star: 0, bat: 0, visits: 0, days: 0, finishes: 0, finishDays: 0 });
 
 export interface Saved {
   stash: Record<string, unknown>;
@@ -98,8 +98,8 @@ export interface PingPongServices {
   claim(player: string, seed: string, slot: number, right: boolean, activity: Activity): Promise<Claimed | null | 'busy'>;
   /** Saves the stash's own save if the version still matches (0: first save). False if it moved on. */
   saveStash(player: string, version: number, stash: Record<string, unknown>): Promise<boolean | 'busy'>;
-  /** Counts a solved level if the last counted one was at least `gapMs` ago. False: too soon. */
-  finishLevel(player: string, gapMs: number): Promise<boolean | 'busy'>;
+  /** Counts a finished match if the last counted one was at least `gapMs` ago. False: too soon. */
+  finishMatch(player: string, gapMs: number): Promise<boolean | 'busy'>;
   /** Adds answers to the pupil's maths records (sent twice, counted once, by `once`). A failure is only logged. */
   recordAnswers(player: string, once: string, answers: FactAnswer[]): Promise<void>;
   /** Points inside the hub's daily cap (once per `once`). A failure is only logged. */
@@ -126,9 +126,9 @@ export interface LoadReply {
   version: number;
   tallies: Tallies;
   visit: VisitReply | null;
-  /** New levels the pupil may open today (NEW_LEVELS_A_DAY, doubled on a Double Turns Day), null when unlimited. */
-  newLevels?: number | null;
-  /** Today's NZ date, which the game's own count of new levels is kept against. */
+  /** New tour players the pupil may beat today (NEW_FOES_A_DAY, doubled on a Double Turns Day), null when unlimited. */
+  newFoes?: number | null;
+  /** Today's NZ date, which the game's own count of new players is kept against. */
   today?: string;
 }
 
@@ -208,7 +208,7 @@ export async function handlePingPong(services: PingPongServices, player: string,
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
       visit: hasRoom(visit) ? visitReply(visit) : null,
-      newLevels: settings.unlimited ? null : turnsToday(NEW_LEVELS_A_DAY, settings.double === true),
+      newFoes: settings.unlimited ? null : turnsToday(NEW_FOES_A_DAY, settings.double === true),
       today: nzToday(new Date(services.now())),
     };
     return ok(reply);
@@ -282,7 +282,7 @@ export async function handlePingPong(services: PingPongServices, player: string,
   }
 
   if (action === 'finish') {
-    const counted = await services.finishLevel(player, MIN_FINISH_MS);
+    const counted = await services.finishMatch(player, MIN_FINISH_MS);
     if (counted === 'busy') return busy();
     if (counted) await services.progressChanged(player);
     const reply: FinishReply = { counted };

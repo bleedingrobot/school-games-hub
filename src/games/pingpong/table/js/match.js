@@ -4,7 +4,7 @@
  * (swipe speed is power, up is topspin, sideways bends it) are Danji Tosaka's; the robot's misses, weak returns, tricks,
  * short games, Hyper Rally's balls and the hub's Power bat and point replay are the hub's.
  *
- * `on(type, data)` hears: hit, bounce, net, point, serve, callout, lives, matchPoint, over, trick.
+ * `on(type, data)` hears: hit, bounce, net, point, serve, trick, lives, lastChance, over.
  */
 import * as THREE from 'three';
 import { ALL_TRICKS, withTrick } from './foes.js';

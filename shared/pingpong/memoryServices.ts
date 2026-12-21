@@ -89,7 +89,7 @@ export function memoryServices(options: MemoryOptions = {}): PingPongServices & 
       changed();
       return true;
     },
-    finishLevel: async (player, gapMs) => {
+    finishMatch: async (player, gapMs) => {
       const p = player0(player);
       if (p.lastFinishAt !== undefined && now() - p.lastFinishAt < gapMs) return false;
       p.lastFinishAt = now();

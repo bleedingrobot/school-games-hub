@@ -223,7 +223,6 @@ export class Stage {
     this.foeBat.position.copy(m.foePos);
     this.foeBat.rotation.set(0.22 + this.kick.foe * 0.42, clamp(-m.foePos.x * 0.25, -0.45, 0.45), clamp(m.foePos.x * 0.3, -0.4, 0.4));
     this.robot.update(dt, m.foePos, m.ball);
-    this.arena.board.show(m.you, m.them, m.foe.name, m.rally);
     this.arena.update(dt);
     this.fx.update(dt, m.ball, m.vel, m.spin, this.camera.position, m.phase === 'RALLY');
 
