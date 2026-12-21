@@ -52,7 +52,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-22',
     emoji: '🛻',
     title: 'New game: Monster Skyway',
-    text: 'Drive a giant monster truck, squash toy cars and fly as a robot. Maths wins mega turbos, star bonuses and new trucks!',
+    text: 'Drive a monster truck, squash toy cars and fly! Maths wins turbos, stars and new trucks.',
     game: 'skyway',
   },
   {
