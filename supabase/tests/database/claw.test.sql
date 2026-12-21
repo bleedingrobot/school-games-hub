@@ -1,4 +1,4 @@
--- Claw Machine (migration 20261221210130_claw.sql, id claw): the wallet, catches, coin crates, the switch and the hub hooks.
+-- Claw Machine (migration 20261221222109_claw.sql, id claw): the wallet, catches, coin crates, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh claw, then scripts/scratch-test.sh claw supabase/tests/database/claw.test.sql
 begin;
