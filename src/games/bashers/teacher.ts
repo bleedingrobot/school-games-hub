@@ -1,4 +1,4 @@
-import { HEROES_TO_UNLOCK, LEVEL_BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS, WORLDS } from '../../../shared/bashers/config';
+import { HEROES_TO_UNLOCK, VISIT_POINTS, VISIT_QUESTIONS, WORLDS } from '../../../shared/bashers/config';
 import { fetchBashersEnabled, saveBashersEnabled } from '../../data/bashers';
 import { useOtherGameCells, useOtherGameRows } from '../../data/otherGames';
 import { useSetting } from '../../teacher/useSetting';
@@ -14,7 +14,7 @@ export function useBashersClassSwitch(classId: string) {
 
 export const saveBashersClassSwitch = (on: boolean, classId: string) => saveBashersEnabled(on, classId);
 
-export const BASHERS_ABOUT = `Sky Bashers (Years 1 to 6, best for younger pupils): a bright 3D platformer, pick a hero, hop floating islands and collect stars, coins and gems across ${WORLDS} worlds to the giant star (from the open-source Sky Bashers by Ambuj Sharma). Gentle: three hearts, soft bumps, checkpoint flags. Four moments need a right answer to a question from the student's own maths focus (made and marked on the server): Star power (every power-up for a few seconds, once a world), an Extra heart after losing one (once a world), a Level bonus when a world is finished (+${LEVEL_BONUS_PERCENT}% on the score) and each of ${HEROES_TO_UNLOCK} new heroes. A wrong answer shows the right one and the game carries on without the reward. A maths set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. No daily limit, nobody is ranked. Off hides it from students.`;
+export const BASHERS_ABOUT = `Sky Bashers (Years 1 to 8): a bright 3D battle game. Pick an animal superhero and bounce your rivals off floating islands across ${WORLDS} worlds of four fights each, the last a giant boss, or set up a quick battle (two can share a computer). It is cartoon knock-about: nobody is hurt, heroes just fly off and float back. Four moments need a right answer to a question from the student's own maths focus (made and marked on the server): Super power (big, strong and speedy for a few seconds, once a fight), a Comeback after the last life is lost (once a fight), Double coins after a win, and each of ${HEROES_TO_UNLOCK} new heroes. A wrong answer shows the right one and the game carries on without the reward. New worlds and heroes open as the student does maths on more days, so the adventure lasts 3 to 4 weeks. A maths set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. No daily limit, nobody is ranked. Off hides it from students.`;
 
 /** The Maths column: how the class is going once anyone has played. Null while loading. */
 export function useBashersSummary(classId: string): string | null {

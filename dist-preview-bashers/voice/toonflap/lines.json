@@ -1,0 +1,518 @@
+[
+ {
+  "slug": "tap-to-flap-each-tap-lifts-me-up",
+  "text": "Tap to flap. Each tap lifts me up."
+ },
+ {
+  "slug": "follow-the-dotted-path-through-the-gaps",
+  "text": "Follow the dotted path through the gaps."
+ },
+ {
+  "slug": "bump-just-3-seconds-keep-going",
+  "text": "Bump! Just 3 seconds. Keep going."
+ },
+ {
+  "slug": "a-check-the-clock-stops-get-it-right-to-take-3-seconds-off",
+  "text": "A check! The clock stops. Get it right to take 3 seconds off."
+ },
+ {
+  "slug": "a-rest-tap-to-fly-on",
+  "text": "A rest. Tap to fly on."
+ },
+ {
+  "slug": "fly-through-the-right-answer-for-a-tailwind",
+  "text": "Fly through the right answer for a tailwind."
+ },
+ {
+  "slug": "you-made-it-to-the-nest",
+  "text": "You made it to the nest!"
+ },
+ {
+  "slug": "guide-skipped-you-can-replay-it-from-the-map",
+  "text": "Guide skipped. You can replay it from the map."
+ },
+ {
+  "slug": "check",
+  "text": "Check!"
+ },
+ {
+  "slug": "bump",
+  "text": "Bump!"
+ },
+ {
+  "slug": "nest",
+  "text": "Nest!"
+ },
+ {
+  "slug": "toon-garden",
+  "text": "Toon Garden"
+ },
+ {
+  "slug": "mesa-mayhem",
+  "text": "Mesa Mayhem"
+ },
+ {
+  "slug": "bubble-reef",
+  "text": "Bubble Reef"
+ },
+ {
+  "slug": "cheese-kitchen",
+  "text": "Cheese Kitchen"
+ },
+ {
+  "slug": "donut-town",
+  "text": "Donut Town"
+ },
+ {
+  "slug": "spooky-manor",
+  "text": "Spooky Manor"
+ },
+ {
+  "slug": "paper-peaks",
+  "text": "Paper Peaks"
+ },
+ {
+  "slug": "volcano-island",
+  "text": "Volcano Island"
+ },
+ {
+  "slug": "robot-city",
+  "text": "Robot City"
+ },
+ {
+  "slug": "cosmic-storm",
+  "text": "Cosmic Storm"
+ },
+ {
+  "slug": "old-reel",
+  "text": "Old Reel"
+ },
+ {
+  "slug": "funny-pages",
+  "text": "Funny Pages"
+ },
+ {
+  "slug": "candy-kingdom",
+  "text": "Candy Kingdom"
+ },
+ {
+  "slug": "mystery-woods",
+  "text": "Mystery Woods"
+ },
+ {
+  "slug": "pop-art-city",
+  "text": "Pop Art City"
+ },
+ {
+  "slug": "rhyme-hills",
+  "text": "Rhyme Hills"
+ },
+ {
+  "slug": "cloud-meadow",
+  "text": "Cloud Meadow"
+ },
+ {
+  "slug": "pixel-peaks",
+  "text": "Pixel Peaks"
+ },
+ {
+  "slug": "brick-town",
+  "text": "Brick Town"
+ },
+ {
+  "slug": "saturday-showdown",
+  "text": "Saturday Showdown"
+ },
+ {
+  "slug": "christmas-coast",
+  "text": "Christmas Coast"
+ },
+ {
+  "slug": "matariki-sky",
+  "text": "Matariki Sky"
+ },
+ {
+  "slug": "easter-egg-sky",
+  "text": "Easter Egg Sky"
+ },
+ {
+  "slug": "tap-to-flap-each-tap-lifts-you-up",
+  "text": "Tap to flap. Each tap lifts you up."
+ },
+ {
+  "slug": "the-gaps-go-higher-and-lower",
+  "text": "The gaps go higher and lower."
+ },
+ {
+  "slug": "underwater-flaps-are-floaty-fly-through-the-right-answer-for-a-tailwind",
+  "text": "Underwater flaps are floaty. Fly through the right answer for a tailwind."
+ },
+ {
+  "slug": "some-walls-slide-up-and-down-watch-them-and-time-it",
+  "text": "Some walls slide up and down. Watch them and time it."
+ },
+ {
+  "slug": "some-gaps-are-narrow-and-some-are-wide",
+  "text": "Some gaps are narrow and some are wide."
+ },
+ {
+  "slug": "ghosts-push-you-the-arrows-show-which-way",
+  "text": "Ghosts push you. The arrows show which way."
+ },
+ {
+  "slug": "snowy-gusts-come-and-go-watch-the-snow-blow",
+  "text": "Snowy gusts come and go. Watch the snow blow."
+ },
+ {
+  "slug": "steam-puffs-push-you-up-wait-for-the-puff-to-pass",
+  "text": "Steam puffs push you up. Wait for the puff to pass."
+ },
+ {
+  "slug": "it-is-dark-but-the-gaps-light-up-sliding-walls-and-wind-too",
+  "text": "It is dark, but the gaps light up. Sliding walls and wind too."
+ },
+ {
+  "slug": "low-gravity-bubbles-make-you-float-everything-else-is-here-too",
+  "text": "Low gravity bubbles make you float. Everything else is here too!"
+ },
+ {
+  "slug": "springs-on-the-ground-bounce-you-up-high-bump-a-spring-not-the-floor",
+  "text": "Springs on the ground bounce you up high. Bump a spring, not the floor!"
+ },
+ {
+  "slug": "fly-into-a-portal-panel-and-pop-out-of-another-one-higher-or-lower",
+  "text": "Fly into a portal panel and pop out of another one, higher or lower."
+ },
+ {
+  "slug": "jelly-walls-breathe-the-gap-gets-bigger-and-smaller-go-when-it-is-big",
+  "text": "Jelly walls breathe: the gap gets bigger and smaller. Go when it is big!"
+ },
+ {
+  "slug": "fog-hides-the-walls-until-they-are-close-follow-the-fireflies-to-the-next-gap",
+  "text": "Fog hides the walls until they are close. Follow the fireflies to the next gap."
+ },
+ {
+  "slug": "flip-zones-turn-gravity-upside-down-in-a-flip-zone-each-tap-pushes-you-down",
+  "text": "Flip zones turn gravity upside down. In a flip zone each tap pushes you down!"
+ },
+ {
+  "slug": "windmill-walls-spin-their-two-gaps-slide-past-each-other-pick-one-and-go",
+  "text": "Windmill walls spin. Their two gaps slide past each other. Pick one and go!"
+ },
+ {
+  "slug": "warm-air-lifts-you-gently-glide-through-without-tapping",
+  "text": "Warm air lifts you gently. Glide through without tapping!"
+ },
+ {
+  "slug": "grab-a-key-to-open-the-gate-wall-miss-it-and-squeeze-through-the-tiny-gap",
+  "text": "Grab a key to open the gate wall. Miss it and squeeze through the tiny gap."
+ },
+ {
+  "slug": "fly-through-the-right-answer-and-the-whole-wall-bursts-into-bricks-a-big-tailwind",
+  "text": "Fly through the right answer and the whole wall bursts into bricks: a big tailwind!"
+ },
+ {
+  "slug": "a-giant-storm-cloud-chases-you-right-answers-blow-it-back-everything-from-world-2-is-here-too",
+  "text": "A giant storm cloud chases you! Right answers blow it back. Everything from World 2 is here too."
+ },
+ {
+  "slug": "grab-the-presents-3-presents-make-a-revive-potion-grumpy-santa-pushes-you-like-the-spooky-manor-ghosts-the-arrows-show-which-way",
+  "text": "Grab the presents: 3 presents make a revive potion! Grumpy Santa pushes you like the Spooky Manor ghosts. The arrows show which way."
+ },
+ {
+  "slug": "collect-the-glowing-stars-of-matariki-3-stars-make-a-revive-potion-it-is-dark-but-the-gaps-light-up",
+  "text": "Collect the glowing stars of Matariki: 3 stars make a revive potion! It is dark, but the gaps light up."
+ },
+ {
+  "slug": "find-the-hidden-eggs-3-eggs-make-a-revive-potion-springs-bounce-you-up-high",
+  "text": "Find the hidden eggs: 3 eggs make a revive potion! Springs bounce you up high."
+ },
+ {
+  "slug": "grumble-cloud-throws-puffs-that-push-you-fly-through-3-right-answers-to-beat-it",
+  "text": "Grumble Cloud throws puffs that push you. Fly through 3 right answers to beat it!"
+ },
+ {
+  "slug": "robo-crow-throws-bolts-that-push-you-and-its-walls-slide-3-right-answers-beat-it",
+  "text": "Robo Crow throws bolts that push you, and its walls slide. 3 right answers beat it!"
+ },
+ {
+  "slug": "ink-blob-splats-ink-that-pushes-you-and-hides-walls-in-its-fog-3-right-answers-beat-it",
+  "text": "Ink Blob splats ink that pushes you, and hides walls in its fog. 3 right answers beat it!"
+ },
+ {
+  "slug": "the-baron-drops-balloons-that-push-you-bounce-on-springs-and-fly-through-3-right-answers-to-win",
+  "text": "The Baron drops balloons that push you. Bounce on springs and fly through 3 right answers to win!"
+ },
+ {
+  "slug": "gold-medal",
+  "text": "Gold medal!"
+ },
+ {
+  "slug": "silver-medal",
+  "text": "Silver medal!"
+ },
+ {
+  "slug": "bronze-medal",
+  "text": "Bronze medal!"
+ },
+ {
+  "slug": "a-new-gold-that-flyer-is-shiny-now",
+  "text": "A new gold! That flyer is shiny now."
+ },
+ {
+  "slug": "new-best-time",
+  "text": "New best time!"
+ },
+ {
+  "slug": "you-earned-a-revive-potion",
+  "text": "You earned a revive potion!"
+ },
+ {
+  "slug": "you-unlocked-a-new-flyer",
+  "text": "You unlocked a new flyer!"
+ },
+ {
+  "slug": "you-got-a-new-trail",
+  "text": "You got a new trail!"
+ },
+ {
+  "slug": "that-run-couldn-t-be-checked-so-it-wasn-t-saved",
+  "text": "That run couldn’t be checked, so it wasn’t saved."
+ },
+ {
+  "slug": "a-new-level-is-open",
+  "text": "A new level is open!"
+ },
+ {
+  "slug": "well-done-the-next-level-opens-tomorrow-one-new-level-opens-each-day",
+  "text": "Well done! The next level opens tomorrow. One new level opens each day."
+ },
+ {
+  "slug": "every-present-merry-christmas",
+  "text": "Every present! Merry Christmas!"
+ },
+ {
+  "slug": "every-one-well-done",
+  "text": "Every one! Well done!"
+ },
+ {
+  "slug": "you-beat-the-boss",
+  "text": "You beat the boss!"
+ },
+ {
+  "slug": "the-boss-got-away-try-again",
+  "text": "The boss got away! Try again."
+ },
+ {
+  "slug": "tap-toon-garden-to-start",
+  "text": "Tap Toon Garden to start."
+ },
+ {
+  "slug": "fly-mesa-mayhem-next-level-2",
+  "text": "Fly Mesa Mayhem next (level 2)."
+ },
+ {
+  "slug": "fly-bubble-reef-next-level-3",
+  "text": "Fly Bubble Reef next (level 3)."
+ },
+ {
+  "slug": "fly-cheese-kitchen-next-level-4",
+  "text": "Fly Cheese Kitchen next (level 4)."
+ },
+ {
+  "slug": "fly-donut-town-next-level-5",
+  "text": "Fly Donut Town next (level 5)."
+ },
+ {
+  "slug": "fly-spooky-manor-next-level-6",
+  "text": "Fly Spooky Manor next (level 6)."
+ },
+ {
+  "slug": "fly-paper-peaks-next-level-7",
+  "text": "Fly Paper Peaks next (level 7)."
+ },
+ {
+  "slug": "fly-volcano-island-next-level-8",
+  "text": "Fly Volcano Island next (level 8)."
+ },
+ {
+  "slug": "fly-robot-city-next-level-9",
+  "text": "Fly Robot City next (level 9)."
+ },
+ {
+  "slug": "fly-cosmic-storm-next-level-10",
+  "text": "Fly Cosmic Storm next (level 10)."
+ },
+ {
+  "slug": "fly-old-reel-next-level-11",
+  "text": "Fly Old Reel next (level 11)."
+ },
+ {
+  "slug": "fly-funny-pages-next-level-12",
+  "text": "Fly Funny Pages next (level 12)."
+ },
+ {
+  "slug": "fly-candy-kingdom-next-level-13",
+  "text": "Fly Candy Kingdom next (level 13)."
+ },
+ {
+  "slug": "fly-mystery-woods-next-level-14",
+  "text": "Fly Mystery Woods next (level 14)."
+ },
+ {
+  "slug": "fly-pop-art-city-next-level-15",
+  "text": "Fly Pop Art City next (level 15)."
+ },
+ {
+  "slug": "fly-rhyme-hills-next-level-16",
+  "text": "Fly Rhyme Hills next (level 16)."
+ },
+ {
+  "slug": "fly-cloud-meadow-next-level-17",
+  "text": "Fly Cloud Meadow next (level 17)."
+ },
+ {
+  "slug": "fly-pixel-peaks-next-level-18",
+  "text": "Fly Pixel Peaks next (level 18)."
+ },
+ {
+  "slug": "fly-brick-town-next-level-19",
+  "text": "Fly Brick Town next (level 19)."
+ },
+ {
+  "slug": "fly-saturday-showdown-next-level-20",
+  "text": "Fly Saturday Showdown next (level 20)."
+ },
+ {
+  "slug": "try-for-gold-on-toon-garden",
+  "text": "Try for gold on Toon Garden."
+ },
+ {
+  "slug": "try-for-gold-on-mesa-mayhem",
+  "text": "Try for gold on Mesa Mayhem."
+ },
+ {
+  "slug": "try-for-gold-on-bubble-reef",
+  "text": "Try for gold on Bubble Reef."
+ },
+ {
+  "slug": "try-for-gold-on-cheese-kitchen",
+  "text": "Try for gold on Cheese Kitchen."
+ },
+ {
+  "slug": "try-for-gold-on-donut-town",
+  "text": "Try for gold on Donut Town."
+ },
+ {
+  "slug": "try-for-gold-on-spooky-manor",
+  "text": "Try for gold on Spooky Manor."
+ },
+ {
+  "slug": "try-for-gold-on-paper-peaks",
+  "text": "Try for gold on Paper Peaks."
+ },
+ {
+  "slug": "try-for-gold-on-volcano-island",
+  "text": "Try for gold on Volcano Island."
+ },
+ {
+  "slug": "try-for-gold-on-robot-city",
+  "text": "Try for gold on Robot City."
+ },
+ {
+  "slug": "try-for-gold-on-cosmic-storm",
+  "text": "Try for gold on Cosmic Storm."
+ },
+ {
+  "slug": "try-for-gold-on-old-reel",
+  "text": "Try for gold on Old Reel."
+ },
+ {
+  "slug": "try-for-gold-on-funny-pages",
+  "text": "Try for gold on Funny Pages."
+ },
+ {
+  "slug": "try-for-gold-on-candy-kingdom",
+  "text": "Try for gold on Candy Kingdom."
+ },
+ {
+  "slug": "try-for-gold-on-mystery-woods",
+  "text": "Try for gold on Mystery Woods."
+ },
+ {
+  "slug": "try-for-gold-on-pop-art-city",
+  "text": "Try for gold on Pop Art City."
+ },
+ {
+  "slug": "try-for-gold-on-rhyme-hills",
+  "text": "Try for gold on Rhyme Hills."
+ },
+ {
+  "slug": "try-for-gold-on-cloud-meadow",
+  "text": "Try for gold on Cloud Meadow."
+ },
+ {
+  "slug": "try-for-gold-on-pixel-peaks",
+  "text": "Try for gold on Pixel Peaks."
+ },
+ {
+  "slug": "try-for-gold-on-brick-town",
+  "text": "Try for gold on Brick Town."
+ },
+ {
+  "slug": "try-for-gold-on-saturday-showdown",
+  "text": "Try for gold on Saturday Showdown."
+ },
+ {
+  "slug": "every-level-done-with-gold-try-sky-dash",
+  "text": "Every level done with gold! Try Sky Dash."
+ },
+ {
+  "slug": "a-new-level-opens-tomorrow-try-for-a-better-medal-today",
+  "text": "A new level opens tomorrow. Try for a better medal today!"
+ },
+ {
+  "slug": "christmas-coast-is-here-a-special-level-for-a-little-while",
+  "text": "Christmas Coast is here! A special level for a little while."
+ },
+ {
+  "slug": "matariki-sky-is-here-a-special-level-for-a-little-while",
+  "text": "Matariki Sky is here! A special level for a little while."
+ },
+ {
+  "slug": "easter-egg-sky-is-here-a-special-level-for-a-little-while",
+  "text": "Easter Egg Sky is here! A special level for a little while."
+ },
+ {
+  "slug": "sky-dash",
+  "text": "Sky Dash"
+ },
+ {
+  "slug": "one-bump-and-the-dash-is-over-get-checks-right-for-spare-feathers",
+  "text": "One bump and the dash is over. Get checks right for spare feathers."
+ },
+ {
+  "slug": "a-check-get-it-right-for-a-spare-feather",
+  "text": "A check! Get it right for a spare feather."
+ },
+ {
+  "slug": "a-spare-feather-saved-you",
+  "text": "A spare feather saved you!"
+ },
+ {
+  "slug": "your-potion-brought-you-back",
+  "text": "Your potion brought you back!"
+ },
+ {
+  "slug": "dash-over",
+  "text": "Dash over!"
+ },
+ {
+  "slug": "your-best-dash-this-season",
+  "text": "Your best dash this season!"
+ },
+ {
+  "slug": "finish-donut-town-to-open-sky-dash",
+  "text": "Finish Donut Town to open Sky Dash."
+ }
+]

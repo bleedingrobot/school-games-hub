@@ -1,0 +1,151 @@
+/* Tiny Town. Every class starts with .tt- and nothing here styles a bare element or a shared class.
+   Little City's own interface (.lc-ui, fixed, z-index 10) sits inside .tt-window: its corners use the top row and its tray the
+   bottom, so the hub's bar and Pip sit in a second row under the corners. */
+
+.tt-window {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #bfe3f2;
+  color: #1d2433;
+  font-family: var(--h-body, 'Segoe UI', Tahoma, system-ui, sans-serif);
+  line-height: 1.35;
+  isolation: isolate;
+}
+.tt-window *, .tt-window *::before, .tt-window *::after { box-sizing: border-box; }
+
+.tt-town { position: absolute; inset: 0; touch-action: none; }
+.tt-town canvas { display: block; width: 100%; height: 100%; }
+
+.tt-card {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 30; max-width: min(420px, calc(100vw - 32px));
+  margin: 0; padding: 18px 20px; border-radius: 18px;
+  background: #fffaf0; border: 2px solid #1d2433; box-shadow: 3px 4px 0 rgba(29, 36, 51, 0.35);
+  font-size: 1.05rem; font-weight: 700; text-align: center;
+}
+.tt-loading { animation: tt-bob 1.4s ease-in-out infinite; }
+.tt-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+
+/* The hub's bar: under Little City's top corners, in the middle. */
+.tt-hud {
+  position: absolute; z-index: 20;
+  top: calc(58px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px;
+  width: max-content; max-width: calc(100vw - 16px);
+  padding: 5px 6px; border-radius: 16px;
+  background: rgba(255, 250, 240, 0.92); border: 2px solid #1d2433; box-shadow: 2px 3px 0 rgba(29, 36, 51, 0.3);
+}
+.tt-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 44px; min-width: 44px; padding: 6px 14px;
+  border: 2px solid #1d2433; border-radius: 13px;
+  background: #ffffff; color: #1d2433;
+  font: inherit; font-weight: 800; font-size: 1rem; text-decoration: none; cursor: pointer;
+  box-shadow: 0 3px 0 #1d2433;
+  transition: transform 0.08s;
+}
+.tt-btn:hover:not(:disabled) { filter: brightness(1.05); }
+.tt-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #1d2433; }
+.tt-btn:disabled { opacity: 0.55; cursor: default; }
+.tt-btn:focus-visible, .tt-say:focus-visible, .tt-pip__x:focus-visible { outline: 3px solid #ff8a00; outline-offset: 3px; }
+.tt-btn--small { padding: 6px 10px; }
+.tt-btn--go { background: #ffcc1f; }
+.tt-btn--pulse { animation: tt-pulse 1.2s ease-in-out infinite; }
+.tt-bricks {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 4px 12px;
+  border-radius: 13px; background: #f4e2c8; border: 2px solid #b5652b; font-weight: 800; white-space: nowrap;
+}
+.tt-bricks b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.tt-bricks--low { background: #ffd9d2; border-color: #c0392b; }
+
+/* Pip, the pūkeko builder: a speech bubble on the left under the bar. */
+.tt-pip {
+  position: absolute; z-index: 15;
+  top: calc(118px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left));
+  display: flex; align-items: flex-start; gap: 6px;
+  max-width: min(330px, calc(100vw - 20px));
+  padding: 6px 30px 6px 6px; border-radius: 16px;
+  background: rgba(255, 250, 240, 0.95); border: 2px solid #1d2433; box-shadow: 2px 3px 0 rgba(29, 36, 51, 0.3);
+  pointer-events: auto;
+}
+.tt-pip p { margin: 4px 0; font-size: 0.98rem; font-weight: 700; }
+.tt-pip--good { background: #e3f8d8; }
+.tt-pip--bad { background: #ffe6d6; }
+.tt-pipface { flex: none; object-fit: contain; }
+/* Pip steps aside while Little City's own card (welcome, What's new) is open, so the card can be read. */
+.tt-town:has(.lc-welcome) ~ .tt-pip { display: none; }
+.tt-pip__x {
+  position: absolute; top: 2px; right: 2px; width: 28px; height: 28px;
+  border: 0; background: transparent; font: inherit; font-size: 1.3rem; font-weight: 800; cursor: pointer; color: #1d2433;
+}
+
+/* Sheets: welcome and how to play. */
+.tt-sheet-back {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(20, 30, 50, 0.45);
+}
+.tt-sheet {
+  width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto;
+  padding: 18px 20px; border-radius: 20px;
+  background: #fffaf0; border: 2px solid #1d2433; box-shadow: 3px 5px 0 rgba(29, 36, 51, 0.35);
+  font-size: 1.05rem; text-align: left;
+}
+.tt-sheet h2 { margin: 6px 0 10px; font-size: 1.45rem; line-height: 1.15; }
+.tt-sheet p { margin: 8px 0; }
+.tt-sheet .tt-btn { display: flex; width: 100%; margin-top: 14px; }
+.tt-sheet .tt-pipface { display: block; margin: 0 auto; }
+.tt-say {
+  min-width: 36px; min-height: 36px; border: 2px solid #1d2433; border-radius: 10px;
+  background: #fff; cursor: pointer; font: inherit; vertical-align: middle;
+}
+.tt-credit { font-size: 0.85rem; color: #4a5468; }
+
+/* The Maps sheet: a card a map, open ones with Go, locked ones with their goal and a bar. */
+.tt-btn--new { background: #c9f2b8; animation: tt-pulse 1.2s ease-in-out infinite; }
+.tt-maps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.tt-map {
+  display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px;
+  background: #ffffff; border: 2px solid #1d2433;
+}
+.tt-map--here { background: #fff4c4; }
+.tt-map--locked { background: #ece8e0; color: #4a5468; }
+.tt-map__pic {
+  flex: none; width: 76px; height: 56px; border-radius: 10px; border: 2px solid #1d2433;
+  display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+  background-size: cover; background-position: center;
+}
+.tt-map__pic--1 { background-color: #8fd18a; }
+.tt-map__pic--2 { background-color: #b9e07a; }
+.tt-map__pic--3 { background-color: #7cc6e8; }
+.tt-map__pic--4 { background-color: #5fc0c0; }
+.tt-map__pic--5 { background-color: #a7a3b8; }
+.tt-map--locked .tt-map__pic { filter: grayscale(0.8) brightness(0.85); }
+.tt-map__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.95rem; }
+.tt-map__text b { font-size: 1.05rem; }
+.tt-map__count { font-size: 0.85rem; color: #4a5468; }
+.tt-map__bar { position: relative; display: block; height: 20px; border-radius: 10px; background: #d8d2c6; overflow: hidden; border: 1.5px solid #1d2433; }
+.tt-map__bar > span { display: block; height: 100%; background: #ffcc1f; }
+.tt-map__bar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-weight: 800; font-size: 0.8rem; line-height: 17px; }
+.tt-sheet .tt-map__go { display: inline-flex; width: auto; margin: 0; flex: none; }
+.tt-map__side { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tt-sheet .tt-map__over { display: inline-flex; width: auto; margin: 0; min-height: 36px; font-size: 0.85rem; background: #ffe6d6; }
+.tt-over__label { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-weight: 700; }
+.tt-over__input { min-height: 44px; padding: 6px 12px; border: 2px solid #1d2433; border-radius: 12px; font: inherit; font-size: 1.1rem; }
+.tt-btn--danger { background: #ff8a7a; }
+.tt-map__here { flex: none; font-weight: 800; font-size: 0.85rem; padding: 4px 8px; }
+
+@media (max-width: 520px) {
+  .tt-hud { top: calc(54px + env(safe-area-inset-top)); gap: 4px; }
+  .tt-btn { padding: 6px 10px; font-size: 0.95rem; }
+  .tt-pip { top: calc(166px + env(safe-area-inset-top)); }
+  .tt-map__pic { width: 52px; height: 44px; }
+  .tt-map { gap: 8px; padding: 6px; }
+}
+
+@keyframes tt-bob { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, calc(-50% - 6px)); } }
+@keyframes tt-pulse { 0%, 100% { box-shadow: 0 3px 0 #1d2433, 0 0 0 0 rgba(255, 140, 0, 0.6); } 50% { box-shadow: 0 3px 0 #1d2433, 0 0 0 8px rgba(255, 140, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .tt-loading, .tt-btn--pulse { animation: none; } }

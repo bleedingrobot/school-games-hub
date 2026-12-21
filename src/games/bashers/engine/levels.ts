@@ -65,7 +65,7 @@ function make(world: number, fight: number): Level {
   return {
     ...common, title: MODE_WORDS[mode].name, goal: MODE_WORDS[mode].goal, mode,
     seconds: mode === 'rush' ? 60 : mode === 'survive' ? 45 + world * 2 : 120,
-    lives: 3, skill: base + (fight === 2 ? 0.05 : 0), foes: w.foes[fight], foeLives: fight === 0 && world === 0 ? 1 : 2,
+    lives: 3, skill: Math.max(0, base + (fight === 2 ? 0.05 : mode === 'rush' ? -0.07 : 0)), foes: w.foes[fight], foeLives: fight === 0 && world === 0 ? 1 : 2,
     ...(mode === 'team' ? { friends: [['kiwi', 'woolly'][world % 2] as HeroId].concat(w.foes[fight].length > 2 ? ['penguin'] : []) } : {}),
   };
 }

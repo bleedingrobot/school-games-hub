@@ -1,0 +1,798 @@
+[
+ {
+  "slug": "here-is-the-picture-again-to-help",
+  "text": "Here is the picture again to help."
+ },
+ {
+  "slug": "try-again",
+  "text": "Try again!"
+ },
+ {
+  "slug": "let-s-look-together",
+  "text": "Let’s look together."
+ },
+ {
+  "slug": "now-you-try-one-like-it",
+  "text": "Now you try one like it."
+ },
+ {
+  "slug": "let-s-pair-them-off-does-every-fish-have-a-partner",
+  "text": "Let’s pair them off. Does every fish have a partner?"
+ },
+ {
+  "slug": "count-the-fish-in-one-bowl",
+  "text": "Count the fish in one bowl."
+ },
+ {
+  "slug": "doubles-help-with-6-7-too-try-weka",
+  "text": "Doubles help with 6 + 7 too. Try Weka."
+ },
+ {
+  "slug": "today-s-stepping-stone-is-ready",
+  "text": "Today’s stepping stone is ready"
+ },
+ {
+  "slug": "next-stepping-stone-tomorrow",
+  "text": "Next stepping stone tomorrow"
+ },
+ {
+  "slug": "two-shoes-wants-a-pair-of-dancing-shoes-help-two-shoes-across-the-stepping-stones",
+  "text": "Two-Shoes wants a pair of dancing shoes! Help Two-Shoes across the stepping stones."
+ },
+ {
+  "slug": "now-two-shoes-wants-dancing-shoes-too",
+  "text": "Now Two-Shoes wants dancing shoes too!"
+ },
+ {
+  "slug": "hoiho-wants-a-pair-of-dancing-shoes-help-hoiho-across-the-stepping-stones",
+  "text": "Hoiho wants a pair of dancing shoes! Help Hoiho across the stepping stones."
+ },
+ {
+  "slug": "now-hoiho-wants-dancing-shoes-too",
+  "text": "Now Hoiho wants dancing shoes too!"
+ },
+ {
+  "slug": "kiwi-wants-a-pair-of-dancing-shoes-help-kiwi-across-the-stepping-stones",
+  "text": "Kiwi wants a pair of dancing shoes! Help Kiwi across the stepping stones."
+ },
+ {
+  "slug": "now-kiwi-wants-dancing-shoes-too",
+  "text": "Now Kiwi wants dancing shoes too!"
+ },
+ {
+  "slug": "pukeko-wants-a-pair-of-dancing-shoes-help-pukeko-across-the-stepping-stones",
+  "text": "Pūkeko wants a pair of dancing shoes! Help Pūkeko across the stepping stones."
+ },
+ {
+  "slug": "now-pukeko-wants-dancing-shoes-too",
+  "text": "Now Pūkeko wants dancing shoes too!"
+ },
+ {
+  "slug": "kereru-wants-a-pair-of-dancing-shoes-help-kereru-across-the-stepping-stones",
+  "text": "Kererū wants a pair of dancing shoes! Help Kererū across the stepping stones."
+ },
+ {
+  "slug": "now-kereru-wants-dancing-shoes-too",
+  "text": "Now Kererū wants dancing shoes too!"
+ },
+ {
+  "slug": "takahe-wants-a-pair-of-dancing-shoes-help-takahe-across-the-stepping-stones",
+  "text": "Takahē wants a pair of dancing shoes! Help Takahē across the stepping stones."
+ },
+ {
+  "slug": "now-takahe-wants-dancing-shoes-too",
+  "text": "Now Takahē wants dancing shoes too!"
+ },
+ {
+  "slug": "double-1-1-fish-on-the-rock-and-1-in-the-water-how-many-fish",
+  "text": "Double 1. 1 fish on the rock, and 1 in the water. How many fish?"
+ },
+ {
+  "slug": "2",
+  "text": "2!"
+ },
+ {
+  "slug": "double-2-2-fish-on-the-rock-and-2-in-the-water-how-many-fish",
+  "text": "Double 2. 2 fish on the rock, and 2 in the water. How many fish?"
+ },
+ {
+  "slug": "double-2-2-fish-on-the-rock-and-2-in-the-water-how-many-fish-tap-the-number-the-hand-points-to",
+  "text": "Double 2. 2 fish on the rock, and 2 in the water. How many fish? Tap the number the hand points to."
+ },
+ {
+  "slug": "4",
+  "text": "4!"
+ },
+ {
+  "slug": "double-3-3-fish-on-the-rock-and-3-in-the-water-how-many-fish",
+  "text": "Double 3. 3 fish on the rock, and 3 in the water. How many fish?"
+ },
+ {
+  "slug": "6",
+  "text": "6!"
+ },
+ {
+  "slug": "double-4-4-fish-on-the-rock-and-4-in-the-water-how-many-fish",
+  "text": "Double 4. 4 fish on the rock, and 4 in the water. How many fish?"
+ },
+ {
+  "slug": "8",
+  "text": "8!"
+ },
+ {
+  "slug": "double-5-5-fish-on-the-rock-and-5-in-the-water-how-many-fish",
+  "text": "Double 5. 5 fish on the rock, and 5 in the water. How many fish?"
+ },
+ {
+  "slug": "10",
+  "text": "10!"
+ },
+ {
+  "slug": "half-of-2-share-2-fish-fairly-between-the-two-chicks-how-many-does-each-chick-get",
+  "text": "Half of 2. Share 2 fish fairly between the two chicks. How many does each chick get?"
+ },
+ {
+  "slug": "double-1-is-2-so-what-is-half-of-2",
+  "text": "Double 1 is 2. So what is half of 2?"
+ },
+ {
+  "slug": "1",
+  "text": "1!"
+ },
+ {
+  "slug": "half-of-4-share-4-fish-fairly-between-the-two-chicks-how-many-does-each-chick-get",
+  "text": "Half of 4. Share 4 fish fairly between the two chicks. How many does each chick get?"
+ },
+ {
+  "slug": "double-2-is-4-so-what-is-half-of-4",
+  "text": "Double 2 is 4. So what is half of 4?"
+ },
+ {
+  "slug": "half-of-6-share-6-fish-fairly-between-the-two-chicks-how-many-does-each-chick-get",
+  "text": "Half of 6. Share 6 fish fairly between the two chicks. How many does each chick get?"
+ },
+ {
+  "slug": "double-3-is-6-so-what-is-half-of-6",
+  "text": "Double 3 is 6. So what is half of 6?"
+ },
+ {
+  "slug": "3",
+  "text": "3!"
+ },
+ {
+  "slug": "half-of-8-share-8-fish-fairly-between-the-two-chicks-how-many-does-each-chick-get",
+  "text": "Half of 8. Share 8 fish fairly between the two chicks. How many does each chick get?"
+ },
+ {
+  "slug": "double-4-is-8-so-what-is-half-of-8",
+  "text": "Double 4 is 8. So what is half of 8?"
+ },
+ {
+  "slug": "half-of-10-share-10-fish-fairly-between-the-two-chicks-how-many-does-each-chick-get",
+  "text": "Half of 10. Share 10 fish fairly between the two chicks. How many does each chick get?"
+ },
+ {
+  "slug": "double-5-is-10-so-what-is-half-of-10",
+  "text": "Double 5 is 10. So what is half of 10?"
+ },
+ {
+  "slug": "5",
+  "text": "5!"
+ },
+ {
+  "slug": "double-6-6-fish-on-the-rock-and-6-in-the-water-how-many-fish",
+  "text": "Double 6. 6 fish on the rock, and 6 in the water. How many fish?"
+ },
+ {
+  "slug": "12",
+  "text": "12!"
+ },
+ {
+  "slug": "double-7-7-fish-on-the-rock-and-7-in-the-water-how-many-fish",
+  "text": "Double 7. 7 fish on the rock, and 7 in the water. How many fish?"
+ },
+ {
+  "slug": "14",
+  "text": "14!"
+ },
+ {
+  "slug": "double-8-8-fish-on-the-rock-and-8-in-the-water-how-many-fish",
+  "text": "Double 8. 8 fish on the rock, and 8 in the water. How many fish?"
+ },
+ {
+  "slug": "16",
+  "text": "16!"
+ },
+ {
+  "slug": "double-9-9-fish-on-the-rock-and-9-in-the-water-how-many-fish",
+  "text": "Double 9. 9 fish on the rock, and 9 in the water. How many fish?"
+ },
+ {
+  "slug": "18",
+  "text": "18!"
+ },
+ {
+  "slug": "double-10-10-fish-on-the-rock-and-10-in-the-water-how-many-fish",
+  "text": "Double 10. 10 fish on the rock, and 10 in the water. How many fish?"
+ },
+ {
+  "slug": "20",
+  "text": "20!"
+ },
+ {
+  "slug": "half-of-12-share-12-fish-fairly-between-the-two-chicks-how-many-does-each-chick-get",
+  "text": "Half of 12. Share 12 fish fairly between the two chicks. How many does each chick get?"
+ },
+ {
+  "slug": "double-6-is-12-so-what-is-half-of-12",
+  "text": "Double 6 is 12. So what is half of 12?"
+ },
+ {
+  "slug": "half-of-14-share-14-fish-fairly-between-the-two-chicks-how-many-does-each-chick-get",
+  "text": "Half of 14. Share 14 fish fairly between the two chicks. How many does each chick get?"
+ },
+ {
+  "slug": "double-7-is-14-so-what-is-half-of-14",
+  "text": "Double 7 is 14. So what is half of 14?"
+ },
+ {
+  "slug": "7",
+  "text": "7!"
+ },
+ {
+  "slug": "half-of-16-share-16-fish-fairly-between-the-two-chicks-how-many-does-each-chick-get",
+  "text": "Half of 16. Share 16 fish fairly between the two chicks. How many does each chick get?"
+ },
+ {
+  "slug": "double-8-is-16-so-what-is-half-of-16",
+  "text": "Double 8 is 16. So what is half of 16?"
+ },
+ {
+  "slug": "half-of-18-share-18-fish-fairly-between-the-two-chicks-how-many-does-each-chick-get",
+  "text": "Half of 18. Share 18 fish fairly between the two chicks. How many does each chick get?"
+ },
+ {
+  "slug": "double-9-is-18-so-what-is-half-of-18",
+  "text": "Double 9 is 18. So what is half of 18?"
+ },
+ {
+  "slug": "9",
+  "text": "9!"
+ },
+ {
+  "slug": "half-of-20-share-20-fish-fairly-between-the-two-chicks-how-many-does-each-chick-get",
+  "text": "Half of 20. Share 20 fish fairly between the two chicks. How many does each chick get?"
+ },
+ {
+  "slug": "double-10-is-20-so-what-is-half-of-20",
+  "text": "Double 10 is 20. So what is half of 20?"
+ },
+ {
+  "slug": "5-and-6-5-fish-on-the-rock-and-6-in-the-water-how-many-fish",
+  "text": "5 and 6. 5 fish on the rock, and 6 in the water. How many fish?"
+ },
+ {
+  "slug": "11",
+  "text": "11!"
+ },
+ {
+  "slug": "double-5-is-10-fish-then-one-more-fish-count-them-all-11",
+  "text": "Double 5 is 10 fish. Then one more fish. Count them all: 11."
+ },
+ {
+  "slug": "5-and-5-and-one-more",
+  "text": "5 and 5, and one more."
+ },
+ {
+  "slug": "6-and-7-6-fish-on-the-rock-and-7-in-the-water-how-many-fish",
+  "text": "6 and 7. 6 fish on the rock, and 7 in the water. How many fish?"
+ },
+ {
+  "slug": "13",
+  "text": "13!"
+ },
+ {
+  "slug": "double-6-is-12-fish-then-one-more-fish-count-them-all-13",
+  "text": "Double 6 is 12 fish. Then one more fish. Count them all: 13."
+ },
+ {
+  "slug": "6-and-6-and-one-more",
+  "text": "6 and 6, and one more."
+ },
+ {
+  "slug": "7-and-8-7-fish-on-the-rock-and-8-in-the-water-how-many-fish",
+  "text": "7 and 8. 7 fish on the rock, and 8 in the water. How many fish?"
+ },
+ {
+  "slug": "15",
+  "text": "15!"
+ },
+ {
+  "slug": "double-7-is-14-fish-then-one-more-fish-count-them-all-15",
+  "text": "Double 7 is 14 fish. Then one more fish. Count them all: 15."
+ },
+ {
+  "slug": "7-and-7-and-one-more",
+  "text": "7 and 7, and one more."
+ },
+ {
+  "slug": "8-and-9-8-fish-on-the-rock-and-9-in-the-water-how-many-fish",
+  "text": "8 and 9. 8 fish on the rock, and 9 in the water. How many fish?"
+ },
+ {
+  "slug": "17",
+  "text": "17!"
+ },
+ {
+  "slug": "double-8-is-16-fish-then-one-more-fish-count-them-all-17",
+  "text": "Double 8 is 16 fish. Then one more fish. Count them all: 17."
+ },
+ {
+  "slug": "8-and-8-and-one-more",
+  "text": "8 and 8, and one more."
+ },
+ {
+  "slug": "6-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "6 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-they-share-them-fairly-count-one-bowl-3-the-other-bowl-has-3-too",
+  "text": "Yes! They share them fairly. Count one bowl: 3. The other bowl has 3 too."
+ },
+ {
+  "slug": "7-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "7 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-count-one-bowl-3-the-other-bowl-has-3-too-one-fish-is-left-over",
+  "text": "Yes! Count one bowl: 3. The other bowl has 3 too. One fish is left over."
+ },
+ {
+  "slug": "8-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "8 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-they-share-them-fairly-count-one-bowl-4-the-other-bowl-has-4-too",
+  "text": "Yes! They share them fairly. Count one bowl: 4. The other bowl has 4 too."
+ },
+ {
+  "slug": "9-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "9 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-count-one-bowl-4-the-other-bowl-has-4-too-one-fish-is-left-over",
+  "text": "Yes! Count one bowl: 4. The other bowl has 4 too. One fish is left over."
+ },
+ {
+  "slug": "10-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "10 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-they-share-them-fairly-count-one-bowl-5-the-other-bowl-has-5-too",
+  "text": "Yes! They share them fairly. Count one bowl: 5. The other bowl has 5 too."
+ },
+ {
+  "slug": "11-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "11 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-count-one-bowl-5-the-other-bowl-has-5-too-one-fish-is-left-over",
+  "text": "Yes! Count one bowl: 5. The other bowl has 5 too. One fish is left over."
+ },
+ {
+  "slug": "12-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "12 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-they-share-them-fairly-count-one-bowl-6-the-other-bowl-has-6-too",
+  "text": "Yes! They share them fairly. Count one bowl: 6. The other bowl has 6 too."
+ },
+ {
+  "slug": "13-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "13 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-count-one-bowl-6-the-other-bowl-has-6-too-one-fish-is-left-over",
+  "text": "Yes! Count one bowl: 6. The other bowl has 6 too. One fish is left over."
+ },
+ {
+  "slug": "14-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "14 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-they-share-them-fairly-count-one-bowl-7-the-other-bowl-has-7-too",
+  "text": "Yes! They share them fairly. Count one bowl: 7. The other bowl has 7 too."
+ },
+ {
+  "slug": "15-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "15 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-count-one-bowl-7-the-other-bowl-has-7-too-one-fish-is-left-over",
+  "text": "Yes! Count one bowl: 7. The other bowl has 7 too. One fish is left over."
+ },
+ {
+  "slug": "16-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "16 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-they-share-them-fairly-count-one-bowl-8-the-other-bowl-has-8-too",
+  "text": "Yes! They share them fairly. Count one bowl: 8. The other bowl has 8 too."
+ },
+ {
+  "slug": "17-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "17 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-count-one-bowl-8-the-other-bowl-has-8-too-one-fish-is-left-over",
+  "text": "Yes! Count one bowl: 8. The other bowl has 8 too. One fish is left over."
+ },
+ {
+  "slug": "18-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "18 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-they-share-them-fairly-count-one-bowl-9-the-other-bowl-has-9-too",
+  "text": "Yes! They share them fairly. Count one bowl: 9. The other bowl has 9 too."
+ },
+ {
+  "slug": "19-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "19 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-count-one-bowl-9-the-other-bowl-has-9-too-one-fish-is-left-over",
+  "text": "Yes! Count one bowl: 9. The other bowl has 9 too. One fish is left over."
+ },
+ {
+  "slug": "20-fish-share-them-into-the-two-bowls-two-at-a-time-is-it-fair-or-is-one-left-over",
+  "text": "20 fish. Share them into the two bowls, two at a time. Is it fair, or is one left over?"
+ },
+ {
+  "slug": "yes-they-share-them-fairly-count-one-bowl-10-the-other-bowl-has-10-too",
+  "text": "Yes! They share them fairly. Count one bowl: 10. The other bowl has 10 too."
+ },
+ {
+  "slug": "double-1-is-1-and-1-again",
+  "text": "Double 1 is 1 and 1 again."
+ },
+ {
+  "slug": "double-1-is-1-fish-and-1-fish-in-the-water-count-them-all-2",
+  "text": "Double 1 is 1 fish and 1 fish in the water. Count them all: 2."
+ },
+ {
+  "slug": "share-2-fish-one-for-you-and-one-for-me-count-one-chick-s-share-1",
+  "text": "Share 2 fish, one for you and one for me. Count one chick’s share: 1."
+ },
+ {
+  "slug": "double-2-is-2-and-2-again",
+  "text": "Double 2 is 2 and 2 again."
+ },
+ {
+  "slug": "double-2-is-2-fish-and-2-fish-in-the-water-count-them-all-4",
+  "text": "Double 2 is 2 fish and 2 fish in the water. Count them all: 4."
+ },
+ {
+  "slug": "share-4-fish-one-for-you-and-one-for-me-count-one-chick-s-share-2",
+  "text": "Share 4 fish, one for you and one for me. Count one chick’s share: 2."
+ },
+ {
+  "slug": "double-3-is-3-and-3-again",
+  "text": "Double 3 is 3 and 3 again."
+ },
+ {
+  "slug": "double-3-is-two-lots-of-3-not-3-and-2",
+  "text": "Double 3 is two lots of 3, not 3 and 2."
+ },
+ {
+  "slug": "double-3-is-3-fish-and-3-fish-in-the-water-count-them-all-6",
+  "text": "Double 3 is 3 fish and 3 fish in the water. Count them all: 6."
+ },
+ {
+  "slug": "share-6-fish-one-for-you-and-one-for-me-count-one-chick-s-share-3",
+  "text": "Share 6 fish, one for you and one for me. Count one chick’s share: 3."
+ },
+ {
+  "slug": "double-4-is-4-and-4-again",
+  "text": "Double 4 is 4 and 4 again."
+ },
+ {
+  "slug": "double-4-is-two-lots-of-4-not-4-and-2",
+  "text": "Double 4 is two lots of 4, not 4 and 2."
+ },
+ {
+  "slug": "double-4-is-4-fish-and-4-fish-in-the-water-count-them-all-8",
+  "text": "Double 4 is 4 fish and 4 fish in the water. Count them all: 8."
+ },
+ {
+  "slug": "share-8-fish-one-for-you-and-one-for-me-count-one-chick-s-share-4",
+  "text": "Share 8 fish, one for you and one for me. Count one chick’s share: 4."
+ },
+ {
+  "slug": "double-5-is-5-and-5-again",
+  "text": "Double 5 is 5 and 5 again."
+ },
+ {
+  "slug": "double-5-is-two-lots-of-5-not-5-and-2",
+  "text": "Double 5 is two lots of 5, not 5 and 2."
+ },
+ {
+  "slug": "double-5-is-5-fish-and-5-fish-in-the-water-count-them-all-10",
+  "text": "Double 5 is 5 fish and 5 fish in the water. Count them all: 10."
+ },
+ {
+  "slug": "share-10-fish-one-for-you-and-one-for-me-count-one-chick-s-share-5",
+  "text": "Share 10 fish, one for you and one for me. Count one chick’s share: 5."
+ },
+ {
+  "slug": "double-6-is-6-and-6-again",
+  "text": "Double 6 is 6 and 6 again."
+ },
+ {
+  "slug": "double-6-is-two-lots-of-6-not-6-and-2",
+  "text": "Double 6 is two lots of 6, not 6 and 2."
+ },
+ {
+  "slug": "double-6-is-6-fish-and-6-fish-in-the-water-count-them-all-12",
+  "text": "Double 6 is 6 fish and 6 fish in the water. Count them all: 12."
+ },
+ {
+  "slug": "share-12-fish-one-for-you-and-one-for-me-count-one-chick-s-share-6",
+  "text": "Share 12 fish, one for you and one for me. Count one chick’s share: 6."
+ },
+ {
+  "slug": "double-7-is-7-and-7-again",
+  "text": "Double 7 is 7 and 7 again."
+ },
+ {
+  "slug": "double-7-is-two-lots-of-7-not-7-and-2",
+  "text": "Double 7 is two lots of 7, not 7 and 2."
+ },
+ {
+  "slug": "double-7-is-7-fish-and-7-fish-in-the-water-count-them-all-14",
+  "text": "Double 7 is 7 fish and 7 fish in the water. Count them all: 14."
+ },
+ {
+  "slug": "share-14-fish-one-for-you-and-one-for-me-count-one-chick-s-share-7",
+  "text": "Share 14 fish, one for you and one for me. Count one chick’s share: 7."
+ },
+ {
+  "slug": "double-8-is-8-and-8-again",
+  "text": "Double 8 is 8 and 8 again."
+ },
+ {
+  "slug": "double-8-is-two-lots-of-8-not-8-and-2",
+  "text": "Double 8 is two lots of 8, not 8 and 2."
+ },
+ {
+  "slug": "double-8-is-8-fish-and-8-fish-in-the-water-count-them-all-16",
+  "text": "Double 8 is 8 fish and 8 fish in the water. Count them all: 16."
+ },
+ {
+  "slug": "share-16-fish-one-for-you-and-one-for-me-count-one-chick-s-share-8",
+  "text": "Share 16 fish, one for you and one for me. Count one chick’s share: 8."
+ },
+ {
+  "slug": "double-9-is-9-and-9-again",
+  "text": "Double 9 is 9 and 9 again."
+ },
+ {
+  "slug": "double-9-is-two-lots-of-9-not-9-and-2",
+  "text": "Double 9 is two lots of 9, not 9 and 2."
+ },
+ {
+  "slug": "double-9-is-9-fish-and-9-fish-in-the-water-count-them-all-18",
+  "text": "Double 9 is 9 fish and 9 fish in the water. Count them all: 18."
+ },
+ {
+  "slug": "share-18-fish-one-for-you-and-one-for-me-count-one-chick-s-share-9",
+  "text": "Share 18 fish, one for you and one for me. Count one chick’s share: 9."
+ },
+ {
+  "slug": "double-10-is-10-and-10-again",
+  "text": "Double 10 is 10 and 10 again."
+ },
+ {
+  "slug": "double-10-is-two-lots-of-10-not-10-and-2",
+  "text": "Double 10 is two lots of 10, not 10 and 2."
+ },
+ {
+  "slug": "double-10-is-10-fish-and-10-fish-in-the-water-count-them-all-20",
+  "text": "Double 10 is 10 fish and 10 fish in the water. Count them all: 20."
+ },
+ {
+  "slug": "share-20-fish-one-for-you-and-one-for-me-count-one-chick-s-share-10",
+  "text": "Share 20 fish, one for you and one for me. Count one chick’s share: 10."
+ },
+ {
+  "slug": "that-is-the-double-do-not-forget-the-one-more-fish",
+  "text": "That is the double. Do not forget the one more fish."
+ },
+ {
+  "slug": "there-is-only-one-extra-fish-double-the-small-number-then-add-one-more",
+  "text": "There is only one extra fish. Double the small number, then add one more."
+ },
+ {
+  "slug": "double-means-the-same-again-not-one-more",
+  "text": "Double means the same again, not one more."
+ },
+ {
+  "slug": "count-every-fish-the-rock-and-the-water-one-at-a-time",
+  "text": "Count every fish, the rock and the water, one at a time."
+ },
+ {
+  "slug": "that-is-all-the-fish-half-is-one-chick-s-share",
+  "text": "That is all the fish. Half is one chick’s share."
+ },
+ {
+  "slug": "share-them-out-one-for-you-and-one-for-me-then-count-one-share",
+  "text": "Share them out, one for you and one for me. Then count one share."
+ },
+ {
+  "slug": "half-means-two-equal-groups",
+  "text": "Half means two equal groups."
+ },
+ {
+  "slug": "half-is-smaller-the-pile-goes-into-two-nests",
+  "text": "Half is smaller. The pile goes into two nests."
+ },
+ {
+  "slug": "19",
+  "text": "19!"
+ },
+ {
+  "slug": "watch-half-of-22-share-22-fish-fairly-between-the-two-chicks",
+  "text": "Watch. Half of 22. Share 22 fish fairly between the two chicks."
+ },
+ {
+  "slug": "one-for-you-and-one-for-me-again-and-again",
+  "text": "One for you, and one for me, again and again."
+ },
+ {
+  "slug": "now-count-one-chick-s-share-11-half-of-22-is-11",
+  "text": "Now count one chick’s share: 11. Half of 22 is 11."
+ },
+ {
+  "slug": "watch-4-and-5-4-fish-on-the-rock-and-5-in-the-water",
+  "text": "Watch. 4 and 5. 4 fish on the rock, and 5 in the water."
+ },
+ {
+  "slug": "4-and-4-is-8-fish-that-is-the-double",
+  "text": "4 and 4 is 8 fish. That is the double."
+ },
+ {
+  "slug": "then-one-more-fish-8-and-1-more-is-9",
+  "text": "Then one more fish. 8 and 1 more is 9."
+ },
+ {
+  "slug": "watch-5-fish-can-we-share-them-fairly",
+  "text": "Watch. 5 fish. Can we share them fairly?"
+ },
+ {
+  "slug": "the-fish-go-in-pairs-one-for-each-chick",
+  "text": "The fish go in pairs, one for each chick."
+ },
+ {
+  "slug": "one-fish-has-no-partner-so-it-is-not-fair-one-is-left-over",
+  "text": "One fish has no partner. So it is not fair. One is left over."
+ },
+ {
+  "slug": "you-worked-out-your-doubles-and-halves",
+  "text": "You worked out your doubles and halves!"
+ },
+ {
+  "slug": "some-were-tricky-and-you-kept-going",
+  "text": "Some were tricky and you kept going."
+ },
+ {
+  "slug": "those-were-tricky-ones",
+  "text": "Those were tricky ones."
+ },
+ {
+  "slug": "come-back-tomorrow-to-change-another-stepping-stone",
+  "text": "Come back tomorrow to change another stepping stone."
+ },
+ {
+  "slug": "the-tricky-ones-will-come-back-with-more-help",
+  "text": "The tricky ones will come back with more help."
+ },
+ {
+  "slug": "a-stepping-stone-turned-bronze",
+  "text": "A stepping stone turned bronze."
+ },
+ {
+  "slug": "a-stepping-stone-turned-silver",
+  "text": "A stepping stone turned silver."
+ },
+ {
+  "slug": "a-stepping-stone-turned-gold",
+  "text": "A stepping stone turned gold."
+ },
+ {
+  "slug": "two-shoes-crossed-the-water-and-won-bronze-dancing-shoes",
+  "text": "Two-Shoes crossed the water and won bronze dancing shoes!"
+ },
+ {
+  "slug": "hoiho-crossed-the-water-and-won-bronze-dancing-shoes",
+  "text": "Hoiho crossed the water and won bronze dancing shoes!"
+ },
+ {
+  "slug": "kiwi-crossed-the-water-and-won-bronze-dancing-shoes",
+  "text": "Kiwi crossed the water and won bronze dancing shoes!"
+ },
+ {
+  "slug": "pukeko-crossed-the-water-and-won-bronze-dancing-shoes",
+  "text": "Pūkeko crossed the water and won bronze dancing shoes!"
+ },
+ {
+  "slug": "kereru-crossed-the-water-and-won-bronze-dancing-shoes",
+  "text": "Kererū crossed the water and won bronze dancing shoes!"
+ },
+ {
+  "slug": "takahe-crossed-the-water-and-won-bronze-dancing-shoes",
+  "text": "Takahē crossed the water and won bronze dancing shoes!"
+ },
+ {
+  "slug": "two-shoes-crossed-the-water-and-won-silver-dancing-shoes",
+  "text": "Two-Shoes crossed the water and won silver dancing shoes!"
+ },
+ {
+  "slug": "hoiho-crossed-the-water-and-won-silver-dancing-shoes",
+  "text": "Hoiho crossed the water and won silver dancing shoes!"
+ },
+ {
+  "slug": "kiwi-crossed-the-water-and-won-silver-dancing-shoes",
+  "text": "Kiwi crossed the water and won silver dancing shoes!"
+ },
+ {
+  "slug": "pukeko-crossed-the-water-and-won-silver-dancing-shoes",
+  "text": "Pūkeko crossed the water and won silver dancing shoes!"
+ },
+ {
+  "slug": "kereru-crossed-the-water-and-won-silver-dancing-shoes",
+  "text": "Kererū crossed the water and won silver dancing shoes!"
+ },
+ {
+  "slug": "takahe-crossed-the-water-and-won-silver-dancing-shoes",
+  "text": "Takahē crossed the water and won silver dancing shoes!"
+ },
+ {
+  "slug": "all-the-stones-are-gold-two-shoes-won-the-dazzling-gold-dancing-shoes",
+  "text": "All the stones are gold! Two-Shoes won the dazzling gold dancing shoes!"
+ },
+ {
+  "slug": "all-the-stones-are-gold-hoiho-won-the-dazzling-gold-dancing-shoes",
+  "text": "All the stones are gold! Hoiho won the dazzling gold dancing shoes!"
+ },
+ {
+  "slug": "all-the-stones-are-gold-kiwi-won-the-dazzling-gold-dancing-shoes",
+  "text": "All the stones are gold! Kiwi won the dazzling gold dancing shoes!"
+ },
+ {
+  "slug": "all-the-stones-are-gold-pukeko-won-the-dazzling-gold-dancing-shoes",
+  "text": "All the stones are gold! Pūkeko won the dazzling gold dancing shoes!"
+ },
+ {
+  "slug": "all-the-stones-are-gold-kereru-won-the-dazzling-gold-dancing-shoes",
+  "text": "All the stones are gold! Kererū won the dazzling gold dancing shoes!"
+ },
+ {
+  "slug": "all-the-stones-are-gold-takahe-won-the-dazzling-gold-dancing-shoes",
+  "text": "All the stones are gold! Takahē won the dazzling gold dancing shoes!"
+ },
+ {
+  "slug": "your-practice-is-paying-off-next-time-halves-to-10",
+  "text": "Your practice is paying off. Next time: halves to 10."
+ },
+ {
+  "slug": "your-practice-is-paying-off-next-time-doubles-to-10",
+  "text": "Your practice is paying off. Next time: doubles to 10."
+ },
+ {
+  "slug": "your-practice-is-paying-off-next-time-halves-to-20",
+  "text": "Your practice is paying off. Next time: halves to 20."
+ },
+ {
+  "slug": "you-can-wear-me-on-your-profile-now",
+  "text": "You can wear me on your profile now!"
+ }
+]

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Battle Tank Arena: drive, shoot, collect gems, pick skills and beat a boss in every stage. A browser game.">
+  <title>Battle Tank Arena</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Battle Tank Arena game canvas"></canvas>
+
+  <div id="hud" class="hidden" aria-live="polite">
+    <div class="hud-left panel-chip">
+      <div class="hud-row"><strong id="stageLabel">Level 1 · Stage 1</strong><span id="timerLabel">00:00</span></div>
+      <div class="bar hp-bar"><span id="hpFill"></span><label id="hpText">100 / 100</label></div>
+      <div class="bar xp-bar"><span id="xpFill"></span><label id="xpText">Tank Lv.1 · 0 gems</label></div>
+      <div class="hud-row small"><span>◆ <b id="gemCount">0</b></span><span>● <b id="coinCount">0</b></span><span>💥 <b id="killCount">0</b></span></div>
+    </div>
+
+    <div class="hud-center panel-chip">
+      <div id="missionTitle">Mission</div>
+      <div id="missionText">Defeat enemy tanks</div>
+      <div class="bar mission-bar"><span id="missionFill"></span></div>
+    </div>
+
+    <div class="hud-right">
+      <button class="icon-btn" id="pauseBtn" title="Pause (Esc)">Ⅱ</button>
+      <button class="icon-btn" id="soundBtn" title="Sound (M)">♪</button>
+          </div>
+
+    <div id="bossHud" class="hidden">
+      <div class="boss-name" id="bossName">BOSS</div>
+      <div class="bar boss-bar"><span id="bossFill"></span></div>
+    </div>
+
+    <button id="crateBtn" class="crate-btn hidden" type="button">🎁 Power crate!</button>
+    <div id="skillTray"></div>
+    <div id="toast" class="hidden"></div>
+    <div id="banner" class="hidden"></div>
+
+    <div id="joyMove" class="joystick"><div class="joy-label">MOVE</div><div class="joy-knob"></div></div>
+    <div id="joyAim" class="joystick"><div class="joy-label">AIM / FIRE</div><div class="joy-knob"></div></div>
+  </div>
+
+  <main id="screen">
+    <section id="menuPanel" class="panel main-panel">
+      <div class="eyebrow">10 LEVELS · 50 STAGES · 50 BOSSES</div>
+      <h1>BATTLE<br><span>TANK ARENA</span></h1>
+      <p class="tagline">Drive. Shoot. Collect gems. Choose magic skills. Destroy the boss in every stage.</p>
+      <div id="menuStats" class="stats-grid"></div>
+      <div class="menu-actions">
+        <button class="btn primary big" id="continueBtn">▶ Continue</button>
+        <button class="btn big" data-open="levels">▦ Levels</button>
+        <button class="btn big" data-open="garage">⚙ Garage Upgrades</button>
+        <button class="btn big" data-open="settings">🎮 Settings &amp; Controls</button>
+        <button class="btn big" data-open="how">? How to Play</button>
+      </div>
+      <div class="hub-row">
+        <button class="btn" id="hubBtn">⌂ Hub</button>
+        <button class="btn" id="goalsBtn">🏆 Goals</button>
+      </div>
+      <p class="controls-hint"><span id="controlModeSummary">Controls: Auto</span></p>
+      <p class="credit">Based on Battle Tank Arena by Bot-Dot-Net, MIT licence.</p>
+    </section>
+
+    <section id="levelsPanel" class="panel wide-panel hidden">
+      <div class="panel-head"><div><div class="eyebrow">CAMPAIGN</div><h2>Select Level &amp; Stage</h2></div><button class="btn" data-open="menu">← Back</button></div>
+      <p class="muted">Complete a stage boss to unlock the next stage. Every one of the 50 stages has its own boss.</p>
+      <div id="levelsList"></div>
+    </section>
+
+    <section id="garagePanel" class="panel wide-panel hidden">
+      <div class="panel-head"><div><div class="eyebrow">PERMANENT UPGRADES</div><h2>Garage</h2></div><button class="btn" data-open="menu">← Back</button></div>
+      <p class="muted">Spend coins collected from enemies, bosses and mystery boxes. Upgrades stay forever.</p>
+      <div id="garageCoins" class="garage-coins"></div>
+      <div id="garageList" class="card-grid"></div>
+      <h3 class="paint-head">🎨 Tank paint</h3>
+      <p class="muted">The first paint is free. Each new paint needs one right maths answer.</p>
+      <div id="paintList" class="paint-row"></div>
+    </section>
+
+    <section id="settingsPanel" class="panel wide-panel hidden">
+      <div class="panel-head"><div><div class="eyebrow">SETTINGS</div><h2>Controls Menu</h2></div><button class="btn" id="settingsBackBtn">← Back</button></div>
+      <p class="muted">Choose how you want to drive and aim. Your choice saves automatically.</p>
+      <div class="control-mode-grid" role="radiogroup" aria-label="Control mode">
+        <label class="control-mode-card"><input type="radio" name="controlMode" value="auto"><span class="control-icon">✨</span><b>Auto</b><small>Phone: dynamic joysticks. PC: keyboard + mouse. Controller takes over when used.</small></label>
+        <label class="control-mode-card"><input type="radio" name="controlMode" value="fixed"><span class="control-icon">🕹️</span><b>Fixed Joysticks</b><small>Left and right sticks stay in the bottom corners.</small></label>
+        <label class="control-mode-card"><input type="radio" name="controlMode" value="dynamic"><span class="control-icon">👆</span><b>Dynamic Joysticks</b><small>Touch anywhere: left half creates MOVE, right half creates AIM / FIRE where your thumb lands.</small></label>
+        <label class="control-mode-card"><input type="radio" name="controlMode" value="controller"><span class="control-icon">🎮</span><b>Controller</b><small>Left stick / D-pad moves. Right stick aims &amp; fires. RT/RB also fires. Start pauses.</small></label>
+        <label class="control-mode-card"><input type="radio" name="controlMode" value="pc"><span class="control-icon">⌨️</span><b>PC</b><small>WASD / arrows drive. Mouse aims. Hold mouse or Space to fire. Touch sticks hidden.</small></label>
+      </div>
+      <p id="controllerStatus" class="controller-status">Controller: press any controller button to detect it.</p>
+      <div class="settings-row settings-panel-row">
+        <label><input type="checkbox" id="autoFireToggle"> Auto-fire</label>
+        <label><input type="checkbox" id="soundToggle"> Sound</label>
+        <label><input type="checkbox" id="vibrationToggle"> Vibration</label>
+      </div>
+    </section>
+
+    <section id="howPanel" class="panel wide-panel hidden">
+      <div class="panel-head"><div><div class="eyebrow">FIELD MANUAL</div><h2>How to Play</h2></div><button class="btn" data-open="menu">← Back</button></div>
+      <div class="how-grid">
+        <article><h3>🖥 PC Controls</h3><p><b>WASD / Arrow keys</b> drive your tank.<br><b>Mouse</b> aims the turret.<br><b>Hold mouse / Space</b> fires.<br><b>Esc/P</b> pause · <b>M</b> sound.<br><b>1, 2, 3</b> choose a skill card.</p></article>
+        <article><h3>📱 Phone &amp; Controller</h3><p>Open <b>Settings &amp; Controls</b> to choose Auto, Fixed Joysticks, Dynamic Joysticks, Controller, or PC mode.<br><b>Dynamic:</b> touch left/right half and the stick appears under your thumb.<br><b>Controller:</b> left stick moves, right stick aims &amp; fires, Start pauses.</p></article>
+        <article><h3>◆ Gems &amp; Skills</h3><p>Destroyed tanks drop gems. Collect enough gems to level up, then choose 1 of 3 skills: Magic Fire, Magic Arrow, Fireball, Asteroid Attack, Chakra Around, Double Current, Magnet, Clear the Field and more.</p></article>
+        <article><h3>🎁 Items &amp; Mystery Boxes</h3><p>Drive over health, shields, rapid fire, damage boosts, magnets, bombs and mystery boxes. A mystery box can give coins, healing, a power surge or a free skill choice.</p></article>
+        <article><h3>☠ Missions &amp; Bosses</h3><p>Finish the stage mission to summon the boss. Bosses charge, summon tanks, fire spreads and radial barrages. Defeat the boss to clear the stage.</p></article>
+        <article><h3>★ Progress</h3><p>There are <b>10 levels × 5 stages = 50 stages</b>. Progress, stars, coins and garage upgrades save automatically.</p></article>
+        <article><h3>➗ Maths moments</h3><p><b>Power crate:</b> once a stage, a right answer gives a free skill.<br><b>Second chance:</b> once a stage, a right answer brings your tank back.<br><b>Double coins:</b> after a boss, a right answer doubles the stage's coins.<br><b>Tank paint:</b> each new paint in the Garage needs one right answer.</p></article>
+        <article><h3>ℹ About</h3><p>Based on Battle Tank Arena by Bot-Dot-Net, MIT licence.</p></article>
+      </div>
+    </section>
+
+    <section id="pausePanel" class="panel hidden">
+      <div class="eyebrow">PAUSED</div><h2>Battle Paused</h2>
+      <div id="pauseStats" class="stats-grid"></div>
+      <div class="menu-actions">
+        <button class="btn primary big" id="resumeBtn">▶ Resume</button>
+        <button class="btn big" data-open="settings">🎮 Settings &amp; Controls</button>
+        <button class="btn big" id="restartBtn">↻ Restart Stage</button>
+        <button class="btn big" id="pauseMenuBtn">⌂ Main Menu</button>
+      </div>
+    </section>
+
+    <section id="choicePanel" class="panel wide-panel hidden">
+      <div class="eyebrow">GEM POWER READY</div>
+      <h2 id="choiceTitle">Choose a Skill</h2>
+      <p class="muted">Pick one. Skills can be selected again to make them stronger.</p>
+      <div id="choiceList" class="choice-grid"></div>
+    </section>
+
+    <section id="offerPanel" class="panel hidden" role="dialog" aria-labelledby="offerTitle">
+      <div class="eyebrow">MATHS MOMENT</div>
+      <h2 id="offerTitle">Second chance?</h2>
+      <p id="offerText" class="muted"></p>
+      <div class="menu-actions">
+        <button class="btn gold-offer" id="offerYes">Answer a maths question</button>
+        <button class="text-btn" id="offerNo">No thanks</button>
+      </div>
+    </section>
+
+    <section id="resultPanel" class="panel hidden">
+      <div class="eyebrow" id="resultEyebrow">STAGE CLEAR</div>
+      <h2 id="resultTitle">Victory!</h2>
+      <div id="resultStars" class="stars"></div>
+      <p id="resultText" class="muted"></p>
+      <div id="resultStats" class="stats-grid"></div>
+      <div class="menu-actions">
+        <button class="btn primary big" id="nextBtn">Next Stage ▶</button>
+        <button class="btn big" id="retryBtn">↻ Play Again</button>
+        <button class="btn big" id="resultLevelsBtn">▦ Levels</button>
+        <button class="btn big" id="resultMenuBtn">⌂ Main Menu</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/hub.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

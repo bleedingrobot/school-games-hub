@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CatDuck Pinball</title>
+<!-- CatDuck Pinball by bindy (MIT licence, see LICENSE.txt): github.com/bindy/makefun-pinball-20261209.
+     Games Hub added touch flippers, the menu buttons, ball colours, five more tables, levels, Endless mode, paintings
+     and the maths moments. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1520; font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #wrap { position: fixed; inset: 0; margin: auto; width: min(100vw, 60vh); height: min(100vh, calc(100vw / 0.6)); }
+  #game { display: block; width: 100%; height: 100%; touch-action: none; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .panel { position: absolute; left: 5%; right: 5%; top: 19%; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    color: #e2e8f0; text-align: center; }
+  .panel[hidden] { display: none; }
+  .panel h2 { margin: 0; font-size: clamp(20px, 4.5vh, 32px); color: #fde047; }
+  .panel p { margin: 0; font-size: clamp(14px, 2.4vh, 18px); }
+  .btn { font: inherit; font-weight: 800; font-size: clamp(16px, 2.8vh, 22px); min-height: 48px; padding: 8px 22px; border-radius: 999px;
+    border: 3px solid #0e7490; background: #ecfeff; color: #164e63; cursor: pointer; box-shadow: 0 3px 0 #0e7490; width: min(100%, 320px); }
+  .btn.main { background: #facc15; border-color: #a16207; color: #422006; box-shadow: 0 3px 0 #a16207; }
+  .btn.maths { background: #f0fdf4; border-color: #15803d; color: #14532d; box-shadow: 0 3px 0 #15803d; }
+  /* (James 20 Dec 2026: the offer is big and glowing, skipping it is small) */
+  .btn.offer { width: 100%; min-height: 68px; padding: 6px 14px; font-size: clamp(20px, 3.4vh, 25px); font-weight: 900; line-height: 1.15;
+    background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%); color: #4a2600; border: 3px solid #fff6c2; border-radius: 20px;
+    box-shadow: 0 0 18px 6px rgba(255, 200, 40, 0.75), 0 0 42px 14px rgba(255, 170, 0, 0.35); animation: offer-glow 1.4s ease-in-out infinite; }
+  .btn.offer small { display: block; font-size: 13px; font-weight: 700; opacity: 0.85; }
+  .btn.offer:disabled { animation: none; }
+  @keyframes offer-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) { .btn.offer { animation: none; } }
+  .panel.offer-waiting .skip { font-size: 13px; min-height: 34px; padding: 2px 14px; width: auto; background: transparent; border-width: 1px;
+    border-color: rgba(203, 213, 225, 0.5); color: #cbd5e1; box-shadow: none; opacity: 0.8; }
+  .btn:disabled { opacity: 0.6; }
+  .btn.offer:disabled { opacity: 1; }
+  .btn:focus-visible, .ball:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .chip { font-weight: 800; color: #14532d; background: #bbf7d0; border-radius: 999px; padding: 6px 14px; }
+  .balls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+  .ball { width: clamp(36px, 5.5vh, 46px); height: clamp(36px, 5.5vh, 46px); border-radius: 50%; border: 3px solid transparent; cursor: pointer;
+    font-size: 16px; padding: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+  .ball.on { border-color: #fde047; }
+  .ball.locked { filter: grayscale(0.85) brightness(0.6); }
+  .small { font-size: clamp(12px, 2vh, 15px) !important; color: #cbd5e1; }
+  .picker { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: center; }
+  .picker h2 { font-size: clamp(20px, 4vh, 30px); min-width: 9ch; }
+  .arrow { font: inherit; font-size: 24px; font-weight: 900; width: 48px; height: 48px; border-radius: 50%; border: 3px solid #fde047;
+    background: rgba(15, 23, 42, 0.8); color: #fde047; cursor: pointer; flex: none; }
+  .dots { font-size: clamp(18px, 3vh, 24px); letter-spacing: 2px; color: #fde047; }
+  .level { background: rgba(15, 23, 42, 0.78); border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+  .note { background: rgba(15, 23, 42, 0.85); color: #fde047; border-radius: 12px; padding: 8px 14px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" aria-label="CatDuck Pinball: press the left or right half of the table to flip, hold to launch"></canvas>
+  <div class="panel" id="menu" hidden>
+    <div class="picker">
+      <button type="button" class="arrow" id="prevTable" aria-label="Previous table">◀</button>
+      <div><h2 id="tableName">Lily Pond</h2><p class="small" id="tableNum"></p></div>
+      <button type="button" class="arrow" id="nextTable" aria-label="Next table">▶</button>
+    </div>
+    <p class="dots" id="dots" role="img"></p>
+    <p class="level" id="levelLine"></p>
+    <button type="button" class="btn main skip" id="play">Play</button>
+    <button type="button" class="btn skip" id="free" hidden>Free play</button>
+    <p class="small" id="best"></p>
+    <button type="button" class="btn maths offer" id="lucky" hidden>🍀 Lucky start: score x2!<small>Answer a maths question</small></button>
+    <span class="chip" id="luckyOn" hidden>🍀 Lucky start ready: score x2!</span>
+    <button type="button" class="btn maths offer" id="bonus" hidden>Pond bonus</button>
+    <p class="small">Your ball</p>
+    <div class="balls" id="balls"></div>
+    <p class="small" id="ballNote"></p>
+    <p class="note" id="menuNote" role="status" hidden></p>
+  </div>
+  <div class="panel" id="rescue" hidden>
+    <h2>Last ball gone!</h2>
+    <p>Answer a maths question for a rescue ball.</p>
+    <button type="button" class="btn maths" id="rescueYes">🦆 Rescue ball (maths)</button>
+    <button type="button" class="btn" id="rescueNo">No thanks</button>
+  </div>
+ <div class="panel" id="cleared" hidden>
+    <h2 id="clearedTitle">Level cleared!</h2>
+    <p class="level" id="clearedLine"></p>
+    <button type="button" class="btn main" id="clearedOk">OK</button>
+  </div>
+  <div class="panel" id="endlessAsk" hidden>
+    <h2>Ball gone!</h2>
+    <p>Answer a maths question to get the ball back and keep going.</p>
+    <button type="button" class="btn maths" id="endlessYes">♾️ Keep going (maths)</button>
+    <button type="button" class="btn" id="endlessNo">Finish</button>
+  </div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+import { t as ShaderStore } from "./shaderStore-CeBEoMrR.js";
+//#region node_modules/@babylonjs/core/Shaders/ShadersInclude/logDepthDeclaration.js
+var name = "logDepthDeclaration";
+var shader = `#ifdef LOGARITHMICDEPTH
+uniform float logarithmicDepthConstant;varying float vFragmentDepth;
+#endif
+`;
+if (!ShaderStore.IncludesShadersStore[name]) ShaderStore.IncludesShadersStore[name] = shader;
+/** @internal */
+var logDepthDeclaration = {
+	name,
+	shader
+};
+//#endregion
+export { logDepthDeclaration as t };

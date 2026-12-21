@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Mini Golf: Pocket Links by CTBot000 (MIT), changed for School Games Hub. See LICENSE.txt. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mini Golf</title>
+<meta name="theme-color" content="#0d1512">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233f8b4c'/%3E%3Ccircle cx='16' cy='19' r='8' fill='%23f8faf3'/%3E%3Ccircle cx='13' cy='17' r='1.2' fill='%23c3cbbb'/%3E%3Ccircle cx='18' cy='16' r='1.2' fill='%23c3cbbb'/%3E%3Ccircle cx='17' cy='21' r='1.2' fill='%23c3cbbb'/%3E%3Cpath d='M22 5h7l-2.5 3L29 11h-7z' fill='%23e8504b'/%3E%3Crect x='21' y='4' width='1.7' height='18' rx='.8' fill='%23eef2e8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <header class="bar">
+
+    <dl class="stats">
+      <div class="stat"><dt>Hole</dt><dd id="stat-hole">1 / 9</dd></div>
+      <div class="stat"><dt>Par</dt><dd id="stat-par">2</dd></div>
+      <div class="stat"><dt>Strokes</dt><dd id="stat-strokes">0</dd></div>
+      <div class="stat"><dt>To par</dt><dd id="stat-total">E</dd></div>
+    </dl>
+
+    <div class="tools">
+      <button type="button" id="btn-view" aria-pressed="true" title="Switch between the whole hole and the ball (Tab)">Follow ball</button>
+      <button type="button" id="btn-retry" title="Back to the tee, keeping your strokes (R)">Back to tee</button>
+      <button type="button" id="btn-line" class="maths" title="Answer a maths question to see where this putt will roll">Putt line</button>
+      <button type="button" id="btn-mull" class="maths" title="Answer a maths question to take your last stroke back (once a hole)">Mulligan</button>
+      <button type="button" id="btn-ball" title="Pick a golf ball">Ball</button>
+      <button type="button" id="btn-sound" aria-pressed="true" title="Toggle sound (M)">Sound on</button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <canvas id="board"
+              aria-label="A 3D mini golf hole. Pull back anywhere to aim, let go to putt. Arrow keys aim, space putts."
+              role="application" tabindex="0"></canvas>
+      <div class="power" id="power" hidden><span class="power-fill" id="power-fill" data-level="mid"></span></div>
+      <p class="hint" id="hint"></p>
+      <p class="toast" id="toast" hidden></p>
+      <div class="overlay" id="overlay" hidden></div>
+    </div>
+  </div>
+
+  <footer class="legend">
+    <span><kbd>drag</kbd> aim &amp; power</span>
+    <span class="key-only"><kbd>←</kbd><kbd>→</kbd> aim</span>
+    <span class="key-only"><kbd>↑</kbd><kbd>↓</kbd> power</span>
+    <span class="key-only"><kbd>space</kbd> putt</span>
+    <span class="key-only"><kbd>tab</kbd> whole hole</span>
+    <span class="key-only"><kbd>R</kbd> back to tee</span>
+    <span class="only-wide key-only"><kbd>shift</kbd> fine control</span>
+    <span class="rotate-note">Turn your phone sideways for a bigger course.</span>
+  </footer>
+
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

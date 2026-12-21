@@ -1,0 +1,745 @@
+/* Potion Shop (src/games/potion). Every class is prefixed .ps-. Full window: one fixed layer over the hub
+   (docs/game-guide/3-files-and-clashes.md). Drawn stand-ins until the paintings come (docs/POTION-ART-PLAN.md). */
+.ps-window {
+  position: fixed; inset: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(179, 107, 255, 0.35), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(80, 200, 160, 0.22), transparent 50%),
+    linear-gradient(180deg, #2a1747 0%, #1a0f30 60%, #120a22 100%);
+  color: #fff; font-family: var(--display, system-ui, -apple-system, 'Segoe UI', sans-serif);
+  -webkit-tap-highlight-color: transparent;
+  display: flex; flex-direction: column;
+}
+.ps-window *, .ps-window *::before, .ps-window *::after { box-sizing: border-box; }
+.ps-window :focus-visible { outline: 3px solid #ffe27a; outline-offset: 2px; }
+.ps-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ps-title { margin: 0; font-size: clamp(1.4rem, 3.6vw, 2.2rem); font-weight: 900; text-shadow: 0 0 16px rgba(179, 107, 255, 0.7); }
+.ps-title:focus { outline: none; }
+.ps-h2 { margin: 0 0 0.4rem; font-size: 1.15rem; color: #ffe27a; }
+
+/* ---------- buttons ---------- */
+.ps-btn {
+  min-height: 44px; padding: 0.5rem 1rem; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(42, 23, 71, 0.9); color: #fff; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+}
+.ps-btn:hover:not(:disabled) { border-color: #ffe27a; }
+.ps-btn:disabled { opacity: 0.55; cursor: default; filter: grayscale(1); }
+.ps-btn--glass { background: rgba(18, 10, 34, 0.55); backdrop-filter: blur(6px); }
+.ps-btn--buy { background: linear-gradient(180deg, #8fe3a8, #3fae6a); color: #08240f; border-color: #c8f5d4; }
+.ps-btn--small { min-height: 40px; padding: 0.3rem 0.75rem; font-size: 0.9rem; }
+.ps-hubbtns { display: inline-flex; gap: 0.5rem; }
+.ps-link { background: none; border: 0; color: #e7d9ff; font: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 0.25rem; }
+
+/* ---------- top bar and notices ---------- */
+.ps-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.6rem clamp(0.6rem, 2vw, 1.4rem); flex-wrap: wrap; }
+.ps-problem { margin: 0 clamp(0.6rem, 2vw, 1.4rem) 0.5rem; padding: 0.4rem 0.8rem; border-radius: 12px; background: rgba(255, 226, 122, 0.15); border: 1px solid rgba(255, 226, 122, 0.5); }
+.ps-problem { background: rgba(255, 120, 120, 0.15); border-color: rgba(255, 140, 140, 0.6); }
+.ps-loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 1rem; }
+
+/* ---------- the workshop: one painting fills the window (James, 29 Nov 2026, Room A) ----------
+   .ps-room keeps the painting's 16:9 shape so each maker stands on its spot; the rest of the window shows the same
+   painting, blurred. On an upright screen the room fills the window and the makers use their upright spots. */
+.ps-window--workshop { overflow: hidden; }
+.ps-workshop { position: absolute; inset: 0; container-type: size; overflow: hidden; }
+.ps-workshop[data-painted]::before { content: ''; position: absolute; inset: -30px; background: var(--back-small) center / cover; filter: blur(18px) brightness(0.55); }
+.ps-room {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; container-type: size;
+  width: min(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9;
+}
+.ps-workshop[data-painted] .ps-room { background: var(--back) center / cover; }
+.ps-workshop:not([data-painted]) .ps-room { background: radial-gradient(ellipse at 50% 100%, rgba(125, 240, 168, 0.25), transparent 60%); }
+.ps-room::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 5, 25, 0.4), rgba(10, 5, 25, 0) 30%, rgba(10, 5, 25, 0) 75%, rgba(10, 5, 25, 0.4)); }
+
+/* A maker in the room: feet on its spot, its count in a badge, its "+coins" rising from it. */
+.ps-spot { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); translate: -50% -100%; z-index: 3; display: inline-flex;
+  filter: drop-shadow(0 0.6cqw 0.7cqw rgba(0, 0, 0, 0.45)); }
+.ps-spot__art img, .ps-spot__art svg { display: block; height: calc(var(--h) * 1cqw); width: auto; }
+.ps-spot[data-busy] .ps-spot__art { animation: ps-bob 1.6s ease-in-out infinite alternate; }
+.ps-spot:nth-child(2n)[data-busy] .ps-spot__art { animation-delay: -0.7s; }
+.ps-spot__count { position: absolute; right: -0.6cqw; top: -0.4cqw; min-width: 2.4em; padding: 0.05em 0.4em; border-radius: 999px; background: #6b3fb0;
+  border: 2px solid #fff; font-size: clamp(0.65rem, 1cqw, 1rem); font-weight: 900; text-align: center; z-index: 4; }
+/* The next kind to buy is a grey shadow in the room (and a grey card on the shelf). */
+.ps-spot--ghost { filter: none; }
+.ps-spot--ghost .ps-spot__art { opacity: 0.55; filter: grayscale(1) brightness(0.5); }
+
+/* The big cauldron in the middle; bubbles float up out of it, and popping one brings up a question. */
+.ps-bigpot { position: absolute; left: 50%; bottom: var(--pot-bottom, 15%); translate: -50% 0; z-index: 3; pointer-events: none; filter: drop-shadow(0 0 2.5cqw rgba(125, 240, 168, 0.6)); }
+.ps-bigpot img, .ps-bigpot svg { display: block; height: 30cqh; width: auto; }
+.ps-brewzone { position: absolute; left: 50%; translate: -50% 0; bottom: 37%; width: 22cqw; height: 52cqh; z-index: 4; border-radius: 30px; border: 3px solid transparent; }
+.ps-bubble { position: absolute; bottom: 0; padding: 0; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255, 255, 255, 0.85);
+  width: max(44px, calc(var(--s) * 1cqw)); aspect-ratio: 1;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.95) 0 12%, rgba(190, 255, 215, 0.55) 13% 45%, rgba(125, 240, 168, 0.35) 70%, rgba(80, 200, 140, 0.25));
+  box-shadow: 0 0 18px rgba(125, 240, 168, 0.7); animation: ps-rise 7s linear infinite; }
+.ps-bubble:hover:not(:disabled), .ps-bubble:focus-visible { scale: 1.15; outline: 3px solid #ffe27a; outline-offset: 2px; }
+.ps-bubble:disabled { opacity: 0.35; cursor: default; }
+.ps-bubble--wizard { left: 38%; width: max(64px, 6cqw); display: grid; place-items: center; font-size: max(2rem, 3cqw); border-color: #ffe27a; animation-duration: 24s;
+  background: radial-gradient(circle at 32% 30%, #fff 0 10%, rgba(255, 226, 122, 0.8) 11% 50%, rgba(201, 166, 255, 0.7)); box-shadow: 0 0 28px rgba(255, 226, 122, 0.9); }
+@keyframes ps-rise {
+  0% { translate: 0 0; opacity: 0; }
+  8% { opacity: 1; }
+  50% { translate: 1cqw -26cqh; }
+  90% { opacity: 1; }
+  100% { translate: -0.5cqw -50cqh; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-bubble { animation: none; }
+  .ps-bubble:nth-child(2n) { bottom: 30%; }
+  .ps-bubble:nth-child(3n) { bottom: 60%; }
+}
+
+/* ---------- over the workshop: the bar, coins, notes, the bottom bar ---------- */
+.ps-window--workshop .ps-top { position: absolute; left: 0; right: 0; top: 0; z-index: 10; }
+.ps-hud { position: absolute; left: clamp(0.6rem, 1.5vw, 1.4rem); top: 4.2rem; z-index: 10; padding: 0.6rem 1rem 0.7rem; border-radius: 20px;
+  background: rgba(25, 12, 45, 0.75); border: 2px solid rgba(255, 226, 122, 0.45); backdrop-filter: blur(4px); max-width: min(26rem, 34cqw); }
+.ps-lit { border-color: #ffe27a !important; box-shadow: 0 0 0 4px rgba(255, 226, 122, 0.35), 0 0 30px rgba(255, 226, 122, 0.35); }
+.ps-coins { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.ps-coins__n { font-size: clamp(1.8rem, 4vw, 3.4rem); font-weight: 900; color: #ffe27a; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(255, 226, 122, 0.5); }
+.ps-coins__w { font-size: 1.2rem; font-weight: 800; color: #f3e6ff; }
+.ps-rate__stones { display: none; }
+.ps-rate { margin: 0.2rem 0 0.3rem; color: #e7d9ff; font-variant-numeric: tabular-nums; }
+.ps-magic { display: flex; align-items: center; gap: 0.6rem; padding: 0.2rem; border-radius: 14px; border: 2px solid transparent; }
+.ps-magic__bottle { position: relative; width: 26px; height: 40px; border-radius: 6px 6px 12px 12px; border: 3px solid #d9e6f2; overflow: hidden; background: rgba(255, 255, 255, 0.08); flex: none; }
+.ps-magic__bottle span { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #e3b5ff, #9b4dff); transition: height 0.25s linear; }
+.ps-magic__line { margin: 0; font-weight: 800; }
+.ps-magic[data-slow] .ps-magic__line { color: #ffc7a0; }
+.ps-stonebadge { position: absolute; right: clamp(0.6rem, 1.5vw, 1.4rem); top: 4.2rem; z-index: 10; margin: 0; display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.35rem 0.8rem; border-radius: 16px; background: rgba(25, 12, 45, 0.75); font-weight: 800; }
+
+.ps-notes { position: absolute; left: 50%; translate: -50% 0; top: 4.2rem; z-index: 11; width: min(34rem, calc(100% - 2 * min(26rem, 34cqw) - 3rem));
+  min-width: min(22rem, calc(100% - 1.2rem));
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; pointer-events: none; }
+.ps-notes > * { pointer-events: auto; }
+.ps-hudhint { margin: 0.4rem 0 0; font-weight: 800; font-size: 0.95rem; color: #f3e6ff; }
+.ps-hint { margin: 0; padding: 0.4rem 0.9rem; border-radius: 14px; background: rgba(25, 12, 45, 0.75); font-weight: 800; }
+.ps-hint--wizard { border: 2px solid #c9a6ff; background: linear-gradient(135deg, rgba(91, 46, 166, 0.92), rgba(44, 26, 92, 0.92)); animation: ps-glow 1.6s ease-in-out infinite; }
+.ps-today { color: #cdbfe6; font-weight: 700; white-space: nowrap; }
+.ps-dayfull { color: #ffe27a; }
+@keyframes ps-glow { 50% { box-shadow: 0 0 18px rgba(201, 166, 255, 0.8); } }
+.ps-problem { margin: 0; padding: 0.4rem 0.8rem; border-radius: 12px; background: rgba(60, 40, 20, 0.92); border: 1px solid rgba(255, 226, 122, 0.6); }
+.ps-problem { background: rgba(80, 20, 30, 0.92); border-color: rgba(255, 140, 140, 0.7); }
+.ps-toast { margin: 0; padding: 0.5rem 0.8rem; border-radius: 12px; background: #ffe27a; color: #2a1600; font-weight: 900; animation: ps-pop 0.35s ease-out; }
+.ps-loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 1rem; }
+
+
+/* The "All makers" list: a panel down the right (a sheet from the bottom on a phone). */
+.ps-drawer { position: absolute; right: 0; top: 0; bottom: 0; z-index: 30; width: min(440px, 100%); overflow-y: auto; overscroll-behavior: contain;
+  padding: 0.8rem 0.9rem 1.2rem; background: rgba(22, 12, 40, 0.96); border-left: 2px solid rgba(201, 166, 255, 0.5); box-shadow: -10px 0 30px rgba(0, 0, 0, 0.45);
+  animation: ps-slide 0.25s ease-out; }
+.ps-drawer__top { position: sticky; top: -0.8rem; z-index: 1; display: flex; align-items: center; gap: 0.6rem; margin: -0.8rem -0.9rem 0.6rem; padding: 0.6rem 0.9rem; background: rgba(22, 12, 40, 0.98); }
+.ps-drawer__top .ps-h2 { margin: 0; }
+.ps-drawer__coins { margin-left: auto; font-weight: 800; color: #f3e6ff; }
+.ps-drawer__stones { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 800; }
+.ps-drawer__coins b { color: #ffe27a; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+@keyframes ps-slide { from { translate: 30px 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ps-drawer, .ps-hint--wizard { animation: none; } }
+
+.ps-makers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.ps-maker { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.2rem 0.6rem; align-items: center; padding: 0.5rem; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.ps-maker[data-locked] { opacity: 0.6; }
+.ps-maker__art { grid-row: span 2; display: inline-flex; }
+.ps-maker__text { min-width: 0; }
+.ps-maker__text small { display: block; color: #cdbfe6; font-size: 0.85rem; }
+.ps-maker__owned { color: #ffe27a; font-weight: 900; }
+.ps-maker__buy { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.ps-need { color: #ffc7a0; font-size: 0.8rem; }
+.ps-brew, .ps-stones { margin-top: 0.8rem; padding: 0.6rem; border-radius: 14px; background: rgba(255, 255, 255, 0.06); display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start; }
+.ps-brew small, .ps-stones small { color: #cdbfe6; }
+.ps-stones p { margin: 0; display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+.ps-bar { width: 100%; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.ps-bar span { display: block; height: 100%; background: linear-gradient(90deg, #9db8f5, #cfe0ff); }
+.ps-confirmbox { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem; background: rgba(10, 5, 25, 0.6); }
+.ps-confirm { width: min(26rem, 100%); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; padding: 1.1rem; border-radius: 20px; text-align: center;
+  background: #241440; border: 3px solid #cfe0ff; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); animation: ps-pop 0.25s ease-out; }
+.ps-confirm p { flex-basis: 100%; margin: 0; line-height: 1.45; }
+
+/* "While you were away": a big pop-up in the middle of the screen, above the coin box and everything else. */
+.ps-awaybox { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; background: rgba(10, 5, 25, 0.65); }
+.ps-away { width: min(30rem, 100%); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: clamp(1.2rem, 4vw, 2.2rem); border-radius: 24px; text-align: center;
+  background: #241440; border: 3px solid #ffe27a; box-shadow: 0 0 40px rgba(255, 226, 122, 0.35), 0 12px 40px rgba(0, 0, 0, 0.55); animation: ps-pop 0.3s ease-out; }
+.ps-away p { margin: 0; font-size: clamp(1.1rem, 2.6vw, 1.4rem); font-weight: 800; color: #f3e6ff; }
+.ps-away .ps-away__title { font-size: clamp(1.4rem, 3.4vw, 2rem); font-weight: 900; color: #fff; }
+.ps-away .ps-away__coins { font-size: clamp(2.2rem, 7vw, 3.6rem); font-weight: 900; color: #ffe27a; line-height: 1.1; text-shadow: 0 0 18px rgba(255, 226, 122, 0.5); }
+.ps-away__ok { margin-top: 0.6rem; min-width: 9rem; font-size: 1.3rem; }
+
+/* ---------- Pip's guide ---------- */
+.ps-guide {
+  position: absolute; left: 50%; bottom: calc(max(0.8rem, env(safe-area-inset-bottom)) + 96px); translate: -50% 0; z-index: 20;
+  width: min(560px, calc(100% - 24px)); display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.8rem;
+  border-radius: 18px; background: #fff7e0; color: #2a1747; border: 3px solid #ffe27a; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+/* Laptops: Pip sits bottom left, clear of the bubbles. */
+@media (min-width: 1101px) and (min-aspect-ratio: 1/1) {
+  .ps-guide { left: clamp(0.6rem, 1.5vw, 1.4rem); translate: none; width: min(440px, 30vw); }
+}
+.ps-guide p { margin: 0; flex: 1; font-weight: 700; }
+.ps-guide .ps-link { color: #6b3fb0; }
+.ps-guide__buttons { flex: none; }
+
+/* ---------- How to play ---------- */
+.ps-howto { max-width: 44rem; margin: 0 auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.ps-howto__top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.ps-howto section p { margin: 0 0 0.5rem; line-height: 1.5; }
+.ps-howto__kinds { margin: 0 0 0.5rem; padding-left: 1.4rem; }
+
+@keyframes ps-bob { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+@keyframes ps-pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ps-spot[data-busy] .ps-spot__art, .ps-toast { animation: none; }
+  .ps-magic__bottle span { transition: none; }
+}
+
+/* Wide screens: the makers list stays open down the right of the room (James, 29 Nov 2026), over the round window;
+   the makers stand left of it, and the notes sit in the middle of what is left. */
+@media (min-aspect-ratio: 3/2) and (min-width: 900px) and (min-height: 560px) {
+  .ps-drawer { top: 3.9rem; right: 0.6rem; bottom: 0.6rem; width: clamp(300px, 26vw, 420px); border: 2px solid rgba(201, 166, 255, 0.5); border-radius: 18px;
+    background: rgba(22, 12, 40, 0.88); backdrop-filter: blur(4px); animation: none; padding: 0.6rem 0.6rem 1rem; }
+  .ps-drawer__top { top: -0.6rem; margin: -0.6rem -0.6rem 0.5rem; padding: 0.5rem 0.6rem; border-radius: 16px 16px 0 0; background: rgba(22, 12, 40, 0.97); flex-wrap: wrap; gap: 0.2rem 0.6rem; }
+  .ps-drawer .ps-maker { padding: 0.4rem; gap: 0.15rem 0.5rem; }
+  .ps-drawer .ps-maker__text small { font-size: 0.78rem; }
+  .ps-drawer .ps-btn { min-height: 36px; padding: 0.2rem 0.6rem; font-size: 0.85rem; }
+}
+/* A short room (an iPad on its side): a smaller coins panel and title, so the makers still show. */
+@container (max-height: 640px) and (min-aspect-ratio: 1/1) {
+  .ps-hud { top: 3.4rem; padding: 0.35rem 0.7rem 0.45rem; border-radius: 14px; }
+  .ps-coins__n { font-size: 1.8rem; }
+  .ps-coins__w { font-size: 1rem; }
+  .ps-rate, .ps-magic__line, .ps-hudhint { font-size: 0.82rem; }
+  .ps-hudhint { margin-top: 0.2rem; }
+  .ps-magic__bottle { width: 20px; height: 30px; }
+  .ps-title { font-size: 1.5rem; }
+  .ps-top { padding-top: 0.4rem; padding-bottom: 0.4rem; }
+  .ps-top .ps-btn { min-height: 38px; padding: 0.3rem 0.8rem; }
+  .ps-stonebadge, .ps-notes { top: 3.4rem; }
+  .ps-stonebadge { font-size: 0.9rem; padding: 0.25rem 0.6rem; }
+}
+/* Upright screens (phones, an upright iPad): the room fills the window and the makers stand on their upright spots. */
+@media (max-aspect-ratio: 1/1) {
+  .ps-room { width: 100cqw; height: 100cqh; aspect-ratio: auto; }
+  .ps-workshop[data-painted] .ps-room { background: var(--back) 50% 100% / cover; }
+  .ps-spot { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); }
+  .ps-spot__art img, .ps-spot__art svg { height: calc(var(--ph) * 1cqw); }
+  .ps-spot__count { font-size: 0.8rem; }
+  .ps-bigpot img, .ps-bigpot svg { height: min(24cqh, 46cqw); }
+  .ps-brewzone { width: 46cqw; height: 50cqh; bottom: calc(13% + min(18cqh, 34cqw)); }
+  .ps-bubble { width: max(44px, calc(var(--s) * 2.4cqw)); }
+  .ps-hud { max-width: none; right: auto; }
+  .ps-notes { top: 14rem; width: calc(100% - 1.2rem); min-width: 0; }
+  .ps-stonebadge { top: 4.2rem; }
+}
+@media (max-width: 700px) {
+  .ps-title { font-size: 1.25rem; }
+  .ps-top { flex-wrap: nowrap; gap: 0.35rem; }
+  .ps-top .ps-btn { padding: 0.4rem 0.6rem; font-size: 0.85rem; }
+  .ps-hud { top: 3.6rem; right: 0.6rem; padding: 0.4rem 0.7rem 0.5rem; }
+  .ps-hudhint { font-size: 0.8rem; margin-top: 0.2rem; }
+  .ps-notes { top: 15.5rem; }
+  .ps-stonebadge { display: none; }
+  .ps-rate__stones { display: inline; }
+  .ps-coins__n { font-size: 1.9rem; }
+  .ps-rate, .ps-magic__line { font-size: 0.9rem; }
+  .ps-hint { font-size: 0.9rem; }
+  .ps-drawer { top: auto; height: 78%; width: 100%; border-left: 0; border-top: 2px solid rgba(201, 166, 255, 0.5); border-radius: 20px 20px 0 0; }
+  @keyframes ps-slide { from { translate: 0 40px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+}
+
+/* Floating "+coins" (James, 29 Nov 2026): each kind sends up what it sells; a right answer sends a big burst and coins. */
+.ps-floaters { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.ps-float {
+  position: absolute; transform: translate(-50%, 0); white-space: nowrap; font-weight: 900; color: #ffe27a;
+  text-shadow: 0 2px 0 #6b3a00, 0 0 10px rgba(255, 210, 90, 0.7); font-variant-numeric: tabular-nums;
+  animation: ps-float-up 1.6s ease-out forwards; will-change: translate, opacity;
+}
+.ps-float--burst { color: #fff3b0; text-shadow: 0 3px 0 #8a4b00, 0 0 24px rgba(255, 226, 122, 0.95); animation-name: ps-float-burst; }
+.ps-float--coin { text-shadow: none; animation-name: ps-float-coin; }
+@keyframes ps-float-up {
+  0% { translate: 0 0; opacity: 0; scale: 0.7; }
+  15% { opacity: 1; scale: 1.05; }
+  100% { translate: var(--drift, 0) -110px; opacity: 0; scale: 1; }
+}
+@keyframes ps-float-burst {
+  0% { translate: 0 20px; opacity: 0; scale: 0.4; }
+  20% { opacity: 1; scale: 1.25; }
+  35% { scale: 1; }
+  100% { translate: 0 -120px; opacity: 0; }
+}
+@keyframes ps-float-coin {
+  0% { translate: 0 0; opacity: 0; rotate: 0deg; }
+  15% { opacity: 1; }
+  100% { translate: var(--drift, 0) -160px; opacity: 0; rotate: 360deg; }
+}
+.ps-coins__n--bump { animation: ps-bump 0.6s ease-out; display: inline-block; }
+@keyframes ps-bump { 0% { scale: 1; } 30% { scale: 1.25; color: #fff8d0; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ps-float { animation: ps-fade 1.4s ease-out forwards; }
+  .ps-float--coin { display: none; }
+  .ps-coins__n--bump { animation: none; }
+  @keyframes ps-fade { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+}
+
+/* A phone on its side (James, 30 Nov 2026): Potion Shop plays best upright, but sideways still works: the coins
+   panel shrinks to one small box in the corner so it no longer covers a third of the workshop. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ps-hud { top: 3.2rem; padding: 0.3rem 0.6rem; border-radius: 12px; max-width: 30cqw; }
+  .ps-coins__n { font-size: 1.5rem; }
+  .ps-coins__w { font-size: 0.9rem; }
+  .ps-rate { font-size: 0.78rem; margin: 0; }
+  .ps-hud .ps-magic { gap: 0.4rem; }
+  .ps-magic__bottle { width: 16px; height: 24px; border-width: 2px; }
+  .ps-magic__line { font-size: 0.75rem; }
+  .ps-hudhint { display: none; }
+  .ps-top { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+  .ps-top .ps-btn { min-height: 44px; }
+}
+
+/* ---------- moonstone decorations (docs/POTION-DECOR-PLAN.md, D.2) ----------
+   Each stands on its spot in the painting (x, y = its feet, h = its height, all in % of the painting), behind the makers.
+   On upright screens the painting is as tall as the room and centred, so a spot is placed by the painting's own width
+   (16/9 of the room's height): the same table works everywhere, and anything off the sides is simply cut off. */
+.ps-decor { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); translate: -50% -100%; z-index: 2; pointer-events: none;
+  filter: drop-shadow(0 0.4cqw 0.6cqw rgba(0, 0, 0, 0.4)); }
+.ps-decor img, .ps-decor svg { display: block; height: calc(var(--h) * 1cqw); width: auto; }
+.ps-decor[data-look='flat'] { z-index: 1; filter: none; opacity: 0.92; }
+.ps-decor[data-look='flat'] img { transform: scaleY(0.38); transform-origin: 50% 100%; }
+.ps-decor[data-look='sky'] { z-index: 1; filter: none; opacity: 0.85; }
+.ps-decor[data-look='drift'] { animation: ps-decor-drift 7s ease-in-out infinite alternate; }
+.ps-decor[data-look='burn'] img { animation: ps-decor-burn 4s linear infinite; }
+.ps-decor__twin { position: absolute; left: 160%; top: -40%; animation: ps-decor-drift 9s ease-in-out -3s infinite alternate-reverse; }
+.ps-decor--new { animation: ps-decor-in 1.2s ease-out; }
+.ps-decor--new::after { content: '✨'; position: absolute; left: 50%; top: 0; translate: -50% -60%; font-size: calc(var(--h) * 0.6cqw + 12px);
+  animation: ps-decor-spark 2s ease-out forwards; }
+.ps-bigpot[data-gold] { filter: drop-shadow(0 0 2.5cqw rgba(255, 210, 90, 0.75)); }
+@keyframes ps-decor-drift { from { translate: -50% -100%; } to { translate: -42% -112%; } }
+@keyframes ps-decor-burn { from { filter: hue-rotate(0deg) saturate(1.4); } to { filter: hue-rotate(360deg) saturate(1.4); } }
+@keyframes ps-decor-in { from { scale: 0.3; opacity: 0; } 60% { scale: 1.15; opacity: 1; } to { scale: 1; } }
+@keyframes ps-decor-spark { from { opacity: 1; scale: 0.6; } to { opacity: 0; scale: 1.8; } }
+@media (max-aspect-ratio: 1/1) {
+  .ps-decor { left: calc(50% + (var(--x) - 50) * 1.7778cqh); }
+  .ps-decor img, .ps-decor svg { height: calc(var(--h) * 1.7778cqh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-decor, .ps-decor__twin, .ps-decor img, .ps-decor--new, .ps-decor--new::after { animation: none !important; }
+  .ps-decor--new::after { display: none; }
+}
+
+/* The Decorate button (with a dot when something can be bought) and its panel. */
+.ps-btn--decor { position: relative; }
+.ps-btn--decor-low { display: none; }
+.ps-dot { position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; border-radius: 50%; background: #ffe27a; box-shadow: 0 0 6px #ffe27a; }
+.ps-stones__spend { justify-content: space-between; width: 100%; }
+.ps-decorate { width: min(46rem, 100%); max-height: calc(100% - 1rem); overflow-y: auto; overscroll-behavior: contain; padding: 1rem;
+  border-radius: 20px; background: rgba(42, 23, 71, 0.97); border: 2px solid rgba(201, 166, 255, 0.5); color: #fff; }
+.ps-decorate__top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.ps-decorate__top .ps-h2 { margin: 0; }
+.ps-decorate__stones { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 0.2rem; }
+.ps-decorate__spend { margin-left: auto; padding: 0.2rem 0.7rem; border-radius: 999px; background: rgba(255, 226, 122, 0.18); border: 1px solid rgba(255, 226, 122, 0.6); }
+.ps-decorate__note { margin: 0 0 0.8rem; color: #cdbfe6; font-size: 0.92rem; }
+.ps-decorate__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.6rem; }
+.ps-dcard { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.6rem 0.4rem; border-radius: 14px; text-align: center;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); }
+.ps-dcard[data-owned] { background: rgba(125, 240, 168, 0.12); border-color: rgba(125, 240, 168, 0.5); }
+.ps-dcard__art { height: 72px; display: grid; place-items: center; }
+.ps-dcard__art img, .ps-dcard__art svg { max-height: 72px; max-width: 100%; width: auto; }
+.ps-dcard__name { font-size: 0.92rem; }
+.ps-dcard__owned { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+.ps-dcard__owned small { color: #a9f5c4; }
+.ps-dcard .ps-btn:disabled { opacity: 0.75; font-size: 0.8rem; }
+@media (max-width: 700px) {
+  /* Phones: the header is full, so Decorate sits beside All makers at the bottom. */
+  .ps-top .ps-btn--decor { display: none; }
+  .ps-btn--decor-low { display: inline-flex; min-width: 48px; padding: 0.3rem 0.6rem; }
+  .ps-decorate__grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- shop fronts (docs/POTION-DECOR-PLAN.md section 3, D.4) ---------- */
+.ps-decorate__tabs { display: flex; gap: 0.4rem; margin: 0 0 0.7rem; }
+.ps-tab { position: relative; min-height: 44px; padding: 0.4rem 1rem; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.3);
+  background: transparent; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.ps-tab[aria-selected='true'] { background: #ffe27a; border-color: #ffe27a; color: #2a1747; }
+.ps-decorate__grid--fronts { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.ps-fcard__art { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #2a1747 center / cover; }
+.ps-fcard[data-here] { border-color: #ffe27a; box-shadow: 0 0 0 2px #ffe27a inset; }
+.ps-fcard__here { color: #ffe27a; font-weight: 800; }
+/* Moving in: a soft flash, the room fades in, and makers and decorations hop into their places. */
+.ps-movein { position: absolute; inset: 0; z-index: 6; pointer-events: none; background: radial-gradient(circle, rgba(255, 246, 210, 0.95), rgba(201, 166, 255, 0.6));
+  animation: ps-movein 1.4s ease-out forwards; }
+.ps-room[data-moving] { animation: ps-room-in 1.2s ease-out; }
+.ps-room[data-moving] .ps-spot__art, .ps-room[data-moving] .ps-decor > img { animation: ps-hop 0.7s ease-out 0.5s backwards; }
+@keyframes ps-movein { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ps-room-in { from { opacity: 0.2; scale: 1.04; } to { opacity: 1; scale: 1; } }
+@keyframes ps-hop { from { translate: 0 -30%; opacity: 0; } 60% { translate: 0 4%; opacity: 1; } to { translate: 0 0; } }
+@media (max-width: 700px) { .ps-decorate__grid--fronts { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .ps-movein, .ps-room[data-moving], .ps-room[data-moving] .ps-spot__art, .ps-room[data-moving] .ps-decor > img { animation: none; }
+  .ps-movein { display: none; }
+}
+
+/* Pip's Decorate tip: on narrow screens the buttons go under the words. */
+.ps-guide--decor { flex-wrap: wrap; }
+.ps-guide--decor .ps-guide__buttons { display: flex; align-items: center; gap: 0.6rem; }
+@media (max-width: 700px) {
+  .ps-guide--decor p { flex-basis: calc(100% - 70px); }
+  .ps-guide--decor .ps-guide__buttons { flex-basis: 100%; justify-content: flex-end; }
+}
+
+/* Recipes (docs/plans/potion-upgrades/PLAN.md): a bar to the next one in each maker row, a gold button that sparkles when it can be bought. */
+.ps-recipe { margin-top: 0.3rem; display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; align-items: center; }
+.ps-recipe small { color: #f3dfa2; font-size: 0.8rem; }
+.ps-bar--recipe { height: 7px; }
+.ps-bar--recipe span { background: linear-gradient(90deg, #e0b84a, #ffe9a8); }
+.ps-btn--recipe { background: linear-gradient(180deg, #ffd977, #d89a2a); color: #3b2306; }
+.ps-recipe[data-ready] .ps-btn--recipe, .ps-shelf__up { animation: ps-recipe-sparkle 1.4s ease-in-out infinite; }
+@keyframes ps-recipe-sparkle { 50% { box-shadow: 0 0 14px 3px rgba(255, 214, 102, 0.85); filter: brightness(1.15); } }
+.ps-crystal small { color: #bfe9ff; }
+.ps-bar--crystal span { background: linear-gradient(90deg, #4aa8e0, #d6f5ff); }
+.ps-btn--crystal { background: linear-gradient(180deg, #bff0ff, #4aa8e0); color: #06253b; }
+.ps-crystal[data-ready] .ps-btn--crystal { animation: ps-recipe-sparkle 1.4s ease-in-out infinite; }
+.ps-spot[data-recipe] .ps-spot__art { filter: drop-shadow(0 0 0.8cqw rgba(255, 214, 102, 0.9)); }
+@media (prefers-reduced-motion: reduce) { .ps-recipe[data-ready] .ps-btn--recipe, .ps-shelf__up { animation: none; } }
+
+/* Century Club looks (stand-ins until painted): a golden glow on the lantern, and a ladder tower around the workshop. */
+.ps-decor--century svg { filter: drop-shadow(0 0 0.6cqw rgba(255, 212, 94, 0.9)); }
+.ps-fcard__art--tower { background-image: linear-gradient(90deg, transparent 0 18%, #ffd45e 18% 21%, transparent 21% 79%, #ffd45e 79% 82%, transparent 82%), repeating-linear-gradient(0deg, transparent 0 12px, #ffd45e 12px 15px), linear-gradient(#2a1747, #5b3a8c); background-size: 100% 100%; }
+.ps-workshop[data-tower] .ps-room::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 212, 94, 0.28), transparent 22% 78%, rgba(255, 212, 94, 0.28)),
+    linear-gradient(90deg, transparent 0 3%, #ffd45e 3% 3.8%, transparent 3.8% 12%, #ffd45e 12% 12.8%, transparent 12.8% 87.2%, #ffd45e 87.2% 88%, transparent 88% 96.2%, #ffd45e 96.2% 97%, transparent 97%),
+    repeating-linear-gradient(0deg, transparent 0 28px, rgba(255, 212, 94, 0.85) 28px 31px); -webkit-mask: linear-gradient(90deg, #000 0 14%, transparent 14% 86%, #000 86%); mask: linear-gradient(90deg, #000 0 14%, transparent 14% 86%, #000 86%); }
+
+/* ---------- rare bubbles and the Bubble Book (docs/plans/potion-bubbles/PLAN.md) ---------- */
+/* Each tier grander than the last: a bigger glow, then sparkles (3+), a trail (6+), light rays (9+), shifting colours (12+)
+   and orbiting stars (15+). --c is the tier's own colour. */
+.ps-rare { position: relative; display: inline-grid; place-items: center; border-radius: 50%; flex: none;
+  --glow: calc(8px + var(--t, 0) * 3px); filter: drop-shadow(0 0 var(--glow) var(--c)); animation: ps-rare-bob 3s ease-in-out infinite; }
+.ps-rare__img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
+.ps-rare__glass { position: relative; z-index: 1; width: 86%; height: 86%; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.9);
+  background: radial-gradient(circle at 32% 28%, #fff 0 10%, color-mix(in srgb, var(--c) 45%, white) 12% 40%, color-mix(in srgb, var(--c) 70%, transparent) 72%, color-mix(in srgb, var(--c) 35%, transparent)); }
+.ps-rare[data-tier="6"] .ps-rare__glass { background: conic-gradient(from 0deg, #ff6b6b, #ffd34d, #7df07d, #6db8ff, #c49cff, #ff6b6b); }
+.ps-rare__sparks { position: absolute; inset: -12%; z-index: 2; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle at 15% 25%, #fff 0 2px, transparent 3px), radial-gradient(circle at 85% 20%, #fff 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 80% 80%, #fff 0 2px, transparent 3px), radial-gradient(circle at 20% 85%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 50% 4%, #fff 0 2px, transparent 3px);
+  animation: ps-rare-twinkle 1.4s ease-in-out infinite alternate; }
+.ps-rare[data-trail]::after { content: ''; position: absolute; left: 30%; right: 30%; top: 70%; height: 120%; z-index: 0; pointer-events: none; border-radius: 40%;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 70%, transparent), transparent); filter: blur(6px); }
+.ps-rare__rays { position: absolute; inset: -45%; z-index: 0; pointer-events: none; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c) 55%, transparent) 0 6deg, transparent 6deg 22deg);
+  mask: radial-gradient(circle, #000 25%, transparent 70%); animation: ps-rare-spin 9s linear infinite; }
+.ps-rare[data-shift] { animation: ps-rare-bob 3s ease-in-out infinite, ps-rare-hue 6s linear infinite; }
+.ps-rare__orbit { position: absolute; inset: -22%; z-index: 3; pointer-events: none; animation: ps-rare-spin 4s linear infinite; }
+.ps-rare__orbit i { position: absolute; width: 14%; aspect-ratio: 1; background: #fff6c8; box-shadow: 0 0 10px #ffe27a;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%); }
+.ps-rare__orbit i:nth-child(1) { left: 43%; top: 0; }
+.ps-rare__orbit i:nth-child(2) { left: 0; top: 70%; }
+.ps-rare__orbit i:nth-child(3) { right: 0; top: 70%; }
+@keyframes ps-rare-bob { 50% { transform: translateY(-4%) scale(1.04); } }
+@keyframes ps-rare-twinkle { from { opacity: 0.35; transform: rotate(0deg) scale(0.95); } to { opacity: 1; transform: rotate(25deg) scale(1.05); } }
+@keyframes ps-rare-spin { to { rotate: 360deg; } }
+@keyframes ps-rare-hue { to { filter: drop-shadow(0 0 var(--glow) var(--c)) hue-rotate(360deg); } }
+
+/* In the cauldron: rises slowly (RARE_STAY s), bigger the rarer, then drifts off. */
+.ps-bubble--rare { border: 0; background: none; box-shadow: none; z-index: 3; animation-name: ps-rare-rise; animation-iteration-count: 1; animation-fill-mode: forwards;
+  width: max(64px, calc((6 + var(--rt, 0) * 0.35) * 1cqw)); }
+.ps-bubble--rare .ps-rare { width: 100% !important; height: 100% !important; }
+.ps-bubble--rare:hover:not(:disabled) { scale: 1.1; outline: none; }
+.ps-bubble--rare:focus-visible { outline: 3px solid #ffe27a; }
+@keyframes ps-rare-rise {
+  0% { translate: 0 0; opacity: 0; }
+  6% { opacity: 1; }
+  40% { translate: 2cqw -14cqh; }
+  70% { translate: -2cqw -25cqh; }
+  88% { opacity: 1; }
+  100% { translate: 1cqw -34cqh; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-bubble--rare { animation: none; bottom: 35%; }
+  .ps-rare, .ps-rare__rays, .ps-rare__orbit, .ps-rare__sparks { animation: none; }
+}
+
+/* "New for your Bubble Book!" */
+.ps-found { position: fixed; left: 50%; top: 42%; translate: -50% -50%; z-index: 10000; display: flex; align-items: center; gap: 1rem;
+  padding: 0.8rem 1.4rem; border-radius: 22px; background: rgba(25, 12, 45, 0.88); border: 2px solid #ffe27a; color: #fff;
+  animation: ps-found-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); cursor: pointer; max-width: calc(100% - 2rem); }
+.ps-found p { display: grid; gap: 0.2rem; margin: 0; }
+.ps-found__new { color: #ffe27a; font-size: 1.1rem; }
+.ps-found__name { font-size: clamp(1.3rem, 3vw, 2.2rem); font-weight: 900; }
+.ps-found small { color: #e7d9ff; }
+.ps-found--first { flex-direction: column; text-align: center; padding: 1.2rem 2rem; box-shadow: 0 0 60px rgba(255, 226, 122, 0.6); }
+.ps-found--first::before { content: ''; position: absolute; inset: -40px; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255, 226, 122, 0.35) 0 8deg, transparent 8deg 20deg); mask: radial-gradient(circle, #000 30%, transparent 70%);
+  animation: ps-rare-spin 8s linear infinite; }
+@keyframes ps-found-in { from { scale: 0.3; opacity: 0; } }
+
+/* The book */
+.ps-book__grid { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 40%), 1fr)); }
+.ps-bcard { display: grid; justify-items: center; gap: 0.2rem; padding: 0.7rem 0.5rem; border-radius: 16px; text-align: center;
+  background: rgba(255, 255, 255, 0.06); border: 2px solid rgba(255, 255, 255, 0.12); }
+.ps-bcard[data-found] { border-color: rgba(255, 226, 122, 0.55); background: rgba(255, 226, 122, 0.08); }
+.ps-bcard small { color: #d8c9f2; font-size: 0.78rem; line-height: 1.2; }
+.ps-bcard__art { display: grid; place-items: center; width: 84px; height: 84px; }
+.ps-bcard__unknown { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; font-size: 2rem; font-weight: 900; color: rgba(255, 255, 255, 0.45);
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.25) 0 10%, rgba(255, 255, 255, 0.06) 12%); border: 2px dashed rgba(255, 255, 255, 0.3); }
+.ps-btn--book small { opacity: 0.85; font-weight: 800; }
+@media (max-width: 700px) { .ps-btn--book small { display: none; } }
+
+/* ---------- the shop's numbers on the big cauldron (James, 3 Dec 2026: no box) ----------
+   Sits over the cauldron's belly, under the bubbles. --pot is the cauldron's height (as .ps-bigpot sizes it). These come
+   last and are more specific, so they win over the old corner-box rules above at every screen size. */
+.ps-room { --pot: 30cqh; --pot-bottom: 15%; }
+.ps-room .ps-hud { left: 50%; right: auto; top: auto; bottom: calc(var(--pot-bottom) + var(--pot) * 0.12); translate: -50% 0; z-index: 4;
+  width: calc(var(--pot) * 1.25); max-width: 92cqw; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none;
+  display: grid; justify-items: center; gap: 0.1rem; text-align: center; pointer-events: none;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.8); }
+.ps-room .ps-hud .ps-coins { justify-content: center; gap: 0.3rem; }
+.ps-room .ps-hud .ps-coins__n { font-size: clamp(1.4rem, calc(var(--pot) * 0.2), 3rem); text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 16px rgba(255, 226, 122, 0.55); }
+.ps-room .ps-hud .ps-coins__w { font-size: clamp(0.8rem, calc(var(--pot) * 0.08), 1.2rem); }
+.ps-room .ps-hud .ps-rate { margin: 0; font-size: clamp(0.72rem, calc(var(--pot) * 0.065), 1rem); font-weight: 700; }
+.ps-room .ps-hud .ps-rate__stones { display: none; }
+.ps-room .ps-hud .ps-magic { flex-direction: column; gap: 0.15rem; padding: 0.15rem 0.4rem; pointer-events: auto; }
+.ps-room .ps-hud .ps-magic__bottle { width: calc(var(--pot) * 0.75); max-width: 70cqw; height: 10px; border-width: 2px; border-radius: 99px; box-shadow: 0 0 8px rgba(0, 0, 0, 0.7); }
+.ps-room .ps-hud .ps-magic__bottle span { top: 0; bottom: 0; right: auto; height: auto !important; background: linear-gradient(90deg, #9b4dff, #e3b5ff); box-shadow: 0 0 8px #c49cff; transition: width 0.25s linear; }
+.ps-room .ps-hud .ps-magic__line { font-size: clamp(0.7rem, calc(var(--pot) * 0.06), 0.95rem); }
+.ps-room .ps-hud .ps-hudhint { display: block; margin: 0; font-size: clamp(0.66rem, calc(var(--pot) * 0.055), 0.9rem); font-weight: 700; }
+@media (max-aspect-ratio: 1/1) {
+  .ps-room { --pot: min(24cqh, 46cqw); --pot-bottom: 13%; }
+  .ps-room .ps-hud { bottom: calc(var(--pot-bottom) + var(--pot) * 0.06); width: min(80cqw, calc(var(--pot) * 1.6)); }
+  .ps-notes { top: 7.5rem; }
+}
+@media (max-width: 700px) { .ps-notes { top: 3.6rem; } }
+@media (max-height: 520px) and (orientation: landscape) { .ps-room .ps-hud .ps-hudhint { display: none; } }
+/* Phones: the Bubble Book button is just its book, so How to play still fits. */
+@media (max-width: 700px) { .ps-btn--book .ps-btn__word { display: none; } }
+
+/* ---------- crazy bubbles (James, 3 Dec 2026): pop for x2, x4 ... as many bubbles for a minute ---------- */
+.ps-bubble--crazy { left: 46%; width: max(70px, 7cqw); display: grid; place-items: center; z-index: 3; border: 3px solid #fff;
+  font-weight: 900; font-size: max(1.3rem, 2cqw); color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  background: conic-gradient(from 0deg, #ff4d6d, #ffd34d, #6dff8a, #4dc3ff, #b44dff, #ff4d6d);
+  box-shadow: 0 0 24px #fff, 0 0 48px rgba(255, 77, 200, 0.8);
+  animation-name: ps-rare-rise, ps-crazy-wobble; animation-iteration-count: 1, infinite; animation-fill-mode: forwards, none; animation-timing-function: linear, ease-in-out; }
+.ps-bubble--crazy::before { content: ''; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 14%, transparent 16%); }
+@keyframes ps-crazy-wobble { 0%, 100% { rotate: -12deg; scale: 1; } 50% { rotate: 12deg; scale: 1.12; } }
+.ps-crazybadge { position: absolute; left: 50%; top: 3rem; translate: -50% 0; z-index: 6; margin: 0; padding: 0.25rem 0.8rem; border-radius: 99px; white-space: nowrap;
+  font-weight: 900; color: #fff; background: linear-gradient(90deg, #ff4d6d, #b44dff, #4dc3ff); box-shadow: 0 0 18px rgba(255, 77, 200, 0.8);
+  animation: ps-crazy-pulse 0.8s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes ps-crazy-pulse { to { scale: 1.08; filter: brightness(1.2); } }
+.ps-brewzone[data-crazy] { box-shadow: inset 0 0 40px rgba(255, 77, 200, 0.25); border-color: rgba(255, 77, 200, 0.5); }
+@media (prefers-reduced-motion: reduce) { .ps-bubble--crazy, .ps-crazybadge { animation: none; } .ps-bubble--crazy { bottom: 40%; } }
+
+/* ---------- lucky, rush and streak bubbles, shiny and seasonal bubbles (James, 4 Dec 2026 NZ) ---------- */
+.ps-bubble--special { width: max(66px, 6.5cqw); display: grid; place-items: center; z-index: 3; border: 3px solid #fff;
+  font-weight: 900; font-size: max(1.2rem, 1.8cqw); color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  animation-name: ps-rare-rise, ps-crazy-wobble; animation-iteration-count: 1, infinite; animation-fill-mode: forwards, none; animation-timing-function: linear, ease-in-out; }
+.ps-bubble--special::before { content: ''; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 14%, transparent 16%); }
+.ps-bubble--lucky { left: 22%; background: radial-gradient(circle at 40% 35%, #b8ffb0, #23b14d 60%, #0b6e2c); box-shadow: 0 0 22px #7dff8a, 0 0 44px rgba(60, 220, 90, 0.7); }
+.ps-bubble--rush { left: 70%; background: radial-gradient(circle at 40% 35%, #fff6a8, #ffb400 55%, #e05a00); box-shadow: 0 0 22px #ffd34d, 0 0 44px rgba(255, 150, 0, 0.8); }
+.ps-bubble--streak { left: 34%; width: max(80px, 8cqw); background: radial-gradient(circle at 40% 35%, #ffe08a, #ff6a2b 55%, #c4122a); box-shadow: 0 0 26px #ff8a3d, 0 0 52px rgba(255, 60, 30, 0.8); }
+/* Fast fingers (James, 6 Dec 2026 NZ): its bubble, the countdown bar, and taps left on special bubbles meanwhile. */
+.ps-bubble--fast { left: 46%; background: radial-gradient(circle at 40% 35%, #ffd0f5, #ff3fb4 55%, #7a1fd1); box-shadow: 0 0 22px #ff7ad9, 0 0 44px rgba(200, 60, 255, 0.8); }
+.ps-fastbar { position: absolute; left: 50%; bottom: 4%; translate: -50% 0; z-index: 6; margin: 0; padding: 0.3rem 0.9rem; border-radius: 99px; white-space: nowrap;
+  font-weight: 900; color: #fff; background: linear-gradient(90deg, #ff3fb4, #7a1fd1); box-shadow: 0 0 18px rgba(255, 63, 180, 0.8); pointer-events: none; }
+.ps-bubble[data-taps]::after { content: attr(data-taps); position: absolute; top: -0.4rem; right: -0.4rem; min-width: 1.5rem; height: 1.5rem; border-radius: 99px;
+  display: grid; place-items: center; font: 900 0.9rem/1 system-ui, sans-serif; color: #fff; background: #ff3fb4; border: 2px solid #fff; text-shadow: none; }
+/* The effects strip: just under the top buttons, small, so it never covers the bubbles (James, 4 Dec 2026 NZ). */
+.ps-badges { position: absolute; left: 50%; top: 4.2rem; translate: -50% 0; z-index: 9; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; width: max-content; max-width: 96%; pointer-events: none; }
+.ps-badges .ps-crazybadge { position: static; translate: none; font-size: 0.85rem; padding: 0.15rem 0.6rem; }
+@media (max-width: 700px) { .ps-badges { top: 5.6rem; } .ps-badges .ps-crazybadge { font-size: 0.75rem; padding: 0.1rem 0.5rem; } }
+/* The pause: bubbles stand still while a question is open. */
+.ps-brewzone[data-paused] .ps-bubble, .ps-brewzone[data-paused] .ps-rare { animation-play-state: paused; }
+.ps-crazybadge--rush { background: linear-gradient(90deg, #ff9a00, #ffd34d); color: #3a1d00; text-shadow: none; box-shadow: 0 0 18px rgba(255, 180, 0, 0.8); }
+.ps-crazybadge--lucky { background: linear-gradient(90deg, #1f9e45, #6be07c); animation: none; box-shadow: 0 0 14px rgba(80, 230, 110, 0.7); }
+.ps-crazybadge--streak { background: linear-gradient(90deg, #c4122a, #ff6a2b); animation: none; box-shadow: 0 0 14px rgba(255, 90, 40, 0.7); }
+/* Shiny: gold sparkles turning round the bubble, and a gold edge. */
+.ps-rare[data-shiny] { filter: drop-shadow(0 0 calc(var(--glow) + 8px) #ffe066) drop-shadow(0 0 4px #fff); }
+.ps-rare__shiny { position: absolute; inset: -14%; z-index: 4; pointer-events: none; border-radius: 50%;
+  background:
+    radial-gradient(circle at 18% 22%, #fff 0 3%, transparent 4%), radial-gradient(circle at 82% 30%, #fff6b0 0 4%, transparent 5%),
+    radial-gradient(circle at 70% 84%, #fff 0 3%, transparent 4%), radial-gradient(circle at 26% 78%, #ffe066 0 4%, transparent 5%),
+    radial-gradient(circle at 50% 6%, #ffe066 0 3%, transparent 4%);
+  box-shadow: inset 0 0 0 3px rgba(255, 224, 102, 0.9); animation: ps-rare-spin 5s linear infinite, ps-rare-twinkle 0.9s ease-in-out infinite alternate; }
+.ps-bcard__shiny { color: #b88a00; font-weight: 800; }
+.ps-bcard[data-shiny] { box-shadow: 0 0 0 2px #ffe066, 0 0 14px rgba(255, 224, 102, 0.6); }
+.ps-book__h3 { margin: 1rem 0 0.2rem; font-size: 1.1rem; }
+/* Christmas bauble stand-in (until painted): red glass with a gold cap and band. */
+.ps-rare[data-tier="17"] .ps-rare__glass { background:
+  linear-gradient(transparent 46%, #ffd34d 46% 54%, transparent 54%),
+  radial-gradient(circle at 35% 30%, #ffb3b3, #e8283c 55%, #7a0010); }
+.ps-rare[data-tier="17"]:has(.ps-rare__glass)::before { content: ''; position: absolute; top: -9%; left: 41%; width: 18%; height: 14%; z-index: 2; border-radius: 3px; background: linear-gradient(#ffe89a, #c9961a); }
+@media (prefers-reduced-motion: reduce) { .ps-bubble--special, .ps-rare__shiny { animation: none; } .ps-bubble--special { bottom: 40%; } }
+.ps-bcard__charm { color: #b98cff; }
+
+/* Spells tab (docs/plans/potion-spells/PLAN.md) */
+.ps-scard__art { font-size: 2.6rem; display: grid; place-items: center; min-height: 72px; }
+.ps-scard__does, .ps-scard__next { display: block; font-size: 0.8rem; line-height: 1.25; opacity: 0.9; }
+.ps-scard__next { color: #b98cff; }
+.ps-spellbar { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); top: 10%; display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; pointer-events: none; }
+.ps-spellbar > * { pointer-events: auto; }
+.ps-spellbar .ps-badges { position: static; translate: none; flex: 0 0 100%; width: 100%; max-width: none; pointer-events: none; }
+@media (min-aspect-ratio: 1/1) {
+  .ps-spellbar { top: 7%; white-space: nowrap; width: max-content; max-width: 62%; }
+  .ps-spellbar .ps-btn { font-size: 0.85rem; }
+  /* Landscape iPads: the whole painting shows and its right quarter (the window) is free, so the spells stand there. */
+  .ps-spellbar--side { top: 30%; left: auto; right: 1rem; transform: none; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; max-width: none; }
+  .ps-spellbar--side .ps-badges { flex-direction: column; align-items: flex-end; }
+}
+.ps-farsight { background: rgba(20, 12, 40, 0.78); color: #fff; border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.85rem; }
+@media (max-aspect-ratio: 1/1) {
+  .ps-spellbar { top: 13%; width: 70%; gap: 0.3rem; }
+  .ps-spellbar .ps-btn { font-size: 0.75rem; padding: 0.25rem 0.6rem; min-height: 0; }
+  .ps-farsight { font-size: 0.7rem; padding: 0.2rem 0.6rem; }
+}
+.ps-bubble--frozen { filter: drop-shadow(0 0 10px #9fe8ff) saturate(0.7); }
+.ps-bubble--netted { outline: 3px dashed #ffe27a; outline-offset: 4px; border-radius: 50%; }
+
+/* Phones held upright (James, 5 Dec 2026: "drop the images of the makers on mobile, just the buttons"): each maker is one
+   small button row (tiny picture with its count, then its price) in two columns,
+   up the left side from the bottom and down the right, so the middle stays clear for the bubbles and the big cauldron. */
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) {
+  .ps-room .ps-spot { top: calc((83 - var(--row) * 9.5) * 1%); translate: 0 -50%; align-items: center; gap: 0.25rem; padding: 0.15rem 0.2rem 0.15rem 0.15rem;
+    border-radius: 999px; background: rgba(20, 10, 40, 0.82); border: 1px solid rgba(255, 255, 255, 0.25); filter: none; }
+  .ps-room .ps-spot[data-side='l'] { left: 0.4rem; }
+  .ps-room .ps-spot[data-side='r'] { left: auto; right: 0.4rem; flex-direction: row-reverse; padding: 0.15rem 0.15rem 0.15rem 0.2rem; }
+  .ps-room .ps-spot__art { position: relative; flex: none; }
+  .ps-room .ps-spot__art img, .ps-room .ps-spot__art svg { height: 30px; }
+  .ps-room .ps-spot[data-busy] .ps-spot__art { animation: none; }
+  .ps-room .ps-spot__count { top: auto; bottom: -0.2rem; right: auto; left: 1.1rem; min-width: 0; font-size: 0.65rem; padding: 0 0.3em; border-width: 1px; }
+  .ps-room .ps-spot[data-side='r'] .ps-spot__count { left: auto; right: 1.1rem; }
+  .ps-room .ps-hud { max-width: 46cqw; }
+  .ps-room .ps-hud .ps-coins { flex-wrap: wrap; row-gap: 0; }
+  .ps-room .ps-hud .ps-coins__n { font-size: 1.35rem; white-space: nowrap; }
+  .ps-room .ps-hud .ps-coins__w { display: none; }
+  .ps-spellbar { width: 96%; top: 12.5%; }
+  .ps-room .ps-spot[data-recipe] .ps-spot__art { filter: none; }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 601px) {
+  .ps-stonebadge { top: auto; bottom: 1rem; right: 1rem; }
+  .ps-room .ps-spot__art img, .ps-room .ps-spot__art svg { height: calc(var(--ph) * 0.65cqw); }
+}
+
+/* Bubble sense spell (docs/plans/potion-spells/PLAN.md): the big cauldron shimmers just before a rare bubble floats up.
+   Level 2 colours the shimmer by how rare it is: blue (common), purple (rare), gold (very rare). */
+.ps-bigpot[data-sense] { --sense: #bfefff; animation: ps-sense 0.9s ease-in-out infinite alternate; }
+.ps-bigpot[data-sense='blue'] { --sense: #6fd3ff; }
+.ps-bigpot[data-sense='purple'] { --sense: #c77dff; }
+.ps-bigpot[data-sense='gold'] { --sense: #ffd34d; }
+@keyframes ps-sense {
+  from { filter: drop-shadow(0 0 1.5cqw var(--sense)) brightness(1); scale: 1; }
+  to { filter: drop-shadow(0 0 7cqw var(--sense)) drop-shadow(0 0 3cqw var(--sense)) brightness(1.3); scale: 1.05; }
+}
+@media (prefers-reduced-motion: reduce) { .ps-bigpot[data-sense] { animation: none; filter: drop-shadow(0 0 3cqw var(--sense)); } }
+
+/* Game bubbles (docs/plans/potion-games/PLAN.md, 6 Dec 2026 NZ): a gold-ringed bubble with the game's emoji. */
+.ps-bubble--game { left: 30%; background: radial-gradient(circle at 40% 35%, #fff6c9, #ffb52e 55%, #b45309); box-shadow: 0 0 20px #ffd76a, 0 0 40px rgba(255, 170, 40, 0.75); }
+.ps-bubble--game-hilo, .ps-bubble--game-map, .ps-bubble--game-double { left: 62%; }
+.ps-bubble--game-pour, .ps-bubble--game-mirror { left: 18%; }
+.ps-bubble--game-egg { left: 74%; background: radial-gradient(circle at 40% 35%, #fff, #b6f0c0 55%, #2f8f4e); box-shadow: 0 0 20px #9ef0b0, 0 0 40px rgba(60, 200, 110, 0.7); }
+.ps-bubble--game-rival { left: 40%; background: radial-gradient(circle at 40% 35%, #e9d6ff, #7c3aed 55%, #2e1065); box-shadow: 0 0 20px #b98aff, 0 0 40px rgba(124, 58, 237, 0.8); }
+.ps-crazybadge--egg { background: linear-gradient(90deg, #2f8f4e, #6fcf8a); }
+.ps-crazybadge--pets { background: linear-gradient(90deg, #7c3aed, #c084fc); }
+
+.pg-box { max-width: 30rem; text-align: center; }
+.pg-note { margin: 0.4rem 0 0.8rem; font-size: 1.05rem; line-height: 1.4; }
+.pg-end { margin: 0.6rem 0 0.3rem; font-size: 1.2rem; font-weight: 800; }
+.pg-row { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 0.6rem; }
+.pg-ask { display: flex; gap: 0.5rem; justify-content: center; align-items: center; flex-wrap: wrap; }
+.pg-ask__q { display: flex; gap: 0.5rem; align-items: center; font-size: 1.35rem; font-weight: 800; }
+.pg-ask__in { width: 6.5rem; font: inherit; padding: 0.3rem 0.5rem; border-radius: 10px; border: 2px solid #c9a6ff; background: #fff; color: #1a1030; text-align: center; }
+.pg-tries { list-style: none; padding: 0; margin: 0 0 0.6rem; display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.pg-tries li { padding: 0.2rem 0.55rem; border-radius: 99px; background: rgba(255, 255, 255, 0.12); }
+
+.pg-jar { position: relative; width: min(16rem, 70vw); aspect-ratio: 4 / 5; margin: 0 auto 0.8rem; border: 4px solid rgba(200, 230, 255, 0.8); border-top-width: 10px; border-radius: 18px 18px 34px 34px; background: rgba(190, 225, 255, 0.12); overflow: hidden; }
+.pg-jar--shut { display: grid; place-items: center; background: rgba(120, 90, 60, 0.4); }
+.pg-jar__lid { font-size: 4rem; }
+.pg-bead { position: absolute; width: 0.8rem; height: 0.8rem; border-radius: 50%; translate: -50% -50%; box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.3); }
+.pg-bead--0 { background: #ff5f8f; } .pg-bead--1 { background: #ffd04a; } .pg-bead--2 { background: #5fd38a; } .pg-bead--3 { background: #5fb4ff; } .pg-bead--4 { background: #c08aff; }
+
+.pg-frac { font-size: 1.4rem; color: #ffe27a; }
+.pg-flask { position: relative; width: 6rem; height: 14rem; margin: 0 auto; border: 4px solid rgba(220, 240, 255, 0.85); border-radius: 12px 12px 26px 26px; overflow: hidden; background: rgba(255, 255, 255, 0.08); }
+.pg-flask__fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #7cf0c8, #18a37a); }
+.pg-flask__line { position: absolute; left: 0; width: 35%; border-top: 2px dashed rgba(255, 255, 255, 0.75); }
+.pg-hold { user-select: none; touch-action: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+.pg-grid { display: grid; gap: 4px; width: min(18rem, 78vw); margin: 0 auto; }
+.pg-cell { aspect-ratio: 1; border-radius: 6px; border: 2px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); padding: 0; font-size: 1.3rem; color: inherit; cursor: pointer; display: grid; place-items: center; }
+i.pg-cell { cursor: default; }
+.pg-cell--on { background: #c08aff; border-color: #fff; }
+.pg-cell--map { background: #d9b77a; border-color: #8a6a32; }
+.pg-cell--map:disabled { cursor: default; opacity: 1; filter: none; }
+.pg-cell--dug { background: #8a6a32; }
+.pg-mirror { display: flex; align-items: stretch; justify-content: center; gap: 0.4rem; }
+.pg-mirror .pg-grid { width: min(8.5rem, 38vw); margin: 0; }
+.pg-mirror__line { width: 5px; border-radius: 3px; background: linear-gradient(180deg, #e0f4ff, #8fd0ff, #e0f4ff); box-shadow: 0 0 10px #8fd0ff; }
+
+.pg-swell { display: grid; place-items: center; width: 14rem; height: 14rem; margin: 0 auto 0.6rem; border: 0; border-radius: 50%; padding: 0; cursor: pointer; scale: var(--s, 0.4);
+  background: radial-gradient(circle at 35% 30%, #fff, #9be7ff 30%, #5f7dff 70%, #3b2a9a); box-shadow: 0 0 30px rgba(140, 200, 255, 0.8); transition: scale 0.05s linear; font: 900 3rem/1 system-ui, sans-serif; color: #fff; }
+
+.pg-race { display: grid; gap: 0.4rem; margin-bottom: 0.8rem; font-weight: 800; }
+.pg-race span { display: flex; gap: 0.5rem; justify-content: center; align-items: center; }
+.pg-race__bar { display: inline-block; width: 10rem; height: 0.9rem; border-radius: 99px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.pg-race__bar i { display: block; height: 100%; background: linear-gradient(90deg, #7c3aed, #22c55e); }
+/* Painted game bubbles and pets (PR potion-games-art, 6 Dec 2026 NZ). */
+.ps-bubble--painted { background: none; box-shadow: none; border: 0; filter: drop-shadow(0 0 12px rgba(255, 215, 110, 0.85)); }
+.ps-bubble--painted.ps-bubble--game-egg { filter: drop-shadow(0 0 12px rgba(110, 230, 150, 0.85)); }
+.ps-bubble--painted.ps-bubble--game-rival { filter: drop-shadow(0 0 12px rgba(170, 110, 255, 0.9)); }
+.ps-bubble__art { width: 130%; height: 130%; margin: -15%; object-fit: contain; pointer-events: none; }
+.ps-pet { width: 1.4em; height: 1.4em; object-fit: contain; vertical-align: middle; }
+.pg-icon { width: 1.6em; height: 1.6em; object-fit: contain; vertical-align: middle; }
+.pg-grizzle { display: block; width: 7rem; height: 7rem; object-fit: contain; margin: 0 auto -0.3rem; }
+
+/* The Workshop panel (docs/plans/potion-more/PLAN.md): orders, pets, lab, class cauldron, sunstones. */
+@media (max-width: 700px) { .ps-btn--extras .ps-btn__word { display: none; } }
+.ps-btn--extras { position: relative; }
+.ps-extras .ps-decorate__tabs { flex-wrap: wrap; }
+.ps-xpic { width: auto; max-width: 100%; object-fit: contain; display: block; }
+/* Lab potions are big (James, 14 Dec 2026: keep the size, make the card fit): the card grows to the picture. */
+.ps-bcard__art.ps-xlab__art { width: 100%; height: 160px; }
+.ps-xpic--emoji { display: inline-block; line-height: 1.1; }
+.ps-xbar { display: block; width: 100%; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.ps-xbar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7be0a6, #f7d36b); transition: width 0.4s; }
+.ps-xbar--big { height: 18px; max-width: 420px; margin: 0.4rem auto; }
+.ps-xorder[data-special] { box-shadow: 0 0 0 2px #f7d36b inset; }
+.ps-xlab { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0.5rem 0; }
+.ps-xlab__ing[aria-pressed='true'] { background: #7be0a6; color: #12202b; }
+.ps-xlab__mix { text-align: center; min-height: 2.4rem; }
+.ps-xcauldron { display: grid; justify-items: center; text-align: center; gap: 0.3rem; }
+.ps-xsun { display: flex; gap: 0.6rem; align-items: center; }
+.ps-dcard[data-event] { opacity: 0.75; }
+/* Shop level beside the title (James, 14 Dec 2026 NZ). */
+.ps-level { display: inline-block; vertical-align: middle; margin-left: 0.4rem; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.45em; font-weight: 900;
+  color: #2a1640; background: linear-gradient(180deg, #ffe9a3, #f7c948); text-shadow: none; box-shadow: 0 0 10px rgba(255, 226, 122, 0.5); }
+/* A finished order waiting to be collected: the Workshop button glows and says so. */
+.ps-btn--extras[data-ready] { border-color: #ffe27a; box-shadow: 0 0 0 2px #ffe27a, 0 0 18px #ffe27a; animation: ps-ready-glow 1.4s ease-in-out infinite; }
+@keyframes ps-ready-glow { 50% { box-shadow: 0 0 0 2px #ffe27a, 0 0 32px 6px #ffe27a; } }
+.ps-btn__ready { position: absolute; left: 50%; top: calc(100% - 9px); translate: -50% 0; white-space: nowrap; padding: 0.05rem 0.5rem; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 900; color: #2a1640; background: #ffe27a; pointer-events: none; z-index: 40; }
+.ps-xorder[data-ready] { border-color: #ffe27a; box-shadow: 0 0 14px rgba(255, 226, 122, 0.6); }
+@media (prefers-reduced-motion: reduce) { .ps-btn--extras[data-ready] { animation: none; } }
+
+
+/* The shop shelf (James, 21 Dec 2026): a card per maker along the bottom (picture, how many, price), tap to buy one.
+   A gold scroll or diamond on a card buys its next Recipe or crystal; "More" opens the full makers list. */
+.ps-shelf { position: absolute; left: 50%; translate: -50% 0; bottom: max(0.6rem, env(safe-area-inset-bottom)); z-index: 12; display: flex; gap: 0.4rem; padding: 0.4rem;
+  max-width: calc(100% - 1.2rem); overflow-x: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  background: rgba(22, 12, 40, 0.86); border: 2px solid rgba(201, 166, 255, 0.5); border-radius: 18px; backdrop-filter: blur(4px); }
+.ps-shelf__item { position: relative; flex: 0 0 auto; display: flex; }
+.ps-shelf__card { position: relative; flex: 0 0 auto; width: 92px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem;
+  padding: 0.35rem 0.25rem; border-radius: 12px; cursor: pointer; background: rgba(255, 255, 255, 0.08); border: 2px solid #ffe27a; color: #fff; font: inherit;
+  box-shadow: 0 0 10px rgba(255, 226, 122, 0.45); }
+.ps-shelf__card:hover:not(:disabled) { scale: 1.05; }
+.ps-shelf__card:disabled { cursor: default; border-color: rgba(255, 255, 255, 0.2); box-shadow: none; opacity: 0.6; }
+.ps-shelf__card[data-ghost] .ps-shelf__art { filter: grayscale(1) brightness(0.5); }
+.ps-shelf__art { display: inline-flex; font-size: 1.9rem; line-height: 1; }
+.ps-shelf__art img, .ps-shelf__art svg { display: block; height: 44px; width: auto; }
+.ps-shelf__n { position: absolute; top: 2px; right: 4px; padding: 0 0.4em; border-radius: 999px; background: #6b3fb0; border: 1.5px solid #fff; font-size: 0.72rem; font-weight: 900; }
+.ps-shelf__price { font-size: 0.72rem; font-weight: 800; color: #ffe27a; line-height: 1.1; text-align: center; }
+.ps-shelf__more { border-color: #c9a6ff; background: linear-gradient(180deg, #7a4fd0, #4b2a8f); box-shadow: none; width: 72px; }
+.ps-shelf__more .ps-shelf__price { color: #fff; font-size: 0.85rem; }
+.ps-shelf__up { position: absolute; top: 3px; left: 3px; z-index: 1; width: 28px; height: 28px; padding: 0; border-radius: 50%; cursor: pointer; font-size: 0.95rem; line-height: 1;
+  background: linear-gradient(180deg, #ffd977, #d89a2a); border: 2px solid #fff3c4; }
+.ps-shelf__up--crystal { background: linear-gradient(180deg, #bff0ff, #4aa8e0); border-color: #e6f9ff; }
+@media (max-aspect-ratio: 1/1) {
+  .ps-shelf { left: 0.4rem; right: 0.4rem; translate: none; max-width: none; }
+  .ps-shelf__card { width: 72px; min-height: 66px; }
+  .ps-shelf__more { width: 60px; order: -1; }
+  .ps-shelf__art img, .ps-shelf__art svg { height: 34px; }
+  .ps-shelf__price { font-size: 0.64rem; }
+}

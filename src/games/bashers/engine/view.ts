@@ -430,10 +430,10 @@ export class View {
   /** Follows everyone still in, leaning towards the player. */
   private aim(dt: number): void {
     const g = this.fight;
-    let x1 = -4.5;
-    let x2 = 4.5;
-    let y1 = -0.6;
-    let y2 = 4.6;
+    let x1 = -6;
+    let x2 = 6;
+    let y1 = -1.6;
+    let y2 = 5.2;
     const lim = g.edge + 3.5;
     for (const f of g.fighters) {
       if (f.out || f.away > 0) continue;

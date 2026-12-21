@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { SUPER_AFTER_SECONDS, type Activity } from '../../../shared/bashers/config';
-import { TurnPhoneCard, useTouchScreen } from '../../components/PhoneKit';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { useMusic } from '../classlive/music';
 import { MusicButton } from '../GameMusic';
 import { ARENAS } from './engine/arenas';
@@ -24,6 +24,8 @@ export interface FightProps {
   goal: string;
   /** Maths moments on (the adventure and one-player quick battles). */
   moments: boolean;
+  /** The preview only: lets a test drive the fight (window.__bashers). */
+  debug: boolean;
   first: boolean;
   paused: boolean;
   soundOn: boolean;
@@ -33,9 +35,25 @@ export interface FightProps {
   onQuit: () => void;
 }
 
+/** Is this a touch screen (or has it just been touched)? A Chromebook with both shows the buttons after the first touch. */
+function useTouch(): boolean {
+  const [touch, setTouch] = useState(() => window.matchMedia('(pointer: coarse)').matches);
+  useEffect(() => {
+    const on = (e: PointerEvent) => { if (e.pointerType === 'touch') setTouch(true); };
+    const off = (e: KeyboardEvent) => { if (/^(Arrow|Key[WASDFGHJKL]$)/.test(e.code)) setTouch(false); };
+    window.addEventListener('pointerdown', on, true);
+    window.addEventListener('keydown', off, true);
+    return () => {
+      window.removeEventListener('pointerdown', on, true);
+      window.removeEventListener('keydown', off, true);
+    };
+  }, []);
+  return touch;
+}
+
 const damageColour = (pct: number) => (pct < 40 ? '#ffffff' : pct < 80 ? '#ffe14d' : pct < 130 ? '#ff9a3c' : '#ff5a5a');
 
-export function FightScreen({ setup, title, goal, moments, first, paused, soundOn, onSound, ask, onDone, onQuit }: FightProps) {
+export function FightScreen({ setup, title, goal, moments, debug, first, paused, soundOn, onSound, ask, onDone, onQuit }: FightProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const fightRef = useRef<Fight | null>(null);
   const controls = useRef<Controls | null>(null);
@@ -49,7 +67,7 @@ export function FightScreen({ setup, title, goal, moments, first, paused, soundO
   const [broken, setBroken] = useState(false);
   const [coach, setCoach] = useState(first ? 0 : -1);
   const superUsed = useRef(false);
-  const touch = useTouchScreen();
+  const touch = useTouch();
   const people = setup.fighters.filter((f) => f.human !== undefined).length;
   const hold = paused || menu || asking || comeback || count > 0;
   const holding = useRef(hold);
@@ -57,7 +75,7 @@ export function FightScreen({ setup, title, goal, moments, first, paused, soundO
   const handlers = useRef({ onDone });
   handlers.current = { onDone };
   const boss = setup.mode === 'boss';
-  useMusic(boss ? 'game-bashers-boss' : 'game-bashers', true);
+  useMusic(boss ? 'game-bashers-boss' : null, true);
 
   const say = useCallback((text: string) => {
     setNote(text);
@@ -81,46 +99,51 @@ export function FightScreen({ setup, title, goal, moments, first, paused, soundO
       setBroken(true);
       return () => pads.dispose();
     }
-    const debug = new URLSearchParams(window.location.search).has('debug');
     let auto: Bot | null = null;
-    let fast = 1;
-    if (debug) {
-      (window as unknown as Record<string, unknown>).__bashers = {
-        fight, autopilot: (skill: number) => { auto = new Bot(fight, 0, skill, seeded(7)); }, speed: (n: number) => { fast = n; },
-      };
-    }
     let frame = 0;
     let was = performance.now();
     let left = 0;
     let hudAt = 0;
     let ended = 0;
     let done = false;
+    /** Moves the fight on by whole steps, and shows and sounds what happened. */
+    const advance = (steps: number) => {
+      const events: FightEvent[] = [];
+      for (; steps > 0; steps--) {
+        fight.fighters.forEach((f, i) => {
+          const bot = bots[i];
+          f.input = bot ? bot.next(STEP) : f.human === 0 && auto ? auto.next(STEP) : pads.read(f.human as 0 | 1);
+        });
+        fight.step();
+        if (fight.events.length) events.push(...fight.events.splice(0));
+      }
+      if (events.length) {
+        view.show(events);
+        hear(events, 0);
+        for (const e of events) {
+          if (e.type === 'item' && fight.fighters[e.who].human >= 0) say(ITEM_WORDS[e.kind]);
+          if (e.type === 'ko' && e.by === 0) say('Knock-out!');
+        }
+      }
+      if (fight.waiting) setComeback(true);
+      if (moments && !superUsed.current && fight.t > SUPER_AFTER_SECONDS && !fight.result) setCanSuper(true);
+    };
+    if (debug) {
+      (window as unknown as Record<string, unknown>).__bashers = {
+        fight, view, autopilot: (skill: number) => { auto = new Bot(fight, 0, skill, seeded(7)); },
+        /** Plays on for some seconds at once, up to the end or the comeback card. */
+        run: (seconds: number) => { for (let i = 0; i < seconds * 60 && !fight.result && !fight.waiting; i++) advance(1); },
+      };
+    }
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
       const dt = Math.min(0.1, (now - was) / 1000);
       was = now;
       if (!holding.current && !document.hidden) {
-        left = Math.min(left + dt * fast, 0.1 * fast);
-        const events: FightEvent[] = [];
-        while (left >= STEP) {
-          left -= STEP;
-          fight.fighters.forEach((f, i) => {
-            const bot = bots[i];
-            f.input = bot ? bot.next(STEP) : f.human === 0 && auto ? auto.next(STEP) : pads.read(f.human as 0 | 1);
-          });
-          fight.step();
-          if (fight.events.length) events.push(...fight.events.splice(0));
-        }
-        if (events.length) {
-          view.show(events);
-          hear(events, 0);
-          for (const e of events) {
-            if (e.type === 'item' && fight.fighters[e.who].human >= 0) say(ITEM_WORDS[e.kind]);
-            if (e.type === 'ko' && e.by === 0) say('Knock-out!');
-          }
-        }
-        if (fight.waiting) setComeback(true);
-        if (moments && !superUsed.current && fight.t > SUPER_AFTER_SECONDS && !fight.result) setCanSuper(true);
+        left = Math.min(left + dt, 0.1);
+        const steps = Math.floor(left / STEP);
+        left -= steps * STEP;
+        advance(steps);
       }
       view.draw(dt);
       if (now - hudAt > 90) {
@@ -285,7 +308,7 @@ export function FightScreen({ setup, title, goal, moments, first, paused, soundO
         </div>
         <div className="skb-clock">
           <b className={hud && hud.time <= 10 ? 'skb-clock--soon' : ''} aria-label="Seconds left">{hud ? `${Math.floor(hud.time / 60)}:${String(hud.time % 60).padStart(2, '0')}` : ''}</b>
-          <button type="button" className="skb-hbtn skb-hbtn--round" onClick={() => setMenu(true)} aria-label="Pause">⏸</button>
+          <button type="button" className="skb-hbtn skb-hbtn--round" onClick={() => setMenu(true)} aria-label="Pause"><span className="skb-pauseicon" aria-hidden="true" /></button>
         </div>
       </div>
 

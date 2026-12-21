@@ -1,26 +1,26 @@
 /**
- * Sky Bashers's Goals list: every achievement and the trophy with how far along the pupil is and what to do. Progress comes
- * from the server's tallies (the same numbers the achievements are counted from). 
+ * The Sky Bashers Goals list: every achievement and the trophy with how far along the pupil is and what to do. Progress comes
+ * from the server's tallies (the same numbers the achievements are counted from).
  */
 import { useEffect, useState } from 'react';
 import type { Tallies } from '../../../shared/bashers/server';
 import { speak } from '../../speech';
-import { HOW_TO_PLAY, VOICE_FOLDER } from './words';
+import { CREDIT, HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
 /** The same goals as the migration (20261222100423_bashers.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
-  { emoji: '🌟', name: 'First Set', how: 'Finish your first maths set (answer 5 maths questions).', measure: 'visits', goal: 1 },
-  { emoji: '⭐', name: 'Star Power', how: 'Win Star power 5 times.', measure: 'power', goal: 5 },
-  { emoji: '💖', name: 'Extra Heart', how: 'Win an extra heart.', measure: 'heal', goal: 1 },
-  { emoji: '🐰', name: 'New Friends', how: 'Unlock 3 heroes.', measure: 'hero', goal: 3 },
-  { emoji: '✨', name: 'Bonus Star', how: 'Win 10 level bonuses.', measure: 'bonus', goal: 10 },
-  { emoji: '🌈', name: 'Star Days', how: 'Play on 10 different days.', measure: 'days', goal: 10 },
-  { emoji: '🦊', name: 'Hero Team', how: 'Unlock all 7 heroes.', measure: 'hero', goal: 7 },
-  { emoji: '🚀', name: 'Superstar', how: 'Win Star power 25 times.', measure: 'power', goal: 25 },
-  { emoji: '👑', name: 'Star Champion', how: 'Finish 25 maths sets.', measure: 'visits', goal: 25 },
-  { emoji: '🏆', name: 'Golden Star Trophy', how: 'Finish a maths set on 20 different days.', measure: 'days', goal: 20, trophy: true },
+  { emoji: '🥊', name: 'First Set', how: 'Finish your first maths set (5 maths moments).', measure: 'visits', goal: 1 },
+  { emoji: '⚡', name: 'Super Basher', how: 'Win Super power 5 times.', measure: 'power', goal: 5 },
+  { emoji: '💖', name: 'Comeback Kid', how: 'Win a comeback.', measure: 'heal', goal: 1 },
+  { emoji: '🦸', name: 'Hero Squad', how: 'Unlock 3 heroes.', measure: 'hero', goal: 3 },
+  { emoji: '💰', name: 'Coin Doubler', how: 'Double your coins 10 times.', measure: 'bonus', goal: 10 },
+  { emoji: '🌈', name: 'Bash Days', how: 'Play on 10 different days.', measure: 'days', goal: 10 },
+  { emoji: '🐧', name: 'Full Team', how: 'Unlock all 6 locked heroes.', measure: 'hero', goal: 6 },
+  { emoji: '🚀', name: 'Super Star Basher', how: 'Win Super power 25 times.', measure: 'power', goal: 25 },
+  { emoji: '👑', name: 'Sky Champion', how: 'Finish 25 maths sets.', measure: 'visits', goal: 25 },
+  { emoji: '🏆', name: 'Golden Basher Trophy', how: 'Finish a maths set on 20 different days.', measure: 'days', goal: 20, trophy: true },
 ];
 
 export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies | null>; onClose: () => void; onGuide: () => void }) {
@@ -34,7 +34,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="skb-cover skb-cover--soft" onClick={onClose}>
       <div className="skb-card skb-goals" role="dialog" aria-modal="true" aria-labelledby="skb-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="skb-goals-title">Goals</h2>
-        <p className="skb-goals__sub">Things to do in Sky Bashers. Star power, an extra heart, a level bonus and a new hero each need one maths answer.</p>
+        <p className="skb-goals__sub">Things to do in Sky Bashers. Super power, a comeback, double coins and a new hero each need one maths answer.</p>
         <ul className="skb-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;
@@ -57,6 +57,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
         <ul>
           {HOW_TO_PLAY.map((line) => <li key={line}>{line}</li>)}
         </ul>
+        <p className="skb-goals__sub">{CREDIT}</p>
         <div className="skb-card__btns">
           <button type="button" className="skb-hbtn" onClick={onGuide}>Replay the guide</button>
           <button type="button" className="skb-hbtn skb-hbtn--main" onClick={onClose} autoFocus>Close</button>

@@ -1,0 +1,546 @@
+[
+ {
+  "slug": "boss-bounty-answer-questions-to-beat-the-boss-before-time-runs-out",
+  "text": "Boss Bounty! Answer questions to beat the boss before time runs out!"
+ },
+ {
+  "slug": "gold-rush-answer-questions-to-dig-all-the-gold-out-of-the-mountain",
+  "text": "Gold Rush! Answer questions to dig all the gold out of the mountain!"
+ },
+ {
+  "slug": "sky-climb-every-right-answer-is-a-step-up-reach-the-summit",
+  "text": "Sky Climb! Every right answer is a step up. Reach the summit!"
+ },
+ {
+  "slug": "shrinking-island-answer-questions-to-build-the-raft-before-the-water-rises",
+  "text": "Shrinking Island! Answer questions to build the raft before the water rises!"
+ },
+ {
+  "slug": "king-of-the-hill-build-the-castle-and-score-fast-to-wear-the-crown",
+  "text": "King of the Hill! Build the castle, and score fast to wear the crown!"
+ },
+ {
+  "slug": "auction-house-earn-coins-bid-for-treasure-and-fill-the-royal-treasury",
+  "text": "Auction House! Earn coins, bid for treasure, and fill the royal treasury!"
+ },
+ {
+  "slug": "we-re-one-team-today-pick-a-role-and-work-together",
+  "text": "We're one team today. Pick a role and work together!"
+ },
+ {
+  "slug": "two-teams-work-together-and-do-more-than-the-other-team",
+  "text": "Two teams! Work together, and do more than the other team!"
+ },
+ {
+  "slug": "four-teams-the-team-with-the-most-points-wins",
+  "text": "Four teams! The team with the most points wins!"
+ },
+ {
+  "slug": "everyone-for-themselves-get-into-the-top-ten",
+  "text": "Everyone for themselves! Get into the top ten!"
+ },
+ {
+  "slug": "ready-get-your-ipads",
+  "text": "Ready? Get your iPads!"
+ },
+ {
+  "slug": "halfway-there-keep-going",
+  "text": "Halfway there! Keep going!"
+ },
+ {
+  "slug": "nearly-there-one-last-push",
+  "text": "Nearly there! One last push!"
+ },
+ {
+  "slug": "one-minute-left",
+  "text": "One minute left!"
+ },
+ {
+  "slug": "five-in-a-row-on-fire",
+  "text": "Five in a row! On fire!"
+ },
+ {
+  "slug": "ten-in-a-row-unstoppable",
+  "text": "Ten in a row! Unstoppable!"
+ },
+ {
+  "slug": "a-lucky-chest",
+  "text": "A lucky chest!"
+ },
+ {
+  "slug": "a-healer-to-the-rescue",
+  "text": "A Healer to the rescue!"
+ },
+ {
+  "slug": "paused-eyes-on-the-teacher",
+  "text": "Paused. Eyes on the teacher."
+ },
+ {
+  "slug": "and-we-re-back-go-go-go",
+  "text": "And we're back! Go, go, go!"
+ },
+ {
+  "slug": "we-have-a-new-leader",
+  "text": "We have a new leader!"
+ },
+ {
+  "slug": "nearly-there-keep-answering",
+  "text": "Nearly there! Keep answering!"
+ },
+ {
+  "slug": "golden-question-time-is-over",
+  "text": "Golden question time is over!"
+ },
+ {
+  "slug": "red-team-is-pushing",
+  "text": "Red team is pushing!"
+ },
+ {
+  "slug": "blue-team-is-pushing",
+  "text": "Blue team is pushing!"
+ },
+ {
+  "slug": "the-boss-turns-on-red-team",
+  "text": "The boss turns on Red team!"
+ },
+ {
+  "slug": "the-boss-turns-on-blue-team",
+  "text": "The boss turns on Blue team!"
+ },
+ {
+  "slug": "the-boss-turns-on-gold-team",
+  "text": "The boss turns on Gold team!"
+ },
+ {
+  "slug": "the-boss-turns-on-green-team",
+  "text": "The boss turns on Green team!"
+ },
+ {
+  "slug": "we-need-more-guards",
+  "text": "We need more Guards!"
+ },
+ {
+  "slug": "we-need-a-healer",
+  "text": "We need a Healer!"
+ },
+ {
+  "slug": "the-boss-is-enraged",
+  "text": "The boss is enraged!"
+ },
+ {
+  "slug": "we-need-more-prop-holders",
+  "text": "We need more Prop-holders!"
+ },
+ {
+  "slug": "we-need-a-medic",
+  "text": "We need a Medic!"
+ },
+ {
+  "slug": "the-mountain-roars",
+  "text": "The mountain roars!"
+ },
+ {
+  "slug": "we-need-more-anchors",
+  "text": "We need more Anchors!"
+ },
+ {
+  "slug": "the-wind-is-howling",
+  "text": "The wind is howling!"
+ },
+ {
+  "slug": "we-need-more-wave-breakers",
+  "text": "We need more Wave-breakers!"
+ },
+ {
+  "slug": "the-sea-is-angry",
+  "text": "The sea is angry!"
+ },
+ {
+  "slug": "we-need-more-defenders",
+  "text": "We need more Defenders!"
+ },
+ {
+  "slug": "challengers-storm-the-hill",
+  "text": "Challengers storm the hill!"
+ },
+ {
+  "slug": "we-need-more-watchmen",
+  "text": "We need more Watchmen!"
+ },
+ {
+  "slug": "a-gang-of-thieves",
+  "text": "A gang of thieves!"
+ },
+ {
+  "slug": "blocked-great-teamwork",
+  "text": "Blocked! Great teamwork!"
+ },
+ {
+  "slug": "the-shield-holds-nice-one",
+  "text": "The shield holds! Nice one!"
+ },
+ {
+  "slug": "crack-the-shield-is-down",
+  "text": "Crack! The shield is down!"
+ },
+ {
+  "slug": "oof-it-got-through",
+  "text": "Oof! It got through!"
+ },
+ {
+  "slug": "here-it-comes-shields-up",
+  "text": "Here it comes! Shields up!"
+ },
+ {
+  "slug": "get-ready-shield-up-now",
+  "text": "Get ready! Shield up now!"
+ },
+ {
+  "slug": "weak-spot-hit-it-hard",
+  "text": "Weak spot! Hit it hard!"
+ },
+ {
+  "slug": "double-damage-go-go-go",
+  "text": "Double damage! Go, go, go!"
+ },
+ {
+  "slug": "golden-question-triple-points",
+  "text": "Golden question! Triple points!"
+ },
+ {
+  "slug": "victory-the-boss-is-down",
+  "text": "Victory! The boss is down!"
+ },
+ {
+  "slug": "phew-the-roof-is-safe",
+  "text": "Phew! The roof is safe!"
+ },
+ {
+  "slug": "hold-on-tight-you-made-it-through",
+  "text": "Hold on tight! You made it through!"
+ },
+ {
+  "slug": "the-wave-is-gone-great-teamwork",
+  "text": "The wave is gone! Great teamwork!"
+ },
+ {
+  "slug": "charge-stopped-the-hill-is-ours",
+  "text": "Charge stopped! The hill is ours!"
+ },
+ {
+  "slug": "gotcha-no-stealing-today",
+  "text": "Gotcha! No stealing today!"
+ },
+ {
+  "slug": "sold-to-the-lucky-bidder",
+  "text": "Sold, to the lucky bidder!"
+ },
+ {
+  "slug": "bang-goes-the-hammer-sold",
+  "text": "Bang goes the hammer! Sold!"
+ },
+ {
+  "slug": "next-up-a-shiny-treasure",
+  "text": "Next up, a shiny treasure!"
+ },
+ {
+  "slug": "fresh-treasure-on-the-stage-who-will-bid",
+  "text": "Fresh treasure on the stage! Who will bid?"
+ },
+ {
+  "slug": "the-crown-has-a-new-owner",
+  "text": "The crown has a new owner!"
+ },
+ {
+  "slug": "long-live-the-new-king",
+  "text": "Long live the new king!"
+ },
+ {
+  "slug": "five-in-a-row-brilliant",
+  "text": "Five in a row! Brilliant!"
+ },
+ {
+  "slug": "five-right-in-a-row-amazing",
+  "text": "Five right in a row! Amazing!"
+ },
+ {
+  "slug": "ooh-a-lucky-chest",
+  "text": "Ooh, a lucky chest!"
+ },
+ {
+  "slug": "wakey-wakey-a-healer-helped-a-friend",
+  "text": "Wakey wakey! A Healer helped a friend!"
+ },
+ {
+  "slug": "guards-needed-who-can-help",
+  "text": "Guards needed! Who can help?"
+ },
+ {
+  "slug": "calling-all-healers",
+  "text": "Calling all Healers!"
+ },
+ {
+  "slug": "the-auction-house-is-open-join-now",
+  "text": "The Auction House is open! Join now!"
+ },
+ {
+  "slug": "earn-coins-then-bid-for-treasure",
+  "text": "Earn coins, then bid for treasure!"
+ },
+ {
+  "slug": "thieves-guard-the-treasure",
+  "text": "Thieves! Guard the treasure!"
+ },
+ {
+  "slug": "the-thieves-are-caught",
+  "text": "The thieves are caught!"
+ },
+ {
+  "slug": "oh-no-the-thieves-got-away-with-it",
+  "text": "Oh no! The thieves got away with it!"
+ },
+ {
+  "slug": "golden-hour-double-coins",
+  "text": "Golden hour! Double coins!"
+ },
+ {
+  "slug": "the-treasury-is-filling-up",
+  "text": "The treasury is filling up!"
+ },
+ {
+  "slug": "the-royal-treasury-is-full",
+  "text": "The royal treasury is full!"
+ },
+ {
+  "slug": "a-new-treasure-start-your-bids",
+  "text": "A new treasure! Start your bids!"
+ },
+ {
+  "slug": "a-mystery-box-what-could-be-inside",
+  "text": "A mystery box! What could be inside?"
+ },
+ {
+  "slug": "the-golden-dragon-the-last-treasure-of-the-day",
+  "text": "The golden dragon! The last treasure of the day!"
+ },
+ {
+  "slug": "going-going-gone-sold",
+  "text": "Going, going, gone! Sold!"
+ },
+ {
+  "slug": "no-bids-it-goes-back-in-the-vault",
+  "text": "No bids! It goes back in the vault."
+ },
+ {
+  "slug": "king-of-the-hill-join-now",
+  "text": "King of the Hill! Join now!"
+ },
+ {
+  "slug": "score-fast-to-take-the-crown",
+  "text": "Score fast to take the crown!"
+ },
+ {
+  "slug": "a-challenger-charges-the-hill",
+  "text": "A challenger charges the hill!"
+ },
+ {
+  "slug": "we-held-the-hill",
+  "text": "We held the hill!"
+ },
+ {
+  "slug": "crash-the-crown-is-up-for-grabs",
+  "text": "Crash! The crown is up for grabs!"
+ },
+ {
+  "slug": "double-crown",
+  "text": "Double crown!"
+ },
+ {
+  "slug": "the-walls-are-rising",
+  "text": "The walls are rising!"
+ },
+ {
+  "slug": "the-castle-is-built",
+  "text": "The castle is built!"
+ },
+ {
+  "slug": "a-new-king-of-the-hill",
+  "text": "A new king of the hill!"
+ },
+ {
+  "slug": "red-team-takes-the-crown",
+  "text": "Red team takes the crown!"
+ },
+ {
+  "slug": "blue-team-takes-the-crown",
+  "text": "Blue team takes the crown!"
+ },
+ {
+  "slug": "gold-team-takes-the-crown",
+  "text": "Gold team takes the crown!"
+ },
+ {
+  "slug": "green-team-takes-the-crown",
+  "text": "Green team takes the crown!"
+ },
+ {
+  "slug": "join-now",
+  "text": "Join now!"
+ },
+ {
+  "slug": "three-two-one-fight",
+  "text": "Three, two, one, fight!"
+ },
+ {
+  "slug": "the-boss-is-winding-up-shield-up",
+  "text": "The boss is winding up! Shield up!"
+ },
+ {
+  "slug": "shield-held",
+  "text": "Shield held!"
+ },
+ {
+  "slug": "the-shield-broke",
+  "text": "The shield broke!"
+ },
+ {
+  "slug": "weak-spot",
+  "text": "Weak spot!"
+ },
+ {
+  "slug": "golden-question",
+  "text": "Golden question!"
+ },
+ {
+  "slug": "the-boss-is-changing",
+  "text": "The boss is changing!"
+ },
+ {
+  "slug": "thirty-seconds",
+  "text": "Thirty seconds!"
+ },
+ {
+  "slug": "the-boss-is-beaten",
+  "text": "The boss is beaten!"
+ },
+ {
+  "slug": "time-s-up",
+  "text": "Time's up!"
+ },
+ {
+  "slug": "so-close",
+  "text": "So close!"
+ },
+ {
+  "slug": "grab-your-pickaxe-join-now",
+  "text": "Grab your pickaxe! Join now!"
+ },
+ {
+  "slug": "dig-dig-dig",
+  "text": "Dig, dig, dig!"
+ },
+ {
+  "slug": "cave-in-prop-up-the-roof",
+  "text": "Cave-in! Prop up the roof!"
+ },
+ {
+  "slug": "the-roof-holds",
+  "text": "The roof holds!"
+ },
+ {
+  "slug": "cave-in",
+  "text": "Cave-in!"
+ },
+ {
+  "slug": "mother-lode-double-gold",
+  "text": "Mother lode! Double gold!"
+ },
+ {
+  "slug": "the-mountain-rumbles",
+  "text": "The mountain rumbles!"
+ },
+ {
+  "slug": "you-dug-it-all-out",
+  "text": "You dug it all out!"
+ },
+ {
+  "slug": "sky-climb-join-now-and-get-ready-to-climb",
+  "text": "Sky Climb! Join now, and get ready to climb!"
+ },
+ {
+  "slug": "climb-to-the-summit-three-in-a-row-is-a-jump",
+  "text": "Climb to the summit! Three in a row is a jump!"
+ },
+ {
+  "slug": "a-storm-is-coming-keep-answering-to-hold-on",
+  "text": "A storm is coming! Keep answering to hold on!"
+ },
+ {
+  "slug": "you-held-on-the-storm-has-passed",
+  "text": "You held on! The storm has passed!"
+ },
+ {
+  "slug": "whoosh-the-wind-blew-some-climbers-back-down",
+  "text": "Whoosh! The wind blew some climbers back down!"
+ },
+ {
+  "slug": "updraft-double-height",
+  "text": "Updraft! Double height!"
+ },
+ {
+  "slug": "above-the-clouds-keep-climbing",
+  "text": "Above the clouds! Keep climbing!"
+ },
+ {
+  "slug": "you-reached-the-summit",
+  "text": "You reached the summit!"
+ },
+ {
+  "slug": "shrinking-island-join-now",
+  "text": "Shrinking Island! Join now!"
+ },
+ {
+  "slug": "build-the-raft-before-the-island-sinks",
+  "text": "Build the raft before the island sinks!"
+ },
+ {
+  "slug": "big-wave-coming-hold-it-back",
+  "text": "Big wave coming! Hold it back!"
+ },
+ {
+  "slug": "we-held-back-the-wave",
+  "text": "We held back the wave!"
+ },
+ {
+  "slug": "sploosh-the-wave-crashed-over-the-beach",
+  "text": "Sploosh! The wave crashed over the beach!"
+ },
+ {
+  "slug": "a-crate-washed-ashore-double-planks",
+  "text": "A crate washed ashore! Double planks!"
+ },
+ {
+  "slug": "the-tide-is-rising",
+  "text": "The tide is rising!"
+ },
+ {
+  "slug": "the-raft-is-ready-sail-away",
+  "text": "The raft is ready! Sail away!"
+ },
+ {
+  "slug": "the-river-titan-rises",
+  "text": "The River Titan rises!"
+ },
+ {
+  "slug": "the-storm-kraken-surfaces",
+  "text": "The Storm Kraken surfaces!"
+ },
+ {
+  "slug": "the-clockwork-colossus-winds-up",
+  "text": "The Clockwork Colossus winds up!"
+ },
+ {
+  "slug": "the-comet-wyrm-streaks-in",
+  "text": "The Comet Wyrm streaks in!"
+ }
+]

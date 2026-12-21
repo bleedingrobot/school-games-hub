@@ -1,0 +1,4310 @@
+[
+ {
+  "slug": "try-again",
+  "text": "Try again!"
+ },
+ {
+  "slug": "let-s-look-together",
+  "text": "Let’s look together."
+ },
+ {
+  "slug": "now-you-try-one-like-it",
+  "text": "Now you try one like it."
+ },
+ {
+  "slug": "ten-bundles-tied-together-make-a-raft-a-hundred",
+  "text": "Ten bundles tied together make a raft: a hundred."
+ },
+ {
+  "slug": "ten-sticks-tie-them-into-a-bundle",
+  "text": "Ten sticks! Tie them into a bundle."
+ },
+ {
+  "slug": "look-at-what-you-made-and-what-we-need",
+  "text": "Look at what you made, and what we need."
+ },
+ {
+  "slug": "watch-a-bundle-is-ten-sticks",
+  "text": "Watch. A bundle is ten sticks."
+ },
+ {
+  "slug": "untie-one-bundle",
+  "text": "Untie one bundle."
+ },
+ {
+  "slug": "now-there-are-ten-more-sticks",
+  "text": "Now there are ten more sticks."
+ },
+ {
+  "slug": "watch-ten-sticks-make-a-bundle",
+  "text": "Watch. Ten sticks make a bundle."
+ },
+ {
+  "slug": "tie-ten-sticks-into-one-bundle",
+  "text": "Tie ten sticks into one bundle."
+ },
+ {
+  "slug": "now-there-is-a-bundle-and-some-sticks-left",
+  "text": "Now there is a bundle, and some sticks left."
+ },
+ {
+  "slug": "yes-that-is-it",
+  "text": "Yes! That is it."
+ },
+ {
+  "slug": "lovely-you-did-it",
+  "text": "Lovely! You did it."
+ },
+ {
+  "slug": "well-done",
+  "text": "Well done!"
+ },
+ {
+  "slug": "those-digits-are-the-wrong-way-round-tens-come-first",
+  "text": "Those digits are the wrong way round. Tens come first."
+ },
+ {
+  "slug": "count-the-tens-as-tens-not-as-ones",
+  "text": "Count the tens as tens, not as ones."
+ },
+ {
+  "slug": "look-at-the-zero-it-holds-a-place-and-it-is-only-needed-once",
+  "text": "Look at the zero. It holds a place, and it is only needed once."
+ },
+ {
+  "slug": "the-empty-place-still-counts-look-again",
+  "text": "The empty place still counts. Look again."
+ },
+ {
+  "slug": "ten-more-is-one-more-bundle-the-ones-stay-the-same",
+  "text": "Ten more is one more bundle. The ones stay the same."
+ },
+ {
+  "slug": "look-again-is-it-more-or-less",
+  "text": "Look again. Is it more, or less?"
+ },
+ {
+  "slug": "ten-more-is-one-more-bundle-look-again",
+  "text": "Ten more is one more bundle. Look again."
+ },
+ {
+  "slug": "close-look-at-the-bundles-and-sticks-again",
+  "text": "Close. Look at the bundles and sticks again."
+ },
+ {
+  "slug": "not-quite-count-your-bundles-then-your-sticks",
+  "text": "Not quite. Count your bundles, then your sticks."
+ },
+ {
+  "slug": "you-have-ten-sticks-or-more-tie-ten-into-a-bundle",
+  "text": "You have ten sticks or more. Tie ten into a bundle."
+ },
+ {
+  "slug": "can-you-tie-more-ten-sticks-make-a-bundle",
+  "text": "Can you tie more? Ten sticks make a bundle."
+ },
+ {
+  "slug": "untie-one-bundle-then-count-the-sticks",
+  "text": "Untie one bundle. Then count the sticks."
+ },
+ {
+  "slug": "today-s-bundle-is-ready",
+  "text": "Today’s bundle is ready"
+ },
+ {
+  "slug": "next-bundle-tomorrow",
+  "text": "Next bundle tomorrow"
+ },
+ {
+  "slug": "lizard-is-tying-bundles-help-lizard-count-the-sticks",
+  "text": "Lizard is tying bundles! Help Lizard count the sticks."
+ },
+ {
+  "slug": "lizard-is-tying-bundles-help-lizard-count-the-sticks-well-done-come-back-tomorrow-to-change-another-bundle",
+  "text": "Lizard is tying bundles! Help Lizard count the sticks. Well done! Come back tomorrow to change another bundle."
+ },
+ {
+  "slug": "now-lizard-has-a-den-to-fill",
+  "text": "Now Lizard has a den to fill!"
+ },
+ {
+  "slug": "now-lizard-has-a-den-to-fill-well-done-come-back-tomorrow-to-change-another-bundle",
+  "text": "Now Lizard has a den to fill! Well done! Come back tomorrow to change another bundle."
+ },
+ {
+  "slug": "kiwi-is-tying-bundles-help-kiwi-count-the-sticks",
+  "text": "Kiwi is tying bundles! Help Kiwi count the sticks."
+ },
+ {
+  "slug": "kiwi-is-tying-bundles-help-kiwi-count-the-sticks-well-done-come-back-tomorrow-to-change-another-bundle",
+  "text": "Kiwi is tying bundles! Help Kiwi count the sticks. Well done! Come back tomorrow to change another bundle."
+ },
+ {
+  "slug": "now-kiwi-has-a-den-to-fill",
+  "text": "Now Kiwi has a den to fill!"
+ },
+ {
+  "slug": "now-kiwi-has-a-den-to-fill-well-done-come-back-tomorrow-to-change-another-bundle",
+  "text": "Now Kiwi has a den to fill! Well done! Come back tomorrow to change another bundle."
+ },
+ {
+  "slug": "fantail-is-tying-bundles-help-fantail-count-the-sticks",
+  "text": "Fantail is tying bundles! Help Fantail count the sticks."
+ },
+ {
+  "slug": "fantail-is-tying-bundles-help-fantail-count-the-sticks-well-done-come-back-tomorrow-to-change-another-bundle",
+  "text": "Fantail is tying bundles! Help Fantail count the sticks. Well done! Come back tomorrow to change another bundle."
+ },
+ {
+  "slug": "now-fantail-has-a-den-to-fill",
+  "text": "Now Fantail has a den to fill!"
+ },
+ {
+  "slug": "now-fantail-has-a-den-to-fill-well-done-come-back-tomorrow-to-change-another-bundle",
+  "text": "Now Fantail has a den to fill! Well done! Come back tomorrow to change another bundle."
+ },
+ {
+  "slug": "bellbird-is-tying-bundles-help-bellbird-count-the-sticks",
+  "text": "Bellbird is tying bundles! Help Bellbird count the sticks."
+ },
+ {
+  "slug": "bellbird-is-tying-bundles-help-bellbird-count-the-sticks-well-done-come-back-tomorrow-to-change-another-bundle",
+  "text": "Bellbird is tying bundles! Help Bellbird count the sticks. Well done! Come back tomorrow to change another bundle."
+ },
+ {
+  "slug": "now-bellbird-has-a-den-to-fill",
+  "text": "Now Bellbird has a den to fill!"
+ },
+ {
+  "slug": "now-bellbird-has-a-den-to-fill-well-done-come-back-tomorrow-to-change-another-bundle",
+  "text": "Now Bellbird has a den to fill! Well done! Come back tomorrow to change another bundle."
+ },
+ {
+  "slug": "kea-is-tying-bundles-help-kea-count-the-sticks",
+  "text": "Kea is tying bundles! Help Kea count the sticks."
+ },
+ {
+  "slug": "kea-is-tying-bundles-help-kea-count-the-sticks-well-done-come-back-tomorrow-to-change-another-bundle",
+  "text": "Kea is tying bundles! Help Kea count the sticks. Well done! Come back tomorrow to change another bundle."
+ },
+ {
+  "slug": "now-kea-has-a-den-to-fill",
+  "text": "Now Kea has a den to fill!"
+ },
+ {
+  "slug": "now-kea-has-a-den-to-fill-well-done-come-back-tomorrow-to-change-another-bundle",
+  "text": "Now Kea has a den to fill! Well done! Come back tomorrow to change another bundle."
+ },
+ {
+  "slug": "make-10-with-bundles-and-sticks",
+  "text": "Make 10 with bundles and sticks."
+ },
+ {
+  "slug": "count-the-bundles-for-the-tens-then-the-sticks-for-the-ones",
+  "text": "Count the bundles for the tens, then the sticks for the ones."
+ },
+ {
+  "slug": "10",
+  "text": "10"
+ },
+ {
+  "slug": "count-the-bundles-in-tens-then-count-on-the-sticks",
+  "text": "Count the bundles in tens, then count on the sticks."
+ },
+ {
+  "slug": "that-makes-10",
+  "text": "That makes 10."
+ },
+ {
+  "slug": "make-20-with-bundles-and-sticks",
+  "text": "Make 20 with bundles and sticks."
+ },
+ {
+  "slug": "20",
+  "text": "20"
+ },
+ {
+  "slug": "that-makes-20",
+  "text": "That makes 20."
+ },
+ {
+  "slug": "make-30-with-bundles-and-sticks",
+  "text": "Make 30 with bundles and sticks."
+ },
+ {
+  "slug": "30",
+  "text": "30"
+ },
+ {
+  "slug": "that-makes-30",
+  "text": "That makes 30."
+ },
+ {
+  "slug": "make-40-with-bundles-and-sticks",
+  "text": "Make 40 with bundles and sticks."
+ },
+ {
+  "slug": "40",
+  "text": "40"
+ },
+ {
+  "slug": "that-makes-40",
+  "text": "That makes 40."
+ },
+ {
+  "slug": "make-50-with-bundles-and-sticks",
+  "text": "Make 50 with bundles and sticks."
+ },
+ {
+  "slug": "50",
+  "text": "50"
+ },
+ {
+  "slug": "that-makes-50",
+  "text": "That makes 50."
+ },
+ {
+  "slug": "make-13-with-bundles-and-sticks",
+  "text": "Make 13 with bundles and sticks."
+ },
+ {
+  "slug": "11",
+  "text": "11"
+ },
+ {
+  "slug": "12",
+  "text": "12"
+ },
+ {
+  "slug": "13",
+  "text": "13"
+ },
+ {
+  "slug": "10-and-3-make-13",
+  "text": "10 and 3 make 13."
+ },
+ {
+  "slug": "make-14-with-bundles-and-sticks",
+  "text": "Make 14 with bundles and sticks."
+ },
+ {
+  "slug": "make-15-with-bundles-and-sticks",
+  "text": "Make 15 with bundles and sticks."
+ },
+ {
+  "slug": "14",
+  "text": "14"
+ },
+ {
+  "slug": "15",
+  "text": "15"
+ },
+ {
+  "slug": "10-and-5-make-15",
+  "text": "10 and 5 make 15."
+ },
+ {
+  "slug": "make-16-with-bundles-and-sticks",
+  "text": "Make 16 with bundles and sticks."
+ },
+ {
+  "slug": "make-17-with-bundles-and-sticks",
+  "text": "Make 17 with bundles and sticks."
+ },
+ {
+  "slug": "16",
+  "text": "16"
+ },
+ {
+  "slug": "17",
+  "text": "17"
+ },
+ {
+  "slug": "10-and-7-make-17",
+  "text": "10 and 7 make 17."
+ },
+ {
+  "slug": "make-18-with-bundles-and-sticks",
+  "text": "Make 18 with bundles and sticks."
+ },
+ {
+  "slug": "make-19-with-bundles-and-sticks",
+  "text": "Make 19 with bundles and sticks."
+ },
+ {
+  "slug": "18",
+  "text": "18"
+ },
+ {
+  "slug": "19",
+  "text": "19"
+ },
+ {
+  "slug": "10-and-9-make-19",
+  "text": "10 and 9 make 19."
+ },
+ {
+  "slug": "make-21-with-bundles-and-sticks",
+  "text": "Make 21 with bundles and sticks."
+ },
+ {
+  "slug": "make-24-with-bundles-and-sticks",
+  "text": "Make 24 with bundles and sticks."
+ },
+ {
+  "slug": "21",
+  "text": "21"
+ },
+ {
+  "slug": "22",
+  "text": "22"
+ },
+ {
+  "slug": "23",
+  "text": "23"
+ },
+ {
+  "slug": "24",
+  "text": "24"
+ },
+ {
+  "slug": "20-and-4-make-24",
+  "text": "20 and 4 make 24."
+ },
+ {
+  "slug": "make-22-with-bundles-and-sticks",
+  "text": "Make 22 with bundles and sticks."
+ },
+ {
+  "slug": "make-23-with-bundles-and-sticks",
+  "text": "Make 23 with bundles and sticks."
+ },
+ {
+  "slug": "make-25-with-bundles-and-sticks",
+  "text": "Make 25 with bundles and sticks."
+ },
+ {
+  "slug": "make-26-with-bundles-and-sticks",
+  "text": "Make 26 with bundles and sticks."
+ },
+ {
+  "slug": "25",
+  "text": "25"
+ },
+ {
+  "slug": "26",
+  "text": "26"
+ },
+ {
+  "slug": "20-and-6-make-26",
+  "text": "20 and 6 make 26."
+ },
+ {
+  "slug": "make-27-with-bundles-and-sticks",
+  "text": "Make 27 with bundles and sticks."
+ },
+ {
+  "slug": "make-28-with-bundles-and-sticks",
+  "text": "Make 28 with bundles and sticks."
+ },
+ {
+  "slug": "27",
+  "text": "27"
+ },
+ {
+  "slug": "28",
+  "text": "28"
+ },
+ {
+  "slug": "20-and-8-make-28",
+  "text": "20 and 8 make 28."
+ },
+ {
+  "slug": "make-29-with-bundles-and-sticks",
+  "text": "Make 29 with bundles and sticks."
+ },
+ {
+  "slug": "20-and-1-make-21",
+  "text": "20 and 1 make 21."
+ },
+ {
+  "slug": "make-35-with-bundles-and-sticks",
+  "text": "Make 35 with bundles and sticks."
+ },
+ {
+  "slug": "31",
+  "text": "31"
+ },
+ {
+  "slug": "32",
+  "text": "32"
+ },
+ {
+  "slug": "33",
+  "text": "33"
+ },
+ {
+  "slug": "34",
+  "text": "34"
+ },
+ {
+  "slug": "35",
+  "text": "35"
+ },
+ {
+  "slug": "30-and-5-make-35",
+  "text": "30 and 5 make 35."
+ },
+ {
+  "slug": "make-33-with-bundles-and-sticks",
+  "text": "Make 33 with bundles and sticks."
+ },
+ {
+  "slug": "make-34-with-bundles-and-sticks",
+  "text": "Make 34 with bundles and sticks."
+ },
+ {
+  "slug": "make-36-with-bundles-and-sticks",
+  "text": "Make 36 with bundles and sticks."
+ },
+ {
+  "slug": "make-37-with-bundles-and-sticks",
+  "text": "Make 37 with bundles and sticks."
+ },
+ {
+  "slug": "36",
+  "text": "36"
+ },
+ {
+  "slug": "37",
+  "text": "37"
+ },
+ {
+  "slug": "30-and-7-make-37",
+  "text": "30 and 7 make 37."
+ },
+ {
+  "slug": "make-38-with-bundles-and-sticks",
+  "text": "Make 38 with bundles and sticks."
+ },
+ {
+  "slug": "make-39-with-bundles-and-sticks",
+  "text": "Make 39 with bundles and sticks."
+ },
+ {
+  "slug": "38",
+  "text": "38"
+ },
+ {
+  "slug": "39",
+  "text": "39"
+ },
+ {
+  "slug": "30-and-9-make-39",
+  "text": "30 and 9 make 39."
+ },
+ {
+  "slug": "make-41-with-bundles-and-sticks",
+  "text": "Make 41 with bundles and sticks."
+ },
+ {
+  "slug": "make-32-with-bundles-and-sticks",
+  "text": "Make 32 with bundles and sticks."
+ },
+ {
+  "slug": "30-and-2-make-32",
+  "text": "30 and 2 make 32."
+ },
+ {
+  "slug": "make-31-with-bundles-and-sticks",
+  "text": "Make 31 with bundles and sticks."
+ },
+ {
+  "slug": "make-46-with-bundles-and-sticks",
+  "text": "Make 46 with bundles and sticks."
+ },
+ {
+  "slug": "41",
+  "text": "41"
+ },
+ {
+  "slug": "42",
+  "text": "42"
+ },
+ {
+  "slug": "43",
+  "text": "43"
+ },
+ {
+  "slug": "44",
+  "text": "44"
+ },
+ {
+  "slug": "45",
+  "text": "45"
+ },
+ {
+  "slug": "46",
+  "text": "46"
+ },
+ {
+  "slug": "40-and-6-make-46",
+  "text": "40 and 6 make 46."
+ },
+ {
+  "slug": "make-44-with-bundles-and-sticks",
+  "text": "Make 44 with bundles and sticks."
+ },
+ {
+  "slug": "make-45-with-bundles-and-sticks",
+  "text": "Make 45 with bundles and sticks."
+ },
+ {
+  "slug": "make-47-with-bundles-and-sticks",
+  "text": "Make 47 with bundles and sticks."
+ },
+ {
+  "slug": "make-48-with-bundles-and-sticks",
+  "text": "Make 48 with bundles and sticks."
+ },
+ {
+  "slug": "47",
+  "text": "47"
+ },
+ {
+  "slug": "48",
+  "text": "48"
+ },
+ {
+  "slug": "40-and-8-make-48",
+  "text": "40 and 8 make 48."
+ },
+ {
+  "slug": "make-49-with-bundles-and-sticks",
+  "text": "Make 49 with bundles and sticks."
+ },
+ {
+  "slug": "40-and-1-make-41",
+  "text": "40 and 1 make 41."
+ },
+ {
+  "slug": "make-42-with-bundles-and-sticks",
+  "text": "Make 42 with bundles and sticks."
+ },
+ {
+  "slug": "make-43-with-bundles-and-sticks",
+  "text": "Make 43 with bundles and sticks."
+ },
+ {
+  "slug": "40-and-3-make-43",
+  "text": "40 and 3 make 43."
+ },
+ {
+  "slug": "1-ten-and-3-ones-what-number-is-that",
+  "text": "1 ten and 3 ones. What number is that?"
+ },
+ {
+  "slug": "1-ten-and-4-ones-what-number-is-that",
+  "text": "1 ten and 4 ones. What number is that?"
+ },
+ {
+  "slug": "1-ten-and-5-ones-what-number-is-that",
+  "text": "1 ten and 5 ones. What number is that?"
+ },
+ {
+  "slug": "1-ten-and-6-ones-what-number-is-that",
+  "text": "1 ten and 6 ones. What number is that?"
+ },
+ {
+  "slug": "1-ten-and-7-ones-what-number-is-that",
+  "text": "1 ten and 7 ones. What number is that?"
+ },
+ {
+  "slug": "1-ten-and-8-ones-what-number-is-that",
+  "text": "1 ten and 8 ones. What number is that?"
+ },
+ {
+  "slug": "1-ten-and-9-ones-what-number-is-that",
+  "text": "1 ten and 9 ones. What number is that?"
+ },
+ {
+  "slug": "2-tens-and-1-one-what-number-is-that",
+  "text": "2 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "2-tens-and-4-ones-what-number-is-that",
+  "text": "2 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "2-tens-and-2-ones-what-number-is-that",
+  "text": "2 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "2-tens-and-3-ones-what-number-is-that",
+  "text": "2 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "2-tens-and-5-ones-what-number-is-that",
+  "text": "2 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "2-tens-and-6-ones-what-number-is-that",
+  "text": "2 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "2-tens-and-7-ones-what-number-is-that",
+  "text": "2 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "2-tens-and-8-ones-what-number-is-that",
+  "text": "2 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "2-tens-and-9-ones-what-number-is-that",
+  "text": "2 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "3-tens-and-5-ones-what-number-is-that",
+  "text": "3 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "3-tens-and-3-ones-what-number-is-that",
+  "text": "3 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "3-tens-and-4-ones-what-number-is-that",
+  "text": "3 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "3-tens-and-6-ones-what-number-is-that",
+  "text": "3 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "3-tens-and-7-ones-what-number-is-that",
+  "text": "3 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "3-tens-and-8-ones-what-number-is-that",
+  "text": "3 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "3-tens-and-9-ones-what-number-is-that",
+  "text": "3 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "4-tens-and-1-one-what-number-is-that",
+  "text": "4 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "3-tens-and-2-ones-what-number-is-that",
+  "text": "3 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "3-tens-and-1-one-what-number-is-that",
+  "text": "3 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "4-tens-and-6-ones-what-number-is-that",
+  "text": "4 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "4-tens-and-4-ones-what-number-is-that",
+  "text": "4 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "4-tens-and-5-ones-what-number-is-that",
+  "text": "4 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "4-tens-and-7-ones-what-number-is-that",
+  "text": "4 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "4-tens-and-8-ones-what-number-is-that",
+  "text": "4 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "4-tens-and-9-ones-what-number-is-that",
+  "text": "4 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "4-tens-and-2-ones-what-number-is-that",
+  "text": "4 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "4-tens-and-3-ones-what-number-is-that",
+  "text": "4 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "make-60-with-bundles-and-sticks",
+  "text": "Make 60 with bundles and sticks."
+ },
+ {
+  "slug": "60",
+  "text": "60"
+ },
+ {
+  "slug": "that-makes-60",
+  "text": "That makes 60."
+ },
+ {
+  "slug": "make-70-with-bundles-and-sticks",
+  "text": "Make 70 with bundles and sticks."
+ },
+ {
+  "slug": "70",
+  "text": "70"
+ },
+ {
+  "slug": "that-makes-70",
+  "text": "That makes 70."
+ },
+ {
+  "slug": "make-80-with-bundles-and-sticks",
+  "text": "Make 80 with bundles and sticks."
+ },
+ {
+  "slug": "80",
+  "text": "80"
+ },
+ {
+  "slug": "that-makes-80",
+  "text": "That makes 80."
+ },
+ {
+  "slug": "make-90-with-bundles-and-sticks",
+  "text": "Make 90 with bundles and sticks."
+ },
+ {
+  "slug": "90",
+  "text": "90"
+ },
+ {
+  "slug": "that-makes-90",
+  "text": "That makes 90."
+ },
+ {
+  "slug": "make-57-with-bundles-and-sticks",
+  "text": "Make 57 with bundles and sticks."
+ },
+ {
+  "slug": "51",
+  "text": "51"
+ },
+ {
+  "slug": "52",
+  "text": "52"
+ },
+ {
+  "slug": "53",
+  "text": "53"
+ },
+ {
+  "slug": "54",
+  "text": "54"
+ },
+ {
+  "slug": "55",
+  "text": "55"
+ },
+ {
+  "slug": "56",
+  "text": "56"
+ },
+ {
+  "slug": "57",
+  "text": "57"
+ },
+ {
+  "slug": "50-and-7-make-57",
+  "text": "50 and 7 make 57."
+ },
+ {
+  "slug": "make-55-with-bundles-and-sticks",
+  "text": "Make 55 with bundles and sticks."
+ },
+ {
+  "slug": "make-56-with-bundles-and-sticks",
+  "text": "Make 56 with bundles and sticks."
+ },
+ {
+  "slug": "make-58-with-bundles-and-sticks",
+  "text": "Make 58 with bundles and sticks."
+ },
+ {
+  "slug": "make-59-with-bundles-and-sticks",
+  "text": "Make 59 with bundles and sticks."
+ },
+ {
+  "slug": "58",
+  "text": "58"
+ },
+ {
+  "slug": "59",
+  "text": "59"
+ },
+ {
+  "slug": "50-and-9-make-59",
+  "text": "50 and 9 make 59."
+ },
+ {
+  "slug": "make-61-with-bundles-and-sticks",
+  "text": "Make 61 with bundles and sticks."
+ },
+ {
+  "slug": "make-52-with-bundles-and-sticks",
+  "text": "Make 52 with bundles and sticks."
+ },
+ {
+  "slug": "50-and-2-make-52",
+  "text": "50 and 2 make 52."
+ },
+ {
+  "slug": "make-51-with-bundles-and-sticks",
+  "text": "Make 51 with bundles and sticks."
+ },
+ {
+  "slug": "make-53-with-bundles-and-sticks",
+  "text": "Make 53 with bundles and sticks."
+ },
+ {
+  "slug": "make-54-with-bundles-and-sticks",
+  "text": "Make 54 with bundles and sticks."
+ },
+ {
+  "slug": "50-and-4-make-54",
+  "text": "50 and 4 make 54."
+ },
+ {
+  "slug": "make-68-with-bundles-and-sticks",
+  "text": "Make 68 with bundles and sticks."
+ },
+ {
+  "slug": "61",
+  "text": "61"
+ },
+ {
+  "slug": "62",
+  "text": "62"
+ },
+ {
+  "slug": "63",
+  "text": "63"
+ },
+ {
+  "slug": "64",
+  "text": "64"
+ },
+ {
+  "slug": "65",
+  "text": "65"
+ },
+ {
+  "slug": "66",
+  "text": "66"
+ },
+ {
+  "slug": "67",
+  "text": "67"
+ },
+ {
+  "slug": "68",
+  "text": "68"
+ },
+ {
+  "slug": "60-and-8-make-68",
+  "text": "60 and 8 make 68."
+ },
+ {
+  "slug": "make-66-with-bundles-and-sticks",
+  "text": "Make 66 with bundles and sticks."
+ },
+ {
+  "slug": "make-67-with-bundles-and-sticks",
+  "text": "Make 67 with bundles and sticks."
+ },
+ {
+  "slug": "make-69-with-bundles-and-sticks",
+  "text": "Make 69 with bundles and sticks."
+ },
+ {
+  "slug": "60-and-1-make-61",
+  "text": "60 and 1 make 61."
+ },
+ {
+  "slug": "make-62-with-bundles-and-sticks",
+  "text": "Make 62 with bundles and sticks."
+ },
+ {
+  "slug": "make-63-with-bundles-and-sticks",
+  "text": "Make 63 with bundles and sticks."
+ },
+ {
+  "slug": "60-and-3-make-63",
+  "text": "60 and 3 make 63."
+ },
+ {
+  "slug": "make-64-with-bundles-and-sticks",
+  "text": "Make 64 with bundles and sticks."
+ },
+ {
+  "slug": "make-65-with-bundles-and-sticks",
+  "text": "Make 65 with bundles and sticks."
+ },
+ {
+  "slug": "60-and-5-make-65",
+  "text": "60 and 5 make 65."
+ },
+ {
+  "slug": "make-79-with-bundles-and-sticks",
+  "text": "Make 79 with bundles and sticks."
+ },
+ {
+  "slug": "71",
+  "text": "71"
+ },
+ {
+  "slug": "72",
+  "text": "72"
+ },
+ {
+  "slug": "73",
+  "text": "73"
+ },
+ {
+  "slug": "74",
+  "text": "74"
+ },
+ {
+  "slug": "75",
+  "text": "75"
+ },
+ {
+  "slug": "76",
+  "text": "76"
+ },
+ {
+  "slug": "77",
+  "text": "77"
+ },
+ {
+  "slug": "78",
+  "text": "78"
+ },
+ {
+  "slug": "79",
+  "text": "79"
+ },
+ {
+  "slug": "70-and-9-make-79",
+  "text": "70 and 9 make 79."
+ },
+ {
+  "slug": "make-77-with-bundles-and-sticks",
+  "text": "Make 77 with bundles and sticks."
+ },
+ {
+  "slug": "make-78-with-bundles-and-sticks",
+  "text": "Make 78 with bundles and sticks."
+ },
+ {
+  "slug": "make-81-with-bundles-and-sticks",
+  "text": "Make 81 with bundles and sticks."
+ },
+ {
+  "slug": "make-72-with-bundles-and-sticks",
+  "text": "Make 72 with bundles and sticks."
+ },
+ {
+  "slug": "70-and-2-make-72",
+  "text": "70 and 2 make 72."
+ },
+ {
+  "slug": "make-71-with-bundles-and-sticks",
+  "text": "Make 71 with bundles and sticks."
+ },
+ {
+  "slug": "make-73-with-bundles-and-sticks",
+  "text": "Make 73 with bundles and sticks."
+ },
+ {
+  "slug": "make-74-with-bundles-and-sticks",
+  "text": "Make 74 with bundles and sticks."
+ },
+ {
+  "slug": "70-and-4-make-74",
+  "text": "70 and 4 make 74."
+ },
+ {
+  "slug": "make-75-with-bundles-and-sticks",
+  "text": "Make 75 with bundles and sticks."
+ },
+ {
+  "slug": "make-76-with-bundles-and-sticks",
+  "text": "Make 76 with bundles and sticks."
+ },
+ {
+  "slug": "70-and-6-make-76",
+  "text": "70 and 6 make 76."
+ },
+ {
+  "slug": "81",
+  "text": "81"
+ },
+ {
+  "slug": "80-and-1-make-81",
+  "text": "80 and 1 make 81."
+ },
+ {
+  "slug": "make-82-with-bundles-and-sticks",
+  "text": "Make 82 with bundles and sticks."
+ },
+ {
+  "slug": "make-83-with-bundles-and-sticks",
+  "text": "Make 83 with bundles and sticks."
+ },
+ {
+  "slug": "82",
+  "text": "82"
+ },
+ {
+  "slug": "83",
+  "text": "83"
+ },
+ {
+  "slug": "80-and-3-make-83",
+  "text": "80 and 3 make 83."
+ },
+ {
+  "slug": "make-84-with-bundles-and-sticks",
+  "text": "Make 84 with bundles and sticks."
+ },
+ {
+  "slug": "make-85-with-bundles-and-sticks",
+  "text": "Make 85 with bundles and sticks."
+ },
+ {
+  "slug": "84",
+  "text": "84"
+ },
+ {
+  "slug": "85",
+  "text": "85"
+ },
+ {
+  "slug": "80-and-5-make-85",
+  "text": "80 and 5 make 85."
+ },
+ {
+  "slug": "make-86-with-bundles-and-sticks",
+  "text": "Make 86 with bundles and sticks."
+ },
+ {
+  "slug": "make-87-with-bundles-and-sticks",
+  "text": "Make 87 with bundles and sticks."
+ },
+ {
+  "slug": "86",
+  "text": "86"
+ },
+ {
+  "slug": "87",
+  "text": "87"
+ },
+ {
+  "slug": "80-and-7-make-87",
+  "text": "80 and 7 make 87."
+ },
+ {
+  "slug": "make-88-with-bundles-and-sticks",
+  "text": "Make 88 with bundles and sticks."
+ },
+ {
+  "slug": "make-89-with-bundles-and-sticks",
+  "text": "Make 89 with bundles and sticks."
+ },
+ {
+  "slug": "make-92-with-bundles-and-sticks",
+  "text": "Make 92 with bundles and sticks."
+ },
+ {
+  "slug": "91",
+  "text": "91"
+ },
+ {
+  "slug": "92",
+  "text": "92"
+ },
+ {
+  "slug": "90-and-2-make-92",
+  "text": "90 and 2 make 92."
+ },
+ {
+  "slug": "make-91-with-bundles-and-sticks",
+  "text": "Make 91 with bundles and sticks."
+ },
+ {
+  "slug": "make-93-with-bundles-and-sticks",
+  "text": "Make 93 with bundles and sticks."
+ },
+ {
+  "slug": "make-94-with-bundles-and-sticks",
+  "text": "Make 94 with bundles and sticks."
+ },
+ {
+  "slug": "93",
+  "text": "93"
+ },
+ {
+  "slug": "94",
+  "text": "94"
+ },
+ {
+  "slug": "90-and-4-make-94",
+  "text": "90 and 4 make 94."
+ },
+ {
+  "slug": "make-95-with-bundles-and-sticks",
+  "text": "Make 95 with bundles and sticks."
+ },
+ {
+  "slug": "make-96-with-bundles-and-sticks",
+  "text": "Make 96 with bundles and sticks."
+ },
+ {
+  "slug": "95",
+  "text": "95"
+ },
+ {
+  "slug": "96",
+  "text": "96"
+ },
+ {
+  "slug": "90-and-6-make-96",
+  "text": "90 and 6 make 96."
+ },
+ {
+  "slug": "make-97-with-bundles-and-sticks",
+  "text": "Make 97 with bundles and sticks."
+ },
+ {
+  "slug": "make-98-with-bundles-and-sticks",
+  "text": "Make 98 with bundles and sticks."
+ },
+ {
+  "slug": "97",
+  "text": "97"
+ },
+ {
+  "slug": "98",
+  "text": "98"
+ },
+ {
+  "slug": "90-and-8-make-98",
+  "text": "90 and 8 make 98."
+ },
+ {
+  "slug": "5-tens-and-7-ones-what-number-is-that",
+  "text": "5 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "5-tens-and-5-ones-what-number-is-that",
+  "text": "5 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "5-tens-and-6-ones-what-number-is-that",
+  "text": "5 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "5-tens-and-8-ones-what-number-is-that",
+  "text": "5 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "5-tens-and-9-ones-what-number-is-that",
+  "text": "5 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "6-tens-and-1-one-what-number-is-that",
+  "text": "6 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "5-tens-and-2-ones-what-number-is-that",
+  "text": "5 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "5-tens-and-1-one-what-number-is-that",
+  "text": "5 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "5-tens-and-3-ones-what-number-is-that",
+  "text": "5 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "5-tens-and-4-ones-what-number-is-that",
+  "text": "5 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "6-tens-and-8-ones-what-number-is-that",
+  "text": "6 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "6-tens-and-6-ones-what-number-is-that",
+  "text": "6 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "6-tens-and-7-ones-what-number-is-that",
+  "text": "6 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "6-tens-and-9-ones-what-number-is-that",
+  "text": "6 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "6-tens-and-2-ones-what-number-is-that",
+  "text": "6 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "6-tens-and-3-ones-what-number-is-that",
+  "text": "6 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "6-tens-and-4-ones-what-number-is-that",
+  "text": "6 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "6-tens-and-5-ones-what-number-is-that",
+  "text": "6 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "7-tens-and-9-ones-what-number-is-that",
+  "text": "7 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "7-tens-and-7-ones-what-number-is-that",
+  "text": "7 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "7-tens-and-8-ones-what-number-is-that",
+  "text": "7 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "8-tens-and-1-one-what-number-is-that",
+  "text": "8 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "7-tens-and-2-ones-what-number-is-that",
+  "text": "7 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "7-tens-and-1-one-what-number-is-that",
+  "text": "7 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "7-tens-and-3-ones-what-number-is-that",
+  "text": "7 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "7-tens-and-4-ones-what-number-is-that",
+  "text": "7 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "7-tens-and-5-ones-what-number-is-that",
+  "text": "7 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "7-tens-and-6-ones-what-number-is-that",
+  "text": "7 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "8-tens-and-2-ones-what-number-is-that",
+  "text": "8 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "8-tens-and-3-ones-what-number-is-that",
+  "text": "8 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "8-tens-and-4-ones-what-number-is-that",
+  "text": "8 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "8-tens-and-5-ones-what-number-is-that",
+  "text": "8 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "8-tens-and-6-ones-what-number-is-that",
+  "text": "8 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "8-tens-and-7-ones-what-number-is-that",
+  "text": "8 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "8-tens-and-8-ones-what-number-is-that",
+  "text": "8 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "8-tens-and-9-ones-what-number-is-that",
+  "text": "8 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "9-tens-and-2-ones-what-number-is-that",
+  "text": "9 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "9-tens-and-1-one-what-number-is-that",
+  "text": "9 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "9-tens-and-3-ones-what-number-is-that",
+  "text": "9 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "9-tens-and-4-ones-what-number-is-that",
+  "text": "9 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "9-tens-and-5-ones-what-number-is-that",
+  "text": "9 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "9-tens-and-6-ones-what-number-is-that",
+  "text": "9 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "9-tens-and-7-ones-what-number-is-that",
+  "text": "9 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "9-tens-and-8-ones-what-number-is-that",
+  "text": "9 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "1-ten-and-0-ones-what-number-is-that",
+  "text": "1 ten and 0 ones. What number is that?"
+ },
+ {
+  "slug": "2-tens-and-0-ones-what-number-is-that",
+  "text": "2 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "3-tens-and-0-ones-what-number-is-that",
+  "text": "3 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "4-tens-and-0-ones-what-number-is-that",
+  "text": "4 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "5-tens-and-0-ones-what-number-is-that",
+  "text": "5 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "6-tens-and-0-ones-what-number-is-that",
+  "text": "6 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "7-tens-and-0-ones-what-number-is-that",
+  "text": "7 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "8-tens-and-0-ones-what-number-is-that",
+  "text": "8 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "9-tens-and-0-ones-what-number-is-that",
+  "text": "9 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "tie-the-sticks-into-bundles-ten-sticks-make-a-bundle",
+  "text": "Tie the sticks into bundles. Ten sticks make a bundle."
+ },
+ {
+  "slug": "ten-sticks-tie-into-one-bundle-tie-all-the-tens-you-can",
+  "text": "Ten sticks tie into one bundle. Tie all the tens you can."
+ },
+ {
+  "slug": "untie-one-bundle-then-you-have-ten-more-sticks",
+  "text": "Untie one bundle. Then you have ten more sticks."
+ },
+ {
+  "slug": "one-bundle-is-ten-sticks-untie-one-and-you-get-ten-more-sticks",
+  "text": "One bundle is ten sticks. Untie one and you get ten more sticks."
+ },
+ {
+  "slug": "what-is-ten-more-than-14",
+  "text": "What is ten more than 14?"
+ },
+ {
+  "slug": "ten-more-is-one-more-bundle-ten-less-is-one-bundle-fewer",
+  "text": "Ten more is one more bundle. Ten less is one bundle fewer."
+ },
+ {
+  "slug": "what-is-ten-more-than-15",
+  "text": "What is ten more than 15?"
+ },
+ {
+  "slug": "what-is-ten-more-than-16",
+  "text": "What is ten more than 16?"
+ },
+ {
+  "slug": "what-is-ten-more-than-27",
+  "text": "What is ten more than 27?"
+ },
+ {
+  "slug": "what-is-ten-more-than-25",
+  "text": "What is ten more than 25?"
+ },
+ {
+  "slug": "what-is-ten-more-than-26",
+  "text": "What is ten more than 26?"
+ },
+ {
+  "slug": "what-is-ten-more-than-28",
+  "text": "What is ten more than 28?"
+ },
+ {
+  "slug": "what-is-ten-more-than-29",
+  "text": "What is ten more than 29?"
+ },
+ {
+  "slug": "what-is-ten-more-than-35",
+  "text": "What is ten more than 35?"
+ },
+ {
+  "slug": "what-is-ten-more-than-33",
+  "text": "What is ten more than 33?"
+ },
+ {
+  "slug": "what-is-ten-more-than-34",
+  "text": "What is ten more than 34?"
+ },
+ {
+  "slug": "what-is-ten-more-than-36",
+  "text": "What is ten more than 36?"
+ },
+ {
+  "slug": "what-is-ten-more-than-37",
+  "text": "What is ten more than 37?"
+ },
+ {
+  "slug": "what-is-ten-more-than-42",
+  "text": "What is ten more than 42?"
+ },
+ {
+  "slug": "what-is-ten-more-than-41",
+  "text": "What is ten more than 41?"
+ },
+ {
+  "slug": "what-is-ten-more-than-43",
+  "text": "What is ten more than 43?"
+ },
+ {
+  "slug": "what-is-ten-more-than-44",
+  "text": "What is ten more than 44?"
+ },
+ {
+  "slug": "what-is-ten-more-than-56",
+  "text": "What is ten more than 56?"
+ },
+ {
+  "slug": "what-is-ten-more-than-54",
+  "text": "What is ten more than 54?"
+ },
+ {
+  "slug": "what-is-ten-more-than-55",
+  "text": "What is ten more than 55?"
+ },
+ {
+  "slug": "what-is-ten-more-than-57",
+  "text": "What is ten more than 57?"
+ },
+ {
+  "slug": "what-is-ten-more-than-58",
+  "text": "What is ten more than 58?"
+ },
+ {
+  "slug": "what-is-ten-more-than-63",
+  "text": "What is ten more than 63?"
+ },
+ {
+  "slug": "what-is-ten-more-than-61",
+  "text": "What is ten more than 61?"
+ },
+ {
+  "slug": "what-is-ten-more-than-62",
+  "text": "What is ten more than 62?"
+ },
+ {
+  "slug": "what-is-ten-more-than-64",
+  "text": "What is ten more than 64?"
+ },
+ {
+  "slug": "what-is-ten-more-than-65",
+  "text": "What is ten more than 65?"
+ },
+ {
+  "slug": "what-is-ten-more-than-78",
+  "text": "What is ten more than 78?"
+ },
+ {
+  "slug": "what-is-ten-more-than-76",
+  "text": "What is ten more than 76?"
+ },
+ {
+  "slug": "what-is-ten-more-than-77",
+  "text": "What is ten more than 77?"
+ },
+ {
+  "slug": "what-is-ten-more-than-79",
+  "text": "What is ten more than 79?"
+ },
+ {
+  "slug": "what-is-ten-more-than-85",
+  "text": "What is ten more than 85?"
+ },
+ {
+  "slug": "what-is-ten-more-than-83",
+  "text": "What is ten more than 83?"
+ },
+ {
+  "slug": "what-is-ten-more-than-84",
+  "text": "What is ten more than 84?"
+ },
+ {
+  "slug": "what-is-ten-more-than-86",
+  "text": "What is ten more than 86?"
+ },
+ {
+  "slug": "what-is-ten-more-than-87",
+  "text": "What is ten more than 87?"
+ },
+ {
+  "slug": "what-is-ten-more-than-91",
+  "text": "What is ten more than 91?"
+ },
+ {
+  "slug": "what-is-ten-more-than-89",
+  "text": "What is ten more than 89?"
+ },
+ {
+  "slug": "what-is-ten-more-than-49",
+  "text": "What is ten more than 49?"
+ },
+ {
+  "slug": "what-is-ten-more-than-47",
+  "text": "What is ten more than 47?"
+ },
+ {
+  "slug": "what-is-ten-more-than-48",
+  "text": "What is ten more than 48?"
+ },
+ {
+  "slug": "what-is-ten-more-than-51",
+  "text": "What is ten more than 51?"
+ },
+ {
+  "slug": "what-is-ten-more-than-68",
+  "text": "What is ten more than 68?"
+ },
+ {
+  "slug": "what-is-ten-more-than-66",
+  "text": "What is ten more than 66?"
+ },
+ {
+  "slug": "what-is-ten-more-than-67",
+  "text": "What is ten more than 67?"
+ },
+ {
+  "slug": "what-is-ten-more-than-69",
+  "text": "What is ten more than 69?"
+ },
+ {
+  "slug": "what-is-ten-more-than-73",
+  "text": "What is ten more than 73?"
+ },
+ {
+  "slug": "what-is-ten-more-than-71",
+  "text": "What is ten more than 71?"
+ },
+ {
+  "slug": "what-is-ten-more-than-72",
+  "text": "What is ten more than 72?"
+ },
+ {
+  "slug": "what-is-ten-more-than-74",
+  "text": "What is ten more than 74?"
+ },
+ {
+  "slug": "what-is-ten-more-than-75",
+  "text": "What is ten more than 75?"
+ },
+ {
+  "slug": "what-is-ten-less-than-19",
+  "text": "What is ten less than 19?"
+ },
+ {
+  "slug": "what-is-ten-less-than-21",
+  "text": "What is ten less than 21?"
+ },
+ {
+  "slug": "what-is-ten-less-than-32",
+  "text": "What is ten less than 32?"
+ },
+ {
+  "slug": "what-is-ten-less-than-31",
+  "text": "What is ten less than 31?"
+ },
+ {
+  "slug": "what-is-ten-less-than-33",
+  "text": "What is ten less than 33?"
+ },
+ {
+  "slug": "what-is-ten-less-than-34",
+  "text": "What is ten less than 34?"
+ },
+ {
+  "slug": "what-is-ten-less-than-47",
+  "text": "What is ten less than 47?"
+ },
+ {
+  "slug": "what-is-ten-less-than-45",
+  "text": "What is ten less than 45?"
+ },
+ {
+  "slug": "what-is-ten-less-than-46",
+  "text": "What is ten less than 46?"
+ },
+ {
+  "slug": "what-is-ten-less-than-48",
+  "text": "What is ten less than 48?"
+ },
+ {
+  "slug": "what-is-ten-less-than-49",
+  "text": "What is ten less than 49?"
+ },
+ {
+  "slug": "what-is-ten-less-than-54",
+  "text": "What is ten less than 54?"
+ },
+ {
+  "slug": "what-is-ten-less-than-52",
+  "text": "What is ten less than 52?"
+ },
+ {
+  "slug": "what-is-ten-less-than-53",
+  "text": "What is ten less than 53?"
+ },
+ {
+  "slug": "what-is-ten-less-than-55",
+  "text": "What is ten less than 55?"
+ },
+ {
+  "slug": "what-is-ten-less-than-56",
+  "text": "What is ten less than 56?"
+ },
+ {
+  "slug": "what-is-ten-less-than-61",
+  "text": "What is ten less than 61?"
+ },
+ {
+  "slug": "what-is-ten-less-than-59",
+  "text": "What is ten less than 59?"
+ },
+ {
+  "slug": "what-is-ten-less-than-62",
+  "text": "What is ten less than 62?"
+ },
+ {
+  "slug": "what-is-ten-less-than-63",
+  "text": "What is ten less than 63?"
+ },
+ {
+  "slug": "what-is-ten-less-than-76",
+  "text": "What is ten less than 76?"
+ },
+ {
+  "slug": "what-is-ten-less-than-74",
+  "text": "What is ten less than 74?"
+ },
+ {
+  "slug": "what-is-ten-less-than-75",
+  "text": "What is ten less than 75?"
+ },
+ {
+  "slug": "what-is-ten-less-than-77",
+  "text": "What is ten less than 77?"
+ },
+ {
+  "slug": "what-is-ten-less-than-78",
+  "text": "What is ten less than 78?"
+ },
+ {
+  "slug": "what-is-ten-less-than-83",
+  "text": "What is ten less than 83?"
+ },
+ {
+  "slug": "what-is-ten-less-than-81",
+  "text": "What is ten less than 81?"
+ },
+ {
+  "slug": "what-is-ten-less-than-82",
+  "text": "What is ten less than 82?"
+ },
+ {
+  "slug": "what-is-ten-less-than-84",
+  "text": "What is ten less than 84?"
+ },
+ {
+  "slug": "what-is-ten-less-than-85",
+  "text": "What is ten less than 85?"
+ },
+ {
+  "slug": "what-is-ten-less-than-98",
+  "text": "What is ten less than 98?"
+ },
+ {
+  "slug": "what-is-ten-less-than-96",
+  "text": "What is ten less than 96?"
+ },
+ {
+  "slug": "what-is-ten-less-than-97",
+  "text": "What is ten less than 97?"
+ },
+ {
+  "slug": "what-is-ten-less-than-25",
+  "text": "What is ten less than 25?"
+ },
+ {
+  "slug": "what-is-ten-less-than-23",
+  "text": "What is ten less than 23?"
+ },
+ {
+  "slug": "what-is-ten-less-than-24",
+  "text": "What is ten less than 24?"
+ },
+ {
+  "slug": "what-is-ten-less-than-26",
+  "text": "What is ten less than 26?"
+ },
+ {
+  "slug": "what-is-ten-less-than-27",
+  "text": "What is ten less than 27?"
+ },
+ {
+  "slug": "what-is-ten-less-than-66",
+  "text": "What is ten less than 66?"
+ },
+ {
+  "slug": "what-is-ten-less-than-64",
+  "text": "What is ten less than 64?"
+ },
+ {
+  "slug": "what-is-ten-less-than-65",
+  "text": "What is ten less than 65?"
+ },
+ {
+  "slug": "what-is-ten-less-than-67",
+  "text": "What is ten less than 67?"
+ },
+ {
+  "slug": "what-is-ten-less-than-68",
+  "text": "What is ten less than 68?"
+ },
+ {
+  "slug": "what-is-ten-less-than-39",
+  "text": "What is ten less than 39?"
+ },
+ {
+  "slug": "what-is-ten-less-than-37",
+  "text": "What is ten less than 37?"
+ },
+ {
+  "slug": "what-is-ten-less-than-38",
+  "text": "What is ten less than 38?"
+ },
+ {
+  "slug": "what-is-ten-less-than-41",
+  "text": "What is ten less than 41?"
+ },
+ {
+  "slug": "what-is-ten-less-than-72",
+  "text": "What is ten less than 72?"
+ },
+ {
+  "slug": "what-is-ten-less-than-71",
+  "text": "What is ten less than 71?"
+ },
+ {
+  "slug": "what-is-ten-less-than-73",
+  "text": "What is ten less than 73?"
+ },
+ {
+  "slug": "make-100-with-bundles-and-sticks",
+  "text": "Make 100 with bundles and sticks."
+ },
+ {
+  "slug": "100",
+  "text": "100"
+ },
+ {
+  "slug": "count-the-rafts-in-hundreds-then-the-bundles-in-tens-then-count-on-the-sticks",
+  "text": "Count the rafts in hundreds, then the bundles in tens, then count on the sticks."
+ },
+ {
+  "slug": "that-makes-100",
+  "text": "That makes 100."
+ },
+ {
+  "slug": "make-200-with-bundles-and-sticks",
+  "text": "Make 200 with bundles and sticks."
+ },
+ {
+  "slug": "200",
+  "text": "200"
+ },
+ {
+  "slug": "that-makes-200",
+  "text": "That makes 200."
+ },
+ {
+  "slug": "make-300-with-bundles-and-sticks",
+  "text": "Make 300 with bundles and sticks."
+ },
+ {
+  "slug": "300",
+  "text": "300"
+ },
+ {
+  "slug": "that-makes-300",
+  "text": "That makes 300."
+ },
+ {
+  "slug": "make-400-with-bundles-and-sticks",
+  "text": "Make 400 with bundles and sticks."
+ },
+ {
+  "slug": "400",
+  "text": "400"
+ },
+ {
+  "slug": "that-makes-400",
+  "text": "That makes 400."
+ },
+ {
+  "slug": "make-500-with-bundles-and-sticks",
+  "text": "Make 500 with bundles and sticks."
+ },
+ {
+  "slug": "500",
+  "text": "500"
+ },
+ {
+  "slug": "that-makes-500",
+  "text": "That makes 500."
+ },
+ {
+  "slug": "make-600-with-bundles-and-sticks",
+  "text": "Make 600 with bundles and sticks."
+ },
+ {
+  "slug": "600",
+  "text": "600"
+ },
+ {
+  "slug": "that-makes-600",
+  "text": "That makes 600."
+ },
+ {
+  "slug": "make-700-with-bundles-and-sticks",
+  "text": "Make 700 with bundles and sticks."
+ },
+ {
+  "slug": "700",
+  "text": "700"
+ },
+ {
+  "slug": "that-makes-700",
+  "text": "That makes 700."
+ },
+ {
+  "slug": "make-800-with-bundles-and-sticks",
+  "text": "Make 800 with bundles and sticks."
+ },
+ {
+  "slug": "800",
+  "text": "800"
+ },
+ {
+  "slug": "that-makes-800",
+  "text": "That makes 800."
+ },
+ {
+  "slug": "make-900-with-bundles-and-sticks",
+  "text": "Make 900 with bundles and sticks."
+ },
+ {
+  "slug": "900",
+  "text": "900"
+ },
+ {
+  "slug": "that-makes-900",
+  "text": "That makes 900."
+ },
+ {
+  "slug": "make-143-with-bundles-and-sticks",
+  "text": "Make 143 with bundles and sticks."
+ },
+ {
+  "slug": "110",
+  "text": "110"
+ },
+ {
+  "slug": "120",
+  "text": "120"
+ },
+ {
+  "slug": "130",
+  "text": "130"
+ },
+ {
+  "slug": "140",
+  "text": "140"
+ },
+ {
+  "slug": "141",
+  "text": "141"
+ },
+ {
+  "slug": "142",
+  "text": "142"
+ },
+ {
+  "slug": "143",
+  "text": "143"
+ },
+ {
+  "slug": "100-40-and-3-make-143",
+  "text": "100, 40 and 3 make 143."
+ },
+ {
+  "slug": "make-141-with-bundles-and-sticks",
+  "text": "Make 141 with bundles and sticks."
+ },
+ {
+  "slug": "make-142-with-bundles-and-sticks",
+  "text": "Make 142 with bundles and sticks."
+ },
+ {
+  "slug": "make-144-with-bundles-and-sticks",
+  "text": "Make 144 with bundles and sticks."
+ },
+ {
+  "slug": "make-145-with-bundles-and-sticks",
+  "text": "Make 145 with bundles and sticks."
+ },
+ {
+  "slug": "make-103-with-bundles-and-sticks",
+  "text": "Make 103 with bundles and sticks."
+ },
+ {
+  "slug": "101",
+  "text": "101"
+ },
+ {
+  "slug": "102",
+  "text": "102"
+ },
+ {
+  "slug": "103",
+  "text": "103"
+ },
+ {
+  "slug": "100-and-3-make-103",
+  "text": "100 and 3 make 103."
+ },
+ {
+  "slug": "make-104-with-bundles-and-sticks",
+  "text": "Make 104 with bundles and sticks."
+ },
+ {
+  "slug": "make-105-with-bundles-and-sticks",
+  "text": "Make 105 with bundles and sticks."
+ },
+ {
+  "slug": "make-160-with-bundles-and-sticks",
+  "text": "Make 160 with bundles and sticks."
+ },
+ {
+  "slug": "150",
+  "text": "150"
+ },
+ {
+  "slug": "160",
+  "text": "160"
+ },
+ {
+  "slug": "100-and-60-make-160",
+  "text": "100 and 60 make 160."
+ },
+ {
+  "slug": "make-275-with-bundles-and-sticks",
+  "text": "Make 275 with bundles and sticks."
+ },
+ {
+  "slug": "210",
+  "text": "210"
+ },
+ {
+  "slug": "220",
+  "text": "220"
+ },
+ {
+  "slug": "230",
+  "text": "230"
+ },
+ {
+  "slug": "240",
+  "text": "240"
+ },
+ {
+  "slug": "250",
+  "text": "250"
+ },
+ {
+  "slug": "260",
+  "text": "260"
+ },
+ {
+  "slug": "270",
+  "text": "270"
+ },
+ {
+  "slug": "271",
+  "text": "271"
+ },
+ {
+  "slug": "272",
+  "text": "272"
+ },
+ {
+  "slug": "273",
+  "text": "273"
+ },
+ {
+  "slug": "274",
+  "text": "274"
+ },
+ {
+  "slug": "275",
+  "text": "275"
+ },
+ {
+  "slug": "200-70-and-5-make-275",
+  "text": "200, 70 and 5 make 275."
+ },
+ {
+  "slug": "make-273-with-bundles-and-sticks",
+  "text": "Make 273 with bundles and sticks."
+ },
+ {
+  "slug": "make-274-with-bundles-and-sticks",
+  "text": "Make 274 with bundles and sticks."
+ },
+ {
+  "slug": "make-276-with-bundles-and-sticks",
+  "text": "Make 276 with bundles and sticks."
+ },
+ {
+  "slug": "make-277-with-bundles-and-sticks",
+  "text": "Make 277 with bundles and sticks."
+ },
+ {
+  "slug": "make-205-with-bundles-and-sticks",
+  "text": "Make 205 with bundles and sticks."
+ },
+ {
+  "slug": "201",
+  "text": "201"
+ },
+ {
+  "slug": "202",
+  "text": "202"
+ },
+ {
+  "slug": "203",
+  "text": "203"
+ },
+ {
+  "slug": "204",
+  "text": "204"
+ },
+ {
+  "slug": "205",
+  "text": "205"
+ },
+ {
+  "slug": "200-and-5-make-205",
+  "text": "200 and 5 make 205."
+ },
+ {
+  "slug": "make-203-with-bundles-and-sticks",
+  "text": "Make 203 with bundles and sticks."
+ },
+ {
+  "slug": "make-204-with-bundles-and-sticks",
+  "text": "Make 204 with bundles and sticks."
+ },
+ {
+  "slug": "make-206-with-bundles-and-sticks",
+  "text": "Make 206 with bundles and sticks."
+ },
+ {
+  "slug": "make-207-with-bundles-and-sticks",
+  "text": "Make 207 with bundles and sticks."
+ },
+ {
+  "slug": "make-270-with-bundles-and-sticks",
+  "text": "Make 270 with bundles and sticks."
+ },
+ {
+  "slug": "200-and-70-make-270",
+  "text": "200 and 70 make 270."
+ },
+ {
+  "slug": "make-317-with-bundles-and-sticks",
+  "text": "Make 317 with bundles and sticks."
+ },
+ {
+  "slug": "310",
+  "text": "310"
+ },
+ {
+  "slug": "311",
+  "text": "311"
+ },
+ {
+  "slug": "312",
+  "text": "312"
+ },
+ {
+  "slug": "313",
+  "text": "313"
+ },
+ {
+  "slug": "314",
+  "text": "314"
+ },
+ {
+  "slug": "315",
+  "text": "315"
+ },
+ {
+  "slug": "316",
+  "text": "316"
+ },
+ {
+  "slug": "317",
+  "text": "317"
+ },
+ {
+  "slug": "300-10-and-7-make-317",
+  "text": "300, 10 and 7 make 317."
+ },
+ {
+  "slug": "make-315-with-bundles-and-sticks",
+  "text": "Make 315 with bundles and sticks."
+ },
+ {
+  "slug": "make-316-with-bundles-and-sticks",
+  "text": "Make 316 with bundles and sticks."
+ },
+ {
+  "slug": "make-318-with-bundles-and-sticks",
+  "text": "Make 318 with bundles and sticks."
+ },
+ {
+  "slug": "make-319-with-bundles-and-sticks",
+  "text": "Make 319 with bundles and sticks."
+ },
+ {
+  "slug": "make-307-with-bundles-and-sticks",
+  "text": "Make 307 with bundles and sticks."
+ },
+ {
+  "slug": "301",
+  "text": "301"
+ },
+ {
+  "slug": "302",
+  "text": "302"
+ },
+ {
+  "slug": "303",
+  "text": "303"
+ },
+ {
+  "slug": "304",
+  "text": "304"
+ },
+ {
+  "slug": "305",
+  "text": "305"
+ },
+ {
+  "slug": "306",
+  "text": "306"
+ },
+ {
+  "slug": "307",
+  "text": "307"
+ },
+ {
+  "slug": "300-and-7-make-307",
+  "text": "300 and 7 make 307."
+ },
+ {
+  "slug": "make-305-with-bundles-and-sticks",
+  "text": "Make 305 with bundles and sticks."
+ },
+ {
+  "slug": "make-306-with-bundles-and-sticks",
+  "text": "Make 306 with bundles and sticks."
+ },
+ {
+  "slug": "make-308-with-bundles-and-sticks",
+  "text": "Make 308 with bundles and sticks."
+ },
+ {
+  "slug": "make-309-with-bundles-and-sticks",
+  "text": "Make 309 with bundles and sticks."
+ },
+ {
+  "slug": "make-380-with-bundles-and-sticks",
+  "text": "Make 380 with bundles and sticks."
+ },
+ {
+  "slug": "320",
+  "text": "320"
+ },
+ {
+  "slug": "330",
+  "text": "330"
+ },
+ {
+  "slug": "340",
+  "text": "340"
+ },
+ {
+  "slug": "350",
+  "text": "350"
+ },
+ {
+  "slug": "360",
+  "text": "360"
+ },
+ {
+  "slug": "370",
+  "text": "370"
+ },
+ {
+  "slug": "380",
+  "text": "380"
+ },
+ {
+  "slug": "300-and-80-make-380",
+  "text": "300 and 80 make 380."
+ },
+ {
+  "slug": "make-449-with-bundles-and-sticks",
+  "text": "Make 449 with bundles and sticks."
+ },
+ {
+  "slug": "410",
+  "text": "410"
+ },
+ {
+  "slug": "420",
+  "text": "420"
+ },
+ {
+  "slug": "430",
+  "text": "430"
+ },
+ {
+  "slug": "440",
+  "text": "440"
+ },
+ {
+  "slug": "441",
+  "text": "441"
+ },
+ {
+  "slug": "442",
+  "text": "442"
+ },
+ {
+  "slug": "443",
+  "text": "443"
+ },
+ {
+  "slug": "444",
+  "text": "444"
+ },
+ {
+  "slug": "445",
+  "text": "445"
+ },
+ {
+  "slug": "446",
+  "text": "446"
+ },
+ {
+  "slug": "447",
+  "text": "447"
+ },
+ {
+  "slug": "448",
+  "text": "448"
+ },
+ {
+  "slug": "449",
+  "text": "449"
+ },
+ {
+  "slug": "400-40-and-9-make-449",
+  "text": "400, 40 and 9 make 449."
+ },
+ {
+  "slug": "make-447-with-bundles-and-sticks",
+  "text": "Make 447 with bundles and sticks."
+ },
+ {
+  "slug": "make-448-with-bundles-and-sticks",
+  "text": "Make 448 with bundles and sticks."
+ },
+ {
+  "slug": "make-451-with-bundles-and-sticks",
+  "text": "Make 451 with bundles and sticks."
+ },
+ {
+  "slug": "make-409-with-bundles-and-sticks",
+  "text": "Make 409 with bundles and sticks."
+ },
+ {
+  "slug": "401",
+  "text": "401"
+ },
+ {
+  "slug": "402",
+  "text": "402"
+ },
+ {
+  "slug": "403",
+  "text": "403"
+ },
+ {
+  "slug": "404",
+  "text": "404"
+ },
+ {
+  "slug": "405",
+  "text": "405"
+ },
+ {
+  "slug": "406",
+  "text": "406"
+ },
+ {
+  "slug": "407",
+  "text": "407"
+ },
+ {
+  "slug": "408",
+  "text": "408"
+ },
+ {
+  "slug": "409",
+  "text": "409"
+ },
+ {
+  "slug": "400-and-9-make-409",
+  "text": "400 and 9 make 409."
+ },
+ {
+  "slug": "make-407-with-bundles-and-sticks",
+  "text": "Make 407 with bundles and sticks."
+ },
+ {
+  "slug": "make-408-with-bundles-and-sticks",
+  "text": "Make 408 with bundles and sticks."
+ },
+ {
+  "slug": "make-490-with-bundles-and-sticks",
+  "text": "Make 490 with bundles and sticks."
+ },
+ {
+  "slug": "450",
+  "text": "450"
+ },
+ {
+  "slug": "460",
+  "text": "460"
+ },
+ {
+  "slug": "470",
+  "text": "470"
+ },
+ {
+  "slug": "480",
+  "text": "480"
+ },
+ {
+  "slug": "490",
+  "text": "490"
+ },
+ {
+  "slug": "400-and-90-make-490",
+  "text": "400 and 90 make 490."
+ },
+ {
+  "slug": "make-572-with-bundles-and-sticks",
+  "text": "Make 572 with bundles and sticks."
+ },
+ {
+  "slug": "510",
+  "text": "510"
+ },
+ {
+  "slug": "520",
+  "text": "520"
+ },
+ {
+  "slug": "530",
+  "text": "530"
+ },
+ {
+  "slug": "540",
+  "text": "540"
+ },
+ {
+  "slug": "550",
+  "text": "550"
+ },
+ {
+  "slug": "560",
+  "text": "560"
+ },
+ {
+  "slug": "570",
+  "text": "570"
+ },
+ {
+  "slug": "571",
+  "text": "571"
+ },
+ {
+  "slug": "572",
+  "text": "572"
+ },
+ {
+  "slug": "500-70-and-2-make-572",
+  "text": "500, 70 and 2 make 572."
+ },
+ {
+  "slug": "make-571-with-bundles-and-sticks",
+  "text": "Make 571 with bundles and sticks."
+ },
+ {
+  "slug": "make-573-with-bundles-and-sticks",
+  "text": "Make 573 with bundles and sticks."
+ },
+ {
+  "slug": "make-574-with-bundles-and-sticks",
+  "text": "Make 574 with bundles and sticks."
+ },
+ {
+  "slug": "make-502-with-bundles-and-sticks",
+  "text": "Make 502 with bundles and sticks."
+ },
+ {
+  "slug": "501",
+  "text": "501"
+ },
+ {
+  "slug": "502",
+  "text": "502"
+ },
+ {
+  "slug": "500-and-2-make-502",
+  "text": "500 and 2 make 502."
+ },
+ {
+  "slug": "make-501-with-bundles-and-sticks",
+  "text": "Make 501 with bundles and sticks."
+ },
+ {
+  "slug": "make-503-with-bundles-and-sticks",
+  "text": "Make 503 with bundles and sticks."
+ },
+ {
+  "slug": "make-504-with-bundles-and-sticks",
+  "text": "Make 504 with bundles and sticks."
+ },
+ {
+  "slug": "make-510-with-bundles-and-sticks",
+  "text": "Make 510 with bundles and sticks."
+ },
+ {
+  "slug": "500-and-10-make-510",
+  "text": "500 and 10 make 510."
+ },
+ {
+  "slug": "make-614-with-bundles-and-sticks",
+  "text": "Make 614 with bundles and sticks."
+ },
+ {
+  "slug": "610",
+  "text": "610"
+ },
+ {
+  "slug": "611",
+  "text": "611"
+ },
+ {
+  "slug": "612",
+  "text": "612"
+ },
+ {
+  "slug": "613",
+  "text": "613"
+ },
+ {
+  "slug": "614",
+  "text": "614"
+ },
+ {
+  "slug": "600-10-and-4-make-614",
+  "text": "600, 10 and 4 make 614."
+ },
+ {
+  "slug": "make-612-with-bundles-and-sticks",
+  "text": "Make 612 with bundles and sticks."
+ },
+ {
+  "slug": "make-613-with-bundles-and-sticks",
+  "text": "Make 613 with bundles and sticks."
+ },
+ {
+  "slug": "make-615-with-bundles-and-sticks",
+  "text": "Make 615 with bundles and sticks."
+ },
+ {
+  "slug": "make-616-with-bundles-and-sticks",
+  "text": "Make 616 with bundles and sticks."
+ },
+ {
+  "slug": "make-604-with-bundles-and-sticks",
+  "text": "Make 604 with bundles and sticks."
+ },
+ {
+  "slug": "601",
+  "text": "601"
+ },
+ {
+  "slug": "602",
+  "text": "602"
+ },
+ {
+  "slug": "603",
+  "text": "603"
+ },
+ {
+  "slug": "604",
+  "text": "604"
+ },
+ {
+  "slug": "600-and-4-make-604",
+  "text": "600 and 4 make 604."
+ },
+ {
+  "slug": "make-602-with-bundles-and-sticks",
+  "text": "Make 602 with bundles and sticks."
+ },
+ {
+  "slug": "make-603-with-bundles-and-sticks",
+  "text": "Make 603 with bundles and sticks."
+ },
+ {
+  "slug": "make-605-with-bundles-and-sticks",
+  "text": "Make 605 with bundles and sticks."
+ },
+ {
+  "slug": "make-606-with-bundles-and-sticks",
+  "text": "Make 606 with bundles and sticks."
+ },
+ {
+  "slug": "make-620-with-bundles-and-sticks",
+  "text": "Make 620 with bundles and sticks."
+ },
+ {
+  "slug": "620",
+  "text": "620"
+ },
+ {
+  "slug": "600-and-20-make-620",
+  "text": "600 and 20 make 620."
+ },
+ {
+  "slug": "make-746-with-bundles-and-sticks",
+  "text": "Make 746 with bundles and sticks."
+ },
+ {
+  "slug": "710",
+  "text": "710"
+ },
+ {
+  "slug": "720",
+  "text": "720"
+ },
+ {
+  "slug": "730",
+  "text": "730"
+ },
+ {
+  "slug": "740",
+  "text": "740"
+ },
+ {
+  "slug": "741",
+  "text": "741"
+ },
+ {
+  "slug": "742",
+  "text": "742"
+ },
+ {
+  "slug": "743",
+  "text": "743"
+ },
+ {
+  "slug": "744",
+  "text": "744"
+ },
+ {
+  "slug": "745",
+  "text": "745"
+ },
+ {
+  "slug": "746",
+  "text": "746"
+ },
+ {
+  "slug": "700-40-and-6-make-746",
+  "text": "700, 40 and 6 make 746."
+ },
+ {
+  "slug": "make-744-with-bundles-and-sticks",
+  "text": "Make 744 with bundles and sticks."
+ },
+ {
+  "slug": "make-745-with-bundles-and-sticks",
+  "text": "Make 745 with bundles and sticks."
+ },
+ {
+  "slug": "make-747-with-bundles-and-sticks",
+  "text": "Make 747 with bundles and sticks."
+ },
+ {
+  "slug": "make-748-with-bundles-and-sticks",
+  "text": "Make 748 with bundles and sticks."
+ },
+ {
+  "slug": "make-706-with-bundles-and-sticks",
+  "text": "Make 706 with bundles and sticks."
+ },
+ {
+  "slug": "701",
+  "text": "701"
+ },
+ {
+  "slug": "702",
+  "text": "702"
+ },
+ {
+  "slug": "703",
+  "text": "703"
+ },
+ {
+  "slug": "704",
+  "text": "704"
+ },
+ {
+  "slug": "705",
+  "text": "705"
+ },
+ {
+  "slug": "706",
+  "text": "706"
+ },
+ {
+  "slug": "700-and-6-make-706",
+  "text": "700 and 6 make 706."
+ },
+ {
+  "slug": "make-704-with-bundles-and-sticks",
+  "text": "Make 704 with bundles and sticks."
+ },
+ {
+  "slug": "make-705-with-bundles-and-sticks",
+  "text": "Make 705 with bundles and sticks."
+ },
+ {
+  "slug": "make-707-with-bundles-and-sticks",
+  "text": "Make 707 with bundles and sticks."
+ },
+ {
+  "slug": "make-708-with-bundles-and-sticks",
+  "text": "Make 708 with bundles and sticks."
+ },
+ {
+  "slug": "make-730-with-bundles-and-sticks",
+  "text": "Make 730 with bundles and sticks."
+ },
+ {
+  "slug": "700-and-30-make-730",
+  "text": "700 and 30 make 730."
+ },
+ {
+  "slug": "make-878-with-bundles-and-sticks",
+  "text": "Make 878 with bundles and sticks."
+ },
+ {
+  "slug": "810",
+  "text": "810"
+ },
+ {
+  "slug": "820",
+  "text": "820"
+ },
+ {
+  "slug": "830",
+  "text": "830"
+ },
+ {
+  "slug": "840",
+  "text": "840"
+ },
+ {
+  "slug": "850",
+  "text": "850"
+ },
+ {
+  "slug": "860",
+  "text": "860"
+ },
+ {
+  "slug": "870",
+  "text": "870"
+ },
+ {
+  "slug": "871",
+  "text": "871"
+ },
+ {
+  "slug": "872",
+  "text": "872"
+ },
+ {
+  "slug": "873",
+  "text": "873"
+ },
+ {
+  "slug": "874",
+  "text": "874"
+ },
+ {
+  "slug": "875",
+  "text": "875"
+ },
+ {
+  "slug": "876",
+  "text": "876"
+ },
+ {
+  "slug": "877",
+  "text": "877"
+ },
+ {
+  "slug": "878",
+  "text": "878"
+ },
+ {
+  "slug": "800-70-and-8-make-878",
+  "text": "800, 70 and 8 make 878."
+ },
+ {
+  "slug": "make-876-with-bundles-and-sticks",
+  "text": "Make 876 with bundles and sticks."
+ },
+ {
+  "slug": "make-877-with-bundles-and-sticks",
+  "text": "Make 877 with bundles and sticks."
+ },
+ {
+  "slug": "make-879-with-bundles-and-sticks",
+  "text": "Make 879 with bundles and sticks."
+ },
+ {
+  "slug": "make-808-with-bundles-and-sticks",
+  "text": "Make 808 with bundles and sticks."
+ },
+ {
+  "slug": "801",
+  "text": "801"
+ },
+ {
+  "slug": "802",
+  "text": "802"
+ },
+ {
+  "slug": "803",
+  "text": "803"
+ },
+ {
+  "slug": "804",
+  "text": "804"
+ },
+ {
+  "slug": "805",
+  "text": "805"
+ },
+ {
+  "slug": "806",
+  "text": "806"
+ },
+ {
+  "slug": "807",
+  "text": "807"
+ },
+ {
+  "slug": "808",
+  "text": "808"
+ },
+ {
+  "slug": "800-and-8-make-808",
+  "text": "800 and 8 make 808."
+ },
+ {
+  "slug": "make-806-with-bundles-and-sticks",
+  "text": "Make 806 with bundles and sticks."
+ },
+ {
+  "slug": "make-807-with-bundles-and-sticks",
+  "text": "Make 807 with bundles and sticks."
+ },
+ {
+  "slug": "make-809-with-bundles-and-sticks",
+  "text": "Make 809 with bundles and sticks."
+ },
+ {
+  "slug": "make-840-with-bundles-and-sticks",
+  "text": "Make 840 with bundles and sticks."
+ },
+ {
+  "slug": "800-and-40-make-840",
+  "text": "800 and 40 make 840."
+ },
+ {
+  "slug": "make-911-with-bundles-and-sticks",
+  "text": "Make 911 with bundles and sticks."
+ },
+ {
+  "slug": "910",
+  "text": "910"
+ },
+ {
+  "slug": "911",
+  "text": "911"
+ },
+ {
+  "slug": "900-10-and-1-make-911",
+  "text": "900, 10 and 1 make 911."
+ },
+ {
+  "slug": "make-912-with-bundles-and-sticks",
+  "text": "Make 912 with bundles and sticks."
+ },
+ {
+  "slug": "make-913-with-bundles-and-sticks",
+  "text": "Make 913 with bundles and sticks."
+ },
+ {
+  "slug": "make-901-with-bundles-and-sticks",
+  "text": "Make 901 with bundles and sticks."
+ },
+ {
+  "slug": "901",
+  "text": "901"
+ },
+ {
+  "slug": "900-and-1-make-901",
+  "text": "900 and 1 make 901."
+ },
+ {
+  "slug": "make-902-with-bundles-and-sticks",
+  "text": "Make 902 with bundles and sticks."
+ },
+ {
+  "slug": "make-903-with-bundles-and-sticks",
+  "text": "Make 903 with bundles and sticks."
+ },
+ {
+  "slug": "make-950-with-bundles-and-sticks",
+  "text": "Make 950 with bundles and sticks."
+ },
+ {
+  "slug": "920",
+  "text": "920"
+ },
+ {
+  "slug": "930",
+  "text": "930"
+ },
+ {
+  "slug": "940",
+  "text": "940"
+ },
+ {
+  "slug": "950",
+  "text": "950"
+ },
+ {
+  "slug": "900-and-50-make-950",
+  "text": "900 and 50 make 950."
+ },
+ {
+  "slug": "1-hundred-0-tens-and-0-ones-what-number-is-that",
+  "text": "1 hundred, 0 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-0-tens-and-0-ones-what-number-is-that",
+  "text": "2 hundreds, 0 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-0-tens-and-0-ones-what-number-is-that",
+  "text": "3 hundreds, 0 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "4-hundreds-0-tens-and-0-ones-what-number-is-that",
+  "text": "4 hundreds, 0 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "5-hundreds-0-tens-and-0-ones-what-number-is-that",
+  "text": "5 hundreds, 0 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-0-tens-and-0-ones-what-number-is-that",
+  "text": "6 hundreds, 0 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-0-tens-and-0-ones-what-number-is-that",
+  "text": "7 hundreds, 0 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "8-hundreds-0-tens-and-0-ones-what-number-is-that",
+  "text": "8 hundreds, 0 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "9-hundreds-0-tens-and-0-ones-what-number-is-that",
+  "text": "9 hundreds, 0 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "1-hundred-4-tens-and-3-ones-what-number-is-that",
+  "text": "1 hundred, 4 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "1-hundred-4-tens-and-1-one-what-number-is-that",
+  "text": "1 hundred, 4 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "1-hundred-4-tens-and-2-ones-what-number-is-that",
+  "text": "1 hundred, 4 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "1-hundred-4-tens-and-4-ones-what-number-is-that",
+  "text": "1 hundred, 4 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "1-hundred-4-tens-and-5-ones-what-number-is-that",
+  "text": "1 hundred, 4 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "1-hundred-0-tens-and-3-ones-what-number-is-that",
+  "text": "1 hundred, 0 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "1-hundred-0-tens-and-4-ones-what-number-is-that",
+  "text": "1 hundred, 0 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "1-hundred-0-tens-and-5-ones-what-number-is-that",
+  "text": "1 hundred, 0 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "1-hundred-6-tens-and-0-ones-what-number-is-that",
+  "text": "1 hundred, 6 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-7-tens-and-5-ones-what-number-is-that",
+  "text": "2 hundreds, 7 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-7-tens-and-3-ones-what-number-is-that",
+  "text": "2 hundreds, 7 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-7-tens-and-4-ones-what-number-is-that",
+  "text": "2 hundreds, 7 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-7-tens-and-6-ones-what-number-is-that",
+  "text": "2 hundreds, 7 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-7-tens-and-7-ones-what-number-is-that",
+  "text": "2 hundreds, 7 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-0-tens-and-5-ones-what-number-is-that",
+  "text": "2 hundreds, 0 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-0-tens-and-3-ones-what-number-is-that",
+  "text": "2 hundreds, 0 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-0-tens-and-4-ones-what-number-is-that",
+  "text": "2 hundreds, 0 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-0-tens-and-6-ones-what-number-is-that",
+  "text": "2 hundreds, 0 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-0-tens-and-7-ones-what-number-is-that",
+  "text": "2 hundreds, 0 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "2-hundreds-7-tens-and-0-ones-what-number-is-that",
+  "text": "2 hundreds, 7 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-1-ten-and-7-ones-what-number-is-that",
+  "text": "3 hundreds, 1 ten and 7 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-1-ten-and-5-ones-what-number-is-that",
+  "text": "3 hundreds, 1 ten and 5 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-1-ten-and-6-ones-what-number-is-that",
+  "text": "3 hundreds, 1 ten and 6 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-1-ten-and-8-ones-what-number-is-that",
+  "text": "3 hundreds, 1 ten and 8 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-1-ten-and-9-ones-what-number-is-that",
+  "text": "3 hundreds, 1 ten and 9 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-0-tens-and-7-ones-what-number-is-that",
+  "text": "3 hundreds, 0 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-0-tens-and-5-ones-what-number-is-that",
+  "text": "3 hundreds, 0 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-0-tens-and-6-ones-what-number-is-that",
+  "text": "3 hundreds, 0 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-0-tens-and-8-ones-what-number-is-that",
+  "text": "3 hundreds, 0 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-0-tens-and-9-ones-what-number-is-that",
+  "text": "3 hundreds, 0 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "3-hundreds-8-tens-and-0-ones-what-number-is-that",
+  "text": "3 hundreds, 8 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "4-hundreds-4-tens-and-9-ones-what-number-is-that",
+  "text": "4 hundreds, 4 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "4-hundreds-4-tens-and-7-ones-what-number-is-that",
+  "text": "4 hundreds, 4 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "4-hundreds-4-tens-and-8-ones-what-number-is-that",
+  "text": "4 hundreds, 4 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "4-hundreds-5-tens-and-1-one-what-number-is-that",
+  "text": "4 hundreds, 5 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "4-hundreds-0-tens-and-9-ones-what-number-is-that",
+  "text": "4 hundreds, 0 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "4-hundreds-0-tens-and-7-ones-what-number-is-that",
+  "text": "4 hundreds, 0 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "4-hundreds-0-tens-and-8-ones-what-number-is-that",
+  "text": "4 hundreds, 0 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "4-hundreds-9-tens-and-0-ones-what-number-is-that",
+  "text": "4 hundreds, 9 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "5-hundreds-7-tens-and-2-ones-what-number-is-that",
+  "text": "5 hundreds, 7 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "5-hundreds-7-tens-and-1-one-what-number-is-that",
+  "text": "5 hundreds, 7 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "5-hundreds-7-tens-and-3-ones-what-number-is-that",
+  "text": "5 hundreds, 7 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "5-hundreds-7-tens-and-4-ones-what-number-is-that",
+  "text": "5 hundreds, 7 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "5-hundreds-0-tens-and-2-ones-what-number-is-that",
+  "text": "5 hundreds, 0 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "5-hundreds-0-tens-and-1-one-what-number-is-that",
+  "text": "5 hundreds, 0 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "5-hundreds-0-tens-and-3-ones-what-number-is-that",
+  "text": "5 hundreds, 0 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "5-hundreds-0-tens-and-4-ones-what-number-is-that",
+  "text": "5 hundreds, 0 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "5-hundreds-1-ten-and-0-ones-what-number-is-that",
+  "text": "5 hundreds, 1 ten and 0 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-1-ten-and-4-ones-what-number-is-that",
+  "text": "6 hundreds, 1 ten and 4 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-1-ten-and-2-ones-what-number-is-that",
+  "text": "6 hundreds, 1 ten and 2 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-1-ten-and-3-ones-what-number-is-that",
+  "text": "6 hundreds, 1 ten and 3 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-1-ten-and-5-ones-what-number-is-that",
+  "text": "6 hundreds, 1 ten and 5 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-1-ten-and-6-ones-what-number-is-that",
+  "text": "6 hundreds, 1 ten and 6 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-0-tens-and-4-ones-what-number-is-that",
+  "text": "6 hundreds, 0 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-0-tens-and-2-ones-what-number-is-that",
+  "text": "6 hundreds, 0 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-0-tens-and-3-ones-what-number-is-that",
+  "text": "6 hundreds, 0 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-0-tens-and-5-ones-what-number-is-that",
+  "text": "6 hundreds, 0 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-0-tens-and-6-ones-what-number-is-that",
+  "text": "6 hundreds, 0 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "6-hundreds-2-tens-and-0-ones-what-number-is-that",
+  "text": "6 hundreds, 2 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-4-tens-and-6-ones-what-number-is-that",
+  "text": "7 hundreds, 4 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-4-tens-and-4-ones-what-number-is-that",
+  "text": "7 hundreds, 4 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-4-tens-and-5-ones-what-number-is-that",
+  "text": "7 hundreds, 4 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-4-tens-and-7-ones-what-number-is-that",
+  "text": "7 hundreds, 4 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-4-tens-and-8-ones-what-number-is-that",
+  "text": "7 hundreds, 4 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-0-tens-and-6-ones-what-number-is-that",
+  "text": "7 hundreds, 0 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-0-tens-and-4-ones-what-number-is-that",
+  "text": "7 hundreds, 0 tens and 4 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-0-tens-and-5-ones-what-number-is-that",
+  "text": "7 hundreds, 0 tens and 5 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-0-tens-and-7-ones-what-number-is-that",
+  "text": "7 hundreds, 0 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-0-tens-and-8-ones-what-number-is-that",
+  "text": "7 hundreds, 0 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "7-hundreds-3-tens-and-0-ones-what-number-is-that",
+  "text": "7 hundreds, 3 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "8-hundreds-7-tens-and-8-ones-what-number-is-that",
+  "text": "8 hundreds, 7 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "8-hundreds-7-tens-and-6-ones-what-number-is-that",
+  "text": "8 hundreds, 7 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "8-hundreds-7-tens-and-7-ones-what-number-is-that",
+  "text": "8 hundreds, 7 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "8-hundreds-7-tens-and-9-ones-what-number-is-that",
+  "text": "8 hundreds, 7 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "8-hundreds-0-tens-and-8-ones-what-number-is-that",
+  "text": "8 hundreds, 0 tens and 8 ones. What number is that?"
+ },
+ {
+  "slug": "8-hundreds-0-tens-and-6-ones-what-number-is-that",
+  "text": "8 hundreds, 0 tens and 6 ones. What number is that?"
+ },
+ {
+  "slug": "8-hundreds-0-tens-and-7-ones-what-number-is-that",
+  "text": "8 hundreds, 0 tens and 7 ones. What number is that?"
+ },
+ {
+  "slug": "8-hundreds-0-tens-and-9-ones-what-number-is-that",
+  "text": "8 hundreds, 0 tens and 9 ones. What number is that?"
+ },
+ {
+  "slug": "8-hundreds-4-tens-and-0-ones-what-number-is-that",
+  "text": "8 hundreds, 4 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "9-hundreds-1-ten-and-1-one-what-number-is-that",
+  "text": "9 hundreds, 1 ten and 1 one. What number is that?"
+ },
+ {
+  "slug": "9-hundreds-1-ten-and-2-ones-what-number-is-that",
+  "text": "9 hundreds, 1 ten and 2 ones. What number is that?"
+ },
+ {
+  "slug": "9-hundreds-1-ten-and-3-ones-what-number-is-that",
+  "text": "9 hundreds, 1 ten and 3 ones. What number is that?"
+ },
+ {
+  "slug": "9-hundreds-0-tens-and-1-one-what-number-is-that",
+  "text": "9 hundreds, 0 tens and 1 one. What number is that?"
+ },
+ {
+  "slug": "9-hundreds-0-tens-and-2-ones-what-number-is-that",
+  "text": "9 hundreds, 0 tens and 2 ones. What number is that?"
+ },
+ {
+  "slug": "9-hundreds-0-tens-and-3-ones-what-number-is-that",
+  "text": "9 hundreds, 0 tens and 3 ones. What number is that?"
+ },
+ {
+  "slug": "9-hundreds-5-tens-and-0-ones-what-number-is-that",
+  "text": "9 hundreds, 5 tens and 0 ones. What number is that?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-147",
+  "text": "What is a hundred more than 147?"
+ },
+ {
+  "slug": "a-hundred-more-is-one-more-raft-a-hundred-less-is-one-raft-fewer",
+  "text": "A hundred more is one more raft. A hundred less is one raft fewer."
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-148",
+  "text": "What is a hundred more than 148?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-149",
+  "text": "What is a hundred more than 149?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-232",
+  "text": "What is a hundred more than 232?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-231",
+  "text": "What is a hundred more than 231?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-233",
+  "text": "What is a hundred more than 233?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-234",
+  "text": "What is a hundred more than 234?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-356",
+  "text": "What is a hundred more than 356?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-354",
+  "text": "What is a hundred more than 354?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-355",
+  "text": "What is a hundred more than 355?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-357",
+  "text": "What is a hundred more than 357?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-358",
+  "text": "What is a hundred more than 358?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-418",
+  "text": "What is a hundred more than 418?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-416",
+  "text": "What is a hundred more than 416?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-417",
+  "text": "What is a hundred more than 417?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-419",
+  "text": "What is a hundred more than 419?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-563",
+  "text": "What is a hundred more than 563?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-561",
+  "text": "What is a hundred more than 561?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-562",
+  "text": "What is a hundred more than 562?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-564",
+  "text": "What is a hundred more than 564?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-565",
+  "text": "What is a hundred more than 565?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-694",
+  "text": "What is a hundred more than 694?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-692",
+  "text": "What is a hundred more than 692?"
+ },
+ {
+  "slug": "what-is-a-hundred-more-than-693",
+  "text": "What is a hundred more than 693?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-320",
+  "text": "What is a hundred less than 320?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-451",
+  "text": "What is a hundred less than 451?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-449",
+  "text": "What is a hundred less than 449?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-452",
+  "text": "What is a hundred less than 452?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-453",
+  "text": "What is a hundred less than 453?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-587",
+  "text": "What is a hundred less than 587?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-585",
+  "text": "What is a hundred less than 585?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-586",
+  "text": "What is a hundred less than 586?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-588",
+  "text": "What is a hundred less than 588?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-589",
+  "text": "What is a hundred less than 589?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-642",
+  "text": "What is a hundred less than 642?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-641",
+  "text": "What is a hundred less than 641?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-643",
+  "text": "What is a hundred less than 643?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-644",
+  "text": "What is a hundred less than 644?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-778",
+  "text": "What is a hundred less than 778?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-776",
+  "text": "What is a hundred less than 776?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-777",
+  "text": "What is a hundred less than 777?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-779",
+  "text": "What is a hundred less than 779?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-905",
+  "text": "What is a hundred less than 905?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-903",
+  "text": "What is a hundred less than 903?"
+ },
+ {
+  "slug": "what-is-a-hundred-less-than-904",
+  "text": "What is a hundred less than 904?"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-you-worked-those-bundles-out",
+  "text": "Well done! Come back tomorrow to change another bundle. You worked those bundles out."
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! Come back tomorrow to change another bundle. You worked those bundles out. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! Come back tomorrow to change another bundle. You worked those bundles out. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! Come back tomorrow to change another bundle. You worked those bundles out. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! Come back tomorrow to change another bundle. You worked those bundles out. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! Come back tomorrow to change another bundle. You worked those bundles out. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! Come back tomorrow to change another bundle. You worked those bundles out. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow",
+  "text": "Well done! Come back tomorrow to change another bundle. Some were quick and some were tricky. The tricky ones help you grow."
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! Come back tomorrow to change another bundle. Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! Come back tomorrow to change another bundle. Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! Come back tomorrow to change another bundle. Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! Come back tomorrow to change another bundle. Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! Come back tomorrow to change another bundle. Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! Come back tomorrow to change another bundle. Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-that-was-tricky-today-we-will-go-slowly-and-look-together",
+  "text": "Well done! Come back tomorrow to change another bundle. That was tricky today. We will go slowly and look together."
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! Come back tomorrow to change another bundle. That was tricky today. We will go slowly and look together. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! Come back tomorrow to change another bundle. That was tricky today. We will go slowly and look together. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! Come back tomorrow to change another bundle. That was tricky today. We will go slowly and look together. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! Come back tomorrow to change another bundle. That was tricky today. We will go slowly and look together. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! Come back tomorrow to change another bundle. That was tricky today. We will go slowly and look together. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-come-back-tomorrow-to-change-another-bundle-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! Come back tomorrow to change another bundle. That was tricky today. We will go slowly and look together. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-you-worked-those-bundles-out",
+  "text": "Well done! A bundle in the den turned bronze! You worked those bundles out."
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! A bundle in the den turned bronze! You worked those bundles out. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! A bundle in the den turned bronze! You worked those bundles out. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! A bundle in the den turned bronze! You worked those bundles out. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! A bundle in the den turned bronze! You worked those bundles out. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! A bundle in the den turned bronze! You worked those bundles out. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! A bundle in the den turned bronze! You worked those bundles out. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow",
+  "text": "Well done! A bundle in the den turned bronze! Some were quick and some were tricky. The tricky ones help you grow."
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! A bundle in the den turned bronze! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! A bundle in the den turned bronze! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! A bundle in the den turned bronze! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! A bundle in the den turned bronze! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! A bundle in the den turned bronze! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! A bundle in the den turned bronze! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-that-was-tricky-today-we-will-go-slowly-and-look-together",
+  "text": "Well done! A bundle in the den turned bronze! That was tricky today. We will go slowly and look together."
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! A bundle in the den turned bronze! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! A bundle in the den turned bronze! That was tricky today. We will go slowly and look together. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! A bundle in the den turned bronze! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! A bundle in the den turned bronze! That was tricky today. We will go slowly and look together. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! A bundle in the den turned bronze! That was tricky today. We will go slowly and look together. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-bronze-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! A bundle in the den turned bronze! That was tricky today. We will go slowly and look together. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-you-worked-those-bundles-out",
+  "text": "Well done! A bundle in the den turned silver! You worked those bundles out."
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! A bundle in the den turned silver! You worked those bundles out. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! A bundle in the den turned silver! You worked those bundles out. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! A bundle in the den turned silver! You worked those bundles out. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! A bundle in the den turned silver! You worked those bundles out. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! A bundle in the den turned silver! You worked those bundles out. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! A bundle in the den turned silver! You worked those bundles out. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow",
+  "text": "Well done! A bundle in the den turned silver! Some were quick and some were tricky. The tricky ones help you grow."
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! A bundle in the den turned silver! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! A bundle in the den turned silver! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! A bundle in the den turned silver! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! A bundle in the den turned silver! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! A bundle in the den turned silver! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! A bundle in the den turned silver! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-that-was-tricky-today-we-will-go-slowly-and-look-together",
+  "text": "Well done! A bundle in the den turned silver! That was tricky today. We will go slowly and look together."
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! A bundle in the den turned silver! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! A bundle in the den turned silver! That was tricky today. We will go slowly and look together. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! A bundle in the den turned silver! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! A bundle in the den turned silver! That was tricky today. We will go slowly and look together. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! A bundle in the den turned silver! That was tricky today. We will go slowly and look together. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-silver-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! A bundle in the den turned silver! That was tricky today. We will go slowly and look together. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-you-worked-those-bundles-out",
+  "text": "Well done! A bundle in the den turned gold! You worked those bundles out."
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! A bundle in the den turned gold! You worked those bundles out. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! A bundle in the den turned gold! You worked those bundles out. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! A bundle in the den turned gold! You worked those bundles out. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! A bundle in the den turned gold! You worked those bundles out. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! A bundle in the den turned gold! You worked those bundles out. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! A bundle in the den turned gold! You worked those bundles out. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow",
+  "text": "Well done! A bundle in the den turned gold! Some were quick and some were tricky. The tricky ones help you grow."
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! A bundle in the den turned gold! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! A bundle in the den turned gold! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! A bundle in the den turned gold! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! A bundle in the den turned gold! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! A bundle in the den turned gold! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! A bundle in the den turned gold! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-that-was-tricky-today-we-will-go-slowly-and-look-together",
+  "text": "Well done! A bundle in the den turned gold! That was tricky today. We will go slowly and look together."
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "Well done! A bundle in the den turned gold! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "Well done! A bundle in the den turned gold! That was tricky today. We will go slowly and look together. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "Well done! A bundle in the den turned gold! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "Well done! A bundle in the den turned gold! That was tricky today. We will go slowly and look together. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-hundreds",
+  "text": "Well done! A bundle in the den turned gold! That was tricky today. We will go slowly and look together. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "well-done-a-bundle-in-the-den-turned-gold-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "Well done! A bundle in the den turned gold! That was tricky today. We will go slowly and look together. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-you-worked-those-bundles-out",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! You worked those bundles out."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! You worked those bundles out. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! You worked those bundles out. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! You worked those bundles out. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! You worked those bundles out. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! You worked those bundles out. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! You worked those bundles out. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! That was tricky today. We will go slowly and look together."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-lizard-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Lizard won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-you-worked-those-bundles-out",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! You worked those bundles out."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! You worked those bundles out. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! You worked those bundles out. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! You worked those bundles out. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! You worked those bundles out. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! You worked those bundles out. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! You worked those bundles out. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! That was tricky today. We will go slowly and look together."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kiwi-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Kiwi won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-you-worked-those-bundles-out",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! You worked those bundles out."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! You worked those bundles out. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! You worked those bundles out. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! You worked those bundles out. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! You worked those bundles out. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! You worked those bundles out. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! You worked those bundles out. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! That was tricky today. We will go slowly and look together."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-fantail-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Fantail won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-you-worked-those-bundles-out",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! You worked those bundles out."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! You worked those bundles out. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! You worked those bundles out. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! You worked those bundles out. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! You worked those bundles out. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! You worked those bundles out. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! You worked those bundles out. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! That was tricky today. We will go slowly and look together."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-bellbird-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Bellbird won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-you-worked-those-bundles-out",
+  "text": "All the bundles are gold! Kea won the Golden Raft! You worked those bundles out."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Kea won the Golden Raft! You worked those bundles out. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Kea won the Golden Raft! You worked those bundles out. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Kea won the Golden Raft! You worked those bundles out. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Kea won the Golden Raft! You worked those bundles out. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Kea won the Golden Raft! You worked those bundles out. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-you-worked-those-bundles-out-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Kea won the Golden Raft! You worked those bundles out. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow",
+  "text": "All the bundles are gold! Kea won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Kea won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Kea won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Kea won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Kea won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Kea won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-some-were-quick-and-some-were-tricky-the-tricky-ones-help-you-grow-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Kea won the Golden Raft! Some were quick and some were tricky. The tricky ones help you grow. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together",
+  "text": "All the bundles are gold! Kea won the Golden Raft! That was tricky today. We will go slowly and look together."
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tens-and-ones-to-50",
+  "text": "All the bundles are gold! Kea won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tens and ones to 50"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-to-100-and-zero",
+  "text": "All the bundles are gold! Kea won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: to 100, and zero"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-tie-and-untie",
+  "text": "All the bundles are gold! Kea won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: tie and untie"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-ten-more-ten-less",
+  "text": "All the bundles are gold! Kea won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: ten more, ten less"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-hundreds",
+  "text": "All the bundles are gold! Kea won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: hundreds"
+ },
+ {
+  "slug": "all-the-bundles-are-gold-kea-won-the-golden-raft-that-was-tricky-today-we-will-go-slowly-and-look-together-you-are-so-good-at-this-next-time-all-mixed",
+  "text": "All the bundles are gold! Kea won the Golden Raft! That was tricky today. We will go slowly and look together. You are so good at this! Next time: all mixed"
+ },
+ {
+  "slug": "you-can-wear-me-on-your-profile-now",
+  "text": "You can wear me on your profile now!"
+ }
+]

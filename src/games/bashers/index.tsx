@@ -6,37 +6,40 @@ import { bashersOn } from './switch';
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const BashersPlay = lazy(() => import('./BashersPlay').then((m) => ({ default: m.BashersPlay })));
 
-/** A big golden star over two floating grassy islands in a bright sky. */
+/** A caped kiwi hero leaping over a floating island, with a yellow bash star. */
 function BashersIcon({ size = 64 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="14" fill="#6ec6ff" />
-      <path d="M0 40 h64 v24 h-64 z" fill="#fff4c4" opacity="0.7" />
-      <path d="M4 46 h20 l-4 8 h-12 z" fill="#c98b5a" />
-      <rect x="4" y="43" width="20" height="4" rx="2" fill="#7ed957" />
-      <path d="M38 38 h22 l-5 9 h-12 z" fill="#c98b5a" />
-      <rect x="38" y="35" width="22" height="4" rx="2" fill="#7ed957" />
-      <path d="M32 8 l4.7 9.6 10.6 1.5 -7.7 7.5 1.8 10.5 -9.4 -5 -9.4 5 1.8 -10.5 -7.7 -7.5 10.6 -1.5 z" fill="#ffd93d" stroke="#ffb400" strokeWidth="1.5" />
-      <circle cx="14" cy="38" r="3.4" fill="#2ec4b6" />
-      <circle cx="14" cy="34" r="3" fill="#ffd1a6" />
+      <rect width="64" height="64" rx="14" fill="#5ab8ff" />
+      <path d="M46 6 l3 7 7 -2 -3 7 7 4 -7 3 2 7 -7 -3 -4 6 -2 -7 -7 1 4 -6 -5 -5 7 -1 z" fill="#ffe14d" />
+      <path d="M8 50 h44 l-10 11 h-22 z" fill="#b9774a" />
+      <rect x="6" y="46" width="48" height="7" rx="3.5" fill="#67cf4f" />
+      <path d="M20 22 C8 26 6 34 4 42 C12 42 18 42 24 38 z" fill="#e8413c" />
+      <ellipse cx="25" cy="33" rx="11" ry="12" fill="#8a5a33" />
+      <ellipse cx="28" cy="36" rx="7" ry="7.5" fill="#f3d9b1" />
+      <circle cx="28" cy="20" r="8.5" fill="#8a5a33" />
+      <path d="M20 17 h17 v5 h-17 z" fill="#e8413c" />
+      <circle cx="31" cy="19.5" r="2.3" fill="#fff" /><circle cx="31.7" cy="19.5" r="1.2" fill="#222" />
+      <path d="M35 21 l12 4 -12 1.5 z" fill="#f3d9b1" />
+      <path d="M20 44 l-2 4 M29 44 l2 4" stroke="#f0a03c" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
 
 /**
- * Sky Bashers (docs/BASHERS-PLAN.md; id bashers): a bright 3D platformer, hop floating islands and collect
- * stars across ten worlds (Sky Bashers by Ambuj Sharma, MIT). Star power, an Extra heart, a Level bonus and each
- * new hero need a right answer; the `bashers` server
- * function makes and marks every question from the pupil's maths focus. On the dashboard while `bashersOn()` is true and
- * the teacher has the game on for the pupil's class (it starts on).
+ * Sky Bashers (docs/BASHERS-PLAN.md; id bashers): our own 3D platform fighter. Animal superheroes bash each other off
+ * floating islands over ten worlds of fights and bosses, plus quick battles with up to seven rivals. Super power, a
+ * Comeback, Double coins and each new hero need a right answer; the `bashers` server function makes and marks every
+ * question from the pupil's maths focus. On the dashboard while `bashersOn()` is true and the teacher has the game on for
+ * the pupil's class (it starts on).
  */
 export const bashers: GameDefinition = {
-  order: 660,
+  order: 742,
   on: bashersOn,
   id: 'bashers',
   name: 'Sky Bashers',
-  tagline: 'Hop floating islands and collect magic stars',
-  colours: ['#6ec6ff', '#ffd93d'],
+  tagline: 'Bash your rivals off floating islands',
+  colours: ['#5ab8ff', '#ffe14d'],
   Icon: BashersIcon,
   Play: BashersPlay,
   ranked: false,

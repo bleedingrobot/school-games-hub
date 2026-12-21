@@ -1,0 +1,642 @@
+[
+ {
+  "slug": "hi-i-m-sprocket-sue-i-built-your-robot-let-s-fight-rusty",
+  "text": "Hi, I’m Sprocket Sue! I built your robot. Let’s fight Rusty!"
+ },
+ {
+  "slug": "tap-punch-to-hit-rusty-walk-up-close-first",
+  "text": "Tap Punch to hit Rusty. Walk up close first!"
+ },
+ {
+  "slug": "use-the-arrow-keys-to-walk-and-z-to-punch-walk-up-close-to-rusty-first",
+  "text": "Use the arrow keys to walk and Z to punch. Walk up close to Rusty first!"
+ },
+ {
+  "slug": "hold-block-when-rusty-swings-it-stops-the-hit",
+  "text": "Hold Block when Rusty swings. It stops the hit!"
+ },
+ {
+  "slug": "your-super-bar-is-full-tap-super",
+  "text": "Your Super bar is full! Tap SUPER!"
+ },
+ {
+  "slug": "the-fight-is-paused-take-your-time",
+  "text": "The fight is paused. Take your time."
+ },
+ {
+  "slug": "tap-special-to-throw-a-spark-ball",
+  "text": "Tap Special to throw a Spark Ball!"
+ },
+ {
+  "slug": "bolts-buy-new-parts-in-the-garage-each-part-has-one-quick-question",
+  "text": "Bolts buy new parts in the Garage. Each part has one quick question."
+ },
+ {
+  "slug": "spend-bolts-on-armour-a-power-core-a-super-charger-and-new-moves-each-buy-has-one-quick-question",
+  "text": "Spend bolts on armour, a power core, a Super charger and new moves. Each buy has one quick question."
+ },
+ {
+  "slug": "gentle-mode-makes-the-rival-slower-and-softer-gold-needs-normal-mode",
+  "text": "Gentle mode makes the rival slower and softer. Gold needs normal mode."
+ },
+ {
+  "slug": "guide-skipped-you-can-replay-it-from-how-to-play",
+  "text": "Guide skipped. You can replay it from How to play."
+ },
+ {
+  "slug": "turn-your-device-sideways-for-a-bigger-fight",
+  "text": "Turn your device sideways for a bigger fight!"
+ },
+ {
+  "slug": "ready",
+  "text": "Ready?"
+ },
+ {
+  "slug": "fight",
+  "text": "Fight!"
+ },
+ {
+  "slug": "round-1",
+  "text": "Round 1"
+ },
+ {
+  "slug": "round-2",
+  "text": "Round 2"
+ },
+ {
+  "slug": "final-round",
+  "text": "Final round"
+ },
+ {
+  "slug": "powered-down",
+  "text": "Powered down!"
+ },
+ {
+  "slug": "time",
+  "text": "Time!"
+ },
+ {
+  "slug": "nobody-won-that-round",
+  "text": "Nobody won that round."
+ },
+ {
+  "slug": "super",
+  "text": "Super!"
+ },
+ {
+  "slug": "not-quite-the-bar-drops-to-half",
+  "text": "Not quite. The bar drops to half."
+ },
+ {
+  "slug": "you-win",
+  "text": "You win!"
+ },
+ {
+  "slug": "powered-down-try-again",
+  "text": "Powered down. Try again!"
+ },
+ {
+  "slug": "flawless",
+  "text": "Flawless!"
+ },
+ {
+  "slug": "rusty",
+  "text": "Rusty"
+ },
+ {
+  "slug": "clank",
+  "text": "Clank"
+ },
+ {
+  "slug": "sprocket",
+  "text": "Sprocket"
+ },
+ {
+  "slug": "boiler-bob",
+  "text": "Boiler Bob"
+ },
+ {
+  "slug": "zappa",
+  "text": "Zappa"
+ },
+ {
+  "slug": "widget",
+  "text": "Widget"
+ },
+ {
+  "slug": "mag-lev",
+  "text": "Mag-Lev"
+ },
+ {
+  "slug": "volt-queen",
+  "text": "Volt Queen"
+ },
+ {
+  "slug": "hydra-bot",
+  "text": "Hydra-Bot"
+ },
+ {
+  "slug": "turbo-toaster",
+  "text": "Turbo Toaster"
+ },
+ {
+  "slug": "chrome-dome",
+  "text": "Chrome Dome"
+ },
+ {
+  "slug": "mega-bolt",
+  "text": "Mega Bolt"
+ },
+ {
+  "slug": "creak-clank-ready-when-you-are",
+  "text": "Creak... clank... ready when you are!"
+ },
+ {
+  "slug": "clank-clank-here-i-come",
+  "text": "Clank clank! Here I come!"
+ },
+ {
+  "slug": "boing-boing-catch-me-if-you-can",
+  "text": "Boing! Boing! Catch me if you can!"
+ },
+ {
+  "slug": "i-am-the-boss-of-this-yard-steam-on",
+  "text": "I am the boss of this yard. Steam on!"
+ },
+ {
+  "slug": "bzzzt-keep-your-distance",
+  "text": "Bzzzt! Keep your distance!"
+ },
+ {
+  "slug": "zip-zip-watch-your-feet",
+  "text": "Zip zip! Watch your feet!"
+ },
+ {
+  "slug": "go-on-swing-i-am-waiting",
+  "text": "Go on, swing. I am waiting."
+ },
+ {
+  "slug": "bow-to-the-queen-of-neon-city",
+  "text": "Bow to the Queen of Neon City!"
+ },
+ {
+  "slug": "three-heads-six-feet-no-mercy",
+  "text": "Three heads, six feet, no mercy!"
+ },
+ {
+  "slug": "pop-you-are-toast",
+  "text": "Pop! You are toast!"
+ },
+ {
+  "slug": "patience-polish-precision",
+  "text": "Patience. Polish. Precision."
+ },
+ {
+  "slug": "i-am-mega-bolt-the-tower-is-mine",
+  "text": "I am Mega Bolt. The tower is mine!"
+ },
+ {
+  "slug": "rookie-yard",
+  "text": "Rookie Yard"
+ },
+ {
+  "slug": "neon-city",
+  "text": "Neon City"
+ },
+ {
+  "slug": "sky-tower",
+  "text": "Sky Tower"
+ },
+ {
+  "slug": "rookie-yard-a-scrapyard-at-sunset",
+  "text": "Rookie Yard: a scrapyard at sunset."
+ },
+ {
+  "slug": "neon-city-a-rooftop-at-night",
+  "text": "Neon City: a rooftop at night."
+ },
+ {
+  "slug": "sky-tower-an-arena-above-the-clouds",
+  "text": "Sky Tower: an arena above the clouds."
+ },
+ {
+  "slug": "gold-medal",
+  "text": "Gold medal!"
+ },
+ {
+  "slug": "silver-medal",
+  "text": "Silver medal!"
+ },
+ {
+  "slug": "bronze-medal",
+  "text": "Bronze medal!"
+ },
+ {
+  "slug": "a-new-gold-medal",
+  "text": "A new gold medal!"
+ },
+ {
+  "slug": "a-better-medal",
+  "text": "A better medal!"
+ },
+ {
+  "slug": "a-new-rival-is-open",
+  "text": "A new rival is open!"
+ },
+ {
+  "slug": "well-done-the-next-rival-opens-tomorrow-one-new-rival-opens-each-day",
+  "text": "Well done! The next rival opens tomorrow. One new rival opens each day."
+ },
+ {
+  "slug": "you-beat-a-champion",
+  "text": "You beat a champion!"
+ },
+ {
+  "slug": "you-lost-that-one-but-you-kept-your-bolts-try-again",
+  "text": "You lost that one, but you kept your bolts. Try again!"
+ },
+ {
+  "slug": "that-fight-couldn-t-be-checked-so-it-wasn-t-saved",
+  "text": "That fight couldn’t be checked, so it wasn’t saved."
+ },
+ {
+  "slug": "spend-your-bolts-in-the-garage",
+  "text": "Spend your bolts in the Garage."
+ },
+ {
+  "slug": "champion",
+  "text": "Champion"
+ },
+ {
+  "slug": "ladder",
+  "text": "Ladder"
+ },
+ {
+  "slug": "champion-mode-every-rival-is-back-with-a-gold-trim-they-hit-harder-think-faster-and-all-use-a-super",
+  "text": "Champion mode: every rival is back with a gold trim. They hit harder, think faster and all use a Super."
+ },
+ {
+  "slug": "one-new-champion-rematch-opens-each-day-champion-wins-pay-one-and-a-half-times-the-bolts",
+  "text": "One new Champion rematch opens each day. Champion wins pay one and a half times the bolts."
+ },
+ {
+  "slug": "champion-win",
+  "text": "Champion win!"
+ },
+ {
+  "slug": "you-unlocked-a-rival-paint-for-your-robot",
+  "text": "You unlocked a rival paint for your robot!"
+ },
+ {
+  "slug": "a-new-champion-rematch-is-open",
+  "text": "A new Champion rematch is open!"
+ },
+ {
+  "slug": "well-done-the-next-champion-rematch-opens-tomorrow",
+  "text": "Well done! The next Champion rematch opens tomorrow."
+ },
+ {
+  "slug": "beat-a-rival-s-champion-rematch-to-unlock-its-colour-free-to-fit",
+  "text": "Beat a rival’s Champion rematch to unlock its colour. Free to fit."
+ },
+ {
+  "slug": "use-the-arrow-keys-to-walk-press-up-to-jump-and-down-to-duck-on-a-touch-screen-use-the-d-pad-on-the-left",
+  "text": "Use the arrow keys to walk. Press up to jump and down to duck. On a touch screen, use the D-pad on the left."
+ },
+ {
+  "slug": "z-or-punch-is-a-quick-hit-x-or-kick-is-slower-and-hits-harder-jump-and-kick-to-hit-from-above-duck-and-kick-for-a-low-kick",
+  "text": "Z or Punch is a quick hit. X or Kick is slower and hits harder. Jump and kick to hit from above. Duck and kick for a low kick."
+ },
+ {
+  "slug": "hold-the-arrow-away-from-the-rival-to-block-or-hold-v-or-block-stand-to-block-high-hits-duck-to-block-low-kicks-blocking-is-never-free-so-watch-for-the-rival-s-moves",
+  "text": "Hold the arrow away from the rival to block, or hold V or Block. Stand to block high hits. Duck to block low kicks. Blocking is never free, so watch for the rival’s moves."
+ },
+ {
+  "slug": "tap-c-or-special-to-throw-a-spark-ball-with-rocket-uppercut-you-can-press-up-and-special-for-a-rising-hit-with-spin-kick-you-can-press-down-and-special-for-a-spinning-kick-no-tricky-moves-to-remember",
+  "text": "Tap C or Special to throw a Spark Ball. With Rocket Uppercut you can press up and Special for a rising hit. With Spin Kick you can press down and Special for a spinning kick. No tricky moves to remember."
+ },
+ {
+  "slug": "each-round-is-60-seconds-power-down-the-rival-or-have-more-power-left-when-the-time-is-up-to-win-the-round-win-2-rounds-to-win-the-fight",
+  "text": "Each round is 60 seconds. Power down the rival, or have more power left when the time is up, to win the round. Win 2 rounds to win the fight."
+ },
+ {
+  "slug": "hitting-and-getting-hit-fills-the-super-bar-when-it-is-full-press-space-or-tap-super-for-one-maths-question-a-right-answer-unleashes-a-big-super-move-that-can-t-be-blocked-a-wrong-answer-shows-the-right-answer-and-the-bar-drops-to-50-percent",
+  "text": "Hitting and getting hit fills the Super bar. When it is full, press Space or tap SUPER for one maths question. A right answer unleashes a big Super move that can’t be blocked. A wrong answer shows the right answer, and the bar drops to 50 percent."
+ },
+ {
+  "slug": "win-a-fight-for-bronze-win-both-rounds-for-silver-win-both-rounds-with-at-least-50-percent-of-your-power-left-for-gold-gold-needs-normal-mode",
+  "text": "Win a fight for bronze. Win both rounds for silver. Win both rounds with at least 50 percent of your power left for gold. Gold needs normal mode."
+ },
+ {
+  "slug": "spend-bolts-on-rocket-uppercut-spin-kick-armour-plating-power-100-115-130-150-a-power-core-damage-times-1-1-1-1-2-and-a-super-charger-the-bar-fills-times-1-1-25-1-5-each-buy-asks-one-quick-question-first-you-can-sell-parts-for-half-their-price",
+  "text": "Spend bolts on Rocket Uppercut, Spin Kick, armour plating (power 100, 115, 130, 150), a power core (damage times 1, 1.1, 1.2) and a Super charger (the bar fills times 1, 1.25, 1.5). Each buy asks one quick question first. You can sell parts for half their price."
+ },
+ {
+  "slug": "choose-from-9-paint-colours-and-6-head-tops-they-are-just-for-looks-picking-one-you-own-is-free",
+  "text": "Choose from 9 paint colours and 6 head tops. They are just for looks. Picking one you own is free."
+ },
+ {
+  "slug": "the-rival-thinks-slower-blocks-less-and-deals-60-percent-damage-winning-still-opens-the-next-rival-gold-needs-normal-mode",
+  "text": "The rival thinks slower, blocks less and deals 60 percent damage. Winning still opens the next rival. Gold needs normal mode."
+ },
+ {
+  "slug": "beat-mega-bolt-to-open-champion-mode-every-rival-comes-back-tougher-with-a-gold-trim-one-opens-each-day-champion-wins-pay-more-bolts-and-unlock-rival-paints",
+  "text": "Beat Mega Bolt to open Champion mode. Every rival comes back tougher, with a gold trim. One opens each day. Champion wins pay more bolts and unlock rival paints."
+ },
+ {
+  "slug": "12-rivals-in-3-leagues-with-a-champion-at-the-end-of-each-one-new-rival-opens-each-day-rematches-are-always-free-and-give-bolts-up-to-500-a-day-you-get-10-fights-a-day",
+  "text": "12 rivals in 3 leagues, with a champion at the end of each. One new rival opens each day. Rematches are always free and give bolts, up to 500 a day. You get 10 fights a day."
+ },
+ {
+  "slug": "fight-rival-1-rusty",
+  "text": "Fight rival 1: Rusty"
+ },
+ {
+  "slug": "fight-rival-2-clank",
+  "text": "Fight rival 2: Clank"
+ },
+ {
+  "slug": "fight-rival-3-sprocket",
+  "text": "Fight rival 3: Sprocket"
+ },
+ {
+  "slug": "fight-rival-4-boiler-bob",
+  "text": "Fight rival 4: Boiler Bob"
+ },
+ {
+  "slug": "fight-rival-5-zappa",
+  "text": "Fight rival 5: Zappa"
+ },
+ {
+  "slug": "fight-rival-6-widget",
+  "text": "Fight rival 6: Widget"
+ },
+ {
+  "slug": "fight-rival-7-mag-lev",
+  "text": "Fight rival 7: Mag-Lev"
+ },
+ {
+  "slug": "fight-rival-8-volt-queen",
+  "text": "Fight rival 8: Volt Queen"
+ },
+ {
+  "slug": "fight-rival-9-hydra-bot",
+  "text": "Fight rival 9: Hydra-Bot"
+ },
+ {
+  "slug": "fight-rival-10-turbo-toaster",
+  "text": "Fight rival 10: Turbo Toaster"
+ },
+ {
+  "slug": "fight-rival-11-chrome-dome",
+  "text": "Fight rival 11: Chrome Dome"
+ },
+ {
+  "slug": "fight-rival-12-mega-bolt",
+  "text": "Fight rival 12: Mega Bolt"
+ },
+ {
+  "slug": "buy-rocket-uppercut-for-250-bolts",
+  "text": "Buy Rocket Uppercut for 250 bolts"
+ },
+ {
+  "slug": "buy-armour-plating-for-150-bolts",
+  "text": "Buy Armour plating for 150 bolts"
+ },
+ {
+  "slug": "buy-armour-plating-for-400-bolts",
+  "text": "Buy Armour plating for 400 bolts"
+ },
+ {
+  "slug": "buy-armour-plating-for-800-bolts",
+  "text": "Buy Armour plating for 800 bolts"
+ },
+ {
+  "slug": "buy-power-core-for-300-bolts",
+  "text": "Buy Power core for 300 bolts"
+ },
+ {
+  "slug": "buy-power-core-for-700-bolts",
+  "text": "Buy Power core for 700 bolts"
+ },
+ {
+  "slug": "buy-super-charger-for-250-bolts",
+  "text": "Buy Super charger for 250 bolts"
+ },
+ {
+  "slug": "buy-super-charger-for-600-bolts",
+  "text": "Buy Super charger for 600 bolts"
+ },
+ {
+  "slug": "buy-spin-kick-for-400-bolts",
+  "text": "Buy Spin Kick for 400 bolts"
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-fight-again-for-more-bolts",
+  "text": "A new rival opens tomorrow. Fight again for more bolts!"
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-rusty-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Rusty needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-clank-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Clank needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-sprocket-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Sprocket needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-boiler-bob-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Boiler Bob needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-zappa-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Zappa needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-widget-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Widget needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-mag-lev-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Mag-Lev needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-volt-queen-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Volt Queen needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-hydra-bot-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Hydra-Bot needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-turbo-toaster-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Turbo Toaster needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-chrome-dome-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Chrome Dome needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "a-new-rival-opens-tomorrow-gold-on-mega-bolt-needs-a-2-0-win-with-half-your-power-left",
+  "text": "A new rival opens tomorrow. Gold on Mega Bolt needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-rusty-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Rusty needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-clank-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Clank needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-sprocket-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Sprocket needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-boiler-bob-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Boiler Bob needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-zappa-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Zappa needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-widget-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Widget needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-mag-lev-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Mag-Lev needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-volt-queen-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Volt Queen needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-hydra-bot-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Hydra-Bot needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-turbo-toaster-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Turbo Toaster needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-chrome-dome-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Chrome Dome needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-mega-bolt-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Gold on Mega Bolt needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "gold-on-every-rival-you-are-the-tower-legend",
+  "text": "Gold on every rival! You are the Tower Legend."
+ },
+ {
+  "slug": "champion-rematch-1-rusty",
+  "text": "Champion rematch 1: Rusty"
+ },
+ {
+  "slug": "champion-rematch-2-clank",
+  "text": "Champion rematch 2: Clank"
+ },
+ {
+  "slug": "champion-rematch-3-sprocket",
+  "text": "Champion rematch 3: Sprocket"
+ },
+ {
+  "slug": "champion-rematch-4-boiler-bob",
+  "text": "Champion rematch 4: Boiler Bob"
+ },
+ {
+  "slug": "champion-rematch-5-zappa",
+  "text": "Champion rematch 5: Zappa"
+ },
+ {
+  "slug": "champion-rematch-6-widget",
+  "text": "Champion rematch 6: Widget"
+ },
+ {
+  "slug": "champion-rematch-7-mag-lev",
+  "text": "Champion rematch 7: Mag-Lev"
+ },
+ {
+  "slug": "champion-rematch-8-volt-queen",
+  "text": "Champion rematch 8: Volt Queen"
+ },
+ {
+  "slug": "champion-rematch-9-hydra-bot",
+  "text": "Champion rematch 9: Hydra-Bot"
+ },
+ {
+  "slug": "champion-rematch-10-turbo-toaster",
+  "text": "Champion rematch 10: Turbo Toaster"
+ },
+ {
+  "slug": "champion-rematch-11-chrome-dome",
+  "text": "Champion rematch 11: Chrome Dome"
+ },
+ {
+  "slug": "champion-rematch-12-mega-bolt",
+  "text": "Champion rematch 12: Mega Bolt"
+ },
+ {
+  "slug": "a-new-champion-rematch-opens-tomorrow-fight-again-for-more-bolts",
+  "text": "A new Champion rematch opens tomorrow. Fight again for more bolts!"
+ },
+ {
+  "slug": "champion-gold-on-rusty-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Rusty needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-clank-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Clank needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-sprocket-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Sprocket needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-boiler-bob-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Boiler Bob needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-zappa-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Zappa needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-widget-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Widget needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-mag-lev-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Mag-Lev needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-volt-queen-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Volt Queen needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-hydra-bot-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Hydra-Bot needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-turbo-toaster-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Turbo Toaster needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-chrome-dome-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Chrome Dome needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-mega-bolt-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Mega Bolt needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-every-rival-you-wear-the-champion-crown",
+  "text": "Champion gold on every rival! You wear the Champion Crown."
+ }
+]

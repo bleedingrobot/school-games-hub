@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quimbleshaw</title>
+<!-- Quimbleshaw by Marcus Quinn (MIT licence, see LICENSE.txt): github.com/marcusquinn/quimbleshaw. Font: Press Start 2P
+     (SIL Open Font Licence, fonts/press-start-2p-LICENSE.txt). Games Hub kept the ballroom, the hats, the bots and the
+     rules, and added the touch pad over the picture, the menus, outfits and the maths moments. -->
+<style>
+  @font-face { font-family: "Press Start 2P"; src: url("./fonts/press-start-2p-latin-400.woff2") format("woff2"); font-display: swap; }
+  :root { --ink: #0b0612; --gold: #f2b632; --cream: #f4e4c1; --plum: #2a1436; --wine: #7a2e3a; --surface: #1d1029; --outline: #5b3a6e; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--cream);
+    font-family: "Nunito", "Segoe UI", system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #hud { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; padding: 6px 8px; }
+  #hud[hidden] { display: flex; visibility: hidden; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .chip { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: var(--surface); border: 3px solid var(--outline);
+    font: 400 10px/1.6 "Press Start 2P", monospace; text-transform: uppercase; }
+  .chip i { display: block; width: 10px; height: 10px; }
+  .chip small { font: italic 12px/1 "Nunito", system-ui, sans-serif; color: #b9a8c9; text-transform: none; }
+  .chip b { min-width: 2ch; font-weight: 400; font-size: 13px; color: var(--gold); text-align: right; }
+  .chip.lead { border-color: var(--gold); }
+  .chip.me { background: #3a1f4d; }
+  .clock { margin: 0; font: 400 16px/1.4 "Press Start 2P", monospace; }
+  .clock.storm { color: #ff6b6b; }
+  .small-btn { font: inherit; font-weight: 800; font-size: 14px; min-height: 36px; padding: 4px 12px; border-radius: 10px;
+    border: 3px solid var(--outline); background: var(--surface); color: var(--cream); cursor: pointer; }
+  #stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
+  #arena { display: block; image-rendering: pixelated; outline: 0; border: 3px solid var(--gold); box-shadow: 0 0 0 3px var(--ink); touch-action: none; }
+  #msg { position: absolute; left: 0; right: 0; top: 38%; margin: 0; text-align: center; pointer-events: none;
+    font: 400 clamp(18px, 5vw, 40px)/1.2 "Press Start 2P", monospace; color: var(--gold); text-shadow: 3px 3px 0 var(--ink); }
+  #msg[hidden], #tip[hidden], #resume[hidden] { display: none; }
+  #tip { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); width: min(92%, 560px); margin: 0; padding: 6px 12px;
+    background: rgba(11, 6, 18, 0.85); border: 2px solid var(--outline); border-radius: 10px; font-size: 15px; text-align: center; pointer-events: none; }
+  #resume { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); }
+  #turn { display: none; position: absolute; left: 0; right: 0; bottom: 4px; margin: 0; text-align: center; font-size: 14px; color: #cdbfd9; }
+  @media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) { #turn { display: block; } }
+  #pad { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 10px;
+    pointer-events: none; touch-action: none; }
+  #pad[hidden] { display: none; }
+  #pad > div { display: flex; gap: 10px; pointer-events: auto; }
+  #pad button, #pad span { display: grid; place-items: center; width: 68px; height: 68px; padding: 0; background: rgba(29, 16, 41, 0.72);
+    border: 3px solid var(--outline); border-radius: 16px; color: var(--gold); touch-action: none; -webkit-tap-highlight-color: transparent; }
+  #pad .jump { width: 92px; }
+  #pad svg { width: 28px; height: 28px; fill: currentColor; }
+  #pad button.on, #pad [data-on=left] span:first-child, #pad [data-on=right] span:last-child { background: var(--outline); color: #fff3c4; }
+  .panel { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; background: rgba(11, 6, 18, 0.62); overflow-y: auto; }
+  .panel[hidden] { display: none; }
+  .card { width: min(100%, 480px); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 18px;
+    background: var(--surface); border: 4px solid var(--gold); box-shadow: 6px 6px 0 var(--wine); text-align: center; }
+  .card h1, .card h2 { margin: 0; font: 400 clamp(16px, 3.6vw, 24px)/1.3 "Press Start 2P", monospace; color: var(--gold); }
+  .card p { margin: 0; font-size: 16px; line-height: 1.35; }
+  .btn { font: inherit; font-weight: 800; font-size: 19px; min-height: 48px; padding: 8px 22px; border-radius: 999px; width: min(100%, 320px);
+    border: 3px solid var(--outline); background: #f4e4c1; color: var(--plum); cursor: pointer; box-shadow: 0 3px 0 var(--outline); }
+  .btn.main { background: var(--gold); border-color: #8a5a10; color: #2a1406; box-shadow: 0 3px 0 #8a5a10; }
+  .btn.maths { background: #f0fdf4; border-color: #15803d; color: #14532d; box-shadow: 0 3px 0 #15803d; }
+  .btn:disabled { opacity: 0.6; }
+  /* (James 20 Dec 2026: the offer is big and glowing, skipping it is small) */
+  .btn.offer { width: 100%; min-height: 68px; padding: 8px 14px; border: 3px solid #fff6c2; border-radius: 20px; font-size: 24px; font-weight: 900; line-height: 1.15;
+    background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%); color: #4a2600;
+    box-shadow: 0 0 18px 6px rgba(255, 200, 40, 0.75), 0 0 42px 14px rgba(255, 170, 0, 0.35); animation: bonus-glow 1.4s ease-in-out infinite; }
+  .btn.offer small { display: block; font-size: 14px; font-weight: 700; }
+  @keyframes bonus-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) { .btn.offer { animation: none; } }
+  .card.offer-waiting { overflow: visible; }
+  .card.offer-waiting .row .btn { min-height: 36px; padding: 4px 12px; font-size: 13px; font-weight: 600; background: transparent; border-color: transparent;
+    box-shadow: none; color: inherit; opacity: 0.8; }
+  .btn:focus-visible, .coat:focus-visible, .small-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .btn[hidden] { display: none; }
+  .chip-ready { font-weight: 800; color: #14532d; background: #bbf7d0; border-radius: 999px; padding: 6px 14px; }
+  .chip-ready[hidden], .note[hidden] { display: none; }
+  .coats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .coat { width: 42px; height: 42px; border-radius: 10px; border: 3px solid var(--ink); cursor: pointer; font-size: 16px; padding: 0; }
+  .coat.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+  .coat.locked { filter: grayscale(0.85) brightness(0.55); }
+  .soft { font-size: 14px !important; color: #cdbfd9; }
+  .note { background: rgba(11, 6, 18, 0.85); color: var(--gold); border-radius: 12px; padding: 8px 14px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 4px 6px; border-bottom: 2px dotted var(--outline); text-align: left; }
+  td:nth-child(n+3), th:nth-child(n+3) { text-align: right; }
+  tr.me td { color: var(--gold); font-weight: 800; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+  .row .btn { width: auto; flex: 1 1 140px; }
+  @media (max-height: 420px) {
+    .card { gap: 6px; padding: 10px 14px; }
+    .card p { font-size: 14px; }
+    .btn { min-height: 42px; font-size: 16px; }
+    #pad button, #pad span { width: 58px; height: 58px; }
+    #pad .jump { width: 76px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud" hidden>
+    <ol class="chips" id="chips" aria-label="Hats held by each player"></ol>
+    <p class="clock"><span id="clock">3:00</span></p>
+    <button type="button" class="small-btn" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 8 8" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M1 0h2v8H1zM5 0h2v8H5z"/></svg></button>
+  </div>
+  <div id="stage">
+    <canvas id="arena" width="350" height="196" tabindex="-1" role="img"
+      aria-label="Lord Quimbleshaw's ballroom: four players catch falling hats on the floor and on five stone ledges, under a low chandelier."></canvas>
+    <p id="msg" aria-live="polite" hidden></p>
+    <p id="tip" hidden></p>
+    <button type="button" class="btn main" id="resume" hidden>Resume</button>
+    <p id="turn">Turn your phone sideways for a bigger ballroom.</p>
+  </div>
+  <div id="pad" hidden>
+    <div data-pad="move" role="group" aria-label="Move left or right" style="display:flex;gap:10px">
+      <span><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M6 0v8L1 4z"/></svg></span>
+      <span><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 0v8l5-4z"/></svg></span>
+    </div>
+    <div>
+      <button type="button" data-key="down" aria-label="Drop through a ledge"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M0 2h8L4 7z"/></svg></button>
+      <button type="button" class="jump" data-key="jump" aria-label="Jump"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M0 6h8L4 1z"/></svg></button>
+    </div>
+  </div>
+  <div class="panel" id="menu" hidden>
+    <div class="card">
+      <h1>Quimbleshaw</h1>
+      <p id="rankLine"></p>
+      <p class="soft" id="best"></p>
+      <button type="button" class="btn main" id="play">Play</button>
+      <button type="button" class="btn maths" id="lucky" hidden>🍀 Lucky start (maths)</button>
+      <span class="chip-ready" id="luckyOn" hidden></span>
+      <p class="soft">Your coat</p>
+      <div class="coats" id="outfits"></div>
+      <p class="soft" id="outfitNote"></p>
+      <p class="soft" id="daily"></p>
+      <p class="note" id="menuNote" role="status" hidden></p>
+    </div>
+  </div>
+  <div class="panel" id="result" hidden>
+    <div class="card">
+      <h2 id="result-h" tabindex="-1">The bell!</h2>
+      <p id="result-line"></p>
+      <table>
+        <thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Hats</th><th scope="col">Knocks</th></tr></thead>
+        <tbody id="result-rows"></tbody>
+      </table>
+      <p id="result-rank"></p>
+      <button type="button" class="btn maths offer" id="after" hidden>🪶 Bonus feather<small>Answer a maths question</small></button>
+      <p class="soft" id="result-best"></p>
+      <div class="row">
+        <button type="button" class="btn main" id="again">Play again</button>
+        <button type="button" class="btn" id="toMenu">Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
