@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'safari-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🦒',
+    title: 'New game: Snap Safari',
+    text: 'Snap animal jigsaws together. Maths unlocks kiwi, kea, tūī and more NZ animals!',
+    game: 'safari',
+  },
+  {
     id: 'discdogs-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🥏',
