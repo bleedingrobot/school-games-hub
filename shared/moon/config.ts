@@ -7,6 +7,10 @@
  * count it, and the next maths moment starts a new mission.
  */
 
+/** New sites a pupil can clear each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited today.
+ *  Replays of sites already cleared are free. The game counts them in its own save; the server sends the allowance. */
+export const NEW_SITES_A_DAY = 1;
+
 /** Maths moments in one mission. */
 export const VISIT_QUESTIONS = 5;
 

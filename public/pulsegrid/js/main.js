@@ -6,7 +6,7 @@ import { AudioEngine } from './audio.js';
 import { SONGS, renderSong } from './songs.js';
 import { buildChart, DIFFICULTIES } from './chart.js';
 import { Game, travelTimeFor, THEMES, SKINS } from './game.js';
-import { settings, saveSettings, bestFor, recordResult, progress, loadProgress, saveProgress } from './storage.js';
+import { settings, saveSettings, bestFor, recordResult, progress, loadProgress, saveProgress, songsLeft, countSong } from './storage.js';
 import { HUB, ask, ready } from './hub.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -129,7 +129,21 @@ function renderDifficulties() {
   }
 }
 
+/** The "N of M songs left today" line, and PLAY locked once they are used up (no line when unlimited). */
+function renderLimit() {
+  const el = $('#songs-left');
+  const left = songsLeft();
+  const limited = left !== Infinity;
+  el.hidden = !limited;
+  $('#btn-play').disabled = limited && left <= 0;
+  if (!limited) return;
+  el.textContent = left <= 0
+    ? `🌙 That's ${HUB.turns} songs today! Come back tomorrow for more.`
+    : `Songs today: ${left} of ${HUB.turns} left`;
+}
+
 function renderBest() {
+  renderLimit();
   const best = bestFor(selectedSong.id, selectedDiff);
   const el = $('#best-score');
   if (!best) {
@@ -150,6 +164,7 @@ function formatTime(seconds) {
 /* -------------------------------------------------------------------- play */
 
 async function play() {
+  if (songsLeft() <= 0) { for (const mm of MODALS) closeModal(mm); quitToMenu(); return; }
   const ok = await audio.init().catch(() => false);
   if (!ok) { openModal('#screen-gate'); return; }
   applyVolumes();
@@ -159,6 +174,9 @@ async function play() {
   game.look = { theme: progress.theme, skin: progress.skin };
   game.onRevive = HUB.on ? askRevive : null;
   game.reviveLife = Math.max(0.2, Math.min(1, +HUB.config.reviveLife || 0.6));
+  countSong();
+  saveProgress();
+  renderLimit();
   game.start(selectedSong, rendered(selectedSong), chartFor(selectedSong, selectedDiff));
 }
 

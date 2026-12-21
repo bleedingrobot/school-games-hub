@@ -288,7 +288,7 @@ function updateCup(taps)
             {
                 sound_tock.play();
                 startCup(0);
-                startMatch(opponent());
+                tryMatch();
             }
             return;
         }
@@ -314,7 +314,7 @@ function updateCup(taps)
     if (mode == 'table')
         showCup('matchup');
     else if (mode == 'matchup')
-        startMatch(opponent());
+        tryMatch();
     else if (mode == 'champions')
         showCup('final');
     else if (mode == 'final')
@@ -676,6 +676,19 @@ function drawCupText(text)
         }
         text('VS', 192, 64, COLOR_GOLD, 16);
         ['SPEED', 'LEAP', 'ARM', 'DEFENSE'].forEach((stat, i)=> text(stat, 192, 132 + i*14, COLOR_DIM));
-        text('TAP TO PLAY', 192, 196, blink);
+        // Games Hub: matches a day
+        const left = hubBridge.matchesLeft();
+        if (left == Infinity)
+            text('TAP TO PLAY', 192, 196, blink);
+        else if (left > 0)
+        {
+            text(`${left} OF ${hubBridge.matchesAllowed} MATCHES LEFT TODAY`, 192, 186, COLOR_DIM);
+            text('TAP TO PLAY', 192, 196, blink);
+        }
+        else
+        {
+            text(`THAT IS ${hubBridge.matchesAllowed} MATCHES TODAY!`, 192, 186, COLOR_GOLD);
+            text('COME BACK TOMORROW FOR MORE', 192, 196, COLOR_HINT);
+        }
     }
 }

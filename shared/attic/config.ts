@@ -8,6 +8,10 @@
  * answered the visit is finished: points, quests and achievements count it, and the next maths moment starts a new visit.
  */
 
+/** New rooms a pupil can clear each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited today.
+ *  Replays of rooms already cleared are free. The game counts them in its own save; the server sends the allowance. */
+export const NEW_ROOMS_A_DAY = 10;
+
 /** Maths moments in one visit. */
 export const VISIT_QUESTIONS = 5;
 

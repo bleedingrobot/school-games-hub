@@ -201,7 +201,8 @@ export function WhiskerGame({ backend, trial = false }: { backend: WhiskerBacken
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.wt !== 'string') return;
       if (d.wt === 'hello') {
-        post({ wt: 'init', data: save.current, mute: !soundOn, config: { napSeconds: NAP_SECONDS, bonusPoints: BONUS_POINTS } });
+        const loaded = status.kind === 'ready' ? status.data : null;
+        post({ wt: 'init', data: save.current, mute: !soundOn, newLevels: loaded?.newLevels ?? null, today: loaded?.today ?? null, config: { napSeconds: NAP_SECONDS, bonusPoints: BONUS_POINTS } });
       } else if (d.wt === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.wt === 'ask' && typeof d.id === 'number') {
@@ -212,7 +213,7 @@ export function WhiskerGame({ backend, trial = false }: { backend: WhiskerBacken
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn]);
+  }, [ask, keep, post, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);

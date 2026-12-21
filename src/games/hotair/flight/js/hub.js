@@ -5,6 +5,7 @@
  *
  *   game -> hub  { hotair: 1, type: 'ready' }                    the game is up
  *                { hotair: 1, type: 'dirty' }                    its save (localStorage hotair.*) changed
+ *                { hotair: 1, type: 'run' }                      a new flight begins (the hub counts today's flights)
  *                { hotair: 1, type: 'phase', playing }           a flight is on (true) or a menu is up (false)
  *                { hotair: 1, type: 'ask', id, kind }            a maths moment the game waits on (weather, gas, colour, bonus)
  *                { hotair: 1, type: 'home' } / { type: 'goals' } the title screen's Hub and Goals buttons
