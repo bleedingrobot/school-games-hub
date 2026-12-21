@@ -1,0 +1,231 @@
+/* Snap Safari's hub screen (docs/SAFARI-PLAN.md). Every class starts sf-. The jigsaw itself is its own page (public/safari/) in
+   .sf-frame, under a slim bar with the hub's buttons and the maths set dots. */
+.sf-window {
+  font-family: "Nunito", "Segoe UI", Tahoma, system-ui, sans-serif;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #f7f3ea;
+  color: #1d1d1f;
+}
+.sf-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: max(6px, env(safe-area-inset-top)) 8px 6px;
+  background: #fffdf9;
+  border-bottom: 3px solid #e3dccd;
+}
+.sf-hubbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sf-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  display: block;
+  background: #f7f3ea;
+}
+.sf-window .sf-hbtn {
+  min-height: 40px;
+  min-width: 40px;
+  border-color: #e3dccd;
+  background: #fffaf0;
+  color: #1d1d1f;
+  box-shadow: 0 2px 0 #e3dccd;
+}
+.sf-window .sf-hbtn--main {
+  background: #1d1d1f;
+  border-color: #3a3a3c;
+  color: #fff;
+  box-shadow: 0 2px 0 #3a3a3c;
+}
+.sf-window .sf-hbtn--main:hover { background: #3a3a3c; }
+.sf-hbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(70, 52, 34, 0.18);
+  background: rgba(252, 248, 240, 0.92);
+  color: #2c2620;
+  font: 600 15px/1 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(40, 30, 20, 0.15);
+}
+.sf-hbtn:hover {
+  background: #fff;
+}
+.sf-hbtn:focus-visible,
+.sf-say:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+.sf-hbtn--main {
+  background: #e2701e;
+  border-color: #b85512;
+  color: #fff;
+}
+.sf-hbtn--main:hover {
+  background: #b85512;
+}
+.sf-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.sf-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(252, 248, 240, 0.92);
+  box-shadow: 0 2px 8px rgba(40, 30, 20, 0.15);
+  font: 600 14px/1 system-ui, sans-serif;
+}
+.sf-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #e2701e;
+  background: transparent;
+}
+.sf-dot--done {
+  background: #e2701e;
+}
+.sf-visit__words {
+  margin-left: 4px;
+}
+.sf-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: #2c2620;
+  color: #fff;
+  font: 600 17px/1.3 system-ui, sans-serif;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  max-width: calc(100% - 32px);
+  text-align: center;
+}
+.sf-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #1a1033;
+}
+.sf-cover--soft {
+  background: rgba(30, 40, 45, 0.45);
+}
+.sf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 18px;
+  background: #fcf8f0;
+  color: #2c2620;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  font: 17px/1.45 system-ui, sans-serif;
+}
+.sf-card h2 {
+  margin: 0;
+  font: 700 24px/1.2 Georgia, 'Times New Roman', serif;
+}
+.sf-card p {
+  margin: 0;
+}
+.sf-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sf-card li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.sf-card__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.sf-guide__count,
+.sf-credit {
+  font-size: 14px;
+  color: #6b5f52;
+}
+.sf-say {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #efe6d6;
+  cursor: pointer;
+  font-size: 18px;
+}
+/* "?" shows only on phones; the words only on wider screens. */
+.sf-hbtn__icon {
+  display: inline;
+  font-weight: 800;
+}
+.sf-cover--painted {
+  background-size: cover;
+  background-position: center;
+}
+/* Goals list (Goals.tsx). */
+.sf-goals { width: min(560px, 100%); overflow-y: auto; }
+.sf-goals h3 { margin: 6px 0 0; font-size: 17px; }
+/* Words beside the bar's buttons only on wide screens. */
+.sf-hbtn__word { display: none; }
+.sf-hbtn { padding: 0 10px; }
+@media (min-width: 1000px) {
+  .sf-hbtn__word { display: inline; }
+  .sf-hbtn__icon { display: none; }
+}
+@media (max-width: 420px) {
+  .sf-visit__words { display: none; }
+}
+/* Snap Safari's colours over the shared shapes above. */
+.sf-cover { background: #f7f3ea; }
+.sf-cover--soft { background: rgba(8, 30, 40, 0.5); }
+.sf-cover--painted { background: #f7f3ea center / cover no-repeat; }
+.sf-dot { border-color: #0071e3; }
+.sf-dot--done { background: #0071e3; }
+.sf-visit { box-shadow: none; background: #fffaf0; border: 1px solid #e3dccd; }
+.sf-card h2 { font-family: "Nunito", "Trebuchet MS", Verdana, sans-serif; color: #1d1d1f; }
+.sf-toast { bottom: 96px; }

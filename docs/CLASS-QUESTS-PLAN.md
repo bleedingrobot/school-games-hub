@@ -507,3 +507,5 @@ In the game's own migration (`*_crayon.sql`, tested in supabase/tests/database/c
 |---|---|---|---|---|
 | Crayon Contraptions | **Tinker Day** | days | Solve **3 levels**, 5 of 7 days | `crayon_saves.finishes` going up (crayon_finish) |
 | Crayon Contraptions | **Tinker Week** | total | Solve **10 levels** this week | same |
+| Snap Safari | **Safari Day** | days | Finish **1 maths set**, 5 of 7 days | `safari_visits` closing (safari_quest_tally) |
+| Snap Safari | **Safari Week** | total | Finish **5 maths sets** this week | same |
