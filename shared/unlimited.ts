@@ -37,7 +37,7 @@ export const UNLIMITED_GAMES = [
   { id: 'tanks', name: 'Battle Tank Arena', lifts: 'new stages' },
   { id: 'parkour', name: 'Parkour Universe', lifts: 'new levels' },
   { id: 'hockey', name: 'Atelier Air Hockey', lifts: 'new tables' },
-  { id: 'moon', name: 'Moon Touchdown', lifts: 'new levels' },
+  { id: 'moon', name: 'Moon Touchdown', lifts: 'new sites' },
   { id: 'wand', name: 'Wand Duel', lifts: 'new tower floors' },
   { id: 'whisker', name: 'Whisker Trap', lifts: 'new levels' },
   { id: 'cranky', name: 'Cranky Coop', lifts: 'new levels' },
