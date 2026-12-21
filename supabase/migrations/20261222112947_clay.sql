@@ -459,3 +459,17 @@ as $$
   ]::text[]
 $$;
 revoke execute on function public.century_turns_games() from public, anon, authenticated;
+
+-- ---- Leaderboards (docs/game-guide/11-leaderboards.md) ----------------------------------------------------------------
+
+insert into public.game_measures
+  (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, about)
+values
+  ('clay', 'popped', 1, 'Toys popped', '💥', 'toys', 1, 0, false, 'clay_saves', 'stash', array['text', 'claybrigade.meta', 'stats', 'kills'], 'max', 1, 10000000,
+   'All the red clay toys you have ever popped.'),
+  ('clay', 'coins', 2, 'Most coins', '🪙', 'coins', 1, 0, false, 'clay_saves', 'stash', array['text', 'claybrigade.meta', 'bestCoins'], 'max', 1, 1000000,
+   'The most coins you won in one march.'),
+  ('clay', 'recruit', 3, 'Fastest Recruit win', '⏱️', 'time', 1, 0, true, 'clay_saves', 'stash', array['text', 'claybrigade.meta', 'bestTime'], 'min', 60, 7200,
+   'Your quickest win on Recruit in The March.'),
+  ('clay', 'endless', 4, 'Endless stage', '🏰', 'stages', 1, 0, false, 'clay_saves', 'stash', array['text', 'claybrigade.meta', 'bestEndless'], 'max', 1, 100000,
+   'The furthest stage you reached in Endless.');

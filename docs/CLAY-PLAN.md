@@ -48,8 +48,9 @@ Test hook, only with `?debug`: `window.__cg` (`loadScenario`, `step`, `script = 
 
 `clay_saves` (the game's own save as `{ text }`, tallies), `clay_visits` (each set), switch `clay_enabled` (starts on), 9 achievements,
 the Golden Clay Trophy, 2 class quests: `supabase/migrations/*_clay.sql`, tested in `supabase/tests/database/clay.test.sql`.
-The save keeps `bestTime` (quickest win, seconds), `bestEndless` (furthest Endless stage), `bestCoins` (most coins from one march) and
-`bestArmy` for the leaderboards.
+Leaderboards (`game_measures` rows in the migration, docs/game-guide/11-leaderboards.md), read from the save's `claybrigade.meta`:
+toys popped (`stats.kills`), most coins from one march (`bestCoins`), quickest Recruit win (`bestTime`, seconds of play) and furthest
+Endless stage (`bestEndless`). "Reset everything" inside the game keeps them.
 
 Preview: `PREVIEW=clay npx vite --config vite.game-preview.config.ts`.
 

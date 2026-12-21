@@ -1124,7 +1124,7 @@ const E = (() => {
   function confirmReset(backFn) {
     E.openMenu({ title: 'Reset all progress?', sub: 'Your coins, upgrades, strikes and medals all go. You can’t get them back.', top: Math.max(E.safeTop + 230, H * 0.32), back: () => openSettings(backFn), items: [
       { label: 'Keep my progress', key: 'K', tone: 'olive', act: () => openSettings(backFn) },
-      { label: 'Yes, reset everything', key: 'Y', tone: 'rust', act: () => { const beta = E.meta.beta; E.meta = META_DEF(); E.meta.beta = beta; E.saveMeta(); E.sfx('lose'); showLaunch(); } },
+      { label: 'Yes, reset everything', key: 'Y', tone: 'rust', act: () => { const { beta, bestTime, bestEndless, bestCoins, stats } = E.meta; E.meta = META_DEF(); Object.assign(E.meta, { beta, bestTime, bestEndless, bestCoins }); E.meta.stats.kills = stats.kills; /* the leaderboard records stay */ E.saveMeta(); E.sfx('lose'); showLaunch(); } },
     ] });
   }
 

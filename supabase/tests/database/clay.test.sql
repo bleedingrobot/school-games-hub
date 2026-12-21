@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh clay, then scripts/scratch-test.sh clay supabase/tests/database/clay.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -86,6 +86,15 @@ select ok(public.clay_start(pg_temp.id('0a'), '900002', '[{"answer": 1}, {"answe
 select ok(public.clay_start(pg_temp.id('0a'), '900003', '[{"answer": 1}]'), '... (the fourth)');
 select pg_temp.reset();
 select is((select coalesce(sum(n), 0)::int from public.quest_tallies where player = pg_temp.id('0a') and measure = 'clay_finishes'), 1, 'only the finished visit counts for the class quest');
+
+-- ---- Leaderboards: the four records are read out of a save as the game writes it ----
+update public.clay_saves set stash = jsonb_build_object('text', jsonb_build_object('claybrigade.runs', '2026-12-22:3', 'claybrigade.meta',
+  '{"bank":18,"bestTime":251,"bestEndless":7,"bestCoins":312,"stats":{"kills":940,"runs":4}}')::text) where player = pg_temp.id('0a');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select is((select jsonb_agg((public.game_bests_board('clay', m, 'school') #>> '{rows,0,value}')::numeric::int order by n)
+  from unnest(array['popped', 'coins', 'recruit', 'endless']) with ordinality t(m, n)), '[940, 312, 251, 7]'::jsonb,
+  'toys popped, most coins, fastest Recruit win and furthest Endless stage');
+select pg_temp.reset();
 
 -- ---- The teacher's read and the shared function ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');
