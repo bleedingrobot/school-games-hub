@@ -82,6 +82,7 @@ const UNITS: Record<string, string> = {
   roadster: 'maths sets',
   wobble: 'maths sets',
   tanks: 'maths sets',
+  wand: 'maths sets',
   menagerie: 'zoo crates',
   claw: 'coin crates',
   doodle: 'courses finished',

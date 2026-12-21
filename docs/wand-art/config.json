@@ -1,0 +1,29 @@
+{
+  "_from": "docs/tanks-art/config.json. Wand Duel (docs/WAND-ART-PLAN.md): the home card. One try each.",
+  "game": "wand",
+  "filename_prefix": "wand/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, magical and playful, a glowing moonlit night sky with stars, joyful and exciting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters, famous wizards, round glasses, lightning scar, school robes with crests, blood, gore, flags",
+  "inbox": "~/dragon-art-inbox/wand-art",
+  "picks": "docs/wand-art/picks.json",
+  "art_dir": "src/games/wand/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-wand",
+      "prompt": "Two friendly cartoon child-like wizards facing each other in a glowing stone duelling circle on a moonlit castle terrace, on the left a wizard in a red robe with spiky orange hair casting a bright orange spark from a wooden wand, on the right a wizard in a pale ice-blue robe with silver hair and a little crystal crown raising a shimmering blue magic shield, the two sparks of light meeting in the middle in a burst of gold stars, a big full moon, a dark castle silhouette and purple mountains behind, cosy lanterns, magical and fun, not scary, no text, no letters, no numbers, no logos. Wide landscape picture for a game title picture.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "wand"
+    }
+  ]
+}
