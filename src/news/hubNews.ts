@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'plane-checkpoints-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🏁',
+    title: 'Paper Plane checkpoints',
+    text: 'Every 200 m, answer a maths question for a gust that carries your plane on!',
+    game: 'plane',
+  },
+  {
     id: 'magicstar-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '⭐',

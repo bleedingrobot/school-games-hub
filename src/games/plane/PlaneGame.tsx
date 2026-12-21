@@ -370,5 +370,6 @@ function rewardLine(activity: Activity): string {
     case 'extra': return 'Right! One more throw.';
     case 'paper': return 'Right! The paper is yours.';
     case 'log': return 'Right! Stamped in your log book.';
+    case 'gate': return 'Right! A gust carries you on.';
   }
 }
