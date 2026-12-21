@@ -284,6 +284,22 @@ Runners-up: Turbo Kartel (micoli/turbo-kartel, kart racing with items, 11 driver
 
 Ruled out (list 13): LifeSeedLab (Supabase backend, 45 MB), plants-vs-zombies clones, pam.io (slither copy), Coasterworks (RollerCoaster Tycoon spirit; coasters already offered twice), DinoPark (first-person survival), Bomb Maze Battle (Onceworlds platform SDK).
 
+## List 14 (22 Dec 2026 NZ), more really fun ones
+
+Fun-first again. ~370 repos screened (boats, trials bikes, snowmobiles, draw-your-own racetracks, agar-style biters, dungeon action, rockets, jelly toys, gliders), 15 cloned. Skips everything built or on lists 1-13 (Boom Bye was turned down). Screenshots: project files `games-list-14/`.
+
+| # | Game | Repo | Fun | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Wave Riders | developmentation/wave-riders | 17 | Boat racing for 5-8 year olds on a real moving ocean: jet ski, speedboat, sailboat or pontoon round islands, storms with giant swells and waterspouts, plus a submarine race through canyon hoops | ~3 MB to ship (skip `docs/media`) | MIT, three.js, built on emollick's ABYSSAL ocean (MIT); touch wheel and pedals already; strip Google Fonts; keep the race front end, the ocean explorer page optional |
+| 2 | Blob Knight | zixygit/blob-knight | 16.5 | Action dungeon crawler: a blob with a sword in one hand and a crossbow, staff or boomerang in the other, ten depths, bombs, turrets, classes, perks and artifacts | ~1 MB | MIT, vanilla canvas, all drawn in code; touch joystick and button cluster already; drop the Tauri desktop shell |
+| 3 | Pelico Mania | Bukati/pelico-mania | 16 | Trials bike physics: a pelican on a springy bike rides 56 stages across six coastal biomes; flap the wings for extra lift | ~0.15 MB | MIT, one JS file; no touch yet, add gas, brake and lean buttons; strip Google Fonts; inspired by an old trials game, but its own pelican, levels and look |
+| 4 | Hyperforge | rickey1990/HoverForgeV1 | 16 | Draw your own 3D racetrack (banks, loops, jumps), then race hover pilots on it against AI across planets; also a Draw & Drive car version | ~1 MB to ship (skip screenshots) | MIT, one HTML file each; touch, keyboard and controller; save tracks to our own save instead of JSON files |
+| 5 | BITE.io | antropos17/kus-io | 15.5 | Soft candy blobs on a chocolate tray bite chunks off each other (from behind is best), chew and grow, against bot candies | ~2 MB to ship (skip `android/`) | MIT, touch; English version at `/en`; drop the studio splash screen and the Russian-only bits; bots only, no online |
+
+Runners-up: Polar Cup (ee0pdt/polar-cup, snowmobile kart racer with split-screen, all procedural; no touch yet), Starforge (pwill0217/starforge, build a rocket and fly past the Kármán line), Jelly Zoo (Sunil56224972/jellycuties, squish and toss soft felt animals; a toy more than a game), Tiny Planet Moto (Peace4Luv/tiny-planet-moto, dirt bike looping a tiny planet; short), Hot Fuse Arena (bitoftech/hot-fuse-arena, 3D hot-potato bomb game on Cloudflare Workers; online only, no touch).
+
+Ruled out (list 14): Lowtrace (71 MB), Combat Lander (overlaps Moon Touchdown, online), Slice Runner 2099 (thin endless runner), Jousting (WebGPU only, no touch), Dirt Bike Rampage and Dustline (thin; Pelico Mania does it better).
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.

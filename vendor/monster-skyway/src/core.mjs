@@ -16,16 +16,17 @@ export const RAMPS = Object.freeze([170, 400, 680, 1080, 1510, 1740]);
 export const RAMP_DISTANCES = RAMPS;
 export const MAX_BONUS_STARS = 50;
 
-/** Games Hub: truck prices raised (21 Dec 2026, James) so one race (up to 12 + 50 + a 15 Star bonus) no longer opens the garage; was 12-100. */
+// Games Hub: star prices spread so the garage fills over 3 to 4 weeks of school days (with STAR_RACES_A_DAY in main.mjs);
+// the original's were 12 to 100, so one race opened nearly every truck.
 export const TRUCKS = Object.freeze([
   Object.freeze({ id: 'rumbler', name: 'Rumbler', color: 0xff7547, accent: 0xffd25a, scale: 1, threshold: 0, tagline: 'Little truck. Huge adventures.' }),
-  Object.freeze({ id: 'bear-crusher', name: 'Bear Crusher', color: 0x9257e5, accent: 0xffc45c, scale: 1.12, threshold: 60, tagline: 'Big paws. Bigger wheels.' }),
-  Object.freeze({ id: 'night-stomper', name: 'Night Stomper', color: 0x172735, accent: 0x8bff4e, scale: 1.2, threshold: 150, tagline: 'Neon green. Monster-sized dreams.' }),
-  Object.freeze({ id: 'gator-claw', name: 'Gator Claw', color: 0x64cd69, accent: 0xeaff78, scale: 1.23, threshold: 280, tagline: 'Ready to roar over every ramp.' }),
-  Object.freeze({ id: 'rescue-roarer', name: 'Rescue Roarer', color: 0xe63832, accent: 0xffe5a2, scale: 1.25, threshold: 450, tagline: 'Big red rescue. Ready to roll.' }),
-  Object.freeze({ id: 'shark-surge', name: 'Shark Surge', color: 0x269fc7, accent: 0xe9f7f3, scale: 1.3, threshold: 650, tagline: 'Fins up. Wheels down. Chomp!' }),
-  Object.freeze({ id: 'chrome-guardian', name: 'Chrome Guardian', color: 0xb9c7cc, accent: 0x71ecdf, scale: 1.35, threshold: 900, tagline: 'A shining hero of the skyway.' }),
-  Object.freeze({ id: 'mega-titan', name: 'Mega Titan', color: 0xf4c346, accent: 0xff655d, scale: 1.5, threshold: 1200, tagline: 'The biggest wheels in the sky.' }),
+  Object.freeze({ id: 'bear-crusher', name: 'Bear Crusher', color: 0x9257e5, accent: 0xffc45c, scale: 1.12, threshold: 300, tagline: 'Big paws. Bigger wheels.' }),
+  Object.freeze({ id: 'night-stomper', name: 'Night Stomper', color: 0x172735, accent: 0x8bff4e, scale: 1.2, threshold: 700, tagline: 'Neon green. Monster-sized dreams.' }),
+  Object.freeze({ id: 'gator-claw', name: 'Gator Claw', color: 0x64cd69, accent: 0xeaff78, scale: 1.23, threshold: 1200, tagline: 'Ready to roar over every ramp.' }),
+  Object.freeze({ id: 'rescue-roarer', name: 'Rescue Roarer', color: 0xe63832, accent: 0xffe5a2, scale: 1.25, threshold: 1800, tagline: 'Big red rescue. Ready to roll.' }),
+  Object.freeze({ id: 'shark-surge', name: 'Shark Surge', color: 0x269fc7, accent: 0xe9f7f3, scale: 1.3, threshold: 2500, tagline: 'Fins up. Wheels down. Chomp!' }),
+  Object.freeze({ id: 'chrome-guardian', name: 'Chrome Guardian', color: 0xb9c7cc, accent: 0x71ecdf, scale: 1.35, threshold: 3400, tagline: 'A shining hero of the skyway.' }),
+  Object.freeze({ id: 'mega-titan', name: 'Mega Titan', color: 0xf4c346, accent: 0xff655d, scale: 1.5, threshold: 4500, tagline: 'The biggest wheels in the sky.' }),
 ]);
 
 const GRAVITY = 24;
@@ -55,7 +56,7 @@ export function createProgress(raw) {
     ? raw
     : {};
   const stars = nonnegativeInteger(source.stars);
-  // Games Hub: any known truck; the garage checks it is won (a truck won before the prices went up stays won).
+  // Games Hub: a truck won with a maths answer stays drivable (main.mjs checks it), so any known id is kept.
   const selected = TRUCKS.find(truck => truck.id === source.selected);
   return {
     version: 1,
@@ -80,7 +81,7 @@ export function unlockedTrucks(progress) {
 /** An unavailable truck leaves the caller's existing state untouched. */
 export function selectTruck(progress, id) {
   const normalized = createProgress(progress);
-  if (!TRUCKS.some(truck => truck.id === id)) return progress; // Games Hub: the garage only offers trucks that are won
+  if (!TRUCKS.some(truck => truck.id === id)) return progress; // Games Hub: main.mjs decides which trucks are ready
   return { ...normalized, selected: id };
 }
 

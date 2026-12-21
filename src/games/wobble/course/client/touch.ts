@@ -35,10 +35,10 @@ export function attachTouch(root: HTMLElement, input: InputSource): () => void {
       dy = (dy / length) * reach
     }
     knob.style.transform = `translate(${dx}px, ${dy}px)`
-    // A small dead zone in the middle, then full speed well before the edge.
+    // A small dead zone in the middle, then full speed by about 60% of the way out.
     const x = dx / reach
     const y = dy / reach
-    const strength = Math.min(1, Math.max(0, (Math.hypot(x, y) - 0.12) / 0.7))
+    const strength = Math.min(1, Math.max(0, (Math.hypot(x, y) - 0.1) / 0.5))
     const angle = Math.atan2(y, x)
     input.setStick(Math.cos(angle) * strength, Math.sin(angle) * strength)
   }
