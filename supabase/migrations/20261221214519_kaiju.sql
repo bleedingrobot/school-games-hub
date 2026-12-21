@@ -348,7 +348,7 @@ for each row execute function public.kaiju_quest_tally();
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('kaiju-trophy', 'kaiju', 'Golden Kaiju Trophy', 'Finish a Kaiju Dokan maths set on 20 different days.', 'trophy', 'once', null, 590);
+  ('kaiju-trophy', 'kaiju', 'Golden Kaiju Trophy', 'Finish a Kaiju Dokan maths set on 20 different days.', 'trophy', 'once', null, 595);
 
 create function public.kaiju_save_trophies()
 returns trigger

@@ -203,6 +203,8 @@ export const TROPHY_ART: Record<string, string> = {
   'hotair-trophy': 'hotair-trophy',
   // Kaiju Dokan (docs/kaiju-trophies-art/config.json; none shows until the file exists).
   'kaiju-trophy': 'kaiju-trophy',
+  // Roadster Flip (docs/roadster-trophies-art/config.json; none shows until the file exists).
+  'roadster-trophy': 'roadster-trophy',
   // Wobble Rush (docs/wobble-trophies-art/config.json; none shows until the file exists).
   'wobble-trophy': 'wobble-trophy',
   // Doodle Drive (docs/doodle-trophies-art/config.json).

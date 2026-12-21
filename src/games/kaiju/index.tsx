@@ -32,7 +32,7 @@ function KaijuIcon({ size = 64 }: { size?: number }) {
  * the teacher has the game on for the pupil's class (it starts on).
  */
 export const kaiju: GameDefinition = {
-  order: 590,
+  order: 595,
   on: kaijuOn,
   id: 'kaiju',
   name: 'Kaiju Dokan',
