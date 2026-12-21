@@ -1025,6 +1025,14 @@
   width: 100%;
 }
 
+/* School Games Hub: the "new sites today" line under the sites. */
+.mt-site-today {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  text-align: center;
+  font-weight: 700;
+}
+
 @media (max-width: 560px), (orientation: portrait) and (max-width: 720px) {
   .mt-site-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
