@@ -70,6 +70,8 @@ export function createProgress(raw) {
     muted: source.muted === true,
     reducedMotion: source.reducedMotion === true,
     races: nonnegativeInteger(source.races),
+    // Games Hub: fastest Skyway Adventure in seconds, for the leaderboard.
+    ...(Number.isFinite(source.skywayBest) && source.skywayBest > 0 ? { skywayBest: source.skywayBest } : {}),
   };
 }
 

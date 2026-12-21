@@ -29,6 +29,13 @@ export function recordBest(raceMs: number, storage: Storage): BestOutcome {
   return { note: `Personal best stands at ${formatTime(previous)}.`, isBest }
 }
 
+/** School Games Hub: lifetime races finished and races won, for the leaderboard. */
+export function recordFinish(won: boolean, storage: Storage): void {
+  const add = (key: string): void => storage.setItem(key, String((Number.parseInt(storage.getItem(key) ?? "0", 10) || 0) + 1))
+  add("wobble.finishes")
+  if (won) add("wobble.wins")
+}
+
 export type FinisherRow = {
   readonly id: PlayerId
   readonly name: string

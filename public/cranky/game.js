@@ -572,6 +572,7 @@ ready(() => {
   function killCoon(e) {
     if (e.dead) return;
     e.dead = true; removals.push(e.body); killsThisShot++;
+    save.bonked = (Number(save.bonked) || 0) + 1;   // Games Hub: leaderboard
     const p = e.body.position;
     for (let i = 0; i < 10; i++) { const a = rand(0, TAU), s = rand(30, 140); particles.push({ type: 'smoke', x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30, r: rand(e.r * 0.5, e.r), life: rand(0.6, 1.1), t: 0, col: '#c9c4cf' }); }
     if (e.type !== 'coon') particles.push({ type: e.type === 'king' ? 'crown' : 'helmet', x: p.x, y: p.y - e.r, vx: rand(-120, 120), vy: -420, rot: 0, vr: rand(-10, 10), life: 2, t: 0 });
@@ -703,7 +704,7 @@ ready(() => {
     }
   }
   function loseLevel() {
-    setState('lost'); Sfx.trombone(); const cs = coonsAlive(); if (cs.length) say(pick(cs), 'Better luck next time, nuggets!', 3);
+    persist(); setState('lost'); Sfx.trombone(); const cs = coonsAlive(); if (cs.length) say(pick(cs), 'Better luck next time, nuggets!', 3);
   }
   function addHen(type) {
     queue.push(type); lineHens.push({ hop: 0, hopV: 200, blink: rand(0, 3) });

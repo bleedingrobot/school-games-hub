@@ -115,6 +115,8 @@ export class Game {
   private touchUiShown = false;
   private tf: TouchFrame | null = null;
   private best = { score: 0, rank: '' };
+  /** Games Hub: for the leaderboard: most buildings in one rampage, biggest combo, buildings knocked down ever. */
+  private records = { buildings: 0, combo: 0, totalBuildings: 0 };
   // Games Hub: maths moments and colours.
   /** A question or card is up in the hub: everything waits. */
   private hubHold = false;
@@ -536,6 +538,12 @@ export class Game {
     tr.className = 'total';
     tr.innerHTML = `<td>TOTAL</td><td>${formatInt(f.total)}</td>`;
     tbody.appendChild(tr);
+    this.records = {
+      buildings: Math.max(this.records.buildings, b.collapsedCount),
+      combo: Math.max(this.records.combo, s.score.maxCombo),
+      totalBuildings: this.records.totalBuildings + b.collapsedCount,
+    };
+    this.saveSettings();
     const bestEl = document.getElementById('result-best')!;
     if (f.total > this.best.score) {
       this.best = { score: f.total, rank };
@@ -763,11 +771,12 @@ export class Game {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return false;
-      const d = JSON.parse(raw) as Partial<{ settings: unknown; best: { score: number; rank: string }; colours: unknown; colour: unknown }>;
+      const d = JSON.parse(raw) as Partial<{ settings: unknown; best: { score: number; rank: string }; colours: unknown; colour: unknown; records: Partial<Record<'buildings' | 'combo' | 'totalBuildings', number>> }>;
       if (Array.isArray(d.colours)) this.colours = [...new Set([0, ...d.colours.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < KAIJU_COLOURS.length)])];
       if (typeof d.colour === 'number' && this.colours.includes(d.colour)) this.colour = d.colour;
       this.settings = normalizeSettings(d.settings);
       if (d.best && typeof d.best.score === 'number') this.best = d.best;
+      this.records = { ...this.records, ...d.records };
       return typeof d.settings === 'object' && d.settings !== null;
     } catch {
       /* storage unavailable */
@@ -777,7 +786,7 @@ export class Game {
 
   private saveSettings(): void {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings: this.settings, best: this.best, colours: this.colours, colour: this.colour }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings: this.settings, best: this.best, colours: this.colours, colour: this.colour, records: this.records }));
     } catch {
       /* storage unavailable */
     }
