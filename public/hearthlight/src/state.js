@@ -47,6 +47,8 @@ export function newState(profile) {
     fund: { coins: 0, wood: 0 },
     stats: { fish: 0, crops: 0, gifts: 0, earned: 0, steps: 0 },
     board: null,
+    // Games Hub: new game days started on one real (NZ) day, { date, n }; a new game keeps it (the daily limit)
+    daysToday: profile.daysToday || { date: '', n: 0 },
   };
 }
 

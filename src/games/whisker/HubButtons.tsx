@@ -1,9 +1,10 @@
 import { useSound } from '../../sound';
+import { MusicButton } from '../GameMusic';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
 /**
- * Whisker Trap fills the whole window, over the hub's bar, so the way back to the hub, Goals, How to play and the sound switch
- * sit on the game's own slim bar instead (the garden keeps its own music and settings inside).
+ * Whisker Trap fills the whole window, over the hub's bar, so the way back to the hub, Goals, How to play, the sound switch
+ * and the music switch sit on the game's own slim bar instead.
  */
 export function HubButtons({ onHelp, onGoals }: { onHelp: () => void; onGoals: () => void }) {
   const { soundOn, setSoundOn } = useSound();
@@ -18,6 +19,7 @@ export function HubButtons({ onHelp, onGoals }: { onHelp: () => void; onGoals: (
       >
         <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span><span className="wt-sr">Sound</span>
       </button>
+      <MusicButton className="wt-hbtn" />
       <PhoneFullScreenButton className="wt-hbtn" />
     </span>
   );

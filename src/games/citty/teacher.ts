@@ -1,4 +1,4 @@
-import { VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/citty/config';
+import { ADVENTURES_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/citty/config';
 import { fetchCittyEnabled, saveCittyEnabled } from '../../data/citty';
 import { useOtherGameCells, useOtherGameRows } from '../../data/otherGames';
 import { useSetting } from '../../teacher/useSetting';
@@ -14,7 +14,7 @@ export function useCittyClassSwitch(classId: string) {
 
 export const saveCittyClassSwitch = (on: boolean, classId: string) => saveCittyEnabled(on, classId);
 
-export const CITTY_ABOUT = `Citty (Years 3 to 6): a 3D kitty-in-the-city adventure from the open-source Citty by Manuel Klimek. Students walk a lantern-lit town, learn spells from shopkeepers, beat roaming monsters and bosses, crack code-locks and rescue Lumia the fairy. Every spell is a question from the student's own maths focus (made and marked on the server); a stronger spell means 2 or 3 questions in a row. A wrong answer shows the right one and the spell fizzles. An adventure is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished adventure and 1 for each right answer in it, inside the daily points cap. No time limit, no daily limit, nobody is ranked. Off hides it from students.`;
+export const CITTY_ABOUT = `Citty (Years 3 to 6): a 3D kitty-in-the-city adventure from the open-source Citty by Manuel Klimek. Students walk a lantern-lit town, learn spells from shopkeepers, beat roaming monsters and bosses, crack code-locks and rescue Lumia the fairy. Every spell is a question from the student's own maths focus (made and marked on the server); a stronger spell means 2 or 3 questions in a row. A wrong answer shows the right one and the spell fizzles. An adventure is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished adventure and 1 for each right answer in it, inside the daily points cap. ${ADVENTURES_A_DAY} adventures a day (Unlimited today lifts it); nobody is ranked. Off hides it from students.`;
 
 /** The Maths column: how the class is going once anyone has played. Null while loading. */
 export function useCittySummary(classId: string): string | null {

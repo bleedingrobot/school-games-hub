@@ -10,7 +10,7 @@ import { COINS_RIGHT, CRATE_POINTS, CRATE_QUESTIONS, DAILY_COINS } from '../../.
 export const VOICE_FOLDER = 'voice/claw/';
 
 export const GUIDE: readonly { title: string; say: string }[] = [
-  { title: 'Welcome to the Claw Machine!', say: 'Welcome to the Claw Machine! Grab toys and drop them in the prize hole to fill your album.' },
+  { title: 'Welcome to the Claw Machine!', say: 'Welcome to the Claw Machine! Grab toys and drop them in the prize hole to fill your Toy Book.' },
   { title: 'Put in a coin', say: 'Each go costs one play coin. You get free coins every day.' },
   { title: 'Aim the claw', say: 'Tap a toy to send the claw over it, or use the joystick. Then press DROP.' },
   { title: 'Maths helpers', say: 'Out of coins? Answer a maths question for more. You can also answer for a Super grip, or to double your stars.' },
@@ -35,6 +35,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   `You get ${DAILY_COINS} free coins each day. Out of coins? Answer a maths question for ${COINS_RIGHT} more.`,
   'Before you drop, tap Super grip and answer right. That toy can’t slip!',
   'Won a toy? Answer right to double its stars.',
+  'Tap Toy Book to see the toys you have won and the ones still missing.',
   'There are four claw machines. Win more different toys to open the next one. Tap Machines to change.',
   'Rare, ultra rare and legendary toys are worth more stars. A legendary only comes on some days!',
   'Each week a visitor toy comes to every machine. Win it before it leaves!',

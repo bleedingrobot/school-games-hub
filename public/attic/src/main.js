@@ -5,7 +5,7 @@
 import { CATALOG, MOUSE } from './data.js';
 import {
   P, G, on, loadProfile, saveProfile, setStore, setDims, startLevel, tap, tick, remaining, useBoost, grantBoost, buyBoost,
-  reviveTime, BOOST_COST, TIME_COST, TIME_ADD, FREEZE_TIME, setRelaxed, relaxLevel, addCoins, addTime, HALF_TIME, HALF_COINS,
+  reviveTime, newADay, newLeft, roomBlocked, BOOST_COST, TIME_COST, TIME_ADD, FREEZE_TIME, setRelaxed, relaxLevel, addCoins, addTime, HALF_TIME, HALF_COINS,
 } from './game.js';
 import { ask } from './hub.js';
 import { itemSprite, coinIcon, starIcon, rrect, sprite, clearArtCache, lg, rg, circle, sparkle, shade, OUT } from './art.js';
@@ -133,7 +133,9 @@ on((type, d) => {
       Object.assign(cam, { z: 1, x: 0, y: 0 }); Object.assign(camT, cam);
       fitScene();
       if (P.relaxed) askRelax();   // HUB: Relaxed mode costs one maths question each level
-      banner = { s: G.theme.name, sub: { picture: `Find the ${G.targets.length} items shown on the list`, shadow: `Find the ${G.targets.length} items by their shadows`, words: `Find the ${G.targets.length} items named on the list` }[G.mode], t0: t };
+      const todayNote = newADay() !== null && G.level >= P.level ? `New rooms today: ${newLeft()} of ${newADay()} left` : '';   // HUB
+      const how = { picture: `Find the ${G.targets.length} items shown on the list`, shadow: `Find the ${G.targets.length} items by their shadows`, words: `Find the ${G.targets.length} items named on the list` }[G.mode];
+      banner = { s: G.theme.name, sub: how, note: todayNote, t0: t };
       break;
     case 'find': {
       const it = d.it, p = toStage(it.x, it.y), c = cardRect(d.index);
@@ -581,9 +583,10 @@ function drawBanner(t) {
   g.save(); g.globalAlpha = 1 - outK;
   const s = E.outBack(inK);
   g.translate(SB.x + SB.w / 2, SB.y + SB.h * 0.42); g.scale(s, s);
-  rrect(g, -290, -70, 580, 140, 40); g.fillStyle = 'rgba(43,26,61,0.94)'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#ffe14a'; g.stroke();
+  rrect(g, -290, -70, 580, banner.note ? 172 : 140, 40); g.fillStyle = 'rgba(43,26,61,0.94)'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#ffe14a'; g.stroke();
   text(g, banner.s, 0, -14, 48, '#ffe14a');
   text(g, banner.sub, 0, 34, 22, '#e6dcff', { stroke: false, weight: 700 });
+  if (banner.note) text(g, banner.note, 0, 72, 20, '#ffe14a', { stroke: false, weight: 700 });   // HUB: new rooms left today
   g.restore();
 }
 
@@ -659,6 +662,11 @@ function askRelax() {
     else floatText(StW / 2, LY.box.y + 150, 'Clock on this time', '#ffd0d0', 34);
   });
 }
+/** HUB: start a room, or say "come back tomorrow" if it's a new one and today's new rooms are used up. */
+function goLevel(L) {
+  if (roomBlocked(L)) { popup = { type: 'locked', t0: performance.now() }; return; }
+  startLevel(L);
+}
 function drawPopup(t) {
   if (!popup) return;
   layer = 1;
@@ -703,7 +711,7 @@ function drawPopup(t) {
       const c = popPt(300, 650);
       flyCoins(c.x, c.y, p.d.bonus, 8);
       // no interstitial right after a "watch to keep playing" ad in the same room
-      startLevel(P.level);
+      goLevel(P.level);
     }, small ? { color: '#a99bb8', size: 18 } : { pulse: age > 1.2, color: '#43b94f' });
     moreLink(y + h + 44);
   } else if (p.type === 'lose') {
@@ -715,6 +723,15 @@ function drawPopup(t) {
     button('t-buy', 160, y + (p.ad ? 252 : 206), 400, 70, `+${TIME_ADD}s for ${TIME_COST}`, () => { if (P.coins >= TIME_COST) { P.coins -= TIME_COST; saveProfile(); reviveTime(); } }, { color: '#e8a33c', icon: coinIcon(px(56)), disabled: P.coins < TIME_COST });
     button('retry', 210, y + h - 110, 300, 70, 'Retry', () => { popup = null; startLevel(G.level); }, { color: '#9a7cf0' });
     moreLink(y + h + 44);
+  } else if (p.type === 'locked') {
+    // HUB: today's new rooms are used up; rooms already cleared can be played again.
+    const y = 440, h = 400;
+    panel(130, y, 460, h, 'Rooms done!', '#5b6fd6');
+    text(g, '🌙', 360, y + 120, 70, '#fff', { stroke: false });
+    text(g, `That's ${newADay()} new room${newADay() === 1 ? '' : 's'} today!`, 360, y + 200, 28, '#5a2f8a', { stroke: false });
+    text(g, 'Play a room you have cleared,', 360, y + 245, 22, '#8a6aa0', { stroke: false, weight: 700 });
+    text(g, 'or come back for more tomorrow.', 360, y + 275, 22, '#8a6aa0', { stroke: false, weight: 700 });
+    button('lk-ok', 160, y + h - 110, 400, 70, P.level > 1 ? `Play room ${P.level - 1} again` : 'OK', () => { popup = null; if (G.state !== 'play') startLevel(Math.max(1, P.level - 1)); }, { color: '#9a7cf0' });
   } else if (p.type === 'boost') {
     const b = BOOSTS.find(x => x.k === p.kind), cost = p.kind === 'time' ? TIME_COST : BOOST_COST;
     const y = 410, h = 470;
@@ -857,7 +874,12 @@ async function boot() {
   portal.onSettings(applyMute);
   const q = new URLSearchParams(location.search);
   const ql = Math.floor(+q.get('level'));
-  startLevel(ql >= 1 ? ql : P.level);
+  const first = ql >= 1 ? ql : P.level;
+  if (roomBlocked(first) && first > 1) {
+    // Today's new rooms are used up: open the last cleared room, with the come-back-tomorrow card over it.
+    startLevel(first - 1);
+    popup = { type: 'locked', t0: performance.now() };
+  } else startLevel(first);
   portal.loadingDone();
   document.getElementById('loading')?.remove();
   requestAnimationFrame(ts => { last = ts; frame(ts); });

@@ -47,3 +47,8 @@ Migration `20261221205204_tanks.sql` (copied from Hot Air's): `tanks_saves` (`st
 3. Check live, New tag
 
 Preview: `PREVIEW=tanks npx vite --config vite.game-preview.config.ts`.
+
+**4 new stages a day** (James, 21 Dec 2026): a pupil can clear at most `NEW_STAGES_A_DAY` (4 = ceil(50/15)) stages for the first time
+each NZ day; replays are free. The game counts them in its own save (`tanks.save` -> `day {date, won}`); the server's `load` sends
+`newStages` (4, 8 on a Double Turns Day, null on Unlimited today, via `turnDay`) and `today`, which the hub passes to the frame in an
+`init` message. A locked-for-today stage shows a moon.

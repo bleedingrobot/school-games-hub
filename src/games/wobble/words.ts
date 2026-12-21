@@ -4,7 +4,7 @@
  * the clip list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { COLOURS_TO_UNLOCK, SHIELD_SECONDS, TIME_BONUS_SECONDS, TURBO_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/wobble/config';
+import { COLOURS_TO_UNLOCK, SHIELD_SECONDS, TIME_BONUS_SECONDS, TURBO_SECONDS, VISIT_POINTS, VISIT_QUESTIONS, RACES_A_DAY } from '../../../shared/wobble/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/wobble/';
@@ -39,6 +39,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   `In the race, tap Bounce shield. A right answer means the red bars can't knock you over for ${SHIELD_SECONDS} seconds.`,
   `After the finish, a Time bonus is offered. A right answer takes ${TIME_BONUS_SECONDS} seconds off your time.`,
   `Pick your wobbler's colour on the menu. Two are free, and the other ${COLOURS_TO_UNLOCK} each need one right answer.`,
+  `You can run ${RACES_A_DAY} races a day. Come back tomorrow for more.`,
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
   'Based on Wobble Rush 3D by YeonGyu Kim, MIT licence.',
 ];

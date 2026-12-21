@@ -3,7 +3,7 @@ import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/c
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
 import { readFileSync } from 'node:fs';
-import { COINS_RIGHT, COINS_WRONG, CRATE_POINTS, CRATE_QUESTIONS, DAILY_COINS, EVERYDAY, LEGENDARIES, MACHINES, TOYS, VISITORS, toyDef } from './config';
+import { COINS_RIGHT, COINS_WRONG, CRATE_POINTS, CRATE_QUESTIONS, DAILY_COINS, EVERYDAY, LEGENDARIES, MACHINES, TOYS, VISITORS, nextVisit, toyDef, visitorOn } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleClaw, makeCrateQuestions, type AnswerReply, type CatchReply, type LoadReply, type VisitReply } from './server';
 
@@ -74,6 +74,12 @@ it('makes markable crates for every ladder skill, keeps the wallet and album, ma
   }
   {
     // The database's key lists (achievements, the Legend Hunter trophy) and machine thresholds match the toy list.
+    // The Toy Book's dates: every visitor's next arrival really is the first day of a week of theirs, after today's week.
+    for (const day of ['2026-12-21', '2026-12-27', '2027-02-10', '2027-03-01'])
+      for (const v of VISITORS) {
+        const next = nextVisit(v.key, day);
+        expect(next > day && visitorOn(next).toy.key === v.key && visitorOn(next).daysLeft === 7, `${v.key} after ${day}`).toBe(true);
+      }
     const sql = readFileSync('supabase/migrations/20261222083248_claw_machines.sql', 'utf8');
     const keys = (kind: string) => [...(sql.match(new RegExp(`when '${kind}' then array\\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
     expect(keys('everyday')).toEqual(EVERYDAY.map((t) => t.key));

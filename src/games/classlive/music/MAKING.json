@@ -1136,6 +1136,15 @@
     "seconds": 86.85,
     "take_kept": 1,
     "lufs_target": -18,
-    "note": "22 Dec 2026, JamesGaming. Sky Bashers bosses. Take 1 (seed 42424) had no gaps inside the music; take 2 (seed 777) dipped at 49 s once levelled. Trimmed to 0.45-87.3 s to lose the silent ends (30 ms fade in, 50 ms fade out). After the trim silencedetect -40 dB/0.08 s finds no gaps at all; -18.3 LUFS. 128 kbps. bpm is the asked tempo, not measured."
+    "note": "22 Dec 2026, JamesGaming. Sky Bashers bosses. Take 1 (seed 42424) had no gaps inside the music; take 2 (seed 777) dipped at 49 s once levelled. Trimmed to 0.45-87.3 s to lose the silent ends (30 ms fade in, 50 ms fade out). After the trim silencedetect -40 dB/0.08 s finds no gaps at all; -18.3 LUFS. 128 kbps. bpm is the asked tempo, not measured.",
+    "name": "game-whisker",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "playful sneaky mouse and cat puzzle tune for kids, tiptoeing pizzicato strings, bouncy clarinet, marimba, soft upright bass, light brushed drums, cosy evening kitchen feel, cheeky and warm, 108 bpm, instrumental, no vocals, video game soundtrack, kids game music, friendly, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "seed": 61001,
+    "bpm": 88,
+    "seconds": 87.2,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "22 Dec 2026 NZ, JamesGaming. Whisker Trap. 4 takes (61001-61004), none with gaps inside; 61001 had by far the steadiest beat (97% of beats even). Cut to 32 bars before the final chord so it loops on the beat. Asked for 108 bpm, measured about 88. 128 kbps."
   }
 ]

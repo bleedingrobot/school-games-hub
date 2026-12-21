@@ -29,6 +29,8 @@ Cranky Coop by John Houser, https://github.com/john-c-houser-tech/cranky-coop, *
   deterministically. A greedy search (40 tries a shot) beats most levels with the normal line; the hardest (5, 6, 12, 16-18)
   are meant to need a power used well, a spare hen or a bonus hen.
 
+**2 new levels a day** (James, 21 Dec 2026): a pupil can win at most `NEW_LEVELS_A_DAY` (2) levels they haven't won before each NZ day (18 levels); replays of won levels are free. The game counts them in its save (`day {date, n}` in the `cranky` save); the server's `load` sends `newLevels` (2, 4 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`, which `CrankyGame.tsx` passes in the `init` message. Cranky is in `UNLIMITED_GAMES`. A level locked for today shows "🌙 Tomorrow".
+
 ## How the maths gets in (way A, from the pupil's ladder)
 
 | Moment | When | Right answer | Wrong / No thanks |

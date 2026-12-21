@@ -24,10 +24,14 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { LANTERN_POINTS, LANTERN_QUESTIONS, MAX_ANSWER_MS, MAX_SAVE_BYTES, isActivity, type Activity } from './config';
+import { nzToday, turnsToday } from '../unlimited';
+import { NEW_DAYS_A_DAY, LANTERN_POINTS, LANTERN_QUESTIONS, MAX_ANSWER_MS, MAX_SAVE_BYTES, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
+  /** Today's turn switches (settings_of via turnDay): Unlimited today, a Double Turns Day. */
+  unlimited?: boolean;
+  double?: boolean;
 }
 
 export interface MathsContext {
@@ -111,6 +115,10 @@ export interface LoadReply {
   save: string | null;
   tallies: Tallies;
   lantern: LanternReply | null;
+  /** New game days the pupil may start today (NEW_DAYS_A_DAY, doubled on a Double Turns Day), null when unlimited. */
+  newDays?: number | null;
+  /** Today's NZ date, which the game's own count of new days is kept against. */
+  today?: string;
 }
 
 export interface AnswerReply {
@@ -171,7 +179,8 @@ export async function handleHearthlight(services: HearthlightServices, player: s
   if (action === 'load') {
     const [save, tallies, lantern] = await Promise.all([services.loadSave(player), services.tallies(player), services.openLantern(player)]);
     if (save === 'busy' || tallies === 'busy' || lantern === 'busy') return busy();
-    const reply: LoadReply = { enabled: true, save, tallies: tallies ?? emptyTallies(), lantern: hasRoom(lantern) ? lanternReply(lantern) : null };
+    const reply: LoadReply = { enabled: true, save, tallies: tallies ?? emptyTallies(), lantern: hasRoom(lantern) ? lanternReply(lantern) : null,
+      newDays: settings.unlimited ? null : turnsToday(NEW_DAYS_A_DAY, settings.double === true), today: nzToday(new Date(services.now())) };
     return ok(reply);
   }
 

@@ -31,7 +31,7 @@ export function BaitPicker({ gear, value, onPick, disabled }: { gear: GearState;
   return (
     <div className="rb-baits" role="group" aria-label="Bait for this trip">
       {list.map((b) => (
-        <button key={b} type="button" className="rb-bait" aria-pressed={value === b} disabled={disabled} onClick={() => onPick(b)} title={BAITS[b].what}>
+        <button key={b} type="button" className="rb-baitbtn" aria-pressed={value === b} disabled={disabled} onClick={() => onPick(b)} title={BAITS[b].what}>
           <strong>{BAITS[b].name}</strong>
           <small>{BAITS[b].what}</small>
         </button>

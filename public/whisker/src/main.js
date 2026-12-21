@@ -26,7 +26,7 @@ const cheeseBtn = $("cheese-btn");
 const settings = loadSettings();
 /** Games Hub: progress (levels reached, best score, levels cleared, mouse colours) is kept in the hub's save. */
 const PROGRESS_KEY = "whisker-progress";
-let progress = { level: 0, best: 0, cleared: 0, tried: ["grey"], fur: "grey", rooms: LEVELS.length };
+let progress = { level: 0, best: 0, cleared: 0, tried: ["grey"], fur: "grey", finished: false, day: { date: "", n: 0 }, rooms: LEVELS.length };
 function readProgress() {
     try {
         const o = JSON.parse(load(PROGRESS_KEY) || "null");
@@ -39,6 +39,9 @@ function readProgress() {
                 cleared: num(o.cleared, 1e6),
                 tried: [...new Set(["grey", ...tried])],
                 fur: typeof o.fur === "string" && tried.includes(o.fur) ? o.fur : "grey",
+                // A "finished" from the 5-level game doesn't count: there are new rooms to clear now.
+                finished: o.finished === true && o.rooms === LEVELS.length,
+                day: o.day && typeof o.day.date === "string" ? { date: o.day.date, n: num(o.day.n, 1e3) } : { date: "", n: 0 },
                 rooms: LEVELS.length,
             };
             // Games Hub (21 Dec 2026, 5 -> 15 levels): a save from the 5-level game with level 0 and levels cleared had
@@ -55,6 +58,17 @@ function readProgress() {
 function saveProgress(now) {
     store(PROGRESS_KEY, JSON.stringify(progress), now);
 }
+/** Games Hub (James, 21 Dec 2026): new levels a NZ day; replays of levels already cleared are free. The school's server sends
+ *  today's allowance (doubled on a Double Turns Day, null on an Unlimited today day) and today's date; the count is kept in the save. */
+const today = () => (HUB.on && HUB.today ? HUB.today : new Date().toISOString().slice(0, 10));
+const newADay = () => (HUB.on && typeof HUB.newLevels === "number" ? HUB.newLevels : null);
+const newLeft = () => (newADay() === null ? Infinity : Math.max(0, newADay() - (progress.day.date === today() ? progress.day.n : 0)));
+/** A level the pupil hasn't cleared yet (levels open in order, so these are the one at progress.level and after it). */
+const isNewLevel = (i) => !progress.finished && i >= progress.level;
+const blockedToday = (i) => isNewLevel(i) && newLeft() <= 0;
+const todayLine = () => newADay() === null ? "" : newLeft() === 0
+    ? `🌙 That's ${newADay()} new level${newADay() === 1 ? "" : "s"} today! Replay a level you've cleared, or come back tomorrow for more.`
+    : `New levels today: ${newLeft()} of ${newADay()} left.`;
 /** Mouse colours: levels cleared (replays count) to unlock each. */
 const FUR_UNLOCK = { grey: 0, brown: 1, white: 2, gold: 3, pink: 5, blue: 7, mint: 10, black: 15 };
 const FUR_NAME = { grey: "Grey", brown: "Brown", white: "White", gold: "Gold", pink: "Pink", blue: "Blue", mint: "Mint", black: "Midnight" };
@@ -65,9 +79,17 @@ const BONUS = () => Number(HUB.config.bonusPoints) || 300;
 let napLeft = 0;
 let lifeAsked = false;
 let bonusTaken = false;
-/** Games Hub: the cheese spell turns trapped (asleep) cats into cheese for a right maths answer. It shows whenever a cat
- *  is trapped, and is the only way trapped cats become cheese (James, 20 Dec 2026). */
+/** Games Hub: the cheese spell turns trapped (asleep) cats into cheese for a right maths answer, and is the only way
+ *  trapped cats become cheese (James, 20 Dec 2026). It pops up in the middle of the screen, with the cats waiting, each
+ *  time another cat is trapped (James, 22 Dec 2026). "Not yet" puts it away as the button beside the board. */
 const anyTrapped = () => state.cats.some((c) => c.asleep);
+const canSpell = () => anyTrapped() && (state.phase === "playing" || state.phase === "overheated");
+/** The trapped cats the player said "Not yet" to, and how long until the pop-up opens (null: none due). */
+let spellLater = new Set();
+let spellWait = null;
+/** A moment to see the cat get trapped first; longer after a wrong answer, so the player can look round. */
+const SPELL_WAIT_MS = 450;
+const SPELL_RETRY_MS = 3000;
 const catInterval = () => CAT_INTERVAL[settings.speed] * (napLeft > 0 ? 2 : 1);
 // Games Hub: the 3D board when WebGL works (?flat=1 or no WebGL keeps the original 2D board).
 const renderer = canUse3D() && !new URLSearchParams(location.search).has("flat") ? new Renderer3D(canvas) : new Renderer(canvas);
@@ -135,13 +157,13 @@ let hudKey = "";
 function updateHud() {
     // Once the last wave is cheese, the player can stop hunting for pieces they can't reach.
     const canFinish = state.lastWaveTrapped && state.phase !== "level-clear";
-    const canSpell = anyTrapped() && (state.phase === "playing" || state.phase === "overheated");
-    const key = `${state.levelIndex}|${state.score}|${state.lives}|${canFinish}|${napLeft > 0}|${canSpell}`;
+    const showSpell = canSpell() && !spellDue();
+    const key = `${state.levelIndex}|${state.score}|${state.lives}|${canFinish}|${napLeft > 0}|${showSpell}`;
     if (key === hudKey)
         return;
     hudKey = key;
     finishBtn.hidden = !canFinish;
-    cheeseBtn.hidden = !canSpell;
+    cheeseBtn.hidden = !showSpell;
     hudLevel.textContent = `Level ${state.levelIndex + 1}${napLeft > 0 ? " 😴" : ""}`;
     hudScore.textContent = String(state.score);
     hudLives.innerHTML = Array.from({ length: START_LIVES }, (_, i) => (i < state.lives ? HEART : HEART_EMPTY)).join("");
@@ -151,6 +173,7 @@ function showOverlay(opts) {
     overlayTitle.textContent = opts.title;
     overlayTitle.classList.toggle("is-logo", !!opts.logo);
     overlayText.textContent = opts.text ?? "";
+    overlay.classList.toggle("is-spell", !!opts.spell);
     overlayActions.replaceChildren();
     overlayActions.classList.toggle("offer-waiting", opts.actions.some((a) => a.offer));
     if (opts.body)
@@ -205,9 +228,9 @@ function showTitle() {
     showOverlay({
         title: "Whisker Trap",
         logo: true,
-        text: progress.best > 0
+        text: (progress.best > 0
             ? `Push the crates to box in the cats. Best score: ${progress.best}. Levels cleared: ${progress.cleared}.`
-            : "Push the crates to box in the cats. When a cat is trapped, tap Cheese spell to turn it into cheese.",
+            : "Push the crates to box in the cats. When a cat is trapped, tap Cheese spell to turn it into cheese.") + (todayLine() ? ` ${todayLine()}` : ""),
         actions,
         body: furPicker(),
     });
@@ -259,12 +282,20 @@ function furPicker() {
 }
 /** Games Hub: a sleepy start (a right maths answer): the cats move at half speed for the first seconds. */
 function napStart(levelIndex, score) {
+    if (blockedToday(levelIndex))
+        return showLockedToday();
     void ask("nap").then((ok) => startLevel(levelIndex, score, "nap", ok));
 }
 function startLevel(levelIndex, score, source, nap = false) {
+    if (blockedToday(levelIndex)) {
+        showLockedToday();
+        return;
+    }
     napLeft = nap ? NAP_MS() : 0;
     lifeAsked = false;
     bonusTaken = false;
+    spellLater = new Set();
+    spellWait = null;
     state = newGame(levelIndex, score);
     finishing = false;
     layout();
@@ -274,6 +305,19 @@ function startLevel(levelIndex, score, source, nap = false) {
     hideOverlay();
     screen = "playing";
     sound.play("meow");
+}
+/** The day's new levels are used up: say so, and offer a replay or the title. */
+function showLockedToday() {
+    screen = "locked";
+    input.releaseAll();
+    showOverlay({
+        title: "Come back tomorrow",
+        text: todayLine(),
+        actions: [
+            { label: "Replay level 1", track: "replay_level_1", primary: true, onClick: () => startLevel(0, 0, "replay") },
+            { label: "Back to title", track: "back_to_title", onClick: showTitle },
+        ],
+    });
 }
 function pause() {
     if (screen !== "playing")
@@ -304,6 +348,48 @@ function resume() {
     hideOverlay();
     screen = "playing";
     last = performance.now();
+}
+/** Is there a trapped cat the pop-up hasn't been put away for? A cat that gets out is forgotten, so trapping it again counts. */
+function spellDue() {
+    const asleep = state.cats.filter((c) => c.asleep).map((c) => c.id);
+    spellLater = new Set(asleep.filter((id) => spellLater.has(id)));
+    return canSpell() && asleep.some((id) => !spellLater.has(id));
+}
+/** The cheese spell, big in the middle of the screen. The game waits while it's open. */
+function showSpellCard() {
+    const count = state.cats.filter((c) => c.asleep).length;
+    screen = "spell";
+    spellWait = null;
+    input.releaseAll();
+    showOverlay({
+        title: count === 1 ? "Cat trapped!" : `${count} cats trapped!`,
+        spell: true,
+        actions: [
+            { label: "🧀 Cheese spell", track: "cheese_spell", offer: true, onClick: castSpell },
+            { label: "Not yet", track: "spell_later", onClick: spellNotYet },
+        ],
+    });
+}
+function spellNotYet() {
+    spellLater = new Set(state.cats.filter((c) => c.asleep).map((c) => c.id));
+    resume();
+    updateHud();
+}
+function castSpell() {
+    // The cats wait while the question is open.
+    hideOverlay();
+    screen = "asking";
+    input.releaseAll();
+    void ask("cheese").then((ok) => {
+        if (screen !== "asking")
+            return;
+        screen = "playing";
+        last = performance.now();
+        spellLater = new Set();
+        spellWait = ok ? null : SPELL_RETRY_MS;
+        if (ok)
+            apply(cheeseCats(state), last);
+    });
 }
 function showSettings(back) {
     const body = document.createElement("div");
@@ -380,6 +466,11 @@ function apply(next, now) {
         napLeft = 0;
         const levelIndex = state.levelIndex;
         const isLast = levelIndex === LEVELS.length - 1;
+        if (isNewLevel(levelIndex)) {
+            progress.day = { date: today(), n: (progress.day.date === today() ? progress.day.n : 0) + 1 };
+        }
+        if (isLast)
+            progress.finished = true;
         progress.level = isLast ? 0 : Math.max(progress.level, levelIndex + 1);
         progress.best = Math.max(progress.best, state.score);
         progress.cleared += 1;
@@ -454,8 +545,8 @@ function showCleared() {
         }
         : {
             title: `Level ${levelIndex + 1} cleared`,
-            text: `${breakdown} Score: ${score}.`,
-            actions: [
+            text: `${breakdown} Score: ${score}.${blockedToday(levelIndex + 1) ? ` ${todayLine()}` : ""}`,
+            actions: blockedToday(levelIndex + 1) ? [...bonus, { label: "Back to title", track: "back_to_title", primary: true, onClick: showTitle }] : [
                 ...bonus,
                 { label: `Play level ${levelIndex + 2}`, track: "next_level", primary: true, onClick: () => startLevel(levelIndex + 1, state.score, "next") },
                 { label: `😴 Level ${levelIndex + 2} with a sleepy start`, track: "nap", maths: true, onClick: () => napStart(levelIndex + 1, state.score) },
@@ -518,6 +609,8 @@ const input = new Input({
             pause();
         else if (screen === "paused")
             resume();
+        else if (screen === "spell")
+            spellNotYet();
     },
 }, $("dpad"), boardArea);
 input.dpadEnabled = settings.dpad;
@@ -527,17 +620,7 @@ cheeseBtn.addEventListener("click", () => {
         return;
     sound.unlock();
     sound.play("click");
-    // The cats wait while the question is open.
-    screen = "asking";
-    input.releaseAll();
-    void ask("cheese").then((ok) => {
-        if (screen !== "asking")
-            return;
-        screen = "playing";
-        last = performance.now();
-        if (ok)
-            apply(cheeseCats(state), last);
-    });
+    castSpell();
 });
 finishBtn.addEventListener("click", () => {
     if (screen !== "playing")
@@ -564,6 +647,13 @@ function frame(now) {
                 state = { ...state, catInterval: catInterval() };
         }
         apply(tick(state, dt), now);
+        if (screen === "playing" && spellDue()) {
+            spellWait = (spellWait ?? SPELL_WAIT_MS) - dt;
+            if (spellWait <= 0)
+                showSpellCard();
+        }
+        else
+            spellWait = null;
     }
     renderer.draw(state, now, facing);
     requestAnimationFrame(frame);
