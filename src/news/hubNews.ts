@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'blocky-levels-2026-12-22',
+    date: '2026-12-22',
+    emoji: '⚡',
+    title: 'Blocky Survivors: save points',
+    text: 'Your run saves every 3 minutes. Every level up asks a maths question!',
+    game: 'blocky',
+  },
+  {
     id: 'game-bests-2026-12-22',
     date: '2026-12-22',
     emoji: '🏁',
