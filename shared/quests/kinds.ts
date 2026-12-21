@@ -179,6 +179,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('derby-total', 'Derby Week', 'derby', 'Demolition Derby', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🏁'),
   k('skybreak-daily', 'Sky Patrol Day', 'skybreak', 'Skybreak Protocol', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '✈️'),
   k('skybreak-total', 'Sky Patrol Week', 'skybreak', 'Skybreak Protocol', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🛩️'),
+  k('mist-daily', 'Marble Day', 'mist', 'Marble Mist', 'easy', 'days', 3, 'Finish 3 marble races (any place)', 'race', 'races', '🔮'),
+  k('mist-total', 'Marble Week', 'mist', 'Marble Mist', 'easy', 'total', 12, 'Finish 12 marble races (any place)', 'race', 'races', '🌫️'),
   k('roadster-daily', 'Stunt Day', 'roadster', 'Roadster Flip', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🏎️'),
   k('roadster-total', 'Stunt Week', 'roadster', 'Roadster Flip', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🤸'),
   k('wobble-daily', 'Wobble Day', 'wobble', 'Wobble Rush', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🏁'),

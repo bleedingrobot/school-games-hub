@@ -216,6 +216,8 @@ export const TROPHY_ART: Record<string, string> = {
   'derby-trophy': 'derby-trophy',
   // Skybreak Protocol (docs/skybreak-trophies-art/config.json; none shows until the file exists).
   'skybreak-trophy': 'skybreak-trophy',
+  // Marble Mist (docs/mist-trophies-art/config.json; none shows until the file exists).
+  'mist-trophy': 'mist-trophy',
   // Roadster Flip (docs/roadster-trophies-art/config.json; none shows until the file exists).
   'roadster-trophy': 'roadster-trophy',
   // Wobble Rush (docs/wobble-trophies-art/config.json; none shows until the file exists).

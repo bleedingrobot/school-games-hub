@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'mist-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🔮',
+    title: 'New game: Marble Mist',
+    text: 'Race your marble down foggy sky courses. Maths wins turbo rolls, bubbles and new marbles!',
+    game: 'mist',
+  },
+  {
     id: 'skybreak-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '✈️',
