@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-21',
     emoji: '🥏',
     title: 'New game: Disc Dogs',
-    text: 'Dogs v cats frisbee! Throw the disc and become the dog who catches it. Maths wins treats, rematches and new discs!',
+    text: 'Dogs v cats frisbee! Maths wins treats, rematches and new discs!',
     game: 'discdogs',
   },
   {
