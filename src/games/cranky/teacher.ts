@@ -1,4 +1,4 @@
-import { BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/cranky/config';
+import { BONUS_PERCENT, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/cranky/config';
 import { fetchCrankyEnabled, saveCrankyEnabled } from '../../data/cranky';
 import { useOtherGameCells, useOtherGameRows } from '../../data/otherGames';
 import { useSetting } from '../../teacher/useSetting';
@@ -14,7 +14,7 @@ export function useCrankyClassSwitch(classId: string) {
 
 export const saveCrankyClassSwitch = (on: boolean, classId: string) => saveCrankyEnabled(on, classId);
 
-export const CRANKY_ABOUT = `Cranky Coop (Years 3 to 6): a farmyard slingshot game, fling cranky hens at raccoons hiding in barn forts (from the open-source Cranky Coop by John Houser). Four moments need a right answer to a question from the student's own maths ladder (made and marked on the server): a spare hen when the last hen is used (once a level), a bonus power hen (once a level), the egg bonus after clearing a level (+${BONUS_PERCENT}% score) and trying a newly unlocked hat the first time. A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. Nobody is ranked. Off hides it from students.`;
+export const CRANKY_ABOUT = `Cranky Coop (Years 3 to 6): a farmyard slingshot game, fling cranky hens at raccoons hiding in barn forts (from the open-source Cranky Coop by John Houser). Four moments need a right answer to a question from the student's own maths ladder (made and marked on the server): a spare hen when the last hen is used (once a level), a bonus power hen (once a level), the egg bonus after clearing a level (+${BONUS_PERCENT}% score) and trying a newly unlocked hat the first time. A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. ${NEW_LEVELS_A_DAY} new levels a day (Unlimited today lifts it; replays of levels already cleared are free). Nobody is ranked. Off hides it from students.`;
 
 /** The Maths column: how the class is going once anyone has played. Null while loading. */
 export function useCrankySummary(classId: string): string | null {
