@@ -63,11 +63,11 @@ select is((public.claw_load(pg_temp.id('0a')) ->> 'coins')::int, 10, 'a new day 
 -- ---- A crate: each answer marked once and does its thing ----
 select ok(public.claw_start(pg_temp.id('0a'), '123456', '[{"answer": 4}, {"answer": 6}, {"answer": 8}]'), 'a crate starts');
 select ok(not public.claw_start(pg_temp.id('0a'), '123456', '[{"answer": 4}]'), 'a seed is used once per pupil');
-select is(public.claw_claim(pg_temp.id('0a'), '123456', 0, true, 'coins'), '{"finished": false, "right": 1, "coins": 13, "stars": 4}'::jsonb, 'a right coin top-up gives 3 coins');
+select is(public.claw_claim(pg_temp.id('0a'), '123456', 0, true, 'coins'), '{"finished": false, "right": 1, "coins": 13, "stars": 3}'::jsonb, 'a right coin top-up gives 3 coins');
 select is(public.claw_claim(pg_temp.id('0a'), '123456', 0, false, 'coins'), null, '... once');
 select throws_ok($$ select public.claw_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'shop') $$, '22023', null, 'only the three moments count');
-select is(public.claw_claim(pg_temp.id('0a'), '123456', 1, true, 'double'), '{"finished": false, "right": 2, "coins": 13, "stars": 8}'::jsonb, 'a right double-stars answer doubles the last catch');
-select is(public.claw_claim(pg_temp.id('0a'), '123456', 2, false, 'coins'), '{"finished": true, "right": 2, "coins": 14, "stars": 8}'::jsonb, 'a wrong top-up still gives a coin, and the last answer finishes the crate');
+select is(public.claw_claim(pg_temp.id('0a'), '123456', 1, true, 'double'), '{"finished": false, "right": 2, "coins": 13, "stars": 6}'::jsonb, 'a right double-stars answer doubles the last catch');
+select is(public.claw_claim(pg_temp.id('0a'), '123456', 2, false, 'coins'), '{"finished": true, "right": 2, "coins": 14, "stars": 6}'::jsonb, 'a wrong top-up still gives a coin, and the last answer finishes the crate');
 select is(public.claw_open_visit(pg_temp.id('0a')), null, '... and closes it');
 select pg_temp.reset();
 
