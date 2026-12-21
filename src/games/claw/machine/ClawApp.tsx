@@ -26,7 +26,7 @@ import {
 } from './ui/Modals'
 import { ConfirmClear, HistoryDrawer, SettingsPanel } from './ui/SettingsPanel'
 import { SkipButton } from './ui/SkipButton'
-import { AlbumPanel } from './ui/AlbumPanel'
+import { ToyBook } from './ui/ToyBook'
 import './styles.css'
 
 export default function ClawApp() {
@@ -126,7 +126,7 @@ export default function ClawApp() {
       {overlay === 'history' && <HistoryDrawer />}
       {overlay === 'confirmRestart' && <ConfirmRestart />}
       {overlay === 'confirmClear' && <ConfirmClear />}
-      {overlay === 'album' && <AlbumPanel />}
+      {overlay === 'album' && <ToyBook />}
     </div>
   )
 }

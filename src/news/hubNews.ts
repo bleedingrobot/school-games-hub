@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'claw-toy-book-2026-12-22',
+    date: '2026-12-22',
+    emoji: '📖',
+    title: 'Claw Machine: Toy Book',
+    text: 'Tap the gold book to see every toy you’ve won and the ones still missing.',
+    game: 'claw',
+  },
+  {
     id: 'skybreak-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '✈️',
