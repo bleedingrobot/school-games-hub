@@ -48,3 +48,5 @@ Migration `20261221205310_wobble.sql` (copied from Hot Air's): `wobble_saves` (`
 3. "New" tag and What's new
 
 Preview: `PREVIEW=wobble npx vite --config vite.game-preview.config.ts`.
+
+**Races a day** (James, 21 Dec 2026): a pupil can start `RACES_A_DAY` (10) races each NZ day, so the game lasts weeks; Race! and Race again each use one; the game counts them in its save (`wobble.day {date, n}`). The server's `load` sends `turns` (10, 20 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`. `wobble` is in `UNLIMITED_GAMES`, `teacher_set_unlimited_today()` and `century_turns_games()` (migration `20261221…` from the shared Daily turns commit). When none are left the game shows "🌙 That's 10 races today! Come back tomorrow" (course/client/hub.ts).

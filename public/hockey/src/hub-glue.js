@@ -20,7 +20,10 @@ var HubGlue = (function () {
     { id: 'grape', name: 'Grape', wins: 15, c: { ring: '#a35bff', knob: '#a35bff', knobHi: '#d9b8ff' } },
     { id: 'candy', name: 'Candy', wins: 20, c: { ring: '#ff5fd2', knob: '#ff5fd2', knobHi: '#ffc2ee' } },
   ];
-  var state = { rooms: [], tried: ['own'], mallet: 'own' };
+  /** The tables that start locked: limited to a few new ones a NZ day (shared/hockey/config.ts NEW_TABLES_A_DAY; the school's server
+   *  sends the allowance, 2 on a Double Turns Day, null on Unlimited today). A table counts when a match is first started on it. */
+  var GATED = ['mem', 'sashi', 'bau', 'zel', 'swi', 'neon'];
+  var state = { rooms: [], tried: ['own'], mallet: 'own', opened: null, day: { date: '', n: 0 } };
   var headReady = false;
   var asking = false;
 
@@ -30,8 +33,32 @@ var HubGlue = (function () {
       if (Array.isArray(o.rooms)) state.rooms = o.rooms.filter(function (x) { return typeof x === 'string'; }).slice(0, 20);
       if (Array.isArray(o.tried)) state.tried = o.tried.filter(function (x) { return typeof x === 'string'; }).slice(0, 20);
       if (typeof o.mallet === 'string') state.mallet = o.mallet;
+      if (Array.isArray(o.opened)) state.opened = o.opened.filter(function (x) { return typeof x === 'string'; }).slice(0, 20);
+      if (o.day && typeof o.day.date === 'string' && typeof o.day.n === 'number') state.day = { date: o.day.date, n: o.day.n };
     } catch (e) { /* a fresh start */ }
     if (state.tried.indexOf('own') < 0) state.tried.push('own');
+    if (!state.opened) state.opened = state.rooms.slice(); // saves from before the daily limit: tables opened with maths stay open
+  }
+  function allowed() { return HUB.on && typeof HUB.newTables === 'number' ? HUB.newTables : null; }
+  function today() { return HUB.on && HUB.today ? HUB.today : new Date().toISOString().slice(0, 10); }
+  function usedToday() {
+    if (state.day.date !== today()) state.day = { date: today(), n: 0 };
+    return state.day.n;
+  }
+  function left() { return allowed() === null ? Infinity : Math.max(0, allowed() - usedToday()); }
+  /** May this table be entered now: no limit, not a limited table, opened before (or conquered), or a new table is still allowed today. */
+  function mayEnter(id) {
+    if (GATED.indexOf(id) < 0 || allowed() === null || state.opened.indexOf(id) >= 0) return true;
+    try { if (Tour.won(id)) return true; } catch (e) { /* not built yet */ }
+    return left() > 0;
+  }
+  function restText() { return '\uD83C\uDF19 ' + allowed() + (allowed() === 1 ? ' new table' : ' new tables') + ' a day: opens tomorrow'; }
+  /** A limited table is entered for the first time today: it is open from now on and uses one of today's new tables. */
+  function openedNow(id) {
+    if (GATED.indexOf(id) < 0 || state.opened.indexOf(id) >= 0) return;
+    state.opened.push(id);
+    if (allowed() !== null) state.day.n = usedToday() + 1;
+    keep();
   }
   function keep() { HubStore.setItem(KEY, JSON.stringify(state)); }
 
@@ -70,6 +97,12 @@ var HubGlue = (function () {
       head.classList.toggle('selected', headReady);
       head.setAttribute('aria-pressed', headReady ? 'true' : 'false');
       head.querySelector('small').textContent = headReady ? 'READY · NEXT MATCH VS HOUSE STARTS 1-0' : 'ANSWER A QUESTION · START 1-0 UP';
+    }
+    var day = document.getElementById('hubDay');
+    if (day) {
+      day.textContent = allowed() === null ? '' : left() === 0
+        ? '\uD83C\uDF19 That\u2019s ' + allowed() + (allowed() === 1 ? ' new table' : ' new tables') + ' today! Play the tables you have opened, or come back tomorrow for more.'
+        : 'New tables today: ' + left() + ' of ' + allowed() + ' left';
     }
     var btn = document.getElementById('hubMallet');
     if (btn) {
@@ -125,12 +158,15 @@ var HubGlue = (function () {
     /** Has this table been opened with a maths answer? */
     roomOpen: function (id) { return state.rooms.indexOf(id) >= 0; },
     /** A maths question can be asked (always: on its own the answer is always "right"). */
-    canAsk: function () { return true; },
+    canAsk: function (id) { return !id || mayEnter(id); },
+    mayEnter: mayEnter,
+    restText: restText,
     /** The left mallet's colours, or null for the table's own. */
     malletColours: function () { return malletOf(state.mallet).c; },
 
     /** startGame: a head start counts only against the computer. */
     onStart: function (mode) {
+      if (typeof G !== 'undefined' && G.themeId) { openedNow(G.themeId); paintMenu(); }
       if (mode === 'ai' && headReady) {
         headReady = false;
         G.score[0] = 1;
@@ -166,10 +202,13 @@ var HubGlue = (function () {
 
     openRoom: function (id) {
       if (asking) return;
+      if (!mayEnter(id)) { toast(restText()); return; }
       ask('room', THEMES[id] ? THEMES[id].name : null).then(function (ok) {
         if (!ok) return;
         if (state.rooms.indexOf(id) < 0) state.rooms.push(id);
+        openedNow(id);
         keep();
+        paintMenu();
         try { buildCarousel(); } catch (e) { /* menu not built */ }
         try { setTheme(id, true); refreshTour(); updateStartLabel(); } catch (e) { /* menu not built */ }
         toast((THEMES[id] ? THEMES[id].name : 'The table') + ' is open!');
@@ -187,6 +226,10 @@ var HubGlue = (function () {
           '<button class="btn" id="hubHead" type="button">Head start<small></small></button>' +
           '<button class="btn" id="hubMallet" type="button"><span class="hubmallet"><i aria-hidden="true"></i><b></b></span><small></small></button>';
         rules.parentNode.insertBefore(row, rules.nextSibling);
+        var dayLine = document.createElement('p');
+        dayLine.id = 'hubDay';
+        dayLine.className = 'hubday';
+        row.parentNode.insertBefore(dayLine, row.nextSibling);
         document.getElementById('hubHead').addEventListener('click', onHeadTap);
         document.getElementById('hubMallet').addEventListener('click', onMalletTap);
       }

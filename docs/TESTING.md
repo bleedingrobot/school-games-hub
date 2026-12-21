@@ -67,3 +67,7 @@ vitest.slow.ts, src/test-setup.ts or a tsconfig runs every test. The weekly "Ful
 from disk) must use `readFileSync`/`readdirSync`/`existsSync` by name, or it only runs weekly. `npm run check` still runs
 everything locally if you need it. If a test fails because you changed behaviour on
 purpose, change or delete the test. Don't add a second one beside it.
+
+## When a test worker dies
+
+"Worker exited unexpectedly with exit code 1" on 22 Dec 2026 meant a website test worker ran out of memory: each test file leaves some behind, and GitHub's machines give a worker about 2.3 GB. `vmMemoryLimit` in `vite.config.ts` replaces a worker at 1 GB; it only works at the top level of `test`, not inside a project. `scripts/ci-tests.sh` prints the real reason if a worker dies, and the biggest worker's memory at the end of each run.

@@ -369,7 +369,12 @@ const TABLE_GATES = Object.freeze({
   swi:   { mastery:'zel',  challenge:'zel', count:5, text:'Master Zellige, clear its challenge, or master 5 tables' },
   neon:  { mastery:'swi',  challenge:'swi', count:6, text:'Master Swiss Grid, clear its challenge, or master 6 tables' },
 });
+/** Games Hub (James, 21 Dec 2026): a table that is open by play or a right answer is also limited to a few new tables a day. */
 function tableUnlocked(id) {
+  if (!tableOpenByPlay(id)) return false;
+  return typeof HubGlue === 'undefined' || HubGlue.mayEnter(id);
+}
+function tableOpenByPlay(id) {
   if (['deco','mid','brut','bil'].includes(id)) return true;
   if (typeof HubGlue !== 'undefined' && HubGlue.roomOpen(id)) return true; // Games Hub: opened with a maths answer
   if (Tour.won(id)) return true; // never revoke a room a returning player already conquered
@@ -383,6 +388,7 @@ function tableUnlocked(id) {
 }
 function tableLockReason(id) {
   const g = TABLE_GATES[id];
+  if (g && tableOpenByPlay(id) && !tableUnlocked(id)) return HubGlue.restText();
   return g && !tableUnlocked(id) ? g.text : '';
 }
 function newlyUnlockedTables(before) {

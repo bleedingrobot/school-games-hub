@@ -4,7 +4,7 @@
  * the clip list from them, so text and clips can't drift. Maths questions are never read aloud here (the question pop-up
  * has its own Hear it).
  */
-import { BOOST_GIFT, HALF_COINS, HALF_SECONDS, RESCUE_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/attic/config';
+import { BOOST_GIFT, HALF_COINS, HALF_SECONDS, NEW_ROOMS_A_DAY, RESCUE_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/attic/config';
 
 /** Relative to the page, so it works on any address the site is served from. */
 export const VOICE_FOLDER = 'voice/attic/';
@@ -28,6 +28,7 @@ export const visitLine = (answered: number) => `Maths: ${answered} of ${VISIT_QU
 export const visitDone = (points: number) => `Maths set done! +${points} points`;
 
 export const HOW_TO_PLAY: readonly string[] = [
+  `You can clear ${NEW_ROOMS_A_DAY} new rooms a day. Replay the rooms you have already cleared as often as you like.`,
   'Find every thing on your list. Tap it when you spot it in the room.',
   'Pinch, scroll or tap the magnifier to zoom in. Drag to look around.',
   'Every room hides a golden mouse too. Find it for extra coins.',

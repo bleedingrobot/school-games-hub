@@ -1,4 +1,4 @@
-import { LANTERN_POINTS, LANTERN_QUESTIONS } from '../../../shared/hearthlight/config';
+import { NEW_DAYS_A_DAY, LANTERN_POINTS, LANTERN_QUESTIONS } from '../../../shared/hearthlight/config';
 import { fetchHearthlightEnabled, saveHearthlightEnabled } from '../../data/hearthlight';
 import { useOtherGameCells, useOtherGameRows } from '../../data/otherGames';
 import { useSetting } from '../../teacher/useSetting';
@@ -14,7 +14,7 @@ export function useHearthlightClassSwitch(classId: string) {
 
 export const saveHearthlightClassSwitch = (on: boolean, classId: string) => saveHearthlightEnabled(on, classId);
 
-export const HEARTHLIGHT_ABOUT = `Hearthlight (Years 3 to 6): a cozy farming and adventure game from the open-source Hearthlight (MIT), played on their own. Students farm, fish, forage, make friends, fund town projects, shop and explore the wild lands. Maths comes at natural moments: paying at the shop, opening a chest, funding a town project and a morning question each new day. Every question comes from the student's own maths focus (made and marked on the server); a wrong answer shows the right one. A lantern is ${LANTERN_QUESTIONS} questions. Points: ${LANTERN_POINTS} for a lit lantern and 1 for each right answer in it, inside the daily points cap. No time limit, no daily limit, nobody is ranked. Off hides it from students.`;
+export const HEARTHLIGHT_ABOUT = `Hearthlight (Years 3 to 6): a cozy farming and adventure game from the open-source Hearthlight (MIT), played on their own. Students farm, fish, forage, make friends, fund town projects, shop and explore the wild lands, with ${NEW_DAYS_A_DAY} new game days a day (Unlimited today lifts it). Maths comes at natural moments: paying at the shop, opening a chest, funding a town project and a morning question each new day. Every question comes from the student's own maths focus (made and marked on the server); a wrong answer shows the right one. A lantern is ${LANTERN_QUESTIONS} questions. Points: ${LANTERN_POINTS} for a lit lantern and 1 for each right answer in it, inside the daily points cap. No time limit, no daily limit, nobody is ranked. Off hides it from students.`;
 
 /** The Maths column: how the class is going once anyone has played. Null while loading. */
 export function useHearthlightSummary(classId: string): string | null {
