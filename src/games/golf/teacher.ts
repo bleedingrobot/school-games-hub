@@ -1,4 +1,4 @@
-import { VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/golf/config';
+import { ROUNDS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/golf/config';
 import { fetchGolfEnabled, saveGolfEnabled } from '../../data/golf';
 import { useOtherGameCells, useOtherGameRows } from '../../data/otherGames';
 import { useSetting } from '../../teacher/useSetting';
@@ -14,7 +14,7 @@ export function useGolfClassSwitch(classId: string) {
 
 export const saveGolfClassSwitch = (on: boolean, classId: string) => saveGolfEnabled(on, classId);
 
-export const GOLF_ABOUT = `Mini Golf (Years 3 to 6): nine holes of 3D mini golf. Drag back from the ball to aim and putt (from the open-source Pocket Links by CTBot000). Three moments need a right answer to a question from the student's own maths ladder (made and marked on the server): the putt line (shows where this putt will roll), a mulligan (takes the last stroke back, once a hole) and the first go with a new golf ball. A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. The Progress tab counts rounds played. Nobody is ranked. Off hides it from students.`;
+export const GOLF_ABOUT = `Mini Golf (Years 3 to 6): nine holes of 3D mini golf. Drag back from the ball to aim and putt (from the open-source Pocket Links by CTBot000). Three moments need a right answer to a question from the student's own maths ladder (made and marked on the server): the putt line (shows where this putt will roll), a mulligan (takes the last stroke back, once a hole) and the first go with a new golf ball. A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. The Progress tab counts rounds played. ${ROUNDS_A_DAY} rounds a day (Unlimited today lifts it); nobody is ranked. Off hides it from students.`;
 
 /** The Maths column: how the class is going once anyone has played. Null while loading. */
 export function useGolfSummary(classId: string): string | null {

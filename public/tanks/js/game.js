@@ -100,6 +100,17 @@ function loadSave(){
 }
 let save = loadSave();
 if(!['auto','fixed','dynamic','controller','pc'].includes(save.settings.controlMode))save.settings.controlMode='auto';
+/* Games Hub (James, 21 Dec 2026): a few new stages a NZ day (the school's server sends the allowance: 4, 8 on a Double Turns Day,
+   null on Unlimited today) so the 50 stages last weeks. Replaying a stage already cleared is free. save.day counts today's first clears. */
+const todayKey=()=>HUB.inHub&&HUB.today?HUB.today:new Date().toISOString().slice(0,10);
+function dayCount(){
+  if(!save.day||save.day.date!==todayKey()||!Array.isArray(save.day.won))save.day={date:todayKey(),won:[]};
+  return save.day.won.length;
+}
+const newAllowed=()=>HUB.inHub&&typeof HUB.newStages==='number'?HUB.newStages:null;
+const newLeft=()=>newAllowed()===null?Infinity:Math.max(0,newAllowed()-dayCount());
+/** Playable now: unlocked, and either cleared before or a new stage is still allowed today. */
+const canPlayStage=(index)=>index<=save.unlocked&&(!!save.stars[index]||newLeft()>0);
 function persist(){
   try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){ /* storage can be blocked in some embeds */ }
 }
@@ -300,9 +311,13 @@ function renderSettings(){
 
 function renderMenu(){
   const cfg=stageConfig(Math.min(save.unlocked,49));
-  $('continueBtn').textContent=save.unlocked>=49&&completedCount()>=50
+  const resting=!canPlayStage(Math.min(save.unlocked,49));
+  $('continueBtn').textContent=resting
+    ? '🌙 Come back tomorrow for more stages'
+    : save.unlocked>=49&&completedCount()>=50
     ? '▶ Play Final Stage Again'
     : `▶ Continue · Level ${cfg.world+1} Stage ${cfg.stage+1}`;
+  $('continueBtn').disabled=resting;
   $('menuStats').innerHTML=statsHtml([
     [`${completedCount()}/50`,'Stages clear'],
     [`★ ${totalStars()}/150`,'Stars'],
@@ -316,15 +331,17 @@ function renderMenu(){
   applyControlMode();
 }
 function renderLevels(){
-  let html='';
+  let html=newAllowed()===null?'':`<p class="day-note">${newLeft()===0
+    ?`🌙 That's ${newAllowed()} new stages today! Replay any stage you've cleared, or come back tomorrow for more.`
+    :`New stages today: ${newLeft()} of ${newAllowed()} left`}</p>`;
   for(let world=0;world<10;world++){
     html+=`<div class="world"><div class="world-head"><h3>Level ${world+1} · ${WORLDS[world].name}</h3><span>5 stages · 5 bosses</span></div><div class="stage-row">`;
     for(let stage=0;stage<5;stage++){
-      const index=world*5+stage,cfg=stageConfig(index),locked=index>save.unlocked,stars=save.stars[index]||0;
+      const index=world*5+stage,cfg=stageConfig(index),stars=save.stars[index]||0,locked=!canPlayStage(index),tomorrow=locked&&index<=save.unlocked;
       html+=`<button class="stage-btn" data-stage="${index}" ${locked?'disabled':''}>
-        <b>${locked?'🔒':'Stage '+(stage+1)}</b>
+        <b>${tomorrow?'🌙':locked?'🔒':'Stage '+(stage+1)}</b>
         <span class="stage-stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>
-        <small>${locked?'Locked':cfg.missionLabel}<br>Boss: ${cfg.bossKind.name}</small>
+        <small>${tomorrow?'Opens tomorrow':locked?'Locked':cfg.missionLabel}<br>Boss: ${cfg.bossKind.name}</small>
       </button>`;
     }
     html+='</div></div>';
@@ -389,6 +406,7 @@ function resetRun(config){
   renderSkillTray();updateHud(true);
 }
 function startStage(index){
+  if(!canPlayStage(clamp(index,0,49))){renderMenu();renderLevels();showPanel('menu');return;}
   ensureAudio();
   const config=stageConfig(clamp(index,0,49));
   resetRun(config);
@@ -1286,6 +1304,7 @@ function showResult(win){
     stars=1+(G.player.hp>G.player.maxHp*.45?1:0)+(G.time<=cfg.parTime?1:0);
     const firstClear=!save.stars[cfg.index];
     save.stars[cfg.index]=Math.max(save.stars[cfg.index]||0,stars);
+    if(firstClear&&newAllowed()!==null){dayCount();save.day.won.push(cfg.index);}
     save.unlocked=Math.max(save.unlocked,Math.min(49,cfg.index+1));
     if(cfg.index===49&&firstClear)save.campaignWins++;
     persist();
@@ -1301,7 +1320,8 @@ function showResult(win){
     [fmtTime(G.time),'Time'],[G.kills,'Tanks beaten'],[`◆ ${G.gemsRun}`,'Gems'],[`● ${G.coinsRun}`,'Coins earned']
   ]);
   const next=$('nextBtn');
-  if(win&&cfg.index<49){next.classList.remove('hidden');next.textContent=`Next Stage ${cfg.stage===4?'· Level '+(cfg.world+2)+' Stage 1':'Stage '+(cfg.stage+2)} ▶`;}
+  if(win&&cfg.index<49&&!canPlayStage(cfg.index+1)){next.classList.add('hidden');$('resultText').textContent=`Boss defeated. ${newAllowed()===null?'':"That's "+newAllowed()+' new stages today! '}Come back tomorrow for the next stage.`;}
+  else if(win&&cfg.index<49){next.classList.remove('hidden');next.textContent=`Next Stage ${cfg.stage===4?'· Level '+(cfg.world+2)+' Stage 1':'Stage '+(cfg.stage+2)} ▶`;}
   else next.classList.add('hidden');
   $('retryBtn').textContent=win?'↻ Replay Stage':'↻ Try Again';
   showPanel('result');
@@ -1891,6 +1911,7 @@ requestAnimationFrame(loop);
 
 // Games Hub: a card over the game pauses it; the hub's sound switch is the game's too.
 HUB.on({
+  init(){ renderMenu(); renderLevels(); },
   pause(on){ if(on&&G.mode==='playing')pauseGame(); },
   sound(on){ if(save.settings.sound!==on){save.settings.sound=on;persist();renderMenu();} }
 });
