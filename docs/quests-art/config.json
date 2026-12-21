@@ -1784,6 +1784,28 @@
       "file": "quest-skybreak-total"
     },
     {
+      "name": "quest-clay-daily",
+      "prompt": "A wide cartoon picture of one chubby little green clay toy soldier with a big round helmet covering its eyes, marching up a sandy clay road towards a glowing plain blue clay arch, a round red clay toy soldier tumbling over in a puff of cotton wool smoke, clay trees at the sides, handmade plasticine stop-motion look, fun and cheerful, no words, no numbers, no signs, no insignia.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-clay-daily"
+    },
+    {
+      "name": "quest-clay-total",
+      "prompt": "A wide cartoon picture of a big parade of chubby green clay toy soldiers with a clay toy tank, a clay jeep and a clay toy helicopter hovering above, all marching towards a red brick clay toy castle, confetti of clay crumbs in the air, handmade plasticine stop-motion look, exciting and bright, not scary, no words, no numbers, no signs, no insignia. The vehicles are toys, not characters: no eyes, no faces.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-clay-total"
+    },
+    {
       "name": "quest-parkour-daily",
       "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
       "size": [

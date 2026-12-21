@@ -1,0 +1,29 @@
+{
+  "_from": "docs/skybreak-art/config.json. Clay Brigade (docs/CLAY-ART-PLAN.md): the home card, also the game's own title picture. One try each.",
+  "game": "clay",
+  "filename_prefix": "clay/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Photo of a handmade plasticine clay diorama for a children's stop-motion film, chunky rounded matte modelling clay with soft fingerprints, bright friendly colours, soft daylight, everything is clearly a clay toy, cheerful and funny, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, realistic people, real soldiers, realistic guns, scary, blood, gore, flags with symbols, military insignia, crosses, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/clay-art",
+  "picks": "docs/clay-art/picks.json",
+  "art_dir": "src/games/clay/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-clay",
+      "prompt": "A tabletop battlefield made of modelling clay: on the left a squad of six little chubby green clay toy soldiers with big round helmets marching up a sandy clay road, a chubby green clay toy tank and a tiny green clay jeep behind them, a glowing bright blue clay arch standing over the road and a red clay arch beside it, both plain and blank, in the distance a red brick clay toy castle with little round red clay soldiers on the walls, clay trees and bushes, blue sky with puffy clay clouds. Wide landscape picture for a game title picture, subject in the middle, calm sky at the top, no text, no letters, no numbers, no signs, no logos, no insignia.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "clay"
+    }
+  ]
+}
