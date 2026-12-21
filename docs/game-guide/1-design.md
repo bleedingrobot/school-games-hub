@@ -62,6 +62,14 @@ Write a short answer to each in `docs/<GAME>-PLAN.md` (template: [templates/plan
 - After building, score it against `docs/reviews/maths-review/research-design.md`: a 3 on every line before going live.
 - Maths as a side part (older games): it nudges, never decides, and a wrong answer still shows the right one with a reason.
 
+**Maths moments in a port or any older game** (learned over ~35 games, Dec 2026). The maths always comes from the pupil's ladder, added on top; never build maths into the gameplay.
+- 3 or 4 moments per game, each a set of ladder questions in the shared pop-up: a rescue or extra time, a lucky start or boost, a bonus at the end, and a first wear/unlock of a cosmetic (unlocks by best score or levels). Reuse the server action names `rescue`, `lucky`, `bonus`, `wear` (copy `shared/catduck`, Hot Air or Rugby).
+- **A maths check to finish** a level or match carries the reward: a right answer gives it; a wrong one re-asks or offers a small skip. If no question can be fetched or marked, the game carries on anyway (Paper Boat's lock gate).
+- **New levels a day** when a game has a set of levels: about 3 new a day, replays free (Fruit, Crayon, Doodle, Match, Squirm). The server's `load` says what's open today; the game goes in `UNLIMITED_GAMES` and `teacher_set_unlimited_today()` (README step 15).
+- **The server counts a finish only after a minimum time** (`MIN_FINISH_MS`, e.g. `shared/crayon/config.ts`), so tapping through can't farm points or quests.
+- **Endless modes** make buying too easy: earn the main coins from levels and give endless its own currency (Paper Boat's voyages).
+- Younger pupils: a Relaxed mode or slower clocks (Magic Attic), spare lives (Cranky Coop).
+
 **Also decide:**
 - **Lesson fit:** one sitting fits 10 to 15 minutes and saves as it goes. Say what a pupil does in the first 5 minutes.
 - **Who plays with whom:** solo, classmates or clans; odd numbers and absences. Own class only.
