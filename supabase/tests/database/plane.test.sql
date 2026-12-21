@@ -55,7 +55,7 @@ select is(public.plane_claim(pg_temp.id('0a'), '123456', 0, false, 'wind'), null
 select throws_ok($$ select public.plane_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'sprint') $$, '22023', null, 'only the four moments count');
 select is(public.plane_claim(pg_temp.id('0a'), '123456', 1, false, 'paper'), '{"finished": true, "right": 1}'::jsonb, 'the last answer finishes the visit');
 select is(public.plane_open_visit(pg_temp.id('0a')), null, '... and closes it');
-select is(public.plane_load(pg_temp.id('0a')) -> 'tallies', '{"wind": 1, "extra": 0, "paper": 0, "visits": 1, "days": 1, "rounds": 0, "roundDays": 0}'::jsonb, 'right answers and the visit are tallied');
+select is(public.plane_load(pg_temp.id('0a')) -> 'tallies', '{"wind": 1, "extra": 0, "paper": 0, "gates": 0, "visits": 1, "days": 1, "rounds": 0, "roundDays": 0}'::jsonb, 'right answers and the visit are tallied');
 select ok(public.plane_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), 'the stash saves from its version');
 select ok(not public.plane_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), '... but not from an old one');
 select ok(public.plane_save(pg_temp.id('0b'), 0, '{"text": "{}"}'), 'a first stash save lands');
