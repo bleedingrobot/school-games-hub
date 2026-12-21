@@ -30,6 +30,12 @@ export const HUB_NEWS: NewsItem[] = [
     title: 'New game: Magic Star Adventure',
     text: 'Hop floating islands and collect stars. Maths wins star power, hearts and new heroes!',
     game: 'magicstar',
+    id: 'wand-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🪄',
+    title: 'New game: Wand Duel',
+    text: 'Pick a wizard, cast spells and climb the Wizard Tower. Maths wins new wizards!',
+    game: 'wand',
   },
   {
     id: 'claw-new-game-2026-12-21',
