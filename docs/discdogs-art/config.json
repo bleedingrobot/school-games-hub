@@ -1,0 +1,29 @@
+{
+  "_from": "docs/rugby-art/config.json. Disc Dogs (docs/DISCDOGS-ART-PLAN.md): the home card. One try each.",
+  "game": "discdogs",
+  "filename_prefix": "discdogs/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, warm friendly colours, a sunny blue sky with soft white clouds, cheerful and sporty, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/discdogs-art",
+  "picks": "docs/discdogs-art/picks.json",
+  "art_dir": "src/games/discdogs/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-discdogs",
+      "prompt": "A sunny green park with a city skyline far behind: a happy golden retriever and a husky in blue sports bibs leaping high to catch a bright red frisbee flying through the air, a couple of cheeky cats in orange bibs running on the grass trying to block, white chalk lines and an orange cone on the field, trees and a low fence, a bright blue sky with fluffy clouds. Wide landscape picture for a game title picture, cartoon animals only, no people, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "discdogs"
+    }
+  ]
+}

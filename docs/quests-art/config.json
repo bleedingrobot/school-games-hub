@@ -1495,26 +1495,26 @@
       "file": "quest-hotair-total"
     },
     {
-      "name": "quest-kaiju-daily",
-      "prompt": "A wide cartoon picture of one big friendly green kaiju monster with glowing orange back spikes taking a giant stomp through a toy-like city of colourful block buildings at sunset, chunky blocks flying, an orange sun and purple clouds, no people, fun and cheerful, not scary, no words.",
+      "name": "quest-discdogs-daily",
+      "prompt": "A wide cartoon picture of a sunny green park field: a happy brown dog in a blue sports bib leaping high to catch a red frisbee in the air, white chalk lines on the grass, an orange cone, trees and a low fence behind, a bright blue sky, no people, bright and cheerful, no words.",
       "size": [
         1536,
         640
       ],
       "kind": "scene",
       "folder": "quests/art",
-      "file": "quest-kaiju-daily"
+      "file": "quest-discdogs-daily"
     },
     {
-      "name": "quest-kaiju-total",
-      "prompt": "A wide cartoon picture of a big friendly green kaiju monster roaring happily in the middle of a whole toy-like city of colourful block buildings, five buildings tumbling into chunky blocks around it, a little cartoon tank and a small cartoon helicopter, a harbour with a crane, a glowing sunset sky, no people, exciting and bright, not scary, no words.",
+      "name": "quest-discdogs-total",
+      "prompt": "A wide cartoon picture of five colourful frisbees lined up on the grass of a sunny park field, the first red, the next blue, the next green, the next yellow, the last gold and sparkling, a happy dog in a blue sports bib sitting beside them wagging its tail, trees and a city skyline far behind, a blue sky, no people, exciting and bright, no words.",
       "size": [
         1536,
         640
       ],
       "kind": "scene",
       "folder": "quests/art",
-      "file": "quest-kaiju-total"
+      "file": "quest-discdogs-total"
     },
     {
       "name": "quest-fruit-daily",
@@ -1603,6 +1603,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-crayon-total"
+    },
+    {
+      "name": "quest-kaiju-daily",
+      "prompt": "A wide cartoon picture of one big friendly green kaiju monster with glowing orange back spikes taking a giant stomp through a toy-like city of colourful block buildings at sunset, chunky blocks flying, an orange sun and purple clouds, no people, fun and cheerful, not scary, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-kaiju-daily"
+    },
+    {
+      "name": "quest-kaiju-total",
+      "prompt": "A wide cartoon picture of a big friendly green kaiju monster roaring happily in the middle of a whole toy-like city of colourful block buildings, five buildings tumbling into chunky blocks around it, a little cartoon tank and a small cartoon helicopter, a harbour with a crane, a glowing sunset sky, no people, exciting and bright, not scary, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-kaiju-total"
     }
   ]
 }
