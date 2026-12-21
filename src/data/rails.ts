@@ -19,12 +19,12 @@ export const liveRails: RailsBackend = fromServer(async (body) => {
 export async function fetchRailsEnabled(classId?: string | null): Promise<boolean> {
   const row = await readSettings(['rails_enabled'], classId);
   if (!row) throw new FriendlyError('We couldn’t load the Rail Builder settings.');
-  return (row as Record<string, unknown>).lines_enabled === true;
+  return (row as Record<string, unknown>).rails_enabled === true;
 }
 
-/** Saves the switch (teacher_set_lines, in the server migration). */
+/** Saves the switch (teacher_set_rails, in the server migration). */
 export async function saveRailsEnabled(enabled: boolean, classId: string): Promise<void> {
-  const { error } = await supabase.rpc('teacher_set_lines' as never, { enabled, target_class: classId } as never);
+  const { error } = await supabase.rpc('teacher_set_rails' as never, { enabled, target_class: classId } as never);
   forgetSettings();
   if (error) throw new FriendlyError('We couldn’t change that.');
 }

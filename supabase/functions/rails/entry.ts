@@ -25,7 +25,7 @@ Deno.serve(
     async settings(player) {
       // The switches of this pupil's class (or their school's default if they have no class), read once a request.
       const row = await settingsRow(player);
-      return row ? { enabled: row.lines_enabled === true } : null;
+      return row ? { enabled: row.rails_enabled === true } : null;
     },
     load: (player) => call<Saved | null>('rails_load', { player }),
     async maths(player) {
