@@ -113,6 +113,7 @@ export class Arena {
     this.floorMat.map?.dispose();
     this.floorMat.map = floorTop(c.floor, this.aniso);
     this.floorMat.needsUpdate = true;
+    this.scene.background.set(c.sky[1]);
     this.fence.color.set(c.barrier);
     for (const m of [this.led, this.strip]) { m.color.set(c.led); m.emissive.set(c.led); m.emissiveIntensity = 0.9; }
     this.ledColour = c.led;

@@ -1,4 +1,4 @@
-/* Hyper Ping Pong (docs/PINGPONG-PLAN.md): the hub's layer around the flight. The flight runs in .hpp-frame (public/pingpong/, built from ./flight). */
+/* Hyper Ping Pong (docs/PINGPONG-PLAN.md): the hub's layer around the table. The table runs in .hpp-frame (public/pingpong/, built from ./table). */
 .hpp-window {
   position: fixed;
   inset: 0;
@@ -83,7 +83,7 @@
 }
 .hpp-top {
   position: absolute;
-  /* (bottom right: the hangar's own bars fill the top) */
+  /* (bottom right: the menu's own buttons fill the top and bottom left) */
   bottom: max(10px, env(safe-area-inset-bottom));
   right: max(10px, env(safe-area-inset-right));
   pointer-events: none;

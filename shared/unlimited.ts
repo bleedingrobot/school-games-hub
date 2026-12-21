@@ -58,6 +58,7 @@ export const UNLIMITED_GAMES = [
   { id: 'wobble', name: 'Wobble Rush', lifts: 'races' },
   { id: 'salvage', name: 'Deep Salvage', lifts: 'dives' },
   { id: 'hearthlight', name: 'Hearthlight', lifts: 'new days' },
+  { id: 'pingpong', name: 'Hyper Ping Pong', lifts: 'new players' },
 ] as const;
 
 export type UnlimitedGame = (typeof UNLIMITED_GAMES)[number]['id'];

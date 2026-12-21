@@ -3,8 +3,8 @@
  * scripts/voice-clips.py) in Bella's voice. Only fixed lines, from words.ts.
  */
 import { GOALS } from './Goals';
-import { GUIDE, GUIDE_DONE, HOW_TO_PLAY, OPENING, SAY_VISIT_DONE } from './words';
+import { GUIDE, GUIDE_DONE, HELLOS, HOW_TO_PLAY, OPENING, SAY_VISIT_DONE } from './words';
 
 export function allVoiceLines(): string[] {
-  return [...new Set<string>([OPENING, ...GUIDE.map((g) => g.say), GUIDE_DONE, SAY_VISIT_DONE, ...HOW_TO_PLAY, ...GOALS.map((g) => `${g.name}. ${g.how}`)])];
+  return [...new Set<string>([OPENING, ...GUIDE.map((g) => g.say), GUIDE_DONE, SAY_VISIT_DONE, ...HELLOS, ...HOW_TO_PLAY, ...GOALS.map((g) => `${g.name}. ${g.how}`)])];
 }

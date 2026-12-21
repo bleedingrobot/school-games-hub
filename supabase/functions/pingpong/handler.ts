@@ -11,7 +11,7 @@ export interface Services extends PingPongServices {
   userIdFor(token: string): Promise<string | null>;
 }
 
-/** Requests one pupil may make a minute (a visit is a start and five answers; a finish and a save after each level). */
+/** Requests one pupil may make a minute (a visit is a start and five answers; a finish and a save after each match). */
 export const MAX_REQUESTS_PER_MINUTE = 40;
 
 export function makeHandler(services: Services) {

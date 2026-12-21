@@ -615,6 +615,15 @@ In the game's own migration, 20261222062809_skybreak.sql (tested in supabase/tes
 | Skybreak Protocol | **Sky Patrol Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `skybreak_visits` closed with a finish time |
 | Skybreak Protocol | **Sky Patrol Week** | total | Finish **5 maths sets** this week | same |
 
+## Hyper Ping Pong (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222112018_pingpong.sql (tested in supabase/tests/database/pingpong.test.sql). A match counts when the server counts its finish (won or lost, Quick match and Hyper Rally too; at most one every 20 seconds).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Hyper Ping Pong | **Ping Pong Day** | days | Finish **2 matches** (any result), 5 of 7 days | `pingpong_saves.finishes` going up |
+| Hyper Ping Pong | **Ping Pong Week** | total | Finish **12 matches** this week | same |
+
 ## Magic Star Adventure (22 Dec 2026 NZ)
 
 In the game's own migration, 20261222062313_magicstar.sql (tested in supabase/tests/database/magicstar.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.

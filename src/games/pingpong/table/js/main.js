@@ -413,4 +413,4 @@ onHub({
 stage.dress(batById(save.bat).id);
 menu('tour');
 sendHub({ type: 'ready' });
-if (new URLSearchParams(location.search).has('debug')) window.__pp = { stage, save, start, menu, FOES, drawMenu, get now() { return now; } };
+if (window.__ppDebug || new URLSearchParams(location.search).has('debug')) window.__pp = { stage, save, start, menu, FOES, drawMenu, get now() { return now; } };

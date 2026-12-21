@@ -1,26 +1,31 @@
 /**
- * Every fixed line Hyper Ping Pong shows and Bella can say (docs/PINGPONG-PLAN.md): the welcome guide, the maths set lines and How
- * to play (its numbers read from shared/pingpong/config.ts). The screens use these words and voiceLines.ts builds the clip
- * list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here (the
- * question pop-up has its own Hear it).
+ * Every fixed line Hyper Ping Pong shows and Bella can say (docs/PINGPONG-PLAN.md): the welcome guide, the maths set lines, each
+ * robot's hello and How to play (its numbers read from shared/pingpong/config.ts). The screens use these words and voiceLines.ts
+ * builds the clip list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud
+ * here (the question pop-up has its own Hear it).
  */
-import { ACE_DAYS, ACES_TO_UNLOCK, BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/pingpong/config';
+import { BATS_TO_WIN, NEW_FOES_A_DAY, POWER_POINTS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/pingpong/config';
+// @ts-expect-error the game's own list of players, a plain script with no types
+import { FOES } from './table/js/foes.js';
 
-/** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
+/** Relative to the page, so it works at any address. */
 export const VOICE_FOLDER = 'voice/pingpong/';
 
 /** The opening words (while the game loads). */
-export const OPENING = 'The hangar doors are open. Time to build a plane.';
+export const OPENING = 'Grab your bat. The robots are warming up.';
+
+/** What each robot on the tour says before a match (the game asks for one to be read when its card opens). */
+export const HELLOS: readonly string[] = (FOES as { say: string }[]).map((f) => f.say);
 
 /** The welcome guide, one card at a time (first go, and again from Goals). */
 export const GUIDE: readonly { title: string; say: string }[] = [
-  { title: 'Welcome to Hyper Ping Pong!', say: 'Welcome to Hyper Ping Pong! Build your own plane from blocks in the hangar, then fly it against waves of robot drones.' },
-  { title: 'Build', say: 'Pick a part and tap the grid to add it. Wings lift, engines push and guns shoot. Or load one of the sample planes and change it.' },
-  { title: 'Fly', say: 'Press Sortie to take off. Shoot the gold ring in front of an enemy, not the enemy itself. Every fifth wave brings a boss.' },
-  { title: 'Maths moments', say: 'A power up, a patch up, a mission bonus and the six ace planes each need a maths answer. A wrong answer is fine. You see the right one and carry on.' },
+  { title: 'Welcome to Hyper Ping Pong!', say: 'Welcome to Hyper Ping Pong! Twenty robots are waiting on the World Tour. Can you beat them all?' },
+  { title: 'Move your bat', say: 'Slide your finger or move the mouse to move your bat. Get it behind the ball and it hits by itself.' },
+  { title: 'Swipe your shots', say: 'Swipe up as you hit for topspin. Swipe sideways to bend the ball. Swipe fast for a smash!' },
+  { title: 'Maths moments', say: 'The Power bat, saving a lost point, gold stars and new bats each need a maths answer. A wrong answer is fine. You see the right one and carry on.' },
 ];
 
-export const GUIDE_DONE = 'Ready for take off!';
+export const GUIDE_DONE = 'Let’s play!';
 
 export const SAY_VISIT_DONE = 'Maths set done! Well done.';
 
@@ -30,16 +35,16 @@ export const visitLine = (answered: number) => `Maths: ${answered} of ${VISIT_QU
 export const visitDone = (points: number) => `Maths set done! +${points} points`;
 
 export const HOW_TO_PLAY: readonly string[] = [
-  'Build a plane from blocks in the hangar, then fly it against waves of robot drones and planes. Every fifth wave brings a boss.',
-  'In the hangar, pick a part and tap the grid to add it. Wings give lift, engines push, guns and missile racks shoot. Or load a sample plane and change it.',
-  'On a tablet: the stick on the left steers, FIRE shoots, MISSILE fires once it locks on, FASTER and SLOWER change speed. Tilt steering is in the buttons too.',
-  'On a computer: W and S pull up and dive, A and D bank to turn, Space shoots, F fires a missile, Shift and Control change speed, Escape pauses.',
-  'Aim at the gold ring in front of an enemy, not at the enemy. Shot-down enemies sometimes drop power-ups: fly through them.',
-  'Power up! comes once a run, after 20 seconds. A right answer gives you a power-up.',
-  'When your hull gets low, Patch up! comes once a run. A right answer repairs half your hull.',
-  `When a run ends with a score, a bonus question pops up. A right answer adds ${BONUS_PERCENT}% to your score.`,
-  `Ten sample planes are free. The other ${ACES_TO_UNLOCK} are ace planes: each needs one right answer the first time you pick it.`,
-  `The first ace plane is ready now. Another one opens every ${ACE_DAYS[1]} maths days. A maths day is a day you finish a maths set.`,
+  'Slide your finger or move the mouse to move your bat. Tap or click to serve.',
+  'A ring on the table shows where the ball will land. Get your bat behind it.',
+  'Swipe up as you hit for topspin. Swipe sideways to bend the ball. A fast swipe is a smash.',
+  'The World Tour has 20 robots in five cups. The fourth robot in each cup is a boss with a trick.',
+  'Each robot has three stars: win the match, reach its goal, and answer right for the gold star.',
+  `The first three robots are ready now. After that, ${NEW_FOES_A_DAY === 1 ? 'one new robot' : `${NEW_FOES_A_DAY} new robots`} can be beaten each day. You can play the others again any time.`,
+  `Power bat! comes once a match. A right answer gives you a bigger bat and harder shots for ${POWER_POINTS} points.`,
+  'If you are about to lose, a right answer lets you play the last point again, once a match.',
+  `Stars unlock ${BATS_TO_WIN} new bats. Each one needs a right answer to win it.`,
+  'Hyper Rally gets faster with every hit. You have three balls. How long can you last?',
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
-  'Based on Hyper Ping Pong by Larryzpl123, MIT licence.',
+  'Based on Hyper Ping Pong by Danji Tosaka, MIT licence.',
 ];

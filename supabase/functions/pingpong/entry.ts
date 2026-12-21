@@ -44,7 +44,7 @@ Deno.serve(
     startVisit: (player, seed, questions) => call<boolean>('pingpong_start', { player, seed, questions }),
     claim: (player, seed, slot, right, activity) => call<Claimed | null>('pingpong_claim', { player, seed, slot, right_answer: right, activity }),
     saveStash: (player, version, stash) => call<boolean>('pingpong_save', { player, version, stash }),
-    finishLevel: (player, gapMs) => call<boolean>('pingpong_finish', { player, gap_ms: gapMs }),
+    finishMatch: (player, gapMs) => call<boolean>('pingpong_finish', { player, gap_ms: gapMs }),
     async recordAnswers(player, once, answers) {
       // Saved the one approved way: per pack, each pack's own quick time, and counted for the teacher's focus results.
       await recordMathsAnswers((name, args) => admin.rpc(name, args), player, answers, once, 'pingpong');

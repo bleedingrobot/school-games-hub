@@ -230,7 +230,7 @@ export class Stage {
     const far = this.back - 1.3;
     if (this.menu) {
       this.orbit += dt * 0.12;
-      const a = Math.sin(this.orbit) * 0.55;
+      const a = Math.sin(this.orbit) * 0.32;
       at.set(Math.sin(a) * (2.6 + far), 1.62 + far * 0.3, Math.cos(a) * (2.9 + far));
       look.set(0, 0.95, -0.4);
     } else at.set(p.x * 0.14, 1.6 + far * 0.32, BAT_Z + this.back);

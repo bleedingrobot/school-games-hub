@@ -58,7 +58,7 @@ export const TRICKS = {
 
 export const GOAL_TEXT = {
   margin: (n) => `Win by ${n} or more`,
-  rally: (n) => `Make a ${n}-hit rally`,
+  rally: (n) => `Make a rally of ${n} hits`,
   smash: (n) => (n === 1 ? 'Hit a smash' : `Hit ${n} smashes`),
   banana: (n) => `Hit ${n} banana curves`,
   topspin: (n) => `Hit ${n} topspin shots`,

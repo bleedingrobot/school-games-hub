@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'pingpong-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🏓',
+    title: 'New game: Hyper Ping Pong',
+    text: 'Smash and curve your way round a World Tour of 20 robots. Maths wins the Power bat and new bats!',
+    game: 'pingpong',
+  },
+  {
     id: 'skybreak-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '✈️',

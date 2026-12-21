@@ -1,22 +1,23 @@
 /**
- * Hyper Ping Pong (docs/PINGPONG-PLAN.md): the whole game screen. The plane game (Larryzpl123's MIT Hyper Ping Pong, built from
- * ./protocol into public/pingpong/ by scripts/pingpong-protocol.mjs) runs in a full-window frame on the same site. This page
- * owns everything that counts: the maths questions (the server makes them from the pupil's own focus and marks them, way A)
- * and the pupil's save. The frame and this page talk by postMessage (protocol/js/hub.js):
+ * Hyper Ping Pong (docs/PINGPONG-PLAN.md): the whole game screen. The table (Danji Tosaka's MIT Hyper Ping Pong with the hub's
+ * World Tour round it, built from ./table into public/pingpong/ by scripts/pingpong-table.mjs) runs in a full-window frame on
+ * the same site. This page owns everything that counts: the maths questions (the server makes them from the pupil's own
+ * focus and marks them, way A), the count of finished matches and the pupil's save. The frame and this page talk by
+ * postMessage (table/js/hub.js):
  *
- * - Power up (`power`): a gold button 20 s into a run, once a run; right gives a random power-up.
- * - Patch up (`heal`): a gold button once the hull is low, once a run; right repairs half the hull.
- * - Mission bonus (`bonus`): when a run ends with a score; right adds 20% to the score.
- * - Ace plane (`plane`): the first pick of each of the six ace sample planes in the hangar; right unlocks it. One more can
- *   be won every few maths days (ACE_DAYS).
+ * - Power bat (`power`): a gold button, once a match; right gives a bigger bat and harder shots for 3 points.
+ * - Save it (`rescue`): when a match is about to be lost, once a match; right plays the last point again.
+ * - Gold star (`star`): after a tour win; right gives the third star.
+ * - New bat (`bat`): the first pick of a bat the pupil has the stars for; right wins it.
  *
  * The save: the game keeps its progress in localStorage under `pingpong.`. Before the frame opens, this page clears those keys
  * and writes the pupil's own save from the server (so two pupils on one iPad never share progress); when the game says
  * its save changed, this page saves the keys for the pupil, and again on the way out.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ACE_DAYS, MOMENT_LINE, MOMENT_TITLE, REWARD, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/pingpong/config';
+import { MOMENT_LINE, MOMENT_TITLE, REWARD, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/pingpong/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
@@ -24,14 +25,14 @@ import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { PingPongError, type LoadReply, type PingPongBackend, type VisitReply } from './backend';
 import { Goals } from './Goals';
-import { GUIDE, GUIDE_DONE, OPENING, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine } from './words';
+import { GUIDE, GUIDE_DONE, HELLOS, OPENING, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine } from './words';
 import './pingpong.css';
 
 /** The painted home card behind "Opening Hyper Ping Pong…" (docs/pingpong-art/config.json), if it's painted yet. */
 const COVER = Object.values(import.meta.glob<string>('../../assets/home/pingpong.webp', { eager: true, query: '?url', import: 'default' }))[0] ?? null;
 
-/** The game's own page (public/pingpong/, built from ./protocol). */
-const KICK_URL = `${import.meta.env.BASE_URL}pingpong/index.html`;
+/** The game's own page (public/pingpong/, built from ./table). */
+const TABLE_URL = `${import.meta.env.BASE_URL}pingpong/index.html`;
 /** Every key the game keeps in localStorage starts with this. */
 const PREFIX = 'pingpong.';
 /** The longest wait between saves while the game keeps changing its save. */
@@ -94,8 +95,6 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
   const [goals, setGoals] = useState(false);
   const [gameUp, setGameUp] = useState(false);
   const [playing, setPlaying] = useState(false);
-  /** Days with a finished maths set, counted by the server: they open the ace planes. */
-  const [days, setDays] = useState(0);
   const [earnKey, setEarnKey] = useState<number | null>(null);
   const marked = useRef(false);
   const { soundOn, setSoundOn } = useSound();
@@ -119,12 +118,11 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
       version.current = data.version;
       visit.current = data.visit;
       setAnswered(data.visit?.answered ?? 0);
-      setDays(data.tallies.days);
       const text = typeof data.stash?.text === 'string' ? data.stash.text : null;
       writeGameKeys(window.localStorage, text);
       lastSaved.current = readGameKeys(window.localStorage);
       setStatus({ kind: 'ready', data });
-      if (!data.stash && data.tallies.visits === 0) setGuide(0);
+      if (!data.stash && data.tallies.finishes === 0) setGuide(0);
     } catch (e) {
       setStatus({ kind: 'failed', why: e instanceof PingPongError ? e.message : 'Hyper Ping Pong couldn’t be reached. Check the internet and try again.' });
     }
@@ -241,7 +239,6 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
         visit.current = null;
         setAnswered(0);
         flash(visitDone(r.points));
-        void loadTallies().then((t) => { if (t) setDays(t.days); }).catch(() => {});
         if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
       }
       return {
@@ -261,7 +258,7 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
     if (status.kind !== 'ready') return;
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
-      const m = e.data as { pingpong?: number; type?: string; id?: number; kind?: string; playing?: boolean; on?: boolean } | null;
+      const m = e.data as { pingpong?: number; type?: string; id?: number; kind?: string; playing?: boolean; on?: boolean; text?: string } | null;
       if (!m || m.pingpong !== 1) return;
       if (m.type === 'ready') setGameUp(true);
       else if (m.type === 'dirty') saveSoon();
@@ -269,6 +266,12 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
       else if (m.type === 'home') window.location.hash = '#/';
       else if (m.type === 'goals') setGoals(true);
       else if (m.type === 'sound') setSoundOn(m.on === true);
+      else if (m.type === 'say' && soundOn && HELLOS.includes(m.text ?? '')) speak(m.text ?? '', VOICE_FOLDER);
+      else if (m.type === 'finish') {
+        saveNow();
+        // Not counted this time (no internet): the match still played.
+        void backend.finish().then((r) => { if (r.counted) setEarnKey((k) => (k ?? 0) + 1); }).catch(() => {});
+      }
       else if (m.type === 'ask' && typeof m.id === 'number' && isActivity(m.kind)) {
         const id = m.id;
         void ask(m.kind).then((right) => post({ type: 'answer', id, right }));
@@ -276,7 +279,7 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [status.kind, ask, post, saveSoon, setSoundOn]);
+  }, [status.kind, ask, post, saveSoon, saveNow, setSoundOn, soundOn, backend]);
 
   // ---------------------------------------------------------------- the guide
 
@@ -291,7 +294,7 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
     if (guide !== null && soundOn) speak(GUIDE[guide].say, VOICE_FOLDER);
   }, [guide, soundOn]);
 
-  // While a card covers the game, the flight waits.
+  // While a card covers the game, the match waits.
   const covered = guide !== null || goals;
   useEffect(() => {
     if (gameUp && !asking) post({ type: 'pause', on: covered });
@@ -302,16 +305,16 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
     if (gameUp) post({ type: 'sound', on: soundOn });
   }, [gameUp, soundOn, post]);
 
-  // Which ace planes can be won today.
+  // How many new players can be beaten today (null: no limit).
   useEffect(() => {
-    if (gameUp) post({ type: 'days', days, needs: ACE_DAYS });
-  }, [gameUp, days, post]);
+    if (gameUp && status.kind === 'ready') post({ type: 'today', today: status.data.today ?? '', newFoes: status.data.newFoes ?? null });
+  }, [gameUp, status, post]);
 
   const ready = status.kind === 'ready';
 
   return (
     <div className="hpp-window">
-      {ready && <iframe ref={frame} className="hpp-frame" title="Hyper Ping Pong" src={KICK_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe ref={frame} className="hpp-frame" title="Hyper Ping Pong" src={TABLE_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="hpp-cover hpp-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="hpp-card" role="status">
@@ -348,6 +351,7 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
         </div>
       )}
 
+      {ready && <TurnPhoneCard want="landscape" game="pingpong" />}
       {toast && <div className="hpp-toast" role="status">{toast}</div>}
 
       {asking && (
@@ -370,7 +374,7 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
               <button type="button" className="hpp-hbtn" onClick={() => speak(GUIDE[guide].say, VOICE_FOLDER)}>Hear it</button>
               <button type="button" className="hpp-hbtn" onClick={() => setGuide(null)}>Skip</button>
               <button type="button" className="hpp-hbtn hpp-hbtn--main" onClick={guideNext} autoFocus>
-                {guide >= GUIDE.length - 1 ? 'Let’s fly!' : 'Next'}
+                {guide >= GUIDE.length - 1 ? GUIDE_DONE : 'Next'}
               </button>
             </div>
           </div>

@@ -15,7 +15,7 @@ export interface PingPongBackend {
   answer(seed: string, slot: number, value: number, ms: number, activity: Activity): Promise<AnswerReply>;
   /** Keeps the game's own save. Returns the new version; on a clash, the version now kept (try again with it). */
   save(version: number, stash: Record<string, unknown>): Promise<{ ok: boolean; version: number }>;
-  /** A level was solved (counted at most one every MIN_FINISH_MS). */
+  /** A match or a Hyper Rally ended (counted at most one every MIN_FINISH_MS). */
   finish(): Promise<FinishReply>;
 }
 
