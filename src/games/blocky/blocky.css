@@ -211,7 +211,7 @@
 .bk-goal__count { font-weight: 800; font-size: 14px; white-space: nowrap; }
 
 
-/* ---- Blocky Survivors: the game's frame, the Treat crate and the Double stars! offer ---- */
+/* ---- Blocky Survivors: the game's frame and the Double chest! offer ---- */
 .bk-frame {
   position: absolute;
   inset: 0;
@@ -245,45 +245,3 @@
   .bk-top { left: 6px; transform: none; flex-direction: column; align-items: flex-start; gap: 4px; }
   .bk-top .bk-hbtn { min-height: 34px; min-width: 34px; padding: 0 7px; }
 }
-.bk-crate { gap: 8px; }
-.bk-crate:disabled { cursor: default; opacity: 0.9; }
-.bk-crate__bar {
-  display: inline-block;
-  width: 46px;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(70, 52, 34, 0.15);
-  overflow: hidden;
-}
-.bk-crate__bar > span { display: block; height: 100%; background: #4aa3ff; border-radius: inherit; transition: width 0.9s linear; }
-.bk-crate--full { background: #ffe8b0; border-color: #4aa3ff; animation: bk-crate-wiggle 1.2s ease-in-out infinite; }
-@keyframes bk-crate-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(0); } }
-.bk-offer {
-  position: absolute;
-  left: 50%;
-  bottom: 16%;
-  transform: translateX(-50%);
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  border-radius: 22px;
-  border: 3px solid #fff6c2;
-  background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%);
-  color: #4a2600;
-  font: 700 16px/1.2 system-ui, sans-serif;
-  min-width: min(340px, 86vw);
-  padding: 16px 26px;
-  cursor: pointer;
-  box-shadow: 0 0 18px 6px rgba(255, 200, 40, 0.75), 0 0 42px 14px rgba(255, 170, 0, 0.35);
-  animation: bk-offer-in 0.35s ease-out, bk-offer-glow 1.4s ease-in-out 0.35s infinite;
-}
-.bk-offer b { font-size: 26px; font-weight: 900; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
-/* The double offer is big, gold and glowing (James 20 Dec 2026). */
-@keyframes bk-offer-glow {
-  0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 14px 4px rgba(255, 200, 40, 0.65), 0 0 32px 10px rgba(255, 170, 0, 0.25); }
-  50% { transform: translateX(-50%) scale(1.05); box-shadow: 0 0 26px 10px rgba(255, 215, 60, 0.95), 0 0 60px 22px rgba(255, 170, 0, 0.45); }
-}
-@keyframes bk-offer-in { from { transform: translate(-50%, -12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .bk-crate--full, .bk-offer { animation: none; } }
