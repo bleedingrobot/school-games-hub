@@ -199,6 +199,8 @@ export const TROPHY_ART: Record<string, string> = {
   'hotair-trophy': 'hotair-trophy',
   // Doodle Drive (docs/doodle-trophies-art/config.json).
   'doodle-trophy': 'doodle-trophy',
+  // Paper Plane (docs/plane-trophies-art/config.json; none shows until the file exists).
+  'plane-trophy': 'plane-trophy',
   // Crayon Contraptions (docs/crayon-trophies-art/config.json).
   'crayon-trophy': 'crayon-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).
