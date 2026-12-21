@@ -626,7 +626,7 @@ In the game's own migration, 20261222062313_magicstar.sql (tested in supabase/te
 
 ## Fists of Fluff (22 Dec 2026 NZ)
 
-In the game's own migration, 20261222100421_fluff.sql (tested in supabase/tests/database/fluff.test.sql). A level counts when the server counts its finish; replays count.
+In the game's own migration, 20261222113704_fluff.sql (tested in supabase/tests/database/fluff.test.sql). A level counts when the server counts its finish; replays count.
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|

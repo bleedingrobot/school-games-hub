@@ -27,8 +27,6 @@ export const SAY_VISIT_DONE = 'Maths set done! Well done.';
 /** Lines the game itself says while playing. */
 export const CALLS: readonly string[] = ['Boss time!', 'Toy rescued!', 'Super Fluff!', 'Everyone is home!', 'Great bopping!'];
 
-/** The maths set line on the screen (a "set" on the server and the teacher's pages). */
-export const visitLine = (answered: number) => `Maths: ${answered} of ${VISIT_QUESTIONS}`;
 
 export const visitDone = (points: number) => `Maths set done! +${points} points`;
 
@@ -37,7 +35,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'On a tablet: the stick on the left moves, and the buttons on the right bop, kick, grab and roll.',
   'On a computer: the arrow keys move, J bops, K kicks, L grabs, Space rolls and U does the Fluff Spin.',
   'Each grumpy toy wears a grumpy button. Bop it until the button pops off, and they cheer up.',
-  'Each level has 3 stars: rescue the toy, find the golden button hidden in a box, and never get knocked down.',
+  'Each level has 3 stars: rescue the toy, find the golden button hidden in something you can break, and never get knocked down.',
   `You can finish ${NEW_LEVELS_A_DAY} new levels a day. Playing a level again is free.`,
   'Spend your buttons on upgrades at the workshop with Stitches. Patch up with thread: press R.',
   `Super Fluff! comes once a level. A right answer makes you twice as strong for ${SUPER_SECONDS} seconds.`,

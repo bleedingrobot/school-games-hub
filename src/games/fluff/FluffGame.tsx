@@ -5,7 +5,7 @@
  * keeps order and the day's new levels) and the pupil's save. The frame and this page talk by postMessage, every message
  * carrying `fluff: 1`:
  *
- * - Frame to page: ready, dirty, phase {playing}, home, goals, sound {on}, ask {id, kind}, finish {id, level}.
+ * - Frame to page: ready, dirty, home, goals, sound {on}, ask {id, kind}, finish {id, level}.
  * - Page to frame: pause {on}, sound {on}, answer {id, right}, progress {level, leftToday} (on ready and whenever it
  *   changes), finished {id, ok, counted, level, leftToday, why}. `why` is '' when the level counted, else 'soon' (too
  *   soon after the last one), 'order', 'today' (no new levels left), 'off', 'busy' or 'offline'.
@@ -26,7 +26,7 @@ import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { FluffError, type FinishReply, type LoadReply, type FluffBackend, type VisitReply } from './backend';
 import { Goals } from './Goals';
-import { GUIDE, GUIDE_DONE, OPENING, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine } from './words';
+import { GUIDE, GUIDE_DONE, OPENING, SAY_VISIT_DONE, VOICE_FOLDER, visitDone } from './words';
 import './fluff.css';
 
 /** The painted home card behind "Opening Fists of Fluff…" (docs/fluff-art/config.json), if it's painted yet. */
@@ -111,7 +111,6 @@ export function FluffGame({ backend, trial = false }: { backend: FluffBackend; t
   const [guide, setGuide] = useState<number | null>(null);
   const [goals, setGoals] = useState(false);
   const [gameUp, setGameUp] = useState(false);
-  const [playing, setPlaying] = useState(false);
   const [earnKey, setEarnKey] = useState<number | null>(null);
   const marked = useRef(false);
   const { soundOn, setSoundOn } = useSound();
@@ -307,14 +306,13 @@ export function FluffGame({ backend, trial = false }: { backend: FluffBackend; t
     if (status.kind !== 'ready') return;
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
-      const m = e.data as { fluff?: number; type?: string; id?: number; kind?: string; level?: number; playing?: boolean; on?: boolean } | null;
+      const m = e.data as { fluff?: number; type?: string; id?: number; kind?: string; level?: number; on?: boolean } | null;
       if (!m || m.fluff !== 1) return;
       if (m.type === 'ready') {
         setGameUp(true);
         sendProgress();
       }
       else if (m.type === 'dirty') saveSoon();
-      else if (m.type === 'phase') setPlaying(m.playing === true);
       else if (m.type === 'home') window.location.hash = '#/';
       else if (m.type === 'goals') setGoals(true);
       else if (m.type === 'sound') setSoundOn(m.on === true);
@@ -353,6 +351,11 @@ export function FluffGame({ backend, trial = false }: { backend: FluffBackend; t
     if (gameUp) post({ type: 'sound', on: soundOn });
   }, [gameUp, soundOn, post]);
 
+  // The maths set so far, on the game's own Goals button.
+  useEffect(() => {
+    if (gameUp) post({ type: 'maths', done: answered, of: VISIT_QUESTIONS });
+  }, [answered, gameUp, post]);
+
   const ready = status.kind === 'ready';
 
   return (
@@ -374,17 +377,6 @@ export function FluffGame({ backend, trial = false }: { backend: FluffBackend; t
             )}
             <a className="ffl-hbtn" href="#/"><span aria-hidden="true">⌂</span> Back to the hub</a>
           </div>
-        </div>
-      )}
-
-      {ready && gameUp && !playing && !asking && (
-        <div className="ffl-top">
-          <span className="ffl-visit" aria-label={visitLine(answered)}>
-            {visitLine(answered)}
-            <span className="ffl-dots" aria-hidden="true">
-              {Array.from({ length: VISIT_QUESTIONS }, (_, i) => <i key={i} className={i < answered ? 'ffl-dot ffl-dot--on' : 'ffl-dot'} />)}
-            </span>
-          </span>
         </div>
       )}
 

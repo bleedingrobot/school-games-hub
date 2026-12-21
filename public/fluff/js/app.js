@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const sound = new Soundtrack(), art = {}, keys = new Set(), held = new Map(), stick = { x: 0, y: 0 };
 const SUPER_SECONDS = 12, SUPER_AFTER = 6, RIBBON = 0.5;
 const KEY = 'fluff.save';
-const fresh = () => ({ stars: {}, ribbons: {}, buttons: 0, up: {}, heroes: ['bear'], hero: 'bear', told: {} });
+const fresh = () => ({ stars: {}, ribbons: {}, buttons: 0, up: {}, heroes: ['bear'], hero: 'bear', told: {}, bestRun: 0, cheered: 0, starTotal: 0, times: {} });
 const load = () => { try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return fresh(); } };
 const save = load();
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* a private window: play on */ } };
@@ -44,7 +44,6 @@ const screen = (mode) => {
   for (const [id, on] of [['map', 'map'], ['arena', 'play'], ['story', 'story']]) $(id).hidden = on !== mode;
   $('loading').hidden = mode !== 'loading';
   letGo();
-  HUB.send({ type: 'phase', playing: mode === 'play' });
 };
 const letGo = () => { keys.clear(); held.clear(); stick.x = stick.y = 0; if (state.game) state.game.buffered = null; document.querySelectorAll('.held').forEach((b) => b.classList.remove('held')); };
 /** A card over the game. buttons: [words, what it does, look]; looks: 'go' (main), 'gold' (big, glowing), 'small'. */
@@ -116,6 +115,7 @@ HUB.on.progress = (m) => {
   if (state.mode === 'map' && $('cover').hidden && (was !== m.level || left !== m.leftToday)) map();
 };
 HUB.on.pause = (m) => { state.hubPause = m.on === true; sound.hush(state.hubPause); if (state.hubPause) letGo(); };
+HUB.on.maths = (m) => { $('goals').innerHTML = `Goals<span class="dots" aria-hidden="true">${Array.from({ length: m.of }, (_, i) => `<i class="${i < m.done ? 'on' : ''}"></i>`).join('')}</span>`; $('goals').setAttribute('aria-label', `Goals. ${m.done} of ${m.of} maths questions done in this set`); };
 HUB.on.sound = (m) => { sound.mute(m.on === true); drawSound(); };
 const drawSound = () => { $('sound').textContent = sound.on ? '🔊' : '🔇'; $('sound').setAttribute('aria-label', sound.on ? 'Sound on' : 'Sound off'); };
 const flipSound = () => { sound.unlock(); sound.mute(!sound.on); HUB.send({ type: 'sound', on: sound.on }); drawSound(); };
@@ -186,7 +186,7 @@ async function start(n) {
   if (!isOpen(n)) return;
   const level = FO.levels[n - 1];
   state.n = n;
-  state.run = { wave: 0, gold: false, fell: false, usedSuper: false, usedPatch: false, usedStand: false, buttons: 0, best: 0, at: 0 };
+  state.run = { wave: 0, gold: false, fell: false, usedSuper: false, usedPatch: false, usedStand: false, buttons: 0, best: 0, clock: 0 };
   const ready = forLevel(level);
   if (FO.story[n] && !save.told[n]) return story(FO.story[n], level.district, () => { save.told[n] = 1; keep(); begin(ready); });
   begin(ready);
@@ -212,9 +212,16 @@ function events(name, data) {
   if (name === 'knocked') { r.fell = true; setTimeout(() => knocked(data), 750); }
   if (name === 'box') won();
 }
+/** Keeps what the hub's leaderboard ranks: the longest run of bops and all the toys cheered up. */
+function tally(g) {
+  state.run.best = Math.max(state.run.best, g.best);
+  save.bestRun = Math.max(save.bestRun, g.best);
+  save.cheered += g.popped - (g.counted || 0); g.counted = g.popped;
+}
 function knocked(why) {
   const r = state.run;
   if (state.mode !== 'play') return;
+  tally(state.game); keep();
   const again = () => { uncard(); fight(); };
   const buttons = r.usedStand ? [['Try this bit again', again, 'go']] : [['★ Back on your paws! <small>Answer a maths question</small>', async (b) => {
     if (state.asking) return;
@@ -230,9 +237,10 @@ function knocked(why) {
 }
 async function won() {
   const g = state.game, r = state.run, n = state.n, level = FO.levels[n - 1], first = !save.stars[n];
-  r.gold = g.gold; r.best = Math.max(r.best, g.best);
+  r.gold = g.gold; tally(g);
   const bits = 1 | (g.gold ? 2 : 0) | (r.fell ? 0 : 4), had = save.stars[n] || 0, more = [1, 2, 4].filter((b) => bits & b && !(had & b)).length;
-  save.stars[n] = had | bits;
+  save.stars[n] = had | bits; save.starTotal = starCount();
+  save.times[n] = Math.min(save.times[n] || Infinity, Math.round(r.clock * 1000));
   const found = Math.round((g.buttons + 15 + more * 8) * g.stats.lucky);
   save.buttons += found;
   keep();
@@ -252,7 +260,7 @@ async function won() {
     row.push([plain ? 'Map' : 'Next', () => next(() => after() ?? (plain && map(state.district))), plain && n < FO.LAST ? 'plain' : 'go']);
     if (plain) row.push(['Play again', () => next(() => start(n)), 'plain']);
     card(`${toy}<h2>${level.pal[1]} is safe!</h2>${starRow(bits, 'huge')}<ul class="how"><li class="on">Toy rescued</li><li class="${bits & 2 ? 'on' : ''}">Golden button found</li><li class="${bits & 4 ? 'on' : ''}">Never knocked down</li></ul><p><i class="btn"></i><b>+${total}</b> buttons ${ribbon ? '🎀 Gold ribbon!' : ''}</p><p class="tiny">Best run of bops: ${r.best}</p>`, row, 'narrow');
-    if (g.best >= 25) sound.say('Great bopping!');
+    if (r.best >= 25) sound.say('Great bopping!');
   };
   card(`${toy}<h2>You rescued ${level.pal[1]}!</h2><p>Win a gold ribbon for ${level.pal[1]} and <b>${Math.round(found * RIBBON)} more buttons</b>.</p>`, [['🎀 Gold ribbon! <small>Answer a maths question</small>', async (b) => {
     if (state.asking) return;
@@ -392,7 +400,7 @@ document.addEventListener('visibilitychange', () => { sound.hush(document.hidden
 const stage = new PuppetStage($('canvas'), art);
 let last = 0, lag = 0, hudAt = 0;
 function tick(ms) {
-  for (lag += ms; lag >= 1000 / 60; lag -= 1000 / 60) { state.game.step(1 / 60, keys, stick); if (state.mode !== 'play') { lag = 0; return; } }
+  for (lag += ms; lag >= 1000 / 60; lag -= 1000 / 60) { state.run.clock += 1 / 60; state.game.step(1 / 60, keys, stick); if (state.mode !== 'play') { lag = 0; return; } }
 }
 function frame(now) {
   const ms = Math.min(90, now - last);

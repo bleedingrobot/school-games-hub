@@ -4,8 +4,8 @@
  * same site. The hub page owns everything that counts: the maths questions (made and marked on the server), which levels
  * are finished, and the pupil's save (localStorage keys starting `fluff.`).
  *
- *   game -> hub  ready | dirty | phase {playing} | home | goals | sound {on} | ask {id, kind} | finish {id, level}
- *   hub -> game  pause {on} | sound {on} | answer {id, right} | progress {level, leftToday} | finished {id, ok, counted, level, leftToday, why}
+ *   game -> hub  ready | dirty | home | goals | sound {on} | ask {id, kind} | finish {id, level}
+ *   hub -> game  pause {on} | sound {on} | maths {done, of} | answer {id, right} | progress {level, leftToday} | finished {id, ok, counted, level, leftToday, why}
  *
  * Opened on its own (no hub around it) every level is open and every maths moment says yes, for trying things out.
  */

@@ -21,6 +21,7 @@ i { font-style: normal; } em { font-style: normal; }
 #map h1 span { color: #ffd83d; }
 .chips { display: flex; gap: 8px; }
 .chip { background: #fffaf0; border-radius: 99px; padding: 8px 14px; min-height: 42px; font-weight: 600; box-shadow: 0 3px 0 #5b2a6e55; white-space: nowrap; }
+.dots { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: 1px; } .dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #c98a1b; } .dots i.on { background: #ffb800; }
 .chip--flat { display: flex; align-items: center; background: #5b2a6e; color: #ffe9a8; box-shadow: none; }
 #district { flex: 1; min-height: 0; display: flex; align-items: center; gap: 8px; }
 .turn { width: 46px; height: 74px; border-radius: 18px; background: #fffaf0; font-size: 34px; font-weight: 700; line-height: 1; flex: none; }

@@ -331,6 +331,19 @@ insert into public.hub_games (id, switch_column, counts_fn, rules_fn, players_fn
 values ('fluff', 'fluff_enabled', 'public.fluff_counts(uuid)', 'public.fluff_point_rules()',
   'public.fluff_players_list()', null, 'public.fluff_last_played(uuid)', true, 'public.fluff_reset_turns(uuid)');
 
+-- What the Game boards tab ranks, from the game's own save (docs/game-guide/11-leaderboards.md).
+insert into public.game_measures
+  (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, about)
+values
+  ('fluff', 'run', 1, 'Longest run of bops', '🥊', 'bops', 1, 0, false, 'fluff_saves', 'stash', array['text', 'fluff.save', 'bestRun'], 'max', 1, 2000,
+   'The most bops in a row without stopping for a rest.'),
+  ('fluff', 'cheered', 2, 'Toys cheered up', '💗', 'toys', 1, 0, false, 'fluff_saves', 'stash', array['text', 'fluff.save', 'cheered'], 'max', 1, 200000,
+   'All the grumpy toys you have cheered up.'),
+  ('fluff', 'stars', 3, 'Most stars', '⭐', 'stars', 1, 0, false, 'fluff_saves', 'stash', array['text', 'fluff.save', 'starTotal'], 'max', 1, 108,
+   'Stars from every level. There are 3 in each.'),
+  ('fluff', 'ratty', 4, 'Fastest King Ratty', '⏱️', 'time', 0.001, 1, true, 'fluff_saves', 'stash', array['text', 'fluff.save', 'times', '6'], 'min', 8000, 3600000,
+   'Your quickest time on level 6, King Ratty.');
+
 insert into public.achievement_measures (measure)
 values ('fluff_power_maths_right'), ('fluff_heal_maths_right'), ('fluff_revive_maths_right'), ('fluff_hero_maths_right'),
        ('fluff_bonus_maths_right'), ('fluff_visits'), ('fluff_days'), ('fluff_finishes'), ('fluff_finish_days'), ('fluff_rescued');

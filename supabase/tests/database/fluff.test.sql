@@ -1,9 +1,9 @@
--- Fists of Fluff (migration 20261222100421_fluff.sql, id fluff): saves, maths sets, the switch and the hub hooks.
+-- Fists of Fluff (migration 20261222113704_fluff.sql, id fluff): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh fluff, then scripts/scratch-test.sh fluff supabase/tests/database/fluff.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(49);
+select plan(50);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -112,6 +112,15 @@ select pg_temp.reset();
 select ok(pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%fluff_saves%'
   and pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%klepto_saves%',
   'the Progress tab''s Other games column has a Fists of Fluff block and still has the others');
+
+-- ---- The Game boards tab ----
+select pg_temp.reset();
+update public.fluff_saves set stash = jsonb_build_object('text', jsonb_build_object('fluff.save',
+  '{"stars":{"1":7,"6":3},"bestRun":41,"cheered":120,"starTotal":5,"times":{"1":17250,"6":44100}}'::text)::text) where player = pg_temp.id('0a');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select is((select jsonb_agg(public.game_bests_board('fluff', m, 'school') #> '{rows,0,value}' order by o)
+  from unnest(array['run', 'cheered', 'stars', 'ratty']) with ordinality u(m, o)), '[41, 120, 5, 44.1]'::jsonb, 'its four boards read the save');
+select pg_temp.reset();
 
 select * from finish();
 rollback;

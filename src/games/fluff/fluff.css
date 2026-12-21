@@ -81,18 +81,6 @@
   font-size: 14px;
   opacity: 0.75;
 }
-.ffl-top {
-  position: absolute;
-  top: max(10px, env(safe-area-inset-top));
-  right: max(10px, env(safe-area-inset-right));
-  pointer-events: none;
-  z-index: 50;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  max-width: calc(100% - 20px);
-}
 .ffl-hubbtns {
   display: flex;
   flex-wrap: wrap;
@@ -137,31 +125,6 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-.ffl-visit {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: rgba(92, 52, 32, 0.9);
-  border: 1px solid rgba(255, 205, 150, 0.4);
-  font: 600 14px/1 system-ui, sans-serif;
-}
-.ffl-dots {
-  display: inline-flex;
-  gap: 4px;
-}
-.ffl-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 2px solid #ffb98a;
-}
-.ffl-dot--on {
-  background: #ffd23f;
-  border-color: #ffd23f;
 }
 .ffl-toast {
   position: absolute;
