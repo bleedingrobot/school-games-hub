@@ -46,5 +46,5 @@ export const MOMENT_LINE: Record<Activity, string> = {
   extra: 'Answer right for one more throw this round.',
   paper: 'Answer right to win this paper. It stays yours after that.',
   log: 'Answer right to stamp this round in your log book.',
-  gate: 'Answer right and a gust carries your plane on.',
+  gate: 'Answer right and a gust carries your plane on. Miss it and you lose 50 m.',
 };
