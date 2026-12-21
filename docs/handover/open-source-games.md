@@ -232,6 +232,22 @@ Runners-up: Steel Curfew (jochiang/steel-curfew, Brotato-like mech shooter in a 
 
 Ruled out (list 10): Dragon Skies (247 MB, desktop keys), Wobble Rush (aayushman-singh copy, keyboard only), Ember & Fern (short prototype), Kaiju Racer (Mario Kart copy), tank games copying Battle City or World of Tanks.
 
+## List 11 (22 Dec 2026 NZ), more really fun ones
+
+James liked list 10 and asked for five more, picked the same way: fun and replay value first. ~350 repos screened (demolition derby, dogfights, monster trucks, wizard duels, giant robots, dinosaurs, sumo, kids platformers), 13 cloned. Skips everything built or on lists 1-10. Screenshots: project files `games-list-11/`.
+
+| # | Game | Repo | Fun | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Demolition Derby | kjregan120/demolition-derby | 17 | 3D smash-up: race a figure 8 whose straights cross, or be the last car running in the Bowl; cars dent, glass cracks, wings tear off, radiators steam | ~4 MB | MIT, Three.js + Rapier, five car models built from Python scripts (ASSETS.md, MIT); phone controls already (slide to steer, GAS/BRAKE); strip Google Fonts; no drivers shown, keep it cars only |
+| 2 | Skybreak Protocol | Larryzpl123/Skybreak--Protocol | 16.5 | Build your own plane from blocks in a hangar, then dogfight endless waves; 5 enemy types, 10 power-ups, a boss every 5 waves, 16 sample planes, flight training | ~3 MB | MIT, three.js; `music/theme.mp3` has no source: make our own (ACE-Step); drop the "My songs" folder player and `server.py` save file (use our save); tilt steering on phones |
+| 3 | Monster Skyway | yanivalfasykeelusa/james-monster-skyway | 16 | Monster trucks for younger drivers: squash toy cars, turbo, turn into a flying robot, loops and canyon jumps, race four rivals or cruise, grow a garage of giant wheels | ~3 MB to ship (skip docs screenshots) | MIT, original trucks, sounds and scenery; iPad first; tests; drop the family story pages; best for Y1-4 |
+| 4 | Wand Duel | Matdata-eu/game-wizard-duel | 15.5 | Wizard duels: pick one of six wizards, step, cast, shield on time and fire your super spell; Starter and Expert modes, bot on 3 levels or 2 players on one device | ~0.3 MB | MIT, PWA; strip Google Fonts; swap the Latin call-outs for plain English; our own wizard names (not from famous books) |
+| 5 | Magic Star Adventure | ambuj90/magic-star-adventure-threejs | 15.5 | Bright 3D platformer for ages 5-10: pick Explorer, Bunny, Fox or Robot, hop floating islands, collect stars and gems across five worlds to the giant star | ~0.5 MB to ship | MIT, three.js + Vite, heroes built from shapes in code; touch controls already; add more worlds over time |
+
+Runners-up: Rift Titans (rsissons/rift-titans, touch-first giant robot vs monsters; the robot and monster models and all sounds have no source, AI textures, so would need new models), Furball (TheRealAlexxx/furball, quick phone dogfights, all in code; close to Skybreak), Smashup Derby (btfranklin/smashup, 2D derby career; close to Demolition Derby), Dino Chaser (arnavgmallan/dino-chaser, play a T-Rex on a volcano island; 27 MB), Mini Sumo (Jolly-Panda-Works/mini-sumo, push friends out of the ring; needs its server, 91 MB).
+
+Ruled out (list 11): drcollect/demolition-derby (desktop only, based on a PlayStation game), Paintball Hero (first-person shooting), Shatter City and Aftershock (rocket launchers), Naidan Slingshot and Angry Bird Pro (Angry Birds copies), Chrome-Dino-3D (copy).
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
