@@ -189,11 +189,13 @@ export interface Story {
   beaten: string[];
   /** Monsters beaten ever (for the story's own counter). */
   beatenEver: number;
+  /** Adventures started on one NZ day (the daily limit; the server sends today's date and allowance). */
+  day: { date: string; adventures: number };
 }
 
 export const newStory = (): Story => ({
   phase: 'prologue', collar: 0, sparks: 0, known: [], shards: [], locks: [], ch2Monsters: 0, lumiaDone: false,
-  owned: [], equipped: {}, beaten: [], beatenEver: 0,
+  owned: [], equipped: {}, beaten: [], beatenEver: 0, day: { date: '', adventures: 0 },
 });
 
 const SCHOOL_IDS = SPELLS.map((s) => s.school);
@@ -219,6 +221,8 @@ export function readStory(raw: unknown): Story {
     for (const [k, v] of Object.entries(r.equipped as Record<string, unknown>)) if (typeof v === 'string') s.equipped[k] = v;
   }
   s.beatenEver = num(r.beatenEver, 99_999);
+  const d = r.day as Record<string, unknown> | null | undefined;
+  if (d && typeof d === 'object' && typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date)) s.day = { date: d.date, adventures: num(d.adventures, 999) };
   return s;
 }
 

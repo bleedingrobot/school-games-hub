@@ -617,7 +617,7 @@ In the game's own migration, 20261222062809_skybreak.sql (tested in supabase/tes
 
 ## Marble Mist (22 Dec 2026 NZ)
 
-In the game's own migration, 20261222111535_mist.sql (tested in supabase/tests/database/mist.test.sql). A race counts when the pupil steers to the finish, in any place, at most one every 15 seconds; races only bet on never count.
+In the game's own migration, 20261222112707_mist.sql (tested in supabase/tests/database/mist.test.sql). A race counts when the pupil steers to the finish, in any place, at most one every 15 seconds; races only bet on never count.
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|

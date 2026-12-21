@@ -336,15 +336,74 @@ select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[
 ]]);
 
 -- Unlimited today and Century Chest Bonus Turns Days lift the 2 new courses a day (mirrors UNLIMITED_GAMES in
--- shared/unlimited.ts). Added right after Crayon Contraptions in whatever the newest lists are.
+-- shared/unlimited.ts). Added at the end of whatever the newest list is.
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
-  E'\'doodle\', \'crayon\'',
-  E'\'doodle\', \'crayon\', \'mist\''
+  E'\'hearthlight\')',
+  E'\'hearthlight\', \'mist\')'
 ]]);
-select pg_temp.edit_function('public.century_turns_games()', array[array[
-  E'    \'crayon\'',
-  E'    \'crayon\',\n    \'mist\''
-]]);
+
+-- The newest list plus mist, made whole (shared/century/choices.test.ts reads it here).
+create or replace function public.century_turns_games()
+returns text[]
+language sql
+immutable
+set search_path = ''
+as $$
+  select array[
+    'dragon-maths',
+    'clan-quest',
+    'monsters',
+    'diamond',
+    'trader',
+    'isles',
+    'goblinstorm',
+    'toonflap',
+    'marble',
+    'circuit',
+    'bonkers',
+    'neonjump',
+    'iron',
+    'falcon',
+    'boostball',
+    'brawl',
+    'deepglow',
+    'tinytown',
+    'cinderwatch',
+    'snack',
+    'spout',
+    'thrill',
+    'fruit',
+    'match',
+    'doodle',
+    'crayon',
+    'tanks',
+    'parkour',
+    'hockey',
+    'moon',
+    'wand',
+    'whisker',
+    'cranky',
+    'attic',
+    'safari',
+    'discdogs',
+    'citty',
+    'golf',
+    'blocky',
+    'halfpipe',
+    'hotair',
+    'kaiju',
+    'menagerie',
+    'pulsegrid',
+    'quimble',
+    'roadster',
+    'rugby',
+    'wobble',
+    'salvage',
+    'hearthlight',
+    'mist'
+  ]::text[]
+$$;
+revoke execute on function public.century_turns_games() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- The teacher's read of one pupil: tallies and when they last played; null if they haven't played.

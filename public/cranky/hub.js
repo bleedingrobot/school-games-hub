@@ -86,6 +86,9 @@ export function ready(start) {
       HUB.data = d.data && typeof d.data === 'object' ? Object.assign({}, d.data) : {};
       HUB.muted = !!d.mute;
       HUB.config = d.config && typeof d.config === 'object' ? d.config : {};
+      // Games Hub: new levels allowed today (null = no limit) and today's NZ date, from the school's server.
+      HUB.newLevels = typeof d.newLevels === 'number' ? d.newLevels : null;
+      HUB.today = typeof d.today === 'string' ? d.today : null;
       start();
     } else if (d.ck === 'answer') {
       const r = HUB.asks.get(d.id);

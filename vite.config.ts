@@ -28,6 +28,10 @@ export default defineConfig({
     // try a failed test up to twice more there before calling it a failure. A real bug fails all three times.
     retry: process.env.CI ? 2 : 0,
     passWithNoTests: which === 'slow',
+    // Each screen test file leaves about 70 MB behind in its worker, so a worker is replaced once it passes this. It must be
+    // set here, not in the project below: Vitest reads it only from the top (in the project it did nothing, and big changes
+    // ran a worker out of memory: "Worker exited unexpectedly with exit code 1", which stopped every publish on 22 Dec 2026).
+    vmMemoryLimit: '1GB',
     // `vitest --changed` (scripts/ci-tests.sh) runs every test when one of these changes. Not package.json: a new game's
     // build script there doesn't change what any test does (package-lock.json covers the packages).
     forceRerunTriggers: ['**/package-lock.json', '**/vite.config.ts', '**/vitest.slow.ts', '**/src/test-setup.ts', '**/tsconfig*.json'],
@@ -48,9 +52,8 @@ export default defineConfig({
           name: 'screens',
           environment: 'jsdom',
           // Each file still gets its own fresh page, but the pretend browser is set up once per worker instead of once per
-          // file: that was a quarter of the time. A worker that grows past the limit is replaced, to keep memory in check.
+          // file: that was a quarter of the time. A worker that grows past vmMemoryLimit (above) is replaced.
           pool: 'vmThreads',
-          vmMemoryLimit: '400MB',
           setupFiles: ['./src/test-setup.ts'],
           ...files(['src/**/*.test.{ts,tsx}'], ['src/']),
         },

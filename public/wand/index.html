@@ -315,6 +315,16 @@ let towerStars = [];
 try { towerStars = (JSON.parse(localStorage.getItem("wandduel.tower") || "{}").stars || []).map(n => clamp(Math.floor(+n || 0), 0, 3)).slice(0, TOWER.length); } catch (e) {}
 const hasWiz = k => FREE_WIZ.includes(k) || unlocked.includes(k);
 const towerTop = () => { let n = 0; while (n < TOWER.length && towerStars[n] > 0) n++; return Math.min(n, TOWER.length - 1); };
+// Games Hub (James, 21 Dec 2026): a few NEW tower floors a NZ day (the school's server sends the allowance: 1, 2 on a Double Turns Day,
+// null on Unlimited today). Only the next unwon floor is ever new; floors already won and duels against the bot are free.
+let dayWon = { date: "", n: 0 };
+try { const d = JSON.parse(localStorage.getItem("wandduel.day") || "{}"); if (typeof d.date === "string") dayWon = { date: d.date, n: clamp(Math.floor(+d.n || 0), 0, 99) }; } catch (e) {}
+const todayKey = () => HUB.inHub && HUB.today ? HUB.today : new Date().toISOString().slice(0, 10);
+const newAllowed = () => HUB.inHub && typeof HUB.newFloors === "number" ? HUB.newFloors : null;
+const newLeft = () => { if (dayWon.date !== todayKey()) dayWon = { date: todayKey(), n: 0 }; return newAllowed() === null ? Infinity : Math.max(0, newAllowed() - dayWon.n); };
+function saveDay() { try { localStorage.setItem("wandduel.day", JSON.stringify(dayWon)); } catch (e) {} }
+/** A floor can be played now: won before, or the next new floor while one is still allowed today. */
+const floorOpen = i => i < TOWER.length && ((towerStars[i] || 0) > 0 || (i <= towerTop() && newLeft() > 0));
 function saveUnlocks() { try { localStorage.setItem("wandduel.wizards", JSON.stringify(unlocked)); } catch (e) {} }
 function saveTower() { try { localStorage.setItem("wandduel.tower", JSON.stringify({ stars: towerStars })); } catch (e) {} }
 if (!hasWiz(settings.w1)) settings.w1 = "kael";
@@ -812,12 +822,14 @@ function gameOver() {
   if (G.floor >= 0) {
     const stars = w === 0 ? 1 + (G.score[0] - G.score[1] >= 2 ? 1 : 0) + (G.score[1] === 0 ? 1 : 0) : 0;
     const fl = G.floor;
+    if (stars > 0 && !(towerStars[fl] > 0) && newAllowed() !== null) { newLeft(); dayWon.n++; saveDay(); }
     if (stars > (towerStars[fl] || 0)) { while (towerStars.length < fl) towerStars.push(0); towerStars[fl] = stars; saveTower(); }
     $("overStars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
     $("overStars").hidden = false;
     $("overEyebrow").textContent = `Wizard Tower · floor ${fl + 1} of ${TOWER.length}`;
     if (w === 0) $("overTitle").textContent = fl === TOWER.length - 1 ? "Top of the tower!" : `Floor ${fl + 1} done!`;
-    $("nextBtn").hidden = !(w === 0 && fl < TOWER.length - 1);
+    $("nextBtn").hidden = !(w === 0 && fl < TOWER.length - 1 && floorOpen(fl + 1));
+    if (w === 0 && fl < TOWER.length - 1 && !floorOpen(fl + 1)) $("overEyebrow").textContent += ` · 🌙 That's ${newAllowed()} new floor${newAllowed() === 1 ? "" : "s"} today! Come back tomorrow for floor ${fl + 2}`;
   }
   $("overOv").hidden = false; $("hudBtns").hidden = true; $("boostBtn").hidden = true; setTouch(false);
   HUB.send({ type: "phase", playing: false });
@@ -1636,10 +1648,11 @@ function buildFloors() {
   const top = towerTop();
   TOWER.forEach((fl, i) => {
     const b = document.createElement("button");
-    b.dataset.floor = i; b.disabled = i > top;
+    const rest = i <= top && !floorOpen(i);
+    b.dataset.floor = i; b.disabled = i > top || rest;
     const n = towerStars[i] || 0;
-    b.innerHTML = `${i + 1}<small>${n ? "★".repeat(n) : i > top ? "🔒" : ""}</small>`;
-    b.setAttribute("aria-label", `Floor ${i + 1}${i > top ? ", locked" : n ? `, ${n} stars` : ""}`);
+    b.innerHTML = `${i + 1}<small>${n ? "★".repeat(n) : rest ? "🌙" : i > top ? "🔒" : ""}</small>`;
+    b.setAttribute("aria-label", `Floor ${i + 1}${rest ? ", opens tomorrow" : i > top ? ", locked" : n ? `, ${n} stars` : ""}`);
     b.addEventListener("click", () => { settings.floor = i; saveSettings(); syncMenu(); });
     el.appendChild(b);
   });
@@ -1669,7 +1682,10 @@ function syncMenu() {
   $("p2Label").textContent = two ? "Player 2's wizard" : "Bot's wizard";
   const w1 = WIZ[settings.w1], w2 = WIZ[tower ? fl.w : settings.w2];
   $("superdesc").innerHTML = `<b>${w1.name} · ${w1.sname}:</b> ${w1.desc}` + (w1 !== w2 ? `<br><b>${w2.name} · ${w2.sname}:</b> ${w2.desc}` : "");
-  $("playBtn").textContent = tower ? `Duel on floor ${settings.floor + 1}` : "Wands up";
+  const resting = tower && !floorOpen(settings.floor);
+  $("playBtn").textContent = resting ? "🌙 Come back tomorrow" : tower ? `Duel on floor ${settings.floor + 1}` : "Wands up";
+  $("playBtn").disabled = resting;
+  if (tower && newAllowed() !== null) $("towerdesc").textContent += newLeft() === 0 ? ` 🌙 That's ${newAllowed()} new floor${newAllowed() === 1 ? "" : "s"} today! Replay a floor you've won, or duel the bot any time.` : ` New floors today: ${newLeft()} of ${newAllowed()} left.`;
   $("skilldesc").textContent = EXPERT() ? "Hold cast for a charged blast, blink out of trouble, reflect with a perfectly timed shield, and longer duels." : "New to duelling? Just step, cast, shield and your super spell. First to 5 points; a gold hint tells you when to shield.";
   const moves = "Hold cast to charge a blast that drives a shield back. Shield just before a bolt lands to reflect it. Blink jumps you back (or forward while holding forward) and lets spells pass through you. Step out of the circle and the point goes to your opponent.";
   const basics = "Cast when your opponent can't shield: just after they cast or shield. Raise your shield as their bolt arrives. When the gold star bar is full, cast your super spell.";
@@ -1754,6 +1770,7 @@ HUB.on({
   pause(on) { hubPaused = on; KEYS_DOWN.clear(); if (on && voiceNow) voiceNow.pause(); },
   sound(on) { if (muted === on) { muted = !on; try { localStorage.setItem("wandduel.muted", muted ? "1" : "0"); } catch (e) {} syncMute(); } },
 });
+HUB.on({ init() { syncMenu(); } });
 HUB.send({ type: "ready" });
 })();
 </script>
