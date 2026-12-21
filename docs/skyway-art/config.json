@@ -1,0 +1,29 @@
+{
+  "_from": "docs/hotair-art/config.json. Monster Skyway (docs/SKYWAY-ART-PLAN.md): the home card. One try each.",
+  "game": "skyway",
+  "filename_prefix": "skyway/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, a sunny blue sky with fluffy clouds, exciting and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, existing game characters, copyrighted characters, brand names, people, person, driver, crowd, faces on vehicles, eyes on vehicles, crash, fire, smoke",
+  "inbox": "~/dragon-art-inbox/skyway-art",
+  "picks": "docs/skyway-art/picks.json",
+  "art_dir": "src/games/skyway/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-skyway",
+      "prompt": "A big chunky cartoon orange monster truck with giant knobbly black tyres and yellow wheel hubs flying high off a ramp on a raised orange race track that curves through a bright blue sky, fluffy white clouds, rounded green treetops and a sparkling blue bay far below, a big loop-the-loop in the distance, little squashed toy cars on the track behind, gold stars sparkling. Wide landscape picture for a game title picture, no people, no driver visible, no faces on the truck, no text, no letters, no numbers, no logos, no flags.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "skyway"
+    }
+  ]
+}

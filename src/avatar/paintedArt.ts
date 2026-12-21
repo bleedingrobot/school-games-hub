@@ -207,6 +207,8 @@ export const TROPHY_ART: Record<string, string> = {
   'parkour-trophy': 'parkour-trophy',
   // Kaiju Dokan (docs/kaiju-trophies-art/config.json; none shows until the file exists).
   'kaiju-trophy': 'kaiju-trophy',
+  // Monster Skyway (docs/skyway-trophies-art/config.json; none shows until the file exists).
+  'skyway-trophy': 'skyway-trophy',
   // Magic Star Adventure (docs/magicstar-trophies-art/config.json; none shows until the file exists).
   'magicstar-trophy': 'magicstar-trophy',
   // Roadster Flip (docs/roadster-trophies-art/config.json; none shows until the file exists).

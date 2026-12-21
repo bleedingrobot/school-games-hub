@@ -1804,6 +1804,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-claw-total"
+    },
+    {
+      "name": "quest-skyway-daily",
+      "prompt": "A wide cartoon picture of one big friendly orange monster truck with giant chunky tyres flying off a ramp on a raised orange race track high in a bright blue sky, fluffy clouds and green treetops below, little gold stars sparkling, no people, no faces on the truck, fun and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-skyway-daily"
+    },
+    {
+      "name": "quest-skyway-total",
+      "prompt": "A wide cartoon picture of five colourful monster trucks with giant chunky tyres racing along a twisting raised orange race track through a bright sky, a big loop-the-loop, a canyon jump and a blue bay with splashes, flags and a finish line, gold stars sparkling, no people, no faces on the trucks, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-skyway-total"
     }
   ]
 }
