@@ -1,0 +1,13 @@
+[
+  {
+    "name": "skybreak-theme",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "upbeat sky adventure theme for a kids flying game, bright synth brass and soaring strings, punchy drums, heroic and fun, steady unbroken groove, continuous driving beat, no stops, no breaks, 128 bpm, instrumental, no vocals, video game soundtrack, kids game music, friendly, high quality, loopable, steady tempo",
+    "seed": 51002,
+    "bpm": 128,
+    "seconds": 88.9,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 51001, 51002, 51003, 90 s each). silencedetect n=-40dB d=0.08: 51001 music ends at 87.0 s; 51003 has a 0.2 s silent lead-in; 51002 has no gap until its tail at 88.94 s (no dips even at -30dB d=0.3). Kept 51002, trimmed to 88.9 s, 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.3), 128 kbps mp3. Final file: silencedetect finds no silence anywhere."
+  }
+]
