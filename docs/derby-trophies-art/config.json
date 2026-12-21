@@ -1,0 +1,59 @@
+{
+  "_from": "docs/kaiju-trophies-art/config.json. Demolition Derby's Golden Derby Trophy (docs/DERBY-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+  "game": "derby-trophies",
+  "filename_prefix": "derby-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/derby-trophies",
+  "picks": "docs/derby-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "derby-trophy-bronze",
+      "prompt": "Close-up of a trophy: a small chunky toy-like derby car with a dented bumper and a round circle on its door, leaping up on top of a round stepped trophy stand with a plain smooth base and a chequered band, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The car is a plain machine with no face, no eyes and no mouth. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "derby-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "derby-trophy-silver",
+      "prompt": "Close-up of a trophy: a small chunky toy-like derby car with a dented bumper and a round circle on its door, leaping up on top of a round stepped trophy stand with a plain smooth base and a chequered band, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The car is a plain machine with no face, no eyes and no mouth. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "derby-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "derby-trophy-gold",
+      "prompt": "Close-up of a trophy: a small chunky toy-like derby car with a dented bumper and a round circle on its door, leaping up on top of a round stepped trophy stand with a plain smooth base and a chequered band, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The car is a plain machine with no face, no eyes and no mouth. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "derby-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

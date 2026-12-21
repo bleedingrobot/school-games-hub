@@ -1,0 +1,29 @@
+{
+  "_from": "docs/kaiju-art/config.json. Demolition Derby (docs/DERBY-ART-PLAN.md): the home card. One try each.",
+  "game": "derby",
+  "filename_prefix": "derby/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, exciting and fun, cartoon, no text. Cars are drawn like chunky die-cast toy models: plain machines with no face, no eyes, no mouth, only headlights and dark tinted windows. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, existing game characters, copyrighted characters, people, person, driver, crowd close-up, blood, gore, fire, explosion, faces on cars, eyes on cars, cartoon car mouth, brand logos, flags",
+  "inbox": "~/dragon-art-inbox/derby-art",
+  "picks": "docs/derby-art/picks.json",
+  "art_dir": "src/games/derby/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-derby",
+      "prompt": "Three chunky dented toy-like derby cars bumping together on a brown dirt arena at dusk under bright white floodlights: a red car with a big yellow circle on its door in front, a blue car spinning sideways with dust flying, a green car with a crumpled bumper, a little puff of grey steam, tyre walls and a colourful fairground Ferris wheel in the distance against an orange and purple sky. Wide landscape picture for a game title picture, no people, no text, no letters, no numbers, no logos, no flags. Every car is a plain machine with no face, no eyes and no mouth, only headlights and dark tinted windows, nobody visible inside.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "derby"
+    }
+  ]
+}

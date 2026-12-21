@@ -587,3 +587,12 @@ In the game's own migration, 20261221214519_kaiju.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Kaiju Dokan | **Stomp Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `kaiju_visits` closed with a finish time |
 | Kaiju Dokan | **Stomp Week** | total | Finish **5 maths sets** this week | same |
+
+## Demolition Derby (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222062413_derby.sql (tested in supabase/tests/database/derby.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Demolition Derby | **Derby Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `derby_visits` closed with a finish time |
+| Demolition Derby | **Derby Week** | total | Finish **5 maths sets** this week | same |

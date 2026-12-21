@@ -1832,6 +1832,30 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-claw-total"
+    },
+    {
+      "name": "quest-derby-daily",
+      "style": "road",
+      "prompt": "A wide picture of two chunky toy-like derby cars on a brown dirt figure 8 track at sunset, a red car and a blue car racing side by side towards the crossing in the middle, dust clouds behind their wheels, tyre walls, a colourful county fair with a Ferris wheel in the distance, orange and purple sky, exciting and cheerful, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and dark tinted windows, nobody visible inside.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-derby-daily"
+    },
+    {
+      "name": "quest-derby-total",
+      "style": "road",
+      "prompt": "A wide picture of a round floodlit dirt arena at night with five chunky toy-like derby cars in bright colours bumping and spinning, one green car spinning sideways in a cloud of dust, crumpled bumpers and a hubcap rolling away, tall white floodlights and colourful grandstands, exciting and bright, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and dark tinted windows, nobody visible inside.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-derby-total"
     }
   ]
 }
