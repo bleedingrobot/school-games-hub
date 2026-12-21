@@ -108,7 +108,7 @@ $$, array[
   'teacher_monster_aliens', 'monster_alien_board', 'teacher_set_monsters_alien',
   'teacher_progress_other_games', 'teacher_page_away', 'teacher_facts_checks', 'my_facts_check',
   'my_name_status', 'ask_for_my_name', 'cancel_my_name_request', 'teacher_name_requests', 'teacher_answer_name', 'teacher_name_history', 'teacher_made_up_name_back', 'teacher_give_name_scroll', 'teacher_name_scrolls',
-  'achievements_board', 'hard_workers_board', 'achievements_by_game', 'recent_trophies', 'trophies_board', 'trophies_of', 'game_board',
+  'achievements_board', 'hard_workers_board', 'achievements_by_game', 'recent_trophies', 'trophies_board', 'trophies_of', 'game_board', 'game_bests_board',
   'admin_trophy_season', 'admin_set_trophy_season', 'teacher_pupil_trophies', 'teacher_reset_avatar', 'teacher_new_trophies',
   'teacher_game_sets', 'teacher_save_game_set', 'teacher_use_game_set', 'teacher_delete_game_set',
   'teacher_set_decree',

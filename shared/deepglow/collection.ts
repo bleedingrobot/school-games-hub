@@ -37,6 +37,8 @@ export interface FloorRecord {
   medal: Medal | null;
   /** Most gems collected in one run. */
   bestGems: number;
+  /** The quickest clear (not Gentle), in play steps: questions pause the run. For the leaderboard. */
+  bestSteps?: number;
 }
 
 /** A question asked before a Smith purchase (only the server sees `question`). */
@@ -152,6 +154,8 @@ export interface RunSummary {
   /** Potions left at the end (they go back to the camp's stock). */
   potionsLeft: number;
   flawless: boolean;
+  /** Play steps the run took. */
+  steps?: number;
 }
 
 export interface Unlocks {
@@ -191,6 +195,8 @@ export function addRun(before: Progress, run: RunSummary, today: string, unlimit
   const newBest = cleared && rate > was.best;
   if (cleared) {
     p.floors[run.floor] = { clears: was.clears + 1, best: Math.max(was.best, Math.round(rate * 1000) / 1000), medal, bestGems: Math.max(was.bestGems, run.gems) };
+    const steps = !run.gentle && run.steps ? Math.min(run.steps, was.bestSteps ?? run.steps) : was.bestSteps;
+    if (steps) p.floors[run.floor].bestSteps = steps;
     if (firstClear) p.firstClearDay[run.floor] = today;
     if (!p.heroesCleared.includes(run.hero)) p.heroesCleared.push(run.hero);
   }
