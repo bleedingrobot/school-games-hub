@@ -288,6 +288,8 @@ Ruled out (list 13): LifeSeedLab (Supabase backend, 45 MB), plants-vs-zombies cl
 
 Fun-first again. ~370 repos screened (boats, trials bikes, snowmobiles, draw-your-own racetracks, agar-style biters, dungeon action, rockets, jelly toys, gliders), 15 cloned. Skips everything built or on lists 1-13 (Boom Bye was turned down). Screenshots: project files `games-list-14/`.
 
+James 22 Dec 2026: build all five after list 13 is live; call BITE.io just "Bite".
+
 | # | Game | Repo | Fun | Genre | Size | Strip / watch out |
 |---|---|---|---|---|---|---|
 | 1 | Wave Riders | developmentation/wave-riders | 17 | Boat racing for 5-8 year olds on a real moving ocean: jet ski, speedboat, sailboat or pontoon round islands, storms with giant swells and waterspouts, plus a submarine race through canyon hoops | ~3 MB to ship (skip `docs/media`) | MIT, three.js, built on emollick's ABYSSAL ocean (MIT); touch wheel and pedals already; strip Google Fonts; keep the race front end, the ocean explorer page optional |
