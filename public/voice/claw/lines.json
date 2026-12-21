@@ -1,7 +1,7 @@
 [
  {
-  "slug": "welcome-to-the-claw-machine-grab-toys-and-drop-them-in-the-prize-hole-to-fill-your-album",
-  "text": "Welcome to the Claw Machine! Grab toys and drop them in the prize hole to fill your album."
+  "slug": "welcome-to-the-claw-machine-grab-toys-and-drop-them-in-the-prize-hole-to-fill-your-toy-book",
+  "text": "Welcome to the Claw Machine! Grab toys and drop them in the prize hole to fill your Toy Book."
  },
  {
   "slug": "each-go-costs-one-play-coin-you-get-free-coins-every-day",
@@ -54,6 +54,10 @@
  {
   "slug": "won-a-toy-answer-right-to-double-its-stars",
   "text": "Won a toy? Answer right to double its stars."
+ },
+ {
+  "slug": "tap-toy-book-to-see-the-toys-you-have-won-and-the-ones-still-missing",
+  "text": "Tap Toy Book to see the toys you have won and the ones still missing."
  },
  {
   "slug": "there-are-four-claw-machines-win-more-different-toys-to-open-the-next-one-tap-machines-to-change",

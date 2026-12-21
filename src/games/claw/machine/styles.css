@@ -964,39 +964,6 @@
   animation: toast-in 0.35s ease-out;
 }
 
-.clw-album-card {
-  width: min(420px, 94vw);
-}
-.clw-album-stars {
-  color: #ffd257;
-  font-weight: 800;
-  font-size: 18px;
-  margin: 4px 0 10px;
-}
-.clw-album-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.clw-album-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 4px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 11px;
-}
-.clw-album-cell .clw-album-icon { font-size: 26px; }
-.clw-album-cell b { font-size: 12px; }
-.clw-album-cell i { opacity: 0.75; font-style: normal; }
-.clw-album-cell em { font-style: normal; opacity: 0.9; }
-.clw-album-cell.clw-locked { opacity: 0.5; filter: grayscale(0.8); }
-.clw-album-cell.clw-r-rare { border-color: rgba(120, 200, 255, 0.55); }
-.clw-album-cell.clw-r-hidden { border-color: rgba(200, 140, 255, 0.65); }
 .clw-album-achievements {
   display: flex;
   flex-direction: column;
@@ -1294,36 +1261,8 @@
 @media (max-width: 520px) {
   .clw-hud-right { flex-wrap: wrap; justify-content: flex-end }
 }
-.clw-album-machine h3 { margin: 14px 0 6px; font-size: 15px; }
-.clw-album-machine h3 small { display: block; font-size: 12px; font-weight: 600; opacity: 0.8; }
-.clw-album-cell.clw-r-ultra { border-color: rgba(255, 120, 200, 0.75); box-shadow: 0 0 10px rgba(255, 120, 200, 0.35); }
-.clw-album-cell.clw-r-legendary { border-color: rgba(255, 214, 80, 0.95); box-shadow: 0 0 14px rgba(255, 200, 60, 0.55); }
-.clw-album-cell.clw-r-visitor { border-color: rgba(120, 255, 190, 0.75); }
-
-/* Won rare toys twinkle in the album, in their rarity's colour (the same colours sparkle round them in the machine). */
-.clw-album-cell { position: relative; }
-.clw-album-cell:not(.clw-locked):is(.clw-r-rare, .clw-r-ultra, .clw-r-legendary, .clw-r-visitor)::after {
-  content: '✦';
-  position: absolute;
-  top: 4px;
-  right: 7px;
-  font-size: 15px;
-  line-height: 1;
-  color: var(--clw-spark, #6fd0ff);
-  text-shadow: 0 0 6px var(--clw-spark, #6fd0ff);
-  animation: clw-twinkle 1.6s ease-in-out infinite;
-  pointer-events: none;
-}
-.clw-album-cell.clw-r-rare { --clw-spark: #6fd0ff; }
-.clw-album-cell.clw-r-visitor { --clw-spark: #6dffb0; }
-.clw-album-cell.clw-r-ultra { --clw-spark: #ff5fc8; }
-.clw-album-cell.clw-r-legendary { --clw-spark: #ffd84a; }
-.clw-album-cell.clw-r-legendary:not(.clw-locked)::after { content: '✦✦'; animation: clw-twinkle 1.2s ease-in-out infinite, clw-rainbow 3s linear infinite; }
 @keyframes clw-twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.8) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
 @keyframes clw-rainbow { 0% { color: #ffd84a; } 25% { color: #ff5fc8; } 50% { color: #6fd0ff; } 75% { color: #7dff8a; } 100% { color: #ffd84a; } }
-@media (prefers-reduced-motion: reduce) {
-  .clw-album-cell::after { animation: none !important; }
-}
 
 /* The prize ticket glows in the won toy's rarity colour, with twinkles (commons stay plain). */
 .clw-prize-ticket { position: relative; }
@@ -1352,4 +1291,45 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .clw-prize-ticket::before, .clw-prize-ticket::after, .clw-prize-ticket.clw-ticket-legendary { animation: none !important; }
+}
+
+/* Games Hub: the Toy Book (ui/ToyBook.tsx), on the hub's paper card (claw.css .clg-card). */
+.clw-book-cover { z-index: 40; }
+.clw-book { width: min(720px, 100%); gap: 10px; }
+.clw-book-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.clw-book-head .clg-hbtn { margin-left: auto; }
+.clw-book-bar { height: 10px; flex: none; border-radius: 6px; background: rgba(60, 45, 30, 0.14); overflow: hidden; }
+.clw-book-bar > span { display: block; height: 100%; border-radius: 6px; background: #6aa84f; }
+.clw-book-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.clw-book-tabs button { display: grid; justify-items: center; gap: 2px; min-height: 56px; padding: 6px 2px; border: 2px solid transparent; border-radius: 14px; background: rgba(60, 45, 30, 0.08); color: inherit; font: 700 14px/1.2 system-ui, sans-serif; cursor: pointer; }
+.clw-book-tabs button span { font-size: 24px; line-height: 1.1; }
+.clw-book-tabs button small { font-size: 14px; }
+.clw-book-tabs button[aria-selected='true'] { border-color: #2f7d6d; background: rgba(47, 125, 109, 0.16); }
+.clw-book-tabs button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.clw-book-page { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.clw-book-page h3 { margin: 0; font-size: 19px; }
+.clg-card .clw-book-note { margin: 6px 0 0; font-size: 15px; }
+.clg-card .clw-book-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.clg-card .clw-book-toy { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 2px solid var(--clw-b, #c9bda9); border-radius: 14px; background: #fff; text-align: center; line-height: 1.2; }
+.clw-book-toy b { font-size: 15px; }
+.clw-book-toy small { font-size: 13px; }
+.clw-book-toy em { margin-top: auto; font: 700 13px/1.2 system-ui, sans-serif; color: #2b6a1c; }
+.clw-book-pic { position: relative; }
+.clw-book-pic img { display: block; }
+.clw-book-pic i { position: absolute; right: -8px; bottom: -4px; padding: 2px 7px; border-radius: 999px; background: #2c2620; color: #fff; font: 800 13px/1.3 system-ui, sans-serif; }
+.clw-b-rare { --clw-b: #2fa4e6; }
+.clw-b-ultra { --clw-b: #e0409f; }
+.clw-b-legendary { --clw-b: #e0a800; }
+.clw-b-visitor { --clw-b: #25a866; }
+.clg-card .clw-b-missing { border-style: dashed; background: transparent; }
+.clw-b-missing .clw-book-pic { filter: grayscale(1); opacity: 0.35; }
+.clw-book-toy.clw-b-missing em { color: #6b5844; }
+.clw-book-toy:not(.clw-b-missing, .clw-b-common)::after { content: '✦'; position: absolute; top: 4px; right: 7px; font-size: 17px; line-height: 1; color: var(--clw-b); animation: clw-twinkle 1.6s ease-in-out infinite; pointer-events: none; }
+.clw-see-book { width: 100%; margin-bottom: 10px; }
+@media (max-width: 560px) {
+  .clw-book { padding: 14px; }
+  .clg-card .clw-book-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clw-book-toy::after { animation: none !important; }
 }
