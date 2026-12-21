@@ -298,6 +298,22 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
   ('hivebound-days10', 'hivebound', 'Hive Days', '☀️', 'hivebound_finish_days', 10, 8, 'Fly a pouch home on 10 different days.', 3);
 
 -- ---------------------------------------------------------------------------
+-- The game's board (docs/game-guide/11-leaderboards.md): stash.bests is kept by the hub page, pouches by the server.
+-- ---------------------------------------------------------------------------
+
+insert into public.game_measures
+  (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, about)
+values
+  ('hivebound', 'explored', 1, 'Island explorer', '🗺️', 'hexes', 1, 0, false, 'hivebound_saves', 'stash', array['bests', 'explored'], 'max', 1, 3500,
+   'The most hexes you have uncovered on the island.'),
+  ('hivebound', 'friends', 2, 'Biggest bee family', '🐝', 'bees', 1, 0, false, 'hivebound_saves', 'stash', array['bests', 'friends'], 'max', 1, 20,
+   'The most bee friends living in your hive at once.'),
+  ('hivebound', 'flown', 3, 'Furthest flown', '🪽', 'hexes', 1, 0, false, 'hivebound_saves', 'stash', array['bests', 'flown'], 'max', 1, 500000,
+   'How many hexes you have flown altogether.'),
+  ('hivebound', 'pouches', 4, 'Pouches flown home', '🍯', 'pouches', 1, 0, false, 'hivebound_saves', 'finishes', '{}', 'max', 1, 100000,
+   'How many pouches you have flown back to the hive.');
+
+-- ---------------------------------------------------------------------------
 -- Shared function: one more block, by exact edit of the newest body (nothing another game added is undone; if the
 -- text is not found exactly once, nothing changes).
 -- ---------------------------------------------------------------------------

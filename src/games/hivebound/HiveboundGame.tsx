@@ -59,6 +59,16 @@ export function readSave(stash: Record<string, unknown> | null | undefined): Hiv
   }
 }
 
+/** The leaderboard's best numbers (`stash.bests`, read by the `game_measures` rows in the migration): the highest ever seen. */
+type Bests = Record<'friends' | 'explored' | 'flown', number>;
+const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+export function topBests(a: unknown, b: unknown): Bests {
+  const x = (a && typeof a === 'object' ? a : {}) as Record<string, unknown>;
+  const y = (b && typeof b === 'object' ? b : {}) as Record<string, unknown>;
+  const top = (k: keyof Bests) => Math.max(count(x[k]), count(y[k]));
+  return { friends: top('friends'), explored: top('explored'), flown: top('flown') };
+}
+
 interface Asking {
   activity: Activity;
   /** What the moment is about (the shy bee's kind). */
@@ -89,6 +99,7 @@ export function HiveboundGame({ backend, trial = false }: { backend: HiveboundBa
   const visit = useRef<VisitReply | null>(null);
   const version = useRef(0);
   const save = useRef<HiveboundSave>({});
+  const bests = useRef<Bests>(topBests(null, null));
   const unsaved = useRef(false);
   const lastSave = useRef(0);
   const saveTimer = useRef<number | null>(null);
@@ -105,6 +116,7 @@ export function HiveboundGame({ backend, trial = false }: { backend: HiveboundBa
       version.current = data.version;
       visit.current = data.visit;
       save.current = readSave(data.stash);
+      bests.current = topBests(data.stash?.bests, null);
       setAnswered(data.visit?.answered ?? 0);
       setStatus({ kind: 'ready', data });
       if (!data.stash && data.tallies.visits === 0 && data.tallies.finishes === 0) setGuide(0);
@@ -131,11 +143,11 @@ export function HiveboundGame({ backend, trial = false }: { backend: HiveboundBa
     unsaved.current = false;
     lastSave.current = Date.now();
     const text = JSON.stringify(save.current);
-    if (text.length > MAX_STASH_BYTES) return; // Too big to keep: gzipped, a whole island's journey is far smaller.
+    if (text.length > MAX_STASH_BYTES - 200) return; // Too big to keep: gzipped, a whole island's journey is far smaller.
     saving.current = saving.current.then(async () => {
       for (let tries = 0; tries < 2; tries++) {
         try {
-          const r = await backend.save(version.current, { text });
+          const r = await backend.save(version.current, { text, bests: bests.current });
           version.current = r.version;
           if (r.ok) return;
         } catch {
@@ -218,6 +230,7 @@ export function HiveboundGame({ backend, trial = false }: { backend: HiveboundBa
         const loaded = status.kind === 'ready' ? status.data : null;
         post({ hb: 'init', data: save.current, mute: !soundOn, newRequests: loaded?.newRequests ?? null, today: loaded?.today ?? '' });
       } else if (d.hb === 'save' && d.data && typeof d.data === 'object') {
+        bests.current = topBests(bests.current, d.bests);
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.hb === 'ask' && typeof d.id === 'number') {
         const id = d.id;

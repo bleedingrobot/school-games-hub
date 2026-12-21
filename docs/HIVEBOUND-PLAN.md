@@ -24,7 +24,10 @@ bundled from @fontsource instead of Google Fonts. Licence files travel in `publi
   (clearing the rest, so a shared iPad never mixes two pupils' hives), and sends every write back gzipped and base64'd as
   `{ z }` (a browser without CompressionStream sends the keys as they are). The hub keeps it as `stash = { text }` (60 KB cap)
   at most every 20 s, straight away after a reward, and when the page is left.
-- Messages (same origin only, key `hb`): frame to hub `hello`, `save {data, now}`, `ask {id, what, name}`, `finish`; hub to
+- **Leaderboard** (`game_measures`): Island explorer (hexes uncovered), Biggest bee family, Furthest flown, Pouches flown home
+  (the server's own count). The save is packed, so the frame sends the first three in plain sight with every save and the hub
+  page keeps the highest of each in `stash.bests`; "start again" in the game doesn't wipe them.
+- Messages (same origin only, key `hb`): frame to hub `hello`, `save {data, now, bests}`, `ask {id, what, name}`, `finish`; hub to
   frame `init {data, mute, newRequests, today}`, `answer {id, ok}`, `mute {on}`.
 
 ## How the maths gets in (way A, from the pupil's ladder)

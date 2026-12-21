@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh hivebound, then scripts/scratch-test.sh hivebound supabase/tests/database/hivebound.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(40);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -97,6 +97,14 @@ select pg_temp.reset();
 select ok(pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%hivebound_saves%'
   and pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%klepto_saves%',
   'the Progress tab''s Other games column has a Hivebound block and still has the others');
+
+-- ---- The game's board: a save as the hub page sends it ----
+update public.hivebound_saves set stash = '{"text": "{\"z\":\"H4sIAAAA\"}", "bests": {"friends": 4, "explored": 37, "flown": 112}}' where player = pg_temp.id('0a');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select is((select array_agg((public.game_bests_board('hivebound', m, 'school') #>> '{rows,0,value}')::numeric order by n)
+  from unnest(array['explored', 'friends', 'flown', 'pouches']) with ordinality u(m, n)), array[37, 4, 112, 3]::numeric[],
+  'each best score on the board reads its number from the save');
+select pg_temp.reset();
 
 select * from finish();
 rollback;

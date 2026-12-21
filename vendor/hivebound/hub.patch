@@ -510,10 +510,10 @@ index 07f9f27..8512525 100644
  }
 diff --git a/app/utils/hub.ts b/app/utils/hub.ts
 new file mode 100644
-index 0000000..40d5cc8
+index 0000000..d22b1bd
 --- /dev/null
 +++ b/app/utils/hub.ts
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,204 @@
 +/*
 + * ---------- Games Hub bridge (not in the original Hivebound) ----------
 + * When Hivebound runs inside the hub's page (an iframe), the pupil's save comes from the hub (it keeps it on the school's
@@ -609,13 +609,31 @@ index 0000000..40d5cc8
 +  }
 +}
 +
++/** Best numbers for the hub's leaderboard, sent in plain sight because the save itself is packed: friends in the hive, hexes
++ *  uncovered on the map, hexes flown. The hub keeps the highest of each, so dismissing a bee or starting again loses none. */
++function bests(data: Record<string, string>): Record<string, number> {
++  const read = (key: string): Record<string, unknown> => {
++    try {
++      return (JSON.parse(data[key] ?? '{}') ?? {}) as Record<string, unknown>
++    }
++    catch {
++      return {}
++    }
++  }
++  const map = read('hivebound:save:v1')
++  const colony = read('hivebound:colony:v1')
++  const size = (v: unknown) => (Array.isArray(v) ? v.length : 0)
++  return { friends: size(colony.bees), explored: size(map.discovered), flown: Number(map.steps) || 0 }
++}
++
 +/** The save goes to the hub a moment after it changes (now = true: straight away). */
 +export function changed(now = false) {
 +  if (!on || quiet) return
 +  clearTimeout(saveT)
 +  const flush = () => {
 +    saveT = 0
-+    void pack(collect()).then(data => send('save', { data, now }))
++    const keys = collect()
++    void pack(keys).then(data => send('save', { data, now, bests: bests(keys) }))
 +  }
 +  if (now) flush()
 +  else saveT = window.setTimeout(flush, 1000)
