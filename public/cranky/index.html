@@ -134,6 +134,7 @@ button:focus-visible { outline: 3px solid var(--straw); outline-offset: 2px; }
 .lvl:hover:not(:disabled) { transform: translateY(-2px) rotate(-1deg); }
 .lvl:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
 .lvl:disabled { cursor: not-allowed; opacity: .6; }
+.today-line { font-weight: 900; margin: 6px 0 10px; }
 .lvl .num { font-family: var(--font-display); font-size: 30px; line-height: 1; color: var(--barn); }
 .lvl .name { font-weight: 900; font-size: 13px; line-height: 1.2; min-height: 2.4em; display: grid; place-items: center; }
 .lvl .lock { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; background: rgba(255,244,220,.75); border-radius: 9px; }
@@ -232,6 +233,7 @@ button:focus-visible { outline: 3px solid var(--straw); outline-offset: 2px; }
     <p class="eyebrow">A poultry-powered revenge story</p>
     <h1>Cranky Coop</h1>
     <p>The raccoons raided the henhouse and ate every last egg. The hens are not taking it well.</p>
+    <p class="today-line" id="today-line" hidden></p>
     <div class="levels" id="levels"></div>
     <p class="hats-title">Hen hats</p>
     <p class="hat-note" id="hat-stars"></p>
