@@ -29,7 +29,7 @@ Function `claw` (shared/claw/server.ts: load, spend, catch, start, answer). Tabl
 | 1 | Game, server, migration, teacher parts, quests, trophy, voice, stand-in art, switched on | Live 21 Dec 2026 (PR 1567) |
 | 2 | Paint home card, 6 album toys, Golden Claw x3, two quest pictures | Live (PR 1567, 1578) |
 | 3 | A month of prizes: 4 machines, 40 toys, weekly visitors, rare/ultra/legendary, 8 achievements, Legend Hunter trophy | |
-| 4 | Paint 34 new album toys and Legend Hunter x3 | |
+| 4 | Paint 34 new album toys and Legend Hunter x3 | Painted 22 Dec (PR 1592) |
 
 ## Stage 3: a month of prizes (James, 21 Dec 2026)
 - **Machines (levels):** Bush Birds (open), Ocean Friends (5 different everyday toys), Dino Park (11), Space Station (17). Tap Machines to change; the choice is kept on the device. Each has 3 common, 2 rare, 1 ultra rare and 1 legendary toy, all made in code (game/toyModels.ts).
