@@ -79,9 +79,17 @@ const BONUS = () => Number(HUB.config.bonusPoints) || 300;
 let napLeft = 0;
 let lifeAsked = false;
 let bonusTaken = false;
-/** Games Hub: the cheese spell turns trapped (asleep) cats into cheese for a right maths answer. It shows whenever a cat
- *  is trapped, and is the only way trapped cats become cheese (James, 20 Dec 2026). */
+/** Games Hub: the cheese spell turns trapped (asleep) cats into cheese for a right maths answer, and is the only way
+ *  trapped cats become cheese (James, 20 Dec 2026). It pops up in the middle of the screen, with the cats waiting, each
+ *  time another cat is trapped (James, 22 Dec 2026). "Not yet" puts it away as the button beside the board. */
 const anyTrapped = () => state.cats.some((c) => c.asleep);
+const canSpell = () => anyTrapped() && (state.phase === "playing" || state.phase === "overheated");
+/** The trapped cats the player said "Not yet" to, and how long until the pop-up opens (null: none due). */
+let spellLater = new Set();
+let spellWait = null;
+/** A moment to see the cat get trapped first; longer after a wrong answer, so the player can look round. */
+const SPELL_WAIT_MS = 450;
+const SPELL_RETRY_MS = 3000;
 const catInterval = () => CAT_INTERVAL[settings.speed] * (napLeft > 0 ? 2 : 1);
 // Games Hub: the 3D board when WebGL works (?flat=1 or no WebGL keeps the original 2D board).
 const renderer = canUse3D() && !new URLSearchParams(location.search).has("flat") ? new Renderer3D(canvas) : new Renderer(canvas);
@@ -149,13 +157,13 @@ let hudKey = "";
 function updateHud() {
     // Once the last wave is cheese, the player can stop hunting for pieces they can't reach.
     const canFinish = state.lastWaveTrapped && state.phase !== "level-clear";
-    const canSpell = anyTrapped() && (state.phase === "playing" || state.phase === "overheated");
-    const key = `${state.levelIndex}|${state.score}|${state.lives}|${canFinish}|${napLeft > 0}|${canSpell}`;
+    const showSpell = canSpell() && !spellDue();
+    const key = `${state.levelIndex}|${state.score}|${state.lives}|${canFinish}|${napLeft > 0}|${showSpell}`;
     if (key === hudKey)
         return;
     hudKey = key;
     finishBtn.hidden = !canFinish;
-    cheeseBtn.hidden = !canSpell;
+    cheeseBtn.hidden = !showSpell;
     hudLevel.textContent = `Level ${state.levelIndex + 1}${napLeft > 0 ? " 😴" : ""}`;
     hudScore.textContent = String(state.score);
     hudLives.innerHTML = Array.from({ length: START_LIVES }, (_, i) => (i < state.lives ? HEART : HEART_EMPTY)).join("");
@@ -165,6 +173,7 @@ function showOverlay(opts) {
     overlayTitle.textContent = opts.title;
     overlayTitle.classList.toggle("is-logo", !!opts.logo);
     overlayText.textContent = opts.text ?? "";
+    overlay.classList.toggle("is-spell", !!opts.spell);
     overlayActions.replaceChildren();
     overlayActions.classList.toggle("offer-waiting", opts.actions.some((a) => a.offer));
     if (opts.body)
@@ -285,6 +294,8 @@ function startLevel(levelIndex, score, source, nap = false) {
     napLeft = nap ? NAP_MS() : 0;
     lifeAsked = false;
     bonusTaken = false;
+    spellLater = new Set();
+    spellWait = null;
     state = newGame(levelIndex, score);
     finishing = false;
     layout();
@@ -337,6 +348,48 @@ function resume() {
     hideOverlay();
     screen = "playing";
     last = performance.now();
+}
+/** Is there a trapped cat the pop-up hasn't been put away for? A cat that gets out is forgotten, so trapping it again counts. */
+function spellDue() {
+    const asleep = state.cats.filter((c) => c.asleep).map((c) => c.id);
+    spellLater = new Set(asleep.filter((id) => spellLater.has(id)));
+    return canSpell() && asleep.some((id) => !spellLater.has(id));
+}
+/** The cheese spell, big in the middle of the screen. The game waits while it's open. */
+function showSpellCard() {
+    const count = state.cats.filter((c) => c.asleep).length;
+    screen = "spell";
+    spellWait = null;
+    input.releaseAll();
+    showOverlay({
+        title: count === 1 ? "Cat trapped!" : `${count} cats trapped!`,
+        spell: true,
+        actions: [
+            { label: "🧀 Cheese spell", track: "cheese_spell", offer: true, onClick: castSpell },
+            { label: "Not yet", track: "spell_later", onClick: spellNotYet },
+        ],
+    });
+}
+function spellNotYet() {
+    spellLater = new Set(state.cats.filter((c) => c.asleep).map((c) => c.id));
+    resume();
+    updateHud();
+}
+function castSpell() {
+    // The cats wait while the question is open.
+    hideOverlay();
+    screen = "asking";
+    input.releaseAll();
+    void ask("cheese").then((ok) => {
+        if (screen !== "asking")
+            return;
+        screen = "playing";
+        last = performance.now();
+        spellLater = new Set();
+        spellWait = ok ? null : SPELL_RETRY_MS;
+        if (ok)
+            apply(cheeseCats(state), last);
+    });
 }
 function showSettings(back) {
     const body = document.createElement("div");
@@ -556,6 +609,8 @@ const input = new Input({
             pause();
         else if (screen === "paused")
             resume();
+        else if (screen === "spell")
+            spellNotYet();
     },
 }, $("dpad"), boardArea);
 input.dpadEnabled = settings.dpad;
@@ -565,17 +620,7 @@ cheeseBtn.addEventListener("click", () => {
         return;
     sound.unlock();
     sound.play("click");
-    // The cats wait while the question is open.
-    screen = "asking";
-    input.releaseAll();
-    void ask("cheese").then((ok) => {
-        if (screen !== "asking")
-            return;
-        screen = "playing";
-        last = performance.now();
-        if (ok)
-            apply(cheeseCats(state), last);
-    });
+    castSpell();
 });
 finishBtn.addEventListener("click", () => {
     if (screen !== "playing")
@@ -602,6 +647,13 @@ function frame(now) {
                 state = { ...state, catInterval: catInterval() };
         }
         apply(tick(state, dt), now);
+        if (screen === "playing" && spellDue()) {
+            spellWait = (spellWait ?? SPELL_WAIT_MS) - dt;
+            if (spellWait <= 0)
+                showSpellCard();
+        }
+        else
+            spellWait = null;
     }
     renderer.draw(state, now, facing);
     requestAnimationFrame(frame);

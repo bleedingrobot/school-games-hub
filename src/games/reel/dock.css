@@ -17,16 +17,16 @@
 @media (max-width: 640px) { .rb-today { top: 120px; bottom: 190px; } }
 
 .rb-baits { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; flex-basis: 100%; width: 100%; max-width: 100%; }
-.rb-bait {
+.rb-baitbtn {
   display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-height: 40px; padding: 4px 12px; max-width: 200px; justify-content: center; text-align: left;
   border: 2px solid rgba(255, 255, 255, 0.7); border-radius: 12px; background: rgba(6, 44, 74, 0.82); color: #fff; font: inherit; cursor: pointer;
 }
-.rb-bait small { display: none; }
-.rb-bait[aria-pressed='true'] { background: linear-gradient(#fff2b0, #ffd23a); color: #3a2210; border-color: #fff; }
-.rb-bait[aria-pressed='true'] small { color: #6a4420; }
-.rb-bait:disabled { opacity: 0.55; cursor: default; }
-.rb-bait:focus-visible, .rb-look:focus-visible, .rb-crab:focus-visible, .rb-tab:focus-visible { outline: 3px solid var(--rb-gold); outline-offset: 3px; }
-@media (max-width: 640px) { .rb-bait small { display: none; } }
+.rb-baitbtn small { display: none; }
+.rb-baitbtn[aria-pressed='true'] { background: linear-gradient(#fff2b0, #ffd23a); color: #3a2210; border-color: #fff; }
+.rb-baitbtn[aria-pressed='true'] small { color: #6a4420; }
+.rb-baitbtn:disabled { opacity: 0.55; cursor: default; }
+.rb-baitbtn:focus-visible, .rb-look:focus-visible, .rb-crab:focus-visible, .rb-tab:focus-visible { outline: 3px solid var(--rb-gold); outline-offset: 3px; }
+@media (max-width: 640px) { .rb-baitbtn small { display: none; } }
 
 .rb-pop { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(2, 24, 44, 0.7); overflow-y: auto; }
 .rb-pop__card { width: min(640px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; background: #0b4a74 center / cover; border: 3px solid var(--rb-gold); color: #fff; }
