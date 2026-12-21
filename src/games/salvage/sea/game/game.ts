@@ -37,7 +37,7 @@ export async function createGame(ctx: GameContext, hooks: SeaHooks): Promise<Gam
 
   const tune = new Tune(ctx.tuning);
   const chase = new ChaseCamera(scene, tune);
-  const save = new Save(tune, { saved: hooks.saved, store: (data) => hooks.store(data) });
+  const save = new Save(tune, { saved: hooks.saved, turns: hooks.turns, today: hooks.today, store: (data) => hooks.store(data) });
   const sound = new Sound(ctx.audio, assets);
   void sound.load();
   const [world, continued] = await Promise.all([createWorld(scene, assets, look, tune), save.load()]);
@@ -171,6 +171,8 @@ export async function createGame(ctx: GameContext, hooks: SeaHooks): Promise<Gam
   };
 
   const launch = () => {
+    if (save.divesLeft() <= 0) return;
+    save.countDive();
     dive.begin();
     hud.stored(0);
     chase.shot = null;
@@ -213,6 +215,13 @@ export async function createGame(ctx: GameContext, hooks: SeaHooks): Promise<Gam
   };
 
   const start = (fromShip: boolean) => {
+    // Today's dives are used up: wait in the ship (the Dive button says to come back tomorrow).
+    if (save.divesLeft() <= 0) {
+      board(false);
+      ship(false);
+      return;
+    }
+    save.countDive();
     dive.begin();
     hud.stored(0);
     chase.shot = null;
