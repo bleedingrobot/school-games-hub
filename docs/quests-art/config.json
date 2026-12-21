@@ -1473,6 +1473,28 @@
       "file": "quest-rugby-total"
     },
     {
+      "name": "quest-discdogs-daily",
+      "prompt": "A wide cartoon picture of a sunny green park field: a happy brown dog in a blue sports bib leaping high to catch a red frisbee in the air, white chalk lines on the grass, an orange cone, trees and a low fence behind, a bright blue sky, no people, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-discdogs-daily"
+    },
+    {
+      "name": "quest-discdogs-total",
+      "prompt": "A wide cartoon picture of five colourful frisbees lined up on the grass of a sunny park field, the first red, the next blue, the next green, the next yellow, the last gold and sparkling, a happy dog in a blue sports bib sitting beside them wagging its tail, trees and a city skyline far behind, a blue sky, no people, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-discdogs-total"
+    },
+    {
       "name": "quest-fruit-daily",
       "prompt": "A wide cartoon picture of bright juicy fruit flying up into a sunny orchard sky: a watermelon, an apple, a pineapple, a banana and strawberries, one watermelon just sliced in half by a white swoosh with juice droplets sparkling, green hills and fruit trees below, cheerful and inviting, no letters, no signs, no words.",
       "size": [

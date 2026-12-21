@@ -43,6 +43,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   rails: { voice: true }, // the railway (public/rails) and the voice clips
   moon: { voice: true }, // the lander (public/moon) and the voice clips
   rugby: { voice: true }, // the kicking game (public/rugby) and the voice clips
+  discdogs: { voice: true }, // the frisbee game (public/discdogs) and the voice clips
   doodle: { voice: true }, // the game (public/doodle) and the voice clips
   crayon: { voice: true }, // the game (public/crayon) and the voice clips
   blocky: { voice: true }, // the game itself (public/blocky) and the voice clips
