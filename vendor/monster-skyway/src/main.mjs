@@ -125,6 +125,7 @@ async function finish(){
   const before=unlockedTrucks(progress).length;
   if(earns){countStarRace();progress=awardRace(progress,race.stars,race.result);if(bonus)progress={...progress,stars:progress.stars+STAR_BONUS};}
   else progress={...progress,races:progress.races+1};
+  if(race.courseId==='skyway')progress={...progress,skywayBest:Math.min(progress.skywayBest??raceClock,raceClock)};
   save();
   const unlocked=unlockedTrucks(progress).slice(before);
   const place=racePlace(race);

@@ -238,6 +238,11 @@ export class Game {
         this.phase = 'sunk';
         this.sunkAt = this.world.t;
         this.card[this.index] = this.strokes;
+        // Games Hub: holes in one, all time, for the leaderboard.
+        if (this.strokes === 1) {
+          this.record.aces = (this.record.aces || 0) + 1;
+          saveRecord(this.record, true);
+        }
         this.burst(this.hole.cup.x, this.hole.cup.y, 46, CONFETTI, 260);
         sfx.sink();
         this.syncStats();

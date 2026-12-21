@@ -70,7 +70,7 @@ function save(now = false) {
   if (replaying) return;
   const s = game.state;
   hubSave(JSON.stringify({
-    v: SAVE_VERSION, seed, acts, gold: Math.round(s.money), delivered: s.delivered, goals: game.goalsDone(), grants, ribbons,
+    v: SAVE_VERSION, seed, acts, gold: Math.round(s.money), delivered: s.delivered, stations: s.stations.size, goals: game.goalsDone(), grants, ribbons,
   }), now);
 }
 

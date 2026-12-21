@@ -604,6 +604,7 @@ function finish() {
   data.rounds++;
   if (me.place === 1) data.wins++;
   data.best = Math.max(data.best, me.hats);
+  data.knocked = (Number(data.knocked) || 0) + me.knocked; // Games Hub: leaderboard
   data.dayBest = Math.max(data.dayBest, me.hats);
   const won = me.hats === 0 ? PLACE_FEATHERS[4] : PLACE_FEATHERS[me.place];
   before = { rank: data.rank, feathers: data.feathers, won };

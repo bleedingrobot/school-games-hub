@@ -89,6 +89,8 @@ let cup = {id: 'park', round: 0, results: {}, pups: {}}, trophies = {}, cupTime 
 // your best paws against each team of each cup, kept from cup to cup, and how many of a cup's you've got of all there
 // are to get, three a team
 let bestPaws = {};
+// School Games Hub: every match won, point scored and block made, kept from cup to cup, for the leaderboard
+let totals = {wins: 0, points: 0, blocks: 0};
 const pawTotal = (index)=> Object.values(bestPaws[CUPS[index].id] || {}).reduce((a, b)=> a + b, 0);
 const pawMost = (index)=> (CUPS[index].squads.length - 1)*3;
 function loadCup()
@@ -101,11 +103,12 @@ function loadCup()
         cup.id ||= 'park';
         trophies = typeof saved?.trophies == 'number' ? {park: saved.trophies} : saved?.trophies || {};
         bestPaws = saved?.paws || {};
+        totals = {...totals, ...saved?.totals};
     }
     catch(e) {}
     useCup(max(0, CUPS.findIndex((each)=> each.id == cup.id)));
 }
-const saveCup = ()=> { try { localStorage.setItem('zoomies', JSON.stringify({cup, trophies, paws: bestPaws})); }
+const saveCup = ()=> { try { localStorage.setItem('zoomies', JSON.stringify({cup, trophies, paws: bestPaws, totals})); }
     catch(e) {} };
 
 // how one team did against another, from its side: its points and theirs, or nothing yet
@@ -181,6 +184,9 @@ function recordMatch(scored, against)
     cup.results[`0-${opponent()}`] = [scored, against];
     const best = bestPaws[cup.id] ||= {};
     best[opponent()] = max(best[opponent()] || 0, pawsOf(scored, against));
+    totals.wins += scored > against ? 1 : 0;
+    totals.points += scored;
+    totals.blocks += teamOf('us').reduce((sum, dog)=> sum + dog.blocks, 0);
     for (const dog of teamOf('us'))
     {
         const pup = cup.pups[dog.name] ||= {points: 0, blocks: 0, catches: 0};
