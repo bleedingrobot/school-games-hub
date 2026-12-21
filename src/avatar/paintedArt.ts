@@ -147,6 +147,8 @@ export const TROPHY_ART: Record<string, string> = {
   'spout-town-cup': 'spout-town-cup',
   // Menagerie (docs/menagerie-trophies-art/config.json; none shows until the file exists).
   'menagerie-cup': 'menagerie-cup',
+  // Claw Machine (docs/claw-trophies-art/config.json; none shows until the file exists).
+  'claw-golden-claw': 'claw-golden-claw',
   // KleptoKitty (docs/klepto-trophies-art/config.json).
   'klepto-paw-trophy': 'klepto-paw-trophy',
   // Paper Boat (docs/boat-trophies-art/config.json).

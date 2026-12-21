@@ -1537,6 +1537,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-crayon-total"
+    },
+    {
+      "name": "quest-claw-daily",
+      "prompt": "A wide cartoon picture of a bright candy-coloured toy claw machine in a cosy arcade, its shiny silver three-pronged claw lifting a cute fluffy brown kiwi bird plush toy above a pile of plush toys (a woolly sheep, a little blue penguin, a green kea parrot), golden play coins and sparkles, cheerful and playful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-claw-daily"
+    },
+    {
+      "name": "quest-claw-total",
+      "prompt": "A wide cartoon picture of a happy heap of won plush toys spilling out of a claw machine prize door: fluffy kiwi birds, woolly sheep, little blue penguins, pūkeko birds with red beaks, green kea parrots and one shining golden kākāpō parrot on top, a stack of golden play coins, bright arcade lights, exciting and joyful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-claw-total"
     }
   ]
 }
