@@ -1,0 +1,29 @@
+{
+ "_from": "docs/doodle-art/config.json. Hivebound (docs/HIVEBOUND-ART-PLAN.md): the home card. The island, bees and hive are made in code by the original; one try.",
+ "game": "hivebound",
+ "filename_prefix": "hivebound/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright soft storybook painting for a children's game card, cosy cartoon diorama look like little toy pieces, soft rounded shapes, gentle painterly shading, warm golden sunny light, pastel sky at the top, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/hivebound-art",
+ "picks": "docs/hivebound-art/picks.json",
+ "art_dir": "src/games/hivebound/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-hivebound",
+   "prompt": "A bright cosy cartoon picture of a chubby round little honey bee with big shiny eyes and see-through wings flying over a floating island made of soft green hexagon tiles like a little board game, tiny flowers, clover and round trees on the tiles, a big round golden beehive with a little door in the middle of the island, a few smaller friendly bees in different colours buzzing around, soft mist and fluffy clouds at the edges, warm golden afternoon light, wide landscape picture for a game title card, no people, no text, no letters, no signs, no numbers.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "hivebound"
+  }
+ ]
+}

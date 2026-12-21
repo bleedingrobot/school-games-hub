@@ -62,7 +62,7 @@ export function trialBackend({ storageKey }: { storageKey: string }) {
       const firstClearDay = { ...p.firstClearDay };
       for (const f of FLOORS) {
         const had = floors[f.id];
-        floors[f.id] = { clears: Math.max(had?.clears ?? 0, 1), best: had?.best ?? 0.7, medal: had?.medal ?? 'bronze', bestGems: had?.bestGems ?? 80 };
+        floors[f.id] = { ...had, clears: Math.max(had?.clears ?? 0, 1), best: had?.best ?? 0.7, medal: had?.medal ?? 'bronze', bestGems: had?.bestGems ?? 80 };
         firstClearDay[f.id] ??= '2026-01-01';
       }
       setProgress({ ...p, floors, firstClearDay, guideDone: true, runs: Math.max(p.runs, 1) });

@@ -60,7 +60,7 @@ Every course was raced through the real physics: the original's Normal rivals (a
 
 ## Server, data and cost
 
-Migration `20261222113151_mist.sql` (copied from Crayon Contraptions'): `mist_saves` (`stash` = `{ text }`, about 3 KB; + tallies turbo/bubble/bonus/marble/visits/days/finishes/finish_days), `mist_visits` (closed over 60 days deleted), `mist_enabled`, `teacher_set_mist`, hub hooks, 9 achievements, the trophy (sort 690), Progress tab block, class quests (sort 590/591), Unlimited today and Bonus Turns Days. Function `supabase/functions/mist/` (rules `shared/mist/server.ts`). The stash saves at most every 20 s while it changes, straight away after a race, and on leaving.
+Migration `20261222125252_mist.sql` (copied from Crayon Contraptions'): `mist_saves` (`stash` = `{ text }`, about 3 KB; + tallies turbo/bubble/bonus/marble/visits/days/finishes/finish_days), `mist_visits` (closed over 60 days deleted), `mist_enabled`, `teacher_set_mist`, hub hooks, 9 achievements, the trophy (sort 690), Progress tab block, class quests (sort 590/591), Unlimited today and Bonus Turns Days. Function `supabase/functions/mist/` (rules `shared/mist/server.ts`). The stash saves at most every 20 s while it changes, straight away after a race, and on leaving.
 
 ## Stages
 

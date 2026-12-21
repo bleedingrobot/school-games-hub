@@ -7,7 +7,7 @@
  * Exports (keep stable): Weather, WEATHERS, weatherFor(day, time), Tide, TideNow, tideAt(ms), Season, seasonOn(day), Variant,
  * VARIANTS, rollVariant(rng, id, ctx), monsterGrams(id, rng), BAITS, BAIT_IDS, baitLikes(bait, id), LEGENDS, LEGEND_CLUES,
  * Note, NOTES, MAP_PIECES, pickNote(seed, slot, owned, mapPieces), CatchSet, SETS, setDone(set, log, shinies), MoanaAsk,
- * moanaAsk(day, open), moanaMatches(ask, id, spot, time, grams), CRAB_SPEED, raceOrder(seed, crab, boosted), RACE_COINS,
+ * moanaAsk(day, open), moanaMatches(ask, id, spot, time, grams), CRAB_SPEED, RACE_COINS,
  * RACES_A_DAY, serpentSeen(seed, spot), TANK_SIZE, MOANA_REWARD, CHEST_REWARD, SET_PEARLS.
  */
 import type { SpotId, Time } from './config';
@@ -295,25 +295,13 @@ export function moanaMatches(ask: MoanaAsk, id: FishId, spot: SpotId, time: Time
 
 // ---------------------------------------------------------------- crab races
 
-/** How fast each crab runs (1 slow to 5 quick). */
+/** The crabs that can race (team.ts, beat.ts), with how quick each is in the wild (1 slow to 5 quick). */
 export const CRAB_SPEED: Partial<Record<FishId, number>> = {
   hermit: 1, paddlecrab: 5, purplecrab: 4, hairycrab: 2, halfcrab: 3, spidercrab: 2, mudcrab: 3, redcrab: 4, pumpkincrab: 3,
 };
 /** Coins for 1st to 4th; only the day's first RACES_A_DAY races pay. */
 export const RACE_COINS = [30, 15, 8, 4];
 export const RACES_A_DAY = 3;
-export const RACE_RIVALS = ['Pinchy', 'Sideways Sam', 'Captain Claws'];
-
-/** Where your crab finishes (0 = first) and the race's lanes in finishing order ('you' or a rival's name). */
-export function raceOrder(seed: string, crab: FishId, boosted: boolean): { place: number; order: string[]; times: number[] } {
-  const rng = makeRng(hashSeed(`race:${seed}`));
-  const runners = [
-    { who: 'you', t: 10 - (CRAB_SPEED[crab] ?? 2) * 0.6 - (boosted ? 1.6 : 0) + rng() * 3 },
-    ...RACE_RIVALS.map((who) => ({ who, t: 10 - (2 + rng() * 2.5) * 0.6 + rng() * 3 })),
-  ];
-  runners.sort((x, y) => x.t - y.t);
-  return { place: runners.findIndex((r) => r.who === 'you'), order: runners.map((r) => r.who), times: runners.map((r) => Math.round(r.t * 100) / 100) };
-}
 
 // ---------------------------------------------------------------- sea serpent, tank, looks, rewards
 

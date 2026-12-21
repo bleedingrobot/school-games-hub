@@ -162,6 +162,13 @@
   "quest-derby-total": 1,
   "quest-skybreak-daily": 2,
   "quest-skybreak-total": 3,
+<<<<<<< HEAD
   "quest-mist-daily": 1,
   "quest-mist-total": 1
+=======
+  "quest-salvage-daily": 1,
+  "quest-salvage-total": 1,
+  "quest-hivebound-daily": 1,
+  "quest-hivebound-total": 1
+>>>>>>> origin/main
 }

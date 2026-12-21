@@ -19,13 +19,13 @@ a8316be6a82fb192 src/core/rng.js
 b5e53c978f0a6981 src/hub.js
 be38042fca101aff src/input/bindings.js
 c9a91543c6e3b2f7 src/input/input.js
-577f6f7760f4f876 src/main.js
+a22c2a3502dce122 src/main.js
 0ab0a82150f389b8 src/modes/modes.js
 de3da3cade241ad8 src/physics/conversion.js
 9b8dabe953422ab5 src/physics/explain.js
 3f157a2b6acd17da src/physics/simulate.js
 fa48c91a099af672 src/physics/wind.js
-c98c0ccbc0103717 src/settings/scores.js
+db3a5be32b914b35 src/settings/scores.js
 1355eda9ec03b00d src/settings/settings.js
 f76b4f32bdab610f src/settings/storage.js
 664a40def81e3a4e src/ui/haptics.js

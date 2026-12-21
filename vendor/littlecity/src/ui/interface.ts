@@ -128,6 +128,8 @@ export interface Interface {
   dressed(dressing: DressingPlan, shape?: ShapePlan): void;
   /** L57: glides the camera to look at a place (as Escape glides back to the whole island). */
   glideTo(target: readonly [number, number, number], zoom?: number): void;
+  /** School Games Hub: turns the view by this many degrees (positive: the island turns clockwise seen from above). */
+  turnView(degrees: number): void;
   /** Call once per frame, just before the town is drawn (after dressed(), so the ghost can yield to a dressing). */
   beforeRender(): void;
   /** Call once per frame, after the town has been drawn. */
@@ -1921,6 +1923,11 @@ export function createInterface(host: InterfaceHost): Interface {
     },
     beforeRender() {
       ghostPace.frame(updateGhost);
+    },
+    turnView(degrees) {
+      if (fly.active) return;
+      recentre = null;
+      view.orbit(degrees, 0);
     },
     frame() {
       stepRecentre();

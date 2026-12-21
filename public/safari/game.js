@@ -406,7 +406,7 @@ function startAnimal(i) {
   });
   setSay(`Put the ${lower(S.A)} together`, "pop");
 }
-function endIntro() { S.phase = "build"; S.t = 0; S.pieces.forEach(p => { p.alpha = 1; if (!p.dragging) { p.anim = null; setRest(p); } }); }
+function endIntro() { S.phase = "build"; S.t = 0; S.builtAt = performance.now(); S.pieces.forEach(p => { p.alpha = 1; if (!p.dragging) { p.anim = null; setRest(p); } }); }
 
 function setSay(html, cls = "") {
   say.className = "say"; say.innerHTML = html;
@@ -513,8 +513,20 @@ function place(p) {
 }
 
 /* ---------- Finishing: pieces fade into the real animal, it comes alive and leaves ---------- */
+/* Games Hub: for the leaderboard, every puzzle finished, and the fastest seconds at each level without the Helper. */
+function keepRecords() {
+  saved.done = (saved.done || 0) + 1;
+  const secs = Math.round((performance.now() - S.builtAt) / 100) / 10;
+  if (!S.helped) {
+    const name = LEVELS[S.level].name.toLowerCase();
+    if (!saved.fast || typeof saved.fast !== "object") saved.fast = {};
+    if (!saved.fast[name] || secs < saved.fast[name]) saved.fast[name] = secs;
+  }
+  persist(true);
+}
 function complete() {
   S.phase = "assemble"; S.t = 0; S.sel = null;
+  keepRecords();
   if (S.spriteJob) { for (const _ of S.spriteJob) { /* finish building sprites */ } S.spriteJob = null; }
 }
 function comeAlive() {

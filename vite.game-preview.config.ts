@@ -58,6 +58,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   tanks: { voice: true }, // the tank game (public/tanks) and the voice clips
   wand: { voice: true }, // the duel game (public/wand) and the voice clips
   doodle: { voice: true }, // the game (public/doodle) and the voice clips
+  hivebound: { voice: true }, // the game (public/hivebound) and the voice clips
   plane: { voice: true }, // the game (public/plane) and the voice clips
   crayon: { voice: true }, // the game (public/crayon) and the voice clips
   blocky: { voice: true }, // the game itself (public/blocky) and the voice clips

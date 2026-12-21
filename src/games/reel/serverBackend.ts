@@ -4,7 +4,7 @@
  * becomes a ReelError with the server's own kind words (and its `code`, e.g. 'busy', 'locked').
  */
 import type { Reply } from '../../../shared/reel/server';
-import { ReelError, type AnswerReply, type FinishReply, type LoadReply, type PotReply, type PublicProgress, type ReelBackend, type ShopReply, type StartReply } from './backend';
+import { ReelError, type AnswerReply, type CrabReply, type FinishReply, type LoadReply, type PotReply, type PublicProgress, type ReelBackend, type ShopReply, type StartReply } from './backend';
 
 export type Send = (body: Record<string, unknown>) => Promise<Reply>;
 
@@ -33,7 +33,9 @@ export function fromServer(send: Send): ReelBackend {
     shopAsk: async (item) => (await ask({ type: 'shop', ask: item })) as unknown as ShopReply,
     shopAnswer: async (value, ms) => (await ask({ type: 'shop', answer: value, ms })) as unknown as ShopReply,
     guideDone: async () => (await ask({ type: 'guide' })).progress as PublicProgress,
-    raceAsk: async (crab) => (await ask({ type: 'shop', race: crab })) as unknown as ShopReply,
+    crabAsk: async (item) => (await ask({ type: 'shop', crab: item })) as unknown as ShopReply,
+    crabDo: async (what) => (await ask({ type: 'crab', ...what })).progress as PublicProgress,
+    crabRace: async (taps) => (await ask({ type: 'crab', do: 'race', taps })) as unknown as CrabReply,
     pullPot: async () => (await ask({ type: 'pot' })) as unknown as PotReply,
     setTank: async (fish, deco) => (await ask({ type: 'tank', fish, deco })).progress as PublicProgress,
     setLook: async (look) => (await ask({ type: 'look', look })).progress as PublicProgress,

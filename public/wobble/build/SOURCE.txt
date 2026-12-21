@@ -9,7 +9,7 @@ ae5c73d1791b560b client/course-view.ts
 666191be00afbbe4 client/debug-api.ts
 8ca363dcfbcf8eb5 client/effects.ts
 540f15f13baaabdf client/frame-loop.ts
-ff4b4a5c9587d692 client/game.ts
+d41cfc2930d5b2de client/game.ts
 337f2120208b333a client/hub.ts
 f294e33f478b3d8f client/impact-guard.ts
 faf653ed170b640d client/input.ts
@@ -22,7 +22,7 @@ b93d25914507eb9c client/name-label.ts
 03bb7326d0f67f81 client/race-clock.ts
 4ab4562e55669d0c client/race-director.ts
 63bd90f2ccbd539a client/race-feedback.ts
-a47941566ee9ca32 client/race-results.ts
+9ba2082e80e8b9c8 client/race-results.ts
 3f5f04099e15e7a6 client/render-cache.ts
 c3d4d8196c42f7e2 client/runner-view.ts
 6bb484adbfeacbe1 client/scene-kit.ts
