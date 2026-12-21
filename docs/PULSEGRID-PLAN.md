@@ -56,3 +56,8 @@ Groove Week (5 sets). Migration `20261220201523_pulsegrid.sql` (copied from Squi
 (rules `shared/pulsegrid/server.ts`).
 
 Preview: `PREVIEW=pulsegrid npx vite --config vite.game-preview.config.ts`.
+
+**10 songs a day** (James, 21 Dec 2026): a pupil can start at most `SONGS_A_DAY` (10) songs each NZ day (a Restart counts).
+The game counts them in its save (`day {date, n}`); the server's `load` sends `turns` (10, 20 on a Double Turns Day, null on
+Unlimited today, from `settings_of` via `turnDay`) and `today`. Used up: PLAY is locked with a moon note. Pulse Grid is in
+`UNLIMITED_GAMES` (label "songs").

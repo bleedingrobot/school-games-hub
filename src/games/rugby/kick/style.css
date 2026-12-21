@@ -987,6 +987,16 @@ body.menu-open #hud {
   min-height: 1.2em;
 }
 
+/* Matches a day (School Games Hub) */
+.turns.is-done {
+  color: var(--gold);
+  font-weight: 700;
+}
+.title-card .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* Settings */
 .settings-card {
   width: min(100%, 560px);

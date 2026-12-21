@@ -258,7 +258,10 @@ export function WandGame({ backend, trial = false }: { backend: WandBackend; tri
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
       const m = e.data as { wand?: number; type?: string; id?: number; kind?: string; playing?: boolean; on?: boolean } | null;
       if (!m || m.wand !== 1) return;
-      if (m.type === 'ready') setGameUp(true);
+      if (m.type === 'ready') {
+        setGameUp(true);
+        post({ type: 'init', newFloors: status.data.newFloors ?? null, today: status.data.today ?? null });
+      }
       else if (m.type === 'dirty') saveSoon();
       else if (m.type === 'phase') setPlaying(m.playing === true);
       else if (m.type === 'home') window.location.hash = '#/';
@@ -271,7 +274,7 @@ export function WandGame({ backend, trial = false }: { backend: WandBackend; tri
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [status.kind, ask, post, saveSoon, setSoundOn]);
+  }, [status, ask, post, saveSoon, setSoundOn]);
 
   // ---------------------------------------------------------------- the guide
 

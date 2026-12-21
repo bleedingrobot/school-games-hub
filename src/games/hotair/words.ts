@@ -4,7 +4,8 @@
  * list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here (the
  * question pop-up has its own Hear it).
  */
-import { COLOURS_TO_UNLOCK, LANDING_BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/hotair/config';
+import { COLOURS_TO_UNLOCK, LANDING_BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS, FLIGHTS_A_DAY } from '../../../shared/hotair/config';
+import { runsDoneLine, runsLeftLine } from '../runsToday';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/hotair/';
@@ -41,4 +42,9 @@ export const HOW_TO_PLAY: readonly string[] = [
   `Pick balloon colours on the menu. The first is free, and the other ${COLOURS_TO_UNLOCK} each need one right answer.`,
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
   'Based on Hot Air by Jakub W. Adamczyk, MIT licence.',
+  `You can start ${FLIGHTS_A_DAY} flights a day. Come back tomorrow for more.`,
 ];
+
+/** The limit line on the screen ("7 of 10 flights left today"), and the note when they are used up. Not read aloud (changing numbers). */
+export const runsLeft = (used: number, allowed: number) => runsLeftLine(used, allowed, 'flights');
+export const runsDone = (allowed: number) => runsDoneLine(allowed, 'flights');

@@ -47,7 +47,7 @@ d606d004730fa2d9 src/core/types.ts
 d148fae496bbfba7 src/core/weapons.ts
 b853cb7af94ec888 src/debug/api.ts
 5c827e0ecac789b6 src/debug/flags.ts
-3cd3213760d7b190 src/hub/bridge.ts
+7fc834bd4640079c src/hub/bridge.ts
 f0dbb9623f111220 src/input/activation.ts
 783e3f35b9cee573 src/input/command.ts
 107ae9546eb325b8 src/input/joystick.ts

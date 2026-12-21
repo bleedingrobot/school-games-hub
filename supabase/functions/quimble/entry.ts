@@ -1,5 +1,6 @@
 // Connects the quimble (Quimbleshaw) handler to Supabase. Edit handler.ts (or shared/quimble/server.ts) for the logic; the
 // publish builds index.ts (the single file that gets deployed) from this file.
+import { turnDay } from '../../../shared/unlimited';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { FactStats } from '../../../shared/maths/leitner';
 import type { Claimed, KeptVisit, Saved } from '../../../shared/quimble/server';
@@ -25,7 +26,7 @@ Deno.serve(
     async settings(player) {
       // The switches of this pupil's class (or their school's default if they have no class), read once a request.
       const row = await settingsRow(player);
-      return row ? { enabled: row.quimble_enabled === true } : null;
+      return row ? { enabled: row.quimble_enabled === true, ...turnDay(row, 'quimble') } : null;
     },
     load: (player) => call<Saved | null>('quimble_load', { player }),
     async maths(player) {
