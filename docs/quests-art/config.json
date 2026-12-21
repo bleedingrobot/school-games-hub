@@ -1872,6 +1872,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-derby-total"
+    },
+    {
+      "name": "quest-mist-daily",
+      "prompt": "A wide cartoon picture of three shiny glossy metal balls, chrome silver, ruby red and gold, rolling side by side down a floating track of cream and turquoise checker tiles towards a black and white checkered finish line, a bright blue sky with fluffy white clouds, soft mist below, cheerful and exciting. Every ball is a plain smooth shiny ball with no face, no eyes, no mouth and no markings, no people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-mist-daily"
+    },
+    {
+      "name": "quest-mist-total",
+      "prompt": "A wide cartoon picture of a giant floating marble run at sunset, a long spiral track of purple and orange checker tiles winding down through soft golden mist, seven shiny glossy metal balls in rainbow colours racing down it, round red and white bumpers and glowing boost arrow pads, exciting and bright. Every ball is a plain smooth shiny ball with no face, no eyes, no mouth and no markings, no people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-mist-total"
     }
   ]
 }
