@@ -21,8 +21,7 @@ import { CrabRace } from './CrabRace';
 import { GusFace } from './Gus';
 import { HubButtons } from './HubButtons';
 import { BAY_POS, drawBay } from './renderer';
-import { playSlice } from './sounds';
-import { useSound } from '../../sound';
+import { useAmbience } from './ambience';
 import { SPOT_BLURB, SPOT_LOCK, TIDE_NAME, TIME_ICON, TIME_NAME, WEATHER_ICON, nzClock } from './words';
 import './dock.css';
 
@@ -61,7 +60,6 @@ export function Dock({ loaded, onGo, onShed, onLog, onHowTo, busy, error, voice,
   const spotRef = useRef(spot);
   timeRef.current = first ? 'morning' : time;
   spotRef.current = first ? 'wharf' : spot;
-  const { soundOn } = useSound();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   useEffect(() => talk?.(loaded.nextStep), [loaded.nextStep, talk]);
@@ -100,13 +98,6 @@ export function Dock({ loaded, onGo, onShed, onLog, onHowTo, busy, error, voice,
       ro?.disconnect();
     };
   }, []);
-  // A gull calls now and then on the dock.
-  useEffect(() => {
-    if (!soundOn) return;
-    const id = setInterval(() => { if (Math.random() < 0.4 && !document.hidden) playSlice('gull', { vol: 0.25 }); }, 14000);
-    return () => clearInterval(id);
-  }, [soundOn]);
-
   const chosenSpot: SpotId = first ? 'wharf' : spot;
   const chosenTime: Time = first ? 'morning' : time;
   const logged = speciesCount(p as never);
@@ -114,6 +105,7 @@ export function Dock({ loaded, onGo, onShed, onLog, onHowTo, busy, error, voice,
   const chosenBait: BaitId = bait === 'plain' || p.gear[bait as GearId] > 0 ? bait : 'plain';
   const list = p.gear.finder > 0 ? chances(chosenSpot, chosenTime, { day: loaded.today, bait: chosenSpot === 'pools' ? 'plain' : chosenBait, boost: loaded.boost }).filter((c) => FISH[c.fish].kind !== 'legend').slice(0, 6) : [];
   const weather = loaded.weather?.[chosenTime];
+  useAmbience('wharf', chosenTime, weather ?? 'sun');
   const tide = loaded.tide;
   const moana = loaded.moana;
   const moanaN = p.moana && p.moana.day === loaded.today ? p.moana.n : 0;
