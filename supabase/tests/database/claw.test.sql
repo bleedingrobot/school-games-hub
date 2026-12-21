@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh claw, then scripts/scratch-test.sh claw supabase/tests/database/claw.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(36);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -32,7 +32,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.s
 select throws_ok($$ select * from public.claw_saves $$, '42501', null, 'a pupil cannot read anyone''s wallet');
 select throws_ok($$ select * from public.claw_visits $$, '42501', null, '... or the crates (with their answers)');
 select throws_ok($$ select public.claw_spend(auth.uid()) $$, '42501', null, '... or spend a coin themselves');
-select throws_ok($$ select public.claw_catch(auth.uid(), 'kakapo') $$, '42501', null, '... or count their own catch');
+select throws_ok($$ select public.claw_catch(auth.uid(), 'kakapo', 12) $$, '42501', null, '... or count their own catch');
 select throws_ok($$ select public.claw_claim(auth.uid(), '123456', 0, true, 'coins') $$, '42501', null, '... or mark their own answer');
 select throws_ok($$ select public.teacher_set_claw(true) $$, null, null, 'a pupil cannot switch the game on');
 
@@ -46,11 +46,11 @@ update public.app_settings set claw_enabled = true;
 -- ---- The wallet and catches ----
 select pg_temp.act_as_server();
 select is((public.claw_load(pg_temp.id('0a')) ->> 'coins')::int, 10, 'a new pupil starts with 10 play coins');
-select is(public.claw_catch(pg_temp.id('0a'), 'kiwi'), null, 'no catch without a coin spent');
+select is(public.claw_catch(pg_temp.id('0a'), 'kiwi', 1), null, 'no catch without a coin spent');
 select is(public.claw_spend(pg_temp.id('0a')), 9, 'a go costs one coin');
-select is((public.claw_catch(pg_temp.id('0a'), 'kea') -> 'album' ->> 'kea')::int, 1, 'a catch goes in the album');
-select is(public.claw_catch(pg_temp.id('0a'), 'kea'), null, '... once for each coin');
-select throws_ok($$ select public.claw_catch('00000000-0000-0000-0000-00000000000a', 'dragon') $$, '22023', null, 'only toys the machine has');
+select is((public.claw_catch(pg_temp.id('0a'), 'kea', 3) -> 'album' ->> 'kea')::int, 1, 'a catch goes in the album');
+select is(public.claw_catch(pg_temp.id('0a'), 'kea', 3), null, '... once for each coin');
+select throws_ok($$ select public.claw_catch('00000000-0000-0000-0000-00000000000a', 'kiwi', 99) $$, '22023', null, 'stars stay within a legendary''s 12');
 select pg_temp.reset();
 update public.claw_saves set coins = 0 where player = pg_temp.id('0a');
 select pg_temp.act_as_server();
@@ -83,6 +83,14 @@ update public.claw_saves set days = 19 where player = pg_temp.id('0a');
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'claw-golden-claw'), 0, 'no Golden Claw at 19 days');
 update public.claw_saves set days = 20 where player = pg_temp.id('0a');
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'claw-golden-claw'), 1, '... and the Golden Claw on the 20th day');
+
+-- ---- Machines, legendaries and the Legend Hunter trophy (20261222070529_claw_machines.sql) ----
+select pg_temp.reset();
+update public.claw_saves set album = album || '{"kakapo": 1, "whale": 1, "dragon": 1, "fish": 1, "crab": 1, "seal": 1, "tui": 1}'::jsonb
+  where player = pg_temp.id('0a');
+select is((public.claw_counts(pg_temp.id('0a')) ->> 'claw_machines')::int, 2, 'five different everyday toys open the second machine');
+update public.claw_saves set album = album || '{"unicorn": 1}'::jsonb where player = pg_temp.id('0a');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'claw-legend-hunter'), 1, 'all four legendaries win Legend Hunter');
 
 -- ---- Class quests: a finished crate counts, a replaced one doesn't ----
 select is((select count(*)::int from public.quest_kinds where id like 'claw-%'), 2, 'the Claw Machine has its two class quests');

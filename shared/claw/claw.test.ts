@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/claw/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { COINS_RIGHT, COINS_WRONG, CRATE_POINTS, CRATE_QUESTIONS, DAILY_COINS } from './config';
+import { readFileSync } from 'node:fs';
+import { COINS_RIGHT, COINS_WRONG, CRATE_POINTS, CRATE_QUESTIONS, DAILY_COINS, EVERYDAY, LEGENDARIES, MACHINES, TOYS, VISITORS, toyDef } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleClaw, makeCrateQuestions, type AnswerReply, type CatchReply, type LoadReply, type VisitReply } from './server';
 
@@ -26,9 +27,12 @@ it('makes markable crates for every ladder skill, keeps the wallet and album, ma
     // The wallet: a coin a go, one catch a go, only real toys, none when empty, filled again the next day.
     expect((await call('amy', { type: 'catch', toy: 'kiwi' })).status).toBe(409);
     expect((await call('amy', { type: 'spend' })).body).toEqual({ coins: DAILY_COINS - 1 });
-    expect((await call('amy', { type: 'catch', toy: 'dragon' })).status).toBe(400);
+    expect((await call('amy', { type: 'catch', toy: 'gryphon' })).status).toBe(400);
+    // Machines open with different toys, and a visitor only counts in its week.
+    expect((await call('amy', { type: 'catch', toy: 'fish' })).body.code).toBe('locked');
+    expect((await call('amy', { type: 'catch', toy: 'pig' })).body.code).toBe('gone');
     const caught = (await call('amy', { type: 'catch', toy: 'kea' })).body as unknown as CatchReply;
-    expect([caught.tallies.album.kea, caught.tallies.stars, caught.tallies.catches]).toEqual([1, 4, 1]);
+    expect([caught.tallies.album.kea, caught.tallies.stars, caught.tallies.catches]).toEqual([1, toyDef('kea').stars, 1]);
     expect((await call('amy', { type: 'catch', toy: 'kea' })).status).toBe(409);
     for (let i = 1; i < DAILY_COINS; i++) await call('amy', { type: 'spend' });
     expect((await call('amy', { type: 'spend' })).status).toBe(409);
@@ -55,9 +59,9 @@ it('makes markable crates for every ladder skill, keeps the wallet and album, ma
     expect([wrong.correct, wrong.answer, wrong.coins]).toEqual([false, right(1), DAILY_COINS + COINS_RIGHT + COINS_WRONG]);
     // Double stars: the last catch's stars once.
     const d1 = (await call('amy', { type: 'answer', seed: visit.seed, slot: 2, value: right(2), ms: 900, activity: 'double' })).body as unknown as AnswerReply;
-    expect(d1.stars).toBe(8);
+    expect(d1.stars).toBe(toyDef('kea').stars * 2);
     const d2 = (await call('amy', { type: 'answer', seed: visit.seed, slot: 3, value: right(3), ms: 900, activity: 'double' })).body as unknown as AnswerReply;
-    expect(d2.stars).toBe(8);
+    expect(d2.stars).toBe(toyDef('kea').stars * 2);
     const last = (await call('amy', { type: 'answer', seed: visit.seed, slot: 4, value: right(4), ms: 900, activity: 'grip' })).body as unknown as AnswerReply;
     expect([last.finished, last.points]).toEqual([true, CRATE_POINTS + CRATE_QUESTIONS - 1]);
     expect(log.points).toEqual([{ player: 'amy', points: CRATE_POINTS + CRATE_QUESTIONS - 1, once: `claw:${visit.seed}` }]);
@@ -67,6 +71,17 @@ it('makes markable crates for every ladder skill, keeps the wallet and album, ma
     const after = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
     expect(after.tallies).toMatchObject({ coinsRight: 1, grip: 1, double: 1, visits: 1, days: 1, catches: 1, grabs: DAILY_COINS });
     expect(after.visit).toBeNull();
+  }
+  {
+    // The database's key lists (achievements, the Legend Hunter trophy) and machine thresholds match the toy list.
+    const sql = readFileSync('supabase/migrations/20261222070529_claw_machines.sql', 'utf8');
+    const keys = (kind: string) => [...(sql.match(new RegExp(`when '${kind}' then array\\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
+    expect(keys('everyday')).toEqual(EVERYDAY.map((t) => t.key));
+    expect(keys('rare')).toEqual(TOYS.filter((t) => t.rarity === 'rare').map((t) => t.key));
+    expect(keys('ultra')).toEqual(TOYS.filter((t) => t.rarity === 'ultra').map((t) => t.key));
+    expect(keys('legendary')).toEqual(LEGENDARIES.map((t) => t.key));
+    expect(keys('visitor')).toEqual(VISITORS.map((t) => t.key));
+    for (const m of MACHINES.slice(1)) expect(sql).toContain(`>= ${m.unlock} then 1`);
   }
   {
     const services = memoryServices({ settings: () => ({ enabled: false }) });

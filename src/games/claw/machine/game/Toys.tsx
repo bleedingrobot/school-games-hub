@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { BallCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
-import { PHYSICS, TOY, TOY_TYPES, TOY_TYPE_MAP, type ToyTypeKey } from '../config/gameConfig'
+import { PHYSICS, TOY, TOY_TYPE_MAP, type ToyTypeKey } from '../config/gameConfig'
 import { toyBodies, useGameStore } from '../store/gameStore'
 import { toyGeometry } from './toyModels'
 
@@ -105,7 +105,11 @@ function ToyBody({ id, spawn, type }: { id: number; spawn: [number, number]; typ
  */
 function ToyInstances({ ids }: { ids: number[] }) {
   const types = useGameStore((s) => s.toys.map((toy) => toy.type).join(','))
-  const kinds = useMemo(() => TOY_TYPES.map((t) => ({ key: t.key, geometry: toyGeometry(t.key) })), [])
+  // Only the kinds in the machine now (a machine holds up to ten toys of its eight kinds and the visitor).
+  const kinds = useMemo(
+    () => [...new Set(types.split(',').filter(Boolean) as ToyTypeKey[])].map((key) => ({ key, rarity: TOY_TYPE_MAP[key].rarity, geometry: toyGeometry(key) })),
+    [types],
+  )
   const meshRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const matrixState = useRef({ initialized: [] as boolean[], hasBody: [] as boolean[], scale: [] as number[] })
 
@@ -159,6 +163,7 @@ function ToyInstances({ ids }: { ids: number[] }) {
       {kinds.map((k, n) => (
         <instancedMesh
           key={k.key}
+          dispose={null}
           ref={(el) => {
             meshRefs.current[n] = el
           }}
@@ -168,6 +173,10 @@ function ToyInstances({ ids }: { ids: number[] }) {
         >
           {k.key === 'kakapo' ? (
             <meshStandardMaterial vertexColors metalness={0.55} roughness={0.3} emissive="#6b4a00" emissiveIntensity={0.35} />
+          ) : k.rarity === 'legendary' ? (
+            <meshStandardMaterial vertexColors metalness={0.35} roughness={0.3} emissive="#ffffff" emissiveIntensity={0.18} />
+          ) : k.rarity === 'ultra' ? (
+            <meshStandardMaterial vertexColors metalness={0.2} roughness={0.4} emissive="#ffffff" emissiveIntensity={0.06} />
           ) : (
             <meshStandardMaterial vertexColors roughness={0.65} />
           )}

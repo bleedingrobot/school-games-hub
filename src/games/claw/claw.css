@@ -314,3 +314,12 @@
   /* Phones: the minimap sits bottom centre, so the crate dots go under the coin and star chips. */
   .clg-crate { left: 10px; bottom: auto; top: calc(96px + env(safe-area-inset-top)); transform: none }
 }
+.clg-machines ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.clg-machine { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.clg-machine--on { border-color: #ffd23a; background: rgba(255, 210, 58, 0.16); }
+.clg-machine:disabled { cursor: default; opacity: 0.6; }
+.clg-machine:disabled.clg-machine--on { opacity: 1; }
+.clg-machine__emoji { font-size: 30px; }
+.clg-machine__words { display: grid; gap: 2px; }
+.clg-machine__words small { font-size: 13px; opacity: 0.85; }
+.clg-machines__visitor, .clg-machines__note { font-size: 14px; margin: 6px 0; }

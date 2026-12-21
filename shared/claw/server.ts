@@ -26,7 +26,8 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { CRATE_POINTS, CRATE_QUESTIONS, MAX_ANSWER_MS, isActivity, isToy, type Activity, type ToyKey } from './config';
+import { CRATE_POINTS, CRATE_QUESTIONS, MAX_ANSWER_MS, isActivity, isToy, machineOpen, toyDef, visitorAllowed, type Activity, type ToyKey } from './config';
+import { nzDate } from '../kit/dayArc';
 
 export interface Settings {
   enabled: boolean;
@@ -81,7 +82,7 @@ export interface ClawServices {
   /** Takes one coin for a go: the coins left, or null if there were none. */
   spend(player: string): Promise<number | null | 'busy'>;
   /** Counts a catch for the go just paid for: the tallies after, or null if no go was waiting for one. */
-  caught(player: string, toy: ToyKey): Promise<Tallies | null | 'busy'>;
+  caught(player: string, toy: ToyKey, stars: number): Promise<Tallies | null | 'busy'>;
   maths(player: string): Promise<MathsContext | 'busy'>;
   openVisit(player: string): Promise<KeptVisit | null | 'busy'>;
   startVisit(player: string, seed: string, questions: Question[]): Promise<boolean | 'busy'>;
@@ -184,7 +185,16 @@ export async function handleClaw(services: ClawServices, player: string, body: R
 
   if (action === 'catch') {
     if (!isToy(body.toy)) return bad();
-    const tallies = await services.caught(player, body.toy);
+    const toy = toyDef(body.toy);
+    if (toy.rarity === 'visitor' && !visitorAllowed(toy.key, nzDate(new Date(services.now())))) {
+      return { status: 409, body: { error: 'That visitor has gone home for now.', code: 'gone' } };
+    }
+    if (toy.machine && toy.machine !== 'bush') {
+      const now = await services.load(player);
+      if (now === 'busy') return busy();
+      if (!machineOpen(toy.machine, now.album)) return { status: 409, body: { error: 'That machine isn’t open yet.', code: 'locked' } };
+    }
+    const tallies = await services.caught(player, toy.key, toy.stars);
     if (tallies === 'busy') return busy();
     if (!tallies) return { status: 409, body: { error: 'Put a coin in first.', code: 'nograb' } };
     await services.progressChanged(player);

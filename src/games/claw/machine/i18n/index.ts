@@ -1,3 +1,4 @@
+import { RARITY_WORD, TOYS } from '../../../../../shared/claw/config'
 // English words for the claw machine (the original's Chinese set was taken out for Games Hub).
 const en = {
   title: 'Claw Machine',
@@ -59,15 +60,8 @@ const en = {
     title: 'Collection',
     achievements: 'Achievements',
     notOwned: 'Not caught yet',
-    rarity: { common: 'Common', rare: 'Rare', hidden: 'Hidden' } as Record<string, string>,
-    toys: {
-      kiwi: 'Kiwi',
-      sheep: 'Woolly Sheep',
-      penguin: 'Little Blue Penguin',
-      pukeko: 'Pūkeko',
-      kea: 'Kea',
-      kakapo: 'Golden Kākāpō',
-    } as Record<string, string>,
+    rarity: RARITY_WORD as Record<string, string>,
+    toys: Object.fromEntries(TOYS.map((x) => [x.key, x.name])) as Record<string, string>,
     achv: {
       firstWin: { name: 'First Catch', desc: 'Win your first toy' },
       oneShot: { name: 'One Shot', desc: 'Win on the very first grab of a game' },

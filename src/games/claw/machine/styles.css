@@ -1294,3 +1294,8 @@
 @media (max-width: 520px) {
   .clw-hud-right { flex-wrap: wrap; justify-content: flex-end }
 }
+.clw-album-machine h3 { margin: 14px 0 6px; font-size: 15px; }
+.clw-album-machine h3 small { display: block; font-size: 12px; font-weight: 600; opacity: 0.8; }
+.clw-album-cell.clw-r-ultra { border-color: rgba(255, 120, 200, 0.75); box-shadow: 0 0 10px rgba(255, 120, 200, 0.35); }
+.clw-album-cell.clw-r-legendary { border-color: rgba(255, 214, 80, 0.95); box-shadow: 0 0 14px rgba(255, 200, 60, 0.55); }
+.clw-album-cell.clw-r-visitor { border-color: rgba(120, 255, 190, 0.75); }

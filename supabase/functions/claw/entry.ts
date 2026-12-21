@@ -35,7 +35,7 @@ Deno.serve(
       const left = await call<number>('claw_spend', { player });
       return left === 'busy' ? 'busy' : left < 0 ? null : left;
     },
-    caught: (player, toy) => call<Tallies | null>('claw_catch', { player, toy }),
+    caught: (player, toy, stars) => call<Tallies | null>('claw_catch', { player, toy, star_count: stars }),
     async maths(player) {
       const context = await call<{ facts: FactStats[]; settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean }; focus?: unknown } | null>('space_maths_context', { player });
       if (context === 'busy' || !context) return 'busy';
