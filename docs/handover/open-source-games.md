@@ -180,6 +180,22 @@ Runners-up: Vibe Basketball (mike007jd/vibebasketball, 14, 1v1 street ball and a
 
 Ruled out (list 7): Hills Riding (ad manager, a Hill Climb Racing copy), Breakloom (live forecast and map data, 24 MB), Lineworld (sad theme about a missing owner), Red Cyan Ringmaster (remake of an older game, keyboard only), All Fives Dominoes (adult trash-talk lines), Legend of Elara (a Zelda copy), Doodle Cricket (Google Doodle copies).
 
+## List 8 (21 Dec 2026 NZ), more missing genres
+
+Fifth search (James: "find 5 more games to build"): ~600 repos screened by genre gap (frisbee, paper planes, claw machine, jigsaw, hot-air balloon, skiing, billiards, aquarium, virtual pet, tennis, bowling, tower defence, tilt maze, cake stacking), 23 cloned. Skips everything built or on lists 1-7 and the train list. Picked for fun and variety only; maths is ladder questions on top. Screenshots: project files `games-list-8/`.
+
+| # | Game | Repo | Score | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Disc Dogs | BillBaggs/disc-dogs | 16.5 | Dogs vs cats ultimate frisbee: tap a dog to throw, you become whoever catches it; wind, zoomies, pickups, first to 3 | ~4 MB | MIT code, LittleJS (MIT), dog and cat art LuizMelo packs CC0, sounds CC0 (licence files in `art/`); touch already; no tracking; Game Off 2026 entry |
+| 2 | Paper Plane | pratyushshivam/paper-plane | 16 | Pull back, throw a paper plane out of a window, hold to lift the nose, ride warm air over a hand-drawn town; three throws, a new sky each day | ~0.5 MB to ship (skip `assets/` README pictures) | Same author as Doodle Drive; MIT, no runtime dependencies, CI + tests, no network calls; drop the share card |
+| 3 | Claw Machine 3D | neciszhang/claw3d | 15.5 | 3D arcade claw machine with real physics: steer, drop, hope the grip holds; toy album, achievements, pity catch after two slips | ~3 MB | MIT, React 19 + three + Rapier; toy and claw models (`public/models/*.glb`) have no source listed, so make our own toys (paint them); drop `shareCard`; coins are play coins only |
+| 4 | Snap Safari | ansuofficial/snap-safari | 15 | Kids jigsaw: build an animal (elephant, giraffe, rabbit, bird, butterfly, fish), then it comes alive and runs off; 6/12/20 pieces | ~0.5 MB | One HTML file, MIT, drag or tap-tap; strip Google Fonts (Nunito, OFL: bundle it); short, so add more animals; best for Y1-4 |
+| 5 | Hot Air | thesigns/HotAir | 15 | Calm 3D balloon flight: burn and vent only, every height has its own wind, fly as far as the gas lasts and land softly; Netherlands, Tuscany, Switzerland, AI rival balloons | ~0.5 MB | MIT, all models built from code in Blender (`tools/blender/models.py`), synth sound; strip Google Fonts; portrait on phones; some overlap with Moon Touchdown (soft landing) |
+
+Runners-up: Kapadokya Balonu (galbenyosef/kapadokya-balonu, 14, balloon wind puzzle over Cappadocia; strip CrazyGames/Poki/Playgama SDK hooks, characters are Leonardo AI pictures, run with `?noassets` or paint ours; close to Hot Air), Rime & Run (intrepion/kata-inspired-by-skifree-codex-dot, 14, downhill skiing with slalom and freestyle, original art; a SkiFree-style chase, so drop the Rimehorn), Puzzle Atlas (paysondong/puzzle-atlas, 14, landmark jigsaws 16-64 pieces; turn off "use your own photo"), Bankshot (xgoat-tbh/bankshot, 12, bank-shot billiards puzzle; strip online ranked race), Pixelquarium (jjochum-code/Pixelquarium, 12, aquarium idle; gacha packs, German text, no touch).
+
+Ruled out (list 8): Krepagotchi (pet explodes, creeper look, PHP server), Capriccio (grown-up theme, WASD), Tennis-Game-3D (Wii Sports copy), ChickenHop (Crossy Road remake), Wobble Beach (358 MB, online server), Desk Defense (19 MB, LLM agent panel), Cake Stack Sweet Rush (fork of a 2018 company game, tracking in `dist/`).
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
