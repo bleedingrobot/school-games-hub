@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Fists of Fluff</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="game">
+      <section id="map" hidden aria-label="Plushmore map">
+        <header>
+          <button class="chip" id="home"><span aria-hidden="true">⌂</span> Hub</button>
+          <h1>Fists of <span>Fluff</span></h1>
+          <div class="chips"><span class="chip chip--flat" id="purse"></span><button class="chip" id="goals">Goals</button><button class="chip" id="sound" aria-label="Sound"></button></div>
+        </header>
+        <div id="district">
+          <button class="turn" id="before" aria-label="Last place">‹</button>
+          <div id="scene"><div id="place"></div><div id="toys"></div><p id="today"></p></div>
+          <button class="turn" id="after" aria-label="Next place">›</button>
+        </div>
+        <footer><button class="big" id="heroes"></button><button class="big" id="workshop"></button><button class="big" id="album"></button></footer>
+      </section>
+      <section id="arena" hidden aria-label="The game">
+        <canvas id="canvas" aria-label="Fists of Fluff"></canvas>
+        <div id="hud">
+          <div class="me"><div class="row"><b id="who"></b><span id="extras"></span></div><div class="meter hp"><i id="hp"></i></div><div class="meter spin"><i id="spin"></i></div></div>
+          <div class="aim"><b id="level-name"></b><span id="goal"></span></div>
+          <button id="pause" aria-label="Pause">❚❚</button>
+        </div>
+        <div id="boss" hidden><b id="boss-name"></b><div class="meter"><i id="boss-hp"></i></div></div>
+        <div id="combo"></div>
+        <div id="notice" role="status"></div>
+        <div id="gold"><button class="maths" id="super" hidden><b>★ Super Fluff!</b><span>Maths</span><kbd>1</kbd></button><button class="maths" id="patch" hidden><b>♥ Patch up!</b><span>Maths</span><kbd>2</kbd></button></div>
+        <div id="keys"><span><kbd>← →</kbd> Move</span><span><kbd>J</kbd> Bop</span><span><kbd>K</kbd> Kick</span><span><kbd>L</kbd> Grab, throw</span><span><kbd>Space</kbd> Roll</span><span><kbd>U</kbd> Fluff Spin</span><span><kbd>R</kbd> Patch up with thread</span></div>
+        <div id="touch">
+          <div id="stick"><i></i></div>
+          <button data-act="repair" class="t-sew">Sew<small id="spools"></small></button>
+          <button data-act="spin" class="t-spin">Spin</button>
+          <button data-act="dodge" class="t-roll">Roll</button>
+          <button data-act="grab" class="t-grab">Grab</button>
+          <button data-act="kick" class="t-kick">Kick</button>
+          <button data-act="punch" class="t-bop">Bop!</button>
+        </div>
+      </section>
+      <section id="story" hidden aria-label="Story"><div id="story-place"></div><img id="story-who" alt="" /><div class="talk"><b id="story-name"></b><p id="story-line"></p><button class="go" id="story-next">Next</button></div></section>
+      <div id="cover" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+      <p id="loading">Getting the toys ready…</p>
+    </main>
+    <script src="js/hub.js"></script>
+    <script src="js/levels.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
