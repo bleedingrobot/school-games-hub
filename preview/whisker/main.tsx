@@ -6,6 +6,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SoundProvider } from '../../src/sound';
+import { GameMusic } from '../../src/games/GameMusic';
 import { WhiskerGame } from '../../src/games/whisker/WhiskerGame';
 import { trialBackend } from '../../src/games/whisker/trial';
 import '../../src/styles.css';
@@ -17,6 +18,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
     <SoundProvider>
       <WhiskerGame backend={trial.backend} trial />
+      <GameMusic id="whisker" />
     </SoundProvider>
   </StrictMode>,
 );
