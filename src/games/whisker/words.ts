@@ -4,7 +4,7 @@
  * voiceLines.ts builds the clip list from them, so text and clips can't drift. Maths questions are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { BONUS_POINTS, NAP_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/whisker/config';
+import { BONUS_POINTS, NAP_SECONDS, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/whisker/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/whisker/';
@@ -27,6 +27,7 @@ export const visitLine = (answered: number) => `Maths: ${answered} of ${VISIT_QU
 export const visitDone = (points: number) => `Maths set done! +${points} points`;
 
 export const HOW_TO_PLAY: readonly string[] = [
+  `You can clear ${NEW_LEVELS_A_DAY} new level${NEW_LEVELS_A_DAY === 1 ? '' : 's'} a day. Replay the levels you have already cleared as often as you like.`,
   'You are the mouse. Move with the arrow buttons, by swiping, or with the arrow keys.',
   'Walk into a crate to push it. A whole line of crates moves together, unless something blocks the end.',
   'Push crates round a cat until it has nowhere to go, and it falls asleep.',
