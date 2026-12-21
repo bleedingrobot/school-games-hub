@@ -28,6 +28,9 @@ export default defineConfig({
     // try a failed test up to twice more there before calling it a failure. A real bug fails all three times.
     retry: process.env.CI ? 2 : 0,
     passWithNoTests: which === 'slow',
+    // `vitest --changed` (scripts/ci-tests.sh) runs every test when one of these changes. Not package.json: a new game's
+    // build script there doesn't change what any test does (package-lock.json covers the packages).
+    forceRerunTriggers: ['**/package-lock.json', '**/vite.config.ts', '**/vitest.slow.ts', '**/src/test-setup.ts', '**/tsconfig*.json'],
     projects: [
       {
         // The rules, the maths and the server functions: plain code, so no pretend browser (it costs about a second a file).
