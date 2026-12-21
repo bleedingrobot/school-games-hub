@@ -1,3 +1,4 @@
+import { isNewGame } from '../data/newGames';
 import { Link } from 'react-router';
 import { useSyncExternalStore, type CSSProperties } from 'react';
 import { BOT_LEVELS, type BotLevel, type GameDefinition } from '../games/types';
@@ -103,6 +104,7 @@ export function GameCard({
           <Icon size={44} />
         </div>
       )}
+      {isNewGame(game.id) && <span className="game-card__new">New</span>}
       {game.inDevelopment && <span className="game-card__dev">In development</span>}
       {onPinChange && <PinBox id={game.id} name={game.name} pinned={pinned} onPinChange={onPinChange} />}
       <div className="game-card__body">

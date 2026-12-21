@@ -28,6 +28,7 @@ import { FRESH_HOME_MS, forgetSettingsOlderThan } from '../data/settingsMemory';
 import { useNonMathsGamesOpen } from '../data/nonMathsGames';
 import { useHomeLayout } from '../data/homeLayout';
 import { useNextParts } from '../data/nextParts';
+import { isNewGame } from '../data/newGames';
 import { readRememberedCards, rememberCards, useClassSwitches } from '../data/classSwitches';
 import { BOT_LEVELS, type BotLevel, type DashboardGroup, type GameDefinition, type GameKind } from '../games/types';
 import { GAME_KINDS, kindOf } from '../games/kinds';
@@ -461,7 +462,8 @@ function DashboardPage() {
   const looking = plain(search);
   const found = looking
     ? [...tiles]
-        .filter((t) => plain(`${t.name} ${GAME_KINDS.find((k) => k.kind === t.kind)?.title ?? ''}`).includes(looking))
+        // "new" also finds the brand-new games (James, 21 Dec 2026).
+        .filter((t) => plain(`${t.name} ${GAME_KINDS.find((k) => k.kind === t.kind)?.title ?? ''} ${isNewGame(t.id) ? 'new' : ''}`).includes(looking))
         .sort((a, b) => a.name.localeCompare(b.name))
     : null;
   return (
