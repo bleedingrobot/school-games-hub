@@ -49,7 +49,7 @@
     },
     {
       "name": "world-ice",
-      "prompt": "A frozen ice kingdom, tall pale blue ice peaks and crystal spires at the left and right edges, green and violet northern lights glowing across a deep blue evening sky, snowy mist along the bottom. Empty background scenery for a children's game: nothing standing in the middle, the centre calm and soft and slightly hazy so characters placed on top stand out, no characters, no animals, no people. Wide landscape, no text, no letters, no signs.",
+      "prompt": "A vast empty frozen landscape painting, tall pale blue ice peaks and crystal spires at the left and right edges, green and violet northern lights glowing across a deep blue evening sky, smooth empty snow and low drifting mist along the bottom, quiet and completely deserted, only ice, snow and sky. Wide landscape, no text, no letters, no signs.",
       "size": [
         1536,
         864
@@ -115,7 +115,7 @@
     },
     {
       "name": "world-space",
-      "prompt": "Outer space above a colourful ringed planet, a round white space station with blue lights at the far left edge and small cratered moons at the right edge, a glowing violet and teal nebula, bright stars. Empty background scenery for a children's game: nothing standing in the middle, the centre calm and soft and slightly hazy so characters placed on top stand out, no characters, no animals, no people. Wide landscape, no text, no letters, no signs.",
+      "prompt": "A wide deep space landscape painting, dark indigo and violet starry sky across the whole picture, a soft dim teal and purple nebula drifting behind, small distant stars in the middle, a big plain orange and pink striped planet with colourful rings low in the left corner, two round lilac cratered moons at the right edge, bright cartoon colours, bold clean shapes, everything empty and quiet. The middle of the picture is just dark starry sky. Planets are plain smooth balls of rock and cloud. Wide landscape, no text, no letters, no signs.",
       "size": [
         1536,
         864
@@ -126,7 +126,7 @@
     },
     {
       "name": "home-bashers",
-      "prompt": "A cheerful cartoon battle on a floating grassy arena high in a bright blue sky: a round brown kiwi bird superhero with a long beak and a red cape bumping a fluffy white sheep superhero with a yellow cape off the edge, the sheep tumbling away with a surprised funny look and little stars around it, a green tuatara lizard superhero in a blue cape landing behind them, floating islands and fluffy clouds far away. Playful and funny, nobody hurt. Wide landscape picture for a game title picture, no text, no letters, no numbers, no logos.",
+      "prompt": "A cheerful cartoon superhero game on a floating grassy arena high in a bright blue sky: on the left a round fluffy brown New Zealand kiwi bird with a small head, tiny eyes, one very long slender pointed beak that curves gently downwards, just like a real kiwi, a smooth round egg-shaped body, two sturdy legs and a red cape, giving a playful bump to a plain round white woolly lamb like a fluffy cloud ball, with a small smooth black face, little black ears at the sides, thin black legs and a yellow cape, who tumbles through the air with a surprised look and little stars around. On the far right a green spiky-backed tuatara lizard in a blue cape runs along the grass towards them. Floating islands and fluffy clouds far away. Playful and funny, nobody hurt. Wide landscape picture for a game title picture, no text, no letters, no numbers, no logos.",
       "size": [
         1536,
         864
