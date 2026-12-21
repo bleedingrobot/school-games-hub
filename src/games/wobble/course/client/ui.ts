@@ -212,6 +212,7 @@ export class Ui {
     query<HTMLElement>(this.root, "#finish-title").textContent =
       you?.place === 1 ? "You won!" : you ? `Finished ${ordinal(you.place)}!` : "Finished!"
     this.show("finish")
+    list.querySelector(".results__row--you")?.scrollIntoView({ block: "nearest" })
     this.announce(`Finished in ${formatTime(timeMs)}`)
   }
 
