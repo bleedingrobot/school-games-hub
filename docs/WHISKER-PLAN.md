@@ -80,3 +80,11 @@ asleep and stay asleep; they no longer turn into cheese by themselves. The Chees
 whenever a cat is trapped; a right answer turns every trapped cat into cheese (`cheeseCats` in rules.js). When a wave's
 cats are all cheese the next wave comes, so each wave needs at least one spell. A wrong answer leaves them asleep to try
 again.
+
+**Cheese spell pop-up (James, 22 Dec 2026: "the cheese spell should pop up in the middle of the screen"):** each time
+another cat is trapped, a small card with a big gold Cheese spell button opens mid-screen and the game waits
+(`showSpellCard` in `public/whisker/src/main.js`). "Not yet" (or Escape) puts it away as the pulsing button beside the
+board until another cat is trapped. After a wrong answer it comes back in 3 seconds.
+
+**Music (James, 22 Dec 2026):** `src/games/classlive/music/game-whisker.mp3` (ACE-Step on JamesGaming, recipe in
+`MAKING.json` beside it), played by the hub's `GameMusic`; the 🎵 switch is in `HubButtons.tsx`.
