@@ -1,8 +1,9 @@
 /**
  * Blocky Survivors (id `blocky`): every tuning number in one place (docs/BLOCKY-PLAN.md).
  *
- * A "power set" (a visit, in the code) is VISIT_QUESTIONS maths moments: the Power crate that fills while you play, a
- * Second wind when your hero falls, and Double chest! after picking up a boss chest. Each is a question from the pupil's
+ * A "power set" (a visit, in the code) is VISIT_QUESTIONS maths moments: a question at every upgrade (each level-up and
+ * each boss chest; as in Goblin Storm the answer decides how many cards you pick from) and a Second wind when your hero
+ * falls. Each is a question from the pupil's
  * own maths focus, made and marked by the server (way A). When the last one is answered the set is finished: points,
  * quests and achievements count it, and the next maths moment starts a new set.
  */
@@ -19,10 +20,13 @@ export const MAX_ANSWER_MS = 120_000;
 /** The game's own save ({ text }: best times and sound and effects settings): no bigger than this (bytes of JSON). */
 export const MAX_STASH_BYTES = 20_000;
 
-/** Seconds of play (a run going, no pause, card or question up) to fill the Power crate. */
-export const CRATE_SECONDS = 90;
-/** How long the Double chest! offer waits for a tap (seconds). */
-export const CHEST_OFFER_SECONDS = 9;
+/**
+ * Upgrade questions, after Goblin Storm (shared/goblinstorm/config.ts) but at every upgrade (James, 20 Dec 2026: "the
+ * maths power up should not be optional, and happen for each upgrade"): each level-up (`crate`, its old name from the
+ * Power crate, so tallies and achievements carry on) and each boss chest (`chest`) of a solo run pauses for one question;
+ * the answer sets how many cards you pick from.
+ */
+export const LEVEL_CARDS = { wrong: 2, right: 3, quick: 4 } as const;
 
 /** The three maths moments, as the game names them. */
 export const ACTIVITIES = ['crate', 'revive', 'chest'] as const;
@@ -31,16 +35,16 @@ export const isActivity = (v: unknown): v is Activity => typeof v === 'string' &
 
 /** What the pop-up is called for each moment. */
 export const MOMENT_TITLE: Record<Activity, string> = {
-  crate: 'Power crate!',
+  crate: 'Level up!',
   revive: 'Second wind!',
-  chest: 'Double chest!',
+  chest: 'Boss chest!',
 };
 
 /** One line under the title: what a right answer does. */
 export const MOMENT_LINE: Record<Activity, string> = {
-  crate: 'Answer right for a bonus power-up card.',
+  crate: 'Right: pick from 3 cards. Quick and right: 4. Wrong: 2.',
   revive: 'Answer right to jump back up with full health.',
-  chest: 'Answer right to open the chest again.',
+  chest: 'Right: pick from 3 cards. Quick and right: 4. Wrong: 2.',
 };
 
 /** New runs a pupil can start each NZ day (James, 21 Dec 2026: "a few weeks out of each game"); twice on a Double Turns
