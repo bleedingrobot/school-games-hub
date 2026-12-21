@@ -4,4 +4,4 @@
  * here so they depend on one name.
  */
 export { ReelError } from './backend';
-export type { AnswerReply, FinishReply, GuideReply, LoadReply, PublicProgress, ReelBackend, ShopReply, StartReply } from './backend';
+export type { AnswerReply, CrabReply, FinishReply, GuideReply, LoadReply, PublicProgress, ReelBackend, ShopReply, StartReply } from './backend';
