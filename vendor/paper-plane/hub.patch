@@ -1,0 +1,922 @@
+diff --git a/index.html b/index.html
+index 4d0d1e7..7088ad4 100644
+--- a/index.html
++++ b/index.html
+@@ -6,14 +6,7 @@
+     <title>Paper Plane: pull back, aim, let go</title>
+     <meta name="description" content="Throw a paper plane out of the window and see how far today's sky carries it. One gesture, a real glider model, and one sky a day that is the same for everyone." />
+     <meta name="author" content="Pratyush Shivam" />
+-    <link rel="author" href="https://www.pratyushshivam.com/projects/paper-plane/" />
+     <meta name="theme-color" content="#f2eee5" />
+-    <meta property="og:title" content="Paper Plane" />
+-    <meta property="og:description" content="Pull back, aim, let go. How far will today's sky carry it?" />
+-    <meta property="og:type" content="website" />
+-    <meta property="og:image" content="https://pratyushshivam.github.io/paper-plane/og.jpg" />
+-    <meta name="twitter:card" content="summary_large_image" />
+-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+   </head>
+   <body data-intro="1" data-state="ready">
+     <canvas id="sky" aria-label="A paper plane in a room with an open window. Press, pull back and let go to throw it."></canvas>
+@@ -24,6 +17,7 @@
+         <span class="mark-sky" id="sky-label"></span>
+       </div>
+       <nav class="tools">
++        <button class="link" id="paper-open" type="button">Paper</button>
+         <button class="link" id="mode" type="button">Free flight</button>
+         <button class="icon" id="mute" type="button" aria-pressed="false" aria-label="Sound">
+           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+@@ -46,6 +40,8 @@
+       <p class="hud-note" id="hud-note"></p>
+     </div>
+ 
++    <button class="btn wind" id="wind" type="button" aria-pressed="false">🌬️ Tail wind</button>
++
+     <p class="hint" id="hint" hidden><span class="hint-ring" aria-hidden="true"></span><span id="hint-text">Hold to lift the nose</span></p>
+ 
+     <section class="card" id="card" hidden aria-live="polite">
+@@ -58,28 +54,24 @@
+           <p class="card-line" id="card-line"></p>
+           <p class="card-stats" id="card-stats"></p>
+           <p class="card-round" id="card-round"></p>
++          <p class="card-log" id="card-log" hidden></p>
+         </div>
+         <div class="card-actions">
++          <button class="btn bonus" id="bonus" type="button" hidden>✨ Bonus throw</button>
+           <button class="btn primary" id="next" type="button">Throw again</button>
+-          <button class="btn" id="share" type="button">Share</button>
+           <button class="link" id="how-open" type="button">How it flies</button>
+         </div>
+       </div>
+     </section>
+ 
+-    <section class="sheet" id="share-sheet" hidden role="dialog" aria-label="Share your flight">
++    <section class="sheet" id="papers" hidden role="dialog" aria-label="Pick a paper">
+       <div class="sheet-in">
+         <header class="sheet-head">
+-          <p class="kicker">Share</p>
+-          <button class="link" id="share-close" type="button">Close</button>
++          <p class="kicker">Paper</p>
++          <button class="link" id="papers-close" type="button">Close</button>
+         </header>
+-        <img id="share-img" alt="A card showing the flight path and the distance" />
+-        <pre class="share-text" id="share-text"></pre>
+-        <div class="row">
+-          <button class="btn primary" id="share-copy" type="button">Copy result</button>
+-          <a class="btn" id="share-save" download="paper-plane.png">Save image</a>
+-          <button class="btn" id="share-native" type="button" hidden>Send…</button>
+-        </div>
++        <p class="lede">Fold your plane from a different paper. The papers with a star need a right maths answer the first time, then they are yours.</p>
++        <div class="paper-grid" id="paper-grid"></div>
+       </div>
+     </section>
+ 
+diff --git a/src/engine/flight.ts b/src/engine/flight.ts
+index f255340..43dee64 100644
+--- a/src/engine/flight.ts
++++ b/src/engine/flight.ts
+@@ -14,6 +14,8 @@ import {
+ } from "./glider";
+ import { ROOM, Surf, kindAt, lineY, surfaceAt, type SurfKind, type World } from "./world";
+ 
++/** Games Hub: a tail wind (won with a maths answer) pushes the air along and up a little, outside the room. */
++const LIFT_PER_TAIL = 0.2;
+ /** The fixed time step of the simulation: 240 steps a second. */
+ export const DT = 1 / 240;
+ /** One path sample is kept every this many steps (60 a second). */
+@@ -28,6 +30,8 @@ export const MAX_ANGLE = 1.45;
+ export interface Throw {
+   angle: number;
+   power: number;
++  /** Games Hub: a tail wind in metres a second (0: none). */
++  tail?: number;
+ }
+ 
+ export type Landing = "skid" | "flip" | "tree" | "line" | "wall" | "splash";
+@@ -113,10 +117,13 @@ export class Flight {
+     this.speed = v;
+     this.topSpeed = v;
+     this.recording = record;
++    this.tail = thrown.tail ?? 0;
+     if (record) this.samples.push(this.x, this.y, this.th);
+   }
+ 
+   private recording: boolean;
++  /** Games Hub: the tail wind of this throw (m/s), from Throw.tail. */
++  readonly tail: number;
+ 
+   get done(): boolean {
+     return this.phase === "done";
+@@ -145,6 +152,10 @@ export class Flight {
+   private airStep(hold: boolean): void {
+     const world = this.world;
+     const air = airAt(world, this.x, this.y, this.t, this.air);
++    if (this.tail && this.x > ROOM.out) {
++      air.u += this.tail;
++      air.w += this.tail * LIFT_PER_TAIL;
++    }
+ 
+     // Velocity through the air, not over the ground: that is what the wing feels.
+     const rx = this.vx - air.u;
+diff --git a/src/hub.ts b/src/hub.ts
+new file mode 100644
+index 0000000..9f50774
+--- /dev/null
++++ b/src/hub.ts
+@@ -0,0 +1,98 @@
++// ---------- Games Hub bridge (not in the original Paper Plane) ----------
++// When Paper Plane runs inside the hub's page (an iframe), the pupil's save comes from the hub (it keeps it on the school's
++// server, so a shared iPad never mixes two pupils' planes), every change goes back to it, and the maths moments ask the hub
++// for a question (the hub's server makes and marks it): a tail wind, a bonus throw, a new paper and the log book stamp
++// after each round. Messages go to and come from the same origin only (key `pp`). Opened on its own, the game plays as the
++// original did, with this browser's storage, and every maths moment just says yes.
++
++const on = window.parent !== window;
++const asks = new Map<number, (ok: boolean) => void>();
++let n = 0;
++let saveT = 0;
++let start: (() => void) | null = null;
++let muteFn: ((muted: boolean) => void) | null = null;
++
++export type Moment = "wind" | "extra" | "paper" | "log";
++
++export const HUB = {
++  on,
++  /** The pupil's save: plain string values only (key `save`). */
++  data: {} as Record<string, string>,
++  muted: false,
++};
++
++function send(type: string, d?: Record<string, unknown>): void {
++  if (!on) return;
++  try {
++    window.parent.postMessage({ pp: type, ...(d ?? {}) }, location.origin);
++  } catch {
++    /* the hub is gone */
++  }
++}
++
++/** A maths moment: resolves true after a right answer, false after a wrong one or "Not now". Played on its own: always true. */
++export function ask(what: Moment, extra?: { name?: string }): Promise<boolean> {
++  return new Promise((res) => {
++    if (!on) {
++      res(true);
++      return;
++    }
++    const id = ++n;
++    asks.set(id, res);
++    send("ask", { id, what, ...(extra ?? {}) });
++  });
++}
++
++/** The save goes to the hub a moment after it changes (now = true: straight away, after a reward or a round). */
++export function changed(now = false): void {
++  if (!on) return;
++  clearTimeout(saveT);
++  const flush = (): void => {
++    saveT = 0;
++    send("save", { data: { ...HUB.data }, now });
++  };
++  if (now) flush();
++  else saveT = window.setTimeout(flush, 1000);
++}
++
++export function onMute(f: (muted: boolean) => void): void {
++  muteFn = f;
++}
++
++/** The game starts once the hub has sent the save (on its own: straight away). */
++export function ready(f: () => void): void {
++  if (!on) {
++    f();
++    return;
++  }
++  document.body.classList.add("in-hub");
++  start = f;
++  send("hello");
++}
++
++window.addEventListener("message", (e) => {
++  if (e.origin !== location.origin || e.source !== window.parent || !e.data || typeof e.data.pp !== "string") return;
++  const d = e.data as { pp: string; data?: unknown; mute?: unknown; id?: unknown; ok?: unknown; on?: unknown };
++  if (d.pp === "init" && start) {
++    const data: Record<string, string> = {};
++    if (d.data && typeof d.data === "object") {
++      for (const [k, v] of Object.entries(d.data as Record<string, unknown>)) if (typeof v === "string") data[k] = v;
++    }
++    HUB.data = data;
++    HUB.muted = !!d.mute;
++    const f = start;
++    start = null;
++    f();
++  } else if (d.pp === "answer" && typeof d.id === "number") {
++    const r = asks.get(d.id);
++    asks.delete(d.id);
++    if (r) r(d.ok === true);
++  } else if (d.pp === "mute") {
++    HUB.muted = !!d.on;
++    if (muteFn) muteFn(HUB.muted);
++  }
++});
++
++window.addEventListener("pagehide", () => {
++  if (saveT) changed(true);
++});
+diff --git a/src/main.ts b/src/main.ts
+index 5ff892c..d3f4efe 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -22,7 +22,9 @@ import {
+ } from "./engine";
+ import { buildHowTo } from "./howto";
+ import { Renderer, type Aim, type Burst, type Frame, type PlanePose, type Shake } from "./render/renderer";
+-import { describe, drawCard, shareText, type ShareInfo } from "./share";
++import { HUB, ask, onMute, ready } from "./hub";
++import { PAPERS, paperAt } from "./papers";
++import { describe } from "./share";
+ import { load, save, thin } from "./store";
+ 
+ const $ = <T extends HTMLElement>(id: string): T => {
+@@ -51,28 +53,34 @@ const ui = {
+   cardStats: $("card-stats"),
+   cardRound: $("card-round"),
+   next: $<HTMLButtonElement>("next"),
+-  share: $<HTMLButtonElement>("share"),
++  bonus: $<HTMLButtonElement>("bonus"),
++  cardLog: $("card-log"),
++  wind: $<HTMLButtonElement>("wind"),
++  paperOpen: $<HTMLButtonElement>("paper-open"),
++  papers: $("papers"),
++  papersClose: $<HTMLButtonElement>("papers-close"),
++  paperGrid: $("paper-grid"),
+   howOpen: $<HTMLButtonElement>("how-open"),
+   how: $("how"),
+   howClose: $<HTMLButtonElement>("how-close"),
+-  shareSheet: $("share-sheet"),
+-  shareClose: $<HTMLButtonElement>("share-close"),
+-  shareImg: $<HTMLImageElement>("share-img"),
+-  shareText: $("share-text"),
+-  shareCopy: $<HTMLButtonElement>("share-copy"),
+-  shareSave: $<HTMLAnchorElement>("share-save"),
+-  shareNative: $<HTMLButtonElement>("share-native"),
+   fade: $("fade"),
+   toast: $("toast"),
+ };
+ 
+ type State = "ready" | "aim" | "flight" | "landing" | "review";
+ const THROWS = 3;
++/** Games Hub: the tail wind a right answer gives the next throw (m/s, see engine/flight.ts). */
++const TAIL_WIND = 1.4;
+ 
+-const saved = load();
++// Games Hub: the save is read once the hub has sent it (boot, at the foot).
++let saved = load();
+ const sound = new Sound();
+ sound.muted = saved.muted;
+ const renderer = new Renderer(canvas);
++/** Games Hub: a tail wind won for the next throw; a bonus throw won this round; a maths question is open. */
++let windNext = false;
++let bonusThisRound = false;
++let asking = false;
+ 
+ let mode: "daily" | "free" = "daily";
+ let skyKey = dateKey();
+@@ -111,6 +119,7 @@ function setState(next: State): void {
+   state = next;
+   stateTime = 0;
+   document.body.dataset.state = next;
++  showWind();
+ }
+ 
+ function basePpm(): number {
+@@ -146,6 +155,7 @@ function newSky(nextMode: "daily" | "free"): void {
+   }
+   thrownThisRound = 0;
+   roundBest = 0;
++  bonusThisRound = false;
+   ui.skyLabel.textContent = mode === "daily" ? `Sky No. ${skyNumber(skyKey)} · ${prettyDate(skyKey)}` : "Free flight · a sky of its own";
+   ui.mode.textContent = mode === "daily" ? "Free flight" : "Today’s sky";
+   ui.introSub.textContent =
+@@ -177,19 +187,32 @@ function toReady(cut: boolean): void {
+   refreshHud();
+ }
+ 
++/** Throws in this round: three, or four with a bonus throw. */
++function roundThrows(): number {
++  return THROWS + (bonusThisRound ? 1 : 0);
++}
++
++/** Games Hub: the Tail wind button shows before a throw. */
++function showWind(): void {
++  ui.wind.hidden = state !== "ready" || asking;
++  ui.wind.setAttribute("aria-pressed", String(windNext));
++  ui.wind.textContent = windNext ? "🌬️ Tail wind on!" : "🌬️ Tail wind";
++}
++
+ function refreshHud(): void {
+   document.body.dataset.intro = intro ? "1" : "0";
+   if (state === "ready" || state === "aim") {
+     ui.hud.hidden = intro;
+     ui.dist.textContent = roundBest > 0 ? roundBest.toFixed(1) : "0.0";
+     const best = ghost ? ` · best here ${ghost.distance.toFixed(1)} m` : "";
+-    ui.hudNote.textContent = `Throw ${thrownThisRound + 1} of ${THROWS}${best}`;
++    ui.hudNote.textContent = `Throw ${thrownThisRound + 1} of ${roundThrows()}${best}`;
+   } else if (state === "flight" || state === "landing") {
+     ui.hud.hidden = false;
+-    ui.hudNote.textContent = `Throw ${thrownThisRound + 1} of ${THROWS}`;
++    ui.hudNote.textContent = `Throw ${thrownThisRound + 1} of ${roundThrows()}${flight && flight.tail ? " · 🌬️ tail wind" : ""}`;
+   } else {
+     ui.hud.hidden = true;
+   }
++  showWind();
+ }
+ 
+ /** Turn a drag (screen px, from where the press began) into a throw. */
+@@ -201,7 +224,7 @@ function aimFrom(dx: number, dy: number): { thrown: Throw; view: Aim; angle: num
+   if (angle > MAX_ANGLE) angle = MAX_ANGLE;
+   if (angle < MIN_ANGLE) angle = MIN_ANGLE;
+   if (-dx < 0) angle = dy >= 0 ? MAX_ANGLE : MIN_ANGLE;
+-  const thrown = { angle, power };
++  const thrown = { angle, power, tail: windNext ? TAIL_WIND : 0 };
+   const back = (power * maxPull()) / cam.ppm;
+   const px = ROOM.startX - Math.cos(angle) * back;
+   const py = ROOM.startY - Math.sin(angle) * back;
+@@ -213,6 +236,7 @@ function launch(): void {
+   if (!aim) return;
+   const thrown = aim.thrown;
+   flight = new Flight(world, thrown);
++  windNext = false;
+   launchOffset = { x: aim.view.px - ROOM.startX, y: aim.view.py - ROOM.startY, t: 0 };
+   aim = null;
+   drag = null;
+@@ -284,8 +308,8 @@ function enterReview(result: FlightResult): void {
+   }
+   save(saved);
+ 
+-  const last = thrownThisRound >= THROWS;
+-  ui.cardKicker.textContent = `${mode === "daily" ? "Today’s sky" : "Free flight"} · throw ${thrownThisRound} of ${THROWS}`;
++  const last = thrownThisRound >= roundThrows();
++  ui.cardKicker.textContent = `${mode === "daily" ? "Today’s sky" : "Free flight"} · throw ${thrownThisRound} of ${roundThrows()}`;
+   ui.cardDist.textContent = "0.0";
+   ui.cardFlag.textContent = isBest;
+   ui.cardFlag.classList.remove("show");
+@@ -293,10 +317,13 @@ function enterReview(result: FlightResult): void {
+   const lifts = result.thermals === 1 ? "1 thermal" : `${result.thermals} thermals`;
+   ui.cardStats.textContent = `${result.time.toFixed(1)} s in the air · ${Math.max(0, result.maxHeight).toFixed(0)} m above the street at its highest · ${lifts}`;
+   ui.cardRound.textContent = last
+-    ? `Best of three ${roundBest.toFixed(1)} m · best ever ${saved.best.toFixed(1)} m`
++    ? `Best of ${roundThrows() === 3 ? "three" : "four"} ${roundBest.toFixed(1)} m · best ever ${saved.best.toFixed(1)} m`
+     : "";
+-  ui.next.textContent = last ? (mode === "daily" ? "Three more" : "New sky") : `Throw again · ${THROWS - thrownThisRound} left`;
+-  ui.share.hidden = !ghost;
++  ui.next.textContent = last ? "📒 Log book" : `Throw again · ${roundThrows() - thrownThisRound} left`;
++  // Games Hub: at the end of a round, a bonus throw (once a round) and the log book stamp.
++  ui.bonus.hidden = !last || bonusThisRound;
++  ui.next.classList.toggle("primary", !last || bonusThisRound);
++  ui.cardLog.hidden = true;
+   ui.card.hidden = false;
+   ui.hint.hidden = true;
+   review = { result, ghost: before && before.path !== result.path ? before.path : null, shown: 0, lastTick: 0, flagged: false, isBest };
+@@ -304,15 +331,56 @@ function enterReview(result: FlightResult): void {
+   refreshHud();
+ }
+ 
++/** Games Hub: the card's main button. At the end of a round it asks the log book question first. */
++function onNext(): void {
++  if (state !== "review" || asking) return;
++  if (thrownThisRound < roundThrows()) {
++    nextThrow();
++    return;
++  }
++  asking = true;
++  ui.next.disabled = true;
++  ui.bonus.disabled = true;
++  void ask("log").then((ok) => {
++    asking = false;
++    ui.next.disabled = false;
++    ui.bonus.disabled = false;
++    if (ok) {
++      saved.logged++;
++      save(saved, true);
++    }
++    toast(ok ? "📒 Stamped in your log book!" : "Not stamped this time. Next round!");
++    window.setTimeout(nextThrow, ok ? 700 : 900);
++  });
++}
++
++/** Games Hub: the gold Bonus throw button: a right answer gives one more throw this round. */
++function onBonus(): void {
++  if (state !== "review" || asking || bonusThisRound) return;
++  asking = true;
++  ui.bonus.disabled = true;
++  ui.next.disabled = true;
++  void ask("extra").then((ok) => {
++    asking = false;
++    ui.bonus.disabled = false;
++    ui.next.disabled = false;
++    if (!ok) return;
++    bonusThisRound = true;
++    toast("✨ One more throw!");
++    nextThrow();
++  });
++}
++
+ function nextThrow(): void {
+   if (state !== "review") return;
+   ui.fade.classList.add("on");
+   window.setTimeout(() => {
+-    if (thrownThisRound >= THROWS) {
++    if (thrownThisRound >= roundThrows()) {
+       if (mode === "free") newSky("free");
+       else {
+         thrownThisRound = 0;
+         roundBest = 0;
++        bonusThisRound = false;
+         toReady(true);
+       }
+     } else {
+@@ -602,6 +670,7 @@ function view(): Frame["view"] {
+ 
+ canvas.addEventListener("pointerdown", (e) => {
+   sound.wake();
++  if (asking || !ui.papers.hidden) return;
+   if (state === "ready") {
+     drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+     canvas.setPointerCapture(e.pointerId);
+@@ -647,10 +716,10 @@ canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+ 
+ window.addEventListener("keydown", (e) => {
+   if (e.repeat) return;
+-  const sheetOpen = !ui.how.hidden || !ui.shareSheet.hidden;
++  const sheetOpen = !ui.how.hidden || !ui.papers.hidden;
+   if (e.key === "Escape") {
+     ui.how.hidden = true;
+-    ui.shareSheet.hidden = true;
++    ui.papers.hidden = true;
+     return;
+   }
+   if (sheetOpen) return;
+@@ -661,7 +730,7 @@ window.addEventListener("keydown", (e) => {
+       e.preventDefault();
+     }
+   } else if (e.key === "Enter" && state === "review" && document.activeElement === document.body) {
+-    nextThrow();
++    onNext();
+   }
+ });
+ window.addEventListener("keyup", (e) => {
+@@ -681,11 +750,77 @@ function toast(text: string): void {
+ 
+ ui.next.addEventListener("click", () => {
+   sound.wake();
+-  nextThrow();
++  onNext();
++});
++ui.bonus.addEventListener("click", () => {
++  sound.wake();
++  onBonus();
++});
++
++// Games Hub: the Tail wind button (before a throw).
++ui.wind.addEventListener("click", () => {
++  sound.wake();
++  if (state !== "ready" || asking || windNext) return;
++  asking = true;
++  showWind();
++  void ask("wind").then((ok) => {
++    asking = false;
++    if (ok) {
++      windNext = true;
++      toast("🌬️ Tail wind on for your next throw!");
++    }
++    showWind();
++  });
++});
++
++// Games Hub: papers.
++function paintPapers(): void {
++  ui.paperGrid.replaceChildren(
++    ...PAPERS.map((p, i) => {
++      const owned = p.free || saved.papers.includes(i);
++      const b = document.createElement("button");
++      b.type = "button";
++      b.className = "paper";
++      b.setAttribute("aria-pressed", String(saved.paper === i));
++      b.innerHTML = `<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M58 6 L4 22 L22 26 Z" fill="${p.near}" stroke="#15140f" stroke-width="1.5" stroke-linejoin="round"/><path d="M58 6 L22 26 L26 37 Z" fill="${p.far}" stroke="#15140f" stroke-width="1.5" stroke-linejoin="round"/><path d="M22 26 L26 37 L18 27 Z" fill="${p.fold}" stroke="#15140f" stroke-width="1.2" stroke-linejoin="round"/></svg><span></span>`;
++      (b.querySelector("span") as HTMLSpanElement).textContent = owned ? p.name : `★ ${p.name}`;
++      b.addEventListener("click", () => void pickPaper(i));
++      return b;
++    }),
++  );
++}
++async function pickPaper(i: number): Promise<void> {
++  const p = PAPERS[i];
++  if (!p || asking) return;
++  if (!p.free && !saved.papers.includes(i)) {
++    asking = true;
++    ui.papers.hidden = true;
++    const ok = await ask("paper", { name: p.name });
++    asking = false;
++    if (!ok) {
++      showWind();
++      return;
++    }
++    saved.papers.push(i);
++    toast(`${p.name} paper is yours!`);
++  }
++  saved.paper = i;
++  renderer.paper = paperAt(i);
++  save(saved, true);
++  paintPapers();
++  showWind();
++}
++ui.paperOpen.addEventListener("click", () => {
++  if (state === "flight" || state === "landing" || state === "aim" || asking) return;
++  paintPapers();
++  ui.papers.hidden = false;
++});
++ui.papersClose.addEventListener("click", () => {
++  ui.papers.hidden = true;
+ });
+ 
+ ui.mode.addEventListener("click", () => {
+-  if (state === "flight" || state === "landing" || state === "aim") return;
++  if (state === "flight" || state === "landing" || state === "aim" || asking) return;
+   sound.wake();
+   ui.fade.classList.add("on");
+   window.setTimeout(() => {
+@@ -715,81 +850,6 @@ ui.howClose.addEventListener("click", () => {
+   ui.how.hidden = true;
+ });
+ 
+-function shareInfo(): ShareInfo | null {
+-  if (!ghost) return null;
+-  return {
+-    title: "Paper Plane",
+-    sky: mode === "daily" ? `Sky No. ${skyNumber(skyKey)} · ${prettyDate(skyKey)}` : "Free flight",
+-    distance: ghost.distance,
+-    line: ghost.line,
+-    path: ghost.path,
+-    url: location.href.split(/[?#]/)[0] ?? location.href,
+-  };
+-}
+-
+-async function copy(text: string): Promise<boolean> {
+-  try {
+-    await navigator.clipboard.writeText(text);
+-    return true;
+-  } catch {
+-    try {
+-      const area = document.createElement("textarea");
+-      area.value = text;
+-      area.style.position = "fixed";
+-      area.style.opacity = "0";
+-      document.body.appendChild(area);
+-      area.select();
+-      const ok = document.execCommand("copy");
+-      area.remove();
+-      return ok;
+-    } catch {
+-      return false;
+-    }
+-  }
+-}
+-
+-let cardBlob: Blob | null = null;
+-let cardUrl = "";
+-
+-ui.share.addEventListener("click", () => {
+-  const info = shareInfo();
+-  if (!info) return;
+-  const text = shareText(info);
+-  ui.shareText.textContent = text;
+-  void copy(text).then((ok) => toast(ok ? "Result copied" : "Copy it from the box below"));
+-  const c = document.createElement("canvas");
+-  const paint = (): void => {
+-    drawCard(c, world, info);
+-    c.toBlob((blob) => {
+-      if (!blob) return;
+-      cardBlob = blob;
+-      if (cardUrl) URL.revokeObjectURL(cardUrl);
+-      cardUrl = URL.createObjectURL(blob);
+-      ui.shareImg.src = cardUrl;
+-      ui.shareSave.href = cardUrl;
+-      const file = new File([blob], "paper-plane.png", { type: "image/png" });
+-      ui.shareNative.hidden = !(typeof navigator.canShare === "function" && navigator.canShare({ files: [file] }));
+-    }, "image/png");
+-  };
+-  // The card uses the page's typeface: wait for it, but never for long.
+-  void Promise.race([document.fonts.load("600 104px Geist"), new Promise((r) => setTimeout(r, 400))]).then(paint, paint);
+-  ui.shareSave.download = `paper-plane-${mode === "daily" ? skyKey : "free"}.png`;
+-  ui.shareSheet.hidden = false;
+-  ui.shareSheet.scrollTop = 0;
+-});
+-ui.shareClose.addEventListener("click", () => {
+-  ui.shareSheet.hidden = true;
+-});
+-ui.shareCopy.addEventListener("click", () => {
+-  void copy(ui.shareText.textContent ?? "").then((ok) => toast(ok ? "Result copied" : "Select the text to copy it"));
+-});
+-ui.shareNative.addEventListener("click", () => {
+-  const info = shareInfo();
+-  if (!info || !cardBlob) return;
+-  const file = new File([cardBlob], "paper-plane.png", { type: "image/png" });
+-  void navigator.share({ files: [file], text: shareText(info) }).catch(() => undefined);
+-});
+-
+ // --- start -------------------------------------------------------------------
+ 
+ function resize(): void {
+@@ -800,10 +860,24 @@ window.addEventListener("resize", resize);
+ window.addEventListener("orientationchange", resize);
+ 
+ renderer.resize();
+-showMute();
+-newSky("daily");
+ 
++// Games Hub: in the hub the game waits for the pupil's save, and the hub's bar has the sound switch.
+ let last = performance.now();
++function boot(): void {
++  saved = load();
++  if (HUB.on) saved.muted = HUB.muted;
++  sound.muted = saved.muted;
++  renderer.paper = paperAt(saved.paper);
++  showMute();
++  newSky("daily");
++  last = performance.now();
++  requestAnimationFrame(frame);
++}
++onMute((muted) => {
++  saved.muted = muted;
++  sound.setMuted(muted);
++});
++
+ function frame(now: number): void {
+   const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+   last = now;
+@@ -812,7 +886,7 @@ function frame(now: number): void {
+   for (let i = 0; i < warp; i++) update(dt);
+   requestAnimationFrame(frame);
+ }
+-requestAnimationFrame(frame);
++ready(boot);
+ 
+ document.addEventListener("visibilitychange", () => {
+   if (document.hidden) {
+@@ -847,7 +921,7 @@ if (import.meta.env.DEV) {
+     hold(on: boolean) {
+       hold = on;
+     },
+-    next: nextThrow,
++    next: onNext,
+     sky(key: string) {
+       pinned = true;
+       skyKey = key;
+diff --git a/src/papers.ts b/src/papers.ts
+new file mode 100644
+index 0000000..bce7f0e
+--- /dev/null
++++ b/src/papers.ts
+@@ -0,0 +1,26 @@
++// ---------- Games Hub papers (not in the original Paper Plane) ----------
++// The plane can be folded from different papers. The first three are free; the starred ones need a right answer to a
++// maths question the first time, then they are the pupil's for good (saved.papers).
++
++export interface Paper {
++  name: string;
++  /** Near wing, far wing, the fold underneath. */
++  near: string;
++  far: string;
++  fold: string;
++  free: boolean;
++}
++
++export const PAPERS: readonly Paper[] = [
++  { name: "Orange", near: "#d4491a", far: "#e9764a", fold: "#b03a12", free: true },
++  { name: "Sky blue", near: "#2f7fc1", far: "#5ea3dc", fold: "#1f5d92", free: true },
++  { name: "Lemon", near: "#e7b416", far: "#f2cf55", fold: "#b68a07", free: true },
++  { name: "Leaf green", near: "#3c9a4a", far: "#67b872", fold: "#2a7035", free: false },
++  { name: "Grape", near: "#7b4bb5", far: "#9c74cf", fold: "#5a3389", free: false },
++  { name: "Bubblegum", near: "#e0559a", far: "#ec86b8", fold: "#b23a77", free: false },
++  { name: "Snow white", near: "#f6f4ee", far: "#ffffff", fold: "#cfcac0", free: false },
++  { name: "Midnight", near: "#2b3a67", far: "#46578c", fold: "#1a2446", free: false },
++  { name: "Gold", near: "#c9a227", far: "#e6c75a", fold: "#9a7a12", free: false },
++];
++
++export const paperAt = (i: number): Paper => PAPERS[i] ?? (PAPERS[0] as Paper);
+diff --git a/src/render/renderer.ts b/src/render/renderer.ts
+index f5c4ca7..84759a6 100644
+--- a/src/render/renderer.ts
++++ b/src/render/renderer.ts
+@@ -15,6 +15,7 @@ import {
+ } from "../engine";
+ import { Backdrop, type View } from "./backdrop";
+ import { INK, ORANGE } from "./ink";
++import { paperAt, type Paper } from "../papers";
+ import { TONES, boatPath, buildScenery, type Prop, type Scenery } from "./scenery";
+ 
+ export interface PlanePose {
+@@ -775,6 +776,9 @@ export class Renderer {
+     return Math.max(1.1, 38 / v.ppm);
+   }
+ 
++  /** Games Hub: the paper the plane is folded from. */
++  paper: Paper = paperAt(0);
++
+   private drawPlane(ctx: CanvasRenderingContext2D, p: PlanePose, v: View): void {
+     const s = this.planeSize(v);
+     const b = p.bank;
+@@ -793,7 +797,7 @@ export class Renderer {
+     ctx.lineTo(-0.47, 0.035);
+     ctx.lineTo(-0.5, 0.035 + far);
+     ctx.closePath();
+-    ctx.fillStyle = "#e9764a";
++    ctx.fillStyle = this.paper.far;
+     ctx.fill();
+     ctx.stroke();
+     // The fold underneath.
+@@ -803,7 +807,7 @@ export class Renderer {
+     ctx.lineTo(-0.47, -0.06);
+     ctx.lineTo(-0.34, -0.15);
+     ctx.closePath();
+-    ctx.fillStyle = "#b03a12";
++    ctx.fillStyle = this.paper.fold;
+     ctx.fill();
+     ctx.stroke();
+     // Near wing.
+@@ -812,7 +816,7 @@ export class Renderer {
+     ctx.lineTo(-0.47, 0.035);
+     ctx.lineTo(-0.53, 0.035 - near);
+     ctx.closePath();
+-    ctx.fillStyle = ORANGE;
++    ctx.fillStyle = this.paper.near;
+     ctx.fill();
+     ctx.stroke();
+     ctx.restore();
+diff --git a/src/store.ts b/src/store.ts
+index ebadf2c..5b64703 100644
+--- a/src/store.ts
++++ b/src/store.ts
+@@ -2,7 +2,11 @@
+  * What is remembered between visits, all in this browser's localStorage.
+  * Every read and write is guarded: private windows and blocked storage
+  * must never break the game.
++ *
++ * Games Hub: inside the hub the save lives in HUB.data.save (the hub keeps it on the school's server) and every change is
++ * sent back to it, so a shared iPad never mixes two pupils' planes.
+  */
++import { HUB, changed } from "./hub";
+ 
+ const KEY = "paper-plane/v1";
+ 
+@@ -24,14 +28,22 @@ export interface Saved {
+   thrown: boolean;
+   /** Has used the nose-up hold at least once. */
+   held: boolean;
++  /** Games Hub: the papers won with a maths answer (PAPERS indexes), and the one folded now. */
++  papers: number[];
++  paper: number;
++  /** Games Hub: rounds stamped in the log book (shown on the end card; the server keeps the count that counts). */
++  logged: number;
+ }
+ 
+-const EMPTY: Saved = { best: 0, day: null, muted: false, thrown: false, held: false };
++const EMPTY: Saved = { best: 0, day: null, muted: false, thrown: false, held: false, papers: [], paper: 0, logged: 0 };
++
++const read = (): string | null => (HUB.on ? (HUB.data.save ?? null) : localStorage.getItem(KEY));
++const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+ 
+ export function load(): Saved {
+   try {
+-    const raw = localStorage.getItem(KEY);
+-    if (!raw) return { ...EMPTY };
++    const raw = read();
++    if (!raw) return { ...EMPTY, papers: [] };
+     const data = JSON.parse(raw) as Partial<Saved>;
+     return {
+       best: typeof data.best === "number" && Number.isFinite(data.best) ? data.best : 0,
+@@ -39,13 +51,22 @@ export function load(): Saved {
+       muted: data.muted === true,
+       thrown: data.thrown === true,
+       held: data.held === true,
++      papers: Array.isArray(data.papers) ? data.papers.filter((p): p is number => Number.isInteger(p) && p >= 0 && p < 32) : [],
++      paper: num(data.paper),
++      logged: num(data.logged),
+     };
+   } catch {
+-    return { ...EMPTY };
++    return { ...EMPTY, papers: [] };
+   }
+ }
+ 
+-export function save(state: Saved): void {
++/** `now`: send it to the hub straight away (after a reward or a round), not a moment later. */
++export function save(state: Saved, now = false): void {
++  if (HUB.on) {
++    HUB.data.save = JSON.stringify(state);
++    changed(now);
++    return;
++  }
+   try {
+     localStorage.setItem(KEY, JSON.stringify(state));
+   } catch {
+diff --git a/src/styles.css b/src/styles.css
+index aa96b96..5949966 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -666,3 +666,96 @@ body:not([data-intro="1"]) .intro {
+     font-size: 15px;
+   }
+ }
++
++/* ---------- Games Hub additions (not in the original) ---------- */
++
++/* Inside the hub its own bar has the sound switch. */
++body.in-hub #mute {
++  display: none !important;
++}
++
++/* The Tail wind button: bottom left, before a throw. */
++.wind {
++  position: fixed;
++  left: calc(var(--pad) + env(safe-area-inset-left));
++  bottom: calc(var(--pad) + env(safe-area-inset-bottom));
++  z-index: 3;
++  font-weight: 600;
++  background: var(--paper);
++}
++.wind[hidden] {
++  display: none;
++}
++.wind[aria-pressed="true"] {
++  background: #bfe3f5;
++  border-color: #2f7fc1;
++  animation: pp-wind 1.2s ease-in-out infinite alternate;
++}
++@keyframes pp-wind {
++  to {
++    box-shadow: 0 0 0 6px rgba(47, 127, 193, 0.35);
++  }
++}
++
++/* The bonus throw offer: big, gold and glowing (the hub's rule for every bonus offer); the log book button stays small. */
++.btn.bonus {
++  font-size: 18px;
++  font-weight: 700;
++  height: 56px;
++  padding: 0 26px;
++  color: #3b2400;
++  background: linear-gradient(180deg, #ffe27a, #f5b301);
++  border-color: #b97d00;
++  box-shadow: 0 0 16px 4px rgba(255, 196, 0, 0.6);
++  animation: pp-glow 1.1s ease-in-out infinite alternate;
++}
++.btn.bonus:hover {
++  background: linear-gradient(180deg, #fff0b0, #ffc21a);
++  color: #3b2400;
++}
++.btn.bonus[hidden] {
++  display: none;
++}
++@keyframes pp-glow {
++  to {
++    box-shadow: 0 0 26px 10px rgba(255, 196, 0, 0.75);
++  }
++}
++.card-log {
++  font-size: 14px;
++  margin-top: 4px;
++}
++
++/* The paper picker. */
++.paper-grid {
++  display: grid;
++  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
++  gap: 10px;
++  margin-top: 14px;
++}
++.paper {
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  gap: 4px;
++  padding: 10px 6px;
++  border: 1px solid var(--rule);
++  border-radius: 10px;
++  background: #fff;
++  font-size: 14px;
++}
++.paper svg {
++  width: 60px;
++  height: 40px;
++}
++.paper[aria-pressed="true"] {
++  outline: 3px solid var(--orange);
++  outline-offset: 1px;
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .wind[aria-pressed="true"],
++  .btn.bonus {
++    animation: none;
++  }
++}
