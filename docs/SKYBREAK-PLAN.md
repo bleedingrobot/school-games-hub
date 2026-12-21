@@ -41,7 +41,7 @@ Not in training, test flights or the AI Ladder. Everything waits while a questio
 
 ## Server, data and cost
 
-Migration `20261222062809_skybreak.sql` (copied from Kaiju Dokan's): `skybreak_saves` (`stash` = `{ text }`: the game's `skybreak.*` key, at most 60 KB; + tallies power/heal/plane/bonus/visits/days), `skybreak_visits` (closed over 60 days deleted), `skybreak_enabled`, `teacher_set_skybreak`, hub hooks, 9 achievements, the trophy (sort 652), Progress tab block, class quests (sort 508/509). Function `supabase/functions/skybreak/` (rules `shared/skybreak/server.ts`). The stash saves at most every 20 s while it changes and on leaving.
+Migration `20261222062809_skybreak.sql` (copied from Kaiju Dokan's): `skybreak_saves` (`stash` = `{ text }`: the game's `skybreak.*` key, at most 60 KB; + tallies power/heal/plane/bonus/visits/days), `skybreak_visits` (closed over 60 days deleted), `skybreak_enabled`, `teacher_set_skybreak`, hub hooks, 9 achievements, the trophy (sort 655), Progress tab block, class quests (sort 508/509). Function `supabase/functions/skybreak/` (rules `shared/skybreak/server.ts`). The stash saves at most every 20 s while it changes and on leaving.
 
 ## Stages
 

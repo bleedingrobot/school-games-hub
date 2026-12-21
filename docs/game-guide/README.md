@@ -1,6 +1,6 @@
 # Building a game for School Games Hub
 
-For a Claude thread building one game, from an empty branch to live, while other threads build other games. Read this file first, then only the parts the checklist sends you to.
+For a Claude thread building one game, from an empty branch to live, while other threads build other games. Read this file first, then only the parts the checklist sends you to. Taking a game off instead? Go straight to [10-removing-a-game.md](10-removing-a-game.md).
 
 **Who you work for:** James, a Year 4–6 teacher at Douglas Park School. Reply in short, plain words: no jargon, file paths or commit hashes unless he asks. Merging and going live are **pre-approved**: work right through to live without stopping between stages. Ask him on a question card only before deleting anything, a destructive database change, or removing pupils' data ([8-going-live.md](8-going-live.md)). A choice that changes his goal goes on a question card with your recommendation; keep building on the recommendation meanwhile.
 
@@ -52,7 +52,7 @@ Do these in order. Each line says what, then where. Tags: **J** junior only, **O
 12. **Voice.** `voiceLines.ts`, the voice-lines test, Bella clips ([6-art-voice-cards.md](6-art-voice-cards.md)).
 13. **Art.** Drawn stand-ins; `docs/<ID>-ART-PLAN.md` and `docs/<id>-art/config.json` with the home card; every picture under 400 KB ([6-art-voice-cards.md](6-art-voice-cards.md)).
 14. **Teacher.** The `teacher` part, settings through `teacher_set_<id>()`, `hardest`, `alerts`. **J:** the Foundational entry ([templates/foundational-entry.ts](templates/foundational-entry.ts)), `teacher_foundational_class` block, step-history trigger, `GOOD_TO_PASS` or `STEP_KEYS`; the Games tab line as a block in `teacher_junior_classes` and the panel in `src/teacher/junior/<id>.tsx` ([3-files-and-clashes.md](3-files-and-clashes.md) "Junior teacher parts"). **O:** `progressColumns` and a `teacher_progress_other_games` block ([2-steps-and-progress.md](2-steps-and-progress.md)).
-15. **Turns.** Limited turns or levels a day? Add the game to `UNLIMITED_GAMES` and `teacher_set_unlimited_today()`, read the day with `turnDay(row, '<id>')` from the `settings_of` row (so Unlimited today, a Double Turns Day and the teacher's Reset my turns all work), count with `turnsLeft`, and add `hub_games.turns_reset_fn` if the count lives in the save ([1-design.md](1-design.md) question 3).
+15. **Turns.** If the game has levels, unlocks or something to finish, pace it to last 3 to 4 weeks of daily play: the plan's "Days of new play" table ([1-design.md](1-design.md) question 3). Limited turns or levels a day? Add the game to `UNLIMITED_GAMES` and `teacher_set_unlimited_today()`, read the day with `turnDay(row, '<id>')` from the `settings_of` row (so Unlimited today, a Double Turns Day and the teacher's Reset my turns all work), count with `turnsLeft`, and add `hub_games.turns_reset_fn` if the count lives in the save ([1-design.md](1-design.md) question 3).
 16. **Tests.** Within [TESTING.md](../TESTING.md) "How many", plus `supabase/tests/database/<id>.test.sql` on a scratch copy ([7-testing.md](7-testing.md)).
 17. **Screens checked** at phone, iPad and laptop sizes: full window, nothing scrolls sideways ([7-testing.md](7-testing.md)).
 18. **Shared one-line edits** after merging `main`: `package.json` scripts, `shared/README.md`, `docs/PRIVACY-SUMMARY.md` ([3-files-and-clashes.md](3-files-and-clashes.md)).
@@ -82,6 +82,7 @@ Do these in order. Each line says what, then where. Tags: **J** junior only, **O
 | [7-testing.md](7-testing.md) | tests, previews, screen checks |
 | [8-going-live.md](8-going-live.md) | the live pipeline, after-merge checks, switching on, taking a game off, rollback |
 | [9-open-source-ports.md](9-open-source-ports.md) | porting an open source game: picking, stripping, engine layouts, saves, touch, what James sent back |
-| [templates/](templates/) | plan, migration, Foundational entry, art config, go-live PR body, ladder skills plan |
+| [10-removing-a-game.md](10-removing-a-game.md) | hiding a game, taking its code off, or deleting it and its data: the three levels, the file list, the drop migration |
+| [templates/](templates/) | plan, migration, drop migration, Foundational entry, art config, go-live PR body, ladder skills plan |
 
 Other rules this guide links to: [LEARNING-DESIGN.md](../LEARNING-DESIGN.md) (how games teach), [TESTING.md](../TESTING.md) (how many tests), [src/kit/README.md](../../src/kit/README.md) (the game kit).

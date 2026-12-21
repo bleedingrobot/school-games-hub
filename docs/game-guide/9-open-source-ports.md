@@ -35,6 +35,10 @@ Every port had some of these: analytics (GTM/GA, PostHog, Cloudflare beacon), a 
 
 Grep the old id everywhere after copying a sibling: Rail Builder went live saying "your teacher has turned it off" because `entry.ts` and `src/data/rails.ts` still read `lines_enabled` / `teacher_set_lines` (PR #1557).
 
+## Make it last
+
+Originals are often made to be finished in one sitting. If the game has levels or unlocks, count their levels and unlocks and open them over 3 to 4 weeks of school days ([1-design.md](1-design.md) question 3), so no pupil empties a game in its first week.
+
 ## Things James sent back after playing
 
 Plan a follow-up PR: he or the pupils play every game the day it goes live.

@@ -348,7 +348,7 @@ for each row execute function public.skybreak_quest_tally();
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('skybreak-trophy', 'skybreak', 'Golden Skybreak Trophy', 'Finish a Skybreak Protocol maths set on 20 different days.', 'trophy', 'once', null, 652);
+  ('skybreak-trophy', 'skybreak', 'Golden Skybreak Trophy', 'Finish a Skybreak Protocol maths set on 20 different days.', 'trophy', 'once', null, 655);
 
 create function public.skybreak_save_trophies()
 returns trigger

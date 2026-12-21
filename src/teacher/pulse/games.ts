@@ -79,6 +79,7 @@ const UNITS: Record<string, string> = {
   hotair: 'maths sets',
   parkour: 'maths sets',
   kaiju: 'maths sets',
+  skyway: 'maths sets',
   skybreak: 'maths sets',
   roadster: 'maths sets',
   wobble: 'maths sets',
