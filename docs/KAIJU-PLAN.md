@@ -38,7 +38,7 @@ Kaiju Dokan by たぬ (tanuu5), https://github.com/tanuu5/kaiju-dokan, **MIT lic
 
 ## Server, data and cost
 
-Migration `20261221205132_kaiju.sql` (copied from Hot Air's): `kaiju_saves` (`stash` = `{ text }`: the game's `kaiju.*` key; + tallies power/heal/colour/bonus/visits/days), `kaiju_visits` (closed over 60 days deleted), `kaiju_enabled`, `teacher_set_kaiju`, hub hooks, 9 achievements, the trophy, Progress tab block, class quests. Function `supabase/functions/kaiju/` (rules `shared/kaiju/server.ts`). The stash saves at most every 20 s while it changes and on leaving.
+Migration `20261221214519_kaiju.sql` (copied from Hot Air's): `kaiju_saves` (`stash` = `{ text }`: the game's `kaiju.*` key; + tallies power/heal/colour/bonus/visits/days), `kaiju_visits` (closed over 60 days deleted), `kaiju_enabled`, `teacher_set_kaiju`, hub hooks, 9 achievements, the trophy, Progress tab block, class quests. Function `supabase/functions/kaiju/` (rules `shared/kaiju/server.ts`). The stash saves at most every 20 s while it changes and on leaving.
 
 ## Stages
 

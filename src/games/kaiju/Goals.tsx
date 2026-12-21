@@ -9,7 +9,7 @@ import { HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
-/** The same goals as the migration (20261221205132_kaiju.sql: achievements and the trophy). */
+/** The same goals as the migration (20261221214519_kaiju.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🦖', name: 'First Set', how: 'Finish your first maths set (answer 5 maths questions).', measure: 'visits', goal: 1 },
   { emoji: '⚡', name: 'Powered Up', how: 'Win a power up 5 times.', measure: 'power', goal: 5 },
