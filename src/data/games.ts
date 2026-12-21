@@ -83,6 +83,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   parkour: 'parkour_enabled',
   menagerie: 'menagerie_enabled',
   doodle: 'doodle_enabled',
+  plane: 'plane_enabled',
   crayon: 'crayon_enabled',
   merry: 'merry_enabled',
   blocky: 'blocky_enabled',

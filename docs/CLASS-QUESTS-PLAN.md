@@ -525,3 +525,12 @@ In the game's own migration, 20261221205222_parkour.sql (tested in supabase/test
 |---|---|---|---|---|
 | Parkour Universe | **Parkour Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `parkour_visits` closed with a finish time |
 | Parkour Universe | **Parkour Week** | total | Finish **5 maths sets** this week | same |
+
+## Paper Plane (21 Dec 2026 NZ)
+
+In the game's own migration (`*_plane.sql`, tested in supabase/tests/database/plane.test.sql). A maths set counts when its last answer closes it (right or wrong).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Paper Plane | **Flying Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `plane_visits` closed with a finish time |
+| Paper Plane | **Flying Week** | total | Finish **5 maths sets** this week | same |
