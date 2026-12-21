@@ -399,6 +399,7 @@ export function DiscDogsGame({ backend, trial = false }: { backend: DiscDogsBack
           </span>
           <div className="dd-hubbtns">
             <a className="dd-hbtn" href="#/" aria-label="Back to the hub"><span aria-hidden="true">⌂</span><span className="dd-hbtn__word">Hub</span></a>
+            <button type="button" className="dd-hbtn" onClick={() => setGuide(0)}><span aria-hidden="true">❓</span><span className="dd-hbtn__word">How to play</span></button>
             <button type="button" className="dd-hbtn" onClick={() => setDiscs(true)}><span aria-hidden="true">🥏</span><span className="dd-hbtn__word">Discs</span></button>
             <button type="button" className="dd-hbtn" onClick={() => setGoals(true)}><span aria-hidden="true">🎯</span><span className="dd-hbtn__word">Goals</span></button>
           </div>
@@ -484,6 +485,7 @@ export function DiscDogsGame({ backend, trial = false }: { backend: DiscDogsBack
         <div className="dd-cover dd-cover--soft">
           <div className="dd-card dd-guide" role="dialog" aria-modal="true" aria-labelledby="dd-guide-title">
             <p className="dd-guide__count">{guide + 1} of {GUIDE.length}</p>
+            <p className="dd-guide__icon" aria-hidden="true">{GUIDE[guide].icon}</p>
             <h2 id="dd-guide-title">{GUIDE[guide].title}</h2>
             <p>{GUIDE[guide].say}</p>
             <div className="dd-card__btns">

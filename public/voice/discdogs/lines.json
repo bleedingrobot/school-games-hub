@@ -4,16 +4,24 @@
   "text": "The dogs are warming up. Grab your frisbee!"
  },
  {
-  "slug": "welcome-to-disc-dogs-your-dogs-play-frisbee-against-the-cats-get-the-disc-into-the-end-zone-on-the-right-to-score",
-  "text": "Welcome to Disc Dogs! Your dogs play frisbee against the cats. Get the disc into the end zone on the right to score."
+  "slug": "your-dogs-play-frisbee-against-the-cats-catch-the-disc-in-the-cats-end-zone-on-the-right-to-score-first-to-3-wins",
+  "text": "Your dogs play frisbee against the cats. Catch the disc in the cats’ end zone, on the right, to score. First to 3 wins."
  },
  {
-  "slug": "tap-a-dog-to-throw-the-disc-to-it-then-you-become-the-dog-that-catches-it-drag-anywhere-to-run",
-  "text": "Tap a dog to throw the disc to it. Then you become the dog that catches it. Drag anywhere to run."
+  "slug": "when-you-have-the-disc-you-can-t-run-tap-one-of-your-dogs-to-throw-it-to-them-then-you-become-the-dog-that-catches-it",
+  "text": "When you have the disc, you can’t run. Tap one of your dogs to throw it to them. Then you become the dog that catches it."
  },
  {
-  "slug": "watch-the-wind-box-it-pushes-the-disc-as-it-flies-good-plays-fill-your-meter-tap-it-when-it-is-full-for-zoomies",
-  "text": "Watch the wind box. It pushes the disc as it flies. Good plays fill your meter. Tap it when it is full for zoomies!"
+  "slug": "pick-a-dog-with-no-cat-near-them-short-throws-are-safest-long-throws-wobble-and-the-wind-pushes-them-you-have-7-seconds-to-throw",
+  "text": "Pick a dog with no cat near them. Short throws are safest. Long throws wobble, and the wind pushes them. You have 7 seconds to throw."
+ },
+ {
+  "slug": "when-the-cats-have-the-disc-drag-anywhere-to-run-get-under-their-throw-to-knock-it-down",
+  "text": "When the cats have the disc, drag anywhere to run. Get under their throw to knock it down."
+ },
+ {
+  "slug": "good-plays-fill-your-meter-at-the-top-tap-it-when-it-is-full-for-zoomies-fast-dogs-and-rocket-throws",
+  "text": "Good plays fill your meter at the top. Tap it when it is full for zoomies: fast dogs and rocket throws."
  },
  {
   "slug": "score-a-point-and-a-bonus-question-pops-up-a-treat-before-a-match-a-rematch-and-a-new-disc-need-a-maths-answer-too-a-wrong-answer-is-fine-you-see-the-right-one-and-carry-on",
@@ -32,8 +40,8 @@
   "text": "Your dogs play ultimate frisbee against the cats. Get the disc into the cats’ end zone, on the right. First to 3, or whoever is ahead when the minute is up."
  },
  {
-  "slug": "tap-a-dog-to-throw-to-it-and-you-become-the-dog-that-catches-it-hold-before-letting-go-for-a-faster-flatter-throw-you-have-5-seconds-to-throw",
-  "text": "Tap a dog to throw to it, and you become the dog that catches it. Hold before letting go for a faster, flatter throw. You have 5 seconds to throw."
+  "slug": "tap-a-dog-to-throw-to-it-and-you-become-the-dog-that-catches-it-hold-before-letting-go-for-a-faster-flatter-throw-you-have-7-seconds-to-throw",
+  "text": "Tap a dog to throw to it, and you become the dog that catches it. Hold before letting go for a faster, flatter throw. You have 7 seconds to throw."
  },
  {
   "slug": "drag-anywhere-to-run-on-a-keyboard-use-the-arrow-keys-space-to-throw-and-shift-to-switch-dog",

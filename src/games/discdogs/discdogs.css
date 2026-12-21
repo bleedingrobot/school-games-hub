@@ -321,3 +321,10 @@
   .dd-treat .double-offer { font-size: 18px; min-height: 52px; padding: 8px 12px; }
   .dd-treat .double-offer small { font-size: 12px; }
 }
+
+.dd-guide__icon {
+  margin: 0;
+  font-size: 2.6rem;
+  line-height: 1;
+  text-align: center;
+}
