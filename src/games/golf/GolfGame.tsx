@@ -44,8 +44,8 @@ export function factText(parts: readonly string[], answer: number): string {
 /** The frame's save: its own keys (see SAVE_KEYS) and their text values. */
 export type GolfSave = Record<string, string>;
 
-/** The keys the frame saves (public/golf/js/storage.js): the record (best round, rounds, golf balls won, the ball in use). */
-const SAVE_KEYS = ['record'];
+/** The keys the frame saves (public/golf/js/storage.js): the record (best round, rounds, golf balls won, the ball in use) and the day's new rounds. */
+const SAVE_KEYS = ['record', 'day'];
 
 /** The server keeps the save as `{ text }`; anything else (or nothing) is a new player. */
 export function readSave(stash: Record<string, unknown> | null | undefined): GolfSave {

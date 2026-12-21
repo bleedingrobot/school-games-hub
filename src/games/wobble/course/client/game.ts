@@ -25,7 +25,7 @@ import { RaceClock } from "./race-clock"
 import { RaceDirector } from "./race-director"
 import type { FeedbackPorts } from "./race-feedback"
 import { applyEvents } from "./race-feedback"
-import { localFinisherId, placementLabel, rankFinishers, recordBest } from "./race-results"
+import { localFinisherId, placementLabel, rankFinishers, recordBest, recordFinish } from "./race-results"
 import type { SceneKit } from "./scene-kit"
 import { createSceneKit } from "./scene-kit"
 import * as THREE from "three"
@@ -335,6 +335,8 @@ export class Game {
     this.shieldLeft = 0
     this.updateMoments(0)
     sendHub({ type: "phase", playing: false })
+    const won = this.npcs.finishers(1).every((row) => row.timeMs === null || row.timeMs > this.finishMs)
+    recordFinish(won, globalThis.localStorage)
     this.showFinishScreen()
   }
 

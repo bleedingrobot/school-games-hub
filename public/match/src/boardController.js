@@ -16,6 +16,7 @@ import {
 } from './board.js';
 import { updateMovesDisplay, updateScoreDisplay, updateObjectiveCounters, updateTotalScoreDisplay } from './ui.js';
 import { gameState, setSelectedCell } from './gameState.js';
+import { saveBestCombo } from './storage.js';
 import {
   BOARD_SIZE,
   SYMBOLS,
@@ -469,6 +470,7 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
     const comboLevel = matches.length > 0 ? getComboLevel(matches, chainCount) : (chainCount > 1 ? chainCount : 1);
     if (comboLevel > (gameState.longestCombo || 0)) {
       gameState.longestCombo = comboLevel;
+      saveBestCombo(comboLevel); // Games Hub: the best ever, for the leaderboard.
     }
     const comboBonus = matches.length > 0 ? getComboBonus(matches, chainCount) : (chainCount > 1 ? chainCount * 20 : 0);
     if (comboBonus > 0) {

@@ -111,6 +111,7 @@ export function tap(x, y, pad = 1, minR = 0) {
   const now = performance.now() / 1000;
   G.combo = now - G.lastFind < 4 ? G.combo + 1 : 1;
   G.lastFind = now;
+  P.bestCombo = Math.max(P.bestCombo || 0, G.combo);   // HUB: leaderboard
   const coins = 1 + Math.min(G.combo, 5);
   G.coinsEarned += coins;
   emit('find', { it: best, combo: G.combo, coins, index: G.targets.indexOf(best.id) });
