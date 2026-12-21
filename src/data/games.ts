@@ -85,6 +85,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   parkour: 'parkour_enabled',
   kaiju: 'kaiju_enabled',
   skyway: 'skyway_enabled',
+  magicstar: 'magicstar_enabled',
   derby: 'derby_enabled',
   roadster: 'roadster_enabled',
   wobble: 'wobble_enabled',

@@ -80,6 +80,7 @@ const UNITS: Record<string, string> = {
   parkour: 'maths sets',
   kaiju: 'maths sets',
   skyway: 'maths sets',
+  magicstar: 'maths sets',
   derby: 'maths sets',
   roadster: 'maths sets',
   wobble: 'maths sets',
