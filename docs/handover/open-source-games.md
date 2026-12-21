@@ -306,6 +306,8 @@ Ruled out (list 14): Lowtrace (71 MB), Combat Lander (overlaps Moon Touchdown, o
 
 Fun-first again. ~330 repos screened (tornadoes, disasters, UFOs, wizard defence, domino chains, toy builders, monkeys, snowboards, sheep), 12 cloned. Skips everything built or on lists 1-14. Screenshots: project files `games-list-15/`.
 
+**James 22 Dec 2026 NZ: build all five, after list 14 is live. Hover to Abduct is renamed **Saucer Snatch**.**
+
 | # | Game | Repo | Fun | Genre | Size | Strip / watch out |
 |---|---|---|---|---|---|---|
 | 1 | Tornado Simulator: Storm County | oryn-dev/babylonjs-tornado-simulator | 17.5 | BE the tornado: start as a thin rope over a farm, grow from EF0 to EF5 and rip a whole county apart in three minutes; trees, cars, silos, warehouses; Surge burst; sandbox mode | ~6 MB | Same maker as Deep Salvage; MIT, ASSETS.md lists everything (CC0 Poly Haven textures and OpenGameArt sounds, own models and music, Montserrat OFL); Babylon.js (Apache) and GSAP (free standard licence); touch already; keep it buildings and vehicles, no people; drop the Oryn name and logo |
