@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'hollow-fair-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🎪',
+    title: 'Harvest Hollow: the Harvest Fair',
+    text: 'Win ribbons at a new fair every week, make friends and hunt for golden crops.',
+    game: 'hollow',
+  },
+  {
     id: 'hollow-valley-2026-12-22',
     date: '2026-12-22',
     emoji: '🏘️',

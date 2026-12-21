@@ -70,4 +70,8 @@ Everything is in the one saved farm (`shared/hollow/engine.ts`) and worked out o
 Numbers were set with a robot farmer playing the shared rules (25 right answers a day, 5 days a week, ordering well): level 20
 to 40 with every place fixed took it about 12 school weeks; a real pupil is slower. Things with no 3D model (new buildings,
 valley places, new animals) are paintings that stand up (`paintedPlace` in `ground.ts`), with a plain hut until painted.
-Migration for stage 1: `20261222121551_hollow_valley.sql`.
+Migrations: stage 1 `20261222121551_hollow_valley.sql`; stages 2 to 4 `20261222122208_hollow_town.sql`.
+
+Stages 2 to 4 live behind the 🏘️ Valley button's tabs (`TownPanels.tsx`). Friends: `HEARTS_AT`, stories in `stories.ts`. Golden
+crops: `goldenChance` (slow crops find more), decided by the farm's seed and `picks`, so the server and browser agree. The fair:
+`makeFair` picks each week's stalls from what the farm can grow and make; the week starts on Monday, NZ time.

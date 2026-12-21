@@ -230,6 +230,33 @@ export const TOWNSFOLK: readonly { id: string; name: string }[] = [
   { id: 'tom', name: 'Old Tom' },
 ];
 
+/** Friends: a person's hearts come at this many of their orders filled (docs/HOLLOW-PLAN.md section 7). */
+export const HEARTS_AT: readonly number[] = [2, 5, 9, 14, 20];
+/** Each new heart brings a gift of this many coins, times the heart (1 to 5) and the farm level. */
+export const HEART_GIFT = 40;
+/** A best friend (every heart) pays this much more for orders. */
+export const BEST_FRIEND_PAY = 1.25;
+
+/** Golden crops: the chance that harvesting a plot finds one (slower crops find them more often). */
+export const goldenChance = (c: CropKind): number => Math.min(1 / 25, 1 / 150 + c.grow / 45_000);
+/** Finding one also pays this many times the crop's price. */
+export const GOLDEN_PAY = 20;
+/** Stars on a golden book page: found, then more of the same. */
+export const GOLDEN_STARS: readonly number[] = [1, 3, 8];
+
+/** The weekly Harvest Fair: opens at this level, with this many stalls a week (the last one asks for something made). */
+export const FAIR_LEVEL = 8;
+export const FAIR_STALLS = 3;
+/** What a stall's yellow, red and blue ribbons ask for. */
+export const fairGoals = (product: boolean, level: number): number[] => {
+  const base = product ? 3 + Math.floor(level / 10) : 10 + Math.floor(level / 2);
+  return [base, base * 2, base * 4];
+};
+/** Each ribbon pays this many times the market price of what it asked for, and this share of its XP. */
+export const FAIR_PAY = 1.5;
+export const FAIR_XP = 0.5;
+export const RIBBONS = ['yellow', 'red', 'blue'] as const;
+
 /** Right answers a day that count (after this the farm still grows, and answers aren't asked). */
 export const RIGHT_PER_DAY = 100;
 /** An answer faster than this (from when the server sent the question) is marked but brings no rain or coins. */
@@ -243,6 +270,7 @@ export const POINTS = {
   answerPointsPerDay: 10,
   levelUp: 2,
   place: 5,
+  blueRibbon: 1,
 };
 
 /** Actions a request may carry (more are refused). */

@@ -214,7 +214,8 @@ export async function handleHollow(services: HollowServices, player: string, bod
     }
     for (let l = before.best + 1; l <= next.farm.best; l++) awards.push({ points: POINTS.levelUp, once: `hollow:level:${l}` });
     for (const p of PLACES) if (placeDone(next.farm, p.id) && !placeDone(had.farm, p.id)) awards.push({ points: POINTS.place, once: `hollow:place:${p.id}` });
-    const countsChanged = next.farm.best !== had.farm.best || next.farm.ordersDone !== had.farm.ordersDone || Math.floor(next.farm.harvested / 50) !== Math.floor(had.farm.harvested / 50);
+    for (let b = had.farm.blue + 1; b <= next.farm.blue; b++) awards.push({ points: POINTS.blueRibbon, once: `hollow:blue:${b}` });
+    const countsChanged = next.farm.hearts !== had.farm.hearts || next.farm.goldenKinds !== had.farm.goldenKinds || next.farm.best !== had.farm.best || next.farm.ordersDone !== had.farm.ordersDone || Math.floor(next.farm.harvested / 50) !== Math.floor(had.farm.harvested / 50);
 
     const batchSeed = had.batch?.seed;
     const r = await saveAndView(next, {
