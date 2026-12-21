@@ -3398,6 +3398,7 @@ function computeOdds() {
   marbles.forEach((m, i) => { m.odds = { win: price(win[i] / N), podium: price(pod[i] / N) }; });
 }
 function openBetting() {
+  hintEl.style.opacity = '0';
   hud.hidden = true;
   let note = '';
   if (wallet < 10) { wallet = 100; saveWallet(); note = 'Out of coins? Here are 100 more to play with.'; }
@@ -3478,6 +3479,7 @@ function settleBet() {
 }
 function updateHint() {
   const padOn = pad.idx >= 0;
+  if (!padOn && matchMedia('(hover: none)').matches) { hintEl.textContent = mode === 'bet' ? 'Cheer for your marble!' : 'Hold your finger where you want to roll'; return; }   // Hub: touch words
   if (mode === 'bet') hintEl.innerHTML = padOn ? '<b>LB</b> / <b>RB</b> to watch another marble · right stick to zoom · <b>Start</b> to pause'
     : 'Press <b>Tab</b> or click a name in the standings to watch another marble · scroll to zoom · <b>Esc</b> to pause';
   else hintEl.innerHTML = padOn ? 'Left stick to roll · right stick to zoom · <b>Start</b> to pause'

@@ -99,3 +99,13 @@ html, body { font-size: 16px; line-height: 1.35; user-select: none; -webkit-user
 #menu .tracks, #results .resWrap, #betPanel .oddsWrap, #shop .skins { flex: 0 1 auto; min-height: 96px; max-height: none; overflow-y: auto; }
 #resTable { width: 100%; }
 @media (max-height: 760px) { #helpRace, #helpBet { display: none; } .row2 { margin-top: 10px; } .segs { gap: 8px 14px; } }
+#betNote:empty { display: none; }
+@media (max-height: 480px) {
+  .overlay { padding: 8px; }
+  #menu h1, #menu .bar2, .segs .seg-label, #betSub { display: none; }
+  .row2, .segs, #results .btns { flex-wrap: nowrap; }
+  #results .card { width: min(620px, 100%) !important; }
+  .card h2 { margin-bottom: 4px; }
+  .btns { margin-top: 8px; }
+  #betPanel .card { width: min(620px, 100%) !important; }
+}
