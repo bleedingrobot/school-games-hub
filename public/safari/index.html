@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snap Safari</title>
+<!-- Snap Safari by Ansu Badjie (MIT licence, see LICENSE.txt): github.com/ansuofficial/snap-safari.
+     Font: Nunito (SIL OFL 1.1), bundled. Games Hub added the painted New Zealand animals (nz.js, animals/),
+     gold stars, the helper, the hub bridge (hub.js) and the maths moments. -->
+<style>
+@font-face { font-family: "Nunito"; src: url(fonts/nunito-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url(fonts/nunito-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url(fonts/nunito-latin-800-normal.woff2) format("woff2"); font-weight: 800; font-display: swap; }
+</style>
+<style>
+/* Page reset. The claude.ai host adds these two rules; a standalone page needs its own.
+   [hidden] must beat the display values on .layer and .picker, or every screen shows at once. */
+body { margin: 0; }
+[hidden] { display: none !important; }
+
+/* Layout: one full-height canvas holds the puzzle board (the animal's outline with its piece
+   slots) and a tray of pieces, below the board on phones and beside it on wide screens.
+   Small floating controls on top; cards for the picker and rewards. One light cream look,
+   matching Keyfall. */
+:root {
+  --cream: #F7F3EA;
+  --card: #FFFDF9;
+  --ink: #1D1D1F;
+  --ink-2: #6E6E73;
+  --ink-3: #A1A1A6;
+  --hair: #E3DCCD;
+  --press: #EDE7DA;
+  --tray: #F1ECE1;
+  --slot: #ECE4D4;
+  --dust: #C9BDA6;
+  --blue: #0071E3;
+  --blue-deep: #0058B0;
+  --star: #FFB800;
+  --scrim: rgba(247, 243, 234, 0.84);
+  --ring: rgba(0, 113, 227, 0.4);
+  --shadow-btn: 0 1px 2px rgba(29, 29, 31, 0.10), 0 10px 28px rgba(29, 29, 31, 0.14);
+  --shadow-btn-hover: 0 2px 4px rgba(29, 29, 31, 0.12), 0 16px 36px rgba(29, 29, 31, 0.18);
+  --shadow-soft: 0 1px 2px rgba(70, 52, 20, 0.06), 0 6px 18px rgba(70, 52, 20, 0.08);
+  --shadow-card: 0 1px 2px rgba(70, 52, 20, 0.05), 0 18px 48px rgba(70, 52, 20, 0.12);
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  --font-round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--cream); color: var(--ink); font-family: var(--font-text); -webkit-font-smoothing: antialiased; overflow: hidden; }
+.app { position: relative; height: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+
+/* Floating controls */
+.bar { position: absolute; left: 0; right: 0; top: 0; z-index: 4; padding: 12px 16px 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: start; gap: 12px; pointer-events: none; }
+.bar > button { pointer-events: auto; }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; background: var(--card); box-shadow: var(--shadow-soft); color: var(--ink); display: grid; place-items: center; transition: transform .15s ease; }
+.icon-btn:active { transform: scale(.92); }
+.icon-btn svg { width: 20px; height: 20px; }
+#backBtn { grid-column: 1; }
+#soundBtn { grid-column: 3; }
+.say { grid-column: 2; grid-row: 1; align-self: center; margin: 0; text-align: center; color: var(--ink); font: 800 20px/1.2 var(--font-round); letter-spacing: -0.01em; text-wrap: balance; }
+.say b { color: var(--blue); font-weight: 800; font-variant-numeric: tabular-nums; }
+.say.big { font-size: 27px; }
+.say.pop { animation: pop .45s cubic-bezier(.2, .9, .3, 1.4); }
+.say.nudge { animation: nudge .4s ease; }
+@keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes nudge { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+
+/* Start */
+.layer { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; }
+.start { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; transform: translateY(-12px); }
+.btn-primary { appearance: none; border: 0; cursor: pointer; font: 800 20px/1 var(--font-round); letter-spacing: -0.01em; color: var(--card); background: var(--ink); height: 60px; padding: 0 60px; border-radius: 999px; box-shadow: var(--shadow-btn); transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s ease; }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: var(--shadow-btn-hover); }
+.btn-primary:active { transform: scale(.97); box-shadow: var(--shadow-btn); }
+.start-sub { margin: 0; max-width: 30ch; font: 500 15px/1.45 var(--font-text); color: var(--ink-2); text-wrap: balance; }
+.start-progress { margin: -6px 0 0; font: 700 14px/1 var(--font-round); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* Picker */
+.picker { position: absolute; inset: 0; z-index: 2; overflow-y: auto; padding: 72px 16px 32px; }
+.picker-inner { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.picker h1 { margin: 0; text-align: center; font: 800 30px/1.1 var(--font-round); letter-spacing: -0.02em; text-wrap: balance; }
+.seg { display: inline-flex; background: var(--press); border-radius: 999px; padding: 4px; gap: 2px; }
+.seg button { appearance: none; border: 0; background: transparent; cursor: pointer; padding: 9px 16px; border-radius: 999px; font: 800 15px/1 var(--font-round); color: var(--ink-2); transition: background-color .15s ease, color .15s ease; }
+.seg button span { margin-left: 5px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow-soft); }
+.grid { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 600px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+.animal { position: relative; appearance: none; border: 0; cursor: pointer; text-align: left; background: var(--card); border-radius: 22px; box-shadow: var(--shadow-soft); padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease; }
+.animal:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+.animal:active { transform: scale(.98); }
+.animal canvas { width: 100%; aspect-ratio: 4 / 3; display: block; border-radius: 14px; background: var(--cream); margin-bottom: 4px; }
+.animal .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; }
+.animal .nm { font: 800 18px/1.15 var(--font-round); min-width: 0; }
+.stars { display: flex; gap: 2px; flex: none; }
+.stars svg { width: 16px; height: 16px; display: block; }
+.stars .on { color: var(--star); }
+.stars .off { color: var(--hair); }
+
+/* Reward */
+.reward { z-index: 5; background: var(--scrim); }
+.card { width: min(360px, 100%); background: var(--card); border-radius: 26px; box-shadow: var(--shadow-card); padding: 24px 22px 14px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.card.show { animation: rise .45s cubic-bezier(.2, .8, .2, 1); }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sticker { width: 210px; max-width: 100%; }
+.sticker canvas { width: 100%; aspect-ratio: 4 / 3; display: block; border-radius: 18px; background: var(--cream); }
+.card .stars svg { width: 30px; height: 30px; }
+.card .stars .new { animation: starpop .6s .25s cubic-bezier(.2, .9, .3, 1.6) both; }
+@keyframes starpop { from { transform: scale(0) rotate(-40deg); } to { transform: none; } }
+.card h2 { margin: 0; font: 800 28px/1.1 var(--font-round); letter-spacing: -0.02em; text-wrap: balance; }
+.card p { margin: 0; font: 500 16px/1.4 var(--font-text); color: var(--ink-2); }
+.actions { width: 100%; display: flex; flex-direction: column; gap: 2px; }
+.btn-primary.wide { width: 100%; height: 54px; padding: 0 20px; font-size: 18px; }
+.btn-text { appearance: none; border: 0; background: transparent; cursor: pointer; font: 700 16px/1 var(--font-round); color: var(--blue); padding: 14px; border-radius: 12px; }
+.btn-text:hover { color: var(--blue-deep); }
+
+@media (max-width: 420px) {
+  .say { font-size: 18px; }
+  .say.big { font-size: 22px; }
+  .picker h1 { font-size: 26px; }
+  .seg button { padding: 9px 12px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .say.pop, .say.nudge, .card.show, .card .stars .new { animation: none; }
+  .btn-primary, .animal, .icon-btn, .seg button { transition: none; }
+}
+</style>
+<style>
+/* Games Hub additions: title, helper button, New Zealand animals, locks, gold stars and the gold offer. */
+.bar { grid-template-columns: minmax(44px, auto) minmax(0, 1fr) minmax(44px, auto); }
+.bar-right { grid-column: 3; display: flex; gap: 8px; pointer-events: auto; }
+.helper { appearance: none; border: 0; cursor: pointer; height: 44px; padding: 0 16px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow-soft); font: 800 16px/1 var(--font-round); color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.helper:active { transform: scale(.95); }
+.title { margin: 0; font: 800 44px/1 var(--font-round); letter-spacing: -0.02em; }
+.picker h2 { margin: 10px 0 0; text-align: center; font: 800 22px/1.1 var(--font-round); }
+.picker .sub { margin: -8px 0 0; text-align: center; font: 600 15px/1.35 var(--font-text); color: var(--ink-2); text-wrap: balance; }
+.animal.locked canvas { filter: saturate(.25) brightness(1.08); opacity: .55; }
+.animal .lock { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); background: var(--card); border-radius: 999px; padding: 8px 14px; font: 800 15px/1 var(--font-round); box-shadow: var(--shadow-soft); white-space: nowrap; }
+.stars .gold { color: #F5A300; filter: drop-shadow(0 0 3px rgba(255, 190, 0, .95)); }
+.stars .gold svg path { stroke: #B86E00; stroke-width: 1.2px; }
+.card .stars .gold svg { width: 36px; height: 36px; }
+.gold-offer { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 72px; padding: 12px 18px; border: 3px solid #fff6c2; border-radius: 22px; cursor: pointer; background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%); color: #4a2600; font: 900 23px/1.15 var(--font-round); text-shadow: 0 1px 0 rgba(255, 255, 255, .55); box-shadow: 0 0 18px 6px rgba(255, 200, 40, .75), 0 0 42px 14px rgba(255, 170, 0, .35), inset 0 -4px 0 rgba(150, 70, 0, .35); animation: gold-glow 1.4s ease-in-out infinite; }
+.gold-offer small { display: block; margin-top: 3px; font: 700 14px/1.2 var(--font-text); opacity: .85; }
+.gold-offer:disabled { animation: none; filter: saturate(.4); cursor: default; }
+@keyframes gold-glow { 0%, 100% { transform: scale(1); box-shadow: 0 0 14px 4px rgba(255, 200, 40, .65), 0 0 32px 10px rgba(255, 170, 0, .25), inset 0 -4px 0 rgba(150, 70, 0, .35); } 50% { transform: scale(1.04); box-shadow: 0 0 26px 10px rgba(255, 215, 60, .95), 0 0 60px 22px rgba(255, 170, 0, .45), inset 0 -4px 0 rgba(150, 70, 0, .35); } }
+.btn-primary.wide.skip { height: 36px; background: transparent; color: var(--ink-2); box-shadow: none; font-size: 15px; text-decoration: underline; }
+.card.goldwin { box-shadow: 0 0 0 4px #ffd34d, 0 0 40px 10px rgba(255, 190, 0, .45), var(--shadow-card); }
+@media (prefers-reduced-motion: reduce) { .gold-offer { animation: none; } }
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <canvas id="cv" aria-label="Puzzle board: move each piece from the tray to its place on the animal"></canvas>
+
+  <div class="bar">
+    <button class="icon-btn" id="backBtn" type="button" aria-label="Back to the animals" hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="say" id="say" aria-live="polite"></p>
+    <div class="bar-right">
+    <button class="helper" id="helpBtn" type="button" hidden><span aria-hidden="true">🖐️</span> Helper</button>
+    <button class="icon-btn" id="soundBtn" type="button" aria-label="Turn sound off">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path id="soundWaves" d="M13 7a4 4 0 0 1 0 6M15.5 4.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    </div>
+  </div>
+
+  <section class="layer" id="startLayer">
+    <div class="start">
+      <h1 class="title">Snap Safari</h1>
+      <button class="btn-primary" id="startBtn" type="button">Start</button>
+      <p class="start-sub">Build the animal piece by piece, then watch it come alive.</p>
+      <p class="start-progress" id="startProgress" hidden></p>
+    </div>
+  </section>
+
+  <section class="picker" id="pickerLayer" hidden>
+    <div class="picker-inner">
+      <h1>Pick an animal</h1>
+      <div class="seg" id="levels" role="group" aria-label="How many pieces"></div>
+      <div class="grid" id="grid"></div>
+      <h2>New Zealand animals</h2>
+      <p class="sub">Each one needs one maths answer to unlock. Then it is yours to build again and again.</p>
+      <div class="grid" id="gridNz"></div>
+    </div>
+  </section>
+
+  <section class="layer reward" id="rewardLayer" hidden>
+    <div class="card" id="rewardCard" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+      <div class="sticker"><canvas id="stickerCv" aria-hidden="true"></canvas></div>
+      <div class="stars" id="rewardStars" aria-hidden="true"></div>
+      <div>
+        <h2 id="rewardTitle">Great job!</h2>
+        <p id="rewardText"></p>
+      </div>
+      <button class="gold-offer" id="goldBtn" type="button" hidden>⭐ Make it a GOLD star!<small>Answer one maths question</small></button>
+      <div class="actions">
+        <button class="btn-primary wide" id="nextBtn" type="button">Next animal</button>
+        <button class="btn-text" id="pickBtn" type="button">Pick another</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="hub.js"></script>
+<script src="art.js"></script>
+<script src="nz.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

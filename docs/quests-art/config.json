@@ -1605,6 +1605,28 @@
       "file": "quest-crayon-total"
     },
     {
+      "name": "quest-safari-daily",
+      "prompt": "A wide cartoon picture of a sunny cosy table with a children's wooden jigsaw puzzle of a brown kiwi bird nearly finished, loose jigsaw pieces showing a giraffe, a butterfly and a fish scattered around, warm morning light through a window, cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-safari-daily"
+    },
+    {
+      "name": "quest-safari-total",
+      "prompt": "A wide cartoon picture of a parade of friendly storybook animals stepping out of finished jigsaw puzzles laid in a row: an elephant, a giraffe, a rabbit, a kiwi bird, a little blue penguin and a butterfly, each one leaving its puzzle board, confetti and sparkles, bright and joyful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-safari-total"
+    },
+    {
       "name": "quest-claw-daily",
       "prompt": "A wide cartoon picture of a bright candy-coloured toy claw machine in a cosy arcade, its shiny silver three-pronged claw lifting a cute fluffy brown kiwi bird plush toy above a pile of plush toys (a woolly sheep, a little blue penguin, a green kea parrot), golden play coins and sparkles, cheerful and playful, no words.",
       "size": [
