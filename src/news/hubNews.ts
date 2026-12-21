@@ -28,8 +28,16 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-22',
     emoji: '🎧',
     title: 'Reel Bay: chill music',
-    text: 'Every fishing spot has its own relaxing tune. Turn the sound on to hear waves, whales and a ruru at night.',
+    text: 'Every fishing spot has its own relaxing tune. Turn the sound on for waves and whales.',
     game: 'reel',
+  },
+  {
+    id: 'blocky-levels-2026-12-22',
+    date: '2026-12-22',
+    emoji: '⚡',
+    title: 'Blocky Survivors: save points',
+    text: 'Your run saves every 3 minutes. Every level up asks a maths question!',
+    game: 'blocky',
   },
   {
     id: 'game-bests-2026-12-22',
