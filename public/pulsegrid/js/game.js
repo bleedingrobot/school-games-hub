@@ -30,16 +30,20 @@ export const SKINS = {
   gems:   { name: 'Gems' },
 };
 /**
- * Lanes are bound by KeyboardEvent.code so the physical D/F/J/K positions work
+ * Lanes are bound by KeyboardEvent.code so the physical A/S/D/F positions work
  * on any layout. Some sources — remote desktops, IMEs, injected events — send
- * no `code` at all, so `key` is kept as a fallback.
+ * no `code` at all, so `key` is kept as a fallback. `label` is drawn under each
+ * lane's bar on computers.
  */
 export const LANE_KEYS = [
-  { codes: ['KeyD', 'ArrowLeft'],  keys: ['d', 'arrowleft'] },
-  { codes: ['KeyF', 'ArrowDown'],  keys: ['f', 'arrowdown'] },
-  { codes: ['KeyJ', 'ArrowUp'],    keys: ['j', 'arrowup'] },
-  { codes: ['KeyK', 'ArrowRight'], keys: ['k', 'arrowright'] },
+  { codes: ['KeyA', 'ArrowLeft'],  keys: ['a', 'arrowleft'],  label: 'A' },
+  { codes: ['KeyS', 'ArrowDown'],  keys: ['s', 'arrowdown'],  label: 'S' },
+  { codes: ['KeyD', 'ArrowUp'],    keys: ['d', 'arrowup'],    label: 'D' },
+  { codes: ['KeyF', 'ArrowRight'], keys: ['f', 'arrowright'], label: 'F' },
 ];
+
+/** Key letters show only where there is a mouse (a computer), not on phones and tablets. */
+const SHOW_KEY_LABELS = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 const FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
@@ -275,7 +279,7 @@ export class Game {
 
   _laneForEvent(ev) {
     const lane = this._keyLane(ev);
-    // On Easy's two lanes, the left keys (D F, left and down) play the left lane, the right keys the right.
+    // On Easy's two lanes, the left keys (A S, left and down) play the left lane, the right keys the right.
     return lane < 0 || this.n === 4 ? lane : lane < 2 ? 0 : 1;
   }
 
@@ -797,6 +801,25 @@ export class Game {
       roundRect(g, x, judgeY - rh / 2, width, rh, Math.min(7, rh / 2));
       g.stroke();
       g.restore();
+
+      if (SHOW_KEY_LABELS) {
+        // Easy's two lanes each take two keys: A S on the left, D F on the right.
+        const label = this.n === 4 ? LANE_KEYS[i].label
+          : LANE_KEYS.slice(i * 2, i * 2 + 2).map((k) => k.label).join(' ');
+        const size = Math.round(Math.max(16, Math.min(lw * 0.22, 26)));
+        g.save();
+        g.font = `800 ${size}px ${FONT}`;
+        g.textAlign = 'center';
+        g.textBaseline = 'top';
+        g.lineWidth = 4;
+        g.lineJoin = 'round';
+        g.strokeStyle = 'rgba(255,255,255,0.9)';
+        g.fillStyle = hexA(color, 1);
+        const ty = judgeY + rh / 2 + 10;
+        g.strokeText(label, x + width / 2, ty);
+        g.fillText(label, x + width / 2, ty);
+        g.restore();
+      }
     }
   }
 
