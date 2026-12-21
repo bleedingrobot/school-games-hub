@@ -163,7 +163,12 @@
         over();
     }
     // Games Hub: the page shows its own end card (session bonus, best scores, new rides).
-    function over() { fx('over'); if (hooks.over) hooks.over({ score: st.score, best, newBest: st.newBest, freeRide, park: parkId }); }
+    function over() { fx('over'); keepAir(); if (hooks.over) hooks.over({ score: st.score, best, newBest: st.newBest, freeRide, park: parkId }); }
+    // Games Hub: the biggest air ever (metres, to 0.1), for the leaderboard.
+    function keepAir() {
+        const air = Math.round(st.maxAir * 10) / 10;
+        try { if (air > (parseFloat(store().get('halfpipe-air')) || 0)) store().set('halfpipe-air', String(air)); } catch (e) { /* egal */ }
+    }
     // Games Hub: when the clock runs out the page may offer extra time (a maths moment) once a session; the ride waits.
     function timeUp() {
         if (hooks.timeUp && !st.extraAsked) { st.extraAsked = true; st.paused = true; hooks.timeUp(); return; }

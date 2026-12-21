@@ -144,3 +144,53 @@ export function readRecentTrophies(raw: unknown): RecentTrophy[] {
     : [];
 }
 
+
+/** One thing a game's board can rank (public.game_measures, docs/game-guide/11-leaderboards.md). */
+export interface GameMeasure {
+  id: string;
+  label: string;
+  emoji: string;
+  /** `time` (the value is seconds) or the word after the number. */
+  unit: string;
+  decimals: number;
+  /** Smaller is better (a fastest time). */
+  lower: boolean;
+  about: string;
+}
+
+export interface GameBestRow {
+  place: number;
+  name: string;
+  avatar: unknown;
+  value: number;
+  is_me: boolean;
+}
+
+export interface GameBests {
+  /** Everything this game ranks besides achievements; empty for a game with none. */
+  measures: GameMeasure[];
+  measure: string | null;
+  rows: GameBestRow[];
+}
+
+/** A game's best scores: the measure asked for, or its first one (null). */
+export async function fetchGameBests(game: string, measure: string | null, scope: BoardScope): Promise<GameBests> {
+  const { data, error } = await supabase.rpc('game_bests_board', { game, measure, scope });
+  if (error || !data || typeof data !== 'object') throw new FriendlyError('We couldn’t load the leaderboard.');
+  const d = data as Partial<GameBests>;
+  return { measures: d.measures ?? [], measure: d.measure ?? null, rows: d.rows ?? [] };
+}
+
+/** A best as pupils read it: 1:23.4 for a time, 12,345 points for the rest. */
+export function bestWords(value: number, measure: Pick<GameMeasure, 'unit' | 'decimals'>): string {
+  if (measure.unit !== 'time') {
+    const n = value.toLocaleString('en-NZ', { minimumFractionDigits: measure.decimals, maximumFractionDigits: measure.decimals });
+    // "1 star", "1 match", never "1 stars".
+    const unit = value === 1 ? measure.unit.replace(/(ch|sh)es$|([a-z]{2})s$/, '$1$2') : measure.unit;
+    return `${n} ${unit}`;
+  }
+  const tenths = Math.round(value * 10 ** measure.decimals);
+  const perMinute = 60 * 10 ** measure.decimals;
+  const secs = ((tenths % perMinute) / 10 ** measure.decimals).toFixed(measure.decimals);
+  return `${Math.floor(tenths / perMinute)}:${secs.padStart(measure.decimals ? 3 + measure.decimals : 2, '0')}`;
+}

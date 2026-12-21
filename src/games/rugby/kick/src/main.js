@@ -225,6 +225,7 @@ game.on('result', ({ scored, focus }) => {
     heatmap.update(game.state.log);
     scores.update('practice', { kicks: scores.get().practice.kicks + 1, goals: scores.get().practice.goals + (scored ? 1 : 0) });
   }
+  if (scored && game.state.mode !== 'practice' && game.state.mode !== 'tutorial') scores.recordGoal(game.state.teeDist);
   if (scored) {
     crowdAudio.cheer(true);
     haptics.goal();

@@ -2119,6 +2119,8 @@ function animate(time) {
   playerMesh.position.copy(playerBody.position);
   if (!paused) animateRunner(dt);
   bestHeight = Math.max(bestHeight, playerBody.position.y - 1);
+  // School Games Hub: the highest climb in Turbo mode, for the leaderboard (metres).
+  if (cur.kind === "turbo" && Math.floor(bestHeight) > (save.topClimb || 0)) { save.topClimb = Math.floor(bestHeight); saveSoon(); }
 
   if (!paused) {
     if (cur.kind === "turbo") updateStairs(playerBody.position.y);
