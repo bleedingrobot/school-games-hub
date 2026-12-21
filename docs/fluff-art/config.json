@@ -534,7 +534,7 @@
    "file": "bulldog",
    "max": 460,
    "init": "docs/fluff-art/init/bulldog.jpg",
-   "denoise": 0.72
+   "denoise": 0.75
   },
   {
    "name": "bulldog-strike",
@@ -548,7 +548,7 @@
    "file": "bulldog-strike",
    "max": 460,
    "init": "docs/fluff-art/init/bulldog-strike.jpg",
-   "denoise": 0.72
+   "denoise": 0.75
   },
   {
    "name": "monkey",
@@ -562,7 +562,7 @@
    "file": "monkey",
    "max": 460,
    "init": "docs/fluff-art/init/monkey.jpg",
-   "denoise": 0.72
+   "denoise": 0.75
   },
   {
    "name": "monkey-strike",
@@ -576,7 +576,7 @@
    "file": "monkey-strike",
    "max": 460,
    "init": "docs/fluff-art/init/monkey-strike.jpg",
-   "denoise": 0.72
+   "denoise": 0.75
   },
   {
    "name": "rabbit",
