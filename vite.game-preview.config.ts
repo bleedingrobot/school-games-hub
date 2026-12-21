@@ -48,7 +48,9 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   discdogs: { voice: true }, // the frisbee game (public/discdogs) and the voice clips
   hotair: { voice: true }, // the balloon game (public/hotair) and the voice clips
   parkour: { voice: true }, // the parkour game (public/parkour) and the voice clips
+  derby: { voice: true }, // the car game (public/derby) and the voice clips
   kaiju: { voice: true }, // the monster game (public/kaiju) and the voice clips
+  magicstar: { voice: true }, // the star platformer (public/magicstar) and the voice clips
   roadster: { voice: true }, // the stunt game (public/roadster) and the voice clips
   wobble: { voice: true }, // the obstacle course (public/wobble) and the voice clips
   tanks: { voice: true }, // the tank game (public/tanks) and the voice clips

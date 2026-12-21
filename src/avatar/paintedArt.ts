@@ -210,6 +210,10 @@ export const TROPHY_ART: Record<string, string> = {
   'kaiju-trophy': 'kaiju-trophy',
   // Monster Skyway (docs/skyway-trophies-art/config.json; none shows until the file exists).
   'skyway-trophy': 'skyway-trophy',
+  // Magic Star Adventure (docs/magicstar-trophies-art/config.json; none shows until the file exists).
+  'magicstar-trophy': 'magicstar-trophy',
+  // Demolition Derby (docs/derby-trophies-art/config.json; none shows until the file exists).
+  'derby-trophy': 'derby-trophy',
   // Roadster Flip (docs/roadster-trophies-art/config.json; none shows until the file exists).
   'roadster-trophy': 'roadster-trophy',
   // Wobble Rush (docs/wobble-trophies-art/config.json; none shows until the file exists).
@@ -222,6 +226,7 @@ export const TROPHY_ART: Record<string, string> = {
   'doodle-trophy': 'doodle-trophy',
   // Paper Plane (docs/plane-trophies-art/config.json; none shows until the file exists).
   'plane-trophy': 'plane-trophy',
+  'plane-checkpoint-trophy': 'plane-checkpoint-trophy',
   // Crayon Contraptions (docs/crayon-trophies-art/config.json).
   'crayon-trophy': 'crayon-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).

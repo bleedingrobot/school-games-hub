@@ -266,6 +266,60 @@ Runners-up: Super Bash Folds (blancmathis/Super_Bash_Folds, platform fighter wit
 
 Ruled out (list 12): Stick Havoc (needs its server), Psandis Castle (28 MB, keyboard only), Treasure Quest (no touch), Hoverboard time trial (no touch), BMX Beach Jam (California Games copy), Block-Ops (shooter), SpyKiller (Spy Hunter remake).
 
+## List 13 (22 Dec 2026 NZ), more really fun ones
+
+Fun-first again. ~360 repos screened (bomb mazes, combat racing, karts with items, monster taming, ski jumping, voxel cities, gravity flips, fish-eat-fish, theme parks), 15 cloned. Skips everything built or on lists 1-12. Screenshots: project files `games-list-13/`.
+
+James 22 Dec 2026: build Overdrive Riot, Slime Tamer, Extreme Ski Jumping and Block City Pizza Dash after list 12 is live. Not Boom Bye.
+
+| # | Game | Repo | Fun | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Boom Bye | trainoasis/boom-bye | 17 | Bomb-maze party game for 2-8: drop bombs, break blocks, grab power-ups, last one standing; vs bots, online rooms, or Big Screen mode with phones as d-pad controllers (like Class Live) | ~1 MB | MIT, tests; its rooms run on a small Node socket server: start with Vs bots, then move rooms onto our Cloudflare Durable Objects (Class Live style); own look, not the famous bomb game's characters |
+| 2 | Overdrive Riot | 0xInsiderhq/overdrive-riot | 16.5 | Combat racing on four planets (desert, neon city, ice moon, lava jump): three car classes, rivals that shoot back and drop mines, championship with prize money and a garage of upgrades | ~0.2 MB (skip `media/`) | MIT, everything drawn and played in code; phone controls (drag to steer, fire/mine/nitro buttons); strip Google Fonts; soft "blaster" shots, no gore |
+| 3 | Slime Tamer | ywchen0711/slime-tamer | 16 | Collect, raise and fuse 200 cartoon 3D slimes; turn-based 3v3 battles through nine Wobble Gates; ranch, shop, Slime Book | ~0.6 MB | MIT, slimes generated in code (`slimes/gen.js`); three.js from jsDelivr, bundle it; Chinese + English text, keep English; some overlap with Maths Monsters (collecting), but this is a full RPG |
+| 4 | Extreme Ski Jumping | djancz/extreme-ski-jumping | 16 | 3D ski jumping from a 20 m rookie slope to a silly 5 km leap into the abyss; career, tournaments, replays and ghosts | ~2.4 MB | MIT, all procedural, ATTRIBUTIONS.md says no outside assets; strip the multiplayer server (keep single player); check touch on iPad; drop FIS hill names |
+| 5 | Block City Pizza Dash | tbanks1212/voxel-city | 15.5 | Drive a go-kart round a blocky city, build anything with coloured blocks, race to deliver pizza before 90 seconds run out | ~1.4 MB | MIT, three vendored, tests; made kid-friendly ("no violence, just pizza"); add more jobs and city areas over time |
+
+Runners-up: Turbo Kartel (micoli/turbo-kartel, kart racing with items, 11 drivers, bots; crime theme and P2P voice chat to strip), Riga Downhill (rioffe/riga-downhill, build and paint a plywood go-kart, race the park hills; one file), Gravity Flip (the-vivekkumar/Gravity-Flip, 50 levels, 8 characters), Boostline (phanindra798/Flying-Car-Game, highway stunt runner with flips), Emberwild (zerochance1907/emberwild, creature-bonding RPG; close to Slime Tamer).
+
+Ruled out (list 13): LifeSeedLab (Supabase backend, 45 MB), plants-vs-zombies clones, pam.io (slither copy), Coasterworks (RollerCoaster Tycoon spirit; coasters already offered twice), DinoPark (first-person survival), Bomb Maze Battle (Onceworlds platform SDK).
+
+## List 14 (22 Dec 2026 NZ), more really fun ones
+
+Fun-first again. ~370 repos screened (boats, trials bikes, snowmobiles, draw-your-own racetracks, agar-style biters, dungeon action, rockets, jelly toys, gliders), 15 cloned. Skips everything built or on lists 1-13 (Boom Bye was turned down). Screenshots: project files `games-list-14/`.
+
+James 22 Dec 2026: build all five after list 13 is live; call BITE.io just "Bite".
+
+| # | Game | Repo | Fun | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Wave Riders | developmentation/wave-riders | 17 | Boat racing for 5-8 year olds on a real moving ocean: jet ski, speedboat, sailboat or pontoon round islands, storms with giant swells and waterspouts, plus a submarine race through canyon hoops | ~3 MB to ship (skip `docs/media`) | MIT, three.js, built on emollick's ABYSSAL ocean (MIT); touch wheel and pedals already; strip Google Fonts; keep the race front end, the ocean explorer page optional |
+| 2 | Blob Knight | zixygit/blob-knight | 16.5 | Action dungeon crawler: a blob with a sword in one hand and a crossbow, staff or boomerang in the other, ten depths, bombs, turrets, classes, perks and artifacts | ~1 MB | MIT, vanilla canvas, all drawn in code; touch joystick and button cluster already; drop the Tauri desktop shell |
+| 3 | Pelico Mania | Bukati/pelico-mania | 16 | Trials bike physics: a pelican on a springy bike rides 56 stages across six coastal biomes; flap the wings for extra lift | ~0.15 MB | MIT, one JS file; no touch yet, add gas, brake and lean buttons; strip Google Fonts; inspired by an old trials game, but its own pelican, levels and look |
+| 4 | Hyperforge | rickey1990/HoverForgeV1 | 16 | Draw your own 3D racetrack (banks, loops, jumps), then race hover pilots on it against AI across planets; also a Draw & Drive car version | ~1 MB to ship (skip screenshots) | MIT, one HTML file each; touch, keyboard and controller; save tracks to our own save instead of JSON files |
+| 5 | BITE.io | antropos17/kus-io | 15.5 | Soft candy blobs on a chocolate tray bite chunks off each other (from behind is best), chew and grow, against bot candies | ~2 MB to ship (skip `android/`) | MIT, touch; English version at `/en`; drop the studio splash screen and the Russian-only bits; bots only, no online |
+
+Runners-up: Polar Cup (ee0pdt/polar-cup, snowmobile kart racer with split-screen, all procedural; no touch yet), Starforge (pwill0217/starforge, build a rocket and fly past the Kármán line), Jelly Zoo (Sunil56224972/jellycuties, squish and toss soft felt animals; a toy more than a game), Tiny Planet Moto (Peace4Luv/tiny-planet-moto, dirt bike looping a tiny planet; short), Hot Fuse Arena (bitoftech/hot-fuse-arena, 3D hot-potato bomb game on Cloudflare Workers; online only, no touch).
+
+Ruled out (list 14): Lowtrace (71 MB), Combat Lander (overlaps Moon Touchdown, online), Slice Runner 2099 (thin endless runner), Jousting (WebGPU only, no touch), Dirt Bike Rampage and Dustline (thin; Pelico Mania does it better).
+
+## List 15 (22 Dec 2026 NZ), more really fun ones
+
+Fun-first again. ~330 repos screened (tornadoes, disasters, UFOs, wizard defence, domino chains, toy builders, monkeys, snowboards, sheep), 12 cloned. Skips everything built or on lists 1-14. Screenshots: project files `games-list-15/`.
+
+**James 22 Dec 2026 NZ: build all five, after list 14 is live. Hover to Abduct is renamed **Saucer Snatch**.**
+
+| # | Game | Repo | Fun | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Tornado Simulator: Storm County | oryn-dev/babylonjs-tornado-simulator | 17.5 | BE the tornado: start as a thin rope over a farm, grow from EF0 to EF5 and rip a whole county apart in three minutes; trees, cars, silos, warehouses; Surge burst; sandbox mode | ~6 MB | Same maker as Deep Salvage; MIT, ASSETS.md lists everything (CC0 Poly Haven textures and OpenGameArt sounds, own models and music, Montserrat OFL); Babylon.js (Apache) and GSAP (free standard licence); touch already; keep it buildings and vehicles, no people; drop the Oryn name and logo |
+| 2 | Spellbound Orbit | goodstuff2/spellbound-orbit | 16.5 | Roguelite tower defence in space: a ring of 8 wizards orbits Earth and blasts the void with huge spells (Meteor Storm, Blizzard, Black Hole, Summon Dragon), familiars, 30 waves, bosses, relics | ~0.8 MB | MIT, pixel art and music all made in code, Press Start 2P OFL; rename the Necromancer and "Soul Harvest"; check touch (it uses hover to grab runes, add tap) |
+| 3 | Toybox Crew | BeniaminDan/toybox-crew | 16 | Tiny hard-hat builders stack blocks into towers, castles, pyramids and domino runs; poke them, pick them up and throw them, and they get cross and throw one back; or help them build | ~3.5 MB | MIT, tap and drag; check `talk.js` (builder chatter) for any network calls; a toy with a lot of laughs |
+| 4 | Domino Topple | ronpicard/domino-topple | 15.5 | 3D chain reactions: lay rows of dominoes with your finger plus ramps, levers, marbles and springs between a trigger and a goal on tabletops in a study, garage and playroom, then press GO | ~0.7 MB | MIT, React Three Fiber, works on phones; the satisfying crash at the end is the fun part |
+| 5 | Hover to Abduct | IsaacSuo/hover-to-abduct | 15 | Fly a UFO over a farm and beam up everything underneath (cows, pumpkins, tractors) to hit the target in 60 seconds | ~4 MB | MIT, models built in Blender from a script; keyboard only now (made for a tilt controller), so add touch steering and phone tilt; swap the Halloween farm for all-year |
+
+Runners-up: Monkey See, Monkey Pew (jbisaccia-9/monkey-no-fly-zone, a winged monkey dodges fighter jets and throws bananas; military theme, 43 MB), Snowman (ABHINAND-005/snowman, endless snowboard downhill with tricks and nitro; close to Extreme Ski Jumping), Into the Storm (kevin98coder, chase tornadoes; tiny), Tidebound Foundry (namdev-muse, brass domino puzzle; close to Domino Topple), Little Flock (songkeys/little-flock, cozy sheep farming; needs its server).
+
+Ruled out (list 15): AfterShock (missile and nuclear disasters on a city of people), Orbitfall (thin), Bad Piggies Rebooted (copy of a famous game), Santa's Toy Factory (needs a robot).
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.

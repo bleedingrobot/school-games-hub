@@ -1,5 +1,5 @@
 {
- "_from": "docs/doodle-trophies-art/config.json. Paper Plane's Golden Wings Trophy (docs/PLANE-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+ "_from": "docs/doodle-trophies-art/config.json. Paper Plane's Golden Wings Trophy (docs/PLANE-ART-PLAN.md) in bronze, silver and gold (--style epic). Plus the Checkpoint Cup (100 checkpoints, 20261222073100_plane_checkpoints.sql).",
  "game": "plane-trophies",
  "filename_prefix": "plane-trophies/img",
  "comfy": "http://127.0.0.1:8188",
@@ -52,6 +52,48 @@
    "style": "epic",
    "folder": "avatar/art/trophies",
    "file": "plane-trophy-gold",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "plane-checkpoint-trophy-bronze",
+   "prompt": "Still life of a single object: a solid warm polished brown bronze two-handled trophy cup, with a small folded paper dart (a paper plane folded from one sheet, with crisp sharp folds, no propeller, no engine) flying over its rim, and a little plain flag on a pole standing up beside it, the cup on a round stepped bronze stand with a plain blank base. Everything, the cup, the plane, the flag and the stand, is cast from the same warm polished brown bronze metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "plane-checkpoint-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "plane-checkpoint-trophy-silver",
+   "prompt": "Still life of a single object: a solid gleaming polished cool grey-white silver two-handled trophy cup, with a small folded paper dart (a paper plane folded from one sheet, with crisp sharp folds, no propeller, no engine) flying over its rim, and a little plain flag on a pole standing up beside it, the cup on a round stepped silver stand with a plain blank base. Everything, the cup, the plane, the flag and the stand, is cast from the same gleaming polished cool grey-white silver metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "plane-checkpoint-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "plane-checkpoint-trophy-gold",
+   "prompt": "Still life of a single object: a solid gleaming polished rich yellow gold two-handled trophy cup, with a small folded paper dart (a paper plane folded from one sheet, with crisp sharp folds, no propeller, no engine) flying over its rim, and a little plain flag on a pole standing up beside it, the cup on a round stepped gold stand with a plain blank base. Everything, the cup, the plane, the flag and the stand, is cast from the same gleaming polished rich yellow gold metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "plane-checkpoint-trophy-gold",
    "max": 512,
    "small": 160
   }

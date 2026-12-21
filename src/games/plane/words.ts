@@ -34,6 +34,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Every day has a new sky, the same for everyone in the class. Free flight gives you a sky of your own.',
   'You get three throws a round. Your best throw today shows as a faint line.',
   'Log book: after each round, answer a maths question to stamp the round in your log book.',
+  'Checkpoints: every 200 metres the plane stops for a maths question. Answer right and a gust carries it on.',
   'Tail wind: before a throw, answer a maths question and a tail wind pushes that throw much further.',
   'Bonus throw: at the end of a round, answer a maths question for one more throw.',
   'Paper: the papers with a star need a right answer the first time, then they are yours.',

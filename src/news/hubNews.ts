@@ -24,12 +24,36 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'plane-checkpoints-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🏁',
+    title: 'Paper Plane checkpoints',
+    text: 'Every 200 m, answer a maths question for a gust that carries your plane on!',
+    game: 'plane',
+  },
+  {
+    id: 'magicstar-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '⭐',
+    title: 'New game: Magic Star Adventure',
+    text: 'Hop floating islands and collect stars. Maths wins star power, hearts and new heroes!',
+    game: 'magicstar',
+  },
+  {
     id: 'wand-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🪄',
     title: 'New game: Wand Duel',
     text: 'Pick a wizard, cast spells and climb the Wizard Tower. Maths wins new wizards!',
     game: 'wand',
+  },
+  {
+    id: 'derby-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🚗',
+    title: 'New game: Demolition Derby',
+    text: 'Race a figure 8 and bump cars in the Bowl. Maths wins pit crews and new cars!',
+    game: 'derby',
   },
   {
     id: 'claw-machines-2026-12-22',

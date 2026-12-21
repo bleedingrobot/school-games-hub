@@ -17,7 +17,7 @@ ec6890a47dabf17d src/buddy-models.mjs
 b3730783d47613b1 src/buddy-signals.mjs
 cc794865bd20ce76 src/burst-particles.mjs
 99a1ec1bf0dda3e8 src/canyon-world.mjs
-24cf80b11f8d1240 src/core.mjs
+983ad3baff89ed89 src/core.mjs
 64077f915c23e557 src/course-finish.mjs
 732ecc8fd8b06788 src/course-picker.mjs
 6e0a511ba8dfe362 src/courses.mjs
@@ -32,7 +32,7 @@ c17bca045c5420e5 src/flight.mjs
 798957e5eca724b2 src/guardian-pose.mjs
 16b8a16c5422eecc src/hub.mjs
 c6728c83e78f36a7 src/landmark-motion.mjs
-28bb2055de1a4734 src/main.mjs
+bce70251b6ff8768 src/main.mjs
 d4aa7c256d6e6fac src/models.mjs
 86b09cf46359f084 src/race-rules.mjs
 acb530e049f31c20 src/rear-suspension.mjs
