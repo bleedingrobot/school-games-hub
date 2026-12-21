@@ -53,3 +53,7 @@ export const REWARD: Record<Activity, string> = {
   colour: 'New balloon unlocked!',
   bonus: `+${LANDING_BONUS_PERCENT}% score!`,
 };
+
+/** New flights a pupil can start each NZ day (James, 21 Dec 2026: "a few weeks out of each game"); twice on a Double Turns
+ *  Day, no limit on Unlimited today. The game page counts them in the pupil's own save; the server sends the allowance. */
+export const FLIGHTS_A_DAY = 10;

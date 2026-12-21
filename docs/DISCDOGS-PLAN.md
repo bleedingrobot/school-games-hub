@@ -29,13 +29,15 @@ Disc Dogs by BillBaggs, https://github.com/BillBaggs/disc-dogs, **MIT licence** 
 ## Design answers (docs/game-guide/1-design.md)
 
 1. **Big goal:** win both cups, collect every paw and every disc; achievements and the Golden Frisbee Trophy.
-2. **Season game?** No. 3. **Play a day:** no limit (points stop at 40). 4. **Progress:** the original's cup tables and paws, and five dots for the maths set.
+2. **Season game?** No. 3. **Play a day:** 10 matches a NZ day (James, 21 Dec 2026, "a few weeks out of each game"; points also stop at 40). 4. **Progress:** the original's cup tables and paws, and five dots for the maths set.
 5. **Achievements:** First Set, Good Dog (5 point bonuses), Treat Time (1 treat), Disc Collector (3 discs), Never Give Up (1 rematch), Top Dog (25 point bonuses), Park Days (10 days), Every Disc (7 discs), Pack Leader (25 sets). Trophy: **Golden Frisbee Trophy**, a set on 20 different days.
 6. **Home card:** dogs in blue bibs leaping for a red frisbee in a sunny park, cats trying to block (docs/discdogs-art/config.json).
 7. **Guide:** a 4-card welcome read by Bella (Replay in Goals), plus the original's own first match where everyone waits for your first throw, with a pointing hand.
 8. **Learning design:** maths at stops (the cheering after a point, the matchup screen, the results, the disc picker); Help me and Hear it from the shared pop-up; a wrong answer shows the right one; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Maths column line, Progress tab "sets" column. **Class quests:** Frisbee Day (1 set on 5 of 7 days), Disc Dogs Week (5 sets).
+
+**10 matches a day** (21 Dec 2026): counted when a match starts (`MATCHES_A_DAY`; a rematch counts, and isn't offered once they're used up). The game keeps the count in its save (`zoomies-day {date, matches}`, `hubBridge` in `public/discdogs/hub.js`); the server's `load` sends `matches` (10, 20 on a Double Turns Day, null on Unlimited today, via `turnDay`) and `today`, which the page posts to the game as `limit` when it's ready. With none left the matchup screen says to come back tomorrow, taps do nothing and no pre-match treat is offered. Disc Dogs is in `UNLIMITED_GAMES`.
 
 ## Server, data and cost
 

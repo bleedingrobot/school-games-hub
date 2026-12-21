@@ -1,9 +1,9 @@
 82cbac9a9f6b18d5 LICENSE
 ec567c6388850f1d index.html
 54ee8a990f35c66c src/edgeArrows.ts
-70d3ebd6f7ade055 src/game.css
+842c26c8e6fc8d61 src/game.css
 9ef6bbde27f6e0c7 src/graphs.ts
-3804dc3ad0d0cf46 src/hub.ts
+34a24b79debfa4e3 src/hub.ts
 c98445ac8b183837 src/hud.ts
 8d4e9250371fcde2 src/icons.ts
 60929e4f9e00f24b src/input/control.ts
@@ -34,7 +34,7 @@ d6641410d755d67d src/kit/sw-register.ts
 ce82365783511ff5 src/kit/test-mode.ts
 ba1797e56c75c758 src/kit/theme.ts
 a12e154f056a0aee src/kit/tone-mapping.ts
-895623290bf8e527 src/main.ts
+5cfdf3776ec12808 src/main.ts
 db087a645b10eff7 src/moonMap.ts
 656fd13c7ee4c059 src/paint.ts
 d2d19f60b7788a4d src/progress.ts
