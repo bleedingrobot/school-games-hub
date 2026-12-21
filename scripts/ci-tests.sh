@@ -17,7 +17,8 @@ if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
 fi
 
 echo "Tests touched by changes since ${base:0:9}:"
-npx vitest run --changed "$base" --passWithNoTests
+# TEMPORARY (finding the "Worker exited unexpectedly" crash): Node prints where a worker exits or throws.
+NODE_OPTIONS="--trace-exit --trace-uncaught" npx vitest run --changed "$base" --passWithNoTests
 
 echo "Tests that read files from disk (always run):"
 mapfile -t disk < <(git grep -lE 'readFileSync|readdirSync|readFile\(|globSync|existsSync' -- '*.test.ts' '*.test.tsx')
