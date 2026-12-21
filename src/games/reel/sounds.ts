@@ -74,6 +74,9 @@ export function preloadSounds(): void {
   for (const n of FIGHT_LOOPS) load(n);
 }
 
+/** Fetches these sounds now, so the first play of each is heard. */
+export const preloadSlices = (names: readonly SliceName[]): void => names.forEach((n) => void load(n));
+
 let take = 0;
 
 /** Plays one take of a sound. `which` picks the take (otherwise they go round in turn); `rate` shifts the pitch a little. */

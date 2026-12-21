@@ -13,7 +13,7 @@ import type { SpotId, Time } from '../../../shared/reel/config';
 import type { Weather } from '../../../shared/reel/extras';
 import { useSound } from '../../sound';
 import { trackUrl, useMusic, type Track } from '../classlive/music';
-import { dropLoop, playSlice, setLoop, type LoopName, type SliceName } from './sounds';
+import { dropLoop, playSlice, preloadSlices, setLoop, type LoopName, type SliceName } from './sounds';
 
 export interface Soundscape {
   /** Loops and their levels. */
@@ -91,6 +91,7 @@ export function useAmbience(spot: SpotId, time: Time, weather: Weather, hush = f
   useEffect(() => {
     if (!soundOn || hush) return;
     const { calls } = soundscape(spot, time, weather);
+    preloadSlices(calls.map(([c]) => c));
     let id: ReturnType<typeof setTimeout>;
     const later = () => {
       id = setTimeout(() => {
