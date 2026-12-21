@@ -1485,7 +1485,7 @@
     },
     {
       "name": "quest-hotair-total",
-      "prompt": "A wide cartoon picture of five hot-air balloons rising in a row over rolling green hills, the first red, the next blue, the next green, the next purple, the last gold, each with a small wicker basket, a bright morning sky with soft clouds, nobody in the baskets, exciting and bright, no words.",
+      "prompt": "A wide cartoon picture of five hot-air balloons rising in a row over rolling green hills, the first red, the next blue, the next green, the next purple, the last gold, each with a small empty wicker basket holding only brown sandbags, a bright morning sky with soft clouds, exciting and bright, no words.",
       "size": [
         1536,
         640
