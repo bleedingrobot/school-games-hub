@@ -28,7 +28,7 @@ import { FRESH_HOME_MS, forgetSettingsOlderThan } from '../data/settingsMemory';
 import { useNonMathsGamesOpen } from '../data/nonMathsGames';
 import { useHomeLayout } from '../data/homeLayout';
 import { useNextParts } from '../data/nextParts';
-import { isNewGame } from '../data/newGames';
+import { NEW_GAMES, isNewGame } from '../data/newGames';
 import { readRememberedCards, rememberCards, useClassSwitches } from '../data/classSwitches';
 import { BOT_LEVELS, type BotLevel, type DashboardGroup, type GameDefinition, type GameKind } from '../games/types';
 import { GAME_KINDS, kindOf } from '../games/kinds';
@@ -452,6 +452,8 @@ function DashboardPage() {
   // The side menu: My games, each game type, Training, then All games A to Z. A type with no games for this class is left out.
   const menuItems = [
     { id: 'mine', emoji: '⭐', title: !MY_GAMES_ON ? 'Pinned' : popular ? 'Popular in your class' : 'My games', tiles: topTiles },
+    // New: the brand-new games (src/data/newGames.ts), newest first; gone by itself once their tags run out (James, 22 Dec 2026).
+    { id: 'new', emoji: '✨', title: 'New', tiles: tiles.filter((t) => isNewGame(t.id)).sort((a, b) => (NEW_GAMES[b.id] ?? '').localeCompare(NEW_GAMES[a.id] ?? '') || a.name.localeCompare(b.name)) },
     ...GAME_KINDS.map((k) => ({ id: k.kind, emoji: k.emoji, title: k.title, tiles: tiles.filter((t) => t.kind === k.kind) })),
     { id: 'training', emoji: '🎯', title: 'Training', tiles: tiles.filter((t) => t.kind === 'training') },
     { id: 'all', emoji: '🎮', title: 'All games', tiles: [...tiles].sort((a, b) => a.name.localeCompare(b.name)) },
