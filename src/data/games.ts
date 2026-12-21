@@ -83,6 +83,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   discdogs: 'discdogs_enabled',
   hotair: 'hotair_enabled',
   parkour: 'parkour_enabled',
+  kaiju: 'kaiju_enabled',
   roadster: 'roadster_enabled',
   wobble: 'wobble_enabled',
   tanks: 'tanks_enabled',
