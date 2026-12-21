@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'hotair-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🎈',
+    title: 'New game: Hot Air',
+    text: 'Ride the winds in a hot-air balloon. Maths wins weather reports, propane and new balloons!',
+    game: 'hotair',
+  },
+  {
     id: 'rugby-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🏉',
