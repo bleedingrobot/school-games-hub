@@ -646,7 +646,7 @@
    "file": "worker",
    "max": 460,
    "init": "docs/fluff-art/init/worker.jpg",
-   "denoise": 0.76
+   "denoise": 0.8
   },
   {
    "name": "worker-strike",
@@ -660,7 +660,7 @@
    "file": "worker-strike",
    "max": 460,
    "init": "docs/fluff-art/init/worker-strike.jpg",
-   "denoise": 0.76
+   "denoise": 0.8
   },
   {
    "name": "patchy",
