@@ -136,6 +136,17 @@
   font-size: 0.62rem;
   font-weight: 800;
 }
+.mini-tile__new {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
 .mini-tile__badge {
   position: absolute;
   right: 3px;
