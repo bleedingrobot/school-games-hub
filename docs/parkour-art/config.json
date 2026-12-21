@@ -39,7 +39,7 @@
     },
     {
       "name": "ground",
-      "prompt": "A flat top-down seamless texture of a futuristic space-station floor: large light grey and soft blue metal panels with thin glowing teal seams, a few tiny bolts, clean and bright, evenly lit, no shadows, no objects, no text, filling the whole square.",
+      "prompt": "A perfectly flat seamless tiling texture seen straight from above, like a scanned floor tile: a grid of large square light grey and soft blue metal floor panels with thin glowing teal seams between them and a tiny bolt in each corner, the pattern fills the whole square edge to edge, orthographic flat view, no perspective, no horizon, no sky, no walls, no railings, no shadows, no objects, no text.",
       "size": [
         1024,
         1024
@@ -66,7 +66,7 @@
     },
     {
       "name": "skin-1",
-      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide glowing visor so no face shows, a sleek padded running suit and a tiny jetpack, red suit with dark brown arms and legs, an orange helmet with a golden visor, little flame patterns, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide visor of solid opaque mirrored glass that reflects stars and light, completely hiding the head inside, faceless, no eyes, no face, no mouth behind or on the visor, a sleek padded running suit and a tiny jetpack, red suit with dark brown arms and legs, an orange helmet with a golden visor, little flame patterns, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
       "size": [
         1024,
         1024
@@ -79,7 +79,7 @@
     },
     {
       "name": "skin-2",
-      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide glowing visor so no face shows, a sleek padded running suit and a tiny jetpack, purple suit with dark navy arms and legs, a pink helmet with a cyan visor, tiny stars on the suit, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide visor of solid opaque mirrored glass that reflects stars and light, completely hiding the head inside, faceless, no eyes, no face, no mouth behind or on the visor, a sleek padded running suit and a tiny jetpack, purple suit with dark navy arms and legs, a pink helmet with a cyan visor, tiny stars on the suit, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
       "size": [
         1024,
         1024
@@ -92,7 +92,7 @@
     },
     {
       "name": "skin-3",
-      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide glowing visor so no face shows, a sleek padded running suit and a tiny jetpack, lime green suit with dark arms and legs, a yellow helmet with a dark visor, lightning bolt stripes, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide visor of solid opaque mirrored glass that reflects stars and light, completely hiding the head inside, faceless, no eyes, no face, no mouth behind or on the visor, a sleek padded running suit and a tiny jetpack, lime green suit with dark arms and legs, a yellow helmet with a dark visor, lightning bolt stripes, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
       "size": [
         1024,
         1024
@@ -118,7 +118,7 @@
     },
     {
       "name": "skin-5",
-      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide glowing visor so no face shows, a sleek padded running suit and a tiny jetpack, shining gold suit with brown arms and legs, a cream helmet with a dark visor, a star on the chest, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide visor of solid opaque mirrored glass that reflects stars and light, completely hiding the head inside, faceless, no eyes, no face, no mouth behind or on the visor, a sleek padded running suit and a tiny jetpack, shining gold suit with brown arms and legs, a cream helmet with a dark visor, a star on the chest, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
       "size": [
         1024,
         1024
@@ -131,7 +131,7 @@
     },
     {
       "name": "skin-6",
-      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide glowing visor so no face shows, a sleek padded running suit and a tiny jetpack, dark navy suit with black arms and legs, a dark blue helmet with a glowing cyan visor, neon cyan lines, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide visor of solid opaque mirrored glass that reflects stars and light, completely hiding the head inside, faceless, no eyes, no face, no mouth behind or on the visor, a sleek padded running suit and a tiny jetpack, dark navy suit with black arms and legs, a dark blue helmet with a glowing cyan visor, neon cyan lines, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
       "size": [
         1024,
         1024
