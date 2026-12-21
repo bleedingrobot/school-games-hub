@@ -10,6 +10,8 @@
 set -euo pipefail
 base="${1:-}"
 export TESTS=all
+# Says why, if a test worker dies (Vitest alone doesn't).
+export NODE_OPTIONS="${NODE_OPTIONS:-} --import $PWD/scripts/vitest-worker-errors.mjs"
 
 if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
   echo "No base commit, so every test runs."
@@ -17,11 +19,7 @@ if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
 fi
 
 echo "Tests touched by changes since ${base:0:9}:"
-# TEMPORARY (finding the crash): the website tests four times over, to catch the worker dying and its reason.
-export NODE_OPTIONS="--import $PWD/scripts/vitest-worker-errors.mjs --trace-exit"
-bad=0
-for i in 1 2 3 4; do echo "Round $i"; npx vitest run --project screens --changed "$base" --passWithNoTests || bad=1; done
-exit $bad
+npx vitest run --changed "$base" --passWithNoTests
 
 echo "Tests that read files from disk (always run):"
 mapfile -t disk < <(git grep -lE 'readFileSync|readdirSync|readFile\(|globSync|existsSync' -- '*.test.ts' '*.test.tsx')
