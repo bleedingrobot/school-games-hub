@@ -635,7 +635,7 @@ In the game's own migration, 20261222062413_derby.sql (tested in supabase/tests/
 
 ## Sky Bashers (22 Dec 2026 NZ)
 
-In the game's own migration, 20261222100423_bashers.sql (tested in supabase/tests/database/bashers.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+In the game's own migration, 20261222114207_bashers.sql (tested in supabase/tests/database/bashers.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|

@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh bashers, then scripts/scratch-test.sh bashers supabase/tests/database/bashers.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -94,6 +94,14 @@ select pg_temp.reset();
 select ok(pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%bashers_saves%'
   and pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%klepto_saves%',
   'the Progress tab''s Other games column has a Sky Bashers block and still has the others');
+
+-- ---- The boards (docs/game-guide/11-leaderboards.md), from a save copied out of the running game ----
+update public.bashers_saves set stash = jsonb_build_object('text', '{"stars":{"meadow-1":3,"meadow-4":2},"coins":576,"heroes":["kiwi","woolly"],"hero":"kiwi","colours":{},"wear":{},"losses":{},"best":{"kos":6,"run":1,"streak":4,"boss":31.5}}')
+  where player = pg_temp.id('0a');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');
+select is((select jsonb_object_agg(m, public.game_bests_board('bashers', m, 'school') #> '{rows,0,value}') from unnest(array['kos', 'streak', 'boss', 'stars']) m),
+  '{"kos": 6, "streak": 4, "boss": 31.5, "stars": 5}'::jsonb, 'every board gives its number');
+select pg_temp.reset();
 
 select * from finish();
 rollback;

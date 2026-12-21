@@ -2,7 +2,7 @@
  * The Sky Bashers Goals list: every achievement and the trophy with how far along the pupil is and what to do. Progress comes
  * from the server's tallies (the same numbers the achievements are counted from).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Tallies } from '../../../shared/bashers/server';
 import type { Best } from './progress';
 import { speak } from '../../speech';
@@ -10,7 +10,7 @@ import { CREDIT, HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
-/** The same goals as the migration (20261222100423_bashers.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222114207_bashers.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🥊', name: 'First Set', how: 'Finish your first maths set (5 maths moments).', measure: 'visits', goal: 1 },
   { emoji: '⚡', name: 'Super Basher', how: 'Win Super power 5 times.', measure: 'power', goal: 5 },
@@ -25,6 +25,9 @@ export const GOALS: { emoji: string; name: string; how: string; measure: Measure
 ];
 
 export function Goals({ load, best, stars, onClose, onGuide }: { best: Best; stars: number; load: () => Promise<Tallies | null>; onClose: () => void; onGuide: () => void }) {
+  const card = useRef<HTMLDivElement>(null);
+  // The card itself takes the focus, so it opens at the top and Escape or Tab work from there.
+  useEffect(() => card.current?.focus(), []);
   const [tallies, setTallies] = useState<Tallies | null>(null);
   useEffect(() => {
     let live = true;
@@ -33,10 +36,10 @@ export function Goals({ load, best, stars, onClose, onGuide }: { best: Best; sta
   }, [load]);
   return (
     <div className="skb-cover skb-cover--soft" onClick={onClose}>
-      <div className="skb-card skb-goals" role="dialog" aria-modal="true" aria-labelledby="skb-goals-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={card} tabIndex={-1} className="skb-card skb-goals" role="dialog" aria-modal="true" aria-labelledby="skb-goals-title" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
         <h2 id="skb-goals-title">Goals</h2>
         <p className="skb-goals__sub">Things to do in Sky Bashers. Super power, a comeback, double coins and a new hero each need one maths answer.</p>
-        <p className="skb-goals__best"><b>My bests:</b> 🥊 {best.kos} knock-outs in one fight · 🔥 {best.streak} wins in a row · ⏱️ {best.boss ? `${best.boss} seconds` : 'not yet'} to beat Big Baa · ⭐ {stars} stars</p>
+        <p className="skb-goals__best"><b>My bests:</b> 🥊 most knock-outs in a fight: {best.kos} · 🔥 longest winning streak: {best.streak} · ⏱️ fastest Big Baa win: {best.boss ? `${best.boss} seconds` : 'not yet'} · ⭐ stars: {stars}</p>
         <ul className="skb-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;
@@ -62,7 +65,7 @@ export function Goals({ load, best, stars, onClose, onGuide }: { best: Best; sta
         <p className="skb-goals__sub">{CREDIT}</p>
         <div className="skb-card__btns">
           <button type="button" className="skb-hbtn" onClick={onGuide}>Replay the guide</button>
-          <button type="button" className="skb-hbtn skb-hbtn--main" onClick={onClose} autoFocus>Close</button>
+          <button type="button" className="skb-hbtn skb-hbtn--main" onClick={onClose}>Close</button>
         </div>
       </div>
     </div>

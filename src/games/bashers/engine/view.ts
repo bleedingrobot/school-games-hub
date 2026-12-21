@@ -48,6 +48,8 @@ const ITEM_LOOK: Record<ItemKind, () => THREE.BufferGeometry> = {
 export class View {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
+  /** Set on a small touch screen (FightScreen). */
+  raised = false;
   private readonly camera = new THREE.PerspectiveCamera(36, 1.6, 0.5, 200);
   private readonly heroes: HeroModel[] = [];
   private readonly shadows: THREE.Mesh[] = [];
@@ -432,7 +434,8 @@ export class View {
     const g = this.fight;
     let x1 = -6;
     let x2 = 6;
-    let y1 = -1.6;
+    // On a phone the touch buttons cover the bottom of the screen: keep the island above them.
+    let y1 = this.raised ? -3.4 : -1.6;
     let y2 = 5.2;
     const lim = g.edge + 3.5;
     for (const f of g.fighters) {

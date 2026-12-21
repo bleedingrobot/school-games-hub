@@ -4,6 +4,7 @@
  */
 import type { Input } from './engine/sim';
 
+type TouchButton = 'jump' | 'bash' | 'power' | 'shield';
 type Button = 'left' | 'right' | 'up' | 'down' | 'jump' | 'bash' | 'power' | 'shield';
 const KEYS: Record<string, { who: 0 | 1; b: Button }[]> = {
   KeyA: [{ who: 0, b: 'left' }], KeyD: [{ who: 0, b: 'right' }], KeyW: [{ who: 0, b: 'jump' }, { who: 0, b: 'up' }], KeyS: [{ who: 0, b: 'down' }],
@@ -16,6 +17,9 @@ export class Controls {
   /** The touch stick and buttons, written by the screen. */
   readonly touch = { x: 0, y: 0, jump: false, bash: false, power: false, shield: false };
   private readonly down = new Set<string>();
+  /** Pressed since the last look: a tap shorter than a slow frame still counts once. */
+  private readonly tapped = new Set<string>();
+  private readonly touched = new Set<TouchButton>();
 
   constructor(private readonly players: 1 | 2) {
     window.addEventListener('keydown', this.press);
@@ -27,16 +31,31 @@ export class Controls {
     if (!KEYS[e.code]) return;
     e.preventDefault();
     this.down.add(e.code);
+    this.tapped.add(e.code);
   };
   private readonly lift = (e: KeyboardEvent) => { this.down.delete(e.code); };
   readonly clear = () => {
     this.down.clear();
+    this.tapped.clear();
+    this.touched.clear();
     Object.assign(this.touch, { x: 0, y: 0, jump: false, bash: false, power: false, shield: false });
   };
 
+  /** A touch button goes down or up. */
+  button(b: TouchButton, on: boolean): void {
+    this.touch[b] = on;
+    if (on) this.touched.add(b);
+  }
+
   read(who: 0 | 1): Input {
     const held = new Set<Button>();
-    for (const code of this.down) for (const k of KEYS[code]) if (this.players === 1 || k.who === who) held.add(k.b);
+    for (const code of new Set([...this.down, ...this.tapped])) {
+      for (const k of KEYS[code]) {
+        if (this.players === 2 && k.who !== who) continue;
+        held.add(k.b);
+        this.tapped.delete(code);
+      }
+    }
     const i: Input = {
       x: (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0), y: (held.has('up') ? 1 : 0) - (held.has('down') ? 1 : 0),
       jump: held.has('jump'), bash: held.has('bash'), power: held.has('power'), shield: held.has('shield'),
@@ -63,10 +82,11 @@ export class Controls {
       const t = this.touch;
       if (Math.abs(t.x) > 0.2) i.x = t.x;
       if (Math.abs(t.y) > 0.5) i.y = t.y;
-      i.jump ||= t.jump;
-      i.bash ||= t.bash;
-      i.power ||= t.power;
-      i.shield ||= t.shield;
+      i.jump ||= t.jump || this.touched.has('jump');
+      i.bash ||= t.bash || this.touched.has('bash');
+      i.power ||= t.power || this.touched.has('power');
+      i.shield ||= t.shield || this.touched.has('shield');
+      this.touched.clear();
     }
     return i;
   }

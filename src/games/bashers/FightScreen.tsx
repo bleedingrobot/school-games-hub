@@ -68,6 +68,8 @@ export function FightScreen({ setup, title, goal, moments, debug, first, paused,
   const [coach, setCoach] = useState(first ? 0 : -1);
   const superUsed = useRef(false);
   const touch = useTouch();
+  const touchRef = useRef(touch);
+  touchRef.current = touch;
   const people = setup.fighters.filter((f) => f.human !== undefined).length;
   const hold = paused || menu || asking || comeback || count > 0;
   const holding = useRef(hold);
@@ -145,6 +147,7 @@ export function FightScreen({ setup, title, goal, moments, debug, first, paused,
         left -= steps * STEP;
         advance(steps);
       }
+      view.raised = touchRef.current && window.innerHeight < 500;
       view.draw(dt);
       if (now - hudAt > 90) {
         hudAt = now;
@@ -179,7 +182,6 @@ export function FightScreen({ setup, title, goal, moments, debug, first, paused,
       fightRef.current = null;
     };
     // The fight is made once: this screen is given a new key for each fight.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 3, 2, 1, bash!
@@ -274,9 +276,9 @@ export function FightScreen({ setup, title, goal, moments, debug, first, paused,
   const button = (b: 'jump' | 'bash' | 'power' | 'shield', label: string, icon: string, extra?: React.CSSProperties) => (
     <button
       type="button" className={`skb-pad skb-pad--${b}`} aria-label={label} style={extra}
-      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); if (controls.current) controls.current.touch[b] = true; }}
-      onPointerUp={() => { if (controls.current) controls.current.touch[b] = false; }}
-      onPointerCancel={() => { if (controls.current) controls.current.touch[b] = false; }}
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); controls.current?.button(b, true); }}
+      onPointerUp={() => controls.current?.button(b, false)}
+      onPointerCancel={() => controls.current?.button(b, false)}
       onContextMenu={(e) => e.preventDefault()}
     >
       <span aria-hidden="true">{icon}</span><small>{label}</small>
