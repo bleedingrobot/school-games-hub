@@ -11,7 +11,7 @@ import { VOICE_FOLDER } from './words';
 const kinds = (t: Tallies) => TOYS.filter((toy) => (t.album[toy.key] ?? 0) > 0).length;
 const rare = (t: Tallies) => TOYS.filter((toy) => toy.rarity !== 'common').reduce((n, toy) => n + (t.album[toy.key] ?? 0), 0);
 
-/** The same goals as the migration (20261221195959_claw.sql: achievements and the trophy). */
+/** The same goals as the migration (20261221210130_claw.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; have: (t: Tallies) => number; goal: number; trophy?: boolean }[] = [
   { emoji: '🧸', name: 'First Prize', how: 'Win your first toy from the claw machine.', have: (t) => t.catches, goal: 1 },
   { emoji: '💎', name: 'Rare Find', how: 'Win a rare toy: a penguin, a pūkeko, a kea or the golden kākāpō.', have: rare, goal: 1 },

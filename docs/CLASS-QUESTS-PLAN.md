@@ -516,3 +516,12 @@ In the game's own migration, 20261221195429_hotair.sql (tested in supabase/tests
 |---|---|---|---|---|
 | Hot Air | **Balloon Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `hotair_visits` closed with a finish time |
 | Hot Air | **Balloon Week** | total | Finish **5 maths sets** this week | same |
+
+## Paper Plane (21 Dec 2026 NZ)
+
+In the game's own migration (`*_plane.sql`, tested in supabase/tests/database/plane.test.sql). A maths set counts when its last answer closes it (right or wrong).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Paper Plane | **Flying Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `plane_visits` closed with a finish time |
+| Paper Plane | **Flying Week** | total | Finish **5 maths sets** this week | same |

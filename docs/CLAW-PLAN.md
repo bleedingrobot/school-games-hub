@@ -21,7 +21,7 @@
 7. **Guide:** four welcome cards read by Bella, How to play with Hear it, Goals list.
 
 ## Server, data and cost
-Function `claw` (shared/claw/server.ts: load, spend, catch, start, answer). Tables `claw_saves`, `claw_visits`. Migration 20261221195959_claw.sql. Catches are checked against a spent coin (one catch per coin); stars per toy come from SQL. 60 requests a minute per pupil at most.
+Function `claw` (shared/claw/server.ts: load, spend, catch, start, answer). Tables `claw_saves`, `claw_visits`. Migration 20261221210130_claw.sql. Catches are checked against a spent coin (one catch per coin); stars per toy come from SQL. 60 requests a minute per pupil at most.
 
 ## Stages
 | Stage | What | Live? |

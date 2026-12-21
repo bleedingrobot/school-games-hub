@@ -45,6 +45,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   rugby: { voice: true }, // the kicking game (public/rugby) and the voice clips
   hotair: { voice: true }, // the balloon game (public/hotair) and the voice clips
   doodle: { voice: true }, // the game (public/doodle) and the voice clips
+  plane: { voice: true }, // the game (public/plane) and the voice clips
   crayon: { voice: true }, // the game (public/crayon) and the voice clips
   blocky: { voice: true }, // the game itself (public/blocky) and the voice clips
   menagerie: { voice: true }, // the voice clips (public/voice/menagerie)

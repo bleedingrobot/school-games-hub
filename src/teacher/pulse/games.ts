@@ -78,6 +78,7 @@ const UNITS: Record<string, string> = {
   menagerie: 'zoo crates',
   claw: 'coin crates',
   doodle: 'courses finished',
+  plane: 'rounds logged',
   crayon: 'levels solved',
   merry: 'walks',
   blocky: 'power sets',

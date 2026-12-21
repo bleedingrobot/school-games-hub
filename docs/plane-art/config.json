@@ -1,0 +1,29 @@
+{
+ "_from": "docs/doodle-art/config.json. Paper Plane (docs/PLANE-ART-PLAN.md): the home card. The room, town, sky and plane are drawn in code by the original; one try.",
+ "game": "plane",
+ "filename_prefix": "plane/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright storybook illustration for a children's game card, soft hand-drawn pencil-sketch lines with gentle watercolour washes, warm cream paper colours with small touches of orange and sky blue, calm and airy, warm sunny light, pale sky at the top, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/plane-art",
+ "picks": "docs/plane-art/picks.json",
+ "art_dir": "src/games/plane/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-plane",
+   "prompt": "A bright storybook picture of a folded orange paper plane gliding out of the open window of a cosy room high in a cream town building, curtains blowing, flying over a hand-drawn town of pale houses, chimneys and rooftops with a few round trees, little puffy clouds and a soft round sun, a faint dashed line showing its swooping flight path, wide landscape picture for a game title card, no people, no text, no letters, no signs, no numbers.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "plane"
+  }
+ ]
+}
