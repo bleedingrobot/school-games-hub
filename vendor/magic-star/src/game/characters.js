@@ -8,7 +8,7 @@ export const CHARACTERS = [
   { id: 'bunny', name: 'Bunny', emoji: '🐰', color: '#ff8fc7', blurb: 'Super bouncy' },
   { id: 'fox', name: 'Fox', emoji: '🦊', color: '#ff9f43', blurb: 'Quick and clever' },
   { id: 'robot', name: 'Robot', emoji: '🤖', color: '#54a0ff', blurb: 'Beep boop, friendly!' },
-  { id: 'kiwi', name: 'Kiwi', emoji: '🥝', color: '#a0522d', blurb: 'Fluffy and fast' },
+  { id: 'kiwi', name: 'Kiwi', emoji: '🐦', color: '#a0522d', blurb: 'Fluffy and fast' },
   { id: 'penguin', name: 'Penguin', emoji: '🐧', color: '#3d5a80', blurb: 'Cool on the ice' },
   { id: 'cat', name: 'Cat', emoji: '🐱', color: '#9b8cff', blurb: 'Soft paws, big leaps' },
   { id: 'dino', name: 'Dino', emoji: '🦕', color: '#7bd389', blurb: 'Small, green and happy' },

@@ -12,9 +12,9 @@ c28f2b70e6e1bf0d src/fonts/fredoka-latin-700-normal.woff2
 6e7973084990d575 src/game/Player.js
 f191165506ee40fd src/game/World.js
 05dd6dccd08dac75 src/game/assets.js
-10b2581f6a2e369b src/game/characters.js
-02e9149c5e05ebfb src/game/levels.js
+bc042b74a4f283a2 src/game/characters.js
+2fd1d06d28c968ba src/game/levels.js
 6dfd049e614f3906 src/game/storage.js
 50d8bece130650c4 src/hub.js
-6132194e622f567c src/main.js
+5f7af3e0fac5e65a src/main.js
 2cf8810eda57a43a src/style.css

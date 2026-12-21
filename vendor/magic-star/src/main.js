@@ -356,6 +356,7 @@ onHub({
 sendHub({ type: 'ready' });
 
 // A small hook for automated tests (only with ?test in the URL).
-if (new URLSearchParams(location.search).has('test')) {
+// Games Hub: also when the hub page's own browser tests set sessionStorage magicstar-test (no effect on anything that counts).
+if (new URLSearchParams(location.search).has('test') || sessionStorage.getItem('magicstar-test')) {
   window.__msa = { game, LEVELS, startLevel, openScreen, ui };
 }
