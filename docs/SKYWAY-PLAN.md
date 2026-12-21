@@ -27,13 +27,30 @@ Monster Skyway by the Monster Skyway contributors, https://github.com/yanivalfas
 ## Design answers (docs/game-guide/1-design.md)
 
 1. **Big goal:** every monster truck in the garage; achievements and the Golden Monster Truck Trophy.
-2. **Season game?** No. 3. **Play a day:** no limit (points stop at 40). 4. **Progress:** the original's stars and garage, five dots for the maths set.
+2. **Season game?** No. 3. **Play a day:** never stopped (points stop at 40), but paced (James, 21 Dec 2026: a few weeks out of each game; he saw one race open nearly every truck): only the first `STAR_RACES_A_DAY` = 6 races a day earn garage stars (and a Star bonus), and the trucks cost 300 to 4500 stars (were 12 to 100). 4. **Progress:** the original's stars and garage, five dots for the maths set.
 5. **Achievements:** First Set (1 set), Mega Turbo (5), Star Bonus (3), New Wheels (3 trucks), Bonus Champion (15 bonuses), Skyway Days (10 days), Full Garage (7 trucks), Turbo Master (25), Monster Legend (25 sets). Trophy: **Golden Monster Truck Trophy**, a set on 20 different days.
 6. **Home card:** an orange monster truck flying off a ramp on a sky track (docs/skyway-art/config.json).
 7. **Guide:** a 4-card welcome read by Bella (Replay in Goals), plus the original's control hints.
 8. **Learning design:** maths at stops (the race holds while a question is up); Help me and Hear it from the shared pop-up; a wrong answer shows the right one; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Maths column line, Progress tab "sets" column, Site Pulse "maths sets". **Class quests:** Truck Day (1 set on 5 of 7 days), Truck Week (5 sets).
+
+## Days of new play
+
+A star race gives about 12 + 20 to 50 race stars, + 15 for a right Star bonus (about 50 to 75).
+
+| Truck | Stars | Days at 6 races a day (~360) | Days at 3 races a day (~180) |
+|---|---|---|---|
+| Rumbler | 0 | 0 | 0 |
+| Bear Crusher | 300 | 1 | 2 |
+| Night Stomper | 700 | 2 | 4 |
+| Gator Claw | 1200 | 4 | 7 |
+| Rescue Roarer | 1800 | 5 | 10 |
+| Shark Surge | 2500 | 7 | 14 |
+| Chrome Guardian | 3400 | 10 | 19 |
+| Mega Titan | 4500 | 13 | 25 |
+
+Each truck then needs one right answer in the garage. The day count is kept in the game's own save (`monster-skyway.day.v1`, device clock); garage stars decide nothing that counts.
 
 ## Server, data and cost
 
