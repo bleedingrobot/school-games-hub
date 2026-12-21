@@ -8,9 +8,9 @@
 .rb-logcards--book { padding: 0; }
 .rb-logcard__fact { margin: 4px 0 0; font-size: 0.85rem; }
 .rb-hear { margin-top: 4px; }
-.rb-looks { margin: 2px 0; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
-.rb-look { padding: 0 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: #cfe9f5; color: #07344f; border: 1.5px solid rgba(0, 0, 0, 0.25); }
-.rb-look[data-rare] { background: linear-gradient(90deg, #ffe27a, #ffb3e6, #9be7ff); }
+.rb-variants { margin: 2px 0; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.rb-variant { padding: 0 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: #cfe9f5; color: #07344f; border: 1.5px solid rgba(0, 0, 0, 0.25); }
+.rb-variant[data-rare] { background: linear-gradient(90deg, #ffe27a, #ffb3e6, #9be7ff); }
 .rb-sets, .rb-notelist, .rb-plaques, .rb-pick { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .rb-sets { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
 .rb-set { padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.95); color: #07344f; border: 2px solid #fff; }

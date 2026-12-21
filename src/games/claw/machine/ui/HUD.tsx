@@ -133,9 +133,6 @@ export function HUD() {
           </button>
           {menuOpen && (
             <div className="clw-hud-menu" role="menu">
-              <button role="menuitem" onClick={() => { sound.play('click'); setMenuOpen(false); openOverlay('album') }}>
-                📔 {t.album.title}
-              </button>
               <button role="menuitem" onClick={() => { sound.play('click'); setMenuOpen(false); openOverlay('history') }}>
                 🕘 {t.hud.history}
               </button>

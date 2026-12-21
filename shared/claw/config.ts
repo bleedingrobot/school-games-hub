@@ -160,6 +160,14 @@ export function visitorOn(day: string): { toy: ToyDef; lastDay: string; daysLeft
   return { toy: VISITORS[week % VISITORS.length], lastDay: last, daysLeft: 7 - (n % 7) };
 }
 
+/** The Monday (YYYY-MM-DD) a visitor next arrives, after this NZ day's visitor has left. */
+export function nextVisit(key: ToyKey, day: string): string {
+  const week = Math.floor(Math.max(0, dayIndex(day)) / 7);
+  const place = VISITORS.findIndex((t) => t.key === key);
+  const wait = (place - (week % VISITORS.length) + VISITORS.length) % VISITORS.length || VISITORS.length;
+  return new Date(Date.parse(`${VISITOR_START}T00:00:00Z`) + (week + wait) * 7 * DAY_MS).toISOString().slice(0, 10);
+}
+
 /** Whether a toy can be won on this NZ day (the day before and after count too, for clocks and midnight). */
 export function visitorAllowed(key: ToyKey, day: string): boolean {
   const near = [-1, 0, 1].map((d) => new Date(Date.parse(`${day}T00:00:00Z`) + d * DAY_MS).toISOString().slice(0, 10));
