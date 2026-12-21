@@ -8,7 +8,7 @@ converted from PNG to WebP.
 
 Games Hub changes:
 - `src/hub.mjs` (new): talks to the hub page (maths moments, save, pause, sound, Hub and Goals buttons).
-- `src/core.mjs`: truck star prices 300 to 4500 (were 12 to 100: one race opened nearly every truck); a won truck stays selectable.
+- `src/core.mjs`: truck star prices 300 to 4500 (were 12 to 100: one race opened nearly every truck; then 60 to 1200 for a few hours, still under a week); a won truck stays selectable.
 - `src/main.mjs`: 6 star races a day (`monster-skyway.day.v1`; more races stay free, without stars or a Star bonus); Mega turbo gold button once a race (8 s in, key 1, right answer = 6 s turbo); Star bonus question before
   the results (right = +15 stars); every truck after the first needs its stars and then one right answer in the garage
   (kept in `monster-skyway.trucks.v1`); feedback form, garage move to a new site and reset removed; the race holds while
