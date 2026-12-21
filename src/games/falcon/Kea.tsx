@@ -1,6 +1,6 @@
 /**
  * Kea, the Hangar mechanic who guides a pupil's first flight (docs/FALCON-PLAN.md section 5.7): a cheeky kea parrot in blue
- * overalls, drawn in code. `KeaSays` is her speech bubble; the kit's FirstTimeTip uses her face.
+ * overalls, drawn in code. The kit's FirstTimeTip uses her face; in flight she only talks (Bella's voice).
  */
 import { artUrl } from './art';
 
@@ -31,16 +31,5 @@ export function KeaFace({ size = 56 }: { size?: number }) {
       <path d="M28 29 C28 23 36 23 36 29 C36 35 34 40 32 43 C30 40 28 35 28 29 Z" fill="#555560" stroke="#23232a" strokeWidth="1.6" />
       <path d="M30.5 27 C31.5 26 32.5 26 33.5 27" stroke="#9a9aa6" strokeWidth="1.4" fill="none" strokeLinecap="round" />
     </svg>
-  );
-}
-
-/** Kea with a speech bubble. */
-export function KeaSays({ text, onSkip, skipLabel = 'Skip guide' }: { text: string; onSkip?: () => void; skipLabel?: string }) {
-  return (
-    <div className="ff-keasays" data-ffplay>
-      <KeaFace />
-      <p className="ff-bubble" role="status" aria-live="polite"><strong>Kea:</strong> {text}</p>
-      {onSkip && <button type="button" className="ff-btn ff-btn--small ff-btn--ghost" onClick={onSkip}>{skipLabel}</button>}
-    </div>
   );
 }

@@ -215,7 +215,8 @@ export function HiveboundGame({ backend, trial = false }: { backend: HiveboundBa
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.hb !== 'string') return;
       if (d.hb === 'hello') {
-        post({ hb: 'init', data: save.current, mute: !soundOn });
+        const loaded = status.kind === 'ready' ? status.data : null;
+        post({ hb: 'init', data: save.current, mute: !soundOn, newRequests: loaded?.newRequests ?? null, today: loaded?.today ?? '' });
       } else if (d.hb === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.hb === 'ask' && typeof d.id === 'number') {
@@ -228,7 +229,7 @@ export function HiveboundGame({ backend, trial = false }: { backend: HiveboundBa
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, finishDone, soundOn]);
+  }, [ask, keep, post, finishDone, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);

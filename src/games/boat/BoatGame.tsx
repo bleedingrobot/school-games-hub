@@ -571,13 +571,15 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
             {screen.bonus === 'ready' && <p className="pb-done__note">Pearl bonus: a right answer doubles these {screen.end.lanterns} pearls.</p>}
             {screen.bonus === 'won' && <p className="pb-done__note">Bonus won! Double pearls.</p>}
             <p className="pb-done__note pb-done__note--quiet">Pearls buy flags and wakes in the Boat Shed.</p>
+            {screen.bonus === 'ready' && (
+              <button type="button" className="double-offer" onClick={() => void bonusAsk()} autoFocus>
+                <span>✨ Double my pearls!<small>Answer a maths question</small></span>
+              </button>
+            )}
             <div className="pb-card__btns">
-              <button type="button" className="pb-hbtn" onClick={() => setScreen({ kind: 'shed', tab: 'flags' })}>🎨 Boat Shed</button>
+              <button type="button" className={screen.bonus === 'ready' ? 'pb-hbtn double-skip' : 'pb-hbtn'} onClick={() => setScreen({ kind: 'shed', tab: 'flags' })}>🎨 Boat Shed</button>
               {screen.bonus === 'ready' ? (
-                <>
-                  <button type="button" className="pb-hbtn" onClick={() => setSail(null)}>Sail again</button>
-                  <button type="button" className="pb-hbtn pb-hbtn--main" onClick={() => void bonusAsk()} autoFocus>Pearl bonus</button>
-                </>
+                <button type="button" className="pb-hbtn double-skip" onClick={() => setSail(null)}>Sail again</button>
               ) : (
                 <button type="button" className="pb-hbtn pb-hbtn--main" onClick={() => setSail(null)} autoFocus>Sail again</button>
               )}
@@ -608,12 +610,15 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
             {screen.bonus === 'won' && <p className="pb-done__note">🏮 Bonus won! Double lanterns.</p>}
             {screen.opened && <p className="pb-done__note">⛵ Voyage {screen.level.n + 1} is open!</p>}
             {screen.tomorrow && <p className="pb-done__note">⛵ Voyage {screen.level.n + 1} opens tomorrow.</p>}
+            {screen.bonus === 'ready' && (
+              <button type="button" className="double-offer" onClick={() => void bonusAsk()} autoFocus>
+                <span>🏮 Double my lanterns!<small>Answer a maths question</small></span>
+              </button>
+            )}
             <div className="pb-card__btns">
-              <button type="button" className="pb-hbtn" onClick={() => { river.current?.toTitle(); setScreen({ kind: 'voyages' }); }}>Voyages</button>
-              <button type="button" className="pb-hbtn" onClick={() => setSail(screen.level)}>Sail again</button>
-              {screen.bonus === 'ready' ? (
-                <button type="button" className="pb-hbtn pb-hbtn--main" onClick={() => void bonusAsk()} autoFocus>🏮 Lantern bonus</button>
-              ) : screen.opened ? (
+              <button type="button" className={screen.bonus === 'ready' ? 'pb-hbtn double-skip' : 'pb-hbtn'} onClick={() => { river.current?.toTitle(); setScreen({ kind: 'voyages' }); }}>Voyages</button>
+              <button type="button" className={screen.bonus === 'ready' ? 'pb-hbtn double-skip' : 'pb-hbtn'} onClick={() => setSail(screen.level)}>Sail again</button>
+              {screen.bonus === 'ready' ? null : screen.opened ? (
                 <button type="button" className="pb-hbtn pb-hbtn--main" onClick={() => setSail(LEVELS[screen.level.n] ?? null)} autoFocus>Next voyage</button>
               ) : null}
             </div>

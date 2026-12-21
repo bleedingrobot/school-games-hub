@@ -201,7 +201,8 @@ export function WhiskerGame({ backend, trial = false }: { backend: WhiskerBacken
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.wt !== 'string') return;
       if (d.wt === 'hello') {
-        post({ wt: 'init', data: save.current, mute: !soundOn, config: { napSeconds: NAP_SECONDS, bonusPoints: BONUS_POINTS } });
+        const loaded = status.kind === 'ready' ? status.data : null;
+        post({ wt: 'init', data: save.current, mute: !soundOn, newLevels: loaded?.newLevels ?? null, today: loaded?.today ?? null, config: { napSeconds: NAP_SECONDS, bonusPoints: BONUS_POINTS } });
       } else if (d.wt === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.wt === 'ask' && typeof d.id === 'number') {
@@ -212,7 +213,7 @@ export function WhiskerGame({ backend, trial = false }: { backend: WhiskerBacken
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn]);
+  }, [ask, keep, post, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);
@@ -364,6 +365,6 @@ function rewardLine(activity: Activity): string {
     case 'nap': return `Right! The cats are sleepy for ${NAP_SECONDS} seconds.`;
     case 'bonus': return `Right! +${BONUS_POINTS} points.`;
     case 'wear': return 'Right! The new colour is yours.';
-    case 'cheese': return 'Right! Every cat turns into cheese!';
+    case 'cheese': return 'Right! The trapped cats turn into cheese!';
   }
 }

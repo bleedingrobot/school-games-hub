@@ -72,9 +72,12 @@ export class Screens {
       this.close();
       onDive();
     });
+    const left = save.divesLeft();
+    if (left <= 0) dive.disabled = true;
+    const limit = save.diveLimit === null ? null : el("p", "ds-hint", left <= 0 ? `🌙 That's ${save.diveLimit} dives today! Come back tomorrow for more.` : `Dives today: ${left} of ${save.diveLimit} left`);
     const list = sold.length ? el("ul", "ds-sold", sold.map((s) => el("li", "", [el("span", "", s.name), el("b", "", `+${money(s.value)}`)]))) : el("p", "ds-hint", this.advice());
     const panel = el("div", "ds-panel ds-ship", [
-      el("aside", "ds-ship-side", [el("h2", "", sold.length ? "Sold" : "The Marlin"), el("div", "ds-credits", [icon("coin"), credits]), list, dive]),
+      el("aside", "ds-ship-side", [el("h2", "", sold.length ? "Sold" : "The Marlin"), el("div", "ds-credits", [icon("coin"), credits]), list, ...(limit ? [limit] : []), dive]),
       el("div", "ds-ship-main", [el("div", "ds-tabs", tabs), body]),
     ]);
     draw("upgrades");

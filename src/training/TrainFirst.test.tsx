@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthState } from '../auth/AuthContext';
 
 /**
@@ -40,6 +40,7 @@ vi.mock('../lib/supabase', () => {
 });
 
 import { GameGate } from './TrainFirst';
+import { trainingGate } from '../../shared/training/gate';
 
 const pupil = { status: 'signed-in', profile: { id: 'me', display_name: 'Speedy Otter 27', avatar: {}, role: 'student' }, message: null } as unknown as AuthState;
 
@@ -58,6 +59,9 @@ const game = (
 );
 
 beforeEach(() => {
+  // After the holiday pause (shared/training/config.ts), so the lock applies.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2027-02-10T09:00:00+13:00'));
   server.sent.length = 0;
   server.settings = { training_first: true };
   server.lock = { on: true, lastFinishedAt: null };
@@ -65,8 +69,14 @@ beforeEach(() => {
   server.ladder = null;
 });
 
+afterEach(() => vi.useRealTimers());
+
 describe('Training before games', () => {
   it('shows "Training first" instead of the game to a student who has never trained', async () => {
+    // School holiday pause: nobody is locked until midnight 25 Jan 2027 in NZ, then the class switch works again.
+    const neverTrained = (now: string) => trainingGate({ on: true, lastFinishedAt: null, localFinishedAt: null, now: Date.parse(now) }).locked;
+    expect(neverTrained('2027-01-24T23:59:00+13:00')).toBe(false);
+    expect(neverTrained('2027-01-25T00:00:00+13:00')).toBe(true);
     show(game);
     expect(await screen.findByRole('heading', { name: 'Training first!' })).toBeInTheDocument();
     expect(screen.queryByText('The game')).toBeNull();

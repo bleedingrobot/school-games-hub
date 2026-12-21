@@ -1,0 +1,33 @@
+# The database rules: each school's and each pupil's data kept apart, scoring, the games' server checks.
+# Starts a throwaway database on GitHub's machine, applies every migration to it, and runs supabase/tests/database.
+# Same as `npm run test:db` on your own copy. Used by "Site checks" (pull requests that change database files) and
+# "Test and publish" (when database files changed since the last publish). Needs scripts/ and supabase/ checked out.
+name: Database checks
+description: Runs the pgTAP database checks on a throwaway Supabase database.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 24
+        cache: npm
+    - run: npm ci
+      shell: bash
+    # Only the database: the rest of Supabase isn't needed for these checks.
+    # The database image comes from GitHub's own registry first (ghcr.io: fast, and no download cap). Amazon's
+    # (public.ecr.aws, Supabase's default) answered "Data limit exceeded" on 25 Nov 2026; it and Docker Hub are the
+    # fallbacks, so one registry having a bad day doesn't turn the check red.
+    - shell: bash
+      run: |
+        for reg in ghcr.io public.ecr.aws docker.io; do
+          echo "Starting the database with images from $reg ..."
+          if SUPABASE_INTERNAL_IMAGE_REGISTRY=$reg npx supabase db start; then
+            echo "SUPABASE_INTERNAL_IMAGE_REGISTRY=$reg" >> "$GITHUB_ENV"   # the test runner's image comes from there too
+            exit 0
+          fi
+          npx supabase stop --no-backup || true
+          sleep 10
+        done
+        exit 1
+    - run: npx supabase test db supabase/tests/database
+      shell: bash

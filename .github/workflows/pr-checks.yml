@@ -1,7 +1,14 @@
-# The site's checks on every pull request (typecheck, every test, build), so a failure shows before merging
-# instead of skipping a publish. The database checks run on pull requests from db-tests.yml.
-# The tests are split across 2 machines that run side by side (the first also typechecks and builds).
-# A pull request that only changes notes and plans (docs/, or a .md file at the top level) skips them.
+# The checks on every pull request, so a failure shows before merging instead of stopping a publish:
+#   "Site checks passed": typecheck, build, the server functions build, and the tests the change can affect
+#     (scripts/ci-tests.sh). A pull request that only changes notes and plans (docs/, or a .md file at the top level)
+#     skips them.
+#   "Database checks passed": the database rules (.github/actions/db-checks), only when database files changed.
+# Both names are required by the ruleset on main: don't rename them. A skipped job still counts as passed.
+#
+# GitHub bills every machine by the minute, rounded up, and each spends about a minute getting ready. On 20 Dec 2026
+# there were 275 pull request runs at about 13 billed minutes each, mostly re-running all ~1,100 tests. So since
+# 21 Dec 2026: one machine, only the tests the change can affect, and the database checks start only when needed.
+# The weekly "Full tests" run (full-tests.yml) runs every test.
 name: Site checks
 
 on:
@@ -16,60 +23,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  changes:
+  site:
+    name: Site checks passed
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     outputs:
-      site: ${{ steps.what.outputs.site }}
+      db: ${{ steps.what.outputs.db }}
     steps:
+      # The checkout is the pull request merged into main, so its first parent is main: the diff is just this PR.
       - uses: actions/checkout@v5
         with:
           fetch-depth: 2
-          # Only the scripts and git's list of changed files, not the 350 MB of art and code: seconds instead of 15-30.
-          filter: blob:none
-          sparse-checkout: scripts
-      # The checkout is the pull request merged into main, so its first parent is main: the diff is just this PR.
       - id: what
         run: scripts/ci-changes.sh HEAD^1
-
-  # GitHub bills every machine by the minute, rounded up, and each one spends about a minute getting ready (checkout,
-  # npm ci). So the checks use 2 machines, not 5 (20 Dec 2026, Actions minutes ran low): the first also does the
-  # typecheck and builds, the second runs the other half of the tests. About 4-5 minutes instead of 3, for half the minutes.
-  tests:
-    needs: [changes]
-    if: needs.changes.outputs.site == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-    name: ${{ matrix.shard == 1 && 'build and tests (1 of 2)' || 'tests (2 of 2)' }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - if: steps.what.outputs.site == 'true'
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - if: matrix.shard == 1
+      - if: steps.what.outputs.site == 'true'
+        run: npm ci
+      - if: steps.what.outputs.site == 'true'
         run: npm run typecheck
-      - if: matrix.shard == 1
+      - if: steps.what.outputs.site == 'true'
         run: npm run build
       # Every server function still builds (the publish builds and deploys them; the bundles aren't kept in git).
-      - if: matrix.shard == 1
+      - if: steps.what.outputs.site == 'true'
         run: npm run build:functions
-      # Every test (test:all), half the files on each machine.
-      - run: npm run test:all -- --shard=${{ matrix.shard }}/2
+      - if: steps.what.outputs.site == 'true'
+        run: scripts/ci-tests.sh HEAD^1
 
-  # One check for GitHub's "must pass before merging" rule (a skipped job, e.g. a notes-only PR, still passes it).
-  all-passed:
-    name: Site checks passed
-    needs: [changes, tests]
-    if: always()
+  db:
+    name: Database checks passed
+    needs: [site]
+    if: needs.site.outputs.db == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
-      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: echo "A site check failed." && exit 1
-      - run: echo "Every site check passed or was not needed."
+      - uses: actions/checkout@v5
+        with:
+          # Only what the database checks use (scripts, supabase/ and the top-level files such as package.json),
+          # not the 350 MB of art and code.
+          filter: blob:none
+          sparse-checkout: |
+            scripts
+            supabase
+            .github
+      - uses: ./.github/actions/db-checks

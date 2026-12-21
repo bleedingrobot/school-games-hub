@@ -40,7 +40,6 @@ export const potionShop: GameDefinition = {
   noBots: true,
   group: 'complex-maths',
   kind: 'build',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: usePotionClassSwitch, save: savePotionClassSwitch, about: POTION_ABOUT },

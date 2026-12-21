@@ -4,9 +4,9 @@
  * runs the very same rules in this browser. Nothing that counts is decided here: the server makes and marks every question.
  */
 import type { Activity } from '../../../shared/doodle/config';
-import type { AnswerReply, LoadReply, Reply, FinishReply, VisitReply } from '../../../shared/doodle/server';
+import type { AnswerReply, LoadReply, Reply, VisitReply } from '../../../shared/doodle/server';
 
-export type { AnswerReply, LoadReply, FinishReply, VisitReply };
+export type { AnswerReply, LoadReply, VisitReply };
 
 export interface DoodleBackend {
   load(): Promise<LoadReply>;
@@ -15,8 +15,6 @@ export interface DoodleBackend {
   answer(seed: string, slot: number, value: number, ms: number, activity: Activity): Promise<AnswerReply>;
   /** Keeps the game's own save. Returns the new version; on a clash, the version now kept (try again with it). */
   save(version: number, stash: Record<string, unknown>): Promise<{ ok: boolean; version: number }>;
-  /** A course reached the flag (counted at most one every MIN_FINISH_MS). */
-  finish(): Promise<FinishReply>;
 }
 
 /** A refusal or failure, with words a child (or their teacher) can be shown. */
@@ -41,7 +39,6 @@ export function fromServer(send: Send): DoodleBackend {
     load: async () => (await ask({ type: 'load' })) as unknown as LoadReply,
     start: async () => (await ask({ type: 'start' })) as unknown as VisitReply,
     answer: async (seed, slot, value, ms, activity) => (await ask({ type: 'answer', seed, slot, value, ms, activity })) as unknown as AnswerReply,
-    finish: async () => (await ask({ type: 'finish' })) as unknown as FinishReply,
     save: async (version, stash) => {
       const r = await send({ type: 'save', version, stash });
       if (r.status === 200) return { ok: true, version: Number(r.body.version) };

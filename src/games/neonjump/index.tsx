@@ -47,7 +47,6 @@ export const neonJump: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'race',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useNeonJumpClassSwitch, save: saveNeonJumpEnabled, about: NEONJUMP_ABOUT },

@@ -12,7 +12,7 @@ describe('Hero Titles', () => {
       return [...body.matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
     };
     expect(idsIn('20261130060949_silly_titles.sql')).toEqual(HERO_TITLES.map((t) => t.id));
-    expect(idsIn('20261218112603_new_games_far_rewards.sql')).toEqual(SPECIAL_TITLES.map((t) => t.id));
+    expect(idsIn('20261221084803_creator_destroyer.sql')).toEqual(SPECIAL_TITLES.map((t) => t.id));
     // Christmas Spirit's challenges match public.xmas_challenges too, and its tree, days left and new rewards add up.
     const xmas = readFileSync(new URL('../../supabase/migrations/20261204071553_xmas_spirit.sql', import.meta.url), 'utf8');
     const rows = [...xmas.matchAll(/\('([a-z-]+)', '([a-z_]+)', (\d+), (\d+)\)/g)].map((m) => [m[1], m[2], Number(m[3])]);

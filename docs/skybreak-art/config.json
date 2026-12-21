@@ -1,0 +1,29 @@
+{
+  "_from": "docs/kaiju-art/config.json. Skybreak Protocol (docs/SKYBREAK-ART-PLAN.md): the home card. One try each.",
+  "game": "skybreak",
+  "filename_prefix": "skybreak/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, a big blue sky with fluffy white clouds, exciting and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, existing game characters, copyrighted characters, people, person, pilot, face, crowd, blood, gore, real military insignia, flags, roundels",
+  "inbox": "~/dragon-art-inbox/skybreak-art",
+  "picks": "docs/skybreak-art/picks.json",
+  "art_dir": "src/games/skybreak/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-skybreak",
+      "prompt": "A chunky toy-like cartoon fighter plane built from colourful blocks, red and white with blue wings, two propellers spinning, zooming through a bright blue sky between fluffy white clouds, little round dark robot drones with glowing red lights in the distance, a glowing golden ring floating in the sky, green hills and pine trees far below. Wide landscape picture for a game title picture, no people, no pilot, no text, no letters, no numbers, no logos, no flags, no insignia.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "skybreak"
+    }
+  ]
+}

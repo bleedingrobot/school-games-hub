@@ -36,8 +36,8 @@ function factText(parts: readonly string[], answer: number): string {
 }
 
 /** The game's address: its page with `{ solo: true }` in the hash (public/hearthlight/config.js). */
-export function soloPage(): string {
-  const b64 = btoa(JSON.stringify({ solo: true })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export function soloPage(newDays: number | null = null, today = ''): string {
+  const b64 = btoa(JSON.stringify({ solo: true, newDays, today })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   return `${import.meta.env.BASE_URL}hearthlight/index.html#${b64}`;
 }
 
@@ -198,7 +198,7 @@ export function HearthlightGame({ backend, trial = false }: { backend: Hearthlig
 
   return (
     <div className="hls-window">
-      {ready && <iframe ref={frame} className="hls-game" title="Hearthlight" src={soloPage()} allow="autoplay; fullscreen; gamepad" />}
+      {ready && <iframe ref={frame} className="hls-game" title="Hearthlight" src={soloPage(status.data.newDays ?? null, status.data.today ?? '')} allow="autoplay; fullscreen; gamepad" />}
       {!ready && (
         <div className="hls-cover">
           <div className="hls-card" role="status">

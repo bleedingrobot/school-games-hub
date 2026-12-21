@@ -59,6 +59,19 @@ const ui = {
     toastEl.textContent = text;
     toastEl.hidden = false;
   },
+  /** Games Hub: how many of today's rounds are left (a header box, hidden when there's no limit). */
+  setRounds(left, of) {
+    $('stat-today').hidden = of === null;
+    if (of !== null) $('stat-left').textContent = `${left} of ${of}`;
+  },
+  showLocked(of) {
+    overlay.innerHTML = `
+      <div class="card">
+        <h2>🌙 That’s ${of} rounds today!</h2>
+        <p>Come back tomorrow for more Mini Golf.</p>
+      </div>`;
+    overlay.hidden = false;
+  },
   closeOverlay() { overlay.hidden = true; overlay.innerHTML = ''; },
   showResult({ title, detail, last }) {
     overlay.innerHTML = `
@@ -131,27 +144,47 @@ function groundAt(clientX, clientY) {
   return ray.ray.intersectPlane(groundPlane, hitPoint) ? hitPoint : null;
 }
 
+// Games Hub: a catapult pull that starts anywhere. The direction comes from the pull on the turf; the
+// power comes from how far the finger moved on the screen, so the same pull is always the same putt,
+// whatever the camera angle. A tiny pull lets go without putting.
+const PULL_DEAD = 14;    // screen pixels
+let pullStart = null;     // { x, y } screen point where the pull began
+const pullGround = new THREE.Vector3();
+
+function fullPull() {
+  const r = canvas.getBoundingClientRect();
+  return Math.max(110, Math.min(r.width, r.height) * 0.42);
+}
+
 function aimAt(clientX, clientY) {
+  if (!pullStart) return;
+  const px = clientX - pullStart.x;
+  const py = clientY - pullStart.y;
+  const pix = Math.hypot(px, py);
+  if (pix < PULL_DEAD) { game.pullTooSmall = true; return; }
+  game.pullTooSmall = false;
   const p = groundAt(clientX, clientY);
   if (!p) return;
-  const b = game.world.ball;
-  const dx = b.x - p.x;
-  const dy = b.y - p.y;
-  const dist = Math.hypot(dx, dy);
-  if (dist < 6) return;
-  game.setAim(Math.atan2(dy, dx), Math.min(1, dist / MAX_DRAG));
+  const dx = pullGround.x - p.x;
+  const dy = pullGround.y - p.y;
+  if (Math.hypot(dx, dy) < 0.5) return;
+  game.setAim(Math.atan2(dy, dx), Math.min(1, (pix - PULL_DEAD) / (fullPull() - PULL_DEAD)));
 }
 
 canvas.addEventListener('pointerdown', (e) => {
   sfx.unlock();
   if (game.phase === 'sunk') { game.advance(); return; }
   if (game.phase !== 'aim') return;
+  const g = groundAt(e.clientX, e.clientY);
+  if (!g) return;
   dragging = true;
+  pullStart = { x: e.clientX, y: e.clientY };
+  pullGround.copy(g);
+  game.pullTooSmall = true;
   // Capture keeps a drag alive when the pointer leaves the board. It throws for
   // a pointer id the browser does not consider active, which is only ever a
   // synthetic event, so failing to capture must not abort the drag.
   try { canvas.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
-  aimAt(e.clientX, e.clientY);
   e.preventDefault();
 });
 
@@ -164,7 +197,10 @@ canvas.addEventListener('pointermove', (e) => {
 function endDrag(shoot) {
   if (!dragging) return;
   dragging = false;
-  if (shoot) game.shoot();
+  pullStart = null;
+  const small = game.pullTooSmall;
+  game.pullTooSmall = false;
+  if (shoot && !small) game.shoot();
 }
 canvas.addEventListener('pointerup', () => endDrag(true));
 canvas.addEventListener('pointercancel', () => endDrag(false));
@@ -311,20 +347,35 @@ function showBalls() {
 }
 $('btn-ball').addEventListener('click', () => showBalls());
 
-/** Where this putt will roll: the same simulation, run ahead on a copy of the world. */
-function puttPath() {
-  const w = { t: game.world.t, hole: game.world.hole, ball: { ...game.world.ball }, particles: [] };
+/** Where this putt will roll: the same simulation, run ahead on a copy of the world.
+ *  Games Hub: without the maths putt line, only the start shows (up to the first wall, at most a third of the roll). */
+let pathKey = '';
+let pathPts = null;
+function puttPath(full) {
+  const b0 = game.world.ball;
+  const key = `${full}|${game.index}|${b0.x.toFixed(1)},${b0.y.toFixed(1)}|${game.aim.angle.toFixed(4)}|${game.aim.power.toFixed(4)}`;
+  if (key === pathKey) return pathPts;
+  const w = { t: game.world.t, hole: game.world.hole, ball: { ...b0 }, particles: [] };
   launch(w, game.aim.angle, game.aim.power);
   const pts = [];
+  let firstWall = -1;
   for (let i = 0; i < 1200; i++) {
     const ev = step(w, FIXED_DT);
     if (i % 5 === 0) pts.push({ x: w.ball.x, y: w.ball.y });
+    if (firstWall < 0 && ev.some((e) => e.type === 'bounce')) firstWall = pts.length;
     if (ev.some((e) => e.type === 'water' || e.type === 'holed' || e.type === 'rest')) { pts.push({ x: w.ball.x, y: w.ball.y }); break; }
   }
-  // Spread the dots over the whole roll.
-  if (pts.length <= 120) return pts;
-  const out = [];
-  for (let i = 0; i < 120; i++) out.push(pts[Math.round((i * (pts.length - 1)) / 119)]);
+  let out = pts;
+  if (!full) {
+    const cut = Math.max(2, Math.ceil(pts.length / 3));
+    out = pts.slice(0, firstWall > 0 ? Math.min(firstWall, cut) : cut);
+  } else if (pts.length > 120) {
+    // Spread the dots over the whole roll.
+    out = [];
+    for (let i = 0; i < 120; i++) out.push(pts[Math.round((i * (pts.length - 1)) / 119)]);
+  }
+  pathKey = key;
+  pathPts = out;
   return out;
 }
 
@@ -345,16 +396,12 @@ function drawFrame(dt) {
   const heading = game.phase === 'roll' && Math.hypot(b.vx, b.vy) > 40
     ? Math.atan2(b.vy, b.vx)
     : game.aim.angle;
-  if (overviewCue && game.world.t > overviewCue && !overviewLocked) {
-    overviewCue = 0;
-    rig.setOverview(false);
-    syncOverviewButton();
-  }
+  // Games Hub: the whole-hole view stays on (it no longer swoops behind the ball); Follow ball is a button.
   rig.update(dt, game.world, heading, dragging);
   scene3d.update(game.world, game.view());
   scene3d.render();
 
-  scene3d.setPath(game.phase === 'aim' && game.lineOn ? puttPath() : null);
+  scene3d.setPath(game.phase === 'aim' && !(dragging && game.pullTooSmall) ? puttPath(game.lineOn) : null);
   $('btn-line').disabled = game.phase !== 'aim' || game.lineOn;
   $('btn-line').textContent = game.lineOn ? 'Line on' : 'Putt line';
   $('btn-mull').disabled = !game.canMulligan();

@@ -1,4 +1,4 @@
--- Hivebound (migration 20261220183439_hivebound.sql, id hivebound): saves, maths sets, finishes, the switch and the hub hooks.
+-- Hivebound (migration 20261222112544_hivebound.sql, id hivebound): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh hivebound, then scripts/scratch-test.sh hivebound supabase/tests/database/hivebound.test.sql
 begin;

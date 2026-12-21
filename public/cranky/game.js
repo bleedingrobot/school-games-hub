@@ -211,6 +211,15 @@ ready(() => {
   try { const raw = load(SAVE_KEY); if (raw) save = Object.assign(save, JSON.parse(raw)); } catch { /* a broken save: start fresh */ }
   if (!Array.isArray(save.tried)) save.tried = [0];
   save.unlocked = clamp(Math.floor(Number(save.unlocked) || 0), 0, 17);
+  // Games Hub (James, 21 Dec 2026): new levels a NZ day; levels already won are free to replay. The school's server sends
+  // today's allowance (doubled on a Double Turns Day, null on an Unlimited today day) and today's date; the count is in the save.
+  const TODAY = HUB.on && HUB.today ? HUB.today : new Date().toISOString().slice(0, 10);
+  const NEW_A_DAY = HUB.on && typeof HUB.newLevels === 'number' ? HUB.newLevels : null;
+  if (!save.day || save.day.date !== TODAY || !(save.day.n >= 0)) save.day = { date: TODAY, n: 0 };
+  const newLeft = () => (NEW_A_DAY === null ? Infinity : Math.max(0, NEW_A_DAY - save.day.n));
+  const wonBefore = (i) => (save.stars[i] || 0) > 0;
+  /** Playable now: open by the level rules, and either won before or a new level is still allowed today. */
+  const canPlay = (i) => i <= save.unlocked && (wonBefore(i) || newLeft() > 0);
   function persist(now) { store(SAVE_KEY, JSON.stringify(save), now); }
   const totalStars = () => Object.values(save.stars).reduce((n, v) => n + (Number(v) || 0), 0);
 
@@ -1840,13 +1849,14 @@ ready(() => {
   const starsHtml = (n) => [0, 1, 2].map((i) => STAR.replace('<svg', `<svg class="${i < n ? 'on' : ''}"`)).join('');
   let lastHud = '';
   function updateHud() {
-    const key = `${Math.round(shownScore)}|${levelIdx}|${state}|${loaded?.type}|${dragging}`;
+    const key = `${Math.round(shownScore)}|${levelIdx}|${state}|${loaded?.type}|${dragging}|${loaded && loaded.tipAt !== undefined && time - loaded.tipAt < 4}`;
     if (key === lastHud) return; lastHud = key;
     $('score').textContent = Math.round(shownScore).toLocaleString();
     $('best').textContent = `Best ${(save.best[levelIdx] || 0).toLocaleString()}`;
     $('lvl-num').textContent = `Level ${levelIdx + 1}`;
     $('lvl-name').textContent = LEVELS[levelIdx].name;
-    const showTip = state === 'aim' && loaded && !dragging;
+    if (loaded && state === 'aim' && loaded.tipAt === undefined) loaded.tipAt = time;
+    const showTip = state === 'aim' && loaded && !dragging && time - loaded.tipAt < 4;
     tip.hidden = !showTip;
     if (showTip) tip.innerHTML = `<b>${HENS[loaded.type].name}</b>${HENS[loaded.type].tip}`;
     hint.hidden = !(state === 'aim' && !firstShotDone && !dragging);
@@ -1858,11 +1868,16 @@ ready(() => {
     const grid = $('levels'); grid.innerHTML = '';
     LEVELS.forEach((L, i) => {
       const b = document.createElement('button');
-      b.className = 'lvl'; b.id = `lvl-${i}`; b.disabled = i > save.unlocked;
-      b.innerHTML = `<span class="num">${i + 1}</span><span class="name">${L.name}</span><span class="stars">${starsHtml(save.stars[i] || 0)}</span>${i > save.unlocked ? '<span class="lock">Locked</span>' : ''}`;
+      b.className = 'lvl'; b.id = `lvl-${i}`; b.disabled = !canPlay(i);
+      b.innerHTML = `<span class="num">${i + 1}</span><span class="name">${L.name}</span><span class="stars">${starsHtml(save.stars[i] || 0)}</span>${i > save.unlocked ? '<span class="lock">Locked</span>' : !canPlay(i) ? '<span class="lock">🌙 Tomorrow</span>' : ''}`;
       b.addEventListener('click', () => { Sfx.init(); startLevel(i); });
       grid.append(b);
     });
+    const line = $('today-line');
+    line.hidden = NEW_A_DAY === null;
+    line.textContent = NEW_A_DAY === null ? '' : newLeft() === 0
+      ? `🌙 That's ${NEW_A_DAY} new levels today! Replay any level you've won, or come back tomorrow for more.`
+      : `New levels today: ${newLeft()} of ${NEW_A_DAY} left`;
   }
   function showMenu() {
     renderLevels(); renderHats(); $('rescue').hidden = true; $('btn-bonushen').hidden = true; menu.hidden = false; result.hidden = true; hud.hidden = true; tip.hidden = true; hint.hidden = true;
@@ -1871,6 +1886,7 @@ ready(() => {
     const first = $(`lvl-${Math.min(save.unlocked, LEVELS.length - 1)}`); if (first) first.focus({ preventScroll: true });
   }
   function startLevel(i) {
+    if (!canPlay(i)) { showMenu(); return; }
     menu.hidden = true; result.hidden = true; hud.hidden = false; $('rescue').hidden = true;
     loadLevel(i);
     $('btn-bonushen').hidden = !HUB.on;
@@ -1889,6 +1905,7 @@ ready(() => {
     const stars = won ? 1 + (score >= coonTotal + 9000 ? 1 : 0) + (score >= coonTotal + 22000 ? 1 : 0) : 0;
     const prevBest = resultPrevBest;
     if (won) {
+      if (!wonBefore(levelIdx)) save.day = { date: TODAY, n: (save.day.date === TODAY ? save.day.n : 0) + 1 };
       save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
       save.best[levelIdx] = Math.max(save.best[levelIdx] || 0, score);
       save.unlocked = Math.max(save.unlocked, Math.min(levelIdx + 1, LEVELS.length - 1));
@@ -1902,7 +1919,8 @@ ready(() => {
     $('res-score').textContent = score.toLocaleString();
     $('res-best').textContent = won && score > prevBest ? 'New best!' : `Best ${(save.best[levelIdx] || 0).toLocaleString()}`;
     $('res-sub').textContent = won ? (last ? 'The eggs are avenged. The henhouse throws a party. Nobody invites the raccoons.' : pick(WIN_SUBS)) : pick(LOSE_SUBS);
-    $('res-next').hidden = !won || last;
+    $('res-next').hidden = !won || last || !canPlay(levelIdx + 1);
+    $('res-sub').textContent += won && !last && !canPlay(levelIdx + 1) && NEW_A_DAY !== null && levelIdx + 1 <= save.unlocked ? ' 🌙 Come back tomorrow for the next level.' : '';
     result.hidden = false; tip.hidden = true; hint.hidden = true; $('btn-bonushen').hidden = true;
     ($('res-next').hidden ? $('res-retry') : $('res-next')).focus({ preventScroll: true });
   }

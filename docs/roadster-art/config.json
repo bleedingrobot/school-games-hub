@@ -1,0 +1,29 @@
+{
+  "_from": "docs/hotair-art/config.json. Roadster Flip (docs/ROADSTER-ART-PLAN.md): the home card. One try each.",
+  "game": "roadster",
+  "filename_prefix": "roadster/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, warm friendly colours, a sunny blue sky with soft white clouds, exciting and joyful, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters, brand badge, car logo, licence plate, number plate",
+  "inbox": "~/dragon-art-inbox/roadster-art",
+  "picks": "docs/roadster-art/picks.json",
+  "art_dir": "src/games/roadster/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-roadster",
+      "prompt": "A shiny red cartoon sports car flipping upside down high in the air above a giant curved grey concrete stunt ramp shaped like a letter J, little white puffs of smoke from small thrusters under the car, a sunny blue sky with fluffy white clouds, green grass, a long runway and orange and white stripes on the ramp edge, a row of small parked cartoon cars far below, exciting and cheerful. Wide landscape picture for a game title picture, no people, no driver visible, no text, no letters, no numbers, no logos, no badges.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "roadster"
+    }
+  ]
+}

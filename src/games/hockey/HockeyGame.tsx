@@ -201,7 +201,8 @@ export function HockeyGame({ backend, trial = false }: { backend: HockeyBackend;
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.ah !== 'string') return;
       if (d.ah === 'hello') {
-        post({ ah: 'init', data: save.current, mute: !soundOn });
+        const ready = status.kind === 'ready' ? status.data : null;
+        post({ ah: 'init', data: save.current, mute: !soundOn, newTables: ready ? ready.newTables ?? null : null, today: ready?.today ?? null });
       } else if (d.ah === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.ah === 'ask' && typeof d.id === 'number') {
@@ -212,7 +213,7 @@ export function HockeyGame({ backend, trial = false }: { backend: HockeyBackend;
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn]);
+  }, [ask, keep, post, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);

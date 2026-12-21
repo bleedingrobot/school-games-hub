@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LUCKY_HATS, MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/quimble/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
@@ -201,7 +202,8 @@ export function QuimbleGame({ backend, trial = false }: { backend: QuimbleBacken
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.qs !== 'string') return;
       if (d.qs === 'hello') {
-        post({ qs: 'init', data: save.current, mute: !soundOn, config: { luckyHats: LUCKY_HATS } });
+        const l = status.kind === 'ready' ? status.data : null;
+        post({ qs: 'init', data: save.current, mute: !soundOn, config: { luckyHats: LUCKY_HATS }, turns: l ? l.turns ?? null : null, today: l?.today ?? null });
       } else if (d.qs === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.qs === 'ask' && typeof d.id === 'number') {
@@ -212,7 +214,7 @@ export function QuimbleGame({ backend, trial = false }: { backend: QuimbleBacken
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn]);
+  }, [ask, keep, post, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);
@@ -279,6 +281,7 @@ export function QuimbleGame({ backend, trial = false }: { backend: QuimbleBacken
         </div>
       )}
       {ready && <iframe ref={frame} className="qs-frame" title="Quimbleshaw ballroom" src={FRAME_URL} allow="autoplay" />}
+      {ready && <TurnPhoneCard want="landscape" game="quimble" />}
       {status.kind !== 'ready' && (
         <div className="qs-cover qs-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="qs-card" role="status">

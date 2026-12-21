@@ -9,16 +9,15 @@
  *                            visit (its questions as the pupil sees them, and how many are answered)
  *   start   -> VisitReply    the open visit if it still has questions; else a new visit: VISIT_QUESTIONS questions from the
  *                            pupil's own focus, kept on the server (the browser gets only what to show)
- *   finish  -> FinishReply   a course reached the flag: counted (finishes, and NZ days with one) if the last counted finish
- *                            was at least MIN_FINISH_MS ago. The time and stars aren't sent: nothing that counts depends on them.
  *   answer  {seed, slot, value, ms, activity} -> AnswerReply   marks the next unanswered question of the open visit, once,
  *                            and records it. A right answer adds one to the tally for that moment (turbo, tow,
- *                            paint). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
+ *                            paint). A right `flag` answer finishes a course instead: counted (finishes, and NZ days with
+ *                            one) if the last counted finish was at least MIN_FINISH_MS ago (the time and stars are never sent). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
  *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: best times, paints won, the drawing). It decides nothing
  *                            that counts: points, achievements and quests come only from the marked answers above.
  *
  * Exports (keep stable): handleDoodle, DoodleServices, Settings, MathsContext, KeptVisit, Tallies, Claimed, Reply, LoadReply,
- * VisitReply, AnswerReply, SaveReply, FinishReply, makeVisitQuestions, emptyTallies.
+ * VisitReply, AnswerReply, SaveReply, makeVisitQuestions, emptyTallies.
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
@@ -26,10 +25,14 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { MAX_ANSWER_MS, MAX_STASH_BYTES, MIN_FINISH_MS, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
+import { nzToday, turnsToday } from '../unlimited';
+import { MAX_ANSWER_MS, MAX_STASH_BYTES, NEW_COURSES_A_DAY, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
+  /** Today's turn switches (settings_of via turnDay): Unlimited today, a Double Turns Day. */
+  unlimited?: boolean;
+  double?: boolean;
 }
 
 export interface MathsContext {
@@ -88,13 +91,12 @@ export interface DoodleServices {
   openVisit(player: string): Promise<KeptVisit | null | 'busy'>;
   /** Keeps a new visit (closing any other open one). False if the seed was used before. */
   startVisit(player: string, seed: string, questions: Question[]): Promise<boolean | 'busy'>;
-  /** Marks one answer of an open visit once, adding to the tally for `activity` when right, and closes the visit after its
+  /** Marks one answer of an open visit once, adding to the tally for `activity` when right (a right `flag` counts a
+   *  finished course, at most one every MIN_FINISH_MS), and closes the visit after its
    *  last answer. Null: already marked or the visit isn't open (or isn't theirs). */
   claim(player: string, seed: string, slot: number, right: boolean, activity: Activity): Promise<Claimed | null | 'busy'>;
   /** Saves the stash's own save if the version still matches (0: first save). False if it moved on. */
   saveStash(player: string, version: number, stash: Record<string, unknown>): Promise<boolean | 'busy'>;
-  /** Counts a finished course if the last counted one was at least `gapMs` ago. False: too soon. */
-  finishCourse(player: string, gapMs: number): Promise<boolean | 'busy'>;
   /** Adds answers to the pupil's maths records (sent twice, counted once, by `once`). A failure is only logged. */
   recordAnswers(player: string, once: string, answers: FactAnswer[]): Promise<void>;
   /** Points inside the hub's daily cap (once per `once`). A failure is only logged. */
@@ -121,6 +123,10 @@ export interface LoadReply {
   version: number;
   tallies: Tallies;
   visit: VisitReply | null;
+  /** New courses the pupil may finish today (NEW_COURSES_A_DAY, doubled on a Double Turns Day), null when unlimited. */
+  newCourses?: number | null;
+  /** Today's NZ date, which the game's own count of new courses is kept against. */
+  today?: string;
 }
 
 export interface AnswerReply {
@@ -135,11 +141,6 @@ export interface AnswerReply {
 
 export interface SaveReply {
   version: number;
-}
-
-export interface FinishReply {
-  /** False: too soon after the last counted finish (it still played, it just isn't counted again). */
-  counted: boolean;
 }
 
 const busy = (): Reply => ({ status: 503, body: { error: 'Doodle Drive is busy. Try again in a moment.', code: 'busy' } });
@@ -199,6 +200,8 @@ export async function handleDoodle(services: DoodleServices, player: string, bod
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
       visit: hasRoom(visit) ? visitReply(visit) : null,
+      newCourses: settings.unlimited ? null : turnsToday(NEW_COURSES_A_DAY, settings.double === true),
+      today: nzToday(new Date(services.now())),
     };
     return ok(reply);
   }
@@ -267,14 +270,6 @@ export async function handleDoodle(services: DoodleServices, player: string, bod
       return { status: 409, body: { error: 'Your game was saved on another device.', code: 'moved', version: now?.version ?? 0, stash: now?.stash ?? null } };
     }
     const reply: SaveReply = { version: (version as number) + 1 };
-    return ok(reply);
-  }
-
-  if (action === 'finish') {
-    const counted = await services.finishCourse(player, MIN_FINISH_MS);
-    if (counted === 'busy') return busy();
-    if (counted) await services.progressChanged(player);
-    const reply: FinishReply = { counted };
     return ok(reply);
   }
 

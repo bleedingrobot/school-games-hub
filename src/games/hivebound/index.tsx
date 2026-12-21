@@ -30,7 +30,7 @@ function HiveboundIcon({ size = 64 }: { size?: number }) {
  * pouches flown home. On the dashboard only while `hiveboundOn()` is true and the teacher has the game on for the class.
  */
 export const hivebound: GameDefinition = {
-  order: 567,
+  order: 670,
   on: hiveboundOn,
   id: 'hivebound',
   name: 'Hivebound',
@@ -42,7 +42,6 @@ export const hivebound: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'build',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useHiveboundClassSwitch, save: saveHiveboundClassSwitch, about: HIVEBOUND_ABOUT },

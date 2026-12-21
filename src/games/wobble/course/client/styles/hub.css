@@ -1,0 +1,378 @@
+/* School Games Hub additions: start screen, maths moment buttons, touch controls, Time bonus offer. */
+
+.screen--start,
+.screen--finish {
+  overflow-y: auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+
+.panel--start {
+  margin: auto;
+}
+
+.sound {
+  position: static;
+  box-shadow: var(--shadow-toy);
+}
+
+.actions--small {
+  margin-top: 12px;
+}
+
+.actions--small .btn {
+  min-width: 0;
+  padding: 9px 12px;
+  font-size: 16px;
+}
+
+.btn--big {
+  font-size: 26px;
+  padding: 16px 20px;
+}
+
+.best {
+  margin: 0 0 6px;
+  font-weight: 800;
+  font-size: 18px;
+  min-height: 1em;
+}
+
+.turns {
+  font-size: 16px;
+}
+
+.turns.is-done {
+  color: #b45309;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.best:empty {
+  display: none;
+}
+
+.colors__note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.swatch--locked {
+  font-size: 15px;
+  line-height: 1;
+  filter: saturate(0.45) brightness(0.92);
+}
+
+.credit {
+  margin: 10px 0 0;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.wr-touch .hint--keys,
+.wr-touch .controls-hint {
+  display: none;
+}
+
+/* ---------- HUD extras ---------- */
+
+.hud__menu {
+  position: absolute;
+  left: 0;
+  top: 46px;
+  width: 40px;
+  height: 40px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.powers {
+  position: absolute;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(42, 36, 64, 0.7);
+  white-space: pre;
+}
+
+.moments {
+  position: absolute;
+  top: 128px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.moment {
+  font: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  padding: 10px 20px;
+  color: #4a2a00;
+  border: 3px solid #8a5a00;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.moment[hidden] {
+  display: none;
+}
+
+.moment--gold,
+.bonus__btn {
+  background: linear-gradient(180deg, #fff2a8 0%, #ffd23f 45%, #f0a800 100%);
+  box-shadow:
+    0 0 18px 6px rgba(255, 210, 63, 0.75),
+    0 5px 0 #8a5a00;
+  animation: wr-glow 1.4s ease-in-out infinite;
+}
+
+@keyframes wr-glow {
+  50% {
+    box-shadow:
+      0 0 30px 12px rgba(255, 220, 90, 0.95),
+      0 5px 0 #8a5a00;
+  }
+}
+
+/* ---------- touch controls ---------- */
+
+.touch {
+  display: none;
+}
+
+.wr-touch .touch {
+  display: block;
+}
+
+.stick {
+  position: absolute;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: clamp(120px, 30vmin, 170px);
+  height: clamp(120px, 30vmin, 170px);
+  border-radius: 50%;
+  background: rgba(42, 36, 64, 0.28);
+  border: 3px solid rgba(255, 255, 255, 0.65);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.stick__knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44%;
+  height: 44%;
+  margin: -22% 0 0 -22%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 3px solid var(--ink);
+  pointer-events: none;
+}
+
+.touch__btns {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  gap: 12px;
+  align-items: end;
+  pointer-events: auto;
+}
+
+.tbtn {
+  font: inherit;
+  font-weight: 800;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  box-shadow: var(--shadow-toy);
+}
+
+.tbtn--down {
+  transform: translateY(3px) scale(0.96);
+}
+
+.tbtn--jump {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: clamp(84px, 22vmin, 112px);
+  height: clamp(84px, 22vmin, 112px);
+  font-size: 22px;
+  background: var(--sun);
+}
+
+.tbtn--dive {
+  grid-column: 1;
+  grid-row: 2;
+  width: clamp(64px, 16vmin, 82px);
+  height: clamp(64px, 16vmin, 82px);
+  font-size: 18px;
+  background: var(--bubble);
+}
+
+.tbtn--back {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  width: 46px;
+  height: 46px;
+  font-size: 22px;
+  background: var(--paper);
+}
+
+/* ---------- finish: the Time bonus offer ---------- */
+
+.bonus {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+
+.bonus[hidden] {
+  display: none;
+}
+
+.bonus__btn {
+  width: 100%;
+  font: inherit;
+  font-size: 26px;
+  font-weight: 800;
+  padding: 12px 18px;
+  color: #4a2a00;
+  border: 3px solid #8a5a00;
+  border-radius: var(--radius-l);
+  cursor: pointer;
+  display: grid;
+  line-height: 1.15;
+}
+
+.bonus__btn small {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.bonus__skip {
+  font: inherit;
+  font-size: 13px;
+  background: none;
+  border: none;
+  color: var(--ink);
+  opacity: 0.7;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.results__row--you {
+  font-weight: 800;
+  background: rgba(255, 210, 94, 0.45);
+  border-radius: 8px;
+}
+
+.hud__menu {
+  top: 0;
+}
+
+.hud__pips {
+  margin-left: 50px;
+}
+
+@media (max-width: 600px) {
+  .hud {
+    inset: max(10px, env(safe-area-inset-top)) 10px auto;
+    gap: 6px;
+  }
+  .hud__timer {
+    font-size: 24px;
+    padding: 4px 12px;
+  }
+  .hud__pips {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .pip {
+    width: 14px;
+    height: 8px;
+  }
+  .hud__place {
+    font-size: 16px;
+    padding: 4px 10px;
+  }
+  .powers {
+    top: 60px;
+    font-size: 18px;
+  }
+  .moments {
+    top: 96px;
+  }
+  .moment {
+    font-size: 19px;
+    padding: 8px 16px;
+    white-space: nowrap;
+  }
+}
+
+.medal {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.medal:empty {
+  display: none;
+}
+
+.hud__place:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .hud__pips {
+    flex-wrap: nowrap;
+  }
+  .pip {
+    width: 11px;
+  }
+}
+
+/* Touch screens: the Turbo start and Bounce shield buttons sit just above Jump and Dive, so a thumb reaches them
+   without letting go of the controls (James, 22 Dec 2026). */
+.wr-touch .moments {
+  top: auto;
+  left: auto;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + clamp(126px, 30vmin + 10px, 150px));
+  transform: none;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.wr-touch .moment {
+  font-size: 20px;
+  padding: 12px 18px;
+  white-space: nowrap;
+}

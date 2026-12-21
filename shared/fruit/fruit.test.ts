@@ -2,11 +2,11 @@ import { expect, it } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/fruit/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { VISIT_POINTS, VISIT_QUESTIONS } from './config';
+import { LEVELS_PER_SPEED, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleFruit, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
-// Fruit Slice Party's one test (the suite's test budget, docs/TESTING.md): questions, visits, saves, the switch and the request checks.
+// Fruit Slice Party's server test (the suite's test budget, docs/TESTING.md): questions, visits, saves, the switch and the request checks.
 it('makes markable visits for every ladder skill, marks in order and once, saves by version, obeys the switch and checks requests', async () => {
   {
     for (const skill of LADDER) {
@@ -23,6 +23,7 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
 
     const first = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
     expect([first.enabled, first.visit, first.version]).toEqual([true, null, 0]);
+    expect([first.newLevels, first.today]).toEqual([NEW_LEVELS_A_DAY, '2026-12-01']); // 3 new levels a NZ day
 
     const visit = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(visit.questions).toHaveLength(VISIT_QUESTIONS);
@@ -71,6 +72,10 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
     expect(((await call({ type: 'load' })).body as unknown as LoadReply).stash).toEqual({ text: 'a' });
   }
   {
+    const twice = memoryServices({ settings: () => ({ enabled: true, double: true }) });
+    expect(((await handleFruit(twice, 'amy', { type: 'load' })).body as unknown as LoadReply).newLevels).toBe(2 * NEW_LEVELS_A_DAY);
+    const free = memoryServices({ settings: () => ({ enabled: true, unlimited: true }) });
+    expect(((await handleFruit(free, 'amy', { type: 'load' })).body as unknown as LoadReply).newLevels).toBeNull();
     const services = memoryServices({ settings: () => ({ enabled: false }) });
     expect((await handleFruit(services, 'amy', { type: 'load' })).body.enabled).toBe(false);
     expect((await handleFruit(services, 'amy', { type: 'start' })).status).toBe(403);
@@ -87,4 +92,33 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
     for (let i = 0; i < MAX_REQUESTS_PER_MINUTE; i++) await post('pupil-b', '{"type":"load"}');
     expect((await post('pupil-b', '{"type":"load"}')).status).toBe(429);
   }
+});
+
+// The levels (James, 21 Dec 2026): 10 at each speed, getting gently harder, opening in order, Expert far gentler than the original's.
+it('has 10 levels at each speed that get gently harder and open in order', async () => {
+  // @ts-expect-error the game's own JavaScript (public/fruit) has no types
+  const rules = (await import('../../public/fruit/src/game-rules.js')) as {
+    DIFFICULTIES: Record<string, { speedId: string; number: number; targetScore: number; speed: number; bombChance: number; maxGroup: number }>;
+    levelOpen(id: string, won: string[]): boolean;
+    nextLevel(id: string): string | null;
+  };
+  const all = Object.values(rules.DIFFICULTIES);
+  expect(all).toHaveLength(3 * LEVELS_PER_SPEED);
+  for (let i = 1; i < all.length; i++) {
+    const [a, b] = [all[i - 1], all[i]];
+    if (a.speedId !== b.speedId) continue;
+    expect(b.speed).toBeGreaterThanOrEqual(a.speed);
+    expect(b.bombChance).toBeGreaterThanOrEqual(a.bombChance);
+    expect(b.targetScore).toBeGreaterThan(a.targetScore);
+  }
+  const hardest = rules.DIFFICULTIES['hard-10'];
+  expect(hardest.speed).toBeLessThan(1.28); // the original Expert: 1.28 speed, 12% bombs, 4 fruit a throw
+  expect(hardest.bombChance).toBeLessThan(0.12);
+  expect(hardest.maxGroup).toBeLessThan(4);
+  expect(rules.levelOpen('easy-1', [])).toBe(true);
+  expect(rules.levelOpen('easy-2', [])).toBe(false);
+  expect(rules.levelOpen('easy-2', ['easy-1'])).toBe(true);
+  expect(rules.levelOpen('medium-1', ['easy-4'])).toBe(false);
+  expect(rules.levelOpen('medium-1', ['easy-5'])).toBe(true);
+  expect(rules.nextLevel('easy-10')).toBeNull();
 });

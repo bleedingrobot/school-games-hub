@@ -21,10 +21,26 @@ original's tests, docs and screenshots. Every fruit and bomb is drawn in code an
 - **Changed from the original** (each marked "Games Hub"): all words in English (it was Chinese), fruit symbols as emoji;
   `main.js` is loaded by `hub.js` once the hub has sent the save; the hub's sound switch mutes it (its own Sound button is
   hidden in the hub); `game-canvas.js` takes a blade colour, a points multiplier and `revive()`; `game-rules.js` takes a
-  slice's points and has `reviveRound()`; best score per speed shows on the speed buttons.
-- **Save:** `fsp-best` (best score at each speed) and `fsp-blades` (blades tried, blade picked) in `HUB.data`, sent by the
+  slice's points and has `reviveRound()`; best score per level shows on the level buttons.
+- **Save:** `fsp-best` (best score at each level), `fsp-levels` (levels won) and `fsp-blades` (blades tried, blade picked) in `HUB.data`, sent by the
   hub at start (`init`). Messages (same origin only, key `fs`): frame to hub `hello`, `save {data, now}`,
   `ask {id, what, name}`; hub to frame `init {data, mute}`, `answer {id, ok}`, `mute {on}`.
+
+## Levels (James, 21 Dec 2026)
+
+"Splitting it up over levels … starting off nice and easy, aiming for about 3 minutes a level"; Expert was "ridiculously
+challenging". 10 levels at each speed (Easy, Busy, Expert), made in `public/fruit/src/game-rules.js` (`SPEEDS`,
+`makeLevel`): fruit speed, gap between throws, fruit per throw and bomb chance ramp gently from level 1 to 10, and the
+target is a share of what 3 minutes of fruit is worth (32% at Easy 1 up to 55% at Expert 10), on a 3½-minute clock.
+Easy 1 is open; winning a level opens the next; Easy 5 opens Busy, Busy 5 opens Expert. Expert 10 is still gentler than
+the original's Expert (fruit 1.1× not 1.28×, bombs 8.5% not 12%, at most 3 fruit a throw not 4). Levels won are kept in
+the game's save only: they decide nothing that counts.
+
+**3 new levels a day** (James, 21 Dec 2026): a pupil can win at most `NEW_LEVELS_A_DAY` (3) levels they haven't won
+before each NZ day; replays are free. The game counts them in its save (`fsp-day {date, won}`); the server's `load`
+sends `newLevels` (3, 6 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`.
+Fruit is in `UNLIMITED_GAMES`, `teacher_set_unlimited_today()` and `century_turns_games()` (migration
+`20261221075432_fruit_levels_a_day.sql`). A locked-for-today level shows a moon.
 
 ## How the maths gets in (way A, from the pupil's ladder)
 
@@ -35,14 +51,14 @@ original's tests, docs and screenshots. Every fruit and bomb is drawn in code an
 | **Juice boost** (`boost`) | menu button | every fruit scores double for the first 20 s of the next round | try again |
 | **New blade** (`blade`) | picking a blade unlocked by best score the first time | the blade is yours | not chosen |
 
-Blades unlock at best scores 0/100/250/500/900/1400/2000 (`BLADE_BEST` in `shared/fruit/config.ts`, the same list in
+Blades unlock at 0/2/5/9/14/20/28 levels won (`BLADE_LEVELS` in `shared/fruit/config.ts`, the same list in
 `public/fruit/src/main.js`). A second bomb in the same round ends it, as in the original. A maths set =
 `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer (inside the 40 a day). The server is Atelier Air Hockey's,
 copied (`shared/fruit/server.ts`).
 
 ## Design answers (docs/game-guide/1-design.md)
 
-1. **Big goal:** beat the Expert target (2000 in 10 minutes), collect all seven blades; the hub's achievements and the
+1. **Big goal:** win all 30 levels, collect all seven blades; the hub's achievements and the
 Golden Melon Trophy. 2. **Season game?** No. 3. **Play a day:** no limit (maths is optional). 4. **Progress:** best score
 per speed, blade line, maths dots on the bar. 5. **Achievements:** First Slice, Phew! (1 bomb save), Juice Boost (5),
 Beat the Clock (3 extra times), Blade Collector (5), Bomb Dodger (10 bomb saves), Fruit Master (25 sets), Fruit Days (10

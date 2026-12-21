@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rail Builder</title>
+    <style>html,body{-webkit-user-select:none;user-select:none;background:#10141c;height:100%;margin:0;overflow:hidden}#view{position:fixed;inset:0}.rb-plate{box-sizing:border-box;color:#f3e8cc;background:linear-gradient(#2b2620f0,#1a1713f0);border-radius:8px;padding:8px 12px 9px;font-family:Georgia,Iowan Old Style,Times New Roman,serif;box-shadow:0 0 0 1px #0d0b09,0 0 0 3px #b98d44,0 0 0 4px #4a3210,0 6px 18px #00000073}.rb-side{gap:12px;width:min(280px,100vw - 24px);display:grid;position:fixed;top:12px;right:12px}.rb-gold{justify-content:space-between;align-items:center;gap:8px;display:flex}.rb-gold b{color:#ffd98a;font-size:20px}.rb-grant{color:#3a2400;cursor:pointer;text-align:center;background:linear-gradient(#ffe066,#ffb627);border:2px solid #fff3c0;border-radius:10px;min-height:44px;padding:8px 10px;font:700 15px/1.1 system-ui,sans-serif}.rb-grant small{opacity:.8;font-size:11px;font-weight:600;display:block}.rb-grant:disabled{filter:grayscale(.8);opacity:.65;cursor:default}.rb-goal h2{letter-spacing:.08em;text-transform:uppercase;color:#ffd98a;margin:0;font-size:12px}.rb-goal p{margin:3px 0 0;font-size:15px;line-height:1.3}.rb-goal .how{opacity:.85;font-size:13px}.rb-bar{background:#3d3428;border-radius:4px;height:8px;margin-top:6px;overflow:hidden}.rb-bar i{background:linear-gradient(90deg,#ffd24a,#ffb627);width:0;height:100%;transition:width .4s;display:block}.rb-reward{float:right;color:#ffd98a;font-weight:700}.rb-hint{left:50%;bottom:max(14px, env(safe-area-inset-bottom));text-align:center;pointer-events:none;width:max-content;max-width:min(560px,100vw - 24px);font-size:16px;position:fixed;transform:translate(-50%)}.rb-offer{background:#0a080673;place-items:center;display:grid;position:fixed;inset:0}.rb-offer[hidden]{display:none}.rb-offer .rb-plate{text-align:center;gap:12px;width:min(380px,100vw - 32px);padding:18px;display:grid}.rb-offer h2{color:#ffd98a;margin:0;font-size:20px}.rb-offer p{margin:0;font-size:18px}.rb-double{cursor:pointer;color:#4a2600;background:linear-gradient(#ffe066,#ffb627 55%,#f08c00);border:3px solid #fff6c2;border-radius:16px;width:100%;min-height:68px;font:800 22px/1.1 system-ui,sans-serif;animation:1.4s ease-in-out infinite rb-glow}.rb-double small{opacity:.85;font-size:13px;font-weight:700;display:block}.rb-skip{color:#d9cba8;cursor:pointer;background:0 0;border:0;justify-self:center;padding:6px;font:14px system-ui,sans-serif;text-decoration:underline}@keyframes rb-glow{0%,to{box-shadow:0 0 12px 2px #ffc4288c}50%{box-shadow:0 0 30px 10px #ffc428f2}}@media (prefers-reduced-motion:reduce){.rb-double{animation:none;box-shadow:0 0 22px 6px #ffc428cc}}@media (max-width:560px){.rb-side{grid-template-columns:1fr 1fr;gap:8px;width:auto;top:8px;left:8px;right:8px}.rb-goal{grid-column:1/-1}.rb-goal .how{display:none}.rb-hint{font-size:14px}}</style>
+    <script type="module" crossorigin src="./assets/index-BOKpa5Oj.js"></script>
+  </head>
+  <body>
+    <div id="view"></div>
+    <div class="rb-side">
+      <div class="rb-plate rb-gold"><span>Gold</span> <b id="gold">…</b></div>
+      <button type="button" class="rb-grant" id="grant">🚂 Gold delivery<small id="grant-left"></small></button>
+      <div class="rb-plate rb-goal">
+        <h2>Goal <span class="rb-reward" id="goal-reward"></span></h2>
+        <p id="goal-text">…</p>
+        <p class="how" id="goal-how"></p>
+        <div class="rb-bar"><i id="goal-bar"></i></div>
+      </div>
+    </div>
+    <p class="rb-plate rb-hint" id="hint" aria-live="polite">Drawing the map…</p>
+    <div class="rb-offer" id="offer" hidden>
+      <div class="rb-plate" role="dialog" aria-modal="true" aria-labelledby="offer-title">
+        <h2 id="offer-title"></h2>
+        <p id="offer-gold"></p>
+        <button type="button" class="rb-double" id="double"></button>
+        <button type="button" class="rb-skip" id="skip">No thanks</button>
+      </div>
+    </div>
+  </body>
+</html>

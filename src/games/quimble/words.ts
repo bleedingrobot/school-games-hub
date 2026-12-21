@@ -4,7 +4,7 @@
  * voiceLines.ts builds the clip list from them, so text and clips can't drift. Maths questions are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { LUCKY_HATS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/quimble/config';
+import { LUCKY_HATS, ROUNDS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/quimble/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/quimble/';
@@ -33,6 +33,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Land on a rival\'s tower to knock their hats off. Only the hats on your head count when the bell rings.',
   'Special hats give a power for a few seconds: a magnet, an iron helm, a propeller cap, or a lit keg that pops hats off everyone close by.',
   'First place wins two feathers and second wins one. Third loses one and last loses two. Five feathers lift you a rank.',
+  `You can play ${ROUNDS_A_DAY} rounds a day. Come back tomorrow for more.`,
   `Before a round, try a lucky start: a right answer puts ${LUCKY_HATS} hats on your head.`,
   'After a bad round, answer a maths question right to keep your feathers. After a good round, answer right for a bonus feather.',
   'New outfits unlock as your rank grows. The first time you wear one, answer a maths question to try it.',

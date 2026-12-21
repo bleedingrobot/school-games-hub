@@ -1,6 +1,7 @@
 // Connects the doodle (Doodle Drive) handler to Supabase. Edit handler.ts (or shared/doodle/server.ts) for the logic; the
 // publish builds index.ts (the single file that gets deployed) from this file.
 import { parseFocus } from '../../../shared/maths/focus';
+import { turnDay } from '../../../shared/unlimited';
 import type { FactStats } from '../../../shared/maths/leitner';
 import type { Claimed, KeptVisit, Saved } from '../../../shared/doodle/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
@@ -25,7 +26,7 @@ Deno.serve(
     async settings(player) {
       // The switches of this pupil's class (or their school's default if they have no class), read once a request.
       const row = await settingsRow(player);
-      return row ? { enabled: row.doodle_enabled === true } : null;
+      return row ? { enabled: row.doodle_enabled === true, ...turnDay(row, 'doodle') } : null;
     },
     load: (player) => call<Saved | null>('doodle_load', { player }),
     async maths(player) {
@@ -43,7 +44,6 @@ Deno.serve(
     startVisit: (player, seed, questions) => call<boolean>('doodle_start', { player, seed, questions }),
     claim: (player, seed, slot, right, activity) => call<Claimed | null>('doodle_claim', { player, seed, slot, right_answer: right, activity }),
     saveStash: (player, version, stash) => call<boolean>('doodle_save', { player, version, stash }),
-    finishCourse: (player, gapMs) => call<boolean>('doodle_finish', { player, gap_ms: gapMs }),
     async recordAnswers(player, once, answers) {
       // Saved the one approved way: per pack, each pack's own quick time, and counted for the teacher's focus results.
       await recordMathsAnswers((name, args) => admin.rpc(name, args), player, answers, once, 'doodle');

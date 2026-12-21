@@ -48,7 +48,6 @@ export const cranky: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'action',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useCrankyClassSwitch, save: saveCrankyClassSwitch, about: CRANKY_ABOUT },

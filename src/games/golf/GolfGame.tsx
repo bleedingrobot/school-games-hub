@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/golf/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
@@ -214,7 +215,8 @@ export function GolfGame({ backend, trial = false }: { backend: GolfBackend; tri
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.mg !== 'string') return;
       if (d.mg === 'hello') {
-        post({ mg: 'init', data: save.current, mute: !soundOn });
+        const d = status.kind === 'ready' ? status.data : null;
+        post({ mg: 'init', data: save.current, mute: !soundOn, rounds: d ? d.rounds ?? null : null, today: d?.today ?? null });
       } else if (d.mg === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.mg === 'ask' && typeof d.id === 'number') {
@@ -227,7 +229,7 @@ export function GolfGame({ backend, trial = false }: { backend: GolfBackend; tri
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, roundDone, soundOn]);
+  }, [ask, keep, post, roundDone, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);
@@ -294,6 +296,7 @@ export function GolfGame({ backend, trial = false }: { backend: GolfBackend; tri
         </div>
       )}
       {ready && <iframe ref={frame} className="mg-frame" title="Mini Golf course" src={FRAME_URL} allow="autoplay" />}
+      {ready && <TurnPhoneCard want="landscape" game="golf" />}
       {status.kind !== 'ready' && (
         <div className="mg-cover mg-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="mg-card" role="status">

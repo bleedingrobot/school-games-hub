@@ -34,6 +34,19 @@
   const tried = () => new Set((load('halfpipe-tried') || '').split(',').filter(Boolean));
   const unlocked = (item) => top() >= item.at;
   const isNew = (item, kind) => item.at > 0 && unlocked(item) && !tried().has(`${kind}:${item.id}`);
+  // Sessions a day (James, 21 Dec 2026): the school's server says how many a pupil may start today (null = no limit) and
+  // today's NZ date; the starts are counted in the game's own save, so the count follows the pupil.
+  const allowed = () => (HUB.on && typeof HUB.turns === 'number' ? HUB.turns : null);
+  const today = () => (HUB.on && HUB.today ? HUB.today : new Date().toISOString().slice(0, 10));
+  const usedToday = () => {
+    try {
+      const d = JSON.parse(load('halfpipe-day') || 'null');
+      return d && d.date === today() && Number.isFinite(d.n) ? d.n : 0;
+    } catch (e) {
+      return 0;
+    }
+  };
+  const turnsLeft = () => (allowed() === null ? Infinity : Math.max(0, allowed() - usedToday()));
   const fmt = (n) => Number(n).toLocaleString('en-NZ');
 
   function note(text) {
@@ -75,7 +88,12 @@
     document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.mode === 'free') === free)));
     $('best').textContent = `Best here: ${fmt(num(BEST_KEYS[PARKS.findIndex((p) => p.id === park)]))}` +
       (free ? ' (free ride doesn’t count for best)' : '');
-    $('lucky').hidden = lucky || free;
+    const n = allowed();
+    const left = turnsLeft();
+    $('turns').hidden = n === null;
+    $('turns').textContent = left === 0 ? `🌙 That's ${n} sessions today! Come back tomorrow for more.` : `Sessions today: ${left} of ${n} left`;
+    $('play').disabled = left === 0;
+    $('lucky').hidden = lucky || free || left === 0;
     $('luckyOn').hidden = !lucky || free;
     const next = [...PARKS.map((p) => ({ ...p, kind: 'park' })), ...RIDES.map((r) => ({ ...r, kind: 'ride' }))]
       .filter((x) => !unlocked(x)).sort((a, b) => a.at - b.at)[0];
@@ -106,6 +124,7 @@
   async function play() {
     if (busy) return;
     window.HalfpipeSound.unlock();
+    if (turnsLeft() <= 0) return draw(); // today's sessions are used up
     const p = PARKS.find((x) => x.id === park);
     const r = RIDES.find((x) => x.id === ride);
     // A new park or ride: the first go needs a right answer, then it's yours.
@@ -124,6 +143,7 @@
     HP.setVehicle(ride);
     HP.setFreeRide(free);
     store('halfpipe-sessions', String(num('halfpipe-sessions') + 1));
+    if (allowed() !== null) store('halfpipe-day', JSON.stringify({ date: today(), n: usedToday() + 1 }));
     remember();
     lastOver = null;
     $('result').hidden = true;
@@ -151,7 +171,7 @@
     $('newBest').textContent = o.newBest ? '⭐ New best score!' : '';
     $('newBest').hidden = !o.newBest;
     $('bonus').hidden = o.freeRide || o.score <= 0;
-    $('bonus').textContent = `📣 Bonus +${cfg().bonusPercent}% (maths)`;
+    $('bonus').innerHTML = `✨ Bonus: +${cfg().bonusPercent}% score!<small>Answer a maths question</small>`;
     showMenu(true);
     unlockLine(before);
   };

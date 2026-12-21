@@ -1,15 +1,20 @@
 # Checks and puts it live every time main is pushed, in the go-live order:
 #   0. changes: what changed since the last publish that went green (scripts/ci-changes.sh)
-#   1. checks, side by side: the site's (typecheck + build + half the tests, and the other half on a second machine) and the
-#      database rules (db, in db-tests.yml, only when database files changed)
-#   2. live database: applies new migrations (scripts/apply-live-migrations.sh)
-#   3. server functions: builds each one and deploys those whose build differs from the last green publish's
-#   4. the site, to Cloudflare at gameshub.nz (cloudflare-site); GitHub Pages only sends the old address there, and is
-#      put up again only when that page changes
+#   1. checks, side by side: the site's (typecheck + the tests the changes can affect, scripts/ci-tests.sh) and the
+#      database rules (db, .github/actions/db-checks, only when database files changed)
+#   2. live, on one machine: builds the site and the server functions (a build that fails stops here), applies new
+#      migrations to the live database (scripts/apply-live-migrations.sh), deploys the server functions whose build
+#      differs from the last green publish's, the Class Live rooms if they changed, and the site to Cloudflare at
+#      gameshub.nz. GitHub Pages only sends the old address there, and is put up again only when that page changes.
 # If any step fails, the later ones don't run. A push that only changes notes and plans (docs/, top-level .md)
 # does nothing. Because everything is measured from the last green publish, a run that was dropped from the
-# queue or failed is caught up by the next one. Steps 2 and 3 need the repo secret SUPABASE_ACCESS_TOKEN;
-# without it they say so and are skipped (the site still publishes).
+# queue or failed is caught up by the next one. The live steps need the repo secret SUPABASE_ACCESS_TOKEN (and the
+# Cloudflare ones); without it they say so and are skipped.
+#
+# GitHub bills every machine by the minute, rounded up, and each spends about a minute getting ready (checkout,
+# npm ci). On 20 Dec 2026 a publish used 7 machines and about 20 billed minutes, mostly running every test again
+# after the pull request had. Since 21 Dec 2026: 3 machines (4 when database files changed) and only the tests the
+# changes can affect; the weekly "Full tests" run (full-tests.yml) runs every test.
 name: Test and publish
 
 on:
@@ -67,97 +72,58 @@ jobs:
           # Run by hand: always check and publish everything, whatever changed.
           if [ "$EVENT" = "workflow_dispatch" ]; then echo "site=true" >> "$GITHUB_OUTPUT"; echo "db=true" >> "$GITHUB_OUTPUT"; fi
 
-  build:
+  check:
     needs: [changes]
     if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
+        with:
+          # History back to the last green publish (trees only, no old files), so the tests can see what changed since.
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run build
-      # Every server function must still build (they are built again, and deployed, after the database step).
-      - run: npm run build:functions
-      # Half the tests (test:all) here, the other half in the tests job. GitHub bills each machine by the minute, rounded
-      # up, and each spends about a minute getting ready, so 2 machines instead of 5 (20 Dec 2026, Actions minutes ran low).
-      - run: npm run test:all -- --shard=1/2
-      # Put back the files the last publish used for a while, so pages already open still load their games.
-      - run: node scripts/keep-old-assets.mjs dist
-      # The whole site goes to Cloudflare (gameshub.nz, cloudflare-site job); GitHub Pages only keeps a page that sends
-      # the old address there (cloudflare/site/github-redirect).
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          name: site
-          path: dist
-      - if: needs.changes.outputs.redirect == 'true'
-        run: mkdir -p "$RUNNER_TEMP/old-address" && cp cloudflare/site/github-redirect/index.html "$RUNNER_TEMP/old-address/index.html" && cp cloudflare/site/github-redirect/index.html "$RUNNER_TEMP/old-address/404.html"
-      - if: needs.changes.outputs.redirect == 'true'
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: ${{ runner.temp }}/old-address
-
-  tests:
-    needs: [changes]
-    if: needs.changes.outputs.site == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    name: tests (2 of 2)
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      # Always the full set of tests (test:all), never the quick one: the half the build job doesn't run.
-      - run: npm run test:all -- --shard=2/2
+      # The tests the changes since the last green publish can affect (every test when there is none, or when run by hand).
+      - run: scripts/ci-tests.sh "${{ github.event_name == 'push' && needs.changes.outputs.base || '' }}"
 
   db:
     needs: [changes]
     if: needs.changes.outputs.db == 'true'
-    uses: ./.github/workflows/db-tests.yml
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            scripts
+            supabase
+            .github
+      - uses: ./.github/actions/db-checks
 
-  database:
-    needs: [changes, build, tests, db]
+  live:
+    needs: [changes, check, db]
     # Runs when the site checks passed and the database checks passed or weren't needed.
     if: >-
-      !cancelled() && needs.build.result == 'success' && needs.tests.result == 'success' &&
+      !cancelled() && needs.check.result == 'success' &&
       (needs.db.result == 'success' || needs.db.result == 'skipped')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     concurrency:
       group: live-database
       cancel-in-progress: false
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          # Just the migrations and the script that applies them.
-          sparse-checkout: |
-            scripts
-            supabase
-      - name: Apply new migrations to the live database
-        run: |
-          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
-            echo "::warning::No SUPABASE_ACCESS_TOKEN secret, so migrations were not applied."
-            exit 0
-          fi
-          scripts/apply-live-migrations.sh
-
-  functions:
-    needs: [changes, database]
-    if: ${{ !cancelled() && needs.database.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       BASE: ${{ needs.changes.outputs.base }}
+      EVENT: ${{ github.event_name }}
       EXTRA: ${{ inputs.functions }}
     steps:
       - uses: actions/checkout@v5
@@ -168,6 +134,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+
+      # 1. Build everything first: a build that fails stops the publish before the live database is touched.
+      - run: npm run build
+      # Put back the files the last publish used for a while, so pages already open still load their games.
+      - run: node scripts/keep-old-assets.mjs dist
       # The built index.ts files aren't kept in git: build every function here, and build them again as they were at the
       # last green publish. A function goes live when its build differs (or it is new, or there is no last green publish).
       - name: Work out which server functions changed
@@ -190,6 +161,17 @@ jobs:
           names=$(echo $names | tr ' ' '\n' | sort -u | tr '\n' ' ')
           echo "Functions to deploy: ${names:-none}"
           echo "names=$names" >> "$GITHUB_OUTPUT"
+
+      # 2. The live database.
+      - name: Apply new migrations to the live database
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::warning::No SUPABASE_ACCESS_TOKEN secret, so migrations were not applied."
+            exit 0
+          fi
+          scripts/apply-live-migrations.sh
+
+      # 3. Server functions.
       - name: Deploy changed server functions
         env:
           NAMES: ${{ steps.which.outputs.names }}
@@ -209,30 +191,9 @@ jobs:
             done
           done
 
-  # Class Live's Cloudflare rooms (cloudflare/classlive-edge, shared/classlive/edge.ts): James's Ghost Tag pilot. Needs the
-  # repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; without them it says so and is skipped. Deploys when the
-  # room's code changed (scripts/edge-inputs.mjs lists its files), when run by hand, or when the server function doesn't know the room's address yet. The secret
-  # the two share is made from SUPABASE_ACCESS_TOKEN here and set on both sides, so nobody has to copy it.
-  edge:
-    needs: [changes, database]
-    if: ${{ !cancelled() && needs.database.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      BASE: ${{ needs.changes.outputs.base }}
-      EVENT: ${{ github.event_name }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
+      # 4. Class Live's Cloudflare rooms (cloudflare/classlive-edge, shared/classlive/edge.ts). Deploys when the room's code
+      # changed (scripts/edge-inputs.mjs lists its files), when run by hand, or when the server function doesn't know the
+      # room's address yet. The secret the two share is made from SUPABASE_ACCESS_TOKEN here and set on both sides.
       - name: Deploy the Cloudflare rooms
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
@@ -258,36 +219,16 @@ jobs:
           printf '%s' "$secret" | npx -y wrangler@4.40.0 secret put EDGE_SECRET
           npx supabase secrets set --project-ref zqzhetlzvtptnkmeiumi "CLASSLIVE_EDGE_URL=$url" "CLASSLIVE_EDGE_SECRET=$secret"
 
-  # The live site (cloudflare/site, docs/plans/site-to-cloudflare/PLAN.md): the built files served at gameshub.nz by a
-  # static-assets Worker. Since the switch on 20 Dec 2026 this is the real publish.
-  cloudflare-site:
-    needs: [build, functions]
-    if: ${{ !cancelled() && needs.functions.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          sparse-checkout: cloudflare/site
-      - uses: actions/download-artifact@v5
-        with:
-          name: site
-          path: ${{ runner.temp }}/pages
-      - name: Unpack the built site
-        run: |
-          mkdir -p dist && tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
-          # Hashed files never change under the same name, so browsers may keep them for a year.
-          printf '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n' > dist/_headers
-          echo "$(find dist -type f | wc -l) files, $(du -sh dist | cut -f1)"
+      # 5. The live site (cloudflare/site, docs/plans/site-to-cloudflare/PLAN.md): the built files served at gameshub.nz by
+      # a static-assets Worker. Since the switch on 20 Dec 2026 this is the real publish.
       - name: Deploy the site to Cloudflare
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::error::No Cloudflare secrets, so the site was not published."; exit 1
           fi
+          # Hashed files never change under the same name, so browsers may keep them for a year.
+          printf '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n' > dist/_headers
+          echo "$(find dist -type f | wc -l) files, $(du -sh dist | cut -f1)"
           cd cloudflare/site
           for i in 1 2 3; do
             npx -y wrangler@4.40.0 deploy 2>&1 | tee "$RUNNER_TEMP/wrangler.txt" && break
@@ -316,12 +257,20 @@ jobs:
           jq -n --arg u "$new" '{uri_allow_list: $u, site_url: "https://gameshub.nz"}' \
             | curl -sf -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' -d @- "$api" > /dev/null
 
+      # GitHub Pages only keeps a page that sends the old address to gameshub.nz (cloudflare/site/github-redirect),
+      # put up again (deploy job) only when that page changed.
+      - if: needs.changes.outputs.redirect == 'true'
+        run: mkdir -p "$RUNNER_TEMP/old-address" && cp cloudflare/site/github-redirect/index.html "$RUNNER_TEMP/old-address/index.html" && cp cloudflare/site/github-redirect/index.html "$RUNNER_TEMP/old-address/404.html"
+      - if: needs.changes.outputs.redirect == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/old-address
+
   # GitHub Pages: only the page that sends the old address to gameshub.nz, put up after gameshub.nz has the new build.
   deploy:
-    needs: [changes, functions, cloudflare-site]
+    needs: [changes, live]
     if: >-
-      !cancelled() && needs.changes.outputs.redirect == 'true' &&
-      needs.functions.result == 'success' && needs.cloudflare-site.result == 'success'
+      !cancelled() && needs.changes.outputs.redirect == 'true' && needs.live.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:

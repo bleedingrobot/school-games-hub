@@ -50,10 +50,10 @@ function tryOn(k,name,el,wear){ if(triedOn(k)){ wear(); outfitChanged(el); retur
 
 // --- Bonus seeds on the win card: a right answer grows BONUS_SEEDS hint seeds ---
 const BONUS_SEEDS=Math.max(1,+HUB.config.bonusSeeds||2);
-function bonusGift(){ return HUB.on&&progress.seeds<SEED_MAX?{ ico:art('hintseed',26), t:`Bonus: +${BONUS_SEEDS} hint seeds`, sub:'Answer a maths question to grow them', act:'winBonus' }:null; }
+function bonusGift(){ return HUB.on&&progress.seeds<SEED_MAX?{ ico:art('hintseed',26), t:`Bonus: +${BONUS_SEEDS} hint seeds!`, sub:'Answer a maths question', act:'winBonus' }:null; }
 function wireBonus(){ const b=$('winBonus'); if(!b) return;
   b.onclick=()=>{ if(b.disabled) return; b.disabled=true;
     HUB.ask('bonus').then(ok=>{ const got=ok?addSeeds(BONUS_SEEDS):0; if(ok){ save(); HUB.flush(true); sfx('ready'); }
       const row=document.createElement('div'); row.className='gift'+(ok?' hot':'');
       row.innerHTML=`<span class="gi" aria-hidden="true">${art('hintseed',26)}</span><span><b>${ok?`+${got} hint ${got===1?'seed':'seeds'}`:'No bonus this time'}</b><small>${ok?`${progress.seeds} in your pouch`:'There\'s another bonus after your next win'}</small></span>`;
-      b.replaceWith(row); }); }; }
+      b.replaceWith(row); $('winOv').querySelector('.dialog').classList.remove('offer-waiting'); }); }; }

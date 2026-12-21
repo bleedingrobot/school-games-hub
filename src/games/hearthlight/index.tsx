@@ -41,7 +41,6 @@ export const hearthlight: GameDefinition = {
   noBots: true,
   group: 'complex-maths',
   kind: 'build',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useHearthlightClassSwitch, save: saveHearthlightClassSwitch, about: HEARTHLIGHT_ABOUT },

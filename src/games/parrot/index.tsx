@@ -45,7 +45,6 @@ export const parrotsSeesaw: GameDefinition = {
   noBots: true,
   group: 'foundational',
   kind: 'early',
-  inDevelopment: true,
   // The home page card's chip: today's shiny thing ready, or come back tomorrow.
   nextPart: { noun: WORDS.part },
   teacherSwitch: true,

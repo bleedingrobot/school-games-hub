@@ -9,6 +9,11 @@
  * (a "finish") are counted by the server for quests and achievements, at most one every MIN_FINISH_MS.
  */
 
+/** New parts of the Queen's story (16 requests) a pupil can hand in each NZ day; twice on a Double Turns Day, no limit on
+ *  Unlimited today. The very first request (a short how-to) is free, so the story lasts 15 school days. Flying, gathering,
+ *  building, bees and little wishes never stop. The game counts them in its own save; the server sends the allowance. */
+export const NEW_REQUESTS_A_DAY = 1;
+
 /** Maths moments in one visit. */
 export const VISIT_QUESTIONS = 5;
 

@@ -201,7 +201,8 @@ export function FruitGame({ backend, trial = false }: { backend: FruitBackend; t
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.fs !== 'string') return;
       if (d.fs === 'hello') {
-        post({ fs: 'init', data: save.current, mute: !soundOn });
+        const d = status.kind === 'ready' ? status.data : null;
+        post({ fs: 'init', data: save.current, mute: !soundOn, newLevels: d ? d.newLevels ?? null : null, today: d?.today ?? null });
       } else if (d.fs === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.fs === 'ask' && typeof d.id === 'number') {
@@ -212,7 +213,7 @@ export function FruitGame({ backend, trial = false }: { backend: FruitBackend; t
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn]);
+  }, [ask, keep, post, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);

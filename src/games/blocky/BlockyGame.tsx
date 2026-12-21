@@ -23,12 +23,13 @@ import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
+import { countRun, readRuns } from '../runsToday';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { BlockyError, type LoadReply, type BlockyBackend, type VisitReply } from './backend';
 import { Goals } from './Goals';
 import { HubButtons } from './HubButtons';
-import { GUIDE, GUIDE_DONE, HOW_TO_PLAY, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine } from './words';
+import { GUIDE, GUIDE_DONE, HOW_TO_PLAY, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine, runsDone, runsLeft } from './words';
 import './blocky.css';
 
 /** The painted home card behind "Opening Blocky Survivors…" (docs/blocky-art/config.json), if it's painted yet. */
@@ -98,6 +99,11 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
   const [help, setHelp] = useState(false);
   const [goals, setGoals] = useState(false);
   const [gameUp, setGameUp] = useState(false);
+  /** Today's allowance of runs (null: unlimited), how many are started, and whether they are used up (the game is shut). */
+  const [runs, setRuns] = useState<{ allowed: number | null; used: number }>({ allowed: null, used: 0 });
+  const [locked, setLocked] = useState(false);
+  const allowed = useRef<number | null>(null);
+  const today = useRef('');
   /** A Double chest! offer, until when. */
   const [offer, setOffer] = useState<{ until: number } | null>(null);
   /** Seconds of play in the Power crate (full at CRATE_SECONDS). */
@@ -129,6 +135,11 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
       setAnswered(data.visit?.answered ?? 0);
       const text = typeof data.stash?.text === 'string' ? data.stash.text : null;
       writeGameKeys(window.localStorage, text);
+      allowed.current = typeof data.runs === 'number' ? data.runs : null;
+      today.current = data.today ?? '';
+      const used = allowed.current === null ? 0 : readRuns(window.localStorage, PREFIX, today.current);
+      setRuns({ allowed: allowed.current, used });
+      setLocked(allowed.current !== null && used >= allowed.current);
       lastSaved.current = readGameKeys(window.localStorage);
       setStatus({ kind: 'ready', data });
       if (!data.stash && data.tallies.visits === 0) setGuide(0);
@@ -263,6 +274,18 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
 
   // ---------------------------------------------------------------- messages from the game
 
+  /** The game started a new run: count it against today's runs, or shut the game if they are used up. */
+  const onRun = useCallback(() => {
+    const cap = allowed.current;
+    if (cap === null) return;
+    if (readRuns(window.localStorage, PREFIX, today.current) >= cap) {
+      setLocked(true);
+      return;
+    }
+    setRuns({ allowed: cap, used: countRun(window.localStorage, PREFIX, today.current) });
+    saveSoon();
+  }, [saveSoon]);
+
   const busy = useRef(false);
   busy.current = !!asking || guide !== null || help || goals;
 
@@ -276,6 +299,7 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
         setGameUp(true);
         post({ type: 'hello' });
       } else if (m.type === 'dirty') saveSoon();
+      else if (m.type === 'run') onRun();
       else if (m.type === 'tick') {
         const on = m.playing === true;
         setPlaying(on);
@@ -291,7 +315,7 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [status.kind, ask, post, saveSoon]);
+  }, [status.kind, ask, post, saveSoon, onRun]);
 
   // The Double chest! offer goes after a few seconds.
   useEffect(() => {
@@ -341,8 +365,16 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
 
   return (
     <div className="bk-window">
-      {ready && (
+      {ready && !locked && (
         <iframe ref={frame} className="bk-frame" title="Blocky Survivors" src={ENGINE_URL} allow="autoplay; fullscreen" />
+      )}
+      {ready && locked && runs.allowed !== null && (
+        <div className="bk-cover bk-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
+          <div className="bk-card" role="status">
+            <p>{runsDone(runs.allowed)}</p>
+            <a className="bk-hbtn bk-hbtn--main" href="#/"><span aria-hidden="true">⌂</span> Back to the hub</a>
+          </div>
+        </div>
       )}
       {(!ready || !gameUp) && (
         <div className="bk-cover bk-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
@@ -365,6 +397,7 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
           <div className="bk-top">
             <HubButtons onHelp={() => setHelp(true)} onGoals={() => setGoals(true)} />
             <span className="bk-top__row">
+            {runs.allowed !== null && <span className="bk-visit">{runsLeft(runs.used, runs.allowed)}</span>}
             <span className="bk-visit" aria-label={visitLine(answered)}>
               {Array.from({ length: VISIT_QUESTIONS }, (_, i) => (
                 <span key={i} className={`bk-dot ${i < answered ? 'bk-dot--done' : ''}`} aria-hidden="true" />

@@ -9,7 +9,7 @@ import { VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
-/** The same goals as the migration (20261221053504_hivebound.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222112544_hivebound.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🍯', name: 'First Delivery', how: 'Fly a pouch home to the hive.', measure: 'finishes', goal: 1 },
   { emoji: '⚡', name: 'Busy Buzz', how: 'Win a Busy Buzz with a right answer.', measure: 'buzz', goal: 1 },

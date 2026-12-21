@@ -1,0 +1,29 @@
+{
+  "_from": "docs/rugby-art/config.json. Hot Air (docs/HOTAIR-ART-PLAN.md): the home card. One try each.",
+  "game": "hotair",
+  "filename_prefix": "hotair/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, warm friendly colours, a calm morning sky with soft white clouds, peaceful and joyful, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/hotair-art",
+  "picks": "docs/hotair-art/picks.json",
+  "art_dir": "src/games/hotair/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-hotair",
+      "prompt": "A big hot-air balloon with red and yellow stripes and a cream band around its middle floating high in a calm morning sky, a small wicker basket hanging below with a bright orange burner flame, two smaller balloons further away, one blue and white and one green and yellow, below a patchwork of green and gold fields with thin blue canals, a white windmill, little farmhouses and rows of trees, soft white clouds, a warm sunrise glow. Wide landscape picture for a game title picture, no people, no text, no letters, no numbers, no logos, no flags.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "hotair"
+    }
+  ]
+}

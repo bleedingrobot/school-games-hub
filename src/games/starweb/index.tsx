@@ -48,7 +48,6 @@ export const starWeb: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'puzzle',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useStarWebClassSwitch, save: saveStarWebClassSwitch, about: STARWEB_ABOUT },

@@ -208,6 +208,21 @@ let actions = 0;
 let lastInput: PilotInput = { throttle: 0, tiltX: 0, tiltZ: 0, tiltActive: false, assist: false };
 let touchOn = false;
 let progress = emptyProgress();
+/** School Games Hub (James, 21 Dec 2026): new sites a NZ day (null = no limit) and today's date, sent by the hub; the count
+ *  of sites first landed on today is kept in the game's own save. A site already landed on softly can be flown again for free. */
+let newSitesADay: number | null = null;
+let hubToday = new Date().toISOString().slice(0, 10);
+const DAY_KEY = 'moon-touchdown:day';
+function readDay(): { date: string; opened: string[] } {
+  const d = shell.storage.get<{ date?: unknown; opened?: unknown } | null>(DAY_KEY, null);
+  if (d && d.date === hubToday && Array.isArray(d.opened)) return { date: hubToday, opened: d.opened.filter((s): s is string => typeof s === 'string') };
+  return { date: hubToday, opened: [] };
+}
+const newSitesLeft = (): number => (newSitesADay === null ? Infinity : Math.max(0, newSitesADay - readDay().opened.length));
+/** Site `index` has been landed on softly before (the next site only opens after a soft landing on it). */
+const siteWon = (index: number): boolean => progress.unlocked > index + 1 || (index === SITES.length - 1 && bestStars(progress, SITES[index].slug) > 0);
+/** Open by the site rules, and either landed on before or a new site is still allowed today. */
+const canFly = (index: number): boolean => isUnlocked(progress, index) && (siteWon(index) || newSitesLeft() > 0);
 let scene: MoonScene | null = null;
 /** School Games Hub: this flight's extra fuel and emergency fuel are used; a maths question is up; the hub paused us. */
 let hubFuelUsed = false;
@@ -411,7 +426,7 @@ function showSource(site: SiteInfo, src: TerrainSource): void {
 
 async function selectSite(index: number): Promise<void> {
   const site = SITES[index];
-  if (!site || !isUnlocked(progress, index)) {
+  if (!site || !canFly(index)) {
     sounds.fuelOut();
     return;
   }
@@ -652,6 +667,11 @@ function onTouchdown(r: FlightResult): void {
   if (touchOn && !shell.synth.muted && !shell.reducedMotion && !testMode.enabled) {
     navigator.vibrate?.(soft ? 30 : [40, 60, 40]);
   }
+  if (soft && !siteWon(siteIdx)) {
+    const day = readDay();
+    day.opened.push(SITES[siteIdx].slug);
+    shell.storage.set(DAY_KEY, day);
+  }
   progress = recordRun(progress, siteIdx, soft, r.stars.stars, helpedRun);
   saveProgress(shell.storage, progress);
   renderPicker();
@@ -817,23 +837,30 @@ function starRow(count: number, className: string): string {
 
 function renderPicker(): void {
   const cards = SITES.map((s, i) => {
-    const open = isUnlocked(progress, i);
+    const open = canFly(i);
+    const tomorrow = !open && isUnlocked(progress, i);
     const best = bestStars(progress, s.slug);
     const busy = loading === s.slug;
     const helped = best > 0 && bestHelped(progress, s.slug);
     const label = open
       ? `${s.name}, difficulty ${s.difficulty} of ${SITES.length}, best ${best} of 3 stars${helped ? ', with help' : ''}`
+      : tomorrow ? `${s.name}, opens tomorrow`
       : `${s.name}, locked: land softly on the site before it`;
     const helpMark = helped ? `<span class="mt-site-helped">${moonIcon('assist', 'g499-icon-svg')}</span>` : '';
     return `<button type="button" class="mt-site${open ? '' : ' is-locked'}${busy ? ' is-loading' : ''}${i === siteIdx ? ' is-current' : ''}" data-index="${i}" data-slug="${s.slug}" aria-label="${label}"${open ? '' : ' aria-disabled="true"'}>
       <span class="mt-site-map" aria-hidden="true">${moonMapSvg(s.lat, s.lon, 'mt-site-map-svg')}</span>
-      <span class="mt-site-emblem" data-level="${s.difficulty}">${open ? moonIcon('lander', 'mt-site-svg') : moonIcon('lock', 'mt-site-svg')}</span>
+      <span class="mt-site-emblem" data-level="${s.difficulty}">${open ? moonIcon('lander', 'mt-site-svg') : tomorrow ? '<span class="mt-site-svg" aria-hidden="true">🌙</span>' : moonIcon('lock', 'mt-site-svg')}</span>
       <span class="mt-site-name">${s.name}</span>
       <span class="mt-site-dots" aria-hidden="true">${difficultyDots(s.difficulty)}</span>
       <span class="mt-site-stars" aria-hidden="true">${starRow(best, 'mt-site-star')}${helpMark}</span>
     </button>`;
   });
-  siteGrid.innerHTML = cards.join('');
+  const left = newSitesLeft();
+  const note = newSitesADay === null ? ''
+    : `<p class="mt-site-today" role="status">${left === 0
+      ? `🌙 That's ${newSitesADay} new site${newSitesADay === 1 ? '' : 's'} today! Fly any site you have landed on, or come back tomorrow for more.`
+      : `New sites today: ${left} of ${newSitesADay} left`}</p>`;
+  siteGrid.innerHTML = cards.join('') + note;
 }
 
 function showDebrief(): void {
@@ -891,7 +918,7 @@ function showDebrief(): void {
   factGravity.textContent = GRAVITY_FACT;
   factTalkText.textContent = site.talk;
   const next = siteIdx + 1;
-  nextBtn.disabled = !(next < SITES.length && isUnlocked(progress, next));
+  nextBtn.disabled = !(next < SITES.length && canFly(next));
   debriefEl.hidden = false;
   drawDescentChart(chartEl, flight.trace);
   retryBtn.focus({ preventScroll: true });
@@ -961,6 +988,9 @@ function updateUi(): void {
   appEl.classList.toggle('mt-touch-on', showTouch);
   assistBtn.hidden = !flyingish || paused || cardOpen;
   if (phase !== 'landed') debriefEl.hidden = true;
+  // School Games Hub: the touchdown card steps aside while the site picker or help card is open
+  // (it came back when the picker closed), so the two cards never sit on top of each other.
+  debriefEl.style.visibility = cardOpen ? 'hidden' : '';
   if (!flyingish) {
     hideCallout();
     hideToast();
@@ -1053,6 +1083,13 @@ paintSwatches.addEventListener('click', (e) => {
 fuelBtn.addEventListener('click', () => void askForFuel());
 
 onHub({
+  // The hub's allowance of new sites today (null = no limit) and today's date.
+  limit: (n, today) => {
+    newSitesADay = n;
+    if (today) hubToday = today;
+    renderPicker();
+    updateUi();
+  },
   // A question or a hub card is up: the flight waits (and carries on after, unless the pupil paused it themselves).
   pause: (on) => {
     if (on && phase === 'flying' && !paused) {

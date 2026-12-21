@@ -31,6 +31,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'When the pouch is full, tap Home to fly back. Unloading at the hive fills the store.',
   'Inside the hive, tap an empty cell and Build. Rooms turn nectar and pollen into honey, wax and more.',
   'The Queen asks for things. Bring them and her hive grows. Far away, the mist hides more island.',
+  'The Queen tells one new part of her story each day. Come back tomorrow for the next one.',
   'Meet a wild bee? Tap the ring when the marker is in the green to make a friend. Friends gather for you.',
   'Busy Buzz: answer a maths question for fast wings and quick gathering for 90 seconds.',
   'A shy bee: if a wild bee gets too shy, answer a maths question to coax it back.',

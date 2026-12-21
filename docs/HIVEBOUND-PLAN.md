@@ -1,6 +1,6 @@
 # Hivebound (id `hivebound`)
 
-**Status (21 Dec 2026 NZ):** built and switched on for pupils in one PR (see the git log for the number); art painted on JamesGaming.
+**Status (22 Dec 2026 NZ):** built and switched on for every class in one PR (#1530); art painted on JamesGaming.
 
 James, 20 Dec 2026 NZ: "Build all five" (list 7 in `docs/handover/open-source-games.md`, game 2). Name kept: **Hivebound**.
 Maths only from the pupil's ladder, added on top (no maths designed into the play).
@@ -25,7 +25,7 @@ bundled from @fontsource instead of Google Fonts. Licence files travel in `publi
   `{ z }` (a browser without CompressionStream sends the keys as they are). The hub keeps it as `stash = { text }` (60 KB cap)
   at most every 20 s, straight away after a reward, and when the page is left.
 - Messages (same origin only, key `hb`): frame to hub `hello`, `save {data, now}`, `ask {id, what, name}`, `finish`; hub to
-  frame `init {data, mute}`, `answer {id, ok}`, `mute {on}`.
+  frame `init {data, mute, newRequests, today}`, `answer {id, ok}`, `mute {on}`.
 
 ## How the maths gets in (way A, from the pupil's ladder)
 
@@ -39,10 +39,24 @@ The question pop-up sits over the frame. A maths set = `VISIT_QUESTIONS` (5) mom
 the 40 a day). Numbers in `shared/hivebound/config.ts`. A pouch flown home (`hive.deposit()` with something in it) is counted
 by the server (`finish`, at most one every 20 s).
 
+## Days of new play (James, 21 Dec 2026: a few weeks out of each game)
+
+| What there is | How many | Opens | Lasts |
+|---|---|---|---|
+| The Queen's story requests (`utils/requests.ts` STORY) | 16 | the first (a short how-to) free, then `NEW_REQUESTS_A_DAY` (1) each NZ day | 15 school days |
+| Land beyond the mist, 5 places to find, the ribbon and star keepsakes | with requests 8 to 16 | come with the story | days 8 to 15 |
+| Golden Honeycomb Trophy | 1 | a pouch home on 20 days | 20 school days |
+
+Flying, gathering, building, upgrades and befriending are never stopped. Once today's request is handed in the Queen has a
+small honey wish (`restingWish`, honey only so it can always be done) titled "More story tomorrow"; after the story her own
+little wishes go on for ever. The game counts requests in its save (`day {date, n}` in `hivebound:queen:v1`); the server's
+`load` sends `newRequests` (1, 2 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and
+`today`. In `UNLIMITED_GAMES`, `teacher_set_unlimited_today()` and `century_turns_games()`.
+
 ## Design answers (docs/game-guide/1-design.md)
 
 1. **Big goal:** the Queen's story (requests, lifting the mist, the old honeycomb), the hub's achievements and the Golden
-Honeycomb Trophy. 2. **Season game?** No. 3. **Play a day:** no limit. 4. **Progress:** the original's Queen tracker,
+Honeycomb Trophy. 2. **Season game?** No. 3. **Play a day:** the Queen's story is paced (below); play itself never stops. 4. **Progress:** the original's Queen tracker,
 journal and hive; the maths dots on the bar. 5. **Achievements:** First Delivery (1 pouch home), Busy Buzz, Bee Whisperer
 (3 shy bees), Golden Finder (4), Honey Runner (50 pouches), Buzz Champion (25), Hive Scholar (25 sets), Hive Days (10
 days). Trophy **Golden Honeycomb Trophy** (`hivebound-trophy`), a pouch home on 20 days. 6. **Home card:** a chubby bee over
@@ -51,7 +65,7 @@ a floating hex island with a golden hive (`docs/hivebound-art/config.json`). 7. 
 end of a dance, a find), never mid-flight; Help me and Hear it come from the shared pop-up; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Progress tab "pouches flown home" column. **Class quests:** Hive Day (5 pouches home
-on 5 of 7 days), Hive Week (20). Migration `20261221053504_hivebound.sql` (copied from Doodle Drive's), function
+on 5 of 7 days), Hive Week (20). Migration `20261222112544_hivebound.sql` (copied from Doodle Drive's), function
 `supabase/functions/hivebound/` (rules `shared/hivebound/server.ts`). `kind: 'build'`.
 
 Preview: `PREVIEW=hivebound npx vite --config vite.game-preview.config.ts`; the game alone: `public/hivebound/index.html`
