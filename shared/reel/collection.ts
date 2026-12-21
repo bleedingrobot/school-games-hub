@@ -23,6 +23,7 @@ import {
 } from './extras';
 import { FISH, FISH_IDS, RECYCLE_COINS, fishCoins, isGiant, kindOf, sizeMedal, type FishId, type Medal } from './fish';
 import { DECO_IDS, LOOK_IDS, emptyGear, fixGear, gearById, gearStats, nextLevel, priceOf, type GearId, type GearState } from './gear';
+import { emptyTeam, readTeam, type Team } from './team';
 
 export interface LogEntry {
   /** How many of this fish have been caught. */
@@ -96,6 +97,8 @@ export interface Progress {
   pot: string;
   /** Crab races today and wins all time. */
   races: { day: string; n: number; wins: number };
+  /** The crab team: training, hats, cups and the race waiting to be run (team.ts). */
+  team: Team;
 }
 
 export type Refusal = { refused: 'unknown' | 'maxed' | 'coins' | 'pearls' };
@@ -104,7 +107,7 @@ export const emptyProgress = (): Progress => ({
   coins: 0, coinsTotal: 0, fish: 0, trips: 0, log: {}, gear: emptyGear(), night: 0, gumboot: 0, big: 0, giant: 0, golds: 0, guideDone: false,
   pointTrips: { day: '', n: 0 }, lastSpot: 'wharf', lastTime: 'morning',
   pearls: 0, notes: [], mapPieces: 0, chests: 0, serpent: 0, trash: 0, shinies: 0, rareLooks: 0, mermaid: 0, legends: 0, sets: [], pools: '',
-  tank: { fish: [], deco: [] }, look: '', moana: { day: '', n: 0, done: false }, pot: '', races: { day: '', n: 0, wins: 0 },
+  tank: { fish: [], deco: [] }, look: '', moana: { day: '', n: 0, done: false }, pot: '', races: { day: '', n: 0, wins: 0 }, team: emptyTeam(),
 });
 
 const count = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
@@ -155,6 +158,7 @@ export function readProgress(raw: unknown): Progress {
   p.pot = typeof r.pot === 'string' ? r.pot : '';
   const ra = r.races as Record<string, unknown> | undefined;
   if (ra && typeof ra.day === 'string') p.races = { day: ra.day, n: count(ra.n), wins: count(ra.wins) };
+  p.team = readTeam(r.team);
 
   p.golds = goldsOf(p);
   const pt = r.pointTrips as Record<string, unknown> | undefined;

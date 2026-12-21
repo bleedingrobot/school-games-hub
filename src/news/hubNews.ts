@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'reel-crab-team-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🦀',
+    title: 'Reel Bay: new crab races',
+    text: 'Tap to the beat to race. Train your crabs, win five cups and give them hats!',
+    game: 'reel',
+  },
+  {
     id: 'hivebound-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🐝',
