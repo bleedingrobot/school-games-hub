@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-22',
     emoji: '⭐',
     title: 'New game: Magic Star Adventure',
-    text: 'Hop across floating islands and collect magic stars. Maths wins star power, hearts and new heroes!',
+    text: 'Hop floating islands and collect stars. Maths wins star power, hearts and new heroes!',
     game: 'magicstar',
   },
   {
