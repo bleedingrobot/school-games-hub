@@ -16,6 +16,7 @@ export const NEW_GAMES: Record<string, string> = {
   safari: '2026-12-21',
   roadster: '2026-12-21',
   tanks: '2026-12-21',
+  wand: '2026-12-22',
 };
 
 /** How many days a game keeps its "New" tag. */

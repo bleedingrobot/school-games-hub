@@ -1768,6 +1768,28 @@
       "file": "quest-tanks-total"
     },
     {
+      "name": "quest-wand-daily",
+      "prompt": "A wide cartoon picture of one friendly cartoon wizard in a red robe with spiky orange hair casting a bright orange spark from a wooden wand in a glowing stone duelling circle on a moonlit castle terrace, sparkles and little gold stars in the air, a big full moon, magical and cheerful, nobody else visible, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-wand-daily"
+    },
+    {
+      "name": "quest-wand-total",
+      "prompt": "A wide cartoon picture of five magic wands standing in a row in a glowing stone circle under a starry night sky, each wand tip glowing a different colour, red, blue, green, purple and gold, a big shining gold trophy cup in front of them and a shower of gold stars, magical and exciting, nobody visible, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-wand-total"
+    },
+    {
       "name": "quest-kaiju-daily",
       "prompt": "A wide cartoon picture of one big friendly green kaiju monster with glowing orange back spikes taking a giant stomp through a toy-like city of colourful block buildings at sunset, chunky blocks flying, an orange sun and purple clouds, no people, fun and cheerful, not scary, no words.",
       "size": [
