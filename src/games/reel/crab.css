@@ -61,7 +61,7 @@
 
 .crb-result { width: min(480px, 100%); align-items: center; text-align: center; }
 .crb-result[data-won='true'] { background: linear-gradient(#1d7ab0, #0b4a74); box-shadow: 0 0 40px rgba(255, 210, 58, 0.6); }
-.crb-result > .crb-pic { margin-top: 26px; }
+.crb-result > .crb-pic { margin-top: 64px; }
 .crb-result__line { margin: 0; font-weight: 700; }
 .crb-prize { margin: 0; display: flex; align-items: center; gap: 10px; padding: 6px 16px; border-radius: 14px; background: linear-gradient(#fff2b0, #ffd23a); color: #3a2210; font-weight: 900; }
 .crb-table { width: 100%; border-collapse: collapse; font-weight: 700; }
@@ -124,5 +124,8 @@
   .crb-claw small { font-size: 0.8rem; margin-top: 0; }
   .crb-treat { min-height: 48px; flex-direction: row; gap: 4px; padding: 0 10px; }
   .crb-treats { gap: 2px; }
+  .rb-pop .crb-result.crb-result { position: relative; width: min(600px, 100%); padding-left: 170px; gap: 5px; }
+  .crb-result > .crb-pic { position: absolute; left: 16px; top: 100px; width: 136px !important; margin: 0; }
+  .crb-result .rb-pop__h { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .crb-bar i { transition: none; } }

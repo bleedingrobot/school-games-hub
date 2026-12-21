@@ -27,3 +27,5 @@ Win rates for pretend pupils (`botTaps`), untrained: hitting 82% of notes wins a
 ## Art
 
 17 pictures in `docs/reel-art/config.json` (`hat-*`, `race-*`) and the trophy in `docs/reel-trophies-art/config.json`. Hats sit on each crab by `crabArt.ts`.
+
+Paintings: 20 pictures painted on JamesGaming 22 Dec 2026. The crown, training camp, bucket, shoe and three trophies were repainted with reworded prompts, so docs/reel-art/config.json does not reproduce those seven exactly.

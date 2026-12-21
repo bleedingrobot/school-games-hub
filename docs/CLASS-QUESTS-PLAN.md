@@ -632,3 +632,12 @@ In the game's own migration, 20261222062413_derby.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Demolition Derby | **Derby Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `derby_visits` closed with a finish time |
 | Demolition Derby | **Derby Week** | total | Finish **5 maths sets** this week | same |
+
+## Hivebound (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222112544_hivebound.sql (tested in supabase/tests/database/hivebound.test.sql). A pouch counts when it is flown home with something in it; the server counts at most one every 20 seconds.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Hivebound | **Hive Day** | days | Fly a pouch home **5 times**, 5 of 7 days | `hivebound_saves.finishes` going up (hivebound_finish) |
+| Hivebound | **Hive Week** | total | Fly a pouch home **20 times** this week | same |
