@@ -201,7 +201,8 @@ export function SafariGame({ backend, trial = false }: { backend: SafariBackend;
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.sf !== 'string') return;
       if (d.sf === 'hello') {
-        post({ sf: 'init', data: save.current, mute: !soundOn });
+        const d = status.kind === 'ready' ? status.data : null;
+        post({ sf: 'init', data: save.current, mute: !soundOn, newAnimals: d ? d.newAnimals ?? null : null, today: d?.today ?? null });
       } else if (d.sf === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.sf === 'ask' && typeof d.id === 'number') {
@@ -212,7 +213,7 @@ export function SafariGame({ backend, trial = false }: { backend: SafariBackend;
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn]);
+  }, [ask, keep, post, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);

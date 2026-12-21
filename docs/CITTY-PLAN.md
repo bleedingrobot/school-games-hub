@@ -27,15 +27,17 @@ Older-pupil route, **way A** (copy of Cozy Island): the `citty` function makes e
 
 - **Spell Power dial** (from the original's −/+ dial). Changed 19 Dec 2026 NZ (James: "too burdensome to be fun"): **Normal** = free, ×1; **Charged** = 1 question, ×3 and +2 sparks; **Overcharged** = 2 in a row, ×5 and +5 sparks (always an overkill on monsters). James: "make it really worth charging up". A wrong answer casts at Normal power (no fizzle, no boss mistakes). Learning a spell, lock tumblers and Lumia still ask one question each.
 - **Spell schools** replace maths topics: Spark, Frost, Moon, Twin, Lantern, Storm (taught by Ollie, Barnaby, Grimelda, Morgana, Hollow Jack and Capt. Barnacle). Monsters are weak (×2) or immune (no effect) to schools, like the original's weak/immune tracks. Picking a school is strategy, not maths.
-- Questions come in order in **adventures** of `ADVENTURE_QUESTIONS` (8). The last answer closes the adventure: 2 points + 1 per right answer, inside the hub's 40-a-day cap. No daily limit.
+- Questions come in order in **adventures** of `ADVENTURE_QUESTIONS` (8). The last answer closes the adventure: 2 points + 1 per right answer, inside the hub's 40-a-day cap. 10 adventures a NZ day.
 - Answers recorded with `recordMathsAnswers(…, 'citty')` (ladder, Skill map, focus results).
 - The story (chapter, monsters beaten, shards, locks, sparks, looks) is the pupil's own save, kept on the server but deciding nothing that counts, as Cozy Island's island save. Points, achievements, quests and the trophy come only from marked answers.
+
+**10 adventures a day** (21 Dec 2026): counted when a new adventure starts (`ADVENTURES_A_DAY`; finishing one already begun is free, and Normal spells, walking, chat and the Boutique need no adventure). The page keeps the count in the story save (`day {date, adventures}`, `shared/citty/rules.ts`); the server's `load` sends `adventures` (10, 20 on a Double Turns Day, null on Unlimited today, via `turnDay`) and `today`. Out of adventures, a Charged cast, learning a spell, a lock tumbler or Lumia's study shows "come back tomorrow". Citty is in `UNLIMITED_GAMES`.
 
 ## Design answers (docs/game-guide/1-design.md)
 
 1. **Big goal:** finish Chapter 2 and rescue Lumia; collect every Boutique look; collar to level 3. After that: monsters come back each new adventure for Sparks.
 2. **Season game?** No.
-3. **Play a day:** no limit. Points stop at 40 a day.
+3. **Play a day:** 10 adventures a NZ day (James, 21 Dec 2026, "a few weeks out of each game"); points stop at 40 a day.
 4. **Progress:** the quest banner (original), adventure dots on the top bar, Collar level, Sparks.
 5. **Achievements (server tallies):** First Spell (1 right cast), Monster Tamer (25 monster casts right), Lock Breaker (9 tumblers), Boss Buster (20 boss casts right), Study Buddy (5 Lumia sessions), Night Walker (10 adventures), Lantern Keeper (30 adventures), Collar Friend (10 days). **Trophy:** Moon-Lantern Trophy, adventures on 20 different days (bronze/silver/gold painted).
 6. **Home card:** ginger kitty with a glowing collar on lantern-lit cobbles at night, Lumia beside her.

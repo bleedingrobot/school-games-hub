@@ -4,7 +4,7 @@
  * the clip list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { CRATE_AFTER_SECONDS, PAINTS_TO_UNLOCK, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/tanks/config';
+import { CRATE_AFTER_SECONDS, NEW_STAGES_A_DAY, PAINTS_TO_UNLOCK, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/tanks/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/tanks/';
@@ -31,6 +31,7 @@ export const visitDone = (points: number) => `Maths set done! +${points} points`
 
 export const HOW_TO_PLAY: readonly string[] = [
   'There are 10 levels of 5 stages. Finish the stage mission, then beat the boss to open the next stage.',
+  `You can clear ${NEW_STAGES_A_DAY} new stages a day. Replay the stages you have already cleared as often as you like.`,
   'On a tablet the left thumb drives and the right thumb aims and fires. On a computer, W A S D or the arrows drive, the mouse aims, and holding the mouse or Space fires.',
   'Knocked out tanks drop gems and coins. Gems level up your tank: pick one of three skills each time. Coins buy Garage upgrades that stay forever.',
   `Once a stage, after ${CRATE_AFTER_SECONDS} seconds, a gold Power crate button shows. A right answer gives you a free skill.`,

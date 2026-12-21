@@ -2,7 +2,7 @@ import { BALL_R, CUP_DEPTH, HOLES, MAX_DRAG, MAX_SPEED, TOTAL_PAR, terrainZ } fr
 import { FIXED_DT, launch, makeWorld, step } from './physics.js';
 import * as sfx from './audio.js';
 import { loadRecord, saveRecord } from './storage.js';
-import { roundDone } from './hub.js';
+import { HUB, roundBegun, roundDone, roundsLeft } from './hub.js';
 
 const CONFETTI = ['#f2c94c', '#7ee081', '#5ab6f0', '#f07a63', '#f8faf3'];
 
@@ -32,9 +32,19 @@ export class Game {
   startRound() {
     this.index = 0;
     this.card = HOLES.map(() => null);
+    this.begun = false; // Games Hub: the round's first putt uses one of today's rounds
     this.loadHole(0);
     this.ui.closeOverlay();
+    this.syncRounds();
+    // Games Hub: today's rounds are used up, so no putting until tomorrow (every round counts).
+    if (roundsLeft() <= 0) {
+      this.phase = 'locked';
+      this.ui.setHint('');
+      this.ui.showLocked(HUB.rounds);
+    }
   }
+
+  syncRounds() { this.ui.setRounds(roundsLeft(), HUB.rounds); }
 
   loadHole(i) {
     this.index = i;
@@ -109,6 +119,7 @@ export class Game {
 
   shoot() {
     if (!this.canShoot() || this.aim.power < 0.03) return;
+    if (!this.begun) { this.begun = true; roundBegun(); this.syncRounds(); }
     this.before = { x: this.world.ball.x, y: this.world.ball.y, strokes: this.strokes };
     this.lineOn = false;
     this.strokes++;
