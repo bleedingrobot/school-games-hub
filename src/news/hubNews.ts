@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'wand-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🪄',
+    title: 'New game: Wand Duel',
+    text: 'Pick a wizard, cast spells and climb the Wizard Tower. Maths wins new wizards!',
+    game: 'wand',
+  },
+  {
     id: 'claw-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🧸',
@@ -46,6 +54,14 @@ export const HUB_NEWS: NewsItem[] = [
     title: 'New game: Battle Tank Arena',
     text: 'Drive a toy tank and beat a boss every stage. Maths wins power crates and paints!',
     game: 'tanks',
+  },
+  {
+    id: 'skyway-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🛻',
+    title: 'New game: Monster Skyway',
+    text: 'Drive a monster truck, squash toy cars and fly! Maths wins turbos, stars and new trucks.',
+    game: 'skyway',
   },
   {
     id: 'kaiju-new-game-2026-12-21',

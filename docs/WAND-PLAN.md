@@ -1,6 +1,6 @@
 # Wand Duel (id `wand`): plan
 
-**Status (22 Dec 2026 NZ):** built and switched on for pupils from the start (James, 21 Dec 2026: new games on by default), New tag from 22 Dec 2026. Paintings: see docs/WAND-ART-PLAN.md.
+**Status (22 Dec 2026 NZ):** LIVE with paintings, switched on for pupils from the start (James, 21 Dec 2026: new games on by default), New tag from 22 Dec 2026: PR #1581 (game + paintings), What's new line in the follow-up PR.
 
 James, 22 Dec 2026 NZ: "do all 5" of games list 11 (`docs/handover/open-source-games.md`, game 4). Maths is ladder questions on top, never designed into the play (James 20 Dec 2026).
 
