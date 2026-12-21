@@ -1495,26 +1495,26 @@
       "file": "quest-hotair-total"
     },
     {
-      "name": "quest-tanks-daily",
-      "prompt": "A wide cartoon picture of one chunky friendly green toy tank with a yellow stripe rolling across a sunny grassy arena with rocks and wooden crates, sparkling purple gems and gold coins scattered on the ground, a bright blue sky, cheerful and playful like a toy, nobody visible, no smoke, no fire, no words.",
+      "name": "quest-discdogs-daily",
+      "prompt": "A wide cartoon picture of a sunny green park field: a happy brown dog in a blue sports bib leaping high to catch a red frisbee in the air, white chalk lines on the grass, an orange cone, trees and a low fence behind, a bright blue sky, no people, bright and cheerful, no words.",
       "size": [
         1536,
         640
       ],
       "kind": "scene",
       "folder": "quests/art",
-      "file": "quest-tanks-daily"
+      "file": "quest-discdogs-daily"
     },
     {
-      "name": "quest-tanks-total",
-      "prompt": "A wide cartoon picture of five chunky friendly toy tanks in a row on a sunny arena, the first green, the next blue, the next red, the next purple, the last gold, a big glowing gold trophy cup and a pile of sparkling gems in front of them, bright sky with confetti, exciting and playful like toys, nobody visible, no smoke, no fire, no words.",
+      "name": "quest-discdogs-total",
+      "prompt": "A wide cartoon picture of five colourful frisbees lined up on the grass of a sunny park field, the first red, the next blue, the next green, the next yellow, the last gold and sparkling, a happy dog in a blue sports bib sitting beside them wagging its tail, trees and a city skyline far behind, a blue sky, no people, exciting and bright, no words.",
       "size": [
         1536,
         640
       ],
       "kind": "scene",
       "folder": "quests/art",
-      "file": "quest-tanks-total"
+      "file": "quest-discdogs-total"
     },
     {
       "name": "quest-fruit-daily",
@@ -1603,6 +1603,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-crayon-total"
+    },
+    {
+      "name": "quest-tanks-daily",
+      "prompt": "A wide cartoon picture of one chunky friendly green toy tank with a yellow stripe rolling across a sunny grassy arena with rocks and wooden crates, sparkling purple gems and gold coins scattered on the ground, a bright blue sky, cheerful and playful like a toy, nobody visible, no smoke, no fire, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tanks-daily"
+    },
+    {
+      "name": "quest-tanks-total",
+      "prompt": "A wide cartoon picture of five chunky friendly toy tanks in a row on a sunny arena, the first green, the next blue, the next red, the next purple, the last gold, a big glowing gold trophy cup and a pile of sparkling gems in front of them, bright sky with confetti, exciting and playful like toys, nobody visible, no smoke, no fire, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tanks-total"
     }
   ]
 }

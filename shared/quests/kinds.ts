@@ -159,6 +159,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('moon-total', 'Moon Week', 'moon', 'Moon Touchdown', 'easy', 'total', 5, 'Finish 5 missions (any result)', 'mission', 'missions', '🌙'),
   k('rugby-daily', 'Kicking Day', 'rugby', 'Rugby Goal Kick', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🏉'),
   k('rugby-total', 'Goal Kick Week', 'rugby', 'Rugby Goal Kick', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🥅'),
+  k('discdogs-daily', 'Frisbee Day', 'discdogs', 'Disc Dogs', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🥏'),
+  k('discdogs-total', 'Disc Dogs Week', 'discdogs', 'Disc Dogs', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🐕'),
   k('hotair-daily', 'Balloon Day', 'hotair', 'Hot Air', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🎈'),
   k('hotair-total', 'Balloon Week', 'hotair', 'Hot Air', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🌬️'),
   k('tanks-daily', 'Tank Day', 'tanks', 'Battle Tank Arena', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🪖'),
