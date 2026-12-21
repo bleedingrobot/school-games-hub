@@ -80,7 +80,8 @@ export const TOY = {
 }
 
 // The toys, their rarity and stars live in shared/claw/config.ts (the server checks catches against the same list).
-import { TOYS, type Rarity, type ToyKey } from '../../../../../shared/claw/config'
+import { TOYS, machinePool, type MachineId, type Rarity, type ToyKey } from '../../../../../shared/claw/config'
+export type { MachineId }
 export type { Rarity }
 export type ToyTypeKey = ToyKey
 
@@ -103,15 +104,20 @@ export const TOY_TYPE_MAP: Record<ToyTypeKey, ToyTypeDef> = Object.fromEntries(
   TOY_TYPES.map((t) => [t.key, t]),
 ) as Record<ToyTypeKey, ToyTypeDef>
 
-/** Weighted random toy type */
-export function rollToyType(rand: () => number = Math.random): ToyTypeDef {
-  const total = TOY_TYPES.reduce((s, t) => s + t.weight, 0)
+/** Today's NZ day (YYYY-MM-DD): visitors and legendaries go by it. */
+export const nzToday = (): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+
+/** Weighted random toy for a machine on a NZ day. */
+export function rollToyType(machine: MachineId, day: string, rand: () => number = Math.random): ToyTypeDef {
+  const pool = machinePool(machine, day)
+  const total = pool.reduce((s, t) => s + t.weight, 0)
   let r = rand() * total
-  for (const t of TOY_TYPES) {
+  for (const t of pool) {
     r -= t.weight
-    if (r <= 0) return t
+    if (r <= 0) return TOY_TYPE_MAP[t.key]
   }
-  return TOY_TYPES[0]
+  return TOY_TYPE_MAP[pool[0].key]
 }
 
 export interface DifficultyPreset {

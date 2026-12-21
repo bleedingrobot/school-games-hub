@@ -1294,3 +1294,62 @@
 @media (max-width: 520px) {
   .clw-hud-right { flex-wrap: wrap; justify-content: flex-end }
 }
+.clw-album-machine h3 { margin: 14px 0 6px; font-size: 15px; }
+.clw-album-machine h3 small { display: block; font-size: 12px; font-weight: 600; opacity: 0.8; }
+.clw-album-cell.clw-r-ultra { border-color: rgba(255, 120, 200, 0.75); box-shadow: 0 0 10px rgba(255, 120, 200, 0.35); }
+.clw-album-cell.clw-r-legendary { border-color: rgba(255, 214, 80, 0.95); box-shadow: 0 0 14px rgba(255, 200, 60, 0.55); }
+.clw-album-cell.clw-r-visitor { border-color: rgba(120, 255, 190, 0.75); }
+
+/* Won rare toys twinkle in the album, in their rarity's colour (the same colours sparkle round them in the machine). */
+.clw-album-cell { position: relative; }
+.clw-album-cell:not(.clw-locked):is(.clw-r-rare, .clw-r-ultra, .clw-r-legendary, .clw-r-visitor)::after {
+  content: '✦';
+  position: absolute;
+  top: 4px;
+  right: 7px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--clw-spark, #6fd0ff);
+  text-shadow: 0 0 6px var(--clw-spark, #6fd0ff);
+  animation: clw-twinkle 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.clw-album-cell.clw-r-rare { --clw-spark: #6fd0ff; }
+.clw-album-cell.clw-r-visitor { --clw-spark: #6dffb0; }
+.clw-album-cell.clw-r-ultra { --clw-spark: #ff5fc8; }
+.clw-album-cell.clw-r-legendary { --clw-spark: #ffd84a; }
+.clw-album-cell.clw-r-legendary:not(.clw-locked)::after { content: '✦✦'; animation: clw-twinkle 1.2s ease-in-out infinite, clw-rainbow 3s linear infinite; }
+@keyframes clw-twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.8) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+@keyframes clw-rainbow { 0% { color: #ffd84a; } 25% { color: #ff5fc8; } 50% { color: #6fd0ff; } 75% { color: #7dff8a; } 100% { color: #ffd84a; } }
+@media (prefers-reduced-motion: reduce) {
+  .clw-album-cell::after { animation: none !important; }
+}
+
+/* The prize ticket glows in the won toy's rarity colour, with twinkles (commons stay plain). */
+.clw-prize-ticket { position: relative; }
+.clw-prize-ticket.clw-ticket-rare { --clw-spark: #2fb4ff; }
+.clw-prize-ticket.clw-ticket-visitor { --clw-spark: #2ee88a; }
+.clw-prize-ticket.clw-ticket-ultra { --clw-spark: #ff3fb8; }
+.clw-prize-ticket.clw-ticket-legendary { --clw-spark: #ffd84a; animation: clw-ticket-rainbow 2.4s linear infinite; }
+.clw-prize-ticket:not(.clw-ticket-common) { border-color: var(--clw-spark); box-shadow: 0 0 18px var(--clw-spark); }
+.clw-prize-ticket:not(.clw-ticket-common)::before,
+.clw-prize-ticket:not(.clw-ticket-common)::after {
+  content: '✦';
+  position: absolute;
+  color: var(--clw-spark);
+  text-shadow: 0 0 8px var(--clw-spark);
+  animation: clw-twinkle 1.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.clw-prize-ticket:not(.clw-ticket-common)::before { top: 6px; left: 10px; font-size: 20px; }
+.clw-prize-ticket:not(.clw-ticket-common)::after { bottom: 6px; right: 10px; font-size: 16px; animation-delay: 0.7s; }
+@keyframes clw-ticket-rainbow {
+  0% { box-shadow: 0 0 20px #ffd84a; border-color: #ffd84a; }
+  25% { box-shadow: 0 0 20px #ff5fc8; border-color: #ff5fc8; }
+  50% { box-shadow: 0 0 20px #6fd0ff; border-color: #6fd0ff; }
+  75% { box-shadow: 0 0 20px #7dff8a; border-color: #7dff8a; }
+  100% { box-shadow: 0 0 20px #ffd84a; border-color: #ffd84a; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clw-prize-ticket::before, .clw-prize-ticket::after, .clw-prize-ticket.clw-ticket-legendary { animation: none !important; }
+}

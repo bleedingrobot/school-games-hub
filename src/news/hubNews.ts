@@ -56,6 +56,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'derby',
   },
   {
+    id: 'claw-machines-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🦕',
+    title: 'Claw Machine: 4 machines!',
+    text: '40 toys to win: ocean, dinos and space, legendary toys and a new visitor every week.',
+    game: 'claw',
+  },
+  {
     id: 'claw-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🧸',

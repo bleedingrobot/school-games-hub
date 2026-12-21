@@ -33,7 +33,7 @@ export function ResultModal() {
         >
           ✕
         </button>}
-        {resultInfo.wonType && <div className="clw-prize-ticket">
+        {resultInfo.wonType && <div className={`clw-prize-ticket clw-ticket-${TOY_TYPE_MAP[resultInfo.wonType].rarity}`}>
           <span>{t.album.rarity[TOY_TYPE_MAP[resultInfo.wonType].rarity]}</span>
           <strong>{t.album.toys[resultInfo.wonType]}</strong>
           <b>★ +{resultInfo.earnedStars}</b>

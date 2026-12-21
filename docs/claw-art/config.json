@@ -94,6 +94,414 @@
       "folder": "art",
       "file": "toy-kakapo",
       "max": 512
+    },
+    {
+      "name": "toy-tui",
+      "prompt": "A single cute a glossy dark blue-green tui bird plush toy with two fluffy white tufts at its throat, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-tui",
+      "max": 512
+    },
+    {
+      "name": "toy-tuatara",
+      "prompt": "A single cute a green-grey tuatara lizard plush toy with a row of soft white spikes down its back and a long tail, ultra rare, with a faint shimmer, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-tuatara",
+      "max": 512
+    },
+    {
+      "name": "toy-fish",
+      "prompt": "A single cute a round orange and white stripy fish plush toy with big fins, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-fish",
+      "max": 512
+    },
+    {
+      "name": "toy-crab",
+      "prompt": "A single cute a bright red crab plush toy with two big round claws and little stalk eyes, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-crab",
+      "max": 512
+    },
+    {
+      "name": "toy-seal",
+      "prompt": "A single cute a soft grey-brown fur seal pup plush toy with flippers and whiskers, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-seal",
+      "max": 512
+    },
+    {
+      "name": "toy-octopus",
+      "prompt": "A single cute a purple octopus plush toy with eight curly tentacles, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-octopus",
+      "max": 512
+    },
+    {
+      "name": "toy-turtle",
+      "prompt": "A single cute a green sea turtle plush toy with a patterned brown shell and flippers, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-turtle",
+      "max": 512
+    },
+    {
+      "name": "toy-dolphin",
+      "prompt": "A single cute a small grey Hector's dolphin plush toy with one small rounded black fin on the middle of its back, a black face mask and a short beak, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-dolphin",
+      "max": 512
+    },
+    {
+      "name": "toy-orca",
+      "prompt": "A single cute a black and white orca killer whale plush toy with a tall fin, ultra rare, with a faint shimmer, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-orca",
+      "max": 512
+    },
+    {
+      "name": "toy-whale",
+      "prompt": "A single cute a magical glowing silvery-blue whale plush toy covered in tiny sparkling moon and star patterns, legendary, shining with soft light, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-whale",
+      "max": 512
+    },
+    {
+      "name": "toy-egg",
+      "prompt": "A single cute a plain oval egg-shaped plush cushion, cream with green spots and a little zigzag crack near the top, two tiny eyes peeking out of the crack, no legs, no arms, no tail, no animal body, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-egg",
+      "max": 512
+    },
+    {
+      "name": "toy-stego",
+      "prompt": "A single cute a green stegosaurus dinosaur plush toy with orange back plates, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-stego",
+      "max": 512
+    },
+    {
+      "name": "toy-tricera",
+      "prompt": "A single cute a blue triceratops dinosaur plush toy with three soft horns and a frill, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-tricera",
+      "max": 512
+    },
+    {
+      "name": "toy-ptero",
+      "prompt": "A single cute an orange pterosaur flying dinosaur plush toy with wide wings and a pointed crest, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-ptero",
+      "max": 512
+    },
+    {
+      "name": "toy-longneck",
+      "prompt": "A single cute a yellow long-necked sauropod dinosaur plush toy with a very long neck and tail, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-longneck",
+      "max": 512
+    },
+    {
+      "name": "toy-raptor",
+      "prompt": "A single cute a small teal baby raptor dinosaur plush toy with big friendly eyes, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-raptor",
+      "max": 512
+    },
+    {
+      "name": "toy-trex",
+      "prompt": "A single cute a red-orange T. rex dinosaur plush toy with tiny arms and a big friendly smile, ultra rare, with a faint shimmer, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-trex",
+      "max": 512
+    },
+    {
+      "name": "toy-dragon",
+      "prompt": "A single cute a rainbow coloured friendly baby dragon plush toy with small wings, each scale a different colour, legendary, shining with soft light, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-dragon",
+      "max": 512
+    },
+    {
+      "name": "toy-star",
+      "prompt": "A single cute a smiling yellow five-pointed star plush toy, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-star",
+      "max": 512
+    },
+    {
+      "name": "toy-planet",
+      "prompt": "A single cute a round purple planet plush toy with a golden ring around it, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-planet",
+      "max": 512
+    },
+    {
+      "name": "toy-alien",
+      "prompt": "A single cute a little green alien plush toy with two antennae and three big eyes, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-alien",
+      "max": 512
+    },
+    {
+      "name": "toy-rocket",
+      "prompt": "A single cute a white and red rocket ship plush toy with fins and a round window, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-rocket",
+      "max": 512
+    },
+    {
+      "name": "toy-robot",
+      "prompt": "A single cute a silver-blue boxy robot plush toy with round eyes and an antenna, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-robot",
+      "max": 512
+    },
+    {
+      "name": "toy-bunny",
+      "prompt": "A single cute a white moon bunny plush toy with long ears sitting on a small crescent moon, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-bunny",
+      "max": 512
+    },
+    {
+      "name": "toy-ufo",
+      "prompt": "A single cute a silver flying saucer plush toy with a glass dome and coloured lights, ultra rare, with a faint shimmer, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-ufo",
+      "max": 512
+    },
+    {
+      "name": "toy-unicorn",
+      "prompt": "A single cute a galaxy unicorn plush toy with a deep blue starry body, sparkly mane and a golden horn, legendary, shining with soft light, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-unicorn",
+      "max": 512
+    },
+    {
+      "name": "toy-santa",
+      "prompt": "A single cute a little blue penguin plush toy wearing a red Santa hat with a white pompom, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-santa",
+      "max": 512
+    },
+    {
+      "name": "toy-partycat",
+      "prompt": "A single cute a ginger cat plush toy wearing a striped party hat, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-partycat",
+      "max": 512
+    },
+    {
+      "name": "toy-icecream",
+      "prompt": "A single cute a smiling ice cream cone plush toy with pink and mint scoops and a cherry, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-icecream",
+      "max": 512
+    },
+    {
+      "name": "toy-surfdog",
+      "prompt": "A single cute a brown puppy plush toy holding a little surfboard, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-surfdog",
+      "max": 512
+    },
+    {
+      "name": "toy-bear",
+      "prompt": "A single cute a teddy bear plush toy wearing a crown of red pohutukawa flowers, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-bear",
+      "max": 512
+    },
+    {
+      "name": "toy-frog",
+      "prompt": "A single cute a bright green frog plush toy wearing little sunglasses, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-frog",
+      "max": 512
+    },
+    {
+      "name": "toy-pig",
+      "prompt": "A single cute a pink pig plush toy dressed in a watermelon costume, green outside and red with seeds, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-pig",
+      "max": 512
+    },
+    {
+      "name": "toy-snail",
+      "prompt": "A single cute a smiling snail plush toy with a rainbow striped shell, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-snail",
+      "max": 512
     }
   ]
 }
