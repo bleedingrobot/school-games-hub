@@ -1674,78 +1674,6 @@
       "file": "quest-safari-total"
     },
     {
-      "name": "quest-roadster-daily",
-      "style": "road",
-      "prompt": "A wide picture of one shiny red sports car flying upside down off the top of a giant curved grey J-shaped stunt ramp, small white thruster puffs, a sunny blue sky with fluffy clouds, green grass and a long runway below, nobody visible inside, exciting and cheerful, no letters, no badges, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-roadster-daily"
-    },
-    {
-      "name": "quest-roadster-total",
-      "style": "road",
-      "prompt": "A wide picture of a bright blue sports car soaring high over a long row of five small parked toy-model cars, from a short orange kicker ramp on the left to a grey landing ramp on the right, a sunny sky with soft clouds, green grass, speed lines behind the car, nobody visible inside, exciting and bright, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-roadster-total"
-    },
-    {
-      "name": "quest-roadster-daily",
-      "style": "road",
-      "prompt": "A wide picture of one shiny red sports car flying upside down off the top of a giant curved grey J-shaped stunt ramp, small white thruster puffs, a sunny blue sky with fluffy clouds, green grass and a long runway below, nobody visible inside, exciting and cheerful, no letters, no badges, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-roadster-daily"
-    },
-    {
-      "name": "quest-roadster-total",
-      "style": "road",
-      "prompt": "A wide picture of a bright blue sports car soaring high over a long row of five small parked toy-model cars, from a short orange kicker ramp on the left to a grey landing ramp on the right, a sunny sky with soft clouds, green grass, speed lines behind the car, nobody visible inside, exciting and bright, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-roadster-total"
-    },
-    {
-      "name": "quest-roadster-daily",
-      "style": "road",
-      "prompt": "A wide picture of one shiny red sports car flying upside down off the top of a giant curved grey J-shaped stunt ramp, small white thruster puffs, a sunny blue sky with fluffy clouds, green grass and a long runway below, nobody visible inside, exciting and cheerful, no letters, no badges, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-roadster-daily"
-    },
-    {
-      "name": "quest-roadster-total",
-      "style": "road",
-      "prompt": "A wide picture of a bright blue sports car soaring high over a long row of five small parked toy-model cars, from a short orange kicker ramp on the left to a grey landing ramp on the right, a sunny sky with soft clouds, green grass, speed lines behind the car, nobody visible inside, exciting and bright, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-roadster-total"
-    },
-    {
       "name": "quest-tanks-daily",
       "prompt": "A wide cartoon picture of one chunky friendly green toy tank with a yellow stripe rolling across a sunny grassy arena with rocks and wooden crates, sparkling purple gems and gold coins scattered on the ground, a bright blue sky, cheerful and playful like a toy, nobody visible, no smoke, no fire, no words.",
       "size": [
@@ -1766,6 +1694,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-tanks-total"
+    },
+    {
+      "name": "quest-wand-daily",
+      "prompt": "A wide cartoon picture of one friendly cartoon wizard in a red robe with spiky orange hair casting a bright orange spark from a wooden wand in a glowing stone duelling circle on a moonlit castle terrace, sparkles and little gold stars in the air, a big full moon, magical and cheerful, nobody else visible, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-wand-daily"
+    },
+    {
+      "name": "quest-wand-total",
+      "prompt": "A wide cartoon picture of five magic wands standing in a row in a glowing stone circle under a starry night sky, each wand tip glowing a different colour, red, blue, green, purple and gold, a big shining gold trophy cup in front of them and a shower of gold stars, magical and exciting, nobody visible, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-wand-total"
     },
     {
       "name": "quest-kaiju-daily",

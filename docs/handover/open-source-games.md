@@ -248,6 +248,24 @@ Runners-up: Rift Titans (rsissons/rift-titans, touch-first giant robot vs monste
 
 Ruled out (list 11): drcollect/demolition-derby (desktop only, based on a PlayStation game), Paintball Hero (first-person shooting), Shatter City and Aftershock (rocket launchers), Naidan Slingshot and Angry Bird Pro (Angry Birds copies), Chrome-Dino-3D (copy).
 
+## List 12 (22 Dec 2026 NZ), more really fun ones
+
+Fun-first again (lists 10 and 11 landed well). ~380 repos screened (platform fighters, beat 'em ups, toy armies, marble races, table tennis, castle sieges, arena brawlers, BMX, hoverboards), 15 cloned. Skips everything built or on lists 1-11. Screenshots: project files `games-list-12/`.
+
+James 22 Dec 2026: build all five, but only once the list 11 builds are all live.
+
+| # | Game | Repo | Fun | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Avatars Battleverse | QuestGalaxy/Avatars-Battleverse | 17 | 3D platform fighter: pick Volt, Fury, Aero, Ion or Blaze and knock up to seven bots off floating arenas (higher damage, further they fly); 10-world campaign, arena events, couch mode | ~70 MB runtime (models, audio): trim | MIT, PlayCanvas (MIT), heroes and arenas made by the author in Blender from scripts, voices made with Kokoro (like ours), sky art from an AI image tool (repaint); strip the online rooms and ranked server; Montserrat OFL |
+| 2 | Clay Brigade | storybook808/Clay-Brigade | 16.5 | Toy-army gate shooter: run the road, shoot through power-up gates to grow from one soldier to a squad, a tank and an army; dodge strikes, beat bosses, storm the Fortress Gate; 4 stages + Endless Siege | ~3 MB game (skip `art/` sources) | MIT; portrait-first for iPad, touch; music came from Google's Lyria AI, so replace with ACE-Step; sprites are AI-made, repaint; keep it toy soldiers |
+| 3 | Fists of Fluff | frostburn/firsts-of-fluff | 16 | Teddy-bear beat 'em up: five stages in a city of living toys, punch-kick combos, grabs and throws, breakable furniture, toy bosses | ~5 MB | MIT, one HTML file, multitouch; artwork AI-made for the game (repaint); Anton font OFL; REWRITE the story (now a nightclub protection racket): make it a toy-rescue adventure |
+| 4 | Hyper Ping Pong | danjitosaka/hyper-ping-pong | 15.5 | 3D table tennis with real spin: four AI levels, first-to-11 matches and rally mode, three game speeds | ~0.7 MB | MIT, one HTML file, no texture, model or audio files; check touch swing on iPad; a new sport for the hub |
+| 5 | Marble Mist | nearbycoder/marble-mist | 15.5 | Race your marble against ten AI marbles down floating obstacle courses: ramps, funnels, spinners, stompers, ice; 44 courses over four levels | ~3 MB to ship (skip `media/`) | MIT; KEEP Bet mode (James 22 Dec 2026: "Dont take out betting"; play coins only); WebGL2; some overlap with Marble Loco, but this is a race |
+
+Runners-up: Super Bash Folds (blancmathis/Super_Bash_Folds, platform fighter with fighter and stage packs; close to Battleverse), Plastic War Chaos (neatlabs-ai/plastic-war-chaos, toy-soldier sandbox where you drop dragons and a giant cat paw; mostly to watch, brand name to strip), Ruta Neón (Dio77799/neon-coast-brawler, neon platform brawler, all in code; Spanish), Circuit Knight (foxgray1101-ship-it/circuit-knight, three 8-bit bosses; short), Star Arena (algorithm-start/star-arena, 3v3 star-grab brawler; some hero names belong to another game).
+
+Ruled out (list 12): Stick Havoc (needs its server), Psandis Castle (28 MB, keyboard only), Treasure Quest (no touch), Hoverboard time trial (no touch), BMX Beach Jam (California Games copy), Block-Ops (shooter), SpyKiller (Spy Hunter remake).
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
