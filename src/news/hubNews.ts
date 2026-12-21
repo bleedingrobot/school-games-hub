@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'skybreak-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '✈️',
+    title: 'New game: Skybreak Protocol',
+    text: 'Build a plane from blocks and fight robot drones. Maths wins power ups and ace planes!',
+    game: 'skybreak',
+  },
+  {
     id: 'plane-checkpoints-2026-12-22',
     date: '2026-12-22',
     emoji: '🏁',
