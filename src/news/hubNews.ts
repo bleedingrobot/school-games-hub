@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'wand-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🪄',
+    title: 'New game: Wand Duel',
+    text: 'Pick a wizard, cast spells and climb the Wizard Tower. Maths wins new wizards!',
+    game: 'wand',
+  },
+  {
     id: 'claw-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🧸',
