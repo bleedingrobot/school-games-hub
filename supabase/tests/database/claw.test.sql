@@ -84,7 +84,7 @@ select is((select count(*)::int from public.trophies where player = pg_temp.id('
 update public.claw_saves set days = 20 where player = pg_temp.id('0a');
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'claw-golden-claw'), 1, '... and the Golden Claw on the 20th day');
 
--- ---- Machines, legendaries and the Legend Hunter trophy (20261222070529_claw_machines.sql) ----
+-- ---- Machines, legendaries and the Legend Hunter trophy (20261222083248_claw_machines.sql) ----
 select pg_temp.reset();
 update public.claw_saves set album = album || '{"kakapo": 1, "whale": 1, "dragon": 1, "fish": 1, "crab": 1, "seal": 1, "tui": 1}'::jsonb
   where player = pg_temp.id('0a');

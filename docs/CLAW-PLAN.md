@@ -36,5 +36,5 @@ Function `claw` (shared/claw/server.ts: load, spend, catch, start, answer). Tabl
 - **Rarity** (shared/claw/config.ts): stars common 1, rare 3, ultra 6, legendary 12, visitor 5; ultra and legendary toys are rarer in the pile and slip more.
 - **Legendary:** in its machine only on some NZ days (`legendaryIn`, about 1 day in 3); the album shows ??? until caught.
 - **Visitors:** one limited-time toy a week in every machine (Monday to Sunday NZ, from 21 Dec 2026, 8 visitors then repeat). The server takes a visitor catch up to a day late.
-- **Server:** `claw_catch(player, toy, star_count)` (migration 20261222070529_claw_machines.sql) checks the machine is open and the visitor still here.
+- **Server:** `claw_catch(player, toy, star_count)` (migration 20261222083248_claw_machines.sql) checks the machine is open and the visitor still here.
 - **Rewards:** achievements claw-ocean, claw-ultra, claw-visitor, claw-legend, claw-machines, claw-kinds20, claw-visitor4, claw-catch200; trophy Legend Hunter (all 4 legendaries).

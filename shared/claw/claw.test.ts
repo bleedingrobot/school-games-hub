@@ -74,7 +74,7 @@ it('makes markable crates for every ladder skill, keeps the wallet and album, ma
   }
   {
     // The database's key lists (achievements, the Legend Hunter trophy) and machine thresholds match the toy list.
-    const sql = readFileSync('supabase/migrations/20261222070529_claw_machines.sql', 'utf8');
+    const sql = readFileSync('supabase/migrations/20261222083248_claw_machines.sql', 'utf8');
     const keys = (kind: string) => [...(sql.match(new RegExp(`when '${kind}' then array\\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
     expect(keys('everyday')).toEqual(EVERYDAY.map((t) => t.key));
     expect(keys('rare')).toEqual(TOYS.filter((t) => t.rarity === 'rare').map((t) => t.key));

@@ -13,7 +13,7 @@ const count = (t: Tallies, rarities: string[]) => TOYS.filter((toy) => rarities.
 const kindsOf = (t: Tallies, rarity: string) => TOYS.filter((toy) => toy.rarity === rarity && (t.album[toy.key] ?? 0) > 0).length;
 const machines = (t: Tallies) => MACHINES.filter((m) => everydayKinds(t.album) >= m.unlock).length;
 
-/** The same goals as the migrations (20261221222109_claw.sql, 20261222070529_claw_machines.sql). */
+/** The same goals as the migrations (20261221222109_claw.sql, 20261222083248_claw_machines.sql). */
 export const GOALS: { emoji: string; name: string; how: string; have: (t: Tallies) => number; goal: number; trophy?: boolean }[] = [
   { emoji: '🧸', name: 'First Prize', how: 'Win your first toy from the claw machine.', have: (t) => t.catches, goal: 1 },
   { emoji: '💎', name: 'Rare Find', how: 'Win a rare toy (or rarer) from any machine.', have: (t) => count(t, ['rare', 'ultra', 'legendary']), goal: 1 },
