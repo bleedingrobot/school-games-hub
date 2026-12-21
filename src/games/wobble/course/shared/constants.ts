@@ -89,7 +89,7 @@ export const CAMERA = {
 /** School Games Hub: the race countdown (the online lobby's other numbers went with it). */
 export const RACE = {
   /** Countdown before a race starts, s. */
-  countdownSec: 3,
+  countdownSec: 4,
 } as const
 
 export const NPC = {
