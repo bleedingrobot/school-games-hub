@@ -32,6 +32,8 @@ export const RUNNER = {
   gravityRise: 28,
   /** Stronger gravity while falling — snappy, arcade-feeling arcs. */
   gravityFall: 42,
+  /** A jump floats at least this long, even on a quick tap, s. */
+  minJumpHoldSec: 0.24,
   /** Gravity when the jump key is released early (variable jump height). */
   gravityCut: 62,
   /** Terminal downward speed, m/s. */
@@ -112,6 +114,6 @@ export const COURSE_METRICS = {
   laneWidth: 7,
   /** Narrow bridge width, m — ~3x the runner diameter: tense but fair. */
   bridgeWidth: 2.1,
-  /** Sweeper arm underside height above the deck, m — clears a full jump. */
-  sweeperClearance: 0.55,
+  /** Sweeper arm underside height above the deck, m (low, so even a small hop clears the top). */
+  sweeperClearance: 0.25,
 } as const
