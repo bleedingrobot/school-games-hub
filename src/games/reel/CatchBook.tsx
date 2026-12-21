@@ -51,7 +51,7 @@ export function CatchBook({ progress }: { progress: PublicProgress }) {
                       ) : <span className="rb-dim">Not caught yet</span>}
                     </p>
                     {looks.length > 0 && (
-                      <p className="rb-looks">{looks.map((v) => <span key={v} className="rb-look" data-rare={VARIANTS[v].rare || undefined}>{VARIANTS[v].name}</span>)}</p>
+                      <p className="rb-variants">{looks.map((v) => <span key={v} className="rb-variant" data-rare={VARIANTS[v].rare || undefined}>{VARIANTS[v].name}</span>)}</p>
                     )}
                     {e && <p className="rb-logcard__fact">{f.fact}</p>}
                     {e && <button type="button" className="rb-btn rb-btn--ghost rb-btn--small rb-hear" onClick={() => speak(f.fact, VOICE_FOLDER)}>Hear it</button>}
