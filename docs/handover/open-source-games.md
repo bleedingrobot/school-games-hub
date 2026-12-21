@@ -306,7 +306,7 @@ Ruled out (list 14): Lowtrace (71 MB), Combat Lander (overlaps Moon Touchdown, o
 
 Fun-first again. ~330 repos screened (tornadoes, disasters, UFOs, wizard defence, domino chains, toy builders, monkeys, snowboards, sheep), 12 cloned. Skips everything built or on lists 1-14. Screenshots: project files `games-list-15/`.
 
-**James 22 Dec 2026 NZ: build all five, after list 14 is live. Hover to Abduct needs a new kid-friendly name (James picks on a card).**
+**James 22 Dec 2026 NZ: build all five, after list 14 is live. Hover to Abduct is renamed **Saucer Snatch**.**
 
 | # | Game | Repo | Fun | Genre | Size | Strip / watch out |
 |---|---|---|---|---|---|---|
