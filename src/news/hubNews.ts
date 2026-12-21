@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'reel-chill-music-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🎧',
+    title: 'Reel Bay: chill music',
+    text: 'Every fishing spot has its own relaxing tune. Turn the sound on to hear waves, whales and a ruru at night.',
+    game: 'reel',
+  },
+  {
     id: 'game-bests-2026-12-22',
     date: '2026-12-22',
     emoji: '🏁',

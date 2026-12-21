@@ -13,6 +13,12 @@ Neon Jump). Build contract: [plans/reel/CONTRACT.md](plans/reel/CONTRACT.md). Mi
 
 **Status:** LIVE and on for pupils 18 Dec 2026 NZ (PR #1367, switch-on PR follows it).
 
+**Music and sounds for each area (James, 22 Dec 2026 NZ: "different ones for each area, very chill relaxing vibes"):** every
+spot has its own slow track (`src/games/classlive/music/game-reel-<spot>.mp3`, ACE-Step, recipes in `MAKING.json`); the dock,
+shed and fish stand keep `game-reel`. Under it, `src/games/reel/ambience.ts` plays quiet nature sounds by spot, time of day
+and weather (follows the Sound switch; the music follows 🎵). A new spot needs a track and a row in its `SPOTS`. The sound
+files are made by `scripts/reel-sounds.py`; credits in `src/games/reel/sounds/CREDITS.md`.
+
 ## The short version
 
 - **Go fishing at five spots around a New Zealand bay:** the Wharf, the Beach, the Rocks, the Harbour (needs the dinghy) and
