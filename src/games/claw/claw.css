@@ -1,0 +1,325 @@
+/* The Claw Machine's page around the game (docs/CLAW-PLAN.md). Every class starts clg-; the machine's own UI (clw-) is in machine/styles.css. */
+.clg-window {
+  font-family: "Nunito", "Segoe UI", Tahoma, system-ui, sans-serif;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #150d2a;
+  color: #2c2620;
+}
+.clg-stage {
+  position: absolute;
+  inset: 0;
+}
+.clg-top {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: 5;
+  pointer-events: none;
+}
+.clg-top > * {
+  pointer-events: auto;
+}
+.clg-hubbtns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+}
+.clg-hbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(70, 52, 34, 0.18);
+  background: rgba(252, 248, 240, 0.92);
+  color: #2c2620;
+  font: 600 15px/1 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(40, 30, 20, 0.15);
+}
+.clg-hbtn:hover {
+  background: #fff;
+}
+.clg-hbtn:focus-visible,
+.clg-say:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+.clg-hbtn--main {
+  background: #2f7d6d;
+  border-color: #215f53;
+  color: #fff;
+}
+.clg-hbtn--main:hover {
+  background: #215f53;
+}
+.clg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.clg-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(252, 248, 240, 0.92);
+  box-shadow: 0 2px 8px rgba(40, 30, 20, 0.15);
+  font: 600 14px/1 system-ui, sans-serif;
+}
+.clg-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #2f7d6d;
+  background: transparent;
+}
+.clg-dot--done {
+  background: #2f7d6d;
+}
+.clg-visit__words {
+  margin-left: 4px;
+}
+.clg-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 72px);
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: #2c2620;
+  color: #fff;
+  font: 600 17px/1.3 system-ui, sans-serif;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  max-width: calc(100% - 32px);
+  text-align: center;
+}
+.clg-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #dce8dd;
+}
+.clg-cover--soft {
+  background: rgba(30, 40, 45, 0.45);
+}
+.clg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 18px;
+  background: #fcf8f0;
+  color: #2c2620;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  font: 17px/1.45 system-ui, sans-serif;
+}
+.clg-card h2 {
+  margin: 0;
+  font: 700 24px/1.2 Georgia, 'Times New Roman', serif;
+}
+.clg-card p {
+  margin: 0;
+}
+.clg-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.clg-card li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.clg-card__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.clg-guide__count,
+.clg-credit {
+  font-size: 14px;
+  color: #6b5f52;
+}
+.clg-say {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #efe6d6;
+  cursor: pointer;
+  font-size: 18px;
+}
+/* "?" shows only on phones; the words only on wider screens. */
+.clg-hbtn__icon {
+  display: inline;
+  font-weight: 800;
+}
+.clg-cover--painted {
+  background-size: cover;
+  background-position: center;
+}
+/* Goals list (Goals.tsx). */
+.clg-goals { width: min(560px, 100%); overflow-y: auto; }
+.clg-goals h3 { margin: 6px 0 0; font-size: 17px; }
+.clg-goals__sub { margin: 0; font-size: 14px; opacity: 0.8; }
+.clg-goals__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.clg-goals__list .clg-goal { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: rgba(60, 45, 30, 0.06); }
+.clg-goal--done { background: rgba(106, 168, 79, 0.16) !important; }
+.clg-goal--trophy { background: rgba(240, 190, 60, 0.18) !important; }
+.clg-goal__emoji { font-size: 24px; width: 32px; text-align: center; flex: none; }
+.clg-goal__words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.3; }
+.clg-goal__words b { font-size: 15px; }
+.clg-goal__bar { height: 6px; margin-top: 3px; border-radius: 4px; background: rgba(60, 45, 30, 0.12); overflow: hidden; }
+.clg-goal__bar > span { display: block; height: 100%; background: #6aa84f; border-radius: 4px; }
+.clg-goal__count { font-weight: 800; font-size: 14px; white-space: nowrap; }
+
+
+/* Our buttons are icons only (the game's own top bar fills the width); words show on wide screens. */
+.clg-hbtn__word { display: none; }
+.clg-hbtn { padding: 0 10px; }
+@media (min-width: 1200px) {
+  .clg-hbtn__word { display: inline; }
+  .clg-hbtn__icon { display: none; }
+}
+@media (max-width: 760px) {
+  .clg-top { top: calc(max(8px, env(safe-area-inset-top)) + 62px); left: 8px; }
+  .clg-visit__words { display: none; }
+  .clg-hbtn { min-height: 40px; min-width: 40px; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clg-hbtn { transition: none; }
+}
+/* The glue pot and swap buttons along the bottom, and the end of a run. */
+.clg-moves {
+  position: absolute;
+  left: 50%;
+  bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 5;
+}
+.clg-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2px solid #2f7d6d;
+  border-radius: 999px;
+  background: rgba(252, 255, 250, 0.92);
+  color: #173c3a;
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(30, 70, 60, 0.18);
+}
+.clg-move:disabled { opacity: 0.55; cursor: default; }
+.clg-move:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.clg-move__count { font-size: 0.8rem; font-weight: 700; color: #4b6b66; }
+.clg-move--ready { background: #ffd15c; border-color: #c98a00; animation: clg-glow 1.4s ease-in-out infinite; }
+.clg-move--ready .clg-move__count { color: #6b4500; }
+.clg-rescues { display: inline-flex; gap: 2px; font-size: 1.2rem; min-width: 1.2rem; }
+@keyframes clg-glow {
+  0%, 100% { box-shadow: 0 3px 10px rgba(201, 138, 0, 0.3); }
+  50% { box-shadow: 0 3px 18px rgba(201, 138, 0, 0.75); }
+}
+.clg-end {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+  transform: translateX(-50%);
+  z-index: 6;
+  width: min(92vw, 380px);
+}
+.clg-end h2 { margin: 0 0 12px; font-size: 1.3rem; text-align: center; }
+.clg-end .clg-card { text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .clg-move--ready { animation: none; }
+}
+
+/* The coin crate dots, top middle, and the Super grip and double-stars offers. */
+.clg-crate {
+  position: absolute;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(26, 16, 56, 0.6);
+  color: #fff;
+  font: 700 13px/1 system-ui, sans-serif;
+  z-index: 4;
+  pointer-events: none;
+}
+.clg-crate .clg-dot { border-color: #ffd257; }
+.clg-crate__words { margin-left: 4px; }
+.clg-grip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2px solid #ffe08a;
+  background: linear-gradient(#7c5cff, #5a3fd6);
+  color: #fff;
+  font: 800 15px/1 system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(90, 63, 214, 0.5);
+  white-space: nowrap;
+}
+.clg-grip:disabled { opacity: 0.6; }
+.clg-grip--on { display: inline-flex; align-items: center; background: linear-gradient(#3fbf7f, #26915c); cursor: default; }
+.clg-offer { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 10px 0 4px; }
+@media (max-width: 760px) {
+  .clg-crate__words { display: none; }
+}
+.clg-window a.clw-icon-btn { text-decoration: none; }
+.clg-crate .clg-dot--done { background: #ffd257; }
+@media (max-width: 760px) and (orientation: portrait) {
+  /* Phones: the minimap sits bottom centre, so the crate dots go under the coin and star chips. */
+  .clg-crate { left: 10px; bottom: auto; top: calc(96px + env(safe-area-inset-top)); transform: none }
+}
+.clg-machines ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.clg-machine { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.clg-machine--on { border-color: #ffd23a; background: rgba(255, 210, 58, 0.16); }
+.clg-machine:disabled { cursor: default; opacity: 0.6; }
+.clg-machine:disabled.clg-machine--on { opacity: 1; }
+.clg-machine__emoji { font-size: 30px; }
+.clg-machine__words { display: grid; gap: 2px; }
+.clg-machine__words small { font-size: 13px; opacity: 0.85; }
+.clg-machines__visitor, .clg-machines__note { font-size: 14px; margin: 6px 0; }

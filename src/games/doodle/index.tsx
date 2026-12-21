@@ -25,7 +25,7 @@ function DoodleIcon({ size = 64 }: { size?: number }) {
 
 /**
  * Doodle Drive (docs/DOODLE-PLAN.md; id doodle): draw any machine with a finger, press Go, and real physics drives it over
- * hills to the flag (Pratyush Shivam's MIT Doodle Drive, same ten courses and physics). A turbo, the tow truck and the first
+ * hills to the flag (Pratyush Shivam's MIT Doodle Drive, its ten courses and physics, plus five harder ones). A turbo, the tow truck and the first
  * go with a new magic paint need a right answer; the `doodle` server function makes and marks every question from the
  * pupil's maths focus and counts finished courses. On the dashboard only while `doodleOn()` is true and the teacher has the
  * game on for the pupil's class.
@@ -43,7 +43,6 @@ export const doodle: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'race',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useDoodleClassSwitch, save: saveDoodleClassSwitch, about: DOODLE_ABOUT },

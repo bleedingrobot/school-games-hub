@@ -28,6 +28,7 @@ import { FRESH_HOME_MS, forgetSettingsOlderThan } from '../data/settingsMemory';
 import { useNonMathsGamesOpen } from '../data/nonMathsGames';
 import { useHomeLayout } from '../data/homeLayout';
 import { useNextParts } from '../data/nextParts';
+import { NEW_GAMES, isNewGame } from '../data/newGames';
 import { readRememberedCards, rememberCards, useClassSwitches } from '../data/classSwitches';
 import { BOT_LEVELS, type BotLevel, type DashboardGroup, type GameDefinition, type GameKind } from '../games/types';
 import { GAME_KINDS, kindOf } from '../games/kinds';
@@ -104,7 +105,7 @@ function useShownGames(nonMathsOpen: boolean | null, remembered: string[] | unde
   const on = useClassSwitches(SWITCHED_GAMES);
   const isOn = (id: string) => (on ? on.has(id) : (remembered?.includes(id) ?? false));
   // Class Showdown is reached through the Class Live card when both are on (James, 24 Nov 2026: one Class Live page).
-  const games = GAMES.filter((game) => (!game.teacherSwitch || isOn(game.id)) && (nonMathsOpen !== false || game.group !== 'no-maths')
+  const games = GAMES.filter((game) => !game.noHomeCard && (!game.teacherSwitch || isOn(game.id)) && (nonMathsOpen !== false || game.group !== 'no-maths')
     && !(game.id === 'showdown' && GAMES.some((g) => g.id === 'classlive') && isOn('classlive')));
   // Smash Quest: a card for teachers only while its code switch is off, so James can test it (27 Nov 2026).
   return { games: teacher && !bonkersOn() ? [...games, bonkersQuest] : games, on };
@@ -364,7 +365,6 @@ function DashboardPage() {
           Icon={game.Icon}
           dev={game.inDevelopment}
           done={moves[game.id]?.allDone}
-          ready={!!game.nextPart && nextParts[game.id] === false}
         />
       ),
     }));
@@ -452,6 +452,8 @@ function DashboardPage() {
   // The side menu: My games, each game type, Training, then All games A to Z. A type with no games for this class is left out.
   const menuItems = [
     { id: 'mine', emoji: '⭐', title: !MY_GAMES_ON ? 'Pinned' : popular ? 'Popular in your class' : 'My games', tiles: topTiles },
+    // New: the brand-new games (src/data/newGames.ts), newest first; gone by itself once their tags run out (James, 22 Dec 2026).
+    { id: 'new', emoji: '✨', title: 'New', tiles: tiles.filter((t) => isNewGame(t.id)).sort((a, b) => (NEW_GAMES[b.id] ?? '').localeCompare(NEW_GAMES[a.id] ?? '') || a.name.localeCompare(b.name)) },
     ...GAME_KINDS.map((k) => ({ id: k.kind, emoji: k.emoji, title: k.title, tiles: tiles.filter((t) => t.kind === k.kind) })),
     { id: 'training', emoji: '🎯', title: 'Training', tiles: tiles.filter((t) => t.kind === 'training') },
     { id: 'all', emoji: '🎮', title: 'All games', tiles: [...tiles].sort((a, b) => a.name.localeCompare(b.name)) },
@@ -462,7 +464,8 @@ function DashboardPage() {
   const looking = plain(search);
   const found = looking
     ? [...tiles]
-        .filter((t) => plain(`${t.name} ${GAME_KINDS.find((k) => k.kind === t.kind)?.title ?? ''}`).includes(looking))
+        // "new" also finds the brand-new games (James, 21 Dec 2026).
+        .filter((t) => plain(`${t.name} ${GAME_KINDS.find((k) => k.kind === t.kind)?.title ?? ''} ${isNewGame(t.id) ? 'new' : ''}`).includes(looking))
         .sort((a, b) => a.name.localeCompare(b.name))
     : null;
   return (

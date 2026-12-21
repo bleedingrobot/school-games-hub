@@ -218,10 +218,7 @@
 .ff-talk { position: absolute; z-index: 3; left: 10px; top: 96px; max-width: min(440px, calc(100% - 20px)); pointer-events: none; }
 .ff-play[data-layout='panels'] .ff-talk { left: calc(var(--ff-side) + 12px); top: 64px; }
 .ff-talk > * { pointer-events: auto; }
-.ff-keasays { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; animation: ff-drop 0.3s ease-out; }
 .ff-kea { flex: none; filter: drop-shadow(0 2px 4px rgba(0, 20, 50, 0.5)); }
-.ff-keasays .ff-kea { animation: ff-float 2.4s ease-in-out infinite; }
-.ff-bubble { flex: 1 1 200px; margin: 0; padding: 8px 12px; border-radius: 16px; background: #fffbea; color: #2a1a00; border: 3px solid var(--ff-orange); font-weight: 700; box-shadow: 0 4px 14px rgba(0, 20, 50, 0.4); }
 .ff-coach { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 16px; background: #fffbea; color: #2a1a00; border: 3px solid var(--ff-orange); box-shadow: 0 4px 14px rgba(0, 20, 50, 0.4); animation: ff-drop 0.3s ease-out; }
 .ff-coach__say { flex: 1 1 180px; margin: 0; font-weight: 700; }
 .ff-tip__btns { display: flex; gap: 6px; align-items: center; }

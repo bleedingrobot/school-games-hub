@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/crayon/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
@@ -214,7 +215,8 @@ export function CrayonGame({ backend, trial = false }: { backend: CrayonBackend;
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.cy !== 'string') return;
       if (d.cy === 'hello') {
-        post({ cy: 'init', data: save.current, mute: !soundOn });
+        const r = status.kind === 'ready' ? status.data : null;
+        post({ cy: 'init', data: save.current, mute: !soundOn, newLevels: r ? r.newLevels ?? null : null, today: r?.today ?? null });
       } else if (d.cy === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.cy === 'ask' && typeof d.id === 'number') {
@@ -227,7 +229,7 @@ export function CrayonGame({ backend, trial = false }: { backend: CrayonBackend;
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, finishDone, soundOn]);
+  }, [ask, keep, post, finishDone, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);
@@ -294,6 +296,7 @@ export function CrayonGame({ backend, trial = false }: { backend: CrayonBackend;
         </div>
       )}
       {ready && <iframe ref={frame} className="cy-frame" title="Crayon Contraptions" src={FRAME_URL} allow="autoplay" />}
+      {ready && <TurnPhoneCard want="landscape" game="crayon" />}
       {status.kind !== 'ready' && (
         <div className="cy-cover cy-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="cy-card" role="status">

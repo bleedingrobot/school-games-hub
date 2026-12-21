@@ -37,7 +37,6 @@ export const glyph: GameDefinition = {
   Play: GlyphPlay,
   ranked: false,
   noBots: true,
-  inDevelopment: true,
   activity: true,
   teacherSwitch: true,
   teacher: {

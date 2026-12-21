@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#6ec6ff" />
+    <meta name="description" content="Magic Star Adventure: a colorful 3D platformer for kids aged 5-10. Collect stars across five magical levels. Made with Three.js." />
+    <title>Magic Star Adventure</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body data-state="loading">
+    <canvas id="game" aria-label="Magic Star Adventure game world"></canvas>
+
+    <div id="loading" class="loading" role="status">
+      <div class="loading-star">⭐</div>
+      <p>Getting the magic ready…</p>
+    </div>
+
+    <!-- Home -->
+    <section id="screen-home" class="screen" aria-labelledby="title">
+      <div class="logo">
+        <span class="logo-star" aria-hidden="true">★</span>
+        <h1 id="title"><span>Magic Star</span><span>Adventure</span></h1>
+      </div>
+      <div class="menu">
+        <button class="btn btn-big btn-play" data-action="play">▶ Play</button>
+        <div class="menu-row">
+          <button class="btn btn-soft" data-action="howto">❓ How to Play</button>
+          <button class="btn btn-soft" data-action="settings">⚙️ Settings</button>
+        </div>
+        <!-- Games Hub: back to the hub, and the game's goals -->
+        <div class="menu-row hub-only">
+          <button class="btn btn-soft" data-action="hub-home">⌂ Hub</button>
+          <button class="btn btn-soft" data-action="hub-goals">🏆 Goals</button>
+        </div>
+      </div>
+      <p class="high-score" aria-live="polite">🏆 High Score: <strong id="high-score">0</strong></p>
+      <p class="title-credit">Based on Magic Star Adventure by Ambuj Sharma, MIT licence</p>
+    </section>
+
+    <!-- Character select -->
+    <section id="screen-characters" class="screen screen-bottom" aria-labelledby="char-title">
+      <h2 id="char-title" class="screen-title">Pick your hero!</h2>
+      <div id="character-list" class="card-row" role="radiogroup" aria-label="Characters"></div>
+      <div class="menu-row">
+        <button class="btn btn-soft" data-action="home">← Back</button>
+        <button class="btn btn-play" data-action="to-levels">Next →</button>
+      </div>
+    </section>
+
+    <!-- Level select -->
+    <section id="screen-levels" class="screen" aria-labelledby="level-title">
+      <h2 id="level-title" class="screen-title">Choose a world</h2>
+      <div id="level-list" class="level-grid"></div>
+      <button class="btn btn-soft" data-action="to-characters">← Back</button>
+    </section>
+
+    <!-- HUD -->
+    <div id="hud" class="hud" aria-live="off">
+      <div class="hud-top">
+        <div class="pill" title="Score">🌟 <strong id="hud-score">0</strong></div>
+        <div class="pill" title="Stars collected">⭐ <strong id="hud-stars">0/0</strong></div>
+        <div class="pill hearts" id="hud-hearts" title="Hearts">❤️❤️❤️</div>
+        <button class="btn-icon" data-action="pause" aria-label="Pause"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="2" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="2" fill="currentColor"/></svg></button>
+      </div>
+      <div class="hud-level">
+        <span id="hud-level-name">Rainbow Meadow</span>
+        <div class="progress" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100">
+          <div id="hud-progress" class="progress-fill"></div>
+          <span class="progress-star" aria-hidden="true">★</span>
+        </div>
+      </div>
+      <div id="hud-powers" class="powers"></div>
+      <!-- Games Hub: maths moments (src/game/Game.js askPower / askHeal) -->
+      <div id="hub-moments">
+        <button type="button" id="hub-power" class="hub-gold" data-action="hub-power">🌟 Star power! <small class="kb-key">1</small></button>
+        <button type="button" id="hub-heal" class="hub-gold" data-action="hub-heal">💖 Extra heart! <small class="kb-key">2</small></button>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Touch controls -->
+    <div id="touch" class="touch" aria-hidden="true">
+      <div class="touch-group">
+        <button class="touch-btn" data-touch="left">◀</button>
+        <button class="touch-btn" data-touch="right">▶</button>
+      </div>
+      <div class="touch-group">
+        <button class="touch-btn touch-small" data-touch="action">✨</button>
+        <button class="touch-btn touch-jump" data-touch="jump">⬆</button>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <section id="screen-pause" class="modal" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="panel">
+        <h2 id="pause-title">Paused</h2>
+        <button class="btn btn-big btn-play" data-action="resume">▶ Keep Playing</button>
+        <button class="btn btn-soft" data-action="restart">↻ Restart Level</button>
+        <button class="btn btn-soft sound-toggle" data-action="toggle-sound">🔊 Sound: On</button>
+        <button class="btn btn-soft" data-action="home">🏠 Home</button>
+      </div>
+    </section>
+
+    <!-- Level complete -->
+    <section id="screen-complete" class="modal" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+      <div class="panel panel-celebrate">
+        <h2 id="complete-title">Hooray! Level Complete!</h2>
+        <div id="rating" class="rating" aria-label="Star rating"></div>
+        <p id="reward" class="reward"></p>
+        <dl class="results">
+          <div><dt>Score</dt><dd id="result-score">0</dd></div>
+          <div><dt>Stars</dt><dd id="result-stars">0/0</dd></div>
+        </dl>
+        <p id="new-best" class="new-best" hidden>🎉 New best score!</p>
+        <button class="btn btn-big btn-play" data-action="next-level" id="btn-next">Next Level →</button>
+        <div class="menu-row">
+          <button class="btn btn-soft" data-action="restart">↻ Replay</button>
+          <button class="btn btn-soft" data-action="home">🏠 Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game over -->
+    <section id="screen-gameover" class="modal" role="dialog" aria-modal="true" aria-labelledby="oops-title">
+      <div class="panel">
+        <h2 id="oops-title">Oops! Let's try again! 🌟</h2>
+        <p class="soft-text">You collected <strong id="oops-stars">0</strong> stars. You can do it!</p>
+        <button class="btn btn-big btn-play" data-action="restart">↻ Try Again</button>
+        <button class="btn btn-soft" data-action="home">🏠 Home</button>
+      </div>
+    </section>
+
+    <!-- How to play -->
+    <section id="screen-howto" class="modal" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+      <div class="panel">
+        <h2 id="howto-title">How to Play</h2>
+        <ul class="howto">
+          <li><span class="key">← →</span> or <span class="key">A D</span> Walk</li>
+          <li><span class="key">Space</span> or <span class="key">↑</span> Jump</li>
+          <li><span class="key">E</span> or <span class="key">Shift</span> Sparkle dash ✨</li>
+          <li><span class="key">Esc</span> Pause</li>
+          <li>⭐ Collect stars, 🪙 coins and 💎 gems</li>
+          <li>🫧 Bounce over the jelly blobs</li>
+          <li>🚩 Touch flags to save your place</li>
+          <li>🌟 Reach the big star to win!</li>
+        </ul>
+        <p class="soft-text">On a phone or tablet, use the big buttons on the screen.</p>
+        <div class="power-list">
+          <span>⭐ Super Jump</span><span>🚀 Speed Boost</span><span>🛡️ Star Shield</span><span>🧲 Coin Magnet</span>
+        </div>
+        <button class="btn btn-big btn-play" data-action="close-modal">Got it!</button>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="screen-settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="panel">
+        <h2 id="settings-title">Settings</h2>
+        <button class="btn btn-soft sound-toggle" data-action="toggle-sound">🔊 Sound: On</button>
+        <button class="btn btn-soft" id="quality-toggle" data-action="toggle-quality">✨ Graphics: High</button>
+        <button class="btn btn-soft btn-danger hub-hide" data-action="reset-progress">🧹 Reset Progress</button>
+        <button class="btn btn-big btn-play" data-action="close-modal">Done</button>
+      </div>
+    </section>
+
+    <noscript>Magic Star Adventure needs JavaScript and WebGL to play.</noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

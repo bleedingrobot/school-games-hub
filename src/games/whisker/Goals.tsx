@@ -16,7 +16,7 @@ export const GOALS: { emoji: string; name: string; how: string; measure: Measure
   { emoji: '😴', name: 'Sleepy Cats', how: 'Win 5 sleepy starts.', measure: 'nap', goal: 5 },
   { emoji: '🧀', name: 'Cheese Feast', how: 'Win the cheese bonus 10 times.', measure: 'bonus', goal: 10 },
   { emoji: '🎨', name: 'Fancy Fur', how: 'Try 5 new mouse colours.', measure: 'wear', goal: 5 },
-  { emoji: '🪄', name: 'Say Cheese!', how: 'Turn the cats into cheese with the cheese spell 5 times.', measure: 'cheese', goal: 5 },
+  { emoji: '🪄', name: 'Say Cheese!', how: 'Turn trapped cats into cheese with the cheese spell 5 times.', measure: 'cheese', goal: 5 },
   { emoji: '🛟', name: 'Never Give Up', how: 'Win 10 extra lives.', measure: 'life', goal: 10 },
   { emoji: '🎓', name: 'Cheese Champion', how: 'Finish 25 maths sets.', measure: 'visits', goal: 25 },
   { emoji: '☀️', name: 'Mouse Days', how: 'Finish a maths set on 10 different days.', measure: 'days', goal: 10 },

@@ -45,7 +45,6 @@ export const cinderwatch: GameDefinition = {
   noBots: true,
   group: 'complex-maths',
   kind: 'build',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useCinderwatchClassSwitch, save: saveCinderwatchEnabled, about: CINDERWATCH_ABOUT },

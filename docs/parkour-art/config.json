@@ -1,0 +1,146 @@
+{
+  "_from": "docs/hotair-art/config.json. Parkour Universe (docs/PARKOUR-ART-PLAN.md): the home card, the nebula sky, the floor and the seven runners. One try each.",
+  "game": "parkour",
+  "filename_prefix": "parkour/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright cheerful digital painting for a children's space adventure game, clean bold shapes, glowing neon accents, deep blue and violet sky, friendly and exciting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/parkour-art",
+  "picks": "docs/parkour-art/picks.json",
+  "art_dir": "src/games/parkour/course",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-parkour",
+      "prompt": "A small cartoon space runner in a round helmet with a glowing visor leaping high between bright floating platforms in space, the platforms are chunky coloured blocks in teal, pink, gold and purple rising like stairs toward a glowing golden beacon, a big ringed planet and a pale moon in a purple and blue starry nebula sky, motion lines behind the runner, exciting and joyful. Wide landscape picture for a game title picture, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "parkour"
+    },
+    {
+      "name": "sky",
+      "prompt": "A wide seamless panorama of deep space for a game sky: a soft colourful nebula in purple, magenta and teal clouds across the middle, thousands of tiny twinkling stars, a few bright stars with soft glow, darker deep blue at the top and bottom, no planets, no objects, no horizon, smooth and calm. Very wide panorama, no text.",
+      "size": [
+        2048,
+        1024
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "art",
+      "file": "sky"
+    },
+    {
+      "name": "ground",
+      "prompt": "A perfectly flat seamless tiling texture seen straight from above, like a scanned floor tile: a grid of large square light grey and soft blue metal floor panels with thin glowing teal seams between them and a tiny bolt in each corner, the pattern fills the whole square edge to edge, orthographic flat view, no perspective, no horizon, no sky, no walls, no railings, no shadows, no objects, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "b",
+      "folder": "art",
+      "file": "ground",
+      "max": 1024,
+      "mirror": true
+    },
+    {
+      "name": "skin-0",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide glowing visor so no face shows, a sleek padded running suit and a tiny jetpack, teal suit with white arms and legs, a white helmet with a blue visor, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "art",
+      "file": "skin-0",
+      "max": 320
+    },
+    {
+      "name": "skin-1",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide visor of solid opaque mirrored glass that reflects stars and light, completely hiding the head inside, faceless, no eyes, no face, no mouth behind or on the visor, a sleek padded running suit and a tiny jetpack, red suit with dark brown arms and legs, an orange helmet with a golden visor, little flame patterns, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "art",
+      "file": "skin-1",
+      "max": 320
+    },
+    {
+      "name": "skin-2",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide visor of solid opaque mirrored glass that reflects stars and light, completely hiding the head inside, faceless, no eyes, no face, no mouth behind or on the visor, a sleek padded running suit and a tiny jetpack, purple suit with dark navy arms and legs, a pink helmet with a cyan visor, tiny stars on the suit, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "art",
+      "file": "skin-2",
+      "max": 320
+    },
+    {
+      "name": "skin-3",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide visor of solid opaque mirrored glass that reflects stars and light, completely hiding the head inside, faceless, no eyes, no face, no mouth behind or on the visor, a sleek padded running suit and a tiny jetpack, lime green suit with dark arms and legs, a yellow helmet with a dark visor, lightning bolt stripes, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "art",
+      "file": "skin-3",
+      "max": 320
+    },
+    {
+      "name": "skin-4",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide glowing visor so no face shows, a sleek padded running suit and a tiny jetpack, pale ice blue suit with mid blue arms and legs, a white helmet with a dark blue visor, frosty sparkles, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "art",
+      "file": "skin-4",
+      "max": 320
+    },
+    {
+      "name": "skin-5",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide visor of solid opaque mirrored glass that reflects stars and light, completely hiding the head inside, faceless, no eyes, no face, no mouth behind or on the visor, a sleek padded running suit and a tiny jetpack, shining gold suit with brown arms and legs, a cream helmet with a dark visor, a star on the chest, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "art",
+      "file": "skin-5",
+      "max": 320
+    },
+    {
+      "name": "skin-6",
+      "prompt": "A full-body picture of one small friendly cartoon space runner standing in a sporty running pose, a chunky round space helmet with a wide visor of solid opaque mirrored glass that reflects stars and light, completely hiding the head inside, faceless, no eyes, no face, no mouth behind or on the visor, a sleek padded running suit and a tiny jetpack, dark navy suit with black arms and legs, a dark blue helmet with a glowing cyan visor, neon cyan lines, plain soft dark blue background with a few stars, centred, one character only, no text, no letters, no numbers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "art",
+      "file": "skin-6",
+      "max": 320
+    }
+  ]
+}

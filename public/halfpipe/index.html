@@ -51,7 +51,17 @@
     border: 3px solid #0e7490; background: #ecfeff; color: #164e63; cursor: pointer; box-shadow: 0 3px 0 #0e7490; width: min(100%, 320px); }
   .btn.main { background: #facc15; border-color: #a16207; color: #422006; box-shadow: 0 3px 0 #a16207; }
   .btn.maths { background: #f0fdf4; border-color: #15803d; color: #14532d; box-shadow: 0 3px 0 #15803d; }
+  /* (James 20 Dec 2026: the offer is big and glowing, skipping it is small) */
+  .btn.offer { width: 100%; min-height: 68px; padding: 6px 14px; font-size: 24px; font-weight: 900; line-height: 1.15; border-radius: 20px;
+    background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%); color: #4a2600; border: 3px solid #fff6c2;
+    box-shadow: 0 0 18px 6px rgba(255,200,40,.75), 0 0 42px 14px rgba(255,170,0,.35); animation: offer-glow 1.4s ease-in-out infinite; }
+  .btn.offer small { display: block; font-size: 13px; font-weight: 700; opacity: .85; }
+  @keyframes offer-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) { .btn.offer { animation: none; } }
+  .card:has(.btn.offer:not([hidden]):not(#lucky)) .btn.skip { font-size: 13px; min-height: 34px; padding: 2px 14px; width: auto; background: transparent;
+    border-width: 1px; border-color: #94a3b8; color: #475569; box-shadow: none; opacity: .8; }
   .btn:disabled { opacity: .6; }
+  .btn.offer:disabled { opacity: 1; }
   .btn:focus-visible, .pick:focus-visible { outline: 3px solid #0ea5e9; outline-offset: 2px; }
   .chip { font-weight: 800; color: #14532d; background: #bbf7d0; border-radius: 999px; padding: 5px 14px; }
   .chip[hidden], .btn[hidden], p[hidden] { display: none; }
@@ -71,7 +81,7 @@
       <div class="card">
         <p class="result" id="result" hidden></p>
         <p class="small" id="newBest" hidden></p>
-        <button type="button" class="btn maths" id="bonus" hidden>📣 Session bonus (maths)</button>
+        <button type="button" class="btn maths offer" id="bonus" hidden>📣 Session bonus!<small>Answer a maths question</small></button>
         <div class="row" role="group" aria-label="Park"><span class="label">Park</span><span id="parks" class="row"></span></div>
         <div class="row" role="group" aria-label="Ride"><span class="label">Ride</span><span id="rides" class="row"></span></div>
         <div class="row" role="group" aria-label="Mode"><span class="label">Mode</span>
@@ -79,8 +89,8 @@
           <button type="button" class="pick" data-mode="free">Free ride</button>
         </div>
         <p class="small" id="best"></p>
-        <button type="button" class="btn main" id="play">Drop in!</button>
-        <button type="button" class="btn maths" id="lucky" hidden>🍀 Lucky start (maths)</button>
+        <button type="button" class="btn main skip" id="play">Drop in!</button>
+        <button type="button" class="btn maths offer" id="lucky" hidden>🍀 Lucky start: double points!<small>Answer a maths question</small></button>
         <span class="chip" id="luckyOn" hidden>🍀 Lucky start ready: double points!</span>
         <p class="small" id="unlockNote"></p>
         <p class="note" id="menuNote" role="status" hidden></p>
@@ -90,8 +100,8 @@
       <div class="card">
         <h2>Time's up!</h2>
         <p id="timeUpLine">Answer a maths question for more time.</p>
-        <button type="button" class="btn maths" id="extraYes">⏱️ Extra time (maths)</button>
-        <button type="button" class="btn" id="extraNo">No thanks</button>
+        <button type="button" class="btn maths offer" id="extraYes">⏱️ Extra time!<small>Answer a maths question</small></button>
+        <button type="button" class="btn skip" id="extraNo">No thanks</button>
       </div>
     </div>
   </div>

@@ -56,3 +56,7 @@ Golf Week (5 rounds). Migration `20261220183439_golf.sql` (copied from Squirm's)
 (rules `shared/golf/server.ts`).
 
 Preview: `PREVIEW=golf npx vite --config vite.game-preview.config.ts`.
+
+## Fun fixes (21 Dec 2026 NZ)
+
+James found it hard to see and the power hard to manage. Changed in public/golf: the whole-hole view is near top-down and stays on (Follow ball is a button); on a tall screen the board turns so its long side runs up the screen; the board fills the space (no 16:10 box); the pull starts anywhere and its power is the finger's distance on the screen (42% of the board's short side is full power), so the same pull is always the same putt; a tiny pull lets go without putting; a short free aim line shows the start of the roll (to the first wall, at most a third), and the maths Putt line still shows the whole roll.

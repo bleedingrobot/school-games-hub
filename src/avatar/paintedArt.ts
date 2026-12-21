@@ -147,6 +147,9 @@ export const TROPHY_ART: Record<string, string> = {
   'spout-town-cup': 'spout-town-cup',
   // Menagerie (docs/menagerie-trophies-art/config.json; none shows until the file exists).
   'menagerie-cup': 'menagerie-cup',
+  // Claw Machine (docs/claw-trophies-art/config.json; none shows until the file exists).
+  'claw-golden-claw': 'claw-golden-claw',
+  'claw-legend-hunter': 'claw-legend-hunter',
   // KleptoKitty (docs/klepto-trophies-art/config.json).
   'klepto-paw-trophy': 'klepto-paw-trophy',
   // Paper Boat (docs/boat-trophies-art/config.json).
@@ -169,6 +172,10 @@ export const TROPHY_ART: Record<string, string> = {
   'catduck-pirate-trophy': 'catduck-pirate-trophy',
   // Cranky Coop (docs/cranky-trophies-art/config.json).
   'cranky-trophy': 'cranky-trophy',
+  // Snap Safari (docs/safari-trophies-art/config.json).
+  'safari-trophy': 'safari-trophy',
+  // Snowdrift Valley (docs/snowdrift-trophies-art/config.json).
+  'snowdrift-trophy': 'snowdrift-trophy',
   // Musical Match Saga (docs/match-trophies-art/config.json).
   'match-trophy': 'match-trophy',
   // Skateboard Halfpipe (docs/halfpipe-trophies-art/config.json).
@@ -187,12 +194,41 @@ export const TROPHY_ART: Record<string, string> = {
   'attic-trophy': 'attic-trophy',
   // Blocky Survivors (docs/blocky-trophies-art/config.json).
   'blocky-trophy': 'blocky-trophy',
-  // Little Lines (docs/lines-trophies-art/config.json).
-  'lines-trophy': 'lines-trophy',
+  // Rail Builder (docs/rails-trophies-art/config.json).
+  'rails-trophy': 'rails-trophy',
   // Moon Touchdown (docs/moon-trophies-art/config.json; none shows until the file exists).
   'moon-trophy': 'moon-trophy',
+  // Rugby Goal Kick (docs/rugby-trophies-art/config.json; none shows until the file exists).
+  'rugby-trophy': 'rugby-trophy',
+  // Disc Dogs (docs/discdogs-trophies-art/config.json; none shows until the file exists).
+  'discdogs-trophy': 'discdogs-trophy',
+  // Hot Air (docs/hotair-trophies-art/config.json; none shows until the file exists).
+  'hotair-trophy': 'hotair-trophy',
+  // Parkour Universe (docs/parkour-trophies-art/config.json; none shows until the file exists).
+  'parkour-trophy': 'parkour-trophy',
+  // Kaiju Dokan (docs/kaiju-trophies-art/config.json; none shows until the file exists).
+  'kaiju-trophy': 'kaiju-trophy',
+  // Monster Skyway (docs/skyway-trophies-art/config.json; none shows until the file exists).
+  'skyway-trophy': 'skyway-trophy',
+  // Magic Star Adventure (docs/magicstar-trophies-art/config.json; none shows until the file exists).
+  'magicstar-trophy': 'magicstar-trophy',
+  // Demolition Derby (docs/derby-trophies-art/config.json; none shows until the file exists).
+  'derby-trophy': 'derby-trophy',
+  // Skybreak Protocol (docs/skybreak-trophies-art/config.json; none shows until the file exists).
+  'skybreak-trophy': 'skybreak-trophy',
+  // Roadster Flip (docs/roadster-trophies-art/config.json; none shows until the file exists).
+  'roadster-trophy': 'roadster-trophy',
+  // Wobble Rush (docs/wobble-trophies-art/config.json; none shows until the file exists).
+  'wobble-trophy': 'wobble-trophy',
+  // Battle Tank Arena (docs/tanks-trophies-art/config.json; none shows until the file exists).
+  'tanks-trophy': 'tanks-trophy',
+  // Wand Duel (docs/wand-trophies-art/config.json; none shows until the file exists).
+  'wand-trophy': 'wand-trophy',
   // Doodle Drive (docs/doodle-trophies-art/config.json).
   'doodle-trophy': 'doodle-trophy',
+  // Paper Plane (docs/plane-trophies-art/config.json; none shows until the file exists).
+  'plane-trophy': 'plane-trophy',
+  'plane-checkpoint-trophy': 'plane-checkpoint-trophy',
   // Crayon Contraptions (docs/crayon-trophies-art/config.json).
   'crayon-trophy': 'crayon-trophy',
   // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).

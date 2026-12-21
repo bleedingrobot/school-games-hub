@@ -30,6 +30,10 @@ export const UNLIMITED_GAMES = [
   { id: 'snack', name: 'Snack Hole', lifts: 'rounds' },
   { id: 'spout', name: 'Spout Town', lifts: 'rounds' },
   { id: 'thrill', name: 'Thrill Park', lifts: 'park grants' },
+  { id: 'fruit', name: 'Fruit Slice Party', lifts: 'new levels' },
+  { id: 'match', name: 'Musical Match Saga', lifts: 'new levels' },
+  { id: 'doodle', name: 'Doodle Drive', lifts: 'new courses' },
+  { id: 'crayon', name: 'Crayon Contraptions', lifts: 'new levels' },
 ] as const;
 
 export type UnlimitedGame = (typeof UNLIMITED_GAMES)[number]['id'];

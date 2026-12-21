@@ -33,7 +33,6 @@ export const showdown: GameDefinition = {
   order: 350,
   on: showdownOn,
   id: 'showdown',
-  inDevelopment: true,
   name: 'Class Showdown',
   tagline: 'A live maths battle with the whole class',
   colours: ['#1e4f8f', '#5b2a86'],
@@ -42,7 +41,7 @@ export const showdown: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  kind: 'class',
+  noHomeCard: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useShowdownClassSwitch, save: saveShowdownEnabled, about: SHOWDOWN_ABOUT },

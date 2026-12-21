@@ -35,7 +35,7 @@ export const clanQuest: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'complex-maths',
-  kind: 'class',
+  kind: 'build',
   teacherSwitch: true,
   // The teacher's Games table: the on/off switch in the row, the maths settings summed up as its summary, and made-up hero
   // names, the maths settings, raids and the class report in its Settings. The fame season stays

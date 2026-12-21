@@ -51,7 +51,6 @@ export const whisker: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'puzzle',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useWhiskerClassSwitch, save: saveWhiskerClassSwitch, about: WHISKER_ABOUT },

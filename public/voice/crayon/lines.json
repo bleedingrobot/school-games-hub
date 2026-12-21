@@ -40,6 +40,10 @@
   "text": "Use less crayon for more stars, up to three on each level. Solve a level to open the next one. Every tenth level is a boss."
  },
  {
+  "slug": "you-can-open-3-new-levels-a-day-replay-the-levels-you-have-already-solved-as-often-as-you-like",
+  "text": "You can open 3 new levels a day. Replay the levels you have already solved as often as you like."
+ },
+ {
   "slug": "live-levels-start-by-themselves-after-a-countdown-so-draw-while-they-run-the-floor-is-lava",
   "text": "Live levels start by themselves after a countdown, so draw while they run. The floor is lava!"
  },
@@ -56,8 +60,8 @@
   "text": "Skip ticket: after a few tries on one level, answer a maths question to open the next level."
  },
  {
-  "slug": "gold-sticker-when-you-solve-a-level-answer-a-maths-question-to-stick-a-gold-sticker-on-it",
-  "text": "Gold sticker: when you solve a level, answer a maths question to stick a gold sticker on it."
+  "slug": "gold-sticker-every-time-the-ball-lands-and-you-solve-a-level-a-maths-question-pops-up-answer-right-for-a-gold-sticker",
+  "text": "Gold sticker: every time the ball lands and you solve a level, a maths question pops up. Answer right for a gold sticker."
  },
  {
   "slug": "a-maths-set-is-5-maths-moments-finish-one-for-2-points-plus-1-for-each-right-answer",

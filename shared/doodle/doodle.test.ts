@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/doodle/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { MIN_FINISH_MS, VISIT_POINTS, VISIT_QUESTIONS } from './config';
+import { MIN_FINISH_MS, NEW_COURSES_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleDoodle, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
@@ -23,6 +23,7 @@ it('makes markable visits for every ladder skill, marks in order and once, count
 
     const first = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
     expect([first.enabled, first.visit, first.version]).toEqual([true, null, 0]);
+    expect([first.newCourses, first.today]).toEqual([NEW_COURSES_A_DAY, '2026-12-01']); // 3 new courses a NZ day
 
     const visit = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(visit.questions).toHaveLength(VISIT_QUESTIONS);
@@ -62,14 +63,22 @@ it('makes markable visits for every ladder skill, marks in order and once, count
   {
     let t = Date.UTC(2026, 11, 1);
     const services = memoryServices({ now: () => t });
-    const finish = async () => (await handleDoodle(services, 'amy', { type: 'finish' })).body.counted;
-    expect(await finish()).toBe(true);
+    const visit = (await handleDoodle(services, 'amy', { type: 'start' })).body as unknown as VisitReply;
+    const kept = services.data.visits[0].questions;
+    // The flag check: a right answer finishes the course (at most one every MIN_FINISH_MS); a wrong one doesn't.
+    const flag = async (slot: number, right = true) => {
+      const value = markQuestion(kept[slot])!.answer + (right ? 0 : 1);
+      await handleDoodle(services, 'amy', { type: 'answer', seed: visit.seed, slot, value, ms: 900, activity: 'flag' });
+      return ((await handleDoodle(services, 'amy', { type: 'load' })).body as unknown as LoadReply).tallies.finishes;
+    };
+    expect(await flag(0)).toBe(1);
     t += 5_000;
-    expect(await finish()).toBe(false);
+    expect(await flag(1)).toBe(1);
     t += MIN_FINISH_MS;
-    expect(await finish()).toBe(true);
-    t += 86_400_000;
-    expect(await finish()).toBe(true);
+    expect(await flag(2, false)).toBe(1);
+    expect(await flag(3)).toBe(2);
+    t += 3_600_000 * 20;
+    expect(await flag(4)).toBe(3);
     const tallies = ((await handleDoodle(services, 'amy', { type: 'load' })).body as unknown as LoadReply).tallies;
     expect([tallies.finishes, tallies.finishDays]).toEqual([3, 2]);
   }
@@ -85,6 +94,10 @@ it('makes markable visits for every ladder skill, marks in order and once, count
     expect(((await call({ type: 'load' })).body as unknown as LoadReply).stash).toEqual({ text: 'a' });
   }
   {
+    const twice = memoryServices({ settings: () => ({ enabled: true, double: true }) });
+    expect(((await handleDoodle(twice, 'amy', { type: 'load' })).body as unknown as LoadReply).newCourses).toBe(2 * NEW_COURSES_A_DAY);
+    const free = memoryServices({ settings: () => ({ enabled: true, unlimited: true }) });
+    expect(((await handleDoodle(free, 'amy', { type: 'load' })).body as unknown as LoadReply).newCourses).toBeNull();
     const services = memoryServices({ settings: () => ({ enabled: false }) });
     expect((await handleDoodle(services, 'amy', { type: 'load' })).body.enabled).toBe(false);
     expect((await handleDoodle(services, 'amy', { type: 'start' })).status).toBe(403);

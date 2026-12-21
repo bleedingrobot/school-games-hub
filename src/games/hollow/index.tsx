@@ -40,7 +40,6 @@ export const harvestHollow: GameDefinition = {
   noBots: true,
   group: 'complex-maths',
   kind: 'build',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useHollowClassSwitch, save: saveHollowClassSwitch, about: HOLLOW_ABOUT },

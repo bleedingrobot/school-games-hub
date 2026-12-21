@@ -49,7 +49,6 @@ export const reel: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'puzzle',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useReelClassSwitch, save: saveReelEnabled, about: REEL_ABOUT },

@@ -33,9 +33,10 @@ accessibility pages, web manifest, share images and the footer links.
 | **Keep going** (`rescue`) | out of moves, once a level (the original's Keep Going offer) | +`KEEP_GOING_MOVES` (5) moves | level ends |
 | **More time** (`clock`) | the clock runs out with moves left, once a level attempt | +`MORE_TIME_SECONDS` (30, x2 on Extra time) | level ends |
 | **Power note** (`lucky`) | ✨ button under the scores, once a level attempt | one tile becomes a "clear all" note | nothing this level |
+| **Combo bonus** (`combo`) | a combo pops (after the swap settles, not on a winning move), up to `COMBO_ASKS` (3) a level attempt, 3 moves apart | the combo's points again + 1 move | nothing |
 | **Encore bonus** (`bonus`) | 👏 button on the level-complete card (and the final card) | +`BONUS_PERCENT` (20%) of the level's score | no bonus |
 
-The clock pauses while a question is open. A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer
+The clock pauses while a question is open. **3 new levels a NZ day** (James, 21 Dec 2026; `NEW_LEVELS_A_DAY`): replays of levels already won are free, the count is in the game's own save (`musicalMatchSaga.day`, `src/hubDay.js`), the server sends the allowance (doubled on a Bonus Turns Day, none on Unlimited today). **Sounds** (`src/sounds.js`, made in the browser, the original had none): swap, pop, combo, special, win, lose; they follow the hub's 🔊 switch. Migration `20261221081840_match_more.sql` adds the combo tally, Combo Crescendo and the turn lists. A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer
 (inside the 40 a day). Numbers in `shared/match/config.ts`; the server is Cranky Coop's, copied (`shared/match/server.ts`).
 
 ## Design answers (docs/game-guide/1-design.md)

@@ -5,7 +5,6 @@ import type { DashboardGroup, GameDefinition, GameKind } from './types';
  * one type at a time. My games, Training and All games are added around these by the page itself.
  */
 export const GAME_KINDS: { kind: GameKind; title: string; emoji: string }[] = [
-  { kind: 'class', title: 'Play with your class', emoji: '📺' },
   { kind: 'early', title: 'Early years', emoji: '🐣' },
   { kind: 'build', title: 'Build & grow', emoji: '🏗️' },
   { kind: 'race', title: 'Race & fly', emoji: '🏎️' },

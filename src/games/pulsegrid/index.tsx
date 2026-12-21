@@ -51,7 +51,6 @@ export const pulsegrid: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'puzzle',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: usePulseGridClassSwitch, save: savePulseGridClassSwitch, about: PULSEGRID_ABOUT },

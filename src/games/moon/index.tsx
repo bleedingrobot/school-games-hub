@@ -47,7 +47,6 @@ export const moonTouchdown: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'race',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useMoonClassSwitch, save: saveMoonClassSwitch, about: MOON_ABOUT },

@@ -34,7 +34,7 @@ d6641410d755d67d src/kit/sw-register.ts
 ce82365783511ff5 src/kit/test-mode.ts
 ba1797e56c75c758 src/kit/theme.ts
 a12e154f056a0aee src/kit/tone-mapping.ts
-a18ced04e2749b88 src/main.ts
+895623290bf8e527 src/main.ts
 db087a645b10eff7 src/moonMap.ts
 656fd13c7ee4c059 src/paint.ts
 d2d19f60b7788a4d src/progress.ts

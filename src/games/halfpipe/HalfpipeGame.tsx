@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BONUS_PERCENT, EXTRA_SECONDS, LUCKY_SECONDS, MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/halfpipe/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
@@ -279,6 +280,7 @@ export function HalfpipeGame({ backend, trial = false }: { backend: HalfpipeBack
         </div>
       )}
       {ready && <iframe ref={frame} className="hp-frame" title="Skateboard Halfpipe park" src={FRAME_URL} allow="autoplay" />}
+      {ready && <TurnPhoneCard want="landscape" game="halfpipe" />}
       {status.kind !== 'ready' && (
         <div className="hp-cover hp-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="hp-card" role="status">

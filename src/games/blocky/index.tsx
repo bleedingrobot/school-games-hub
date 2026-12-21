@@ -43,7 +43,6 @@ export const blockyGame: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'action',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useBlockyClassSwitch, save: saveBlockyClassSwitch, about: BLOCKY_ABOUT },

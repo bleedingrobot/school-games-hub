@@ -4,7 +4,7 @@
  * the clip list from them, so text and clips can't drift. Maths questions are never read aloud here (the question pop-up
  * has its own Hear it).
  */
-import { VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/crayon/config';
+import { NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/crayon/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/crayon/';
@@ -31,10 +31,11 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Pick a crayon and draw with your finger. Blue stays put. Orange is heavy and falls. Green bounces. Yellow floats up. Purple swings from a pin. Red pushes things along. Black is a magnet.',
   'Press GO to start the machine. Missed? Press Rewind, change your drawing and try again. The eraser rubs out just the bit under it.',
   'Use less crayon for more stars, up to three on each level. Solve a level to open the next one. Every tenth level is a boss.',
+  `You can open ${NEW_LEVELS_A_DAY} new levels a day. Replay the levels you have already solved as often as you like.`,
   'Live levels start by themselves after a countdown, so draw while they run. The floor is lava!',
   'Hint: answer a maths question to see a known answer, drawn faintly. After that, hints are free for the rest of the level.',
   'More crayon: when a level runs out of crayon, answer a maths question for half as much again. Once a level.',
   'Skip ticket: after a few tries on one level, answer a maths question to open the next level.',
-  'Gold sticker: when you solve a level, answer a maths question to stick a gold sticker on it.',
+  'Gold sticker: every time the ball lands and you solve a level, a maths question pops up. Answer right for a gold sticker.',
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
 ];

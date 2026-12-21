@@ -1,9 +1,0 @@
-/**
- * The lines Little Lines reads aloud, each with a recorded clip (public/voice/lines/<slug>.mp3, made with Kokoro by
- * scripts/voice-clips.py) in Bella's voice. Only fixed lines, from words.ts.
- */
-import { GUIDE, GUIDE_DONE, HOW_TO_PLAY, SAY_VISIT_DONE } from './words';
-
-export function allVoiceLines(): string[] {
-  return [...new Set<string>([...GUIDE.map((g) => g.say), GUIDE_DONE, SAY_VISIT_DONE, ...HOW_TO_PLAY])];
-}

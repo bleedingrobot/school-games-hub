@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/golf/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
@@ -294,6 +295,7 @@ export function GolfGame({ backend, trial = false }: { backend: GolfBackend; tri
         </div>
       )}
       {ready && <iframe ref={frame} className="mg-frame" title="Mini Golf course" src={FRAME_URL} allow="autoplay" />}
+      {ready && <TurnPhoneCard want="landscape" game="golf" />}
       {status.kind !== 'ready' && (
         <div className="mg-cover mg-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="mg-card" role="status">

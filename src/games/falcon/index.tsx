@@ -56,7 +56,6 @@ export const falcon: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'race',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useFalconClassSwitch, save: saveFalconEnabled, about: FALCON_ABOUT },

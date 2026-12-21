@@ -1,0 +1,29 @@
+{
+ "_from": "docs/cranky-art/config.json. Snowdrift Valley (docs/SNOWDRIFT-PLAN.md, art plan docs/SNOWDRIFT-ART-PLAN.md): the home card. The valley and everything in play are built in code by the original; one try.",
+ "game": "snowdrift",
+ "filename_prefix": "snowdrift/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, cosy snowy Christmas valley, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/snowdrift-art",
+ "picks": "docs/snowdrift-art/picks.json",
+ "art_dir": "src/games/snowdrift/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-snowdrift",
+   "prompt": "A cosy snowy Christmas valley at golden afternoon, a round cute cartoon penguin with a red Santa hat and a red knitted scarf lying flat on its tummy on the snow and sliding head first down a snowy hill towards the viewer, flippers stretched out to the sides, happy open beak, nothing under it but snow, snow spraying, beside it a tiny round fluffy pale blue furry creature with two eyes and a smile, behind a little town of timber cabins with snowy roofs and warm glowing windows, a giant Christmas tree with coloured lights, a frozen pond, a lighthouse and icebergs far away, snowy mountains, gentle falling snow, wide landscape picture for a game title card, no text, no letters, no numbers, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "snowdrift"
+  }
+ ]
+}

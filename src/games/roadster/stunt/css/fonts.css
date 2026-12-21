@@ -1,0 +1,15 @@
+/* Grandstander (SIL Open Font License, fonts/OFL.txt), bundled so the game needs no network. */
+@font-face {
+  font-family: 'Grandstander';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/grandstander-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Grandstander';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('../fonts/grandstander-latin-900-normal.woff2') format('woff2');
+}

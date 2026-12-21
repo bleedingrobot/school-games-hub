@@ -46,7 +46,6 @@ export const quimble: GameDefinition = {
   noBots: true,
   group: 'easy-maths',
   kind: 'action',
-  inDevelopment: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useQuimbleClassSwitch, save: saveQuimbleClassSwitch, about: QUIMBLE_ABOUT },
