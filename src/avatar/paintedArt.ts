@@ -226,6 +226,8 @@ export const TROPHY_ART: Record<string, string> = {
   'wand-trophy': 'wand-trophy',
   // Doodle Drive (docs/doodle-trophies-art/config.json).
   'doodle-trophy': 'doodle-trophy',
+  // Hivebound (docs/hivebound-trophies-art/config.json).
+  'hivebound-trophy': 'hivebound-trophy',
   // Paper Plane (docs/plane-trophies-art/config.json; none shows until the file exists).
   'plane-trophy': 'plane-trophy',
   'plane-checkpoint-trophy': 'plane-checkpoint-trophy',
