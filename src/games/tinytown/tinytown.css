@@ -61,6 +61,15 @@
 .tt-bricks b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .tt-bricks--low { background: #ffd9d2; border-color: #c0392b; }
 
+/* Turn buttons: on the right edge, clear of Little City's corners and tray; away while flying. */
+.tt-turn {
+  position: absolute; z-index: 15;
+  right: calc(10px + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%);
+  display: flex; gap: 8px;
+}
+.tt-turn__btn { width: 50px; height: 50px; padding: 0; border-radius: 50%; }
+.tt-town:has(.lc-fly:not([hidden])) ~ .tt-turn { display: none; }
+
 /* Pip, the pūkeko builder: a speech bubble on the left under the bar. */
 .tt-pip {
   position: absolute; z-index: 15;
@@ -142,6 +151,7 @@
   .tt-hud { top: calc(54px + env(safe-area-inset-top)); gap: 4px; }
   .tt-btn { padding: 6px 10px; font-size: 0.95rem; }
   .tt-pip { top: calc(166px + env(safe-area-inset-top)); }
+  .tt-turn { flex-direction: column; }
   .tt-map__pic { width: 52px; height: 44px; }
   .tt-map { gap: 8px; padding: 6px; }
 }

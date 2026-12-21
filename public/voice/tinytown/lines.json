@@ -108,7 +108,11 @@
   "text": "Build enough pieces on a map to open the next one. There are five maps, each a new kind of island. Tap Maps to move between them."
  },
  {
-  "slug": "drag-to-turn-the-island-pinch-or-scroll-to-zoom-and-tap-the-plane-to-fly-down-into-your-town",
-  "text": "Drag to turn the island, pinch or scroll to zoom, and tap the plane to fly down into your town."
+  "slug": "tap-the-round-arrows-to-turn-the-island-or-drag-it-with-one-finger-or-the-left-mouse-button",
+  "text": "Tap the round arrows to turn the island, or drag it with one finger or the left mouse button."
+ },
+ {
+  "slug": "drag-with-two-fingers-or-the-right-mouse-button-to-slide-the-island-pinch-or-scroll-to-zoom-and-tap-the-wings-to-fly-down-into-your-town",
+  "text": "Drag with two fingers or the right mouse button to slide the island. Pinch or scroll to zoom, and tap the wings to fly down into your town."
  }
 ]
