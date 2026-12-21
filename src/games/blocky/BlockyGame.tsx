@@ -4,11 +4,11 @@
  * site. This page owns everything that counts: the maths questions (the server makes them from the pupil's own focus and
  * marks them, way A) and the pupil's save. The frame and this page talk by postMessage (engine/src/hub/bridge.ts):
  *
- * - Power crate (`crate`): fills over CRATE_SECONDS of play (the frame says each second whether a run is playing); tap it
- *   for a question; right gives a bonus level-up card.
+ * - Level up! (`crate` in the code: it was the Power crate before 20 Dec 2026) and Boss chest! (`chest`): as in Goblin
+ *   Storm, but at every upgrade: each level-up and boss chest of a solo run holds for one question before the cards;
+ *   wrong: pick from 2, right: 3, quick and right: 4.
  * - Second wind (`revive`): the robot falls; the run waits for one question (once a run); right, and it jumps back up
  *   with full health; wrong, and the run ends as in the original.
- * - Double chest! (`chest`): a boss chest was picked up; a small offer shows for a few seconds; right opens one more.
  *
  * The save: the game keeps its best times and settings in localStorage under `blocky-survivors.*`. Before the frame
  * opens, this page clears those keys and writes the pupil's own save from the server (so two pupils on one iPad never
@@ -17,7 +17,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  CHEST_OFFER_SECONDS, CRATE_SECONDS, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, type Activity,
+  LEVEL_CARDS, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, type Activity,
 } from '../../../shared/blocky/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
@@ -29,7 +29,7 @@ import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { BlockyError, type LoadReply, type BlockyBackend, type VisitReply } from './backend';
 import { Goals } from './Goals';
 import { HubButtons } from './HubButtons';
-import { GUIDE, GUIDE_DONE, HOW_TO_PLAY, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine, runsDone, runsLeft } from './words';
+import { GUIDE, GUIDE_DONE, HOW_TO_PLAY, SAVE_CARD, SAVED_LINE, SAY_SAVED, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine, runsDone, runsLeft } from './words';
 import './blocky.css';
 
 /** The painted home card behind "Opening Blocky Survivors…" (docs/blocky-art/config.json), if it's painted yet. */
@@ -104,19 +104,17 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
   const [locked, setLocked] = useState(false);
   const allowed = useRef<number | null>(null);
   const today = useRef('');
-  /** A Double chest! offer, until when. */
-  const [offer, setOffer] = useState<{ until: number } | null>(null);
-  /** Seconds of play in the Power crate (full at CRATE_SECONDS). */
-  const [crate, setCrate] = useState(0);
-  /** The frame says a run is playing (for the crate). */
-  const [playing, setPlaying] = useState(false);
   const [earnKey, setEarnKey] = useState<number | null>(null);
+  /** A save point card: fallen (try again from the last save point), or a save point from last time to carry on. */
+  const [card, setCard] = useState<{ kind: 'fallen' | 'saved'; minutes: number } | null>(null);
   const marked = useRef(false);
   const { soundOn } = useSound();
   const frame = useRef<HTMLIFrameElement>(null);
 
   const visit = useRef<VisitReply | null>(null);
   const resolver = useRef<((right: boolean) => void) | null>(null);
+  /** The last marked answer was right inside its quick time. */
+  const quick = useRef(false);
   const version = useRef(0);
   const saving = useRef<Promise<void>>(Promise.resolve());
   const lastSaved = useRef<string | null>(null);
@@ -208,7 +206,7 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
   }, []);
 
   const ask = useCallback(
-    async (activity: Activity): Promise<boolean> => {
+    async (activity: Activity): Promise<boolean | null> => {
       let v = visit.current;
       try {
         if (!v || v.answered >= v.questions.length) {
@@ -218,10 +216,11 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
         }
       } catch (e) {
         flash(e instanceof BlockyError ? e.message : 'Blocky Survivors couldn’t get a question. Try again in a moment.');
-        return false;
+        return null;
       }
       const question = v.questions[v.answered];
-      if (!question) return false;
+      if (!question) return null;
+      quick.current = false;
       post({ type: 'pause', on: true });
       return new Promise<boolean>((resolve) => {
         resolver.current = resolve;
@@ -251,6 +250,7 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
       const r = await backend.answer(a.seed, a.question.slot, value, ms, a.activity);
       const v = visit.current;
       if (!r.again) marked.current = true;
+      quick.current = r.quick === true;
       if (v && v.seed === a.seed && !r.again) {
         v.answered = a.question.slot + 1;
         setAnswered(v.answered);
@@ -263,7 +263,7 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
       }
       return {
         correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
-        ...(r.correct ? { reward: REWARD[a.activity] } : {}),
+        ...(r.correct ? { reward: a.activity === 'revive' ? REWARD.revive : r.quick ? 'Quick and right! Pick from 4 cards.' : 'Right! Pick from 3 cards.' } : {}),
       };
     } catch (e) {
       // Not marked (the set moved on, or no internet): it counts as not right, and a fresh set is fetched next time.
@@ -293,48 +293,34 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
     if (status.kind !== 'ready') return;
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
-      const m = e.data as { blocky?: number; type?: string; id?: number; kind?: string; playing?: boolean };
+      const m = e.data as { blocky?: number; type?: string; id?: number; kind?: string; source?: string; playing?: boolean; minutes?: number };
       if (!m || m.blocky !== 1) return;
       if (m.type === 'ready') {
         setGameUp(true);
         post({ type: 'hello' });
       } else if (m.type === 'dirty') saveSoon();
       else if (m.type === 'run') onRun();
-      else if (m.type === 'tick') {
-        const on = m.playing === true;
-        setPlaying(on);
-        // The Power crate fills only while a run is playing, with nothing of the hub's on screen.
-        if (on && !busy.current && !document.hidden) setCrate((c) => Math.min(CRATE_SECONDS, c + 1));
-      } else if (m.type === 'chest') {
-        if (!busy.current) setOffer({ until: Date.now() + CHEST_OFFER_SECONDS * 1000 });
+      else if (m.type === 'checkpoint') {
+        saveNow();
+        flash(SAVED_LINE);
+        if (soundOn) speak(SAY_SAVED, VOICE_FOLDER);
+      } else if ((m.type === 'fallen' || m.type === 'saved') && typeof m.minutes === 'number') {
+        setCard({ kind: m.type, minutes: m.minutes });
       } else if (m.type === 'ask' && m.kind === 'revive' && typeof m.id === 'number') {
         const id = m.id;
-        setOffer(null);
-        void ask('revive').then((right) => post({ type: 'answer', id, right }));
+        void ask('revive').then((right) => post({ type: 'answer', id, right: right === true }));
+      } else if (m.type === 'ask' && m.kind === 'level' && typeof m.id === 'number') {
+        const id = m.id;
+        void ask(m.source === 'chest' ? 'chest' : 'crate').then((right) => {
+          // No question to be had (no internet): the usual 3 cards.
+          const cards = right === null ? LEVEL_CARDS.right : !right ? LEVEL_CARDS.wrong : quick.current ? LEVEL_CARDS.quick : LEVEL_CARDS.right;
+          post({ type: 'answer', id, right: right === true, cards });
+        });
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [status.kind, ask, post, saveSoon, onRun]);
-
-  // The Double chest! offer goes after a few seconds.
-  useEffect(() => {
-    if (!offer) return;
-    const t = window.setTimeout(() => setOffer((o) => (o === offer ? null : o)), Math.max(0, offer.until - Date.now()));
-    return () => window.clearTimeout(t);
-  }, [offer]);
-
-  async function takeOffer() {
-    if (!offer) return;
-    setOffer(null);
-    if (await ask('chest')) post({ type: 'grant', what: 'chest' });
-  }
-
-  async function openCrate() {
-    if (crate < CRATE_SECONDS || asking || !playing) return;
-    setCrate(0);
-    if (await ask('crate')) post({ type: 'grant', what: 'card' });
-  }
+  }, [status.kind, ask, post, saveSoon, saveNow, soundOn, flash, onRun]);
 
   // ---------------------------------------------------------------- the guide
 
@@ -349,6 +335,12 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
     if (guide !== null && soundOn) speak(GUIDE[guide].say, VOICE_FOLDER);
   }, [guide, soundOn]);
 
+  function cardDone(kind: 'retry' | 'finish' | 'carry' | 'fresh') {
+    setCard(null);
+    post({ type: kind });
+    frame.current?.focus();
+  }
+
   // While a card covers the game, the world waits.
   const covered = guide !== null || help || goals;
   useEffect(() => {
@@ -361,7 +353,6 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
   }, [gameUp, soundOn, post]);
 
   const ready = status.kind === 'ready';
-  const crateFull = crate >= CRATE_SECONDS;
 
   return (
     <div className="bk-window">
@@ -404,23 +395,8 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
               ))}
               <span className="bk-visit__words">{visitLine(answered)}</span>
             </span>
-            <button
-              type="button" className={`bk-hbtn bk-crate${crateFull ? ' bk-crate--full' : ''}`} onClick={() => void openCrate()}
-              disabled={!crateFull || !playing}
-              aria-label={crateFull ? 'Power crate is full: tap for a maths question and a bonus card' : 'Power crate filling up while you play'}
-            >
-              <span aria-hidden="true">📦</span>
-              <span className="bk-crate__bar" aria-hidden="true"><span style={{ width: `${(crate / CRATE_SECONDS) * 100}%` }} /></span>
-              {crateFull && <span className="bk-hbtn__word">Power crate!</span>}
-            </button>
             </span>
           </div>
-          {offer && !asking && (
-            <button type="button" className="bk-offer" onClick={() => void takeOffer()}>
-              <b>🎁 Double chest?</b>
-              <span>Answer a maths question to open the chest again</span>
-            </button>
-          )}
           {toast && <p className="bk-toast" role="status">{toast}</p>}
           <AchievementPop games={['blocky']} watch={earnKey} off={trial} />
           <TrophyWonLine games={['blocky']} watch={earnKey} off={trial} />
@@ -448,6 +424,28 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
               <button type="button" className="bk-hbtn bk-hbtn--main" onClick={guideNext} autoFocus>
                 {guide >= GUIDE.length - 1 ? GUIDE_DONE : 'Next'}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {card && !asking && (
+        <div className="bk-cover bk-cover--soft">
+          <div className="bk-card" role="dialog" aria-modal="true" aria-labelledby="bk-level-title">
+            <h2 id="bk-level-title">{SAVE_CARD[card.kind].title(card.minutes)}</h2>
+            <p>{SAVE_CARD[card.kind].say(card.minutes)}</p>
+            <div className="bk-card__btns">
+              {card.kind === 'fallen' && (
+                <>
+                  <button type="button" className="bk-hbtn" onClick={() => cardDone('finish')}>Stop here</button>
+                  <button type="button" className="bk-hbtn bk-hbtn--main" onClick={() => cardDone('retry')} autoFocus>Try again</button>
+                </>
+              )}
+              {card.kind === 'saved' && (
+                <>
+                  <button type="button" className="bk-hbtn" onClick={() => cardDone('fresh')}>New run</button>
+                  <button type="button" className="bk-hbtn bk-hbtn--main" onClick={() => cardDone('carry')} autoFocus>Carry on</button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -484,5 +482,5 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
 const REWARD: Record<Activity, string> = {
   chest: 'Double chest! Pick another card.',
   revive: 'Second wind! Back on your feet.',
-  crate: 'Power crate! Pick a bonus card.',
+  crate: 'Right! Pick from 3 cards.',
 };
