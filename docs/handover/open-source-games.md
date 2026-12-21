@@ -324,6 +324,8 @@ Ruled out (list 15): AfterShock (missile and nuclear disasters on a city of peop
 
 Fun-first. ~200 repos screened (bumper cars, catapults, boss rush, snowball fights, rescue helicopters, superheroes, soccer, rockets, sumo), 13 cloned. Skips everything built or on lists 1-15. Screenshots: project files `games-list-16/`.
 
+**James 22 Dec 2026 NZ: build all but Fruit Fling (too close to Cranky Coop), after list 15 is live.**
+
 | # | Game | Repo | Fun | Genre | Size | Strip / watch out |
 |---|---|---|---|---|---|---|
 | 1 | Bumper Car Battle | onceworlds-games/bumper-car-battle | 17 | Party chaos: up to 10 bumper cars on a round rink over water, boost to ram everyone off, the floor shrinks; bots fill the seats | ~2 MB | MIT, Canvas 2D + Web Audio, no build, no network; touch stick + Boost button already; replace the `window.onceworlds` platform hooks with its own stub (stub.js); 4 badges become our trophies |
