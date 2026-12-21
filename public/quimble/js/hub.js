@@ -11,8 +11,6 @@ export const HUB = {
   saveT: 0,
   muted: false,
   config: {},
-  turns: null, // rounds allowed today (null = no limit)
-  today: null, // today's NZ date from the school's server
   onMute: null,
 };
 
@@ -88,9 +86,6 @@ export function ready(start) {
       HUB.data = d.data && typeof d.data === 'object' ? Object.assign({}, d.data) : {};
       HUB.muted = !!d.mute;
       HUB.config = d.config && typeof d.config === 'object' ? d.config : {};
-      // Games Hub: rounds allowed today (null = no limit) and today's NZ date, from the school's server.
-      HUB.turns = typeof d.turns === 'number' ? d.turns : null;
-      HUB.today = typeof d.today === 'string' ? d.today : null;
       start();
     } else if (d.qs === 'answer') {
       const r = HUB.asks.get(d.id);

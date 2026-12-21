@@ -24,14 +24,10 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { nzToday, turnsToday } from '../unlimited';
-import { MAX_ANSWER_MS, MAX_STASH_BYTES, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity, RACES_A_DAY } from './config';
+import { MAX_ANSWER_MS, MAX_STASH_BYTES, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
-  /** Today's turn switches (settings_of via turnDay): Unlimited today, a Double Turns Day. */
-  unlimited?: boolean;
-  double?: boolean;
 }
 
 export interface MathsContext {
@@ -123,10 +119,6 @@ export interface LoadReply {
   version: number;
   tallies: Tallies;
   visit: VisitReply | null;
-  /** Races the pupil may start today (RACES_A_DAY, doubled on a Double Turns Day), null when unlimited. */
-  turns?: number | null;
-  /** Today's NZ date, which the game's own count of races is kept against. */
-  today?: string;
 }
 
 export interface AnswerReply {
@@ -200,8 +192,6 @@ export async function handleWobble(services: WobbleServices, player: string, bod
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
       visit: hasRoom(visit) ? visitReply(visit) : null,
-      turns: settings.unlimited ? null : turnsToday(RACES_A_DAY, settings.double === true),
-      today: nzToday(new Date(services.now())),
     };
     return ok(reply);
   }

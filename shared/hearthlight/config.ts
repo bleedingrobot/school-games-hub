@@ -7,10 +7,6 @@
  * quests and achievements count it, and the next question starts a new lantern. Copied from Citty (shared/citty/config.ts).
  */
 
-/** New game days (sleeping to the next morning) a pupil can start each NZ day (James, 21 Dec 2026); twice on a Double Turns Day,
- *  no limit on Unlimited today. The game counts them in its own save; the server sends the allowance. */
-export const NEW_DAYS_A_DAY = 3;
-
 /** Questions in one lantern. */
 export const LANTERN_QUESTIONS = 8;
 

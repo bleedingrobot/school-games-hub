@@ -26,14 +26,10 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { nzToday, turnsToday } from '../unlimited';
-import { MAX_ANSWER_MS, MAX_STASH_BYTES, ROUNDS_A_DAY, MIN_ROUND_MS, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
+import { MAX_ANSWER_MS, MAX_STASH_BYTES, MIN_ROUND_MS, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
-  /** Today's turn switches (settings_of via turnDay): Unlimited today, a Double Turns Day. */
-  unlimited?: boolean;
-  double?: boolean;
 }
 
 export interface MathsContext {
@@ -125,10 +121,6 @@ export interface LoadReply {
   version: number;
   tallies: Tallies;
   visit: VisitReply | null;
-  /** Rounds the pupil may play today (ROUNDS_A_DAY, doubled on a Double Turns Day), null when unlimited. */
-  rounds?: number | null;
-  /** Today's NZ date, which the game's own count is kept against. */
-  today?: string;
 }
 
 export interface AnswerReply {
@@ -207,8 +199,6 @@ export async function handleGolf(services: GolfServices, player: string, body: R
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
       visit: hasRoom(visit) ? visitReply(visit) : null,
-      rounds: settings.unlimited ? null : turnsToday(ROUNDS_A_DAY, settings.double === true),
-      today: nzToday(new Date(services.now())),
     };
     return ok(reply);
   }

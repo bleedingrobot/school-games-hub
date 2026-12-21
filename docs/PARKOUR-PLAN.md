@@ -38,9 +38,3 @@ A maths set is 5 moments: 2 points + 1 per right answer, inside 40 a day.
 Migration `20261221205222_parkour.sql` (copied from Hot Air): `parkour_saves` (`stash` = `{ text }`, at most 60 000 bytes; tallies boots/world/skin/bonus/visits/days), `parkour_visits` (closed over 60 days deleted), `parkour_enabled`, `teacher_set_parkour`, `teacher_parkour_student`, hub hooks, achievements, trophy, Progress tab block, class quests. Function `supabase/functions/parkour/` (rules `shared/parkour/server.ts`). Saves at most every 20 s while the save changes and on leaving.
 
 Preview: `PREVIEW=parkour npx vite --config vite.game-preview.config.ts`.
-
-**7 new levels a day** (James, 21 Dec 2026): a pupil can clear at most `NEW_LEVELS_A_DAY` (7 = ceil(100/15)) campaign levels or level codes
-they haven't cleared before each NZ day; replays, Turbo, the Moon and the worlds are free. The game counts them in its save (`day {date, won}`,
-in `src/games/parkour/course/index.html`, copied to `public/parkour/` by `scripts/parkour-course.mjs`); the server's `load` sends `newLevels`
-(7, 14 on a Double Turns Day, null on Unlimited today, via `turnDay`) and `today`, which the hub passes to the frame in an `init` message.
-A locked-for-today level shows a moon.

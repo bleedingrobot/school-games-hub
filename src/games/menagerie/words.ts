@@ -4,7 +4,7 @@
  * clip list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here (the
  * question pop-up has its own Hear it).
  */
-import { GLUE_EVERY, RESCUES_PER_RUN, VISIT_POINTS, VISIT_QUESTIONS, RUNS_A_DAY } from '../../../shared/menagerie/config';
+import { GLUE_EVERY, RESCUES_PER_RUN, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/menagerie/config';
 
 /** Relative to the page, so it works wherever the site is served from. */
 export const VOICE_FOLDER = 'voice/menagerie/';
@@ -34,7 +34,6 @@ export const HOW_TO_PLAY: readonly string[] = [
   `If the tower falls, answer a maths question to put it back as it was. You can do this ${RESCUES_PER_RUN} times in a run.`,
   `After every ${GLUE_EVERY} animals, a glue pot is ready. Answer right and your tower so far is glued and can’t fall.`,
   'Don’t like the waiting animal? Tap Swap and answer right to get the next one.',
-  `You can play ${RUNS_A_DAY} runs a day. Come back tomorrow for more.`,
   `A zoo crate is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
 ];
 

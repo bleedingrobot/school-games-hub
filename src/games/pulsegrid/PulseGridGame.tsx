@@ -200,8 +200,7 @@ export function PulseGridGame({ backend, trial = false }: { backend: PulseGridBa
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.pg !== 'string') return;
       if (d.pg === 'hello') {
-        const l = status.kind === 'ready' ? status.data : null;
-        post({ pg: 'init', data: saved.current, mute: !soundOn, config: { reviveLife: REVIVE_LIFE }, turns: l ? l.turns ?? null : null, today: l?.today ?? null });
+        post({ pg: 'init', data: saved.current, mute: !soundOn, config: { reviveLife: REVIVE_LIFE } });
       } else if (d.pg === 'save' && d.data && typeof d.data === 'object' && !Array.isArray(d.data)) {
         keep(d.data as SaveData, d.now === true);
       } else if (d.pg === 'ask' && typeof d.id === 'number') {
@@ -212,7 +211,7 @@ export function PulseGridGame({ backend, trial = false }: { backend: PulseGridBa
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn, status]);
+  }, [ask, keep, post, soundOn]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);

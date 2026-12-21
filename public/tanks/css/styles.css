@@ -122,4 +122,3 @@ body.controls-controller .joystick,body.controls-pc .joystick{display:none!impor
 .paint-btn.locked{filter:saturate(.55) brightness(.8)}
 .paint-btn small{position:absolute;left:0;right:0;bottom:-18px;font-size:10px;color:#c7d2e0;text-shadow:none;font-weight:800}
 @media (max-width:620px){#screen{padding-top:calc(60px + env(safe-area-inset-top))}}
-.day-note{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.08);color:#dbe6f5;font-size:14px;text-align:center}

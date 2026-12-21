@@ -13,11 +13,6 @@ export const VISIT_QUESTIONS = 5;
 /** Points for finishing a set, plus one for each right answer in it (the hub's 40-a-day cap still applies). */
 export const VISIT_POINTS = 2;
 
-/** New stages (of 50) a pupil can clear for the first time each NZ day (James, 21 Dec 2026): ceil(50 / 15), so the campaign lasts
- *  3+ school weeks. Twice on a Double Turns Day, no limit on Unlimited today. Replays of cleared stages are free. The game counts
- *  them in its own save (`day`); the server sends the allowance. */
-export const NEW_STAGES_A_DAY = 4;
-
 /** The longest answer time kept (ms): a pupil who wandered off isn't recorded as slow for an hour. */
 export const MAX_ANSWER_MS = 120_000;
 

@@ -65,9 +65,3 @@ days), Hockey Week (5 sets). Migration `20261220184040_hockey.sql` (copied from 
 
 Preview: `PREVIEW=hockey npx vite --config vite.game-preview.config.ts`. The table alone: `public/hockey/index.html`
 (plays as the original, on this browser's storage, every maths moment answered "right").
-
-**1 new table a day** (James, 21 Dec 2026): of the six tables that start locked, a pupil can open at most `NEW_TABLES_A_DAY` (1 = max(1, ceil(10/15)))
-each NZ day, by any route (play, drills or a right answer). A table counts the first time a match is started on it (or when a right answer opens it);
-tables already opened or conquered are free to replay, and the first four are always free. `tableUnlocked` in `game.js` asks `HubGlue.mayEnter`;
-the count is in the hub save (`atelier-ah-hub` -> `opened`, `day`). The server's `load` sends `newTables` (1, 2 on a Double Turns Day, null on Unlimited
-today, via `turnDay`) and `today`; the wrapper passes them in the `init` message. A rested table shows a moon.

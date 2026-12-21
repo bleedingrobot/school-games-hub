@@ -57,8 +57,3 @@ Hat Week (5 sets). Migration `20261220213925_quimble.sql` (copied from CatDuck's
 
 Preview: `PREVIEW=quimble npx vite --config vite.game-preview.config.ts`. Bots-only sim check: none kept (the original's
 `checks/` was left out; `sim.js` is unchanged apart from `startHats`).
-
-**10 rounds a day** (James, 21 Dec 2026): a pupil can start at most `ROUNDS_A_DAY` (10) rounds each NZ day. The game counts
-them in its save (`turns {date, n}`, counted when a round starts); the server's `load` sends `turns` (10, 20 on a Double
-Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`. Used up: Play is locked with a moon note.
-Quimbleshaw is in `UNLIMITED_GAMES` (label "rounds").

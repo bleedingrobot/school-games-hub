@@ -1,6 +1,5 @@
 // Connects the hearthlight (Hearthlight solo) handler to Supabase. Edit handler.ts (or shared/hearthlight/server.ts) for the
 // logic; the publish builds index.ts (the single file that gets deployed) from this file.
-import { turnDay } from '../../../shared/unlimited';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { FactStats } from '../../../shared/maths/leitner';
 import type { Claimed, KeptLantern, Tallies } from '../../../shared/hearthlight/server';
@@ -26,7 +25,7 @@ Deno.serve(
     async settings(player) {
       // The switches of this pupil's class (or their school's default if they have no class), read once a request.
       const row = await settingsRow(player);
-      return row ? { enabled: row.hearthlight_enabled === true, ...turnDay(row, 'hearthlight') } : null;
+      return row ? { enabled: row.hearthlight_enabled === true } : null;
     },
     loadSave: (player) => call<string | null>('hearthlight_load_save', { player }),
     tallies: (player) => call<Tallies | null>('hearthlight_get_tallies', { player }),

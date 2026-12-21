@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/hearthlight/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { NEW_DAYS_A_DAY, LANTERN_POINTS, LANTERN_QUESTIONS, MAX_SAVE_BYTES } from './config';
+import { LANTERN_POINTS, LANTERN_QUESTIONS, MAX_SAVE_BYTES } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleHearthlight, makeLanternQuestions, type AnswerReply, type LanternReply, type LoadReply } from './server';
 
@@ -24,7 +24,6 @@ it('makes markable lanterns for every ladder skill, marks in order and once, kee
       call(player, { type: 'answer', seed, slot, value, ms: 900, activity });
 
     const first = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
-    expect([first.newDays, first.today]).toEqual([NEW_DAYS_A_DAY, '2026-12-01']); // 3 new game days a NZ day
     expect([first.enabled, first.lantern, first.save]).toEqual([true, null, null]);
 
     const lantern = (await call('amy', { type: 'start' })).body as unknown as LanternReply;
@@ -70,10 +69,6 @@ it('makes markable lanterns for every ladder skill, marks in order and once, kee
     expect(((await call({ type: 'load' })).body as unknown as LoadReply).save).toBe('{"day":3}');
   }
   {
-    const twice = memoryServices({ settings: () => ({ enabled: true, double: true }) });
-    expect(((await handleHearthlight(twice, 'amy', { type: 'load' })).body as unknown as LoadReply).newDays).toBe(2 * NEW_DAYS_A_DAY);
-    const free = memoryServices({ settings: () => ({ enabled: true, unlimited: true }) });
-    expect(((await handleHearthlight(free, 'amy', { type: 'load' })).body as unknown as LoadReply).newDays).toBeNull();
     const services = memoryServices({ settings: () => ({ enabled: false }) });
     expect((await handleHearthlight(services, 'amy', { type: 'load' })).body.enabled).toBe(false);
     expect((await handleHearthlight(services, 'amy', { type: 'start' })).status).toBe(403);

@@ -12,8 +12,6 @@ const HUB = {
   saveT: 0,
   muted: false,
   onMute: null,
-  newAnimals: null, // new animals allowed today (null: no limit), from the school's server
-  today: null,
 };
 
 function hubSend(type, d) {
@@ -70,8 +68,6 @@ function hubReady(start) {
       started = true;
       HUB.data = d.data && typeof d.data === "object" ? Object.assign({}, d.data) : {};
       HUB.muted = !!d.mute;
-      HUB.newAnimals = typeof d.newAnimals === "number" ? d.newAnimals : null;
-      HUB.today = typeof d.today === "string" ? d.today : null;
       start();
     } else if (d.sf === "answer") {
       const r = HUB.asks.get(d.id);

@@ -59,19 +59,6 @@ const ui = {
     toastEl.textContent = text;
     toastEl.hidden = false;
   },
-  /** Games Hub: how many of today's rounds are left (a header box, hidden when there's no limit). */
-  setRounds(left, of) {
-    $('stat-today').hidden = of === null;
-    if (of !== null) $('stat-left').textContent = `${left} of ${of}`;
-  },
-  showLocked(of) {
-    overlay.innerHTML = `
-      <div class="card">
-        <h2>🌙 That’s ${of} rounds today!</h2>
-        <p>Come back tomorrow for more Mini Golf.</p>
-      </div>`;
-    overlay.hidden = false;
-  },
   closeOverlay() { overlay.hidden = true; overlay.innerHTML = ''; },
   showResult({ title, detail, last }) {
     overlay.innerHTML = `

@@ -15,7 +15,6 @@
 //                { dd: 1, type: 'treat' }                  a pre-match treat was won: the next match starts with
 //                                                          Zoomies ready
 //                { dd: 1, type: 'disc' }                   the disc design changed (read zoomies-disc again)
-//                { dd: 1, type: 'limit', matches, today }  matches allowed today (null: no limit) and today's NZ date
 
 'use strict';
 
@@ -65,42 +64,6 @@ const hubBridge =
     {
         Object.assign(this.handlers, h);
     },
-    // Games Hub (James, 21 Dec 2026): 10 matches a NZ day, counted when a match starts (a rematch counts too); more on a
-    // Double Turns Day, no limit on an Unlimited today day or on its own. The count is kept in the save, under its own key.
-    matchesAllowed: null,
-    today: null,
-    dayKey: SAVE_PREFIX + '-day',
-    day()
-    {
-        const today = this.today || new Date().toISOString().slice(0, 10);
-        let day;
-        try { day = JSON.parse(localStorage.getItem(this.dayKey)); } catch (e) { day = null; }
-        return day && day.date === today && Number.isFinite(day.matches) ? day : {date: today, matches: 0};
-    },
-    // matches left today (Infinity: no limit)
-    matchesLeft()
-    {
-        return this.matchesAllowed === null ? Infinity : Math.max(0, this.matchesAllowed - this.day().matches);
-    },
-    // a match starts: true if it may (and it's counted), false if today's matches are used up
-    useMatch()
-    {
-        if (this.matchesLeft() <= 0)
-            return false;
-        if (this.matchesAllowed !== null)
-        {
-            const day = this.day();
-            ++day.matches;
-            localStorage.setItem(this.dayKey, JSON.stringify(day));
-        }
-        return true;
-    },
-};
-
-hubBridge.handlers.limit = (m)=>
-{
-    hubBridge.matchesAllowed = typeof m.matches == 'number' ? m.matches : null;
-    hubBridge.today = typeof m.today == 'string' ? m.today : null;
 };
 
 addEventListener('message', (e)=>

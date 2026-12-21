@@ -1,4 +1,4 @@
-import { BOOST_GIFT, NEW_ROOMS_A_DAY, RESCUE_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/attic/config';
+import { BOOST_GIFT, RESCUE_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/attic/config';
 import { fetchAtticEnabled, saveAtticEnabled } from '../../data/attic';
 import { useOtherGameCells, useOtherGameRows } from '../../data/otherGames';
 import { useSetting } from '../../teacher/useSetting';
@@ -14,7 +14,7 @@ export function useAtticClassSwitch(classId: string) {
 
 export const saveAtticClassSwitch = (on: boolean, classId: string) => saveAtticEnabled(on, classId);
 
-export const ATTIC_ABOUT = `Magic Attic (Years 1 to 6): a cosy hidden-object game (from the open-source Magic Attic by LumioLab): find the things on the list in magical rooms, with a gentle clock, or Relaxed mode (no clock in a room after a right maths answer at its start). Three moments need a right answer to a question from the student's own maths ladder (made and marked on the server): ${BOOST_GIFT} more boosters, ${RESCUE_SECONDS} more seconds when time runs out (once a room) and the room bonus (double coins); every room also asks one question halfway through (+10 seconds) and Relaxed mode costs one question a room. A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. ${NEW_ROOMS_A_DAY} new rooms a day (Unlimited today lifts it; replays of rooms already cleared are free). Nobody is ranked. Off hides it from students.`;
+export const ATTIC_ABOUT = `Magic Attic (Years 1 to 6): a cosy hidden-object game (from the open-source Magic Attic by LumioLab): find the things on the list in magical rooms, with a gentle clock, or Relaxed mode (no clock in a room after a right maths answer at its start). Three moments need a right answer to a question from the student's own maths ladder (made and marked on the server): ${BOOST_GIFT} more boosters, ${RESCUE_SECONDS} more seconds when time runs out (once a room) and the room bonus (double coins); every room also asks one question halfway through (+10 seconds) and Relaxed mode costs one question a room. A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. Nobody is ranked. Off hides it from students.`;
 
 /** The Maths column: how the class is going once anyone has played. Null while loading. */
 export function useAtticSummary(classId: string): string | null {

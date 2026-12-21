@@ -15,10 +15,6 @@ export interface SeaHooks {
   /** The hub's sound switch: returns the new setting. */
   toggleSound(): boolean;
   soundOn: boolean;
-  /** Dives allowed today (shared/salvage/config.ts DIVES_A_DAY, doubled on a Double Turns Day); null = no limit. */
-  turns: number | null;
-  /** Today's NZ date, which the game's own count of dives is kept against. */
-  today: string;
   /** Numbers from shared/salvage/config.ts. */
   appraiseBonus: number;
   rechargeAmount: number;

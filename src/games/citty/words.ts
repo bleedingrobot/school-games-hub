@@ -4,7 +4,7 @@
  * screens use these words and voiceLines.ts builds the clip list from them, so text and clips can't drift. Maths questions
  * and changing numbers are never read aloud here (the question pop-up has its own Hear it).
  */
-import { ADVENTURES_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/citty/config';
+import { VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/citty/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/citty/';
@@ -63,7 +63,6 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Bosses need a few spells before the turns run out. Their shield blocks the last spell you used, so switch spells!',
   'Beat monsters and crack locks for Starlight Sparks. Spend them on hats and looks at Pip’s Boutique.',
   `An adventure is ${VISIT_QUESTIONS} maths questions. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
-  `You can start ${ADVENTURES_A_DAY} adventures a day. Walking, chatting, shopping and Normal spells are free, so come back tomorrow for more maths spells.`,
 ];
 
 export const CREDIT = 'Citty is by Manuel Klimek (MIT licence). 3D models by Kenney (CC0).';

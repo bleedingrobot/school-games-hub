@@ -4,7 +4,6 @@ import { parseFocus } from '../../../shared/maths/focus';
 import type { FactStats } from '../../../shared/maths/leitner';
 import type { Claimed, KeptVisit, Saved } from '../../../shared/wand/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
-import { turnDay } from '../../../shared/unlimited';
 import { settingsReader } from '../_shared/settingsOf';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
@@ -26,7 +25,7 @@ Deno.serve(
     async settings(player) {
       // The switches of this pupil's class (or their school's default if they have no class), read once a request.
       const row = await settingsRow(player);
-      return row ? { enabled: row.wand_enabled === true, ...turnDay(row, 'wand') } : null;
+      return row ? { enabled: row.wand_enabled === true } : null;
     },
     load: (player) => call<Saved | null>('wand_load', { player }),
     async maths(player) {

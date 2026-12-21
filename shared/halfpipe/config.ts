@@ -50,7 +50,3 @@ export const MOMENT_LINE: Record<Activity, string> = {
   bonus: `Answer right to add ${BONUS_PERCENT}% to this session's score.`,
   wear: 'Answer right to ride it. It stays yours after that.',
 };
-
-/** Sessions a pupil can start each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited today.
- *  The game counts them in its own save; the server sends the allowance. */
-export const SESSIONS_A_DAY = 10;

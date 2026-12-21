@@ -29,7 +29,7 @@ import { localFinisherId, placementLabel, rankFinishers, recordBest } from "./ra
 import type { SceneKit } from "./scene-kit"
 import { createSceneKit } from "./scene-kit"
 import * as THREE from "three"
-import { askHub, inHub, onHub, readKey, saveKey, sendHub, takeTurn, turnsAllowed, turnsLeft } from "./hub"
+import { askHub, inHub, onHub, readKey, saveKey, sendHub } from "./hub"
 import { attachTouch } from "./touch"
 import { Ui } from "./ui"
 
@@ -63,17 +63,11 @@ export class Game {
     this.reducedMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches
     this.ui = new Ui(root, {
       onPlaySolo: (colorIndex) => {
-        if (!takeTurn()) return this.paintTurns() // today's races are used up
         saveKey("colour", String(colorIndex))
         this.director.startSolo(colorIndex)
-        this.paintTurns()
       },
       onUnlockColor: (colorIndex) => this.unlockColor(colorIndex),
-      onRestart: () => {
-        if (!takeTurn()) return this.backToMenu() // today's races are used up
-        this.director.restart()
-        this.paintTurns()
-      },
+      onRestart: () => this.director.restart(),
       onBackToMenu: () => this.backToMenu(),
       onToggleSound: (muted) => {
         this.audio.setMuted(muted)
@@ -114,7 +108,6 @@ export class Game {
     this.loadColours()
     this.ui.setBest(this.bestMs())
     onHub({
-      turns: () => this.paintTurns(),
       pause: (on) => {
         this.paused = on
         if (on) this.input.release()
@@ -194,13 +187,6 @@ export class Game {
     return true
   }
 
-  /** The races-left line on the start screen; Race! waits for tomorrow when none are left. */
-  private paintTurns(): void {
-    const n = turnsAllowed()
-    const left = turnsLeft()
-    this.ui.setTurns(n === null ? null : left === 0 ? `🌙 That's ${n} races today! Come back tomorrow for more.` : `Races today: ${left} of ${n} left`, left === 0)
-  }
-
   private bestMs(): number | null {
     const n = Number.parseInt(readKey("best") ?? "", 10)
     return Number.isNaN(n) ? null : n
@@ -221,7 +207,6 @@ export class Game {
     this.director.backToMenu()
     this.ui.setBest(this.bestMs())
     this.ui.setMoments(false, false)
-    this.paintTurns()
     sendHub({ type: "phase", playing: false })
   }
 

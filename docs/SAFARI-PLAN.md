@@ -40,8 +40,6 @@ Snap Safari by Ansu Badjie, https://github.com/ansuofficial/snap-safari, **MIT l
 
 Migration `20261221195127_safari.sql` (copied from Cranky Coop's): `safari_saves` (`stash` = `{ text }` + tallies peek/gold/animal/visits/days), `safari_visits` (closed over 60 days deleted), `safari_enabled`, `teacher_set_safari`, hub hooks, 8 achievements, the trophy, Progress tab block, class quests. Function `supabase/functions/safari/` (rules `shared/safari/server.ts`). The save goes at most every 20 s while it changes, straight away for a new star: well under 60 requests a pupil a lesson.
 
-**1 new animal a day** (James, 21 Dec 2026, "a few weeks out of each game"): 12 animals / 15, at least 1, so `NEW_ANIMALS_A_DAY` (1) animal a pupil has never finished at any level can be finished each NZ day; animals already finished (any level) are free to build again. The game counts them in its save (`safari-day {date, won}`); the server's `load` sends `newAnimals` (1, 2 on a Double Turns Day, null on Unlimited today, via `turnDay`) and `today`. A new animal that's out of today shows "🌙 Tomorrow" in the picker and no unlock question is asked for it. Snap Safari is in `UNLIMITED_GAMES`.
-
 ## Stages
 
 1. Port the jigsaw, New Zealand animals (stand-ins), hub screen, maths moments, server, migration, tests (code switch off)

@@ -13,8 +13,6 @@ var HUB = {
   n: 0,
   saveT: 0,
   muted: false,
-  newTables: null,
-  today: null,
   onMute: null,
 };
 
@@ -97,9 +95,6 @@ var HUB = {
     if (d.ah === 'init' && !started) {
       HUB.data = d.data && typeof d.data === 'object' ? Object.assign({}, d.data) : {};
       HUB.muted = !!d.mute;
-      // Games Hub: new tables allowed today (null = no limit) and today's NZ date, from the school's server.
-      HUB.newTables = typeof d.newTables === 'number' ? d.newTables : null;
-      HUB.today = typeof d.today === 'string' ? d.today : null;
       start();
     } else if (d.ah === 'answer') {
       var r = HUB.asks.get(d.id);

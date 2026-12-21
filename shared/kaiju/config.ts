@@ -53,7 +53,3 @@ export const REWARD: Record<Activity, string> = {
   colour: 'New colour unlocked!',
   bonus: `+${RAMPAGE_BONUS_PERCENT}% score!`,
 };
-
-/** New rampages a pupil can start each NZ day (James, 21 Dec 2026: "a few weeks out of each game"); twice on a Double Turns
- *  Day, no limit on Unlimited today. The game page counts them in the pupil's own save; the server sends the allowance. */
-export const RAMPAGES_A_DAY = 10;

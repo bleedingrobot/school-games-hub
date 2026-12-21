@@ -24,14 +24,10 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { nzToday, turnsToday } from '../unlimited';
-import { ROUNDS_A_DAY, MAX_ANSWER_MS, MAX_STASH_BYTES, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
+import { MAX_ANSWER_MS, MAX_STASH_BYTES, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
-  /** Today's turn switches (settings_of via turnDay): Unlimited today, a Double Turns Day. */
-  unlimited?: boolean;
-  double?: boolean;
 }
 
 export interface MathsContext {
@@ -115,10 +111,6 @@ export interface VisitReply {
 
 export interface LoadReply {
   enabled: boolean;
-  /** Rounds the pupil may start today (ROUNDS_A_DAY, doubled on a Double Turns Day), null when unlimited. */
-  turns?: number | null;
-  /** Today's NZ date, which the game's own count of rounds started is kept against. */
-  today?: string;
   stash: Record<string, unknown> | null;
   version: number;
   tallies: Tallies;
@@ -196,8 +188,6 @@ export async function handleQuimble(services: QuimbleServices, player: string, b
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
       visit: hasRoom(visit) ? visitReply(visit) : null,
-      turns: settings.unlimited ? null : turnsToday(ROUNDS_A_DAY, settings.double === true),
-      today: nzToday(new Date(services.now())),
     };
     return ok(reply);
   }

@@ -10,5 +10,5 @@
     if (h) c = JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g, '+').replace(/_/g, '/')))));
     history.replaceState(null, '', location.pathname + location.search);
   } catch (e) { c = {}; }
-  window.HEARTHLIGHT = { relay: typeof c.relay === 'string' ? c.relay : '', pad: '', stats: '', onlineRelay: '', onlinePad: '', saves: '', newDays: typeof c.newDays === 'number' ? c.newDays : null, today: typeof c.today === 'string' ? c.today : '', hub: c.solo === true ? 'solo' : true, code: 'HUBS', padId: typeof c.id === 'string' ? c.id : '' };
+  window.HEARTHLIGHT = { relay: typeof c.relay === 'string' ? c.relay : '', pad: '', stats: '', onlineRelay: '', onlinePad: '', saves: '', hub: c.solo === true ? 'solo' : true, code: 'HUBS', padId: typeof c.id === 'string' ? c.id : '' };
 })();

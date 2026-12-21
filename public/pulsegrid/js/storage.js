@@ -71,7 +71,7 @@ export function saveSettings() {
 /* ---------------------------------------------------------------- progress */
 
 /** The pupil's progress: best scores by "song:difficulty", stars to spend, what's bought and worn. */
-export const progress = { scores: {}, stars: 0, owned: [], theme: 'sunny', skin: 'bars', played: 0, diff: null, day: { date: '', n: 0 } };
+export const progress = { scores: {}, stars: 0, owned: [], theme: 'sunny', skin: 'bars', played: 0, diff: null };
 
 /** Reads the progress from the hub's save (or this browser's, played on its own). Call once at boot. */
 export function loadProgress() {
@@ -84,7 +84,6 @@ export function loadProgress() {
   if (typeof src.skin === 'string') progress.skin = src.skin;
   progress.played = clampInt(src.played, 0, 1e7, 0);
   if (typeof src.diff === 'string') progress.diff = src.diff;
-  if (src.day && typeof src.day.date === 'string') progress.day = { date: src.day.date, n: clampInt(src.day.n, 0, 1e6, 0) };
 }
 
 /** Keeps the progress; now=true sends it to the school's server straight away (after a reward). */
@@ -92,15 +91,6 @@ export function saveProgress(now = false) {
   const copy = JSON.parse(JSON.stringify(progress));
   if (HUB.on) changed(copy, now);
   else write(PROGRESS_KEY, copy);
-}
-
-/** Games Hub (James, 21 Dec 2026): songs a pupil may start each NZ day (the school's server sends the allowance, 20 on a
- *  Double Turns Day, null on an Unlimited today day). Played on its own there is no limit. */
-const today = () => (HUB.on && HUB.today) || new Date().toISOString().slice(0, 10);
-export const songsToday = () => (progress.day.date === today() ? progress.day.n : 0);
-export const songsLeft = () => (HUB.on && typeof HUB.turns === 'number' ? Math.max(0, HUB.turns - songsToday()) : Infinity);
-export function countSong() {
-  progress.day = { date: today(), n: songsToday() + 1 };
 }
 
 function key(songId, difficulty) {
