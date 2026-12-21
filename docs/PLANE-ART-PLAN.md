@@ -13,4 +13,4 @@ No music file: the original has only small synthesised sounds. Painting: JamesGa
 paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026). Then take `plane` out of
 `NOT_PAINTED_YET` in `src/games/art.test.ts`.
 
-**Status (21 Dec 2026 NZ):** not painted yet.
+**Status (21 Dec 2026 NZ):** painted on the gaming PC: home card (try 1), Golden Wings Trophy bronze, silver and gold (try 1 each), quest-plane-total (try 2: the try 1 notebook had maths symbols on its pages) and quest-plane-daily (try 3: tries 1 and 2 painted numbers on two alarm clocks; the prompt now asks for one clock with a blank face).
