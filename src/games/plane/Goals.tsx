@@ -9,7 +9,7 @@ import { VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
-/** The same goals as the migration (20261221202528_plane.sql: achievements and the trophy). */
+/** The same goals as the migration (20261221202528_plane.sql and 20261222073100_plane_checkpoints.sql: achievements and trophies). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '✈️', name: 'First Flight', how: 'Stamp a round of throws in your log book.', measure: 'rounds', goal: 1 },
   { emoji: '🌬️', name: 'Tail Wind', how: 'Win a tail wind with a right answer.', measure: 'wind', goal: 1 },
@@ -18,8 +18,11 @@ export const GOALS: { emoji: string; name: string; how: string; measure: Measure
   { emoji: '📒', name: 'Frequent Flyer', how: 'Stamp 25 rounds in your log book.', measure: 'rounds', goal: 25 },
   { emoji: '🪁', name: 'Wind Rider', how: 'Win 25 tail winds.', measure: 'wind', goal: 25 },
   { emoji: '🎓', name: 'Plane Scholar', how: 'Finish 25 maths sets.', measure: 'visits', goal: 25 },
+  { emoji: '🏁', name: 'Checkpoint!', how: 'Pass a 200 m checkpoint with a right answer.', measure: 'gates', goal: 1 },
+  { emoji: '🛫', name: 'Long Hauler', how: 'Pass 25 checkpoints with right answers.', measure: 'gates', goal: 25 },
   { emoji: '☀️', name: 'Sky Days', how: 'Stamp a round in your log book on 10 different days.', measure: 'roundDays', goal: 10 },
   { emoji: '🏆', name: 'Golden Wings Trophy', how: 'Stamp a round in your log book on 20 different days.', measure: 'roundDays', goal: 20, trophy: true },
+  { emoji: '🏆', name: 'Checkpoint Cup', how: 'Pass 100 checkpoints with right answers.', measure: 'gates', goal: 100, trophy: true },
 ];
 
 export function Goals({ load, onClose }: { load: () => Promise<Tallies | null>; onClose: () => void }) {
@@ -33,7 +36,7 @@ export function Goals({ load, onClose }: { load: () => Promise<Tallies | null>; 
     <div className="pp-cover pp-cover--soft" onClick={onClose}>
       <div className="pp-card pp-goals" role="dialog" aria-modal="true" aria-labelledby="pp-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="pp-goals-title">Goals</h2>
-        <p className="pp-goals__sub">Things to do in Paper Plane. The log book stamp, a tail wind, a bonus throw and each new paper need one maths answer.</p>
+        <p className="pp-goals__sub">Things to do in Paper Plane. The log book stamp, each 200 m checkpoint, a tail wind, a bonus throw and each new paper need one maths answer.</p>
         <ul className="pp-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;
