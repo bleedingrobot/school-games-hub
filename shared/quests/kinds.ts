@@ -171,6 +171,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('parkour-total', 'Parkour Week', 'parkour', 'Parkour Universe', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🚀'),
   k('kaiju-daily', 'Stomp Day', 'kaiju', 'Kaiju Dokan', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🦖'),
   k('kaiju-total', 'Stomp Week', 'kaiju', 'Kaiju Dokan', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '💥'),
+  k('skybreak-daily', 'Sky Patrol Day', 'skybreak', 'Skybreak Protocol', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '✈️'),
+  k('skybreak-total', 'Sky Patrol Week', 'skybreak', 'Skybreak Protocol', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🛩️'),
   k('roadster-daily', 'Stunt Day', 'roadster', 'Roadster Flip', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🏎️'),
   k('roadster-total', 'Stunt Week', 'roadster', 'Roadster Flip', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🤸'),
   k('wobble-daily', 'Wobble Day', 'wobble', 'Wobble Rush', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🏁'),

@@ -587,3 +587,12 @@ In the game's own migration, 20261221214519_kaiju.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Kaiju Dokan | **Stomp Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `kaiju_visits` closed with a finish time |
 | Kaiju Dokan | **Stomp Week** | total | Finish **5 maths sets** this week | same |
+
+## Skybreak Protocol (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222062809_skybreak.sql (tested in supabase/tests/database/skybreak.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Skybreak Protocol | **Sky Patrol Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `skybreak_visits` closed with a finish time |
+| Skybreak Protocol | **Sky Patrol Week** | total | Finish **5 maths sets** this week | same |

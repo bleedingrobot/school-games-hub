@@ -1790,6 +1790,28 @@
       "file": "quest-kaiju-total"
     },
     {
+      "name": "quest-skybreak-daily",
+      "prompt": "A wide cartoon picture of one chunky toy-like block plane, red and white with blue wings, flying through a golden ring in a bright blue sky full of fluffy white clouds, a little round dark robot drone with a glowing red light tumbling away in a puff of smoke, green hills below, no people, no pilot, fun and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-skybreak-daily"
+    },
+    {
+      "name": "quest-skybreak-total",
+      "prompt": "A wide cartoon picture of a squadron of five chunky toy-like block planes in bright colours flying together in a V shape across a sunny sky of fluffy clouds, a big round robot boss drone with glowing red lights ahead of them, sparkles and golden power-up rings around them, no people, no pilot, exciting and bright, not scary, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-skybreak-total"
+    },
+    {
       "name": "quest-parkour-daily",
       "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
       "size": [
