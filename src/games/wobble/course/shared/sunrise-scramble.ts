@@ -37,10 +37,10 @@ const platforms: readonly Platform[] = [
   deck("pad-cp2", "path", PALETTE.deckRest, -5, 5, 40, 45),
 
   // --- Segment 3: the hop chain ------------------------------------------------
-  // Three islands with 3.2 m gaps: always clearable with one jump, so a mistimed
+  // Three islands (first gap 2.6 m, then 3.2 m): always clearable with one jump, so a mistimed
   // ride is a fall you recover from, never a dead end. The sliding platforms
   // sweep through the gaps as both a shortcut and a shove.
-  deck("hop-1", "path", PALETTE.deckSun, -3.2, 3.2, 48.2, 52.6),
+  deck("hop-1", "path", PALETTE.deckSun, -3.2, 3.2, 47.6, 52.6),
   deck("hop-2", "path", PALETTE.deckSun, -3.2, 3.2, 55.8, 60.2),
   deck("hop-3", "path", PALETTE.deckSun, 0.4, 6.8, 63.4, 67.8),
   deck("pad-cp3", "path", PALETTE.deckRest, 4, 11, 71, 76),
@@ -74,11 +74,11 @@ const platforms: readonly Platform[] = [
 
 const obstacles: readonly (SweeperSpec | MoverSpec | BumperSpec)[] = [
   // Sweeper lane — three arms, alternating direction, speeding up as you go.
-  // Arm underside sits 0.55 m above the deck: a full jump clears it, a walk does not.
-  sweeper("sweep-1", { x: 0, y: 0.9, z: 13 }, 5.4, 85, 0),
-  sweeper("sweep-2", { x: 0, y: 0.9, z: 19 }, 5.4, -100, 140),
-  sweeper("sweep-3", { x: 0, y: 0.9, z: 31 }, 5.4, 115, 60),
-  sweeper("sweep-4", { x: 0, y: 0.9, z: 37 }, 5.4, -130, 210),
+  // Arms sit low (top 0.95 m) so even a tapped jump clears them; a walk does not.
+  sweeper("sweep-1", { x: 0, y: 0.6, z: 13 }, 5.4, 85, 0),
+  sweeper("sweep-2", { x: 0, y: 0.6, z: 19 }, 5.4, -100, 140),
+  sweeper("sweep-3", { x: 0, y: 0.6, z: 31 }, 5.4, 115, 60),
+  sweeper("sweep-4", { x: 0, y: 0.6, z: 37 }, 5.4, -130, 210),
 
   // Sliding platforms sweep across the hop-chain gaps: ride one for a free crossing,
   // or jump the gap yourself. Either way the route is always completable.
@@ -127,10 +127,10 @@ const obstacles: readonly (SweeperSpec | MoverSpec | BumperSpec)[] = [
   bumper("bump-5", 10.6, 91.5),
   bumper("bump-6", 7.5, 95),
   // One last arm guarding the exit of the bumper field.
-  sweeper("sweep-5", { x: 7.5, y: 0.9, z: 98 }, 4.6, -115, 200, 6),
+  sweeper("sweep-5", { x: 7.5, y: 0.6, z: 98 }, 4.6, -115, 200, 6),
 
   // The bridge sweeper: slow, long telegraph, and a gentle shove — the drop does the work.
-  sweeper("sweep-bridge", { x: 7.5, y: 0.9, z: 115 }, 3.4, 74, 25, 4.5),
+  sweeper("sweep-bridge", { x: 7.5, y: 0.6, z: 115 }, 3.4, 74, 25, 4.5),
 ]
 
 const checkpoints: readonly Checkpoint[] = [

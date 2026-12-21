@@ -244,8 +244,12 @@ export function stepRunner(
 
   // Gravity: held jump floats, released jump cuts short (variable height),
   // falls are snappy, and terminal velocity is capped.
+  // A quick tap still gets most of a jump: the cut only starts once the
+  // jump has risen for `minJumpHoldSec` (young players tap, they don't hold).
   if (sim.velocity.y > 0) {
-    sim.velocity.y -= (input.jumpHeld ? RUNNER.gravityRise : RUNNER.gravityCut) * dt
+    const floating =
+      input.jumpHeld || sim.velocity.y > RUNNER.jumpSpeed - RUNNER.gravityRise * RUNNER.minJumpHoldSec
+    sim.velocity.y -= (floating ? RUNNER.gravityRise : RUNNER.gravityCut) * dt
   } else {
     sim.velocity.y -= RUNNER.gravityFall * dt
   }
