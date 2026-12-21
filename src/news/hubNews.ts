@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'kaiju',
   },
   {
+    id: 'plane-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '✈️',
+    title: 'New game: Paper Plane',
+    text: 'Throw a paper plane out of the window. Maths wins tail winds, bonus throws and papers!',
+    game: 'plane',
+  },
+  {
     id: 'hotair-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🎈',
