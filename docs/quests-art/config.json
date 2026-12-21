@@ -1790,6 +1790,28 @@
       "file": "quest-kaiju-total"
     },
     {
+      "name": "quest-parkour-daily",
+      "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-parkour-daily"
+    },
+    {
+      "name": "quest-parkour-total",
+      "prompt": "A wide cartoon picture of a long winding staircase of bright floating platforms climbing up through space past a ringed planet and a pale moon, five glowing golden beacons along the way, tiny jetpack trails between them, no characters, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-parkour-total"
+    },
+    {
       "name": "quest-claw-daily",
       "prompt": "A wide cartoon picture of a bright candy-coloured toy claw machine in a cosy arcade, its shiny silver three-pronged claw lifting a cute fluffy brown kiwi bird plush toy above a pile of plush toys (a woolly sheep, a little blue penguin, a green kea parrot), golden play coins and sparkles, cheerful and playful, no words.",
       "size": [
