@@ -310,7 +310,7 @@ function lastChance() {
   const { match: m, kind } = now;
   const box = card(kind === 'rally'
     ? `<h2>One more ball?</h2><p class="say">You have ${m.hits} hits so far.</p><button type="button" class="gold yes">Keep going!<small>1 maths question</small></button><button type="button" class="btn--small btn no">No thanks</button>`
-    : `<h2>So close!</h2><p class="say">Play that last point again?</p><button type="button" class="gold yes">Save the point!<small>1 maths question</small></button><button type="button" class="btn--small btn no">No thanks</button>`);
+    : `<h2>${m.foe.to - m.you <= 3 ? 'So close!' : 'Not over yet!'}</h2><p class="say">Play that last point again?</p><button type="button" class="gold yes">Save the point!<small>1 maths question</small></button><button type="button" class="btn--small btn no">No thanks</button>`);
   on(box, '.no', () => { shut(); m.letItEnd(); });
   on(box, '.yes', async (b) => {
     b.disabled = true;
@@ -324,7 +324,8 @@ function lastChance() {
 function result(won) {
   const { match: m, kind, foe } = now;
   sendHub({ type: 'finish' });
-  save.longest = Math.max(save.longest, m.stats.rally);
+  if (kind !== 'rally') save.longest = Math.max(save.longest, m.stats.rally);
+  if (won) save.won++;
   save.fastest = Math.max(save.fastest, Math.round(m.stats.kmh));
   $('hint').textContent = '';
   $('powerBtn').hidden = true;
@@ -356,10 +357,10 @@ function resultCard(won, readyBefore) {
   const newBat = BATS.filter(batReady).length > readyBefore;
   const after = kind === 'tour' && won && !gold;
   const title = won ? (kind === 'tour' && foe.boss ? `${CUPS[foe.cup].name} won!` : `You beat ${foe.name}!`) : `${foe.name} wins this time`;
-  const box = card(`<div class="row"><div class="face">${won && kind === 'tour' && foe.boss ? '<span class="big" style="font-size:80px">🏆</span>' : faceSvg(foe.look)}</div><div><h2>${title}</h2><div class="big">${m.you} – ${m.them}</div></div></div>
+  const box = card(`<div class="row"><div class="face">${won && kind === 'tour' && foe.boss ? '<span class="cupwon">🏆</span>' : faceSvg(foe.look)}</div><div><h2>${title}</h2><div class="big">${m.you} – ${m.them}</div></div></div>
     ${st && won ? starList(foe, st) : ''}
     ${!won ? `<p class="say">${kind === 'tour' && (save.losses[foe.i] ?? 0) >= 2 ? `${foe.name} will go a little easier next time.` : 'Good game! Watch the ring on the table: the ball lands there.'}</p>` : ''}
-    ${gold ? '<button type="button" class="gold star">⭐ Win the gold star!<small>1 maths question</small></button><button type="button" class="btn btn--small skip">Skip</button>' : ''}
+    ${gold ? '<button type="button" class="gold star">Win the gold star!<small>1 maths question</small></button><button type="button" class="btn btn--small skip">Skip</button>' : ''}
     ${after && newBat ? '<button type="button" class="gold bats">🏓 New bat ready!<small>See it in your rack</small></button>' : ''}
     ${after && nextState === 'tomorrow' ? `<p class="note">${next.name} arrives tomorrow. Go for more stars, or try Hyper Rally!</p>` : ''}
     ${after && !next && foe.i === FOES.length - 1 ? '<p class="note">You are the World Tour champion!</p>' : ''}

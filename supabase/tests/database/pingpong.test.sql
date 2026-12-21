@@ -1,9 +1,9 @@
--- Hyper Ping Pong (migration 20261222112018_pingpong.sql, id pingpong): saves, maths sets, finishes, the switch and the hub hooks.
+-- Hyper Ping Pong (migration 20261222113452_pingpong.sql, id pingpong): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh pingpong, then scripts/scratch-test.sh pingpong supabase/tests/database/pingpong.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(41);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -88,6 +88,15 @@ select ok(public.pingpong_finish(pg_temp.id('0a'), 0), 'Ana finishes a match aga
 select ok(not public.pingpong_finish(pg_temp.id('0a'), 20000), '... and one too soon');
 select pg_temp.reset();
 select is((select coalesce(sum(n), 0)::int from public.quest_tallies where player = pg_temp.id('0a') and measure = 'pingpong_finishes'), 1, 'only the counted finish counts for the class quest');
+
+-- ---- The board: each best is found in a save as the game writes it ----
+update public.pingpong_saves set stash = jsonb_build_object('text', jsonb_build_object('pingpong.save',
+  '{"stars":{"0":[1,1,1]},"bats":["red"],"bat":"red","losses":{},"bestRally":57,"longest":14,"fastest":131,"won":6,"day":"","used":0,"music":true}')::text)
+where player = pg_temp.id('0a');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select is((select array_agg(public.game_bests_board('pingpong', m, 'school') #>> '{rows,0,value}' order by m) from unnest(array['fastest', 'rally', 'won']) m),
+  array['131', '57', '6'], 'the board shows the fastest shot, best Hyper Rally and matches won');
+select pg_temp.reset();
 
 -- ---- The teacher's read and the shared function ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');

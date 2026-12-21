@@ -252,7 +252,7 @@
   }
 }
 
-/* An upright phone: the game turns itself sideways (the original's own turned view), so the maths line would sit across it. */
+/* An upright phone: the menu's buttons need the whole bottom row. */
 @media (orientation: portrait) and (max-width: 600px) {
   .hpp-top {
     display: none;

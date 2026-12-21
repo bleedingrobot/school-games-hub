@@ -617,7 +617,7 @@ In the game's own migration, 20261222062809_skybreak.sql (tested in supabase/tes
 
 ## Hyper Ping Pong (22 Dec 2026 NZ)
 
-In the game's own migration, 20261222112018_pingpong.sql (tested in supabase/tests/database/pingpong.test.sql). A match counts when the server counts its finish (won or lost, Quick match and Hyper Rally too; at most one every 20 seconds).
+In the game's own migration, 20261222113452_pingpong.sql (tested in supabase/tests/database/pingpong.test.sql). A match counts when the server counts its finish (won or lost, Quick match and Hyper Rally too; at most one every 20 seconds).
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|

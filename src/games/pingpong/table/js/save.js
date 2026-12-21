@@ -1,6 +1,7 @@
 /**
  * What a pupil has done, in one JSON text the hub keeps for them: stars on each tour player, bats won and the one in hand, losses
- * (they make a player a little easier), bests, and today's count of new players beaten. The rules of what is open live here
+ * (they make a player a little easier), bests, matches won, and today's count of new players beaten. The hub's
+ * leaderboard reads bestRally, fastest and won (public.game_measures), so keep their names. The rules of what is open live here
  * too, with no page, so shared/pingpong/pingpong.test.ts can check a whole tour lasts as long as the plan says.
  */
 import { FOES } from './foes.js';
@@ -9,7 +10,7 @@ import { keep, kept } from './hub.js';
 /** The first few players are free; after that the hub says how many new ones a day (NEW_FOES_A_DAY). */
 export const FREE_FOES = 3;
 
-export const fresh = () => ({ stars: {}, bats: ['red'], bat: 'red', losses: {}, bestRally: 0, longest: 0, fastest: 0, day: '', used: 0, sharp: null, music: true });
+export const fresh = () => ({ stars: {}, bats: ['red'], bat: 'red', losses: {}, bestRally: 0, longest: 0, fastest: 0, won: 0, day: '', used: 0, music: true });
 
 export function readSave(text) {
   const s = fresh();

@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-22',
     emoji: '🏓',
     title: 'New game: Hyper Ping Pong',
-    text: 'Smash and curve your way round a World Tour of 20 robots. Maths wins the Power bat and new bats!',
+    text: 'Take on 20 robots in a World Tour. Maths wins you the Power bat and new bats!',
     game: 'pingpong',
   },
   {

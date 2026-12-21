@@ -62,11 +62,13 @@ Everything waits while a question or card is up.
 
 About 3½ weeks of school days, then the leftover stars.
 
+**Leaderboard:** best Hyper Rally (hits), fastest shot (km/h) and matches won, read from the save's `bestRally`, `fastest` and `won` (`game_measures`), besides achievements.
+
 **Teacher:** on/off switch (starts on), Maths column line, Progress tab "matches" column, Site Pulse "maths sets", Unlimited today ("new players"). **Class quests:** Ping Pong Day (2 matches on 5 of 7 days), Ping Pong Week (12 matches).
 
 ## Server, data and cost
 
-Migration `20261222112018_pingpong.sql` (copied from Crayon Contraptions'): `pingpong_saves` (`stash` = `{ text }`, at most 20 KB; tallies power/rescue/star/bat/visits/days/finishes/finish_days), `pingpong_visits` (closed over 60 days deleted), `pingpong_enabled`, `teacher_set_pingpong`, hub hooks, 9 achievements, the trophy (sort 670), Progress tab block, class quests (sort 524/525), the Unlimited today and Bonus Turns Day lists. Function `supabase/functions/pingpong/` (rules `shared/pingpong/server.ts`). A finish counts at most once every 20 seconds. The stash saves at most every 20 s while it changes, after each match and on leaving.
+Migration `20261222113452_pingpong.sql` (copied from Crayon Contraptions'): `pingpong_saves` (`stash` = `{ text }`, at most 20 KB; tallies power/rescue/star/bat/visits/days/finishes/finish_days), `pingpong_visits` (closed over 60 days deleted), `pingpong_enabled`, `teacher_set_pingpong`, hub hooks, 9 achievements, the trophy (sort 670), Progress tab block, class quests (sort 524/525), the Unlimited today and Bonus Turns Day lists. Function `supabase/functions/pingpong/` (rules `shared/pingpong/server.ts`). A finish counts at most once every 20 seconds. The stash saves at most every 20 s while it changes, after each match and on leaving.
 
 ## Stages
 

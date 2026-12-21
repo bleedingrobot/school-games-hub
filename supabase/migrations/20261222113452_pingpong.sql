@@ -289,6 +289,17 @@ insert into public.hub_games (id, switch_column, counts_fn, rules_fn, players_fn
 values ('pingpong', 'pingpong_enabled', 'public.pingpong_counts(uuid)', 'public.pingpong_point_rules()',
   'public.pingpong_players_list()', null, 'public.pingpong_last_played(uuid)', true);
 
+-- Best scores on the game's board (20261222112455_game_bests.sql), read from the game's own save.
+insert into public.game_measures
+  (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, about)
+values
+  ('pingpong', 'rally', 1, 'Hyper Rally', '🔥', 'hits', 1, 0, false, 'pingpong_saves', 'stash', array['text', 'pingpong.save', 'bestRally'], 'max', 1, 5000,
+   'Your most hits in one Hyper Rally.'),
+  ('pingpong', 'fastest', 2, 'Fastest shot', '⚡', 'km/h', 1, 0, false, 'pingpong_saves', 'stash', array['text', 'pingpong.save', 'fastest'], 'max', 1, 250,
+   'Your fastest shot in any match.'),
+  ('pingpong', 'won', 3, 'Matches won', '🏓', 'wins', 1, 0, false, 'pingpong_saves', 'stash', array['text', 'pingpong.save', 'won'], 'max', 1, 100000,
+   'All the matches you have won, on the tour and in Quick match.');
+
 insert into public.achievement_measures (measure)
 values ('pingpong_power_maths_right'), ('pingpong_rescue_maths_right'), ('pingpong_star_maths_right'), ('pingpong_bat_maths_right'),
        ('pingpong_visits'), ('pingpong_finishes'), ('pingpong_finish_days');
@@ -336,16 +347,73 @@ select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[
   || E'        from public.pingpong_saves pb join students s on s.id = pb.player\n'
 ]]);
 
--- One new tour player a day: Unlimited today (the teacher's list) and the Century Chest Bonus Turns Day list. Both edits
--- fit however long another game has made the lists.
+-- One new tour player a day: Unlimited today (the teacher's list) and the Century Chest Bonus Turns Day list
+-- (the newest body, 20261222092059_daily_turns_more_games.sql, plus pingpong, made whole).
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
   E'(''dragon-maths'', ',
   E'(''dragon-maths'', ''pingpong'', '
 ]]);
-select pg_temp.edit_function('public.century_turns_games()', array[array[
-  E'\n  ]::text[]',
-  E',\n    ''pingpong''\n  ]::text[]'
-]]);
+create or replace function public.century_turns_games()
+returns text[]
+language sql
+immutable
+set search_path = ''
+as $$
+  select array[
+    'dragon-maths',
+    'clan-quest',
+    'monsters',
+    'diamond',
+    'trader',
+    'isles',
+    'goblinstorm',
+    'toonflap',
+    'marble',
+    'circuit',
+    'bonkers',
+    'neonjump',
+    'iron',
+    'falcon',
+    'boostball',
+    'brawl',
+    'deepglow',
+    'tinytown',
+    'cinderwatch',
+    'snack',
+    'spout',
+    'thrill',
+    'fruit',
+    'match',
+    'doodle',
+    'crayon',
+    'tanks',
+    'parkour',
+    'hockey',
+    'moon',
+    'wand',
+    'whisker',
+    'cranky',
+    'attic',
+    'safari',
+    'discdogs',
+    'citty',
+    'golf',
+    'blocky',
+    'halfpipe',
+    'hotair',
+    'kaiju',
+    'menagerie',
+    'pulsegrid',
+    'quimble',
+    'roadster',
+    'rugby',
+    'wobble',
+    'salvage',
+    'hearthlight',
+    'pingpong'
+  ]::text[]
+$$;
+revoke execute on function public.century_turns_games() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- The teacher's read of one pupil: tallies and when they last played; null if they haven't played.
