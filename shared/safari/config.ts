@@ -25,6 +25,11 @@ export const HELPER_PIECES = 2;
 /** The New Zealand animals that unlock with a maths answer (public/safari/nz.js). */
 export const NZ_ANIMALS = 6;
 
+/** New animals a pupil can finish for the first time each NZ day (12 animals / 15, at least 1; James, 21 Dec 2026); twice on a
+ *  Double Turns Day, no limit on Unlimited today. Puzzles of an animal already finished (any level) are free. The game counts
+ *  them in its own save; the server sends the allowance. */
+export const NEW_ANIMALS_A_DAY = 1;
+
 /** The three maths moments, as the game names them. */
 export const ACTIVITIES = ['peek', 'gold', 'animal'] as const;
 export type Activity = (typeof ACTIVITIES)[number];

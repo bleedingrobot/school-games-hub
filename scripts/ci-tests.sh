@@ -10,6 +10,8 @@
 set -euo pipefail
 base="${1:-}"
 export TESTS=all
+# Says why, if a test worker dies (Vitest alone doesn't).
+export NODE_OPTIONS="${NODE_OPTIONS:-} --import $PWD/scripts/vitest-worker-errors.mjs"
 
 if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
   echo "No base commit, so every test runs."

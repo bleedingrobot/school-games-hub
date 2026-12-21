@@ -3,7 +3,8 @@
  * site. The hub owns the maths questions and the pupil's save; this file only reports what happens in a run and applies
  * what an answer wins. Outside the hub (no `hello` from a parent page) every hook stays off and the game is unchanged.
  *
- * Frame -> hub: ready, tick {playing} (each second), ask {kind: 'revive' | 'level', source?: 'level' | 'chest',
+ * Frame -> hub: ready, run (a run begins, new or carried on; the hub counts today's runs; Try again is free),
+ * tick {playing} (each second), ask {kind: 'revive' | 'level', source?: 'level' | 'chest',
  * id}, checkpoint {minutes} (a save point was made; play goes on), fallen {minutes} (the run waits for Try again),
  * saved {minutes, hero} (after hello: a save point to carry on from), dirty (a saved setting, best time or save point).
  * Hub -> frame: hello, pause {on}, sound {on}, answer {id, right, cards?}, retry (back to the last save point), finish
@@ -117,6 +118,7 @@ function readSaved(): Checkpoint | null {
 export function hubRun(state: RunState): void {
   run = state;
   if (!checkpoints.has(state)) checkpoints.set(state, { level: levelOf(state), state: copy(state) });
+  post({ type: 'run' }); // A run begins: the hub counts it against today's runs.
 }
 
 const alive = (s: RunState | null): s is RunState => !!s && s.phase === 'running' && s.players.some((p) => p.health > 0);

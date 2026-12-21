@@ -4,7 +4,7 @@
  * voiceLines.ts builds the clip list from them, so text and clips can't drift. Maths questions are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { HELPER_PIECES, NZ_ANIMALS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/safari/config';
+import { HELPER_PIECES, NEW_ANIMALS_A_DAY, NZ_ANIMALS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/safari/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/safari/';
@@ -33,6 +33,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Finish an animal for a star. Each animal has an Easy, a Medium and a Hard star.',
   `Stuck? Tap Helper once a puzzle: a right answer puts ${HELPER_PIECES} pieces in place for you.`,
   'After you finish, try for a gold star: a right answer makes that star gold.',
+  `You can finish ${NEW_ANIMALS_A_DAY} new animal a day. Build the animals you have already finished as often as you like, at any level.`,
   `There are ${NZ_ANIMALS} New Zealand animals to unlock, from the kiwi to the Hector’s dolphin. Each needs one right answer.`,
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
 ];

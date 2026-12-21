@@ -3,6 +3,7 @@
 // smaller miss penalty and a Relaxed mode with no clock at all (tap the clock), for younger pupils. P.relaxed is the pupil's
 // choice; G.relaxed is this level's, on only after a right maths answer at the level's start (James, 20 Dec 2026).
 import { generateScene } from './data.js';
+import { HUB } from './hub.js';
 
 const KEY = 'attic-save-v1';   // HUB: the hub keeps keys that start attic-
 export const BOOST_COST = 60, TIME_COST = 80, TIME_ADD = 30, FREEZE_TIME = 15, MISS_PENALTY = 2;   // HUB: was 3
@@ -10,13 +11,20 @@ export const BOOST_COST = 60, TIME_COST = 80, TIME_ADD = 30, FREEZE_TIME = 15, M
 export const SECONDS_PER_ITEM = 7;
 export let P = null;   // profile (saved)
 let store = typeof localStorage !== 'undefined' ? localStorage : null;
+/** HUB (James, 21 Dec 2026): new rooms a NZ day; replays of rooms already cleared are free. The school's server sends today's
+ *  allowance (doubled on a Double Turns Day, null on an Unlimited today day) and today's date; the count is kept in the save (P.day). */
+const today = () => (HUB.on && HUB.today ? HUB.today : new Date().toISOString().slice(0, 10));
+export const newADay = () => (HUB.on && typeof HUB.newRooms === 'number' ? HUB.newRooms : null);
+export const newLeft = () => (newADay() === null ? Infinity : Math.max(0, newADay() - (P.day && P.day.date === today() ? P.day.n : 0)));
+/** A room not cleared yet is one at the pupil's level or beyond; it can't be started once today's new rooms are used up. */
+export const roomBlocked = (L) => L >= P.level && newLeft() <= 0;
 export const setStore = s => { if (s) store = s; };   // portal.store: CrazyGames Data module or localStorage
 export let G = null;   // current level
 const subs = [];
 export const on = f => subs.push(f);
 const emit = (type, d = {}) => { for (const f of subs) f(type, d); };
 
-const fresh = () => ({ v: 1, level: 1, coins: 0, boost: { hint: 3, freeze: 2, time: 2 }, muted: false, relaxed: false, stars: {}, mice: [] });
+const fresh = () => ({ v: 1, level: 1, coins: 0, boost: { hint: 3, freeze: 2, time: 2 }, muted: false, relaxed: false, stars: {}, mice: [], day: { date: '', n: 0 } });
 export function loadProfile() {
   try {
     const d = JSON.parse(store.getItem(KEY) || 'null');
@@ -31,6 +39,7 @@ export function loadProfile() {
       P.relaxed = P.relaxed === true;
       if (!P.stars || typeof P.stars !== 'object') P.stars = {};
       if (!Array.isArray(P.mice)) P.mice = [];
+      if (!(P.day && typeof P.day.date === 'string' && Number.isFinite(P.day.n))) P.day = { date: '', n: 0 };
       return;
     }
   } catch (e) {}
@@ -117,7 +126,10 @@ function win() {
   const coins = 10 + stars * 5 + G.coinsEarned;
   P.coins += coins;
   P.stars[G.level] = Math.max(P.stars[G.level] || 0, stars);
-  if (G.level >= P.level) P.level = G.level + 1;
+  if (G.level >= P.level) {
+    P.day = { date: today(), n: (P.day && P.day.date === today() ? P.day.n : 0) + 1 };
+    P.level = G.level + 1;
+  }
   saveProfile();
   emit('win', { stars, coins, bonus: coins - G.coinsEarned, level: G.level, mouse: G.mouseFound, mouseMilestone: !!G.mouseNew && P.mice.length % 5 === 0 });
   G.coinsEarned = 0;

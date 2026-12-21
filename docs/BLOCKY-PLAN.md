@@ -33,8 +33,8 @@ The game keeps its best times and settings in localStorage under `blocky-survivo
 ## Design answers (docs/game-guide/1-design.md)
 
 1. **Big goal:** the game's own (survive longer, best times per robot, beat the three bosses) plus the achievements and the Golden Block Trophy.
-2. **Season game?** No. 3. **Play a day:** no limit (points stop at 40). 4. **Progress:** five dots (this set) at the top.
-5. **Achievements:** First Power Set, Power Up (right at a level-up; was Crate Cracker), Second Wind, Double Chest, Power Surge (10; was Crate Collector, renamed in migration 20261222111524), Never Give Up (10 second winds), Block Buster (25 sets), Daily Survivor (10 days). Trophy: **Golden Block Trophy**, a set on 20 different days.
+2. **Season game?** No. 3. **Play a day:** 10 runs (points stop at 40). 4. **Progress:** five dots (this set) at the top.
+5. **Achievements:** First Power Set, Power Up (right at a level-up; was Crate Cracker), Second Wind, Double Chest, Power Surge (10; was Crate Collector, renamed in migration 20261222112102), Never Give Up (10 second winds), Block Buster (25 sets), Daily Survivor (10 days). Trophy: **Golden Block Trophy**, a set on 20 different days.
 6. **Home card:** three little cube robots back to back against a swarm of blocks (`docs/blocky-art/config.json`).
 7. **Guide:** 4-card welcome (Bella), Skip, "Replay the guide" in How to play.
 8. **Learning design:** maths at pauses (the run holds), never mid-dodge; Help me and Hear it from the shared pop-up; nothing ranks by maths.
@@ -49,3 +49,7 @@ The game keeps its best times and settings in localStorage under `blocky-survivo
 4. Paintings (docs/BLOCKY-ART-PLAN.md) on JamesGaming when James says go
 
 Preview: `PREVIEW=blocky npx vite --config vite.game-preview.config.ts`.
+
+## Daily limit
+
+Runs a day: 10 (James, 21 Dec 2026, "a few weeks out of each game"), counted when one starts (carrying on from a save point counts as one; Try again after a fall is free); twice on a Double Turns Day, none on Unlimited today. The game says each new one starts (`run` message from the frame); the game page keeps today's count in the pupil's own save (`<prefix>runs` = `YYYY-MM-DD:count`, src/games/runsToday.ts) and, once used up, replaces the game with a come-back-tomorrow note. The server sends the allowance (`runs`) and today's NZ date in the load reply.

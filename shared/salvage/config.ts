@@ -8,6 +8,10 @@
  */
 
 /** Maths moments in one trip. */
+/** Dives a pupil can start each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited today.
+ *  The game counts them in its own save; the server sends the allowance. */
+export const DIVES_A_DAY = 10;
+
 export const VISIT_QUESTIONS = 5;
 
 /** Points for finishing a trip, plus one for each right answer in it (the hub's 40-a-day cap still applies). */
