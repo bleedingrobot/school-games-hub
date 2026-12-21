@@ -80,6 +80,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   rails: 'rails_enabled',
   moon: 'moon_enabled',
   rugby: 'rugby_enabled',
+  hotair: 'hotair_enabled',
   menagerie: 'menagerie_enabled',
   doodle: 'doodle_enabled',
   crayon: 'crayon_enabled',

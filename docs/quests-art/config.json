@@ -1473,6 +1473,28 @@
       "file": "quest-rugby-total"
     },
     {
+      "name": "quest-hotair-daily",
+      "prompt": "A wide cartoon picture of one hot-air balloon with red and yellow stripes floating over a patchwork of green fields and thin blue canals, a white windmill and little farmhouses below, a soft morning sky with fluffy clouds, the burner flame glowing orange, nobody in the basket, calm and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hotair-daily"
+    },
+    {
+      "name": "quest-hotair-total",
+      "prompt": "A wide cartoon picture of five hot-air balloons rising in a row over rolling green hills, the first red, the next blue, the next green, the next purple, the last gold, each with a small empty wicker basket holding only brown sandbags, a bright morning sky with soft clouds, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hotair-total"
+    },
+    {
       "name": "quest-fruit-daily",
       "prompt": "A wide cartoon picture of bright juicy fruit flying up into a sunny orchard sky: a watermelon, an apple, a pineapple, a banana and strawberries, one watermelon just sliced in half by a white swoosh with juice droplets sparkling, green hills and fruit trees below, cheerful and inviting, no letters, no signs, no words.",
       "size": [
