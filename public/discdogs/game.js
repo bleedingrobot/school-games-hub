@@ -335,6 +335,16 @@ function startMatch(team)
     }
 }
 
+// Games Hub: a match from the cup's screens starts only while today's matches last (hub.js); on a matchup screen with none
+// left, a tap does nothing but say so
+function tryMatch()
+{
+    if (hubBridge.useMatch())
+        startMatch(opponent());
+    else
+        sound_drop.play();
+}
+
 // Games Hub's maths moments (hub.js): a treat won before the match, the bonus question after each point you score
 // (a right answer gives all your dogs a speed bone at the next kickoff), and the rematch offered after a lost match
 let treatWon = false, bonusAsk = false, bonusBones = false, rematchOffer, rematchFor;
@@ -1106,7 +1116,7 @@ function endMatch()
     overTime = 0;
     bonusAsk = bonusBones = false;
     const key = `${cup.id}:${cup.round}`;
-    rematchOffer = score.us < score.them && hubBridge.inHub && rematchFor != key ?
+    rematchOffer = score.us < score.them && hubBridge.inHub && rematchFor != key && hubBridge.matchesLeft() > 0 ?
         JSON.stringify({cup, trophies, paws: bestPaws}) : undefined;
     if (rematchOffer)
         rematchFor = key;
@@ -1453,6 +1463,7 @@ function handleInput()
                     bestPaws = kept.paws;
                     useCup(max(0, CUPS.findIndex((each)=> each.id == cup.id)));
                     saveCup();
+                    hubBridge.useMatch(); // a rematch is another match today
                     startMatch(opponent());
                     showBanner('REMATCH!', COLOR_GOLD);
                 });
@@ -1826,7 +1837,8 @@ function gameUpdatePost()
         if (!hubScreenWas)
             hubBridge.send({type: 'ready'});
         hubScreenWas = screen;
-        hubBridge.send({type: 'screen', screen, lost: mode == 'over' && score.us < score.them});
+        hubBridge.send({type: 'screen', screen, lost: mode == 'over' && score.us < score.them,
+            full: screen == 'matchup' && hubBridge.matchesLeft() <= 0});
     }
 }
 

@@ -220,6 +220,8 @@ export function SalvageGame({ backend, trial = false }: { backend: SalvageBacken
         return on;
       },
       soundOn: soundNow.current,
+      turns: status.data.turns ?? null,
+      today: status.data.today ?? '',
       appraiseBonus: APPRAISE_BONUS,
       rechargeAmount: RECHARGE_AMOUNT,
       rechargeBelow: RECHARGE_BELOW,

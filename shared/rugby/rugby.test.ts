@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/rugby/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { VISIT_POINTS, VISIT_QUESTIONS } from './config';
+import { MATCHES_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleRugby, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
@@ -22,6 +22,7 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
     const call = (player: string, body: Record<string, unknown>) => handleRugby(services, player, body);
 
     const first = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
+    expect(first.turns).toBe(MATCHES_A_DAY);
     expect([first.enabled, first.visit, first.version]).toEqual([true, null, 0]);
 
     const visit = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
@@ -71,6 +72,10 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
     expect(((await call({ type: 'load' })).body as unknown as LoadReply).stash).toEqual({ text: 'a' });
   }
   {
+    const twice = memoryServices({ settings: () => ({ enabled: true, double: true }) });
+    expect((((await handleRugby(twice, 'amy', { type: 'load' })).body as unknown) as LoadReply).turns).toBe(2 * MATCHES_A_DAY);
+    const free = memoryServices({ settings: () => ({ enabled: true, unlimited: true }) });
+    expect((((await handleRugby(free, 'amy', { type: 'load' })).body as unknown) as LoadReply).turns).toBeNull();
     const services = memoryServices({ settings: () => ({ enabled: false }) });
     expect((await handleRugby(services, 'amy', { type: 'load' })).body.enabled).toBe(false);
     expect((await handleRugby(services, 'amy', { type: 'start' })).status).toBe(403);

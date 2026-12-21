@@ -12,11 +12,16 @@ export interface Progress {
   finished: boolean;
   /** How far the first dive's tips got. */
   lesson: number;
+  /** Dives started on this NZ day (the daily limit; kept when a new voyage starts). */
+  day: { date: string; n: number };
 }
 
 /** Where the save goes: the hub keeps it on the server (the `salvage` stash). */
 export interface SaveStore {
   saved: unknown;
+  /** Dives allowed today (null = no limit) and today's NZ date, from the school's server. */
+  turns: number | null;
+  today: string;
   store(data: Progress): void;
 }
 
@@ -28,7 +33,7 @@ export class Save {
   }
 
   fresh(): Progress {
-    return { credits: this.tune.num("start_credits", 0), earned: 0, levels: { hull: 0, battery: 0, lights: 0, sonar: 0, arm: 0, hold: 0 }, sold: [], pages: [], dives: 0, deepest: 0, seconds: 0, finished: false, lesson: 0 };
+    return { credits: this.tune.num("start_credits", 0), earned: 0, levels: { hull: 0, battery: 0, lights: 0, sonar: 0, arm: 0, hold: 0 }, sold: [], pages: [], dives: 0, deepest: 0, seconds: 0, finished: false, lesson: 0, day: { date: "", n: 0 } };
   }
 
   /** True when there was progress to continue. */
@@ -39,6 +44,8 @@ export class Save {
       const base = this.fresh();
       this.data = { ...base, ...stored, levels: { ...base.levels, ...stored.levels } };
       for (const id of UPGRADE_IDS) this.data.levels[id] = Math.min(MAX_LEVEL, Math.max(0, Math.floor(this.data.levels[id]) || 0));
+      const day = this.data.day;
+      this.data.day = day && typeof day.date === "string" ? { date: day.date, n: Math.max(0, Math.floor(Number(day.n)) || 0) } : base.day;
       return this.data.dives > 0 || this.data.lesson > 0;
     } catch {
       return false;
@@ -49,8 +56,30 @@ export class Save {
     this.where.store(this.data);
   }
 
+  /** Dives started today. */
+  divesToday() {
+    return this.data.day.date === this.where.today ? this.data.day.n : 0;
+  }
+
+  /** Dives left today (Infinity when there is no limit). */
+  divesLeft() {
+    return this.where.turns === null ? Infinity : Math.max(0, this.where.turns - this.divesToday());
+  }
+
+  get diveLimit() {
+    return this.where.turns;
+  }
+
+  /** A dive starts: counts against today's limit. */
+  countDive() {
+    this.data.day = { date: this.where.today, n: this.divesToday() + 1 };
+    this.store();
+  }
+
   reset() {
+    const day = this.data.day;
     this.data = this.fresh();
+    this.data.day = day; // A new voyage doesn't give the day's dives back.
     this.store();
   }
 

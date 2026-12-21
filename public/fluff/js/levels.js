@@ -73,7 +73,7 @@ FO.pals = [
 const lv = (name, groups, goal, also = [], spools = 2) => ({ name, groups: groups.map((g) => g.split(' ')), goal, also, spools });
 FO.levels = [
   // Toy Town
-  lv('Somebody Took Quackers', ['rat', 'rat', 'rat rat']),
+  lv('Somebody Took Quackers', ['rat', 'rat rat', 'rat rat']),
   lv('Awning Alley', ['rat rat', 'monkey', 'rat monkey']),
   lv('The Button Shop', ['rat monkey', 'rat rat', 'rabbit rat'], 'free'),
   lv('Market Day', ['monkey monkey', 'rabbit rat', 'bulldog']),

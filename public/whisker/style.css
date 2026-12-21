@@ -706,3 +706,18 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .cheese-btn:not([hidden]) { animation: none; }
 }
+
+/* The cheese spell pop-up: a small card in the middle, with the board still easy to see behind it. */
+.overlay.is-spell {
+  background: rgb(43 27 58 / 0.35);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: var(--s-3);
+}
+.overlay.is-spell .card {
+  width: min(300px, 100%);
+  padding: var(--s-4) var(--s-4) var(--s-2);
+}
+.overlay.is-spell .card-title { font-size: 1.6rem; }
+.overlay.is-spell .card-actions.offer-waiting .btn:not(.btn-bonus) { min-height: 44px; font-size: 15px; }
+.overlay.is-spell .card-text { display: none; }

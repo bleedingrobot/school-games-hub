@@ -4,7 +4,7 @@
  * the clip list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { BOOTS_SECONDS, SKINS_TO_UNLOCK, TIME_BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS, WORLDS_TO_UNLOCK } from '../../../shared/parkour/config';
+import { BOOTS_SECONDS, NEW_LEVELS_A_DAY, SKINS_TO_UNLOCK, TIME_BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS, WORLDS_TO_UNLOCK } from '../../../shared/parkour/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/parkour/';
@@ -35,6 +35,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'On a computer, click the game, then use W A S D to move, the mouse to look, Space to jump, Shift to sprint and Shift and Space for a turbo bounce. M opens the menu.',
   'If you fall, you go back to your last platform. The clock keeps going, so try to be quick.',
   'The campaign has 100 levels: ladders, spirals, narrow beams, mazes, upside-down gravity, the Moon and Jupiter storms. Level codes make a new level from numbers.',
+  `You can clear ${NEW_LEVELS_A_DAY} new levels a day. Replay the levels you have already cleared as often as you like.`,
   `Rocket boots come once a level. A right answer gives ${BOOTS_SECONDS} seconds of super jumps.`,
   `After each level, take the gold time bonus. A right answer takes ${TIME_BONUS_PERCENT}% off your time.`,
   `Earth Sandbox is free to explore and build in. The other ${WORLDS_TO_UNLOCK} worlds each need one right answer.`,

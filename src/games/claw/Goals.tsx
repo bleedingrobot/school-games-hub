@@ -37,7 +37,7 @@ export const GOALS: { emoji: string; name: string; how: string; have: (t: Tallie
   { emoji: '🏆', name: 'Legend Hunter (trophy)', how: 'Win all four legendary toys.', have: (t) => kindsOf(t, 'legendary'), goal: 4, trophy: true },
 ];
 
-export function Goals({ load, onClose }: { load: () => Promise<Tallies | null>; onClose: () => void }) {
+export function Goals({ load, onClose, onBook }: { load: () => Promise<Tallies | null>; onClose: () => void; onBook: () => void }) {
   const [tallies, setTallies] = useState<Tallies | null>(null);
   useEffect(() => {
     let live = true;
@@ -49,6 +49,7 @@ export function Goals({ load, onClose }: { load: () => Promise<Tallies | null>; 
       <div className="clg-card clg-goals" role="dialog" aria-modal="true" aria-labelledby="clg-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="clg-goals-title">Goals</h2>
         <p className="clg-goals__sub">Things to do in the Claw Machine. Coin top-ups, Super grips and double stars each need one maths answer.</p>
+        <button type="button" className="clg-hbtn clg-goals__book" onClick={onBook} autoFocus>📖 See my Toy Book</button>
         <ul className="clg-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, g.have(tallies)) : 0;
@@ -68,7 +69,7 @@ export function Goals({ load, onClose }: { load: () => Promise<Tallies | null>; 
           })}
         </ul>
         <div className="clg-card__btns">
-          <button type="button" className="clg-hbtn clg-hbtn--main" onClick={onClose} autoFocus>Close</button>
+          <button type="button" className="clg-hbtn clg-hbtn--main" onClick={onClose}>Close</button>
         </div>
       </div>
     </div>

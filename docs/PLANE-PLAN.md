@@ -32,10 +32,10 @@ Licence). Licence files travel in `public/plane/`; credited in How to play. Same
 | Moment | When | Right answer | Wrong answer / Not now |
 |---|---|---|---|
 | **Log book** (`log`) | the end card's "📒 Log book" button after the last throw of a round | the round is stamped in the log book; the server counts it | not stamped; the next round starts anyway |
-| **Tail wind** (`wind`) | the button at the bottom left before a throw | the next throw gets a tail wind (1.5 to 2 times as far on average) | normal throw |
+| **Tail wind** (`wind`) | the big gold glowing button at the bottom middle before a throw (bottom right on a phone on its side; James, 22 Dec 2026), blue once won | the next throw gets a tail wind (1.5 to 2 times as far on average) | normal throw |
 | **Bonus throw** (`extra`) | the big gold glowing button on the last card of a round, once a round | a fourth throw this round | the round ends as normal |
 | **New paper** (`paper`) | tapping one of the 6 starred papers (3 are free) | the paper is yours for good | nothing |
-| **Checkpoint** (`gate`) | every 200 m of a flight (James, 22 Dec 2026): a gold dashed line with a 🏁 flag; the plane hangs still for the question | a gust that lasts the rest of the flight (`Flight.gust()`: +1.0 m/s tail wind, +1.5 m/s up); the flag turns green ⭐; counted (`plane_saves.gates`) for Checkpoint! (1), Long Hauler (25) and the Checkpoint Cup trophy (100) | it flies on with no gust |
+| **Checkpoint** (`gate`) | every 200 m of a flight (James, 22 Dec 2026): a gold dashed line with a 🏁 flag; the plane hangs still for the question | a gust that lasts the rest of the flight (`Flight.gust()`: +1.0 m/s tail wind, +1.5 m/s up); the flag turns green ⭐; counted (`plane_saves.gates`) for Checkpoint! (1), Long Hauler (25) and the Checkpoint Cup trophy (100) | it flies on with no gust and 50 m comes off the distance (James, 22 Dec 2026; `GATE_MISS` in main.ts), the flag turns red; no loss if the question couldn't be fetched |
 
 The game waits while a question is open. A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer
 (inside the 40 a day). Numbers in `shared/plane/config.ts`. A right log book answer counts a round on the server (in

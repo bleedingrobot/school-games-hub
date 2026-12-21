@@ -43,3 +43,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   glue: 'Answer right to glue your tower so far. It can’t fall over.',
   swap: 'Answer right to swap this animal for the next one.',
 };
+
+/** Runs a pupil can start each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited today.
+ *  The game counts them in its own save; the server sends the allowance. */
+export const RUNS_A_DAY = 10;
