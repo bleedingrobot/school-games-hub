@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'parkour-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '👟',
+    title: 'New game: Parkour Universe',
+    text: 'Jump and turbo bounce across space courses. Maths wins rocket boots, worlds and runners!',
+    game: 'parkour',
+  },
+  {
     id: 'tanks-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🪖',
