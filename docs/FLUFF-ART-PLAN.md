@@ -13,3 +13,5 @@ Everything you see is painted for the hub, replacing the original's pictures (a 
 | Music | `public/fluff/music/MAKING.json` | an adventure loop and a boss loop (ACE-Step on JamesGaming) | `public/fluff/music/` |
 
 One try each, repaint only weak ones (James, 14 Dec 2026).
+
+The town background is painted at dusk; its two webp files were then lightened (gamma 0.72) so the toys stand out. Pose dummies for the hero punch, kick, grab and hurt poses and the clean-floor starting pictures are on JamesGaming in `Games Hub/fluff-init`; repainting those from this config alone gives a weaker pose.
