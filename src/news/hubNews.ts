@@ -32,6 +32,22 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'claw',
   },
   {
+    id: 'roadster-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🏎️',
+    title: 'New game: Roadster Flip',
+    text: 'Flip your car off giant ramps. Maths wins super tanks, new ramps, worlds and paints!',
+    game: 'roadster',
+  },
+  {
+    id: 'wobble-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🏁',
+    title: 'New game: Wobble Rush',
+    text: 'Run, jump and dive over a toy obstacle course. Maths wins turbos, shields and time!',
+    game: 'wobble',
+  },
+  {
     id: 'safari-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🦒',

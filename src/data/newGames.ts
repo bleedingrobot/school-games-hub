@@ -7,10 +7,12 @@ import { nzDay } from '../factscheck/terms';
  */
 export const NEW_GAMES: Record<string, string> = {
   hotair: '2026-12-21',
+  wobble: '2026-12-21',
   discdogs: '2026-12-21',
   plane: '2026-12-21',
   claw: '2026-12-21',
   safari: '2026-12-21',
+  roadster: '2026-12-21',
 };
 
 /** How many days a game keeps its "New" tag. */

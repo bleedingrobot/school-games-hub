@@ -82,6 +82,8 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   rugby: 'rugby_enabled',
   discdogs: 'discdogs_enabled',
   hotair: 'hotair_enabled',
+  roadster: 'roadster_enabled',
+  wobble: 'wobble_enabled',
   menagerie: 'menagerie_enabled',
   claw: 'claw_enabled',
   doodle: 'doodle_enabled',
