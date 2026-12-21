@@ -323,3 +323,7 @@
 .clg-machine__words { display: grid; gap: 2px; }
 .clg-machine__words small { font-size: 13px; opacity: 0.85; }
 .clg-machines__visitor, .clg-machines__note { font-size: 14px; margin: 6px 0; }
+/* The Toy Book button: gold and wider than the rest, so it's easy to spot. */
+.clw-hud-right .clg-book-btn { background: linear-gradient(#ffe48a, #ffc23c); border-color: #fff3c4; color: #3a2400; font-weight: 800; white-space: nowrap; width: auto; min-width: max-content; padding-inline: 10px; }
+.clw-hud-right .clg-book-btn .clw-btn-label { opacity: 1; color: #3a2400; }
+.clg-goals__book { flex: none; background: #ffe9a8; border-color: #e0b13a; color: #3a2400; font-weight: 700; }

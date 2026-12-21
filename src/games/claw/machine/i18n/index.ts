@@ -57,7 +57,7 @@ const en = {
     footer: '3D Claw Machine · play in your browser',
   },
   album: {
-    title: 'Collection',
+    title: 'Toy Book',
     achievements: 'Achievements',
     notOwned: 'Not caught yet',
     rarity: RARITY_WORD as Record<string, string>,

@@ -6,7 +6,7 @@
  * shared question pop-up; the server made it from the pupil's own focus and marks it (way A).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CRATE_QUESTIONS, MACHINES, MOMENT_LINE, MOMENT_TITLE, everydayKinds, legendaryIn, machineOpen, visitorOn, type Activity, type MachineId } from '../../../shared/claw/config';
+import { CRATE_QUESTIONS, MACHINES, TOYS, MOMENT_LINE, MOMENT_TITLE, everydayKinds, legendaryIn, machineOpen, visitorOn, type Activity, type MachineId } from '../../../shared/claw/config';
 import { nzToday } from './machine/config/gameConfig';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { Tallies } from '../../../shared/claw/server';
@@ -128,9 +128,11 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
   const machine = useGameStore((s) => s.status);
   const attempts = useGameStore((s) => s.attempts);
   const wonType = useGameStore((s) => s.resultInfo?.wonType);
+  const bookOpen = useGameStore((s) => s.overlay === 'album');
   const current = useGameStore((s) => s.machine);
   const album = useGameStore((s) => s.progress.collection) as Partial<Record<string, number>>;
   const openKinds = everydayKinds(album);
+  const wonKinds = TOYS.filter((toy) => (album[toy.key] ?? 0) > 0).length;
   const lastOpen = useRef<number | null>(null);
 
   const visit = useRef<VisitReply | null>(null);
@@ -218,7 +220,7 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
         void backend.caught(toy).then((r) => {
           take(r.tallies);
           setEarnKey((k) => (k ?? 0) + 1);
-        }).catch(() => flash('That toy couldn’t be saved to your album. Check the internet.'));
+        }).catch(() => flash('That toy couldn’t be saved to your Toy Book. Check the internet.'));
       },
     };
   }, [backend, ask, flash, take]);
@@ -354,6 +356,9 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
     topButtons: (
       <>
         <a className="clw-icon-btn" href="#/" aria-label="Back to the hub">⌂<i className="clw-btn-label">Hub</i></a>
+        <button type="button" className="clw-icon-btn clg-book-btn" onClick={() => useGameStore.getState().openOverlay('album')} aria-label={`Toy Book: ${wonKinds} of ${TOYS.length} toys won`}>
+          <span>📖 {wonKinds}/{TOYS.length}</span><i className="clw-btn-label">Toy Book</i>
+        </button>
         <button type="button" className="clw-icon-btn" onClick={() => setPicker(true)} aria-label="Machines">
           {MACHINES.find((m) => m.id === current)?.emoji ?? '🏬'}<i className="clw-btn-label">Machines</i>
         </button>
@@ -366,7 +371,7 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
       </>
     ),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [ask, offerUp, attempts, gripOn, asking, soundOn, setSoundOn, current]);
+  }), [ask, offerUp, attempts, gripOn, asking, soundOn, setSoundOn, current, wonKinds]);
 
   const ready = status.kind === 'ready';
   const showCover = !ready || !machineReady;
@@ -396,12 +401,12 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
       )}
       {ready && machineReady && (
         <>
-          <span className="clg-crate" aria-label={crateLine(answered)}>
+          {!bookOpen && <span className="clg-crate" aria-label={crateLine(answered)}>
             {Array.from({ length: CRATE_QUESTIONS }, (_, i) => (
               <span key={i} className={`clg-dot ${i < answered ? 'clg-dot--done' : ''}`} aria-hidden="true" />
             ))}
             <span className="clg-crate__words">{crateLine(answered)}</span>
-          </span>
+          </span>}
           {toast && <p className="clg-toast" role="status">{toast}</p>}
           <AchievementPop games={['claw']} watch={earnKey} off={trial} />
           <TrophyWonLine games={['claw']} watch={earnKey} off={trial} />
@@ -445,7 +450,16 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
           onClose={() => setPicker(false)}
         />
       )}
-      {goals && <Goals load={loadTallies} onClose={() => setGoals(false)} />}
+      {goals && (
+        <Goals
+          load={loadTallies}
+          onClose={() => setGoals(false)}
+          onBook={() => {
+            setGoals(false);
+            useGameStore.getState().openOverlay('album');
+          }}
+        />
+      )}
       {help && (
         <div className="clg-cover clg-cover--soft" onClick={() => setHelp(false)}>
           <div className="clg-card clg-help" role="dialog" aria-modal="true" aria-labelledby="clg-help-title" onClick={(e) => e.stopPropagation()}>
