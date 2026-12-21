@@ -338,6 +338,22 @@ Runners-up: Emberwatch Canyon Rescue (Alhazard29, close twin of Ember Rescue), V
 
 Ruled out (list 16): Shade Verse (web-swinging hero built against a Spider-Man reference), gooniesGame (343 MB, whips), Turkey Bowling (analytics), Dragon Ball Hero (famous series), Shoplifter (stealing theme).
 
+## List 17 (22 Dec 2026 NZ), more really fun ones
+
+Fun-first. ~460 repos screened (mechs, water fights, dinosaurs, pirates, heists, digging, snowboards, pinball, drift racing, jetpacks), 17 cloned. Skips everything built or on lists 1-16. Read from code and READMEs, not played yet. Screenshots: project files `games-list-17/`.
+
+| # | Game | Repo | Fun | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Barrelwing | lukifer23/Barrelwing-The-Great-Sky-Heist | 17 | Squirrel action platformer: run, flap, smash barrels and beat the Storm Baron dragon; 12 stages, 9 Sky Trials, Sky Sprint, plus Barrel Brawl (platform fighting against the computer) | ~11 MB | MIT, CREDITS.md lists CC0 art and music (Ansimuz, Kenney, Juhani Junkala) and OFL fonts; touch code present, no network or tracking; skip the android/ and handheld/ folders; author calls it a development build, so play every stage; check the ladder-and-barrel towers don't look like Donkey Kong |
+| 2 | Pom Patrol | Mangodude1/pom-patrol | 16.5 | 3D tower defence: fluffy Pomeranians (Barker, Sniper, Zoomie, Snow, Alpha) guard their den from waves of cats, 30 rounds, two upgrade paths each | ~0.4 MB game (35 MB repo, mostly dev files) | MIT, all models and sounds made in code; bundle three.js (unpkg now) and self-host Lilita One and Nunito (OFL); drop the terms and privacy gate; some touch code, check it on a phone |
+| 3 | Rocket Cars (Tryskoauta) | jrajsky/tryskoauta | 16 | Race cars with two rocket thrusters and no wheels through a volcano, ice cave, mine and floating island; 6 tracks, 4 rivals, exploding barrels, dents | ~4.5 MB | MIT, one HTML file, English built in, touch joystick; art made with PixelLab (AI); self-host the Google font; needs a new English name; may be hard at first, so soften the overheating for juniors |
+| 4 | Water Blasters (Gun Splash) | gomidoji/gun-splash | 15.5 | 3v3 water-pistol fight with bots: hold the middle zone, refill at puddles, three water blasters, 4 stages plus a secret one | ~5 MB | MIT, zero dependencies, touch already; all text is Japanese, so translate it; rename to drop "gun"; drop the 3D box page and server; self-host fonts |
+| 5 | Iron Stride | rsissons/iron-stride | 15 | Walk a giant mech through a valley, lasers and lock-on missiles, enemy mechs, a convoy and the Warlord; made by a grandad for his grandson | ~3.7 MB | MIT, three.js bundled, touch-first for tablets, no network; only one mission and plain looks, so it needs more missions and mech upgrades; make every enemy a robot |
+
+Runners-up: Powder Line (jeiel85, 3D snowboard tricks with easy mode; Korean text, close to Extreme Ski Jumping), Code Skater (TheChyeahhh, 3D skate parks; close to Skateboard Halfpipe, best on a controller), Hash Driller (botbtcfun, digging; crypto theme and server), Return to Sender (yh594774855, haunted post office glaive action), Skyward Flight (Arcazero, bush plane; keyboard), Forklifts & Funiculars (3 levels, slow puzzle).
+
+Ruled out (list 17): Dyno Theft Auto (car stealing, police and a famous-game name), Bomb the House (sub machine gun and police), Hamster City (heists, crypto, Supabase), Yakar Gol (separate TRADEMARKS.md, online server), Leafy Ninja (portfolio site, live online players), Paleodig (server, slow).
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
