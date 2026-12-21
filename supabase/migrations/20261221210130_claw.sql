@@ -394,8 +394,8 @@ $$;
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('claw-daily', 'claw_enabled', 488, 'days', 'claw_finishes', 1),
-  ('claw-total', 'claw_enabled', 489, 'total', 'claw_finishes', 5);
+  ('claw-daily', 'claw_enabled', 496, 'days', 'claw_finishes', 1),
+  ('claw-total', 'claw_enabled', 497, 'total', 'claw_finishes', 5);
 
 create function public.claw_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$
