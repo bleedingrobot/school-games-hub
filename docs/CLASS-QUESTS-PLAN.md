@@ -516,3 +516,12 @@ In the game's own migration, 20261221195429_hotair.sql (tested in supabase/tests
 |---|---|---|---|---|
 | Hot Air | **Balloon Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `hotair_visits` closed with a finish time |
 | Hot Air | **Balloon Week** | total | Finish **5 maths sets** this week | same |
+
+## Battle Tank Arena (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221205204_tanks.sql (tested in supabase/tests/database/tanks.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Battle Tank Arena | **Tank Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `tanks_visits` closed with a finish time |
+| Battle Tank Arena | **Tank Week** | total | Finish **5 maths sets** this week | same |
