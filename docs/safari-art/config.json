@@ -1,0 +1,108 @@
+{
+ "_from": "docs/cranky-art/config.json. Snap Safari (docs/SAFARI-ART-PLAN.md): the home card and the six New Zealand animals (cut out of white, into public/safari/animals/). The six drawn animals stay drawn in code by the original. One try each.",
+ "game": "safari",
+ "filename_prefix": "safari/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook painting for a children's game card, soft rounded shapes, gentle painterly shading, warm light, no text. ",
+  "c": "Cute storybook painting of one New Zealand animal for a children's jigsaw game, full body, side view facing right, soft painterly shading, warm friendly colours, clear bold outline, the whole animal in the picture with space around it, on a plain pure white background, no ground, no shadow, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/safari-art",
+ "picks": "docs/safari-art/picks.json",
+ "art_dir": "public/safari",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-safari",
+   "prompt": "A cosy cream-coloured table seen from above at a slight angle, a big children's wooden jigsaw puzzle of a smiling giraffe almost finished, the last puzzle piece floating down into place with a little sparkle, and the finished jigsaw giraffe coming alive and stepping off the puzzle board, a few loose jigsaw pieces with an elephant, a butterfly and a kiwi bird on them scattered around, soft warm sunlight, cheerful and magical, wide landscape picture for a game title card, no text, no letters, no numbers.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "safari"
+  },
+  {
+   "name": "kiwi",
+   "prompt": "A plump round brown kiwi bird, New Zealand's flightless bird, fluffy shaggy brown feathers, a very long thin pale curved beak pointing down to the right, small bright black eye, sturdy short pale legs with big feet, walking, side view facing right.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "c",
+   "folder": "animals",
+   "file": "kiwi",
+   "max": 640
+  },
+  {
+   "name": "kea",
+   "prompt": "A kea, the cheeky olive-green New Zealand mountain parrot, flying with wings spread wide showing the bright orange-red undersides of its wings, olive-green feathers with dark edges, a strong curved grey hooked beak, side view facing right.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "c",
+   "folder": "animals",
+   "file": "kea",
+   "max": 640
+  },
+  {
+   "name": "tui",
+   "prompt": "A tūī bird, a New Zealand songbird, glossy dark blue-green and bronze feathers that shimmer, two fluffy round white tufts of feathers at its throat, a fine lacy white collar on its neck, a slender curved black beak, perched pose about to take off, side view facing right.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "c",
+   "folder": "animals",
+   "file": "tui",
+   "max": 640
+  },
+  {
+   "name": "tuatara",
+   "prompt": "A tuatara, a slim green lizard from New Zealand like an iguana: a long thin flexible body with soft olive-green and grey skin of tiny scales, a tall crest of soft white spikes running down the middle of its neck and back to its long tapering tail, a big blunt head with a calm smile and a large dark eye, four splayed short legs with clawed toes, belly low to the ground, side view facing right.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "c",
+   "folder": "animals",
+   "file": "tuatara",
+   "max": 640
+  },
+  {
+   "name": "korora",
+   "prompt": "A little blue penguin (kororā), the world's smallest penguin, slate-blue back and flippers, white tummy, a short dark hooked beak, pale pink feet, standing up and waddling, side view facing right, cute and round.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "c",
+   "folder": "animals",
+   "file": "korora",
+   "max": 640
+  },
+  {
+   "name": "dolphin",
+   "prompt": "A Hector's dolphin, the small New Zealand dolphin, grey body with a white tummy, a black face and black flippers, a short rounded dorsal fin like a little round ear, smiling, leaping, the whole dolphin seen from the side facing right.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "c",
+   "folder": "animals",
+   "file": "dolphin",
+   "max": 640
+  }
+ ]
+}
