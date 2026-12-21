@@ -1,6 +1,6 @@
 # Building a game for School Games Hub
 
-For a Claude thread building one game, from an empty branch to live, while other threads build other games. Read this file first, then only the parts the checklist sends you to.
+For a Claude thread building one game, from an empty branch to live, while other threads build other games. Read this file first, then only the parts the checklist sends you to. Taking a game off instead? Go straight to [10-removing-a-game.md](10-removing-a-game.md).
 
 **Who you work for:** James, a Year 4–6 teacher at Douglas Park School. Reply in short, plain words: no jargon, file paths or commit hashes unless he asks. Merging and going live are **pre-approved**: work right through to live without stopping between stages. Ask him on a question card only before deleting anything, a destructive database change, or removing pupils' data ([8-going-live.md](8-going-live.md)). A choice that changes his goal goes on a question card with your recommendation; keep building on the recommendation meanwhile.
 
@@ -82,6 +82,7 @@ Do these in order. Each line says what, then where. Tags: **J** junior only, **O
 | [7-testing.md](7-testing.md) | tests, previews, screen checks |
 | [8-going-live.md](8-going-live.md) | the live pipeline, after-merge checks, switching on, taking a game off, rollback |
 | [9-open-source-ports.md](9-open-source-ports.md) | porting an open source game: picking, stripping, engine layouts, saves, touch, what James sent back |
-| [templates/](templates/) | plan, migration, Foundational entry, art config, go-live PR body, ladder skills plan |
+| [10-removing-a-game.md](10-removing-a-game.md) | hiding a game, taking its code off, or deleting it and its data: the three levels, the file list, the drop migration |
+| [templates/](templates/) | plan, migration, drop migration, Foundational entry, art config, go-live PR body, ladder skills plan |
 
 Other rules this guide links to: [LEARNING-DESIGN.md](../LEARNING-DESIGN.md) (how games teach), [TESTING.md](../TESTING.md) (how many tests), [src/kit/README.md](../../src/kit/README.md) (the game kit).
