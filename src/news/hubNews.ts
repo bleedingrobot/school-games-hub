@@ -28,8 +28,16 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-21',
     emoji: '🏎️',
     title: 'New game: Roadster Flip',
-    text: 'Drive up giant ramps, flip your car and land on your wheels. Maths wins super tanks, new ramps, worlds and paints!',
+    text: 'Flip your car off giant ramps. Maths wins super tanks, new ramps, worlds and paints!',
     game: 'roadster',
+  },
+  {
+    id: 'plane-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '✈️',
+    title: 'New game: Paper Plane',
+    text: 'Throw a paper plane out of the window. Maths wins tail winds, bonus throws and papers!',
+    game: 'plane',
   },
   {
     id: 'hotair-new-game-2026-12-21',
