@@ -624,6 +624,15 @@ In the game's own migration, 20261222062313_magicstar.sql (tested in supabase/te
 | Magic Star Adventure | **Star Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `magicstar_visits` closed with a finish time |
 | Magic Star Adventure | **Star Week** | total | Finish **5 maths sets** this week | same |
 
+## Fists of Fluff (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222100421_fluff.sql (tested in supabase/tests/database/fluff.test.sql). A level counts when the server counts its finish; replays count.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Fists of Fluff | **Rescue Day** | days | Finish **1 level**, 5 of 7 days | `fluff_saves.finishes` |
+| Fists of Fluff | **Rescue Week** | total | Finish **10 levels** this week | same |
+
 ## Demolition Derby (22 Dec 2026 NZ)
 
 In the game's own migration, 20261222062413_derby.sql (tested in supabase/tests/database/derby.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
