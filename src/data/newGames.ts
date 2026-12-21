@@ -20,6 +20,19 @@ export const NEW_GAMES: Record<string, string> = {
   roadster: '2026-12-21',
   tanks: '2026-12-21',
   wand: '2026-12-22',
+  // Games that went live 20 to 21 Dec 2026, before the tags began (James: every new game gets one, 22 Dec 2026).
+  menagerie: '2026-12-20',
+  quimble: '2026-12-20',
+  halfpipe: '2026-12-20',
+  moon: '2026-12-20',
+  fruit: '2026-12-20',
+  doodle: '2026-12-20',
+  cranky: '2026-12-20',
+  crayon: '2026-12-21',
+  match: '2026-12-21',
+  snowdrift: '2026-12-21',
+  rugby: '2026-12-21',
+  rails: '2026-12-21',
 };
 
 /** How many days a game keeps its "New" tag. */
