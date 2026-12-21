@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'parkour',
   },
   {
+    id: 'tanks-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🪖',
+    title: 'New game: Battle Tank Arena',
+    text: 'Drive a toy tank and beat a boss every stage. Maths wins power crates and paints!',
+    game: 'tanks',
+  },
+  {
     id: 'kaiju-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🦖',
