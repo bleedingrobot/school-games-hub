@@ -31,11 +31,25 @@ Not in training, test flights or the AI Ladder. Everything waits while a questio
 ## Design answers (docs/game-guide/1-design.md)
 
 1. **Big goal:** best score and wave, every ace plane, AI Ladder levels; achievements and the Golden Skybreak Trophy.
-2. **Season game?** No. 3. **Play a day:** no limit (points stop at 40). 4. **Progress:** the original's results card, best score and per-plane bests, five dots for the maths set.
+2. **Season game?** No. 3. **Play a day:** play is never stopped (points stop at 40 a day); the ace planes are paced, see "Days of new play". 4. **Progress:** the original's results card, best score and per-plane bests, five dots for the maths set.
 5. **Achievements:** First Set (1 set), Powered Up (5 power ups), Patched Up (1), Ace Hangar (3 ace planes), Bonus Pilot (10 mission bonuses), Sky Days (10 days), Full Squadron (6 ace planes), Power Ace (25 power ups), Sky Commander (25 sets). Trophy: **Golden Skybreak Trophy**, a set on 20 different days.
 6. **Home card:** a chunky block plane between clouds, robot drones far off (docs/skybreak-art/config.json).
 7. **Guide:** a 4-card welcome read by Bella (Replay in Goals), plus the original's flight training and hangar tips.
 8. **Learning design:** maths at stops; Help me and Hear it from the shared pop-up; a wrong answer shows the right one; nothing ranks by maths.
+
+### Days of new play
+
+A maths day is a day with a finished maths set, counted by the server (`skybreak_saves.days`). `ACE_DAYS` in `shared/skybreak/config.ts`.
+
+| Maths days finished | What's new |
+|---|---|
+| 0 | first ace plane (Railhawk) can be won |
+| 3, 6, 9, 12 | Razorback, Aerobat, Lancer, Longbow |
+| 10 | Sky Days achievement |
+| 15 | Swordfish, the last ace plane (Full Squadron) |
+| 20 | Golden Skybreak Trophy |
+
+So a pupil who plays every school day has something new for about 4 weeks. The map and weather also change daily. No cap on runs yet: the shared daily turn limits (PR 1591) were being taken back out while this was built.
 
 **Teacher:** on/off switch (starts on), Maths column line, Progress tab "sets" column, Site Pulse "maths sets". **Class quests:** Sky Patrol Day (1 set on 5 of 7 days), Sky Patrol Week (5 sets).
 

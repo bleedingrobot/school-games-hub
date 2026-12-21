@@ -26,12 +26,29 @@ const readSaved = () => {
   if (!saved.gold || typeof saved.gold !== "object") saved.gold = {};
   if (!Array.isArray(saved.open)) saved.open = [];
 };
+/* Games Hub (James, 21 Dec 2026): a pupil can finish 1 new animal a NZ day (more on a Double Turns Day, no limit on an Unlimited
+   today day). An animal already finished at any level is free to build again, at any level. The school's server sends today's
+   allowance and date; the count is kept in this save under its own key. */
+const DAY_KEY = "safari-day";
+const TODAY = HUB.on && HUB.today ? HUB.today : new Date().toISOString().slice(0, 10);
+const NEW_A_DAY = HUB.on && typeof HUB.newAnimals === "number" ? HUB.newAnimals : null;
+let day = { date: TODAY, won: [] };
+function readDay() {
+  try { const raw = hubLoad(DAY_KEY); if (raw) day = JSON.parse(raw); } catch (e) { /* unreadable: a fresh day */ }
+  if (!day || day.date !== TODAY || !Array.isArray(day.won)) day = { date: TODAY, won: [] };
+}
+const keepDay = () => hubStore(DAY_KEY, JSON.stringify(day), true);
+const newLeft = () => (NEW_A_DAY === null ? Infinity : Math.max(0, NEW_A_DAY - day.won.length));
+/** Never finished at any level, and not finished earlier today: building it for the first time uses up a new animal. */
+const isFresh = A => !starsOf(A).some(Boolean) && !day.won.includes(A.id);
+const canStart = A => !isFresh(A) || newLeft() > 0;
+
 const persist = (now) => hubStore(KEY, JSON.stringify(saved), now);
 const isMuted = () => (HUB.on ? HUB.muted : saved.muted);
 const starsOf = A => saved.stars[A.id] || [false, false, false];
 const goldOf = A => saved.gold[A.id] || [false, false, false];
 const isOpen = A => !A.nz || saved.open.includes(A.id);
-const lower = A => A.low || lower(A);
+const lower = A => A.low || A.name.toLowerCase();
 const starTotal = () => ANIMALS.reduce((n, A) => n + starsOf(A).filter(Boolean).length, 0);
 const goldTotal = () => ANIMALS.reduce((n, A) => n + goldOf(A).filter(Boolean).length, 0);
 const starsHtml = (arr, fresh = -1, gold = [], freshGold = -1) => arr.map((on, i) => `<span class="${gold[i] ? "gold" : on ? "on" : "off"}${i === fresh || i === freshGold ? " new" : ""}">${STAR}</span>`).join("");
@@ -318,18 +335,30 @@ function buildPicker() {
     const b = document.createElement("button");
     b.type = "button"; b.className = "animal"; b.id = "pick-" + A.id;
     b.innerHTML = `<canvas aria-hidden="true"></canvas><span class="lock" hidden>🔒 Unlock</span><span class="row"><span class="nm">${A.name}</span><span class="stars"></span></span>`;
-    b.addEventListener("click", () => { audio(); SFX.tap(); if (isOpen(A)) startAnimal(i); else unlock(A, i); });
+    b.addEventListener("click", () => { audio(); SFX.tap(); if (!canStart(A)) { renderPicker(); } else if (isOpen(A)) startAnimal(i); else unlock(A, i); });
     $(A.nz ? "gridNz" : "grid").appendChild(b);
   });
 }
 function renderPicker() {
   [...$("levels").children].forEach((b, i) => b.setAttribute("aria-pressed", i === saved.level ? "true" : "false"));
+  const note = $("todayNote");
+  note.hidden = NEW_A_DAY === null;
+  if (NEW_A_DAY !== null) {
+    const left = newLeft();
+    note.classList.toggle("done", left === 0);
+    note.textContent = left === 0
+      ? `🌙 That's ${NEW_A_DAY} new ${NEW_A_DAY === 1 ? "animal" : "animals"} today! Build any animal you've finished again, or come back tomorrow for a new one.`
+      : `New animals today: ${left} of ${NEW_A_DAY} left`;
+  }
   requestAnimationFrame(() => ANIMALS.forEach(A => {
     const card = $("pick-" + A.id), st = starsOf(A), open = isOpen(A);
     card.querySelector(".stars").innerHTML = open ? starsHtml(st, -1, goldOf(A)) : "";
-    card.querySelector(".lock").hidden = open;
-    card.classList.toggle("locked", !open);
-    card.setAttribute("aria-label", open ? `${A.name}, ${st.filter(Boolean).length} of 3 stars` : `${A.name}, locked: answer a maths question to unlock`);
+    const later = !canStart(A);   // a new animal, and today's new animals are used up
+    const lock = card.querySelector(".lock");
+    lock.textContent = later ? "🌙 Tomorrow" : "🔒 Unlock";
+    lock.hidden = open && !later;
+    card.classList.toggle("locked", !open || later);
+    card.setAttribute("aria-label", later ? `${A.name}, opens tomorrow` : open ? `${A.name}, ${st.filter(Boolean).length} of 3 stars` : `${A.name}, locked: answer a maths question to unlock`);
     paintThumb(card.querySelector("canvas"), A);
   }));
 }
@@ -497,6 +526,7 @@ function comeAlive() {
 function finish() {
   S.phase = "done";
   const A = S.A, st = starsOf(A).slice(), fresh = st[S.level] ? -1 : S.level;
+  if (isFresh(A)) { day.won.push(A.id); keepDay(); }   // Games Hub: a new animal used up
   st[S.level] = true; saved.stars[A.id] = st; persist(true);
   const card = $("rewardCard");
   card.classList.remove("goldwin");
@@ -553,7 +583,14 @@ function useHelper() {
     setSay("Helper! Two pieces fly in", "pop");
   });
 }
-const nextIndex = () => (S.idx + 1) % ANIMALS.length;
+/** The next animal that can be built now (a new one only while today's new animals last); -1 if none, so the picker shows. */
+function nextIndex() {
+  for (let k = 1; k <= ANIMALS.length; k++) {
+    const i = (S.idx + k) % ANIMALS.length, A = ANIMALS[i];
+    if (isOpen(A) && canStart(A)) return i;
+  }
+  return -1;
+}
 
 /* ---------- Effects ---------- */
 const fx = S.fx;
@@ -800,7 +837,11 @@ $("goldBtn").addEventListener("click", () => { audio(); SFX.tap(); goGold(); });
 window.addEventListener("nzpicture", () => { if (S.screen === "picker") renderPicker(); });
 $("startBtn").addEventListener("click", () => { audio(); SFX.tap(); showPicker(); });
 $("backBtn").addEventListener("click", () => { SFX.tap(); showPicker(); });
-$("nextBtn").addEventListener("click", () => { SFX.tap(); startAnimal(nextIndex()); });
+$("nextBtn").addEventListener("click", () => {
+  SFX.tap();
+  const i = nextIndex();
+  if (i < 0) { $("rewardLayer").hidden = true; showPicker(); } else startAnimal(i);
+});
 $("pickBtn").addEventListener("click", () => { SFX.tap(); showPicker(); });
 document.addEventListener("keydown", e => {
   if (e.key === "Enter" && S.screen === "start" && !e.target.closest("button")) { e.preventDefault(); $("startBtn").click(); }
@@ -817,6 +858,7 @@ function loop(now) {
 }
 hubReady(() => {   // Games Hub: wait for the pupil's save from the hub
   readSaved();
+  readDay();
   buildPicker();
   syncSound();
   showStart();

@@ -1740,6 +1740,28 @@
       "file": "quest-kaiju-total"
     },
     {
+      "name": "quest-magicstar-daily",
+      "prompt": "A wide cartoon picture of a small cute explorer child with a yellow hat and an orange backpack jumping high between two bright floating grassy islands in a sunny sky, catching a shining golden star, coins and pink gems sparkling, fluffy clouds and a rainbow, happy and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-magicstar-daily"
+    },
+    {
+      "name": "quest-magicstar-total",
+      "prompt": "A wide cartoon picture of a row of bright floating islands in the sky, each a different magic world (a green meadow, white clouds, purple crystals, pink candy, a starry castle), golden stars floating over every gap, a cute bunny, fox, robot and penguin cheering on the islands, a giant glowing golden star at the far end, joyful and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-magicstar-total"
+    },
+    {
       "name": "quest-skybreak-daily",
       "prompt": "A wide cartoon picture of one chunky toy-like block plane, red and white with blue wings, flying through a golden ring in a bright blue sky full of fluffy white clouds, a little round dark robot drone with a glowing red light tumbling away in a puff of smoke, green hills below, no people, no pilot, fun and cheerful, no words. The planes are machines, not characters: no eyes, no faces, no mouths, a propeller on the nose, cockpit glass dark and empty.",
       "size": [
@@ -1826,6 +1848,30 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-skyway-total"
+    },
+    {
+      "name": "quest-derby-daily",
+      "style": "road",
+      "prompt": "A wide picture of two chunky toy-like derby cars on a brown dirt figure 8 track at sunset, a red car and a blue car racing side by side towards the crossing in the middle, dust clouds behind their wheels, tyre walls, a colourful county fair with a Ferris wheel in the distance, orange and purple sky, exciting and cheerful, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and dark tinted windows, nobody visible inside.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-derby-daily"
+    },
+    {
+      "name": "quest-derby-total",
+      "style": "road",
+      "prompt": "A wide picture of a round floodlit dirt arena at night with five chunky toy-like derby cars in bright colours bumping and spinning, one green car spinning sideways in a cloud of dust, crumpled bumpers and a hubcap rolling away, tall white floodlights and colourful grandstands, exciting and bright, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and dark tinted windows, nobody visible inside.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-derby-total"
     }
   ]
 }

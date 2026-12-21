@@ -11,6 +11,7 @@
  *   hub -> game  { moon: 1, type: 'answer', id, right }        the answer to an 'ask'
  *                { moon: 1, type: 'pause', on }                a question or card is up: the flight waits
  *                { moon: 1, type: 'sound', on }                the hub's sound switch
+ *                { moon: 1, type: 'limit', newSites, today }   new sites allowed today (null = no limit) and today's NZ date
  */
 const HUB = window.parent !== window ? window.parent : null;
 /** Every key the game keeps starts with this (the hub saves them for the pupil). */
@@ -20,7 +21,7 @@ export type HubKind = 'fuel' | 'rescue' | 'paint';
 
 let nextId = 1;
 const waiting = new Map<number, (right: boolean) => void>();
-const handlers: { pause?: (on: boolean) => void; sound?: (on: boolean) => void } = {};
+const handlers: { pause?: (on: boolean) => void; sound?: (on: boolean) => void; limit?: (newSites: number | null, today: string | null) => void } = {};
 
 export const inHub = (): boolean => HUB !== null;
 
@@ -43,13 +44,14 @@ export function onHub(h: typeof handlers): void {
 }
 
 window.addEventListener('message', (e: MessageEvent) => {
-  const m = e.data as { moon?: number; type?: string; id?: number; right?: boolean; on?: boolean } | null;
+  const m = e.data as { moon?: number; type?: string; id?: number; right?: boolean; on?: boolean; newSites?: unknown; today?: unknown } | null;
   if (e.origin !== location.origin || e.source !== HUB || !m || m.moon !== 1) return;
   if (m.type === 'answer' && typeof m.id === 'number') {
     waiting.get(m.id)?.(m.right === true);
     waiting.delete(m.id);
   } else if (m.type === 'pause') handlers.pause?.(m.on === true);
   else if (m.type === 'sound') handlers.sound?.(m.on === true);
+  else if (m.type === 'limit') handlers.limit?.(typeof m.newSites === 'number' ? m.newSites : null, typeof m.today === 'string' ? m.today : null);
 });
 
 // The save: tell the hub (soon after) when any of the game's keys change; it reads them itself.

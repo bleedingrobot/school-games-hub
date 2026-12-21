@@ -35,5 +35,8 @@ export const HOW_TO_PLAY: readonly string[] = [
   `You get ${DAILY_COINS} free coins each day. Out of coins? Answer a maths question for ${COINS_RIGHT} more.`,
   'Before you drop, tap Super grip and answer right. That toy can’t slip!',
   'Won a toy? Answer right to double its stars.',
+  'There are four claw machines. Win more different toys to open the next one. Tap Machines to change.',
+  'Rare, ultra rare and legendary toys are worth more stars. A legendary only comes on some days!',
+  'Each week a visitor toy comes to every machine. Win it before it leaves!',
   `A coin crate is ${CRATE_QUESTIONS} maths moments. Finish one for ${CRATE_POINTS} points, plus 1 for each right answer.`,
 ];

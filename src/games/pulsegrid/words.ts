@@ -4,7 +4,7 @@
  * the clip list from them, so text and clips can't drift. Maths questions are never read aloud here (the question pop-up
  * has its own Hear it).
  */
-import { VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/pulsegrid/config';
+import { SONGS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/pulsegrid/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/pulsegrid/';
@@ -30,6 +30,7 @@ export const visitDone = (points: number) => `Maths set done! +${points} points`
 export const HOW_TO_PLAY: readonly string[] = [
   'Notes slide down the lanes. Tap a lane just as its note reaches the white line. You can use the keys D, F, J and K, or the arrow keys, too.',
   'Easy has two big lanes and slow notes. Medium, Hard and Expert have four lanes and faster songs.',
+  `You can play ${SONGS_A_DAY} songs a day. Come back tomorrow for more.`,
   'Long notes are bars. Hold the lane down until the bar ends.',
   'Hit notes in a row for a combo. A long combo scores much more.',
   'Misses drain your life bar. When it runs out, answer a maths question to keep going, once a song.',

@@ -25,6 +25,12 @@ export const MAX_STASH_BYTES = 60_000;
 /** Ace sample planes that need a right answer (the other 10 are free): src/games/skybreak/protocol/js/blueprint.js ACE_NAMES. */
 export const ACES_TO_UNLOCK = 6;
 
+/**
+ * Days with a finished maths set (the server's `days` tally) before each ace plane can be won, in ACE_NAMES order: one opens
+ * every 3 such days, so the last comes after 15 school days (docs/SKYBREAK-PLAN.md "Days of new play").
+ */
+export const ACE_DAYS: readonly number[] = [0, 3, 6, 9, 12, 15];
+
 /** What a right Mission bonus adds to the run's score (src/games/skybreak/protocol/js/main.js BONUS_PERCENT). */
 export const BONUS_PERCENT = 20;
 

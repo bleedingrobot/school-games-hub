@@ -7,7 +7,7 @@
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import { nzDate } from '../kit/dayArc';
-import { COINS_RIGHT, COINS_WRONG, DAILY_COINS, MAX_COINS, toyDef, type Activity } from './config';
+import { COINS_RIGHT, COINS_WRONG, DAILY_COINS, MAX_COINS, type Activity } from './config';
 import { emptyTallies, type ClawServices, type KeptVisit, type Settings, type Tallies } from './server';
 
 interface Player {
@@ -76,10 +76,9 @@ export function memoryServices(options: MemoryOptions = {}): ClawServices & { da
       changed();
       return p.tallies.coins;
     },
-    caught: async (player, toy) => {
+    caught: async (player, toy, stars) => {
       const p = player0(player);
       if (!p.pending) return null;
-      const stars = toyDef(toy).stars;
       p.pending = false;
       p.tallies.catches += 1;
       p.tallies.stars += stars;

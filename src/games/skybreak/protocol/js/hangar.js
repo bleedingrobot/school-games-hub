@@ -9,10 +9,13 @@ import { aiPrompt } from './aiprompt.js';
 import * as THREE from 'three';
 import { CELL, PARTS, PLACEABLE, computeStats, validate, connectedSet, cellKey, CREATIVE_MAX_PARTS } from './parts.js';
 import { DEFAULT_BLUEPRINT, PRESETS, ACE_NAMES, cloneBP, canPlace, place, remove, cleared, randomPreset } from './blueprint.js';
-import { inHub, askHub } from './hub.js';
+import { inHub, askHub, onHub, aceDays } from './hub.js';
 
 // hub: an ace sample plane still waiting for its right answer
 const aceLocked = p => inHub() && ACE_NAMES.has(p.name) && !Save.data.aces.includes(p.name);
+// hub: maths days still to go before this ace plane can be won (0: it can be won now)
+const aceWait = p => Math.max(0, (aceDays.needs[[...ACE_NAMES].indexOf(p.name)] ?? 0) - aceDays.days);
+const daysText = n => `${n} more maths day${n === 1 ? '' : 's'}`;
 import { Save, CAUSE, fmtTime } from './save.js';
 import { specFromStats } from './spec.js';
 import { buildBlueprintMesh } from './partMesh.js';
@@ -1053,17 +1056,19 @@ export class Hangar {
       while (sel.options.length > 1) sel.remove(1);
       PRESETS.forEach((p, i) => {
         const o = document.createElement('option');
-        o.value = String(i); o.textContent = aceLocked(p) ? `\ud83d\udd12 ${p.name} (ace)` : p.name;
+        o.value = String(i); o.textContent = !aceLocked(p) ? p.name : `\ud83d\udd12 ${p.name} (${aceWait(p) ? daysText(aceWait(p)) : 'ace'})`;
         sel.appendChild(o);
       });
     };
     fillPresets();
+    onHub({ days: fillPresets });
     sel.onchange = () => {
       const i = Number(sel.value);
       sel.value = '';
       const p = PRESETS[i];
       if (!p) return;
       if (!aceLocked(p)) { this.setBP(cloneBP(p)); this.toast(`Loaded: ${p.name}`, true); return; }
+      if (aceWait(p)) { this.toast(`${p.name} opens after ${daysText(aceWait(p))}. Finish a maths set to make a day count!`, false); return; }
       // hub: the first pick of an ace plane is a maths moment; a right answer unlocks it for good
       askHub('plane').then(right => {
         if (!right) { this.toast(`${p.name} stays locked. Try again another time!`, false); return; }

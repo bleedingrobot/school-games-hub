@@ -4,7 +4,7 @@
 owed (docs/WHISKER-ART-PLAN.md).
 
 James, 20 Dec 2026 NZ: "build them all" (list 5 of `docs/handover/open-source-games.md`, game 1), maths only from the ladder on
-top. Name kept: **Whisker Trap**. Kept small: the original's five levels.
+top. Name kept: **Whisker Trap**. Kept small: the original's five levels, then ten more Games Hub rooms (15 in all, 21 Dec 2026).
 
 ## Where it comes from (licence)
 
@@ -30,6 +30,8 @@ worker and install (`src/pwa.ts`, the update banner), the share image and SEO pa
   each change goes back (`save`), and the hub sends it to the server as `stash = { text }` at most every 20 s, at once when a
   level ends. Settings (cat speed, buttons, swipe, sound) stay on the device. Messages (same origin only): frame to hub
   `hello`, `save {data, now}`, `ask {id, what, name}`; hub to frame `init {data, mute, config}`, `answer {id, ok}`, `mute {on}`.
+
+**1 new level a day** (James, 21 Dec 2026): a pupil can clear at most `NEW_LEVELS_A_DAY` (1) level they haven't cleared before each NZ day (5 levels); replays of cleared levels are free. The game counts them in its save (`whisker-progress` gets `day {date, n}` and `finished`); the server's `load` sends `newLevels` (1, 2 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`, which `WhiskerGame.tsx` passes in the `init` message. Whisker is in `UNLIMITED_GAMES`. Starting a level that is still new once the day is used up shows "Come back tomorrow" (replay level 1, or back to the title).
 
 ## How the maths gets in (way A, from the pupil's ladder)
 

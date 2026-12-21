@@ -8,7 +8,8 @@
  *                { parkour: 1, type: 'phase', playing }           a level is on (true) or the menu is up (false)
  *                { parkour: 1, type: 'ask', id, kind }            a maths moment the game waits on (boots, world, skin, bonus)
  *                { parkour: 1, type: 'home' } / { type: 'goals' } the menu's Hub and Goals buttons
- *   hub -> game  { parkour: 1, type: 'answer', id, right }        the answer to an 'ask'
+ *   hub -> game  { parkour: 1, type: 'init', newLevels, today }   new levels allowed today (null = no limit) and today's NZ date
+ *                { parkour: 1, type: 'answer', id, right }        the answer to an 'ask'
  *                { parkour: 1, type: 'pause', on }                a question or card is up: the game waits
  *
  * A plain script (the game itself is one classic script): it sets window.PKHub.
@@ -41,7 +42,11 @@
   window.addEventListener('message', function (e) {
     var m = e.data;
     if (e.origin !== location.origin || e.source !== HUB || !m || m.parkour !== 1) return;
-    if (m.type === 'answer' && typeof m.id === 'number') {
+    if (m.type === 'init') {
+      window.PKHub.newLevels = typeof m.newLevels === 'number' ? m.newLevels : null;
+      window.PKHub.today = typeof m.today === 'string' ? m.today : null;
+      if (handlers.init) handlers.init();
+    } else if (m.type === 'answer' && typeof m.id === 'number') {
       var r = waiting.get(m.id);
       waiting.delete(m.id);
       if (r) r(m.right === true);
@@ -82,6 +87,9 @@
 
   window.PKHub = {
     inHub: HUB !== null,
+    /** New levels allowed today (null = no limit) and today's NZ date: set when the hub's 'init' arrives. */
+    newLevels: null,
+    today: null,
     send: send,
     ask: ask,
     on: function (h) { for (var k in h) handlers[k] = h[k]; },

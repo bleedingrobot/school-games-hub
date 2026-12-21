@@ -6,8 +6,10 @@ import {
   TIMING,
   TOY,
   TOY_TYPE_MAP,
+  nzToday,
   rollToyType,
   type Difficulty,
+  type MachineId,
   type Quality,
   type ToyTypeKey,
 } from '../config/gameConfig'
@@ -112,12 +114,19 @@ const defaultSettings: Settings = {
 
 const defaultStats: Stats = { attempts: 0, successes: 0, fastestTime: null, recent: [] }
 
-function buildToys(difficulty: Difficulty): ToyMeta[] {
+const MACHINE_KEY = 'claw.machine.v1'
+const savedMachine = (): MachineId => {
+  const m = storageGet<string>(MACHINE_KEY, 'bush')
+  return m === 'ocean' || m === 'dino' || m === 'space' ? m : 'bush'
+}
+
+function buildToys(difficulty: Difficulty, machine: MachineId): ToyMeta[] {
+  const day = nzToday()
   return DIFFICULTY[difficulty].layout.slice(0, TOY.count).map((spawn, i) => ({
     id: i,
     status: 'inBox' as const,
     spawn,
-    type: rollToyType(gameRandom.next).key,
+    type: rollToyType(machine, day, gameRandom.next).key,
   }))
 }
 
@@ -126,6 +135,9 @@ interface GameStore {
   statusBeforePause: GameStatus
   cameraDirection: 0 | 1 | 2 | 3
   toys: ToyMeta[]
+  /** Which machine (level) is in front of the pupil; the hub checks it is open before calling setMachine. */
+  machine: MachineId
+  setMachine: (m: MachineId) => void
   attempts: number
   successes: number
   coins: number
@@ -200,7 +212,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   status: 'BOOT',
   statusBeforePause: 'READY',
   cameraDirection: 0,
-  toys: buildToys(storageGet(STORAGE_KEYS.settings, defaultSettings).difficulty),
+  machine: savedMachine(),
+  toys: buildToys(storageGet(STORAGE_KEYS.settings, defaultSettings).difficulty, savedMachine()),
   attempts: 0,
   successes: 0,
   coins: 0,
@@ -272,7 +285,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       overlay: 'none',
       resultInfo: null,
       paying: false,
-      toys: buildToys(st.settings.difficulty),
+      toys: buildToys(st.settings.difficulty, st.machine),
       attempts: 0,
       successes: 0,
       shakeUsed: false,
@@ -280,6 +293,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }))
   },
   setProgress: (progress) => set({ progress }),
+  setMachine: (machine) => {
+    storageSet(MACHINE_KEY, machine)
+    set({ machine })
+    // Not resetForVisit: its BOOT state remounts the canvas, and the old WebGL context's loss reads as a crash.
+    get().restartGame()
+  },
 
   setCameraDirection: (d) => set({ cameraDirection: d }),
 
@@ -363,7 +382,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       status: 'RESETTING',
       overlay: 'none',
       resultInfo: null,
-      toys: buildToys(settings.difficulty),
+      toys: buildToys(settings.difficulty, get().machine),
       attempts: 0,
       successes: 0,
       shakeUsed: false,

@@ -24,6 +24,10 @@ export const MAX_STASH_BYTES = 20_000;
 /** A finished round counts only if the last one counted was at least this long ago (nine holes take a few minutes). */
 export const MIN_ROUND_MS = 90_000;
 
+/** Rounds (nine holes) a pupil can start each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited
+ *  today. The game counts them in its own save (day), at a round's first putt; the server sends the allowance. */
+export const ROUNDS_A_DAY = 10;
+
 /** The three maths moments, as the game names them. */
 export const ACTIVITIES = ['line', 'mulligan', 'ball'] as const;
 export type Activity = (typeof ACTIVITIES)[number];

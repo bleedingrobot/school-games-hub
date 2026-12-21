@@ -6,7 +6,8 @@
  * shared question pop-up; the server made it from the pupil's own focus and marks it (way A).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CRATE_QUESTIONS, MOMENT_LINE, MOMENT_TITLE, type Activity } from '../../../shared/claw/config';
+import { CRATE_QUESTIONS, MACHINES, MOMENT_LINE, MOMENT_TITLE, everydayKinds, legendaryIn, machineOpen, visitorOn, type Activity, type MachineId } from '../../../shared/claw/config';
+import { nzToday } from './machine/config/gameConfig';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { Tallies } from '../../../shared/claw/server';
 import { AchievementPop } from '../../achievements/AchievementPop';
@@ -49,6 +50,63 @@ interface Asking {
 
 type Status = { kind: 'loading' } | { kind: 'off' } | { kind: 'failed'; why: string } | { kind: 'ready'; data: LoadReply };
 
+/** The machine can change only with no coin in it (a paid go is never lost). */
+const SWITCH_OK = new Set(['COIN', 'UNPAID', 'RESULT', 'BOOT', 'COMPLETED']);
+
+/** The four machines: open ones to pick, locked ones with what opens them, today's legendaries and this week's visitor. */
+function Machines({ current, album, busy, onPick, onClose }: {
+  current: MachineId;
+  album: Partial<Record<string, number>>;
+  busy: boolean;
+  onPick: (m: MachineId) => void;
+  onClose: () => void;
+}) {
+  const day = nzToday();
+  const kinds = everydayKinds(album);
+  const visitor = visitorOn(day);
+  return (
+    <div className="clg-cover clg-cover--soft" onClick={onClose}>
+      <div className="clg-card clg-machines" role="dialog" aria-modal="true" aria-labelledby="clg-machines-title" onClick={(e) => e.stopPropagation()}>
+        <h2 id="clg-machines-title">Claw machines</h2>
+        <p className="clg-machines__visitor">
+          🎟️ This week’s visitor: <b>{visitor.toy.name}</b> ({visitor.daysLeft === 1 ? 'last day today!' : `leaves in ${visitor.daysLeft} days`})
+        </p>
+        <ul>
+          {MACHINES.map((m) => {
+            const open = kinds >= m.unlock;
+            return (
+              <li key={m.id}>
+                <button
+                  type="button"
+                  className={`clg-machine${m.id === current ? ' clg-machine--on' : ''}`}
+                  disabled={!open || busy}
+                  onClick={() => onPick(m.id)}
+                >
+                  <span className="clg-machine__emoji" aria-hidden="true">{open ? m.emoji : '🔒'}</span>
+                  <span className="clg-machine__words">
+                    <b>{m.name}</b>
+                    <small>
+                      {!open
+                        ? `Opens when you have ${m.unlock} different toys (you have ${kinds})`
+                        : legendaryIn(m.id, day)
+                          ? '✨ A legendary toy might be in here today!'
+                          : m.id === current ? 'Playing now' : 'Open'}
+                    </small>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {busy && <p className="clg-machines__note">Finish this go first, then you can change machines.</p>}
+        <div className="clg-card__btns">
+          <button type="button" className="clg-hbtn clg-hbtn--main" onClick={onClose} autoFocus>Close</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const progressOf = (t: Tallies) => ({ stars: t.stars, collection: { ...t.album } });
 
 /** `trial`: the preview's own pretend backend, so nothing is asked of the server for new achievements or trophies. */
@@ -60,6 +118,7 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
   const [guide, setGuide] = useState<number | null>(null);
   const [help, setHelp] = useState(false);
   const [goals, setGoals] = useState(false);
+  const [picker, setPicker] = useState(false);
   const [gripOn, setGripOn] = useState(false);
   /** The go (by its number) whose double-stars offer is settled: taken, answered or skipped. */
   const [offerDone, setOfferDone] = useState(-1);
@@ -69,6 +128,10 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
   const machine = useGameStore((s) => s.status);
   const attempts = useGameStore((s) => s.attempts);
   const wonType = useGameStore((s) => s.resultInfo?.wonType);
+  const current = useGameStore((s) => s.machine);
+  const album = useGameStore((s) => s.progress.collection) as Partial<Record<string, number>>;
+  const openKinds = everydayKinds(album);
+  const lastOpen = useRef<number | null>(null);
 
   const visit = useRef<VisitReply | null>(null);
   const resolver = useRef<((right: boolean) => void) | null>(null);
@@ -169,6 +232,21 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
     }
   }, [status.kind, machineReady]);
 
+  // A new machine opening is news.
+  useEffect(() => {
+    if (status.kind !== 'ready') return;
+    const before = lastOpen.current;
+    lastOpen.current = openKinds;
+    if (before === null) return;
+    const opened = MACHINES.find((m) => m.unlock > before && m.unlock <= openKinds);
+    if (opened) flash(`${opened.emoji} ${opened.name} is open! Tap 🏬 Machines to play it.`);
+  }, [openKinds, status.kind, flash]);
+
+  // A machine that isn't open (a saved choice from another login) falls back to the first one.
+  useEffect(() => {
+    if (status.kind === 'ready' && !machineOpen(current, album)) useGameStore.getState().setMachine('bush');
+  }, [status.kind, current, album]);
+
   // Super grip lasts one go: the machine clears it when the go ends.
   useEffect(() => setGripOn(refs.superGrip), [machine]);
 
@@ -177,10 +255,10 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
   }, [soundOn]);
   useEffect(() => {
     const st = useGameStore.getState();
-    const covered = guide !== null || help || goals;
+    const covered = guide !== null || help || goals || picker;
     if (covered && st.overlay === 'none') st.openOverlay('hub');
     else if (!covered && !asking && st.overlay === 'hub') st.closeOverlay();
-  }, [guide, help, goals, asking]);
+  }, [guide, help, goals, picker, asking]);
 
   function finishAsk(right: boolean) {
     const resolve = resolver.current;
@@ -190,7 +268,7 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
       marked.current = false;
       setEarnKey((k) => (k ?? 0) + 1);
     }
-    if (useGameStore.getState().overlay === 'hub' && guide === null && !help && !goals) useGameStore.getState().closeOverlay();
+    if (useGameStore.getState().overlay === 'hub' && guide === null && !help && !goals && !picker) useGameStore.getState().closeOverlay();
     resolve?.(right);
   }
 
@@ -276,6 +354,9 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
     topButtons: (
       <>
         <a className="clw-icon-btn" href="#/" aria-label="Back to the hub">⌂<i className="clw-btn-label">Hub</i></a>
+        <button type="button" className="clw-icon-btn" onClick={() => setPicker(true)} aria-label="Machines">
+          {MACHINES.find((m) => m.id === current)?.emoji ?? '🏬'}<i className="clw-btn-label">Machines</i>
+        </button>
         <button type="button" className="clw-icon-btn" onClick={() => setGoals(true)} aria-label="Goals">🏆<i className="clw-btn-label">Goals</i></button>
         <button type="button" className="clw-icon-btn" onClick={() => setHelp(true)} aria-label="How to play">?<i className="clw-btn-label">Help</i></button>
         <button type="button" className="clw-icon-btn" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)} aria-label="Sound">
@@ -285,7 +366,7 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
       </>
     ),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [ask, offerUp, attempts, gripOn, asking, soundOn, setSoundOn]);
+  }), [ask, offerUp, attempts, gripOn, asking, soundOn, setSoundOn, current]);
 
   const ready = status.kind === 'ready';
   const showCover = !ready || !machineReady;
@@ -351,6 +432,18 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
             </div>
           </div>
         </div>
+      )}
+      {picker && (
+        <Machines
+          current={current}
+          album={album}
+          busy={!SWITCH_OK.has(machine)}
+          onPick={(m) => {
+            setPicker(false);
+            if (m !== current) useGameStore.getState().setMachine(m);
+          }}
+          onClose={() => setPicker(false)}
+        />
       )}
       {goals && <Goals load={loadTallies} onClose={() => setGoals(false)} />}
       {help && (

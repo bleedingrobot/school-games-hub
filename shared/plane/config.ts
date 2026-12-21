@@ -26,8 +26,8 @@ export const MAX_STASH_BYTES = 60_000;
  *  ago (three quick throws take about 20 s; the database uses the same 20 seconds in plane_claim). */
 export const MIN_ROUND_MS = 20_000;
 
-/** The four maths moments, as the game names them. */
-export const ACTIVITIES = ['wind', 'extra', 'paper', 'log'] as const;
+/** The maths moments, as the game names them ('gate': a checkpoint every 200 m of a flight, 20261222073100_plane_checkpoints.sql). */
+export const ACTIVITIES = ['wind', 'extra', 'paper', 'log', 'gate'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -37,6 +37,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   extra: 'Bonus throw!',
   paper: 'New paper!',
   log: 'Log book!',
+  gate: 'Checkpoint!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -45,4 +46,5 @@ export const MOMENT_LINE: Record<Activity, string> = {
   extra: 'Answer right for one more throw this round.',
   paper: 'Answer right to win this paper. It stays yours after that.',
   log: 'Answer right to stamp this round in your log book.',
+  gate: 'Answer right and a gust carries your plane on.',
 };

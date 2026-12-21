@@ -26,5 +26,15 @@ Function `claw` (shared/claw/server.ts: load, spend, catch, start, answer). Tabl
 ## Stages
 | Stage | What | Live? |
 |---|---|---|
-| 1 | Game, server, migration, teacher parts, quests, trophy, voice, stand-in art, switched on | |
-| 2 | Paint home card, 6 album toys, Golden Claw x3, two quest pictures | |
+| 1 | Game, server, migration, teacher parts, quests, trophy, voice, stand-in art, switched on | Live 21 Dec 2026 (PR 1567) |
+| 2 | Paint home card, 6 album toys, Golden Claw x3, two quest pictures | Live (PR 1567, 1578) |
+| 3 | A month of prizes: 4 machines, 40 toys, weekly visitors, rare/ultra/legendary, 8 achievements, Legend Hunter trophy | |
+| 4 | Paint 34 new album toys and Legend Hunter x3 | Painted 22 Dec (PR 1592) |
+
+## Stage 3: a month of prizes (James, 21 Dec 2026)
+- **Machines (levels):** Bush Birds (open), Ocean Friends (5 different everyday toys), Dino Park (11), Space Station (17). Tap Machines to change; the choice is kept on the device. Each has 3 common, 2 rare, 1 ultra rare and 1 legendary toy, all made in code (game/toyModels.ts).
+- **Rarity** (shared/claw/config.ts): stars common 1, rare 3, ultra 6, legendary 12, visitor 5; ultra and legendary toys are rarer in the pile and slip more.
+- **Legendary:** in its machine only on some NZ days (`legendaryIn`, about 1 day in 3); the album shows ??? until caught.
+- **Visitors:** one limited-time toy a week in every machine (Monday to Sunday NZ, from 21 Dec 2026, 8 visitors then repeat). The server takes a visitor catch up to a day late.
+- **Server:** `claw_catch(player, toy, star_count)` (migration 20261222083248_claw_machines.sql) checks the machine is open and the visitor still here.
+- **Rewards:** achievements claw-ocean, claw-ultra, claw-visitor, claw-legend, claw-machines, claw-kinds20, claw-visitor4, claw-catch200; trophy Legend Hunter (all 4 legendaries).

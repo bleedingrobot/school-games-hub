@@ -7,14 +7,15 @@
  * - Power up (`power`): a gold button 20 s into a run, once a run; right gives a random power-up.
  * - Patch up (`heal`): a gold button once the hull is low, once a run; right repairs half the hull.
  * - Mission bonus (`bonus`): when a run ends with a score; right adds 20% to the score.
- * - Ace plane (`plane`): the first pick of each of the six ace sample planes in the hangar; right unlocks it.
+ * - Ace plane (`plane`): the first pick of each of the six ace sample planes in the hangar; right unlocks it. One more can
+ *   be won every few maths days (ACE_DAYS).
  *
  * The save: the game keeps its progress in localStorage under `skybreak.`. Before the frame opens, this page clears those keys
  * and writes the pupil's own save from the server (so two pupils on one iPad never share progress); when the game says
  * its save changed, this page saves the keys for the pupil, and again on the way out.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MOMENT_LINE, MOMENT_TITLE, REWARD, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/skybreak/config';
+import { ACE_DAYS, MOMENT_LINE, MOMENT_TITLE, REWARD, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/skybreak/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
@@ -93,6 +94,8 @@ export function SkybreakGame({ backend, trial = false }: { backend: SkybreakBack
   const [goals, setGoals] = useState(false);
   const [gameUp, setGameUp] = useState(false);
   const [playing, setPlaying] = useState(false);
+  /** Days with a finished maths set, counted by the server: they open the ace planes. */
+  const [days, setDays] = useState(0);
   const [earnKey, setEarnKey] = useState<number | null>(null);
   const marked = useRef(false);
   const { soundOn, setSoundOn } = useSound();
@@ -116,6 +119,7 @@ export function SkybreakGame({ backend, trial = false }: { backend: SkybreakBack
       version.current = data.version;
       visit.current = data.visit;
       setAnswered(data.visit?.answered ?? 0);
+      setDays(data.tallies.days);
       const text = typeof data.stash?.text === 'string' ? data.stash.text : null;
       writeGameKeys(window.localStorage, text);
       lastSaved.current = readGameKeys(window.localStorage);
@@ -237,6 +241,7 @@ export function SkybreakGame({ backend, trial = false }: { backend: SkybreakBack
         visit.current = null;
         setAnswered(0);
         flash(visitDone(r.points));
+        void loadTallies().then((t) => { if (t) setDays(t.days); }).catch(() => {});
         if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
       }
       return {
@@ -296,6 +301,11 @@ export function SkybreakGame({ backend, trial = false }: { backend: SkybreakBack
   useEffect(() => {
     if (gameUp) post({ type: 'sound', on: soundOn });
   }, [gameUp, soundOn, post]);
+
+  // Which ace planes can be won today.
+  useEffect(() => {
+    if (gameUp) post({ type: 'days', days, needs: ACE_DAYS });
+  }, [gameUp, days, post]);
 
   const ready = status.kind === 'ready';
 

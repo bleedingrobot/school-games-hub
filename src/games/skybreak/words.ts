@@ -4,7 +4,7 @@
  * list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here (the
  * question pop-up has its own Hear it).
  */
-import { ACES_TO_UNLOCK, BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/skybreak/config';
+import { ACE_DAYS, ACES_TO_UNLOCK, BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/skybreak/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/skybreak/';
@@ -39,6 +39,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'When your hull gets low, Patch up! comes once a run. A right answer repairs half your hull.',
   `When a run ends with a score, a bonus question pops up. A right answer adds ${BONUS_PERCENT}% to your score.`,
   `Ten sample planes are free. The other ${ACES_TO_UNLOCK} are ace planes: each needs one right answer the first time you pick it.`,
+  `The first ace plane is ready now. Another one opens every ${ACE_DAYS[1]} maths days. A maths day is a day you finish a maths set.`,
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
   'Based on Skybreak Protocol by Larryzpl123, MIT licence.',
 ];

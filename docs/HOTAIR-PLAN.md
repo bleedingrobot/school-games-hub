@@ -47,3 +47,7 @@ Migration `20261221195429_hotair.sql` (copied from Rugby Goal Kick's two): `hota
 3. Check live, switch on, What's new
 
 Preview: `PREVIEW=hotair npx vite --config vite.game-preview.config.ts`.
+
+## Daily limit
+
+Flights a day: 10 (James, 21 Dec 2026, "a few weeks out of each game"), counted when one starts; twice on a Double Turns Day, none on Unlimited today. The game says each new one starts (`run` message from the frame); the game page keeps today's count in the pupil's own save (`<prefix>runs` = `YYYY-MM-DD:count`, src/games/runsToday.ts) and, once used up, replaces the game with a come-back-tomorrow note. The server sends the allowance (`runs`) and today's NZ date in the load reply.

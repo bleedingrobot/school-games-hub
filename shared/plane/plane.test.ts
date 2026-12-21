@@ -46,7 +46,7 @@ it('makes markable visits for every ladder skill, marks in order and once, count
 
     let last: AnswerReply | null = null;
     for (let n = 2; n < VISIT_QUESTIONS; n++) {
-      last = (await call('amy', { type: 'answer', seed: visit.seed, slot: n, value: right(n), ms: 900, activity: 'paper' })).body as unknown as AnswerReply;
+      last = (await call('amy', { type: 'answer', seed: visit.seed, slot: n, value: right(n), ms: 900, activity: n === VISIT_QUESTIONS - 1 ? 'gate' : 'paper' })).body as unknown as AnswerReply;
     }
     expect([last?.finished, last?.points]).toEqual([true, VISIT_POINTS + VISIT_QUESTIONS - 1]);
     expect(log.points).toEqual([{ player: 'amy', points: VISIT_POINTS + VISIT_QUESTIONS - 1, once: `plane:${visit.seed}` }]);
@@ -54,7 +54,7 @@ it('makes markable visits for every ladder skill, marks in order and once, count
     expect(log.answers[1].answers[0]).toMatchObject({ correct: false, given: right(1) + 1 });
 
     const after = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
-    expect(after.tallies).toEqual({ wind: 1, extra: 0, paper: VISIT_QUESTIONS - 2, visits: 1, days: 1, rounds: 0, roundDays: 0 });
+    expect(after.tallies).toEqual({ wind: 1, extra: 0, paper: VISIT_QUESTIONS - 3, gates: 1, visits: 1, days: 1, rounds: 0, roundDays: 0 });
     expect(after.visit).toBeNull();
     const next = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(next.seed).not.toBe(visit.seed);

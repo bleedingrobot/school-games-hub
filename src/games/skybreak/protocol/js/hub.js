@@ -12,6 +12,7 @@
  *   hub -> game  { skybreak: 1, type: 'answer', id, right }        the answer to an 'ask'
  *                { skybreak: 1, type: 'pause', on }                a question or card is up: the flight waits
  *                { skybreak: 1, type: 'sound', on }                the hub's sound switch
+ *                { skybreak: 1, type: 'days', days, needs }        maths days so far, and how many each ace plane needs
  */
 const HUB = window.parent !== window ? window.parent : null;
 // `?debug` on the frame's address: window.__sb is a handle into the running game (main.js), for Playwright checks.
@@ -39,7 +40,10 @@ export function askHub(kind) {
   });
 }
 
-/** @param {{ pause?: (on: boolean) => void, sound?: (on: boolean) => void }} h */
+/** Maths days so far, and how many each ace plane needs before it can be won (shared/skybreak/config.ts ACE_DAYS). */
+export const aceDays = { days: 0, needs: [] };
+
+/** @param {{ pause?: (on: boolean) => void, sound?: (on: boolean) => void, days?: () => void }} h */
 export function onHub(h) {
   Object.assign(handlers, h);
 }
@@ -52,6 +56,11 @@ window.addEventListener('message', (e) => {
     waiting.delete(m.id);
   } else if (m.type === 'pause') handlers.pause?.(m.on === true);
   else if (m.type === 'sound') handlers.sound?.(m.on === true);
+  else if (m.type === 'days' && typeof m.days === 'number' && Array.isArray(m.needs)) {
+    aceDays.days = m.days;
+    aceDays.needs = m.needs;
+    handlers.days?.();
+  }
 });
 
 // The save: tell the hub (soon after) when any of the game's keys change; it reads them itself.

@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh plane, then scripts/scratch-test.sh plane supabase/tests/database/plane.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(43);
+select plan(48);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -55,7 +55,7 @@ select is(public.plane_claim(pg_temp.id('0a'), '123456', 0, false, 'wind'), null
 select throws_ok($$ select public.plane_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'sprint') $$, '22023', null, 'only the four moments count');
 select is(public.plane_claim(pg_temp.id('0a'), '123456', 1, false, 'paper'), '{"finished": true, "right": 1}'::jsonb, 'the last answer finishes the visit');
 select is(public.plane_open_visit(pg_temp.id('0a')), null, '... and closes it');
-select is(public.plane_load(pg_temp.id('0a')) -> 'tallies', '{"wind": 1, "extra": 0, "paper": 0, "visits": 1, "days": 1, "rounds": 0, "roundDays": 0}'::jsonb, 'right answers and the visit are tallied');
+select is(public.plane_load(pg_temp.id('0a')) -> 'tallies', '{"wind": 1, "extra": 0, "paper": 0, "gates": 0, "visits": 1, "days": 1, "rounds": 0, "roundDays": 0}'::jsonb, 'right answers and the visit are tallied');
 select ok(public.plane_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), 'the stash saves from its version');
 select ok(not public.plane_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), '... but not from an old one');
 select ok(public.plane_save(pg_temp.id('0b'), 0, '{"text": "{}"}'), 'a first stash save lands');
@@ -84,6 +84,17 @@ update public.plane_saves set round_days = 19 where player = pg_temp.id('0a');
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'plane-trophy'), 0, 'no Golden Wings Trophy at 19 days');
 update public.plane_saves set round_days = 20 where player = pg_temp.id('0a');
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'plane-trophy'), 1, '... and the trophy on the 20th day');
+
+-- ---- Checkpoints (20261222073100_plane_checkpoints.sql): a right 'gate' answer counts; 100 win the Checkpoint Cup ----
+select pg_temp.act_as_server();
+select ok(public.plane_start(pg_temp.id('0b'), '999111', '[{"answer": 3}, {"answer": 5}]'), 'Ben starts a set for checkpoints');
+select is(public.plane_claim(pg_temp.id('0b'), '999111', 0, true, 'gate') -> 'right', '1'::jsonb, 'a right checkpoint answer is marked');
+select is(public.plane_counts(pg_temp.id('0b')) -> 'plane_gate_maths_right', '1'::jsonb, '... and counted as a checkpoint');
+select pg_temp.reset();
+update public.plane_saves set gates = 99 where player = pg_temp.id('0b');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0b') and trophy = 'plane-checkpoint-trophy'), 0, 'no Checkpoint Cup at 99');
+update public.plane_saves set gates = 100 where player = pg_temp.id('0b');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0b') and trophy = 'plane-checkpoint-trophy'), 1, '... and the Cup at 100');
 
 -- ---- Class quests: a finished maths set counts, an unfinished one doesn't ----
 select is((select count(*)::int from public.quest_kinds where id like 'plane-%'), 2, 'Paper Plane has its two class quests');

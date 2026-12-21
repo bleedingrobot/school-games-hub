@@ -58,3 +58,5 @@ days), Skate Week (5 sets). Migration `20261220212549_halfpipe.sql` (copied from
 `supabase/functions/halfpipe/`.
 
 Preview: `PREVIEW=halfpipe npx vite --config vite.game-preview.config.ts`.
+
+**Sessions a day** (James, 21 Dec 2026): a pupil can start `SESSIONS_A_DAY` (10) sessions each NZ day, so the game lasts weeks; Drop in! (free ride too) uses one; the park counts them in its save (`halfpipe-day {date, n}`). The server's `load` sends `turns` (10, 20 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`. `halfpipe` is in `UNLIMITED_GAMES`, `teacher_set_unlimited_today()` and `century_turns_games()` (migration `20261221…` from the shared Daily turns commit). When none are left the game shows "🌙 That's 10 sessions today! Come back tomorrow" (public/halfpipe/menu.js).

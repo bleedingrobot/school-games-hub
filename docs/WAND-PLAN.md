@@ -1,6 +1,6 @@
 # Wand Duel (id `wand`): plan
 
-**Status (22 Dec 2026 NZ):** built and switched on for pupils from the start (James, 21 Dec 2026: new games on by default), New tag from 22 Dec 2026. Paintings: see docs/WAND-ART-PLAN.md.
+**Status (22 Dec 2026 NZ):** LIVE with paintings, switched on for pupils from the start (James, 21 Dec 2026: new games on by default), New tag from 22 Dec 2026: PR #1581 (game + paintings), What's new line in the follow-up PR.
 
 James, 22 Dec 2026 NZ: "do all 5" of games list 11 (`docs/handover/open-source-games.md`, game 4). Maths is ladder questions on top, never designed into the play (James 20 Dec 2026).
 
@@ -46,3 +46,8 @@ Migration `20261222062324_wand.sql` (copied from Battle Tank Arena's): `wand_sav
 3. Check live
 
 Preview: `PREVIEW=wand npx vite --config vite.game-preview.config.ts`.
+
+**1 new tower floor a day** (James, 21 Dec 2026): a pupil can win at most `NEW_FLOORS_A_DAY` (1 = max(1, ceil(12/15))) tower floors for the first
+time each NZ day; replays of floors already won and all duels against the bot are free. The game counts them in its save (`wandduel.day {date, n}`);
+the server's `load` sends `newFloors` (1, 2 on a Double Turns Day, null on Unlimited today, via `turnDay`) and `today`, which the hub passes to the
+frame in an `init` message. A floor that is next but rested for today shows a moon.

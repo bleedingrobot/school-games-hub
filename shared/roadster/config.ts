@@ -62,3 +62,7 @@ export const REWARD: Record<Activity, string> = {
   world: 'New world unlocked!',
   paint: 'New paint unlocked!',
 };
+
+/** New runs a pupil can start each NZ day (James, 21 Dec 2026: "a few weeks out of each game"); twice on a Double Turns
+ *  Day, no limit on Unlimited today. The game page counts them in the pupil's own save; the server sends the allowance. */
+export const RUNS_A_DAY = 10;

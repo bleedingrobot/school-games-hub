@@ -43,3 +43,9 @@ The game keeps its save in its own `localStorage` key `hearthlight.save.v1`. The
 2. Game: hub `solo` mode in public/hearthlight (straight in, hidden options, `hubAsk` hooks at shop, chests, projects, morning), page with frame, saves, question pop-up, lantern bar, How to play, Bella lines.
 3. Go live, check on iPad, phone and laptop, switch on, What's new.
 4. Paint home card, trophy, 2 quest pictures (JamesGaming, one try each).
+
+**3 new days a day** (James, 21 Dec 2026): a pupil can start at most `NEW_DAYS_A_DAY` (3) new game days (sleeping to the next
+morning) each NZ day. The game counts them in its save (`daysToday {date, n}`, kept by a new game); the server's `load` sends
+`newDays` (3, 6 on a Double Turns Day, null on Unlimited today, via `turnDay`) and `today`, which the page passes to the frame in
+the hash. Used up: the bed says to come back tomorrow, and the clock waits at the edge of the night. Hearthlight is in
+`UNLIMITED_GAMES` (label "new days").

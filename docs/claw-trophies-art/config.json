@@ -54,6 +54,48 @@
       "file": "claw-golden-claw-gold",
       "max": 512,
       "small": 160
+    },
+    {
+      "name": "claw-legend-hunter-bronze",
+      "prompt": "Close-up of a trophy: a large shining five-pointed star with a tiny crown on top, held up by four small curved claw fingers, mounted on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "claw-legend-hunter-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "claw-legend-hunter-silver",
+      "prompt": "Close-up of a trophy: a large shining five-pointed star with a tiny crown on top, held up by four small curved claw fingers, mounted on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silver glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "claw-legend-hunter-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "claw-legend-hunter-gold",
+      "prompt": "Close-up of a trophy: a large shining five-pointed star with a tiny crown on top, held up by four small curved claw fingers, mounted on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining rich gold metal, ornate engraving, a bright golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "claw-legend-hunter-gold",
+      "max": 512,
+      "small": 160
     }
   ]
 }

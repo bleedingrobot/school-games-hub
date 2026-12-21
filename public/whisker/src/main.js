@@ -26,7 +26,7 @@ const cheeseBtn = $("cheese-btn");
 const settings = loadSettings();
 /** Games Hub: progress (levels reached, best score, levels cleared, mouse colours) is kept in the hub's save. */
 const PROGRESS_KEY = "whisker-progress";
-let progress = { level: 0, best: 0, cleared: 0, tried: ["grey"], fur: "grey" };
+let progress = { level: 0, best: 0, cleared: 0, tried: ["grey"], fur: "grey", finished: false, day: { date: "", n: 0 }, rooms: LEVELS.length };
 function readProgress() {
     try {
         const o = JSON.parse(load(PROGRESS_KEY) || "null");
@@ -39,7 +39,15 @@ function readProgress() {
                 cleared: num(o.cleared, 1e6),
                 tried: [...new Set(["grey", ...tried])],
                 fur: typeof o.fur === "string" && tried.includes(o.fur) ? o.fur : "grey",
+                // A "finished" from the 5-level game doesn't count: there are new rooms to clear now.
+                finished: o.finished === true && o.rooms === LEVELS.length,
+                day: o.day && typeof o.day.date === "string" ? { date: o.day.date, n: num(o.day.n, 1e3) } : { date: "", n: 0 },
+                rooms: LEVELS.length,
             };
+            // Games Hub (21 Dec 2026, 5 -> 15 levels): a save from the 5-level game with level 0 and levels cleared had
+            // cleared level 5 (clearing any other level moves `level` on), so carry on at the first new room, level 6.
+            if (o.rooms === undefined && progress.level === 0 && progress.cleared > 0)
+                progress.level = Math.min(5, LEVELS.length - 1);
         }
     }
     catch {
@@ -50,6 +58,17 @@ function readProgress() {
 function saveProgress(now) {
     store(PROGRESS_KEY, JSON.stringify(progress), now);
 }
+/** Games Hub (James, 21 Dec 2026): new levels a NZ day; replays of levels already cleared are free. The school's server sends
+ *  today's allowance (doubled on a Double Turns Day, null on an Unlimited today day) and today's date; the count is kept in the save. */
+const today = () => (HUB.on && HUB.today ? HUB.today : new Date().toISOString().slice(0, 10));
+const newADay = () => (HUB.on && typeof HUB.newLevels === "number" ? HUB.newLevels : null);
+const newLeft = () => (newADay() === null ? Infinity : Math.max(0, newADay() - (progress.day.date === today() ? progress.day.n : 0)));
+/** A level the pupil hasn't cleared yet (levels open in order, so these are the one at progress.level and after it). */
+const isNewLevel = (i) => !progress.finished && i >= progress.level;
+const blockedToday = (i) => isNewLevel(i) && newLeft() <= 0;
+const todayLine = () => newADay() === null ? "" : newLeft() === 0
+    ? `🌙 That's ${newADay()} new level${newADay() === 1 ? "" : "s"} today! Replay a level you've cleared, or come back tomorrow for more.`
+    : `New levels today: ${newLeft()} of ${newADay()} left.`;
 /** Mouse colours: levels cleared (replays count) to unlock each. */
 const FUR_UNLOCK = { grey: 0, brown: 1, white: 2, gold: 3, pink: 5, blue: 7, mint: 10, black: 15 };
 const FUR_NAME = { grey: "Grey", brown: "Brown", white: "White", gold: "Gold", pink: "Pink", blue: "Blue", mint: "Mint", black: "Midnight" };
@@ -200,9 +219,9 @@ function showTitle() {
     showOverlay({
         title: "Whisker Trap",
         logo: true,
-        text: progress.best > 0
+        text: (progress.best > 0
             ? `Push the crates to box in the cats. Best score: ${progress.best}. Levels cleared: ${progress.cleared}.`
-            : "Push the crates to box in the cats. When a cat is trapped, tap Cheese spell to turn it into cheese.",
+            : "Push the crates to box in the cats. When a cat is trapped, tap Cheese spell to turn it into cheese.") + (todayLine() ? ` ${todayLine()}` : ""),
         actions,
         body: furPicker(),
     });
@@ -254,9 +273,15 @@ function furPicker() {
 }
 /** Games Hub: a sleepy start (a right maths answer): the cats move at half speed for the first seconds. */
 function napStart(levelIndex, score) {
+    if (blockedToday(levelIndex))
+        return showLockedToday();
     void ask("nap").then((ok) => startLevel(levelIndex, score, "nap", ok));
 }
 function startLevel(levelIndex, score, source, nap = false) {
+    if (blockedToday(levelIndex)) {
+        showLockedToday();
+        return;
+    }
     napLeft = nap ? NAP_MS() : 0;
     lifeAsked = false;
     bonusTaken = false;
@@ -269,6 +294,19 @@ function startLevel(levelIndex, score, source, nap = false) {
     hideOverlay();
     screen = "playing";
     sound.play("meow");
+}
+/** The day's new levels are used up: say so, and offer a replay or the title. */
+function showLockedToday() {
+    screen = "locked";
+    input.releaseAll();
+    showOverlay({
+        title: "Come back tomorrow",
+        text: todayLine(),
+        actions: [
+            { label: "Replay level 1", track: "replay_level_1", primary: true, onClick: () => startLevel(0, 0, "replay") },
+            { label: "Back to title", track: "back_to_title", onClick: showTitle },
+        ],
+    });
 }
 function pause() {
     if (screen !== "playing")
@@ -375,6 +413,11 @@ function apply(next, now) {
         napLeft = 0;
         const levelIndex = state.levelIndex;
         const isLast = levelIndex === LEVELS.length - 1;
+        if (isNewLevel(levelIndex)) {
+            progress.day = { date: today(), n: (progress.day.date === today() ? progress.day.n : 0) + 1 };
+        }
+        if (isLast)
+            progress.finished = true;
         progress.level = isLast ? 0 : Math.max(progress.level, levelIndex + 1);
         progress.best = Math.max(progress.best, state.score);
         progress.cleared += 1;
@@ -449,8 +492,8 @@ function showCleared() {
         }
         : {
             title: `Level ${levelIndex + 1} cleared`,
-            text: `${breakdown} Score: ${score}.`,
-            actions: [
+            text: `${breakdown} Score: ${score}.${blockedToday(levelIndex + 1) ? ` ${todayLine()}` : ""}`,
+            actions: blockedToday(levelIndex + 1) ? [...bonus, { label: "Back to title", track: "back_to_title", primary: true, onClick: showTitle }] : [
                 ...bonus,
                 { label: `Play level ${levelIndex + 2}`, track: "next_level", primary: true, onClick: () => startLevel(levelIndex + 1, state.score, "next") },
                 { label: `😴 Level ${levelIndex + 2} with a sleepy start`, track: "nap", maths: true, onClick: () => napStart(levelIndex + 1, state.score) },
