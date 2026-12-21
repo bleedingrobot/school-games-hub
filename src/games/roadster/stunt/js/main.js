@@ -505,6 +505,11 @@ function showResult(r) {
     best$.textContent = `Best ${best.toLocaleString()}`;
     best$.classList.remove('new');
   }
+  // School Games Hub: most flips landed (J-ramps) and longest jump in the air, for the leaderboard.
+  if (scored > 0) {
+    if (L.kind === 'ramp') store.set('roadster.most.flips', Math.max(store.get('roadster.most.flips', 0), Math.round(r.flips * 2) / 2));
+    store.set('roadster.most.air', Math.max(store.get('roadster.most.air', 0), Math.round(r.airTime * 100) / 100));
+  }
   const cap = (v) => String(v).charAt(0).toUpperCase() + String(v).slice(1);
   const rows = r.items.map(([k, v, pts]) => `<tr><td>${k}</td><td>${cap(v)}</td><td>+${pts.toLocaleString()}</td></tr>`).join('');
   $('result-rows').innerHTML = rows || '<tr><td>No score this run</td><td></td><td></td></tr>';

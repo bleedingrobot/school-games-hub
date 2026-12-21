@@ -378,7 +378,7 @@ export async function handleDeepglow(services: DeepglowServices, player: string,
     const medal = medalFor(s, course);
     const summary = {
       floor: def.id, hero: s.hero, maths: run.maths, gentle: run.gentle, outcome, medal, popped: s.popped, poppable: s.poppable, gems: s.gems,
-      chestsOpened: s.chestsOpen.filter(Boolean).length, loot: s.loot, potionsLeft: s.potions, flawless: s.flawless,
+      chestsOpened: s.chestsOpen.filter(Boolean).length, loot: s.loot, potionsLeft: s.potions, flawless: s.flawless, steps: s.step,
     };
     // Finishing any run ends the guided first go. If the save moved on meanwhile (the camp or the guide in another tab saved
     // first), load it again and redo the sum, so a finished run is never lost to a version clash.

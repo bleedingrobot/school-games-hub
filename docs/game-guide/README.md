@@ -47,6 +47,7 @@ Do these in order. Each line says what, then where. Tags: **J** junior only, **O
 7. **Server.** `supabase/functions/<id>/` (`handler.ts`, `entry.ts`); marks or replays everything that counts; checks the teacher switch. `entry.ts` takes `admin` (and `rpcCaller`) from `../_shared/admin` and reads the pupil's settings once per request with `settingsReader` (`_shared/settingsOf.ts`); the browser calls it with `askGameFunction` (`src/lib/gameFunction.ts`). The publish builds and deploys it, so there is no `index.ts` to commit ([5-server-and-saving.md](5-server-and-saving.md)).
 8. **Maths.** **O:** way A from the focus ([4-maths.md](4-maths.md)). **J:** rounds from early-facts records, `recordMathsAnswers(…, JUNIOR_QUICK_MS)`.
 9. **Database.** `supabase/migrations/<number>_<id>.sql` from [templates/migration.sql](templates/migration.sql): tables with RLS, `hub_games`, achievements, `record_<id>` functions, revoke/grant. Save everything in "What to save per go".
+9a. **Leaderboard.** 2 to 4 best scores for the game's board besides achievements (longest run, most points, fastest time…): the engine saves the bests, the migration adds `game_measures` rows ([11-leaderboards.md](11-leaderboards.md)).
 10. **Screens.** `src/games/<id>/` with kit parts first, maths questions in the shared pop-up (`QuestionModal`: ready to type, 1 to 4 keys), your own prefixed CSS, How to play from the config. **Full window from the start:** the game covers the hub bar, paintings edge to edge, its own ⌂ Hub and sound buttons ([3-files-and-clashes.md](3-files-and-clashes.md) "Full window"). **Screen stays on:** the shared `useKeepAwake()` keeps it on while the game is open; `GamePage` already calls it, a game on its own route calls it once ([3-files-and-clashes.md](3-files-and-clashes.md) "Reuse, don't copy").
 11. **Guide for new players.** Guided first go, next-step line, first-time tips ([1-design.md](1-design.md) question 7).
 12. **Voice.** `voiceLines.ts`, the voice-lines test, Bella clips ([6-art-voice-cards.md](6-art-voice-cards.md)).
@@ -83,6 +84,7 @@ Do these in order. Each line says what, then where. Tags: **J** junior only, **O
 | [8-going-live.md](8-going-live.md) | the live pipeline, after-merge checks, switching on, taking a game off, rollback |
 | [9-open-source-ports.md](9-open-source-ports.md) | porting an open source game: picking, stripping, engine layouts, saves, touch, what James sent back |
 | [10-removing-a-game.md](10-removing-a-game.md) | hiding a game, taking its code off, or deleting it and its data: the three levels, the file list, the drop migration |
+| [11-leaderboards.md](11-leaderboards.md) | the game's leaderboard: picking best scores to rank, saving them, the `game_measures` rows |
 | [templates/](templates/) | plan, migration, drop migration, Foundational entry, art config, go-live PR body, ladder skills plan |
 
 Other rules this guide links to: [LEARNING-DESIGN.md](../LEARNING-DESIGN.md) (how games teach), [TESTING.md](../TESTING.md) (how many tests), [src/kit/README.md](../../src/kit/README.md) (the game kit).

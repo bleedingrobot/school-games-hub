@@ -11,6 +11,8 @@ const DEFAULT_SCORES = {
   pressureEasy: { bestStreak: 0, played: 0 },
   pressureHard: { bestStreak: 0, played: 0 },
   practice: { kicks: 0, goals: 0 },
+  // School Games Hub: every goal kicked in a match, daily or pressure run, and the furthest one (metres out).
+  totals: { goals: 0, longest: 0 },
   daily: { date: '', bestPoints: 0, played: 0 },
   dailyEasy: { date: '', bestPoints: 0, played: 0 },
   dailyHard: { date: '', bestPoints: 0, played: 0 },
@@ -60,6 +62,12 @@ export const scores = {
     current = { ...current, [key]: { date, bestPoints: Math.max(prev.bestPoints, points), played: prev.played + 1 } };
     store.save(current);
     return { beat, previous: prev };
+  },
+  /** School Games Hub: a goal from `dist` metres out. */
+  recordGoal(dist) {
+    const prev = current.totals;
+    current = { ...current, totals: { goals: prev.goals + 1, longest: Math.max(prev.longest, Math.round(dist * 10) / 10) } };
+    store.save(current);
   },
   update(mode, patch) {
     current = { ...current, [mode]: { ...current[mode], ...patch } };

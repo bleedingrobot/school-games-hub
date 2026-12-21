@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { NEW_GAMES } from '../data/newGames';
 import { ALL_GAMES, GAMES, POWER_CLASH_ON, findGame } from './registry';
 import { BOT_LEVELS, isBotLevel, isRanked } from './types';
 
@@ -43,6 +44,15 @@ describe('game registry', () => {
       .filter((n) => statSync(join(__dirname, n)).isDirectory() && !NO_MATHS.includes(n))
       .filter((n) => !/noteQuestion|QuestionModal|PracticalAsk|questionOpened/.test(source(join(__dirname, n))));
     expect(silent).toEqual([]);
+
+    // Every new game ranks its own best scores, not only achievements (James, 21 Dec 2026): rows in public.game_measures, added
+    // by its migration (docs/game-guide/11-leaderboards.md).
+    const migrations = join(__dirname, '../../supabase/migrations');
+    const measures = readdirSync(migrations)
+      .map((f) => readFileSync(join(migrations, f), 'utf8'))
+      .flatMap((sql) => sql.split(/insert into public\.game_measures/).slice(1))
+      .join('\n');
+    expect(Object.keys(NEW_GAMES).filter((id) => !measures.includes(`('${id}', '`))).toEqual([]);
     }
     {
     const inGroup = (group: string) => ALL_GAMES.filter((g) => g.group === group).map((g) => g.id);

@@ -23,6 +23,10 @@ export interface Progress {
   helped: Record<string, boolean>;
   /** The player has landed softly at least once without the helper. */
   solo: boolean;
+  /** Soft landings ever (leaderboard). */
+  landings?: number;
+  /** Lowest touchdown speed (m/s) of a soft landing flown without the helper (leaderboard). */
+  softest?: number;
 }
 
 export function emptyProgress(): Progress {
@@ -56,6 +60,10 @@ export function sanitizeProgress(raw: unknown): Progress {
     }
   }
   if (r['solo'] === true) out.solo = true;
+  const landings = r['landings'];
+  if (typeof landings === 'number' && Number.isFinite(landings) && landings > 0) out.landings = Math.floor(landings);
+  const softest = r['softest'];
+  if (typeof softest === 'number' && Number.isFinite(softest) && softest > 0) out.softest = softest;
   return out;
 }
 
@@ -91,7 +99,7 @@ export function recordRun(p: Progress, index: number, soft: boolean, stars: numb
     delete helpedMap[site.slug];
   }
   const unlocked = soft ? Math.max(p.unlocked, Math.min(SITES.length, index + 2)) : p.unlocked;
-  return { v: 2, unlocked, best, helped: helpedMap, solo: p.solo || (soft && !helped) };
+  return { ...p, v: 2, unlocked, best, helped: helpedMap, solo: p.solo || (soft && !helped) };
 }
 
 export function loadProgress(store: KitStorage): Progress {

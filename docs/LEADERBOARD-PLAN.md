@@ -18,6 +18,10 @@
 - **Teachers filter too**: teachers have no year or class, so the Who row for them is Whole school, a Year picker (0 to 8) and a Class picker (the school's classes): scopes `year:<n>` and `class:<id>` in `board_pupils`, teachers only.
 - **Trophy cabinet hover**: pointing at a trophy shows "How you won it"; a tap opens the plaque.
 
+## Best scores on every new game's board (21 Dec 2026)
+
+James: a game's board only counted achievements; it should also rank the longest run, most points, fastest time and so on. Migration `20261222112455_game_bests.sql`: `game_measures` (one row per thing a game ranks: where it sits in the save, how to read it, believable limits) and `game_bests_board(game, measure, scope)`. The 🎮 Game boards tab shows a chip per measure, the first one open, then 🏅 Achievements. 174 measures across the 51 games of December 2026; some of them (marked `Games Hub`/`leaderboard` in the engines) only started being saved then, so those boards fill as pupils play. New games add rows: [game-guide/11-leaderboards.md](game-guide/11-leaderboards.md).
+
 ## Follow-ups (not built)
 
 - Garden games' days could count on Hard workers if they wrote a finished-go row.

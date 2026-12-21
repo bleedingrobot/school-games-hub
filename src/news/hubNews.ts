@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'hivebound',
   },
   {
+    id: 'game-bests-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🏁',
+    title: 'Best scores on the leaderboard',
+    text: 'New games now rank longest runs, most points and fastest times. Can you get to the top?',
+    to: '/leaderboard?board=games',
+  },
+  {
     id: 'claw-toy-book-2026-12-22',
     date: '2026-12-22',
     emoji: '📖',
