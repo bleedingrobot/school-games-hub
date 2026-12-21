@@ -148,9 +148,6 @@
   font-size: 0.7rem;
   font-weight: 800;
 }
-.mini-tile__badge--new {
-  background: #f59e0b;
-}
 
 /* The profile's Home page choice. */
 .home-view-picker__tiles {
