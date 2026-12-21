@@ -383,13 +383,13 @@ begin
 end;
 $$;
 
--- Unlimited today and Century Chest Bonus Turns Days (mirrors UNLIMITED_GAMES): one more id after 'crayon', by exact
+-- Unlimited today and Century Chest Bonus Turns Days (mirrors UNLIMITED_GAMES): one more id after 'hearthlight', by exact
 -- edit, so games going live the same week don't undo each other.
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
-  E'''crayon''', E'''crayon'', ''fluff'''
+  E'''hearthlight''', E'''hearthlight'', ''fluff'''
 ]]);
 select pg_temp.edit_function('public.century_turns_games()', array[array[
-  E'''crayon''', E'''crayon'', ''fluff'''
+  E'''hearthlight''', E'''hearthlight'', ''fluff'''
 ]]);
 
 -- The Progress tab's "Other games" column: toys rescued (the highest level finished).
