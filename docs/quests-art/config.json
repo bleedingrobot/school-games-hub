@@ -1495,26 +1495,26 @@
       "file": "quest-hotair-total"
     },
     {
-      "name": "quest-parkour-daily",
-      "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
+      "name": "quest-wobble-daily",
+      "prompt": "A wide cartoon picture of one round, chunky toy-like egg-shaped racer with a little springy antenna and big friendly eyes, coral orange, leaping over a spinning red and yellow striped bar on a bright floating obstacle course of aqua, sunny yellow and green blocks high in a soft peach and blue sky with puffy clouds, a checkered finish gate far ahead, cheerful and bouncy, no people, no letters, no words.",
       "size": [
         1536,
         640
       ],
       "kind": "scene",
       "folder": "quests/art",
-      "file": "quest-parkour-daily"
+      "file": "quest-wobble-daily"
     },
     {
-      "name": "quest-parkour-total",
-      "prompt": "A wide cartoon picture of a long winding staircase of bright floating platforms climbing up through space past a ringed planet and a pale moon, five glowing golden beacons along the way, tiny jetpack trails between them, no characters, exciting and bright, no words.",
+      "name": "quest-wobble-total",
+      "prompt": "A wide cartoon picture of five round, chunky toy-like egg-shaped racers with springy antennas, coral, sky blue, lime green, sunny yellow and lilac, rushing in a happy row across a narrow orange bridge towards a big golden checkered finish gate on a floating toy obstacle course, pink round bumpers and green flags around them, a bright peach and blue sky with puffy clouds, exciting and bright, no people, no letters, no words.",
       "size": [
         1536,
         640
       ],
       "kind": "scene",
       "folder": "quests/art",
-      "file": "quest-parkour-total"
+      "file": "quest-wobble-total"
     },
     {
       "name": "quest-discdogs-daily",
@@ -1647,6 +1647,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-safari-total"
+    },
+    {
+      "name": "quest-parkour-daily",
+      "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-parkour-daily"
+    },
+    {
+      "name": "quest-parkour-total",
+      "prompt": "A wide cartoon picture of a long winding staircase of bright floating platforms climbing up through space past a ringed planet and a pale moon, five glowing golden beacons along the way, tiny jetpack trails between them, no characters, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-parkour-total"
     }
   ]
 }
