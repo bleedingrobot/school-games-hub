@@ -257,7 +257,11 @@ export function RugbyGame({ backend, trial = false }: { backend: RugbyBackend; t
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
       const m = e.data as { rugby?: number; type?: string; id?: number; kind?: string; playing?: boolean; on?: boolean } | null;
       if (!m || m.rugby !== 1) return;
-      if (m.type === 'ready') setGameUp(true);
+      if (m.type === 'ready') {
+        setGameUp(true);
+        // Matches allowed today (null = no limit) and today's NZ date: the game counts its own starts against them.
+        post({ type: 'turns', turns: status.data.turns ?? null, today: status.data.today ?? null });
+      }
       else if (m.type === 'dirty') saveSoon();
       else if (m.type === 'phase') setPlaying(m.playing === true);
       else if (m.type === 'home') window.location.hash = '#/';
@@ -270,7 +274,7 @@ export function RugbyGame({ backend, trial = false }: { backend: RugbyBackend; t
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [status.kind, ask, post, saveSoon, setSoundOn]);
+  }, [status, ask, post, saveSoon, setSoundOn]);
 
   // ---------------------------------------------------------------- the guide
 
