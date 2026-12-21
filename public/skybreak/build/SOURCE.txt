@@ -43,4 +43,5 @@ bbdaf91d43f7634a js/waves.js
 30e11643985362c1 js/weapons.js
 499b7c37cc2dbc70 js/weather.js
 2cdcab1cc39cb215 js/wingman.js
-4a7be0da1dc0e2d2 music/theme.mp3
+91e2622ccf1fef60 music/MAKING.json
+64af93c4602193a7 music/theme.mp3
