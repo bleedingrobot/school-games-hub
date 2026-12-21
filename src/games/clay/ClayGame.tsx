@@ -19,6 +19,7 @@ import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
+import { countRun, readRuns } from '../runsToday';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { ClayError, type LoadReply, type ClayBackend, type VisitReply } from './backend';
@@ -95,6 +96,10 @@ export function ClayGame({ backend, trial = false }: { backend: ClayBackend; tri
   const [playing, setPlaying] = useState(false);
   /** Days with a finished maths set, counted by the server: they open strikes and captains. */
   const [days, setDays] = useState(0);
+  /** Today's allowance of marches (null: unlimited) and how many are started. */
+  const [marches, setMarches] = useState<{ allowed: number | null; used: number }>({ allowed: null, used: 0 });
+  const allowed = useRef<number | null>(null);
+  const today = useRef('');
   const [earnKey, setEarnKey] = useState<number | null>(null);
   const marked = useRef(false);
   const { soundOn } = useSound();
@@ -121,6 +126,9 @@ export function ClayGame({ backend, trial = false }: { backend: ClayBackend; tri
       setDays(data.tallies.days);
       const text = typeof data.stash?.text === 'string' ? data.stash.text : null;
       writeGameKeys(window.localStorage, text);
+      allowed.current = typeof data.marches === 'number' ? data.marches : null;
+      today.current = data.today ?? '';
+      setMarches({ allowed: allowed.current, used: allowed.current === null ? 0 : readRuns(window.localStorage, PREFIX, today.current) });
       lastSaved.current = readGameKeys(window.localStorage);
       setStatus({ kind: 'ready', data });
       if (!data.stash && data.tallies.visits === 0) setGuide(0);
@@ -256,6 +264,13 @@ export function ClayGame({ backend, trial = false }: { backend: ClayBackend; tri
 
   // ---------------------------------------------------------------- messages from the game
 
+  /** The game started a new march: count it against today's (the game itself won't start one when none are left). */
+  const onMarch = useCallback(() => {
+    if (allowed.current === null) return;
+    setMarches({ allowed: allowed.current, used: countRun(window.localStorage, PREFIX, today.current) });
+    saveSoon();
+  }, [saveSoon]);
+
   useEffect(() => {
     if (status.kind !== 'ready') return;
     const onMessage = (e: MessageEvent) => {
@@ -265,6 +280,7 @@ export function ClayGame({ backend, trial = false }: { backend: ClayBackend; tri
       if (m.type === 'ready') setGameUp(true);
       else if (m.type === 'dirty') saveSoon();
       else if (m.type === 'phase') setPlaying(m.playing === true);
+      else if (m.type === 'march') onMarch();
       else if (m.type === 'home') window.location.hash = '#/';
       else if (m.type === 'goals') setGoals(true);
       else if (m.type === 'ask' && typeof m.id === 'number' && isActivity(m.kind)) {
@@ -274,7 +290,7 @@ export function ClayGame({ backend, trial = false }: { backend: ClayBackend; tri
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [status.kind, ask, post, saveSoon]);
+  }, [status.kind, ask, post, saveSoon, onMarch]);
 
   // ---------------------------------------------------------------- the guide
 
@@ -304,6 +320,11 @@ export function ClayGame({ backend, trial = false }: { backend: ClayBackend; tri
   useEffect(() => {
     if (gameUp) post({ type: 'days', days, needs: STRIKE_DAYS, builder: CAPTAIN_DAYS });
   }, [gameUp, days, post]);
+
+  // Today's marches: the game's own March buttons say how many are left, and rest when there are none.
+  useEffect(() => {
+    if (gameUp) post({ type: 'marches', allowed: marches.allowed, left: marches.allowed === null ? null : Math.max(0, marches.allowed - marches.used) });
+  }, [gameUp, marches, post]);
 
   const ready = status.kind === 'ready';
 

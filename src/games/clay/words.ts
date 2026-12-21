@@ -4,7 +4,7 @@
  * list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here (the
  * question pop-up has its own Hear it).
  */
-import { CAPTAIN_DAYS, STRIKE_DAYS, STRIKES_TO_UNLOCK, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/clay/config';
+import { CAPTAIN_DAYS, MARCHES_A_DAY, STRIKE_DAYS, STRIKES_TO_UNLOCK, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/clay/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/clay/';
@@ -38,6 +38,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Red circles show where something will land. Step out of them!',
   'A gold supply drop comes once a stage. A right answer fills your strike and gives you 35 HP.',
   'Knocked down? Once a run, a right answer gets you back up.',
+  `You can start ${MARCHES_A_DAY} marches a day. Come back tomorrow for more.`,
   'After a run, a right answer doubles your coins. Spend them on upgrades that last for good.',
   `There are ${STRIKES_TO_UNLOCK} new strikes to win. Each one needs coins and a right answer. The first is ready now, and the last opens on maths day ${STRIKE_DAYS[STRIKE_DAYS.length - 1]}.`,
   `Army Builder opens on maths day ${CAPTAIN_DAYS[0]}. Pick a captain, collect troops, and join three the same into a star troop.`,

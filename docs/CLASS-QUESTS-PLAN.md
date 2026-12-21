@@ -632,3 +632,12 @@ In the game's own migration, 20261222062413_derby.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Demolition Derby | **Derby Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `derby_visits` closed with a finish time |
 | Demolition Derby | **Derby Week** | total | Finish **5 maths sets** this week | same |
+
+## Clay Brigade (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222112947_clay.sql (tested in supabase/tests/database/clay.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Clay Brigade | **Clay March Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `clay_visits` closed with a finish time |
+| Clay Brigade | **Clay March Week** | total | Finish **5 maths sets** this week | same |

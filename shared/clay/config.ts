@@ -39,6 +39,12 @@ export const ACTIVITIES = ['supply', 'rescue', 'strike', 'bonus'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
+/**
+ * Marches a pupil can start each NZ day (daily limits, James 21 Dec 2026: "a few weeks out of each game"); twice on a Double
+ * Turns Day, no limit on Unlimited today. The game page counts them in the pupil's own save; the server sends the allowance.
+ */
+export const MARCHES_A_DAY = 8;
+
 /** What the pop-up is called for each moment. */
 export const MOMENT_TITLE: Record<Activity, string> = {
   supply: 'Supply drop!',

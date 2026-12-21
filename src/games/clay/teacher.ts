@@ -1,4 +1,4 @@
-import { VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/clay/config';
+import { MARCHES_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/clay/config';
 import { fetchClayEnabled, saveClayEnabled } from '../../data/clay';
 import { useOtherGameCells, useOtherGameRows } from '../../data/otherGames';
 import { useSetting } from '../../teacher/useSetting';
@@ -14,7 +14,7 @@ export function useClayClassSwitch(classId: string) {
 
 export const saveClayClassSwitch = (on: boolean, classId: string) => saveClayEnabled(on, classId);
 
-export const CLAY_ABOUT = `Clay Brigade (Years 3 to 6): march a green clay toy soldier up a road, shoot gates to turn them blue, grow a toy army and beat four silly red clay bosses (from the open-source Clay Brigade by storybook808). Everything is a clay toy: they pop into crumbs, and nobody is hurt. Four moments need a maths question from the pupil’s focus: a supply drop once a stage, getting back up once a run, doubling the coins after a run, and winning each of the five new strikes. ${VISIT_QUESTIONS} questions make a maths set, worth ${VISIT_POINTS} points plus 1 for each right answer.`;
+export const CLAY_ABOUT = `Clay Brigade (Years 3 to 6): march a green clay toy soldier up a road, shoot gates to turn them blue, grow a toy army and beat four silly red clay bosses (from the open-source Clay Brigade by storybook808). Everything is a clay toy: they pop into crumbs, and nobody is hurt. Four moments need a maths question from the pupil’s focus: a supply drop once a stage, getting back up once a run, doubling the coins after a run, and winning each of the five new strikes. ${VISIT_QUESTIONS} questions make a maths set, worth ${VISIT_POINTS} points plus 1 for each right answer. Pupils can start ${MARCHES_A_DAY} marches a day (Unlimited today lifts this).`;
 
 /** The Maths column: how the class is going once anyone has played. Null while loading. */
 export function useClaySummary(classId: string): string | null {

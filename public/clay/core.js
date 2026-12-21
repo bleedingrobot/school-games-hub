@@ -25,7 +25,7 @@ const E = (() => {
 
   // ---------- persistent meta progression (Toy Box, Difficulty Tiers & Field Guide) ----------
   const META_DEF = () => ({
-    bank: 0, bestStage: 0, clears: 0, bestArmy: 0, bestDps: 0, bestWave: 0,
+    bank: 0, bestStage: 0, clears: 0, bestArmy: 0, bestTime: 0, bestEndless: 0, bestCoins: 0, bestDps: 0, bestWave: 0,
     stars: [0, 0, 0, 0],
     up: { dmg: 0, ally: 0, gate: 0, magnet: 0, hp: 0, rate: 0, strike: 0, medic: 0, supply: 0 },
     kit: 'infantry', // infantry | pyro | scout | general
@@ -1485,7 +1485,8 @@ const E = (() => {
       showEnd(win, sub, right ? gain + more : gain, false);
     }) });
     const small = offer ? { half: true, h: 50 } : {};
-    items.push({ label: 'March again', key: 'R', tone: offer ? null : 'olive', act: () => startRun(), ...small },
+    const again = marchBtn('March again');
+    items.push({ label: resting() ? 'That’s all for today!' : 'March again', sub: offer ? '' : again.sub, key: 'R', tone: offer ? null : 'olive', act: () => startRun(), ...small },
       E.meta.beta
         ? { label: 'My army  ● ' + E.meta.bank, key: 'U', col: offer ? null : '#e5b43c', act: () => openArmory(), ...small }
         : { label: 'Upgrades  ● ' + E.meta.bank, key: 'U', col: offer ? null : '#e5b43c', act: () => openToyBox(), ...small },
@@ -1498,7 +1499,15 @@ const E = (() => {
     });
   }
   E.endRun = endRun;
+  /** No marches left today: the March buttons say so and stay put. */
+  const resting = () => Hub.left !== null && Hub.left <= 0;
+  const marchBtn = label => resting()
+    ? { label: 'THAT’S ALL FOR TODAY!', sub: Hub.allowed + ' marches done · ' + Hub.allowed + ' more tomorrow' }
+    : { label, sub: Hub.left === null ? '' : Hub.left + (Hub.left === 1 ? ' march' : ' marches') + ' left today' };
   function startRun() {
+    if (resting()) { E.sfx('lose'); return; }
+    if (Hub.left !== null) Hub.left--;
+    Hub.send({ type: 'march' });
     E.fx.length = 0; E.closeMenu(); E.seed(E.test.seed || Date.now()); E.tick = 0; E.t = 0; hitstop = 0;
     E.perf.max = 0; E.perf.samples.length = 0;
     E.game.init(); E.scene = 'play'; Hub.send({ type: 'phase', playing: true });
@@ -1523,7 +1532,7 @@ const E = (() => {
     updateBgm();
     if (E.meta.beta && !E.builderOpen()) E.meta.beta = false;
     const m = E.meta, df = E.diffObj(), beta = !!m.beta;
-    const modeLabel = m.mode === 'endless' ? 'MARCH ON!' : 'MARCH!';
+    const march = marchBtn(m.mode === 'endless' ? 'MARCH ON!' : 'MARCH!');
     const kit = E.KITS[m.kit] && E.KITS[m.kit].req() ? E.KITS[m.kit] : E.KITS.infantry;
     const cmdr = E.cmdrObj();
     const st = E.strikeObj(), bossKnown = E.BOSSES.filter((b, i) => m.bossSeen.includes(i)).length;
@@ -1533,7 +1542,7 @@ const E = (() => {
     const misAct = [0, 1, 2].map(E.missionNow).filter(Boolean), misLeft = misAct.length, misCoins = misAct.reduce((a, x) => a + x.r, 0);
     const strikeBuy = E.STRIKES.filter(s => !m.strikes.includes(s.k) && m.bank >= s.cost && Hub.days >= E.strikeDays(s.k)).length;
     const items = beta ? [
-      { label: modeLabel, sub: df.badge + ' ' + df.name + ' · ' + cmdr.name + ' · ' + st.name, key: 'L', heroBtn: true, h: 74, act: () => { unlockAudio(); window.focus(); cv.focus(); startRun(); } },
+      { label: march.label, sub: march.sub || df.badge + ' ' + df.name + ' · ' + cmdr.name + ' · ' + st.name, key: 'L', heroBtn: true, h: 74, act: () => { unlockAudio(); window.focus(); cv.focus(); startRun(); } },
       { half: true, label: df.badge + ' ' + df.name, sub: m.mode === 'endless' ? 'How hard · Endless' : 'How hard', key: 'D', col: df.col, h: 58, act: openDifficulty },
       { half: true, label: cmdr.name, sub: 'Your captain', key: 'K', col: cmdr.col, icon: cmdr.icon, h: 58, act: openCommanders },
       { half: true, label: 'My army  ● ' + m.bank, sub: betaReady ? betaReady + ' ready to buy' : 'Make it stronger', key: 'U', col: '#e5b43c', h: 58, act: () => openArmory() },
@@ -1541,7 +1550,7 @@ const E = (() => {
       { half: true, label: 'Field Guide', sub: 'Foes met ' + m.seen.length + '/' + E.FOES.length, key: 'F', col: '#3d8ed9', h: 58, act: openFieldGuide },
       { half: true, label: 'Missions', sub: misLeft ? misLeft + ' to do · ● ' + misCoins : 'All done ✓', key: 'M', col: '#8a5cc4', h: 58, act: () => openMissions() },
     ] : [
-      { label: modeLabel, sub: df.badge + ' ' + df.name + ' · ' + kit.name + ' · ' + st.name, key: 'L', heroBtn: true, h: 74, act: () => { unlockAudio(); window.focus(); cv.focus(); startRun(); } },
+      { label: march.label, sub: march.sub || df.badge + ' ' + df.name + ' · ' + kit.name + ' · ' + st.name, key: 'L', heroBtn: true, h: 74, act: () => { unlockAudio(); window.focus(); cv.focus(); startRun(); } },
       { half: true, label: df.badge + ' ' + df.name, sub: m.mode === 'endless' ? 'How hard · Endless' : 'How hard', key: 'D', col: df.col, h: 58, act: openDifficulty },
       { half: true, label: kit.name, sub: 'Start as', key: 'K', col: '#c95c3c', h: 58, act: openKits },
       { half: true, label: 'Strikes', sub: st.name + (strikeBuy ? ' · ' + strikeBuy + ' new!' : ''), key: 'C', col: st.col, icon: st.icon, h: 58, act: openStrikes },

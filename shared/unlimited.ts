@@ -47,6 +47,7 @@ export const UNLIMITED_GAMES = [
   { id: 'citty', name: 'Citty', lifts: 'adventures' },
   { id: 'golf', name: 'Mini Golf', lifts: 'rounds' },
   { id: 'blocky', name: 'Blocky Survivors', lifts: 'runs' },
+  { id: 'clay', name: 'Clay Brigade', lifts: 'marches' },
   { id: 'halfpipe', name: 'Skateboard Halfpipe', lifts: 'sessions' },
   { id: 'hotair', name: 'Hot Air', lifts: 'flights' },
   { id: 'kaiju', name: 'Kaiju Dokan', lifts: 'rampages' },

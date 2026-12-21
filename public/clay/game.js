@@ -236,6 +236,10 @@
       m.bestStage = Math.max(m.bestStage, Math.min(4, G.stage + (win ? 1 : 0)));
       m.bestArmy = Math.max(m.bestArmy, G.armyPeak);
       m.bestDps = Math.max(m.bestDps, Math.round(dps()));
+      // Records for the leaderboards: the quickest win (seconds), the furthest Endless stage, the most coins from one march.
+      m.bestCoins = Math.max(m.bestCoins || 0, bankGain);
+      if (G.endless) m.bestEndless = Math.max(m.bestEndless || 0, G.stage + 1);
+      else if (win) m.bestTime = Math.min(m.bestTime || Infinity, Math.round(E.t));
       if (win) {
         m.clears++;
         m.endlessUnlocked = true;
