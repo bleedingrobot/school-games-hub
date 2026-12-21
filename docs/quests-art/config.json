@@ -1784,6 +1784,28 @@
       "file": "quest-skybreak-total"
     },
     {
+      "name": "quest-bashers-daily",
+      "prompt": "A wide cartoon picture of a round brown kiwi bird superhero in a red cape giving a friendly bump to a fluffy white sheep superhero in a yellow cape on a floating grassy platform in a bright blue sky, the sheep bouncing up with a surprised funny face, little stars and a puff of cloud, playful, nobody hurt, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-bashers-daily"
+    },
+    {
+      "name": "quest-bashers-total",
+      "prompt": "A wide cartoon picture of a team of four little animal superheroes in bright capes, a brown kiwi bird, a white sheep, a green lizard and a blue penguin, standing proudly together on a floating island arena in a sunny sky, golden sparkles and confetti all around, cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-bashers-total"
+    },
+    {
       "name": "quest-parkour-daily",
       "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
       "size": [
