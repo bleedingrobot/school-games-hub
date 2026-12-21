@@ -11,6 +11,7 @@
  "picks": "docs/reel-art/picks.json",
  "art_dir": "src/games/reel/art/paint",
  "home_dir": "src/assets/home",
+ "comfy": "http://127.0.0.1:8188",
  "pictures": [
   {
    "name": "fish-sprat",
@@ -1557,6 +1558,208 @@
    "folder": "",
    "file": "boat-lookGold",
    "max": 512
+  },
+  {
+   "name": "hat-sunhat",
+   "prompt": "a floppy woven straw sun hat with a red ribbon. Just the hat by itself, front view, nobody wearing it, small enough for a toy. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "hat-sunhat",
+   "max": 384
+  },
+  {
+   "name": "hat-flower",
+   "prompt": "a round crown of bright red pōhutukawa flowers and green leaves. Just the hat by itself, front view, nobody wearing it, small enough for a toy. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "hat-flower",
+   "max": 384
+  },
+  {
+   "name": "hat-feather",
+   "prompt": "a small green felt hat with one big white gull feather standing up from the band. Just the hat by itself, front view, nobody wearing it, small enough for a toy. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "hat-feather",
+   "max": 384
+  },
+  {
+   "name": "hat-captain",
+   "prompt": "a white ship captain's cap with a black shiny peak and a plain gold band. Just the hat by itself, front view, nobody wearing it, small enough for a toy. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "hat-captain",
+   "max": 384
+  },
+  {
+   "name": "hat-crown",
+   "prompt": "a shiny golden crown with little orange crab claw shapes for points and one blue gem. Just the hat by itself, front view, nobody wearing it, small enough for a toy. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "hat-crown",
+   "max": 384
+  },
+  {
+   "name": "hat-party",
+   "prompt": "a pointy striped party hat in pink and yellow with a fluffy pom-pom on top. Just the hat by itself, front view, nobody wearing it, small enough for a toy. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "hat-party",
+   "max": 384
+  },
+  {
+   "name": "hat-beanie",
+   "prompt": "a knitted blue and white woolly beanie with a red bobble on top. Just the hat by itself, front view, nobody wearing it, small enough for a toy. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "hat-beanie",
+   "max": 384
+  },
+  {
+   "name": "hat-cap",
+   "prompt": "a bright red baseball cap with a plain front, seen from the front. Just the hat by itself, front view, nobody wearing it, small enough for a toy. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "hat-cap",
+   "max": 384
+  },
+  {
+   "name": "hat-pirate",
+   "prompt": "a black three-cornered pirate hat with gold trim and a plain white shell on the front. Just the hat by itself, front view, nobody wearing it, small enough for a toy. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "hat-pirate",
+   "max": 384
+  },
+  {
+   "name": "hat-wizard",
+   "prompt": "a tall pointed purple wizard hat with golden stars, slightly bent tip. Just the hat by itself, front view, nobody wearing it, small enough for a toy. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "hat-wizard",
+   "max": 384
+  },
+  {
+   "name": "race-snack",
+   "prompt": "a small paper cone full of crispy green seaweed chips and little orange crackers, a tasty beach snack. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "race-snack",
+   "max": 384
+  },
+  {
+   "name": "race-splash",
+   "prompt": "a small bright blue toy beach bucket tipping over with a big splash of clear blue water flying out. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "race-splash",
+   "max": 384
+  },
+  {
+   "name": "race-weights",
+   "prompt": "a tiny toy barbell made from a driftwood stick with a round white scallop shell on each end. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "race-weights",
+   "max": 384
+  },
+  {
+   "name": "race-drum",
+   "prompt": "a small round beach drum made of driftwood with a pale skin top and two little shell-tipped drumsticks resting on it. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "race-drum",
+   "max": 384
+  },
+  {
+   "name": "race-shoes",
+   "prompt": "one small bright orange running shoe with a white stripe and little speed lines, toy-like, side view. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "race-shoes",
+   "max": 384
+  },
+  {
+   "name": "race-beach",
+   "prompt": "A wide empty sandy beach running track seen straight from the side: turquoise sea and small white waves along the top quarter of the picture, then smooth flat golden sand filling all the rest of the picture, little shells and tufts of grass only at the very bottom edge, colourful bunting flags on driftwood poles far away along the water, sunny day. Nothing standing on the sand, no animals, no crabs, no people, no text.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "",
+   "file": "race-beach"
+  },
+  {
+   "name": "race-team",
+   "prompt": "A cosy little beach training camp for tiny sea creatures seen from the front: a driftwood shelter with a palm leaf roof on the left, a row of shell targets, a small sand ramp, a coil of rope, striped beach towels and lanterns, golden sand, calm turquoise bay behind, sunny morning. The middle and bottom of the picture is plain open sand. No animals, no crabs, no people, no text.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "",
+   "file": "race-team"
   }
  ]
 }
