@@ -83,6 +83,8 @@ export class Match {
   /** Your sweet spot, sideways and up. */
   get reach() { const r = this.play.reach * (this.powered ? 1.3 : 1); return [0.2 * r, 0.24 * r]; }
   over() { return this.phase === 'OVER'; }
+  /** 0 to 1: how fired up the robot is. It starts trying harder when you are two ahead, flat out at five. */
+  get heat() { return this.mode === 'match' ? clamp((this.you - this.them - 1) / 4, 0, 1) * (this.play.fight ?? 0) : 0; }
 
   /** A right answer: the Power bat for the next few points. */
   givePower() { this.powerLeft = POWER_POINTS; }
@@ -135,7 +137,7 @@ export class Match {
         this.on('trick', { trick: next });
       }
     }
-    this.pace = this.mode === 'rally' ? Math.min(1.2, this.play.pace + this.hits * 0.004) : this.play.pace;
+    this.pace = this.mode === 'rally' ? Math.min(1.2, this.play.pace + this.hits * 0.004) : this.play.pace * (1 + 0.16 * this.heat);
     if (this.mode === 'demo' || this.server === 'FOE') {
       this.phase = 'SERVE_FOE';
       this.serveIn = 0.65;
@@ -194,16 +196,17 @@ export class Match {
     this.strikeFoe = g.strikePos;
     if (!g.strikePos) return;
     const far = Math.abs(g.strikePos.x - this.foePos.x);
+    const calm = 1 - 0.7 * this.heat;
     const hard = 0.42 * far + 0.5 * Math.max(0, power - 0.35) + 0.25 * Math.min(1, Math.abs(this.spin.y) / 150);
     const p = this.play;
     const chance = this.mode === 'demo' || this.mode === 'rally' ? 0
-      : clamp(p.miss + hard * p.crack + this.rally * 0.006 + (this.powered ? 0.18 : 0), 0, 0.85);
+      : clamp((p.miss + hard * p.crack) * calm + this.rally * 0.006 + (this.powered ? 0.18 : 0), 0, 0.85);
     const u = this.random();
     if (u < chance) {
       // Beaten: it dives, but short of the ball.
       const side = g.strikePos.x >= this.foePos.x ? -1 : 1;
       this.miss = { x: g.strikePos.x + side * (0.34 * p.paddle + this.random() * 0.12), kind: 'late' };
-    } else this.miss = u < chance + hard * 0.35 ? { kind: 'weak' } : null;
+    } else this.miss = u < chance + hard * 0.35 * calm ? { kind: 'weak' } : null;
   }
 
   // ------------------------------------------------------------------ shots
@@ -240,10 +243,10 @@ export class Match {
       const weak = this.miss?.kind === 'weak';
       const smash = !weak && r() < p.smash && at.y > TABLE_Y + 0.12;
       const drop = !weak && !smash && r() < p.drop;
-      power = clamp((smash ? p.power[1] + 0.16 : lerp(p.power[0], p.power[1], r())) + boost, 0.02, 1.1);
-      const half = (TABLE_HALF_W - 0.13) * p.wide;
+      power = clamp((smash ? p.power[1] + 0.16 : lerp(p.power[0], p.power[1], r())) + boost + 0.2 * this.heat, 0.02, 1.1);
+      const half = (TABLE_HALF_W - 0.13) * Math.min(0.96, p.wide + 0.2 * this.heat);
       tx = (r() - 0.5) * 2 * half;
-      if (who === 'FOE' && r() < p.corner) tx = clamp(-Math.sign(this.yourPos.x || 1) * half * (0.7 + r() * 0.3), -half, half);
+      if (who === 'FOE' && r() < p.corner + 0.3 * this.heat) tx = clamp(-Math.sign(this.yourPos.x || 1) * half * (0.7 + r() * 0.3), -half, half);
       tz = dir * lerp(0.66, 1.2, Math.min(1, power));
       sx = dir * ((smash ? 120 : 65) + r() * 45) * p.spin;
       sy = (r() - 0.5) * 145 * p.spin;

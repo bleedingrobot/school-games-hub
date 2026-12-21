@@ -298,6 +298,7 @@ function hear(type, d) {
     call(d.matchPoint && !m.over() ? (d.matchPoint === 'YOU' ? `${d.why} Match point!` : d.why) : d.why, won ? 'good' : 'bad');
     sound.playScoreChime(won);
     if (won && d.rally > 5) sound.playCrowdCheer(0.6);
+    if (m.heat >= 0.5 && !now.heatSaid && !m.over()) { now.heatSaid = true; call(`${foe.name} is trying harder!`); }
     if (now.power === 'queued') setTimeout(() => { if (now?.match === m && now.power === 'queued' && !m.over() && m.phase !== 'RALLY') void askPower(); }, 650);
   } else if (type === 'lives') {
     drawScore();

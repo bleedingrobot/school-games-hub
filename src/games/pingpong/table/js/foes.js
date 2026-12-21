@@ -74,10 +74,12 @@ const pointsFor = (i) => (i === 19 ? 11 : i < 3 ? 5 : 7);
  *   pace     how fast the ball's world runs (0.7 is a gentle lob, 1.2 is quick)
  *   power    [least, most] of a shot; spin: how much; wide: how far to the sides; corner: how often away from you
  *   smash    how often it smashes; miss: how often it misses an easy ball; crack: how much harder a good shot of yours is
+ *   fight    how much harder it tries once you are ahead (js/match.js `heat`), so a strong player still gets a match
  *   assist   how much your bat finds the ball's height by itself; reach: how big your bat's sweet spot is
  */
 export function foePlay(i, style = LIST[i].style, boss = LIST[i].boss) {
-  const t = i / 19;
+  // Climbs quickly at first, so the middle cups are close games too, not only the last one.
+  const t = Math.min(1, (i / 19) ** 0.6);
   const p = {
     pace: lerp(0.66, 1.16, t),
     power: [lerp(0.05, 0.55, t), lerp(0.24, 0.9, t)],
@@ -92,6 +94,7 @@ export function foePlay(i, style = LIST[i].style, boss = LIST[i].boss) {
     reach: lerp(1.5, 1.02, t),
     paddle: 1,
     quicken: 0,
+    fight: Math.min(1, i / 5),
   };
   if (style === 'high') p.power = [0.02, 0.1];
   if (style === 'curve') p.spin *= 1.7;
@@ -115,10 +118,10 @@ export const ALL_TRICKS = ['bigpaddle', 'banana', 'speedup', 'smash'];
 
 export const FOES = LIST.map((f, i) => ({ ...f, i, cup: Math.floor(i / 4), to: pointsFor(i), play: foePlay(i, f.style, f.boss === 'all' ? null : f.boss) }));
 
-/** Lost to this player before? From the second loss it goes a little easier each time (up to four steps), so nobody is stuck. */
+/** Lost to this player before? From the second loss it goes a little easier each time (up to six steps), so nobody is stuck. */
 export function eased(play, losses) {
-  const k = Math.min(4, Math.max(0, losses - 1));
-  return k === 0 ? play : { ...play, power: play.power.map((p) => p * (1 - 0.07 * k)), pace: play.pace * (1 - 0.05 * k), reach: play.reach + 0.1 * k, miss: play.miss + 0.035 * k, assist: Math.min(0.9, play.assist + 0.08 * k) };
+  const k = Math.min(6, Math.max(0, losses - 1));
+  return k === 0 ? play : { ...play, power: play.power.map((p) => p * (1 - 0.07 * k)), pace: play.pace * (1 - 0.05 * k), reach: play.reach + 0.1 * k, miss: play.miss + 0.035 * k, assist: Math.min(0.9, play.assist + 0.08 * k), fight: k > 1 ? 0 : play.fight };
 }
 
 /** Quick match: the original's four levels, against a practice robot. */

@@ -34,8 +34,9 @@ Everything waits while a question or card is up.
 
 `node scripts/pingpong-play.mjs` plays every robot with four pretend pupils (slow and wobbly, regular, star, big swiper). 22 Dec 2026, 30 matches each:
 
-- A regular pupil wins 93 to 100% against players 1 to 19 and 30% against Emperor Pong; a star pupil wins every one.
-- A slow, wobbly pupil wins nearly every match up to DJ Turbo (12), about half at Skidoo (14), then few. From the second loss a robot goes easier each time (`eased` in `table/js/foes.js`): after five losses that pupil wins 97% even against Emperor Pong, so nobody is stuck.
+- A regular pupil beats players 1 to 16 nearly every time, 17 to 19 about 3 times in 4, and Emperor Pong about 1 in 8 on the first tries. Their usual scores go from 5–0 to 7–2 (Zip), 7–4 (Skidoo) and 7–5 (Orbit on). A star pupil wins nearly always, 11–5 against Emperor Pong.
+- **Trying harder:** once a pupil is two points ahead the robot speeds up and misses less (`heat` in `table/js/match.js`, from Dotty on, growing over the first cup), so strong players aren't winning 7–0 all the way.
+- **Going easier:** a slow, wobbly pupil wins nearly every match up to Blinky (9), then few on the first try. From the second loss a robot goes easier each time and stops trying harder (`eased` in `table/js/foes.js`); after five losses that pupil wins 95% or more everywhere and 75% against Emperor Pong, so nobody is stuck.
 - Every skill goal is met by at least one kind of pupil. Matches last 25 to 75 seconds of play.
 - The whole tour was also played through in the browser on the real screens, with questions, daily waits and bats.
 

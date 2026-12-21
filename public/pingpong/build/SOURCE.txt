@@ -12,11 +12,11 @@ e69c9f1488d13a3e art/backdrops/neon.webp
 7d07996ca138391f index.html
 9db081a55ec729f1 js/arena.js
 8fbc3c8ce757e9f3 js/bats.js
-08ac81cc60469a9f js/foes.js
+f92f2717a67d5fa7 js/foes.js
 c28a3002925d4e67 js/fx.js
 2cb9138decd89ac6 js/hub.js
-f790bdf7d30c33c8 js/main.js
-5d39427fc89019df js/match.js
+a80780d2a57139ce js/main.js
+8d53d349cae68a32 js/match.js
 a290790a3bd67b6d js/physics.js
 7f512e28c4a444ad js/robot.js
 7f8e6973d10e441c js/save.js
