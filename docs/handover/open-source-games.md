@@ -196,6 +196,22 @@ Runners-up: Kapadokya Balonu (galbenyosef/kapadokya-balonu, 14, balloon wind puz
 
 Ruled out (list 8): Krepagotchi (pet explodes, creeper look, PHP server), Capriccio (grown-up theme, WASD), Tennis-Game-3D (Wii Sports copy), ChickenHop (Crossy Road remake), Wobble Beach (358 MB, online server), Desk Defense (19 MB, LLM agent panel), Cake Stack Sweet Rush (fork of a 2018 company game, tracking in `dist/`).
 
+## List 9 (21 Dec 2026 NZ), more missing genres
+
+Sixth search (James: "can you find 5 more?"): ~550 repos screened by genre gap (colouring, roller coasters, parking puzzles, darts, karts for little ones, ice cream stands, light puzzles, skee-ball, snowball fights, curling, penalty kicks, dinosaur digs), 25 cloned. Skips everything built or on lists 1-8 and the train list. Picked for fun and variety only; maths is ladder questions on top. Screenshots: project files `games-list-9/`.
+
+| # | Game | Repo | Score | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | 3D Colouring | 499apps/game-coloring | 16 | Colour pictures on a glossy 3D easel in a playroom: tap to fill, sparkle and rainbow brushes, gallery; nine pictures drawn in code | ~2.7 MB | Same maker as Moon Touchdown; MIT, LICENSES.md, "collects nothing, no network calls" promise; touch, stylus, no reading needed; add more pictures (ours painted) |
+| 2 | Screamliner | mattgwagner/screamliner | 16 | Lay roller-coaster track piece by piece, fill the train, ride it from the second car; 16 rider jobs in four parks (fair, Moon, sea, North Pole); screams = excitement score | ~1.1 MB | MIT, three.js vendored, no image or audio files; drop the share codes and `server.ts` (static only); tone "haunted" down to a night fair; touch is light, check iPad; same genre as OpenCoaster (list 2, unbuilt) |
+| 3 | Twinkle Karts | gustavoamigo/twinkle-karts | 15.5 | Rainbow kart racing for ages 6-8: bunny, kitten, unicorn or puppy racers, sparkle stars, boost pads; nobody loses, everyone gets a medal | ~0.9 MB | MIT, three vendored, touch buttons already; overlaps Circuit Racer, but this is the junior racer |
+| 4 | Toytown Traffic Jam | mcj8089/toytown-traffic-jam | 15 | Cozy 3D sliding parking puzzle: slide toy cars aside so the red car can drive out; 20 levels over four seasons | ~3.3 MB | MIT, all cars and scenery built in code; music (`bgm_main.mp3`) and season backdrops have no source listed: replace (ACE-Step, paint); strip the pipygames QR and share card; Chinese text to English |
+| 5 | Dart Room | crispierry/dart-room | 15 | 3D darts: Count Up, 301 and Cricket, solo, pass-and-play or vs three CPU levels; flick to throw | ~3 MB | MIT, Next.js + three, local fonts, no backend; port the scene into our React shell; made for a classroom lesson so already school-safe; real darts, so keep it a "dart board", nothing sharp aimed at people |
+
+Runners-up: Webline (rickliev/webline, 14.5, one-button jumping spider climbing an endless web; tests, mobile-first), Prism (rahulatrkm/prism, 14.5, calm mirror and light puzzle, one file), Scoopaloo (royashbrook/scoopaloo, 14.5, phone-first ice cream stand rush; overlaps Order Up!), Ice Mori-Mori (tanuu5/ice-morimori, 14, 3D robot ice cream stacking, Japanese text), Curling Duel (hunter-xue/curling-duel, 13, flick stones to knock the other side off; Chinese, 2-player only).
+
+Ruled out (list 9): Snowcrust (pizza place named as a mafia joke, 25 MB), Dino Dig (Multiplayer Agent SDK, ages 2-5), Otterpuck (online server, 79 MB), Hop Bot (party server, Google Fonts everywhere), Bobber Run (relay server; overlaps Reel Bay), Snowball Fight xiaochong (mouse only, remake of a Chinese web game), Wild Alley (first-person WASD, unfinished), River Crossing (one puzzle, 21 MB), Paleodig (keyboard, needs a server), Pocket Pitch Clash and Penalty Shootout (desktop only; overlap Boost Ball and Rugby Goal Kick).
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
