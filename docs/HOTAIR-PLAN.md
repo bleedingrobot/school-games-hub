@@ -1,6 +1,6 @@
 # Hot Air (id `hotair`): plan
 
-**Status (21 Dec 2026 NZ):** stage 1 built (game PR), code switch off until it is checked live.
+**Status (21 Dec 2026 NZ):** LIVE with paintings (game PR #1563), switched on for pupils in the switch-on PR with a What's new line.
 
 James, 21 Dec 2026 NZ: "Build all five" (list 8 in `docs/handover/open-source-games.md`, game 5). Maths is ladder questions on top, never designed into the flying (James 20 Dec 2026: pick games for fun; maths always comes from the pupil's ladder).
 
