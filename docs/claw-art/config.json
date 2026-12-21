@@ -1,0 +1,99 @@
+{
+  "_from": "docs/menagerie-art/config.json. docs/CLAW-ART-PLAN.md. The 3D claw and toys are made in code; these are the home card and the album pictures.",
+  "game": "claw",
+  "filename_prefix": "claw/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "s",
+  "styles": {
+    "s": "Bright flat storybook illustration for a children's game, soft painterly shading, clean simple shapes, rich warm colours, friendly and inviting, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, people's faces, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/claw-art",
+  "picks": "docs/claw-art/picks.json",
+  "art_dir": "src/games/claw",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-claw",
+      "prompt": "A bright cheerful toy claw machine in an arcade, glass cabinet with a shiny silver three-pronged claw lifting a fluffy brown kiwi bird plush toy, a heap of cute plush toys below (white sheep, little blue penguins, blue pukeko, green kea parrots) and one shining golden parrot toy, pink and teal cabinet with glowing lights, warm playful glow, wide landscape picture for a game title card, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "claw"
+    },
+    {
+      "name": "toy-kiwi",
+      "prompt": "A single cute round brown fluffy kiwi bird plush toy with a very long thin gently curved pale beak, almost as long as its round body, and little feet, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-kiwi",
+      "max": 512
+    },
+    {
+      "name": "toy-sheep",
+      "prompt": "A single cute fluffy white sheep plush toy with a soft cream woolly body, black face and little black legs, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-sheep",
+      "max": 512
+    },
+    {
+      "name": "toy-penguin",
+      "prompt": "A single cute little blue penguin plush toy, slate blue back and white tummy, small dark beak, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-penguin",
+      "max": 512
+    },
+    {
+      "name": "toy-pukeko",
+      "prompt": "A single cute pukeko plush toy, deep blue body, a big red cone-shaped beak joined to a smooth red shield on its forehead (no comb, no crest), white feathers under its tail, long orange legs, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-pukeko",
+      "max": 512
+    },
+    {
+      "name": "toy-kea",
+      "prompt": "A single cute kea parrot plush toy, olive green feathers with bright orange under the wings, curved grey beak, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-kea",
+      "max": 512
+    },
+    {
+      "name": "toy-kakapo",
+      "prompt": "A single cute round owl-faced kakapo parrot toy, the whole toy covered in shining polished gold metal, mirror-bright and sparkling, a rare golden prize, sitting on its own, centred, facing slightly to the side, on a plain soft pastel background with a gentle glow and nothing else in the picture, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "art",
+      "file": "toy-kakapo",
+      "max": 512
+    }
+  ]
+}

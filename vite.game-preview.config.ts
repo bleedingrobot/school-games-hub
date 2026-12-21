@@ -56,6 +56,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   crayon: { voice: true }, // the game (public/crayon) and the voice clips
   blocky: { voice: true }, // the game itself (public/blocky) and the voice clips
   menagerie: { voice: true }, // the voice clips (public/voice/menagerie)
+  claw: { voice: true }, // the voice clips (public/voice/claw)
 };
 
 const name = process.env.PREVIEW ?? '';

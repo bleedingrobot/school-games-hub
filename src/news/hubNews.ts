@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'claw-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🧸',
+    title: 'New game: Claw Machine',
+    text: 'Grab toys for your album. Maths wins coins, super grips and double stars!',
+    game: 'claw',
+  },
+  {
     id: 'parkour-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '👟',
