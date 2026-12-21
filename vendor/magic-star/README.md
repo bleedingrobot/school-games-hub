@@ -12,7 +12,7 @@ Left out: docs and screenshots, the Python test, the deploy workflow, `package.j
 - `src/fonts.css` + `src/fonts/`: Fredoka (SIL OFL, `src/fonts/OFL.txt`) bundled from @fontsource/fredoka 5.2.8.
 - `src/hub.js`: the bridge to the hub page (save key `magicstar.save.v1`, maths moments, pause, sound).
 - `src/game/characters.js`: Kiwi, Penguin, Cat and Dino heroes; `src/main.js` locks every hero after Explorer until a right answer.
-- `src/game/levels.js`: worlds 6-10 (Kiwi Bush, Snowy Peaks, Coral Reef, Volcano Valley, Moon Palace).
+- `src/game/levels.js`: worlds 6-10 (Kiwi Bush, Snowy Peaks, Coral Reef, Toffee Canyon, Moon Palace).
 - `src/game/Game.js`: Star power! (key 1) and Extra heart! (key 2) gold buttons once a world, the hub hold (nothing moves while a question is up), phase messages.
 - `src/main.js`: Hub and Goals buttons, a Level bonus question before the results, one sound switch with the hub.
 - `index.html`: the hub buttons, the gold buttons, the credit line; Reset Progress hidden in the hub.

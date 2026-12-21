@@ -82,7 +82,7 @@ const LEVEL_SPECS = [
   { id: 6, name: 'Kiwi Bush', theme: 'bush', seed: 91, count: 20, gap: [1.6, 3.0], dy: 1.3, width: [3.2, 5.8], moving: 0.3, obstacles: 7, powerups: ['speed', 'magnet', 'superJump'] },
   { id: 7, name: 'Snowy Peaks', theme: 'snow', seed: 103, count: 21, gap: [1.8, 3.1], dy: 1.4, width: [3, 5.6], moving: 0.35, obstacles: 8, powerups: ['shield', 'speed', 'magnet'] },
   { id: 8, name: 'Coral Reef', theme: 'reef', seed: 117, count: 22, gap: [1.8, 3.1], dy: 1.4, width: [3, 5.4], moving: 0.38, obstacles: 8, powerups: ['magnet', 'superJump', 'shield'] },
-  { id: 9, name: 'Volcano Valley', theme: 'volcano', seed: 131, count: 23, gap: [1.9, 3.1], dy: 1.5, width: [3, 5.2], moving: 0.4, obstacles: 9, powerups: ['shield', 'speed', 'superJump', 'magnet'] },
+  { id: 9, name: 'Toffee Canyon', theme: 'volcano', seed: 131, count: 23, gap: [1.9, 3.1], dy: 1.5, width: [3, 5.2], moving: 0.4, obstacles: 9, powerups: ['shield', 'speed', 'superJump', 'magnet'] },
   { id: 10, name: 'Moon Palace', theme: 'moon', seed: 149, count: 24, gap: [1.9, 3.1], dy: 1.5, width: [3, 5.2], moving: 0.42, obstacles: 9, powerups: ['superJump', 'shield', 'magnet', 'speed'], puff: true },
 ];
 
