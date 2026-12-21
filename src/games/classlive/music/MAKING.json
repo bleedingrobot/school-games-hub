@@ -1115,5 +1115,27 @@
     "take_kept": 1,
     "lufs_target": -18,
     "note": "18/19 Dec 2026, JamesGaming. Paper Boat. Take 1 (seed 42424) had no gaps inside the music and no lead-in silence; only a 0.78 s silent tail from 87.17 s, so it was trimmed to 0-87.17 s (30 ms fade in, 50 ms fade out). After the trim silencedetect -40 dB/0.08 s finds no gaps at all; -18.2 LUFS. 128 kbps. bpm is the asked tempo, not measured."
+  },
+  {
+    "name": "game-bashers",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "bouncy cartoon superhero brawl tune for kids, funky bass, punchy drums, bright brass stabs, playful marimba, energetic and cheerful, 132 bpm, instrumental, no vocals, video game soundtrack, kids game music, friendly, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "seed": 777,
+    "bpm": 132,
+    "seconds": 85.95,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "22 Dec 2026, JamesGaming. Sky Bashers menu and fights. Take 2 (seed 777) had no gaps inside the music; take 1 (seed 42424) dipped at 4.2 and 8.7 s once levelled. Trimmed to 0-85.95 s to lose the silent tail (30 ms fade in, 50 ms fade out). After the trim silencedetect -40 dB/0.08 s finds no gaps at all; -18.4 LUFS. 128 kbps. bpm is the asked tempo, not measured."
+  },
+  {
+    "name": "game-bashers-boss",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "epic but playful boss battle tune for kids, big drums, heroic brass, driving electric bass, fast strings, exciting, 146 bpm, instrumental, no vocals, video game soundtrack, kids game music, friendly, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "seed": 42424,
+    "bpm": 146,
+    "seconds": 86.85,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "22 Dec 2026, JamesGaming. Sky Bashers bosses. Take 1 (seed 42424) had no gaps inside the music; take 2 (seed 777) dipped at 49 s once levelled. Trimmed to 0.45-87.3 s to lose the silent ends (30 ms fade in, 50 ms fade out). After the trim silencedetect -40 dB/0.08 s finds no gaps at all; -18.3 LUFS. 128 kbps. bpm is the asked tempo, not measured."
   }
 ]
