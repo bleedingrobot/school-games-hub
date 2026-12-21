@@ -48,7 +48,7 @@ const isMuted = () => (HUB.on ? HUB.muted : saved.muted);
 const starsOf = A => saved.stars[A.id] || [false, false, false];
 const goldOf = A => saved.gold[A.id] || [false, false, false];
 const isOpen = A => !A.nz || saved.open.includes(A.id);
-const lower = A => A.low || lower(A);
+const lower = A => A.low || A.name.toLowerCase();
 const starTotal = () => ANIMALS.reduce((n, A) => n + starsOf(A).filter(Boolean).length, 0);
 const goldTotal = () => ANIMALS.reduce((n, A) => n + goldOf(A).filter(Boolean).length, 0);
 const starsHtml = (arr, fresh = -1, gold = [], freshGold = -1) => arr.map((on, i) => `<span class="${gold[i] ? "gold" : on ? "on" : "off"}${i === fresh || i === freshGold ? " new" : ""}">${STAR}</span>`).join("");

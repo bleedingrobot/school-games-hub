@@ -29,7 +29,7 @@ c3d4d8196c42f7e2 client/runner-view.ts
 a77ca4b2e45af48f client/styles/base.css
 06fc082414a84b09 client/styles/finish.css
 97e1dad05f854253 client/styles/fonts.css
-c0720e5ea52c3505 client/styles/hub.css
+40861f65fd7c6a1e client/styles/hub.css
 78375f572b75607b client/styles/hud.css
 e6d27dcbc5024bbe client/touch.ts
 8372e86021e26214 client/ui-template.ts

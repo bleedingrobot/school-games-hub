@@ -266,6 +266,24 @@ Runners-up: Super Bash Folds (blancmathis/Super_Bash_Folds, platform fighter wit
 
 Ruled out (list 12): Stick Havoc (needs its server), Psandis Castle (28 MB, keyboard only), Treasure Quest (no touch), Hoverboard time trial (no touch), BMX Beach Jam (California Games copy), Block-Ops (shooter), SpyKiller (Spy Hunter remake).
 
+## List 13 (22 Dec 2026 NZ), more really fun ones
+
+Fun-first again. ~360 repos screened (bomb mazes, combat racing, karts with items, monster taming, ski jumping, voxel cities, gravity flips, fish-eat-fish, theme parks), 15 cloned. Skips everything built or on lists 1-12. Screenshots: project files `games-list-13/`.
+
+James 22 Dec 2026: build Overdrive Riot, Slime Tamer, Extreme Ski Jumping and Block City Pizza Dash after list 12 is live. Not Boom Bye.
+
+| # | Game | Repo | Fun | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Boom Bye | trainoasis/boom-bye | 17 | Bomb-maze party game for 2-8: drop bombs, break blocks, grab power-ups, last one standing; vs bots, online rooms, or Big Screen mode with phones as d-pad controllers (like Class Live) | ~1 MB | MIT, tests; its rooms run on a small Node socket server: start with Vs bots, then move rooms onto our Cloudflare Durable Objects (Class Live style); own look, not the famous bomb game's characters |
+| 2 | Overdrive Riot | 0xInsiderhq/overdrive-riot | 16.5 | Combat racing on four planets (desert, neon city, ice moon, lava jump): three car classes, rivals that shoot back and drop mines, championship with prize money and a garage of upgrades | ~0.2 MB (skip `media/`) | MIT, everything drawn and played in code; phone controls (drag to steer, fire/mine/nitro buttons); strip Google Fonts; soft "blaster" shots, no gore |
+| 3 | Slime Tamer | ywchen0711/slime-tamer | 16 | Collect, raise and fuse 200 cartoon 3D slimes; turn-based 3v3 battles through nine Wobble Gates; ranch, shop, Slime Book | ~0.6 MB | MIT, slimes generated in code (`slimes/gen.js`); three.js from jsDelivr, bundle it; Chinese + English text, keep English; some overlap with Maths Monsters (collecting), but this is a full RPG |
+| 4 | Extreme Ski Jumping | djancz/extreme-ski-jumping | 16 | 3D ski jumping from a 20 m rookie slope to a silly 5 km leap into the abyss; career, tournaments, replays and ghosts | ~2.4 MB | MIT, all procedural, ATTRIBUTIONS.md says no outside assets; strip the multiplayer server (keep single player); check touch on iPad; drop FIS hill names |
+| 5 | Block City Pizza Dash | tbanks1212/voxel-city | 15.5 | Drive a go-kart round a blocky city, build anything with coloured blocks, race to deliver pizza before 90 seconds run out | ~1.4 MB | MIT, three vendored, tests; made kid-friendly ("no violence, just pizza"); add more jobs and city areas over time |
+
+Runners-up: Turbo Kartel (micoli/turbo-kartel, kart racing with items, 11 drivers, bots; crime theme and P2P voice chat to strip), Riga Downhill (rioffe/riga-downhill, build and paint a plywood go-kart, race the park hills; one file), Gravity Flip (the-vivekkumar/Gravity-Flip, 50 levels, 8 characters), Boostline (phanindra798/Flying-Car-Game, highway stunt runner with flips), Emberwild (zerochance1907/emberwild, creature-bonding RPG; close to Slime Tamer).
+
+Ruled out (list 13): LifeSeedLab (Supabase backend, 45 MB), plants-vs-zombies clones, pam.io (slither copy), Coasterworks (RollerCoaster Tycoon spirit; coasters already offered twice), DinoPark (first-person survival), Bomb Maze Battle (Onceworlds platform SDK).
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
