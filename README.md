@@ -262,7 +262,7 @@ The tests come in two groups: **logic** (the game rules, the maths and the serve
 | Command | What it does |
 |---|---|
 | `npm run test:watch` | Keeps running, and re-runs the tests for each file you save |
-| `npm run test:changed` | Runs only the tests affected by what you have changed and not yet committed (`npm run test:changed -- main` for everything since `main`) |
+| `npm run test:changed` | Runs the tests affected by everything changed since `origin/main` (`scripts/ci-tests.sh`, the same selection the PR checks use) |
 | `npm run test:logic` | Just the rules, maths and server functions (about a minute) |
 | `npx vitest run src/games/clans` | Just the tests in one folder (or one file) |
 | `npm test` | Every test except the slow files |
