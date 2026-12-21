@@ -198,6 +198,40 @@ Runners-up: Kapadokya Balonu (galbenyosef/kapadokya-balonu, 14, balloon wind puz
 
 Ruled out (list 8): Krepagotchi (pet explodes, creeper look, PHP server), Capriccio (grown-up theme, WASD), Tennis-Game-3D (Wii Sports copy), ChickenHop (Crossy Road remake), Wobble Beach (358 MB, online server), Desk Defense (19 MB, LLM agent panel), Cake Stack Sweet Rush (fork of a 2018 company game, tracking in `dist/`).
 
+## List 9 (21 Dec 2026 NZ), more missing genres
+
+James 21 Dec 2026: "I'm not hot on these, find me some really fun ones". Not building list 9; see list 10.
+
+Sixth search (James: "can you find 5 more?"): ~550 repos screened by genre gap (colouring, roller coasters, parking puzzles, darts, karts for little ones, ice cream stands, light puzzles, skee-ball, snowball fights, curling, penalty kicks, dinosaur digs), 25 cloned. Skips everything built or on lists 1-8 and the train list. Picked for fun and variety only; maths is ladder questions on top. Screenshots: project files `games-list-9/`.
+
+| # | Game | Repo | Score | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | 3D Colouring | 499apps/game-coloring | 16 | Colour pictures on a glossy 3D easel in a playroom: tap to fill, sparkle and rainbow brushes, gallery; nine pictures drawn in code | ~2.7 MB | Same maker as Moon Touchdown; MIT, LICENSES.md, "collects nothing, no network calls" promise; touch, stylus, no reading needed; add more pictures (ours painted) |
+| 2 | Screamliner | mattgwagner/screamliner | 16 | Lay roller-coaster track piece by piece, fill the train, ride it from the second car; 16 rider jobs in four parks (fair, Moon, sea, North Pole); screams = excitement score | ~1.1 MB | MIT, three.js vendored, no image or audio files; drop the share codes and `server.ts` (static only); tone "haunted" down to a night fair; touch is light, check iPad; same genre as OpenCoaster (list 2, unbuilt) |
+| 3 | Twinkle Karts | gustavoamigo/twinkle-karts | 15.5 | Rainbow kart racing for ages 6-8: bunny, kitten, unicorn or puppy racers, sparkle stars, boost pads; nobody loses, everyone gets a medal | ~0.9 MB | MIT, three vendored, touch buttons already; overlaps Circuit Racer, but this is the junior racer |
+| 4 | Toytown Traffic Jam | mcj8089/toytown-traffic-jam | 15 | Cozy 3D sliding parking puzzle: slide toy cars aside so the red car can drive out; 20 levels over four seasons | ~3.3 MB | MIT, all cars and scenery built in code; music (`bgm_main.mp3`) and season backdrops have no source listed: replace (ACE-Step, paint); strip the pipygames QR and share card; Chinese text to English |
+| 5 | Dart Room | crispierry/dart-room | 15 | 3D darts: Count Up, 301 and Cricket, solo, pass-and-play or vs three CPU levels; flick to throw | ~3 MB | MIT, Next.js + three, local fonts, no backend; port the scene into our React shell; made for a classroom lesson so already school-safe; real darts, so keep it a "dart board", nothing sharp aimed at people |
+
+Runners-up: Webline (rickliev/webline, 14.5, one-button jumping spider climbing an endless web; tests, mobile-first), Prism (rahulatrkm/prism, 14.5, calm mirror and light puzzle, one file), Scoopaloo (royashbrook/scoopaloo, 14.5, phone-first ice cream stand rush; overlaps Order Up!), Ice Mori-Mori (tanuu5/ice-morimori, 14, 3D robot ice cream stacking, Japanese text), Curling Duel (hunter-xue/curling-duel, 13, flick stones to knock the other side off; Chinese, 2-player only).
+
+Ruled out (list 9): Snowcrust (pizza place named as a mafia joke, 25 MB), Dino Dig (Multiplayer Agent SDK, ages 2-5), Otterpuck (online server, 79 MB), Hop Bot (party server, Google Fonts everywhere), Bobber Run (relay server; overlaps Reel Bay), Snowball Fight xiaochong (mouse only, remake of a Chinese web game), Wild Alley (first-person WASD, unfinished), River Crossing (one puzzle, 21 MB), Paleodig (keyboard, needs a server), Pocket Pitch Clash and Penalty Shootout (desktop only; overlap Boost Ball and Rugby Goal Kick).
+
+## List 10 (21 Dec 2026 NZ), really fun ones
+
+James turned list 9 down as not fun enough, so this search went for action, chaos and replay value that kids beg for (monster rampage, obstacle-course races, boss fights, obbies with build mode, car stunts): ~400 repos screened, 15 cloned. Ranked on fun first, then the usual must-pass rules. Screenshots: project files `games-list-10/`.
+
+| # | Game | Repo | Fun | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Kaiju Dokan | tanuu5/kaiju-dokan | 17 | Be a giant monster and stomp a sunset city floor by floor: tail swipes, magma breath, smash 40% in 4 minutes, then keep rampaging for score; tanks and helicopters fight back | ~1.2 MB | MIT, three.js + TS, all graphics, sound and music made in code; touch controls already; Japanese text to English; no people shown, keep it buildings and cartoon vehicles only |
+| 2 | Wobble Rush 3D | code-yeongyu/wobble-rush-3d | 16.5 | Toy-like 3D obstacle-course race against AI wobblers: sweeper bars, hop chains, bumper fields, narrow bridges, finish gate | ~1 MB to ship (skip `docs/media`) | MIT, original art (not Fall Guys assets); keyboard only, add a touch joystick and jump button; online lobby runs on a Durable Object, strip it at first (could come back later on our Cloudflare); strip Google Fonts |
+| 3 | Battle Tank Arena | Bot-Dot-Net/battle-tank-arena | 16 | Phone twin-stick tank survival: 50 stages, a boss every stage, gems level you up, pick 1 of 3 magic skills, mystery boxes | ~0.35 MB | MIT, everything drawn in code, no tracking; touch sticks fixed in v1.1; some overlap with Blocky Survivors (level-up skills), but it is boss-driven arena play |
+| 4 | Parkour Universe | IsaacOlmstead/Parkour-Universe | 15.5 | 3D parkour obby: seeded levels, worlds, inverted gravity, storm winds, daily challenges and a Build Mode to make your own courses | ~0.2 MB (one HTML file; skip screenshots) | MIT; three and cannon load from unpkg, so bundle them; the look is plain boxes, so it needs our painted skies and skins; touch joystick already |
+| 5 | Roadster Flip | thefhiter/roadster-flip | 15 | Car stunts: drive up a J-ramp on suction, ride the ceiling upside down, let go, flip and land on thrusters; or jump five parked cars | ~0.5 MB to ship | MIT, three vendored, procedural car, tests; strip Google Fonts; short loop, so add more ramps and stunts as unlocks |
+
+Runners-up: Steel Curfew (jochiang/steel-curfew, Brotato-like mech shooter in a falling-down city, touch-first, deep replay; overlaps Blocky Survivors), Stardust Drifter (zzuli-ljz/stardust-drifter, run around tiny planets collecting stardust; calm, Chinese text), GRAVITYARD (errnex, build-and-break physics sandbox; desktop only), Golf Cart Riot (grizzlypeaksoftware, crash a cart and launch the dummy; tracking in main.js), Slop Zoo Cannon (jiahao6635, fire food at zoo animals; Chinese, 5 levels).
+
+Ruled out (list 10): Dragon Skies (247 MB, desktop keys), Wobble Rush (aayushman-singh copy, keyboard only), Ember & Fern (short prototype), Kaiju Racer (Mario Kart copy), tank games copying Battle City or World of Tanks.
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
