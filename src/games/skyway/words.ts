@@ -37,6 +37,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Cruise is a gentle drive. Rival Race is a real race, and the other trucks can win.',
   `Once a race, a gold Mega turbo button comes up. A right answer gives a ${MEGA_TURBO_SECONDS} second turbo.`,
   `When a race ends, a Star bonus question pops up. A right answer adds ${STAR_BONUS} stars to your garage.`,
+  'Your first 6 races each day earn stars. After that, keep racing for fun, and come back tomorrow for more.',
   `Stars bring new monster trucks. When a truck has its stars, answer one maths question in the garage to unlock it. There are ${TRUCKS_TO_UNLOCK} to unlock.`,
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
   'Based on Monster Skyway, MIT licence.',

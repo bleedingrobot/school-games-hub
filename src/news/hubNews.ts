@@ -48,6 +48,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'wand',
   },
   {
+    id: 'derby-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🚗',
+    title: 'New game: Demolition Derby',
+    text: 'Race a figure 8 and bump cars in the Bowl. Maths wins pit crews and new cars!',
+    game: 'derby',
+  },
+  {
     id: 'claw-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🧸',

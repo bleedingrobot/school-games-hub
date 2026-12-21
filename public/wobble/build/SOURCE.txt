@@ -29,9 +29,9 @@ c3d4d8196c42f7e2 client/runner-view.ts
 a77ca4b2e45af48f client/styles/base.css
 06fc082414a84b09 client/styles/finish.css
 97e1dad05f854253 client/styles/fonts.css
-dc689f4986da5d52 client/styles/hub.css
+f0f76b98022507ab client/styles/hub.css
 78375f572b75607b client/styles/hud.css
-e6d27dcbc5024bbe client/touch.ts
+f9d4184ba038faa4 client/touch.ts
 05c58f80fa40afbc client/ui-template.ts
 b92fa1dc23264deb client/ui.ts
 273d4bb4d30d7f70 fonts/OFL.txt
@@ -40,7 +40,7 @@ b533661a076cc6e6 fonts/baloo-2-latin-500-normal.woff2
 3e36c57e37bda5b5 fonts/baloo-2-latin-800-normal.woff2
 d6307dab177de24e index.html
 128239a68d868b75 shared/collision.ts
-ae8fe582939d5713 shared/constants.ts
+0cfd44f772295447 shared/constants.ts
 3ce1ed137f27f560 shared/contact-response.ts
 cf3acce538ff6043 shared/course-builders.ts
 aeb40ca46e2d98df shared/course-catalog.ts
@@ -49,8 +49,8 @@ a158c4d1d3008526 shared/course.ts
 998216cf95da893c shared/crowd.ts
 6c1d04a67f712846 shared/npc.ts
 a1166c26f3fa724e shared/obstacles.ts
-9a4b655d01b735ee shared/player.ts
+d11c56776df80aa7 shared/player.ts
 b57867c90f5c6859 shared/rng.ts
-973c8085e7cfcd8c shared/sunrise-scramble.ts
+d684d871666a8146 shared/sunrise-scramble.ts
 d83d81cda5872933 shared/types.ts
 7d7e5429556508ec shared/world.ts

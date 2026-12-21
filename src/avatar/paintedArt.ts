@@ -211,6 +211,8 @@ export const TROPHY_ART: Record<string, string> = {
   'skyway-trophy': 'skyway-trophy',
   // Magic Star Adventure (docs/magicstar-trophies-art/config.json; none shows until the file exists).
   'magicstar-trophy': 'magicstar-trophy',
+  // Demolition Derby (docs/derby-trophies-art/config.json; none shows until the file exists).
+  'derby-trophy': 'derby-trophy',
   // Roadster Flip (docs/roadster-trophies-art/config.json; none shows until the file exists).
   'roadster-trophy': 'roadster-trophy',
   // Wobble Rush (docs/wobble-trophies-art/config.json; none shows until the file exists).
