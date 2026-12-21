@@ -130,10 +130,10 @@ index f255340..03c93d8 100644
      const rx = this.vx - air.u;
 diff --git a/src/hub.ts b/src/hub.ts
 new file mode 100644
-index 0000000..5613d80
+index 0000000..08c362b
 --- /dev/null
 +++ b/src/hub.ts
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,105 @@
 +// ---------- Games Hub bridge (not in the original Paper Plane) ----------
 +// When Paper Plane runs inside the hub's page (an iframe), the pupil's save comes from the hub (it keeps it on the school's
 +// server, so a shared iPad never mixes two pupils' planes), every change goes back to it, and the maths moments ask the hub
@@ -142,7 +142,9 @@ index 0000000..5613d80
 +// original did, with this browser's storage, and every maths moment just says yes.
 +
 +const on = window.parent !== window;
-+const asks = new Map<number, (ok: boolean) => void>();
++/** How a maths moment ended: "none" when there was no question to answer (the hub couldn't get one). */
++export type Outcome = "right" | "missed" | "none";
++const asks = new Map<number, (outcome: Outcome) => void>();
 +let n = 0;
 +let saveT = 0;
 +let start: (() => void) | null = null;
@@ -167,10 +169,15 @@ index 0000000..5613d80
 +}
 +
 +/** A maths moment: resolves true after a right answer, false after a wrong one or "Not now". Played on its own: always true. */
-+export function ask(what: Moment, extra?: { name?: string }): Promise<boolean> {
++export async function ask(what: Moment, extra?: { name?: string }): Promise<boolean> {
++  return (await askOutcome(what, extra)) === "right";
++}
++
++/** The same, telling a missed question (wrong, or "Not now") from one that never came. */
++export function askOutcome(what: Moment, extra?: { name?: string }): Promise<Outcome> {
 +  return new Promise((res) => {
 +    if (!on) {
-+      res(true);
++      res("right");
 +      return;
 +    }
 +    const id = ++n;
@@ -208,7 +215,7 @@ index 0000000..5613d80
 +
 +window.addEventListener("message", (e) => {
 +  if (e.origin !== location.origin || e.source !== window.parent || !e.data || typeof e.data.pp !== "string") return;
-+  const d = e.data as { pp: string; data?: unknown; mute?: unknown; id?: unknown; ok?: unknown; on?: unknown };
++  const d = e.data as { pp: string; data?: unknown; mute?: unknown; id?: unknown; ok?: unknown; none?: unknown; on?: unknown };
 +  if (d.pp === "init" && start) {
 +    const data: Record<string, string> = {};
 +    if (d.data && typeof d.data === "object") {
@@ -222,7 +229,7 @@ index 0000000..5613d80
 +  } else if (d.pp === "answer" && typeof d.id === "number") {
 +    const r = asks.get(d.id);
 +    asks.delete(d.id);
-+    if (r) r(d.ok === true);
++    if (r) r(d.ok === true ? "right" : d.none === true ? "none" : "missed");
 +  } else if (d.pp === "mute") {
 +    HUB.muted = !!d.on;
 +    if (muteFn) muteFn(HUB.muted);
@@ -233,7 +240,7 @@ index 0000000..5613d80
 +  if (saveT) changed(true);
 +});
 diff --git a/src/main.ts b/src/main.ts
-index 5ff892c..68b5007 100644
+index 5ff892c..7e7c595 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -21,8 +21,10 @@ import {
@@ -243,13 +250,13 @@ index 5ff892c..68b5007 100644
 -import { Renderer, type Aim, type Burst, type Frame, type PlanePose, type Shake } from "./render/renderer";
 -import { describe, drawCard, shareText, type ShareInfo } from "./share";
 +import { GATE_EVERY, Renderer, type Aim, type Burst, type Frame, type PlanePose, type Shake } from "./render/renderer";
-+import { HUB, ask, onMute, ready } from "./hub";
++import { HUB, ask, askOutcome, onMute, ready } from "./hub";
 +import { PAPERS, paperAt } from "./papers";
 +import { describe } from "./share";
  import { load, save, thin } from "./store";
  
  const $ = <T extends HTMLElement>(id: string): T => {
-@@ -51,28 +53,40 @@ const ui = {
+@@ -51,28 +53,43 @@ const ui = {
    cardStats: $("card-stats"),
    cardRound: $("card-round"),
    next: $<HTMLButtonElement>("next"),
@@ -295,11 +302,14 @@ index 5ff892c..68b5007 100644
 +/** Games Hub: the next maths checkpoint (m from the window), checkpoints won this flight, and the flight paused for one. */
 +let nextGate = GATE_EVERY;
 +let gatesWon: number[] = [];
++/** Games Hub: checkpoints missed this flight: each takes GATE_MISS m off the distance (James, 22 Dec 2026). */
++let gatesMissed: number[] = [];
++const GATE_MISS = 50;
 +let gatePaused = false;
  
  let mode: "daily" | "free" = "daily";
  let skyKey = dateKey();
-@@ -111,6 +125,7 @@ function setState(next: State): void {
+@@ -111,6 +128,7 @@ function setState(next: State): void {
    state = next;
    stateTime = 0;
    document.body.dataset.state = next;
@@ -307,7 +317,7 @@ index 5ff892c..68b5007 100644
  }
  
  function basePpm(): number {
-@@ -146,6 +161,7 @@ function newSky(nextMode: "daily" | "free"): void {
+@@ -146,6 +164,7 @@ function newSky(nextMode: "daily" | "free"): void {
    }
    thrownThisRound = 0;
    roundBest = 0;
@@ -315,7 +325,7 @@ index 5ff892c..68b5007 100644
    ui.skyLabel.textContent = mode === "daily" ? `Sky No. ${skyNumber(skyKey)} · ${prettyDate(skyKey)}` : "Free flight · a sky of its own";
    ui.mode.textContent = mode === "daily" ? "Free flight" : "Today’s sky";
    ui.introSub.textContent =
-@@ -177,19 +193,33 @@ function toReady(cut: boolean): void {
+@@ -177,19 +196,33 @@ function toReady(cut: boolean): void {
    refreshHud();
  }
  
@@ -343,7 +353,7 @@ index 5ff892c..68b5007 100644
    } else if (state === "flight" || state === "landing") {
      ui.hud.hidden = false;
 -    ui.hudNote.textContent = `Throw ${thrownThisRound + 1} of ${THROWS}`;
-+    ui.hudNote.textContent = `Throw ${thrownThisRound + 1} of ${roundThrows()}${flight && flight.tail ? " · 🌬️ tail wind" : ""}`;
++    ui.hudNote.textContent = `Throw ${thrownThisRound + 1} of ${roundThrows()}${flight && flight.tail ? " · 🌬️ tail wind" : ""}${lostMetres() ? ` · 🏁 −${lostMetres()} m` : ""}`;
    } else {
      ui.hud.hidden = true;
    }
@@ -351,7 +361,7 @@ index 5ff892c..68b5007 100644
  }
  
  /** Turn a drag (screen px, from where the press began) into a throw. */
-@@ -201,7 +231,7 @@ function aimFrom(dx: number, dy: number): { thrown: Throw; view: Aim; angle: num
+@@ -201,7 +234,7 @@ function aimFrom(dx: number, dy: number): { thrown: Throw; view: Aim; angle: num
    if (angle > MAX_ANGLE) angle = MAX_ANGLE;
    if (angle < MIN_ANGLE) angle = MIN_ANGLE;
    if (-dx < 0) angle = dy >= 0 ? MAX_ANGLE : MIN_ANGLE;
@@ -360,18 +370,36 @@ index 5ff892c..68b5007 100644
    const back = (power * maxPull()) / cam.ppm;
    const px = ROOM.startX - Math.cos(angle) * back;
    const py = ROOM.startY - Math.sin(angle) * back;
-@@ -213,6 +243,10 @@ function launch(): void {
+@@ -213,6 +246,11 @@ function launch(): void {
    if (!aim) return;
    const thrown = aim.thrown;
    flight = new Flight(world, thrown);
 +  windNext = false;
 +  nextGate = GATE_EVERY;
 +  gatesWon = [];
++  gatesMissed = [];
 +  gatePaused = false;
    launchOffset = { x: aim.view.px - ROOM.startX, y: aim.view.py - ROOM.startY, t: 0 };
    aim = null;
    drag = null;
-@@ -284,8 +318,8 @@ function enterReview(result: FlightResult): void {
+@@ -266,7 +304,15 @@ function land(result: FlightResult): void {
+   setState("landing");
+ }
+ 
+-function enterReview(result: FlightResult): void {
++/** Games Hub: metres lost to missed checkpoints on this flight. */
++function lostMetres(): number {
++  return gatesMissed.length * GATE_MISS;
++}
++
++function enterReview(flown: FlightResult): void {
++  // Games Hub: missed checkpoints come off the distance that counts (the drawn path stays where the plane really flew).
++  const lost = lostMetres();
++  const result = lost ? { ...flown, distance: Math.max(0, Math.round((flown.distance - lost) * 10) / 10) } : flown;
+   const line = describe(result, world);
+   const before = ghost;
+   thrownThisRound++;
+@@ -284,19 +330,22 @@ function enterReview(result: FlightResult): void {
    }
    save(saved);
  
@@ -382,9 +410,10 @@ index 5ff892c..68b5007 100644
    ui.cardDist.textContent = "0.0";
    ui.cardFlag.textContent = isBest;
    ui.cardFlag.classList.remove("show");
-@@ -293,10 +327,13 @@ function enterReview(result: FlightResult): void {
+   ui.cardLine.textContent = line;
    const lifts = result.thermals === 1 ? "1 thermal" : `${result.thermals} thermals`;
-   ui.cardStats.textContent = `${result.time.toFixed(1)} s in the air · ${Math.max(0, result.maxHeight).toFixed(0)} m above the street at its highest · ${lifts}`;
+-  ui.cardStats.textContent = `${result.time.toFixed(1)} s in the air · ${Math.max(0, result.maxHeight).toFixed(0)} m above the street at its highest · ${lifts}`;
++  ui.cardStats.textContent = `${lost ? `Flew ${flown.distance.toFixed(1)} m, −${lost} m for missed checkpoints · ` : ""}${result.time.toFixed(1)} s in the air · ${Math.max(0, result.maxHeight).toFixed(0)} m above the street at its highest · ${lifts}`;
    ui.cardRound.textContent = last
 -    ? `Best of three ${roundBest.toFixed(1)} m · best ever ${saved.best.toFixed(1)} m`
 +    ? `Best of ${roundThrows() === 3 ? "three" : "four"} ${roundBest.toFixed(1)} m · best ever ${saved.best.toFixed(1)} m`
@@ -399,7 +428,7 @@ index 5ff892c..68b5007 100644
    ui.card.hidden = false;
    ui.hint.hidden = true;
    review = { result, ghost: before && before.path !== result.path ? before.path : null, shown: 0, lastTick: 0, flagged: false, isBest };
-@@ -304,15 +341,56 @@ function enterReview(result: FlightResult): void {
+@@ -304,15 +353,56 @@ function enterReview(result: FlightResult): void {
    refreshHud();
  }
  
@@ -457,7 +486,7 @@ index 5ff892c..68b5007 100644
          toReady(true);
        }
      } else {
-@@ -451,10 +529,15 @@ function update(dt: number): void {
+@@ -451,10 +541,15 @@ function update(dt: number): void {
      pose.bank = 0;
    } else if (state === "flight" && flight) {
      const f = flight;
@@ -474,11 +503,20 @@ index 5ff892c..68b5007 100644
        if (f.phase === "slide") {
          slideDust += DT;
          if (slideDust > 0.17) {
-@@ -591,6 +674,31 @@ function update(dt: number): void {
+@@ -477,7 +572,7 @@ function update(dt: number): void {
+       (f.air.lift > 0.4 ? Math.sin(clock * 3.1) * 0.22 : 0);
+     trail.push(pose.x, pose.y);
+     if (trail.length > 150) trail.splice(0, trail.length - 150);
+-    ui.dist.textContent = Math.max(0, f.x - ROOM.startX).toFixed(1);
++    ui.dist.textContent = Math.max(0, f.x - ROOM.startX - lostMetres()).toFixed(1);
+     sound.flight(f.phase === "air", f.speed, f.air.lift, f.stall);
+ 
+     // Teach the one control once, outside, with time to try it.
+@@ -591,6 +686,35 @@ function update(dt: number): void {
      hand,
      airMarks: state === "review" ? 0.7 : 1,
      dt,
-+    gates: state === "flight" || state === "landing" ? { won: gatesWon } : null,
++    gates: state === "flight" || state === "landing" ? { won: gatesWon, missed: gatesMissed } : null,
 +  });
 +}
 +
@@ -491,22 +529,26 @@ index 5ff892c..68b5007 100644
 +  hold = false;
 +  acc = 0;
 +  sound.flight(false, 0, 0, 0);
-+  void ask("gate", { name: `${at} m` }).then((ok) => {
++  void askOutcome("gate", { name: `${at} m` }).then((outcome) => {
 +    asking = false;
 +    gatePaused = false;
 +    if (flight !== f) return;
-+    if (ok) {
++    if (outcome === "right") {
 +      f.gust();
 +      gatesWon.push(at);
 +      toast(`⭐ ${at} m checkpoint! A gust carries you on.`);
 +      buzz([20, 30, 20]);
++    } else if (outcome === "missed") {
++      gatesMissed.push(at);
++      toast(`Checkpoint missed: −${GATE_MISS} m. Keep flying!`);
++      refreshHud();
 +    } else {
 +      toast(`${at} m checkpoint. Keep flying!`);
 +    }
    });
  }
  
-@@ -602,6 +710,7 @@ function view(): Frame["view"] {
+@@ -602,6 +726,7 @@ function view(): Frame["view"] {
  
  canvas.addEventListener("pointerdown", (e) => {
    sound.wake();
@@ -514,7 +556,7 @@ index 5ff892c..68b5007 100644
    if (state === "ready") {
      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
      canvas.setPointerCapture(e.pointerId);
-@@ -647,10 +756,10 @@ canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+@@ -647,10 +772,10 @@ canvas.addEventListener("contextmenu", (e) => e.preventDefault());
  
  window.addEventListener("keydown", (e) => {
    if (e.repeat) return;
@@ -527,7 +569,7 @@ index 5ff892c..68b5007 100644
      return;
    }
    if (sheetOpen) return;
-@@ -661,7 +770,7 @@ window.addEventListener("keydown", (e) => {
+@@ -661,7 +786,7 @@ window.addEventListener("keydown", (e) => {
        e.preventDefault();
      }
    } else if (e.key === "Enter" && state === "review" && document.activeElement === document.body) {
@@ -536,7 +578,7 @@ index 5ff892c..68b5007 100644
    }
  });
  window.addEventListener("keyup", (e) => {
-@@ -681,11 +790,77 @@ function toast(text: string): void {
+@@ -681,11 +806,77 @@ function toast(text: string): void {
  
  ui.next.addEventListener("click", () => {
    sound.wake();
@@ -616,7 +658,7 @@ index 5ff892c..68b5007 100644
    sound.wake();
    ui.fade.classList.add("on");
    window.setTimeout(() => {
-@@ -715,81 +890,6 @@ ui.howClose.addEventListener("click", () => {
+@@ -715,81 +906,6 @@ ui.howClose.addEventListener("click", () => {
    ui.how.hidden = true;
  });
  
@@ -698,7 +740,7 @@ index 5ff892c..68b5007 100644
  // --- start -------------------------------------------------------------------
  
  function resize(): void {
-@@ -800,10 +900,24 @@ window.addEventListener("resize", resize);
+@@ -800,10 +916,24 @@ window.addEventListener("resize", resize);
  window.addEventListener("orientationchange", resize);
  
  renderer.resize();
@@ -725,7 +767,7 @@ index 5ff892c..68b5007 100644
  function frame(now: number): void {
    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
    last = now;
-@@ -812,7 +926,7 @@ function frame(now: number): void {
+@@ -812,7 +942,7 @@ function frame(now: number): void {
    for (let i = 0; i < warp; i++) update(dt);
    requestAnimationFrame(frame);
  }
@@ -734,7 +776,7 @@ index 5ff892c..68b5007 100644
  
  document.addEventListener("visibilitychange", () => {
    if (document.hidden) {
-@@ -847,7 +961,7 @@ if (import.meta.env.DEV) {
+@@ -847,7 +977,7 @@ if (import.meta.env.DEV) {
      hold(on: boolean) {
        hold = on;
      },
@@ -776,7 +818,7 @@ index 0000000..bce7f0e
 +
 +export const paperAt = (i: number): Paper => PAPERS[i] ?? (PAPERS[0] as Paper);
 diff --git a/src/render/renderer.ts b/src/render/renderer.ts
-index f5c4ca7..edbffa7 100644
+index f5c4ca7..85e159f 100644
 --- a/src/render/renderer.ts
 +++ b/src/render/renderer.ts
 @@ -15,6 +15,7 @@ import {
@@ -791,8 +833,8 @@ index f5c4ca7..edbffa7 100644
    /** 0 to 1: how strongly the thermal marks are drawn. */
    airMarks: number;
    dt: number;
-+  /** Games Hub: checkpoints every GATE_EVERY m (drawn while flying): the ones won on this flight, or null for none drawn. */
-+  gates: { won: readonly number[] } | null;
++  /** Games Hub: checkpoints every GATE_EVERY m (drawn while flying): the ones won and missed on this flight, or null for none drawn. */
++  gates: { won: readonly number[]; missed: readonly number[] } | null;
  }
  
 +/** Games Hub: a maths checkpoint every this many metres from the window. */
@@ -805,7 +847,7 @@ index f5c4ca7..edbffa7 100644
      // Back to screen space.
      ctx.setTransform(d, 0, 0, d, 0, 0);
      if (f.trace) this.drawRuler(ctx, v, f.trace);
-+    if (f.gates) this.drawGates(ctx, v, f.gates.won);
++    if (f.gates) this.drawGates(ctx, v, f.gates.won, f.gates.missed);
      if (f.hand) this.drawHand(ctx, f.hand);
      if (this.grain) {
        ctx.fillStyle = this.grain;
@@ -846,12 +888,12 @@ index f5c4ca7..edbffa7 100644
      ctx.fill();
      ctx.stroke();
      ctx.restore();
-@@ -912,6 +922,44 @@ export class Renderer {
+@@ -912,6 +922,45 @@ export class Renderer {
      ctx.fill();
    }
  
-+  /** Games Hub: a gold dashed line and a flag at each checkpoint in view; a star once it's won on this flight. */
-+  private drawGates(ctx: CanvasRenderingContext2D, v: View, won: readonly number[]): void {
++  /** Games Hub: a gold dashed line and a flag at each checkpoint in view; a star once it's won on this flight, red once it's missed. */
++  private drawGates(ctx: CanvasRenderingContext2D, v: View, won: readonly number[], missed: readonly number[]): void {
 +    const left = v.cx - v.w / 2 / v.ppm;
 +    const right = v.cx + v.w / 2 / v.ppm;
 +    const first = Math.max(GATE_EVERY, Math.ceil((left - ROOM.startX) / GATE_EVERY) * GATE_EVERY);
@@ -864,8 +906,9 @@ index f5c4ca7..edbffa7 100644
 +      const x = Math.round(this.sx(v, wx)) + 0.5;
 +      const ground = Math.min(v.h, this.sy(v, surfaceAt(this.world, wx)));
 +      const done = won.includes(m);
++      const miss = missed.includes(m);
 +      ctx.globalAlpha = 0.85;
-+      ctx.strokeStyle = done ? "#2f9e44" : "#e0a100";
++      ctx.strokeStyle = done ? "#2f9e44" : miss ? "#c92a2a" : "#e0a100";
 +      ctx.lineWidth = 3;
 +      ctx.setLineDash([10, 8]);
 +      ctx.beginPath();
@@ -874,15 +917,15 @@ index f5c4ca7..edbffa7 100644
 +      ctx.stroke();
 +      ctx.setLineDash([]);
 +      ctx.globalAlpha = 1;
-+      const label = `${done ? "⭐" : "🏁"} ${m} m`;
++      const label = `${done ? "⭐" : miss ? "✗" : "🏁"} ${m} m`;
 +      // The flag sits just above the ground, clear of the distance at the top left.
 +      const tw = ctx.measureText(label).width + 18;
 +      const ly = Math.max(240, Math.min(v.h - 30, ground - 36));
-+      ctx.fillStyle = done ? "#2f9e44" : "#f2b705";
++      ctx.fillStyle = done ? "#2f9e44" : miss ? "#c92a2a" : "#f2b705";
 +      ctx.beginPath();
 +      ctx.roundRect(x - tw / 2, ly - 12, tw, 24, 12);
 +      ctx.fill();
-+      ctx.fillStyle = done ? "#fff" : "#15140f";
++      ctx.fillStyle = done || miss ? "#fff" : "#15140f";
 +      ctx.fillText(label, x, ly + 0.5);
 +    }
 +    ctx.restore();
