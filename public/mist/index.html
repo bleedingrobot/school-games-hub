@@ -3233,8 +3233,9 @@ function onPlayerFinish() {
     raceCoins = PLACE_COINS[pos - 1] + (course.def.level - 1) * 5;
     SAVE.best[name] = {
       p: old ? Math.min(old.p, pos) : pos, t: Math.round(Math.min(old ? old.t : 1e9, player.finishTime) * 10) / 10,
-      h: Math.max(old ? old.h || 0 : 0, pos === 1 ? difficulty + 1 : 0),
     };
+    const won = Math.max((old && old.h) || 0, pos === 1 ? difficulty + 1 : 0);
+    if (won) SAVE.best[name].h = won;   // only a course that has been won has it (the hub's Courses won board counts them)
     const opened = openCourses(), all = Object.keys(SAVE.best).length >= COURSES.length;
     news = opened ? `New course open: ${catalog[SAVE.open - 1].def.name}!` : !old && all ? 'You have finished every course! Now go for gold.' : !old && waitingCourse() ? 'Your next new course opens tomorrow!' : '';
     wallet += raceCoins; saveWallet();
