@@ -364,7 +364,6 @@ function DashboardPage() {
           Icon={game.Icon}
           dev={game.inDevelopment}
           done={moves[game.id]?.allDone}
-          ready={!!game.nextPart && nextParts[game.id] === false}
         />
       ),
     }));
