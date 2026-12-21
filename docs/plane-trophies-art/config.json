@@ -1,0 +1,59 @@
+{
+ "_from": "docs/doodle-trophies-art/config.json. Paper Plane's Golden Wings Trophy (docs/PLANE-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+ "game": "plane-trophies",
+ "filename_prefix": "plane-trophies/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "epic",
+ "seed_by": "name+style",
+ "styles": {
+  "epic": "Luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no text, no letters, no numbers. "
+ },
+ "inbox": "~/dragon-art-inbox/plane-trophies",
+ "picks": "docs/plane-trophies-art/picks.json",
+ "art_dir": "src",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "plane-trophy-bronze",
+   "prompt": "Still life of a single object: a solid warm polished brown bronze statue of a big folded paper plane with crisp sharp folds and pointed nose, tilted upwards as if taking off, its wings completely smooth and bare, mounted on a thin curved bronze swoosh rising from a round stepped bronze stand with a plain blank base. Everything, the plane, the swoosh and the stand, is cast from the same warm polished brown bronze metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "plane-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "plane-trophy-silver",
+   "prompt": "Still life of a single object: a solid gleaming polished cool grey-white silver statue of a big folded paper plane with crisp sharp folds and pointed nose, tilted upwards as if taking off, its wings completely smooth and bare, mounted on a thin curved silver swoosh rising from a round stepped silver stand with a plain blank base. Everything, the plane, the swoosh and the stand, is cast from the same gleaming polished cool grey-white silver metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "plane-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "plane-trophy-gold",
+   "prompt": "Still life of a single object: a solid shining polished yellow gold statue of a big folded paper plane with crisp sharp folds and pointed nose, tilted upwards as if taking off, its wings completely smooth and bare, mounted on a thin curved gold swoosh rising from a round stepped gold stand with a plain blank base. Everything, the plane, the swoosh and the stand, is cast from the same shining polished yellow gold metal, one colour all over, with bright mirror reflections and a soft warm glow. The background runs right to every edge. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "plane-trophy-gold",
+   "max": 512,
+   "small": 160
+  }
+ ]
+}
