@@ -392,3 +392,4 @@
 }
 @media (prefers-reduced-motion: reduce) { .skb-count b { animation: none; } }
 .skb-pauseicon { width: 16px; height: 18px; border: solid #fff; border-width: 0 5px; }
+.skb-goals__best { padding: 10px 12px; border-radius: 12px; background: rgba(120, 96, 230, 0.4); }

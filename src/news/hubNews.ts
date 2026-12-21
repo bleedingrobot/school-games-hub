@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-22',
     emoji: '🥊',
     title: 'New game: Sky Bashers',
-    text: 'Pick an animal superhero and bash rivals off floating islands. Maths wins super powers and new heroes!',
+    text: 'Bash rivals off floating islands! Maths wins super powers and new heroes.',
     game: 'bashers',
   },
   {

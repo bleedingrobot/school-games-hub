@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { Tallies } from '../../../shared/bashers/server';
+import type { Best } from './progress';
 import { speak } from '../../speech';
 import { CREDIT, HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
@@ -23,7 +24,7 @@ export const GOALS: { emoji: string; name: string; how: string; measure: Measure
   { emoji: '🏆', name: 'Golden Basher Trophy', how: 'Finish a maths set on 20 different days.', measure: 'days', goal: 20, trophy: true },
 ];
 
-export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies | null>; onClose: () => void; onGuide: () => void }) {
+export function Goals({ load, best, stars, onClose, onGuide }: { best: Best; stars: number; load: () => Promise<Tallies | null>; onClose: () => void; onGuide: () => void }) {
   const [tallies, setTallies] = useState<Tallies | null>(null);
   useEffect(() => {
     let live = true;
@@ -35,6 +36,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
       <div className="skb-card skb-goals" role="dialog" aria-modal="true" aria-labelledby="skb-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="skb-goals-title">Goals</h2>
         <p className="skb-goals__sub">Things to do in Sky Bashers. Super power, a comeback, double coins and a new hero each need one maths answer.</p>
+        <p className="skb-goals__best"><b>My bests:</b> 🥊 {best.kos} knock-outs in one fight · 🔥 {best.streak} wins in a row · ⏱️ {best.boss ? `${best.boss} seconds` : 'not yet'} to beat Big Baa · ⭐ {stars} stars</p>
         <ul className="skb-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

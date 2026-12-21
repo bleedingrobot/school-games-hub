@@ -907,7 +907,7 @@ export class Fight {
     if (winner === null) return;
     const win = winner === me.team;
     const stars = !win ? 0 : me.falls === 0 ? 3 : me.falls === 1 ? 2 : 1;
-    this.result = { win, stars, kos: me.kos, falls: me.falls, seconds: Math.round(this.t), winner };
+    this.result = { win, stars, kos: me.kos, falls: me.falls, seconds: Math.round(this.t * 10) / 10, winner };
   }
 
   private best(score: (f: Fighter) => number): number {

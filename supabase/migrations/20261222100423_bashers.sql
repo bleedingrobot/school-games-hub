@@ -251,6 +251,19 @@ insert into public.hub_games (id, switch_column, counts_fn, rules_fn, players_fn
 values ('bashers', 'bashers_enabled', 'public.bashers_counts(uuid)', 'public.bashers_point_rules()',
   'public.bashers_players_list()', null, 'public.bashers_last_played(uuid)', true);
 
+-- The boards (docs/game-guide/11-leaderboards.md): bests the game keeps in its save (src/games/bashers/progress.ts).
+insert into public.game_measures
+  (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, about)
+values
+  ('bashers', 'kos', 1, 'Knock-outs in one fight', '🥊', 'knock-outs', 1, 0, false, 'bashers_saves', 'stash', array['text', 'best', 'kos'], 'max', 1, 60,
+   'The most rivals you have knocked out in one fight.'),
+  ('bashers', 'streak', 2, 'Longest winning streak', '🔥', 'wins', 1, 0, false, 'bashers_saves', 'stash', array['text', 'best', 'streak'], 'max', 1, 2000,
+   'The most adventure fights you have won in a row.'),
+  ('bashers', 'boss', 3, 'Fastest Big Baa win', '⏱️', 'time', 1, 1, true, 'bashers_saves', 'stash', array['text', 'best', 'boss'], 'min', 4, 200,
+   'Your quickest win over Big Baa, the first boss.'),
+  ('bashers', 'stars', 4, 'Adventure stars', '⭐', 'stars', 1, 0, false, 'bashers_saves', 'stash', array['text', 'stars', '*'], 'sum', 1, 120,
+   'Stars from all 40 fights. Three stars means nobody knocked you off.');
+
 insert into public.achievement_measures (measure)
 values ('bashers_power_maths_right'), ('bashers_heal_maths_right'), ('bashers_hero_maths_right'), ('bashers_bonus_maths_right'),
        ('bashers_visits'), ('bashers_days');

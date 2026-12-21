@@ -28,7 +28,7 @@ import type { FightSetup, Result } from './engine/sim';
 import { chime, setBashSound } from './engine/sounds';
 import { FightScreen } from './FightScreen';
 import { Goals } from './Goals';
-import { colourOf, fresh, heroDaysToGo, nextLevel, readProgress, totalStars, type Progress } from './progress';
+import { bestAfter, colourOf, fresh, heroDaysToGo, nextLevel, readProgress, totalStars, type Progress } from './progress';
 import { QUICK_MODES, QUICK_START, SKILLS, fewestRivals, mostRivals, quickSetup, type Quick } from './quick';
 import { GUIDE, GUIDE_DONE, OPENING, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine } from './words';
 import './bashers.css';
@@ -232,7 +232,7 @@ export function BashersGame({ backend, trial = false }: { backend: BashersBacken
         stars[level.id] = Math.max(had, result.stars);
         delete losses[level.id];
       } else if (level) losses[level.id] = Math.min(9, (losses[level.id] ?? 0) + 1);
-      return { ...q, stars, losses, coins: Math.min(99_999, q.coins + coins) };
+      return { ...q, stars, losses, best: fight.people === 1 ? bestAfter(q.best, result, level?.id) : q.best, coins: Math.min(99_999, q.coins + coins) };
     });
     const next = level && level.fight === 3 && level.world < WORLD_ORDER.length - 1 ? level.world + 1 : null;
     setDone({
@@ -572,7 +572,7 @@ export function BashersGame({ backend, trial = false }: { backend: BashersBacken
           </div>
         </div>
       )}
-      {goals && <Goals load={loadTallies} onClose={() => setGoals(false)} onGuide={() => { setGoals(false); setGuide(0); }} />}
+      {goals && <Goals load={loadTallies} best={progress.best} stars={totalStars(progress)} onClose={() => setGoals(false)} onGuide={() => { setGoals(false); setGuide(0); }} />}
     </div>
   );
 }
