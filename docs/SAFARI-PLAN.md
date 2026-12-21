@@ -1,6 +1,6 @@
 # Snap Safari (id `safari`): plan
 
-**Status (21 Dec 2026 NZ):** built and painted (game PR #1565, code switch off; paintings one try each, tuatara repainted); then check live and switch on.
+**Status (21 Dec 2026 NZ):** built, painted and switched on for pupils in one PR (#1565; James: new games go live switched on). Paintings one try each, tuatara repainted.
 
 James, 21 Dec 2026 NZ: "Build all five" (list 8 in `docs/handover/open-source-games.md`, game 4). Maths is ladder questions on top, never designed into the jigsaw.
 
