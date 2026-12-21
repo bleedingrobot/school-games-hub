@@ -1,0 +1,13 @@
+[
+  {
+    "name": "pingpong-theme",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "upbeat arcade sports theme for a kids table tennis game, bouncy funky bass, bright plucky synths, claps and crisp drums, playful and exciting, steady unbroken groove, continuous driving beat, no stops, no breaks, 126 bpm, instrumental, no vocals, video game soundtrack, kids game music, friendly, high quality, loopable, steady tempo",
+    "seed": 61002,
+    "bpm": 126,
+    "seconds": 89.2,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 61001, 61002, 61003, 90 s each). silencedetect n=-40dB d=0.08 found only the tail in each: 61001 at 87.8 s, 61002 at 89.3 s, 61003 at 88.2 s. Kept 61002 (longest), trimmed to 89.2 s, 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.3), 128 kbps mp3. Final file: silencedetect finds no silence."
+  }
+]
