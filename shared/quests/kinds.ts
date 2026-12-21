@@ -163,6 +163,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('doodle-total', 'Doodle Week', 'doodle', 'Doodle Drive', 'easy', 'total', 10, 'Reach the flag 10 times (any time)', 'finish', 'finishes', '🚩'),
   k('crayon-daily', 'Tinker Day', 'crayon', 'Crayon Contraptions', 'easy', 'days', 3, 'Solve 3 levels (any stars)', 'finish', 'finishes', '⚙️'),
   k('crayon-total', 'Tinker Week', 'crayon', 'Crayon Contraptions', 'easy', 'total', 10, 'Solve 10 levels (any stars)', 'finish', 'finishes', '🔗'),
+  k('plane-daily', 'Flying Day', 'plane', 'Paper Plane', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '✈️'),
+  k('plane-total', 'Flying Week', 'plane', 'Paper Plane', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '📒'),
   k('thrill-daily', 'Park Day', 'thrill', 'Thrill Park', 'easy', 'days', 1, 'Finish 1 park grant (any result)', 'park grant', 'park grants', '🎡'),
   k('thrill-total', 'Park Week', 'thrill', 'Thrill Park', 'easy', 'total', 8, 'Finish 8 park grants (any result)', 'park grant', 'park grants', '🎢'),
 ];
