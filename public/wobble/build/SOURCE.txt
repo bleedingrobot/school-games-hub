@@ -51,6 +51,6 @@ a158c4d1d3008526 shared/course.ts
 a1166c26f3fa724e shared/obstacles.ts
 d11c56776df80aa7 shared/player.ts
 b57867c90f5c6859 shared/rng.ts
-d684d871666a8146 shared/sunrise-scramble.ts
+f6ed9c9daf09ae04 shared/sunrise-scramble.ts
 d83d81cda5872933 shared/types.ts
 7d7e5429556508ec shared/world.ts
