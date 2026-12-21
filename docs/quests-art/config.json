@@ -1746,6 +1746,28 @@
       "file": "quest-roadster-total"
     },
     {
+      "name": "quest-tanks-daily",
+      "prompt": "A wide cartoon picture of one chunky friendly green toy tank with a yellow stripe rolling across a sunny grassy arena with rocks and wooden crates, sparkling purple gems and gold coins scattered on the ground, a bright blue sky, cheerful and playful like a toy, nobody visible, no smoke, no fire, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tanks-daily"
+    },
+    {
+      "name": "quest-tanks-total",
+      "prompt": "A wide cartoon picture of five chunky friendly toy tanks in a row on a sunny arena, the first green, the next blue, the next red, the next purple, the last gold, a big glowing gold trophy cup and a pile of sparkling gems in front of them, bright sky with confetti, exciting and playful like toys, nobody visible, no smoke, no fire, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tanks-total"
+    },
+    {
       "name": "quest-kaiju-daily",
       "prompt": "A wide cartoon picture of one big friendly green kaiju monster with glowing orange back spikes taking a giant stomp through a toy-like city of colourful block buildings at sunset, chunky blocks flying, an orange sun and purple clouds, no people, fun and cheerful, not scary, no words.",
       "size": [

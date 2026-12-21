@@ -1,0 +1,29 @@
+{
+  "_from": "docs/hotair-art/config.json. Battle Tank Arena (docs/TANKS-ART-PLAN.md): the home card. One try each.",
+  "game": "tanks",
+  "filename_prefix": "tanks/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, toy-like and playful, a warm sunny sky, joyful and exciting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters, soldiers, people, blood, gore, guns held by people, real military insignia, flags",
+  "inbox": "~/dragon-art-inbox/tanks-art",
+  "picks": "docs/tanks-art/picks.json",
+  "art_dir": "src/games/tanks/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-tanks",
+      "prompt": "A chunky friendly green cartoon toy tank with a yellow stripe and a round turret in the middle of a sunny grassy arena, rolling forward toward the viewer, a big purple boss tank far behind it on a little hill, glowing purple gems and gold coins sparkling on the ground, rocks and wooden crates around the edge, a bright orange and blue sunset sky, playful like toys, no smoke, no fire, no people, no text, no letters, no numbers, no logos, no flags. Wide landscape picture for a game title picture.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "tanks"
+    }
+  ]
+}
