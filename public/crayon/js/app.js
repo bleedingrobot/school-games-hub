@@ -512,6 +512,8 @@ window.HUB.ready(function () {
     const prev = st.progress[lv.id] || 0;
     if (!prev) useNew(lv.id);
     if (stars > prev) { st.progress[lv.id] = stars; store.set('cc-progress', st.progress); syncTotal(); }
+    /* Hub: levels solved with three stars, for the leaderboard. */
+    store.set('cc-aces', LEVELS.filter(l => st.progress[l.id] === 3).length);
     if (st.li + 1 > st.open && st.li < LEVELS.length - 1) { st.open = st.li + 1; store.set('cc-open', st.open); renderCaption(); }
     keepSave(true);
     HUB.finish();

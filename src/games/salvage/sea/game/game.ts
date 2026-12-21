@@ -326,6 +326,7 @@ export async function createGame(ctx: GameContext, hooks: SeaHooks): Promise<Gam
       if (Math.abs(controls.thrust) > 0.2 && touch) chase.pitch += (0.14 - chase.pitch) * dt * 0.25;
       save.data.seconds += dt;
       save.data.deepest = Math.max(save.data.deepest, -sub.position.y);
+      save.data.record.deepest = Math.max(save.data.record.deepest, save.data.deepest);
       if (titled && (Math.abs(controls.thrust) + Math.abs(controls.turn) + Math.abs(controls.rise) > 0.2 || controls.grab)) {
         titled = false;
         hud.hideTitle();

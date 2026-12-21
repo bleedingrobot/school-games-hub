@@ -673,6 +673,11 @@ function onTouchdown(r: FlightResult): void {
     shell.storage.set(DAY_KEY, day);
   }
   progress = recordRun(progress, siteIdx, soft, r.stars.stars, helpedRun);
+  if (soft) {
+    progress.landings = (progress.landings ?? 0) + 1;
+    const speed = Math.max(0.01, Math.round(r.touchdown.vs * 100) / 100);
+    if (!helpedRun) progress.softest = Math.min(progress.softest ?? speed, speed);
+  }
   saveProgress(shell.storage, progress);
   renderPicker();
   updateUi();

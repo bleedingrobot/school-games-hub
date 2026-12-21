@@ -1304,6 +1304,7 @@ function showResult(win){
     stars=1+(G.player.hp>G.player.maxHp*.45?1:0)+(G.time<=cfg.parTime?1:0);
     const firstClear=!save.stars[cfg.index];
     save.stars[cfg.index]=Math.max(save.stars[cfg.index]||0,stars);
+    if(cfg.index===0)save.stage1Best=Math.min(save.stage1Best||G.time,G.time); // leaderboard: fastest Stage 1-1 (seconds)
     if(firstClear&&newAllowed()!==null){dayCount();save.day.won.push(cfg.index);}
     save.unlocked=Math.max(save.unlocked,Math.min(49,cfg.index+1));
     if(cfg.index===49&&firstClear)save.campaignWins++;

@@ -19,8 +19,10 @@ import { useClassSwitches } from '../data/classSwitches';
 import { fetchLeaderboard, type Board, type BoardRow } from '../data/progress';
 import { GAMES, gameLabel } from '../games/registry';
 import {
+  bestWords,
   fetchAchievementsBoard,
   fetchAchievementsByGame,
+  fetchGameBests,
   fetchGameBoard,
   fetchHardWorkers,
   fetchTrophiesBoard,
@@ -30,8 +32,11 @@ import {
   type TrophiesRow,
   type BoardScope,
   type GameAchievements,
+  type GameBestRow,
+  type GameBests,
   type GameBoardRow,
   type HardWorkerRow,
+  type GameMeasure,
   type HardWorkers,
 } from '../data/boards';
 import { isRanked } from '../games/types';
@@ -173,7 +178,8 @@ const SWITCHED = GAMES.filter((g) => g.teacherSwitch).map((g) => g.id);
 
 /**
  * A board for every game (James, 13 Nov 2026). Chess and Checkers (points and rank), Gem Keep (stars) and Maths Monsters keep
- * their own boards; every other game ranks achievements in that game, then games finished, so no board ranks maths.
+ * their own boards; every other game ranks its best scores (public.game_measures), and achievements in that game, then games
+ * finished. No board ranks maths.
  */
 function GameBoards({ scope, scopeRow }: { scope: BoardScope; scopeRow: ReactNode }) {
   const { profile } = useAuth();
@@ -210,13 +216,129 @@ function GameBoards({ scope, scopeRow }: { scope: BoardScope; scopeRow: ReactNod
       ) : special ? (
         <RankedBoard game={game} />
       ) : (
-        <OneGameBoard game={game} scope={scope} />
+        <OneGameBoard key={game} game={game} scope={scope} />
       )}
     </>
   );
 }
 
+/** The chip for the achievements board, beside a game's best scores. */
+const ACHIEVEMENTS = 'achievements';
+
+/**
+ * One game's boards (James, 21 Dec 2026): its best scores (longest run, most points, fastest time…: whatever the game has in
+ * public.game_measures) and its achievements. A game with no measures shows achievements alone, as does any game while the best
+ * scores can't be loaded.
+ */
 function OneGameBoard({ game, scope }: { game: string; scope: BoardScope }) {
+  const [pick, setPick] = useState<string | null>(null);
+  const [bests, setBests] = useState<GameBests | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+
+  useEffect(() => {
+    if (pick === ACHIEVEMENTS) return;
+    let current = true;
+    setState('loading');
+    fetchGameBests(game, pick, scope).then(
+      (b) => {
+        if (!current) return;
+        setBests(b);
+        setState('ready');
+      },
+      () => current && setState('failed'),
+    );
+    return () => {
+      current = false;
+    };
+  }, [game, pick, scope]);
+
+  const measures = bests?.measures ?? [];
+  if (!bests && state === 'loading') return <p className="panel__empty">Loading…</p>;
+  if (measures.length === 0) return <AchievementsInGame game={game} scope={scope} />;
+  const on = pick ?? measures[0].id;
+  const measure = measures.find((m) => m.id === on);
+  return (
+    <>
+      <fieldset className="choice-group">
+        <legend>What</legend>
+        <div className="choice-group__chips">
+          {[...measures, { id: ACHIEVEMENTS, emoji: '🏅', label: 'Achievements' }].map((m) => (
+            <label key={m.id} className="chip">
+              <input type="radio" name="game-measure" checked={on === m.id} onChange={() => setPick(m.id)} />
+              <span>
+                {m.emoji} {m.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {!measure ? (
+        <AchievementsInGame game={game} scope={scope} />
+      ) : (
+        <>
+          <p className="leaderboard__about">{measure.about}</p>
+          {state === 'failed' ? (
+            <p className="panel__empty">We couldn’t load the leaderboard just now. Please try again soon.</p>
+          ) : state === 'loading' ? (
+            <p className="panel__empty">Loading…</p>
+          ) : (
+            <BestsList game={game} scope={scope} rows={bests!.rows} measure={measure} />
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+function BestsList({ game, scope, rows, measure }: { game: string; scope: BoardScope; rows: GameBestRow[]; measure: GameMeasure }) {
+  const { profile } = useAuth();
+  const name = GAMES.find((g) => g.id === game)?.name ?? 'this game';
+  const top = rows.slice(0, 10);
+  const meBelow = rows.slice(10).find((r) => r.is_me);
+  const shelves = useTrophyShelves([...top, meBelow].map((r) => r?.name));
+  const line = (row: GameBestRow) => (
+    <li key={row.name} className={row.is_me ? 'is-me' : undefined} value={row.place}>
+      <span className="board-list__place" aria-label={`Place ${row.place}`}>
+        {row.place <= 3 ? MEDALS[row.place - 1] : row.place}
+      </span>
+      <AvatarImage avatar={row.avatar} size={40} />
+      <span className="board-list__name">
+        {row.name}
+        {row.is_me && <span className="board-list__you"> (you)</span>}
+        <HeroTitleLine avatar={row.avatar} />
+        <FavouriteTrophies shelf={shelves[row.name]} />
+      </span>
+      <span className="board-list__points">
+        {measure.emoji} {bestWords(row.value, measure)}
+      </span>
+    </li>
+  );
+  return (
+    <>
+      {top.length === 0 ? (
+        <p className="panel__empty">{emptyText(scope, 'a score here')}</p>
+      ) : (
+        <ol className="board-list" aria-label={`${name}: ${measure.label} leaderboard`}>
+          {top.map(line)}
+          {meBelow && (
+            <>
+              <li className="board-list__gap" aria-hidden="true">
+                ⋯
+              </li>
+              {line(meBelow)}
+            </>
+          )}
+        </ol>
+      )}
+      {top.length > 0 && !rows.some((r) => r.is_me) && profile?.role !== 'teacher' && (
+        <p className="leaderboard__me-off">Play {name} to get on this board!</p>
+      )}
+    </>
+  );
+}
+
+/** Achievements in one game, then goes finished: all time or this week. */
+function AchievementsInGame({ game, scope }: { game: string; scope: BoardScope }) {
   const [board, setBoard] = useState<'all-time' | 'week'>('all-time');
   const [rows, setRows] = useState<GameBoardRow[] | null>(null);
   const [failed, setFailed] = useState(false);

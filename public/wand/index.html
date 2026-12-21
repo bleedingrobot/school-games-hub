@@ -817,6 +817,8 @@ function gameOver() {
     if (x.out) parts.push(`${x.out} ring-out${x.out > 1 ? "s" : ""}`);
     return `${N(s)}: ${parts.join(", ") || "no points"}`; };
   $("overStats").textContent = st(0) + " · " + st(1);
+  // Games Hub: duels won against the bot or in the tower, ever (for the leaderboard).
+  if (w === 0 && !two) { try { localStorage.setItem("wandduel.wins", String((+localStorage.getItem("wandduel.wins") || 0) + 1)); } catch (e) {} }
   // Games Hub: the Wizard Tower's stars, kept as the best for the floor.
   $("overStars").hidden = true; $("nextBtn").hidden = true;
   if (G.floor >= 0) {

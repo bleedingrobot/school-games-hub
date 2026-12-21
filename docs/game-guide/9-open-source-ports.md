@@ -35,6 +35,10 @@ Every port had some of these: analytics (GTM/GA, PostHog, Cloudflare beacon), a 
 
 Grep the old id everywhere after copying a sibling: Rail Builder went live saying "your teacher has turned it off" because `entry.ts` and `src/data/rails.ts` still read `lines_enabled` / `teacher_set_lines` (PR #1557).
 
+## Keep its best scores
+
+Most originals already keep a best score or time in `localStorage`. Carry it into the save and put it on the leaderboard with one or two more ([11-leaderboards.md](11-leaderboards.md)).
+
 ## Make it last
 
 Originals are often made to be finished in one sitting. If the game has levels or unlocks, count their levels and unlocks and open them over 3 to 4 weeks of school days ([1-design.md](1-design.md) question 3), so no pupil empties a game in its first week.

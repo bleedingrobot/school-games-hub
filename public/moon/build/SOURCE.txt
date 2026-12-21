@@ -34,10 +34,10 @@ d6641410d755d67d src/kit/sw-register.ts
 ce82365783511ff5 src/kit/test-mode.ts
 ba1797e56c75c758 src/kit/theme.ts
 a12e154f056a0aee src/kit/tone-mapping.ts
-5cfdf3776ec12808 src/main.ts
+ba54df6f50846107 src/main.ts
 db087a645b10eff7 src/moonMap.ts
 656fd13c7ee4c059 src/paint.ts
-d2d19f60b7788a4d src/progress.ts
+e357e1cb451b0321 src/progress.ts
 db0d449a30ebafd5 src/scene/dust.ts
 8578f44e233cd038 src/scene/landerModel.ts
 458399b6e08b4c26 src/scene/moonScene.ts

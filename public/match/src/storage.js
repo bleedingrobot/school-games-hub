@@ -164,6 +164,15 @@ export function saveHighScore(score) {
   return { isNewBest: false, saved: true };
 }
 
+// Games Hub: the longest chain ever made, for the leaderboard.
+export function saveBestCombo(combo) {
+  const { data: parsed, damagedRaw, readFailed } = readStoreState();
+  if (Number.isInteger(combo) && combo > cleanHighScore(parsed.bestCombo)) {
+    parsed.bestCombo = combo;
+    writeStore(parsed, { damagedRaw, readFailed });
+  }
+}
+
 export function getHighestLevel() {
   return cleanHighestLevel(readStore().highestLevel);
 }

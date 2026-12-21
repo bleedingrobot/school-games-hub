@@ -12,7 +12,7 @@ c7b8d2b970407740 js/core/balloon.js
 ab01331f338ccac6 js/core/fleet.js
 151fc854bffad8d4 js/core/flight.js
 c3a1920e987e5f5b js/core/input.js
-a912298935a82ad2 js/core/progress.js
+7663b8209576e664 js/core/progress.js
 83975f9a6518b3a3 js/core/utils.js
 dd20a95775a7e008 js/core/wind.js
 0e2ca48a26da604d js/hub.js
