@@ -510,10 +510,10 @@ index 07f9f27..8512525 100644
  }
 diff --git a/app/utils/hub.ts b/app/utils/hub.ts
 new file mode 100644
-index 0000000..d22b1bd
+index 0000000..cb9843e
 --- /dev/null
 +++ b/app/utils/hub.ts
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,207 @@
 +/*
 + * ---------- Games Hub bridge (not in the original Hivebound) ----------
 + * When Hivebound runs inside the hub's page (an iframe), the pupil's save comes from the hub (it keeps it on the school's
@@ -642,7 +642,10 @@ index 0000000..d22b1bd
 +/** Milestones the game notes (utils/analytics.ts track()): a pouch flown home is counted by the hub's server. */
 +export function hubEvent(event: string, _props?: Record<string, unknown>) {
 +  if (event === 'pouch_home') send('finish')
-+  else if (event === 'bee_befriended' || event === 'request_completed' || event === 'building_built') changed(true)
++  else if (event === 'bee_befriended' || event === 'request_completed' || event === 'building_built') {
++    // These are noted just before the stores save, so wait for that before sending.
++    window.setTimeout(() => changed(true), 100)
++  }
 +}
 +
 +export function onMute(f: (muted: boolean) => void) {
