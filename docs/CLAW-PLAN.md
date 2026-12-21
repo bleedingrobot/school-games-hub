@@ -31,6 +31,9 @@ Function `claw` (shared/claw/server.ts: load, spend, catch, start, answer). Tabl
 | 3 | A month of prizes: 4 machines, 40 toys, weekly visitors, rare/ultra/legendary, 8 achievements, Legend Hunter trophy | |
 | 4 | Paint 34 new album toys and Legend Hunter x3 | Painted 22 Dec (PR 1592) |
 
+## Toy Book (James, 22 Dec 2026)
+The gold Toy Book button (won/40) opens ui/ToyBook.tsx: a page for each machine and one for visitors. Won toys are in colour with how many; missing ones are faded with when to look (visitor dates from `nextVisit`, legendary in today or not, machine locked). Also opened from Goals, the win ticket and the star count. It replaced the old Collection panel, which was hidden in the More menu.
+
 ## Stage 3: a month of prizes (James, 21 Dec 2026)
 - **Machines (levels):** Bush Birds (open), Ocean Friends (5 different everyday toys), Dino Park (11), Space Station (17). Tap Machines to change; the choice is kept on the device. Each has 3 common, 2 rare, 1 ultra rare and 1 legendary toy, all made in code (game/toyModels.ts).
 - **Rarity** (shared/claw/config.ts): stars common 1, rare 3, ultra 6, legendary 12, visitor 5; ultra and legendary toys are rarer in the pile and slip more.

@@ -53,6 +53,15 @@ export function ResultModal() {
           <p className="clw-hint-text">{t.result.pityReady}</p>
         )}
         {coins === 0 && remaining > 0 && <p className="clw-hint-text">{t.result.noCoins}</p>}
+        {resultInfo.wonType && !hub.holdResultButtons && <button
+          className="clw-btn clw-see-book"
+          onClick={() => {
+            sound.play('click')
+            openOverlay('album')
+          }}
+        >
+          📖 See my Toy Book
+        </button>}
         {!(ok && hub.holdResultButtons) && <div className="clw-btn-row">
           <button
             className="clw-btn"
