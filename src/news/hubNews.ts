@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'magicstar-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '⭐',
+    title: 'New game: Magic Star Adventure',
+    text: 'Hop across floating islands and collect magic stars. Maths wins star power, hearts and new heroes!',
+    game: 'magicstar',
+  },
+  {
     id: 'claw-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🧸',

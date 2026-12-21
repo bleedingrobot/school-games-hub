@@ -1,0 +1,29 @@
+{
+  "_from": "docs/kaiju-art/config.json. Magic Star Adventure (docs/MAGICSTAR-ART-PLAN.md): the home card. One try each.",
+  "game": "magicstar",
+  "filename_prefix": "magicstar/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, a sunny pastel blue and soft yellow sky, magical and cheerful, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters, Mario, Nintendo, crowd, blood, gore",
+  "inbox": "~/dragon-art-inbox/magicstar-art",
+  "picks": "docs/magicstar-art/picks.json",
+  "art_dir": "src/games/magicstar/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-magicstar",
+      "prompt": "A small cute cartoon explorer child character with a yellow safari hat, a teal top and an orange backpack, leaping happily between bright floating grassy islands in the sky, a cute pink bunny and an orange fox friend on the islands, golden stars, shiny coins and sparkling pink gems floating in arcs over the gaps, a rainbow, fluffy clouds, and far ahead a giant glowing golden star inside a golden ring at the end of the islands. Wide landscape picture for a game title picture, no text, no letters, no numbers, no logos, no flags.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "magicstar"
+    }
+  ]
+}
