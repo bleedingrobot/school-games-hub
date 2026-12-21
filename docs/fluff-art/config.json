@@ -26,7 +26,7 @@
    "file": "bear-idle",
    "max": 460,
    "init": "docs/fluff-art/init/idle.jpg",
-   "denoise": 0.72,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -41,7 +41,7 @@
    "file": "bear-walk",
    "max": 460,
    "init": "docs/fluff-art/init/walk.jpg",
-   "denoise": 0.72,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -56,7 +56,7 @@
    "file": "bear-punch",
    "max": 460,
    "init": "docs/fluff-art/init/punch.jpg",
-   "denoise": 0.72,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -71,7 +71,7 @@
    "file": "bear-kick",
    "max": 460,
    "init": "docs/fluff-art/init/kick.jpg",
-   "denoise": 0.72,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -86,7 +86,7 @@
    "file": "bear-grab",
    "max": 460,
    "init": "docs/fluff-art/init/grab.jpg",
-   "denoise": 0.72,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -101,7 +101,7 @@
    "file": "bear-throw",
    "max": 460,
    "init": "docs/fluff-art/init/throw.jpg",
-   "denoise": 0.72,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -116,7 +116,7 @@
    "file": "bear-hurt",
    "max": 460,
    "init": "docs/fluff-art/init/hurt.jpg",
-   "denoise": 0.72,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -131,7 +131,7 @@
    "file": "bear-repair",
    "max": 460,
    "init": "docs/fluff-art/init/repair.jpg",
-   "denoise": 0.72,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -146,7 +146,7 @@
    "file": "fox-idle",
    "max": 460,
    "init": "docs/fluff-art/init/idle.jpg",
-   "denoise": 0.82,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -161,7 +161,7 @@
    "file": "fox-walk",
    "max": 460,
    "init": "docs/fluff-art/init/walk.jpg",
-   "denoise": 0.82,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -176,7 +176,7 @@
    "file": "fox-punch",
    "max": 460,
    "init": "docs/fluff-art/init/punch.jpg",
-   "denoise": 0.82,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -191,7 +191,7 @@
    "file": "fox-kick",
    "max": 460,
    "init": "docs/fluff-art/init/kick.jpg",
-   "denoise": 0.82,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -206,7 +206,7 @@
    "file": "fox-grab",
    "max": 460,
    "init": "docs/fluff-art/init/grab.jpg",
-   "denoise": 0.82,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -221,7 +221,7 @@
    "file": "fox-throw",
    "max": 460,
    "init": "docs/fluff-art/init/throw.jpg",
-   "denoise": 0.82,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -236,7 +236,7 @@
    "file": "fox-hurt",
    "max": 460,
    "init": "docs/fluff-art/init/hurt.jpg",
-   "denoise": 0.82,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -251,7 +251,7 @@
    "file": "fox-repair",
    "max": 460,
    "init": "docs/fluff-art/init/repair.jpg",
-   "denoise": 0.82,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -266,7 +266,7 @@
    "file": "panda-idle",
    "max": 460,
    "init": "docs/fluff-art/init/idle.jpg",
-   "denoise": 0.8,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -281,7 +281,7 @@
    "file": "panda-walk",
    "max": 460,
    "init": "docs/fluff-art/init/walk.jpg",
-   "denoise": 0.8,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -296,7 +296,7 @@
    "file": "panda-punch",
    "max": 460,
    "init": "docs/fluff-art/init/punch.jpg",
-   "denoise": 0.8,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -311,7 +311,7 @@
    "file": "panda-kick",
    "max": 460,
    "init": "docs/fluff-art/init/kick.jpg",
-   "denoise": 0.8,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -326,7 +326,7 @@
    "file": "panda-grab",
    "max": 460,
    "init": "docs/fluff-art/init/grab.jpg",
-   "denoise": 0.8,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -341,7 +341,7 @@
    "file": "panda-throw",
    "max": 460,
    "init": "docs/fluff-art/init/throw.jpg",
-   "denoise": 0.8,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -356,7 +356,7 @@
    "file": "panda-hurt",
    "max": 460,
    "init": "docs/fluff-art/init/hurt.jpg",
-   "denoise": 0.8,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -371,7 +371,7 @@
    "file": "panda-repair",
    "max": 460,
    "init": "docs/fluff-art/init/repair.jpg",
-   "denoise": 0.8,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -386,7 +386,7 @@
    "file": "dino-idle",
    "max": 460,
    "init": "docs/fluff-art/init/idle.jpg",
-   "denoise": 0.84,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -401,7 +401,7 @@
    "file": "dino-walk",
    "max": 460,
    "init": "docs/fluff-art/init/walk.jpg",
-   "denoise": 0.84,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -416,7 +416,7 @@
    "file": "dino-punch",
    "max": 460,
    "init": "docs/fluff-art/init/punch.jpg",
-   "denoise": 0.84,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -431,7 +431,7 @@
    "file": "dino-kick",
    "max": 460,
    "init": "docs/fluff-art/init/kick.jpg",
-   "denoise": 0.84,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -446,7 +446,7 @@
    "file": "dino-grab",
    "max": 460,
    "init": "docs/fluff-art/init/grab.jpg",
-   "denoise": 0.84,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -461,7 +461,7 @@
    "file": "dino-throw",
    "max": 460,
    "init": "docs/fluff-art/init/throw.jpg",
-   "denoise": 0.84,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -476,7 +476,7 @@
    "file": "dino-hurt",
    "max": 460,
    "init": "docs/fluff-art/init/hurt.jpg",
-   "denoise": 0.84,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -491,7 +491,7 @@
    "file": "dino-repair",
    "max": 460,
    "init": "docs/fluff-art/init/repair.jpg",
-   "denoise": 0.84,
+   "denoise": 0.9,
    "scale": 0.3
   },
   {
@@ -506,7 +506,7 @@
    "file": "rat",
    "max": 460,
    "init": "docs/fluff-art/init/rat.jpg",
-   "denoise": 0.72
+   "denoise": 0.75
   },
   {
    "name": "rat-strike",
@@ -520,7 +520,7 @@
    "file": "rat-strike",
    "max": 460,
    "init": "docs/fluff-art/init/rat-strike.jpg",
-   "denoise": 0.72
+   "denoise": 0.75
   },
   {
    "name": "bulldog",
