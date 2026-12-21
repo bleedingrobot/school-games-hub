@@ -39,7 +39,7 @@ export const spoutTown: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  inDevelopment: true,
+  kind: 'build',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useSpoutClassSwitch, save: saveSpoutClassSwitch, about: SPOUT_ABOUT },

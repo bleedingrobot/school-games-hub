@@ -26,6 +26,7 @@ export const card101: GameDefinition = {
   Play: Card101Play,
   ranked: false,
   group: 'no-maths',
+  kind: 'board',
 };
 
 export default card101;

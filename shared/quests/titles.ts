@@ -74,8 +74,8 @@ export const HERO_TITLES: readonly HeroTitle[] = [
 
 /**
  * Special titles: won by a feat (the server adds the owned_titles row) or given by hand, never picked from a quest reward.
- * Mirrored in special_title_ids() in supabase/migrations/20261218112603_new_games_far_rewards.sql (latest version; a test checks they match).
- * Before that: 20261217124659_monsters_alien_rewards.sql, 20261122000200_gem_lord.sql, 20261122000100_clan_famous.sql, 20261121000300_tess_title.sql, 20261120001600_special_titles.sql.
+ * Mirrored in special_title_ids() in supabase/migrations/20261221084803_creator_destroyer.sql (latest version; a test checks they match).
+ * Before that: 20261218112603_new_games_far_rewards.sql, 20261217124659_monsters_alien_rewards.sql, 20261122000200_gem_lord.sql, 20261122000100_clan_famous.sql, 20261121000300_tess_title.sql, 20261120001600_special_titles.sql.
  */
 export const SPECIAL_TITLES: readonly HeroTitle[] = [
   // Won with the Dragon Slayer's Crown (20261120001700_ultimate_dragon_slayer.sql).
@@ -131,6 +131,9 @@ export const SPECIAL_TITLES: readonly HeroTitle[] = [
   { id: 'brawl-champion', name: 'Bolt Champion', emoji: '🤖', special: true, how: 'Win all 12 Champion rematches in Bolt Brawlers.' },
   { id: 'boostball-star', name: 'Rocket Superstar', emoji: '🚀', special: true, how: 'Win all four cups in Boost Ball.' },
   { id: 'falcon-sky-ace', name: 'Sky Ace', emoji: '🦅', special: true, how: 'Beat the Swarm Queen on wave 40 of Falcon Flight.' },
+  // Legendary: comes with each game's Tier 10 achievement (20261221084803_creator_destroyer.sql, tier_titles()).
+  { id: 'the-creator', name: 'The Creator', emoji: '🌌', special: true, how: 'Reach Tier 10 in Spout Town.' },
+  { id: 'the-destroyer', name: 'The Destroyer', emoji: '🕳️', special: true, how: 'Reach Tier 10 in Snack Hole.' },
 ];
 
 const BY_ID = new Map([...HERO_TITLES, ...SPECIAL_TITLES].map((t) => [t.id, t]));

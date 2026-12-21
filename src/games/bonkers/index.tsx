@@ -37,7 +37,7 @@ export const bonkersQuest: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  inDevelopment: true,
+  kind: 'action',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useBonkersClassSwitch, save: saveBonkersClassSwitch, about: BONKERS_ABOUT },

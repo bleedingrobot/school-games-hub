@@ -15,6 +15,7 @@
 - [ ] The server refuses requests while the teacher switch is off.
 
 ## Should be true
+- [ ] Pacing: levels/unlocks open over 3 to 4 weeks of daily play ("Days of new play" in the plan), or the plan says why this game isn't paced.
 - [ ] Every kind of question shows and can be answered (older games: every `LADDER` skill).
 - [ ] Full window: covers the hub bar, paintings edge to edge, ⌂ Hub and sound buttons work, nothing scrolls sideways.
 - [ ] Screens checked at 1366×640, 1024×768, 820×1180, 844×390 and 390×844; 44 px targets, 4.5:1 contrast, focus moved, reduced motion.

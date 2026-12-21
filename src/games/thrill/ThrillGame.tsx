@@ -12,6 +12,7 @@ import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { speak, stopSpeaking, useReadAloud } from '../../speech';
 import { gated, pollEvery } from '../../lib/calls';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { ThrillError, type FinishReply, type GrantReply, type LoadReply, type ThrillBackend } from './backend';
 import { voiceLine } from './voiceLines';
@@ -309,6 +310,7 @@ export function ThrillGame({ backend, onServer = false, gameUrl }: { backend: Th
         <button type="button" className="th-btn th-btn--small" aria-pressed={voice.on} onClick={() => voice.setOn(!voice.on)} title="Kiri’s voice">{voice.on ? '🗣️' : '🔇'}</button>
       </div>
       {hostReady && <iframe ref={frameRef} className="th-frame" src={src} title="Thrill Park" allow="fullscreen" />}
+      {hostReady && <TurnPhoneCard want="landscape" game="thrill" />}
       {grant && q && (
         <QuestionModal
           key={`${grant.reply.seed}:${grant.slot}`}

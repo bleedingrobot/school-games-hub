@@ -39,7 +39,7 @@ export const cozyIsland: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'complex-maths',
-  inDevelopment: true,
+  kind: 'build',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useCozyClassSwitch, save: saveCozyClassSwitch, about: COZY_ABOUT },

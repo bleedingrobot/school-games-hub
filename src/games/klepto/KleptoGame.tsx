@@ -460,12 +460,15 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
             </dl>
             {screen.safe === 'ready' && <p className="kk-done__safe">🔐 Crack the safe: a right answer doubles these diamonds.</p>}
             {screen.safe === 'cracked' && <p className="kk-done__safe">🔓 Safe cracked! Double diamonds.</p>}
+            {screen.safe === 'ready' && (
+              <button type="button" className="double-offer" onClick={() => void crackSafe()} autoFocus>
+                <span>🔐 Double my diamonds!<small>Crack the safe with a maths question</small></span>
+              </button>
+            )}
             <div className="kk-card__btns">
-              <button type="button" className="kk-hbtn" onClick={() => setScreen({ kind: 'map' })}>Mansions</button>
-              <button type="button" className="kk-hbtn" onClick={() => startPlay(screen.which)}>Play again</button>
-              {screen.safe === 'ready' ? (
-                <button type="button" className="kk-hbtn kk-hbtn--main" onClick={() => void crackSafe()} autoFocus>🔐 Crack the safe</button>
-              ) : (
+              <button type="button" className={screen.safe === 'ready' ? 'kk-hbtn double-skip' : 'kk-hbtn'} onClick={() => setScreen({ kind: 'map' })}>Mansions</button>
+              <button type="button" className={screen.safe === 'ready' ? 'kk-hbtn double-skip' : 'kk-hbtn'} onClick={() => startPlay(screen.which)}>Play again</button>
+              {screen.safe === 'ready' ? null : (
                 (() => {
                   const next = nextAfter(screen.which);
                   return next ? (

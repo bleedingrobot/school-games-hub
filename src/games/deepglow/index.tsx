@@ -61,7 +61,7 @@ export const deepglow: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  inDevelopment: true,
+  kind: 'action',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useDeepglowClassSwitch, save: saveDeepglowEnabled, about: DEEPGLOW_ABOUT },

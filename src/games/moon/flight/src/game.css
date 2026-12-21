@@ -1,0 +1,1839 @@
+/*
+ * Moon Touchdown page layout. Menus stay in the kit's left rail. Flight readouts sit at the top
+ * (right of the rail), the throttle slider bottom-left (right of the rail, inside the safe area),
+ * the tilt pad bottom-right, the hover helper button between them. All controls are >= 56px.
+ */
+
+.game-stage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--g499-rail-inset);
+}
+
+.game-pause-icon {
+  display: inline-flex;
+  width: 72px;
+  height: 72px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--g499-lime);
+  color: var(--g499-ink);
+}
+
+.game-pause-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+#pause {
+  cursor: pointer;
+}
+
+#pause .g499-card {
+  cursor: default;
+}
+
+/* ---------- HUD ---------- */
+
+.mt-hud {
+  --mt-slow: var(--g499-sky);
+  --mt-good: var(--g499-lime);
+  --mt-warn: var(--g499-lemon);
+  --mt-bad: var(--g499-coral);
+  position: absolute;
+  top: calc(10px + var(--g499-safe-top));
+  left: calc(12px + var(--g499-rail-inset));
+  right: calc(12px + var(--g499-safe-right));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.mt-hud[hidden] {
+  display: none;
+}
+
+.mt-gauge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: rgba(10, 12, 32, 0.66);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--g499-cream);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Icon colours live on the span only. The SVG inherits them, so the state rules on the span
+ * (earned star, gauge band, bumpy outcome) reach the drawing.
+ */
+.mt-star svg,
+.mt-site-star svg,
+.mt-gauge-icon svg,
+.mt-outcome-icon svg {
+  color: inherit;
+}
+
+.mt-gauge-icon,
+.mt-gauge-icon svg {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+}
+
+.mt-gauge-icon {
+  color: var(--g499-sky);
+}
+
+.mt-big {
+  min-width: 3.2ch;
+  font-size: 30px;
+  line-height: 1;
+  text-align: right;
+  letter-spacing: -0.01em;
+}
+
+.mt-num {
+  min-width: 2.6ch;
+  font-size: 19px;
+  text-align: right;
+}
+
+.mt-unit {
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* Slow (manual flight up high, F6): calm pale blue, never red. The bar zone is striped too. */
+.mt-gauge[data-band='slow'] .mt-num,
+.mt-gauge[data-band='slow'] .mt-gauge-icon {
+  color: var(--mt-slow);
+}
+
+.mt-gauge[data-band='good'] .mt-num,
+.mt-gauge[data-band='good'] .mt-gauge-icon {
+  color: var(--mt-good);
+}
+
+.mt-gauge[data-band='warn'] .mt-num,
+.mt-gauge[data-band='warn'] .mt-gauge-icon {
+  color: var(--mt-warn);
+}
+
+.mt-gauge[data-band='bad'] .mt-num,
+.mt-gauge[data-band='bad'] .mt-gauge-icon {
+  color: var(--mt-bad);
+}
+
+/*
+ * Speed down: a zone gauge (src/hud.ts vsBarPos). Manual flight above 10 m: a striped pale-blue
+ * slow zone (0 to --mt-vs-slow), green to --mt-vs-green, yellow to the middle, red the right half.
+ * Helper flight and the last 10 m have no slow zone (--mt-vs-slow is 0%): green starts at 0.
+ * The stripes make the slow zone readable without colour.
+ */
+.mt-vs-bar {
+  --mt-vs-slow: 0%;
+  --mt-vs-green: 34%;
+  position: relative;
+  width: 92px;
+  height: 12px;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(
+        135deg,
+        rgba(10, 12, 32, 0.42) 0 2px,
+        transparent 2px 5px
+      )
+      0 0 / var(--mt-vs-slow) 100% no-repeat,
+    linear-gradient(
+      90deg,
+      var(--mt-slow, var(--g499-sky)) 0 var(--mt-vs-slow),
+      var(--g499-lime) var(--mt-vs-slow) var(--mt-vs-green),
+      var(--g499-lemon) var(--mt-vs-green) 50%,
+      var(--g499-coral) 50% 100%
+    );
+  opacity: 0.9;
+}
+
+.mt-vs-mark {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 6px;
+  height: 22px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: var(--g499-white);
+  box-shadow: 0 0 0 2px rgba(10, 12, 32, 0.9);
+}
+
+.mt-gauge[data-band='bad'] .mt-vs-mark {
+  animation: mt-blink 0.6s steps(2, end) infinite;
+}
+
+/* No blink while the helper flies the engine: it is in control. */
+.mt-hud[data-assist='on'] .mt-gauge[data-band='bad'] .mt-vs-mark {
+  animation: none;
+}
+
+.mt-drift-dial,
+.mt-tilt-ball {
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+}
+
+.mt-dial-ring {
+  fill: rgba(255, 255, 255, 0.06);
+  stroke: rgba(255, 247, 230, 0.4);
+  stroke-width: 2;
+}
+
+.mt-dial-safe {
+  fill: none;
+  stroke: var(--g499-lime);
+  stroke-width: 1.6;
+  stroke-dasharray: 2 2;
+}
+
+.mt-arrow-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mt-dial-dot {
+  fill: currentColor;
+}
+
+.mt-drift {
+  color: var(--g499-lime);
+}
+
+.mt-drift[data-band='warn'] {
+  color: var(--g499-lemon);
+}
+
+.mt-drift[data-band='bad'] {
+  color: var(--g499-coral);
+}
+
+.mt-drift .mt-num {
+  color: inherit;
+}
+
+/* The player's tilt command: a white ring that jumps on the key press, before the lander turns. */
+.mt-tilt-cmd {
+  fill: none;
+  stroke: var(--g499-white);
+  stroke-width: 1.8;
+  opacity: 0;
+}
+
+.mt-tilt-cmd.is-on {
+  opacity: 1;
+}
+
+/*
+ * Input chip: first item of the HUD row, so it sits at the top left of the stage, right of the
+ * rail (and right of the drawer button on phones). Who flies the engine ("Help" / "You"), then
+ * key caps (keyboard) or the slider and pad glyphs (touch, gamepad). Lit = filled and sunk.
+ */
+.mt-input {
+  margin-right: auto;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.mt-input-device,
+.mt-input-device svg,
+.mt-input-who-icon,
+.mt-input-who-icon svg,
+.mt-input-tag,
+.mt-input-tag svg,
+.mt-input-glyph,
+.mt-input-glyph svg {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+}
+
+.mt-input-device {
+  color: var(--g499-sky);
+}
+
+.mt-input-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mt-input-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 3px;
+  padding: 2px 8px 2px 5px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px currentColor;
+  color: var(--g499-cream);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+/* Help flies the engine: the mint Help pill (the old "Help" badge lives here now). */
+.mt-input[data-engine='help'] .mt-input-who {
+  background: rgba(99, 230, 190, 0.16);
+  color: var(--g499-mint);
+}
+
+.mt-input-tag {
+  margin: 0 2px 0 4px;
+  color: var(--g499-sky);
+}
+
+.mt-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: rgba(255, 247, 230, 0.1);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 247, 230, 0.45),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.3);
+  color: var(--g499-cream);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Held: filled, outlined and pressed down 2 px (readable without colour). */
+.mt-cap.is-on {
+  background: var(--g499-lemon);
+  box-shadow:
+    inset 0 0 0 2px var(--g499-ink),
+    0 0 0 2px var(--g499-lemon);
+  color: var(--g499-ink);
+  transform: translateY(2px);
+}
+
+.mt-input-glyph {
+  color: rgba(255, 247, 230, 0.55);
+}
+
+.mt-input-glyph.is-on {
+  color: var(--g499-lemon);
+  filter: drop-shadow(0 0 4px rgba(255, 224, 102, 0.8));
+}
+
+.mt-input[data-device='keyboard'] .mt-input-glyph,
+.mt-input:not([data-device='keyboard']) .mt-cap {
+  display: none;
+}
+
+.mt-tilt-dot {
+  fill: var(--g499-lime);
+}
+
+.mt-tilt[data-band='warn'] .mt-tilt-dot {
+  fill: var(--g499-lemon);
+}
+
+.mt-fuel-bar,
+.mt-thr-bar {
+  position: relative;
+  width: 104px;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: visible;
+}
+
+.mt-fuel-fill,
+.mt-thr-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--g499-mint), var(--g499-sky));
+}
+
+.mt-fuel[data-band='warn'] .mt-fuel-fill {
+  background: linear-gradient(90deg, var(--g499-tangerine), var(--g499-lemon));
+}
+
+.mt-fuel[data-band='bad'] .mt-fuel-fill {
+  background: linear-gradient(90deg, var(--g499-coral), var(--g499-bubblegum));
+}
+
+/* The 60 s mark on the fuel bar. */
+.mt-fuel-mark,
+.mt-thr-hover {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 20px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--g499-cream);
+  opacity: 0.85;
+}
+
+/* The fuel-star line (30 s): a thin tick through the bar with a filled star on top. */
+.mt-fuel-star {
+  position: absolute;
+  top: -13px;
+  width: 14px;
+  height: 25px;
+  margin-left: -7px;
+  color: var(--g499-lemon);
+  pointer-events: none;
+}
+
+.mt-fuel-star svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  color: inherit;
+  stroke-width: 1.6;
+}
+
+.mt-fuel-star::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 12px;
+  width: 2px;
+  height: 13px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* Below the star line the fuel star is gone: the tick fades. */
+.mt-fuel[data-band='bad'] .mt-fuel-star {
+  opacity: 0.4;
+}
+
+/*
+ * While the helper flies, or while it could still land softly (data-fuel-calm, R4 finding 1), low
+ * fuel below the star line is not danger: the bar and the number stay lemon. Red means "the
+ * helper cannot save it now".
+ */
+.mt-hud[data-assist='on'] .mt-fuel[data-band='bad'] .mt-fuel-fill,
+.mt-hud[data-fuel-calm='on'] .mt-fuel[data-band='bad'] .mt-fuel-fill {
+  background: linear-gradient(90deg, var(--g499-tangerine), var(--g499-lemon));
+}
+
+.mt-hud[data-assist='on'] .mt-fuel[data-band='bad'] .mt-num,
+.mt-hud[data-assist='on'] .mt-fuel[data-band='bad'] .mt-gauge-icon,
+.mt-hud[data-fuel-calm='on'] .mt-fuel[data-band='bad'] .mt-num,
+.mt-hud[data-fuel-calm='on'] .mt-fuel[data-band='bad'] .mt-gauge-icon {
+  color: var(--mt-warn);
+}
+
+.mt-thr-fill {
+  background: linear-gradient(90deg, var(--g499-tangerine), var(--g499-lemon));
+}
+
+.mt-thr-hover {
+  background: var(--g499-sky);
+}
+
+/*
+ * Call-out banner: "60 seconds of fuel". It and the toast sit just below the HUD band, which
+ * src/main.ts measures into --mt-hud-bottom (the HUD wraps to 2 or 3 rows on phones).
+ */
+.mt-callout {
+  position: absolute;
+  top: calc(var(--mt-hud-bottom, 110px) + 10px);
+  left: calc(var(--g499-rail-inset) + (100% - var(--g499-rail-inset)) / 2);
+  transform: translateX(-50%);
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: rgba(10, 12, 32, 0.8);
+  color: var(--g499-lemon);
+  font-size: 22px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 0 0 3px currentColor;
+  pointer-events: none;
+  z-index: 22;
+  animation: mt-pop 380ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.mt-callout[data-band='bad'] {
+  color: var(--g499-coral);
+}
+
+/* A gentle tip, not a warning (F6 "A bit faster saves fuel"): white text, calm pale-blue ring. */
+.mt-callout[data-band='tip'] {
+  color: var(--g499-white);
+  box-shadow: 0 0 0 3px var(--g499-sky);
+  font-weight: 700;
+}
+
+.mt-callout[data-band='tip'] .mt-callout-icon {
+  color: var(--g499-sky);
+}
+
+.mt-callout-icon,
+.mt-callout-icon svg {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  vertical-align: -5px;
+  color: inherit;
+}
+
+.mt-callout-icon {
+  margin-right: 8px;
+}
+
+/* The one-time low-fuel prompt: longer text, so it may wrap on narrow phones. */
+.mt-callout.is-prompt {
+  max-width: min(86vw, 520px);
+  white-space: normal;
+  text-align: center;
+  font-size: 19px;
+  line-height: 1.25;
+  border-radius: 22px;
+}
+
+.mt-callout[hidden] {
+  display: none;
+}
+
+/* A key-cap ("W") in the ready tip and the "Brake now" prompt. */
+.mt-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  margin: 0 0.25em;
+  padding: 0 0.35em;
+  border-radius: 7px;
+  background: var(--g499-cream);
+  color: var(--g499-ink);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: 0.05em;
+}
+
+/* Toast below the input chip: "You fly now" (lemon) / "Help flies the engine" (mint). */
+.mt-toast {
+  position: absolute;
+  top: calc(var(--mt-hud-bottom, 110px) + 10px);
+  left: calc(14px + var(--g499-rail-inset) + var(--g499-safe-left));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  /* Solid dark backing: readable on bright ground. */
+  background: rgba(10, 12, 32, 0.84);
+  box-shadow: inset 0 0 0 2px currentColor;
+  color: var(--g499-lemon);
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 21;
+  animation: mt-toast-in 220ms ease-out;
+}
+
+.mt-toast[data-kind='help'] {
+  color: var(--g499-mint);
+}
+
+/* A call-out shows too: the toast goes one row down, below it. */
+.game-app.mt-stack .mt-toast {
+  top: calc(var(--mt-hud-bottom, 110px) + 10px + var(--mt-callout-h, 48px) + 8px);
+}
+
+@keyframes mt-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Edge arrows (ring and predicted touchdown out of the frame) ---------- */
+
+/*
+ * The circle (not the circle plus label) is centred on the clamped point: shift left by its
+ * radius. On the right half of the view the label goes to the left of the circle (row-reverse),
+ * so the label is always on the inner side.
+ */
+.mt-edge {
+  --mt-edge-r: 22px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transform: translate(calc(-1 * var(--mt-edge-r)), -50%);
+  pointer-events: none;
+  z-index: 19;
+}
+
+.mt-edge.is-label-left {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + var(--mt-edge-r)), -50%);
+}
+
+.mt-edge-marker {
+  --mt-edge-r: 17px;
+}
+
+.mt-edge[hidden] {
+  display: none;
+}
+
+.mt-edge-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(10, 12, 32, 0.72);
+  box-shadow: inset 0 0 0 3px currentColor;
+}
+
+.mt-edge-arrow svg {
+  width: 28px;
+  height: 28px;
+  color: inherit;
+}
+
+.mt-edge-ring {
+  color: var(--g499-mint);
+}
+
+.mt-edge-marker {
+  color: var(--g499-lime);
+}
+
+.mt-edge-marker .mt-edge-arrow {
+  width: 34px;
+  height: 34px;
+}
+
+.mt-edge-marker .mt-edge-arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+.mt-edge-marker[data-band='warn'] {
+  color: var(--g499-lemon);
+}
+
+.mt-edge-marker[data-band='bad'] {
+  color: var(--g499-coral);
+}
+
+.mt-edge-dist {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(10, 12, 32, 0.72);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* One-time attention pulse: the Help button on the first ready screen, the ring arrow and the
+   tilt pad at 200 m in a helper flight. The first keyframe is the resting state. */
+.mt-edge.is-pulse .mt-edge-arrow,
+.mt-pad.is-pulse,
+.mt-assist-btn.is-pulse {
+  animation: mt-attention 0.9s ease-in-out 3;
+}
+
+@keyframes mt-attention {
+  0%,
+  100% {
+    filter: none;
+  }
+  50% {
+    filter: brightness(1.35) drop-shadow(0 0 10px rgba(99, 230, 190, 0.9));
+  }
+}
+
+.mt-toast[hidden] {
+  display: none;
+}
+
+.mt-toast-icon,
+.mt-toast-icon svg {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- Touch controls ---------- */
+
+.mt-throttle {
+  position: absolute;
+  left: calc(18px + var(--g499-rail-inset) + var(--g499-safe-left));
+  bottom: calc(22px + var(--g499-safe-bottom));
+  width: 72px;
+  height: min(44vh, 280px);
+  min-height: 170px;
+  border-radius: 22px;
+  background: rgba(10, 12, 32, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  touch-action: none;
+  z-index: 25;
+}
+
+.mt-throttle[hidden],
+.mt-pad[hidden],
+.mt-assist-btn[hidden] {
+  display: none;
+}
+
+.mt-throttle-track {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  top: 20px;
+  bottom: 20px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mt-throttle-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  border-radius: 8px;
+  background: linear-gradient(0deg, var(--g499-tangerine), var(--g499-lemon));
+}
+
+.mt-throttle-hover {
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  height: 3px;
+  margin-bottom: -1.5px;
+  border-radius: 2px;
+  background: var(--g499-sky);
+}
+
+.mt-throttle-knob {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 40px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 40% 30%, #fff8dc, var(--g499-lemon) 55%, var(--g499-tangerine));
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.4),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+
+.mt-throttle.is-active .mt-throttle-knob {
+  transform: scale(1.06);
+}
+
+.mt-pad {
+  position: absolute;
+  right: calc(18px + var(--g499-safe-right));
+  bottom: calc(22px + var(--g499-safe-bottom));
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.05) 0 30%, transparent 31%),
+    rgba(10, 12, 32, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+  touch-action: none;
+  z-index: 25;
+}
+
+.mt-pad-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e6f4ff, var(--g499-sky) 55%, #4f8fd8);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.mt-pad.is-active {
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 3px var(--g499-sky);
+}
+
+/* Hover helper: a big round button. Left of the tilt pad when the touch pad shows. */
+.mt-assist-btn {
+  position: absolute;
+  right: calc(24px + var(--g499-safe-right));
+  bottom: calc(24px + var(--g499-safe-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3b4170, #20244a);
+  color: var(--g499-mint);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 3px rgba(99, 230, 190, 0.5);
+  cursor: pointer;
+  z-index: 26;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mt-touch-on .mt-assist-btn {
+  right: calc(18px + 168px + 16px + var(--g499-safe-right));
+}
+
+.mt-assist-btn.is-on {
+  background: radial-gradient(circle at 35% 30%, #c9fff0, var(--g499-mint) 50%, #2fb08a);
+  color: var(--g499-ink);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.45),
+    0 0 0 6px rgba(99, 230, 190, 0.3);
+}
+
+.mt-assist-btn:active {
+  transform: scale(0.94);
+}
+
+.mt-assist-btn:focus-visible,
+.mt-go:focus-visible,
+.mt-site:focus-visible,
+.mt-card-close:focus-visible {
+  outline: 3px solid var(--g499-lemon);
+  outline-offset: 3px;
+}
+
+.mt-assist-btn {
+  flex-direction: column;
+  gap: 0;
+}
+
+.mt-assist-icon,
+.mt-assist-icon svg {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+}
+
+/* A short visible label: "Help". */
+.mt-assist-label {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Ready ---------- */
+
+.mt-ready {
+  position: absolute;
+  left: calc(var(--g499-rail-inset) + (100% - var(--g499-rail-inset)) / 2);
+  bottom: calc(26% + var(--g499-safe-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 24;
+  pointer-events: none;
+}
+
+.mt-ready[hidden] {
+  display: none;
+}
+
+.mt-go {
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c8ffd2, var(--g499-lime) 45%, #3fbf73);
+  color: var(--g499-ink);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    0 0 0 6px rgba(140, 233, 154, 0.25),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.18),
+    inset 0 3px 0 rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  pointer-events: auto;
+  animation: mt-breathe 1.8s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mt-go:active {
+  transform: scale(0.94);
+}
+
+.mt-go-icon,
+.mt-go-icon svg {
+  display: inline-flex;
+  width: 46px;
+  height: 46px;
+  margin-left: 4px;
+  fill: currentColor;
+}
+
+.mt-ready-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(10, 12, 32, 0.7);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mt-ready-tip[hidden] {
+  display: none;
+}
+
+.mt-ready-tip [data-icon],
+.mt-ready-tip svg {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  color: var(--g499-mint);
+}
+
+/* Keyboard tip ("Press W for engine ..."): longer, so it may wrap on narrow windows. */
+.mt-ready-keys {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: min(90vw, 600px);
+  border-radius: 22px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.9;
+}
+
+/* ---------- Cards: picker, help, debrief ---------- */
+
+.mt-title-icon,
+.mt-title-icon svg,
+.mt-btn-icon,
+.mt-btn-icon svg {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  vertical-align: -4px;
+}
+
+.mt-picker-card,
+.mt-help-card,
+.mt-debrief-card {
+  position: relative;
+  max-width: min(94vw, 720px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mt-picker-card h2,
+.mt-help-card h2 {
+  font-size: 26px;
+}
+
+.mt-card-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--g499-touch);
+  height: var(--g499-touch);
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--g499-cream);
+  cursor: pointer;
+}
+
+.mt-card-close[hidden] {
+  display: none;
+}
+
+.mt-card-close svg {
+  width: 26px;
+  height: 26px;
+}
+
+.mt-site-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+/* School Games Hub: the "new sites today" line under the sites. */
+.mt-site-today {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+@media (max-width: 560px), (orientation: portrait) and (max-width: 720px) {
+  .mt-site-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mt-site {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 150px;
+  padding: 14px 10px 12px;
+  border: 0;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  color: var(--g499-cream);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 160ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mt-site:hover {
+  transform: translateY(-2px);
+}
+
+.mt-site:active {
+  transform: scale(0.96);
+}
+
+.mt-site.is-current {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 3px rgba(99, 230, 190, 0.6);
+}
+
+.mt-site.is-locked {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.mt-site.is-loading .mt-site-emblem {
+  animation: mt-breathe 0.8s ease-in-out infinite;
+}
+
+.mt-site-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: var(--g499-ink);
+  background: radial-gradient(circle at 35% 30%, #f3f1ec, #b7b2a8 55%, #7e796f);
+  box-shadow:
+    inset -6px -8px 0 rgba(0, 0, 0, 0.12),
+    0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.mt-site-emblem[data-level='3'],
+.mt-site-emblem[data-level='4'] {
+  background: radial-gradient(circle at 35% 30%, #fff1d6, #d8b98a 55%, #9b7d55);
+}
+
+.mt-site-emblem[data-level='5'],
+.mt-site-emblem[data-level='6'] {
+  background: radial-gradient(circle at 35% 30%, #ffe0d6, #d99a8a 55%, #9b5d55);
+}
+
+.mt-site-svg {
+  width: 36px;
+  height: 36px;
+}
+
+.mt-site-name {
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.mt-site-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.mt-site-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.mt-site-dots i.is-on {
+  background: var(--g499-tangerine);
+}
+
+.mt-site-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.mt-site-star,
+.mt-site-star svg {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+}
+
+.mt-site-star {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.mt-site-star.is-on {
+  color: var(--g499-lemon);
+}
+
+/* The helper flew this best run: a small mint helper mark after the stars. */
+.mt-site-helped,
+.mt-site-helped svg {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+
+.mt-site-helped {
+  margin-left: 3px;
+  color: var(--g499-mint);
+  opacity: 0.9;
+}
+
+/* Where on the Moon: a small map in the corner of each site card. */
+.mt-site-map {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+}
+
+.mt-site-map-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mt-help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.mt-help-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.3;
+}
+
+.mt-help-icon,
+.mt-help-icon svg {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  color: var(--g499-sky);
+}
+
+.mt-help-keys {
+  margin: 0;
+  opacity: 0.75;
+}
+
+/* Debrief */
+.mt-debrief {
+  align-items: flex-end;
+  padding-bottom: calc(16px + var(--g499-safe-bottom));
+  background: rgba(5, 6, 18, 0.25);
+}
+
+.mt-debrief-card {
+  gap: 12px;
+  /* No bottom padding: the sticky actions bar brings its own. */
+  padding: 20px 20px 0;
+  animation: mt-rise 420ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.mt-debrief-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mt-outcome-icon,
+.mt-outcome-icon svg {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+}
+
+.mt-outcome-icon {
+  color: var(--g499-lemon);
+}
+
+.mt-debrief[data-outcome='bumpy'] .mt-outcome-icon {
+  color: var(--g499-lavender);
+}
+
+.mt-stars {
+  display: flex;
+  gap: 6px;
+}
+
+.mt-star,
+.mt-star svg {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+}
+
+.mt-star {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.mt-star.is-on {
+  color: var(--g499-lemon);
+  filter: drop-shadow(0 0 8px rgba(255, 230, 109, 0.6));
+  animation: mt-pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+.mt-star.is-on:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.mt-star.is-on:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.mt-reason {
+  margin: 0;
+  max-width: 46ch;
+  line-height: 1.35;
+}
+
+.mt-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mt-stats .g499-hud-pill {
+  padding: 6px 12px;
+  font-size: 16px;
+}
+
+/* Debrief fuel note: "Fuel left: N s (star at 30 s)" and what the helper would have left. */
+.mt-fuel-note {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.mt-fuel-note p {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.mt-fuel-note p[hidden] {
+  display: none;
+}
+
+.mt-fuel-note-icon,
+.mt-fuel-note-icon svg,
+.mt-fuel-note-star,
+.mt-fuel-note-star svg {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  color: inherit;
+}
+
+.mt-fuel-note-icon {
+  color: var(--g499-sky);
+}
+
+.mt-fuel-note-star {
+  color: rgba(255, 247, 230, 0.45);
+}
+
+.mt-fuel-note-star.is-on {
+  color: var(--g499-lemon);
+}
+
+.mt-pill-icon,
+.mt-pill-icon svg {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  color: var(--g499-sky);
+}
+
+.mt-chart {
+  width: 100%;
+  margin: 0;
+}
+
+.mt-chart canvas {
+  display: block;
+  width: 100%;
+  height: 150px;
+  border-radius: 14px;
+  background: rgba(5, 6, 18, 0.45);
+}
+
+.mt-chart figcaption {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.mt-key-height,
+.mt-key-speed {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 3px solid var(--g499-mint);
+}
+
+.mt-key-speed {
+  border-top: 3px dashed var(--g499-lemon);
+}
+
+.mt-fact {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(116, 192, 252, 0.1);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.mt-fact p {
+  margin: 0 0 4px;
+}
+
+.mt-fact-map {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+}
+
+.mt-fact-map-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mt-fact-real {
+  color: var(--g499-mint);
+  font-weight: 700;
+}
+
+.mt-fact p[hidden] {
+  display: none;
+}
+
+/* A question for the parent and the child to talk about. */
+.mt-talk {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(177, 151, 252, 0.14);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.mt-talk-icon,
+.mt-talk-icon svg {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+}
+
+.mt-talk-icon {
+  color: var(--g499-lavender);
+}
+
+.mt-reason-icon,
+.mt-reason-icon svg {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  vertical-align: -6px;
+}
+
+.mt-reason-icon {
+  margin-right: 6px;
+  color: var(--g499-sky);
+}
+
+/*
+ * Again / Next / Sites: always in view. The bar sticks to the bottom of the scrolling card, on
+ * the card colour, with a soft fade above it that shows there is more to scroll.
+ */
+.mt-debrief-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  align-self: stretch;
+  margin: 0 -20px;
+  padding: 12px 20px 18px;
+  border-radius: 0 0 28px 28px;
+  background: rgb(27, 23, 64);
+  box-shadow: 0 -16px 16px -6px rgba(27, 23, 64, 0.95);
+}
+
+/* "More": the chart and the fact card. Open on wide screens, folded on phones. */
+.mt-more {
+  align-self: stretch;
+  text-align: left;
+}
+
+.mt-more-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--g499-touch);
+  padding: 0 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--g499-cream);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mt-more-summary::-webkit-details-marker {
+  display: none;
+}
+
+.mt-more-summary:focus-visible {
+  outline: 3px solid var(--g499-lemon);
+  outline-offset: 3px;
+}
+
+.mt-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+/* The card fits between the overlay paddings (24 px top, 16 px + safe area bottom). */
+@media (min-width: 720px) {
+  .mt-debrief-card {
+    max-height: calc(100dvh - 40px - var(--g499-safe-bottom));
+  }
+}
+
+/* Large screens show the content open; the summary is not needed there. */
+@media (min-width: 720px) and (min-height: 500px) {
+  .mt-more[open] > .mt-more-summary {
+    display: none;
+  }
+
+  .mt-more[open] > .mt-more-body {
+    margin-top: 0;
+  }
+}
+
+.mt-debrief-actions .g499-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 719px) {
+  /* Leave room for the drawer button at the top left. */
+  .mt-hud {
+    left: calc(74px + var(--g499-safe-left));
+    gap: 6px;
+  }
+
+  .mt-gauge {
+    min-height: 40px;
+    padding: 4px 9px;
+    gap: 5px;
+  }
+
+  .mt-big {
+    font-size: 24px;
+  }
+
+  .mt-num {
+    font-size: 16px;
+  }
+
+  .mt-vs-bar,
+  .mt-fuel-bar,
+  .mt-thr-bar {
+    width: 64px;
+  }
+
+  /* The touch slider already shows the engine power. */
+  .mt-touch-on .mt-thr {
+    display: none;
+  }
+
+  /* Phones: the chip keeps the device icon, who flies and the live glyphs, smaller. */
+  .mt-input {
+    gap: 5px;
+    padding: 4px 8px;
+  }
+
+  .mt-input-who {
+    font-size: 12px;
+  }
+
+  .mt-cap {
+    min-width: 18px;
+    height: 18px;
+    font-size: 11px;
+  }
+
+  .mt-pad {
+    width: 150px;
+    height: 150px;
+  }
+
+  .mt-touch-on .mt-assist-btn {
+    right: calc(18px + 150px + 12px + var(--g499-safe-right));
+  }
+}
+
+/* Short landscape phones: the slider and pad shrink so the view stays open. */
+@media (max-height: 460px) {
+  .mt-throttle {
+    height: 58vh;
+    min-height: 150px;
+  }
+
+  .mt-pad {
+    width: 140px;
+    height: 140px;
+  }
+
+  .mt-ready {
+    bottom: calc(18% + var(--g499-safe-bottom));
+  }
+}
+
+/* Portrait phones: the helper button sits above the controls, in the middle. */
+@media (orientation: portrait) and (max-width: 719px) {
+  .mt-touch-on .mt-assist-btn {
+    right: auto;
+    left: 50%;
+    bottom: calc(22px + var(--g499-safe-bottom));
+    transform: translateX(-50%);
+  }
+
+  .mt-touch-on .mt-assist-btn:active {
+    transform: translateX(-50%) scale(0.94);
+  }
+
+  /*
+   * Go sits low in the middle, just above the Help button, so it never covers the lander (the
+   * ready shot puts the lander in the upper middle). The tip stays above the top of the throttle
+   * slider: the gap between them is the slider height minus Go and its offset.
+   */
+  .mt-ready {
+    bottom: calc(22px + 80px + 24px + var(--g499-safe-bottom));
+    flex-direction: column-reverse;
+    gap: max(10px, calc(min(44vh, 280px) - 194px));
+  }
+}
+
+/* Phones: the cards start below the drawer button at the top left. */
+@media (max-width: 719px) {
+  .g499-overlay.mt-picker,
+  .g499-overlay.mt-help,
+  .g499-overlay.mt-debrief {
+    padding-top: calc(var(--g499-touch) + 16px + var(--g499-safe-top));
+  }
+
+  .mt-picker-card,
+  .mt-help-card,
+  .mt-debrief-card {
+    max-height: calc(100dvh - var(--g499-touch) - 32px - var(--g499-safe-top) - var(--g499-safe-bottom));
+  }
+}
+
+/* Short screens: smaller site cards, so "How to fly" shows without scrolling. */
+@media (max-height: 760px) {
+  .mt-site {
+    min-height: 120px;
+    padding-top: 10px;
+  }
+
+  .mt-site-emblem {
+    width: 52px;
+    height: 52px;
+  }
+
+  .mt-site-svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .mt-site-map {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Rail title: "Moon Touchdown" on two whole lines (the kit clamps at two lines). */
+@media (min-width: 720px) {
+  .g499-rail-title {
+    font-size: 9px;
+    letter-spacing: 0;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}
+
+/*
+ * Test mode (?test=1) pauses every animation at its first keyframe. These animations start at
+ * opacity 0, so the end state is shown instead. (Interim until the kit test-mode rule uses
+ * "animation: none".)
+ */
+html.g499-test .mt-debrief-card,
+html.g499-test .mt-star.is-on,
+html.g499-test .mt-callout,
+html.g499-test .mt-toast {
+  animation: none;
+}
+
+@keyframes mt-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes mt-pop {
+  from {
+    opacity: 0;
+    transform: translateX(var(--mt-pop-x, 0)) scale(0.5);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.mt-callout {
+  --mt-pop-x: -50%;
+}
+
+@keyframes mt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mt-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-go,
+  .mt-site.is-loading .mt-site-emblem,
+  .mt-gauge[data-band='bad'] .mt-vs-mark,
+  .mt-callout,
+  .mt-toast,
+  .mt-star.is-on,
+  .mt-debrief-card,
+  .mt-edge.is-pulse .mt-edge-arrow,
+  .mt-pad.is-pulse,
+  .mt-assist-btn.is-pulse {
+    animation: none;
+  }
+
+  .mt-site {
+    transition: none;
+  }
+
+  /* Held key caps stay filled but do not move. */
+  .mt-cap.is-on {
+    transform: none;
+  }
+}
+
+/* ---------- School Games Hub additions (src/hub.ts, src/paint.ts) ---------- */
+.mt-hub-fuel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0.6rem auto 0;
+  padding: 0.55rem 1.1rem;
+  border: 2px solid #ffd36b;
+  border-radius: 999px;
+  background: rgba(20, 24, 52, 0.85);
+  color: #fff3cf;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.mt-hub-fuel small {
+  font-weight: 500;
+  opacity: 0.8;
+}
+.mt-hub-fuel[hidden] {
+  display: none;
+}
+.mt-hub-fuel:disabled {
+  opacity: 0.6;
+}
+.mt-paint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  margin: 0.8rem 0 0.2rem;
+}
+.mt-paint[hidden] {
+  display: none;
+}
+.mt-paint-label {
+  font-weight: 700;
+}
+.mt-paint-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.mt-swatch {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  background: var(--swatch);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+}
+.mt-swatch svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+}
+.mt-swatch.is-locked {
+  filter: saturate(0.55) brightness(0.8);
+}
+.mt-swatch.is-worn {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px #ffd36b;
+}
+.mt-help-credit {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}

@@ -25,7 +25,7 @@
     },
     {
       "name": "icon-startSize",
-      "prompt": "Close-up of one bigger glowing blue fountain ring on the ground with sparkly water spraying up and an up arrow beside it, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "prompt": "One big glowing blue water ring lying flat with sparkly water splashing up and a green arrow pointing up beside it, simple bold game icon, one object only, nothing else in the picture, centred on a plain white background, no shadow, no text.",
       "size": [
         1024,
         1024
@@ -37,7 +37,7 @@
     },
     {
       "name": "icon-speed",
-      "prompt": "Close-up of one swoosh of fast blue wind lines with a little glowing blue fountain ring zooming, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "prompt": "One small glowing blue water ring with fast white speed lines streaming behind it, simple bold game icon, one object only, nothing else in the picture, centred on a plain white background, no shadow, no text.",
       "size": [
         1024,
         1024
@@ -49,7 +49,7 @@
     },
     {
       "name": "icon-magnet",
-      "prompt": "Close-up of one long arc of sparkly blue water spraying from a little fountain ring onto a tiny toy house, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "prompt": "One long arc of sparkly blue water drops flying from a small blue water ring towards a tiny red-roofed house, simple bold game icon, one object only, nothing else in the picture, centred on a plain white background, no shadow, no text.",
       "size": [
         1024,
         1024
@@ -61,7 +61,7 @@
     },
     {
       "name": "icon-vortex",
-      "prompt": "Close-up of one burst of sparkly blue water drops spraying out in a circle with tiny toy houses popping up, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "prompt": "One ring-shaped burst of sparkly blue water drops splashing outwards in a circle, simple bold game icon, one object only, nothing else in the picture, centred on a plain white background, no shadow, no text.",
       "size": [
         1024,
         1024
@@ -73,7 +73,7 @@
     },
     {
       "name": "icon-mega",
-      "prompt": "Close-up of one very wide glowing blue fountain ring spraying a big fan of sparkly water, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "prompt": "One very wide flat glowing blue water ring with a broad fan of sparkly water spraying up, simple bold game icon, one object only, nothing else in the picture, centred on a plain white background, no shadow, no text.",
       "size": [
         1024,
         1024
@@ -97,7 +97,7 @@
     },
     {
       "name": "icon-denseCore",
-      "prompt": "Close-up of one strong tall jet of blue fountain water shooting straight up from a glowing ring, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "prompt": "One tall strong jet of blue water shooting straight up out of a glowing blue ring, simple bold game icon, one object only, nothing else in the picture, centred on a plain white background, no shadow, no text.",
       "size": [
         1024,
         1024
@@ -109,7 +109,7 @@
     },
     {
       "name": "icon-quantumHelpers",
-      "prompt": "Close-up of one two small glowing blue fountain rings side by side with sparkles, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "prompt": "Two small glowing blue water rings side by side with a few sparkles, simple bold game icon, one object only, nothing else in the picture, centred on a plain white background, no shadow, no text.",
       "size": [
         1024,
         1024
@@ -121,7 +121,7 @@
     },
     {
       "name": "icon-gravityWell",
-      "prompt": "Close-up of one wide fan of sparkly blue water spray with little rainbows, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "prompt": "One wide fan of sparkly blue water spray with a small rainbow arching over it, simple bold game icon, one object only, nothing else in the picture, centred on a plain white background, no shadow, no text.",
       "size": [
         1024,
         1024
@@ -133,7 +133,7 @@
     },
     {
       "name": "icon-wormhole",
-      "prompt": "Close-up of one folded paper town map with a glowing gold star pin on it, a chunky glossy toy-like 3D game icon, bright cheerful colours, soft studio light, centred on a plain white background, no shadow on the ground, no text.",
+      "prompt": "One folded paper town map with a gold star pin on it, simple bold game icon, one object only, nothing else in the picture, centred on a plain white background, no shadow, no text.",
       "size": [
         1024,
         1024
@@ -142,6 +142,19 @@
       "folder": "icons",
       "file": "wormhole",
       "max": 160
+    },
+    {
+      "name": "smoke-arrow",
+      "prompt": "One big chunky arrow pointing straight down, its whole shape made of thick swirling dark charcoal black smoke with a few deep violet wisps, clear bold arrow shape with a wide arrowhead at the bottom and a short thick shaft at the top, soft curling smoky edges, seen flat from the front, centred on a plain pure white background, nothing else in the picture, no ground, no shadow, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "marks",
+      "file": "smoke-arrow",
+      "max": 256,
+      "cut_by": "white"
     }
   ]
 }

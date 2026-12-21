@@ -1,0 +1,115 @@
+{
+ "_from": "docs/match-art/config.json. Musical Match Saga's board pieces (docs/MATCH-ART-PLAN.md): six instrument tiles cut out for the board (public/match/art/), and the stage behind it; one try each.",
+ "game": "match-tiles",
+ "filename_prefix": "match-tiles/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "t",
+ "seed_by": "name+style",
+ "styles": {
+  "t": "Cute glossy cartoon drawing of a single musical instrument, the instrument alone, large and centred, bold clean outline, soft painterly shading, bright saturated colour, on a plain pure white background, no shadow on the ground, no text. ",
+  "stage": "Bright flat storybook painting for a children's game background, soft rounded shapes, gentle painterly shading, warm light, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, people, hands, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/match-tiles",
+ "picks": "docs/match-tiles-art/picks.json",
+ "art_dir": "public/match",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "tile-violin",
+   "prompt": "a cute red-brown cartoon violin standing upright with its bow beside it, nothing behind it, only white around it, centred.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "t",
+   "folder": "art",
+   "file": "violin",
+   "max": 192,
+   "biggest_only": true
+  },
+  {
+   "name": "tile-piano",
+   "prompt": "a cute cartoon grand piano seen from the front, white and black keys, glossy black lid, one object only, centred.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "t",
+   "folder": "art",
+   "file": "piano",
+   "max": 192,
+   "biggest_only": true
+  },
+  {
+   "name": "tile-trumpet",
+   "prompt": "a cute shiny golden cartoon trumpet, tilted, with three valves and a wide bell, nothing behind it, only white around it, centred.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "t",
+   "folder": "art",
+   "file": "trumpet",
+   "max": 192,
+   "biggest_only": true
+  },
+  {
+   "name": "tile-drum",
+   "prompt": "a cute cartoon snare drum, bright blue with gold rims and two drumsticks crossed on top, one object only, centred.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "t",
+   "folder": "art",
+   "file": "drum",
+   "max": 192,
+   "biggest_only": true
+  },
+  {
+   "name": "tile-saxophone",
+   "prompt": "a cute shiny golden cartoon saxophone, curved, with silver keys, one object only, centred.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "t",
+   "folder": "art",
+   "file": "saxophone",
+   "max": 192,
+   "biggest_only": true
+  },
+  {
+   "name": "tile-musicalnote",
+   "prompt": "a cute chunky pink cartoon music note, two notes joined by a beam, glossy, one object only, centred.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "style": "t",
+   "folder": "art",
+   "file": "musicalnote",
+   "max": 192,
+   "biggest_only": true
+  },
+  {
+   "name": "stage",
+   "prompt": "A cheerful cartoon concert stage seen from the audience, purple and violet velvet curtains drawn to the sides, warm golden spotlights, little gold music notes and stars floating in the air, a soft glowing empty middle area, no instruments, no people, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1536
+   ],
+   "kind": "scene",
+   "style": "stage",
+   "folder": "art",
+   "file": "stage"
+  }
+ ]
+}

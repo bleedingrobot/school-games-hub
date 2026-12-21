@@ -14,6 +14,7 @@ export function makeBall(plunger) {
     vy: 0,
     r: BALL_RADIUS,
     state: 'plunger',
+    out: false, // true once it has left the launch lane (the lane's gate is shut behind it)
     ramp: null,
     rampT: 0,
     rampTime: 0,
@@ -27,14 +28,19 @@ export function serveBall(ball, plunger) {
   ball.vx = 0;
   ball.vy = 0;
   ball.state = 'plunger';
+  ball.out = false;
   ball.ramp = null;
   ball.rampT = 0;
   ball.rampTime = 0;
 }
 
-/** Launch from the plunger. power is 0..1 from how long Space was held. */
-export function launchBall(ball, power) {
-  const speed = 1000 + 1000 * power;
+/**
+ * Launch from the plunger. power is 0..1 from how long Space was held.
+ * Games Hub: the original's strong launches all hit the speed cap, so every one took exactly the same path. Now the whole
+ * pull sits under the cap (about a third of it reaches the table) and a tiny wobble makes each launch its own.
+ */
+export function launchBall(ball, power, random = Math.random) {
+  const speed = (1280 + 190 * power) * (0.98 + 0.04 * random());
   ball.vx = 0;
   ball.vy = -speed;
   ball.state = 'play';

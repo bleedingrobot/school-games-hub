@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rail Builder</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #10141c; -webkit-user-select: none; user-select: none; }
+      #view { position: fixed; inset: 0; }
+      .rb-plate { box-sizing: border-box; padding: 8px 12px 9px; border-radius: 8px; color: #f3e8cc;
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        background: linear-gradient(180deg, rgba(43, 38, 32, .94), rgba(26, 23, 19, .94));
+        box-shadow: 0 0 0 1px #0d0b09, 0 0 0 3px #b98d44, 0 0 0 4px #4a3210, 0 6px 18px rgba(0,0,0,.45); }
+      .rb-side { position: fixed; right: 12px; top: 12px; width: min(280px, calc(100vw - 24px)); display: grid; gap: 12px; }
+      .rb-gold { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .rb-gold b { font-size: 20px; color: #ffd98a; }
+      .rb-grant { font: 700 15px/1.1 system-ui, sans-serif; color: #3a2400; border: 2px solid #fff3c0; border-radius: 10px;
+        padding: 8px 10px; background: linear-gradient(#ffe066, #ffb627); cursor: pointer; min-height: 44px; text-align: center; }
+      .rb-grant small { display: block; font-weight: 600; font-size: 11px; opacity: .8; }
+      .rb-grant:disabled { filter: grayscale(.8); opacity: .65; cursor: default; }
+      .rb-goal h2 { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #ffd98a; }
+      .rb-goal p { margin: 3px 0 0; font-size: 15px; line-height: 1.3; }
+      .rb-goal .how { font-size: 13px; opacity: .85; }
+      .rb-bar { margin-top: 6px; height: 8px; border-radius: 4px; background: #3d3428; overflow: hidden; }
+      .rb-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd24a, #ffb627); transition: width .4s; }
+      .rb-reward { float: right; color: #ffd98a; font-weight: 700; }
+      .rb-hint { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+        width: max-content; max-width: min(560px, calc(100vw - 24px)); text-align: center; font-size: 16px; pointer-events: none; }
+      .rb-offer { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(10, 8, 6, .45); }
+      .rb-offer[hidden] { display: none; }
+      .rb-offer .rb-plate { width: min(380px, calc(100vw - 32px)); padding: 18px; text-align: center; display: grid; gap: 12px; }
+      .rb-offer h2 { margin: 0; font-size: 20px; color: #ffd98a; }
+      .rb-offer p { margin: 0; font-size: 18px; }
+      .rb-double { min-height: 68px; width: 100%; border-radius: 16px; border: 3px solid #fff6c2; cursor: pointer;
+        background: linear-gradient(#ffe066, #ffb627 55%, #f08c00); color: #4a2600;
+        font: 800 22px/1.1 system-ui, sans-serif; animation: rb-glow 1.4s ease-in-out infinite; }
+      .rb-double small { display: block; font-size: 13px; font-weight: 700; opacity: .85; }
+      .rb-skip { justify-self: center; background: none; border: 0; color: #d9cba8; font: 14px system-ui, sans-serif;
+        text-decoration: underline; cursor: pointer; padding: 6px; }
+      @keyframes rb-glow { 0%, 100% { box-shadow: 0 0 12px 2px rgba(255, 196, 40, .55); } 50% { box-shadow: 0 0 30px 10px rgba(255, 196, 40, .95); } }
+      @media (prefers-reduced-motion: reduce) { .rb-double { animation: none; box-shadow: 0 0 22px 6px rgba(255, 196, 40, .8); } }
+      @media (max-width: 560px) {
+        .rb-side { left: 8px; right: 8px; top: 8px; width: auto; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .rb-goal { grid-column: 1 / -1; }
+        .rb-goal .how { display: none; }
+        .rb-hint { font-size: 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="view"></div>
+    <div class="rb-side">
+      <div class="rb-plate rb-gold"><span>Gold</span> <b id="gold">…</b></div>
+      <button type="button" class="rb-grant" id="grant">🚂 Gold delivery<small id="grant-left"></small></button>
+      <div class="rb-plate rb-goal">
+        <h2>Goal <span class="rb-reward" id="goal-reward"></span></h2>
+        <p id="goal-text">…</p>
+        <p class="how" id="goal-how"></p>
+        <div class="rb-bar"><i id="goal-bar"></i></div>
+      </div>
+    </div>
+    <p class="rb-plate rb-hint" id="hint" aria-live="polite">Drawing the map…</p>
+    <div class="rb-offer" id="offer" hidden>
+      <div class="rb-plate" role="dialog" aria-modal="true" aria-labelledby="offer-title">
+        <h2 id="offer-title"></h2>
+        <p id="offer-gold"></p>
+        <button type="button" class="rb-double" id="double"></button>
+        <button type="button" class="rb-skip" id="skip">No thanks</button>
+      </div>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

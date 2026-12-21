@@ -62,6 +62,7 @@ Why: a shared change goes into every game's server function and screens at once,
 
 Don't edit the Dashboard or Teacher page. Your `GameDefinition` (`src/games/types.ts`) says:
 - `group`: `'foundational'` for every early-years game (ages 5 to 7, James 4 Nov 2026), else `'no-maths' | 'easy-maths' | 'complex-maths'`.
+- `kind`: which home page side-menu type it is listed under (James, 20 Dec 2026), by how it PLAYS: `'early'` (every foundational game), `'build'` (build, grow, save up), `'race'` (race, fly, drive), `'action'` (fight, explore, survive), `'puzzle'` (puzzles and calm games), `'board'` (board and card games). Left out, it is guessed from `group` (src/games/kinds.ts).
 - `teacherSwitch: true` when teachers can switch it off: the card shows only while the class's `<id>_enabled` column is `true` (the home page reads every switch in one request, `src/data/classSwitches.ts`; for another page use `useGameSwitch('<id>')`). No hook to copy. `src/games/<id>/switch.ts` keeps only the code switch (`myGameOn()`).
 - `teacher` (`TeacherContract`): `switch` or `maths` (each with an `about` line) or `useSummary`, lazy `Settings` and `StudentPanel`, and optionally `studentSummary`, `hardest(classId)`, `alerts(classId)`, `progressColumns` ([2-steps-and-progress.md](2-steps-and-progress.md)). `SeasonPanels` adds season resets. Copy `src/games/toonflap/teacher.ts` or `src/games/weka/teacher.ts`.
 - `colours` (a two-stop gradient that keeps white text readable) and `Icon` (an SVG component).
@@ -128,6 +129,9 @@ red page and hub bar just don't show while the game is open.
 - **Phones:** below about 760px wide nothing scrolls sideways and nothing important is cut off. To go edge to edge from
   inside a padded column, use negative margins equal to the padding, not `100vw`/`100cqw` (they include the scroll
   bar and make the page scroll sideways).
+- **Way round on phones:** if play is cramped on an upright phone (side-on scenes, wide boards, builder toolbars), put
+  `<TurnPhoneCard want="landscape" game="<id>" />` from `src/components/PhoneKit.tsx` beside the game (for an iframe game,
+  next to the `<iframe>`). It shows only on a phone held the wrong way, with "Turn it for me" on Android and "Play anyway".
 
 [docs/FULL-WINDOW.md](../FULL-WINDOW.md) has the details, gotchas and CSS for each of these (it was written to convert
 old games; steps 3 to 7 apply as written to a new one).

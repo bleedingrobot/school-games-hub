@@ -40,7 +40,7 @@ export const citty: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'complex-maths',
-  inDevelopment: true,
+  kind: 'action',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useCittyClassSwitch, save: saveCittyClassSwitch, about: CITTY_ABOUT },

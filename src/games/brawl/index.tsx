@@ -53,7 +53,7 @@ export const brawl: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  inDevelopment: true,
+  kind: 'action',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useBrawlClassSwitch, save: saveBrawlEnabled, about: BRAWL_ABOUT },

@@ -56,7 +56,18 @@ looking, not with a test.
 
 ## Before you finish
 
-`npm run typecheck`, `npm run test:changed` (the test files your changes touch, slow ones included, plus the test-budget check) and `npm run build`.
-Leave the full run (`npm run test:all`, about a minute on one machine) to the pull request's "Site checks", which split it
-across 2 machines. `npm run check` still runs everything locally if you need it. If a test fails because you changed behaviour on
+`npm run typecheck`, `npm run test:changed` and `npm run build`. `test:changed` is `scripts/ci-tests.sh origin/main`, the same
+selection CI uses: the test files your changes import (vitest `--changed`), plus the ~40 tests that read files from disk
+(migrations, voice lines, pictures, the test budget, the ladder guard), which always run.
+
+**CI runs only affected tests too (21 Dec 2026, Actions minutes cost too much).** The pull request's "Site checks" and
+"Test and publish" both use `scripts/ci-tests.sh`, on one machine. A change to package-lock.json, vite.config.ts,
+vitest.slow.ts, src/test-setup.ts or a tsconfig runs every test. The weekly "Full tests" run (Sunday ~9pm NZ,
+`.github/workflows/full-tests.yml`) runs all of them. So a test that depends on a file it doesn't import (reads it
+from disk) must use `readFileSync`/`readdirSync`/`existsSync` by name, or it only runs weekly. `npm run check` still runs
+everything locally if you need it. If a test fails because you changed behaviour on
 purpose, change or delete the test. Don't add a second one beside it.
+
+## When a test worker dies
+
+"Worker exited unexpectedly with exit code 1" on 22 Dec 2026 meant a website test worker ran out of memory: each test file leaves some behind, and GitHub's machines give a worker about 2.3 GB. `vmMemoryLimit` in `vite.config.ts` replaces a worker at 1 GB; it only works at the top level of `test`, not inside a project. `scripts/ci-tests.sh` prints the real reason if a worker dies, and the biggest worker's memory at the end of each run.

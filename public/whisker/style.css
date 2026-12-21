@@ -214,7 +214,8 @@ button {
   background: var(--plum-3);
 }
 
-.finish-btn {
+.finish-btn,
+.cheese-btn {
   grid-column: 1 / -1;
   margin-top: var(--s-3);
 }
@@ -585,4 +586,123 @@ button {
 .fur:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* ---- Games Hub: phones (James, 20 Dec 2026: "Unplayable on Mobile") ----
+   Upright phones give the board every spare pixel: one slim HUD row, a smaller d-pad, and the cheese spell as a round
+   button beside the d-pad instead of a whole row of its own. The 3D board fills its area (no frame). */
+.app[data-layout="portrait"] {
+  gap: var(--s-2);
+  padding-top: calc(var(--s-2) + var(--safe-t));
+  padding-bottom: calc(var(--s-2) + var(--safe-b));
+}
+.app[data-layout="portrait"] .hud {
+  gap: var(--s-3);
+}
+.app[data-layout="portrait"] .hud-level {
+  white-space: nowrap;
+}
+.app[data-layout="portrait"] .hud-lives svg {
+  width: 26px;
+  height: 26px;
+}
+.app[data-layout="portrait"] .pause-btn {
+  width: 52px;
+  height: 52px;
+}
+.app[data-layout="portrait"] {
+  --dpad: clamp(150px, min(44vw, 24vh), 240px);
+}
+.app[data-layout="portrait"] .cheese-btn,
+.app[data-layout="portrait"] .finish-btn {
+  position: absolute;
+  left: calc(var(--s-3) + var(--safe-l));
+  bottom: calc(var(--s-3) + var(--safe-b));
+  width: clamp(76px, 24vw, 104px);
+  margin: 0;
+  padding: var(--s-2);
+  font-size: 0.95rem;
+  line-height: 1.15;
+  white-space: normal;
+  z-index: 2;
+}
+.app[data-layout="portrait"] .finish-btn {
+  left: auto;
+  right: calc(var(--s-3) + var(--safe-r));
+}
+#board.board-3d {
+  box-shadow: none;
+  border-radius: 10px;
+}
+/* Sideways phones: a d-pad that fits the short screen, and a slimmer cheese button. */
+@media (max-height: 500px) {
+  .app[data-layout="landscape"] {
+    --dpad: clamp(120px, 44vh, 216px);
+    padding-top: calc(var(--s-2) + var(--safe-t));
+    padding-bottom: calc(var(--s-2) + var(--safe-b));
+  }
+  .app[data-layout="landscape"] .cheese-btn,
+  .app[data-layout="landscape"] .finish-btn {
+    margin-top: var(--s-1);
+    padding-block: var(--s-1);
+    font-size: 0.95rem;
+  }
+  .app[data-layout="landscape"] .hud-score {
+    font-size: var(--step-2);
+  }
+}
+
+/* (James 20 Dec 2026: the offer is big and glowing, skipping it is small) */
+.btn-bonus {
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 14px;
+  border: 3px solid #fff6c2;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%);
+  color: #4a2600;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.15;
+  box-shadow: 0 0 18px 6px rgba(255, 200, 40, 0.75), 0 0 42px 14px rgba(255, 170, 0, 0.35);
+  animation: bonus-glow 1.4s ease-in-out infinite;
+}
+
+.btn-bonus small {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@keyframes bonus-glow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-bonus { animation: none; }
+}
+
+.card-actions.offer-waiting .btn:not(.btn-bonus) {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-width: 1px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  opacity: 0.8;
+}
+/* The cheese spell button pulses when a cat is trapped, so it's noticed. */
+@keyframes wt-spell-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(125 220 164 / 0.7); }
+  50% { box-shadow: 0 0 0 10px rgb(125 220 164 / 0); }
+}
+.cheese-btn:not([hidden]) {
+  animation: wt-spell-pulse 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cheese-btn:not([hidden]) { animation: none; }
 }

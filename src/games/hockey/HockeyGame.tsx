@@ -2,8 +2,8 @@
  * Atelier Air Hockey (docs/HOCKEY-PLAN.md): the whole game screen. The table (Hans Sai's MIT Atelier Air Hockey, with
  * online play taken out) runs as its own page in a full-window frame (public/hockey/), under a slim bar with the hub's
  * buttons. This page sends the frame the pupil's save (kept on the school's server, so a shared iPad never mixes two
- * pupils' records) and keeps every change it sends back. At each maths moment (a second chance when the computer scores
- * its winning goal, a head start, opening a locked table, trying a new mallet colour) the frame asks here, and the shared
+ * pupils' records) and keeps every change it sends back. At each maths moment (blocking a computer goal, confirming a
+ * two-player goal, a head start, opening a locked table, trying a new mallet colour) the frame asks here, and the shared
  * question pop-up shows the next question of the maths set, which the server made from the pupil's own focus and marks
  * (way A). Only a right answer gives the reward.
  */
@@ -201,7 +201,8 @@ export function HockeyGame({ backend, trial = false }: { backend: HockeyBackend;
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.ah !== 'string') return;
       if (d.ah === 'hello') {
-        post({ ah: 'init', data: save.current, mute: !soundOn });
+        const ready = status.kind === 'ready' ? status.data : null;
+        post({ ah: 'init', data: save.current, mute: !soundOn, newTables: ready ? ready.newTables ?? null : null, today: ready?.today ?? null });
       } else if (d.ah === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.ah === 'ask' && typeof d.id === 'number') {
@@ -212,7 +213,7 @@ export function HockeyGame({ backend, trial = false }: { backend: HockeyBackend;
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn]);
+  }, [ask, keep, post, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);
@@ -360,9 +361,10 @@ export function HockeyGame({ backend, trial = false }: { backend: HockeyBackend;
 
 function rewardLine(activity: Activity): string {
   switch (activity) {
-    case 'saved': return 'Right! That goal doesn’t count. Play on!';
+    case 'saved': return 'Right! Blocked: that goal doesn’t count.';
     case 'head': return 'Right! Your next match starts 1-0.';
     case 'room': return 'Right! The table is open.';
     case 'mallet': return 'Right! The new mallet is yours.';
+    case 'goal': return 'Right! Goal confirmed.';
   }
 }

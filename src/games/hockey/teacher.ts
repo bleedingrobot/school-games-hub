@@ -1,4 +1,4 @@
-import { VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/hockey/config';
+import { NEW_TABLES_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/hockey/config';
 import { fetchHockeyEnabled, saveHockeyEnabled } from '../../data/hockey';
 import { useOtherGameCells, useOtherGameRows } from '../../data/otherGames';
 import { useSetting } from '../../teacher/useSetting';
@@ -14,7 +14,7 @@ export function useHockeyClassSwitch(classId: string) {
 
 export const saveHockeyClassSwitch = (on: boolean, classId: string) => saveHockeyEnabled(on, classId);
 
-export const HOCKEY_ABOUT = `Atelier Air Hockey (Years 3 to 6): air hockey against three computer rivals or two players on one screen, on ten themed tables (from the open-source Atelier Air Hockey by Hans Sai; online play taken out). Four moments need a right answer to a question from the student's own maths ladder (made and marked on the server): a second chance when the computer scores its winning goal (once a match), a head start (the next match starts 1-0), opening a locked table and playing with a newly unlocked mallet colour the first time. A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. Nobody is ranked. Off hides it from students.`;
+export const HOCKEY_ABOUT = `Atelier Air Hockey (Years 3 to 6): air hockey against three computer rivals or two players on one screen, on ten themed tables, ${NEW_TABLES_A_DAY} new table a day (Unlimited today lifts it; tables already opened are free) (from the open-source Atelier Air Hockey by Hans Sai; online play taken out). These need a right answer to a question from the student's own maths ladder (made and marked on the server): blocking each goal the computer scores, confirming each goal in two-player games, a head start (the next match starts 1-0), opening a locked table and playing with a newly unlocked mallet colour the first time. A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. Nobody is ranked. Off hides it from students.`;
 
 /** The Maths column: how the class is going once anyone has played. Null while loading. */
 export function useHockeySummary(classId: string): string | null {

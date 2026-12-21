@@ -1,5 +1,7 @@
 Building or changing a game? Read [docs/game-guide/README.md](docs/game-guide/README.md) first: the rules, the start-to-live checklist, and which part to read next (branches, migration numbers, shared files, maths questions, art and voice, testing and going live).
 
+Hiding, removing or deleting a game? Follow [docs/game-guide/10-removing-a-game.md](docs/game-guide/10-removing-a-game.md): James picks the level on a card, and deleting pupils' data needs his yes first.
+
 Adding, changing or taking off a maths ladder skill? Follow [docs/game-guide/ladder-skills.md](docs/game-guide/ladder-skills.md): James picks the skills from example questions before anything is built, and `scripts/ladder-guard.test.ts` fails on any ladder change until the PR says what it does to pupils and `npm run ladder:lock` is run.
 
 Merging to main (many threads merge at once, and every red "Test and publish" emails James):

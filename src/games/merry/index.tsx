@@ -45,7 +45,7 @@ export const merryEscape: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  inDevelopment: true,
+  kind: 'action',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useMerryClassSwitch, save: saveMerryClassSwitch, about: MERRY_ABOUT },

@@ -51,7 +51,7 @@ export const boostball: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  inDevelopment: true,
+  kind: 'race',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useBoostballClassSwitch, save: saveBoostballEnabled, about: BOOSTBALL_ABOUT },

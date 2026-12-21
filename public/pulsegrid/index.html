@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<!-- PULSEGRID by CTBot000 (MIT), changed for School Games Hub: brighter, an Easy mode, the Star Shop and maths moments. See LICENSE.txt. -->
+<meta name="description" content="PULSEGRID — a browser rhythm game with procedurally synthesized music. No downloads, no assets, just Web Audio.">
+<title>Pulse Grid</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a1a'/%3E%3Cg fill='none' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M16 44V20' stroke='%2300e5ff'/%3E%3Cpath d='M32 50V14' stroke='%23ff2d95'/%3E%3Cpath d='M48 44V20' stroke='%23ffd166'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="stage" aria-label="Rhythm game play field"></canvas>
+
+<!-- ===================== MENU ===================== -->
+<section id="screen-menu" class="screen">
+  <header class="brand">
+    <h1 class="logo"><span class="logo-a">PULSE</span><span class="logo-b">GRID</span></h1>
+    <p class="tagline">Tap the lanes when the notes reach the line!</p>
+    <button id="btn-shop" class="star-pill" type="button"><span aria-hidden="true">⭐</span> <b class="star-count">0</b> <span>Star Shop</span></button>
+  </header>
+
+  <div class="menu-body">
+    <div class="panel songlist-panel">
+      <h2 class="panel-title">Pick a song</h2>
+      <ul id="songlist" class="songlist"></ul>
+    </div>
+
+    <div class="panel detail-panel">
+      <div id="song-detail" class="song-detail"></div>
+
+      <h2 class="panel-title">How hard?</h2>
+      <div id="difficulty-picker" class="diff-picker" role="radiogroup" aria-label="Difficulty"></div>
+
+      <div id="best-score" class="best-score"></div>
+
+      <p id="songs-left" class="songs-left" hidden></p>
+
+      <button id="btn-play" class="btn btn-primary btn-play">PLAY</button>
+
+      <div class="menu-actions">
+        <button id="btn-settings" class="btn btn-ghost">Settings</button>
+        <button id="btn-howto" class="btn btn-ghost">How to play</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Tap the lanes, or use the keys <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> or the arrow keys</span>
+  </footer>
+</section>
+
+<!-- ===================== HOW TO PLAY ===================== -->
+<section id="screen-howto" class="screen modal" hidden>
+  <div class="panel modal-panel">
+    <h2 class="panel-title">How to play</h2>
+    <div class="prose">
+      <p>Notes slide down the lanes. Tap a lane just as its note reaches the white <strong>line</strong>.</p>
+      <ul>
+        <li><b class="j-perfect">PERFECT</b> is right on time, then <b class="j-great">GREAT</b> and <b class="j-good">GOOD</b>.
+            Too early or too late is a <b class="j-miss">MISS</b>.</li>
+        <li><b>Easy</b> has two big lanes and slow notes. Medium, Hard and Expert have four lanes.</li>
+        <li><b>Long notes</b>: hold the lane down until the end of the bar.</li>
+        <li>Hit notes in a row for a <b>combo</b>. A long combo scores much more.</li>
+        <li>Misses drain your <b>life bar</b> 💖. If it runs out, answer a maths question to keep going.</li>
+        <li>Finish a song to earn <b>stars</b> ⭐. Spend them in the <b>Star Shop</b> on new skies and note shapes.</li>
+      </ul>
+      <p class="dim">Notes feel early or late? Try <b>Check my timing</b> in Settings.</p>
+      <p class="dim credit">Pulse Grid is based on PULSEGRID by CTBot000 (MIT licence, github.com/ctbot000/rhythm-game).
+         The songs and sounds are made in code by that game. The bright look, Easy, the Star Shop and the maths moments were added for Games Hub.</p>
+    </div>
+    <button class="btn btn-primary modal-close">Got it</button>
+  </div>
+</section>
+
+<!-- ===================== SETTINGS ===================== -->
+<section id="screen-settings" class="screen modal" hidden>
+  <div class="panel modal-panel">
+    <h2 class="panel-title">Settings</h2>
+
+    <div class="setting">
+      <label for="set-speed">Note speed <output id="out-speed"></output></label>
+      <input id="set-speed" type="range" min="1" max="12" step="1">
+    </div>
+
+    <div class="setting">
+      <label for="set-offset">Timing <output id="out-offset"></output></label>
+      <input id="set-offset" type="range" min="-200" max="200" step="1">
+      <p class="hint">Move it left if you keep hitting <em>late</em>, right if you hit <em>early</em>.</p>
+      <button id="btn-calibrate" class="btn btn-ghost btn-small">Check my timing&hellip;</button>
+    </div>
+
+    <div class="setting">
+      <label for="set-music">Music volume <output id="out-music"></output></label>
+      <input id="set-music" type="range" min="0" max="100" step="1">
+    </div>
+
+    <div class="setting">
+      <label for="set-sfx">Tap sound volume <output id="out-sfx"></output></label>
+      <input id="set-sfx" type="range" min="0" max="100" step="1">
+    </div>
+
+    <div class="setting toggles">
+      <label class="switch"><input id="set-nofail" type="checkbox"><span>No Fail</span></label>
+      <label class="switch"><input id="set-fx" type="checkbox"><span>Moving background</span></label>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary modal-close">Done</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CALIBRATION ===================== -->
+<section id="screen-calibrate" class="screen modal" hidden>
+  <div class="panel modal-panel calibrate">
+    <h2 class="panel-title">Check my timing</h2>
+    <p class="prose">Tap the pad (or <kbd>Space</kbd>) on every click. Sixteen taps and it is done.</p>
+    <div id="cal-beat" class="cal-beat" role="button" tabindex="0" aria-label="Tap pad">TAP</div>
+    <div id="cal-readout" class="cal-readout">&mdash;</div>
+    <div class="modal-actions">
+      <button id="btn-cal-cancel" class="btn btn-ghost">Cancel</button>
+      <button id="btn-cal-apply" class="btn btn-primary" disabled>Apply</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PAUSE ===================== -->
+<section id="screen-pause" class="screen modal" hidden>
+  <div class="panel modal-panel narrow">
+    <h2 class="panel-title">Paused</h2>
+    <div class="modal-actions stack">
+      <button id="btn-resume" class="btn btn-primary">Resume</button>
+      <button id="btn-retry" class="btn btn-ghost">Restart</button>
+      <button id="btn-quit" class="btn btn-ghost">Back to songs</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RESULT ===================== -->
+<section id="screen-result" class="screen" hidden>
+  <div class="panel result-panel">
+    <p id="result-song" class="result-song"></p>
+    <div class="result-grade">
+      <div id="result-grade-letter" class="grade-letter">A</div>
+      <div class="result-headline">
+        <div id="result-score" class="result-score">0</div>
+        <div id="result-acc" class="result-acc">0.00%</div>
+        <div id="result-badge" class="result-badge" hidden></div>
+      </div>
+    </div>
+    <table class="result-table">
+      <tbody>
+        <tr><th class="j-perfect">Perfect</th><td id="r-perfect">0</td>
+            <th class="j-great">Great</th><td id="r-great">0</td></tr>
+        <tr><th class="j-good">Good</th><td id="r-good">0</td>
+            <th class="j-miss">Miss</th><td id="r-miss">0</td></tr>
+        <tr><th>Best combo</th><td id="r-combo">0</td>
+            <th>Timing</th><td id="r-error">spot on</td></tr>
+      </tbody>
+    </table>
+    <p id="result-record" class="result-record" hidden>NEW BEST!</p>
+    <div id="result-stars" class="result-stars" hidden>
+      <span class="result-stars-got"><b id="result-stars-n">+0</b> ⭐ stars</span>
+      <button id="btn-bonus" class="btn btn-bonus" type="button" hidden>Bonus</button>
+    </div>
+    <div class="modal-actions">
+      <button id="btn-result-shop" class="btn btn-ghost">⭐ <span class="star-count">0</span> Shop</button>
+      <button id="btn-result-retry" class="btn btn-ghost">Play again</button>
+      <button id="btn-result-back" class="btn btn-primary">Songs</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== STAR SHOP (Games Hub) ===================== -->
+<section id="screen-shop" class="screen modal" hidden>
+  <div class="panel modal-panel shop-panel">
+    <h2 class="panel-title">Star Shop · ⭐ <span class="star-count">0</span></h2>
+    <p id="shop-line" class="prose shop-line"></p>
+    <div id="shop-items" class="shop-items"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary modal-close">Done</button>
+    </div>
+  </div>
+</section>
+
+<!-- Games Hub: shown while the maths question to keep going is open -->
+<div id="revive-note" class="revive-note" hidden>💖 Out of life! Answer the question to keep going.</div>
+
+<!-- ===================== AUDIO GATE ===================== -->
+<section id="screen-gate" class="screen modal" hidden>
+  <div class="panel modal-panel narrow">
+    <h2 class="panel-title">Tap for sound</h2>
+    <p class="prose">Tap the button so the music can play.</p>
+    <button id="btn-gate" class="btn btn-primary">Sound on</button>
+  </div>
+</section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

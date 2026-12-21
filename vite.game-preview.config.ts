@@ -27,11 +27,41 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   salvage: { voice: true }, // the 3D sea (public/salvage) and the voice clips
   golf: { voice: true }, // the course (public/golf) and the voice clips
   squirm: { voice: true }, // the garden (public/squirm) and the voice clips
+  skyway: { voice: true }, // the monster truck game (public/skyway) and the voice clips
+  pulsegrid: { voice: true }, // the rhythm game itself (public/pulsegrid) and the voice clips
   thrill: { voice: true }, // the theme park itself (public/thrill) and the voice clips
   merry: { voice: true }, // the game itself (public/merry) and the voice clips
+  attic: { voice: true }, // the rooms (public/attic) and the voice clips
   catduck: { voice: true }, // the pinball table (public/catduck) and the voice clips
+  cranky: { voice: true }, // the farmyard (public/cranky) and the voice clips
+  safari: { voice: true }, // the jigsaw (public/safari) and the voice clips
+  snowdrift: { voice: true }, // the valley (public/snowdrift) and the voice clips
+  match: { voice: true }, // the board (public/match) and the voice clips
+  halfpipe: { voice: true }, // the skate park (public/halfpipe) and the voice clips
+  quimble: { voice: true }, // the ballroom (public/quimble) and the voice clips
   whisker: { voice: true }, // the crate puzzle (public/whisker) and the voice clips
   hockey: { voice: true }, // the air hockey table (public/hockey) and the voice clips
+  fruit: { voice: true }, // the fruit slicing game (public/fruit) and the voice clips
+  rails: { voice: true }, // the railway (public/rails) and the voice clips
+  moon: { voice: true }, // the lander (public/moon) and the voice clips
+  rugby: { voice: true }, // the kicking game (public/rugby) and the voice clips
+  discdogs: { voice: true }, // the frisbee game (public/discdogs) and the voice clips
+  hotair: { voice: true }, // the balloon game (public/hotair) and the voice clips
+  parkour: { voice: true }, // the parkour game (public/parkour) and the voice clips
+  derby: { voice: true }, // the car game (public/derby) and the voice clips
+  skybreak: { voice: true }, // the plane game (public/skybreak) and the voice clips
+  kaiju: { voice: true }, // the monster game (public/kaiju) and the voice clips
+  magicstar: { voice: true }, // the star platformer (public/magicstar) and the voice clips
+  roadster: { voice: true }, // the stunt game (public/roadster) and the voice clips
+  wobble: { voice: true }, // the obstacle course (public/wobble) and the voice clips
+  tanks: { voice: true }, // the tank game (public/tanks) and the voice clips
+  wand: { voice: true }, // the duel game (public/wand) and the voice clips
+  doodle: { voice: true }, // the game (public/doodle) and the voice clips
+  plane: { voice: true }, // the game (public/plane) and the voice clips
+  crayon: { voice: true }, // the game (public/crayon) and the voice clips
+  blocky: { voice: true }, // the game itself (public/blocky) and the voice clips
+  menagerie: { voice: true }, // the voice clips (public/voice/menagerie)
+  claw: { voice: true }, // the voice clips (public/voice/claw)
 };
 
 const name = process.env.PREVIEW ?? '';

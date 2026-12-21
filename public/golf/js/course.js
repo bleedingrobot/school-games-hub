@@ -111,7 +111,7 @@ export const HOLES = [
       { x: 250, y: 128, r: 140, amp: 28 },
       { x: 560, y: 470, r: 130, amp: 23 },
     ],
-    hint: 'Drag back from the ball, then release.',
+    hint: 'Pull back like a catapult, then let go.',
   }),
 
   hole({

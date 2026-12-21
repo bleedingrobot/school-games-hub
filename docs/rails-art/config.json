@@ -1,0 +1,29 @@
+{
+ "_from": "docs/lines-art/config.json. Rail Builder (docs/RAILS-ART-PLAN.md): the home card. The map, track, stations and trains are drawn in code by the original; one try.",
+ "game": "rails",
+ "filename_prefix": "rails/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook landscape painting for a children's game card, cosy pastel cartoon countryside, soft rounded shapes, gentle painterly shading, warm sunny light, calm pale sky at the top, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/rails-art",
+ "picks": "docs/rails-art/picks.json",
+ "art_dir": "src/games/rails/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-rails",
+   "prompt": "A bright low-poly 3D landscape seen from above like a tabletop model, faceted green hills, snowy grey mountains and a winding blue river, a little orange steam train with two red carriages puffing white smoke along a curving railway track that crosses a red bridge over the river, three tiny colourful stations with pointed roofs joined by the track, small round faceted trees, white clouds drifting at the edges, cheerful and inviting, wide landscape picture for a game title card, no text, no letters, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "rails"
+  }
+ ]
+}

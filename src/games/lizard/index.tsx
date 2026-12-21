@@ -40,7 +40,7 @@ export const lizardBundles: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'foundational',
-  inDevelopment: true,
+  kind: 'early',
   // The home page card's chip: today's flower ready, or come back tomorrow.
   nextPart: { noun: WORDS.part },
   teacherSwitch: true,

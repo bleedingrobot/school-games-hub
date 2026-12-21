@@ -10,25 +10,37 @@ import { makeBall, serveBall, launchBall, enterRamp } from './ball.js';
 import { makeScore, addScore, pushMessage, lightRollover, lightTarget, rampDone, tickScore } from './scoring.js';
 import { playSound } from './audio.js';
 
-export const STEP = 1 / 120;
+// Games Hub: 240 steps a second (the original had 120), so a ball at full speed can't jump through a wall and be trapped.
+export const STEP = 1 / 240;
+const STUCK_SECONDS = 4; // a ball that stays within STUCK_SPACE this long is trapped: it is served again, free
+const AIM_SECONDS = 12; // longer by the flippers, where a pupil may hold the ball on a raised flipper to aim
+const STUCK_SPACE = 25;
 const RAMP_RIDE_SECONDS = 0.9;
 const CHARGE_SECONDS = 1.2;
 const LAUNCH_MIN_SPEED = 300;
 
-export function createGame() {
-  const table = buildTable();
+export function createGame(tableId) {
+  const table = buildTable(tableId);
   const game = {
     table,
     ball: makeBall(table.plunger),
     leftFlipper: makeFlipper(table.flippers.left),
     rightFlipper: makeFlipper(table.flippers.right),
-    score: makeScore(),
-    screen: 'title', // title | playing | gameover
+    score: makeScore(table.layout),
+    screen: 'title', // title | playing | gameover | rescue | cleared | endless (Games Hub: a level cleared, an endless save asked)
+    // Games Hub: which table, and how this game is played: 'level' (reach `target` to clear `level`), 'endless' (every lost
+    // ball asks a maths question to keep going) or 'free' (practice: nothing to clear).
+    tableId: tableId || 'pond',
+    mode: 'free',
+    level: 0,
+    target: 0,
+    saves: 0,
     time: 0,
     charge: 0,
     charging: false,
     prevSpace: false,
     respawnTimer: 0,
+    still: { x: 0, y: 0, time: 0 },
     input: { left: false, right: false, space: false },
     frozen: false,
     // Games Hub: the best score comes from the pupil's save (main.js); a rescue ball can be offered once a game.
@@ -37,21 +49,27 @@ export function createGame() {
     skin: 'silver',
     rescueOffer: false,
     rescued: false,
-    hooks: { onRescue() {}, onOver() {} },
+    hooks: { onRescue() {}, onOver() {}, onCleared() {}, onEndless() {} },
   };
   return game;
 }
 
 /** A new game. lucky: the "Lucky start" maths moment was won, so the score is doubled for the first LUCKY seconds. */
 export function startGame(game, opts = {}) {
-  game.score = makeScore();
+  if (opts.table) game.tableId = opts.table;
+  game.mode = opts.mode || 'free';
+  game.level = opts.level || 0;
+  game.target = game.mode === 'level' ? opts.target || 0 : 0;
+  game.saves = 0;
+  game.table = buildTable(game.tableId);
+  game.score = makeScore(game.table.layout);
+  if (game.mode === 'endless') game.score.ballsLeft = 1;
   game.score.best = game.best;
   if (opts.lucky) {
     game.score.multiplier = 2;
     game.score.multTimer = opts.luckySeconds || 30;
     pushMessage(game.score, 'LUCKY START! SCORE x2', 2.5, 0);
   }
-  game.table = buildTable();
   serveBall(game.ball, game.table.plunger);
   game.leftFlipper = makeFlipper(game.table.flippers.left);
   game.rightFlipper = makeFlipper(game.table.flippers.right);
@@ -71,6 +89,25 @@ export function endGame(game) {
   game.hooks.onOver(game);
 }
 
+/** Games Hub: the level's target was reached: the game stops there, cleared. */
+function clearLevel(game) {
+  if (game.score.score > game.best) game.best = game.score.score;
+  game.score.best = game.best;
+  game.ball.state = 'lost';
+  game.screen = 'cleared';
+  playSound('fanfare');
+  game.hooks.onCleared(game);
+}
+
+/** Games Hub: endless mode's maths check was answered right: the ball comes back and play goes on. */
+export function endlessSave(game) {
+  game.saves += 1;
+  game.score.ballsLeft = 1;
+  game.screen = 'playing';
+  game.respawnTimer = 0.6;
+  pushMessage(game.score, 'KEEP GOING!', 1.6, game.time);
+}
+
 /** The rescue ball was won: one more ball, served after a short pause. */
 export function rescueBall(game) {
   game.rescued = true;
@@ -85,7 +122,12 @@ function loseBall(game) {
   game.score.ballsLeft -= 1;
   game.ball.state = 'lost';
   playSound('drain');
-  if (game.score.ballsLeft > 0) {
+  if (game.mode === 'endless') {
+    // Games Hub: in endless mode every lost ball asks a maths question; a right answer keeps the game going.
+    game.score.ballsLeft = 0;
+    game.screen = 'endless';
+    game.hooks.onEndless(game);
+  } else if (game.score.ballsLeft > 0) {
     pushMessage(game.score, 'BALL LOST', 1.4, game.time);
     game.respawnTimer = 1.0;
   } else if (game.rescueOffer && !game.rescued) {
@@ -132,6 +174,10 @@ export function stepGame(game, dt) {
   tickScore(score, dt, game.time);
 
   if (game.screen !== 'playing') return;
+  if (game.mode === 'level' && game.target > 0 && score.score >= game.target) {
+    clearLevel(game);
+    return;
+  }
 
   // Respawn pause after a lost ball.
   if (ball.state === 'lost') {
@@ -194,6 +240,10 @@ export function stepGame(game, dt) {
     }
   }
 
+  // The launch lane's gate shuts behind the ball.
+  if (ball.x < table.gate.ax - ball.r) ball.out = true;
+  if (ball.out) collideCircleSegment(ball, table.gate.ax, table.gate.ay, table.gate.bx, table.gate.by, table.gate.rest);
+
   // Pop bumpers.
   for (const b of table.bumpers) {
     const hit = collideCircleCircle(ball, b.x, b.y, b.r, 0.4, 520);
@@ -217,7 +267,7 @@ export function stepGame(game, dt) {
     const d = Math.sqrt(dx * dx + dy * dy);
     if (d < r.r + ball.r && r.armed) {
       r.armed = false;
-      if (lightRollover(score, r.letter, game.time)) playSound('rollover');
+      if (lightRollover(score, table.rollovers.indexOf(r), game.time)) playSound('rollover');
     } else if (d > r.r + ball.r + 12) {
       r.armed = true;
     }
@@ -236,6 +286,26 @@ export function stepGame(game, dt) {
       playSound('ramp');
       break;
     }
+  }
+
+  // Games Hub: a trapped ball is served again, never stuck.
+  const aiming = ball.y > 670 && ball.x > 130 && ball.x < 350;
+  if (Math.hypot(ball.x - game.still.x, ball.y - game.still.y) > STUCK_SPACE) {
+    game.still = { x: ball.x, y: ball.y, time: 0 };
+  } else {
+    game.still.time += dt;
+    if (game.still.time > (aiming ? AIM_SECONDS : STUCK_SECONDS)) {
+      serveBall(ball, table.plunger);
+      pushMessage(score, 'SAVED!', 1.4, game.time);
+      return;
+    }
+  }
+
+  // A weak launch that falls back down the lane is always served again.
+  if (!ball.out && ball.vy > 0 && ball.y > 670) {
+    serveBall(ball, table.plunger);
+    pushMessage(score, 'SAVED!', 1.4, game.time);
+    return;
   }
 
   // Drain or save.

@@ -33,7 +33,6 @@ export const classLive: GameDefinition = {
   order: 360,
   on: classliveOn,
   id: 'classlive',
-  inDevelopment: true,
   name: 'Class Live',
   tagline: 'Whole-class games on the big screen',
   colours: ['#312e81', '#6d28d9'],
@@ -42,6 +41,7 @@ export const classLive: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
+  noHomeCard: true,
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useClassLiveClassSwitch, save: saveClassLiveEnabled, about: CLASSLIVE_ABOUT },

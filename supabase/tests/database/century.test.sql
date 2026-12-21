@@ -66,7 +66,7 @@ select throws_ok($$ select public.use_quest_reward((select id from t_chest), '{"
 select lives_ok($$ select public.use_quest_reward((select id from t_chest), '{"game":"diamond","pick":"coins"}') $$, 'a chest can become a Diamond Drop pouch');
 reset role;
 select is((select detail ->> 'amount' from public.quest_rewards where id = (select id from t_chest)), '75', '... of 75 coins, waiting for the game to open it');
-select is(public.century_turns_games(), array['dragon-maths', 'clan-quest', 'monsters', 'diamond', 'trader', 'isles', 'goblinstorm', 'toonflap', 'marble', 'circuit', 'bonkers', 'neonjump', 'iron', 'falcon', 'boostball', 'brawl', 'deepglow', 'tinytown', 'cinderwatch', 'snack', 'spout', 'thrill'],
+select is(public.century_turns_games(), array['dragon-maths', 'clan-quest', 'monsters', 'diamond', 'trader', 'isles', 'goblinstorm', 'toonflap', 'marble', 'circuit', 'bonkers', 'neonjump', 'iron', 'falcon', 'boostball', 'brawl', 'deepglow', 'tinytown', 'cinderwatch', 'snack', 'spout', 'thrill', 'fruit', 'match', 'doodle', 'crayon', 'tanks', 'parkour', 'hockey', 'moon', 'wand', 'whisker', 'cranky', 'attic', 'safari', 'discdogs', 'citty', 'golf', 'blocky', 'halfpipe', 'hotair', 'kaiju', 'menagerie', 'pulsegrid', 'quimble', 'roadster', 'rugby', 'wobble', 'salvage', 'hearthlight'],
   'the chest turns games are listed');
 
 -- ---- Double turns (20261203104810): a chest's turns pick doubles the day's allowance, never unlimited ----

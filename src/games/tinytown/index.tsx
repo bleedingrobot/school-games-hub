@@ -42,7 +42,7 @@ export const tinytown: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'complex-maths',
-  inDevelopment: true,
+  kind: 'build',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useTinyTownClassSwitch, save: saveTinyTownEnabled, about: TINYTOWN_ABOUT },

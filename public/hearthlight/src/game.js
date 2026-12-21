@@ -869,7 +869,9 @@ export class Game {
     this.r3d.scene.remove(this.previewPet.root);
     this.preview = null;
     this.input.textHandler = null;
-    const s = newState({ name: res.name, look: res.look, pet: res.pet });
+    // (a new game keeps today's count of new days: Games Hub's daily limit)
+    const before = loadGame();
+    const s = newState({ name: res.name, look: res.look, pet: res.pet, daysToday: before && before.daysToday });
     // (the hero picked in the creator: the wild lands start with it)
     s.hero = { cls: res.cls || 'knight', level: 1, xp: 0, hats: [] };
     this.state = s;

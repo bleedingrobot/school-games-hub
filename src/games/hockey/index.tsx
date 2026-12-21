@@ -27,8 +27,8 @@ function HockeyIcon({ size = 64 }: { size?: number }) {
 
 /**
  * Atelier Air Hockey (docs/HOCKEY-PLAN.md; id hockey): air hockey (Hans Sai's MIT Atelier Air Hockey, online play taken
- * out) against three computer rivals or two players on one screen, on ten themed tables. A second chance when the
- * computer scores its winning goal, a head start, opening a locked table and a new mallet colour need a right answer; the
+ * out) against three computer rivals or two players on one screen, on ten themed tables. Blocking a computer goal,
+ * confirming a two-player goal, a head start, opening a locked table and a new mallet colour need a right answer; the
  * `hockey` server function makes and marks every question from the pupil's maths focus. On the dashboard only while
  * `hockeyOn()` is true and the teacher has the game on for the pupil's class.
  */
@@ -44,7 +44,7 @@ export const hockey: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  inDevelopment: true,
+  kind: 'puzzle',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useHockeyClassSwitch, save: saveHockeyClassSwitch, about: HOCKEY_ABOUT },

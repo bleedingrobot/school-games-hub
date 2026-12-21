@@ -2,6 +2,8 @@
 // CatDuck pond, in one place, so the layout can be read and tuned here.
 // Units are table units; the table is 480 wide and 800 tall, y grows down.
 
+import { tableOf } from './tables.js';
+
 export const TABLE_WIDTH = 480;
 export const TABLE_HEIGHT = 800;
 export const BALL_RADIUS = 9;
@@ -27,7 +29,9 @@ function archSegments(cx, cy, r, steps) {
   return out;
 }
 
-export function buildTable() {
+/** Games Hub: `id` picks one of the six tables (tables.js); the frame is the same on every one. */
+export function buildTable(id) {
+  const layout = tableOf(id);
   const walls = [];
 
   // Top arch and side walls. Many short segments and a low bounce, so a
@@ -54,6 +58,11 @@ export function buildTable() {
   walls.push(seg(40, 690, 150, 772, 0.4)); // left funnel
   walls.push(seg(440, 690, 330, 772, 0.4)); // right funnel
 
+  // Games Hub: a bank across the old left outlane. Nearly nine balls in ten fell down it without ever reaching a flipper;
+  // now a ball on the left wall rolls over the bank into the inlane and on to the left flipper.
+  walls.push(seg(40, 545, 90, 590, 0.3));
+  walls.push(seg(408, 572, 390, 590, 0.3)); // and the thin slot on the right, which dropped a ball past the flipper too
+
   // Outlane / inlane dividers. The dividers stop above the funnels and
   // meet the inlane guides: a divider that runs down to the funnel makes
   // a V that wedges the ball instead of draining it.
@@ -63,27 +72,28 @@ export function buildTable() {
   // Inlane guides: shallow diagonals that carry a ball from its inlane
   // onto its flipper's pivot. They slope gently, so the gap to the
   // funnel below WIDENS toward the flipper and the ball cannot wedge.
-  walls.push(seg(90, 700, 176, 716, 0.4)); // left inlane guide
-  walls.push(seg(390, 700, 304, 716, 0.4)); // right inlane guide
+  // Games Hub: they end level with the top of the flipper, not at its pivot: the step there was a notch a ball sat in for good.
+  walls.push(seg(90, 692, 174, 709, 0.4)); // left inlane guide
+  walls.push(seg(390, 692, 306, 709, 0.4)); // right inlane guide
 
   // Slingshot triangles: three faces each; the faces kick on contact.
-  // Each bottom tip nearly touches its inlane guide, so no ball slips
-  // between the slingshot and the guide.
+  // Games Hub: each bottom tip sits well above its inlane guide, so a ball (18 wide) rolls under it to the flipper. In the
+  // original the tips nearly touched the guides, which closed the inlanes into pockets that trapped the ball for good.
   const slingshots = [
     {
       id: 'sling-left',
       points: [
-        [120, 640],
-        [168, 662],
-        [145, 706],
+        [120, 612],
+        [168, 638],
+        [145, 674],
       ],
     },
     {
       id: 'sling-right',
       points: [
-        [360, 640],
-        [312, 662],
-        [335, 706],
+        [360, 612],
+        [312, 638],
+        [335, 674],
       ],
     },
   ];
@@ -96,35 +106,24 @@ export function buildTable() {
 
   // Fish standup targets: three on the left, two ducklings on the lane
   // divider's face. A hit lights one; all five lit is the pond bonus.
-  const targets = [
-    { id: 'fish-1', ax: 64, ay: 380, bx: 64, by: 414, lit: false, kind: 'fish' },
-    { id: 'fish-2', ax: 64, ay: 430, bx: 64, by: 464, lit: false, kind: 'fish' },
-    { id: 'fish-3', ax: 64, ay: 480, bx: 64, by: 514, lit: false, kind: 'fish' },
-    { id: 'duck-1', ax: 408, ay: 390, bx: 408, by: 424, lit: false, kind: 'duck' },
-    { id: 'duck-2', ax: 408, ay: 440, bx: 408, by: 474, lit: false, kind: 'duck' },
-  ];
+  const targets = layout.targets.map((p, i) => ({
+    id: `target-${i + 1}`, ax: p.x, ay: p.y - 17, bx: p.x, by: p.y + 17, lit: false, kind: layout.target,
+  }));
   for (const t of targets) {
     walls.push(seg(t.ax, t.ay, t.bx, t.by, 0.5, 'target', t.id));
   }
 
   // Pop bumpers: lily pads that throw the ball away.
-  const bumpers = [
-    { id: 'pad-1', x: 170, y: 250, r: 26, flash: 0 },
-    { id: 'pad-2', x: 310, y: 250, r: 26, flash: 0 },
-    { id: 'pad-3', x: 240, y: 330, r: 26, flash: 0 },
-  ];
+  const bumpers = layout.bumpers.map(([x, y, r], i) => ({ id: `pad-${i + 1}`, x, y, r, flash: 0 }));
 
   // Top rollovers: light C, A, T. All three lit doubles the score.
-  const rollovers = [
-    { id: 'roll-c', letter: 'C', x: 150, y: 150, r: 15, lit: false, armed: true },
-    { id: 'roll-a', letter: 'A', x: 240, y: 140, r: 15, lit: false, armed: true },
-    { id: 'roll-t', letter: 'T', x: 330, y: 150, r: 15, lit: false, armed: true },
-  ];
+  const ys = [150, 140, 150];
+  const rollovers = layout.rollovers.map((x, i) => ({ id: `roll-${i}`, letter: layout.word[i], x, y: ys[i], r: 15, lit: false, armed: true }));
 
   // Ramps: the ball enters the mouth, rides a raised Bezier track, and
   // comes out at the top on the other side. Each completed ramp lights
   // the next DUCK letter.
-  const ramps = [
+  const allRamps = [
     {
       id: 'ramp-left',
       mouth: { x: 96, y: 470, r: 30 },
@@ -148,6 +147,7 @@ export function buildTable() {
       exitSpeed: 520,
     },
   ];
+  const ramps = allRamps.filter((r) => layout.rampSides.includes(r.id.slice(5)));
 
   // Flipper pivots. Angles are radians, y down: a left flipper at rest
   // points down-right toward the drain, and snaps up when pressed.
@@ -157,6 +157,7 @@ export function buildTable() {
   };
 
   return {
+    layout, // Games Hub: the table's words, colours and paintings (tables.js)
     walls,
     slingshots,
     bumpers,
@@ -165,6 +166,9 @@ export function buildTable() {
     ramps,
     flippers,
     plunger: { x: 424, restY: 703 },
+    // Games Hub: a one-way gate at the top of the launch lane, shut once the ball is on the table. Without it, balls off the
+    // ramp fell back down the lane and were lost with no flipper near them.
+    gate: seg(408, 138, 408, 250, 0.4),
     drainY: 780,
     saveLaneX: 408, // a ball right of this line at the bottom is saved to the plunger
   };

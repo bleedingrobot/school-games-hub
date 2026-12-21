@@ -40,7 +40,7 @@ strokes (the original reset them), so a mulligan is worth having. Numbers in `sh
 ## Design answers (docs/game-guide/1-design.md)
 
 1. **Big goal:** beat par 30 on the nine holes, the coloured balls, the hub's achievements and the Golden Putter Trophy.
-2. **Season game?** No. 3. **Play a day:** no limit (it is practice; points stop at 40 a day). 4. **Progress:** best round
+2. **Season game?** No. 3. **Play a day:** 10 rounds a NZ day (James, 21 Dec 2026, "a few weeks out of each game"; points also stop at 40 a day). 4. **Progress:** best round
 on the scorecard, rounds on the Goals list. 5. **Achievements:** First Round, Read the Green, Second Chance (3), Ball
 Collector (4), Club Regular (10 rounds), Eagle Eye (25), Golf Scholar (25 sets), Golf Days (rounds on 10 days). Trophy
 **Golden Putter Trophy** (`golf-trophy`), rounds on 20 days. 6. **Home card:** a sunny cartoon mini golf lane
@@ -56,3 +56,11 @@ Golf Week (5 rounds). Migration `20261220183439_golf.sql` (copied from Squirm's)
 (rules `shared/golf/server.ts`).
 
 Preview: `PREVIEW=golf npx vite --config vite.game-preview.config.ts`.
+
+## 10 rounds a day (21 Dec 2026 NZ)
+
+`ROUNDS_A_DAY` (10): a round (nine holes) uses one when its first putt is taken, so opening the game or reloading costs nothing. The game keeps the count in the pupil's save (`day {date, rounds}`, `public/golf/js/hub.js`); the server's `load` sends `rounds` (10, 20 on a Double Turns Day, null on Unlimited today, via `turnDay`) and `today`, which the page passes in its `init` message. The header shows "Rounds today: n of 10"; with none left a new round shows "That's 10 rounds today! Come back tomorrow" and no putting. Mini Golf is in `UNLIMITED_GAMES`.
+
+## Fun fixes (21 Dec 2026 NZ)
+
+James found it hard to see and the power hard to manage. Changed in public/golf: the whole-hole view is near top-down and stays on (Follow ball is a button); on a tall screen the board turns so its long side runs up the screen; the board fills the space (no 16:10 box); the pull starts anywhere and its power is the finger's distance on the screen (42% of the board's short side is full power), so the same pull is always the same putt; a tiny pull lets go without putting; a short free aim line shows the start of the roll (to the first wall, at most a third), and the maths Putt line still shows the whole roll.

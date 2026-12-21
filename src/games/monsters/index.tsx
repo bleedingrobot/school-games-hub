@@ -38,6 +38,7 @@ export const monsters: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'complex-maths',
+  kind: 'action',
   teacherSwitch: true,
   // The teacher's Games table: the on/off switch in the row, how many topics are on as its summary, and the topics and the
   // class report in its Settings.

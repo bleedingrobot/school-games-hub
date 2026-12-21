@@ -30,6 +30,7 @@ export const space: GameDefinition = {
   Play: SpacePlay,
   ranked: false,
   group: 'easy-maths',
+  kind: 'race',
   // The teacher's Games table: the maths switch in the row (the server checks it too), reactions in the drawer.
   teacher: {
     maths: { useValue: useSpaceMaths, save: (mode, classId) => setSpaceMaths(mode, classId), about: SPACE_MATHS_ABOUT },

@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh spout, then scripts/scratch-test.sh spout supabase/tests/database/spout.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(41);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -75,6 +75,7 @@ select ok(public.spout_save(pg_temp.id('0a'), (select version from public.spout_
 select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'spout-singularity')
   and exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'spout-tier10')
   and (select singularities from public.spout_saves where player = pg_temp.id('0a')) = 3, '... and gives Big Bang! and Wtown New Universe');
+select ok(exists (select 1 from public.owned_titles where player = pg_temp.id('0a') and title = 'the-creator'), '... and the gold title The Creator');
 
 -- ---- 10 rounds a day (the function passes the allowance; null is no limit) ----
 select is(array[public.spout_round(pg_temp.id('0a'), '2027-02-01', 2), public.spout_round(pg_temp.id('0a'), '2027-02-01', 2),

@@ -8,7 +8,8 @@
   "styles": {
     "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. ",
     "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
-    "plain": "Bright friendly fantasy game reward frame for children, painted with rich detail and glowing colour, crisp clean edges. "
+    "plain": "Bright friendly fantasy game reward frame for children, painted with rich detail and glowing colour, crisp clean edges. ",
+    "road": "Bright flat storybook digital painting, clean simple shapes, warm friendly colours, sunny blue sky with soft white clouds, joyful, no text. Cars are drawn like smooth die-cast toy models: plain machines with no face, no eyes, no mouth, only headlights and dark tinted windows. "
   },
   "inbox": "~/dragon-art-inbox/quests",
   "picks": "docs/quests-art/picks.json",
@@ -1012,7 +1013,7 @@
     },
     {
       "name": "quest-merry-daily",
-      "prompt": "A wide watercolour cartoon picture of a happy brown and white whippet dog trotting out of an open garden gate onto a sunny English-style village street, wagging its tail, a picket fence, flowers and a little lost-and-found board, gentle and cheerful, no words.",
+      "prompt": "A wide watercolour cartoon picture of a happy brown and white whippet dog trotting out of an open garden gate onto a sunny English-style village street, wagging its tail, a picket fence and flowers, gentle and cheerful, no signs, no boards, no words.",
       "size": [
         1536,
         640
@@ -1023,7 +1024,7 @@
     },
     {
       "name": "quest-merry-total",
-      "prompt": "A wide watercolour cartoon picture of a pack of four happy cartoon dogs of different breeds running together through a sunny park towards a seaside town with a red bus, a farm and a beach in the distance, golden stars sparkling around them, joyful and adventurous, no words.",
+      "prompt": "A wide watercolour storybook picture of exactly four happy dogs running on all four legs side by side, a slim brown and white whippet in front, a black and white border collie, a golden retriever and a small grey terrier, natural dog bodies with soft painted fur and no thick outlines, through a sunny park towards a seaside town with a red bus, a farm and a beach in the distance, golden stars sparkling around them, joyful and adventurous, no words.",
       "size": [
         1536,
         640
@@ -1031,6 +1032,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-merry-total"
+    },
+    {
+      "name": "quest-blocky-daily",
+      "prompt": "A wide cartoon picture of a cute little blue cube robot with big friendly eyes zapping a crowd of grumpy red and purple toy blocks with a bright yellow spark, glowing green gems scattered on a dark tiled arena floor, chunky pixel-art inspired style, colourful and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-blocky-daily"
+    },
+    {
+      "name": "quest-blocky-total",
+      "prompt": "A wide cartoon picture of three cute little cube robots, blue, orange and green, standing back to back on a glowing arena floor surrounded by a huge ring of toy blocks, a big golden treasure chest opening with light pouring out, chunky pixel-art inspired style, heroic and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-blocky-total"
     },
     {
       "name": "quest-hearthlight-daily",
@@ -1077,6 +1100,28 @@
       "file": "quest-squirm-total"
     },
     {
+      "name": "quest-pulsegrid-daily",
+      "prompt": "A wide cartoon picture of four bright glowing lanes (blue, purple, pink, orange) on a sunny sky with fluffy clouds, colourful note blocks sliding down to a shining white line, a happy cartoon drum with a calendar page sticker bouncing beside it, sparkles, cheerful and musical, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pulsegrid-daily"
+    },
+    {
+      "name": "quest-pulsegrid-total",
+      "prompt": "A wide cartoon picture of a sunny outdoor dance stage with four bright light-up lanes, star-shaped and heart-shaped notes raining down, a row of seven little glowing stars along the top like a week of progress, balloons and confetti, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pulsegrid-total"
+    },
+    {
       "name": "quest-spout-daily",
       "prompt": "A wide cartoon picture of a bright low-poly toy town street from above on a sunny day: a glowing blue ring of water spouting in the ground with a little house, a bench and a tree rising up out of it, a yellow brick cart, a yellow digger, colourful sparkles, cheerful and playful, no words.",
       "size": [
@@ -1097,6 +1142,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-spout-total"
+    },
+    {
+      "name": "quest-menagerie-daily",
+      "prompt": "A wide cartoon picture of a sunny mint-green garden with a round white plinth where cute chunky glazed toy animals are being stacked: a teal tortoise, an orange capybara and a toucan in a shimmering soap bubble about to drop on top, a little wooden zoo crate, sparkles, cheerful and playful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-menagerie-daily"
+    },
+    {
+      "name": "quest-menagerie-total",
+      "prompt": "A wide cartoon picture of an amazingly tall tower of cute chunky glazed toy animals reaching up into fluffy clouds: tortoises, capybaras, armadillos, rams, skunks and toucans balanced on each other, a golden honey glue pot at the bottom, bright sunny colours, playful and exciting, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-menagerie-total"
     },
     {
       "name": "quest-salvage-daily",
@@ -1143,6 +1210,72 @@
       "file": "quest-catduck-total"
     },
     {
+      "name": "quest-cranky-daily",
+      "prompt": "A wide cartoon picture of a sunny farmyard at sunrise, three round cartoon hens in red, yellow and blue lined up proudly beside a wooden slingshot, a red barn and a white picket fence, a wobbly wooden fort with a cheeky grey raccoon peeking out in the distance, warm golden light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cranky-daily"
+    },
+    {
+      "name": "quest-cranky-total",
+      "prompt": "A wide cartoon picture of a cranky red cartoon hen flying through the air towards a tumbling fort of wooden planks, glass panes and grey stones, cheeky grey cartoon raccoons running away, feathers and splinters flying, a red barn and green hills behind, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cranky-total"
+    },
+    {
+      "name": "quest-match-daily",
+      "prompt": "A wide cartoon picture of a cosy music room in the morning sun, a row of cute cartoon instruments lined up on a wooden shelf, a red violin, a golden trumpet, a blue drum and a small piano, little gold music notes floating up from them, a window with a sunrise, warm golden light, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-match-daily"
+    },
+    {
+      "name": "quest-match-total",
+      "prompt": "A wide cartoon picture of a grand empty concert stage with purple curtains and bright spotlights, only musical instruments on it: two red violins, a golden trumpet lying on a stand, a blue drum, a golden saxophone and a black grand piano, plain instruments with no faces, gold music notes and sparkles swirling above them, confetti raining down, bright and exciting, nobody on the stage, no characters, no animals, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-match-total"
+    },
+    {
+      "name": "quest-snowdrift-daily",
+      "prompt": "A wide cartoon picture of a cosy snowy Christmas town square at golden morning light, a round cute cartoon penguin in a red Santa hat and scarf waving beside a giant Christmas tree with coloured lights, timber cabins with snowy roofs and glowing windows, a little wrapped gift with a bow half hidden in the snow, gentle falling snow, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-snowdrift-daily"
+    },
+    {
+      "name": "quest-snowdrift-total",
+      "prompt": "A wide cartoon picture of a round cute cartoon penguin in a woolly hat belly-sliding fast down a candy-striped ice chute on a snowy mountain, snow spraying, icebergs and a red and white lighthouse below by the frozen harbour, a green aurora in the evening sky, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-snowdrift-total"
+    },
+    {
       "name": "quest-golf-daily",
       "prompt": "A wide cartoon picture of a sunny morning mini golf course, a white golf ball sitting on the tee mat ready to go, a winding green lane with wooden borders leading to a red flag, dew on the grass, a little alarm clock beside the tee, warm golden light, cosy and cheerful, no people, no letters, no signs, no words.",
       "size": [
@@ -1166,7 +1299,7 @@
     },
     {
       "name": "quest-hockey-daily",
-      "prompt": "A wide cartoon picture of a shiny air hockey table in a cosy games room at sunrise, a bright red mallet and a blue mallet and a white puck gliding across the glossy table with little air trails, warm golden lamps, cheerful and inviting, no letters, no signs, no words.",
+      "prompt": "A wide cartoon picture of a shiny air hockey table in a cosy games room at sunrise. On the glossy table sit two air hockey strikers, one bright red and one bright blue, each a low wide flat round plastic disc with a short stubby rounded knob in the middle of its top, shaped like a little sombrero hat, with no handle and no stick. A thin flat white puck glides between them with little air trails. Warm golden lamps, plain walls, cheerful and inviting, an empty room with nobody in it.",
       "size": [
         1536,
         640
@@ -1177,7 +1310,7 @@
     },
     {
       "name": "quest-hockey-total",
-      "prompt": "A wide cartoon picture of a puck zooming into a glowing goal on a fancy air hockey table, sparks and confetti bursting, a red mallet raised in victory, neon lights in a stylish games room at night, bright and exciting, no letters, no signs, no words.",
+      "prompt": "A wide cartoon picture seen from slightly above of a fancy air hockey table with a glossy white playing surface in a stylish games room at night. On the surface sit two air hockey strikers, one bright red and one bright blue, each a low wide flat round plastic disc with a short stubby rounded knob in the middle of its top. The glowing slot goal at the far end of the table erupts with a big burst of golden light, sparks and colourful confetti. One thin flat yellow puck rests in the middle of the clean, empty table. Pink and blue neon strip lights on plain walls, bright and exciting, nobody in the room.",
       "size": [
         1536,
         640
@@ -1207,6 +1340,538 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-whisker-total"
+    },
+    {
+      "name": "quest-attic-daily",
+      "prompt": "A wide cartoon picture of a cosy witch's attic in warm candlelight, shelves of potions, teacups, books and keys, a little golden mouse peeking out from behind a jar, a magnifying glass on the floorboards, round window with moonlight, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-attic-daily"
+    },
+    {
+      "name": "quest-attic-total",
+      "prompt": "A wide cartoon picture of a row of magical cosy rooms in a witch's house seen in cross-section: an attic, a kitchen, a library and a potion lab, sparkles over hidden treasures, golden mice in each room, warm glowing lights, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-attic-total"
+    },
+    {
+      "name": "quest-rails-daily",
+      "prompt": "A wide cartoon picture of a bright low-poly countryside of faceted green hills, a little orange steam train with red carriages puffing smoke towards a tiny new station with a pointed blue roof, a cheerful passenger waving on the platform, a winding blue river and round trees, warm morning light, cosy and cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rails-daily"
+    },
+    {
+      "name": "quest-rails-total",
+      "prompt": "A wide cartoon picture of a busy low-poly railway network over faceted green hills, snowy mountains and a river, orange, blue and yellow trains crossing red bridges and going into a mountain tunnel, many little stations with colourful roofs joined by curving track, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rails-total"
+    },
+    {
+      "name": "quest-quimble-daily",
+      "prompt": "A wide cartoon picture of a grand candlelit manor ballroom at night, a cheerful cartoon kid in a red coat balancing a wobbly tower of colourful hats (top hat, bowler, fez, crown) while more hats float down from the ceiling, warm golden chandelier light, cosy and funny, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-quimble-daily"
+    },
+    {
+      "name": "quest-quimble-total",
+      "prompt": "A wide cartoon picture of a pompous cartoon lord with a big ginger moustache, a duchess in teal and a baron in green leaping between stone ledges in a manor ballroom to grab falling hats, beside them a very tall wobbly stack of colourful hats piled one on top of another (top hats, bowlers, red fezzes, a crown) with a teapot on the very top hat, sparkles and flying feathers, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-quimble-total"
+    },
+    {
+      "name": "quest-halfpipe-daily",
+      "prompt": "A wide cartoon picture of a cheerful kid in a helmet and knee pads standing on a plain red skateboard, arms stretched out to the sides for balance, hands empty, rolling along the deck of a big wooden halfpipe at sunrise, one BMX bike leaning on the rail far behind, blue sky and soft clouds, warm golden light, bright and friendly, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-halfpipe-daily"
+    },
+    {
+      "name": "quest-halfpipe-total",
+      "prompt": "A wide cartoon picture of a cheerful kid in a helmet on a skateboard flying high above a wooden halfpipe doing a grab, two friends in helmets standing on the deck cheering with their arms up, sparkles and motion lines, sunny skate park, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-halfpipe-total"
+    },
+    {
+      "name": "quest-moon-daily",
+      "prompt": "A wide cartoon picture of one small spacecraft, like the Apollo lunar module, coming down to land on a flat grey cratered plain: eight-sided lower body in crinkled gold foil, white metal cabin on top with a dark triangular window, a small flame from the rocket nozzle underneath, four long thin splayed legs with flat round foot pads. Below it a glowing green ring painted on the ground and a puff of grey dust, the blue Earth in a black starry sky, a plain machine, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-moon-daily"
+    },
+    {
+      "name": "quest-moon-total",
+      "prompt": "A wide cartoon picture of five small spacecraft, like Apollo lunar modules, parked in a row on a flat grey cratered plain, each with an eight-sided foil-wrapped lower body, a boxy metal cabin on top with small dark triangular windows and a dish antenna, and four long thin splayed legs with flat round foot pads. The first is red, the next blue, the next green, the next purple, the last gold. Each stands in a small glowing landing ring, the blue Earth and stars above, plain machines, nobody around, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-moon-total"
+    },
+    {
+      "name": "quest-rugby-daily",
+      "prompt": "A wide cartoon picture of a sunny green rugby field in a park: tall white H-shaped goal posts on the right, a cream rugby ball flying high between them, a small orange kicking tee on the grass on the left, a few cabbage trees and green hills behind, a bright blue sky, nobody around, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rugby-daily"
+    },
+    {
+      "name": "quest-rugby-total",
+      "prompt": "A wide cartoon picture of five rugby balls lined up on five small kicking tees on a sunny green rugby field, the first ball red, the next blue, the next green, the next yellow, the last gold, tall white H-shaped goal posts in the distance, green hills and cabbage trees behind, a blue sky, nobody around, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rugby-total"
+    },
+    {
+      "name": "quest-hotair-daily",
+      "prompt": "A wide cartoon picture of one hot-air balloon with red and yellow stripes floating over a patchwork of green fields and thin blue canals, a white windmill and little farmhouses below, a soft morning sky with fluffy clouds, the burner flame glowing orange, nobody in the basket, calm and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hotair-daily"
+    },
+    {
+      "name": "quest-hotair-total",
+      "prompt": "A wide cartoon picture of five hot-air balloons rising in a row over rolling green hills, the first red, the next blue, the next green, the next purple, the last gold, each with a small empty wicker basket holding only brown sandbags, a bright morning sky with soft clouds, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hotair-total"
+    },
+    {
+      "name": "quest-wobble-daily",
+      "prompt": "A wide cartoon picture of one round, chunky toy-like egg-shaped racer with a little springy antenna and big friendly eyes, coral orange, leaping over a spinning red and yellow striped bar on a bright floating obstacle course of aqua, sunny yellow and green blocks high in a soft peach and blue sky with puffy clouds, a checkered finish gate far ahead, cheerful and bouncy, no people, no letters, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-wobble-daily"
+    },
+    {
+      "name": "quest-wobble-total",
+      "prompt": "A wide cartoon picture of five round, chunky toy-like egg-shaped racers with springy antennas, coral, sky blue, lime green, sunny yellow and lilac, rushing in a happy row across a narrow orange bridge towards a big golden checkered finish gate on a floating toy obstacle course, pink round bumpers and green flags around them, a bright peach and blue sky with puffy clouds, exciting and bright, no people, no letters, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-wobble-total"
+    },
+    {
+      "name": "quest-discdogs-daily",
+      "prompt": "A wide cartoon picture of a sunny green park field: a happy brown dog in a blue sports bib leaping high to catch a red frisbee in the air, white chalk lines on the grass, an orange cone, trees and a low fence behind, a bright blue sky, no people, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-discdogs-daily"
+    },
+    {
+      "name": "quest-discdogs-total",
+      "prompt": "A wide cartoon picture of five colourful frisbees lined up on the grass of a sunny park field, the first red, the next blue, the next green, the next yellow, the last gold and sparkling, a happy dog in a blue sports bib sitting beside them wagging its tail, trees and a city skyline far behind, a blue sky, no people, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-discdogs-total"
+    },
+    {
+      "name": "quest-roadster-daily",
+      "style": "road",
+      "prompt": "A wide picture of one shiny red sports car flying upside down off the top of a giant curved grey J-shaped stunt ramp, small white thruster puffs, a sunny blue sky with fluffy clouds, green grass and a long runway below, nobody visible inside, exciting and cheerful, no letters, no badges, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-roadster-daily"
+    },
+    {
+      "name": "quest-roadster-total",
+      "style": "road",
+      "prompt": "A wide picture of a bright blue sports car soaring high over a long row of five small parked toy-model cars, from a short orange kicker ramp on the left to a grey landing ramp on the right, a sunny sky with soft clouds, green grass, speed lines behind the car, nobody visible inside, exciting and bright, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-roadster-total"
+    },
+    {
+      "name": "quest-fruit-daily",
+      "prompt": "A wide cartoon picture of bright juicy fruit flying up into a sunny orchard sky: a watermelon, an apple, a pineapple, a banana and strawberries, one watermelon just sliced in half by a white swoosh with juice droplets sparkling, green hills and fruit trees below, cheerful and inviting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-fruit-daily"
+    },
+    {
+      "name": "quest-fruit-total",
+      "prompt": "A wide cartoon picture of a big fruit party: dozens of fruit slices bursting with colourful juice splashes and confetti over an orchard at golden sunset, a pineapple, kiwifruit, dragon fruit and melons spinning in the air, bright and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-fruit-total"
+    },
+    {
+      "name": "quest-doodle-daily",
+      "prompt": "A wide cartoon picture of a sheet of paper on a sunny desk with a child's felt-tip drawing of a little car on it, the drawing coming to life and rolling off the paper onto green crayon hills towards a chequered flag, coloured crayons scattered around, a little alarm clock, warm morning light, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-doodle-daily"
+    },
+    {
+      "name": "quest-doodle-total",
+      "prompt": "A wide cartoon picture of a parade of funny hand-drawn doodle machines in bold felt-tip lines, a car, a banana on wheels, a boot on wheels and a box with square wheels, all driving over bright rolling hills towards a chequered flag with confetti, bright and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-doodle-total"
+    },
+    {
+      "name": "quest-plane-daily",
+      "prompt": "A wide cartoon picture of a bright orange folded paper plane gliding out of an open window of a cosy room on a sunny morning, over a hand-drawn town of pale houses and rooftops, one small round red alarm clock on the windowsill with a completely blank plain white face and only two hands, no numbers on it, soft warm morning light, gentle pencil-sketch look with soft colour, cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-plane-daily"
+    },
+    {
+      "name": "quest-plane-total",
+      "prompt": "A wide cartoon picture of a flock of colourful folded paper planes, orange, blue, yellow, green and purple, soaring high over a hand-drawn town and green hills on warm rising air, an open notebook log book with stamps lying on a windowsill in the corner, bright and exciting, gentle pencil-sketch look with soft colour, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-plane-total"
+    },
+    {
+      "name": "quest-crayon-daily",
+      "prompt": "A wide cartoon picture of a sheet of squared paper taped to a wooden desk, with a child's crayon drawing of a ramp, a red ball rolling down it into a woven basket, the drawing coming to life, coloured crayons scattered around, a little alarm clock, warm morning light, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-crayon-daily"
+    },
+    {
+      "name": "quest-crayon-total",
+      "prompt": "A wide cartoon picture of a big crayon-drawn chain-reaction machine across a long sheet of paper on a wooden desk: dominoes toppling, a ball rolling down blue crayon ramps, a swinging purple pendulum, a bouncing green line, a little cannon puffing confetti at the end, bright and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-crayon-total"
+    },
+    {
+      "name": "quest-safari-daily",
+      "prompt": "A wide cartoon picture of a sunny cosy table with a children's wooden jigsaw puzzle of a brown kiwi bird nearly finished, loose jigsaw pieces showing a giraffe, a butterfly and a fish scattered around, warm morning light through a window, cheerful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-safari-daily"
+    },
+    {
+      "name": "quest-safari-total",
+      "prompt": "A wide cartoon picture of a parade of friendly storybook animals stepping out of finished jigsaw puzzles laid in a row: an elephant, a giraffe, a rabbit, a kiwi bird, a little blue penguin and a butterfly, each one leaving its puzzle board, confetti and sparkles, bright and joyful, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-safari-total"
+    },
+    {
+      "name": "quest-tanks-daily",
+      "prompt": "A wide cartoon picture of one chunky friendly green toy tank with a yellow stripe rolling across a sunny grassy arena with rocks and wooden crates, sparkling purple gems and gold coins scattered on the ground, a bright blue sky, cheerful and playful like a toy, nobody visible, no smoke, no fire, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tanks-daily"
+    },
+    {
+      "name": "quest-tanks-total",
+      "prompt": "A wide cartoon picture of five chunky friendly toy tanks in a row on a sunny arena, the first green, the next blue, the next red, the next purple, the last gold, a big glowing gold trophy cup and a pile of sparkling gems in front of them, bright sky with confetti, exciting and playful like toys, nobody visible, no smoke, no fire, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tanks-total"
+    },
+    {
+      "name": "quest-wand-daily",
+      "prompt": "A wide cartoon picture of one friendly cartoon wizard in a red robe with spiky orange hair casting a bright orange spark from a wooden wand in a glowing stone duelling circle on a moonlit castle terrace, sparkles and little gold stars in the air, a big full moon, magical and cheerful, nobody else visible, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-wand-daily"
+    },
+    {
+      "name": "quest-wand-total",
+      "prompt": "A wide cartoon picture of five magic wands standing in a row in a glowing stone circle under a starry night sky, each wand tip glowing a different colour, red, blue, green, purple and gold, a big shining gold trophy cup in front of them and a shower of gold stars, magical and exciting, nobody visible, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-wand-total"
+    },
+    {
+      "name": "quest-kaiju-daily",
+      "prompt": "A wide cartoon picture of one big friendly green kaiju monster with glowing orange back spikes taking a giant stomp through a toy-like city of colourful block buildings at sunset, chunky blocks flying, an orange sun and purple clouds, no people, fun and cheerful, not scary, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-kaiju-daily"
+    },
+    {
+      "name": "quest-kaiju-total",
+      "prompt": "A wide cartoon picture of a big friendly green kaiju monster roaring happily in the middle of a whole toy-like city of colourful block buildings, five buildings tumbling into chunky blocks around it, a little cartoon tank and a small cartoon helicopter, a harbour with a crane, a glowing sunset sky, no people, exciting and bright, not scary, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-kaiju-total"
+    },
+    {
+      "name": "quest-magicstar-daily",
+      "prompt": "A wide cartoon picture of a small cute explorer child with a yellow hat and an orange backpack jumping high between two bright floating grassy islands in a sunny sky, catching a shining golden star, coins and pink gems sparkling, fluffy clouds and a rainbow, happy and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-magicstar-daily"
+    },
+    {
+      "name": "quest-magicstar-total",
+      "prompt": "A wide cartoon picture of a row of bright floating islands in the sky, each a different magic world (a green meadow, white clouds, purple crystals, pink candy, a starry castle), golden stars floating over every gap, a cute bunny, fox, robot and penguin cheering on the islands, a giant glowing golden star at the far end, joyful and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-magicstar-total"
+    },
+    {
+      "name": "quest-skybreak-daily",
+      "prompt": "A wide cartoon picture of one chunky toy-like block plane, red and white with blue wings, flying through a golden ring in a bright blue sky full of fluffy white clouds, a little round dark robot drone with a glowing red light tumbling away in a puff of smoke, green hills below, no people, no pilot, fun and cheerful, no words. The planes are machines, not characters: no eyes, no faces, no mouths, a propeller on the nose, cockpit glass dark and empty.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-skybreak-daily"
+    },
+    {
+      "name": "quest-skybreak-total",
+      "prompt": "A wide cartoon picture of a squadron of five chunky toy-like block planes in bright colours flying together in a V shape across a sunny sky of fluffy clouds, a big round robot boss drone with glowing red lights ahead of them, sparkles and golden power-up rings around them, no people, no pilot, exciting and bright, not scary, no words. The planes are machines, not characters: no eyes, no faces, no mouths, a propeller on the nose, cockpit glass dark and empty.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-skybreak-total"
+    },
+    {
+      "name": "quest-parkour-daily",
+      "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-parkour-daily"
+    },
+    {
+      "name": "quest-parkour-total",
+      "prompt": "A wide cartoon picture of a long winding staircase of bright floating platforms climbing up through space past a ringed planet and a pale moon, five glowing golden beacons along the way, tiny jetpack trails between them, no characters, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-parkour-total"
+    },
+    {
+      "name": "quest-claw-daily",
+      "prompt": "A wide cartoon picture of a bright candy-coloured toy claw machine in a cosy arcade, its shiny silver three-pronged claw lifting a cute fluffy brown kiwi bird plush toy above a pile of plush toys (a woolly sheep, a little blue penguin, a green kea parrot), golden play coins and sparkles, cheerful and playful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-claw-daily"
+    },
+    {
+      "name": "quest-claw-total",
+      "prompt": "A wide cartoon picture of a happy heap of won plush toys spilling out of a claw machine prize door: fluffy kiwi birds, woolly sheep, little blue penguins, pūkeko birds with red beaks, green kea parrots and one shining golden kākāpō parrot on top, a stack of golden play coins, bright arcade lights, exciting and joyful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-claw-total"
+    },
+    {
+      "name": "quest-skyway-daily",
+      "prompt": "A wide cartoon picture of one big friendly orange monster truck with giant chunky tyres flying off a ramp on a raised orange race track high in a bright blue sky, fluffy clouds and green treetops below, little gold stars sparkling, no people, no faces on the truck, fun and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-skyway-daily"
+    },
+    {
+      "name": "quest-skyway-total",
+      "prompt": "A wide cartoon picture of five colourful monster trucks with giant chunky tyres racing along a twisting raised orange race track through a bright sky, a big loop-the-loop, a canyon jump and a blue bay with splashes, flags and a finish line, gold stars sparkling, no people, no faces on the trucks, exciting and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-skyway-total"
+    },
+    {
+      "name": "quest-derby-daily",
+      "style": "road",
+      "prompt": "A wide picture of two chunky toy-like derby cars on a brown dirt figure 8 track at sunset, a red car and a blue car racing side by side towards the crossing in the middle, dust clouds behind their wheels, tyre walls, a colourful county fair with a Ferris wheel in the distance, orange and purple sky, exciting and cheerful, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and dark tinted windows, nobody visible inside.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-derby-daily"
+    },
+    {
+      "name": "quest-derby-total",
+      "style": "road",
+      "prompt": "A wide picture of a round floodlit dirt arena at night with five chunky toy-like derby cars in bright colours bumping and spinning, one green car spinning sideways in a cloud of dust, crumpled bumpers and a hubcap rolling away, tall white floodlights and colourful grandstands, exciting and bright, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and dark tinted windows, nobody visible inside.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-derby-total"
     }
   ]
 }

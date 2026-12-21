@@ -13,4 +13,6 @@ No music file: the original makes its own music and room sounds in code. Paintin
 scripts/game_art.py <config> paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec
 2026). Then take `hockey` out of `NOT_PAINTED_YET` in `src/games/art.test.ts`.
 
-**Status (20 Dec 2026 NZ):** not painted yet.
+**Status (20 Dec 2026 NZ):** all painted on JamesGaming: the home card, the trophy in bronze, silver and gold, and both quest
+pictures. Prompt lessons: "mallet" paints a hammer with a long handle (say a flat disc with a short knob on top), and
+"heroic" with "stands on its own" paints a person on the trophy.

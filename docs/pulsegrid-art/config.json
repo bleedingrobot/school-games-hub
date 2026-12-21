@@ -1,0 +1,29 @@
+{
+ "_from": "docs/squirm-art/config.json. Pulse Grid (docs/PULSEGRID-ART-PLAN.md): the home card. The lanes, notes, skies and everything in play are drawn in code; one try.",
+ "game": "pulsegrid",
+ "filename_prefix": "pulsegrid/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "s",
+ "seed_by": "name+style",
+ "styles": {
+  "s": "Bright flat storybook landscape painting for a children's game card, cheerful pastel cartoon world, soft rounded shapes, gentle painterly shading, warm sunny light, clear pale sky at the top, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, creepy, dark neon, night, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/pulsegrid-art",
+ "picks": "docs/pulsegrid-art/picks.json",
+ "art_dir": "src/games/pulsegrid/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-pulsegrid",
+   "prompt": "A sunny outdoor music stage on a grassy hill under a bright blue sky with fluffy white clouds, four tall glowing lanes of light in blue, purple, pink and orange stretching up from the stage like a giant music game, colourful rounded note blocks, stars and hearts floating down the lanes towards a shining white line, a happy cartoon drum and a little speaker bouncing to the beat, confetti and balloons, wide landscape picture for a game title card, no text, no letters, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "s",
+   "file": "pulsegrid"
+  }
+ ]
+}

@@ -38,7 +38,7 @@ export const snackHole: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  inDevelopment: true,
+  kind: 'action',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useSnackClassSwitch, save: saveSnackClassSwitch, about: SNACK_ABOUT },

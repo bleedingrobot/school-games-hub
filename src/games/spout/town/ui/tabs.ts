@@ -307,7 +307,7 @@ function abilitiesTab(api: HubApi, cards: Card[]): HTMLElement {
 }
 
 /** Abilities that can be set to fire on their own as soon as they are ready (save.flags.auto_<id>). */
-export const AUTO_ABILITIES: AbilityId[] = ['vortex', 'mega'];
+export const AUTO_ABILITIES: AbilityId[] = ['dash', 'vortex', 'mega'];
 
 function mapsTab(api: HubApi, cards: Card[]): HTMLElement {
   const s = api.save;

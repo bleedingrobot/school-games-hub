@@ -286,6 +286,15 @@ In the game's own migration (`20261220163512_spout.sql`, tested in supabase/test
 | Spout Town | **Spout Day** | days | Finish **1 brick cart** (any result), 5 of 7 days | `spout_visits` closed with a finish time |
 | Spout Town | **Spout Week** | total | Finish **5 brick carts** this week | same |
 
+## Menagerie (20 Dec 2026 NZ)
+
+In the game's own migration (`20261220211754_menagerie.sql`, tested in supabase/tests/database/menagerie.test.sql). A zoo crate is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Menagerie | **Zoo Day** | days | Finish **1 zoo crate** (any result), 5 of 7 days | `menagerie_visits` closed with a finish time |
+| Menagerie | **Zoo Week** | total | Finish **5 zoo crates** this week | same |
+
 ## KleptoKitty (18 Dec 2026 NZ)
 
 In the game's own migration, 20261218184704_klepto.sql (tested in supabase/tests/database/klepto.test.sql). A heist is five maths moments; it counts when its last answer closes it, right or wrong.
@@ -322,6 +331,15 @@ In the game's own migration, 20261220162021_squirm.sql (tested in supabase/tests
 | Squirm | **Wiggle Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `squirm_visits` closed with a finish time |
 | Squirm | **Wiggle Week** | total | Finish **5 maths sets** this week | same |
 
+## Pulse Grid (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220201523_pulsegrid.sql (tested in supabase/tests/database/pulsegrid.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Pulse Grid | **Daily Beat** | days | Finish **1 maths set** (any result), 5 of 7 days | `pulsegrid_visits` closed with a finish time |
+| Pulse Grid | **Groove Week** | total | Finish **5 maths sets** this week | same |
+
 ## Thrill Park (20 Dec 2026 NZ)
 
 In the game's own migration, 20261220164739_thrill.sql (tested in supabase/tests/database/thrill.test.sql). A park grant is five maths questions; it counts when it is paid, right or wrong.
@@ -349,6 +367,40 @@ In the game's own migration, 20261220180725_catduck.sql (tested in supabase/test
 | CatDuck Pinball | **Pinball Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `catduck_visits` closed with a finish time |
 | CatDuck Pinball | **Pinball Week** | total | Finish **5 maths sets** this week | same |
 
+## Cranky Coop (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220212543_cranky.sql (tested in supabase/tests/database/cranky.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Cranky Coop | **Coop Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `cranky_visits` closed with a finish time |
+| Cranky Coop | **Coop Week** | total | Finish **5 maths sets** this week | same |
+
+## Snowdrift Valley (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221053040_snowdrift.sql (tested in supabase/tests/database/snowdrift.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Snowdrift Valley | **Snow Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `snowdrift_visits` closed with a finish time |
+| Snowdrift Valley | **Snow Week** | total | Finish **5 maths sets** this week | same |
+## Musical Match Saga (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221062245_match.sql (tested in supabase/tests/database/match.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Musical Match Saga | **Music Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `match_visits` closed with a finish time |
+| Musical Match Saga | **Music Week** | total | Finish **5 maths sets** this week | same |
+
+## Quimbleshaw (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220213925_quimble.sql (tested in supabase/tests/database/quimble.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Quimbleshaw | **Hat Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `quimble_visits` closed with a finish time |
+| Quimbleshaw | **Hat Week** | total | Finish **5 maths sets** this week | same |
 ## Mini Golf (20 Dec 2026 NZ)
 
 In the game's own migration (`*_golf.sql`, tested in supabase/tests/database/golf.test.sql). A round is all nine holes, any score; the server counts at most one every 90 seconds.
@@ -375,3 +427,208 @@ In the game's own migration, 20261220190653_whisker.sql (tested in supabase/test
 |---|---|---|---|---|
 | Whisker Trap | **Cheese Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `whisker_visits` closed with a finish time |
 | Whisker Trap | **Cheese Week** | total | Finish **5 maths sets** this week | same |
+## Blocky Survivors (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220202447_blocky.sql (tested in supabase/tests/database/blocky.test.sql). A power set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Blocky Survivors | **Block Buster Day** | days | Finish **1 power set** (any result), 5 of 7 days | `blocky_visits` closed with a finish time |
+| Blocky Survivors | **Block Buster Week** | total | Finish **5 power sets** this week | same |
+
+## Magic Attic (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220191951_attic.sql (tested in supabase/tests/database/attic.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Magic Attic | **Attic Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `attic_visits` closed with a finish time |
+| Magic Attic | **Attic Week** | total | Finish **5 maths sets** this week | same |
+
+
+## Rail Builder (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221124251_rails.sql (tested in supabase/tests/database/rails.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Rail Builder | **Station Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `rails_visits` closed with a finish time |
+| Rail Builder | **Station Week** | total | Finish **5 maths sets** this week | same |
+
+## Skateboard Halfpipe (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220212549_halfpipe.sql (tested in supabase/tests/database/halfpipe.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Skateboard Halfpipe | **Skate Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `halfpipe_visits` closed with a finish time |
+| Skateboard Halfpipe | **Skate Week** | total | Finish **5 maths sets** this week | same |
+
+## Moon Touchdown (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220212638_moon.sql (tested in supabase/tests/database/moon.test.sql). A mission is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Moon Touchdown | **Touchdown Day** | days | Finish **1 mission** (any result), 5 of 7 days | `moon_visits` closed with a finish time |
+| Moon Touchdown | **Moon Week** | total | Finish **5 missions** this week | same |
+
+## Fruit Slice Party (20 Dec 2026 NZ)
+
+In the game's own migration, 20261220215254_fruit.sql (tested in supabase/tests/database/fruit.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Fruit Slice Party | **Fruit Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `fruit_visits` closed with a finish time |
+| Fruit Slice Party | **Fruit Week** | total | Finish **5 maths sets** this week | same |
+## Doodle Drive (20 Dec 2026 NZ)
+
+In the game's own migration (`*_doodle.sql`, tested in supabase/tests/database/doodle.test.sql). A finish is a doodle reaching the flag, any time; the server counts at most one every 15 seconds.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Doodle Drive | **Doodle Day** | days | Reach the flag **3 times**, 5 of 7 days | `doodle_saves.finishes` going up (doodle_finish) |
+| Doodle Drive | **Doodle Week** | total | Reach the flag **10 times** this week | same |
+
+## Rugby Goal Kick (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221053429_rugby.sql (tested in supabase/tests/database/rugby.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Rugby Goal Kick | **Kicking Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `rugby_visits` closed with a finish time |
+| Rugby Goal Kick | **Goal Kick Week** | total | Finish **5 maths sets** this week | same |
+
+## Disc Dogs (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221195212_discdogs.sql (tested in supabase/tests/database/discdogs.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Disc Dogs | **Frisbee Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `discdogs_visits` closed with a finish time |
+| Disc Dogs | **Disc Dogs Week** | total | Finish **5 maths sets** this week | same |
+
+## Crayon Contraptions (21 Dec 2026 NZ)
+
+In the game's own migration (`*_crayon.sql`, tested in supabase/tests/database/crayon.test.sql). A finish is a solved level, any stars, replays too; the server counts at most one every 8 seconds.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Crayon Contraptions | **Tinker Day** | days | Solve **3 levels**, 5 of 7 days | `crayon_saves.finishes` going up (crayon_finish) |
+| Crayon Contraptions | **Tinker Week** | total | Solve **10 levels** this week | same |
+
+## Hot Air (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221195429_hotair.sql (tested in supabase/tests/database/hotair.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Hot Air | **Balloon Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `hotair_visits` closed with a finish time |
+| Hot Air | **Balloon Week** | total | Finish **5 maths sets** this week | same |
+
+## Parkour Universe (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221205222_parkour.sql (tested in supabase/tests/database/parkour.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Parkour Universe | **Parkour Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `parkour_visits` closed with a finish time |
+| Parkour Universe | **Parkour Week** | total | Finish **5 maths sets** this week | same |
+
+## Paper Plane (21 Dec 2026 NZ)
+
+In the game's own migration (`*_plane.sql`, tested in supabase/tests/database/plane.test.sql). A maths set counts when its last answer closes it (right or wrong).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Paper Plane | **Flying Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `plane_visits` closed with a finish time |
+| Paper Plane | **Flying Week** | total | Finish **5 maths sets** this week | same |
+
+## Snap Safari (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221195127_safari.sql. A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Snap Safari | **Safari Day** | days | Finish **1 maths set**, 5 of 7 days | `safari_visits` closing (safari_quest_tally) |
+| Snap Safari | **Safari Week** | total | Finish **5 maths sets** this week | same |
+
+## Wobble Rush (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221205310_wobble.sql (tested in supabase/tests/database/wobble.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Wobble Rush | **Wobble Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `wobble_visits` closed with a finish time |
+| Wobble Rush | **Wobble Week** | total | Finish **5 maths sets** this week | same |
+
+## Roadster Flip (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221205355_roadster.sql (tested in supabase/tests/database/roadster.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Roadster Flip | **Stunt Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `roadster_visits` closed with a finish time |
+| Roadster Flip | **Stunt Week** | total | Finish **5 maths sets** this week | same |
+## Battle Tank Arena (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221205204_tanks.sql (tested in supabase/tests/database/tanks.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Battle Tank Arena | **Tank Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `tanks_visits` closed with a finish time |
+| Battle Tank Arena | **Tank Week** | total | Finish **5 maths sets** this week | same |
+
+## Kaiju Dokan (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221214519_kaiju.sql (tested in supabase/tests/database/kaiju.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Kaiju Dokan | **Stomp Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `kaiju_visits` closed with a finish time |
+| Kaiju Dokan | **Stomp Week** | total | Finish **5 maths sets** this week | same |
+
+## Wand Duel (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222062324_wand.sql (tested in supabase/tests/database/wand.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Wand Duel | **Duel Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `wand_visits` closed with a finish time |
+| Wand Duel | **Duel Week** | total | Finish **5 maths sets** this week | same |
+
+## Monster Skyway (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222062257_skyway.sql (tested in supabase/tests/database/skyway.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Monster Skyway | **Truck Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `skyway_visits` closed with a finish time |
+| Monster Skyway | **Truck Week** | total | Finish **5 maths sets** this week | same |
+
+## Skybreak Protocol (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222062809_skybreak.sql (tested in supabase/tests/database/skybreak.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Skybreak Protocol | **Sky Patrol Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `skybreak_visits` closed with a finish time |
+| Skybreak Protocol | **Sky Patrol Week** | total | Finish **5 maths sets** this week | same |
+
+## Magic Star Adventure (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222062313_magicstar.sql (tested in supabase/tests/database/magicstar.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Magic Star Adventure | **Star Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `magicstar_visits` closed with a finish time |
+| Magic Star Adventure | **Star Week** | total | Finish **5 maths sets** this week | same |
+
+## Demolition Derby (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222062413_derby.sql (tested in supabase/tests/database/derby.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Demolition Derby | **Derby Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `derby_visits` closed with a finish time |
+| Demolition Derby | **Derby Week** | total | Finish **5 maths sets** this week | same |

@@ -29,7 +29,15 @@ Write a short answer to each in `docs/<GAME>-PLAN.md` (template: [templates/plan
 - A countdown in the last days, a celebration, winners kept in a Hall.
 - A pupil who joins mid-season can still get somewhere.
 
-**3. How much play a day?** Pick one, with reasons:
+**3. How much play a day?** **Aim: a few weeks out of each game** (James, 21 Dec 2026). Not every game needs a limit (quick pick-up-and-play practice, Class Live, racers), but **where pacing fits, add it**: any game with levels, courses, unlocks, upgrades or something to finish. A pupil who plays every school day should still be finding something new after **3 to 4 weeks (15 to 20 school days)**, not finish it in a weekend. Say in the plan which it is and why; if it is paced, add a "Days of new play" table:
+- Count what there is to get: levels, courses, unlocks (balls, paints, hats), trophies, upgrades.
+- Pick what opens each day so it lasts: `days = things ÷ new a day` must be at least 15. A port with 30 levels opens 2 a day, not 3 (3 a day emptied Fruit, Crayon and Match in about 10 days). If the original has too few levels, space out the unlocks, or add a harder second pass (stars, time trials, a mirror course) that opens after the first.
+- Unlocks by best score or levels should reach the last one around week 3 to 4, not on day 2 (check with a simulator or by playing the numbers through).
+- Endless or score-chase games with no levels: cap the goes that earn rewards each day (about 8 to 10, like Falcon Flight's `POINT_RUNS_A_DAY`) and space the cosmetic unlocks over weeks.
+- Never stop play itself: replays and practice stay free; only *new* things and rewards are paced. A daily cap is a server count (below), shown kindly ("3 new levels tomorrow!").
+- The same pacing goes in the go-live PR's checklist, so the next thread can see how long the game lasts.
+
+Then pick the kind of limit, with reasons:
 - **A daily allowance** (Dragon Maths' fights, Clan Quest's 2 builds) when more play means more power, or the game is a little each day across a season.
 - **One new level a day** (Toon Flap: `opensTomorrow` in `shared/toonflap/collection.ts`; Diamond Drop) when the levels are the reward: replaying old levels stays unlimited.
 - **No limit** when it is practice (Bond Match, Marble Rush). Points already stop at 40 a day. Cap rewards instead if it could be farmed (Bond Match: 10 games a day earn points).
@@ -61,6 +69,14 @@ Write a short answer to each in `docs/<GAME>-PLAN.md` (template: [templates/plan
 - **Evidence:** what's saved per go ([5-server-and-saving.md](5-server-and-saving.md), "What to save per go") and the teacher's stuck signal ([2-steps-and-progress.md](2-steps-and-progress.md)).
 - After building, score it against `docs/reviews/maths-review/research-design.md`: a 3 on every line before going live.
 - Maths as a side part (older games): it nudges, never decides, and a wrong answer still shows the right one with a reason.
+
+**Maths moments in a port or any older game** (learned over ~35 games, Dec 2026). The maths always comes from the pupil's ladder, added on top; never build maths into the gameplay.
+- 3 or 4 moments per game, each a set of ladder questions in the shared pop-up: a rescue or extra time, a lucky start or boost, a bonus at the end, and a first wear/unlock of a cosmetic (unlocks by best score or levels). Reuse the server action names `rescue`, `lucky`, `bonus`, `wear` (copy `shared/catduck`, Hot Air or Rugby).
+- **A maths check to finish** a level or match carries the reward: a right answer gives it; a wrong one re-asks or offers a small skip. If no question can be fetched or marked, the game carries on anyway (Paper Boat's lock gate).
+- **New levels a day** when a game has a set of levels: about 3 new a day, replays free (Fruit, Crayon, Doodle, Match, Squirm). The server's `load` says what's open today; the game goes in `UNLIMITED_GAMES` and `teacher_set_unlimited_today()` (README step 15).
+- **The server counts a finish only after a minimum time** (`MIN_FINISH_MS`, e.g. `shared/crayon/config.ts`), so tapping through can't farm points or quests.
+- **Endless modes** make buying too easy: earn the main coins from levels and give endless its own currency (Paper Boat's voyages).
+- Younger pupils: a Relaxed mode or slower clocks (Magic Attic), spare lives (Cranky Coop).
 
 **Also decide:**
 - **Lesson fit:** one sitting fits 10 to 15 minutes and saves as it goes. Say what a pupil does in the first 5 minutes.

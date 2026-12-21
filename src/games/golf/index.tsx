@@ -42,7 +42,7 @@ export const golf: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  inDevelopment: true,
+  kind: 'race',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useGolfClassSwitch, save: saveGolfClassSwitch, about: GOLF_ABOUT },

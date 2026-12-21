@@ -4,7 +4,7 @@
 owed (docs/WHISKER-ART-PLAN.md).
 
 James, 20 Dec 2026 NZ: "build them all" (list 5 of `docs/handover/open-source-games.md`, game 1), maths only from the ladder on
-top. Name kept: **Whisker Trap**. Kept small: the original's five levels.
+top. Name kept: **Whisker Trap**. Kept small: the original's five levels, then ten more Games Hub rooms (15 in all, 21 Dec 2026).
 
 ## Where it comes from (licence)
 
@@ -30,6 +30,8 @@ worker and install (`src/pwa.ts`, the update banner), the share image and SEO pa
   each change goes back (`save`), and the hub sends it to the server as `stash = { text }` at most every 20 s, at once when a
   level ends. Settings (cat speed, buttons, swipe, sound) stay on the device. Messages (same origin only): frame to hub
   `hello`, `save {data, now}`, `ask {id, what, name}`; hub to frame `init {data, mute, config}`, `answer {id, ok}`, `mute {on}`.
+
+**1 new level a day** (James, 21 Dec 2026): a pupil can clear at most `NEW_LEVELS_A_DAY` (1) level they haven't cleared before each NZ day (5 levels); replays of cleared levels are free. The game counts them in its save (`whisker-progress` gets `day {date, n}` and `finished`); the server's `load` sends `newLevels` (1, 2 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`, which `WhiskerGame.tsx` passes in the `init` message. Whisker is in `UNLIMITED_GAMES`. Starting a level that is still new once the day is used up shows "Come back tomorrow" (replay level 1, or back to the title).
 
 ## How the maths gets in (way A, from the pupil's ladder)
 
@@ -60,3 +62,21 @@ days), Cheese Week (5 sets). Migration `20261220190653_whisker.sql` (copied from
 `supabase/functions/whisker/`.
 
 Preview: `PREVIEW=whisker npx vite --config vite.game-preview.config.ts`; the game alone: `public/whisker/index.html`.
+
+**3D board (James, 20 Dec 2026: "something cool like Cinderwatch ... and effects"):** `public/whisker/src/render3d.js`
+draws the same game as a lit evening diorama in chunky pixels with three.js r170 (copied from Cinderwatch's vendor
+folder, MIT, `public/whisker/vendor/`). The original floor/furniture pixel art is the ground and raised blocks; the
+mouse and cats are toy figures; effects for every event (dust, sparkles, glowing rings, floating points, Zzz, camera
+shake), a lantern on the mouse, glowing cheese, drifting motes and a vignette. Same interface as `render.js`; with no
+WebGL, or `?flat=1`, the original 2D board is used.
+
+**Phones (James, 20 Dec 2026: "Unplayable on Mobile"):** the 3D board fills its whole area and turns upright when
+that is bigger; upright phones get a slim HUD row, a smaller d-pad and a round cheese button beside it. When cells
+would be under 27 CSS px the camera zooms in and glides after the mouse, and cats out of sight show as badges at the
+edge. Sideways phones get a d-pad that fits the short screen.
+
+**Cheese spell, reworked (James, 20 Dec 2026: "turn trapped cats into cheese, not all of them"):** trapped cats fall
+asleep and stay asleep; they no longer turn into cheese by themselves. The Cheese spell button shows (and pulses)
+whenever a cat is trapped; a right answer turns every trapped cat into cheese (`cheeseCats` in rules.js). When a wave's
+cats are all cheese the next wave comes, so each wave needs at least one spell. A wrong answer leaves them asleep to try
+again.

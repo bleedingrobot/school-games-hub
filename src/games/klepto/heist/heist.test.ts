@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canEscape, Mansion, passable } from './engine';
+import { canEscape, canTakeAllLoot, Mansion } from './engine';
 import { MANSIONS, PLAY_ORDER } from './levels';
 import { nightMansion } from './nights';
 import { afterEscape, freshStash, mansionsOpen, nightOpen, nightsOpen, readStash, starsFor, writeStash } from './stash';
@@ -9,20 +9,25 @@ const run = (m: Mansion, frames: number) => {
 };
 
 describe('KleptoKitty mansions', () => {
-  it('all 20 mansions (loot only where the cat slides) and the first 40 night heists can be escaped, and a night is the same every time', () => {
+  it('all 20 mansions and the first 40 night heists can be escaped with every piece of loot, and a night is the same every time', () => {
     expect(MANSIONS).toHaveLength(20);
     expect([...PLAY_ORDER].sort((a, b) => a - b)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
     for (const rows of MANSIONS) {
       expect(canEscape(rows)).toBe(true);
-      const over = passable(rows);
-      expect(new Mansion(rows).loot.every((l) => over.has(`${l.x},${l.y}`))).toBe(true);
+      expect(canTakeAllLoot(rows)).toBe(true);
     }
     for (let n = 1; n <= 40; n++) {
       const rows = nightMansion(n);
-      expect(canEscape(rows)).toBe(true);
+      expect(canTakeAllLoot(rows)).toBe(true);
       expect(new Mansion(rows).levelLoot).toBeGreaterThan(10);
     }
     expect(nightMansion(7)).toEqual(nightMansion(7));
+  });
+
+  it('knows when the loot cannot all be taken: loot past the way out, or in a room the cat can never leave', () => {
+    // Row 0 is the bottom. Going right with the key ends the run at E, so the loot beyond it is out of reach.
+    expect(canTakeAllLoot(['1111111', '1PK0EL1', '1111111'])).toBe(false);
+    expect(canTakeAllLoot(['1111111', '1PKLE01', '1111111'])).toBe(true);
   });
 
   it('slides to a wall, stops before the key, and only gets out with it', () => {

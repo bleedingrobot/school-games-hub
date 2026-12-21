@@ -479,3 +479,109 @@ export function passable(rows: readonly string[]): Set<string> {
   }
   return over;
 }
+
+/**
+ * Can one run take every piece of loot and still get out? (James, 21 Dec 2026: some mansions had loot in rooms the cat
+ * could slide into but never leave, or past the way out, so "all the loot" could not be done.)
+ * Every stop the cat can reach (tile, key or not) is a point and every slide a line carrying the loot it passes; points that
+ * can all reach each other are one group (any loot inside a group can be taken, as often as wanted), groups lead one way to
+ * other groups, and a slide into the way out with the key ends the run. Yes if some walk through the groups to the way out
+ * passes every piece of loot.
+ */
+export function canTakeAllLoot(rows: readonly string[]): boolean {
+  const m = new Mansion(rows);
+  const lootAt = new Map(m.loot.map((l, i) => [`${l.x},${l.y}`, 1n << BigInt(i)] as const));
+  const all = (1n << BigInt(m.loot.length)) - 1n;
+  const ids = new Map<string, number>();
+  const stops: { x: number; y: number; key: boolean }[] = [];
+  const slides: { to: number; loot: bigint }[][] = [];
+  const ways: bigint[][] = [];
+  const stopId = (x: number, y: number, key: boolean): number => {
+    const id = `${x},${y},${key}`;
+    let n = ids.get(id);
+    if (n === undefined) {
+      n = stops.length;
+      ids.set(id, n);
+      stops.push({ x, y, key });
+      slides.push([]);
+      ways.push([]);
+    }
+    return n;
+  };
+  stopId(m.start.x, m.start.y, false);
+  for (let i = 0; i < stops.length; i++) {
+    const s = stops[i];
+    for (const [dx, dy] of Object.values(STEP)) {
+      let { x, y, key } = s;
+      let loot = 0n;
+      let out = false;
+      for (;;) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (m.isWall(nx, ny)) break;
+        if (!key && nx === m.key.x && ny === m.key.y) {
+          key = true;
+          break;
+        }
+        x = nx;
+        y = ny;
+        loot |= lootAt.get(`${x},${y}`) ?? 0n;
+        if (key && x === m.exit.x && y === m.exit.y) {
+          out = true;
+          break;
+        }
+      }
+      if (out) ways[i].push(loot);
+      else if (x !== s.x || y !== s.y || key !== s.key) slides[i].push({ to: stopId(x, y, key), loot });
+    }
+  }
+  // Groups (Tarjan's strongly connected components).
+  const order = new Array<number>(stops.length).fill(-1);
+  const low = new Array<number>(stops.length).fill(0);
+  const group = new Array<number>(stops.length).fill(-1);
+  const onStack = new Array<boolean>(stops.length).fill(false);
+  const stack: number[] = [];
+  let count = 0;
+  let groups = 0;
+  const visit = (v: number): void => {
+    order[v] = low[v] = count++;
+    stack.push(v);
+    onStack[v] = true;
+    for (const { to } of slides[v]) {
+      if (order[to] < 0) {
+        visit(to);
+        low[v] = Math.min(low[v], low[to]);
+      } else if (onStack[to]) low[v] = Math.min(low[v], order[to]);
+    }
+    if (low[v] === order[v]) {
+      let w: number;
+      do {
+        w = stack.pop() as number;
+        onStack[w] = false;
+        group[w] = groups;
+      } while (w !== v);
+      groups++;
+    }
+  };
+  visit(0);
+  const inside = new Array<bigint>(groups).fill(0n);
+  const onward: { to: number; loot: bigint }[][] = Array.from({ length: groups }, () => []);
+  const outs: bigint[][] = Array.from({ length: groups }, () => []);
+  stops.forEach((_, v) => {
+    for (const s of slides[v]) {
+      if (group[s.to] === group[v]) inside[group[v]] |= s.loot;
+      else onward[group[v]].push({ to: group[s.to], loot: s.loot });
+    }
+    outs[group[v]].push(...ways[v]);
+  });
+  const tried = new Set<string>();
+  const walk = (g: number, had: bigint): boolean => {
+    const loot = had | inside[g];
+    const id = `${g},${loot}`;
+    if (tried.has(id)) return false;
+    tried.add(id);
+    if (outs[g].some((l) => (loot | l) === all)) return true;
+    return onward[g].some((s) => walk(s.to, loot | s.loot));
+  };
+  return walk(group[0], 0n);
+}

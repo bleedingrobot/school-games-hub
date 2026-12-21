@@ -2,11 +2,12 @@
 // "Lucky start" and "New ball" maths moments, the rescue ball and the pond bonus. The game itself lives in simulate.js.
 
 import { TABLE_WIDTH, TABLE_HEIGHT } from './table.js';
-import { STEP, createGame, startGame, stepGame, endGame, rescueBall } from './simulate.js';
+import { STEP, createGame, startGame, stepGame, endGame, rescueBall, endlessSave } from './simulate.js';
 import { draw } from './render.js';
 import { attachInput } from './input.js';
 import { unlockAudio, playSound, setMuted } from './audio.js';
-import { HUB, ask, load, ready, store } from './hub.js';
+import { HUB, ask, load, ready, store, sendLevel } from './hub.js';
+import { TABLES, TABLE_IDS, tableOf } from './tables.js';
 import { SKINS, skinOf } from './skins.js';
 
 const SCALE = 2;
@@ -19,7 +20,47 @@ canvas.height = TABLE_HEIGHT * SCALE;
 const ctx = canvas.getContext('2d');
 const $ = (id) => document.getElementById(id);
 
-const game = createGame();
+const game = createGame('pond');
+
+// ---- Games Hub: the six tables, their ten levels each (two a day, kept on the hub's server) and Endless mode ----
+const fmt = (n) => Number(n).toLocaleString('en-NZ');
+const LEVELS = () => +HUB.config.levelsCount || 10;
+const PER_DAY = () => +HUB.config.levelsPerDay || 2;
+const targetsOf = (id) => (HUB.config.targets && Array.isArray(HUB.config.targets[id]) ? HUB.config.targets[id] : tableOf(id).targets10);
+function levelsOf(id) {
+  const all = HUB.on ? HUB.config.levels : readLocalLevels();
+  const row = all && all[id];
+  return { cleared: Math.max(0, Math.min(LEVELS(), +(row && row.cleared) || 0)), today: Math.max(0, +(row && row.today) || 0) };
+}
+function readLocalLevels() {
+  try {
+    const o = JSON.parse(load('catduck-levels') || '{}');
+    return o && typeof o === 'object' ? o : {};
+  } catch {
+    return {};
+  }
+}
+function readEndless() {
+  try {
+    const o = JSON.parse(load('catduck-endless') || '{}');
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+  } catch {
+    return {};
+  }
+}
+let endlessBest = {};
+let tableId = 'pond';
+
+function setTable(id) {
+  tableId = TABLES[id] ? id : 'pond';
+  game.tableId = tableId;
+  store('catduck-table', tableId);
+  if (game.screen !== 'playing') {
+    // Show the chosen table behind the menu.
+    startGame(game, { table: tableId });
+    game.screen = 'title';
+  }
+}
 
 // ---- the pupil's save: best score, games played, balls tried (on the hub's server; on its own, this browser) ----
 function readTried() {
@@ -113,15 +154,37 @@ function note(text) {
 }
 
 function showMenu() {
-  const over = game.screen === 'gameover';
+  const over = game.screen === 'gameover' || game.screen === 'cleared';
+  const t = tableOf(tableId);
+  const lv = levelsOf(tableId);
+  const done = lv.cleared >= LEVELS();
+  const capped = !done && HUB.on && lv.today >= PER_DAY();
   $('menu').hidden = false;
   $('rescue').hidden = true;
-  $('best').textContent = game.best > 0 ? `Best: ${game.best.toLocaleString('en-NZ')}` : '';
-  $('bonus').hidden = !over || bonusDone || !HUB.on || game.score.score <= 0;
-  $('bonus').textContent = `Pond bonus: +${BONUS_PERCENT()}% score`;
+  $('endlessAsk').hidden = true;
+  $('cleared').hidden = true;
+  $('tableName').textContent = t.name;
+  $('tableNum').textContent = `Table ${TABLE_IDS.indexOf(tableId) + 1} of ${TABLE_IDS.length}`;
+  if (done) {
+    const eb = +endlessBest[tableId] || 0;
+    $('levelLine').textContent = `All ${LEVELS()} levels cleared! Endless mode is open.` + (eb > 0 ? ` Endless best: ${fmt(eb)}.` : '');
+  } else {
+    const target = targetsOf(tableId)[lv.cleared];
+    $('levelLine').textContent = capped
+      ? `Level ${lv.cleared + 1} opens tomorrow (${PER_DAY()} levels a day on each table). Free play, or try another table!`
+      : `Level ${lv.cleared + 1} of ${LEVELS()}: score ${fmt(target)} to clear it.`;
+  }
+  $('dots').textContent = Array.from({ length: LEVELS() }, (_, i) => (i < lv.cleared ? '★' : '☆')).join('');
+  $('dots').setAttribute('aria-label', `${lv.cleared} of ${LEVELS()} levels cleared`);
+  $('best').textContent = game.best > 0 ? `Best score: ${fmt(game.best)}` : '';
+  $('bonus').hidden = !over || bonusDone || !HUB.on || game.score.score <= 0 || game.mode === 'endless' || game.screen === 'cleared';
+  $('bonus').innerHTML = `✨ ${t.bonus[0]}${t.bonus.slice(1).toLowerCase()} bonus: +${BONUS_PERCENT()}% score!<small>Answer a maths question</small>`;
   $('lucky').hidden = !HUB.on || lucky;
   $('luckyOn').hidden = !lucky;
-  $('play').textContent = over ? 'Play again' : 'Play';
+  // (James 20 Dec 2026: the offer is big and glowing, skipping it is small) Play/Free play shrink while an offer is unclaimed.
+  $('menu').classList.toggle('offer-waiting', !$('bonus').hidden);
+  $('play').textContent = done ? '♾️ Endless' : capped ? 'Free play' : over && game.mode === 'level' && game.screen !== 'cleared' ? `Try level ${lv.cleared + 1} again` : `Play level ${lv.cleared + 1}`;
+  $('free').hidden = !done;
   renderBalls();
   $('play').focus({ preventScroll: true });
 }
@@ -129,21 +192,94 @@ function showMenu() {
 function hideMenus() {
   $('menu').hidden = true;
   $('rescue').hidden = true;
+  $('endlessAsk').hidden = true;
+  $('cleared').hidden = true;
 }
 
-function play() {
+function play(mode) {
   if (busy) return;
+  const lv = levelsOf(tableId);
+  const done = lv.cleared >= LEVELS();
+  if (!mode) mode = done ? 'endless' : HUB.on && lv.today >= PER_DAY() ? 'free' : 'level';
   unlockAudio();
   hideMenus();
   bonusDone = false;
-  startGame(game, { lucky, luckySeconds: LUCKY_SECONDS() });
+  const level = lv.cleared + 1;
+  startGame(game, { table: tableId, mode, level, target: mode === 'level' ? targetsOf(tableId)[lv.cleared] : 0, lucky, luckySeconds: LUCKY_SECONDS() });
   lucky = false;
   store('catduck-games', String((parseInt(load('catduck-games') || '0', 10) || 0) + 1));
   playSound('click');
-  setStatus('Game on. Three balls.');
+  setStatus(
+    mode === 'level' ? `Level ${level}. Score ${fmt(game.target)} to clear it.` : mode === 'endless' ? 'Endless mode. A right answer brings back each lost ball.' : 'Free play. Three balls.',
+  );
 }
 
-$('play').onclick = play;
+$('play').onclick = () => play();
+$('free').onclick = () => play('free');
+$('prevTable').onclick = () => {
+  if (busy) return;
+  setTable(TABLE_IDS[(TABLE_IDS.indexOf(tableId) + TABLE_IDS.length - 1) % TABLE_IDS.length]);
+  playSound('click');
+  showMenu();
+};
+$('nextTable').onclick = () => {
+  if (busy) return;
+  setTable(TABLE_IDS[(TABLE_IDS.indexOf(tableId) + 1) % TABLE_IDS.length]);
+  playSound('click');
+  showMenu();
+};
+$('clearedOk').onclick = () => showMenu();
+$('endlessYes').onclick = () => {
+  if (busy) return;
+  busy = true;
+  $('endlessYes').disabled = true;
+  ask('endless').then((ok) => {
+    busy = false;
+    $('endlessYes').disabled = false;
+    if (ok) {
+      hideMenus();
+      endlessSave(game);
+      playSound('launch');
+    } else endGame(game);
+  });
+};
+$('endlessNo').onclick = () => {
+  if (!busy) endGame(game);
+};
+
+/** A level's target was reached (in play, or by the bonus after the game): the hub's server keeps it. */
+function levelCleared() {
+  const level = game.level;
+  const table = tableId;
+  const score = game.score.score;
+  hideMenus();
+  busy = true;
+  setStatus(`Level ${level} cleared!`);
+  $('clearedTitle').textContent = `Level ${level} cleared!`;
+  $('clearedLine').textContent = 'Saving…';
+  $('clearedOk').disabled = true;
+  $('cleared').hidden = false;
+  sendLevel(table, level, score).then((r) => {
+    busy = false;
+    $('clearedOk').disabled = false;
+    if (!HUB.on) {
+      const all = readLocalLevels();
+      all[table] = { cleared: Math.max(level, +(all[table] && all[table].cleared) || 0), today: 0 };
+      store('catduck-levels', JSON.stringify(all), true);
+    }
+    const lv = levelsOf(table);
+    if (!r.ok) {
+      $('clearedLine').textContent = r.why || 'That level couldn’t be saved this time.';
+    } else if (lv.cleared >= LEVELS()) {
+      $('clearedLine').textContent = `You cleared every level of ${tableOf(table).name}! Endless mode is open.`;
+    } else if (HUB.on && lv.today >= PER_DAY()) {
+      $('clearedLine').textContent = `That’s ${PER_DAY()} levels today on this table. Level ${lv.cleared + 1} opens tomorrow, or try another table!`;
+    } else {
+      $('clearedLine').textContent = `Next: level ${lv.cleared + 1}, score ${fmt(targetsOf(table)[lv.cleared])}.`;
+    }
+    $('clearedOk').focus({ preventScroll: true });
+  });
+}
 
 $('lucky').onclick = () => {
   if (busy) return;
@@ -177,7 +313,12 @@ $('bonus').onclick = () => {
       game.score.best = game.best;
       keepBest();
       playSound('fanfare');
-      note(`Pond bonus! +${extra.toLocaleString('en-NZ')} points.`);
+      if (game.mode === 'level' && game.target > 0 && game.score.score >= game.target) {
+        game.screen = 'cleared';
+        levelCleared();
+        return;
+      }
+      note(`Bonus! +${extra.toLocaleString('en-NZ')} points.`);
     } else note('No bonus this time. There’s another after your next game.');
     showMenu();
   });
@@ -215,8 +356,22 @@ game.hooks.onRescue = () => {
   $('rescueYes').focus({ preventScroll: true });
   setStatus('Last ball gone. Answer a maths question for a rescue ball?');
 };
+game.hooks.onCleared = () => {
+  keepBest();
+  levelCleared();
+};
+game.hooks.onEndless = () => {
+  $('menu').hidden = true;
+  $('endlessAsk').hidden = false;
+  $('endlessYes').focus({ preventScroll: true });
+  setStatus('Ball gone. Answer a maths question to keep going?');
+};
 game.hooks.onOver = () => {
   keepBest();
+  if (game.mode === 'endless' && game.score.score > (+endlessBest[tableId] || 0)) {
+    endlessBest[tableId] = game.score.score;
+    store('catduck-endless', JSON.stringify(endlessBest), true);
+  }
   playSound('gameover');
   setStatus(`Game over. ${game.score.score} points.`);
   showMenu();
@@ -245,6 +400,9 @@ attachInput(canvas, {
 });
 
 HUB.onMute = (on) => setMuted(on);
+HUB.onLevels = () => {
+  if (!$('menu').hidden) showMenu();
+};
 
 ready(() => {
   game.best = parseInt(load('catduck-best') || '0', 10) || 0;
@@ -252,6 +410,8 @@ ready(() => {
   const ball = skinOf(load('catduck-ball'));
   game.skin = unlocked(ball) && hasTried(ball) ? ball.id : 'silver';
   game.rescueOffer = HUB.on;
+  endlessBest = readEndless();
+  setTable(load('catduck-table') || 'pond');
   setMuted(HUB.muted);
   showMenu();
 
@@ -262,12 +422,12 @@ ready(() => {
     last = now;
     acc += elapsed;
     let n = 0;
-    while (acc >= STEP && n < 8) {
+    while (acc >= STEP && n < 16) {
       stepGame(game, STEP);
       acc -= STEP;
       n += 1;
     }
-    if (n === 8) acc = 0; // dropped too far behind: skip ahead, never spiral
+    if (n === 16) acc = 0; // dropped too far behind: skip ahead, never spiral
     render();
     requestAnimationFrame(frame);
   }

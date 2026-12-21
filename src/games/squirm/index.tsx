@@ -45,7 +45,7 @@ export const squirm: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  inDevelopment: true,
+  kind: 'action',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useSquirmClassSwitch, save: saveSquirmClassSwitch, about: SQUIRM_ABOUT },

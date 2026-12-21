@@ -35,14 +35,16 @@ original's tests and docs. Everything is drawn in code and every sound and the m
 
 | Moment | When | Right answer | Wrong / Not now |
 |---|---|---|---|
-| **Second chance** (`saved`) | the computer scores its winning goal, once a match (the table waits) | the goal doesn't count, play on | the computer wins |
+| **Block that goal** (`saved`) | every goal the computer scores (the table waits after the goal) | the goal doesn't count | the goal counts |
+| **Confirm the goal** (`goal`) | every goal in Two Players (James, 20 Dec 2026: "for multi player just to confirm goal") | the goal counts | no goal (no tally kept) |
 | **Head start** (`head`) | menu button | the next match vs the computer starts 1-0 | try again |
 | **Open this table** (`room`) | the Start button on a locked table | the table stays open | still locked (the original's ways still work) |
 | **New mallet** (`mallet`) | picking a colour unlocked by wins vs the computer the first time | the colour is yours | not chosen |
 
 Mallet colours unlock at 0/2/4/7/10/15/20 wins against the computer (`MALLET_WINS` in `shared/hockey/config.ts`, the
-same list in `hub-glue.js`). Two players on one screen and Exhibition have no maths moments; the head start and second
-chance count only against the computer. A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer
+same list in `hub-glue.js`). Exhibition has no maths moments; the head start and blocking count only against the computer. James asked
+(20 Dec 2026) for every computer goal to be blockable and every two-player goal confirmed with a right answer
+(migration `20261220200437_hockey_goals.sql` lets the server mark `goal` answers). A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer
 (inside the 40 a day). The server is CatDuck Pinball's, copied (`shared/hockey/server.ts`).
 
 ## Design answers (docs/game-guide/1-design.md)
@@ -55,7 +57,7 @@ Room Explorer (3), Mallet Collector (5), Never Give Up (10), Table Champion (25 
 **Golden Puck Trophy** (`hockey-trophy`), sets on 20 days. 6. **Home card:** an air hockey table in a games room
 (`docs/hockey-art/config.json`). 7. **Guide:** 5-card welcome (Bella), Skip, "Replay the guide" in How to play; the
 original's "Drag behind your mallet" hint on the first match. 8. **Learning design:** maths sits at stops (menu, after
-the winning goal), never mid-rally; Help me and Hear it come from the shared pop-up; nothing ranks by maths.
+after a goal), never mid-rally; Help me and Hear it come from the shared pop-up; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Progress tab "maths sets" column. **Class quests:** Hockey Day (1 set on 5 of 7
 days), Hockey Week (5 sets). Migration `20261220184040_hockey.sql` (copied from CatDuck Pinball's), function
@@ -63,3 +65,9 @@ days), Hockey Week (5 sets). Migration `20261220184040_hockey.sql` (copied from 
 
 Preview: `PREVIEW=hockey npx vite --config vite.game-preview.config.ts`. The table alone: `public/hockey/index.html`
 (plays as the original, on this browser's storage, every maths moment answered "right").
+
+**1 new table a day** (James, 21 Dec 2026): of the six tables that start locked, a pupil can open at most `NEW_TABLES_A_DAY` (1 = max(1, ceil(10/15)))
+each NZ day, by any route (play, drills or a right answer). A table counts the first time a match is started on it (or when a right answer opens it);
+tables already opened or conquered are free to replay, and the first four are always free. `tableUnlocked` in `game.js` asks `HubGlue.mayEnter`;
+the count is in the hub save (`atelier-ah-hub` -> `opened`, `day`). The server's `load` sends `newTables` (1, 2 on a Double Turns Day, null on Unlimited
+today, via `turnDay`) and `today`; the wrapper passes them in the `init` message. A rested table shows a moon.

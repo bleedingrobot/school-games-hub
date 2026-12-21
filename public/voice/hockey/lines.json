@@ -16,8 +16,8 @@
   "text": "Four tables are open to start. Win, practise in the Workshop, or answer a maths question to open the others."
  },
  {
-  "slug": "did-the-computer-score-its-winning-goal-answer-a-maths-question-for-a-second-chance-you-can-also-win-a-head-start-and-new-mallet-colours",
-  "text": "Did the computer score its winning goal? Answer a maths question for a second chance. You can also win a head start and new mallet colours."
+  "slug": "when-the-computer-scores-answer-a-maths-question-to-block-the-goal-with-two-players-every-goal-needs-a-right-answer-to-count-you-can-also-win-a-head-start-and-new-mallet-colours",
+  "text": "When the computer scores, answer a maths question to block the goal. With two players, every goal needs a right answer to count. You can also win a head start and new mallet colours."
  },
  {
   "slug": "face-off",
@@ -48,8 +48,16 @@
   "text": "Four tables are open. Win on them, clear Workshop drills, or answer a maths question to open the other six."
  },
  {
-  "slug": "if-the-computer-scores-its-winning-goal-answer-a-maths-question-right-and-that-goal-does-not-count-once-a-match",
-  "text": "If the computer scores its winning goal, answer a maths question right and that goal does not count, once a match."
+  "slug": "you-can-open-1-new-table-a-day-play-the-tables-you-have-already-opened-as-often-as-you-like",
+  "text": "You can open 1 new table a day. Play the tables you have already opened as often as you like."
+ },
+ {
+  "slug": "when-the-computer-scores-answer-a-maths-question-right-and-that-goal-does-not-count",
+  "text": "When the computer scores, answer a maths question right and that goal does not count."
+ },
+ {
+  "slug": "with-two-players-every-goal-needs-a-right-answer-to-a-maths-question-before-it-counts",
+  "text": "With two players, every goal needs a right answer to a maths question before it counts."
  },
  {
   "slug": "tap-head-start-before-a-match-against-the-computer-a-right-answer-starts-you-one-goal-up",

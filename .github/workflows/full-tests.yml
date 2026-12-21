@@ -1,0 +1,25 @@
+# Every test, once a week (Sunday about 9pm NZ), and whenever run by hand. Pull requests and the publish run only the
+# tests a change can affect (scripts/ci-tests.sh), so this catches anything that slipped past them. A red run here
+# is a real problem: fix it like a red "Test and publish".
+name: Full tests
+
+on:
+  schedule:
+    - cron: '0 8 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:all

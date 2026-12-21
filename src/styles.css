@@ -2831,6 +2831,22 @@ main:focus {
   opacity: 0.8;
 }
 /* "Pin to top" on each card, in its top corner. */
+.game-card__new {
+  position: absolute;
+  top: 12px;
+  left: 8px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+/* A new game that is also in development: its yellow tag sits under the New one. */
+.game-card__new + .game-card__dev {
+  top: 40px;
+}
 .game-card__dev {
   position: absolute;
   top: 12px;
@@ -2882,6 +2898,139 @@ main:focus {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 12px;
+}
+/* The side menu home page (James, 20 Dec 2026, option D): game types down the left, the chosen type's cards on the right. On phones
+   the menu is one row of tabs that scrolls sideways, above the cards. */
+.home-menu {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.home-menu__search {
+  position: relative;
+  grid-column: 1 / -1;
+}
+.home-menu__search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 48px 10px 16px;
+  border: 2px solid transparent;
+  border-radius: var(--h-r);
+  background: var(--h-surface);
+  box-shadow: var(--h-shadow-sm);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+.home-menu__search input:focus-visible {
+  outline: none;
+  border-color: var(--h-focus);
+}
+.home-menu__search input::-webkit-search-cancel-button {
+  display: none;
+}
+.home-menu__clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 50%;
+  background: var(--h-box-soft);
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.home-menu__list {
+  position: sticky;
+  top: 12px;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-radius: var(--h-r);
+  background: var(--h-surface);
+  box-shadow: var(--h-shadow-sm);
+}
+.home-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--h-box-ink, inherit);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+.home-menu__item:hover {
+  background: var(--h-box-soft);
+}
+.home-menu__item:focus-visible {
+  outline: 3px solid var(--h-focus);
+  outline-offset: 1px;
+}
+.home-menu__item[aria-pressed='true'] {
+  background: var(--h-brand);
+  color: #fff;
+}
+.home-menu__name {
+  flex: 1;
+}
+.home-menu__count {
+  font-weight: 600;
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+.home-menu__item[aria-pressed='true'] .home-menu__count {
+  opacity: 0.85;
+}
+.home-menu__panel {
+  min-width: 0;
+}
+.home-menu__title {
+  margin: 0;
+  font-family: var(--h-display);
+  font-size: 1.15rem;
+  color: var(--h-label);
+}
+.game-grid--menu {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+@media (max-width: 700px) {
+  .home-menu {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  /* Every type in sight at once (James, 20 Dec 2026: scrolling sideways for them was a pain): the tabs wrap onto a few rows. */
+  .home-menu__list {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .home-menu__item {
+    flex: none;
+    gap: 5px;
+    min-height: 40px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--h-surface);
+    font-size: 0.82rem;
+  }
+  .home-menu__count {
+    display: none;
+  }
 }
 /* My games at the top of the home page (dashboard plan D2): smaller cards, no tagline or bot level, so four fit across a laptop. */
 .game-grid--mine {
@@ -3490,11 +3639,15 @@ main:focus {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  .game-card__dev {
+  .game-card__dev,
+  .game-card__new {
     top: 8px;
     left: 4px;
     font-size: 0.65rem;
     padding: 2px 6px;
+  }
+  .game-card__new + .game-card__dev {
+    top: 30px;
   }
   .game-card__level summary {
     display: inline-flex;
@@ -3546,3 +3699,27 @@ main:focus {
 @media (hover: none) and (pointer: coarse) { .kit-key, [data-keys-on] button[data-key-label]::after { display: none; } }
 /* Also while a touch screen is in use (PhoneKit useTouchScreen marks the page), e.g. a touch Chromebook. */
 html.is-touch .kit-key, html.is-touch [data-keys-on] button[data-key-label]::after { display: none; }
+
+/* Double-the-reward offers (James 20 Dec 2026): the offer is big, gold and glowing; the way to say no is small.
+   Use .double-offer on the offer button and .double-skip on the buttons that pass it by. */
+.double-offer {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 72px; padding: 12px 20px; margin: 6px 0 4px;
+  border: 3px solid #fff6c2; border-radius: 22px; cursor: pointer;
+  background: linear-gradient(180deg, #ffe066 0%, #ffb627 55%, #f08c00 100%);
+  color: #4a2600; font: inherit; font-size: 24px; font-weight: 900; line-height: 1.15; text-align: center;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 18px 6px rgba(255, 200, 40, 0.75), 0 0 42px 14px rgba(255, 170, 0, 0.35), inset 0 -4px 0 rgba(150, 70, 0, 0.35);
+  animation: double-offer-glow 1.4s ease-in-out infinite;
+}
+.double-offer small { display: block; font-size: 14px; font-weight: 700; opacity: 0.85; }
+.double-offer:disabled { animation: none; filter: saturate(0.4); cursor: default; }
+@keyframes double-offer-glow {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 14px 4px rgba(255, 200, 40, 0.65), 0 0 32px 10px rgba(255, 170, 0, 0.25), inset 0 -4px 0 rgba(150, 70, 0, 0.35); }
+  50% { transform: scale(1.04); box-shadow: 0 0 26px 10px rgba(255, 215, 60, 0.95), 0 0 60px 22px rgba(255, 170, 0, 0.45), inset 0 -4px 0 rgba(150, 70, 0, 0.35); }
+}
+.double-skip.double-skip {
+  min-height: 34px; min-width: 0; padding: 0 12px; font-size: 14px; font-weight: 600;
+  background: transparent; border-color: transparent; box-shadow: none; opacity: 0.8; text-decoration: underline;
+}
+@media (prefers-reduced-motion: reduce) { .double-offer { animation: none; } }
