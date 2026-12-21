@@ -11,6 +11,7 @@ and contributors, MIT licence (see LICENSE here). Copied from commit 80247a8ab86
 - No town grows by itself (no welcome growth, no Grow a town in the menu).
 - Menu: no Share link, Open a town file, tip jar or GitHub links. No "nuke" mischief tool.
 - `ui/interface.ts`: Little City's keys pause while `<html data-lc-hold="1">` (a hub question is open).
+- `ui/interface.ts`: `turnView(degrees)` turns the view for Tiny Town's turn buttons.
 - `app/game.ts`: `GameStart.guard` lets the hub refuse an edit (Tiny Town's brick budget).
 
 To update: copy the new upstream files the same way and redo the list above.
