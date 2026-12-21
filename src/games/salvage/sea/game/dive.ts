@@ -98,6 +98,8 @@ export class Dive {
     const total = sold.reduce((sum, s) => sum + s.value, 0);
     this.save.data.credits += total;
     this.save.data.earned += total;
+    this.save.data.record.earned += total;
+    this.save.data.record.finds += sold.length;
     this.hold.length = 0;
     return { sold, total };
   }

@@ -89,6 +89,9 @@ const levels = readJson("fsp-levels", { won: [] });
 if (!Array.isArray(levels.won)) levels.won = [];
 levels.won = levels.won.filter((id) => typeof id === "string" && DIFFICULTIES[id]);
 const keepBest = () => store.setItem("fsp-best", JSON.stringify(best));
+// Games Hub: every fruit ever sliced, for the leaderboard.
+const totals = readJson("fsp-totals", { sliced: 0 });
+let roundSliced = 0;
 const keepLevels = () => store.setItem("fsp-levels", JSON.stringify(levels));
 
 /** Games Hub (James, 21 Dec 2026): 3 new levels a NZ day; replays of levels already won are free. The school's server
@@ -309,6 +312,7 @@ async function startRound(difficultyId) {
   if (token !== sessionToken) return;
   selectedDifficultyId = difficultyId;
   round = createRound(difficultyId);
+  roundSliced = 0;
   phase = "countdown";
   app.dataset.screen = "game";
   menuScreen.hidden = true;
@@ -365,6 +369,7 @@ function tickTimer() {
 function handleFruitSlice(object) {
   if (phase !== "playing") return;
   round = sliceTarget(round, { kind: "fruit", fruitId: object.fruitId, points: object.points });
+  roundSliced += 1;
   sound.slice(object.points);
   updateHud(true);
   if (navigator.vibrate) navigator.vibrate(12);
@@ -417,6 +422,12 @@ function completeRound(delay) {
   game.end();
   pauseButton.disabled = true;
   updateHud();
+
+  if (roundSliced > 0) {
+    totals.sliced = (Number(totals.sliced) || 0) + roundSliced;
+    roundSliced = 0;
+    store.setItem("fsp-totals", JSON.stringify(totals));
+  }
 
   if (round.status === "won" && !levels.won.includes(round.difficultyId)) {
     levels.won.push(round.difficultyId);

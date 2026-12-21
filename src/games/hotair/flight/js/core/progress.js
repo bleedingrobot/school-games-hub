@@ -40,6 +40,14 @@ export const recordKey = (country, preset) => `${country}.${preset}`;
 
 // Record a finished flight; returns true for a new record.
 export function recordFlight(p, key, { score, distance, rating }, seed) {
+  // School Games Hub: for the leaderboard, every landed flight counts towards the longest flight, the metres flown
+  // and the perfect landings (not ones shorter than 200 m, so a hop on the launch field doesn't count).
+  if (rating !== 'CRASH') {
+    p.longest = Math.max(p.longest || 0, Math.round(distance));
+    p.flown = (p.flown || 0) + Math.round(distance);
+    if (rating === 'EXCEPTIONAL' && distance >= 200) p.perfect = (p.perfect || 0) + 1;
+    saveProgress(p);
+  }
   const old = p.records[key];
   if (score <= 0 || (old && old.score >= score)) return false;
   p.records[key] = { score, distance: Math.round(distance), rating, seed };

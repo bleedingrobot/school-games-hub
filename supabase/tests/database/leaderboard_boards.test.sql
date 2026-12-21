@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(29);
 
 create function pg_temp.uid(n integer) returns uuid language sql immutable as $$
   select ('00000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid
@@ -112,6 +112,22 @@ select pg_temp.as(2);
 select is((select array_agg(x order by x) from unnest(pg_temp.names(public.game_board('chess', 'all-time', 'school'))) x),
   array['Brave Otter 1', 'Calm Kea 2', 'Swift Tui 3'], 'a game''s board: pupils with achievements or goes in that game');
 select throws_ok($$ select public.game_board('no-such-game', 'all-time', 'school') $$, '22023', null, 'no board for a game that isn''t there');
+
+-- Best scores (20261222112455_game_bests.sql): read out of the saves, text inside text and all. Dan is hidden, 11 a teacher.
+select pg_temp.reset();
+insert into public.tanks_saves (player, stash)
+select pg_temp.uid(v.n), jsonb_build_object('text', jsonb_build_object('tanks.save.v1', v.save)::text)
+from (values (1, '{"totalKills":40,"stage1Best":61.24,"stars":{"0":3,"1":2}}'), (2, '{"totalKills":95,"stage1Best":48}'),
+             (3, '{"totalKills":99999999999}'), (4, '{"totalKills":500}'), (11, '{"totalKills":600}')) v(n, save);
+select pg_temp.as(1);
+select is(pg_temp.names(public.game_bests_board('tanks', null, 'school') -> 'rows'), array['Calm Kea 2', 'Brave Otter 1'],
+  'most first; hidden pupils, teachers and unbelievable numbers left out');
+select is((select jsonb_agg(e -> 'value') from jsonb_array_elements(public.game_bests_board('tanks', 'stage1', 'class') -> 'rows') e), '[48.0, 61.2]'::jsonb,
+  'a fastest time: smallest first');
+select is(public.game_bests_board('tanks', 'stars', 'school') #> '{rows,0,value}', '5'::jsonb, 'stars added up');
+select is(public.game_bests_board('chess', null, 'school') -> 'measures', '[]'::jsonb, 'a game with no measures says so');
+select throws_ok($$ select public.game_bests_board('tanks', 'nope', 'school') $$, '22023', null, 'no board for a measure that isn''t there');
+select throws_ok($$ select * from public.game_measures $$, '42501', null, 'the measures table is server only');
 
 -- Teachers pick a class (or a year) to filter by; pupils can't.
 select pg_temp.as(11);
