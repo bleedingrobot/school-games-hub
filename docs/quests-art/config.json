@@ -1564,6 +1564,28 @@
       "file": "quest-doodle-total"
     },
     {
+      "name": "quest-plane-daily",
+      "prompt": "A wide cartoon picture of a bright orange folded paper plane gliding out of an open window of a cosy room on a sunny morning, over a hand-drawn town of pale houses and rooftops, one small round red alarm clock on the windowsill with a completely blank plain white face and only two hands, no numbers on it, soft warm morning light, gentle pencil-sketch look with soft colour, cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-plane-daily"
+    },
+    {
+      "name": "quest-plane-total",
+      "prompt": "A wide cartoon picture of a flock of colourful folded paper planes, orange, blue, yellow, green and purple, soaring high over a hand-drawn town and green hills on warm rising air, an open notebook log book with stamps lying on a windowsill in the corner, bright and exciting, gentle pencil-sketch look with soft colour, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-plane-total"
+    },
+    {
       "name": "quest-crayon-daily",
       "prompt": "A wide cartoon picture of a sheet of squared paper taped to a wooden desk, with a child's crayon drawing of a ramp, a red ball rolling down it into a woven basket, the drawing coming to life, coloured crayons scattered around, a little alarm clock, warm morning light, cosy and cheerful, no people, no letters, no signs, no words.",
       "size": [
