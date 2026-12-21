@@ -40,6 +40,10 @@
   "text": "Climb the Wizard Tower: 12 floors, each a duel against a stronger wizard. Win by more for more stars."
  },
  {
+  "slug": "you-can-win-1-new-floor-a-day-replay-the-floors-you-have-already-won-or-duel-the-bot-as-often-as-you-like",
+  "text": "You can win 1 new floor a day. Replay the floors you have already won, or duel the bot, as often as you like."
+ },
+ {
   "slug": "in-a-duel-against-the-bot-a-gold-star-boost-button-shows-after-5-seconds-while-your-star-bar-is-low-a-right-answer-fills-it-once-a-duel",
   "text": "In a duel against the bot, a gold Star boost button shows after 5 seconds while your star bar is low. A right answer fills it, once a duel."
  },

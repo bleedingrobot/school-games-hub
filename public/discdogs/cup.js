@@ -15,19 +15,21 @@
 // throwing before they throw (a plain cat takes .6 seconds) and how much harder their throws are to knock down (a
 // plain cat's are 1). A cup at night is played under lights; a cup in the lot is played on a parking lot in the city
 // rather than in the park; a cup with extras has one more player on each side
+// Games Hub: the Park Cup cats are gentler than the original (slower, slower to react, worse at blocking, and they show
+// their throws for longer), so young players win their first matches; the City Cup is left as it was
 const PARK_SQUADS =
 [
     {name: 'ZOOMIES', jersey: '#3d7dff', ways: 'THAT\'S YOU!', captain: 'akita'},
     {name: 'NAPPERS', jersey: '#b28cff', ways: 'SLEEPY: SLOW TO REACT', captain: 'patch',
-        speed: .85, grip: .9, leap: -4, arm: -15, defense: {lag: .55, react: .5, block: .45}},
+        speed: .72, grip: .8, leap: -6, arm: -25, defense: {lag: .75, react: .7, block: .32}, windup: 1.1},
     {name: 'ALLEY CATS', jersey: '#ff8a2a', ways: 'SCRAPPY BLOCKERS', captain: 'tabby',
-        speed: .95, grip: 1, leap: 0, arm: 0, defense: {lag: .42, react: .38, block: .62}},
+        speed: .82, grip: .9, leap: -3, arm: -15, defense: {lag: .6, react: .55, block: .45}, windup: .95},
     {name: 'FLUFFS', jersey: '#ff6fb5', ways: 'BOUNCY: HUGE LEAPS', captain: 'snowy',
-        speed: .95, grip: 1, leap: 8, arm: 0, defense: {lag: .4, react: .38, block: .55}},
+        speed: .85, grip: .92, leap: 4, arm: -10, defense: {lag: .55, react: .5, block: .42}, windup: .9},
     {name: 'PROWLERS', jersey: '#ffd23a', ways: 'QUICK ON THEIR FEET', captain: 'sooty',
-        speed: 1.1, grip: 1.1, leap: 2, arm: 10, defense: {lag: .36, react: .34, block: .55}},
+        speed: .98, grip: 1, leap: 0, arm: 0, defense: {lag: .48, react: .45, block: .45}, windup: .8},
     {name: 'TOMCATS', jersey: '#ff4a3d', ways: 'GOOD AT EVERYTHING', captain: 'ginger',
-        speed: 1.08, grip: 1.1, leap: 6, arm: 20, defense: {lag: .33, react: .32, block: .6}},
+        speed: 1, grip: 1.05, leap: 3, arm: 10, defense: {lag: .42, react: .4, block: .5}, windup: .7},
 ];
 const CITY_SQUADS =
 [
@@ -286,7 +288,7 @@ function updateCup(taps)
             {
                 sound_tock.play();
                 startCup(0);
-                startMatch(opponent());
+                tryMatch();
             }
             return;
         }
@@ -312,7 +314,7 @@ function updateCup(taps)
     if (mode == 'table')
         showCup('matchup');
     else if (mode == 'matchup')
-        startMatch(opponent());
+        tryMatch();
     else if (mode == 'champions')
         showCup('final');
     else if (mode == 'final')
@@ -674,6 +676,19 @@ function drawCupText(text)
         }
         text('VS', 192, 64, COLOR_GOLD, 16);
         ['SPEED', 'LEAP', 'ARM', 'DEFENSE'].forEach((stat, i)=> text(stat, 192, 132 + i*14, COLOR_DIM));
-        text('TAP TO PLAY', 192, 196, blink);
+        // Games Hub: matches a day
+        const left = hubBridge.matchesLeft();
+        if (left == Infinity)
+            text('TAP TO PLAY', 192, 196, blink);
+        else if (left > 0)
+        {
+            text(`${left} OF ${hubBridge.matchesAllowed} MATCHES LEFT TODAY`, 192, 186, COLOR_DIM);
+            text('TAP TO PLAY', 192, 196, blink);
+        }
+        else
+        {
+            text(`THAT IS ${hubBridge.matchesAllowed} MATCHES TODAY!`, 192, 186, COLOR_GOLD);
+            text('COME BACK TOMORROW FOR MORE', 192, 196, COLOR_HINT);
+        }
     }
 }

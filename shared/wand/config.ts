@@ -25,6 +25,11 @@ export const WIZARDS_TO_UNLOCK = 4;
 /** Floors of the Wizard Tower (public/wand/index.html TOWER). */
 export const TOWER_FLOORS = 12;
 
+/** New tower floors (of 12) a pupil can win for the first time each NZ day (James, 21 Dec 2026): max(1, ceil(12 / 15)). Twice on a
+ *  Double Turns Day, no limit on Unlimited today. Replays of floors already won, and duels against the bot, are free. The game
+ *  counts them in its own save (`wandduel.day`); the server sends the allowance. */
+export const NEW_FLOORS_A_DAY = 1;
+
 /** Seconds into a duel before the Star boost button shows (public/wand/index.html BOOST_AFTER). */
 export const BOOST_AFTER_SECONDS = 5;
 

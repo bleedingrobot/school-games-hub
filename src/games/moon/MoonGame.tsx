@@ -257,7 +257,11 @@ export function MoonGame({ backend, trial = false }: { backend: MoonBackend; tri
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
       const m = e.data as { moon?: number; type?: string; id?: number; kind?: string; phase?: string; on?: boolean } | null;
       if (!m || m.moon !== 1) return;
-      if (m.type === 'ready') setGameUp(true);
+      if (m.type === 'ready') {
+        setGameUp(true);
+        // The school's allowance of new sites today (null on an Unlimited today day) and today's NZ date.
+        post({ type: 'limit', newSites: status.data.newSites ?? null, today: status.data.today ?? null });
+      }
       else if (m.type === 'dirty') saveSoon();
       else if (m.type === 'phase') setFlying(m.phase === 'flying' || m.phase === 'ready');
       else if (m.type === 'home') window.location.hash = '#/';
@@ -270,7 +274,7 @@ export function MoonGame({ backend, trial = false }: { backend: MoonBackend; tri
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [status.kind, ask, post, saveSoon, setSoundOn]);
+  }, [status, ask, post, saveSoon, setSoundOn]);
 
   // ---------------------------------------------------------------- the guide
 

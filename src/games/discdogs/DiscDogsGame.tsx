@@ -285,14 +285,18 @@ export function DiscDogsGame({ backend, trial = false }: { backend: DiscDogsBack
     if (status.kind !== 'ready') return;
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
-      const m = e.data as { dd?: number; type?: string; id?: number; kind?: string; screen?: string; on?: boolean } | null;
+      const m = e.data as { dd?: number; type?: string; id?: number; kind?: string; screen?: string; on?: boolean; full?: boolean } | null;
       if (!m || m.dd !== 1) return;
-      if (m.type === 'ready') setGameUp(true);
+      if (m.type === 'ready') {
+        setGameUp(true);
+        // Today's matches (null: no limit) and today's NZ date, which the game counts its matches against.
+        post({ type: 'limit', matches: status.data.matches ?? null, today: status.data.today ?? null });
+      }
       else if (m.type === 'dirty') saveSoon();
       else if (m.type === 'screen' && typeof m.screen === 'string') {
         setScreen(m.screen);
         // A treat is on offer once on each matchup screen.
-        setTreatOpen(m.screen === 'matchup');
+        setTreatOpen(m.screen === 'matchup' && m.full !== true);
       } else if (m.type === 'sound') setSoundOn(m.on === true);
       else if (m.type === 'ask' && typeof m.id === 'number' && isActivity(m.kind)) {
         const id = m.id;
@@ -303,7 +307,7 @@ export function DiscDogsGame({ backend, trial = false }: { backend: DiscDogsBack
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [status.kind, ask, post, saveSoon, setSoundOn]);
+  }, [status, ask, post, saveSoon, setSoundOn]);
 
   const takeTreat = () => {
     setTreatOpen(false);
@@ -399,6 +403,7 @@ export function DiscDogsGame({ backend, trial = false }: { backend: DiscDogsBack
           </span>
           <div className="dd-hubbtns">
             <a className="dd-hbtn" href="#/" aria-label="Back to the hub"><span aria-hidden="true">⌂</span><span className="dd-hbtn__word">Hub</span></a>
+            <button type="button" className="dd-hbtn" onClick={() => setGuide(0)}><span aria-hidden="true">❓</span><span className="dd-hbtn__word">How to play</span></button>
             <button type="button" className="dd-hbtn" onClick={() => setDiscs(true)}><span aria-hidden="true">🥏</span><span className="dd-hbtn__word">Discs</span></button>
             <button type="button" className="dd-hbtn" onClick={() => setGoals(true)}><span aria-hidden="true">🎯</span><span className="dd-hbtn__word">Goals</span></button>
           </div>
@@ -484,6 +489,7 @@ export function DiscDogsGame({ backend, trial = false }: { backend: DiscDogsBack
         <div className="dd-cover dd-cover--soft">
           <div className="dd-card dd-guide" role="dialog" aria-modal="true" aria-labelledby="dd-guide-title">
             <p className="dd-guide__count">{guide + 1} of {GUIDE.length}</p>
+            <p className="dd-guide__icon" aria-hidden="true">{GUIDE[guide].icon}</p>
             <h2 id="dd-guide-title">{GUIDE[guide].title}</h2>
             <p>{GUIDE[guide].say}</p>
             <div className="dd-card__btns">

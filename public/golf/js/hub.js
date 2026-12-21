@@ -16,7 +16,35 @@ export const HUB = {
   /** The pupil's save: plain values only. */
   data: {},
   muted: false,
+  /** Rounds allowed today (null: no limit) and today's NZ date, from the school's server. */
+  rounds: null,
+  today: null,
 };
+
+// Games Hub (James, 21 Dec 2026): 10 rounds a NZ day (more on a Double Turns Day, no limit on an Unlimited today day), counted
+// when a round's first putt is taken. The count lives in the pupil's save under `day`. On its own the game has no limit.
+function dayCount() {
+  const today = HUB.today || new Date().toISOString().slice(0, 10);
+  try {
+    const d = JSON.parse(HUB.data.day);
+    if (d && d.date === today && Number.isFinite(d.rounds)) return { date: today, rounds: d.rounds };
+  } catch { /* none yet */ }
+  return { date: today, rounds: 0 };
+}
+
+/** Rounds left today (Infinity: no limit). */
+export function roundsLeft() {
+  return !on || HUB.rounds === null ? Infinity : Math.max(0, HUB.rounds - dayCount().rounds);
+}
+
+/** A round's first putt: it uses one of today's rounds. */
+export function roundBegun() {
+  if (!on || HUB.rounds === null) return;
+  const d = dayCount();
+  d.rounds++;
+  HUB.data.day = JSON.stringify(d);
+  changed(true);
+}
 
 function send(type, d) {
   if (!on) return;
@@ -59,6 +87,8 @@ window.addEventListener('message', (e) => {
   if (d.mg === 'init' && start) {
     HUB.data = d.data && typeof d.data === 'object' ? Object.assign({}, d.data) : {};
     HUB.muted = !!d.mute;
+    HUB.rounds = typeof d.rounds === 'number' ? d.rounds : null;
+    HUB.today = typeof d.today === 'string' ? d.today : null;
     const f = start;
     start = null;
     f();

@@ -71,7 +71,8 @@ const LINEUP = {offense: [[48, 154], [100, 116], [100, 192], [140, 136], [140, 1
 // player can catch it from the ground up to most of its height and a leap; how long one can hold it before it has to
 // let it go. A throw goes where it's aimed out to part of the thrower's range, then strays more the further it goes,
 // up to so far at the full range
-const DISC_SPEED = 230, RELEASE = .3, STALL = 5, SURE = .6, STRAY = 16;
+// Games Hub: 7 seconds to throw (was 5), gentler for young players
+const DISC_SPEED = 230, RELEASE = .3, STALL = 7, SURE = .6, STRAY = 16;
 
 // charged throws (on trial; set on to false to put them back how they were): hold before you let go, and the longer
 // you hold, up to full, the faster and flatter it goes, the less the wind takes it, the straighter it flies and the
@@ -266,7 +267,8 @@ let matchPaused = false;
 // it's been showing and the dog it taps; it waits while you move the mouse, which shows you the throw itself
 let inputKind = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse', ghost, taught = 0, hoverTime = -9;
 let scoredOnce = false; // whether you've ever scored; till you have, arrows on the grass show you which way to go
-const TEACH = 3, GHOST_CYCLE = 2.2;
+// Games Hub: the ghost hand shows the first 6 throws (was 3)
+const TEACH = 6, GHOST_CYCLE = 2.2;
 
 // every finger on the screen, and the mouse, by id, so you can run with one thumb and tap with the other; the
 // engine's mouse follows only one finger. These are screen positions
@@ -331,6 +333,16 @@ function startMatch(team)
         showBanner('TREAT! ZOOMIES READY!', COLOR_GOLD);
         sound_treat.play();
     }
+}
+
+// Games Hub: a match from the cup's screens starts only while today's matches last (hub.js); on a matchup screen with none
+// left, a tap does nothing but say so
+function tryMatch()
+{
+    if (hubBridge.useMatch())
+        startMatch(opponent());
+    else
+        sound_drop.play();
 }
 
 // Games Hub's maths moments (hub.js): a treat won before the match, the bonus question after each point you score
@@ -1104,7 +1116,7 @@ function endMatch()
     overTime = 0;
     bonusAsk = bonusBones = false;
     const key = `${cup.id}:${cup.round}`;
-    rematchOffer = score.us < score.them && hubBridge.inHub && rematchFor != key ?
+    rematchOffer = score.us < score.them && hubBridge.inHub && rematchFor != key && hubBridge.matchesLeft() > 0 ?
         JSON.stringify({cup, trophies, paws: bestPaws}) : undefined;
     if (rematchOffer)
         rematchFor = key;
@@ -1451,6 +1463,7 @@ function handleInput()
                     bestPaws = kept.paws;
                     useCup(max(0, CUPS.findIndex((each)=> each.id == cup.id)));
                     saveCup();
+                    hubBridge.useMatch(); // a rematch is another match today
                     startMatch(opponent());
                     showBanner('REMATCH!', COLOR_GOLD);
                 });
@@ -1824,7 +1837,8 @@ function gameUpdatePost()
         if (!hubScreenWas)
             hubBridge.send({type: 'ready'});
         hubScreenWas = screen;
-        hubBridge.send({type: 'screen', screen, lost: mode == 'over' && score.us < score.them});
+        hubBridge.send({type: 'screen', screen, lost: mode == 'over' && score.us < score.them,
+            full: screen == 'matchup' && hubBridge.matchesLeft() <= 0});
     }
 }
 

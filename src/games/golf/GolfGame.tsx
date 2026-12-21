@@ -215,7 +215,8 @@ export function GolfGame({ backend, trial = false }: { backend: GolfBackend; tri
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.mg !== 'string') return;
       if (d.mg === 'hello') {
-        post({ mg: 'init', data: save.current, mute: !soundOn });
+        const d = status.kind === 'ready' ? status.data : null;
+        post({ mg: 'init', data: save.current, mute: !soundOn, rounds: d ? d.rounds ?? null : null, today: d?.today ?? null });
       } else if (d.mg === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.mg === 'ask' && typeof d.id === 'number') {
@@ -228,7 +229,7 @@ export function GolfGame({ backend, trial = false }: { backend: GolfBackend; tri
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, roundDone, soundOn]);
+  }, [ask, keep, post, roundDone, soundOn, status]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);
