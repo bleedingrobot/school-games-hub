@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'hivebound-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🐝',
+    title: 'New game: Hivebound',
+    text: 'Be a little bee and build the Queen’s hive. Maths wins Busy Buzzes and shy bee friends!',
+    game: 'hivebound',
+  },
+  {
     id: 'blocky-levels-2026-12-22',
     date: '2026-12-22',
     emoji: '⚡',
