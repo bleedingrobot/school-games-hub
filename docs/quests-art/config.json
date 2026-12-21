@@ -1784,6 +1784,28 @@
       "file": "quest-skybreak-total"
     },
     {
+      "name": "quest-pingpong-daily",
+      "prompt": "A wide cartoon picture of a red table tennis paddle and a blue table tennis paddle crossed over a shiny blue ping pong table with a white net, one plain white ball bouncing between them with a bright curved trail, sunny green backyard behind, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pingpong-daily"
+    },
+    {
+      "name": "quest-pingpong-total",
+      "prompt": "A wide cartoon picture of a glowing neon arena with a big ping pong table in the middle and a cheerful round toy robot with friendly glowing eyes at the far end holding a paddle, a plain ball with a blazing golden trail flying over the net, five shiny golden cups in a row at the front, no people, no hands, exciting and bright, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pingpong-total"
+    },
+    {
       "name": "quest-parkour-daily",
       "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
       "size": [
