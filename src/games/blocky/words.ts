@@ -4,7 +4,8 @@
  * the clip list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { CRATE_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/blocky/config';
+import { CRATE_SECONDS, VISIT_POINTS, VISIT_QUESTIONS, RUNS_A_DAY } from '../../../shared/blocky/config';
+import { runsDoneLine, runsLeftLine } from '../runsToday';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/blocky/';
@@ -37,4 +38,9 @@ export const HOW_TO_PLAY: readonly string[] = [
   'If your robot falls, answer right for a Second wind and jump back up with full health. You get one Second wind each run.',
   'Picked up a boss chest? Answer right with Double chest! and you open it again.',
   `A power set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
+  `You can start ${RUNS_A_DAY} runs a day. Come back tomorrow for more.`,
 ];
+
+/** The limit line on the screen ("7 of 10 runs left today"), and the note when they are used up. Not read aloud (changing numbers). */
+export const runsLeft = (used: number, allowed: number) => runsLeftLine(used, allowed, 'runs');
+export const runsDone = (allowed: number) => runsDoneLine(allowed, 'runs');
