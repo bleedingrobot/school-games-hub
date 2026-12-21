@@ -358,7 +358,7 @@ Ruled out (list 17): Dyno Theft Auto (car stealing, police and a famous-game nam
 
 ## Art and sound licence check (22 Dec 2026 NZ), queued games in lists 13-17
 
-Why: Avatars Battleverse (list 12) had an MIT LICENSE file but its README keeps all rights to the heroes, arenas, music and voices, and list 12 missed it. An MIT file is not enough: read the README's licence section, any CREDITS/ASSETS/NOTICE file, and look for media files and base64 pictures inside the code. The 18 queued games below were checked that way on their current code. None keeps its art or sound back the way Avatars does.
+Why: Avatars Battleverse (list 12) had an MIT LICENSE file but its README keeps all rights to the heroes, arenas, music and voices, and list 12 missed it. An MIT file is not enough: read the README's licence section, any CREDITS/ASSETS/NOTICE file, and look for media files and base64 pictures inside the code. The 22 queued games below were checked that way on their current code. None keeps its art or sound back the way Avatars does.
 
 **Replace before going live (the rest of the game is fine):**
 
