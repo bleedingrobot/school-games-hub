@@ -18,6 +18,12 @@ const overlays = ['garage','tracks','pause-overlay','results','settings'];
 const WON_KEY = 'monster-skyway.trucks.v1';
 /** Games Hub: how long a Mega turbo lasts (s), when its gold button shows (s into a race), and the Star bonus. */
 const MEGA_TURBO_SECONDS = 6, MEGA_AFTER_SECONDS = 8, STAR_BONUS = 15;
+/** Games Hub: races a day that earn garage stars (and a Star bonus); more races stay free to play. With the star prices in
+ *  core.mjs the garage fills over about 3 to 4 weeks (docs/game-guide/1-design.md question 3). */
+const STAR_RACES_A_DAY = 6, DAY_KEY = 'monster-skyway.day.v1';
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function starRacesToday(){try{const v=JSON.parse(localStorage.getItem(DAY_KEY)??'null');return v&&v.day===today()&&Number.isInteger(v.races)?v.races:0;}catch{return 0;}}
+function countStarRace(){try{localStorage.setItem(DAY_KEY,JSON.stringify({day:today(),races:starRacesToday()+1}));}catch{}}
 let wonTrucks = [];
 try { const w = JSON.parse(localStorage.getItem(WON_KEY) ?? '[]'); if (Array.isArray(w)) wonTrucks = w.filter(id => typeof id === 'string'); } catch { wonTrucks = []; }
 let raceClock = 0, megaUsed = false, hubHold = null, asking = false;
@@ -37,7 +43,7 @@ audio.setMuted(progress.muted);
 function persistProgress(candidate) {try{localStorage.setItem(SAVE_KEY,JSON.stringify(candidate));storageWorks=true;}catch{storageWorks=false;}updateStorageNote();return storageWorks;}
 function save() {return persistProgress(progress);}
 function updateStorageNote(){document.querySelector('.settings-note').textContent=storageWorks?'Your trucks and stars are saved for you.':'This browser cannot save right now. You can still play.';}
-/** Games Hub: a truck can be driven once it has the stars and (after the first) a right maths answer; a won truck stays won. */
+/** Games Hub: a truck can be driven once it has the stars and (after the first) a right maths answer. */
 function truckReady(spec){return spec.threshold===0||wonTrucks.includes(spec.id);}
 function readyCount(){return TRUCKS.filter(truckReady).length;}
 function selected(){const t=TRUCKS.find(t=>t.id===progress.selected);return t&&truckReady(t)?t:TRUCKS[0];}
@@ -57,7 +63,7 @@ function syncPreferences(){
   document.querySelectorAll('[name="rival-rank"]').forEach(input=>input.checked=Number(input.value)===progress.rivalRank);
   if(world){world.reducedMotion=progress.reducedMotion;world.cameraView=progress.cameraView;}audio.setMuted(progress.muted);updateStorageNote();
 }
-function nextReward(){const waiting=TRUCKS.find(t=>t.threshold<=progress.stars&&!truckReady(t));if(waiting)return `${waiting.name} is waiting in your garage. Answer a maths question to unlock it!`;const next=TRUCKS.find(t=>t.threshold>progress.stars);return next?`${next.name} is next · ${next.threshold-progress.stars} stars to go`:'Mega Titan unlocked. Your whole crew is ready!';}
+function nextReward(){const waiting=TRUCKS.find(t=>t.threshold<=progress.stars&&!truckReady(t));if(waiting)return `${waiting.name} is waiting in your garage. Answer a maths question to unlock it!`;const next=TRUCKS.find(t=>t.threshold>progress.stars&&!truckReady(t));return next?`${next.name} is next · ${next.threshold-progress.stars} stars to go`:'Mega Titan unlocked. Your whole crew is ready!';}
 function refreshMenu(){
   const spec=selected();
   $('collection-total').textContent=TRUCKS.length;
@@ -90,7 +96,7 @@ function renderGarage(){
     const card=document.createElement('button');card.type='button';card.className=`truck-card ${unlocked?'':'locked'} ${starsOk&&!unlocked?'maths-ready':''} ${chosen?'selected':''}`;card.dataset.truck=spec.id;
     card.style.setProperty('--truck-color',`#${spec.color.toString(16).padStart(6,'0')}`);card.style.setProperty('--truck-accent',`#${spec.accent.toString(16).padStart(6,'0')}`);
     card.setAttribute('aria-pressed',String(chosen));card.setAttribute('aria-label',`${spec.name}, ${chosen?'selected':unlocked?'ready to drive':starsOk?'answer a maths question to unlock':`${spec.threshold-progress.stars} stars to unlock`}`);
-    card.innerHTML=`<div class="truck-meta"><span class="truck-badge">0${i+1}</span><span class="truck-status">${chosen?'YOUR RIDE':unlocked?'READY':starsOk?'UNLOCK!':'LOCKED'}</span></div><div class="truck-preview">${truckPicture(spec)}</div><strong class="truck-name">${spec.name}</strong><span class="truck-description">${spec.tagline}</span><span class="truck-price">${unlocked?(chosen?'✓ Your ride':'Choose truck'):starsOk?'➗ Answer to unlock':`★ ${spec.threshold-progress.stars} more stars`}</span>${!starsOk&&!unlocked?`<span class="truck-unlock-track" aria-hidden="true"><span style="width:${Math.min(100,progress.stars/spec.threshold*100)}%"></span></span>`:''}`;
+    card.innerHTML=`<div class="truck-meta"><span class="truck-badge">0${i+1}</span><span class="truck-status">${chosen?'YOUR RIDE':unlocked?'READY':starsOk?'UNLOCK!':'LOCKED'}</span></div><div class="truck-preview">${truckPicture(spec)}</div><strong class="truck-name">${spec.name}</strong><span class="truck-description">${spec.tagline}</span><span class="truck-price">${unlocked?(chosen?'✓ Your ride':'Choose truck'):starsOk?'➗ Answer to unlock':`★ ${spec.threshold-progress.stars} more stars`}</span>${!unlocked&&!starsOk?`<span class="truck-unlock-track" aria-hidden="true"><span style="width:${Math.min(100,progress.stars/spec.threshold*100)}%"></span></span>`:''}`;
     card.addEventListener('click',()=>{
       if(!unlocked&&starsOk){if(asking)return;if(!inHub()){$('garage-progress').textContent='Unlocking a truck needs the Games Hub.';return;}asking=true;void askHub('truck').then(right=>{asking=false;if(right){wonTrucks=[...new Set([...wonTrucks,spec.id])];try{localStorage.setItem(WON_KEY,JSON.stringify(wonTrucks));}catch{}progress=selectTruck(progress,spec.id);save();world.setTruck(spec);audio.play('select');renderGarage();refreshMenu();$('garage-progress').textContent=`${spec.name} joined your crew!`;}else{renderGarage();$('garage-progress').textContent=`Not this time. Try ${spec.name} again soon!`;}});return;}
       if(!unlocked){$('garage-progress').textContent=`${spec.name} is getting closer. ${spec.threshold-progress.stars} more stars!`;return;}
@@ -114,9 +120,12 @@ async function finish(){
   if(race.rewardGranted)return;race.rewardGranted=true;clearInput();audio.setDriving(false);audio.play('finish');world.burst(true,70);
   $('mega-btn').hidden=true;$('controls').hidden=true;
   // Games Hub: a Star bonus question before the results; a right answer adds STAR_BONUS stars to the garage.
-  const bonus=inHub()?await askHub('bonus'):false;
-  const before=unlockedTrucks(progress).length;progress=awardRace(progress,race.stars,race.result);
-  if(bonus)progress={...progress,stars:progress.stars+STAR_BONUS};save();
+  const earns=starRacesToday()<STAR_RACES_A_DAY;
+  const bonus=earns&&inHub()?await askHub('bonus'):false;
+  const before=unlockedTrucks(progress).length;
+  if(earns){countStarRace();progress=awardRace(progress,race.stars,race.result);if(bonus)progress={...progress,stars:progress.stars+STAR_BONUS};}
+  else progress={...progress,races:progress.races+1};
+  save();
   const unlocked=unlockedTrucks(progress).slice(before);
   const place=racePlace(race);
   const crew=raceCrew(race.variant),standings=raceStandings(race);
@@ -130,8 +139,9 @@ async function finish(){
   document.querySelector('.victory-podium').textContent=place===1?'★ CHAMPION ★':'★ FINISHER ★';
   $('result-truck').src=`${import.meta.env.BASE_URL}trucks/${selected().id}.webp`;
   $('result-truck').alt=`${selected().name}, your truck`;
-  $('result-stars').textContent=`+${12+Math.min(50,race.stars)+(bonus?STAR_BONUS:0)}`;
-  $('result-unlock').textContent=unlocked.length?`${unlocked.map(t=>t.name).join(' & ')} ${unlocked.length>1?'are':'is'} waiting in your garage! Answer a maths question there to unlock.`:`12 finish stars + ${Math.min(50,race.stars)} race stars${bonus?` + ${STAR_BONUS} Star bonus`:''}. ${nextReward()}`;
+  $('result-stars').textContent=earns?`+${12+Math.min(50,race.stars)+(bonus?STAR_BONUS:0)}`:'+0';
+  const left=STAR_RACES_A_DAY-starRacesToday();
+  $('result-unlock').textContent=!earns?`You've earned all your garage stars for today. Keep racing for fun, and come back tomorrow for ${STAR_RACES_A_DAY} more star races!`:unlocked.length?`${unlocked.map(t=>t.name).join(' & ')} ${unlocked.length>1?'are':'is'} waiting in your garage! Answer a maths question there to unlock.`:`12 finish stars + ${Math.min(50,race.stars)} race stars${bonus?` + ${STAR_BONUS} Star bonus`:''}. ${nextReward()}${left>0?` · ${left} star ${left===1?'race':'races'} left today`:' · No more star races today'}`;
   clearCallout();$('controls').hidden=true;$('hud').hidden=true;$('road-cue').hidden=true;showModal('results');refreshMenu();
 }
 
