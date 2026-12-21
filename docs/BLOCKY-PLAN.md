@@ -4,7 +4,7 @@
 
 James, 20 Dec 2026 NZ: "build them all" (list 4 in docs/handover/open-source-games.md, genres the hub is missing). Picked for fun; maths only from the pupil's ladder, added on top.
 
-**Save points (James, 20 Dec 2026, picked "One run with save points"):** a solo run saves every 3 minutes of play (once no boss is left), in engine/src/hub/bridge.ts. The save holds the robot, its build and the clock with a clear field and full health, kept as the localStorage key `blocky-survivors.hub-level` so it rides in the pupil's server save (under 1 KB). A fall the Second wind doesn't save shows "Your robot fell" with Try again (back to the last save point) or Stop here; the next visit offers "Carry on from N minutes?" or New run.
+**Save points (James, 20 Dec 2026, picked "One run with save points"):** a solo run saves every 3 minutes of play (once no boss is left), in engine/src/hub/bridge.ts. The save holds the robot, its build and the clock with a clear field and full health, kept as the localStorage key `blocky-survivors.hub-level` so it rides in the pupil's server save (under 1 KB). A fall the Second wind doesn't save shows "Your robot fell" with Try again (back to the last save point) or Stop here (the results screen, which keeps the best time; the save point stays); the next visit offers "Carry on from N minutes?" or New run.
 
 ## Where it comes from (licence)
 

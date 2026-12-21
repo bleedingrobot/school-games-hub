@@ -6,7 +6,8 @@
  * Frame -> hub: ready, tick {playing} (each second), ask {kind: 'revive' | 'level', source?: 'level' | 'chest',
  * id}, checkpoint {minutes} (a save point was made; play goes on), fallen {minutes} (the run waits for Try again),
  * saved {minutes, hero} (after hello: a save point to carry on from), dirty (a saved setting, best time or save point).
- * Hub -> frame: hello, pause {on}, sound {on}, answer {id, right, cards?}, retry (back to the last save point), carry
+ * Hub -> frame: hello, pause {on}, sound {on}, answer {id, right, cards?}, retry (back to the last save point), finish
+ * (a fallen run ends on the results screen, which keeps the best time; the save point stays), carry
  * (start the run from the saved save point), fresh (forget it).
  *
  * James, 20 Dec 2026 NZ: "shorter three min levels, they could be check points where the game saves, the maths power up
@@ -57,6 +58,8 @@ interface Checkpoint {
 const checkpoints = new WeakMap<RunState, Checkpoint>();
 /** Runs whose Second wind question is used up since their last save point. */
 const windUsed = new WeakSet<RunState>();
+/** Fallen runs the pupil chose to stop: they end as in the original game. */
+const finished = new WeakSet<RunState>();
 /** A save point the hub said to carry on from: the next run starts from it. */
 let carryNext: Checkpoint | null = null;
 
@@ -180,7 +183,7 @@ export function startBridge(sound: Sound, game: Phaser.Game): void {
   };
 
   hubHooks.fall = (state) => {
-    if (!solo(state)) return false;
+    if (!solo(state) || finished.has(state)) return false;
     if (carded || asking) return true; // already waiting on the hub
     if (windUsed.has(state)) {
       fallen(state);
@@ -268,6 +271,10 @@ export function startBridge(sound: Sound, game: Phaser.Game): void {
       done?.(m.right === true, cards);
     } else if (m.type === 'retry') {
       if (run) retry(run);
+      carded = false;
+      hold();
+    } else if (m.type === 'finish') {
+      if (run) finished.add(run);
       carded = false;
       hold();
     } else if (m.type === 'carry') {

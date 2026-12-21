@@ -311,7 +311,7 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
     if (guide !== null && soundOn) speak(GUIDE[guide].say, VOICE_FOLDER);
   }, [guide, soundOn]);
 
-  function cardDone(kind: 'retry' | 'carry' | 'fresh') {
+  function cardDone(kind: 'retry' | 'finish' | 'carry' | 'fresh') {
     setCard(null);
     post({ type: kind });
     frame.current?.focus();
@@ -403,7 +403,7 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
             <div className="bk-card__btns">
               {card.kind === 'fallen' && (
                 <>
-                  <a className="bk-hbtn" href="#/">Stop here</a>
+                  <button type="button" className="bk-hbtn" onClick={() => cardDone('finish')}>Stop here</button>
                   <button type="button" className="bk-hbtn bk-hbtn--main" onClick={() => cardDone('retry')} autoFocus>Try again</button>
                 </>
               )}
