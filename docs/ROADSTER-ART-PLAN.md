@@ -8,4 +8,4 @@ The car, ramps, parked cars and smoke are made in code by the game (MIT, `src/ga
 | Quests | `docs/quests-art/config.json` (`quest-roadster-*`) | Stunt Day (a car flying off the J-ramp), Stunt Week (a car jumping five parked cars) | `src/quests/art/` |
 | Trophy | `docs/roadster-trophies-art/config.json` | Golden Roadster Trophy in bronze, silver, gold (a sports car flipping off a ramp, on a stand) | `src/avatar/art/trophies/` |
 
-Until the home card is painted the game is listed in `NOT_PAINTED_YET` in `src/games/art.test.ts` (take it out when `src/assets/home/roadster.webp` and `roadster-small.webp` land). Painting: JamesGaming, `python3 scripts/game_art.py docs/roadster-art/config.json paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026).
+Painted on JamesGaming 21 Dec 2026 NZ, one try each; the two quest pictures were repainted twice (cars kept coming out with faces) with their own plain "road" style in docs/quests-art/config.json. Painting: JamesGaming, `python3 scripts/game_art.py docs/roadster-art/config.json paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026).
