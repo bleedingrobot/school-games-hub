@@ -184,12 +184,13 @@ export function PlaneGame({ backend, trial = false }: { backend: PlaneBackend; t
         }
       } catch (e) {
         flash(e instanceof PlaneError ? e.message : 'Paper Plane couldn’t get a question. Try again in a moment.');
-        post({ pp: 'answer', id, ok: false });
+        // none: there was no question to miss, so a checkpoint costs nothing.
+        post({ pp: 'answer', id, ok: false, none: true });
         return;
       }
       const question = v.questions[v.answered];
       if (!question) {
-        post({ pp: 'answer', id, ok: false });
+        post({ pp: 'answer', id, ok: false, none: true });
         return;
       }
       frame.current?.blur();
