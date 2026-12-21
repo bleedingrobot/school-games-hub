@@ -146,7 +146,8 @@ export const LEVELS = [
             "#######################",
         ],
     },
-    // Games Hub: levels 6 to 15 (James, 21 Dec 2026: "Take it out to 15"), one new room a day.
+    // Games Hub: levels 6 to 15 (James, 21 Dec 2026: "Take it out to 15"), one new room a day. Each was won by a
+    // robot player with the real cats moving (scripts kept out of the repo), and the cat counts climb gently.
     {
         name: "Attic",
         waves: [3,  3,  4],
@@ -180,7 +181,7 @@ export const LEVELS = [
     },
     {
         name: "Laundry",
-        waves: [3,  4,  4],
+        waves: [3,  3,  4],
         props: [
             { kind: "fridge", x: 1, y: 1 },
             { kind: "fridge", x: 21, y: 1 },
@@ -196,7 +197,7 @@ export const LEVELS = [
             "#...oooo.oooooooooo...#",
             "#...ooooooooo.ooooo...#",
             "#...ooo.oooooooooo....#",
-            "#...#ooo#ooM#ooo#oo...#",
+            "#...oooooooM.oooooo...#",
             "#...oo.oooooooooo.o...#",
             "#...ooooooo.ooooooo...#",
             "#...o.oooooooooo.oo...#",
@@ -224,13 +225,13 @@ export const LEVELS = [
             "#++.oooo.oooooo.ooo.++#",
             "#...oo.oooooo.ooooo...#",
             "#....oooooo.oooooo....#",
-            "#...#o#o#o#o#o#o#o#...#",
+            "#...#ooo#.oo#ooo#oo...#",
             "#...ooo.oooooo.oooo...#",
             "#...o.oooooo.oooooo...#",
             "#...oooooo.Mooooo.o...#",
             "#...oooo.oooooo.ooo...#",
             "#...oo.oooooo.ooooo...#",
-            "#...#o#o#o#.#o#o#o#...#",
+            "#...#ooo#oo.#ooo#o....#",
             "#...ooooo.oooooo.oo...#",
             "#...ooo.oooooo.oooo...#",
             "#++.o.oooooo.oooooo...#",
@@ -241,7 +242,7 @@ export const LEVELS = [
     },
     {
         name: "Bathroom",
-        waves: [4,  4,  4],
+        waves: [3,  4,  4],
         props: [
             { kind: "plant", x: 1, y: 1 },
             { kind: "radio", x: 21, y: 17 },
@@ -271,7 +272,7 @@ export const LEVELS = [
     },
     {
         name: "Workshop",
-        waves: [4,  4,  5],
+        waves: [4,  4,  4],
         props: [
             { kind: "sewing", x: 1, y: 1 },
             { kind: "tv", x: 20, y: 1 },
@@ -284,15 +285,15 @@ export const LEVELS = [
             "#.....................#",
             "#...ooooo.oooooooo....#",
             "#...oooooooo.oooooo...#",
-            "#...oo###ooooo###oo...#",
-            "#...oo#oo.oooooo#o....#",
+            "#...oo##ooooooo##oo...#",
+            "#...ooooo.oooooooo....#",
             "#...oooooooo.oooooo...#",
             "#...oo.oooooooo.ooo...#",
             "#...ooooo.oMoooooo....#",
             "#...oooooooo.oooooo...#",
             "#...oo.oooooooo.ooo...#",
-            "#...oo#oo.oooooo#o....#",
-            "#...oo###ooo.o###oo...#",
+            "#...ooooo.oooooooo....#",
+            "#...oo##oooo.oo##oo...#",
             "#...oo.oooooooo.ooo...#",
             "#...ooooo.oooooooo....#",
             "#++...................#",
@@ -302,7 +303,7 @@ export const LEVELS = [
     },
     {
         name: "Nursery",
-        waves: [4,  5,  5],
+        waves: [4,  4,  5],
         props: [
             { kind: "armchair", x: 1, y: 1 },
             { kind: "plant", x: 21, y: 1 },
@@ -333,7 +334,7 @@ export const LEVELS = [
     },
     {
         name: "Ballroom",
-        waves: [4,  5,  5],
+        waves: [4,  4,  5],
         props: [
             { kind: "sofa", x: 1, y: 1 },
             { kind: "sofa", x: 19, y: 1 },
@@ -365,7 +366,7 @@ export const LEVELS = [
     },
     {
         name: "Conservatory",
-        waves: [5,  5,  5],
+        waves: [4,  5,  5],
         props: [
             { kind: "plant", x: 1, y: 1 },
             { kind: "plant", x: 21, y: 1 },
@@ -378,18 +379,18 @@ export const LEVELS = [
             "#+.........+.........+#",
             "#.....................#",
             "#...ooo.ooooooo.ooo...#",
-            "#....##ooo##.oo##oo...#",
-            "#...o##oo.##ooo##.o...#",
+            "#....##ooooo.ooo##o...#",
+            "#...o##oo.oooooo##o...#",
             "#...oo.ooooooo.oooo...#",
             "#...ooooooo.ooooooo...#",
             "#...oooo.ooooooo.oo...#",
-            "#...o##ooooMo.o##oo...#",
-            "#...o##ooo.oooo##o....#",
+            "#...o.oooooMo.ooooo...#",
+            "#...oooooo.ooooooo....#",
             "#...ooo.ooooooo.ooo...#",
             "#....ooooooo.oooooo...#",
-            "#...ooooo.ooooooo.o...#",
-            "#...o##ooo##oo.##oo...#",
-            "#...o##ooo##ooo##oo...#",
+            "#...o##oo.oooooo##o...#",
+            "#...o##ooooooo.o##o...#",
+            "#...ooooooo.ooooooo...#",
             "#.....................#",
             "#+...................+#",
             "#######################",
@@ -397,7 +398,7 @@ export const LEVELS = [
     },
     {
         name: "Basement",
-        waves: [5,  5,  6],
+        waves: [4,  5,  5],
         props: [
             { kind: "fridge", x: 1, y: 1 },
             { kind: "cabinet", x: 20, y: 1 },
@@ -428,7 +429,7 @@ export const LEVELS = [
     },
     {
         name: "Grand Hall",
-        waves: [5,  6,  6],
+        waves: [5,  5,  5],
         props: [
             { kind: "sofa", x: 9, y: 1 },
             { kind: "jukebox", x: 1, y: 1 },
