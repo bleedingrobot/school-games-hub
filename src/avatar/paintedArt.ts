@@ -205,6 +205,8 @@ export const TROPHY_ART: Record<string, string> = {
   'roadster-trophy': 'roadster-trophy',
   // Wobble Rush (docs/wobble-trophies-art/config.json; none shows until the file exists).
   'wobble-trophy': 'wobble-trophy',
+  // Battle Tank Arena (docs/tanks-trophies-art/config.json; none shows until the file exists).
+  'tanks-trophy': 'tanks-trophy',
   // Doodle Drive (docs/doodle-trophies-art/config.json).
   'doodle-trophy': 'doodle-trophy',
   // Paper Plane (docs/plane-trophies-art/config.json; none shows until the file exists).

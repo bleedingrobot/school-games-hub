@@ -169,6 +169,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('roadster-total', 'Stunt Week', 'roadster', 'Roadster Flip', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🤸'),
   k('wobble-daily', 'Wobble Day', 'wobble', 'Wobble Rush', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🏁'),
   k('wobble-total', 'Wobble Week', 'wobble', 'Wobble Rush', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '⚡'),
+  k('tanks-daily', 'Tank Day', 'tanks', 'Battle Tank Arena', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🪖'),
+  k('tanks-total', 'Tank Week', 'tanks', 'Battle Tank Arena', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🏆'),
   k('doodle-daily', 'Doodle Day', 'doodle', 'Doodle Drive', 'easy', 'days', 3, 'Reach the flag 3 times (any time)', 'finish', 'finishes', '🏁'),
   k('doodle-total', 'Doodle Week', 'doodle', 'Doodle Drive', 'easy', 'total', 10, 'Reach the flag 10 times (any time)', 'finish', 'finishes', '🚩'),
   k('crayon-daily', 'Tinker Day', 'crayon', 'Crayon Contraptions', 'easy', 'days', 3, 'Solve 3 levels (any stars)', 'finish', 'finishes', '⚙️'),
