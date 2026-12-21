@@ -1,4 +1,3 @@
-import { hubHooks } from './hubHooks';
 import { laneEnd, overlapsPath, overlapsWarning, pathPoints } from './areas';
 import {
   ATTACK_DAMAGE,
@@ -661,7 +660,6 @@ export function updateChests(state: RunState): void {
     for (const player of state.players) {
       if (player.health > 0) player.chestsOwed += 1;
     }
-    hubHooks.chest(state);
   }
   state.chests = remaining;
 }

@@ -36,7 +36,8 @@ export function howToPlay(): { title: string; text: string }[] {
     { title: 'Brick carts', text: `Tap Get bricks for a brick cart of ${CART_QUESTIONS} questions. Each right answer gives ${BRICKS_PER_RIGHT} bricks, and all ${CART_QUESTIONS} right gives ${PERFECT_BONUS} more. You get ${CARTS_A_DAY} brick carts a day.` },
     { title: 'Special buildings', text: 'Some pieces turn into special buildings when you put them together, like a lighthouse by the sea. Open the Almanac in the menu to see them all.' },
     { title: 'Maps', text: 'Build enough pieces on a map to open the next one. There are five maps, each a new kind of island. Tap Maps to move between them.' },
-    { title: 'Look around', text: 'Drag to turn the island, pinch or scroll to zoom, and tap the plane to fly down into your town.' },
+    { title: 'Look around', text: 'Tap the round arrows to turn the island, or drag it with one finger or the left mouse button.' },
+    { title: 'Move and zoom', text: 'Drag with two fingers or the right mouse button to slide the island. Pinch or scroll to zoom, and tap the wings to fly down into your town.' },
   ];
 }
 
