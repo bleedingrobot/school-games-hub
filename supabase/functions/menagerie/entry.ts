@@ -1,7 +1,6 @@
 // Connects the menagerie (Menagerie) handler to Supabase. Edit handler.ts (or shared/menagerie/server.ts) for the logic;
 // the publish builds index.ts (the single file that gets deployed) from this file.
 import { parseFocus } from '../../../shared/maths/focus';
-import { turnDay } from '../../../shared/unlimited';
 import type { FactStats } from '../../../shared/maths/leitner';
 import type { Claimed, KeptVisit, Tallies } from '../../../shared/menagerie/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
@@ -26,7 +25,7 @@ Deno.serve(
     async settings(player) {
       // The switches of this pupil's class (or their school's default if they have no class), read once a request.
       const row = await settingsRow(player);
-      return row ? { enabled: row.menagerie_enabled === true, ...turnDay(row, 'menagerie') } : null;
+      return row ? { enabled: row.menagerie_enabled === true } : null;
     },
     tallies: (player) => call<Tallies | null>('menagerie_tallies', { player }),
     async maths(player) {

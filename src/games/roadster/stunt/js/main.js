@@ -302,7 +302,6 @@ function startRun() {
   lastRotMark = 0;
   for (const k in held) held[k] = false;
   releasePressed = false;
-  sendHub({ type: 'run' }); // a new run: the hub counts today's runs
   setState('play');
   callout('');
   $('btn-start').blur();

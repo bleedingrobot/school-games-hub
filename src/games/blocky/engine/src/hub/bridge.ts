@@ -3,7 +3,7 @@
  * site. The hub owns the maths questions and the pupil's save; this file only reports what happens in a run and applies
  * what a right answer wins. Outside the hub (no `hello` from a parent page) every hook stays off and the game is unchanged.
  *
- * Frame -> hub: ready, run (a new run begins; the hub counts today's runs), tick {playing} (each second), ask {kind: 'revive', id}, chest, dirty (a saved setting or best time).
+ * Frame -> hub: ready, tick {playing} (each second), ask {kind: 'revive', id}, chest, dirty (a saved setting or best time).
  * Hub -> frame: hello, pause {on}, sound {on}, answer {id, right}, grant {what: 'card' | 'chest'}.
  */
 import { hubHooks } from '../core/hubHooks';
@@ -36,7 +36,6 @@ const hold = (): void => {
 /** GameScene calls this with each new run. */
 export function hubRun(state: RunState): void {
   run = state;
-  post({ type: 'run' }); // A new run begins: the hub counts it against today's runs.
 }
 
 const alive = (s: RunState | null): s is RunState => !!s && s.phase === 'running' && s.players.some((p) => p.health > 0);

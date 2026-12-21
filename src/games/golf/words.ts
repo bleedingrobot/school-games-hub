@@ -4,7 +4,7 @@
  * the clip list from them, so text and clips can't drift. Maths questions are never read aloud here (the question pop-up
  * has its own Hear it).
  */
-import { ROUNDS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/golf/config';
+import { VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/golf/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/golf/';
@@ -34,7 +34,6 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Putt line: answer a maths question to see where this putt will roll.',
   'Mulligan: answer a maths question to take your last stroke back. One mulligan a hole.',
   'Ball: pick a coloured golf ball. A new one needs a right answer the first time, then it’s yours.',
-  `You can play ${ROUNDS_A_DAY} rounds a day. Come back tomorrow for more.`,
   'Back to tee puts the ball back at the start of the hole. Your strokes still count.',
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
 ];

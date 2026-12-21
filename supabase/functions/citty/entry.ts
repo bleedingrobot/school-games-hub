@@ -1,7 +1,6 @@
 // Connects the citty (Citty) handler to Supabase. Edit handler.ts (or shared/citty/server.ts) for the logic; the
 // publish builds index.ts (the single file that gets deployed) from this file.
 import { parseFocus } from '../../../shared/maths/focus';
-import { turnDay } from '../../../shared/unlimited';
 import type { FactStats } from '../../../shared/maths/leitner';
 import type { Claimed, KeptVisit, Saved } from '../../../shared/citty/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
@@ -26,7 +25,7 @@ Deno.serve(
     async settings(player) {
       // The switches of this pupil's class (or their school's default if they have no class), read once a request.
       const row = await settingsRow(player);
-      return row ? { enabled: row.citty_enabled === true, ...turnDay(row, 'citty') } : null;
+      return row ? { enabled: row.citty_enabled === true } : null;
     },
     load: (player) => call<Saved | null>('citty_load', { player }),
     async maths(player) {

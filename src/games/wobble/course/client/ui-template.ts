@@ -49,7 +49,6 @@ export const TEMPLATE = /* html */ `
     <h1 class="logo"><span class="logo__wobble">Wobble</span><span class="logo__rush">Rush</span><span class="logo__three">3D</span></h1>
     <p class="tagline">Bounce, dive and wobble your way to the finish gate.</p>
     <p class="best" id="best-line"></p>
-    <p class="best turns" id="turns-line"></p>
     <fieldset class="colors">
       <legend class="field__label">Your wobbler</legend>
       <div id="color-row" class="colors__row"></div>

@@ -193,7 +193,6 @@ const CRASH_SHORT = {
 function startFlight(seed = randomSeed()) {
   sound.init();   // inside the tap (autoplay policy)
   newWorld(seed);
-  sendHub({ type: 'run' }); // a new flight: the hub counts today's flights
   game.acc = 0;
   game.endTimer = 0;
   $('fade').style.opacity = 0;

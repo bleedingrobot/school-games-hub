@@ -135,15 +135,6 @@ export class Ui {
     this.hintTimer = globalThis.setTimeout(() => hint.classList.add("controls-hint--faded"), 6000)
   }
 
-  /** The races-left line (null = no limit, no line); when none are left, the race buttons wait for tomorrow. */
-  setTurns(text: string | null, done: boolean): void {
-    const line = query<HTMLElement>(this.root, "#turns-line")
-    line.textContent = text ?? ""
-    line.classList.toggle("is-done", done)
-    query<HTMLButtonElement>(this.root, "#play-solo").disabled = done
-    query<HTMLButtonElement>(this.root, "#restart-btn").disabled = done
-  }
-
   setBest(ms: number | null): void {
     const medal = ms === null ? null : medalFor(ms)
     query<HTMLElement>(this.root, "#best-line").textContent =

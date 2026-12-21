@@ -28,8 +28,6 @@ the music and sounds are synthesised, so there are no other assets.
   it to the server as `stash = { text }` at most every 20 s. Messages (same origin only, key `ma`): frame to hub `hello`,
   `save {data, now}`, `ask {id, what}`; hub to frame `init {data, mute, config}`, `answer {id, ok}`, `mute {on}`.
 
-**10 new rooms a day** (James, 21 Dec 2026): rooms never run out, so a pupil can clear at most `NEW_ROOMS_A_DAY` (10) rooms they haven't cleared before each NZ day; replays of cleared rooms (Retry, or the "Play room N again" card) are free. The game counts them in its save (`attic-save-v1` gets `day {date, n}`); the server's `load` sends `newRooms` (10, 20 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`, which `AtticGame.tsx` passes in the `init` message. Attic is in `UNLIMITED_GAMES`. The next room past the limit shows "Rooms done!" instead of starting.
-
 ## How the maths gets in (way A, from the pupil's ladder)
 
 | Moment | When | Right answer | Wrong / Not now |

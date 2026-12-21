@@ -4,7 +4,7 @@
  * clip list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { BALLS_TO_UNLOCK, VISIT_POINTS, VISIT_QUESTIONS, MATCHES_A_DAY } from '../../../shared/rugby/config';
+import { BALLS_TO_UNLOCK, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/rugby/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/rugby/';
@@ -39,7 +39,6 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Kick a goal in Match or Daily and a bonus question pops up. A right answer adds 1 bonus point.',
   'Missed a kick? Second chance comes up once a game. A right answer lets you take that kick again.',
   `Pick a ball on the title screen. The Classic ball is free, and the other ${BALLS_TO_UNLOCK} each need one right answer.`,
-  `You can start ${MATCHES_A_DAY} matches a day. Come back tomorrow for more.`,
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
   'Based on Rugby Goal Kick by Neo Malesa, MIT licence.',
 ];

@@ -36,8 +36,6 @@ Moon Touchdown by 499apps, https://github.com/499apps/game-moon-touchdown, **MIT
 
 **Teacher:** on/off switch (starts on), Maths column line, Progress tab "missions" column. **Class quests:** Touchdown Day (1 mission on 5 of 7 days), Moon Week (5 missions).
 
-**1 new site a day** (James, 21 Dec 2026): a pupil can land softly on at most `NEW_SITES_A_DAY` (1) site they haven't landed on before each NZ day (9 sites); sites already landed on are free to fly again. The flight counts them in its save (key `moon-touchdown:day`, saved with the rest); the server's `load` sends `newSites` (1, 2 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`, and `MoonGame.tsx` passes them to the flight with a `limit` message when it says `ready`. Moon is in `UNLIMITED_GAMES`. A site locked for today shows a moon.
-
 ## Server, data and cost
 
 Migration `20261220212638_moon.sql` (copied from Deep Salvage's): `moon_saves` (`stash` = `{ text }`: the game's `g499:moon-touchdown:*` keys; + tallies fuel/rescue/paint/visits/days), `moon_visits` (closed over 60 days deleted), `moon_enabled`, `teacher_set_moon`, hub hooks, 8 achievements, the trophy, Progress tab block, class quests. Function `supabase/functions/moon/` (rules `shared/moon/server.ts`). The stash saves at most every 20 s while it changes and on leaving: under 60 requests a pupil a lesson.

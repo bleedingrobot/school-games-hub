@@ -4,7 +4,7 @@
  * clip list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { APPRAISE_BONUS, DIVES_A_DAY, RECHARGE_AMOUNT, RECHARGE_BELOW, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/salvage/config';
+import { APPRAISE_BONUS, RECHARGE_AMOUNT, RECHARGE_BELOW, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/salvage/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/salvage/';
@@ -32,7 +32,6 @@ export const visitDone = (points: number) => `Maths set done! +${points} points`
 export const HOW_TO_PLAY: readonly string[] = [
   'Steer the submarine with the arrow keys or W, A, S and D, or drag on a screen. Dive down the reef and into the trench.',
   'Ping the sonar to find wrecks. Grab crates and treasure with the arm and keep them in the hold.',
-  `You can make ${DIVES_A_DAY} dives a day. Come back tomorrow for more.`,
   'Your battery and hull run down as you dive. Watch the gauges, and head back to the ship before they run out.',
   'Dock at the ship to sell your cargo for credits. Then upgrade the hull, battery, lights, sonar, arm and hold to dive deeper.',
   'Find the six wrecks and read their logbook pages. At the very bottom, light the lantern of the old station.',

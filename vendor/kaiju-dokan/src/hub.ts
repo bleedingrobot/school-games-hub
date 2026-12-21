@@ -5,7 +5,6 @@
  *
  *   game -> hub  { kaiju: 1, type: 'ready' }                    the game is up
  *                { kaiju: 1, type: 'dirty' }                    its save (localStorage kaiju.*) changed
- *                { kaiju: 1, type: 'run' }                      a new rampage begins (the hub counts today's rampages)
  *                { kaiju: 1, type: 'phase', playing }           a rampage is on (true) or a menu is up (false)
  *                { kaiju: 1, type: 'ask', id, kind }            a maths moment the game waits on (power, heal, colour, bonus)
  *                { kaiju: 1, type: 'home' } / { type: 'goals' } the title screen's Hub and Goals buttons

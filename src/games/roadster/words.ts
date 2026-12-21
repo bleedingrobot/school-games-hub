@@ -4,8 +4,7 @@
  * list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here (the
  * question pop-up has its own Hear it).
  */
-import { LANDING_BONUS_PERCENT, PAINTS_TO_UNLOCK, SUPER_TANK_PERCENT, VISIT_POINTS, VISIT_QUESTIONS, RUNS_A_DAY } from '../../../shared/roadster/config';
-import { runsDoneLine, runsLeftLine } from '../runsToday';
+import { LANDING_BONUS_PERCENT, PAINTS_TO_UNLOCK, SUPER_TANK_PERCENT, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/roadster/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/roadster/';
@@ -42,9 +41,4 @@ export const HOW_TO_PLAY: readonly string[] = [
   `Mega Ramp and Long Jump, the Moon, Mars and Arcade worlds, and ${PAINTS_TO_UNLOCK} paints each need one right answer to unlock.`,
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
   'Based on Roadster Flip by thefhiter, MIT licence.',
-  `You can start ${RUNS_A_DAY} runs a day. Come back tomorrow for more.`,
 ];
-
-/** The limit line on the screen ("7 of 10 runs left today"), and the note when they are used up. Not read aloud (changing numbers). */
-export const runsLeft = (used: number, allowed: number) => runsLeftLine(used, allowed, 'runs');
-export const runsDone = (allowed: number) => runsDoneLine(allowed, 'runs');

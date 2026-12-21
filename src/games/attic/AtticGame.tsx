@@ -200,8 +200,7 @@ export function AtticGame({ backend, trial = false }: { backend: AtticBackend; t
       const d = e.data as Record<string, unknown> | null;
       if (!d || typeof d.ma !== 'string') return;
       if (d.ma === 'hello') {
-        const loaded = status.kind === 'ready' ? status.data : null;
-        post({ ma: 'init', data: save.current, mute: !soundOn, newRooms: loaded?.newRooms ?? null, today: loaded?.today ?? null, config: {} });
+        post({ ma: 'init', data: save.current, mute: !soundOn, config: {} });
       } else if (d.ma === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.ma === 'ask' && typeof d.id === 'number') {
@@ -212,7 +211,7 @@ export function AtticGame({ backend, trial = false }: { backend: AtticBackend; t
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn, status]);
+  }, [ask, keep, post, soundOn]);
 
   function finishAsk(a: Asking, right: boolean) {
     setAsking(null);

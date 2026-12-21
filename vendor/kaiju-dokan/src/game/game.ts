@@ -437,7 +437,6 @@ export class Game {
     show('pause-screen', false);
     this.hud.reset();
     this.hud.show(true);
-    sendHub({ type: 'run' }); // a new rampage: the hub counts today's rampages
     this.setState('intro');
     this.rig.cinematic = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
     this.hud.showBanner(`STAGE ${this.stage.id}　${this.stage.name}`, '', 2.6);

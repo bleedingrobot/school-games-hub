@@ -4,7 +4,7 @@
  * clip list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here
  * (the question pop-up has its own Hear it).
  */
-import { FUEL_SECONDS, NEW_SITES_A_DAY, RESCUE_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/moon/config';
+import { FUEL_SECONDS, RESCUE_SECONDS, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/moon/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/moon/';
@@ -31,7 +31,6 @@ export const visitDone = (points: number) => `Maths set done! +${points} points`
 
 export const HOW_TO_PLAY: readonly string[] = [
   'Pick a landing site. Each soft touchdown opens the next one, from the flat Sea of Tranquility to the deep Hadley Rille.',
-  `You can land on ${NEW_SITES_A_DAY} new site a day. Fly the sites you have already landed on as often as you like.`,
   'Slide the engine up to slow your fall, or press W and S. Steer with the right pad or the arrow keys to stop drifting sideways.',
   'Touch down slower than 2 metres a second to land softly. Land in the green ring and keep 30 seconds of fuel for all three stars.',
   'The Help button flies the engine for you while you steer. Fly the engine yourself to save fuel for the fuel star.',

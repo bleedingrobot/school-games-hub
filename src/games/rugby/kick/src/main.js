@@ -16,7 +16,7 @@ import { createLookdev } from './world/lookdev.js';
 import { createPost } from './world/post.js';
 import { createTee, createBall, createTryMarker } from './world/props.js';
 import { BALLS, ballSwatch, paintBall } from './world/ball.js';
-import { askHub, inHub, onHub, sendHub, takeTurn, turnsAllowed, turnsLeft } from './hub.js';
+import { askHub, inHub, onHub, sendHub } from './hub.js';
 import { createAimPreview } from './world/aimPreview.js';
 import { createTeeGuide } from './world/teeGuide.js';
 import { createCameraRig } from './world/cameraRig.js';
@@ -306,20 +306,8 @@ function showTitle() {
   app.mode = 'title';
   updateMusic();
   screens.setTitleBest(scores.get(), todayKey());
-  paintTurns();
-  screens.open('screen-title', { focus: turnsLeft() > 0 ? 'btn-play' : 'btn-howto' });
+  screens.open('screen-title', { focus: 'btn-play' });
   hubPhase();
-}
-
-/** The matches-left line on the title screen; the mode buttons wait for tomorrow when none are left. */
-function paintTurns() {
-  const note = document.getElementById('title-turns');
-  const n = turnsAllowed();
-  const left = turnsLeft();
-  note.hidden = n === null;
-  note.classList.toggle('is-done', left === 0);
-  note.textContent = left === 0 ? `🌙 That's ${n} matches today! Come back tomorrow for more.` : `Matches today: ${left} of ${n} left`;
-  for (const id of ['btn-play', 'btn-practice', 'btn-pressure', 'btn-daily']) document.getElementById(id).disabled = left === 0;
 }
 
 let lastMode = 'match';
@@ -327,7 +315,6 @@ let matchRng = rng;
 
 /** Start any mode. Daily uses a date seed so everyone gets the same ten kicks. */
 function startMode(mode) {
-  if (!takeTurn()) return showTitle(); // today's matches are used up
   screens.closeAll();
   loop.resume();
   audio.resume();
@@ -582,9 +569,6 @@ on('btn-balls-done', () => screens.close());
 
 // A question or a hub card is up: the game waits (the shot clock too), and carries on after.
 onHub({
-  turns() {
-    if (app.mode === 'title') paintTurns();
-  },
   pause(on) {
     if (on && app.mode === 'playing' && !hubPaused) {
       hubPaused = true;

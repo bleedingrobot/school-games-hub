@@ -24,14 +24,10 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { nzToday, turnsToday } from '../unlimited';
-import { MAX_ANSWER_MS, MAX_STASH_BYTES, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
+import { MAX_ANSWER_MS, MAX_STASH_BYTES, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
-  /** Today's turn switches (settings_of via turnDay): Unlimited today, a Double Turns Day. */
-  unlimited?: boolean;
-  double?: boolean;
 }
 
 export interface MathsContext {
@@ -121,10 +117,6 @@ export interface LoadReply {
   version: number;
   tallies: Tallies;
   visit: VisitReply | null;
-  /** New levels the pupil may clear today (NEW_LEVELS_A_DAY, doubled on a Double Turns Day), null when unlimited. */
-  newLevels?: number | null;
-  /** Today's NZ date, which the game's own count of new levels is kept against. */
-  today?: string;
 }
 
 export interface AnswerReply {
@@ -198,8 +190,6 @@ export async function handleWhisker(services: WhiskerServices, player: string, b
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
       visit: hasRoom(visit) ? visitReply(visit) : null,
-      newLevels: settings.unlimited ? null : turnsToday(NEW_LEVELS_A_DAY, settings.double === true),
-      today: nzToday(new Date(services.now())),
     };
     return ok(reply);
   }

@@ -112,8 +112,6 @@ export function CittyGame({ backend, trial = false }: { backend: CittyBackend; t
   const visit = useRef<VisitReply | null>(null);
   const resolver = useRef<((right: boolean) => void) | null>(null);
   const version = useRef(0);
-  /** Adventures allowed today (null: no limit) and today's NZ date, from the server's load. */
-  const limit = useRef<{ adventures: number | null; today: string | null }>({ adventures: null, today: null });
   const saving = useRef<Promise<void>>(Promise.resolve());
   const storyRef = useRef(story);
   storyRef.current = story;
@@ -125,7 +123,6 @@ export function CittyGame({ backend, trial = false }: { backend: CittyBackend; t
       if (!data.enabled) return setStatus({ kind: 'off' });
       version.current = data.version;
       visit.current = data.visit;
-      limit.current = { adventures: data.adventures ?? null, today: data.today ?? null };
       setAnswered(data.visit?.answered ?? 0);
       setStory(readStory(data.story));
       setStatus({ kind: 'ready', data });
@@ -167,29 +164,15 @@ export function CittyGame({ backend, trial = false }: { backend: CittyBackend; t
     return next;
   }, [save]);
 
-  /** Adventures left today (Infinity: no limit). */
-  const adventuresLeft = useCallback((s: Story) => {
-    const { adventures, today } = limit.current;
-    if (adventures === null || !today) return Infinity;
-    return Math.max(0, adventures - (s.day.date === today ? s.day.adventures : 0));
-  }, []);
-
   /** One question of the adventure; resolves true for a right answer. */
   const ask = useCallback(
     async (activity: Activity, title: string, note: string): Promise<boolean> => {
       let v = visit.current;
       try {
         if (!v || v.answered >= v.questions.length) {
-          // A new adventure uses one of today's; a spell asked in an adventure already begun is free.
-          if (adventuresLeft(storyRef.current) <= 0) {
-            flash(`🌙 That’s ${limit.current.adventures} adventures today! Walk around, chat and shop, and come back tomorrow for more spells.`);
-            return false;
-          }
           v = await backend.start();
           visit.current = v;
           setAnswered(v.answered);
-          const today = limit.current.today;
-          if (limit.current.adventures !== null && today) change((s) => ({ ...s, day: { date: today, adventures: (s.day.date === today ? s.day.adventures : 0) + 1 } }));
         }
       } catch (e) {
         flash(e instanceof CittyError ? e.message : 'The spell couldn’t start. Try again in a moment.');
@@ -202,7 +185,7 @@ export function CittyGame({ backend, trial = false }: { backend: CittyBackend; t
         setAsking({ activity, seed: v.seed, question, title, note });
       });
     },
-    [backend, flash, change, adventuresLeft],
+    [backend, flash],
   );
 
   /** One maths question (learning a spell, a lock tumbler, Lumia's study): right or not. */
@@ -759,9 +742,6 @@ export function CittyGame({ backend, trial = false }: { backend: CittyBackend; t
           <div className="ct-quest" role="status">
             <span className="ct-pill">📿 Collar {Math.max(1, story.collar)} · ✦ {story.sparks}{chapterOf(story) === 1 ? ` · 💎 ${story.shards.length}/3` : ` · 🔐 ${story.locks.length}/3`}</span>
             <span>{objective(story)}</span>
-            {limit.current.adventures !== null && (
-              <span className="ct-pill">{adventuresLeft(story) > 0 ? `🌙 Adventures today: ${adventuresLeft(story)} of ${limit.current.adventures} left` : `🌙 That’s ${limit.current.adventures} adventures today! Come back tomorrow`}</span>
-            )}
           </div>
           <div className="ct-top">
             <HubButtons onHelp={() => setHelp(true)} onBoutique={() => setPanel({ kind: 'boutique', slot: 'hat', line: null })} />

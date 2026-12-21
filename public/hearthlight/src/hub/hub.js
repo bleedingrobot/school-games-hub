@@ -12,23 +12,6 @@ export const HUB = MODE === true;
 /** The pupils' single-player page: the solo story, with maths at its shop, chests, town projects and mornings. */
 export const HUB_SOLO = MODE === 'solo';
 
-/** Games Hub (James, 21 Dec 2026): new game days a pupil may start each NZ day (the school's server sends the allowance via
- *  the page's hash: 6 on a Double Turns Day, none (null) on an Unlimited today day) and today's NZ date. */
-export const HUB_NEW_DAYS = HUB_SOLO && window.HEARTHLIGHT && typeof window.HEARTHLIGHT.newDays === 'number' ? window.HEARTHLIGHT.newDays : null;
-const HUB_TODAY = (window.HEARTHLIGHT && window.HEARTHLIGHT.today) || new Date().toISOString().slice(0, 10);
-/** New days still allowed today (Infinity when there is no limit); the count is kept in the game's own save. */
-export function newDaysLeft(s) {
-  if (HUB_NEW_DAYS === null) return Infinity;
-  const d = s && s.daysToday;
-  return Math.max(0, HUB_NEW_DAYS - (d && d.date === HUB_TODAY ? d.n : 0));
-}
-/** A new game day starts: counts against today's allowance. */
-export function countNewDay(s) {
-  if (HUB_NEW_DAYS === null) return;
-  const d = s.daysToday;
-  s.daysToday = { date: HUB_TODAY, n: (d && d.date === HUB_TODAY ? d.n : 0) + 1 };
-}
-
 const WORDS = {
   heal: '♥ healed', revive: '♥ back up!', shield: 'shield up!', power: '★ power up', light: '★ lantern blast', dust: '+5 stardust', point: '+1 point',
 };

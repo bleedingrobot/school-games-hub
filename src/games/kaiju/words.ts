@@ -4,8 +4,7 @@
  * list from them, so text and clips can't drift. Maths questions and changing numbers are never read aloud here (the
  * question pop-up has its own Hear it).
  */
-import { COLOURS_TO_UNLOCK, RAMPAGE_BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS, RAMPAGES_A_DAY } from '../../../shared/kaiju/config';
-import { runsDoneLine, runsLeftLine } from '../runsToday';
+import { COLOURS_TO_UNLOCK, RAMPAGE_BONUS_PERCENT, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/kaiju/config';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/kaiju/';
@@ -42,9 +41,4 @@ export const HOW_TO_PLAY: readonly string[] = [
   `Pick your kaiju's colour on the menu. The first is free, and the other ${COLOURS_TO_UNLOCK} each need one right answer.`,
   `A maths set is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
   'Based on Kaiju Dokan by tanuu5, MIT licence.',
-  `You can start ${RAMPAGES_A_DAY} rampages a day. Come back tomorrow for more.`,
 ];
-
-/** The limit line on the screen ("7 of 10 rampages left today"), and the note when they are used up. Not read aloud (changing numbers). */
-export const runsLeft = (used: number, allowed: number) => runsLeftLine(used, allowed, 'rampages');
-export const runsDone = (allowed: number) => runsDoneLine(allowed, 'rampages');

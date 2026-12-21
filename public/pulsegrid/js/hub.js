@@ -20,8 +20,6 @@ const H = {
   start: null,
   onMute: null,
   config: {},
-  turns: null, // songs allowed today (null = no limit)
-  today: null, // today's NZ date from the school's server
 };
 
 function send(type, d) {
@@ -68,9 +66,6 @@ window.addEventListener('message', (e) => {
     H.data = d.data && typeof d.data === 'object' ? d.data : null;
     H.muted = !!d.mute;
     H.config = d.config && typeof d.config === 'object' ? d.config : {};
-    // Games Hub: songs allowed today (null = no limit) and today's NZ date, from the school's server.
-    H.turns = typeof d.turns === 'number' ? d.turns : null;
-    H.today = typeof d.today === 'string' ? d.today : null;
     const f = H.start;
     H.start = null;
     f();

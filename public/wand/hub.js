@@ -10,8 +10,7 @@
  *                { wand: 1, type: 'ask', id, kind }            a maths moment the game waits on (boost, charm, wizard)
  *                { wand: 1, type: 'home' } / { type: 'goals' } the menu's Hub and Goals buttons
  *                { wand: 1, type: 'sound', on }                the game's own sound switch changed
- *   hub -> game  { wand: 1, type: 'init', newFloors, today }     new tower floors allowed today (null = no limit) and today's NZ date
- *                { wand: 1, type: 'answer', id, right }        the answer to an 'ask'
+ *   hub -> game  { wand: 1, type: 'answer', id, right }        the answer to an 'ask'
  *                { wand: 1, type: 'pause', on }                a card is up over the game: it pauses
  *                { wand: 1, type: 'sound', on }                the hub's sound switch
  */
@@ -40,11 +39,7 @@
   window.addEventListener('message', (e) => {
     const m = e.data;
     if (e.origin !== location.origin || e.source !== HUB || !m || m.wand !== 1) return;
-    if (m.type === 'init') {
-      api.newFloors = typeof m.newFloors === 'number' ? m.newFloors : null;
-      api.today = typeof m.today === 'string' ? m.today : null;
-      if (handlers.init) handlers.init();
-    } else if (m.type === 'answer' && typeof m.id === 'number') {
+    if (m.type === 'answer' && typeof m.id === 'number') {
       const done = waiting.get(m.id);
       waiting.delete(m.id);
       if (done) done(m.right === true);
@@ -64,15 +59,11 @@
     if (this === window.localStorage && String(k).startsWith(SAVE_PREFIX)) dirty();
   };
 
-  const api = {
+  window.wandHub = {
     inHub: HUB !== null,
-    /** New tower floors allowed today (null = no limit) and today's NZ date: set when the hub's 'init' arrives. */
-    newFloors: null,
-    today: null,
     send,
     ask,
     /** @param {{ pause?: (on: boolean) => void, sound?: (on: boolean) => void }} h */
     on(h) { Object.assign(handlers, h); },
   };
-  window.wandHub = api;
 })();

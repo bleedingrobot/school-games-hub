@@ -57,7 +57,3 @@ export const REWARD: Record<Activity, string> = {
   colour: 'New colour unlocked!',
   bonus: `${TIME_BONUS_SECONDS} seconds off!`,
 };
-
-/** Races a pupil can start each NZ day (James, 21 Dec 2026); twice on a Double Turns Day, no limit on Unlimited today.
- *  The game counts them in its own save; the server sends the allowance. */
-export const RACES_A_DAY = 10;

@@ -5,7 +5,7 @@
  * both run exactly the same rules. Copied from KleptoKitty (shared/klepto/server.ts), way A.
  *
  * Actions (`body.type`):
- *   load    -> LoadReply     the class switch, today's new-animal allowance and date, the stash's own save and its version, the pupil's tallies, and the open
+ *   load    -> LoadReply     the class switch, the stash's own save and its version, the pupil's tallies, and the open
  *                            visit (its questions as the pupil sees them, and how many are answered)
  *   start   -> VisitReply    the open visit if it still has questions; else a new visit: VISIT_QUESTIONS questions from the
  *                            pupil's own focus, kept on the server (the browser gets only what to show)
@@ -24,14 +24,10 @@ import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '.
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
-import { nzToday, turnsToday } from '../unlimited';
-import { MAX_ANSWER_MS, MAX_STASH_BYTES, NEW_ANIMALS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
+import { MAX_ANSWER_MS, MAX_STASH_BYTES, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
-  /** Today's turn switches (settings_of via turnDay): Unlimited today, a Double Turns Day. */
-  unlimited?: boolean;
-  double?: boolean;
 }
 
 export interface MathsContext {
@@ -119,10 +115,6 @@ export interface LoadReply {
   version: number;
   tallies: Tallies;
   visit: VisitReply | null;
-  /** New animals the pupil may finish today (NEW_ANIMALS_A_DAY, doubled on a Double Turns Day), null when unlimited. */
-  newAnimals?: number | null;
-  /** Today's NZ date, which the game's own count of new animals is kept against. */
-  today?: string;
 }
 
 export interface AnswerReply {
@@ -196,8 +188,6 @@ export async function handleSafari(services: SafariServices, player: string, bod
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
       visit: hasRoom(visit) ? visitReply(visit) : null,
-      newAnimals: settings.unlimited ? null : turnsToday(NEW_ANIMALS_A_DAY, settings.double === true),
-      today: nzToday(new Date(services.now())),
     };
     return ok(reply);
   }

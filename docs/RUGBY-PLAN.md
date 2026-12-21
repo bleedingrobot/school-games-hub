@@ -48,5 +48,3 @@ Migration `20261221053429_rugby.sql` (copied from Moon Touchdown's): `rugby_save
 3. Check live, switch on
 
 Preview: `PREVIEW=rugby npx vite --config vite.game-preview.config.ts`.
-
-**Matches a day** (James, 21 Dec 2026): a pupil can start `MATCHES_A_DAY` (10) matches each NZ day, so the game lasts weeks; title screen: Play match, Practice, Pressure and Daily (and Restart/Play again) each use one; the game counts them in its save (`rgk.day {date, n}`, kept by the hub). The server's `load` sends `turns` (10, 20 on a Double Turns Day, null on Unlimited today, from `settings_of` via `turnDay`) and `today`. `rugby` is in `UNLIMITED_GAMES`, `teacher_set_unlimited_today()` and `century_turns_games()` (migration `20261221…` from the shared Daily turns commit). When none are left the game shows "🌙 That's 10 matches today! Come back tomorrow" (kick/src/hub.js).

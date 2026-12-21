@@ -5,7 +5,6 @@
  *
  *   game -> hub  { roadster: 1, type: 'ready' }                    the game is up
  *                { roadster: 1, type: 'dirty' }                    its save (localStorage roadster.*) changed
- *                { roadster: 1, type: 'run' }                      a new run begins (the hub counts today's runs)
  *                { roadster: 1, type: 'phase', playing }           a run is on (true) or a menu is up (false)
  *                { roadster: 1, type: 'ask', id, kind }            a maths moment the game waits on (tank, bonus, ramp, world, paint)
  *                { roadster: 1, type: 'home' } / { type: 'goals' } the title screen's Hub and Goals buttons

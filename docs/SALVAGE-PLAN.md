@@ -63,8 +63,3 @@ Migration `20261220161837_salvage.sql` (copied from Paper Boat's): `salvage_save
 4. Go live with the code switch off, check, switch on
 
 Preview: `PREVIEW=salvage npx vite --config vite.game-preview.config.ts`.
-
-**10 dives a day** (James, 21 Dec 2026): a pupil can start at most `DIVES_A_DAY` (10) dives each NZ day (opening the game starts
-one, then each Dive from the ship). The sea counts them in its save (`day {date, n}`, kept when a new voyage starts); the
-server's `load` sends `turns` (10, 20 on a Double Turns Day, null on Unlimited today, via `turnDay`) and `today`. Used up: the
-ship's Dive button is locked with a moon note. Deep Salvage is in `UNLIMITED_GAMES` (label "dives").
