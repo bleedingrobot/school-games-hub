@@ -52,6 +52,8 @@ Unlimited today lifts both limits; a Double Turns Day doubles the courses (`shar
 
 **Teacher:** on/off switch (starts on), Maths column line, Progress tab "races finished", Site Pulse "races finished". **Class quests:** Marble Day (3 races on 5 of 7 days), Marble Week (12 races).
 
+**Game boards** (docs/game-guide/11-leaderboards.md): Courses won, Fastest Sunny Steps, Courses finished, Races finished. Never coins: they include bets.
+
 ## Play test (22 Dec 2026 NZ)
 
 Every course was raced through the real physics: the original's Normal rivals (all 11 marbles finish all 44), then the pretend child on Easy (8 directions, 0.2 s late, misses a third of the obstacles, loses attention now and then), 3 goes a course: **132 of 132 races finished**, places 1 to 11, usually 4th to 7th, 32 to 171 s. Most falls: Jungle Gym, Haunted Hollow, Hammer Hall and Grand Descent (up to 9).

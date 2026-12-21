@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh mist, then scripts/scratch-test.sh mist supabase/tests/database/mist.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(43);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -97,6 +97,17 @@ select pg_temp.reset();
 select ok(pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%mist_saves%'
   and pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%klepto_saves%',
   'the Progress tab''s Other games column has a Marble Mist block and still has the others');
+
+-- ---- The game's own boards, read from a save copied from the running game ----
+update public.mist_saves set stash = jsonb_build_object('text', jsonb_build_object('save',
+  '{"coins":206,"best":{"Sunny Steps":{"p":1,"t":42.3,"h":1},"Meadow Run":{"p":4,"t":61.5}},"open":6,"day":"2026-12-22","opened":2,"bought":"","skins":["chrome"],"wear":"chrome"}')::text)
+  where player = pg_temp.id('0a');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select is(public.game_bests_board('mist', 'won', 'school') #> '{rows,0,value}', '1'::jsonb, 'Courses won counts only the course with a medal');
+select is(public.game_bests_board('mist', 'sunny', 'school') #> '{rows,0,value}', '42.3'::jsonb, 'the fastest Sunny Steps');
+select is(public.game_bests_board('mist', 'finished', 'school') #> '{rows,0,value}', '2'::jsonb, 'Courses finished counts both');
+select is(public.game_bests_board('mist', 'races', 'school') #> '{rows,0,value}', '3'::jsonb, 'Races finished is the server''s own count');
+select pg_temp.reset();
 
 select * from finish();
 rollback;
