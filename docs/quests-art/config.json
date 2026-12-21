@@ -1495,6 +1495,28 @@
       "file": "quest-hotair-total"
     },
     {
+      "name": "quest-wobble-daily",
+      "prompt": "A wide cartoon picture of one round, chunky toy-like egg-shaped racer with a little springy antenna and big friendly eyes, coral orange, leaping over a spinning red and yellow striped bar on a bright floating obstacle course of aqua, sunny yellow and green blocks high in a soft peach and blue sky with puffy clouds, a checkered finish gate far ahead, cheerful and bouncy, no people, no letters, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-wobble-daily"
+    },
+    {
+      "name": "quest-wobble-total",
+      "prompt": "A wide cartoon picture of five round, chunky toy-like egg-shaped racers with springy antennas, coral, sky blue, lime green, sunny yellow and lilac, rushing in a happy row across a narrow orange bridge towards a big golden checkered finish gate on a floating toy obstacle course, pink round bumpers and green flags around them, a bright peach and blue sky with puffy clouds, exciting and bright, no people, no letters, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-wobble-total"
+    },
+    {
       "name": "quest-discdogs-daily",
       "prompt": "A wide cartoon picture of a sunny green park field: a happy brown dog in a blue sports bib leaping high to catch a red frisbee in the air, white chalk lines on the grass, an orange cone, trees and a low fence behind, a bright blue sky, no people, bright and cheerful, no words.",
       "size": [

@@ -165,6 +165,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('discdogs-total', 'Disc Dogs Week', 'discdogs', 'Disc Dogs', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🐕'),
   k('hotair-daily', 'Balloon Day', 'hotair', 'Hot Air', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🎈'),
   k('hotair-total', 'Balloon Week', 'hotair', 'Hot Air', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🌬️'),
+  k('wobble-daily', 'Wobble Day', 'wobble', 'Wobble Rush', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🏁'),
+  k('wobble-total', 'Wobble Week', 'wobble', 'Wobble Rush', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '⚡'),
   k('tanks-daily', 'Tank Day', 'tanks', 'Battle Tank Arena', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🪖'),
   k('tanks-total', 'Tank Week', 'tanks', 'Battle Tank Arena', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🏆'),
   k('doodle-daily', 'Doodle Day', 'doodle', 'Doodle Drive', 'easy', 'days', 3, 'Reach the flag 3 times (any time)', 'finish', 'finishes', '🏁'),
