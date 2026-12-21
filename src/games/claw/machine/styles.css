@@ -1299,3 +1299,54 @@
 .clw-album-cell.clw-r-ultra { border-color: rgba(255, 120, 200, 0.75); box-shadow: 0 0 10px rgba(255, 120, 200, 0.35); }
 .clw-album-cell.clw-r-legendary { border-color: rgba(255, 214, 80, 0.95); box-shadow: 0 0 14px rgba(255, 200, 60, 0.55); }
 .clw-album-cell.clw-r-visitor { border-color: rgba(120, 255, 190, 0.75); }
+
+/* Rare toys sparkle, and the colour says how rare: rare = blue, visitor = mint, ultra rare = pink, legendary = rainbow.
+   Same colours as the sparkles round the toys in the machine (game/Toys.tsx, SPARKLE). */
+.clw-sparkle { position: relative; --clw-sp: #58c8ff; }
+.clw-sp-rare { --clw-sp: #58c8ff; }
+.clw-sp-visitor { --clw-sp: #5dffb0; }
+.clw-sp-ultra { --clw-sp: #ff5fd2; }
+.clw-sp-legendary { --clw-sp: #ffd84f; }
+.clw-album-icon.clw-sparkle > * { filter: drop-shadow(0 0 6px var(--clw-sp)); }
+.clw-sp-ultra.clw-album-icon > *, .clw-sp-legendary.clw-album-icon > * { filter: drop-shadow(0 0 10px var(--clw-sp)); }
+.clw-prize-ticket.clw-sparkle { border-color: var(--clw-sp); box-shadow: 0 0 18px var(--clw-sp); }
+.clw-sparkle::before, .clw-sparkle::after {
+  content: '✦';
+  position: absolute;
+  pointer-events: none;
+  color: var(--clw-sp);
+  text-shadow: 0 0 6px var(--clw-sp);
+  font-size: 18px;
+  line-height: 1;
+  animation: clw-twinkle 1.6s ease-in-out infinite;
+}
+.clw-sparkle::before { top: -4px; left: -2px; }
+.clw-sparkle::after { bottom: -2px; right: -4px; font-size: 13px; animation-delay: 0.8s; }
+.clw-prize-ticket.clw-sparkle::before { top: 6px; left: 10px; font-size: 20px; }
+.clw-prize-ticket.clw-sparkle::after { bottom: 6px; right: 10px; font-size: 16px; }
+.clw-sp-ultra::before, .clw-sp-ultra::after { animation-duration: 1.2s; }
+.clw-sp-legendary::before, .clw-sp-legendary::after {
+  animation: clw-twinkle 1s ease-in-out infinite, clw-rainbow 2.4s linear infinite;
+}
+.clw-sp-legendary::after { animation-delay: 0.5s, 0s; }
+.clw-prize-ticket.clw-sp-legendary { animation: clw-rainbow-glow 2.4s linear infinite; }
+@keyframes clw-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(45deg); }
+}
+@keyframes clw-rainbow {
+  0% { color: #ff5f5f; text-shadow: 0 0 6px #ff5f5f; }
+  20% { color: #ffd84f; text-shadow: 0 0 6px #ffd84f; }
+  40% { color: #5dffb0; text-shadow: 0 0 6px #5dffb0; }
+  60% { color: #58c8ff; text-shadow: 0 0 6px #58c8ff; }
+  80% { color: #c77dff; text-shadow: 0 0 6px #c77dff; }
+  100% { color: #ff5f5f; text-shadow: 0 0 6px #ff5f5f; }
+}
+@keyframes clw-rainbow-glow {
+  0%, 100% { box-shadow: 0 0 18px #ffd84f; border-color: #ffd84f; }
+  33% { box-shadow: 0 0 18px #ff5fd2; border-color: #ff5fd2; }
+  66% { box-shadow: 0 0 18px #58c8ff; border-color: #58c8ff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clw-sparkle::before, .clw-sparkle::after, .clw-prize-ticket.clw-sp-legendary { animation: none; opacity: 0.9; }
+}

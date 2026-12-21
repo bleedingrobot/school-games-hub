@@ -40,7 +40,7 @@ export function AlbumPanel() {
     const secret = !got && (toy.rarity === 'legendary' || toy.rarity === 'visitor')
     return (
       <div key={toy.key} className={`clw-album-cell ${RARITY_CLASS[toy.rarity]}${got ? '' : ' clw-locked'}`}>
-        <span className="clw-album-icon">{got ? <ToyPicture toy={toy.key} /> : '❓'}</span>
+        <span className={`clw-album-icon${got && toy.rarity !== 'common' ? ` clw-sparkle clw-sp-${toy.rarity}` : ''}`}>{got ? <ToyPicture toy={toy.key} /> : '❓'}</span>
         <b>{secret ? '???' : toy.name}</b>
         <i>{RARITY_WORD[toy.rarity]} · ⭐{toy.stars}</i>
         <em>{got ? `×${count}` : A.notOwned}</em>
