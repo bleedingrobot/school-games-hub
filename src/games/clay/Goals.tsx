@@ -23,6 +23,9 @@ export const GOALS: { emoji: string; name: string; how: string; measure: Measure
   { emoji: '🏆', name: 'Golden Clay Trophy', how: 'Finish a maths set on 20 different days.', measure: 'days', goal: 20, trophy: true },
 ];
 
+/** Focus on the Close button without scrolling the card down to it: it opens at the top. */
+const focusCalmly = (el: HTMLButtonElement | null) => el?.focus({ preventScroll: true });
+
 export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies | null>; onClose: () => void; onGuide: () => void }) {
   const [tallies, setTallies] = useState<Tallies | null>(null);
   useEffect(() => {
@@ -59,7 +62,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
         </ul>
         <div className="clb-card__btns">
           <button type="button" className="clb-hbtn" onClick={onGuide}>Replay the guide</button>
-          <button type="button" className="clb-hbtn clb-hbtn--main" onClick={onClose} autoFocus>Close</button>
+          <button type="button" className="clb-hbtn clb-hbtn--main" onClick={onClose} ref={focusCalmly}>Close</button>
         </div>
       </div>
     </div>

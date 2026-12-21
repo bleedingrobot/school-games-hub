@@ -83,7 +83,7 @@
 }
 .clb-top {
   position: absolute;
-  /* (bottom right: the hangar's own bars fill the top) */
+  /* (bottom right: the game's own bars fill the top) */
   bottom: max(10px, env(safe-area-inset-bottom));
   right: max(10px, env(safe-area-inset-right));
   pointer-events: none;

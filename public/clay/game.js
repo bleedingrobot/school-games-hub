@@ -257,6 +257,8 @@
     summaryObj: () => ({ t: +E.t.toFixed(1), beta: !!G.beta, cmdr: G.cmdr && G.cmdr.k, hp: Math.round(G.hero.hp), st: { dmg: +G.st.dmg.toFixed(1), rate: +G.st.rate.toFixed(2), shots: G.st.shots, pierce: G.st.pierce }, dps: Math.round(dps()), kills: G.kills, gates: G.gatesTaken, gateHits: G.gateHits, streak: G.streak, charge: Math.round(G.charge), boss: G.boss && Math.round(G.boss.hp), bossMax: G.boss && G.boss.max, bossSpecRes: G.boss && +G.boss.specRes.toFixed(2), enemies: G.enemies.length, bullets: G.bullets.length, marks: G.marks.length, stage: G.stage + 1, coins: G.coinsTotal, army: Math.round(G.army), armyPeak: G.armyPeak, rallied: G.rallied, camZoom: +(G.camZoom || 1).toFixed(2), won: G.won, gun: GUNS[G.gun].name, veh: VEH[G.veh].name, allies: G.allies.length, rosterUsed: +rosterUsed().toFixed(1), rosterCap: G.rosterCap, branches: Object.keys(G.branches || {}), evos: G.evos, lvl: G.lvl, fusions: G.fusions, relics: Object.keys(G.relics), types: JSON.stringify(G.build.types), pas: JSON.stringify(G.build.passives), log: G.log.slice(-20) }),
   };
 
+  /** How tough this difficulty makes every foe (a little less in Army Builder on Toy General, so all four captains can win). */
+  const foeHp = () => (G.df ? (G.beta && G.df.armyHp) || G.df.hp : 1);
   const heroY = () => G && G.hero.y ? G.hero.y : H * (G && G.beta ? 0.66 : 0.8);
   const yMin = () => H * 0.44, yMax = () => (G && G.beta ? H - 185 - E.safeBot : H - 72 - E.safeBot);
   const rateNow = () => Math.min(44, G.st.rate * GUNS[G.gun].rate * (1 + 0.2 * (G.build.passives.rate || 0)) * (G.overclock > 0 ? 1.35 : 1));
@@ -478,7 +480,7 @@
   function breachOpt(heavy) {
     // Smooth Breach/Vault gate scaling across Stages 1-4 (fair in Beta Mode's non-linear army!)
     const stAdd = Math.min(0.85, G.stage * (G.beta ? 0.18 : 0.28) + (G.diffIdx || 0) * 0.14);
-    const floorHp = (G.stage === 0 ? (heavy ? 125 : 78) : (heavy ? 135 : 92)) * hpMul(diff()) * stageHard(stageIdx()) * (G.df ? G.df.hp : 1);
+    const floorHp = (G.stage === 0 ? (heavy ? 125 : 78) : (heavy ? 135 : 92)) * hpMul(diff()) * stageHard(stageIdx()) * foeHp();
     const baseHp = Math.max(floorHp, dps() * ((heavy ? (G.beta ? 1.75 : 1.95) : (G.beta ? 1.18 : 1.30)) + stAdd));
     const hp = Math.round(baseHp);
     const dmg = heavy ? 34 : 24;
@@ -579,7 +581,7 @@
   };
   E.FOE_STATS = FOE_STATS;
   function spawnEnemy(kind, x, y, extra) {
-    const m = hpMul(diff()) * (G.df ? G.df.hp : 1), st = stageIdx();
+    const m = hpMul(diff()) * foeHp(), st = stageIdx();
     const turbo = !!(extra && extra.turbo);
     const d = turbo && kind === 'bombcart' ? { r: 20, hp: 56, sp: 188, dmg: 34, col: '#d99828' } : FOE_STATS[kind];
     if (!d) return;
@@ -1096,7 +1098,7 @@
 
   function spawnBoss() {
     const k = stageIdx(), S = STAGES[k], betaMul = G.beta ? (BETA_BOSS[k] || 1) : 1;
-    const hp = Math.round(S.hp * betaMul * loopMul() * (G.df ? G.df.hp : 1));
+    const hp = Math.round(S.hp * betaMul * loopMul() * foeHp());
     const loop = Math.floor(G.stage / 4);
     const specRes = Math.min(0.82, (S.specRes || 0.55) + (G.diffIdx || 0) * 0.03 + loop * 0.03);
     const dims = [[250, 100], [200, 84], [190, 126], [W - 26, 134]][k];
@@ -2217,7 +2219,7 @@
           e.plantT += dt;
           if (e.plantT >= 1.65) {
             e.planted = true;
-            const bHp = 58 * hpMul(diff()) * (G.df ? G.df.hp : 1);
+            const bHp = 58 * hpMul(diff()) * foeHp();
             G.crates.push({ x: e.x < W / 2 ? W / 4 : W * 0.75, y: e.y + 24, w: W / 2 - 34, h: 48, hp: bHp, max: bHp, bar: 1, sand: 1, hitT: 0, reward: { label: 'BARRICADE', apply: () => {} } });
             E.puff(e.x, e.y + 20, 16, '#dfd0b0', 4); E.sfx('bump');
           }

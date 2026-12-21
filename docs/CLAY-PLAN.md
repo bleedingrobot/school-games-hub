@@ -40,7 +40,7 @@ the count in the pupil's save (`claybrigade.runs`, `src/games/runsToday.ts`); th
 
 ## Difficulty (played through by a robot player, over 200 whole games)
 
-Damage taken × 0.65 / 0.8 / 0.9 / 1 and foe HP × 1 / 1.38 / 2 / 2.75 for Recruit / Veteran / Commander / Toy General. A new pupil with no
+Damage taken × 0.65 / 0.8 / 0.9 / 1 and foe HP × 1 / 1.38 / 2 / 2.75 for Recruit / Veteran / Commander / Toy General (2.1 in Army Builder). A new pupil with no
 upgrades falls around stage 1 or 2 and wins Recruit after about one upgrade in each row; Toy General wants about five.
 Test hook, only with `?debug`: `window.__cg` (`loadScenario`, `step`, `script = 'bot'`, `autopick`, `state`).
 

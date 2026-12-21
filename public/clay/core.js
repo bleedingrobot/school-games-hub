@@ -68,7 +68,7 @@ const E = (() => {
     { k: 'recruit',   name: 'Recruit',     badge: '★',   col: '#6b8c42', hp: 1.0,  take: 0.65, wave: 1.0,  coins: 1.0, angry: 0.50, gate: 1.0,  desc: 'The place to start', req: () => true, reqTxt: '' },
     { k: 'veteran',   name: 'Veteran',     badge: '★★',  col: '#3d8ed9', hp: 1.38, take: 0.8, wave: 0.88, coins: 1.4, angry: 0.60, gate: 1.18, desc: 'Tougher toys, new foes · 1.4× coins', req: () => E.meta.bestStage >= 2 || E.meta.clears >= 1, reqTxt: 'Beat Stage 2 or win on Recruit' },
     { k: 'commander', name: 'Commander',   badge: '★★★', col: '#d98828', hp: 2.00, take: 0.9, wave: 0.78, coins: 1.8, angry: 0.65, gate: 1.38, desc: 'Shield lines and turbo carts · 1.8× coins', req: () => (E.meta.diffClears.veteran || 0) >= 1, reqTxt: 'Win on Veteran to unlock' },
-    { k: 'general',   name: 'Toy General', badge: '♛',   col: '#c84238', hp: 2.75, take: 1, wave: 0.70, coins: 2.5, angry: 0.70, gate: 1.60, desc: 'The hardest march of all · 2.5× coins', req: () => (E.meta.diffClears.commander || 0) >= 1, reqTxt: 'Win on Commander to unlock' },
+    { k: 'general',   name: 'Toy General', badge: '♛',   col: '#c84238', hp: 2.75, armyHp: 2.1, take: 1, wave: 0.70, coins: 2.5, angry: 0.70, gate: 1.60, desc: 'The hardest march of all · 2.5× coins', req: () => (E.meta.diffClears.commander || 0) >= 1, reqTxt: 'Win on Commander to unlock' },
   ];
   E.diffObj = () => {
     const d = E.DIFFS.find(x => x.k === E.meta.diff);
@@ -1502,7 +1502,7 @@ const E = (() => {
   /** No marches left today: the March buttons say so and stay put. */
   const resting = () => Hub.left !== null && Hub.left <= 0;
   const marchBtn = label => resting()
-    ? { label: 'THAT’S ALL FOR TODAY!', sub: Hub.allowed + ' marches done · ' + Hub.allowed + ' more tomorrow' }
+    ? { label: 'ALL DONE TODAY!', sub: Hub.allowed + ' marches done · ' + Hub.allowed + ' more tomorrow' }
     : { label, sub: Hub.left === null ? '' : Hub.left + (Hub.left === 1 ? ' march' : ' marches') + ' left today' };
   function startRun() {
     if (resting()) { E.sfx('lose'); return; }
