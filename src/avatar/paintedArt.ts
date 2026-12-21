@@ -195,6 +195,8 @@ export const TROPHY_ART: Record<string, string> = {
   'moon-trophy': 'moon-trophy',
   // Rugby Goal Kick (docs/rugby-trophies-art/config.json; none shows until the file exists).
   'rugby-trophy': 'rugby-trophy',
+  // Disc Dogs (docs/discdogs-trophies-art/config.json; none shows until the file exists).
+  'discdogs-trophy': 'discdogs-trophy',
   // Hot Air (docs/hotair-trophies-art/config.json; none shows until the file exists).
   'hotair-trophy': 'hotair-trophy',
   // Roadster Flip (docs/roadster-trophies-art/config.json; none shows until the file exists).
