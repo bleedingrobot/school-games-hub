@@ -1,6 +1,6 @@
 # Disc Dogs (id `discdogs`): plan
 
-**Status (21 Dec 2026 NZ):** built with paintings (PR #1566, code switch off), then switch-on PR.
+**Status (21 Dec 2026 NZ):** built with paintings and switched on for pupils in one PR (#1566; James 21 Dec 2026: new games go live switched on).
 
 James, 21 Dec 2026 NZ: "Build all five" (list 8 in `docs/handover/open-source-games.md`, game 1). Maths is ladder questions on top, never designed into the frisbee.
 
