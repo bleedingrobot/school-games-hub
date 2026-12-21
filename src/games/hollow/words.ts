@@ -19,3 +19,7 @@ export const SAY_LEVEL = 'Level up! Something new is ready on your farm.';
 export const SAY_BUILT = 'Your new building is ready! Tap it to start making things.';
 export const SAY_ORDER = 'Order filled! Thank you, dear.';
 export const SAY_FULL_DAY = 'That’s all the questions for today. Your farm keeps growing. Come back tomorrow!';
+
+/** Fix the Valley (docs/HOLLOW-PLAN.md section 7). */
+export const SAY_VALLEY = 'Our valley needs you, dear! Bring crops and coins to fix up the old places. Each one helps your farm.';
+export const SAY_PLACE = 'You did it! The whole valley is cheering for you!';

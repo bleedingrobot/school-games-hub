@@ -13,8 +13,8 @@ import { focusKey } from '../maths/focus';
 import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
-import { POINTS, QUESTION_BATCH, RIGHT_PER_DAY, TOO_QUICK_MS } from './config';
-import { advance, applyActions, newFarm, parseActions, parseFarm, rightAnswer, tipOf, type Farm } from './engine';
+import { PLACES, POINTS, QUESTION_BATCH, RIGHT_PER_DAY, TOO_QUICK_MS } from './config';
+import { advance, applyActions, newFarm, parseActions, parseFarm, placeDone, rightAnswer, tipOf, type Farm } from './engine';
 
 export interface Batch {
   seed: string;
@@ -213,6 +213,7 @@ export async function handleHollow(services: HollowServices, player: string, bod
       }
     }
     for (let l = before.best + 1; l <= next.farm.best; l++) awards.push({ points: POINTS.levelUp, once: `hollow:level:${l}` });
+    for (const p of PLACES) if (placeDone(next.farm, p.id) && !placeDone(had.farm, p.id)) awards.push({ points: POINTS.place, once: `hollow:place:${p.id}` });
     const countsChanged = next.farm.best !== had.farm.best || next.farm.ordersDone !== had.farm.ordersDone || Math.floor(next.farm.harvested / 50) !== Math.floor(had.farm.harvested / 50);
 
     const batchSeed = had.batch?.seed;

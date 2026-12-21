@@ -5,8 +5,8 @@
  * server's clock. Taps on the farm go with the next answer, or on their own a moment later.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BUILDINGS, CROPS, MAX_LEVEL, MAX_PLOTS, ORDERS_PER_DAY, PRODUCTS, RAIN_MAX, RAIN_PER_RIGHT, RIGHT_PER_DAY, TOWNSFOLK, itemName, itemSell, levelXp, plotCost } from '../../../shared/hollow/config';
-import { advance, applyActions, cropOf, isRipe, ordersLeftToday, rainLeft, recipeOf, tipOf, type Action, type Farm, type Order } from '../../../shared/hollow/engine';
+import { BUILDINGS, CROPS, MAX_LEVEL, MAX_PLOTS, PLACES, RAIN_PER_RIGHT, RIGHT_PER_DAY, TOWNSFOLK, itemName, levelOrders, levelXp, plotCost } from '../../../shared/hollow/config';
+import { advance, applyActions, cropOf, isRipe, orderCoins, ordersLeftToday, perks, placeDone, placesDone, rainLeft, recipeOf, seedCost, sellPrice, tipOf, type Action, type Farm, type Order } from '../../../shared/hollow/engine';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -16,11 +16,13 @@ import { MusicButton } from '../GameMusic';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 import { HollowError, type FarmView, type HollowBackend } from './backend';
 import { FarmScene, type Pick } from './scene';
+import { ItemPic } from './ItemPic';
+import { ValleyPanel, canGive } from './ValleyPanel';
 import { sfx } from './sfx';
 import { HowToPlay } from './HowToPlay';
 import { factText } from './factText';
 import { VOICE_FOLDER } from './voiceLines';
-import { GUIDE, GUIDE_DONE, SAY_BUILT, SAY_DRY, SAY_FULL_DAY, SAY_LEVEL, SAY_ORDER, type GuideStep } from './words';
+import { GUIDE, GUIDE_DONE, SAY_BUILT, SAY_DRY, SAY_FULL_DAY, SAY_LEVEL, SAY_ORDER, SAY_PLACE, SAY_VALLEY, type GuideStep } from './words';
 import './hollow.css';
 
 const PORTRAITS = import.meta.glob('./art/npc-*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -29,16 +31,9 @@ const portrait = (id: string) => PORTRAITS[`./art/npc-${id}.webp`];
 /** Taps wait this long for an answer to travel with, then go on their own. */
 const SEND_MS = 1500;
 
-type Panel = null | 'orders' | 'market' | 'barn' | 'shop' | { building: string };
+type Panel = null | 'orders' | 'market' | 'barn' | 'shop' | 'valley' | { building: string };
 
-const ITEM_EMOJI: Record<string, string> = {
-  wheat: '🌾', carrot: '🥕', corn: '🌽', tomato: '🍅', strawberry: '🍓', potato: '🥔', sunflower: '🌻', pumpkin: '🎃',
-  blueberry: '🫐', cabbage: '🥬', watermelon: '🍉', rose: '🌹',
-  ...Object.fromEntries(PRODUCTS.map((p) => [p.id, p.emoji])),
-};
-export const emojiOf = (id: string) => ITEM_EMOJI[id] ?? '📦';
-
-const secondsWords = (s: number) => (s >= 90 ? `${Math.ceil(s / 60)} min` : `${Math.ceil(s)} s`);
+export const secondsWords = (s: number) => (s >= 90 ? `${Math.ceil(s / 60)} min` : `${Math.ceil(s)} s`);
 
 export function HollowGame({ backend, trial = false, tools }: { backend: HollowBackend; trial?: boolean; tools?: React.ReactNode }) {
   const { soundOn, setSoundOn } = useSound();
@@ -65,6 +60,9 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
   const sendTimer = useRef<number | null>(null);
   const nextQuestion = useRef<FarmView['question'] | null>(null);
   const lastLevel = useRef(0);
+  const scrolled = useRef(false);
+  const lastPlaces = useRef(-1);
+  const shownPlaces = useRef(new Set<string>());
   const wasRaining = useRef(false);
 
   const say = useCallback((text: string) => { if (soundOn) speak(text, VOICE_FOLDER); }, [soundOn]);
@@ -85,6 +83,8 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
       take(r, 0);
       setView(r);
       lastLevel.current = r.farm.level;
+      // A grown farm opens with its newest seeds picked, not wheat.
+      if (r.farm.level >= 5) setSeed(CROPS.filter((c) => c.level <= r.farm.level).at(-1)!.id);
       setQuestionKey((k) => k + 1);
       if (!r.guideSeen) setGuide('harvest');
       else if (r.awayGrown > 0) setToast(`🌱 While you were away, ${r.awayGrown} plot${r.awayGrown === 1 ? '' : 's'} kept growing slowly.`);
@@ -162,6 +162,19 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
       say(SAY_LEVEL);
     }
     lastLevel.current = farm.level;
+    const fixed = placesDone(farm);
+    if (lastPlaces.current >= 0 && fixed > lastPlaces.current) {
+      const p = PLACES.find((x) => placeDone(farm, x.id) && !shownPlaces.current.has(x.id));
+      sfx('levelup');
+      say(SAY_PLACE);
+      if (p) {
+        setPanel(null);
+        setToast(`🎉 The ${p.name.toLowerCase()} is fixed! ${p.perk}`);
+        scene.current?.lookAt(p.id);
+      }
+    }
+    lastPlaces.current = fixed;
+    shownPlaces.current = new Set(PLACES.filter((x) => placeDone(farm, x.id)).map((x) => x.id));
     const raining = farm.rainUntil > now();
     if (wasRaining.current && !raining && !asking) say(SAY_DRY);
     wasRaining.current = raining;
@@ -213,14 +226,19 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
       say(SAY_FULL_DAY);
       return;
     }
-    if (farm && rainLeft(farm, now()) > RAIN_MAX - RAIN_PER_RIGHT) {
-      setToast(`The rain store is full (${RAIN_MAX / 60} minutes). Come back when it runs low.`);
+    if (farm && rainLeft(farm, now()) > perks(farm).rainMax - RAIN_PER_RIGHT) {
+      setToast(`The rain store is full (${perks(farm).rainMax / 60} minutes). Come back when it runs low.`);
       return;
     }
     sfx('click');
     setPanel(null);
     setAsking(true);
     send(undefined, true).catch(() => undefined);
+  };
+
+  const openValley = () => {
+    setPanel('valley');
+    if (farm && !Object.keys(farm.valley).length) say(SAY_VALLEY);
   };
 
   const plantAll = () => {
@@ -276,7 +294,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
           sfx('plant');
           setToast(`🌱 ${s.name} planted! It grows fastest in the rain.`);
         }
-        else setToast(s ? `${s.name} seeds cost ${s.seed} coins. Sell crops or fill orders for more.` : 'Pick a seed first.');
+        else setToast(s ? `${s.name} seeds cost ${seedCost(farm, s)} coins. Sell crops or fill orders for more.` : 'Pick a seed first.');
       }
     } else if (p.kind === 'well') ask();
     else if (p.kind === 'market') setPanel('market');
@@ -284,6 +302,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
     else if (p.kind === 'barn') setPanel('barn');
     else if (p.kind === 'buyplot') setPanel('shop');
     else if (p.kind === 'building') setPanel(farm.buildings[p.id] ? { building: p.id } : 'shop');
+    else if (p.kind === 'place') openValley();
   };
   const pickRef = useRef(onPick);
   pickRef.current = onPick;
@@ -301,11 +320,11 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
       return { correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
     });
   };
-  // Questions keep coming in a row until RAIN_MAX is stored (James, 18 Dec 2026 NZ: "queue 20 min of rain");
+  // Questions keep coming in a row until the store is full (James, 18 Dec 2026 NZ: "queue 20 min of rain");
   // "Back to the farm" stops any time, so one tap can still be one question.
   const onDone = () => {
     const q = nextQuestion.current;
-    const full = !farm || rainLeft(farm, now()) > RAIN_MAX - RAIN_PER_RIGHT;
+    const full = !farm || rainLeft(farm, now()) > perks(farm).rainMax - RAIN_PER_RIGHT;
     if (!q || full || (view?.rightToday ?? 0) >= RIGHT_PER_DAY) return closeQuestion();
     nextQuestion.current = null;
     setView((v) => (v ? { ...v, question: q } : v));
@@ -343,6 +362,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
   const empty = farm.plots.filter((p) => !p.crop).length;
   const ordersReady = ordersLeftToday(farm, now()) > 0 ? farm.orders.filter((o) => o && canFill(farm, o)).length : 0;
   const readyJobs = Object.entries(farm.buildings).reduce((s, [b, jobs]) => s + jobs.filter((j) => j.grown >= (recipeOf(b, j.recipe)?.time ?? Infinity)).length, 0);
+  const gives = PLACES.filter((p) => canGive(farm, p)).length;
   const guideLine = guide && guide !== 'done' ? GUIDE.find((g) => g.id === guide)?.say : guide === 'done' ? GUIDE_DONE : null;
 
   return (
@@ -362,8 +382,11 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
         </span>
         <div className="hh-stats">
           <span className="hh-coins" title="Coins">🪙 {farm.coins.toLocaleString('en-NZ')}</span>
-          <span className="hh-level" title={`${farm.xp} of ${need} XP to the next level`}>
+          <span className="hh-level" title={`${Math.min(farm.xp, need)} of ${need} XP${levelOrders(farm.level) ? ` and ${Math.min(farm.lvOrders, levelOrders(farm.level))} of ${levelOrders(farm.level)} orders` : ''} to the next level`}>
             ⭐ Level {farm.level}
+            {farm.level < MAX_LEVEL && farm.xp >= need && farm.lvOrders < levelOrders(farm.level)
+              ? <small>📋 {farm.lvOrders} of {levelOrders(farm.level)} orders</small>
+              : null}
             {farm.level < MAX_LEVEL && <span className="hh-bar"><span style={{ width: `${Math.min(100, (farm.xp / need) * 100)}%` }} /></span>}
           </span>
         </div>
@@ -374,13 +397,14 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
         <button type="button" className="hh-side__btn" onClick={() => setPanel('market')}>🧺<span>Market</span></button>
         <button type="button" className="hh-side__btn" onClick={() => setPanel('barn')}>🏠<span>Barn</span>{readyJobs > 0 && <b>{readyJobs}</b>}</button>
         <button type="button" className="hh-side__btn" onClick={() => setPanel('shop')}>🔨<span>Build</span></button>
+        <button type="button" className="hh-side__btn" onClick={openValley}>🏘️<span>Valley</span>{gives > 0 && <b>{gives}</b>}</button>
         <button type="button" className="hh-side__btn" onClick={() => scene.current?.home()}>🎯<span>Centre</span></button>
       </div>
 
       <button type="button" className={`hh-cloud${rain > 0 ? ' hh-cloud--wet' : ''}${guide === 'rain' ? ' hh-glow' : ''}`} onClick={ask}>
         <span className="hh-cloud__icon" aria-hidden="true">{rain > 0 ? '🌧️' : '☁️'}</span>
         <span className="hh-cloud__words">{rain > 0 ? `Raining: ${secondsWords(rain)}` : 'Make it rain!'}</span>
-        <span className="hh-cloud__bar"><span style={{ width: `${(rain / RAIN_MAX) * 100}%` }} /></span>
+        <span className="hh-cloud__bar"><span style={{ width: `${(rain / perks(farm).rainMax) * 100}%` }} /></span>
         <span className="hh-cloud__small">Answer for {RAIN_PER_RIGHT} s of rain</span>
       </button>
 
@@ -390,13 +414,14 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
             const open = c.level <= farm.level;
             return (
               <button
-                key={c.id} type="button" role="radio" aria-checked={seed === c.id} disabled={!open}
+                key={c.id} ref={seed === c.id ? (el) => { if (el && !scrolled.current) { scrolled.current = true; el.scrollIntoView({ inline: 'center', block: 'nearest' }); } } : undefined}
+                type="button" role="radio" aria-checked={seed === c.id} disabled={!open}
                 className={`hh-seed${seed === c.id ? ' hh-seed--on' : ''}`} onClick={() => setSeed(c.id)}
-                title={open ? `${c.name}: seeds ${c.seed} coins, grows in ${secondsWords(c.grow)} of rain, gives ${c.yield}` : `${c.name}: level ${c.level}`}
+                title={open ? `${c.name}: seeds ${seedCost(farm, c)} coins, grows in ${secondsWords(c.grow)} of rain, gives ${c.yield}` : `${c.name}: level ${c.level}`}
               >
-                <span className="hh-seed__emoji" aria-hidden="true">{open ? emojiOf(c.id) : '🔒'}</span>
+                <span className="hh-seed__emoji" aria-hidden="true">{open ? <ItemPic id={c.id} /> : '🔒'}</span>
                 <span className="hh-seed__name">{c.name}</span>
-                <span className="hh-seed__cost">{open ? `🪙${c.seed}` : `Lv ${c.level}`}</span>
+                <span className="hh-seed__cost">{open ? `🪙${seedCost(farm, c)}` : `Lv ${c.level}`}</span>
               </button>
             );
           })}
@@ -426,6 +451,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
             {panel === 'market' && <MarketPanel farm={farm} onSell={(item, n) => { if (doAction({ t: 'sell', item, n })) sfx('register'); }} />}
             {panel === 'barn' && <BarnPanel farm={farm} open={(b) => setPanel({ building: b })} />}
             {panel === 'shop' && <ShopPanel farm={farm} onPlot={() => { if (doAction({ t: 'plot' })) sfx('build'); }} onBuild={(id) => { if (doAction({ t: 'build', id })) { sfx('build'); say(SAY_BUILT); setPanel({ building: id }); } }} />}
+            {panel === 'valley' && <ValleyPanel farm={farm} onGive={(place, item, n) => { if (doAction({ t: 'give', place, item, n })) sfx(item === 'coins' ? 'register' : 'pluck'); }} onShow={(id) => { setPanel(null); scene.current?.lookAt(id); }} />}
             {typeof panel === 'object' && <BuildingPanel farm={farm} id={panel.building} onMake={(recipe) => { if (doAction({ t: 'make', b: panel.building, recipe })) sfx(panel.building === 'coop' ? 'cluck' : panel.building === 'cowshed' ? 'moo' : 'click'); }} onCollect={() => { if (doAction({ t: 'collect', b: panel.building })) sfx('done'); }} />}
           </div>
         </div>
@@ -445,7 +471,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
           key={questionKey}
           question={{ ...view.question, id: view.question.slot }}
           title="Make it rain"
-          note={`A right answer: ${RAIN_PER_RIGHT} seconds of rain and +${tipOf(farm)} coins. Rain stored: ${secondsWords(rain)} of ${RAIN_MAX / 60} minutes. Keep answering to store more.`}
+          note={`A right answer: ${RAIN_PER_RIGHT} seconds of rain and +${tipOf(farm)} coins. Rain stored: ${secondsWords(rain)} of ${perks(farm).rainMax / 60} minutes. Keep answering to store more.`}
           onSubmit={onSubmit}
           onDone={onDone}
           onClose={closeQuestion}
@@ -462,6 +488,7 @@ export const canFill = (farm: Farm, o: Order): boolean => Object.entries(o.items
 /** What a new level opens, in words. */
 export function unlockWords(level: number): string {
   const things = [
+    ...PLACES.filter((p) => p.level === level).map((p) => `the ${p.name.toLowerCase()} can be fixed`),
     ...CROPS.filter((c) => c.level === level).map((c) => `${c.name} seeds`),
     ...BUILDINGS.filter((b) => b.level === level).map((b) => `the ${b.name.toLowerCase()}`),
     ...BUILDINGS.flatMap((b) => b.recipes.filter((r) => r.level === level && r.level !== b.level).map((r) => itemName(r.makes).toLowerCase())),
@@ -476,7 +503,7 @@ function OrdersPanel({ farm, now, glow, onFill, onSkip }: { farm: Farm; now: num
       <h2 className="hh-h">📋 Orders</h2>
       {left > 0
         ? <p className="hh-note">Fill an order with things from your barn. It pays more than the market. {left === 1 ? '1 order' : `${left} orders`} left today.</p>
-        : <p className="hh-note hh-note--done">🌙 You filled {ORDERS_PER_DAY} orders today. Great farming! Come back tomorrow for more orders. You can still grow, sell and make things.</p>}
+        : <p className="hh-note hh-note--done">🌙 You filled {perks(farm).ordersPerDay} orders today. Great farming! Come back tomorrow for more orders. You can still grow, sell and make things.</p>}
       <div className="hh-orders">
         {farm.orders.map((o, slot) => {
           if (!o) {
@@ -496,12 +523,12 @@ function OrdersPanel({ farm, now, glow, onFill, onSkip }: { farm: Farm; now: num
                   const have = farm.barn[id] ?? 0;
                   return (
                     <li key={id} className={have >= n ? 'hh-have' : ''}>
-                      <span aria-hidden="true">{emojiOf(id)}</span> {n} {itemName(id).toLowerCase()} <small>({Math.min(have, n)} of {n})</small>
+                      <ItemPic id={id} /> {n} {itemName(id).toLowerCase()} <small>({Math.min(have, n)} of {n})</small>
                     </li>
                   );
                 })}
               </ul>
-              <div className="hh-order__pay">🪙 {o.coins} · ⭐ {o.xp} XP</div>
+              <div className="hh-order__pay">🪙 {orderCoins(farm, o)} · ⭐ {o.xp} XP</div>
               <div className="hh-order__btns">
                 <button type="button" className={`hh-btn${glow && ok ? ' hh-glow' : ''}`} disabled={!ok} onClick={() => onFill(slot)}>Fill order</button>
                 <button type="button" className="hh-btn hh-btn--plain" onClick={() => onSkip(slot)}>Skip</button>
@@ -524,10 +551,10 @@ function MarketPanel({ farm, onSell }: { farm: Farm; onSell: (item: string, n: n
       <ul className="hh-list">
         {items.map(([id, n]) => (
           <li key={id} className="hh-row">
-            <span className="hh-row__what"><span aria-hidden="true">{emojiOf(id)}</span> {itemName(id)} <small>× {n}</small></span>
-            <span className="hh-row__price">🪙 {itemSell(id)} each</span>
+            <span className="hh-row__what"><ItemPic id={id} /> {itemName(id)} <small>× {n}</small></span>
+            <span className="hh-row__price">🪙 {sellPrice(farm, id)} each</span>
             <button type="button" className="hh-btn" onClick={() => onSell(id, 1)}>Sell 1</button>
-            {n > 1 && <button type="button" className="hh-btn" onClick={() => onSell(id, n)}>Sell {n}: {n} × {itemSell(id)} = 🪙{n * itemSell(id)}</button>}
+            {n > 1 && <button type="button" className="hh-btn" onClick={() => onSell(id, n)}>Sell {n}: {n} × {sellPrice(farm, id)} = 🪙{n * sellPrice(farm, id)}</button>}
           </li>
         ))}
       </ul>
@@ -544,7 +571,7 @@ function BarnPanel({ farm, open }: { farm: Farm; open: (b: string) => void }) {
       {!items.length ? <p className="hh-note">Nothing stored yet. Harvest crops to fill your barn.</p> : (
         <div className="hh-grid">
           {items.map(([id, n]) => (
-            <div key={id} className="hh-tile"><span aria-hidden="true">{emojiOf(id)}</span><b>{n}</b><small>{itemName(id)}</small></div>
+            <div key={id} className="hh-tile"><ItemPic id={id} /><b>{n}</b><small>{itemName(id)}</small></div>
           ))}
         </div>
       )}
@@ -577,7 +604,7 @@ function ShopPanel({ farm, onPlot, onBuild }: { farm: Farm; onPlot: () => void; 
         <li className="hh-row">
           <span className="hh-row__what">🟫 A new plot <small>({farm.plots.length} of {MAX_PLOTS})</small></span>
           {farm.plots.length < MAX_PLOTS
-            ? <button type="button" className="hh-btn" disabled={farm.coins < cost} onClick={onPlot}>Buy for 🪙{cost}</button>
+            ? <button type="button" className="hh-btn" disabled={farm.coins < cost} onClick={onPlot}>Buy for 🪙{cost.toLocaleString('en-NZ')}</button>
             : <span className="hh-note">Your field is full!</span>}
         </li>
         {BUILDINGS.map((b) => (
@@ -587,7 +614,7 @@ function ShopPanel({ farm, onPlot, onBuild }: { farm: Farm; onPlot: () => void; 
               ? <span className="hh-note">✓ Built</span>
               : farm.level < b.level
                 ? <span className="hh-note">🔒 Level {b.level}</span>
-                : <button type="button" className="hh-btn" disabled={farm.coins < b.cost} onClick={() => onBuild(b.id)}>Build for 🪙{b.cost}</button>}
+                : <button type="button" className="hh-btn" disabled={farm.coins < b.cost} onClick={() => onBuild(b.id)}>Build for 🪙{b.cost.toLocaleString('en-NZ')}</button>}
           </li>
         ))}
       </ul>
@@ -612,9 +639,9 @@ function BuildingPanel({ farm, id, onMake, onCollect }: { farm: Farm; id: string
           const done = j.grown >= r.time;
           return (
             <div key={i} className={`hh-job${done ? ' hh-job--done' : ''}`}>
-              <span aria-hidden="true">{emojiOf(r.makes)}</span> {itemName(r.makes)}
+              <ItemPic id={r.makes} /> {itemName(r.makes)}
               <span className="hh-bar"><span style={{ width: `${Math.min(100, (j.grown / r.time) * 100)}%` }} /></span>
-              <small>{done ? 'Ready!' : `${secondsWords(r.time - j.grown)} in the rain`}</small>
+              <small>{done ? 'Ready!' : `${secondsWords((r.time - j.grown) / perks(farm).workSpeed)} in the rain`}</small>
             </div>
           );
         })}
@@ -627,9 +654,9 @@ function BuildingPanel({ farm, id, onMake, onCollect }: { farm: Farm; id: string
           const can = open && jobs.length < b.slots && Object.entries(r.needs).every(([k, n]) => (farm.barn[k] ?? 0) >= n);
           return (
             <li key={r.id} className="hh-row">
-              <span className="hh-row__what"><span aria-hidden="true">{emojiOf(r.makes)}</span> {itemName(r.makes)}</span>
+              <span className="hh-row__what"><ItemPic id={r.makes} /> {itemName(r.makes)}</span>
               <span className="hh-row__needs">
-                {open ? Object.entries(r.needs).map(([k, n]) => <span key={k} className={(farm.barn[k] ?? 0) >= n ? 'hh-have' : ''}>{emojiOf(k)} {Math.min(farm.barn[k] ?? 0, n)}/{n}</span>) : `🔒 Level ${r.level}`}
+                {open ? Object.entries(r.needs).map(([k, n]) => <span key={k} className={(farm.barn[k] ?? 0) >= n ? 'hh-have' : ''}><ItemPic id={k} /> {Math.min(farm.barn[k] ?? 0, n)}/{n}</span>) : `🔒 Level ${r.level}`}
               </span>
               <button type="button" className="hh-btn" disabled={!can} onClick={() => onMake(r.id)}>Make</button>
             </li>

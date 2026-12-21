@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'hollow-valley-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🏘️',
+    title: 'Harvest Hollow: Fix the Valley',
+    text: 'Rebuild eight run-down places, keep bees and sheep, and grow your farm to level 40.',
+    game: 'hollow',
+  },
+  {
     id: 'game-bests-2026-12-22',
     date: '2026-12-22',
     emoji: '🏁',

@@ -6,8 +6,8 @@
 import { nzDate } from '../kit/dayArc';
 import { seededRandom } from '../maths/serverQuestions';
 import {
-  BUILDINGS, CROPS, ITEM_IDS, MAX_ACTIONS, MAX_LEVEL, MAX_PLOTS, ORDER_BONUS, ORDER_SLOTS, ORDERS_PER_DAY, PRODUCTS, RAIN_MAX, RAIN_PER_RIGHT,
-  SKIP_WAIT, SLOW_CAP, SLOW_SPEED, START_PLOTS, TIP_BASE, TOWNSFOLK, itemSell, itemXp, levelXp, plotCost, type Recipe,
+  BIG_FARM, BUILDINGS, CROPS, ITEM_IDS, MAX_ACTIONS, MAX_LEVEL, MAX_PLOTS, ORDER_BONUS, ORDER_SLOTS, ORDERS_PER_DAY, PLACES, PRODUCTS, RAIN_MAX, RAIN_PER_RIGHT,
+  SKIP_WAIT, SLOW_CAP, SLOW_SPEED, START_PLOTS, TIP_BASE, TOWNSFOLK, itemSell, itemXp, levelOrders, levelXp, plotCost, type CropKind, type Recipe,
 } from './config';
 
 export interface Plot {
@@ -59,6 +59,12 @@ export interface Farm {
   dayOrders: number;
   /** Highest level reached (levels only go up; kept for points). */
   best: number;
+  /** Orders filled since reaching this level (from BIG_FARM a level needs `levelOrders` of them as well as XP). */
+  lvOrders: number;
+  /** Fix the Valley: what has been handed over to each place so far ('coins' or an item). */
+  valley: Record<string, Record<string, number>>;
+  /** How many places are finished (kept for the database: achievements, the trophy and the leaderboard). */
+  fixed: number;
 }
 
 export type Action =
@@ -70,7 +76,35 @@ export type Action =
   | { t: 'plot' }
   | { t: 'build'; id: string }
   | { t: 'make'; b: string; recipe: string }
-  | { t: 'collect'; b: string };
+  | { t: 'collect'; b: string }
+  | { t: 'give'; place: string; item: string; n: number };
+
+export const placeOf = (id: string) => PLACES.find((p) => p.id === id);
+/** Is a run-down place finished on this farm? */
+export const placeDone = (farm: Pick<Farm, 'valley'>, id: string): boolean => {
+  const p = placeOf(id);
+  const got = farm.valley[id];
+  return !!p && !!got && Object.entries(p.needs).every(([k, n]) => (got[k] ?? 0) >= n);
+};
+export const placesDone = (farm: Pick<Farm, 'valley'>): number => PLACES.filter((p) => placeDone(farm, p.id)).length;
+
+/** What the finished places do for the farm (the `perk` words in config.ts PLACES say the same). */
+export function perks(farm: Pick<Farm, 'valley'>) {
+  const has = (id: string) => placeDone(farm, id);
+  return {
+    market: has('bridge') ? 1.1 : 1,
+    rainMax: has('pond') ? RAIN_MAX + 300 : RAIN_MAX,
+    workSpeed: has('windmill') ? 1.25 : 1,
+    seeds: has('orchard') ? 0.5 : 1,
+    slowSpeed: has('greenhouse') ? 0.35 : SLOW_SPEED,
+    tips: has('school') ? 2 : 1,
+    orderCoins: has('hall') ? 1.2 : 1,
+    ordersPerDay: has('clock') ? ORDERS_PER_DAY + 2 : ORDERS_PER_DAY,
+  };
+}
+export const seedCost = (farm: Farm, c: CropKind): number => Math.max(1, Math.round(c.seed * perks(farm).seeds));
+export const sellPrice = (farm: Farm, id: string): number => Math.ceil(Math.round(itemSell(id) * perks(farm).market * 100) / 100);
+export const orderCoins = (farm: Farm, o: Order): number => Math.round(o.coins * perks(farm).orderCoins);
 
 export const cropOf = (id: string | null) => CROPS.find((c) => c.id === id);
 export const buildingOf = (id: string) => BUILDINGS.find((b) => b.id === id);
@@ -82,12 +116,12 @@ export const isRipe = (p: Plot): boolean => {
 };
 
 /** Seconds of full-speed growing between `from` and `to` (ms). */
-export function growthBetween(from: number, to: number, rainUntil: number): number {
+export function growthBetween(from: number, to: number, rainUntil: number, slowSpeed = SLOW_SPEED): number {
   if (to <= from) return 0;
   const full = Math.max(0, Math.min(to, rainUntil) - from);
   const slowStart = Math.max(from, rainUntil);
   const slowEnd = Math.min(to, rainUntil + SLOW_CAP * 1000);
-  const slow = Math.max(0, slowEnd - slowStart) * SLOW_SPEED;
+  const slow = Math.max(0, slowEnd - slowStart) * slowSpeed;
   return (full + slow) / 1000;
 }
 
@@ -97,7 +131,8 @@ export const rainLeft = (farm: Farm, now: number): number => Math.max(0, (farm.r
 /** The farm worked out to `now`: crops and jobs grown, waiting order slots refilled. */
 export function advance(farm: Farm, now: number): Farm {
   if (now <= farm.at) return farm;
-  const g = growthBetween(farm.at, now, farm.rainUntil);
+  const { slowSpeed, workSpeed } = perks(farm);
+  const g = growthBetween(farm.at, now, farm.rainUntil, slowSpeed);
   const plots = farm.plots.map((p) => {
     const c = cropOf(p.crop);
     return c && p.grown < c.grow ? { ...p, grown: Math.min(c.grow, p.grown + g) } : p;
@@ -106,7 +141,7 @@ export function advance(farm: Farm, now: number): Farm {
   for (const [b, jobs] of Object.entries(farm.buildings)) {
     buildings[b] = jobs.map((j) => {
       const r = recipeOf(b, j.recipe);
-      return r && j.grown < r.time ? { ...j, grown: Math.min(r.time, j.grown + g) } : j;
+      return r && j.grown < r.time ? { ...j, grown: Math.min(r.time, j.grown + g * workSpeed) } : j;
     });
   }
   let next: Farm = { ...farm, plots, buildings, at: now };
@@ -116,7 +151,7 @@ export function advance(farm: Farm, now: number): Farm {
 
 /** Orders still to fill today (NZ day) at time `now`. */
 export const ordersLeftToday = (farm: Farm, now: number): number =>
-  Math.max(0, ORDERS_PER_DAY - (farm.day === nzDate(new Date(now)) ? farm.dayOrders : 0));
+  Math.max(0, perks(farm).ordersPerDay - (farm.day === nzDate(new Date(now)) ? farm.dayOrders : 0));
 
 /** Items an order may ask for at this farm (crops unlocked; things its buildings can make). */
 export function orderPool(farm: Farm): string[] {
@@ -132,9 +167,9 @@ export function makeOrder(farm: Farm, n: number): Order {
   const kinds = Math.min(pool.length, 1 + Math.floor(rnd() * Math.min(3, 1 + Math.floor(farm.level / 3))));
   const items: Record<string, number> = {};
   const left = [...pool];
-  // Newer things turn up a little more often, so orders keep up with the farm.
   for (let i = 0; i < kinds && left.length; i++) {
-    const k = Math.min(left.length - 1, Math.floor(Math.pow(rnd(), 0.7) * left.length));
+    // On a big farm the newest crops and goods are asked for most; before that, a mix.
+    const k = Math.min(left.length - 1, Math.floor(Math.pow(rnd(), farm.level > BIG_FARM ? 1.6 : 0.7) * left.length));
     const id = left.splice(left.length - 1 - k, 1)[0];
     const product = PRODUCTS.some((p) => p.id === id);
     items[id] = product ? 1 + Math.floor(rnd() * 2) : 2 + Math.floor(rnd() * (3 + Math.floor(farm.level / 3)));
@@ -180,19 +215,24 @@ export function newFarm(at: number, seed: string): Farm {
     day: '',
     dayOrders: 0,
     best: 1,
+    lvOrders: 0,
+    valley: {},
+    fixed: 0,
   };
   return refill(base, at);
 }
 
 function addXp(farm: Farm, xp: number): Farm {
-  let { level, xp: have } = farm;
+  let { level, xp: have, lvOrders } = farm;
   have += xp;
-  while (level < MAX_LEVEL && have >= levelXp(level)) {
+  while (level < MAX_LEVEL && have >= levelXp(level) && lvOrders >= levelOrders(level)) {
     have -= levelXp(level);
     level++;
+    lvOrders = 0;
   }
-  if (level >= MAX_LEVEL) have = Math.min(have, levelXp(MAX_LEVEL));
-  return { ...farm, level, xp: have, best: Math.max(farm.best, level) };
+  // XP past a level that still waits for its orders is kept, up to one more level's worth.
+  have = Math.min(have, level >= MAX_LEVEL ? levelXp(MAX_LEVEL) : 2 * levelXp(level));
+  return { ...farm, level, xp: have, lvOrders, best: Math.max(farm.best, level) };
 }
 
 const take = (barn: Record<string, number>, needs: Readonly<Record<string, number>>): Record<string, number> | null => {
@@ -211,10 +251,10 @@ export function act(farm: Farm, a: Action): Farm | null {
     case 'plant': {
       const p = farm.plots[a.plot];
       const c = cropOf(a.crop);
-      if (!p || p.crop || !c || c.level > farm.level || farm.coins < c.seed) return null;
+      if (!p || p.crop || !c || c.level > farm.level || farm.coins < seedCost(farm, c)) return null;
       const plots = farm.plots.slice();
       plots[a.plot] = { crop: c.id, grown: 0 };
-      return { ...farm, plots, coins: farm.coins - c.seed };
+      return { ...farm, plots, coins: farm.coins - seedCost(farm, c) };
     }
     case 'harvest': {
       const p = farm.plots[a.plot];
@@ -230,7 +270,7 @@ export function act(farm: Farm, a: Action): Farm | null {
       if (!Number.isInteger(a.n) || a.n < 1 || a.n > have) return null;
       const barn = { ...farm.barn, [a.item]: have - a.n };
       if (!barn[a.item]) delete barn[a.item];
-      return { ...farm, barn, coins: farm.coins + itemSell(a.item) * a.n };
+      return { ...farm, barn, coins: farm.coins + sellPrice(farm, a.item) * a.n };
     }
     case 'fill': {
       const o = farm.orders[a.slot];
@@ -241,7 +281,7 @@ export function act(farm: Farm, a: Action): Farm | null {
       orders[a.slot] = null;
       const orderWait = farm.orderWait.slice();
       orderWait[a.slot] = 0;
-      const filled = addXp({ ...farm, barn, orders, orderWait, coins: farm.coins + o.coins, ordersDone: farm.ordersDone + 1, day: nzDate(new Date(farm.at)), dayOrders: ORDERS_PER_DAY - ordersLeftToday(farm, farm.at) + 1 }, o.xp);
+      const filled = addXp({ ...farm, barn, orders, orderWait, coins: farm.coins + orderCoins(farm, o), ordersDone: farm.ordersDone + 1, lvOrders: farm.lvOrders + 1, day: nzDate(new Date(farm.at)), dayOrders: perks(farm).ordersPerDay - ordersLeftToday(farm, farm.at) + 1 }, o.xp);
       return refill(filled, farm.at);
     }
     case 'skip': {
@@ -286,6 +326,23 @@ export function act(farm: Farm, a: Action): Farm | null {
       }
       return addXp({ ...farm, barn, buildings: { ...farm.buildings, [a.b]: jobs.filter((j) => !done.includes(j)) } }, xp);
     }
+    case 'give': {
+      const p = placeOf(a.place);
+      if (!p || p.level > farm.level || !Number.isInteger(a.n) || a.n < 1) return null;
+      const got = farm.valley[p.id] ?? {};
+      if ((got[a.item] ?? 0) + a.n > (p.needs[a.item] ?? 0)) return null;
+      let next: Farm;
+      if (a.item === 'coins') {
+        if (farm.coins < a.n) return null;
+        next = { ...farm, coins: farm.coins - a.n };
+      } else {
+        const barn = take(farm.barn, { [a.item]: a.n });
+        if (!barn) return null;
+        next = { ...farm, barn };
+      }
+      next = { ...next, valley: { ...farm.valley, [p.id]: { ...got, [a.item]: (got[a.item] ?? 0) + a.n } } };
+      return placeDone(next, p.id) ? addXp({ ...next, fixed: placesDone(next) }, p.xp) : next;
+    }
   }
 }
 
@@ -303,13 +360,13 @@ export function applyActions(farm: Farm, actions: readonly Action[]): { farm: Fa
   return { farm: f, done };
 }
 
-/** A right answer: rain (up to RAIN_MAX stored) and a coin tip. */
+/** A right answer: rain (up to the farm's most, `perks`) and a coin tip. */
 export function rightAnswer(farm: Farm, now: number): Farm {
-  const rainUntil = Math.min(Math.max(farm.rainUntil, now) + RAIN_PER_RIGHT * 1000, now + RAIN_MAX * 1000);
+  const rainUntil = Math.min(Math.max(farm.rainUntil, now) + RAIN_PER_RIGHT * 1000, now + perks(farm).rainMax * 1000);
   return { ...farm, rainUntil, coins: farm.coins + tipOf(farm) };
 }
 
-export const tipOf = (farm: Farm): number => TIP_BASE + farm.level;
+export const tipOf = (farm: Farm): number => (TIP_BASE + farm.level) * perks(farm).tips;
 
 /** Reads actions sent by the browser safely. Null if they can't be read. */
 export function parseActions(raw: unknown): Action[] | null {
@@ -329,6 +386,7 @@ export function parseActions(raw: unknown): Action[] | null {
     else if (a.t === 'build' && str(a.id)) out.push({ t: 'build', id: a.id as string });
     else if (a.t === 'make' && str(a.b) && str(a.recipe)) out.push({ t: 'make', b: a.b as string, recipe: a.recipe as string });
     else if (a.t === 'collect' && str(a.b)) out.push({ t: 'collect', b: a.b as string });
+    else if (a.t === 'give' && str(a.place) && str(a.item) && Number.isInteger(a.n) && (a.n as number) > 0 && (a.n as number) <= 100_000) out.push({ t: 'give', place: a.place as string, item: a.item as string, n: a.n as number });
     else return null;
   }
   return out;
@@ -367,6 +425,13 @@ export function parseFarm(raw: unknown, at: number, seed: string): Farm {
     if (!Object.keys(items).length) return null;
     return { n: num(o.n, 0), who: typeof o.who === 'string' ? o.who : TOWNSFOLK[0].id, items, coins: num(o.coins, 0, 0, 1e9), xp: num(o.xp, 0, 0, 1e6) };
   });
+  const valley: Farm['valley'] = {};
+  for (const p of PLACES) {
+    const got = (r.valley as Record<string, Record<string, unknown>> | undefined)?.[p.id];
+    if (!got || typeof got !== 'object') continue;
+    const kept = Object.entries(p.needs).map(([k, n]) => [k, Math.floor(num(got[k], 0, 0, n))] as const).filter(([, n]) => n > 0);
+    if (kept.length) valley[p.id] = Object.fromEntries(kept);
+  }
   const waits = Array.isArray(r.orderWait) ? (r.orderWait as unknown[]) : [];
   return {
     coins: num(r.coins, 0, 0, 1e12),
@@ -384,10 +449,13 @@ export function parseFarm(raw: unknown, at: number, seed: string): Farm {
     harvested: Math.round(num(r.harvested, 0)),
     ordersDone: Math.round(num(r.ordersDone, 0)),
     day: typeof r.day === 'string' ? r.day : '',
-    dayOrders: Math.round(num(r.dayOrders, 0, 0, ORDERS_PER_DAY)),
+    dayOrders: Math.round(num(r.dayOrders, 0, 0, ORDERS_PER_DAY + 2)),
     best: Math.round(num(r.best, 1, 1, MAX_LEVEL)),
+    lvOrders: Math.round(num(r.lvOrders, 0)),
+    valley,
+    fixed: placesDone({ valley }),
   };
 }
 
 /** The measures the database's `hollow_counts` reads (keep the two the same). */
-export const countsOf = (farm: Farm) => ({ hollow_level: farm.best, hollow_orders: farm.ordersDone, hollow_harvest: farm.harvested });
+export const countsOf = (farm: Farm) => ({ hollow_level: farm.best, hollow_orders: farm.ordersDone, hollow_harvest: farm.harvested, hollow_places: farm.fixed });
