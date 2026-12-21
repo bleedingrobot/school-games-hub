@@ -1,6 +1,6 @@
 # Battle Tank Arena (id `tanks`): plan
 
-**Status (21 Dec 2026 NZ):** stage 1 built (game PR), switched on by default (James, 21 Dec 2026: "Please just put all new game on by default").
+**Status (21 Dec 2026 NZ):** LIVE with paintings, switched on for pupils (James, 21 Dec 2026: "Please just put all new game on by default"): game PR #1573, What's new line in the follow-up PR.
 
 James, 21 Dec 2026 NZ: approved games list 10 (`docs/handover/open-source-games.md`, game 3). Maths is ladder questions on top, never designed into the play (James 20 Dec 2026: pick games for fun; maths always comes from the pupil's ladder).
 

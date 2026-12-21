@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'tanks-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🪖',
+    title: 'New game: Battle Tank Arena',
+    text: 'Drive a toy tank, grab gems and beat a boss every stage. Maths wins power crates, second chances and paints!',
+    game: 'tanks',
+  },
+  {
     id: 'roadster-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🏎️',
