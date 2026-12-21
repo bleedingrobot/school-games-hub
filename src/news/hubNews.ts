@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'kaiju-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🦖',
+    title: 'New game: Kaiju Dokan',
+    text: 'Be a giant monster and stomp a whole city. Maths wins power ups, second winds and new colours!',
+    game: 'kaiju',
+  },
+  {
     id: 'hotair-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🎈',

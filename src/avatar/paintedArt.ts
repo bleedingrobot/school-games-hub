@@ -197,6 +197,8 @@ export const TROPHY_ART: Record<string, string> = {
   'rugby-trophy': 'rugby-trophy',
   // Hot Air (docs/hotair-trophies-art/config.json; none shows until the file exists).
   'hotair-trophy': 'hotair-trophy',
+  // Kaiju Dokan (docs/kaiju-trophies-art/config.json; none shows until the file exists).
+  'kaiju-trophy': 'kaiju-trophy',
   // Doodle Drive (docs/doodle-trophies-art/config.json).
   'doodle-trophy': 'doodle-trophy',
   // Crayon Contraptions (docs/crayon-trophies-art/config.json).
