@@ -47,6 +47,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   discdogs: { voice: true }, // the frisbee game (public/discdogs) and the voice clips
   hotair: { voice: true }, // the balloon game (public/hotair) and the voice clips
   parkour: { voice: true }, // the parkour game (public/parkour) and the voice clips
+  roadster: { voice: true }, // the stunt game (public/roadster) and the voice clips
   wobble: { voice: true }, // the obstacle course (public/wobble) and the voice clips
   doodle: { voice: true }, // the game (public/doodle) and the voice clips
   plane: { voice: true }, // the game (public/plane) and the voice clips
