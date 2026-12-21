@@ -30,6 +30,12 @@ export const HUB_NEWS: NewsItem[] = [
     title: 'New game: Wobble Rush',
     text: 'Run, jump and dive over a toy obstacle course. Maths wins turbos, shields and time!',
     game: 'wobble',
+    id: 'discdogs-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🥏',
+    title: 'New game: Disc Dogs',
+    text: 'Dogs v cats frisbee! Maths wins treats, rematches and new discs!',
+    game: 'discdogs',
   },
   {
     id: 'plane-new-game-2026-12-21',
