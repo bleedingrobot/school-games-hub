@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'roadster-new-game-2026-12-21',
+    date: '2026-12-21',
+    emoji: '🏎️',
+    title: 'New game: Roadster Flip',
+    text: 'Flip your car off giant ramps. Maths wins super tanks, new ramps, worlds and paints!',
+    game: 'roadster',
+  },
+  {
     id: 'wobble-new-game-2026-12-21',
     date: '2026-12-21',
     emoji: '🏁',

@@ -12,6 +12,7 @@ export const NEW_GAMES: Record<string, string> = {
   plane: '2026-12-21',
   claw: '2026-12-21',
   safari: '2026-12-21',
+  roadster: '2026-12-21',
   tanks: '2026-12-21',
 };
 

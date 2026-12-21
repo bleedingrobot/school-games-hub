@@ -30,7 +30,7 @@ function TanksIcon({ size = 64 }: { size?: number }) {
  * the dashboard while `tanksOn()` is true and the teacher has the game on for the pupil's class.
  */
 export const tanks: GameDefinition = {
-  order: 590,
+  order: 595,
   on: tanksOn,
   id: 'tanks',
   name: 'Battle Tank Arena',

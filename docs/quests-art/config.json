@@ -8,7 +8,8 @@
   "styles": {
     "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. ",
     "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
-    "plain": "Bright friendly fantasy game reward frame for children, painted with rich detail and glowing colour, crisp clean edges. "
+    "plain": "Bright friendly fantasy game reward frame for children, painted with rich detail and glowing colour, crisp clean edges. ",
+    "road": "Bright flat storybook digital painting, clean simple shapes, warm friendly colours, sunny blue sky with soft white clouds, joyful, no text. Cars are drawn like smooth die-cast toy models: plain machines with no face, no eyes, no mouth, only headlights and dark tinted windows. "
   },
   "inbox": "~/dragon-art-inbox/quests",
   "picks": "docs/quests-art/picks.json",
@@ -1539,6 +1540,30 @@
       "file": "quest-discdogs-total"
     },
     {
+      "name": "quest-roadster-daily",
+      "style": "road",
+      "prompt": "A wide picture of one shiny red sports car flying upside down off the top of a giant curved grey J-shaped stunt ramp, small white thruster puffs, a sunny blue sky with fluffy clouds, green grass and a long runway below, nobody visible inside, exciting and cheerful, no letters, no badges, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-roadster-daily"
+    },
+    {
+      "name": "quest-roadster-total",
+      "style": "road",
+      "prompt": "A wide picture of a bright blue sports car soaring high over a long row of five small parked toy-model cars, from a short orange kicker ramp on the left to a grey landing ramp on the right, a sunny sky with soft clouds, green grass, speed lines behind the car, nobody visible inside, exciting and bright, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-roadster-total"
+    },
+    {
       "name": "quest-fruit-daily",
       "prompt": "A wide cartoon picture of bright juicy fruit flying up into a sunny orchard sky: a watermelon, an apple, a pineapple, a banana and strawberries, one watermelon just sliced in half by a white swoosh with juice droplets sparkling, green hills and fruit trees below, cheerful and inviting, no letters, no signs, no words.",
       "size": [
@@ -1647,6 +1672,78 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-safari-total"
+    },
+    {
+      "name": "quest-roadster-daily",
+      "style": "road",
+      "prompt": "A wide picture of one shiny red sports car flying upside down off the top of a giant curved grey J-shaped stunt ramp, small white thruster puffs, a sunny blue sky with fluffy clouds, green grass and a long runway below, nobody visible inside, exciting and cheerful, no letters, no badges, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-roadster-daily"
+    },
+    {
+      "name": "quest-roadster-total",
+      "style": "road",
+      "prompt": "A wide picture of a bright blue sports car soaring high over a long row of five small parked toy-model cars, from a short orange kicker ramp on the left to a grey landing ramp on the right, a sunny sky with soft clouds, green grass, speed lines behind the car, nobody visible inside, exciting and bright, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-roadster-total"
+    },
+    {
+      "name": "quest-roadster-daily",
+      "style": "road",
+      "prompt": "A wide picture of one shiny red sports car flying upside down off the top of a giant curved grey J-shaped stunt ramp, small white thruster puffs, a sunny blue sky with fluffy clouds, green grass and a long runway below, nobody visible inside, exciting and cheerful, no letters, no badges, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-roadster-daily"
+    },
+    {
+      "name": "quest-roadster-total",
+      "style": "road",
+      "prompt": "A wide picture of a bright blue sports car soaring high over a long row of five small parked toy-model cars, from a short orange kicker ramp on the left to a grey landing ramp on the right, a sunny sky with soft clouds, green grass, speed lines behind the car, nobody visible inside, exciting and bright, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-roadster-total"
+    },
+    {
+      "name": "quest-roadster-daily",
+      "style": "road",
+      "prompt": "A wide picture of one shiny red sports car flying upside down off the top of a giant curved grey J-shaped stunt ramp, small white thruster puffs, a sunny blue sky with fluffy clouds, green grass and a long runway below, nobody visible inside, exciting and cheerful, no letters, no badges, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-roadster-daily"
+    },
+    {
+      "name": "quest-roadster-total",
+      "style": "road",
+      "prompt": "A wide picture of a bright blue sports car soaring high over a long row of five small parked toy-model cars, from a short orange kicker ramp on the left to a grey landing ramp on the right, a sunny sky with soft clouds, green grass, speed lines behind the car, nobody visible inside, exciting and bright, no letters, no number plates, no words. Every car is a plain machine with no face, no eyes and no mouth, only headlights and a dark tinted windscreen.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-roadster-total"
     },
     {
       "name": "quest-tanks-daily",
