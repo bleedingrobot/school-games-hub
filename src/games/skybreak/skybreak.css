@@ -83,7 +83,8 @@
 }
 .skp-top {
   position: absolute;
-  top: max(10px, env(safe-area-inset-top));
+  /* (bottom right: the hangar's own bars fill the top) */
+  bottom: max(10px, env(safe-area-inset-bottom));
   right: max(10px, env(safe-area-inset-right));
   pointer-events: none;
   z-index: 50;
@@ -248,5 +249,12 @@
   .skp-card {
     font-size: 16px;
     padding: 18px;
+  }
+}
+
+/* An upright phone: the game turns itself sideways (the original's own turned view), so the maths line would sit across it. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .skp-top {
+    display: none;
   }
 }

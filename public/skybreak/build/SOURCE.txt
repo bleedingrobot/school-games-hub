@@ -1,5 +1,5 @@
 0fce1846cd4020cc LICENSE
-4a754898a918dcde index.html
+c4a33f0b0c5a7c44 index.html
 14d6368e3f3e4c62 js/aiprompt.js
 12050094ed308113 js/autopilot.js
 d87a1656039ec498 js/blueprint.js
@@ -7,15 +7,15 @@ d87a1656039ec498 js/blueprint.js
 a01ce33b7e784bbd js/coop.js
 ac748d2aee494a4f js/duel.js
 41c8657771473a41 js/effects.js
-1addce9c6f9803db js/enemies.js
+9a6e6a7c6e5e5d36 js/enemies.js
 2b853061f5dcd2f3 js/gamepad.js
 c6c6f24542804174 js/hangar.js
-f0507ba54d8c1b7f js/hub.js
+43202c7f7460f5c4 js/hub.js
 f701016e543a0720 js/hud.js
 839e9949efa92c6b js/ladder.js
 691384dc2642b12d js/leaderboard.js
 92daad55892ee6c3 js/lobby.js
-64fd8192da5632f5 js/main.js
+21954447f3dd0d7f js/main.js
 0721cb095dfc677b js/maps.js
 7286af2152fe12cd js/music.js
 ebaae1ceab013b2d js/net.js
@@ -28,7 +28,7 @@ e35421baf84ac744 js/pick.js
 72277ef552dd763a js/presettests.js
 e684cd2a6cdaa36c js/quality.js
 7f8057ec303c95f2 js/rand.js
-a6ce13976cf45e23 js/save.js
+9d2dcac5741db8a6 js/save.js
 8b61f01b24db452c js/share.js
 6b4f1838901af80d js/sky.js
 77172321be5ded4e js/sound.js

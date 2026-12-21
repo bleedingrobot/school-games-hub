@@ -364,8 +364,9 @@ function endGame() {
     hubHold = true;
     askHub('bonus').then(right => {
       hubHold = false;
-      if (right) { score = Math.round(score * (1 + BONUS_PERCENT / 100)); hud.message(`MISSION BONUS +${BONUS_PERCENT}%`, 2.2); }
+      if (right) score = Math.round(score * (1 + BONUS_PERCENT / 100));
       finishRun();
+      if (right) document.getElementById('finalScore').textContent = `${score} (+${BONUS_PERCENT}% mission bonus)`;
     });
   } else finishRun();
 }
@@ -403,7 +404,7 @@ function showOver(acc) {
   $('finalBest').textContent = best;
 
   // ---- cause of death and damage sources ----
-  const causeTxt = { BLADE: 'CUT DOWN BY A BLADE', ENDED: 'YOU ENDED THE RUN', TERRAIN: 'CRASHED INTO THE GROUND', BUILDING: 'FLEW INTO A BUILDING', TREE: 'FLEW INTO A TREE', COLLISION: 'MID-AIR COLLISION', DRONE: 'BLOWN UP BY A KAMIKAZE DRONE', LIGHTNING: 'STRUCK BY LIGHTNING' };
+  const causeTxt = { BLADE: 'CUT DOWN BY A BLADE', ENDED: 'YOU ENDED THE RUN', TERRAIN: 'CRASHED INTO THE GROUND', BUILDING: 'FLEW INTO A BUILDING', TREE: 'FLEW INTO A TREE', COLLISION: 'MID-AIR COLLISION', DRONE: 'HIT BY A DIVE DRONE', LIGHTNING: 'STRUCK BY LIGHTNING' };
   $('finalCause').textContent = causeTxt[plane.deathCause] || 'SHOT DOWN BY ENEMY FIRE';
 
   const tot = diag.bullet + diag.ram + diag.drone + diag.terrain || 1;
@@ -840,7 +841,7 @@ function startLadder(level) {
   const S = ladder.skill;
   hud.message(`AI LADDER · LEVEL ${ladder.level}`, 3, ladderPractice()
     ? `PRACTICE: ${ladderToday.perDay} levels already counted today, this one is not ranked (counts again from 00:00 UTC)`
-    : `${S.rank} in a ${S.plane} · first to ${CFG.ladder.killsToWin} kills`);
+    : `${S.rank} in a ${S.plane} · first to ${CFG.ladder.killsToWin} knock-outs`);
 }
 function endLadder() {
   if (!ladder.active) return;
@@ -887,7 +888,7 @@ function updateLadder(dt) {
   if (gameOver) return;
   const ev = ladder.tick(dt, plane.alive ? plane.hp / plane.P.hp : 0, duelist && duelist.alive ? duelist.hp / duelist.maxHp : 0);
   if (ev === 'time') {
-    hud.message('TIME · DRAW', 2.2, 'Only a kill wins a round: this one is flown again');
+    hud.message('TIME · DRAW', 2.2, 'Only a knock-out wins a round: this one is flown again');
     if (ladder.result) { ladderOver(); return; }
   }
   if (ev === 'round') newLadderRound();
@@ -930,7 +931,7 @@ function ladderOver() {
   $('overTitle').textContent = won ? `LEVEL ${lv} CLEARED` : `LEVEL ${lv} LOST`;
   $('overTitle').style.color = won ? 'var(--gold)' : '';
   $('finalCause').textContent = `AI Ladder · ${S.rank} in a ${S.plane}`;
-  $('vsTable').innerHTML = '<tr><th>Pilot</th><th>Kills</th></tr>' +
+  $('vsTable').innerHTML = '<tr><th>Pilot</th><th>Knock-outs</th></tr>' +
     `<tr class="me"><td>You</td><td>${ladder.me}</td></tr><tr><td>AI ${escHtml(S.rank)}</td><td>${ladder.ai}</td></tr>`;
   $('vsWait').textContent = won ? '' : 'Your progress is kept: try this level as often as you like.';
   const el = $('vsElo');
@@ -1196,7 +1197,7 @@ function onVersusOver(m) {
     left: quitters.length ? `${quitters.join(' and ')} left the match (counts as a loss)` : 'Everyone else left',
     away: `Your game was in the background for over ${CFG.versus.awayLimit} s: that counts as leaving (a loss)` }[m.reason] || '';
   $('finalCause').textContent = why;
-  $('vsTable').innerHTML = '<tr><th>#</th><th>Pilot</th><th>Kills</th><th>Deaths</th></tr>' + m.rows.map(r =>
+  $('vsTable').innerHTML = '<tr><th>#</th><th>Pilot</th><th>Knock-outs</th><th>Deaths</th></tr>' + m.rows.map(r =>
     `<tr class="${r.peer === me ? 'me' : ''}"><td>${r.place}</td><td>${escHtml(r.name)}${r.left ? ' <span class="vsLeft">left</span>' : ''}</td><td>${r.kills}</td><td>${r.deaths}</td></tr>`).join('');
   const elo = $('vsElo');
   const result = coop.vs.result();
@@ -1394,6 +1395,10 @@ if (DEBUG) window.__sb = {
   get glInfo() { return renderer.info; },      // GPU memory: geometries and textures alive (leak checks)
   debugIncoming, camera, Quality, Sound, effects, getTrees,
   get duelist() { return duelist; },
+  get moment() { return momentShown; },
+  get hubHold() { return hubHold || hubPaused; },
+  addFlightTime(t) { diag.t += t; },
+  addScore(n) { score += n; },
   forceDeath() { plane.hp = 0; plane.alive = false; endGame(); },
   hit: (d, cause) => onPlayerHit(d, cause),
 };

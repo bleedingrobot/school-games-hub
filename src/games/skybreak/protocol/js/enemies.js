@@ -48,10 +48,10 @@ const _nose = new THREE.Vector3(0, 0, -1);
 
 // Name + one-line tip, shown the first time a type appears in a run
 export const ENEMY_INFO = {
-  drone:   { name: 'KAMIKAZE DRONES', tip: 'a blinking marker is diving at you: shoot it or break hard' },
+  drone:   { name: 'DIVE DRONES', tip: 'a blinking marker is diving at you: shoot it or break hard' },
   bomber:  { name: 'HEAVY BOMBER', tip: 'tough, but always drops a power-up' },
   ace:     { name: 'ACE', tip: 'dodges when you aim at it; lead your shots' },
-  carrier: { name: 'SHIELD CARRIER', tip: 'shields nearby enemies; kill it first' },
+  carrier: { name: 'SHIELD CARRIER', tip: 'shields nearby enemies; knock it out first' },
 };
 
 /* ---------- Models for the special enemies ---------- */

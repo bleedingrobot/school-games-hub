@@ -7,7 +7,7 @@ const LS_KEY = 'skybreak.save';
 export const MAX_PLANES = 12;   // (hub: 30 in the original; keeps the pupil's save small)
 export const RECENT = 5;   // (hub: 20 in the original; kept small so the pupil's save stays small)
 export const RECENT_MIN_TIME = 30;
-export const CAUSE = { 'ENEMY FIRE': 'enemy fire', TERRAIN: 'the ground', BUILDING: 'a building', TREE: 'a tree', COLLISION: 'a collision', DRONE: 'a kamikaze drone' };
+export const CAUSE = { 'ENEMY FIRE': 'enemy fire', TERRAIN: 'the ground', BUILDING: 'a building', TREE: 'a tree', COLLISION: 'a collision', DRONE: 'a dive drone' };
 export const fmtTime = t => (t >= 60 ? `${Math.floor(t / 60)}m ${String(t % 60).padStart(2, '0')}s` : `${t}s`);   // runs shorter than this (seconds) are throwaway test crashes, not kept in `recent`
 
 const blank = () => ({

@@ -14,6 +14,8 @@
  *                { skybreak: 1, type: 'sound', on }                the hub's sound switch
  */
 const HUB = window.parent !== window ? window.parent : null;
+// `?debug` on the frame's address: window.__sb is a handle into the running game (main.js), for Playwright checks.
+if (/[?&]debug\b/.test(location.search)) window.__sbDebug = true;
 /** Every key the game keeps starts with this (the hub saves them for the pupil). */
 export const SAVE_PREFIX = 'skybreak.';
 

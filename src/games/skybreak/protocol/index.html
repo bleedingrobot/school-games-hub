@@ -565,7 +565,7 @@
   /* School Games Hub: the online parts (multiplayer, leaderboard, pilot names, AI chat prompt), the "My songs" player,
      the install tip and the balancing stats are left out (docs/SKYBREAK-PLAN.md). The elements stay so the code finds them. */
   #hgCoop,#hgCoopBox,#coopDown,#vsBoard,#hgBoardCard,#hgBoardBox,#hgPilotBox,#hgBackupBox,#hgAiBtn,#hgAiBox,#hgMusicBox,
-  #hgShareCopy,#hgInstall,#hgInstallBox,#hgRunsBtn,#hgRunsBox,#finalRank,#pmPrev,#pmNext,#pmSource,#vsWait{display:none!important}
+  #hgShareCopy,#hgSaveWhere,#hgMapNote,#hgInstall,#hgInstallBox,#hgRunsBtn,#hgRunsBox,#finalRank,#pmPrev,#pmNext,#pmSource,#vsWait{display:none!important}
   /* the maths-moment button: big, gold and glowing (docs/game-guide: every bonus offer looks like this) */
   #hubMoment{position:absolute;left:50%;top:max(84px,13cqh);transform:translateX(-50%);z-index:30;pointer-events:auto;
     padding:14px 28px;border:3px solid #fff3b0;border-radius:999px;cursor:pointer;
@@ -982,12 +982,12 @@
 
   <div id="hgBottom">
     <div id="hgIssues"></div>
-    <div class="hgMapRow">MAP <select id="hgMapSel" class="hgSel" title="Only today's map counts for the leaderboard"></select><span id="hgMapNote"></span>
+    <div class="hgMapRow">MAP <select id="hgMapSel" class="hgSel" title="Pick the map you fly on"></select><span id="hgMapNote"></span>
       <button id="hgCoop" class="hgBtn" title="Play with 1 to 3 friends: as a team, or against each other (room code)">Multiplayer (2-4)</button></div>
     <div class="hgGo">
       <button id="hgTest" title="Fly this plane with no enemies. Nothing is recorded. (T)">Test flight</button>
       <button id="hgSortie">SORTIE (PLAY) &#9654;</button>
-      <button id="hgLadder" title="1v1 against an AI pilot that gets better every level. First to 3 kills; a loss just means trying that level again">AI Ladder</button>
+      <button id="hgLadder" title="1v1 against an AI pilot that gets better every level. First to 3 knock-outs; a loss just means trying that level again">AI Ladder</button>
     </div>
   </div>
 
