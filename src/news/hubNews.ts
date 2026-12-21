@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-22',
     emoji: '🦀',
     title: 'Reel Bay: new crab races',
-    text: 'Tap your crab’s claws to the beat, throw snacks and splashes, and win five cups. Train your crabs and give them hats too!',
+    text: 'Tap to the beat to race. Train your crabs, win five cups and give them hats!',
     game: 'reel',
   },
   {
