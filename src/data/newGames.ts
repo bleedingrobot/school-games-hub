@@ -11,6 +11,7 @@ export const NEW_GAMES: Record<string, string> = {
   kaiju: '2026-12-21',
   skyway: '2026-12-22',
   magicstar: '2026-12-22',
+  derby: '2026-12-22',
   wobble: '2026-12-21',
   discdogs: '2026-12-21',
   plane: '2026-12-21',
