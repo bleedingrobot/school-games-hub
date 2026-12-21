@@ -1740,6 +1740,28 @@
       "file": "quest-kaiju-total"
     },
     {
+      "name": "quest-magicstar-daily",
+      "prompt": "A wide cartoon picture of a small cute explorer child with a yellow hat and an orange backpack jumping high between two bright floating grassy islands in a sunny sky, catching a shining golden star, coins and pink gems sparkling, fluffy clouds and a rainbow, happy and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-magicstar-daily"
+    },
+    {
+      "name": "quest-magicstar-total",
+      "prompt": "A wide cartoon picture of a row of bright floating islands in the sky, each a different magic world (a green meadow, white clouds, purple crystals, pink candy, a starry castle), golden stars floating over every gap, a cute bunny, fox, robot and penguin cheering on the islands, a giant glowing golden star at the far end, joyful and bright, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-magicstar-total"
+    },
+    {
       "name": "quest-parkour-daily",
       "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
       "size": [
