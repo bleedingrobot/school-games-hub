@@ -1766,6 +1766,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-tanks-total"
+    },
+    {
+      "name": "quest-kaiju-daily",
+      "prompt": "A wide cartoon picture of one big friendly green kaiju monster with glowing orange back spikes taking a giant stomp through a toy-like city of colourful block buildings at sunset, chunky blocks flying, an orange sun and purple clouds, no people, fun and cheerful, not scary, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-kaiju-daily"
+    },
+    {
+      "name": "quest-kaiju-total",
+      "prompt": "A wide cartoon picture of a big friendly green kaiju monster roaring happily in the middle of a whole toy-like city of colourful block buildings, five buildings tumbling into chunky blocks around it, a little cartoon tank and a small cartoon helicopter, a harbour with a crane, a glowing sunset sky, no people, exciting and bright, not scary, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-kaiju-total"
     }
   ]
 }
