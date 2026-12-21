@@ -1,4 +1,4 @@
--- Paper Plane (migration 20261221195144_plane.sql, id plane): saves, maths sets, logged rounds, the switch and the hub hooks.
+-- Paper Plane (migration 20261221202528_plane.sql, id plane): saves, maths sets, logged rounds, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh plane, then scripts/scratch-test.sh plane supabase/tests/database/plane.test.sql
 begin;

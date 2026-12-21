@@ -53,7 +53,7 @@ Plane Scholar (25 sets), Sky Days (10 days). Trophy **Golden Wings Trophy** (`pl
 box), never mid-flight; Help me and Hear it come from the shared pop-up; nothing ranks by maths.
 
 **Teacher:** on/off switch (starts on), Progress tab "rounds logged" column. **Class quests:** Flying Day (1 maths set on 5
-of 7 days), Flying Week (5 maths sets). Migration `20261221195144_plane.sql` (copied from Doodle Drive's), function
+of 7 days), Flying Week (5 maths sets). Migration `20261221202528_plane.sql` (copied from Doodle Drive's), function
 `supabase/functions/plane/` (rules `shared/plane/server.ts`). Like Doodle Drive it is not in `pulse_plays` (no
 `scored_games` rows).
 
