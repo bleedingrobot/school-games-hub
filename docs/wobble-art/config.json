@@ -1,0 +1,29 @@
+{
+  "_from": "docs/hotair-art/config.json. Wobble Rush (docs/WOBBLE-ART-PLAN.md): the home card. One try each.",
+  "game": "wobble",
+  "filename_prefix": "wobble/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, warm friendly colours, a sunny peach and blue sky with soft white clouds, bouncy and joyful, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/wobble-art",
+  "picks": "docs/wobble-art/picks.json",
+  "art_dir": "src/games/wobble/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-wobble",
+      "prompt": "A bright toy-like obstacle course floating high in a sunny sky: chunky platforms in aqua, sunny yellow, lime green and orange, a spinning red and yellow striped bar, round pink bumpers and a narrow orange bridge leading to a big golden checkered finish gate. Five round, chunky egg-shaped racers with big friendly eyes and little springy antennas, in coral, sky blue, lime green, sunny yellow and lilac, run and leap across it, the coral one in front mid-jump. Puffy clouds and a big pink arch in the background. Wide landscape picture for a game title picture, no people, no text, no letters, no numbers, no logos, no flags.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "wobble"
+    }
+  ]
+}

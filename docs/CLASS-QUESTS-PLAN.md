@@ -544,6 +544,15 @@ In the game's own migration, 20261221195127_safari.sql. A maths set is five math
 | Snap Safari | **Safari Day** | days | Finish **1 maths set**, 5 of 7 days | `safari_visits` closing (safari_quest_tally) |
 | Snap Safari | **Safari Week** | total | Finish **5 maths sets** this week | same |
 
+## Wobble Rush (21 Dec 2026 NZ)
+
+In the game's own migration, 20261221205310_wobble.sql (tested in supabase/tests/database/wobble.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Wobble Rush | **Wobble Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `wobble_visits` closed with a finish time |
+| Wobble Rush | **Wobble Week** | total | Finish **5 maths sets** this week | same |
+
 ## Roadster Flip (21 Dec 2026 NZ)
 
 In the game's own migration, 20261221205355_roadster.sql (tested in supabase/tests/database/roadster.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
