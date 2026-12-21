@@ -8,7 +8,7 @@
  */
 import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,7 +28,7 @@ const served = () => files(ENGINE).filter((p) => !p.endsWith('.md') && !/LICENSE
 /** One line per game file (path and sha256), so the test can tell when the copy is out of date. */
 export function sourceList() {
   return files(ENGINE).filter((p) => !p.endsWith('.md'))
-    .map((p) => `${createHash('sha256').update(readFileSync(p)).digest('hex').slice(0, 16)} ${relative(ENGINE, p)}`).join('\n') + '\n';
+    .map((p) => `${createHash('sha256').update(readFileSync(p)).digest('hex').slice(0, 16)} ${relative(ENGINE, p).split(sep).join('/')}`).join('\n') + '\n';
 }
 
 export function licence() {
