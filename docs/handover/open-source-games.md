@@ -320,6 +320,22 @@ Runners-up: Monkey See, Monkey Pew (jbisaccia-9/monkey-no-fly-zone, a winged mon
 
 Ruled out (list 15): AfterShock (missile and nuclear disasters on a city of people), Orbitfall (thin), Bad Piggies Rebooted (copy of a famous game), Santa's Toy Factory (needs a robot).
 
+## List 16 (22 Dec 2026 NZ), more really fun ones
+
+Fun-first. ~200 repos screened (bumper cars, catapults, boss rush, snowball fights, rescue helicopters, superheroes, soccer, rockets, sumo), 13 cloned. Skips everything built or on lists 1-15. Screenshots: project files `games-list-16/`.
+
+| # | Game | Repo | Fun | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Bumper Car Battle | onceworlds-games/bumper-car-battle | 17 | Party chaos: up to 10 bumper cars on a round rink over water, boost to ram everyone off, the floor shrinks; bots fill the seats | ~2 MB | MIT, Canvas 2D + Web Audio, no build, no network; touch stick + Boost button already; replace the `window.onceworlds` platform hooks with its own stub (stub.js); 4 badges become our trophies |
+| 2 | Fruit Fling | buildatscale-tv/fruit-fling | 16.5 | Catapult physics: fling fruit at wobbly forts, splat the sour Gloops, chain FIZZ crates for Mega Splats; 48 levels in 6 worlds, endless tower defence mode, upgrades, boosts, 36 trophies | ~6 MB | MIT, all art, sound and physics made in code, zero dependencies, plays on iPad and phones; drop the fly.io server and service worker; same family as Cranky Coop (slingshot), but far more content |
+| 3 | Valor Party: Boss Rush | kennyyytu0328/Game_ValorPartyBossRush | 16 | Pick 5 heroes, read the boss's tells and tap shield, heal and interrupt at the right moment; dragons and giants across 7 chapters, stars, skill upgrades | ~8 MB | MIT, made for kids 10-15 on landscape phones; strip the PeerJS co-op (src/net) and the Chinese language pack; heroes look a bit grown-up fantasy, keep the bosses as creatures |
+| 4 | Snowball Siege | grummpy/SnowballSiege | 15.5 | Four penguins in four snow forts: hold to pack a snowball, release to lob it, repair your walls, last fort standing wins; bots fill empty forts | ~2 MB | MIT; drop the Python launcher (plain static); add touch (hold-and-release throw, repair button) since it is keyboard and gamepad now; one-device 2-4 player mode is a bonus |
+| 5 | Ember Rescue | fitriwln197-ctrl/ember-rescue | 15 | Fly a rescue helicopter down a canyon: winch up stranded people, scoop river water and drop it on ridge fires, land on the lit pad at night; combos and missions | ~1 MB | MIT, all drawn and synthesised in code, no network; keyboard only, so add touch sticks for bank/climb plus a Drop button; make.fun badges in the README only |
+
+Runners-up: Emberwatch Canyon Rescue (Alhazard29, close twin of Ember Rescue), Volcano Cup (gshop0164-commits, 5v5 soccer with power-ups; plain look, no touch), Snowball Effect (lcbasu, one-tap chain reaction; calm, about three minutes long), Moon Miner (yydemo, rocket to the Moon and a rover; game money is pretend NFTs), Nova City (technicalnihilist-lgtm, open-world hero and driving; 15 MB, donation links).
+
+Ruled out (list 16): Shade Verse (web-swinging hero built against a Spider-Man reference), gooniesGame (343 MB, whips), Turkey Bowling (analytics), Dragon Ball Hero (famous series), Shoplifter (stealing theme).
+
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 
 - Framework pick: RSamaium/RPG-JS (MIT); `samples/cloudflare-mmorpg` runs rooms on Cloudflare Durable Objects, like Class Live. No art, we paint.
