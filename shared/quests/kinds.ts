@@ -175,6 +175,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('skyway-total', 'Truck Week', 'skyway', 'Monster Skyway', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🏁'),
   k('magicstar-daily', 'Star Day', 'magicstar', 'Magic Star Adventure', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🌟'),
   k('magicstar-total', 'Star Week', 'magicstar', 'Magic Star Adventure', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '⭐'),
+  k('bashers-daily', 'Bash Day', 'bashers', 'Sky Bashers', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🥊'),
+  k('bashers-total', 'Bash Week', 'bashers', 'Sky Bashers', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🦸'),
   k('derby-daily', 'Derby Day', 'derby', 'Demolition Derby', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '🚗'),
   k('derby-total', 'Derby Week', 'derby', 'Demolition Derby', 'easy', 'total', 5, 'Finish 5 maths sets (any result)', 'maths set', 'maths sets', '🏁'),
   k('skybreak-daily', 'Sky Patrol Day', 'skybreak', 'Skybreak Protocol', 'easy', 'days', 1, 'Finish 1 maths set (any result)', 'maths set', 'maths sets', '✈️'),

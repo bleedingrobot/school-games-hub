@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'bashers-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🥊',
+    title: 'New game: Sky Bashers',
+    text: 'Pick an animal superhero and bash rivals off floating islands. Maths wins super powers and new heroes!',
+    game: 'bashers',
+  },
+  {
     id: 'claw-toy-book-2026-12-22',
     date: '2026-12-22',
     emoji: '📖',

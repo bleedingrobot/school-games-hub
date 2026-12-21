@@ -11,6 +11,9 @@ const HUB = {
   saveT: 0,
   muted: false,
   config: {},
+  // Games Hub: sessions allowed today (null = no limit) and today's NZ date, from the school's server.
+  turns: null,
+  today: null,
   onMute: null,
 };
 
@@ -85,6 +88,8 @@ function ready(start) {
       started = true;
       HUB.data = d.data && typeof d.data === 'object' ? Object.assign({}, d.data) : {};
       HUB.muted = !!d.mute;
+      HUB.turns = typeof d.turns === 'number' ? d.turns : null;
+      HUB.today = typeof d.today === 'string' ? d.today : null;
       HUB.config = d.config && typeof d.config === 'object' ? d.config : {};
       start();
     } else if (d.hp === 'answer') {

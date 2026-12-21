@@ -46,7 +46,7 @@ const W: Record<WorldId, W> = {
   toys: { foes: [['robot', 'robot'], ['robot', 'woolly', 'dragon'], ['robot', 'tiger', 'robot', 'kea']], second: 'rush', boss: { hero: 'robot', name: 'Wind-up Walter' } },
   storm: { foes: [['kea', 'robot', 'dragon'], ['robot', 'kea', 'tiger'], ['robot', 'dragon', 'kea', 'tuatara']], second: 'team', boss: { hero: 'kea', name: 'Thunder Beak' } },
   crystal: { foes: [['tiger', 'robot', 'tuatara'], ['tiger', 'dragon', 'robot', 'penguin'], ['tiger', 'tiger', 'dragon', 'robot', 'kea']], second: 'survive', boss: { hero: 'tiger', name: 'Crystal Claws' } },
-  space: { foes: [['robot', 'dragon', 'tiger'], ['robot', 'tiger', 'dragon'], ['kiwi', 'woolly', 'penguin', 'kea', 'tuatara', 'robot', 'dragon']], second: 'rush', boss: { hero: 'dragon', name: 'Captain Cosmos' } },
+  space: { foes: [['robot', 'dragon', 'tiger'], ['robot', 'tiger', 'dragon'], ['kiwi', 'woolly', 'penguin', 'kea', 'tuatara', 'robot', 'dragon']], second: 'team', boss: { hero: 'dragon', name: 'Captain Cosmos' } },
 };
 
 function make(world: number, fight: number): Level {
@@ -57,7 +57,7 @@ function make(world: number, fight: number): Level {
   if (fight === 3) {
     return {
       ...common, title: w.boss.name, mode: 'boss', goal: `Knock out ${w.boss.name}!`, seconds: 150, lives: 3, skill: base + 0.03,
-      foes: [w.boss.hero], foeLives: world < 5 ? 1 : 2,
+      foes: [w.boss.hero], foeLives: 2,
       boss: { ...w.boss, size: 1.65 + world * 0.02, sturdy: 1.2, strength: 1 - world * 0.012 },
     };
   }
