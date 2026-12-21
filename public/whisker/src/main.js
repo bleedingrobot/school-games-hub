@@ -26,7 +26,7 @@ const cheeseBtn = $("cheese-btn");
 const settings = loadSettings();
 /** Games Hub: progress (levels reached, best score, levels cleared, mouse colours) is kept in the hub's save. */
 const PROGRESS_KEY = "whisker-progress";
-let progress = { level: 0, best: 0, cleared: 0, tried: ["grey"], fur: "grey", finished: false, day: { date: "", n: 0 } };
+let progress = { level: 0, best: 0, cleared: 0, tried: ["grey"], fur: "grey", finished: false, day: { date: "", n: 0 }, rooms: LEVELS.length };
 function readProgress() {
     try {
         const o = JSON.parse(load(PROGRESS_KEY) || "null");
@@ -39,9 +39,15 @@ function readProgress() {
                 cleared: num(o.cleared, 1e6),
                 tried: [...new Set(["grey", ...tried])],
                 fur: typeof o.fur === "string" && tried.includes(o.fur) ? o.fur : "grey",
-                finished: o.finished === true,
+                // A "finished" from the 5-level game doesn't count: there are new rooms to clear now.
+                finished: o.finished === true && o.rooms === LEVELS.length,
                 day: o.day && typeof o.day.date === "string" ? { date: o.day.date, n: num(o.day.n, 1e3) } : { date: "", n: 0 },
+                rooms: LEVELS.length,
             };
+            // Games Hub (21 Dec 2026, 5 -> 15 levels): a save from the 5-level game with level 0 and levels cleared had
+            // cleared level 5 (clearing any other level moves `level` on), so carry on at the first new room, level 6.
+            if (o.rooms === undefined && progress.level === 0 && progress.cleared > 0)
+                progress.level = Math.min(5, LEVELS.length - 1);
         }
     }
     catch {

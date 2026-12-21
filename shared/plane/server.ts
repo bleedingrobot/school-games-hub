@@ -43,6 +43,8 @@ export interface Tallies {
   wind: number;
   extra: number;
   paper: number;
+  /** Checkpoints passed with a right answer (activity 'gate'). */
+  gates: number;
   /** Visits (maths sets) finished, and the NZ days with one. */
   visits: number;
   days: number;
@@ -50,7 +52,7 @@ export interface Tallies {
   rounds: number;
   roundDays: number;
 }
-export const emptyTallies = (): Tallies => ({ wind: 0, extra: 0, paper: 0, visits: 0, days: 0, rounds: 0, roundDays: 0 });
+export const emptyTallies = (): Tallies => ({ wind: 0, extra: 0, paper: 0, gates: 0, visits: 0, days: 0, rounds: 0, roundDays: 0 });
 
 export interface Saved {
   stash: Record<string, unknown>;

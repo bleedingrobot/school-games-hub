@@ -288,6 +288,8 @@ Ruled out (list 13): LifeSeedLab (Supabase backend, 45 MB), plants-vs-zombies cl
 
 Fun-first again. ~370 repos screened (boats, trials bikes, snowmobiles, draw-your-own racetracks, agar-style biters, dungeon action, rockets, jelly toys, gliders), 15 cloned. Skips everything built or on lists 1-13 (Boom Bye was turned down). Screenshots: project files `games-list-14/`.
 
+James 22 Dec 2026: build all five after list 13 is live; call BITE.io just "Bite".
+
 | # | Game | Repo | Fun | Genre | Size | Strip / watch out |
 |---|---|---|---|---|---|---|
 | 1 | Wave Riders | developmentation/wave-riders | 17 | Boat racing for 5-8 year olds on a real moving ocean: jet ski, speedboat, sailboat or pontoon round islands, storms with giant swells and waterspouts, plus a submarine race through canyon hoops | ~3 MB to ship (skip `docs/media`) | MIT, three.js, built on emollick's ABYSSAL ocean (MIT); touch wheel and pedals already; strip Google Fonts; keep the race front end, the ocean explorer page optional |
@@ -299,6 +301,22 @@ Fun-first again. ~370 repos screened (boats, trials bikes, snowmobiles, draw-you
 Runners-up: Polar Cup (ee0pdt/polar-cup, snowmobile kart racer with split-screen, all procedural; no touch yet), Starforge (pwill0217/starforge, build a rocket and fly past the Kármán line), Jelly Zoo (Sunil56224972/jellycuties, squish and toss soft felt animals; a toy more than a game), Tiny Planet Moto (Peace4Luv/tiny-planet-moto, dirt bike looping a tiny planet; short), Hot Fuse Arena (bitoftech/hot-fuse-arena, 3D hot-potato bomb game on Cloudflare Workers; online only, no touch).
 
 Ruled out (list 14): Lowtrace (71 MB), Combat Lander (overlaps Moon Touchdown, online), Slice Runner 2099 (thin endless runner), Jousting (WebGPU only, no touch), Dirt Bike Rampage and Dustline (thin; Pelico Mania does it better).
+
+## List 15 (22 Dec 2026 NZ), more really fun ones
+
+Fun-first again. ~330 repos screened (tornadoes, disasters, UFOs, wizard defence, domino chains, toy builders, monkeys, snowboards, sheep), 12 cloned. Skips everything built or on lists 1-14. Screenshots: project files `games-list-15/`.
+
+| # | Game | Repo | Fun | Genre | Size | Strip / watch out |
+|---|---|---|---|---|---|---|
+| 1 | Tornado Simulator: Storm County | oryn-dev/babylonjs-tornado-simulator | 17.5 | BE the tornado: start as a thin rope over a farm, grow from EF0 to EF5 and rip a whole county apart in three minutes; trees, cars, silos, warehouses; Surge burst; sandbox mode | ~6 MB | Same maker as Deep Salvage; MIT, ASSETS.md lists everything (CC0 Poly Haven textures and OpenGameArt sounds, own models and music, Montserrat OFL); Babylon.js (Apache) and GSAP (free standard licence); touch already; keep it buildings and vehicles, no people; drop the Oryn name and logo |
+| 2 | Spellbound Orbit | goodstuff2/spellbound-orbit | 16.5 | Roguelite tower defence in space: a ring of 8 wizards orbits Earth and blasts the void with huge spells (Meteor Storm, Blizzard, Black Hole, Summon Dragon), familiars, 30 waves, bosses, relics | ~0.8 MB | MIT, pixel art and music all made in code, Press Start 2P OFL; rename the Necromancer and "Soul Harvest"; check touch (it uses hover to grab runes, add tap) |
+| 3 | Toybox Crew | BeniaminDan/toybox-crew | 16 | Tiny hard-hat builders stack blocks into towers, castles, pyramids and domino runs; poke them, pick them up and throw them, and they get cross and throw one back; or help them build | ~3.5 MB | MIT, tap and drag; check `talk.js` (builder chatter) for any network calls; a toy with a lot of laughs |
+| 4 | Domino Topple | ronpicard/domino-topple | 15.5 | 3D chain reactions: lay rows of dominoes with your finger plus ramps, levers, marbles and springs between a trigger and a goal on tabletops in a study, garage and playroom, then press GO | ~0.7 MB | MIT, React Three Fiber, works on phones; the satisfying crash at the end is the fun part |
+| 5 | Hover to Abduct | IsaacSuo/hover-to-abduct | 15 | Fly a UFO over a farm and beam up everything underneath (cows, pumpkins, tractors) to hit the target in 60 seconds | ~4 MB | MIT, models built in Blender from a script; keyboard only now (made for a tilt controller), so add touch steering and phone tilt; swap the Halloween farm for all-year |
+
+Runners-up: Monkey See, Monkey Pew (jbisaccia-9/monkey-no-fly-zone, a winged monkey dodges fighter jets and throws bananas; military theme, 43 MB), Snowman (ABHINAND-005/snowman, endless snowboard downhill with tricks and nitro; close to Extreme Ski Jumping), Into the Storm (kevin98coder, chase tornadoes; tiny), Tidebound Foundry (namdev-muse, brass domino puzzle; close to Domino Topple), Little Flock (songkeys/little-flock, cozy sheep farming; needs its server).
+
+Ruled out (list 15): AfterShock (missile and nuclear disasters on a city of people), Orbitfall (thin), Bad Piggies Rebooted (copy of a famous game), Santa's Toy Factory (needs a robot).
 
 ## MMO / RPG (PARKED by James 19 Dec 2026: don't build or offer unless he asks)
 

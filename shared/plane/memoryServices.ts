@@ -65,7 +65,8 @@ export function memoryServices(options: MemoryOptions = {}): PlaneServices & { d
       if (!v || String(slot) in v.marks) return null;
       v.marks[String(slot)] = right;
       const p = player0(player);
-      if (right && activity !== 'log') p.tallies[activity] += 1;
+      if (right && activity === 'gate') p.tallies.gates += 1;
+      else if (right && activity !== 'log' && activity !== 'gate') p.tallies[activity] += 1;
       // The log book check: a right answer stamps the round, at most one counted every MIN_ROUND_MS (as plane_claim does).
       if (right && activity === 'log' && (p.lastRoundAt === undefined || now() - p.lastRoundAt >= MIN_ROUND_MS)) {
         p.lastRoundAt = now();

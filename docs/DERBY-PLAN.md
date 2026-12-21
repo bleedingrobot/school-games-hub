@@ -1,6 +1,6 @@
 # Demolition Derby (id `derby`): plan
 
-**Status (22 Dec 2026 NZ):** built, switched on (James, 21 Dec 2026: new games on by default), waiting to merge.
+**Status (22 Dec 2026 NZ):** LIVE on gameshub.nz, switched on for all classes (PR #1590, squash f1a9dec1; Test and publish green; 9 achievements, trophy, 2 quests and the `derby` function checked live). Next: a Games Hub Pulse dashboard row.
 
 James, 22 Dec 2026 NZ: "Yup do all 5" (games list 11, `docs/handover/open-source-games.md`, game 1). Maths is ladder questions on top, never designed into the play (James 20 Dec 2026).
 

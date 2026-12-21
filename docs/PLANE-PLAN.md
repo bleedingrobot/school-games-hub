@@ -1,6 +1,6 @@
 # Paper Plane (id `plane`)
 
-**Status (21 Dec 2026 NZ):** built and switched on for pupils in one PR (see the git log for the number); art painted in the same PR.
+**Status (22 Dec 2026 NZ):** checkpoints every 200 m added (migration 20261222073100_plane_checkpoints.sql). **Earlier (21 Dec 2026 NZ):** built and switched on for pupils in one PR (see the git log for the number); art painted in the same PR.
 
 James, 21 Dec 2026 NZ: "Build all five" (list 8 in `docs/handover/open-source-games.md`, game 2). Name kept: **Paper Plane**.
 Maths only from the pupil's ladder, added on top (no maths designed into the play).
@@ -35,6 +35,7 @@ Licence). Licence files travel in `public/plane/`; credited in How to play. Same
 | **Tail wind** (`wind`) | the button at the bottom left before a throw | the next throw gets a tail wind (1.5 to 2 times as far on average) | normal throw |
 | **Bonus throw** (`extra`) | the big gold glowing button on the last card of a round, once a round | a fourth throw this round | the round ends as normal |
 | **New paper** (`paper`) | tapping one of the 6 starred papers (3 are free) | the paper is yours for good | nothing |
+| **Checkpoint** (`gate`) | every 200 m of a flight (James, 22 Dec 2026): a gold dashed line with a 🏁 flag; the plane hangs still for the question | a gust that lasts the rest of the flight (`Flight.gust()`: +1.0 m/s tail wind, +1.5 m/s up); the flag turns green ⭐; counted (`plane_saves.gates`) for Checkpoint! (1), Long Hauler (25) and the Checkpoint Cup trophy (100) | it flies on with no gust |
 
 The game waits while a question is open. A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer
 (inside the 40 a day). Numbers in `shared/plane/config.ts`. A right log book answer counts a round on the server (in

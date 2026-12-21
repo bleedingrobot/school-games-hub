@@ -4,7 +4,7 @@
 owed (docs/WHISKER-ART-PLAN.md).
 
 James, 20 Dec 2026 NZ: "build them all" (list 5 of `docs/handover/open-source-games.md`, game 1), maths only from the ladder on
-top. Name kept: **Whisker Trap**. Kept small: the original's five levels.
+top. Name kept: **Whisker Trap**. Kept small: the original's five levels, then ten more Games Hub rooms (15 in all, 21 Dec 2026).
 
 ## Where it comes from (licence)
 
