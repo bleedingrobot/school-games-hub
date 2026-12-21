@@ -82,9 +82,11 @@
   opacity: 0.75;
 }
 .msw-top {
+  /* Clear of the game's own buttons (top right): top centre on wide screens, under them on narrow ones. */
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
-  right: max(10px, env(safe-area-inset-right));
+  left: 50%;
+  transform: translateX(-50%);
   pointer-events: none;
   z-index: 50;
   display: flex;
@@ -249,4 +251,14 @@
     font-size: 16px;
     padding: 18px;
   }
+}
+
+@media (max-width: 899px) {
+  .msw-top {
+    left: auto;
+    transform: none;
+    top: calc(max(24px, env(safe-area-inset-top)) + 58px);
+    right: max(14px, env(safe-area-inset-right));
+  }
+  .msw-visit { min-height: 34px; padding: 0 11px; font-size: 13px; }
 }

@@ -44,8 +44,10 @@ function selected(){const t=TRUCKS.find(t=>t.id===progress.selected);return t&&t
 function say(message,seconds=2.3,priority=1){if(calloutRemaining>0&&priority<calloutPriority)return;calloutRemaining=seconds;calloutPriority=priority;$('callout').textContent=message;$('callout').classList.remove('show');requestAnimationFrame(()=>$('callout').classList.add('show'));}
 function clearCallout(){calloutRemaining=0;calloutPriority=0;$('callout').textContent='';}
 function clearInput(){held.clear();touchSteering.clear();gamepad?.clear();input.jump=false;input.steer=0;input.transform=false;input.turbo=false;document.querySelectorAll('.pressed').forEach(el=>el.classList.remove('pressed'));}
-function showModal(id){if(!overlays.some(other=>!$(other).hidden))lastFocus=document.activeElement;overlays.forEach(other=>$(other).hidden=other!==id);$(id).hidden=false;syncInert();if(gamepad?.connected)gamepad.focus(gamepad.defaultFocus($(id)),$(id));else $(id).querySelector('button:not(:disabled),input')?.focus();}
-function hideModals(){overlays.forEach(id=>$(id).hidden=true);syncInert();if(lastFocus?.isConnected&&!lastFocus.closest('[hidden]'))lastFocus.focus();}
+/** Games Hub: the hub shows its maths line only on the bare title screen (it would cover the game's own buttons elsewhere). */
+function tellPhase(){sendHub({type:'phase',playing:$('menu').hidden||overlays.some(id=>!$(id).hidden)});}
+function showModal(id){if(!overlays.some(other=>!$(other).hidden))lastFocus=document.activeElement;overlays.forEach(other=>$(other).hidden=other!==id);$(id).hidden=false;syncInert();if(gamepad?.connected)gamepad.focus(gamepad.defaultFocus($(id)),$(id));else $(id).querySelector('button:not(:disabled),input')?.focus();tellPhase();}
+function hideModals(){overlays.forEach(id=>$(id).hidden=true);syncInert();tellPhase();if(lastFocus?.isConnected&&!lastFocus.closest('[hidden]'))lastFocus.focus();}
 function syncInert(){const active=overlays.find(id=>!$(id).hidden);$('menu').inert=!!active;$('hud').inert=!!active;$('controls').inert=!!active;document.querySelector('.global-tools').inert=!!active;}
 function syncPreferences(){
   $('sound-btn').setAttribute('aria-pressed',String(!progress.muted));$('sound-btn').setAttribute('aria-label',progress.muted?'Turn sound on':'Turn sound off');
@@ -100,17 +102,17 @@ function renderGarage(){
 function showGarage(){menu();renderGarage();showModal('garage');}
 function chooseCourse(id){progress={...progress,courseId:getCourse(id).id};save();refreshMenu();start();}
 function showTracks(){menu();renderCourses($('course-list'),progress.courseId,chooseCourse);showModal('tracks');}
-function menu(){sendHub({type:'phase',playing:false});$('mega-btn').hidden=true;clearInput();race.phase='ready';audio.setDriving(false);audio.pause();world.menu();hideModals();$('menu').hidden=false;$('hud').hidden=true;$('controls').hidden=true;$('road-cue').hidden=true;document.body.classList.remove('playing');clearCallout();refreshMenu();}
+function menu(){$('mega-btn').hidden=true;clearInput();race.phase='ready';audio.setDriving(false);audio.pause();world.menu();hideModals();$('menu').hidden=false;$('hud').hidden=true;$('controls').hidden=true;$('road-cue').hidden=true;document.body.classList.remove('playing');clearCallout();refreshMenu();tellPhase();}
 function start(){
-  clearInput();hideModals();shownPlace=0;raceClock=0;megaUsed=false;$('mega-btn').hidden=true;sendHub({type:'phase',playing:true});race=createRace(progress.races,progress.courseId,progress.raceMode,{rivalRank:progress.rivalRank});race.truckScale=selected().scale;race.phase='running';world.setCourse(race.courseId);world.reset(race.variant);world.setTruck(selected());
-  $('menu').hidden=true;$('hud').hidden=false;$('controls').hidden=false;document.body.classList.add('playing');
+  clearInput();hideModals();shownPlace=0;raceClock=0;megaUsed=false;$('mega-btn').hidden=true;race=createRace(progress.races,progress.courseId,progress.raceMode,{rivalRank:progress.rivalRank});race.truckScale=selected().scale;race.phase='running';world.setCourse(race.courseId);world.reset(race.variant);world.setTruck(selected());
+  $('menu').hidden=true;$('hud').hidden=false;$('controls').hidden=false;document.body.classList.add('playing');tellPhase();
   previous=performance.now();accumulator=0;void audio.resume();void audio.start();audio.setMuted(progress.muted);audio.setDriving(true);audio.play('start');updateStage();updatePosition();say('Let’s race!',1.6,2);$('jump-btn').focus();
 }
 function pause(){if(race.phase!=='running')return;race.phase='paused';clearInput();audio.pause();showModal('pause-overlay');clearCallout();}
 function resume(){if(race.phase!=='paused')return;hideModals();race.phase='running';previous=performance.now();accumulator=0;void audio.resume();audio.setDriving(true);}
 async function finish(){
   if(race.rewardGranted)return;race.rewardGranted=true;clearInput();audio.setDriving(false);audio.play('finish');world.burst(true,70);
-  $('mega-btn').hidden=true;$('controls').hidden=true;sendHub({type:'phase',playing:false});
+  $('mega-btn').hidden=true;$('controls').hidden=true;
   // Games Hub: a Star bonus question before the results; a right answer adds STAR_BONUS stars to the garage.
   const bonus=inHub()?await askHub('bonus'):false;
   const before=unlockedTrucks(progress).length;progress=awardRace(progress,race.stars,race.result);

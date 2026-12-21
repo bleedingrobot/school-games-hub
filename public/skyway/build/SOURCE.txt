@@ -32,7 +32,7 @@ c17bca045c5420e5 src/flight.mjs
 798957e5eca724b2 src/guardian-pose.mjs
 16b8a16c5422eecc src/hub.mjs
 c6728c83e78f36a7 src/landmark-motion.mjs
-fef32a385c0719fa src/main.mjs
+28bb2055de1a4734 src/main.mjs
 d4aa7c256d6e6fac src/models.mjs
 86b09cf46359f084 src/race-rules.mjs
 acb530e049f31c20 src/rear-suspension.mjs
