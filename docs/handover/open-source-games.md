@@ -270,6 +270,8 @@ Ruled out (list 12): Stick Havoc (needs its server), Psandis Castle (28 MB, keyb
 
 Fun-first again. ~360 repos screened (bomb mazes, combat racing, karts with items, monster taming, ski jumping, voxel cities, gravity flips, fish-eat-fish, theme parks), 15 cloned. Skips everything built or on lists 1-12. Screenshots: project files `games-list-13/`.
 
+James 22 Dec 2026: build Overdrive Riot, Slime Tamer, Extreme Ski Jumping and Block City Pizza Dash after list 12 is live. Not Boom Bye.
+
 | # | Game | Repo | Fun | Genre | Size | Strip / watch out |
 |---|---|---|---|---|---|---|
 | 1 | Boom Bye | trainoasis/boom-bye | 17 | Bomb-maze party game for 2-8: drop bombs, break blocks, grab power-ups, last one standing; vs bots, online rooms, or Big Screen mode with phones as d-pad controllers (like Class Live) | ~1 MB | MIT, tests; its rooms run on a small Node socket server: start with Vs bots, then move rooms onto our Cloudflare Durable Objects (Class Live style); own look, not the famous bomb game's characters |
