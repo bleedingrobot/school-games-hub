@@ -14,5 +14,7 @@ Games Hub changes:
   a hub card is up instead of pausing on blur.
 - `index.html`: "James' Garage" wording, the family story link, feedback and garage-move dialogs removed; Hub, Goals and
   Mega turbo buttons and a credit line added.
+- `src/core.mjs`: truck prices raised to 60 / 150 / 280 / 450 / 650 / 900 / 1200 stars (were 12-100, so one race of up
+  to 77 stars opened six trucks); a truck won before stays won (the garage, not the stars, decides).
 - `src/style.css`: Games Hub additions at the foot.
 - Removed `src/feedback.mjs` and `src/garage-transfer.mjs`.
