@@ -31,7 +31,7 @@ export interface Cup {
 
 export const CUPS: Cup[] = [
   { name: 'Sandy Shuffle', what: 'A slow, steady beat to learn on.', bpm: 88, length: 130, pace: 5.0, rivals: 0.96, bonus: 40,
-    bars: ['L...R...', 'L.R.L...', 'L...R.L.', 'L.R.....', 'L.R.L.R.'] },
+    bars: ['L.R.L.R.', 'L.R.L...', 'L...R.L.', 'L.L.R.R.', 'L.R.L.R.'] },
   { name: 'Rock Pool Rumba', what: 'Tap both claws together for the big jumps.', bpm: 96, length: 145, pace: 5.3, rivals: 1.03, bonus: 60,
     bars: ['L.R.L.R.', 'L.R.B...', 'B...L.R.', 'L.L.R.R.', 'L...B...'] },
   { name: 'Gull Gallop', what: 'Quick double steps.', bpm: 104, length: 160, pace: 5.55, rivals: 1.06, bonus: 80,

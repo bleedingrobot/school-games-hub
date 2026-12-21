@@ -84,6 +84,13 @@ export const SPOT_BLURB: Record<SpotId, string> = {
 };
 
 /** How to play, one block per heading. Every number comes from the game's settings. */
+/** Said as each part of the crab team opens. */
+export const CRAB_HELP = {
+  race: 'Pick a cup, then tap your crab’s claws in time to the music.',
+  train: 'Train your crab to make it faster and steadier.',
+  hats: 'Win cups for special hats, or spend coins at the hat stand.',
+};
+
 export function howToPlay(): Array<{ id: string; title: string; text: string }> {
   return [
     { id: 'spots', title: 'Pick a spot and a time', text: `Tap a sign on the bay, then pick Morning, Day, Evening or Night. Different fish live in different water and bite best at different times. Night needs the lantern.` },
@@ -94,6 +101,7 @@ export function howToPlay(): Array<{ id: string; title: string; text: string }> 
     { id: 'card', title: 'Catch card and fish log', text: 'Every fish you land shows its picture, name, length, weight and coins. A new kind goes in your fish log, and a heavier one is a new record. Bronze, silver and gold medals show how big it was.' },
     { id: 'stand', title: 'Aunty Moana’s fish stand', text: 'At the end of the trip, Aunty Moana buys everything in your chilly bin for coins. Bigger fish earn more.' },
     { id: 'shed', title: 'Tama’s tackle shed', text: `Spend coins on stronger line, a faster reel, a better rod and a bigger bait box. Buy the dinghy, the launch, a lantern and a fish finder. Each buy asks one quick question.` },
+    { id: 'crabs', title: 'Crab races', text: 'After your first trip, take a crab to the beach races. Tap the left and right claws as the shells reach the rings. Ten hits in a row wins a treat to throw. Train your crab, win all five cups and collect every hat.' },
     { id: 'first', title: 'Your first trip', text: `Your first trip is at the Wharf in the morning with ${FIRST_TRIP.casts} casts. Gus guides you, and the fish can’t snap the line.` },
     { id: 'gentle', title: 'Gentle mode', text: `When your teacher turns on gentle mode, the green zone is much wider (from ${pct(GENTLE.band[0])} to ${pct(GENTLE.band[1])}) and the line never snaps.` },
     { id: 'points', title: 'Points', text: `Each finished trip earns points for the hub, and so does each new kind of fish, for your first ${POINT_TRIPS_A_DAY} trips each day.` },
