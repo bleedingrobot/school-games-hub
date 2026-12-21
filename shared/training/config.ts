@@ -87,7 +87,15 @@ export const TRAINING_CONFIG = {
    * `gamesOpenHours`. The server only counts a session it has at least this many answers for: a facts session that ran out
    * of time can be as short as 2 (the first question, then the last), and a whole Quick looks round is 12 pictures.
    */
-  gate: { gamesOpenHours: 2, minAnswers: { facts: 2, quick: 12 } },
+  gate: {
+    gamesOpenHours: 2,
+    minAnswers: { facts: 2, quick: 12 },
+    /**
+     * School holidays (James, 21 Dec 2026): Training before games is off for everyone until this moment, then every class's
+     * own switch applies again by itself. Midnight 25 Jan 2027 in New Zealand (NZDT, +13). null = no pause.
+     */
+    pausedUntil: Date.parse('2027-01-25T00:00:00+13:00') as number | null,
+  },
 
   /** Days before a fact is due for review again, by how many green days it has. */
   reviewDays: [1, 2, 4, 7, 14],

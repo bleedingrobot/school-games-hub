@@ -29,6 +29,8 @@ export const OPEN: Gate = { locked: false, openUntil: null };
 
 export function trainingGate(input: GateInput, config: TrainingConfig = TRAINING_CONFIG): Gate {
   if (!input.on) return OPEN;
+  // Holiday pause: nobody is locked until the date in config (the class switches stay as teachers left them).
+  if (config.gate.pausedUntil !== null && input.now < config.gate.pausedUntil) return OPEN;
   const last = Math.max(input.lastFinishedAt ?? -Infinity, input.localFinishedAt ?? -Infinity);
   // A time from the future (a device clock set ahead) counts as now, so it can't open the games for longer.
   const finished = Math.min(last, input.now);

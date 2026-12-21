@@ -149,7 +149,7 @@ export function LessonControls({ target, name }: { target: SettingsTarget; name?
         {trainingOn() && (
           <SettingToggle
             label="Training before games"
-            about={`One Basic facts training session (a whole “Today’s session” or a whole round of Quick looks) before any game opens. The games then stay open for ${TRAINING_CONFIG.gate.gamesOpenHours} hours; a game already open carries on. Teachers are never asked.`}
+            about={`One Basic facts training session (a whole “Today’s session” or a whole round of Quick looks) before any game opens. The games then stay open for ${TRAINING_CONFIG.gate.gamesOpenHours} hours; a game already open carries on. Teachers are never asked.${pauseNote()}`}
             value={t.value}
             savedText={PUPILS_SEE_IT}
             loadFailed={t.failed}
@@ -414,4 +414,12 @@ function RunningLine({ batch, onDone, onError }: { batch: FocusBatch; onDone: (m
       )}
     </li>
   );
+}
+
+/** Holiday pause (shared/training/config.ts): tell teachers the switch is resting, and until when. */
+function pauseNote(now = Date.now()): string {
+  const until = TRAINING_CONFIG.gate.pausedUntil;
+  if (until === null || now >= until) return '';
+  const day = new Date(until).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Pacific/Auckland' });
+  return ` Paused for the school holidays: nobody is asked until ${day}, then this switch works again by itself.`;
 }
