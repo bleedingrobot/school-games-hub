@@ -46,13 +46,13 @@
 .mam-world--4 { background-color: #2f2a6e; }
 .mam-world h2 { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; font-size: 1.3rem; text-shadow: 0 1px 4px rgb(0 0 0 / 70%); }
 .mam-world small { font-size: 1rem; }
-.mam-world ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mam-world ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .mam-level { display: grid; align-content: center; justify-items: center; gap: 1px; width: 100%; height: 100%; min-height: 92px; padding: 6px 4px; border: 3px solid transparent; border-radius: 16px; background: rgb(255 253 246 / 95%); color: #1f2a44; font: inherit; line-height: 1.15; cursor: pointer; }
 .mam-level b { font-size: 1.5rem; }
 .mam-level:disabled { background: rgb(206 214 230 / 88%); cursor: default; }
 .mam-level--next { border-color: #ff8a1f; box-shadow: 0 0 0 3px #7d3404; }
 .mam-stars { display: inline-flex; gap: 1px; font-size: 1.05rem; line-height: 1; }
-.mam-stars--big { font-size: 2.8rem; }
+.mam-stars--big { display: flex; justify-content: center; font-size: 2.8rem; }
 .mam-star { color: #a9b3c8; font-style: normal; }
 .mam-star--on { color: #f59a00; text-shadow: 0 1px 0 #7d3404; }
 .mam-hats { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; margin-top: 10px; }

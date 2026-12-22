@@ -122,6 +122,7 @@ export function MatesMatch({ backend, friend, solo, hat, tip, next, onEnd, onCou
       const ms = Math.max(0, at - last);
       last = at;
       const mv = open() ? c.read() : { x: 0, z: 0, jump: false, hold: false, magnet: false };
+      run.away = duoRef.current.state === 'back';
       run.frame(ms, performance.now(), mv);
       stage.current?.draw(Math.min(0.1, ms / 1000));
     };

@@ -45,9 +45,12 @@ export class Runner {
   get mateSeat(): Seat {
     return this.seat === 0 ? 1 : 0;
   }
-  /** Nothing moves: a question gate, or the end. */
+  /** My wifi has dropped: the computer has my robot, so mine waits. */
+  away = false;
+
+  /** Nothing moves: a question gate, the end, or no wifi. */
   get still() {
-    return !this.v || !!this.v.q || !!this.v.end;
+    return !this.v || this.away || !!this.v.q || !!this.v.end;
   }
   /** My robot is on its way back in a bubble. */
   get out() {
