@@ -1,6 +1,6 @@
 # Sea Battle (id `seabattle`): plan
 
-**Status (22 Dec 2026 NZ):** live and switched on for every class (PR #1689), with paintings and Bella's clips. The theme music is being made on the gaming PC (the game plays `music/theme.mp3` if it is there). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (22 Dec 2026 NZ):** live and switched on for every class (PR #1689), with paintings (PR #1705), Bella's clips and its theme music. Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 James approved all ten of list 18 on 22 Dec 2026 (`docs/handover/open-source-games.md`, "List 18"). Each child plays on their own device with their own ladder questions, on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)).
 
