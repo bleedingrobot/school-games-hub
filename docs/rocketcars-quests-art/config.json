@@ -1,0 +1,39 @@
+{
+  "_from": "docs/quests-art/config.json. Rocket Cars' two class quest paintings (shared/rocketcars/hub.ts).",
+  "game": "rocketcars-quests",
+  "filename_prefix": "rocketcars-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, person, human, hands, face, eyes on cars, wheels, tyres, guns, flags",
+  "inbox": "~/dragon-art-inbox/rocketcars-quests",
+  "picks": "docs/rocketcars-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-rocketcars-daily",
+      "prompt": "A wide cartoon picture seen from the side: a chunky red and silver race car with NO wheels at all, floating in the air on two big silver rocket engines under its body that blast bright blue and orange flames downwards, zooming low through a sparkling blue ice cave, icicles above, snow blowing up behind it, long white smoke trail. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rocketcars-daily"
+    },
+    {
+      "name": "quest-rocketcars-total",
+      "prompt": "A wide cartoon picture seen from the side: five wheel-less rocket race cars, one red, one blue, one green, one yellow and one purple, each floating on two flaming rocket engines, racing side by side through a bright orange desert canyon at sunset, past tall flat-topped rocks, long curly smoke trails behind them. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rocketcars-total"
+    }
+  ]
+}
