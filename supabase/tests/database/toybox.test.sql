@@ -71,7 +71,7 @@ select ok(exists (select 1 from public.hub_games where id = 'toybox' and switch_
 select is(public.toybox_counts(pg_temp.id('0a')) -> 'toybox_visits', '1'::jsonb, 'its counts give the visits');
 select is(public.toybox_counts(pg_temp.id('0a')) -> 'toybox_finishes', '2'::jsonb, '... and the finishes');
 select public.game_progress_changed(pg_temp.id('0a'), 'toybox');
-select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'toybox-first'), '... and First Flight with it');
+select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'toybox-first'), '... and First Day with it');
 
 -- ---- The Golden Hard Hat Trophy: finishes on 20 different days ----
 update public.toybox_saves set finish_days = 19 where player = pg_temp.id('0a');
@@ -90,15 +90,15 @@ select pg_temp.reset();
 select is((select coalesce(sum(n), 0)::int from public.quest_tallies where player = pg_temp.id('0a') and measure = 'toybox_finishes'), 1, 'only the counted finish counts for the class quest');
 
 -- ---- The board: each best is found in a save as the game writes it (0 means none yet) ----
-update public.toybox_saves set stash = jsonb_build_object('text', jsonb_build_object('toybox.board', '{"big":340,"three":210,"cake":95.4,"whole":12}')::text)
+update public.toybox_saves set stash = jsonb_build_object('text', jsonb_build_object('toybox.board', '{"high":34,"castle":52,"laid":210}')::text)
 where player = pg_temp.id('0a');
-update public.toybox_saves set stash = jsonb_build_object('text', jsonb_build_object('toybox.board', '{"big":0,"three":0,"cake":0,"whole":0}')::text)
+update public.toybox_saves set stash = jsonb_build_object('text', jsonb_build_object('toybox.board', '{"high":0,"castle":null,"laid":0}')::text)
 where player = pg_temp.id('0b');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
-select is((select array_agg(public.game_bests_board('toybox', m, 'school') #>> '{rows,0,value}' order by m) from unnest(array['big', 'cake', 'three', 'whole']) m),
-  array['340', '95.4', '210', '12'], 'the board shows biggest candy, fastest Big Cake, best 3 Minutes and candies swallowed');
-select is((select sum(jsonb_array_length(public.game_bests_board('toybox', m, 'school') -> 'rows'))::int from unnest(array['big', 'cake', 'three', 'whole']) m),
-  4, '... and a pupil with only zeros is on none of them');
+select is((select array_agg(public.game_bests_board('toybox', m, 'school') #>> '{rows,0,value}' order by m) from unnest(array['castle', 'high', 'laid']) m),
+  array['52', '34', '210'], 'the board shows the fastest Castle, tallest tower and blocks placed');
+select is((select sum(jsonb_array_length(public.game_bests_board('toybox', m, 'school') -> 'rows'))::int from unnest(array['castle', 'high', 'laid']) m),
+  3, '... and a pupil with only zeros is on none of them');
 select pg_temp.reset();
 
 -- ---- The teacher's read and the shared function ----
@@ -107,7 +107,7 @@ select throws_ok($$ select public.teacher_toybox_student('00000000-0000-0000-000
 select pg_temp.reset();
 select ok(pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%toybox_saves%'
   and pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%crayon_saves%',
-  'the Progress tab''s Other games column has an Toybox Crew block and still has the others');
+  'the Progress tab''s Other games column has a Toybox Crew block and still has the others');
 
 select ok('toybox' = any (public.century_turns_games())
   and pg_get_functiondef('public.teacher_set_unlimited_today(text, boolean, uuid)'::regprocedure) like '%''toybox''%', 'Bonus Turns Days and Unlimited today know the game');

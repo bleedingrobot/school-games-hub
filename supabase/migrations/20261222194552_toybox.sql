@@ -1,9 +1,9 @@
--- Toybox Crew (eat-or-be-eaten candy game with the 20-tray Job Board; from Antropos7's MIT BITE.io, id toybox): the server side and
--- the hub. Copied from Extreme Ski Jumping (20261222172359_skijump.sql).
+-- Toybox Crew (a toy building site with a 24-job Job Board; from Beniamin Dan's MIT Crew, id toybox): the server side and
+-- the hub. Copied from Bite (20261222184811_bite.sql).
 --
--- 1. toybox_saves: one row a pupil. The game's own save ({ text }: stars, sugar, looks, bests: decides nothing that counts)
---    with its version, the tallies the server keeps as it marks answers (sugar rushes, comebacks, gold stars, looks and
---    double sugars won, maths sets finished, days with one) and goes finished (counted at most one every 30 seconds, and NZ
+-- 1. toybox_saves: one row a pupil. The game's own save ({ text }: stars, bolts, looks, bests: decides nothing that counts)
+--    with its version, the tallies the server keeps as it marks answers (power teas, second chances, gold stars, looks and
+--    double bolts won, maths sets finished, days with one) and goes finished (counted at most one every 30 seconds, and NZ
 --    days with one). Only the `toybox` server function writes it.
 -- 2. toybox_visits: one row a maths set (five maths moments). Its seed, the questions as the server made them (way A:
 --    pupils never see the answers) and each answer's mark. A visit closes after its last answer. Closed visits over 60
@@ -297,29 +297,27 @@ values ('toybox', 'toybox_enabled', 'public.toybox_counts(uuid)', 'public.toybox
 insert into public.game_measures
   (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, about)
 values
-  ('toybox', 'big', 1, 'Biggest candy', '🍬', 'size', 1, 0, false, 'toybox_saves', 'stash', array['text', 'toybox.board', 'big'], 'max', 1, 100000,
-   'The biggest your candy has ever grown.'),
-  ('toybox', 'three', 2, 'Best 3 Minutes', '⏱️', 'size', 1, 0, false, 'toybox_saves', 'stash', array['text', 'toybox.board', 'three'], 'max', 1, 100000,
-   'The biggest you have been at the end of a 3 Minutes game.'),
-  ('toybox', 'cake', 3, 'Fastest Big Cake', '🎂', 'seconds', 1, 1, true, 'toybox_saves', 'stash', array['text', 'toybox.board', 'cake'], 'min', 20, 36000,
-   'Your quickest Free Play go to beat the Big Cake.'),
-  ('toybox', 'whole', 4, 'Swallowed whole', '😋', 'candies', 1, 0, false, 'toybox_saves', 'stash', array['text', 'toybox.board', 'whole'], 'max', 1, 100000,
-   'All the candies you have ever swallowed whole.');
+  ('toybox', 'high', 1, 'Tallest tower', '🏙️', 'slabs', 1, 0, false, 'toybox_saves', 'stash', array['text', 'toybox.board', 'high'], 'max', 1, 1000,
+   'The most slabs you have stacked in Sky High.'),
+  ('toybox', 'castle', 2, 'Fastest Castle', '🏰', 'seconds', 1, 0, true, 'toybox_saves', 'stash', array['text', 'toybox.board', 'castle'], 'min', 10, 600,
+   'Your quickest time to finish The Castle on the Job Board.'),
+  ('toybox', 'laid', 3, 'Helping hand', '🧱', 'blocks', 1, 0, false, 'toybox_saves', 'stash', array['text', 'toybox.board', 'laid'], 'max', 1, 1000000,
+   'All the things you have placed, sorted and shooed for the crew.');
 
 insert into public.achievement_measures (measure)
 values ('toybox_boost_maths_right'), ('toybox_rescue_maths_right'), ('toybox_star_maths_right'), ('toybox_look_maths_right'),
        ('toybox_double_maths_right'), ('toybox_visits'), ('toybox_finishes'), ('toybox_finish_days');
 
 insert into public.achievement_types (id, game, name, emoji, measure, goal, sort, how, tier) values
-  ('toybox-first', 'toybox', 'First Toybox Crew', '🍬', 'toybox_finishes', 1, 1, 'Finish your first go.', 1),
-  ('toybox-star3', 'toybox', 'Golden Sweets', '⭐', 'toybox_star_maths_right', 3, 2, 'Win 3 gold stars.', 1),
-  ('toybox-boost5', 'toybox', 'Sugar Rush', '⚡', 'toybox_boost_maths_right', 5, 3, 'Win the sugar rush 5 times.', 1),
-  ('toybox-rescue1', 'toybox', 'Not Over Yet', '🛟', 'toybox_rescue_maths_right', 1, 4, 'Come back with a right answer.', 1),
-  ('toybox-look3', 'toybox', 'Dressed Up', '🎩', 'toybox_look_maths_right', 3, 5, 'Win 3 new looks.', 2),
-  ('toybox-finishes25', 'toybox', 'Snack Regular', '🍩', 'toybox_finishes', 25, 6, 'Finish 25 goes.', 2),
-  ('toybox-days10', 'toybox', 'Sweet Days', '📅', 'toybox_finish_days', 10, 7, 'Finish a go on 10 different days.', 2),
-  ('toybox-star20', 'toybox', 'Star Sweet', '🌟', 'toybox_star_maths_right', 20, 8, 'Win all 20 gold stars.', 3),
-  ('toybox-look20', 'toybox', 'Full Wardrobe', '👑', 'toybox_look_maths_right', 20, 9, 'Win 20 new looks.', 3);
+  ('toybox-first', 'toybox', 'First Day', '🧱', 'toybox_finishes', 1, 1, 'Finish your first go.', 1),
+  ('toybox-star3', 'toybox', 'Golden Bricks', '⭐', 'toybox_star_maths_right', 3, 2, 'Win 3 gold stars.', 1),
+  ('toybox-boost5', 'toybox', 'Tea Maker', '☕', 'toybox_boost_maths_right', 5, 3, 'Win power tea 5 times.', 1),
+  ('toybox-rescue1', 'toybox', 'Never Give Up', '🛟', 'toybox_rescue_maths_right', 1, 4, 'Win another chance with a right answer.', 1),
+  ('toybox-look3', 'toybox', 'Smart Crew', '🎩', 'toybox_look_maths_right', 3, 5, 'Win 3 new looks.', 2),
+  ('toybox-finishes25', 'toybox', 'Busy Builder', '🏗️', 'toybox_finishes', 25, 6, 'Finish 25 goes.', 2),
+  ('toybox-days10', 'toybox', 'On Site Again', '📅', 'toybox_finish_days', 10, 7, 'Finish a go on 10 different days.', 2),
+  ('toybox-star24', 'toybox', 'Master Builder', '🌟', 'toybox_star_maths_right', 24, 8, 'Win all 24 gold stars.', 3),
+  ('toybox-look24', 'toybox', 'Best Dressed Crew', '👑', 'toybox_look_maths_right', 24, 9, 'Win all 24 looks.', 3);
 
 -- ---------------------------------------------------------------------------
 -- Shared function: one more block, by exact edit of the newest body (nothing another game added is undone; if the
@@ -353,7 +351,7 @@ select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[
   || E'        from public.toybox_saves bt join students s on s.id = bt.player\n'
 ]]);
 
--- One new tray a day: Unlimited today (the teacher's list) and the Century Chest Bonus Turns Day list
+-- One new job a day: Unlimited today (the teacher's list) and the Century Chest Bonus Turns Day list
 -- (both by exact edit, so games going live the same week don't undo each other).
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
   E'(''dragon-maths'', ',
@@ -390,8 +388,8 @@ $$;
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('toybox-daily', 'toybox_enabled', 620, 'days', 'toybox_finishes', 2),
-  ('toybox-total', 'toybox_enabled', 621, 'total', 'toybox_finishes', 12);
+  ('toybox-daily', 'toybox_enabled', 670, 'days', 'toybox_finishes', 2),
+  ('toybox-total', 'toybox_enabled', 671, 'total', 'toybox_finishes', 12);
 
 create function public.toybox_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -401,7 +399,7 @@ begin
   end if;
   return null;
 exception when others then
-  raise warning 'an Toybox Crew quest tally failed (%)', sqlstate;
+  raise warning 'a Toybox Crew quest tally failed (%)', sqlstate;
   return null;
 end;
 $$;
@@ -413,7 +411,7 @@ for each row execute function public.toybox_quest_tally();
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('toybox-trophy', 'toybox', 'Golden Hard Hat Trophy', 'Finish a go on 20 different days.', 'trophy', 'once', null, 771);
+  ('toybox-trophy', 'toybox', 'Golden Hard Hat Trophy', 'Finish a go on 20 different days.', 'trophy', 'once', null, 790);
 
 create function public.toybox_save_trophies()
 returns trigger
@@ -427,7 +425,7 @@ begin
   end if;
   return null;
 exception when others then
-  raise warning 'an Toybox Crew trophy failed (%)', sqlstate;
+  raise warning 'a Toybox Crew trophy failed (%)', sqlstate;
   return null;
 end;
 $$;

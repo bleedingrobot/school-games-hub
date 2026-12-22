@@ -1,4 +1,6 @@
 ff7c1d835a664644 LICENSE
+9b1764e1e63b4de8 art/worlds/site-800.webp
+961e82d920354256 art/worlds/site.webp
 18aabf190848725e fonts/OFL.txt
 0bf5c8643e32fb72 fonts/fredoka-latin-500-normal.woff2
 c28f2b70e6e1bf0d fonts/fredoka-latin-700-normal.woff2
@@ -73,11 +75,11 @@ aaa61574d42fad6d js/crew/world.js
 30c38766e9c350af js/crew/wrecks.js
 71f930fa204a352f js/crew/yard.js
 f65dd39e100d2a87 js/hub.js
-7fee189982f72cb9 js/jobs.js
+decdc3b9b5547ffa js/jobs.js
 bb32848f9a6f0f09 js/looks.js
-e2236b3e3af52f54 js/main.js
+77a847369f0b16b6 js/main.js
 b5b1383e8a39278c js/runs/build.js
-af4de6b62c2e8518 js/runs/crane.js
+34d6715fa852d81d js/runs/crane.js
 5a747c967aef5c0a js/runs/gulls.js
 7365a6d3261091d9 js/runs/photo.js
 842f58a07704ea89 js/runs/run.js
@@ -85,5 +87,7 @@ af4de6b62c2e8518 js/runs/crane.js
 e400beb1eced11df js/runs/smash.js
 6f18f61bcba0ebaf js/save.js
 6cf3a11b2324960b js/sound.js
-6b30e217be54acb5 js/stage.js
-7aee1a677707ea83 style.css
+78b17b9e46955060 js/stage.js
+a334e926fe281466 music/MAKING.json
+3834a283633c319e music/theme.mp3
+285ecb65797fa153 style.css

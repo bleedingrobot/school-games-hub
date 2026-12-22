@@ -7,8 +7,8 @@ import { LOOKS } from './looks.js';
 import { PLACES, PLACE_NAMES } from './crew/places.js';
 import { addBolts, allStars, clearJob, goldStar, jobOf, lockOf, missJob, nextJob, noteBoard, save, setToday, starsOf, wear, winLook } from './save.js';
 
-const ART = import.meta.glob('../art/worlds/*.webp', { eager: true, query: '?url', import: 'default' });
-const banner = (place) => ART[`../art/worlds/${place}.webp`] ?? null;
+const ART = import.meta.glob('../art/worlds/*-800.webp', { eager: true, query: '?url', import: 'default' });
+const banner = (place) => ART[`../art/worlds/${place}-800.webp`] ?? null;
 const $ = (id) => document.getElementById(id);
 const FREE_FINISH = 90; // seconds of Free Play that count as a go
 

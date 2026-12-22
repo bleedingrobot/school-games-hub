@@ -14,7 +14,7 @@
  *   answer  {seed, slot, value, ms, activity} -> AnswerReply   marks the next unanswered question of the open visit, once,
  *                            and records it. A right answer adds one to the tally for that moment (boost,
  *                            rescue, star, look, double). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
- *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: Job Board stars, sugar, looks, bests). It decides nothing
+ *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: Job Board stars, bolts, looks, bests). It decides nothing
  *                            that counts: points, achievements and quests come only from the marked answers above.
  *
  * Exports (keep stable): handleToybox, ToyboxServices, Settings, MathsContext, KeptVisit, Tallies, Claimed, Reply, LoadReply,
@@ -129,7 +129,7 @@ export interface LoadReply {
   visit: VisitReply | null;
   /** New Job Board jobs the pupil may clear today (NEW_JOBS_A_DAY, doubled on a Double Turns Day), null when unlimited. */
   newJobs?: number | null;
-  /** Today's NZ date, which the game's own count of new trays is kept against. */
+  /** Today's NZ date, which the game's own count of new jobs is kept against. */
   today?: string;
 }
 

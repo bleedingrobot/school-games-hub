@@ -1,4 +1,4 @@
-import { NEW_JOBS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/toybox/config';
+import { JOBS_ON_BOARD, NEW_JOBS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from '../../../shared/toybox/config';
 import { fetchToyboxEnabled, saveToyboxEnabled } from '../../data/toybox';
 import { useOtherGameCells, useOtherGameRows } from '../../data/otherGames';
 import { useSetting } from '../../teacher/useSetting';
@@ -14,7 +14,7 @@ export function useToyboxClassSwitch(classId: string) {
 
 export const saveToyboxClassSwitch = (on: boolean, classId: string) => saveToyboxEnabled(on, classId);
 
-export const TOYBOX_ABOUT = `Toybox Crew (Years 3 to 6): steer a round candy about a sweet tray, eat sprinkles, toybox pieces off bigger candies and swallow small ones. Job Board has 20 trays with three stars each; the first three are open, then ${NEW_JOBS_A_DAY} new tray a day (Unlimited today lifts it; replays are free). Free Play, 3 Minutes and Candy of the Day are always open (from the open-source BITE.io by Antropos7). Five moments need a right answer to a question from the student's own maths ladder (made and marked on the server): a sugar rush (once a go), coming back after being eaten (once a go in Free Play), the gold star after clearing a tray, each new look, and double sugar at the end of a go. A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. The Progress tab counts goes finished. Off hides it from students.`;
+export const TOYBOX_ABOUT = `Toybox Crew (Years 3 to 6): help a crew of tiny builders on a toy building site. Job Board has ${JOBS_ON_BOARD} jobs with three stars each: building, dominoes, knocking towers down, tidying, sorting colours, a crane, photos and cheeky gulls. The first three are open, then ${NEW_JOBS_A_DAY} new job a day (Unlimited today lifts it; replays are free). Sky High and Free Play are always open (from the open-source Crew by Beniamin Dan). Five moments need a right answer to a question from the student's own maths ladder (made and marked on the server): power tea (once a go), another chance after a miss (once a go), the gold star after a job, each new look, and double bolts at the end of a go. A wrong answer shows the right one and the game carries on without the reward. A set is ${VISIT_QUESTIONS} questions. Points: ${VISIT_POINTS} for a finished set and 1 for each right answer in it, inside the daily points cap. The Progress tab counts goes finished. Off hides it from students.`;
 
 /** The Maths column: how the class is going once anyone has played. Null while loading. */
 export function useToyboxSummary(classId: string): string | null {

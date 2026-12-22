@@ -1,14 +1,14 @@
 /**
- * Toybox Crew (docs/TOYBOX-PLAN.md): the whole game screen. The tray (Antropos7's MIT BITE.io with the hub's Job Board round it,
+ * Toybox Crew (docs/TOYBOX-PLAN.md): the whole game screen. The building site (Beniamin Dan's MIT Crew with the hub's Job Board round it,
  * built from ./site into public/toybox/ by scripts/toybox-site.mjs) runs in a full-window frame on the same site. This page owns
  * everything that counts: the maths questions (the server makes them from the pupil's own focus and marks them, way A), the
  * count of finished goes and the pupil's save. The frame and this page talk by postMessage (site/js/hub.js):
  *
- * - Sugar rush (`boost`): a gold button, once a go; right gives speed with a shield and a magnet.
- * - Not over yet (`rescue`): eaten in Free Play, once a go; right brings the candy back as big as it was.
- * - Gold star (`star`): after clearing a Job Board job; right gives the gold star.
- * - New look (`look`): each new look (it costs sugar too); right wins it.
- * - Double sugar (`double`): on the end card; right doubles the sugar from that go.
+ * - Power tea (`boost`): a gold button, once a go; right gives a burst of help that suits the job.
+ * - Keep going (`rescue`): a go ended too soon, once a go; right gives more time or chances.
+ * - Gold star (`star`): after finishing a Job Board job; right gives the gold star.
+ * - New look (`look`): each new look (it costs bolts too); right wins it.
+ * - Double bolts (`double`): on the end card; right doubles the bolts from that go.
  *
  * The save: the game keeps its progress in localStorage under `toybox.`. Before the frame opens, this page clears those keys
  * and writes the pupil's own save from the server (so two pupils on one iPad never share progress); when the game says
@@ -303,7 +303,7 @@ export function ToyboxGame({ backend, trial = false }: { backend: ToyboxBackend;
     if (gameUp) post({ type: 'sound', on: soundOn });
   }, [gameUp, soundOn, post]);
 
-  // How many new trays can be cleared today (null: no limit).
+  // How many new jobs can be finished today (null: no limit).
   useEffect(() => {
     if (gameUp && status.kind === 'ready') post({ type: 'today', today: status.data.today ?? '', newJobs: status.data.newJobs ?? null });
   }, [gameUp, status, post]);

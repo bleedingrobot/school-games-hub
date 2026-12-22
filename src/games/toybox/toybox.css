@@ -1,4 +1,4 @@
-/* Toybox Crew (docs/TOYBOX-PLAN.md): the hub's layer around the tray. The game runs in .tbx-frame (public/toybox/, built from ./site). */
+/* Toybox Crew (docs/TOYBOX-PLAN.md): the hub's layer around the building site. The game runs in .tbx-frame (public/toybox/, built from ./site). */
 .tbx-window {
   position: fixed;
   inset: 0;

@@ -52,7 +52,7 @@ export const JOBS = [
   { place: 'moon', kind: 'skip', name: 'Floaty Rubble', need: 26, every: 1.3, time: 56, bonus: { left: 12 } },
   { place: 'moon', kind: 'gulls', name: 'Space Gulls', builds: [['skyscraper', -1.2, 0], ['twisty', 0, -0.5], ['skyscraper', 1.2, 0]], need: 24, lose: 4, every: 1.75, long: 4, tough: 0.3, bonus: { misses: 1 } },
   { place: 'moon', kind: 'dominoes', name: 'Domino Flower', builds: [['flower', 0, 0, 0.5]], time: 60, crew: 2, bonus: { left: 24 } },
-  { place: 'moon', kind: 'smash', name: 'Moon Fort', builds: [['twinTowers', 0, -0.6], ['bigPyramid', 0, -2]], shots: 5, share: 0.54, bonus: { shots: 1 } },
+  { place: 'moon', kind: 'smash', name: 'Moon Fort', builds: [['twinTowers', 0, -0.6], ['bigPyramid', 0, -2]], shots: 5, share: 0.46, bonus: { shots: 1 } },
   { place: 'moon', kind: 'crane', name: 'Crane to the Stars', need: 22, wind: 0.5, bonus: { perfect: 8 } },
   { place: 'moon', kind: 'build', name: 'The Moon Rocket', builds: [['rocket', 0, 0, 0.5]], time: 105, crew: 6, bonus: { left: 28 }, big: true },
 ].map((job, i) => ({ id: i + 1, ...job }));

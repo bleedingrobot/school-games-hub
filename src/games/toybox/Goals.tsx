@@ -11,15 +11,15 @@ type Measure = keyof Tallies;
 
 /** The same goals as the migration (20261222194552_toybox.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
-  { emoji: '🍬', name: 'First Toybox Crew', how: 'Finish your first go.', measure: 'finishes', goal: 1 },
-  { emoji: '⭐', name: 'Golden Sweets', how: 'Win 3 gold stars.', measure: 'star', goal: 3 },
-  { emoji: '⚡', name: 'Sugar Rush', how: 'Win the sugar rush 5 times.', measure: 'boost', goal: 5 },
-  { emoji: '🛟', name: 'Not Over Yet', how: 'Come back with a right answer.', measure: 'rescue', goal: 1 },
-  { emoji: '🎩', name: 'Dressed Up', how: 'Win 3 new looks.', measure: 'look', goal: 3 },
-  { emoji: '🍩', name: 'Snack Regular', how: 'Finish 25 goes.', measure: 'finishes', goal: 25 },
-  { emoji: '📅', name: 'Sweet Days', how: 'Finish a go on 10 different days.', measure: 'finishDays', goal: 10 },
-  { emoji: '🌟', name: 'Star Sweet', how: 'Win all 20 gold stars.', measure: 'star', goal: 20 },
-  { emoji: '👑', name: 'Full Wardrobe', how: 'Win 20 new looks.', measure: 'look', goal: 20 },
+  { emoji: '🧱', name: 'First Day', how: 'Finish your first go.', measure: 'finishes', goal: 1 },
+  { emoji: '⭐', name: 'Golden Bricks', how: 'Win 3 gold stars.', measure: 'star', goal: 3 },
+  { emoji: '☕', name: 'Tea Maker', how: 'Win power tea 5 times.', measure: 'boost', goal: 5 },
+  { emoji: '🛟', name: 'Never Give Up', how: 'Win another chance with a right answer.', measure: 'rescue', goal: 1 },
+  { emoji: '🎩', name: 'Smart Crew', how: 'Win 3 new looks.', measure: 'look', goal: 3 },
+  { emoji: '🏗️', name: 'Busy Builder', how: 'Finish 25 goes.', measure: 'finishes', goal: 25 },
+  { emoji: '📅', name: 'On Site Again', how: 'Finish a go on 10 different days.', measure: 'finishDays', goal: 10 },
+  { emoji: '🌟', name: 'Master Builder', how: 'Win all 24 gold stars.', measure: 'star', goal: 24 },
+  { emoji: '👑', name: 'Best Dressed Crew', how: 'Win all 24 looks.', measure: 'look', goal: 24 },
   { emoji: '🏆', name: 'Golden Hard Hat Trophy', how: 'Finish a go on 20 different days.', measure: 'finishDays', goal: 20, trophy: true },
 ];
 
@@ -34,7 +34,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="tbx-cover tbx-cover--soft" onClick={onClose}>
       <div className="tbx-card tbx-goals" role="dialog" aria-modal="true" aria-labelledby="tbx-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="tbx-goals-title">Goals</h2>
-        <p className="tbx-goals__sub">Things to do in Toybox Crew. A sugar rush, coming back, a gold star, a new look and double sugar each need one maths answer.</p>
+        <p className="tbx-goals__sub">Things to do in Toybox Crew. Power tea, another chance, a gold star, a new look and double bolts each need one maths answer.</p>
         <ul className="tbx-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;
