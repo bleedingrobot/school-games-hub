@@ -9,7 +9,7 @@ import { HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
-/** The same goals as the migration (20261222213511_rocketcars.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222215017_rocketcars.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🏁', name: 'First Lap', how: 'Finish your first race.', measure: 'finishes', goal: 1 },
   { emoji: '⭐', name: 'Golden Pilot', how: 'Win 3 gold stars.', measure: 'star', goal: 3 },

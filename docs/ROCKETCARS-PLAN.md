@@ -60,7 +60,7 @@ Everything waits while a question or card is up, and the race starts again gentl
 
 ## Server, data and cost
 
-Migration `20261222213511_rocketcars.sql` (copied from Saucer Snatch's): `rocketcars_saves`, `rocketcars_visits`, `rocketcars_enabled`, `teacher_set_rocketcars`, hub hooks, 9 achievements, the trophy (sort 805). Function `supabase/functions/rocketcars/` (rules `shared/rocketcars/server.ts`).
+Migration `20261222215017_rocketcars.sql` (copied from Saucer Snatch's): `rocketcars_saves`, `rocketcars_visits`, `rocketcars_enabled`, `teacher_set_rocketcars`, hub hooks, 9 achievements, the trophy (sort 805). Function `supabase/functions/rocketcars/` (rules `shared/rocketcars/server.ts`).
 
 ## Stages
 
