@@ -6,7 +6,7 @@
   "style": "b",
   "seed_by": "name+style",
   "styles": {
-    "b": "Bright bold digital painting for a children's boat racing game, clean shapes, rich glowing colours, exciting and fun, cartoon, friendly, not scary, no text. "
+    "b": "Bright bold digital painting for a children's boat racing game, clean shapes, rich glowing colours, exciting and fun, cartoon, friendly, not scary, no text. ", "sea": "Bright bold digital painting for a children's game, clean shapes, rich glowing colours, exciting and fun, cartoon, friendly, not scary, no text. "
   },
   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, person, human, hands, face on boat, eyes on boat, guns, flags",
   "inbox": "~/dragon-art-inbox/waveriders-art",
@@ -144,26 +144,26 @@
     },
     {
       "name": "waveriders-lagoon",
-      "prompt": "A wide picture of a calm sunny turquoise lagoon with small green palm islands and white sandy beaches, sparkling clear water. Exciting and fun cartoon game scene, empty water, no boats, no people, no person. No text, no letters, no numbers, no logos, no signs.",
+      "prompt": "A wide picture of a calm sunny turquoise lagoon with small green palm islands and white sandy beaches, sparkling clear water, a completely deserted wild place with only sand, palm trees, sea and sky. No text, no letters, no numbers.",
       "size": [
         1344,
         768
       ],
       "kind": "icon",
-      "style": "b",
+      "style": "sea",
       "folder": "courses",
       "file": "lagoon",
       "max": 720
     },
     {
       "name": "waveriders-ramps",
-      "prompt": "A wide picture of a deep blue sea with a row of floating pink and white striped jump ramps, white splashes, a flat green island with palm trees behind, bright sunshine. Exciting and fun cartoon game scene, empty water, no boats, no people, no person. No text, no letters, no numbers, no logos, no signs.",
+      "prompt": "A wide picture of a deep blue sea with three big solid wedge-shaped stunt jump ramps floating one behind another, each ramp a chunky triangular block with a flat sloping top, low at the front and high at the back, painted in pink and white stripes, white splashes around them, a flat green island with palm trees behind, bright sunshine. Deserted sea, only ramps, water, island and sky. No text, no letters, no numbers.",
       "size": [
         1344,
         768
       ],
       "kind": "icon",
-      "style": "b",
+      "style": "sea",
       "folder": "courses",
       "file": "ramps",
       "max": 720
@@ -222,13 +222,13 @@
     },
     {
       "name": "waveriders-storm",
-      "prompt": "A wide picture of a wild dark teal stormy sea with tall choppy waves, rain and one bright bolt of lightning, a curved green cliff island behind. Exciting and fun cartoon game scene, empty water, no boats, no people, no person. No text, no letters, no numbers, no logos, no signs.",
+      "prompt": "A wide picture of a wild dark teal stormy sea with tall choppy waves, slanting rain, dark clouds and one bright bolt of lightning in the sky, a curved green cliff island behind. The sea and sky fill the whole picture right to every edge. Deserted sea, only waves, rain, cliffs and clouds. No text, no letters, no numbers.",
       "size": [
         1344,
         768
       ],
       "kind": "icon",
-      "style": "b",
+      "style": "sea",
       "folder": "courses",
       "file": "storm",
       "max": 720
@@ -274,13 +274,13 @@
     },
     {
       "name": "waveriders-deep",
-      "prompt": "A wide picture of a glowing underwater canyon with green kelp, coral, sun rays from above and a line of big shining green hoops leading into the distance. Exciting and fun cartoon game scene, empty water, no boats, no people, no person. No text, no letters, no numbers, no logos, no signs.",
+      "prompt": "A wide picture seen from deep under the sea, looking along a glowing underwater canyon with green kelp and coral on both rocky sides, sun rays shining down through blue water, small bubbles, and four big shining green hoops standing upright one behind another in the middle of the water like round gateways to swim through, seen from the front, getting smaller into the distance. Everything is underwater, only rock, kelp, coral and hoops. No text, no letters, no numbers.",
       "size": [
         1344,
         768
       ],
       "kind": "icon",
-      "style": "b",
+      "style": "sea",
       "folder": "courses",
       "file": "deep",
       "max": 720
