@@ -10,7 +10,7 @@ export const BUFFS = ['none', 'beans', 'chili', 'prune'] as const
 export const CAUSES: readonly KillCause[] = ['spikes', 'spinner', 'mace', 'crusher', 'slider', 'mine', 'piston', 'whirlpool', 'sweeper', 'flame', 'fence', 'gate', 'lightning', 'tentacle', 'twister', 'ship', 'fall', 'reset']
 
 /** Things that happened, as sent to the devices: `[number, ms, what, a, b]`. */
-export const EV = { pop: 1, shield: 2, respawn: 3, checkpoint: 4, start: 5, bump: 6, bounce: 7, boost: 8, burst: 9, sync: 10, snack: 11, duck: 12, tired: 13, finish: 14, float: 15, big: 16, more: 17 } as const
+export const EV = { pop: 1, shield: 2, respawn: 3, checkpoint: 4, start: 5, bump: 6, bounce: 7, boost: 8, burst: 9, sync: 10, snack: 11, duck: 12, tired: 13, finish: 14, float: 15, big: 16, more: 17, nudge: 18 } as const
 export type Ev = [n: number, t: number, what: number, a: number, b: number]
 
 export interface Raft {

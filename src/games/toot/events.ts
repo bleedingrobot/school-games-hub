@@ -103,6 +103,10 @@ export function happen([, , what, a, b]: Ev, course: Course): Toast | null {
     case EV.float:
       audio.whoosh();
       return { text: 'Floated on!', good: true };
+    case EV.nudge:
+      audio.whoosh();
+      fx.ring(r.x, r.y, r.z, 4, '#ffffff', 0.9);
+      return { text: 'The river helps you out!', good: true };
     case EV.more:
       audio.respawn();
       return { text: `${name(a)} won a bubble!`, good: true };

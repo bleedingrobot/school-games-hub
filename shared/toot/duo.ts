@@ -7,7 +7,7 @@ import { BREAK, breakBoost, type BreakRules, breakComputer, breakTick, breakWon,
 import type { DuoBoost, DuoRules, Seat } from '../duo/types'
 import { RESPAWN_AHEAD_OF_CHECKPOINT, RESPAWN_GRACE } from './constants'
 import { type Course, courseFor, LEVELS, metres, starsFor, WILD } from './levels'
-import { clamp, wrapAngle } from './math'
+import { clamp, rightOffset, wrapAngle } from './math'
 import { follow, type Plan, plan } from './pilot'
 import { emit, EV, type Ev, type Hippo, newHippo, newRaft, placeRaft, RAFT, random, rimOf, step, type World } from './raft'
 
@@ -27,6 +27,9 @@ const WILD_BREAK = 3
 const MIND_MS = 40_000
 /** Or once its pupil has done nothing for this long, so nobody is stuck with a sleeping hippo. */
 const QUIET_MS = 7000
+/** Tooting this long and getting nowhere (wedged behind a rock): the river lifts the raft back and across for a moment. */
+const STUCK_MS = 5000
+const EDDY_MS = 1800
 const READY_MS = 1600
 const GOOD = 0.75
 const PLAN_MS = 100
@@ -60,6 +63,8 @@ export interface TootState extends World {
   here: number
   /** Wild River: ms left. */
   left: number
+  /** Wedged: where, for how long (ms), and what is left of the river's push. */
+  stuck: { at: number; ms: number; eddy: number }
   syncs: number
   far: number
   done: number
@@ -84,6 +89,32 @@ function comeBack(s: TootState, c: Course, at = s.raft.cp >= 0 ? c.checkpoints[s
   for (const h of s.hippos) Object.assign(h, { stam: 1, exh: false, buff: 0, syncTo: 0, syncCd: 0 })
   s.planIn = 0
   emit(s, EV.respawn)
+}
+
+function unstick(s: TootState, c: Course, ms: number) {
+  const { raft, stuck } = s
+  if (raft.st !== RAFT.float || s.done) {
+    stuck.ms = stuck.eddy = 0
+    return
+  }
+  if (stuck.eddy > 0) {
+    stuck.eddy -= ms
+    const { hx, hz } = c
+    const i = raft.i
+    const side = rightOffset(raft.x - c.x[i], raft.z - c.z[i], hx[i], hz[i]) > 0 ? -1 : 1
+    const back = stuck.eddy > EDDY_MS / 2 ? -3 : 0
+    raft.vx += (back * hx[i] - side * 4 * hz[i] - raft.vx) * 0.3
+    raft.vz += (back * hz[i] + side * 4 * hx[i] - raft.vz) * 0.3
+    return
+  }
+  if (Math.abs(raft.s - stuck.at) > 2) {
+    stuck.at = raft.s
+    stuck.ms = 0
+  } else if (s.hippos.some((h, seat) => h.want && !s.seats[seat].bot)) stuck.ms += ms
+  if (stuck.ms < STUCK_MS) return
+  stuck.ms = 0
+  stuck.eddy = EDDY_MS
+  emit(s, EV.nudge)
 }
 
 function progress(s: TootState, c: Course) {
@@ -132,7 +163,7 @@ const rules: DuoRules<TootState> = {
     const s: TootState = {
       lv, seed, t: 0, q: null, breaks: 0, ready: 0, run: -1, raft: newRaft(), hippos: [newHippo(), newHippo()], snacks: c.snacks.map(() => 0), ducks: c.ducks.map(() => 0), shields: 0,
       random: seed >>> 0, ev: [], evN: 0, seats: [{ bot: bots[0], mind: 0, quiet: 0, hat: a.hat }, { bot: bots[1], mind: 0, quiet: 0, hat: b.hat }], plan: { d: 0, speed: 1 }, planIn: 0, here: 0,
-      left: lv === WILD ? WILD_MS : 0, syncs: 0, far: 0, done: 0,
+      left: lv === WILD ? WILD_MS : 0, stuck: { at: 0, ms: 0, eddy: 0 }, syncs: 0, far: 0, done: 0,
     }
     placeRaft(s, c, c.spawnS, 0)
     s.q = newQuestions(s)
@@ -188,9 +219,11 @@ const rules: DuoRules<TootState> = {
       for (const me of [0, 1] as const) {
         const c = s.q.computer[me]
         const pupil = me === 0 ? 1 : 0
-        if (c && !s.q.computer[pupil] && s.q.answered[pupil] >= TOOT_BREAK.each) c.at = Math.min(c.at, s.q.ms + 400)
+        if (c && !s.q.computer[pupil] && s.q.answered[pupil] >= TOOT_BREAK.each) c.at = Math.min(c.at, s.q.ms + 80)
       }
-      if (!breakTick(s.q, ms, () => random(s), TOOT_BREAK)) return
+      // Nobody is waiting when the mate is the computer, so the stop's clock runs slowly and a pupil has time to think.
+      const alone = s.q.computer.some((c, me) => c && !s.q?.computer[me ? 0 : 1])
+      if (!breakTick(s.q, alone ? ms / 5 : ms, () => random(s), TOOT_BREAK)) return
       if (s.lv === WILD) s.left += (s.q.right[0] + s.q.right[1]) * WILD_RIGHT_MS
       s.shields = Math.min(MAX_SHIELDS, s.shields + breakWon(s.q, 0, TOOT_BREAK) + breakWon(s.q, 1, TOOT_BREAK))
       s.q = null
@@ -215,6 +248,7 @@ const rules: DuoRules<TootState> = {
         s.plan = plan(s, c, pupil?.go ?? null, driven(s, 0) && driven(s, 1), s.here)
       }
     }
+    unstick(s, c, ms)
     const steps = Math.max(1, Math.round((ms * 60) / 1000))
     const dt = ms / steps / 1000
     for (let k = 0; k < steps && !s.q; k++) {

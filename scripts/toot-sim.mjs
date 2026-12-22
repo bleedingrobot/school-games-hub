@@ -3,6 +3,7 @@
  *   node scripts/toot-sim.mjs              every level with the computer in both seats: time, pops, bubbles used, ducks
  *   node scripts/toot-sim.mjs 7 -v         one level, pop by pop
  *   node scripts/toot-sim.mjs pupil        every level with a clumsy pupil (seat 0) and the computer, no right answers
+ *   node scripts/toot-sim.mjs hold         the pupil only ever holds forward and toot
  *   node scripts/toot-sim.mjs idle         the pupil never touches anything
  *   node scripts/toot-sim.mjs wild 5       five Wild Rivers
  *   node scripts/toot-sim.mjs ducks          good spots for the golden ducks, to paste into levels.ts
@@ -49,7 +50,7 @@ function pupil() {
 function play(lv, seed, who) {
   const s = rules.start({ seed, picks: [{ lv, hat: 0, say: true }, { lv, hat: 0 }], bots: [who === 'both', true], setup: null });
   const c = courseFor(lv, seed);
-  const hand = who === 'pupil' ? pupil() : null;
+  const hand = who === 'pupil' ? pupil() : who === 'hold' ? () => rules.input(s, 0, { g: 0, f: 1 }) : null;
   const lost = {};
   let shields = 0;
   let seen = 0;

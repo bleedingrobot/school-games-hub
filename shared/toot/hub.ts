@@ -18,7 +18,7 @@ const hub: HubGame = {
       date: '2026-12-23',
       emoji: '🦛',
       title: 'New game: Toot Together',
-      text: 'Two hippos share one raft, and it only moves when you toot! Steer it down wild rivers with a friend or a computer hippo.',
+      text: 'Two hippos, one raft, and it only moves when you toot! Ride with a friend or a computer.',
     },
   ],
 };

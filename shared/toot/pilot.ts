@@ -84,7 +84,8 @@ export function plan(w: World, c: Course, lean: number | null, alone: boolean, p
   const curD = across(c, raft)
   const cruise = cruiseOn(c, raft)
   const edge = Math.max(0, c.hw[i] - 2.3)
-  let want = lean === null ? 0 : clamp(curD + Math.sin(lean) * 3.5, -edge, edge)
+  // A pupil who only points down the river leaves the steering to the computer.
+  let want = lean === null || Math.abs(Math.sin(lean)) < 0.3 ? 0 : clamp(curD + Math.sin(lean) * 3.5, -edge, edge)
   let nearest = Infinity
   for (const item of c.items) {
     if (!DODGE.has(item.def.kind)) continue
