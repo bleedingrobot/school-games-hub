@@ -1,0 +1,41 @@
+{
+  "_from": "docs/orbit-quests-art/config.json. The two class quest pictures.",
+  "game": "orbit-quests",
+  "filename_prefix": "quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "plain": "Bright friendly fantasy game reward frame for children, painted with rich detail and glowing colour, crisp clean edges. ",
+    "road": "Bright flat storybook digital painting, clean simple shapes, warm friendly colours, sunny blue sky with soft white clouds, joyful, no text. Cars are drawn like smooth die-cast toy models: plain machines with no face, no eyes, no mouth, only headlights and dark tinted windows. "
+  },
+  "inbox": "~/dragon-art-inbox/quests",
+  "picks": "docs/orbit-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-orbit-daily",
+      "prompt": "A wide cartoon picture of a small round blue and green planet Earth in the middle of a starry purple night sky. On the left of it a cheerful cartoon human boy with tan skin and brown hair, in a plain red pointy wizard hat and red robes, flying on a glowing star and throwing a bright fireball. On the right of it a cheerful cartoon human girl with brown skin and long black hair, in a plain pale blue pointy wizard hat and pale blue robes, flying on a glowing star and holding a snowflake staff. Tiny grumpy round purple shadow puffs tumbling away at both sides, shooting stars, cosy and exciting, everything floats in space, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-orbit-daily"
+    },
+    {
+      "name": "quest-orbit-total",
+      "prompt": "A wide cartoon picture of a big friendly smiling golden-red dragon with round kind eyes flying above a small round blue and green planet Earth in outer space, blowing a sparkling golden ribbon of stars from its smiling closed snout, five cheerful little cartoon human children in coloured pointy wizard hats cheering on top of the planet. On the right one round fluffy purple ball monster with a tiny golden crown floats in space, looking worried, its whole round body in the picture with starry sky all around it. Bright stars, heroic and bright, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-orbit-total"
+    }
+  ]
+}
