@@ -326,7 +326,7 @@ body.ts-ready .ts-surge .ts-bar i { background: #221a06; }
 .ts-seg button.is-on { background: var(--panel-up); color: var(--ink); }
 
 /* Pause and result */
-.ts-sheet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; padding: clamp(22px, 3vw, 38px); border-radius: 26px; background: rgba(10, 34, 40, 0.9); pointer-events: auto; max-height: calc(100% - 24px); overflow: auto; box-sizing: border-box; }
+.ts-sheet { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: none; padding: clamp(22px, 3vw, 38px); border-radius: 26px; background: rgba(10, 34, 40, 0.9); pointer-events: auto; max-height: calc(100% - 24px); overflow: auto; box-sizing: border-box; }
 .ts[data-screen="brief"] .ts-brief, .ts[data-screen="end"] .ts-end, .ts.is-paused .ts-pause, .ts-offer.is-shown { display: block; }
 .ts-sheet h2 { margin: 0 0 18px; font-size: clamp(26px, 3vw, 36px); font-weight: 900; letter-spacing: -0.03em; }
 .ts-pause { width: min(340px, 88vw); }
