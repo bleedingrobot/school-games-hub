@@ -90,6 +90,8 @@ const UNITS: Record<string, string> = {
   mist: 'races finished',
   pingpong: 'maths sets',
   skijump: 'maths sets',
+  blob: 'maths sets',
+  hyperforge: 'maths sets',
   pelico: 'maths sets',
   bite: 'maths sets',
   waveriders: 'maths sets',

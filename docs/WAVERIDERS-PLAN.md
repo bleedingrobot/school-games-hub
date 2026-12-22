@@ -52,7 +52,7 @@ Everything waits while a question or card is up, and the race eases back in afte
 
 ## Server, data and cost
 
-Migration `20261222190900_waveriders.sql` (copied from Overdrive Riot's): `waveriders_saves`, `waveriders_visits` (closed over 60 days deleted), `waveriders_enabled`, `teacher_set_waveriders`, hub hooks, 9 achievements, the trophy (sort 770). Function `supabase/functions/waveriders/` (rules `shared/waveriders/server.ts`). The stash saves at most every 20 s while it changes, after each race and on leaving. The picture steps down through its quality levels by itself on slow devices.
+Migration `20261222200640_waveriders.sql` (copied from Overdrive Riot's): `waveriders_saves`, `waveriders_visits` (closed over 60 days deleted), `waveriders_enabled`, `teacher_set_waveriders`, hub hooks, 9 achievements, the trophy (sort 770). Function `supabase/functions/waveriders/` (rules `shared/waveriders/server.ts`). The stash saves at most every 20 s while it changes, after each race and on leaving. The picture steps down through its quality levels by itself on slow devices.
 
 ## Stages
 

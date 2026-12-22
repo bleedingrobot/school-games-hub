@@ -1,0 +1,1502 @@
+{
+ "_from": "docs/fluff-art/config.json. Blob Knight (docs/BLOB-ART-PLAN.md). One try each.",
+ "game": "blob",
+ "filename_prefix": "blob/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "toon",
+ "seed_by": "name",
+ "styles": {
+  "toon": "Bright glossy cartoon mobile-game character art for a children's game, chunky rounded shapes, thick soft dark outline, cheerful saturated colours, soft shading, clean edges. ",
+  "scene": "Bright storybook digital painting for a children's game, rich friendly colours, soft magical light, cartoon, not scary, no text. ",
+  "prop": "Bright glossy cartoon drawing of a single object for a children's game, chunky rounded shapes, thick soft dark outline, cheerful saturated colours, soft shading, clean edges. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, gore, blood, existing game characters, copyrighted characters, people, person",
+ "inbox": "~/dragon-art-inbox/blob-art",
+ "picks": "docs/blob-art/picks.json",
+ "art_dir": "public/blob/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "hero-knight",
+   "prompt": "One cute round shiny jelly blob creature with big friendly shining eyes and a brave smile, no arms, no legs, just a smooth wobbly round drop-shaped body, sky blue jelly, wearing a small shiny silver knight helmet with a red feather plume and a little red cape. Front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "knight",
+   "max": 420
+  },
+  {
+   "name": "hero-ranger",
+   "prompt": "One cute round shiny jelly blob creature with big friendly shining eyes and a brave smile, no arms, no legs, just a smooth wobbly round drop-shaped body, leaf green jelly, wearing a brown pointed archer hat with a long golden feather and a little green leaf cape. Front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "ranger",
+   "max": 420
+  },
+  {
+   "name": "hero-mage",
+   "prompt": "One cute round shiny jelly blob creature with big friendly shining eyes and a brave smile, no arms, no legs, just a smooth wobbly round drop-shaped body, violet purple jelly, wearing a tall floppy midnight-blue wizard hat with golden stars and a little starry cape. Front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "mage",
+   "max": 420
+  },
+  {
+   "name": "foe-chaser",
+   "prompt": "One cute chunky cartoon game creature: a small round lime-green hedgehog monster covered in soft leafy spikes, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "chaser",
+   "max": 280
+  },
+  {
+   "name": "foe-brute",
+   "prompt": "One cute chunky cartoon game creature: a big heavy moss-covered green troll with a round tummy and tiny tusks, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "brute",
+   "max": 360
+  },
+  {
+   "name": "foe-shooter",
+   "prompt": "One cute chunky cartoon game creature: a green squirrel-like forest critter holding up a big brown pinecone ready to throw, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "shooter",
+   "max": 280
+  },
+  {
+   "name": "foe-bomber",
+   "prompt": "One cute chunky cartoon game creature: a walking red mushroom with cream spots, a little round body and a fizzing fuse on top of its cap, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "bomber",
+   "max": 280
+  },
+  {
+   "name": "foe-charger",
+   "prompt": "One cute chunky cartoon game creature: a stout woolly cream ram with big curled horns, head down ready to charge, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "charger",
+   "max": 280
+  },
+  {
+   "name": "foe-elite",
+   "prompt": "One cute chunky cartoon game creature: a walking old tree stump with leafy branches for hair and mossy arms, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "elite",
+   "max": 360
+  },
+  {
+   "name": "foe-freezer",
+   "prompt": "One cute chunky cartoon game creature: a small pale blue arctic fox with icicle-tipped tail and a snowflake on its forehead, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "freezer",
+   "max": 280
+  },
+  {
+   "name": "foe-phantom",
+   "prompt": "One cute chunky cartoon game creature: a little purple floating bedsheet ghost with stubby arms, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "phantom",
+   "max": 280
+  },
+  {
+   "name": "foe-summoner",
+   "prompt": "One cute chunky cartoon game creature: a plump purple toad in a little hooded robe holding up a shiny golden hand bell, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "summoner",
+   "max": 280
+  },
+  {
+   "name": "foe-imp",
+   "prompt": "One cute chunky cartoon game creature: a tiny round orange spark creature with a little flame on its head and stubby horns, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "imp",
+   "max": 280
+  },
+  {
+   "name": "foe-splitter",
+   "prompt": "One cute chunky cartoon jelly creature: two round shiny teal jelly drops stuck together side by side in the middle, a face on each drop, wobbly and shiny, both with a grumpy cross little frown, funny not scary. Smooth round jelly shapes with no arms, no legs. All of it in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "splitter",
+   "max": 280
+  },
+  {
+   "name": "foe-shielder",
+   "prompt": "One cute chunky cartoon garden snail: a big round spiral silver-blue shell on its back, a soft pale lilac snail body flat along the ground, two stubby horns with round tips on top of its head, one pair of eyes on its face, a round plain shiny steel shield strapped in front of its chest, a grumpy cross little frown, funny not scary. A real snail shape, no arms, no legs. The whole snail in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "shielder",
+   "max": 280
+  },
+  {
+   "name": "foe-healer",
+   "prompt": "One cute chunky cartoon game creature: a fluffy mint-green moth with soft wings and a small white nurse cap with a green leaf, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "healer",
+   "max": 280
+  },
+  {
+   "name": "foe-burrower",
+   "prompt": "One cute chunky cartoon game creature: a brown mole with big pink digging claws and little goggles, popping out of a small heap of earth, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "burrower",
+   "max": 280
+  },
+  {
+   "name": "foe-sniper",
+   "prompt": "One cute chunky cartoon game creature: an orange owl with huge round eyes holding a long bamboo peashooter, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "sniper",
+   "max": 280
+  },
+  {
+   "name": "foe-swarm",
+   "prompt": "One cute tiny cartoon bumblebee: a round fluffy yellow ball body with two brown stripes, two little black feelers, two small pale blue wings spread out at the sides, flying in the air, a grumpy cross little frown, funny not scary. A real bee shape, no arms, no ears. The whole bee in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "swarm",
+   "max": 280
+  },
+  {
+   "name": "foe-guard",
+   "prompt": "One cute chunky cartoon game creature: a small grey-blue square stone statue guard with a stone helmet, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "guard",
+   "max": 280
+  },
+  {
+   "name": "foe-acid",
+   "prompt": "One cute chunky cartoon game creature: a squat green swamp lizard with puffed-out cheeks full of green slime, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "acid",
+   "max": 280
+  },
+  {
+   "name": "foe-drone",
+   "prompt": "One cute chunky cartoon hornet: a round pale blue striped insect body made of shiny glass with a small pointed tail, two feelers, two pairs of pale see-through blue wings spread out at the sides, flying in the air, a grumpy cross little frown, funny not scary. A real insect shape, no ears. The whole hornet in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "drone",
+   "max": 280
+  },
+  {
+   "name": "foe-assassin",
+   "prompt": "One cute chunky cartoon game creature: a sleek dark violet cat with a midnight-blue scarf, tiptoeing, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "assassin",
+   "max": 280
+  },
+  {
+   "name": "foe-gazer",
+   "prompt": "One cute chunky cartoon floating eyeball creature: a round smooth lilac ball with one single enormous round eye filling its middle, a heavy sleepy cross eyelid with three little eyelashes, a tiny grumpy mouth under it, two small purple bat wings at the sides, floating in the air, funny not scary. No arms, no legs. The whole creature in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "gazer",
+   "max": 280
+  },
+  {
+   "name": "foe-berserker",
+   "prompt": "One cute chunky cartoon game creature: a stocky red rhino stamping its foot, steam puffing from its nose, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "berserker",
+   "max": 360
+  },
+  {
+   "name": "foe-hunter",
+   "prompt": "One cute chunky cartoon game creature: an amber orange wolf cub crouching ready to pounce, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "hunter",
+   "max": 280
+  },
+  {
+   "name": "foe-commander",
+   "prompt": "One cute chunky cartoon game creature: a sturdy golden-brown boar with a little helmet carrying a plain golden flag on a pole, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "commander",
+   "max": 360
+  },
+  {
+   "name": "foe-tentacle",
+   "prompt": "One cute chunky cartoon tentacle creature: one single thick curly purple octopus tentacle growing straight up out of a small round dark hole in a ring of earth, the tip curled over, a row of round pink suckers down one side, two little grumpy eyes and a cross mouth in the middle of it, funny not scary. Only one tentacle, no arms, no legs. All of it in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "tentacle",
+   "max": 360
+  },
+  {
+   "name": "foe-trapper",
+   "prompt": "One cute chunky cartoon spider: one round fluffy pale lavender ball body with a face on it and eight short stubby fuzzy legs spread out around it, four on each side, a ball of pale blue silk wool in front, a grumpy cross little frown, funny not scary. A real spider shape, no ears. The whole spider in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "trapper",
+   "max": 280
+  },
+  {
+   "name": "foe-blink_assassin",
+   "prompt": "One cute chunky cartoon bat: a small round fluffy crimson red ball body, two very big pointed ears, two dark red bat wings spread wide open at the sides, tiny feet, flying in the air, a grumpy cross little frown, funny not scary. The whole bat in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "blink_assassin",
+   "max": 280
+  },
+  {
+   "name": "foe-siege_drone",
+   "prompt": "One cute chunky cartoon beetle toy: a round shiny blue domed beetle shell like a ladybird, six short brass legs, two brass feelers, a big brass wind-up key sticking up from the top of its back, small brass gears on its sides, a grumpy cross little frown, funny not scary. A real beetle shape low to the ground. The whole beetle in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "siege_drone",
+   "max": 280
+  },
+  {
+   "name": "foe-mimic_knight",
+   "prompt": "One cute chunky cartoon wind-up tin toy knight: a short round shiny silver metal toy body, a closed tin helmet with two glowing round yellow eyes and a grumpy cross little mouth painted on the smooth metal, a big brass wind-up key on its back, holding a small brown wooden toy sword in one hand and a plain smooth round blue shield in the other, funny not scary, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "mimic_knight",
+   "max": 280
+  },
+  {
+   "name": "foe-plague_crawler",
+   "prompt": "One cute chunky cartoon garden slug: a long fat bright green slug body lying flat along the ground with a frilly edge, two long stalk eyes on top of its head, a trail of sparkling green slime behind it, a grumpy cross little frown, funny not scary. A real slug shape, no arms, no legs, no feet. The whole slug in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "plague_crawler",
+   "max": 280
+  },
+  {
+   "name": "foe-rift_mage",
+   "prompt": "One cute chunky cartoon game creature: a small lavender mouse wizard in a pointed purple hat holding a glowing wand, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "rift_mage",
+   "max": 280
+  },
+  {
+   "name": "foe-executioner",
+   "prompt": "One cute chunky cartoon game creature: a big dark navy bear holding a giant wooden mallet, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "executioner",
+   "max": 360
+  },
+  {
+   "name": "foe-chain_beast",
+   "prompt": "One cute chunky cartoon crab: a wide round brown crab shell with two stalk eyes on top, six short crab legs, one small claw and one giant claw holding a thick rope with a small metal hook on the end, a grumpy cross little frown, funny not scary. A real crab shape, wide and low. The whole crab in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "chain_beast",
+   "max": 280
+  },
+  {
+   "name": "foe-bolt_eater",
+   "prompt": "One cute chunky cartoon pufferfish: a round purple blown-up ball of a fish covered in short soft rounded spikes, small side fins and a little tail fin, an enormous wide open hungry mouth, grumpy cross eyebrows, funny not scary. A real fish shape, no arms, no legs, no feet. The whole fish in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "bolt_eater",
+   "max": 280
+  },
+  {
+   "name": "foe-mb_warden",
+   "prompt": "One cute chunky cartoon game creature: a chunky blue shield robot with a glowing round shield on each arm and one round light for an eye, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "mb_warden",
+   "max": 360
+  },
+  {
+   "name": "foe-mb_paragon",
+   "prompt": "One cute chunky cartoon praying mantis: a tall thin golden-yellow insect with a triangle head, big round eyes, two feelers, folded leaf-shaped wings, a yellow sash, long bent front arms each holding a plain wooden practice sword, a grumpy cross little frown, funny not scary. The whole mantis from head to feet in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "mb_paragon",
+   "max": 360
+  },
+  {
+   "name": "foe-mb_glutton",
+   "prompt": "One cute chunky cartoon game creature: a huge round red furry monster with a gigantic hungry mouth and a napkin tied around its neck, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "mb_glutton",
+   "max": 360
+  },
+  {
+   "name": "foe-mb_nullsinger",
+   "prompt": "One cute chunky cartoon game creature: a lilac opera singer ghost with a big feathered hat and a pearl necklace, singing with mouth wide open, a grumpy cross little frown, funny not scary, big round head and small body, full body from head to feet, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "mb_nullsinger",
+   "max": 360
+  },
+  {
+   "name": "foe-gilded_mimic",
+   "prompt": "One cute chunky cartoon living treasure chest: a wide square golden treasure chest box with its lid a little open, two big surprised round eyes looking out from the dark gap under the lid, a heap of smooth round pink and blue gems spilling out over the front, two short stubby running legs under the box, funny not scary. No arms. All of it in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "gilded_mimic",
+   "max": 280
+  },
+  {
+   "name": "boss-1",
+   "prompt": "One big chunky cartoon game boss creature: a big round red-brown hedgehog chief with long leafy spikes, a wooden crown and a leaf cape, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "1",
+   "max": 560
+  },
+  {
+   "name": "boss-2",
+   "prompt": "One big chunky cartoon game boss creature: a huge empty suit of silver knight armour with two glowing friendly blue lantern eyes in the helmet and a big round shield, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "2",
+   "max": 560
+  },
+  {
+   "name": "boss-3",
+   "prompt": "One big chunky cartoon game boss creature: a chubby bright red dragon with a cream tummy, small wings, orange horns and a puff of smoke from its nose, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "3",
+   "max": 560
+  },
+  {
+   "name": "boss-4",
+   "prompt": "One big chunky cartoon game boss creature: a huge fluffy white yeti king with a tall crown made of blue icicles and a frosty blue cloak, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "4",
+   "max": 560
+  },
+  {
+   "name": "boss-5",
+   "prompt": "One big chunky cartoon game boss creature: a very large round violet ghost owl king with a silver crescent moon crown and a long dark purple cloak, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "5",
+   "max": 560
+  },
+  {
+   "name": "boss-6",
+   "prompt": "One big chunky cartoon game boss creature: a giant glowing purple space jellyfish queen with a starry see-through bell, long ribbon tentacles and a golden crown, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "6",
+   "max": 560
+  },
+  {
+   "name": "boss-7",
+   "prompt": "One big chunky cartoon game boss creature: a giant toasted marshmallow knight with a golden-brown top, wearing a chocolate-coloured general hat and holding a long roasting stick, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "7",
+   "max": 560
+  },
+  {
+   "name": "boss-8",
+   "prompt": "One big chunky cartoon game boss creature: a giant round shiny turquoise jelly ball monster shaped like a fat jellyfish, one huge smooth ball body, big wide-open round eyes behind thick round golden glasses, no nose, a small flat grumpy mouth, a frill of short stubby wavy jelly legs under the ball, a small square black graduation cap on top, two closed books floating beside it, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "8",
+   "max": 560
+  },
+  {
+   "name": "boss-9",
+   "prompt": "One big chunky cartoon game boss creature: a giant round rock golem with glowing orange lava cracks and a small smoking volcano on top of its head, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "9",
+   "max": 560
+  },
+  {
+   "name": "boss-10",
+   "prompt": "One big chunky cartoon game boss creature: a gigantic shaggy dark purple furry monster with huge curly orange horns, stripy arms and big round teeth, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "10",
+   "max": 560
+  },
+  {
+   "name": "boss-11",
+   "prompt": "One big chunky cartoon game boss creature: a giant round shiny turquoise mirror jelly blob king with a tall glass crown, its body reflecting light like a mirror, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "11",
+   "max": 560
+  },
+  {
+   "name": "boss-12",
+   "prompt": "One big chunky cartoon game boss creature: a giant fat green frog king sitting down with a lily pad crown and a wide mouth, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "12",
+   "max": 560
+  },
+  {
+   "name": "boss-13",
+   "prompt": "One big chunky cartoon game boss creature: a tall elegant crystal butterfly queen made of sparkling pink and lilac glass, with big shining wings and a crystal crown, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "13",
+   "max": 560
+  },
+  {
+   "name": "boss-14",
+   "prompt": "One big chunky cartoon game boss creature: a giant proud blue storm eagle captain with a white cloud collar, yellow lightning-shaped head feathers and a captain hat, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "14",
+   "max": 560
+  },
+  {
+   "name": "boss-15",
+   "prompt": "One big chunky cartoon game boss creature: a giant brown mole blacksmith in a leather apron with brass goggles, sitting in a round clockwork machine with big brass gears and a hammer arm, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "15",
+   "max": 560
+  },
+  {
+   "name": "boss-16",
+   "prompt": "One big chunky cartoon game boss creature: a gigantic dark blue-grey fluffy storm cloud monster with a big sulky face, glowing orange eyes, wispy smoky arms and a crown of small orange flames, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "16",
+   "max": 560
+  },
+  {
+   "name": "item-sword",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a short wide silver knight sword with a blue gem and golden handle, standing perfectly upright, pointing straight up, the handle at the bottom. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "sword",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-chainblade",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a tall silver sword with a zigzag stepped blade made of five thick steel pieces stacked in a line, a small red ribbon tied round the golden handle, nothing behind the sword, standing perfectly upright, pointing straight up, the handle at the bottom. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "chainblade",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-twin",
+   "prompt": "Two separate toy pirate cutlass swords crossed over each other to make a cross, wide open white space between the blades, each one a short curved golden blade with a green handle at the bottom, points at the top, chunky and shiny with a bold clear shape. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "twin",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-broom",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a giant straw broom with a wooden handle, standing perfectly upright, the straw brush end at the top. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "broom",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-hammer",
+   "prompt": "One cartoon game item, chunky and shiny with bold clear shapes: a giant toy squeaky hammer with a big red and yellow rubber head and a yellow handle, standing perfectly upright, the head at the top. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "hammer",
+   "max": 200
+  },
+  {
+   "name": "item-leech",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a pink sword with a big glossy heart in the middle of the blade and a golden handle, standing perfectly upright, pointing straight up, the handle at the bottom. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "leech",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-echo",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a glowing ghostly turquoise see-through sword with sparkles, standing perfectly upright, pointing straight up, the handle at the bottom. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "echo",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-saber",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a pirate cutlass sword with a wide curved shiny purple metal blade that ends in a sharp point, a dark handle inside a big round golden hand guard, standing perfectly upright, pointing straight up, the handle at the bottom. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "saber",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-wave",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a big spiral sea shell, a conch shell from the beach, bright blue with pale blue stripes, a pointed swirly top and a wide pink opening at the side. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "wave",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-crossbow",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a simple toy crossbow shaped like a letter T, one thick straight brown wooden body standing upright, one wide golden bow curved like a rainbow fixed across the top end of the body, one straight white string from tip to tip of the bow, one fat arrow with a blue tip lying on the body and pointing straight up. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "crossbow",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-bow",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: one toy archery bow made of a single curved red wooden arc with a golden grip in the middle and orange tips, one thin straight string joining the two tips. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "bow",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-spear",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a knight's spear, one long straight plain wooden pole with one big shiny blue leaf-shaped blade at the top end only, the bottom end is plain round wood, lying diagonally. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "spear",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-chakram",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a flat round silver throwing ring with a blue rim and a hole in the middle. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "chakram",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-boomerang",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a flat wooden throwing boomerang shaped like a wide letter V with two long thin flat arms and rounded tips, light brown wood with bright red and yellow painted stripes near the tips, seen from straight above. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "boomerang",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-lspear",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a yellow zigzag lightning-bolt shaped spear with a blue handle, lying diagonally. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "lspear",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-ricochet",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a wooden Y-shaped slingshot with a red rubber band and a bouncy green ball. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "ricochet",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-staff",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a wizard staff, one single straight brown wooden stick lying diagonally from the bottom left to the top right, with a big shiny round glowing orange ball held by small golden claws on its top end. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "staff",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-stars",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: three shiny purple throwing stars with rounded points. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "stars",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-gravity",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a glossy dark purple crystal ball with a white spiral galaxy inside. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "gravity",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-orbs",
+   "prompt": "Just three lone objects floating in empty white space, chunky and shiny with a bold clear shape: three separate round shiny blue water balls of the same size, set out in a triangle and nearly touching, each one with a thick dark outline and a white shine, no plate, no ring, no dish. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "orbs",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-zap",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a magic wand, one straight blue stick lying diagonally from the bottom left to the top right, with a shiny yellow ball on its top end, a ring of small yellow zigzag lightning sparks touching the ball. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "zap",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-bomb",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round shiny black cartoon bomb with a sparkling fuse. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "bomb",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-turret",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a small friendly blue toy cannon on a round base. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "turret",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-trap",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round puddle of sticky golden honey with a small honey pot beside it. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "trap",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-potion",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round glass bottle of bubbly pink juice with a cork. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "potion",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-coin",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: one shiny thick golden coin with a plain raised star. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "coin",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-crate",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a small wooden crate with metal corners, front view. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "crate",
+   "max": 260,
+   "style": "prop"
+  },
+  {
+   "name": "item-chest",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a closed golden treasure chest with a big round lock, glowing, front view. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "chest",
+   "max": 260,
+   "style": "prop"
+  },
+  {
+   "name": "item-chestopen",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: an open golden treasure chest overflowing with golden coins and light, front view. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "chestopen",
+   "max": 260,
+   "style": "prop"
+  },
+  {
+   "name": "item-door",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round-topped wooden dungeon door with iron bands in a stone arch, shut, front view. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "door",
+   "max": 260,
+   "style": "prop"
+  },
+  {
+   "name": "item-dooropen",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round-topped stone arch doorway filled with bright glowing green swirling light, front view. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "dooropen",
+   "max": 260,
+   "style": "prop"
+  },
+  {
+   "name": "item-heart",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a glossy red heart gem in a golden frame. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "heart",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-feather",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: one long slim curved bird feather, a quill feather standing diagonally, bright golden yellow fading to orange at its pointed tip, one straight pale stem down the middle, fine lines along both sides, a soft golden shine. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "feather",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-drum",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a small red war drum with golden rim and two sticks. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "drum",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-wings",
+   "prompt": "A pair of white angel wings, a toy badge: one left wing and one right wing opened out wide, joined in the middle by a small golden heart, rounded white feathers with soft pale blue shading, thick dark outline, chunky and shiny with a bold clear shape, empty white space above and below the wings. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "wings",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-clover",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a sparkling green four-leaf clover in a golden ring. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "clover",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-cactus",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a small round green cactus with a pink flower in a golden pot. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "cactus",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "block-moss",
+   "prompt": "One cartoon game obstacle seen from above at an angle, chunky and solid with bold clear shapes: a rounded square mossy green boulder with little flowers and ferns. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "moss",
+   "max": 240,
+   "style": "prop"
+  },
+  {
+   "name": "block-stone",
+   "prompt": "One cartoon game obstacle seen from above at an angle, chunky and solid with bold clear shapes: a chunky square block of old grey stone bricks with ivy. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "stone",
+   "max": 240,
+   "style": "prop"
+  },
+  {
+   "name": "block-ice",
+   "prompt": "One cartoon game obstacle seen from above at an angle, chunky and solid with bold clear shapes: a rounded square block of shiny blue ice crystals. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "ice",
+   "max": 240,
+   "style": "prop"
+  },
+  {
+   "name": "block-lava",
+   "prompt": "One cartoon game obstacle seen from above at an angle, chunky and solid with bold clear shapes: a rounded square block of dark red volcanic rock with glowing orange cracks. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "lava",
+   "max": 240,
+   "style": "prop"
+  },
+  {
+   "name": "block-crystal",
+   "prompt": "One cartoon game obstacle seen from above at an angle, chunky and solid with bold clear shapes: a rounded square cluster of big purple crystals. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "crystal",
+   "max": 240,
+   "style": "prop"
+  },
+  {
+   "name": "block-books",
+   "prompt": "One cartoon game obstacle seen from above at an angle, chunky and solid with bold clear shapes: a square stack of big colourful old books. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "books",
+   "max": 240,
+   "style": "prop"
+  },
+  {
+   "name": "block-gear",
+   "prompt": "One cartoon game obstacle seen from above at an angle, chunky and solid with bold clear shapes: a square stack of brass machine boxes and big gears. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "gear",
+   "max": 240,
+   "style": "prop"
+  },
+  {
+   "name": "floor-1",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a sunny forest clearing, short smooth soft green grass like a plain lawn with only faint patches of lighter and darker green. The whole middle is one large empty flat open floor, plain, smooth and uncluttered. Only around the four outer edges there is a thin decorative border of thick ferns, mushrooms and tree roots. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "1",
+   "style": "scene"
+  },
+  {
+   "name": "floor-2",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: an old castle hall, big worn blue-grey stone slabs. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of stone walls with suits of armour, lanterns and barrels. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "2",
+   "style": "scene"
+  },
+  {
+   "name": "floor-3",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a warm dragon cave, smooth reddish-brown rock. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of heaps of golden treasure, red rocks and glowing embers. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "3",
+   "style": "scene"
+  },
+  {
+   "name": "floor-4",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a frozen ice palace, pale blue smooth ice with faint swirls of snow. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of snow drifts, icicles and blue crystals. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "4",
+   "style": "scene"
+  },
+  {
+   "name": "floor-5",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a moonlit palace courtyard, dark violet tiles with silver moon patterns. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of violet curtains, silver lamps and night flowers. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "5",
+   "style": "scene"
+  },
+  {
+   "name": "floor-6",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a floating platform in space, deep indigo smooth stone with faint tiny stars. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of glowing purple crystals, planets and stars. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "6",
+   "style": "scene"
+  },
+  {
+   "name": "floor-7",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a toasty golden biscuit field, warm sandy caramel-coloured ground. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of giant marshmallows, biscuits and glowing campfires. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "7",
+   "style": "scene"
+  },
+  {
+   "name": "floor-8",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a sunken underwater library, teal stone tiles with ripples of light. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of tall bookshelves, coral, shells and seaweed. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "8",
+   "style": "scene"
+  },
+  {
+   "name": "floor-9",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a red mountain top, dusty crimson rock. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of tall red rocks and small glowing volcano vents. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "9",
+   "style": "scene"
+  },
+  {
+   "name": "floor-10",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: the edge of the world at night, dark slate-blue cracked stone. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of crumbling cliffs, clouds and glowing orange crystals. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "10",
+   "style": "scene"
+  },
+  {
+   "name": "floor-11",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a cave of mirrors, smooth dark turquoise stone with soft reflections. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of tall shining turquoise mirrors and crystals. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "11",
+   "style": "scene"
+  },
+  {
+   "name": "floor-12",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a boggy swamp, soft dark green mud and flat moss. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of lily pads, reeds, mossy logs and small ponds. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "12",
+   "style": "scene"
+  },
+  {
+   "name": "floor-13",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a glass palace ballroom floor, pale lilac and pink glass tiles. The whole middle is one large empty flat open floor, plain and uncluttered, reaching right up to the edges. Only around the four outer edges there is a thin even decorative border of small pink crystals, crystal flowers and tiny lights, the same width on all four sides. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "13",
+   "style": "scene"
+  },
+  {
+   "name": "floor-14",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a giant bird nest high in a storm, woven golden straw and flat grey-blue cloud. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of twigs, blue feathers and dark storm clouds with small lightning. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "14",
+   "style": "scene"
+  },
+  {
+   "name": "floor-15",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a clockwork workshop, bronze metal floor plates with rivets. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of huge brass gears, pipes, glowing furnaces and tool racks. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "15",
+   "style": "scene"
+  },
+  {
+   "name": "floor-16",
+   "prompt": "Top-down game arena map seen from directly above, looking straight down at the ground: a deep misty pit, smooth very dark blue-grey rock with faint orange glow in thin cracks. The whole middle is one large empty flat open floor, plain and uncluttered. Only around the four outer edges there is a thin decorative border of swirling dark clouds and small orange flames. Bird's eye view, no characters, no animals, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    896
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "16",
+   "style": "scene"
+  },
+  {
+   "name": "home-blob",
+   "prompt": "A big perfectly round sky-blue jelly ball creature, shiny and see-through like a gumdrop, with big shining eyes and a brave open smile right on its round body, tiny stubby hands, wearing a small silver knight helmet with a red feather plume and a little red cape, holding up a shiny sword, bouncing high in the middle of a glowing underground cave of mossy stone steps and crystals; behind on the right a chubby grumpy red dragon with a cream tummy; on the left two big shiny floating bubbles, one with a small smiling green leafy hedgehog inside and one with a tiny smiling purple ghost inside; small plain golden stars and sparkles in the air, a calm soft teal glow at the top. Wide landscape picture for a game title picture, no people, no text, no letters, no logos, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "scene",
+   "file": "blob"
+  },
+  {
+   "name": "scene-map",
+   "prompt": "A wide cartoon picture of a round deep stone well going down through many colourful cave layers, each layer a different little world: green forest, stone castle, red dragon cave, blue ice, purple stars, a spiral stone staircase winding down between them, warm lanterns, magical and inviting, no characters, no people, no text, no letters, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "floors",
+   "file": "map",
+   "style": "scene"
+  }
+ ]
+}

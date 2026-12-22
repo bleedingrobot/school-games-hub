@@ -189,5 +189,9 @@
   "quest-pelico-daily": 2,
   "quest-pelico-total": 1,
   "quest-bite-daily": 2,
-  "quest-bite-total": 2
+  "quest-bite-total": 2,
+  "quest-blob-daily": 1,
+  "quest-blob-total": 1,
+  "quest-hyperforge-daily": 3,
+  "quest-hyperforge-total": 3
 }
