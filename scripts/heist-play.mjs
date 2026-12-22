@@ -2,7 +2,7 @@
  * Plays Carrot Heist in real browsers with an autopilot at the controls (the computer rabbit's own brain, choosing from what the
  * page shows), to check every garden can be finished on the real screen. Start the preview first (preview/heist/main.tsx), then:
  *
- *   node scripts/heist-play.mjs 1-30                 each garden with the computer's rabbit
+ *   node scripts/heist-play.mjs 1-30                 each garden with the computer's rabbit (0: Midnight Raid)
  *   node scripts/heist-play.mjs duo 1,8,16 [off]     two browsers through the rooms (the second on slow wifi, port 8788)
  *
  * With `off`, the second browser's wifi is cut for six seconds half way. SHOTS=<folder> keeps a picture every few seconds.
@@ -143,9 +143,9 @@ if (duo) {
 } else {
   const jobs = [...list];
   await Promise.all(Array.from({ length: Number(process.env.AT_ONCE ?? 2) }, async () => {
-    for (let lv = jobs.shift(); lv; lv = jobs.shift()) {
+    for (let lv = jobs.shift(); lv !== undefined; lv = jobs.shift()) {
       const one = await open(lv, '');
-      await one.page.locator('.hei-level').nth(lv - 1).click();
+      await (lv ? one.page.locator('.hei-level').nth(lv - 1) : one.page.locator('.hei-rush')).click();
       await one.page.getByRole('button', { name: /^With Thistle/ }).click();
       await one.page.waitForFunction(() => window.__heist?.run.v);
       await autopilot(one.page);

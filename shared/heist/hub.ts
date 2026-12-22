@@ -18,7 +18,7 @@ const hub: HubGame = {
       date: '2026-12-23',
       emoji: '🥕',
       title: 'New game: Carrot Heist',
-      text: 'Two rabbits race the clock to bring the carrots home. Play with a friend or a computer rabbit!',
+      text: 'Two rabbits race to bring the carrots home, with a friend or a computer rabbit.',
     },
   ],
 };
