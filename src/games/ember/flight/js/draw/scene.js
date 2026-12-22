@@ -219,7 +219,7 @@ export class Scene {
         for (const c of fl.children) if (c.userData.beat !== undefined) { c.scale.y = 1 + Math.sin(this.t * 11 + c.userData.beat) * 0.18; c.rotation.z = Math.sin(this.t * 7 + c.userData.beat) * 0.08; }
         if (size > 0.1 && Math.random() < dt * 9 && o.z - f.z < 420) this.spark(X + (Math.random() - 0.5) * 9, 9, -o.z, 0x6a6070, { speed: 2, up: 11, life: 2.6, size: 1.3, grow: 2.4, fall: -3 });
       }
-      if (o.kind === 'ring') { const h = g.getObjectByName('hoop'); h.rotation.z = this.t; if (o.hit) { g.scale.multiplyScalar(1 + dt * 3); h.material.color.set(0x7ee787); } else if (o.done) h.material.color.set(0x9a93a8); }
+      if (o.kind === 'ring') { const h = g.getObjectByName('hoop'); h.rotation.z = this.t; if (o.hit) { g.scale.multiplyScalar(1 + dt * 3); if (g.scale.x > 1.5) g.visible = false; h.material.color.set(0x7ee787); } else if (o.done) h.material.color.set(0x9a93a8); }
       if (o.kind === 'birds') for (const b of g.getObjectByName('birds').children) for (const w of b.children) if (w.userData.side) w.rotation.z = w.userData.side * Math.sin(this.t * 12 + b.position.x) * 0.6;
       if (o.kind === 'bolt') { const on = f.strikes(o), ready = (f.time + o.beat) % 1.9; g.getObjectByName('flash').visible = on; g.getObjectByName('warn').material.opacity = 0.06 + ready * 0.12; }
       if (o.kind === 'bomb') {

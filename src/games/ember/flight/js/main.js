@@ -370,7 +370,7 @@ async function act(a) {
   else if (a === 'fuelup' && f && !f.over && !f.fuelUsed) { if (await maths('fuel')) f.refuel(); else f.fuelUsed = true; }
   else if (a === 'revive') { if (await maths('revive')) { closeCard(); over = null; f.revive(); snd.say('Back in the air!'); } else { f.reviveUsed = true; results(); } }
   else if (a === 'nothanks') { f.reviveUsed = true; results(); }
-  else if (a === 'double') { const r = result; if (await maths('double')) { r.doubled = true; save.coins += r.coins; store(); snd.sfx('buy'); } r.asked = true; if (result === r) drawResult(); }
+  else if (a === 'double') { const r = result; if (await maths('bonus')) { r.doubled = true; save.coins += r.coins; store(); snd.sfx('buy'); } r.asked = true; if (result === r) drawResult(); }
   else if (a === 'nodouble') { result.asked = true; drawResult(); }
 }
 document.addEventListener('click', (e) => {

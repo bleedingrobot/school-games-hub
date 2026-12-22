@@ -11,13 +11,13 @@
  *   start   -> VisitReply    the open visit if it still has questions; else a new visit: VISIT_QUESTIONS questions from the
  *                            pupil's own focus, kept on the server (the browser gets only what to show)
  *   answer  {seed, slot, value, ms, activity} -> AnswerReply   marks the next unanswered question of the open visit, once,
- *                            and records it. A right answer adds one to the tally for that moment (power, heal,
- *                            revive, hero, relic, bonus). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
- *   finish  {level} -> FinishReply   a level (a night) was won. Levels open strictly in order (409 'order'),
+ *                            and records it. A right answer adds one to the tally for that moment (boost, fuel,
+ *                            revive, heli, bonus). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
+ *   finish  {level} -> FinishReply   a level (a mission) was finished. Levels open strictly in order (409 'order'),
  *                            and only so many new ones a NZ day (`allowedToday`, 409 'today'); replays are free. Counted only if
  *                            the last counted finish was at least MIN_FINISH_MS ago (else counted false, nothing changes).
  *                            The database checks order and the day's cap itself, in one step.
- *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: stars, crystals, wizards, Spellbook, best Long Night).
+ *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: stars, coins, helicopters, upgrades, best Long Shift).
  *                            It decides nothing that counts.
  *
  * Exports (keep stable): handleEmber, EmberServices, Settings, MathsContext, KeptVisit, Tallies, Claimed, Finished, Reply,
@@ -30,7 +30,7 @@ import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
 import { nzToday, turnsToday } from '../unlimited';
-import { FIRST_NIGHTS, LEVELS, MAX_ANSWER_MS, MAX_STASH_BYTES, MIN_FINISH_MS, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
+import { FIRST_MISSIONS, LEVELS, MAX_ANSWER_MS, MAX_STASH_BYTES, MIN_FINISH_MS, NEW_LEVELS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS, isActivity, type Activity } from './config';
 
 export interface Settings {
   enabled: boolean;
@@ -47,17 +47,15 @@ export interface MathsContext {
 
 /** The pupil's tallies, kept by the database (never sent by the browser). */
 export interface Tallies {
-  /** Starlights won (everyone twice as strong). */
-  power: number;
-  /** Times the planet was mended. */
-  heal: number;
-  /** Second Dawns won. */
+  /** Hero Times won (nothing hurts, double points). */
+  boost: number;
+  /** Full tanks won. */
+  fuel: number;
+  /** Times back in the air after a crash. */
   revive: number;
-  /** Wizards invited. */
-  hero: number;
-  /** Times two relics were won. */
-  relic: number;
-  /** Crystals doubled (asked at the end of every go). */
+  /** Helicopters won. */
+  heli: number;
+  /** Coins doubled (asked at the end of every flight). */
   bonus: number;
   /** Visits (maths sets) finished, and the NZ days with one. */
   visits: number;
@@ -66,7 +64,7 @@ export interface Tallies {
   finishes: number;
   finishDays: number;
 }
-export const emptyTallies = (): Tallies => ({ power: 0, heal: 0, revive: 0, hero: 0, relic: 0, bonus: 0, visits: 0, days: 0, finishes: 0, finishDays: 0 });
+export const emptyTallies = (): Tallies => ({ boost: 0, fuel: 0, revive: 0, heli: 0, bonus: 0, visits: 0, days: 0, finishes: 0, finishDays: 0 });
 
 export interface Saved {
   stash: Record<string, unknown>;
@@ -222,18 +220,18 @@ function stashOk(v: unknown): v is Record<string, unknown> {
   }
 }
 
-type Nights = Pick<Saved, 'level' | 'levelDay' | 'levelToday'>;
-const usedToday = (saved: Nights | null, today: string) => (saved && saved.levelDay === today ? saved.levelToday : 0);
+type Missions = Pick<Saved, 'level' | 'levelDay' | 'levelToday'>;
+const usedToday = (saved: Missions | null, today: string) => (saved && saved.levelDay === today ? saved.levelToday : 0);
 
-/** New levels allowed today, null when unlimited: enough to have won the first FIRST_NIGHTS, then NEW_LEVELS_A_DAY (doubled on a Double Turns Day). */
-export function allowedToday(saved: Nights | null, settings: Settings, today: string): number | null {
+/** New levels allowed today, null when unlimited: enough to have finished the first FIRST_MISSIONS, then NEW_LEVELS_A_DAY (doubled on a Double Turns Day). */
+export function allowedToday(saved: Missions | null, settings: Settings, today: string): number | null {
   if (settings.unlimited) return null;
   const before = (saved?.level ?? 0) - usedToday(saved, today);
-  return Math.max(turnsToday(NEW_LEVELS_A_DAY, settings.double === true), FIRST_NIGHTS - before);
+  return Math.max(turnsToday(NEW_LEVELS_A_DAY, settings.double === true), FIRST_MISSIONS - before);
 }
 
 /** New levels still allowed today. */
-function leftToday(saved: Nights | null, settings: Settings, today: string): number | null {
+function leftToday(saved: Missions | null, settings: Settings, today: string): number | null {
   const allowed = allowedToday(saved, settings, today);
   return allowed === null ? null : Math.max(0, allowed - usedToday(saved, today));
 }
@@ -340,10 +338,10 @@ export async function handleEmber(services: EmberServices, player: string, body:
     if (done === 'busy') return busy();
     const left = leftToday({ level: done.level, levelDay: today, levelToday: done.used }, settings, today);
     if (done.result === 'order') {
-      return { status: 409, body: { error: 'Finish the night before this one first.', code: 'order', level: done.level, leftToday: left } };
+      return { status: 409, body: { error: 'Finish the mission before this one first.', code: 'order', level: done.level, leftToday: left } };
     }
     if (done.result === 'today') {
-      return { status: 409, body: { error: 'That’s the new nights for today. A new one opens tomorrow.', code: 'today', level: done.level, leftToday: left } };
+      return { status: 409, body: { error: 'That’s the new missions for today. A new one opens tomorrow.', code: 'today', level: done.level, leftToday: left } };
     }
     const counted = done.result === 'ok';
     if (counted) await services.progressChanged(player);

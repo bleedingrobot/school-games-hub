@@ -60,13 +60,13 @@ export const LANDS = [
  * goal: the third star: coins, time (seconds), combo, or bull (crates or water right in the middle).
  */
 export const MISSIONS = [
-  { land: 0, name: 'Rescue Ridge', brief: 'Three hikers are stuck on the rocks. Winch them up!', jobs: [{ kind: 'winch', n: 3, who: ['hiker'] }], perils: ['spire'], rate: 0.6, wind: 0, gap: 440, goal: { coins: 12 } },
-  { land: 0, name: 'Ember Drop', brief: 'Scoop water from the river. Drop it on 4 fires.', jobs: [{ kind: 'fire', n: 4 }], perils: ['spire', 'birds'], rate: 0.6, wind: 0.05, gap: 480, goal: { coins: 20 } },
+  { land: 0, name: 'Rescue Ridge', brief: 'Three hikers are stuck on the rocks. Winch them up!', jobs: [{ kind: 'winch', n: 3, who: ['hiker'] }], perils: ['spire'], rate: 0.6, wind: 0, gap: 440, goal: { coins: 10 } },
+  { land: 0, name: 'Ember Drop', brief: 'Scoop water from the river. Drop it on 4 fires.', jobs: [{ kind: 'fire', n: 4 }], perils: ['spire', 'birds'], rate: 0.6, wind: 0.05, gap: 480, goal: { coins: 18 } },
   { land: 0, name: 'Sheep on a Shelf', brief: 'Three sheep and three hikers went up. None of them can get down.', jobs: [{ kind: 'winch', n: 6, who: ['sheep', 'hiker'] }], perils: ['spire', 'arch', 'birds'], rate: 0.8, wind: 0.1, gap: 420, goal: { time: 66 } },
   { land: 0, name: 'Night Landing', brief: 'Find everyone in the dark, put out 2 fires, then land on the green lights.', night: true, jobs: [{ kind: 'winch', n: 4, who: ['hiker', 'dog'] }, { kind: 'fire', n: 2 }, { kind: 'land' }], perils: ['spire', 'birds', 'wire'], rate: 0.9, wind: 0.14, gap: 430, big: true, goal: { combo: 5 } },
 
   { land: 1, name: 'Hoop School', brief: 'Fly through 15 hoops, as fast as you can!', jobs: [{ kind: 'rings', n: 15 }], perils: ['spire', 'birds'], rate: 0.7, wind: 0.08, gap: 190, goal: { time: 46 } },
-  { land: 1, name: 'Smoke in the Pines', brief: 'The forest is on fire in 7 places. Mind the smoke.', jobs: [{ kind: 'fire', n: 7 }], perils: ['smoke', 'spire', 'birds'], rate: 0.9, wind: 0.16, gap: 440, goal: { bull: 3 } },
+  { land: 1, name: 'Smoke in the Pines', brief: 'The forest is on fire in 7 places. Mind the smoke.', jobs: [{ kind: 'fire', n: 7 }], perils: ['smoke', 'spire', 'birds'], rate: 0.9, wind: 0.16, gap: 440, goal: { bull: 2 } },
   { land: 1, name: 'Lunch Drop', brief: 'Eight huts, no lunch. Drop a crate on each target.', jobs: [{ kind: 'drop', n: 8 }], perils: ['wire', 'birds', 'spire'], rate: 0.9, wind: 0.16, gap: 390, goal: { bull: 3 } },
   { land: 1, name: 'The Big Blaze', brief: 'One huge fire. It takes 8 buckets to put it out!', jobs: [{ kind: 'winch', n: 2, who: ['dog', 'hiker'] }, { kind: 'blaze', hp: 8 }], perils: ['smoke', 'spire', 'birds'], rate: 0.9, wind: 0.18, gap: 420, big: true, goal: { time: 70 } },
 
@@ -75,13 +75,13 @@ export const MISSIONS = [
   { land: 2, name: 'Goats, Obviously', brief: 'Goats love a cliff. Until they don’t. Winch up 8.', jobs: [{ kind: 'winch', n: 8, who: ['goat'] }], perils: ['spire', 'arch', 'gust', 'wire'], rate: 1, wind: 0.26, gap: 400, goal: { time: 95 } },
   { land: 2, name: 'Avalanche!', brief: 'Snow is roaring down behind you. Every hoop gives you a push!', jobs: [{ kind: 'rings', n: 20 }, { kind: 'land' }], perils: ['spire', 'arch'], rate: 0.95, wind: 0.12, gap: 185, chase: true, big: true, goal: { coins: 20 } },
 
-  { land: 3, name: 'Rafts Away', brief: 'Seven sailors on rafts. The rafts won’t sit still.', jobs: [{ kind: 'winch', n: 7, who: ['sailor'], sway: 0.16 }], perils: ['spire', 'birds', 'gust'], rate: 1, wind: 0.26, gap: 410, goal: { coins: 14 } },
-  { land: 3, name: 'Boats on Fire', brief: 'Six boats are burning. At least there is lots of water!', jobs: [{ kind: 'fire', n: 6, sway: 0.14 }, { kind: 'winch', n: 2, who: ['cat'], sway: 0.14 }], perils: ['smoke', 'bolt', 'birds'], rate: 1, wind: 0.26, gap: 420, goal: { bull: 3 } },
+  { land: 3, name: 'Rafts Away', brief: 'Seven sailors on rafts. The rafts won’t sit still.', jobs: [{ kind: 'winch', n: 7, who: ['sailor'], sway: 0.16 }], perils: ['spire', 'birds', 'gust'], rate: 1, wind: 0.26, gap: 410, goal: { time: 66 } },
+  { land: 3, name: 'Boats on Fire', brief: 'Six boats are burning. At least there is lots of water!', jobs: [{ kind: 'fire', n: 6, sway: 0.14 }, { kind: 'winch', n: 2, who: ['cat'], sway: 0.14 }], perils: ['smoke', 'bolt', 'birds'], rate: 1, wind: 0.26, gap: 420, goal: { bull: 2 } },
   { land: 3, name: 'Lighthouse Lunch', brief: 'Drop 9 crates in a thunderstorm. Dodge the lightning.', night: true, jobs: [{ kind: 'drop', n: 9 }], perils: ['bolt', 'bolt', 'spire', 'gust'], rate: 1.05, wind: 0.3, gap: 400, goal: { time: 80 } },
   { land: 3, name: 'The Sinking Ferry', brief: 'Get 12 people off the ferry, then land on the ship.', night: true, jobs: [{ kind: 'winch', n: 12, who: ['sailor', 'dog', 'hiker'], sway: 0.12, crowd: 3 }, { kind: 'land', sway: 0.12 }], perils: ['bolt', 'spire', 'birds'], rate: 1.05, wind: 0.3, gap: 440, big: true, goal: { time: 95 } },
 
   { land: 4, name: 'Ash Cloud', brief: 'The mountain woke up grumpy. Fetch 8 scientists.', night: true, jobs: [{ kind: 'winch', n: 8, who: ['scientist'] }], perils: ['bomb', 'smoke', 'spire'], rate: 1.1, wind: 0.26, gap: 410, goal: { coins: 24 } },
-  { land: 4, name: 'Lava Fires', brief: 'Put out 9 lava fires before they reach the village.', night: true, jobs: [{ kind: 'fire', n: 9 }], perils: ['bomb', 'spire', 'arch'], rate: 1.1, wind: 0.28, gap: 420, goal: { bull: 4 } },
+  { land: 4, name: 'Lava Fires', brief: 'Put out 9 lava fires before they reach the village.', night: true, jobs: [{ kind: 'fire', n: 9 }], perils: ['bomb', 'spire', 'arch'], rate: 1.1, wind: 0.28, gap: 420, goal: { bull: 3 } },
   { land: 4, name: 'Everything at Once', brief: 'Goats, crates and fires. It is one of those days.', night: true, jobs: [{ kind: 'winch', n: 4, who: ['goat', 'sheep'] }, { kind: 'drop', n: 4 }, { kind: 'fire', n: 4 }, { kind: 'land' }], perils: ['bomb', 'spire', 'wire', 'gust'], rate: 1.15, wind: 0.3, gap: 400, goal: { coins: 45 } },
   { land: 4, name: 'Cool the Volcano', brief: 'Drop 10 buckets down the crater. Then fly home for tea.', night: true, jobs: [{ kind: 'winch', n: 3, who: ['scientist', 'cat'] }, { kind: 'blaze', hp: 10, crater: true }, { kind: 'land' }], perils: ['bomb', 'smoke', 'spire'], rate: 1.15, wind: 0.28, gap: 380, big: true, goal: { time: 130 } },
 ];

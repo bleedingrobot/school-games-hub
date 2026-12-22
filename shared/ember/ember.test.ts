@@ -31,7 +31,7 @@ describe('ember', () => {
     expect(await g.load()).toMatchObject({ level: 1, leftToday: 2, tallies: { finishes: 2, finishDays: 1 } });
   });
 
-  it('opens 3 nights on the first day, then 1 a day, 2 on a Double Turns Day and any number when unlimited', async () => {
+  it('opens 3 missions on the first day, then 1 a day, 2 on a Double Turns Day and any number when unlimited', async () => {
     const g = game();
     for (let level = 1; level <= 3; level++) expect((await g.finish(level)).body).toEqual({ counted: true, level, leftToday: 3 - level });
     const fourth = await g.finish(4);

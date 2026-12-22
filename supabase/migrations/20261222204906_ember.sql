@@ -1,18 +1,18 @@
--- Ember Rescue (wizard tower-defence game, id ember): the server side and the hub (docs/EMBER-PLAN.md).
--- Copied from Blob Knight (20261222194829_blob.sql). A level is one night.
+-- Ember Rescue (rescue helicopter game, id ember): the server side and the hub (docs/EMBER-PLAN.md).
+-- Copied from Blob Knight (20261222194829_blob.sql). A level is one mission.
 --
--- 1. ember_saves: one row a pupil. The game's own save ({ text }: stars, crystals, wizards, Spellbook, best Long Night: decides
---    nothing that counts) with its version, the tallies the server keeps as it marks answers (Starlights, mends, Second
---    Dawns, wizards invited, double relics, double crystals, maths sets, days with one), and the levels: the highest one
---    won (they open strictly in order), the new ones won today (3 on the first day, then 1 a NZ day: the server function says
---    how many), and the wins counted. Only the `ember` server function writes it.
+-- 1. ember_saves: one row a pupil. The game's own save ({ text }: stars, coins, helicopters, upgrades, best Long Shift:
+--    decides nothing that counts) with its version, the tallies the server keeps as it marks answers (Hero Times, full tanks,
+--    times back in the air, helicopters won, double coins, maths sets, days with one), and the levels: the highest one
+--    finished (they open strictly in order), the new ones finished today (3 on the first day, then 1 a NZ day: the server
+--    function says how many), and the finishes counted. Only the `ember` server function writes it.
 -- 2. ember_visits: one row a maths set (one go: five maths moments). Its seed, the questions as the server made them
 --    (way A: pupils never see the answers) and each answer's mark. A visit closes after its last answer. Closed visits
 --    over 60 days old go (the tallies stay in ember_saves).
 -- 3. The switch (per class): app_settings.ember_enabled (on to start; the code switch holds the game back).
 -- 4. The hub: hub_games hooks, achievements, points from the function (add_game_points, one row a finished set),
---    the Progress tab's "Other games" block (nights won), Unlimited today and Bonus Turns Days, "Reset my turns",
---    a class quest pair, the Sky Guardian Trophy. Not a season game.
+--    the Progress tab's "Other games" block (missions finished), Unlimited today and Bonus Turns Days, "Reset my turns",
+--    a class quest pair, the Golden Rotor Trophy. Not a season game.
 --
 -- Pupils can't read or change any of it directly; the server function does everything.
 
@@ -20,11 +20,10 @@ create table public.ember_saves (
   player uuid primary key references public.profiles (id) on delete cascade,
   stash jsonb not null default '{}'::jsonb check (jsonb_typeof(stash) = 'object'),
   version integer not null default 1 check (version >= 1),
-  power integer not null default 0 check (power >= 0),
-  heal integer not null default 0 check (heal >= 0),
+  boost integer not null default 0 check (boost >= 0),
+  fuel integer not null default 0 check (fuel >= 0),
   revive integer not null default 0 check (revive >= 0),
-  hero integer not null default 0 check (hero >= 0),
-  relic integer not null default 0 check (relic >= 0),
+  heli integer not null default 0 check (heli >= 0),
   bonus integer not null default 0 check (bonus >= 0),
   visits integer not null default 0 check (visits >= 0),
   days integer not null default 0 check (days >= 0),
@@ -74,7 +73,7 @@ as $$
 begin
   perform public.gem_keep_check_player(player);
   return (select jsonb_build_object('stash', t.stash, 'version', t.version,
-                                    'tallies', jsonb_build_object('power', t.power, 'heal', t.heal, 'revive', t.revive, 'hero', t.hero, 'relic', t.relic,
+                                    'tallies', jsonb_build_object('boost', t.boost, 'fuel', t.fuel, 'revive', t.revive, 'heli', t.heli,
                                                                   'bonus', t.bonus, 'visits', t.visits, 'days', t.days,
                                                                   'finishes', t.finishes, 'finishDays', t.finish_days),
                                     'level', t.level, 'levelDay', t.level_day, 'levelToday', t.level_today)
@@ -131,7 +130,7 @@ declare
   today date := (now() at time zone 'Pacific/Auckland')::date;
   done boolean;
 begin
-  if slot is null or slot < 0 or slot > 19 or right_answer is null or activity not in ('power', 'heal', 'revive', 'hero', 'relic', 'bonus') then
+  if slot is null or slot < 0 or slot > 19 or right_answer is null or activity not in ('boost', 'fuel', 'revive', 'heli', 'bonus') then
     raise exception 'That answer is not right.' using errcode = '22023';
   end if;
   update public.ember_visits t
@@ -146,11 +145,10 @@ begin
 
   insert into public.ember_saves as s (player) values (ember_claim.player) on conflict on constraint ember_saves_pkey do nothing;
   update public.ember_saves s
-  set power = s.power + case when right_answer and activity = 'power' then 1 else 0 end,
-      heal = s.heal + case when right_answer and activity = 'heal' then 1 else 0 end,
+  set boost = s.boost + case when right_answer and activity = 'boost' then 1 else 0 end,
+      fuel = s.fuel + case when right_answer and activity = 'fuel' then 1 else 0 end,
       revive = s.revive + case when right_answer and activity = 'revive' then 1 else 0 end,
-      hero = s.hero + case when right_answer and activity = 'hero' then 1 else 0 end,
-      relic = s.relic + case when right_answer and activity = 'relic' then 1 else 0 end,
+      heli = s.heli + case when right_answer and activity = 'heli' then 1 else 0 end,
       bonus = s.bonus + case when right_answer and activity = 'bonus' then 1 else 0 end,
       visits = s.visits + case when done then 1 else 0 end,
       days = s.days + case when done and s.last_day is distinct from today then 1 else 0 end,
@@ -192,7 +190,7 @@ $$;
 
 -- A finished level, checked and counted in one step (the row is locked, so two calls at once can't both slip through).
 -- `allowed`: new levels allowed today (null: unlimited). { result, level, used }:
---   order: a night not open yet. today: a new level but today's are used up. soon: under gap_ms since the last counted one
+--   order: a mission not open yet. today: a new level but today's are used up. soon: under gap_ms since the last counted one
 --   (nothing changes). ok: counted; a new level raises `level` and today's count. Replays are free.
 create function public.ember_finish(player uuid, level integer, gap_ms integer, allowed integer)
 returns jsonb
@@ -281,7 +279,7 @@ $$;
 -- The hooks
 -- ---------------------------------------------------------------------------
 
--- Tallies of right answers end maths_right, so the boards leave them out; visits, finishes, days and nights are effort.
+-- Tallies of right answers end maths_right, so the boards leave them out; visits, finishes, days and missions are effort.
 create function public.ember_counts(who uuid)
 returns jsonb
 language sql
@@ -289,14 +287,14 @@ stable
 set search_path = ''
 as $$
   select coalesce((select jsonb_build_object(
-    'ember_power_maths_right', t.power, 'ember_heal_maths_right', t.heal, 'ember_revive_maths_right', t.revive,
-    'ember_hero_maths_right', t.hero, 'ember_relic_maths_right', t.relic, 'ember_bonus_maths_right', t.bonus,
+    'ember_boost_maths_right', t.boost, 'ember_fuel_maths_right', t.fuel, 'ember_revive_maths_right', t.revive,
+    'ember_heli_maths_right', t.heli, 'ember_bonus_maths_right', t.bonus,
     'ember_visits', t.visits, 'ember_days', t.days, 'ember_finishes', t.finishes, 'ember_finish_days', t.finish_days,
-    'ember_nights', t.level)
+    'ember_missions', t.level)
     from public.ember_saves t where t.player = who),
-    jsonb_build_object('ember_power_maths_right', 0, 'ember_heal_maths_right', 0, 'ember_revive_maths_right', 0,
-                       'ember_hero_maths_right', 0, 'ember_relic_maths_right', 0, 'ember_bonus_maths_right', 0,
-                       'ember_visits', 0, 'ember_days', 0, 'ember_finishes', 0, 'ember_finish_days', 0, 'ember_nights', 0))
+    jsonb_build_object('ember_boost_maths_right', 0, 'ember_fuel_maths_right', 0, 'ember_revive_maths_right', 0,
+                       'ember_heli_maths_right', 0, 'ember_bonus_maths_right', 0,
+                       'ember_visits', 0, 'ember_days', 0, 'ember_finishes', 0, 'ember_finish_days', 0, 'ember_missions', 0))
 $$;
 
 create function public.ember_point_rules()
@@ -337,30 +335,30 @@ values ('ember', 'ember_enabled', 'public.ember_counts(uuid)', 'public.ember_poi
 insert into public.game_measures
   (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, about)
 values
-  ('ember', 'long', 1, 'Longest Long Night', '🌌', 'waves', 1, 0, false, 'ember_saves', 'stash', array['text', 'ember.save', 'long'], 'max', 1, 500,
-   'The furthest wave you reached in one Long Night.'),
-  ('ember', 'most', 2, 'Most popped in one go', '💥', 'foes', 1, 0, false, 'ember_saves', 'stash', array['text', 'ember.save', 'most'], 'max', 1, 100000,
-   'The most foes popped in one night or one Long Night.'),
-  ('ember', 'stars', 3, 'Night stars', '⭐', 'stars', 1, 0, false, 'ember_saves', 'stash', array['text', 'ember.save', 'stars'], 'max', 1, 60,
-   'Stars won on the 20 nights, 3 each.'),
-  ('ember', 'grump', 4, 'Fastest King Grump', '⏱️', 'time', 0.001, 1, true, 'ember_saves', 'stash', array['text', 'ember.save', 'times', '4'], 'min', 15000, 3600000,
-   'Your quickest fighting time on night 4, King Grump.');
+  ('ember', 'long', 1, 'Longest Long Shift', '🌙', 'jobs', 1, 0, false, 'ember_saves', 'stash', array['text', 'ember.save', 'long'], 'max', 1, 2000,
+   'The most jobs you did in one Long Shift.'),
+  ('ember', 'saved', 2, 'Most rescued', '🛟', 'rescued', 1, 0, false, 'ember_saves', 'stash', array['text', 'ember.save', 'saved'], 'max', 1, 1000000,
+   'Everyone you have ever winched up, sheep and all.'),
+  ('ember', 'stars', 3, 'Mission stars', '⭐', 'stars', 1, 0, false, 'ember_saves', 'stash', array['text', 'ember.save', 'stars'], 'max', 1, 60,
+   'Stars won on the 20 missions, 3 each.'),
+  ('ember', 'hoops', 4, 'Fastest Hoop School', '⏱️', 'time', 0.001, 1, true, 'ember_saves', 'stash', array['text', 'ember.save', 'times', '5'], 'min', 15000, 3600000,
+   'Your quickest time through the 15 hoops of mission 5.');
 
 insert into public.achievement_measures (measure)
-values ('ember_power_maths_right'), ('ember_heal_maths_right'), ('ember_revive_maths_right'), ('ember_hero_maths_right'), ('ember_relic_maths_right'),
-       ('ember_bonus_maths_right'), ('ember_visits'), ('ember_days'), ('ember_finishes'), ('ember_finish_days'), ('ember_nights');
+values ('ember_boost_maths_right'), ('ember_fuel_maths_right'), ('ember_revive_maths_right'), ('ember_heli_maths_right'), 
+       ('ember_bonus_maths_right'), ('ember_visits'), ('ember_days'), ('ember_finishes'), ('ember_finish_days'), ('ember_missions');
 
 insert into public.achievement_types (id, game, name, emoji, measure, goal, sort, how, tier) values
-  ('ember-first', 'ember', 'First Night', '🌙', 'ember_nights', 1, 1, 'Win your first night.', 1),
-  ('ember-power5', 'ember', 'Starlight', '🌟', 'ember_power_maths_right', 5, 2, 'Win Starlight 5 times.', 1),
-  ('ember-revive1', 'ember', 'A New Day', '🌅', 'ember_revive_maths_right', 1, 3, 'Wake a worn-out planet with Second Dawn.', 1),
-  ('ember-bonus5', 'ember', 'Crystal Catcher', '💎', 'ember_bonus_maths_right', 5, 4, 'Double your crystals 5 times.', 1),
-  ('ember-night8', 'ember', 'Moon Keeper', '🌕', 'ember_nights', 8, 5, 'Win 8 nights, up to Big Peeper.', 2),
-  ('ember-relic10', 'ember', 'Two Is Better', '✨', 'ember_relic_maths_right', 10, 6, 'Win two relics at once 10 times.', 2),
-  ('ember-hero5', 'ember', 'Full Circle', '🧙', 'ember_hero_maths_right', 5, 7, 'Invite all 5 new wizards.', 2),
-  ('ember-days10', 'ember', 'Ten Starry Nights', '📅', 'ember_finish_days', 10, 8, 'Win a night on 10 different days.', 2),
-  ('ember-bonus30', 'ember', 'Crystal Mountain', '🏔️', 'ember_bonus_maths_right', 30, 9, 'Double your crystals 30 times.', 3),
-  ('ember-night20', 'ember', 'Every Planet Safe', '🌌', 'ember_nights', 20, 10, 'Win all 20 nights.', 3);
+  ('ember-first', 'ember', 'First Flight', '🚁', 'ember_missions', 1, 1, 'Finish your first mission.', 1),
+  ('ember-boost5', 'ember', 'Hero Time', '🦸', 'ember_boost_maths_right', 5, 2, 'Win Hero Time 5 times.', 1),
+  ('ember-revive1', 'ember', 'Back Up Again', '🛠️', 'ember_revive_maths_right', 1, 3, 'Get back in the air after a crash.', 1),
+  ('ember-bonus5', 'ember', 'Coin Catcher', '🪙', 'ember_bonus_maths_right', 5, 4, 'Double your coins 5 times.', 1),
+  ('ember-mission8', 'ember', 'Blaze Beater', '🔥', 'ember_missions', 8, 5, 'Finish 8 missions, up to the Big Blaze.', 2),
+  ('ember-fuel10', 'ember', 'Fill Her Up', '⛽', 'ember_fuel_maths_right', 10, 6, 'Win a full tank 10 times.', 2),
+  ('ember-heli5', 'ember', 'Full Hangar', '🏠', 'ember_heli_maths_right', 5, 7, 'Win all 5 new helicopters.', 2),
+  ('ember-days10', 'ember', 'On Call', '📅', 'ember_finish_days', 10, 8, 'Finish a mission on 10 different days.', 2),
+  ('ember-bonus30', 'ember', 'Treasure Pilot', '💰', 'ember_bonus_maths_right', 30, 9, 'Double your coins 30 times.', 3),
+  ('ember-mission20', 'ember', 'Chief Pilot', '🌋', 'ember_missions', 20, 10, 'Finish all 20 missions.', 3);
 
 -- ---------------------------------------------------------------------------
 -- Shared function: one more block, by exact edit of the newest body (nothing another game added is undone; if the
@@ -394,7 +392,7 @@ select pg_temp.edit_function('public.century_turns_games()', array[array[
   E'''hearthlight''', E'''hearthlight'', ''ember'''
 ]]);
 
--- The Progress tab's "Other games" column: nights won (the highest level finished).
+-- The Progress tab's "Other games" column: missions finished (the highest level finished).
 select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[array[
   E'        from public.hearthlight_tallies ht join students s on s.id = ht.player\n',
   E'        from public.hearthlight_tallies ht join students s on s.id = ht.player\n'
@@ -416,7 +414,7 @@ set search_path = ''
 as $$
 begin
   perform public.require_teacher_of(student);
-  return (select jsonb_build_object('power', t.power, 'heal', t.heal, 'revive', t.revive, 'hero', t.hero, 'relic', t.relic, 'bonus', t.bonus,
+  return (select jsonb_build_object('boost', t.boost, 'fuel', t.fuel, 'revive', t.revive, 'heli', t.heli, 'bonus', t.bonus,
                                     'visits', t.visits, 'days', t.days, 'finishes', t.finishes, 'finishDays', t.finish_days,
                                     'level', t.level, 'lastPlayed', t.updated_at)
           from public.ember_saves t where t.player = student);
@@ -425,13 +423,13 @@ $$;
 
 -- ---------------------------------------------------------------------------
 -- Class quests (same pattern as 20261221053102_crayon.sql; shared/ember/hub.ts has the same list):
---   ember-daily  win 1 night on 5 of 7 days      ember-total  win 8 nights in the week
+--   ember-daily  finish 1 mission on 5 of 7 days      ember-total  finish 8 missions in the week
 -- A level counts when the server counts the finish (replays count).
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('ember-daily', 'ember_enabled', 642, 'days', 'ember_finishes', 1),
-  ('ember-total', 'ember_enabled', 643, 'total', 'ember_finishes', 8);
+  ('ember-daily', 'ember_enabled', 772, 'days', 'ember_finishes', 1),
+  ('ember-total', 'ember_enabled', 773, 'total', 'ember_finishes', 8);
 
 create function public.ember_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -441,7 +439,7 @@ begin
   end if;
   return null;
 exception when others then
-  raise warning 'a Ember Rescue quest tally failed (%)', sqlstate;
+  raise warning 'an Ember Rescue quest tally failed (%)', sqlstate;
   return null;
 end;
 $$;
@@ -449,11 +447,11 @@ create trigger quest_tally_when_saved after update of finishes on public.ember_s
 for each row execute function public.ember_quest_tally();
 
 -- ---------------------------------------------------------------------------
--- The trophy: the Sky Guardian Trophy, for winning all 20 nights.
+-- The trophy: the Golden Rotor Trophy, for finishing all 20 missions.
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('ember-trophy', 'ember', 'Sky Guardian Trophy', 'Win all 20 nights in Ember Rescue.', 'trophy', 'once', null, 786);
+  ('ember-trophy', 'ember', 'Golden Rotor Trophy', 'Finish all 20 missions in Ember Rescue.', 'trophy', 'once', null, 800);
 
 create function public.ember_save_trophies()
 returns trigger
@@ -467,7 +465,7 @@ begin
   end if;
   return null;
 exception when others then
-  raise warning 'a Ember Rescue trophy failed (%)', sqlstate;
+  raise warning 'an Ember Rescue trophy failed (%)', sqlstate;
   return null;
 end;
 $$;

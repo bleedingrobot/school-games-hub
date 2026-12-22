@@ -7,24 +7,24 @@ import type { Tallies } from '../../../shared/ember/server';
 import { speak } from '../../speech';
 import { HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
-/** The server's tallies, and the nights won (the highest one). */
-export type GoalTallies = Tallies & { nights: number };
+/** The server's tallies, and the missions finished (the highest one). */
+export type GoalTallies = Tallies & { missions: number };
 
 type Measure = keyof GoalTallies;
 
-/** The same goals as the migration (20261222201159_ember.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222204906_ember.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
-  { emoji: '🌙', name: 'First Night', how: 'Win your first night.', measure: 'nights', goal: 1 },
-  { emoji: '🌟', name: 'Starlight', how: 'Win Starlight 5 times.', measure: 'power', goal: 5 },
-  { emoji: '🌅', name: 'A New Day', how: 'Wake a worn-out planet with Second Dawn.', measure: 'revive', goal: 1 },
-  { emoji: '💎', name: 'Crystal Catcher', how: 'Double your crystals 5 times.', measure: 'bonus', goal: 5 },
-  { emoji: '🌕', name: 'Moon Keeper', how: 'Win 8 nights, up to Big Peeper.', measure: 'nights', goal: 8 },
-  { emoji: '✨', name: 'Two Is Better', how: 'Win two relics at once 10 times.', measure: 'relic', goal: 10 },
-  { emoji: '🧙', name: 'Full Circle', how: 'Invite all 5 new wizards.', measure: 'hero', goal: 5 },
-  { emoji: '📅', name: 'Ten Starry Nights', how: 'Win a night on 10 different days.', measure: 'finishDays', goal: 10 },
-  { emoji: '🏔️', name: 'Crystal Mountain', how: 'Double your crystals 30 times.', measure: 'bonus', goal: 30 },
-  { emoji: '🌌', name: 'Every Planet Safe', how: 'Win all 20 nights.', measure: 'nights', goal: 20 },
-  { emoji: '🏆', name: 'Sky Guardian Trophy', how: 'Win all 20 nights in Ember Rescue.', measure: 'nights', goal: 20, trophy: true },
+  { emoji: '🚁', name: 'First Flight', how: 'Finish your first mission.', measure: 'missions', goal: 1 },
+  { emoji: '🦸', name: 'Hero Time', how: 'Win Hero Time 5 times.', measure: 'boost', goal: 5 },
+  { emoji: '🛠️', name: 'Back Up Again', how: 'Get back in the air after a crash.', measure: 'revive', goal: 1 },
+  { emoji: '🪙', name: 'Coin Catcher', how: 'Double your coins 5 times.', measure: 'bonus', goal: 5 },
+  { emoji: '🔥', name: 'Blaze Beater', how: 'Finish 8 missions, up to the Big Blaze.', measure: 'missions', goal: 8 },
+  { emoji: '⛽', name: 'Fill Her Up', how: 'Win a full tank 10 times.', measure: 'fuel', goal: 10 },
+  { emoji: '🏠', name: 'Full Hangar', how: 'Win all 5 new helicopters.', measure: 'heli', goal: 5 },
+  { emoji: '📅', name: 'On Call', how: 'Finish a mission on 10 different days.', measure: 'finishDays', goal: 10 },
+  { emoji: '💰', name: 'Treasure Pilot', how: 'Double your coins 30 times.', measure: 'bonus', goal: 30 },
+  { emoji: '🌋', name: 'Chief Pilot', how: 'Finish all 20 missions.', measure: 'missions', goal: 20 },
+  { emoji: '🏆', name: 'Golden Rotor Trophy', how: 'Finish all 20 missions in Ember Rescue.', measure: 'missions', goal: 20, trophy: true },
 ];
 
 /** Focus the button without scrolling the card down to it. */
@@ -41,7 +41,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<GoalTall
     <div className="emb-cover emb-cover--soft" onClick={onClose}>
       <div className="emb-card emb-goals" role="dialog" aria-modal="true" aria-labelledby="emb-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="emb-goals-title">Goals</h2>
-        <p className="emb-goals__sub">Things to do in Ember Rescue. Starlight, Mend, Second Dawn, two relics, double crystals and new wizards each need one maths answer.</p>
+        <p className="emb-goals__sub">Things to do in Ember Rescue. Hero Time, a full tank, getting back in the air, double coins and new helicopters each need one maths answer.</p>
         <ul className="emb-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

@@ -1,6 +1,6 @@
 /**
- * Ember Rescue (docs/EMBER-PLAN.md): the whole game screen. The game itself (public/ember/, based on Ember Rescue
- * by goodstuff2, MIT) runs in a full-window frame on the same site. This page owns everything that counts: the maths
+ * Ember Rescue (docs/EMBER-PLAN.md): the whole game screen. The game itself (src/games/ember/flight/, built into
+ * public/ember/ by scripts/ember-flight.mjs; based on Ember Rescue by Fitri Wulandari, MIT) runs in a full-window frame on the same site. This page owns everything that counts: the maths
  * questions (the server makes them from the pupil's own focus and marks them, way A), the levels finished (the server
  * keeps order and the day's new levels) and the pupil's save. The frame and this page talk by postMessage, every message
  * carrying `ember: 1`:
@@ -9,7 +9,7 @@
  * - Page to frame: pause {on}, sound {on}, answer {id, right}, progress {level, leftToday} (on ready and whenever it
  *   changes), finished {id, ok, counted, level, leftToday, why}. `why` is '' when the level counted, else 'soon' (too
  *   soon after the last one), 'order', 'today' (no new levels left), 'off', 'busy' or 'offline'.
- * - Maths moments (`ask` kinds): power, heal, revive, hero, relic, bonus.
+ * - Maths moments (`ask` kinds): boost, fuel, revive, heli, bonus.
  *
  * The save: the game keeps its progress in localStorage under `ember.`. Before the frame opens, this page clears those keys
  * and writes the pupil's own save from the server (so two pupils on one iPad never share progress); when the game says
@@ -126,7 +126,7 @@ export function EmberGame({ backend, trial = false }: { backend: EmberBackend; t
 
   const loadTallies = useCallback(async () => {
     const data = await backend.load();
-    return { ...data.tallies, nights: data.level };
+    return { ...data.tallies, missions: data.level };
   }, [backend]);
 
   const load = useCallback(async () => {
