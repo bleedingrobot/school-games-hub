@@ -1,4 +1,8 @@
 85c7a53c0828ea9e LICENSE
+0903ede55065615f art/worlds/berry-800.webp
+e764a6464fc78a37 art/worlds/choco-800.webp
+4d2179616d5aec66 art/worlds/gold-800.webp
+ee8ec2a0a2a32d5c art/worlds/mint-800.webp
 c8fd8d71aac1044d fonts/OFL.txt
 ba344451eab25b21 fonts/nunito.woff2
 a1a08a6d9b99e908 fonts/rubik-bubbles.woff2
@@ -36,7 +40,7 @@ b9565494dc00757a js/13-draw-body.js
 62e7e5e1f3c88303 js/14-input.js
 a59653bc83fad45d js/16-settings.js
 c7c8f50cfa515f2e js/16-trophy.js
-1a8c19ad557a6ea4 js/19-road.js
+85a281ce3f67f1e4 js/19-road.js
 e9aa1d20be09546e js/20-road-run.js
 c7f126cea2e425d7 js/21-menu.js
 951f82b56ee7a5b6 js/22-boot.js

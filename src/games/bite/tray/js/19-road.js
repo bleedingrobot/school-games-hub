@@ -19,7 +19,7 @@ const ROAD = [
   { name: 'Berry Cake Boss', goal: ['boss', 1], bonus: ['kills', 3], time: 170, start: 150, hunt: 0.5, cap: 150, boss: 700 },
   // Mint trays: quick teeth and piranhas
   { name: 'Double Sprinkles', goal: ['mass', 1800], bonus: ['kills', 5], time: 130, start: 50, hunt: 0.6, cap: 200, twist: 'double' },
-  { name: 'Fishy Feast', goal: ['piranha', 4], bonus: ['mass', 450], time: 150, start: 110, hunt: 0.5, cap: 120, twist: 'piranha' },
+  { name: 'Fishy Feast', goal: ['piranha', 3], bonus: ['mass', 450], time: 160, start: 130, hunt: 0.4, cap: 120, twist: 'piranha' },
   { name: 'Quick Teeth', goal: ['combo', 7], bonus: ['bites', 22], time: 130, start: 55, hunt: 0.65, cap: 200, twist: 'quick' },
   { name: 'Stay Alive', goal: ['time', 60], bonus: ['kills', 6], time: 140, start: 45, hunt: 0.9, cap: 260 },
   { name: 'Mint Slice Boss', goal: ['boss', 1], bonus: ['safe', 1], time: 190, start: 190, hunt: 0.6, cap: 200, boss: 1050 },
