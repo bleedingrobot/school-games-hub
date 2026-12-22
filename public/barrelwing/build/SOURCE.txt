@@ -10,6 +10,11 @@ b7b876411371519d licenses/kenney-platformer.txt
 91500572d9704da9 licenses/sunnyland-forest.txt
 91500572d9704da9 licenses/sunnyland-woods.txt
 bb855fe4f778a95d paint/cast/baron.webp
+29fcea2b570d8006 paint/faces/clover.webp
+9b059fd6a802f226 paint/faces/fenn.webp
+2d0bdebb58755489 paint/faces/mallow.webp
+d94c40568ce735a7 paint/faces/pip.webp
+8b92bff7e45d5309 paint/faces/reed.webp
 d2b4933d12d223a7 paint/places/storm.webp
 abf5d48f30ea6bdb public/assets/audio/boss.mp3
 51caec45f5b5e027 public/assets/audio/bump.mp3
