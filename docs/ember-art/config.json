@@ -1,0 +1,89 @@
+{
+ "_from": "docs/bite-art/config.json. Ember Rescue (docs/EMBER-ART-PLAN.md). One try each.",
+ "game": "ember",
+ "filename_prefix": "ember/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "scene",
+ "seed_by": "name",
+ "styles": {
+  "scene": "Bright storybook digital painting for a children's game, rich friendly colours, warm glowing light, cartoon, exciting but not scary, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, gore, blood, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/ember-art",
+ "picks": "docs/ember-art/picks.json",
+ "art_dir": "public/ember/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-ember",
+   "prompt": "A chunky round cartoon rescue helicopter, bright red with one plain yellow stripe, a big blue glass nose, one large rotor on top and one small tail rotor, flying low through a red rock canyon at sunset, seen from the side and slightly in front, large in the middle of the picture. A round orange rescue bucket hangs from a cable under it, splashing sparkling blue water onto a small orange campfire-like blaze on the rocks below. On a rock ledge at the left a happy cartoon hiker with a yellow coat and a fluffy white sheep wave up at the helicopter. A winding blue river with small houses with lit windows far below, big golden sun, calm soft pink and orange sky at the top. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "scene",
+   "file": "ember"
+  },
+  {
+   "name": "land-canyon",
+   "prompt": "A deep red rock canyon at sunset with a winding blue river in the middle, tall orange cliffs on both sides, tiny houses with warm lit windows, a few pine trees, a huge golden sun low in a pink and purple sky. Nobody in the picture, no aircraft. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "canyon",
+   "folder": "lands"
+  },
+  {
+   "name": "land-pines",
+   "prompt": "A wide green mountain valley full of tall pine trees on a bright morning, a blue river winding down the middle, wooden huts, blue mountains far away, puffy white clouds, two thin trails of grey smoke rising from the forest far away. Nobody in the picture, no aircraft. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "pines",
+   "folder": "lands"
+  },
+  {
+   "name": "land-snow",
+   "prompt": "A valley between huge snowy mountain peaks, pale blue ice cliffs on both sides, a frozen turquoise river in the middle, small wooden ski huts with glowing windows, snowflakes in the air, soft blue and lilac winter sky. Nobody in the picture, no aircraft. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "snow",
+   "folder": "lands"
+  },
+  {
+   "name": "land-sea",
+   "prompt": "A stormy teal green sea with big rolling waves between tall dark rocky islands, a white and red striped lighthouse shining a warm yellow beam, a small fishing boat, dark blue storm clouds with a gap of golden light. Nobody in the picture, no aircraft. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "sea",
+   "folder": "lands"
+  },
+  {
+   "name": "land-volcano",
+   "prompt": "A big friendly storybook volcano at night glowing orange at the top, rivers of bright glowing lava running down its dark purple slopes, a winding blue river in the middle of the valley, sparks floating up into a starry deep purple sky. Nobody in the picture, no aircraft. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "volcano",
+   "folder": "lands"
+  }
+ ]
+}

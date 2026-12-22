@@ -1,0 +1,38 @@
+{
+ "_from": "docs/bite-quests-art/config.json. The two class quest paintings (shared/bumper/hub.ts).",
+ "game": "bumper-quests",
+ "filename_prefix": "bumper-quests/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "scene",
+ "seed_by": "name+style",
+ "styles": {
+  "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+ },
+ "inbox": "~/dragon-art-inbox/bumper-quests",
+ "picks": "docs/bumper-quests-art/picks.json",
+ "art_dir": "src",
+ "pictures": [
+  {
+   "name": "quest-bumper-daily",
+   "prompt": "A wide cartoon picture of a happy brown puppy driving a shiny round red bumper car, zooming to the right with a bright orange boost flame behind, on a cream checkered round rink with a red and white striped rubber edge, blue water and yellow rubber ducks behind, sunny and cheerful, animals only, no people, no words, no letters, no numbers.",
+   "size": [
+    1536,
+    640
+   ],
+   "kind": "scene",
+   "folder": "quests/art",
+   "file": "quest-bumper-daily"
+  },
+  {
+   "name": "quest-bumper-total",
+   "prompt": "A wide cartoon picture of five round bumper cars in red, blue, yellow, green and purple driven by a puppy, a kitten, a frog, a panda and a penguin, all bumping together in the middle of a round rink at once, a giant yellow star burst in the centre, big water splashes all round, funny and exciting, animals only, no people, no words, no letters, no numbers.",
+   "size": [
+    1536,
+    640
+   ],
+   "kind": "scene",
+   "folder": "quests/art",
+   "file": "quest-bumper-total"
+  }
+ ]
+}

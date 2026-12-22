@@ -14,7 +14,7 @@ import { CLAN_QUEST_ON, DRAGON_MATHS_ON, findGame, GAMES, POWER_CLASH_ON } from 
 import { archeryOn } from '../games/archery/switch';
 import { islesOn } from '../games/isles/switch';
 import { GAME_NAMES } from '../components/challengeWords';
-import { INVITE_GAMES, isClassGame, isInviteGame, serverHubAskLink, type HubAsk, type InviteGame, type LiveGame } from '../data/hubAsks';
+import { DUO_GAMES, INVITE_GAMES, isByInvite, isClassGame, isInviteGame, serverHubAskLink, type HubAsk, type InviteGame, type LiveGame } from '../data/hubAsks';
 import { cancelInvite, sendInvite, watchSentInvite } from '../data/boardInvites';
 import type { LiveSetup } from '../../shared/space/live';
 import { fetchLobbyHere, livePath, sendChallenge, type HerePlayer, type LobbyHere, type MyGame } from '../data/lobbyHere';
@@ -390,7 +390,7 @@ export function Lobby() {
       navigate(`/${a.game}?room=${a.id}`);
       return;
     }
-    if (!isInviteGame(a.game)) {
+    if (!isByInvite(a.game)) {
       navigate(`/${a.game}?ask=${a.id}`);
       return;
     }
@@ -481,6 +481,10 @@ export function Lobby() {
       }),
     ),
     ...liveGames.map((g) => myTile(g, g === 'archery' ? 'Archery fight' : g === 'dragon-maths' ? 'Dragon Maths clash' : 'Clan duel', EMOJI[g], 'Pick someone who’s here', pickLive(g))),
+    // Two-player and co-op games on two devices: the game itself lists who's here (src/duo/DuoFriends.tsx).
+    ...DUO_GAMES.map((g): Tile => ({
+      id: g.id, name: g.name, emoji: g.emoji, blurb: g.blurb, why: enabled === false ? PAUSED : null, onPick: () => navigate(`/${g.id}?open=friends`),
+    })),
     ...(islesOn() ? [myTile('isles', 'Sky race', '☁️', 'Race another island', () => navigate('/isles?open=race'))] : []),
     ...(CLAN_QUEST_ON ? [myTile('raid', 'Village Raid', '🏰', 'Raid a village', () => navigate('/clan-quest?open=raid'))] : []),
   ];

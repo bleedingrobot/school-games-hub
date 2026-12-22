@@ -1,0 +1,38 @@
+{
+  "_from": "docs/bite-quests-art/config.json. Valor Party's two class quest paintings (shared/valor/hub.ts).",
+  "game": "valor-quests",
+  "filename_prefix": "valor-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/valor-quests",
+  "picks": "docs/valor-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-valor-daily",
+      "prompt": "A wide cartoon picture of a tiny chibi knight in royal blue armour holding up a big glowing golden round shield, blocking the soft blue magic breath of a huge chubby friendly-looking ice dragon with big yellow eyes, sparkles flying, snowy hills and pine trees, bright and exciting, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-valor-daily"
+    },
+    {
+      "name": "quest-valor-total",
+      "prompt": "A wide cartoon picture of a giant chubby mossy stone golem with big yellow eyes and a little green sprout on its head, fast asleep and smiling, sitting in a sunny forest clearing, while five tiny chibi toy heroes standing side by side, a knight in royal blue armour with a big round golden shield, a wizard in a tall pointed navy blue hat with a glowing star staff, an archer in a leaf green hooded cloak with a wooden bow, a fighter in bright red armour, and a healer in cream robes with a glowing sun staff, cheer with their arms up in front of it, flowers and butterflies, happy and warm, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-valor-total"
+    }
+  ]
+}

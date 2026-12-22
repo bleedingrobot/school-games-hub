@@ -1,0 +1,22 @@
+# The live rooms for two-player and co-op games (docs/game-guide/12-two-player-live.md). A Worker of its own, so putting a
+# new game live never restarts Class Live's rooms (cloudflare/classlive-edge). Deployed by the publish (.github/workflows/
+# deploy.yml, "Deploy the two-player rooms"), which also sets EDGE_SECRET (never in this file).
+# src/games.gen.mjs is written by scripts/duo-games.mjs from the shared/<id>/duo.ts files, and is not in git.
+name = "duo-rooms"
+main = "src/index.ts"
+compatibility_date = "2025-09-24"
+workers_dev = true
+
+[build]
+command = "node ../../scripts/duo-games.mjs"
+
+[[durable_objects.bindings]]
+name = "MATCHES"
+class_name = "DuoMatch"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DuoMatch"]
+
+[observability]
+enabled = true
