@@ -35,7 +35,7 @@ s { text-decoration: none; }
 .face { display: inline-block; flex: none; width: 1em; height: 1em; font-size: 72px; border-radius: 50%; overflow: hidden; border: 3px solid #fff3; text-align: center; line-height: 1; }
 .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .face.you { font-size: 72px; }
-.face.hidden img { filter: brightness(0.12); }
+.face.hidden img { filter: brightness(0.75) blur(2px); }
 
 /* ---------------------------------------------------------------- the race */
 #hud { position: fixed; inset: 0; pointer-events: none; }
