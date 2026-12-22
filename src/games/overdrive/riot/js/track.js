@@ -245,7 +245,7 @@ function buildStart(T, pl, groundH) {
   line.rotation.set(-Math.PI / 2, 0, yaw + Math.PI / 2); line.position.copy(c).add(new THREE.Vector3(0, 0.05, 0)); line.receiveShadow = true;
   line.rotation.order = 'YXZ'; line.rotation.set(-Math.PI / 2, yaw, 0, 'YXZ'); G.add(line);
   // gantry
-  const span = hw + 1.8, gantry = new THREE.Group(); gantry.position.copy(c); gantry.rotation.y = yaw; G.add(gantry);
+  const span = hw + 1.8, gantry = new THREE.Group(); T.gantry = gantry; gantry.position.copy(c); gantry.rotation.y = yaw; G.add(gantry);
   for (const sd of [1, -1]) { const tw = new THREE.Mesh(new THREE.BoxGeometry(1.1, 8, 1.1), metal); tw.position.set(sd * span, 3.6, 0); tw.castShadow = true; gantry.add(tw); T.pyro.push({ pos: new THREE.Vector3(sd * span, 7.8, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).add(c) }); }
   const beam = new THREE.Mesh(new THREE.BoxGeometry(span * 2 + 1.1, 1.6, 1.0), metal); beam.position.y = 7.2; beam.castShadow = true; gantry.add(beam);
   const ban = textTex([{ text: 'OVERDRIVE RIOT', size: 128, color: '#ffb02a', glow: '#ff5a00', y: 110 }, { text: pl.name + ' GRAND PRIX', size: 56, color: '#ffffff', y: 205 }], { w: 1024, h: 256, bg: '#0a0a0e' });

@@ -202,7 +202,7 @@ export function engineSet(sp, thr, nitro) {
   if (!engine) return; const t = ctx.currentTime;
   const fr = 36 + sp * 3.1 + (nitro ? 30 : 0);
   engine.o1.frequency.setTargetAtTime(fr, t, 0.06); engine.o2.frequency.setTargetAtTime(fr * 0.5, t, 0.06);
-  engine.f.frequency.setTargetAtTime(240 + sp * 26 + thr * 380 + (nitro ? 600 : 0), t, 0.06);
+  engine.f.frequency.setTargetAtTime(Math.max(90, 240 + sp * 26 + thr * 380 + (nitro ? 600 : 0)), t, 0.06);
   engine.g.gain.setTargetAtTime(0.05 + Math.abs(thr) * 0.05 + (nitro ? 0.03 : 0), t, 0.08);
 }
 export function engineOff() {

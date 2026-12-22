@@ -56,7 +56,7 @@ export class Stage {
     this.scene.add(this.hemi, sun, sun.target, this.sky);
     this.composer = new EffectComposer(r);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.5, 0.45, 0.9);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.5, 0.45, 2.6);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.fx = new FX(this.scene);
@@ -91,7 +91,10 @@ export class Stage {
     const w = innerWidth || 1, h = innerHeight || 1, ratio = Math.min(devicePixelRatio || 1, QUALITY[this.level].ratio);
     this.renderer.setPixelRatio(ratio); this.renderer.setSize(w, h, false);
     this.composer.setPixelRatio(ratio); this.composer.setSize(w, h);
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.camera.aspect = w / h;
+    // In the garage the lists cover the left (or the bottom, on a tall screen): the car stands in what is left.
+    if (this.view === 'show') this.camera.setViewOffset(w, h, w / h > 1.17 ? -w * 0.24 : 0, w / h > 1.17 ? 0 : h * 0.2, w, h); else this.camera.clearViewOffset();
+    this.camera.updateProjectionMatrix();
     this.fx.setScale(h * ratio / (2 * Math.tan(this.camera.fov * Math.PI / 360)));
   }
 
@@ -101,6 +104,7 @@ export class Stage {
     this.sunDir.set(...pl.sunDir).normalize(); u.sunDir.value.copy(this.sunDir);
     fog.color.setHex(pl.fog[0]); fog.near = pl.fog[1]; fog.far = pl.fog[2];
     this.hemi.color.setHex(pl.hemi[0]); this.hemi.groundColor.setHex(pl.hemi[1]); this.hemi.intensity = pl.hemi[2];
+    this.scene.environmentIntensity = pl.env * 0.45;
     this.sun.color.setHex(pl.sunCol); this.sun.intensity = pl.sunInt;
     this.renderer.toneMappingExposure = pl.expo; this.bloom.strength = pl.bloom;
   }
@@ -125,6 +129,7 @@ export class Stage {
     race.T.setLights(view === 'race' ? 0 : 6);
     for (const c of race.cars) this.dress(c);
     this.cam.snap = true;
+    this.resize();
   }
   dress(c) {
     if (c.m) this.drop(c.m.root);
@@ -171,7 +176,7 @@ export class Stage {
     const tgt = new V();
     let yaw = cam.yaw, pitch = 0.4, dist = 24, fov = 36, quick = 5, lift = 1;
     if (this.view === 'menu') { const l = race.order[0]; tgt.set(l.pos.x + l.vel.x * 0.5, l.y, l.pos.z + l.vel.z * 0.5); yaw = race.t * 0.07 + 0.6; }
-    else if (this.view === 'show') { tgt.set(p.pos.x, p.y + 0.3, p.pos.z); yaw = p.h + 0.6 + this.viewT * 0.35; pitch = 0.24; dist = tall ? 19 : 13; }
+    else if (this.view === 'show') { tgt.set(p.pos.x, p.y + 0.3, p.pos.z); yaw = p.h + 0.75 + Math.sin(this.viewT * 0.4) * 0.6; pitch = 0.26; dist = tall ? 21 : 15; }
     else if (race.phase === 'intro') { const g = T.gridSlot(1), k = Math.min(1, race.introT / 2.6); tgt.set(T.px[g.i], T.py[g.i] + 1, T.pz[g.i]); yaw = T.ang[g.i] + Math.PI + 0.75 - k * 0.6; pitch = 0.3 + k * 0.12; dist = 17 + k * 5; }
     else if (race.phase === 'done' || race.phase === 'over') { tgt.set(p.pos.x, p.y, p.pos.z); yaw = p.h + Math.PI + 0.8 + race.doneT * 0.3; pitch = 0.36; dist = 17; }
     else if (cam.fixed) { tgt.set(p.pos.x + p.vel.x * 0.32, p.y, p.pos.z + p.vel.z * 0.32); yaw = Math.PI / 4; pitch = 0.74; dist = tall ? 50 : 34; }
@@ -193,6 +198,8 @@ export class Stage {
     camera.up.copy(up); camera.lookAt(cam.tgt.x, cam.tgt.y + lift, cam.tgt.z);
     this.sun.position.copy(cam.tgt).addScaledVector(this.sunDir, 110); this.sun.target.position.copy(cam.tgt);
     this.sky.position.copy(camera.position);
+    // The start sign never fills the screen: it goes as the camera passes through it.
+    T.gantry.visible = this.view !== 'race' || race.phase !== 'race' || camera.position.distanceTo(T.gantry.position) > 16;
   }
 
   at(c, x, y, z) { const s = Math.sin(c.h), co = Math.cos(c.h); return new V(c.pos.x + x * co + z * s, c.y + y, c.pos.z - x * s + z * co); }

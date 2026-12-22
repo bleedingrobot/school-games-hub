@@ -11,11 +11,11 @@ export const PLANETS = [
     fog: [0xe39b70, 120, 360], expo: 1.0, bloom: 0.22, stars: 0, ground: [0x7a3a22, 0xb4673c, 0xe0a46a], shoulder: 0x8c5c40, groundRough: 0.95, amp: 7,
     road: { base: '#4d4844', line: '#f2c230', rough: 0.86, glow: 0 }, wall: 'stripe', wallA: '#ece6dc', wallB: '#c8281c', ambient: 'dust', grip: 1, env: 0.8 },
   { name: 'NEON SPRAWL', sub: 'Night city', song: 1, sky: [0x05040e, 0x3a1258, 0x0a0612], sunCol: 0x9ab0ff, sunInt: 1.1, sunDir: [0.4, 0.65, -0.5], hemi: [0x7a6cff, 0x1a0c2a, 0.8],
-    fog: [0x1c0c30, 90, 300], expo: 1.15, bloom: 0.5, stars: 1, ground: [0x15131b, 0x201c28, 0x2a2634], shoulder: 0x1c1a24, groundRough: 0.5, amp: 1.2,
-    road: { base: '#1e1d26', line: '#29e6ff', rough: 0.3, glow: 0.9 }, wall: 'neon', wallA: '#29e6ff', wallB: '#ff2bd6', ambient: 'rain', grip: 1, env: 0.55 },
+    fog: [0x1c0c30, 90, 300], expo: 1.15, bloom: 0.5, stars: 1, ground: [0x15131b, 0x201c28, 0x2a2634], shoulder: 0x1c1a24, groundRough: 0.85, amp: 1.2,
+    road: { base: '#1e1d26', line: '#29e6ff', rough: 0.45, glow: 0.9 }, wall: 'neon', wallA: '#29e6ff', wallB: '#ff2bd6', ambient: 'rain', grip: 1, env: 0.55 },
   { name: 'CRYO-9', sub: 'Ice moon', song: 2, sky: [0x4a6fbe, 0xdcefff, 0xbcd4f0], sunCol: 0xf2f7ff, sunInt: 2.5, sunDir: [0.5, 0.55, -0.45], hemi: [0xdcecff, 0x7d93b8, 1.05],
-    fog: [0xd2e5ff, 120, 360], expo: 0.92, bloom: 0.25, stars: 0, ground: [0x8fa8cc, 0xd0dff2, 0xffffff], shoulder: 0xb4c7e0, groundRough: 0.55, amp: 6,
-    road: { base: '#5f6c80', line: '#ffffff', rough: 0.32, glow: 0 }, wall: 'ice', wallA: '#e6f3ff', wallB: '#3aa7ff', ambient: 'snow', grip: 0.62, env: 1.0 },
+    fog: [0xd2e5ff, 120, 360], expo: 0.92, bloom: 0.25, stars: 0, ground: [0x8fa8cc, 0xd0dff2, 0xffffff], shoulder: 0xb4c7e0, groundRough: 0.85, amp: 6,
+    road: { base: '#5f6c80', line: '#ffffff', rough: 0.5, glow: 0 }, wall: 'ice', wallA: '#e6f3ff', wallB: '#3aa7ff', ambient: 'snow', grip: 0.62, env: 1.0 },
   { name: 'MAGMA CORE', sub: 'Lava world', song: 3, sky: [0x14060a, 0x7a200e, 0x2a0a06], sunCol: 0xff9a5a, sunInt: 1.8, sunDir: [-0.3, 0.55, 0.6], hemi: [0xff9a6a, 0x4a1004, 0.8],
     fog: [0x3e1408, 80, 280], expo: 1.1, bloom: 0.45, stars: 0, ground: [0x1a1210, 0x2e2420, 0x4c3c34], shoulder: 0x2a1e1a, groundRough: 0.9, amp: 5,
     road: { base: '#2b2523', line: '#ff7a1a', rough: 0.78, glow: 0.9 }, wall: 'hazard', wallA: '#1e1e22', wallB: '#ff8a1a', ambient: 'embers', grip: 1, lava: 1, env: 0.7 },
@@ -23,8 +23,8 @@ export const PLANETS = [
 
 /** A planet's look after dark (tracks with `night`). */
 const NIGHT = {
-  0: { sky: [0x0a1030, 0x5a3a78, 0x2a1a30], sunCol: 0xa8b8ff, sunInt: 1.7, hemi: [0x8a90e0, 0x4a2a30, 1.0], fog: [0x3a2850, 110, 330], bloom: 0.4, stars: 1, expo: 1.15 },
-  2: { sky: [0x06122e, 0x1f8a7a, 0x16324e], sunCol: 0xa8e8ff, sunInt: 1.6, hemi: [0x8ad8e8, 0x2a4a78, 1.0], fog: [0x1e5668, 110, 330], bloom: 0.4, stars: 1, expo: 1.1 },
+  0: { sky: [0x0a1030, 0x5a3a78, 0x2a1a30], sunCol: 0xa8b8ff, sunInt: 1.5, hemi: [0x8a90e0, 0x4a2a30, 0.8], fog: [0x3a2850, 110, 330], bloom: 0.4, stars: 1, expo: 1.1, env: 0.4 },
+  2: { sky: [0x06122e, 0x1f8a7a, 0x16324e], sunCol: 0xa8e8ff, sunInt: 0.9, hemi: [0x7ac0e0, 0x2a4a78, 0.7], fog: [0x1e5668, 110, 330], bloom: 0.4, stars: 1, expo: 1.0, env: 0.4 },
 };
 export const planetOf = (def) => ({ ...PLANETS[def.planet], ...(def.night ? NIGHT[def.planet] : null) });
 

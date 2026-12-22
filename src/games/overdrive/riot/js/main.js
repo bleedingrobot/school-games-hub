@@ -105,7 +105,7 @@ function backdrop(again) {
   const race = show
     ? new Race({ def: trackDef(RACES[0]), laps: 1, trial: true, scene: stage.scene, fx: stage.fx, roster: [mine()] })
     : new Race({ def: trackDef(e), laps: 99, attract: true, scene: stage.scene, fx: stage.fx, roster: ['viper', 'grimm', 'blaze', 'nova'].map((k, n) => rivalFor(k, e, 0, n)) });
-  if (show) race.phase = 'show';
+  if (show) { race.phase = 'show'; race.player.place(race.T, Math.round(race.T.N * 0.3), 0); }
   stage.setRace(race, show ? 'show' : 'menu');
 }
 const mine = () => ({ name: 'YOU', key: 'you', model: save.car, color: paintById(save.paint).color, finish: paintById(save.paint).finish, stats: statsFor(save.car, save.up), isPlayer: true });

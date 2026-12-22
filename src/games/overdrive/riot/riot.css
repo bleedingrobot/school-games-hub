@@ -265,7 +265,10 @@ s { text-decoration: none; }
 }
 @media (max-width: 560px) {
   .bar { flex-wrap: wrap; }
+  .bar { gap: 6px; }
   .bar h1 { width: 100%; }
+  .bar .round { width: 44px; height: 44px; }
+  .pill { padding: 8px 9px; font-size: 17px; }
   .races, .ups { grid-template-columns: repeat(2, 1fr); }
   .race { min-height: 170px; }
   .up { grid-template-columns: 1fr; }

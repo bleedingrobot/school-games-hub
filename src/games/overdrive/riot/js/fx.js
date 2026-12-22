@@ -70,7 +70,7 @@ export class FX {
   }
   explode(pos, size = 1, col = 0xff7a2a) {
     for (let k = 0; k < 26 * size; k++) { _v.set(rr(-1, 1), rr(-0.2, 1.2), rr(-1, 1)).normalize().multiplyScalar(rr(2, 9) * size); _w.copy(pos).addScaledVector(_v, 0.06); this.add.spawn(_w, _v, rr(0.35, 0.8), rr(1, 2) * size, rr(2.5, 4.8) * size, 0xffe8a8, col, 1, 0, 3, -3, 2.4); }
-    for (let k = 0; k < 14 * size; k++) { _v.set(rr(-1, 1), rr(0.3, 1.5), rr(-1, 1)).multiplyScalar(rr(1, 4) * size); this.smoke.spawn(pos, _v, rr(1.2, 2.6), rr(1.2, 2) * size, rr(5, 8) * size, 0x4a423c, 0x1c1a18, 0.7, 0, 1.2, -1.6); }
+    for (let k = 0; k < 14 * size; k++) { _v.set(rr(-1, 1), rr(0.3, 1.5), rr(-1, 1)).multiplyScalar(rr(1, 4) * size); this.smoke.spawn(pos, _v, rr(1.2, 2.6), rr(1.2, 2) * size, rr(4, 6.5) * size, 0x6a605a, 0x3a3632, 0.42, 0, 1.6, -1.6); }
     for (let k = 0; k < 10 * size; k++) { _v.set(rr(-1, 1), rr(0.8, 2), rr(-1, 1)).multiplyScalar(rr(4, 11)); this.smoke.spawn(pos, _v, rr(0.7, 1.3), 0.45, 0.3, 0x1a1a1a, 0x101010, 1, 1, 0.3, 24); }
     this.sparks(pos, null, Math.round(22 * size), 0xffe0a0, 0xff5010, 18);
     this.flash(_w.copy(pos).add(new V(0, 1.5, 0)), 0xff8a3a, 90 * size, 0.35); this.ring(pos, 7 * size, col);
