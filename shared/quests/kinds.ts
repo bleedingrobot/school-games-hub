@@ -211,6 +211,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('thrill-total', 'Park Week', 'thrill', 'Thrill Park', 'easy', 'total', 8, 'Finish 8 park grants (any result)', 'park grant', 'park grants', '🎢'),
   k('fluff-daily', 'Rescue Day', 'fluff', 'Fists of Fluff', 'easy', 'days', 1, 'Finish 1 level (any result)', 'level', 'levels', '🧸'),
   k('fluff-total', 'Rescue Week', 'fluff', 'Fists of Fluff', 'easy', 'total', 10, 'Finish 10 levels (replays count)', 'level', 'levels', '🎀'),
+  k('slime-daily', 'Gate Day', 'slime', 'Slime Tamer', 'easy', 'days', 1, 'Finish 1 gate floor (any result)', 'gate floor', 'gate floors', '🟢'),
+  k('slime-total', 'Gate Week', 'slime', 'Slime Tamer', 'easy', 'total', 8, 'Finish 8 gate floors (old ones count)', 'gate floor', 'gate floors', '💎'),
 ];
 
 export const questKind = (id: string | null | undefined): QuestKindInfo | undefined => QUEST_KINDS.find((q) => q.id === id);

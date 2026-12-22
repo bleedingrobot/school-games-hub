@@ -57,6 +57,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   pizza: { voice: true }, // the city (public/pizza) and the voice clips
   kaiju: { voice: true }, // the monster game (public/kaiju) and the voice clips
   magicstar: { voice: true }, // the star platformer (public/magicstar) and the voice clips
+  slime: { voice: true }, // the slime game (public/slime) and the voice clips
   fluff: { voice: true }, // the toy rescue (public/fluff) and the voice clips
   roadster: { voice: true }, // the stunt game (public/roadster) and the voice clips
   wobble: { voice: true }, // the obstacle course (public/wobble) and the voice clips

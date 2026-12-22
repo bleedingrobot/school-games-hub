@@ -669,6 +669,15 @@ In the game's own migration, 20261222143652_fluff.sql (tested in supabase/tests/
 | Fists of Fluff | **Rescue Day** | days | Finish **1 level**, 5 of 7 days | `fluff_saves.finishes` |
 | Fists of Fluff | **Rescue Week** | total | Finish **10 levels** this week | same |
 
+## Slime Tamer (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222155937_slime.sql (tested in supabase/tests/database/slime.test.sql). A floor counts when the server counts its finish; old floors count.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Slime Tamer | **Gate Day** | days | Finish **1 gate floor**, 5 of 7 days | `slime_saves.finishes` |
+| Slime Tamer | **Gate Week** | total | Finish **8 gate floors** this week | same |
+
 ## Demolition Derby (22 Dec 2026 NZ)
 
 In the game's own migration, 20261222062413_derby.sql (tested in supabase/tests/database/derby.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.

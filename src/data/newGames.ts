@@ -13,6 +13,7 @@ export const NEW_GAMES: Record<string, string> = {
   skyway: '2026-12-22',
   magicstar: '2026-12-22',
   fluff: '2026-12-22',
+  slime: '2026-12-22',
   derby: '2026-12-22',
   skybreak: '2026-12-22',
   bashers: '2026-12-22',
