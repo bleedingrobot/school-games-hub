@@ -1,0 +1,13 @@
+[
+  {
+    "name": "domino-build",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "playful cosy building theme for a kids domino puzzle game, pizzicato strings, marimba, soft claps, wooden percussion, light upright bass, curious and cheerful, steady unbroken groove, continuous beat, no stops, no breaks, 104 bpm, instrumental, no vocals, video game soundtrack, high quality, loopable, steady tempo",
+    "seed": 63002,
+    "bpm": 87,
+    "seconds": 82.77,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 63001, 63002, 63003, 90 s each). silencedetect n=-40dB d=0.08 found the tail in each: 63001 from 88.9 s, 63002 from 89.1 s, 63003 from 89.7 s (63003 also starts with a short silence). 63002 has the tightest beat; 63001 drops to a quiet stretch near 75 s and 63003 has no steady measurable tempo, so 63002 was kept. It has a softer passage from about 66 to 75 s. Measured tempo 86.99 bpm (asked for 104); trimmed to 30 bars (82.77 s), 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.5), 128 kbps mp3. Final file: silencedetect finds no silence. Chosen by measurement, not by ear."
+  }
+]
