@@ -639,7 +639,7 @@ function carSync(id) {
 // ---------- menu selection ----------
 // Mode choice is separate from rival difficulty. Online remains inert until
 // the primary action is pressed, preserving the explicit network gesture.
-const MenuSel = { mode: 'ai', diff: 1, watch: { a: 1, b: 2 } };
+const MenuSel = { mode: 'ai', diff: 0, watch: { a: 1, b: 2 } };
 function selectRival(mode, diff) {
   MenuSel.mode = mode;
   if (diff != null) MenuSel.diff = diff;
