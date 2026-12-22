@@ -1,0 +1,120 @@
+{
+  "_from": "docs/saucer-art/config.json. Barrelwing (docs/BARRELWING-ART-PLAN.md): the home card, the Storm Baron, the storm sky and five courier faces. The game's pixel pictures are made from these by scripts/barrelwing-art.py. One try each.",
+  "game": "barrelwing",
+  "filename_prefix": "barrelwing/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright bold digital painting for a children's comedy adventure platform game, clean shapes, thick clean outlines, rich cheerful colours, funny and fun, cartoon, friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, person, human, hands, guns, flags",
+  "inbox": "~/dragon-art-inbox/barrelwing-art",
+  "picks": "docs/barrelwing-art/picks.json",
+  "art_dir": "src/games/barrelwing/engine/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-barrelwing",
+      "prompt": "A cheeky orange cartoon squirrel with a big fluffy tail, plain brown flying goggles on its head and a red scarf flying in the wind sits deep inside an open round wooden barrel like a pilot in a little plane, only its head, arms and tail sticking out of the top, the barrel has two small golden wooden wings, one on each side, zooming through the bright blue sky from left to right. The barrel is in the middle of the picture. Shiny golden acorns float in a curved line behind it. Below: green treetops, a wooden treehouse, floating grassy islands with waterfalls. Far away on the right one big round fluffy purple storm cloud, and the grumpy face of a small funny red dragon peeks over the top edge of the cloud, its body hidden behind the cloud. Calm open sky at the top. Exciting, funny and bright. Wide landscape picture for a game title picture. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "barrelwing"
+    },
+    {
+      "name": "barrelwing-baron",
+      "prompt": "Side view of one round chubby cartoon dragon standing, whole body from nose to tail tip inside the picture, facing left, purple and dark red scales, a big pale yellow tummy, two big orange bat wings raised up high above its back, a curly tail, a grumpy funny face with one eyebrow up, a tiny plain gold crown and a short dark blue cape. Strong simple silhouette, big head, short legs. Plain pure white background, nothing else in the picture, no shadow. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1216,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cast",
+      "file": "baron",
+      "max": 900
+    },
+    {
+      "name": "barrelwing-storm",
+      "prompt": "A wide picture of a magical stormy sky at night high above the world: huge rolling purple and dark blue clouds with bright glowing edges, a few small floating rock islands with purple trees, a soft violet glow low in the sky, tiny stars at the top. Empty sky in the middle, seen straight from the side like a game background. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "storm",
+      "max": 1024
+    },
+    {
+      "name": "barrelwing-pip",
+      "prompt": "Portrait of a cheeky orange squirrel with a big fluffy tail, brown flying goggles on its head and a red scarf. Head very large and whole head inside the picture, looking at the viewer. Simple bold shapes, thick outlines, the whole background is one plain sky blue colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "pip",
+      "max": 512
+    },
+    {
+      "name": "barrelwing-fenn",
+      "prompt": "Portrait of a speedy smiling red fox with a white chin, a yellow scarf and a small brown post bag strap. Head very large and whole head inside the picture, looking at the viewer. Simple bold shapes, thick outlines, the whole background is one plain sky blue colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "fenn",
+      "max": 512
+    },
+    {
+      "name": "barrelwing-mallow",
+      "prompt": "Portrait of a big chubby sleepy squirrel with grey-blue fur, a huge bushy curled squirrel tail rising up behind its head, small round ears with little fur tufts, puffy round cheeks, two small front teeth, half-closed sleepy eyes and a calm gentle smile, a small brown cardboard parcel tied on its back with string. Head very large and whole head inside the picture, looking at the viewer. Simple bold shapes, thick outlines, the whole background is one plain sky blue colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "mallow",
+      "max": 512
+    },
+    {
+      "name": "barrelwing-clover",
+      "prompt": "Portrait of a clever happy brown and cream rabbit with two tall ears, a green scarf and a tiny green cap between the ears. Head very large and whole head inside the picture, looking at the viewer. Simple bold shapes, thick outlines, the whole background is one plain sky blue colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "clover",
+      "max": 512
+    },
+    {
+      "name": "barrelwing-reed",
+      "prompt": "Portrait of a cheerful bright green frog with big round golden eyes, a wide smile and a light blue scarf. Head very large and whole head inside the picture, looking at the viewer. Simple bold shapes, thick outlines, the whole background is one plain sky blue colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "reed",
+      "max": 512
+    }
+  ]
+}

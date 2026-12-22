@@ -1,0 +1,172 @@
+{
+  "_from": "docs/saucer-art/config.json. Pom Patrol (docs/POM-ART-PLAN.md): the home card, Captain Biscuit, five boss cats and the five places. One try each.",
+  "game": "pom",
+  "filename_prefix": "pom/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright bold digital painting for a children's comedy adventure game, clean shapes, rich cheerful colours, soft shiny highlights, funny and fun, cartoon, friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, person, human, hands, guns, flags",
+  "inbox": "~/dragon-art-inbox/pom-art",
+  "picks": "docs/pom-art/picks.json",
+  "art_dir": "src/games/pom/field/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-pom",
+      "prompt": "Three very fluffy round cartoon Pomeranian puppies stand proudly side by side on a grassy bank in the middle of the picture, guarding a cosy red wooden dog kennel: an orange one barking happily in the middle wearing a green ranger scarf, a snow white one, and a big dark brown one. In front of them a winding brown dirt road comes out of a lush green jungle, and along the road tiptoe four sneaky funny cartoon cats: a stripy ginger cat, a big round chubby orange cat, a grey cat and a black cat with surprised faces. Palm trees, ferns, warm sunshine, bright blue sky. Funny and exciting. Wide landscape picture for a game title picture. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "pom"
+    },
+    {
+      "name": "pom-biscuit",
+      "prompt": "Portrait of a very fluffy round orange Pomeranian puppy with small pointy ears, a tiny black nose and a big happy open smile, wearing a green ranger scarf around its neck and a small plain green explorer hat. Head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded shapes, fluffy fur, soft studio light, the whole background is one plain warm sunny yellow colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "biscuit",
+      "max": 320
+    },
+    {
+      "name": "pom-roarsworth",
+      "prompt": "Portrait of a funny proud lion with a huge fluffy round dark brown mane, wearing shiny silver knight shoulder armour, chin held high, silly grand smile. Head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded shapes, fluffy fur, soft studio light, the whole background is one plain soft leaf green colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "roarsworth",
+      "max": 320
+    },
+    {
+      "name": "pom-swipe",
+      "prompt": "Portrait of a cheeky skinny ginger cat with big pointed ears, wearing a long red racing scarf and round flying goggles pushed up on its forehead, sly happy grin. Head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded shapes, fluffy fur, soft studio light, the whole background is one plain soft orange colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "swipe",
+      "max": 320
+    },
+    {
+      "name": "pom-duchess",
+      "prompt": "Portrait of a very fancy fluffy cream coloured Persian cat with big blue eyes and a flat little nose, wearing a pearl necklace and a big pink flower on her ear, snooty little smile. Head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded shapes, fluffy fur, soft studio light, the whole background is one plain soft pink colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "duchess",
+      "max": 320
+    },
+    {
+      "name": "pom-frostpaw",
+      "prompt": "Portrait of a huge shaggy white and pale blue snow cat like a friendly yeti, with icicles hanging from its long fluffy fur, bushy eyebrows and a wide silly grin. Head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded shapes, fluffy fur, soft studio light, the whole background is one plain soft icy blue colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "frostpaw",
+      "max": 320
+    },
+    {
+      "name": "pom-midnight",
+      "prompt": "Portrait of a mysterious sleek black cat emperor with big glowing golden eyes, wearing a small golden crown and a dark purple velvet cape covered in silver stars, clever smile. Head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded shapes, fluffy fur, soft studio light, the whole background is one plain soft purple colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "midnight",
+      "max": 320
+    },
+    {
+      "name": "pom-jungle",
+      "prompt": "A wide picture of a lush green cartoon jungle with palm trees, giant ferns, a small river with a wooden plank bridge and mossy old stone ruins, warm sunshine. A winding brown dirt road curves through the middle and a little red wooden dog kennel sits at the end of it. Exciting and fun cartoon game scene, seen from high up, empty, no animals, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "jungle",
+      "max": 900
+    },
+    {
+      "name": "pom-autumn",
+      "prompt": "A wide picture of a cartoon autumn forest with golden, orange and red trees, fallen leaves, mushrooms, a small river with a wooden plank bridge, warm late afternoon light. A winding brown dirt road curves through the middle and a little red wooden dog kennel sits at the end of it. Exciting and fun cartoon game scene, seen from high up, empty, no animals, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "autumn",
+      "max": 900
+    },
+    {
+      "name": "pom-blossom",
+      "prompt": "A wide picture of a cartoon valley full of pink cherry blossom trees, soft green grass, pink petals drifting in the air, a small blue river with a wooden plank bridge, clear spring morning. A winding brown dirt road curves through the middle and a little red wooden dog kennel sits at the end of it. Exciting and fun cartoon game scene, seen from high up, empty, no animals, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "blossom",
+      "max": 900
+    },
+    {
+      "name": "pom-snow",
+      "prompt": "A wide picture of a snowy cartoon forest with white snow-covered trees, icy blue river with a wooden plank bridge, snowy rocks, pale blue winter sky, sparkling snow. A winding brown dirt road curves through the middle and a little red wooden dog kennel sits at the end of it. Exciting and fun cartoon game scene, seen from high up, empty, no animals, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "snow",
+      "max": 900
+    },
+    {
+      "name": "pom-moon",
+      "prompt": "A wide picture of a magical cartoon forest at night under a big full moon, dark blue and purple trees, glowing turquoise mushrooms, fireflies, a shining river with a wooden plank bridge, glowing lanterns. A winding brown dirt road curves through the middle and a little red wooden dog kennel sits at the end of it. Exciting and fun cartoon game scene, seen from high up, empty, no animals, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "moon",
+      "max": 900
+    }
+  ]
+}
