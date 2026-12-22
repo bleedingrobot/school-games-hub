@@ -10,4 +10,4 @@ The tanks, hills, skies and booms are drawn in code (`src/games/boundshot/draw.t
 
 Painting: JamesGaming, `python3 scripts/game_art.py docs/boundshot-art/config.json paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026).
 
-Until the paintings are in, the six pictures are drawn by the game's own drawing code (22 Dec 2026).
+Painted 22 Dec 2026, one try each, with small touch-ups by hand: the silver and bronze trophies are the gold one recoloured (so the three match), a brown blob is painted out of the home card and a flag-like mark out of Boom Day. Running `tidy` again would undo these.
