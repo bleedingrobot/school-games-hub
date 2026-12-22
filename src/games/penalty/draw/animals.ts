@@ -254,12 +254,15 @@ export function drawPlayer(c: Ctx, animal: number, shirt: number, p: Pose, scale
   shape(c, body, 'transparent', 4);
   if (kind === undefined && p.back) star(c, 0, -72, 13, trim);
   if (kind === undefined && !p.back) star(c, 13, -78, 6, trim);
+  // Arms right up go behind the head, so the face still shows.
+  const up = !p.back && p.l[1] < -110 && p.r[1] < -110;
+  if (up) arms();
   c.save();
   c.translate(0, -132);
   c.rotate(p.head ?? 0);
   drawHead(c, animal, { back: p.back, look: p.look, mood: p.mood, blink: p.blink });
   c.restore();
-  if (!p.back) arms();
+  if (!p.back && !up) arms();
   for (const [s, h] of [[-1, p.l], [1, p.r]] as const) {
     if (p.gloves) glove(c, h[0], h[1], p.gloves === 2 ? 2.7 : 1.05, Math.atan2(h[0] - s * 27, -(h[1] + 84)));
     else blob(c, h[0], h[1], 9, 9, a.fur, 3.5);

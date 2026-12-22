@@ -257,6 +257,8 @@ export const penalty: DuoRules<PenaltyState> = {
     };
     const r = RIVALS[rivalNow(s.setup, 0)];
     if (r) s.wear[1] = rivalWear(rivalNow(s.setup, 0));
+    // Two friends in the same shirt: the second one plays in blue (or red), so everyone can see who is who.
+    else if (s.wear[0].shirt === s.wear[1].shirt) s.wear[1] = { ...s.wear[1], shirt: s.wear[0].shirt === 1 ? 0 : 1 };
     // Against the computer the pupil kicks first; friends take it by chance.
     s.first = s.setup.mode === 'friend' && next(s) < 0.5 ? 1 : 0;
     pause(s);

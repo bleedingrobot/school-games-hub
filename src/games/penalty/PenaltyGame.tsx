@@ -219,7 +219,7 @@ export function PenaltyGame({ backend, friends, trial = false }: {
   const asking = playing && !!view?.br && doneHere < 2;
 
   // ---------------------------------------------------------------- choosing
-  const mayPick = playing && view?.ph === 'pick' && !view.me && guide === null;
+  const mayPick = playing && view?.ph === 'pick' && !view.me && (guide === null || !!match);
   const kicking = view?.by === me;
   const canPower = (view?.pw[me] ?? 0) > 0;
   const choose = useCallback((at: Spot) => {
@@ -285,8 +285,8 @@ export function PenaltyGame({ backend, friends, trial = false }: {
     if (!saveRef.current.guide) keep({ ...saveRef.current, guide: true });
   };
   useEffect(() => {
-    if (guide !== null && soundOn && status.kind === 'ready') speak(GUIDE[guide].say, VOICE_FOLDER);
-  }, [guide, soundOn, status.kind]);
+    if (guide !== null && !match && soundOn && status.kind === 'ready') speak(GUIDE[guide].say, VOICE_FOLDER);
+  }, [guide, match, soundOn, status.kind]);
   const tallies = useCallback(async () => (await backend.load()).tallies ?? emptyTallies(), [backend]);
 
   if (status.kind !== 'ready') {
