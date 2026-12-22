@@ -7,6 +7,9 @@ import type { Tallies } from '../../../shared/duo/server';
 import { speak } from '../../speech';
 import { HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
+/** Close is ready for Enter, but the list still opens at its top. */
+const focusStill = (el: HTMLButtonElement | null) => el?.focus({ preventScroll: true });
+
 /** The same goals as the migration (…_mates.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; of: (t: Tallies) => number; goal: number }[] = [
   { emoji: '🎉', name: 'First Click', how: 'Finish your first level or rush.', of: (t) => t.finishes, goal: 1 },
@@ -54,7 +57,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies>
         <ul className="mam-how">{HOW_TO_PLAY.map((line) => <li key={line}>{line}</li>)}</ul>
         <div className="mam-row">
           <button type="button" className="mam-btn" onClick={onGuide}>Replay the guide</button>
-          <button type="button" className="mam-btn mam-btn--main" onClick={onClose} autoFocus>Close</button>
+          <button type="button" className="mam-btn mam-btn--main" onClick={onClose} ref={focusStill}>Close</button>
         </div>
       </div>
     </div>
