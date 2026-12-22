@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'pelico-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🚲',
+    title: 'New game: Pelico Mania',
+    text: 'Ride a bouncy bike, do flips and catch golden fish. Maths wins you super wings and new bikes!',
+    game: 'pelico',
+  },
+  {
     id: 'skijump-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '⛷️',

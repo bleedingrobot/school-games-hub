@@ -61,7 +61,7 @@ export class Scene {
     this.face = w.dir;
     this.cam = { x: w.x + 3, y: w.y - 1 };
     this.before();
-    const url = PICTURES[`./art/backdrops/pelico-${WORLDS[s.world].id}.webp`];
+    const url = PICTURES[`./art/backdrops/${WORLDS[s.world].id}.webp`];
     this.picture = null;
     if (url) { const img = new Image(); img.src = url; img.onload = () => { if (this.world === w) this.picture = img; }; }
     // Trees and rocks stand on the gentle bits, clear of the gadgets.

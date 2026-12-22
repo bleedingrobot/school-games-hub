@@ -1,5 +1,5 @@
 {
-  "_from": "docs/skijump-art/config.json. Pelico Mania (docs/PELICO-ART-PLAN.md): the home card and the far view in each of the six worlds. One try each.",
+  "_from": "docs/pelico-art/config.json. Pelico Mania (docs/PELICO-ART-PLAN.md): the home card and the far view in each of the six worlds. One try each.",
   "game": "pelico",
   "filename_prefix": "pelico/img",
   "comfy": "http://127.0.0.1:8188",

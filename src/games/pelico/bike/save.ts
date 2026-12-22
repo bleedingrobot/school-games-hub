@@ -8,8 +8,8 @@ import { STAGES } from './stages';
 
 /** The first few stages are free; after that the hub says how many new ones a day (NEW_STAGES_A_DAY). */
 export const FREE_STAGES = 4;
-/** Ghosts are the biggest part of a save, so only the newest few stages keep one. */
-const GHOSTS = 14;
+/** Ghosts are the biggest part of a save (MAX_STASH_BYTES), so only the newest few stages keep one: this many letters in all. */
+const GHOST_ROOM = 24_000;
 
 export type Stars = [nest: number, goal: number, gold: number];
 export interface Save {
@@ -79,7 +79,7 @@ export function endGo(s: Save, i: number, won: boolean, goal: boolean, seconds: 
     if (ghost) {
       s.ghosts[i] = ghost;
       s.ghostOrder = [...s.ghostOrder.filter((k) => k !== String(i)), String(i)];
-      while (s.ghostOrder.length > GHOSTS) delete s.ghosts[s.ghostOrder.shift()!];
+      while (Object.values(s.ghosts).reduce((n, g) => n + g.length, 0) > GHOST_ROOM) delete s.ghosts[s.ghostOrder.shift()!];
     }
   }
   if (first && i >= FREE_STAGES) {
