@@ -1,6 +1,6 @@
 # Snowball Siege (id `siege`): plan
 
-**Status (23 Dec 2026 NZ):** built in one PR, switched on for pupils when it merges (James, 21 Dec 2026: new games on by default, with a 3-week New tag).
+**Status (23 Dec 2026 NZ):** live since 22 Dec 2026 (PR 1668), switched on for pupils (James, 21 Dec 2026: new games on by default, with a 3-week New tag).
 
 James approved it from games list 16 (`docs/handover/open-source-games.md`, "List 16"). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 

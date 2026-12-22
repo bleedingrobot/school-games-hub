@@ -1,10 +1,17 @@
 {
+<<<<<<< HEAD
   "home-barrelwing": 2,
+=======
+  "home-barrelwing": 1,
+>>>>>>> origin/main
   "barrelwing-baron": 1,
   "barrelwing-storm": 1,
   "barrelwing-pip": 1,
   "barrelwing-fenn": 1,
+<<<<<<< HEAD
   "barrelwing-mallow": 2,
+=======
+>>>>>>> origin/main
   "barrelwing-clover": 1,
   "barrelwing-reed": 1
 }

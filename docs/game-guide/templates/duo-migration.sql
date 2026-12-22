@@ -92,10 +92,10 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
   ('<id>-first', '<id>', 'First Go', '🎉', '<id>_finishes', 1, 1, 'Finish your first go.', 1),
   ('<id>-friend1', '<id>', 'Better Together', '🤝', '<id>_friends', 1, 2, 'Finish a match with a friend.', 1);
 
--- Class quests: the shared watcher already adds `<id>_finishes` for every round. Your rows only.
+-- Class quests (<n>: your hub order; plain numbers, shared/quests/kinds.test.ts reads them): the shared watcher already adds `<id>_finishes` for every round. Your rows only.
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('<id>-daily', '<id>_enabled', (select max(sort) + 1 from public.quest_kinds), 'days', '<id>_finishes', 2),
-  ('<id>-total', '<id>_enabled', (select max(sort) + 2 from public.quest_kinds), 'total', '<id>_finishes', 12);
+  ('<id>-daily', '<id>_enabled', <n>, 'days', '<id>_finishes', 2),
+  ('<id>-total', '<id>_enabled', <n+1>, 'total', '<id>_finishes', 12);
 
 -- The trophy, given by a watcher on this game's rows only.
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values

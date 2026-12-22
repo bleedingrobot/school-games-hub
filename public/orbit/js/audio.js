@@ -77,7 +77,7 @@ const SND = (() => {
     want = name;
     for (const k in tracks) if (k !== name || !musOn || hushed) tracks[k].pause();
     if (!name || !musOn || hushed || !ctx) return;
-    const p = tracks[name] || (tracks[name] = Object.assign(new Audio('music/' + name + '.mp3'), { loop: true, volume: 0.32 }));
+    const p = tracks[name] || (tracks[name] = Object.assign(new Audio('music/' + name + '.mp3'), { loop: true, volume: 0.32, playbackRate: name === 'boss' ? 1.12 : 1, preservesPitch: false })); // the boss tune runs a little faster
     if (p.paused) p.play().catch(() => { });
   }
   let voice = null;
