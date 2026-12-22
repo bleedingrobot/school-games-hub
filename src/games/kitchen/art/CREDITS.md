@@ -1,0 +1,1 @@
+Kitchen Sync paintings: made for Games Hub on James's PC with ComfyUI (docs/KITCHEN-ART-PLAN.md). The kitchens, food, chefs, hats and effects are drawn in code. The music (../music/theme.mp3) was made for Games Hub on the same PC with ACE-Step.

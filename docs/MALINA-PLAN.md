@@ -1,6 +1,6 @@
 # Malina (id `malina`): plan
 
-**Status (23 Dec 2026 NZ):** live with its go-live pull request, switched on for every class. A co-op tower defence on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (23 Dec 2026 NZ):** live (PR #1712), switched on for every class, with all its paintings. A co-op tower defence on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 ## Where it comes from (licence)
 
