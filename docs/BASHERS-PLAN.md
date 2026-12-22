@@ -1,6 +1,6 @@
 # Sky Bashers (id `bashers`): plan
 
-**Status (22 Dec 2026 NZ):** built with paintings, its own music and Bella's clips, and switched on for pupils in one PR (James, 21 Dec 2026: new games on by default, with a 3-week New tag).
+**Status (22 Dec 2026 NZ):** live on gameshub.nz (PR #1630, publish green, page files, database and server function checked). Not yet played live as a signed-in pupil. Built with paintings, its own music and Bella's clips, and switched on for pupils in one PR (James, 21 Dec 2026: new games on by default, with a 3-week New tag).
 
 James, 22 Dec 2026 NZ, approved games list 12, which had Avatars Battleverse in it. Maths is ladder questions on top, never designed into the fighting.
 
