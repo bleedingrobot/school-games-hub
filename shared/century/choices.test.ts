@@ -57,12 +57,17 @@ describe('Century Club choices', () => {
     expect(checkpointsPassed(20, 60)).toEqual([25, 50]);
     expect(checkpointsPassed(100, 120)).toEqual([]);
     // A chest's Bonus Turns games match the database's list, and every chest game gives something.
-    // The newest migration that (re)makes century_turns_games() holds the list.
+    // The newest migration that (re)makes century_turns_games() holds the list; later ones may add a game by exact edit
+    // (pg_temp.edit_function, so games going live the same week don't undo each other).
     const dir = new URL('../../supabase/migrations/', import.meta.url);
-    const newest = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().filter((f) => readFileSync(new URL(f, dir), 'utf8').includes('function public.century_turns_games()')).pop()!;
-    const sql = readFileSync(new URL(newest, dir), 'utf8');
+    const all = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().map((f) => readFileSync(new URL(f, dir), 'utf8'));
+    const newest = all.map((sql) => sql.includes('function public.century_turns_games()\nreturns')).lastIndexOf(true);
+    const sql = all[newest];
     const list = sql.slice(sql.indexOf('century_turns_games()\nreturns'), sql.indexOf(']::text[]'));
-    expect([...list.matchAll(/'([a-z-]+)'/g)].map((m) => m[1])).toEqual(UNLIMITED_GAMES.map((g) => g.id));
+    const edit = /edit_function\('public\.century_turns_games\(\)', array\[array\[\s*E'''[a-z-]+''', E'''[a-z-]+'', ''([a-z-]+)'''/g;
+    const added = all.slice(newest + 1).flatMap((later) => [...later.matchAll(edit)].map((m) => m[1]));
+    const inDatabase = [...[...list.matchAll(/'([a-z-]+)'/g)].map((m) => m[1]), ...added];
+    expect(inDatabase.sort()).toEqual(UNLIMITED_GAMES.map((g) => g.id).sort());
     expect(CHEST_GAMES.every((g) => g.lifts || g.pouch)).toBe(true);
     // Ladder-only looks: one id each, open at their days, and say how to earn them.
     expect(new Set(CENTURY_UNLOCKS.map((u) => u.id)).size).toBe(CENTURY_UNLOCKS.length);

@@ -61,6 +61,7 @@ export const UNLIMITED_GAMES = [
   { id: 'hearthlight', name: 'Hearthlight', lifts: 'new days' },
   { id: 'hivebound', name: 'Hivebound', lifts: 'new story requests' },
   { id: 'mist', name: 'Marble Mist', lifts: 'new courses' },
+  { id: 'fluff', name: 'Fists of Fluff', lifts: 'new levels' },
 ] as const;
 
 export type UnlimitedGame = (typeof UNLIMITED_GAMES)[number]['id'];

@@ -1,0 +1,24 @@
+[
+  {
+    "name": "adventure",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "playful bouncy toy-box adventure theme, plucky pizzicato strings, clarinet, toy piano, hand claps, funky upright bass, light drums, cheeky and fun, 112 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 62003,
+    "bpm": 98,
+    "seconds": 66.1,
+    "take_kept": 3,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 62001, 62002, 62003, 88 s each). silencedetect n=-40dB d=0.08: no gaps in any take before its ending (85 to 86 s). 62001 has a thin quiet section from 40 to 52 s; 62003 is the most even all through. Kept 62003, cut to the loop 6.95 to 73.06 s with a 50 ms crossfade at the join (beat steady across it), one gain change to about -18 LUFS (measured -18.2), 128 kbps mp3. Asked for 112 bpm; the model made about 98. Final file: no silence anywhere."
+  },
+  {
+    "name": "boss",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "exciting comic toy boss battle, big brass stabs, bouncy tuba, fast snare, timpani, xylophone runs, fun not scary, 140 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 62003,
+    "bpm": 99,
+    "seconds": 79.8,
+    "take_kept": 3,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 62001, 62002, 62003, 88 s each). silencedetect n=-40dB d=0.08: every take has a short silent lead-in and then no gaps before its ending. 62001 has a thin quiet section from 40 to 48 s and 62002 a stop near 21 s; 62003 is the most even. Kept 62003, cut to the loop 3.51 to 83.32 s with a 50 ms crossfade at the join (beat steady across it), one gain change to about -18 LUFS (measured -18.1), 128 kbps mp3. Asked for 140 bpm; the beat tracker hears about 99 (double time 198). Final file: no silence anywhere."
+  }
+]

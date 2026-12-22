@@ -216,6 +216,8 @@ export const TROPHY_ART: Record<string, string> = {
   'bashers-trophy': 'bashers-trophy',
   // Reel Bay's crab races (docs/reel-trophies-art/config.json).
   'reel-golden-claw': 'reel-claw',
+  // Fists of Fluff (docs/fluff-trophies-art/config.json; none shows until the file exists).
+  'fluff-trophy': 'fluff-trophy',
   // Demolition Derby (docs/derby-trophies-art/config.json; none shows until the file exists).
   'derby-trophy': 'derby-trophy',
   // Clay Brigade (docs/clay-trophies-art/config.json; none shows until the file exists).

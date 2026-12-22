@@ -44,6 +44,9 @@ Config (all paths are relative to the repo unless they start with ~):
     cut_by "white" on a cut-out: cut it out by how far each pixel is from white, not with rembg (for one rembg fades out)
     biggest_only true on a cut-out: keep only its biggest shape (for a painting that keeps adding a second, small copy)
     small  on an icon or a cut-out: also write a copy shrunk to this many px as <file>-small.webp
+    scale  a number on a cut-out: shrink by this much instead of to `max` px, so a figure's poses all stay the same size
+    init   a picture to start from (img2img; a path from the repo, painted at `size`), with `denoise` (default 0.7: lower
+           keeps more of it): the same pose in a new look, or one character in many poses
     tints  {tint name: file name}: also write a recoloured copy of a cut-out to <art_dir>/<folder>/<file name>.webp
 """
 from __future__ import annotations
@@ -108,6 +111,8 @@ def check(c: dict) -> list[str]:
         size = p.get('size')
         if not (isinstance(size, list) and len(size) == 2 and all(isinstance(n, int) and n > 0 and n % 16 == 0 for n in size)):
             bad.append(f'{label}: size must be [width, height], whole numbers that are multiples of 16')
+        if 'init' in p and not (ROOT / p['init']).exists():
+            bad.append(f'{label}: init picture {p["init"]} does not exist')
         kind = p.get('kind')
         if kind not in KINDS:
             bad.append(f'{label}: kind must be one of {", ".join(KINDS)}')
@@ -156,7 +161,7 @@ def resolve(c: dict, key: str) -> Path:
 
 # ---- Painting ----
 
-def graph(c: dict, text: str, seed: int, width: int, height: int) -> dict:
+def graph(c: dict, text: str, seed: int, width: int, height: int, init: str | None = None, denoise: float = 1.0) -> dict:
     g = {**GRAPH, **c.get('graph', {})}
     base = {
         '1': {'class_type': 'UNETLoader', 'inputs': {'unet_name': 'z_image_turbo_int8_convrot.safetensors', 'weight_dtype': 'default'}},
@@ -170,9 +175,13 @@ def graph(c: dict, text: str, seed: int, width: int, height: int) -> dict:
     sample = lambda latent, denoise: {'class_type': 'KSampler', 'inputs': {
         'model': ['4', 0], 'positive': ['5', 0], 'negative': ['6', 0], 'latent_image': latent, 'seed': seed, 'steps': g['steps'],
         'cfg': g['cfg'], 'sampler_name': 'res_multistep', 'scheduler': 'simple', 'denoise': denoise}}
+    if init:
+        base['20'] = {'class_type': 'LoadImage', 'inputs': {'image': init}}
+        base['21'] = {'class_type': 'ImageScale', 'inputs': {'image': ['20', 0], 'upscale_method': 'lanczos', 'width': width, 'height': height, 'crop': 'center'}}
+        base['7'] = {'class_type': 'VAEEncode', 'inputs': {'pixels': ['21', 0], 'vae': ['3', 0]}}
     return {
         **base,
-        '8': sample(['7', 0], 1.0),
+        '8': sample(['7', 0], denoise),
         '9': {'class_type': 'VAEDecode', 'inputs': {'samples': ['8', 0], 'vae': ['3', 0]}},
         '11': {'class_type': 'ImageScaleBy', 'inputs': {'image': ['9', 0], 'upscale_method': 'lanczos', 'scale_by': g['second_pass_scale']}},
         '12': {'class_type': 'VAEEncode', 'inputs': {'pixels': ['11', 0], 'vae': ['3', 0]}},
@@ -186,6 +195,16 @@ def call(comfy: str, path: str, body: dict | None = None) -> dict:
     req = urllib.request.Request(comfy + path, data=json.dumps(body).encode() if body else None, headers={'Content-Type': 'application/json'})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())
+
+
+def upload(comfy: str, path: Path) -> str:
+    """Puts a starting picture where ComfyUI can load it; its name there."""
+    edge = 'gamesHubArtUpload'
+    head = f'--{edge}\r\nContent-Disposition: form-data; name="image"; filename="{path.parent.parent.name}-{path.name}"\r\nContent-Type: image/png\r\n\r\n'
+    tail = f'\r\n--{edge}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n--{edge}--\r\n'
+    req = urllib.request.Request(comfy + '/upload/image', data=head.encode() + path.read_bytes() + tail.encode(), headers={'Content-Type': f'multipart/form-data; boundary={edge}'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())['name']
 
 
 def file_name(name: str, n: int) -> str:
@@ -220,7 +239,8 @@ def paint(c: dict, out: Path, names: list[str], style: str, tries: int, dry: boo
                 count += 1
                 print(f'  {dest.name}  {w}x{h}  seed {seed}\n    {full_prompt(c, style, p)}')
                 continue
-            job = call(comfy, '/prompt', {'prompt': graph(c, full_prompt(c, style, p), seed, w, h)})['prompt_id']
+            init = upload(comfy, ROOT / p['init']) if 'init' in p else None
+            job = call(comfy, '/prompt', {'prompt': graph(c, full_prompt(c, style, p), seed, w, h, init, p.get('denoise', 0.7) if init else 1.0)})['prompt_id']
             for _ in range(300):
                 time.sleep(2)
                 done = call(comfy, f'/history/{job}').get(job)
@@ -413,7 +433,7 @@ def tidy(c: dict, style: str, force: bool, dry: bool):
                 square = Image.new('RGBA', (side, side), (0, 0, 0, 0))
                 square.paste(cut, ((side - cut.width) // 2, (side - cut.height) // 2))
                 cut = square
-            save(fit(cut, p['max']), outs[0], quality['cut'])
+            save(cut.resize((round(cut.width * p['scale']), round(cut.height * p['scale'])), Image.LANCZOS) if 'scale' in p else fit(cut, p['max']), outs[0], quality['cut'])
             for (tint_name, _), out in zip(p.get('tints', {}).items(), outs[1:]):
                 save(fit(tint(cut, c['tints'][tint_name]), p['max']), out, quality['cut'])
             if p.get('small'):
