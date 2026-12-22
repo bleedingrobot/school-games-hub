@@ -62,6 +62,7 @@ export const UNLIMITED_GAMES = [
   { id: 'hivebound', name: 'Hivebound', lifts: 'new story requests' },
   { id: 'mist', name: 'Marble Mist', lifts: 'new courses' },
   { id: 'fluff', name: 'Fists of Fluff', lifts: 'new levels' },
+  { id: 'slime', name: 'Slime Tamer', lifts: 'new floors' },
   { id: 'pingpong', name: 'Hyper Ping Pong', lifts: 'new players' },
 ] as const;
 

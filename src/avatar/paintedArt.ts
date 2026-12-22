@@ -218,6 +218,8 @@ export const TROPHY_ART: Record<string, string> = {
   'reel-golden-claw': 'reel-claw',
   // Fists of Fluff (docs/fluff-trophies-art/config.json; none shows until the file exists).
   'fluff-trophy': 'fluff-trophy',
+  // Slime Tamer (docs/slime-trophies-art/config.json; none shows until the file exists).
+  'slime-trophy': 'slime-trophy',
   // Demolition Derby (docs/derby-trophies-art/config.json; none shows until the file exists).
   'derby-trophy': 'derby-trophy',
   // Clay Brigade (docs/clay-trophies-art/config.json; none shows until the file exists).
