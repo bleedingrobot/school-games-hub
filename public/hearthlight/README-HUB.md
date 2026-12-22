@@ -16,4 +16,5 @@ Single-player (hub mode `solo`, `{ solo: true }` in the hash):
 - `src/hub/hub.js`: `HUB` means Class Live only; `HUB_SOLO`, `hubAsk(kind)` (asks the page round the frame for a maths question, the game paused) and `hubMorning` (3 questions after waking).
 - `src/game.js`: straight into the solo story (Continue, or a new hero); English, quick chat only; Play opens only Continue / New Game.
 - `src/ui/menu.js`: no Play with your phone, Chat, Big screen, Language or Saves & backups rows.
+- `src/ui/creator.js`: on an upright screen the top card starts under the page's Hub, help and lantern buttons.
 - `src/ui/shop.js`: a buy is paid with a right answer. `src/solo/wild.js`: a chest opened with a right answer gives half as much again. `src/story/story.js`: the treasure chest (900¢ when right) and town projects (funded on a right answer). `src/scenes/world.js`: morning maths after waking.

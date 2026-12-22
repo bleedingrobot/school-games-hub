@@ -21,7 +21,7 @@ c98fc3069dd5f224 art/places/g9-800.webp
 410207b8a787538a art/places/g9.webp
 73a5bf59ceb9a0ab art/places/town-800.webp
 cf6062645687ff9b art/places/town.webp
-8f7f90ae60778e41 css/style.css
+77429d29c4c7fca5 css/style.css
 71429d999c1e47ba index.html
 9f4fd1834c97d4a1 js/audio.js
 dcaa378b7320b86f js/battle-core.js
