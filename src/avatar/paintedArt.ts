@@ -240,6 +240,8 @@ export const TROPHY_ART: Record<string, string> = {
   'pelico-trophy': 'pelico-trophy',
   // Bite (docs/bite-trophies-art/config.json).
   'bite-trophy': 'bite-trophy',
+  // Wave Riders (docs/waveriders-trophies-art/config.json).
+  'waveriders-trophy': 'waveriders-trophy',
   // Overdrive Riot (docs/overdrive-trophies-art/config.json).
   'overdrive-trophy': 'overdrive-trophy',
   // Block City Pizza Dash (docs/pizza-trophies-art/config.json).
