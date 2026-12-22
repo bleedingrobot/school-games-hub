@@ -11,5 +11,8 @@
   "hyperforge-cloud": 1,
   "hyperforge-frost": 1,
   "hyperforge-neon": 1,
-  "hyperforge-ember": 1
+  "hyperforge-ember": 1,
+  "hyperforge-orin": 1,
+  "hyperforge-zyra": 3,
+  "hyperforge-star": 2
 }
