@@ -56,6 +56,14 @@ export const HUB_NEWS: NewsItem[] = [
     to: '/leaderboard?board=games',
   },
   {
+    id: 'reel-chill-music-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🎧',
+    title: 'Reel Bay: chill music',
+    text: 'Every fishing spot has its own relaxing tune. Turn the sound on for waves and whales.',
+    game: 'reel',
+  },
+  {
     id: 'claw-toy-book-2026-12-22',
     date: '2026-12-22',
     emoji: '📖',
