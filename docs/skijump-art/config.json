@@ -1,0 +1,89 @@
+{
+  "_from": "docs/pingpong-art/config.json. Extreme Ski Jumping (docs/SKIJUMP-ART-PLAN.md): the home card and the view behind the hill in each of the five places. One try each.",
+  "game": "skijump",
+  "filename_prefix": "skijump/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, a big blue sky with fluffy white clouds, exciting and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, existing game characters, copyrighted characters, crowd, flags, extra limbs, extra skis",
+  "inbox": "~/dragon-art-inbox/skijump-art",
+  "picks": "docs/skijump-art/picks.json",
+  "art_dir": "src/games/skijump/hill/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-skijump",
+      "prompt": "A cheerful cartoon ski jumper in a bright red suit, white helmet and big goggles flying high through the air, leaning far forward over long skis held in a V, a yellow and white scarf streaming behind, far below a snowy hill with a glowing gold line across it, pine trees and a red ski jump ramp, blue sky with fluffy clouds, sparkling snow, exciting and fun. Wide landscape picture for a game title picture, one skier only, two skis, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "skijump"
+    },
+    {
+      "name": "skijump-sheep",
+      "prompt": "A wide background picture for a cartoon ski game. Gentle rolling New Zealand high country hills covered in fresh snow on a bright sunny morning: a little red woolshed far away, wooden fences, soft round snowy hills and the Southern Alps far behind, clear light blue sky with fluffy white clouds. The horizon halfway up, calm plain snow at the bottom, big open sky at the top. Left and right edges plain and similar. No people, no person, no animals, no ski lift, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "sheep"
+    },
+    {
+      "name": "skijump-pine",
+      "prompt": "A wide background picture for a cartoon ski game. A snowy pine forest valley at sunset: rows of snow-covered pine trees, tall pointed mountains glowing peach and pink, a warm orange and lilac sky, a few cosy log cabins far away with warm lit windows. The horizon halfway up, calm plain snow at the bottom, big open sky at the top. Left and right edges plain and similar. No people, no person, no animals, no ski lift, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "pine"
+    },
+    {
+      "name": "skijump-neon",
+      "prompt": "A wide background picture for a cartoon ski game. A glowing neon city at night in winter: tall rounded cartoon towers with purple, pink and cyan lights, light beams in a deep violet sky, a big pale moon, snowy rooftops. The horizon halfway up, calm plain snow at the bottom, big open sky at the top. Left and right edges plain and similar. No people, no person, no animals, no ski lift, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "neon"
+    },
+    {
+      "name": "skijump-monster",
+      "prompt": "A wide background picture for a cartoon ski game. A silly spooky monster mountain in the snow: jagged purple and teal peaks shaped a little like friendly sleeping monsters, curly bare trees, glowing green northern lights swirling in a dark teal sky, a crooked castle far away with warm lit windows, fun, not scary. The horizon halfway up, calm plain snow at the bottom, big open sky at the top. Left and right edges plain and similar. No people, no person, no animals, no ski lift, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "monster"
+    },
+    {
+      "name": "skijump-space",
+      "prompt": "A wide background picture for a cartoon ski game. A snowy ice world in outer space: glittering ice hills and purple crystal peaks, a giant ringed planet and two small moons in a deep violet starry sky, a swirling pink and blue nebula, shooting stars. The horizon halfway up, calm plain snow at the bottom, big open sky at the top. Left and right edges plain and similar. No people, no person, no animals, no ski lift, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "space"
+    }
+  ]
+}

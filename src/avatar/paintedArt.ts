@@ -228,6 +228,8 @@ export const TROPHY_ART: Record<string, string> = {
   'mist-trophy': 'mist-trophy',
   // Hyper Ping Pong (docs/pingpong-trophies-art/config.json).
   'pingpong-trophy': 'pingpong-trophy',
+  // Extreme Ski Jumping (docs/skijump-trophies-art/config.json).
+  'skijump-trophy': 'skijump-trophy',
   // Roadster Flip (docs/roadster-trophies-art/config.json; none shows until the file exists).
   'roadster-trophy': 'roadster-trophy',
   // Wobble Rush (docs/wobble-trophies-art/config.json; none shows until the file exists).
