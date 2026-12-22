@@ -1,4 +1,13 @@
 2152a7d001f21ee5 LICENSE
+c5906f750f00e443 art/faces/barnacle.webp
+3c9be8a6deb08387 art/faces/bubbles.webp
+8f10a2ce6e6810e8 art/faces/claw.webp
+98bbd7f202557f80 art/faces/finn.webp
+ad5518ef1c1250ad art/faces/inky.webp
+af6c8ec711cbc66c art/faces/king.webp
+a7908726ba8d44ad art/faces/pearl.webp
+3a81555a483f2e11 art/faces/skip.webp
+faf3e567960cda4a art/faces/sting.webp
 273d4bb4d30d7f70 fonts/OFL.txt
 8e7ffc9b993aa8ca fonts/baloo-2-latin-700-normal.woff2
 3e36c57e37bda5b5 fonts/baloo-2-latin-800-normal.woff2
