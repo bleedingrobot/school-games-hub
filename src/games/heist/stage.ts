@@ -11,7 +11,7 @@ import {
 } from './draw';
 import type { Heard, Runner, Spot } from './run';
 
-const PLACES = import.meta.glob<string>('./art/places/*-1600.webp', { eager: true, query: '?url', import: 'default' });
+const PLACES = import.meta.glob<string>(['./art/places/*.webp', '!./art/places/*-800.webp'], { eager: true, query: '?url', import: 'default' });
 const PLACE_IDS = ['garden', 'windmill', 'farm', 'woods', 'market'];
 
 interface Bit { x: number; y: number; vx: number; vy: number; life: number; full: number; r: number; fill: string; kind: 'dot' | 'star' | 'leaf' }
@@ -47,7 +47,7 @@ export class Stage {
   }
 
   private picture(world: number): HTMLImageElement | null {
-    const url = PLACES[`./art/places/${PLACE_IDS[world]}-1600.webp`];
+    const url = PLACES[`./art/places/${PLACE_IDS[world]}.webp`];
     if (!url) return null;
     let img = this.pictures.get(world);
     if (!img) {

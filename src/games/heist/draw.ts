@@ -436,7 +436,7 @@ export function scenery(c: Ctx, l: Level, a: { x0: number; y0: number; x1: numbe
     const high = GROUND + 34 - a.y0;
     const s = Math.max(wide / painting.naturalWidth, high / painting.naturalHeight);
     c.drawImage(painting, (a.x0 + a.x1) / 2 - (painting.naturalWidth * s) / 2, GROUND + 34 - painting.naturalHeight * s, painting.naturalWidth * s, painting.naturalHeight * s);
-    c.fillStyle = k.night ? 'rgb(16 20 60 / 18%)' : 'rgb(255 255 255 / 14%)';
+    c.fillStyle = k.night ? 'rgb(16 20 60 / 18%)' : 'rgb(255 255 255 / 24%)';
     c.fillRect(a.x0, a.y0, wide, high);
   } else {
     const sky = c.createLinearGradient(0, a.y0, 0, GROUND);
