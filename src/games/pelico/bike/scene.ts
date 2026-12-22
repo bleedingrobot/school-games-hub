@@ -9,7 +9,7 @@ import { SEA_Y, WHEEL_R, type World } from './phys';
 import type { Ride } from './rides';
 import { groundAt, WORLDS, type Pt, type Theme } from './stages';
 
-const PICTURES = import.meta.glob<string>('./art/backdrops/*.webp', { eager: true, query: '?url', import: 'default' });
+const PICTURES = import.meta.glob<string>(['./art/backdrops/*.webp', '!./art/backdrops/*-800.webp'], { eager: true, query: '?url', import: 'default' });
 type C = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
 const wrap = (n: number, m: number) => ((n % m) + m) % m;

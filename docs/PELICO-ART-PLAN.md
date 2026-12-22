@@ -11,3 +11,5 @@ The pelican, bikes, track, plants and gadgets are drawn in code by the game (`sr
 | Music | `src/games/pelico/bike/music/MAKING.json` | a riding tune and a faster one for Fish Rush (ACE-Step on JamesGaming) | `src/games/pelico/bike/music/` |
 
 Painting: JamesGaming, `python3 scripts/game_art.py docs/pelico-art/config.json paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026).
+
+Painted 22 Dec 2026: every picture but Pelican Week was painted again once with reworded prompts. The backdrops' first words ("side-view bike game") put a cyclist in every view, so leave the bike out of the words if you paint them again; the configs keep the first words.

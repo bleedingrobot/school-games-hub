@@ -1,4 +1,16 @@
 d37e6cbefc1653e5 LICENSE
+3c53a2ff03d6be69 art/backdrops/atoll-800.webp
+0c9c4d35878cc530 art/backdrops/atoll.webp
+395d79796ab3fb7d art/backdrops/bay-800.webp
+7b2ef64ff8627788 art/backdrops/bay.webp
+6973f1b138e847cb art/backdrops/canyon-800.webp
+349d90df024603cc art/backdrops/canyon.webp
+8b0f14839938d803 art/backdrops/fjord-800.webp
+75890dd06fc79fab art/backdrops/fjord.webp
+e2cb8575e9d32c85 art/backdrops/reef-800.webp
+5884cfd705a12e18 art/backdrops/reef.webp
+453081c1d1dd1ae4 art/backdrops/volcano-800.webp
+09a00d01235b7565 art/backdrops/volcano.webp
 ae170a2901012dc8 bike.css
 4a9f4c7df235c1ba bird.ts
 b3b3f889fcfd69ce ghost.ts
@@ -12,7 +24,7 @@ f371d40ee4526390 phys.ts
 0a918359872d76e8 pilot.ts
 b81e4542445e9a5e rides.ts
 a1b2cff03ef363de save.ts
-025bdc02cb1c464b scene.ts
+9ececc7a44a4c5c1 scene.ts
 225a4c70e1dec68e sound.ts
 c8a9c7436eb224da stages.ts
 c80d4ab83cecf3a7 tour.ts

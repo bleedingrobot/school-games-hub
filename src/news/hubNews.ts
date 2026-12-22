@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-22',
     emoji: '🚲',
     title: 'New game: Pelico Mania',
-    text: 'Ride a bouncy bike, do flips and catch golden fish. Maths wins you super wings and new bikes!',
+    text: 'Flip a bouncy bike and catch golden fish. Maths wins you super wings and bikes!',
     game: 'pelico',
   },
   {
