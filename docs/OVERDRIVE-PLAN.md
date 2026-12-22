@@ -1,6 +1,6 @@
 # Overdrive Riot (id `overdrive`): plan
 
-**Status (22 Dec 2026 NZ):** built with paintings and Bella's clips, and switched on for pupils in one PR (James, 21 Dec 2026: new games on by default, with a 3-week New tag).
+**Status (22 Dec 2026 NZ):** live and switched on for every class with paintings and Bella's clips (PR #1642, merged as b5681b0b, publish green; checked on gameshub.nz and in Supabase). Not yet played live by a signed-in pupil, nor on a real iPad or Chromebook.
 
 James, 22 Dec 2026 NZ, approved games list 13 (`docs/handover/open-source-games.md`, "List 13"). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 
