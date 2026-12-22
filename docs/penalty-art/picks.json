@@ -1,3 +1,7 @@
 {
-  "home-penalty": 1
+  "home-penalty": 1,
+  "penalty-field": 2,
+  "penalty-beach": 2,
+  "penalty-snow": 2,
+  "penalty-final": 2
 }
