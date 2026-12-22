@@ -1,6 +1,18 @@
 bcbe1d6fd79fcdfa ASSETS.txt
 e15920692b637d90 LICENSE
 8b7141c03fa4f8d4 OFL.txt
+178a9bf2bed966b8 art/places/city-800.webp
+d45655aa9c0ab351 art/places/city.webp
+2d8e12f9c31f90ac art/places/docks-800.webp
+c63f1e89b8f5bc53 art/places/docks.webp
+f479c322714d239d art/places/fair-800.webp
+1d92047b0c6f64bd art/places/fair.webp
+5f877bcbd8f3d2a6 art/places/farms-800.webp
+aa37458431fead76 art/places/farms.webp
+b9ae04e2b809118d art/places/park-800.webp
+17ef182b4b8a27c3 art/places/park.webp
+fa5f781b75da6ae4 art/places/town-800.webp
+c41673c0b4d701c4 art/places/town.webp
 8d94858da53dee49 camera.ts
 4d93af9c7b64e3e0 engine/assets.ts
 79e64cf9e5aa7bb3 engine/engine.ts
@@ -40,7 +52,7 @@ e98c263bd104b330 sound.ts
 870807ea06674a55 tuning.json
 d55f768086736ba8 ui/icons.ts
 8af0d805650d0c2d ui/ui.css
-c11fcc52e88c810d ui/ui.ts
+fe7443cb0ae5bef8 ui/ui.ts
 8485d4c194eb01fb weather/effects.ts
 15a29b726f019e9e weather/flecks.ts
 042470bed549879e weather/funnel-shader.ts

@@ -34,7 +34,7 @@ export interface Result {
 }
 export interface Pin { at: { x: number; y: number }; icon: string; text: string; safe: boolean; far: boolean }
 
-const ART = import.meta.glob<string>("../art/places/*.webp", { eager: true, query: "?url", import: "default" });
+const ART = import.meta.glob<string>(["../art/places/*.webp", "!../art/places/*-800.webp"], { eager: true, query: "?url", import: "default" });
 const art = (p: PlaceId) => ART[`../art/places/${p}.webp`] ?? "";
 export const num = (v: number) => Math.round(v).toLocaleString("en-NZ");
 const RATING = ["", "Breezy!", "Fence rattler!", "Barn lifter!", "House spinner!", "Biggest twister ever!"];
