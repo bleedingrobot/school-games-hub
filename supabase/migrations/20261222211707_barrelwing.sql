@@ -297,7 +297,7 @@ values
    'How far you have flown in one Sky Sprint.'),
   ('barrelwing', 'sprint', 2, 'Best Sky Sprint score', '⭐', 'points', 1, 0, false, 'barrelwing_saves', 'stash', array['text', 'barrelwing.save', 'sprint', 'score'], 'max', 1, 100000000,
    'Your top score in one Sky Sprint.'),
-  ('barrelwing', 'trail', 3, 'Fastest Acorn Trail', '⏱️', 's', 0.001, 1, true, 'barrelwing_saves', 'stash', array['text', 'barrelwing.save', 'trailMs'], 'min', 8000, 1200000,
+  ('barrelwing', 'trail', 3, 'Fastest Acorn Trail', '⏱️', 's', 0.001, 2, true, 'barrelwing_saves', 'stash', array['text', 'barrelwing.save', 'trailMs'], 'min', 8000, 1200000,
    'Your quickest go at the first stage without losing a life.'),
   ('barrelwing', 'gems', 4, 'Sky gems', '💎', 'gems', 1, 0, false, 'barrelwing_saves', 'stash', array['text', 'barrelwing.save', 'gems'], 'max', 1, 63,
    'How many of the 63 hidden sky gems you have found.');
