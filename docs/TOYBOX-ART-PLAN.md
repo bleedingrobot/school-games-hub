@@ -6,7 +6,7 @@ The builders, blocks, places, lorry, seagulls and skip are drawn in code by the 
 |---|---|---|---|
 | Home card | `docs/toybox-art/config.json` (`home-toybox`) | three toy builders round a tower that is falling over | `src/assets/home/toybox*.webp` |
 | Place cards | same (`toybox-site`, `-table`, `-island`, `-moon`) | one for each place on the Job Board | `src/games/toybox/site/art/worlds/` (without one, the place's own colours) |
-| Quests | `docs/quests-art/config.json` (`quest-toybox-*`) | Toybox Day, Toybox Week | `src/quests/art/` |
+| Quests | `docs/toybox-quests-art/config.json` | Toybox Day, Toybox Week | `src/quests/art/` |
 | Trophy | `docs/toybox-trophies-art/config.json` | Golden Hard Hat Trophy in bronze, silver, gold | `src/avatar/art/trophies/` |
 | Music | `src/games/toybox/site/music/MAKING.json` | the game's theme, a bouncy loop (ACE-Step on JamesGaming) | `src/games/toybox/site/music/theme.mp3` |
 

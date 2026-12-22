@@ -382,7 +382,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Class quests (same pattern as 20261222172359_skijump.sql; shared/quests/kinds.ts has the same list):
+-- Class quests (same pattern as 20261222172359_skijump.sql; shared/toybox/hub.ts has the same two):
 --   toybox-daily  finish 2 goes on 5 of 7 days      toybox-total  finish 12 goes in the week
 -- A go counts when toybox_finish counts it (any mode, won or not; at most one every 30 seconds).
 -- ---------------------------------------------------------------------------

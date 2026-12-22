@@ -1,6 +1,12 @@
 ff7c1d835a664644 LICENSE
+69c717e0418820ec art/worlds/island-800.webp
+87fcfe14e692ec0c art/worlds/island.webp
+5a5c60342f6f496a art/worlds/moon-800.webp
+ce5bd265e011f057 art/worlds/moon.webp
 9b1764e1e63b4de8 art/worlds/site-800.webp
 961e82d920354256 art/worlds/site.webp
+da54b3413ffe80cc art/worlds/table-800.webp
+86b4dc2ca171da5d art/worlds/table.webp
 18aabf190848725e fonts/OFL.txt
 0bf5c8643e32fb72 fonts/fredoka-latin-500-normal.woff2
 c28f2b70e6e1bf0d fonts/fredoka-latin-700-normal.woff2
@@ -75,7 +81,7 @@ aaa61574d42fad6d js/crew/world.js
 30c38766e9c350af js/crew/wrecks.js
 71f930fa204a352f js/crew/yard.js
 f65dd39e100d2a87 js/hub.js
-decdc3b9b5547ffa js/jobs.js
+00d3608fd4c6a814 js/jobs.js
 bb32848f9a6f0f09 js/looks.js
 77a847369f0b16b6 js/main.js
 b5b1383e8a39278c js/runs/build.js
