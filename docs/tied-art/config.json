@@ -1,0 +1,89 @@
+{
+  "_from": "docs/mates-art/config.json. Tied Together (docs/TIED-ART-PLAN.md): the home card, then a backdrop for each of the five worlds. One try each.",
+  "game": "tied",
+  "filename_prefix": "tied/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy toy-like 3D render for a children's game, clean rounded shapes, bold candy colours, soft shiny highlights, funny and friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, weapon, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/tied-art",
+  "picks": "docs/tied-art/picks.json",
+  "art_dir": "src/games/tied/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-tied",
+      "prompt": "Two cartoon friends tied together at the waist by one long YELLOW rope: one TALL slim rounded BLUE creature shaped like a tall capsule with two big friendly eyes, a small smile and little feet, and one SMALL round RED creature shaped like a bean with two big friendly eyes, a small smile, little feet and one green leaf on top, toy 3D look. The small red one hangs over a grassy cliff edge on the tight rope while the tall blue one leans back and pulls, both laughing, sunny blue sky, green hills. Wide title picture, exactly two creatures. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "tied"
+    },
+    {
+      "name": "tied-garden",
+      "prompt": "A sunny toy garden with round green hills, big flowers, a wooden fence and fluffy clouds. Side view far background for a platform game, wide and calm, soft and slightly hazy, empty sky in the upper half. No creatures, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "garden"
+    },
+    {
+      "name": "tied-toyshop",
+      "prompt": "A cosy toy workshop with shelves of wooden blocks, big cogs, ribbons and warm lamps. Side view far background for a platform game, wide and calm, soft and slightly hazy, empty sky in the upper half. No creatures, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "toyshop"
+    },
+    {
+      "name": "tied-frost",
+      "prompt": "A snowy mountain valley with icy peaks, pine trees and a pale pink morning sky. Side view far background for a platform game, wide and calm, soft and slightly hazy, empty sky in the upper half. No creatures, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "frost"
+    },
+    {
+      "name": "tied-treetops",
+      "prompt": "A high forest of giant round treetops with rope bridges, lanterns and golden evening light. Side view far background for a platform game, wide and calm, soft and slightly hazy, empty sky in the upper half. No creatures, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "treetops"
+    },
+    {
+      "name": "tied-fair",
+      "prompt": "A night fair with a big wheel, striped tents, strings of glowing lights and a starry purple sky. Side view far background for a platform game, wide and calm, soft and slightly hazy, empty sky in the upper half. No creatures, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "fair"
+    }
+  ]
+}
