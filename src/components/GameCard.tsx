@@ -1,4 +1,5 @@
 import { isNewGame } from '../data/newGames';
+import { isTwoPlayer } from '../data/twoPlayer';
 import { Link } from 'react-router';
 import { useSyncExternalStore, type CSSProperties } from 'react';
 import { BOT_LEVELS, type BotLevel, type GameDefinition } from '../games/types';
@@ -92,6 +93,8 @@ export function GameCard({
   const narrow = useNarrow();
   const levelLabel = BOT_LEVELS.find((l) => l.id === level)?.label ?? 'Easy';
   const art = gameCardArt(game.id);
+  const fresh = isNewGame(game.id);
+  const twoPlayer = isTwoPlayer(game.id);
   const style = art
     ? artStyle(art, game.colours)
     : ({ '--card-a': game.colours[0], '--card-b': game.colours[1] } as CSSProperties);
@@ -104,7 +107,17 @@ export function GameCard({
           <Icon size={44} />
         </div>
       )}
-      {isNewGame(game.id) && <span className="game-card__new">New</span>}
+      {(fresh || twoPlayer) && (
+        <span className="game-card__tags">
+          {fresh && <span className="game-card__new">New</span>}
+          {twoPlayer && (
+            <span className="game-card__2p" title="2 players">
+              <span aria-hidden="true">2P</span>
+              <span className="sr-only">2 players</span>
+            </span>
+          )}
+        </span>
+      )}
       {game.inDevelopment && <span className="game-card__dev">In development</span>}
       {onPinChange && <PinBox id={game.id} name={game.name} pinned={pinned} onPinChange={onPinChange} />}
       <div className="game-card__body">

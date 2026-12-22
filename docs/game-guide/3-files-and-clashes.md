@@ -42,6 +42,7 @@ Since 23 Dec 2026 a new game **adds files and edits none**, so games built side 
 |---|---|
 | `id` | the teacher's switch column `<id>_enabled` (`GAME_SWITCH_COLUMNS`), 5 more tests in the suite's cap |
 | `newFrom` | the "New" tag (`NEW_GAMES`) |
+| `duo` | the "2P" tag and searching "2p" (`src/data/twoPlayer.ts`; a game with another two-player way to play, such as two on one screen, goes in its short list there) |
 | `pulseUnit` | the Pulse tab's word for a go |
 | `dailyLimit` | Unlimited today and Century Chests (`UNLIMITED_GAMES`) |
 | `quests`, `maths` | the two class quests (`QUEST_KINDS`) |

@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import type { ComponentType, CSSProperties } from 'react';
 import { gameCardArt } from './gameCardArt';
 import { isNewGame } from '../data/newGames';
+import { isTwoPlayer } from '../data/twoPlayer';
 import './compactHome.css';
 
 /**
@@ -32,13 +33,15 @@ export function CompactTile({
 }) {
   const art = gameCardArt(id);
   const fresh = isNewGame(id);
+  const twoPlayer = isTwoPlayer(id);
   const style = { '--card-a': colours[0], '--card-b': colours[1] } as CSSProperties;
-  const extra = [fresh && 'new game', dev && 'in development', done && 'all done for today'].filter(Boolean).join(', ');
+  const extra = [fresh && 'new game', twoPlayer && '2 players', dev && 'in development', done && 'all done for today'].filter(Boolean).join(', ');
   return (
     <Link to={to} className={done ? 'mini-tile is-done' : 'mini-tile'} style={style} data-mini={id} aria-label={`Play ${name}${extra ? ` (${extra})` : ''}`}>
       <span className="mini-tile__pic" aria-hidden="true">
         {art ? <img src={art.small} alt="" loading="lazy" decoding="async" /> : Icon ? <Icon size={30} /> : null}
         {fresh && !done && <span className="mini-tile__new">New</span>}
+        {twoPlayer && <span className="mini-tile__2p">2P</span>}
         {dev && <span className="mini-tile__dev" title="In development">In dev</span>}
         {done && <span className="mini-tile__badge">✓</span>}
       </span>

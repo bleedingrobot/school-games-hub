@@ -2830,12 +2830,18 @@ main:focus {
   color: var(--h-label);
   opacity: 0.8;
 }
-/* "Pin to top" on each card, in its top corner. */
-.game-card__new {
+/* A card's little tags, side by side in its top corner: New, and 2P for a two-player game. */
+.game-card__tags {
   position: absolute;
   top: 12px;
   left: 8px;
   z-index: 2;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+.game-card__new,
+.game-card__2p {
   padding: 3px 9px;
   border-radius: 6px;
   background: #f59e0b;
@@ -2843,8 +2849,11 @@ main:focus {
   font-size: 0.75rem;
   font-weight: 800;
 }
-/* A new game that is also in development: its yellow tag sits under the New one. */
-.game-card__new + .game-card__dev {
+.game-card__2p {
+  background: #1d4ed8;
+}
+/* A game with those tags that is also in development: its yellow tag sits under them. */
+.game-card__tags + .game-card__dev {
   top: 40px;
 }
 .game-card__dev {
@@ -2862,6 +2871,7 @@ main:focus {
   transform: rotate(-3deg);
   pointer-events: none;
 }
+/* "Pin to top" on each card, in its top corner. */
 .game-card__pin {
   position: absolute;
   top: 8px;
@@ -3640,13 +3650,17 @@ main:focus {
     white-space: nowrap;
   }
   .game-card__dev,
-  .game-card__new {
+  .game-card__tags {
     top: 8px;
     left: 4px;
+  }
+  .game-card__dev,
+  .game-card__new,
+  .game-card__2p {
     font-size: 0.65rem;
     padding: 2px 6px;
   }
-  .game-card__new + .game-card__dev {
+  .game-card__tags + .game-card__dev {
     top: 30px;
   }
   .game-card__level summary {

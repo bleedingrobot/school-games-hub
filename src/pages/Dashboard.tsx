@@ -29,6 +29,7 @@ import { useNonMathsGamesOpen } from '../data/nonMathsGames';
 import { useHomeLayout } from '../data/homeLayout';
 import { useNextParts } from '../data/nextParts';
 import { NEW_GAMES, isNewGame } from '../data/newGames';
+import { asksForTwoPlayer, isTwoPlayer } from '../data/twoPlayer';
 import { readRememberedCards, rememberCards, useClassSwitches } from '../data/classSwitches';
 import { BOT_LEVELS, type BotLevel, type DashboardGroup, type GameDefinition, type GameKind } from '../games/types';
 import { GAME_KINDS, kindOf } from '../games/kinds';
@@ -464,8 +465,8 @@ function DashboardPage() {
   const looking = plain(search);
   const found = looking
     ? [...tiles]
-        // "new" also finds the brand-new games (James, 21 Dec 2026).
-        .filter((t) => plain(`${t.name} ${GAME_KINDS.find((k) => k.kind === t.kind)?.title ?? ''} ${isNewGame(t.id) ? 'new' : ''}`).includes(looking))
+        // "new" also finds the brand-new games (James, 21 Dec 2026), and "2p" the two-player ones (23 Dec 2026).
+        .filter((t) => (asksForTwoPlayer(looking) && isTwoPlayer(t.id)) || plain(`${t.name} ${GAME_KINDS.find((k) => k.kind === t.kind)?.title ?? ''} ${isNewGame(t.id) ? 'new' : ''}`).includes(looking))
         .sort((a, b) => a.name.localeCompare(b.name))
     : null;
   return (
