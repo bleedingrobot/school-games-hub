@@ -566,6 +566,8 @@
   {
    "name": "item-post",
    "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round pinball bumper seen from directly above, red and white rings with a shiny yellow round centre. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "init": "docs/bumper-art/init/post.jpg",
+   "denoise": 0.45,
    "size": [
     1024,
     1024
@@ -604,7 +606,7 @@
   },
   {
    "name": "item-engine",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a shiny toy car engine with orange pipes. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a chunky shiny silver metal toy car engine block, with a row of four fat orange exhaust pipes curving out of its side and a round black fan wheel on its front. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -617,7 +619,7 @@
   },
   {
    "name": "item-bumper",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a fat red rubber car bumper bar with silver bolts. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: one long straight horizontal bar, a very fat red rubber bumper bar with rounded ends like a thick sausage, lying level from left to right, with two big round silver bolts on its front. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -630,7 +632,7 @@
   },
   {
    "name": "item-weight",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round black iron dumbbell weight with a wide handle on top. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: one classic black iron kettlebell, a single round heavy ball with one wide loop handle on top. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -669,7 +671,7 @@
   },
   {
    "name": "scene-map",
-   "prompt": "A wide cartoon picture of a sparkling blue lake seen from high up, with a winding line of eight little round islands, each a different tiny fairground world: checkered rink, ice, wooden pier, pink jelly, warm volcano, purple carousel, white cloud, silver moon base, joined by rope bridges, sunny and inviting, no characters, no people, no text, no letters, no signs.",
+   "prompt": "A wide cartoon picture of a sparkling blue lake seen from high up, with eight little round islands in two rows, four islands along the top and four islands along the bottom, each a different tiny fairground world: checkered rink, ice, wooden pier, pink jelly, warm volcano, purple carousel, white cloud, silver moon base, joined by rope bridges, sunny and inviting, no characters, no people, no text, no letters, no signs.",
    "size": [
     1536,
     864

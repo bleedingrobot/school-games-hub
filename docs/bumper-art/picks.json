@@ -21,5 +21,16 @@
  "around-3": 1,
  "around-5": 1,
  "around-6": 2,
- "around-8": 1
+ "around-8": 1,
+ "item-glove": 1,
+ "item-soap": 1,
+ "item-bubble": 1,
+ "item-rocket": 1,
+ "item-star": 1,
+ "item-crown": 1,
+ "item-rock": 1,
+ "item-coin": 1,
+ "item-grip": 1,
+ "item-chest": 1,
+ "scene-map": 1
 }
