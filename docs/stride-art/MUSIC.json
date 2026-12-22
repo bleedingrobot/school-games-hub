@@ -1,0 +1,42 @@
+[
+  {
+    "file": "stride-menu.mp3",
+    "seconds": 75,
+    "bpm": 100,
+    "seeds": [
+      72001,
+      72002
+    ],
+    "prompt": "warm heroic hangar theme for a kids giant robot game, french horns, soft synth pulse, light snare, metal clinks, hopeful and proud, steady unbroken groove, continuous driving beat, no stops, no breaks, 100 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo"
+  },
+  {
+    "file": "stride-day.mp3",
+    "seconds": 75,
+    "bpm": 112,
+    "seeds": [
+      72011,
+      72012
+    ],
+    "prompt": "big stomping adventure theme for a kids giant robot game, heavy drum on every beat, bold brass melody, bouncy synth bass, bright and brave, steady unbroken groove, continuous driving beat, no stops, no breaks, 112 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo"
+  },
+  {
+    "file": "stride-night.mp3",
+    "seconds": 75,
+    "bpm": 104,
+    "seeds": [
+      72021,
+      72022
+    ],
+    "prompt": "mysterious robot adventure theme for a kids game, pulsing synth bass, chiming bells, low drums, curious and exciting, not scary, steady unbroken groove, continuous driving beat, no stops, no breaks, 104 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo"
+  },
+  {
+    "file": "stride-boss.mp3",
+    "seconds": 75,
+    "bpm": 136,
+    "seeds": [
+      72031,
+      72032
+    ],
+    "prompt": "giant robot boss battle for a kids game, big drums, funky synth bass, fast strings, triumphant brass, exciting and funny, not scary, steady unbroken groove, continuous driving beat, no stops, no breaks, 136 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo"
+  }
+]
