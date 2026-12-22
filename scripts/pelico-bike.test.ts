@@ -1,0 +1,16 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+// @ts-expect-error a plain node script with no types
+import { licence, sourceList, OUT } from './pelico-bike.mjs';
+
+// Pelico Mania is built from src/games/pelico/bike/ into public/pelico/. After changing the game, run
+//   node scripts/pelico-bike.mjs
+it('has public/pelico/ built from the game as it is now, with the MIT notices kept and nothing online', () => {
+  expect(readFileSync(join(OUT, 'build/SOURCE.txt'), 'utf8') === sourceList(), 'public/pelico/ is out of date: run node scripts/pelico-bike.mjs').toBe(true);
+  expect(readFileSync(join(OUT, 'LICENSE.txt'), 'utf8')).toBe(licence());
+  expect(licence()).toMatch(/MIT License[\s\S]*Bukati/);
+  expect(readFileSync(join(OUT, 'index.html'), 'utf8')).toContain('Based on Pelico Mania by Bukati');
+  const game = readFileSync(join(OUT, 'build/game.js'), 'utf8');
+  expect(game).not.toMatch(/stun:|unpkg\.com|jsdelivr/);
+});

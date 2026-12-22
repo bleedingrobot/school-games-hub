@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Pelico Mania</title>
+<!-- Based on Pelico Mania by Bukati (github.com/Bukati/pelico-mania), MIT licence: see LICENSE.txt -->
+  <script type="module" crossorigin src="./build/game.js"></script>
+  <link rel="stylesheet" crossorigin href="./build/index.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="hud" hidden>
+  <button type="button" id="pauseBtn" class="round" aria-label="Pause">⏸</button>
+  <div id="top"><span id="fish"></span><span id="mid"></span><span id="helmets"></span></div>
+  <div id="goal"></div>
+  <div id="call" role="status"></div>
+  <div id="hint"></div>
+  <button type="button" id="wingsBtn" class="gold">🪽 Super wings!<small>1 maths question</small></button>
+  <div id="wingsOn" hidden>🪽 Super wings on</div>
+  <div class="pad left" id="leans">
+    <button type="button" class="key" data-key="leanL" aria-label="Lean back to the left"><b>↺</b><span>Lean</span><kbd>A</kbd></button>
+    <button type="button" class="key" data-key="leanR" aria-label="Lean to the right"><b>↻</b><span>Lean</span><kbd>D</kbd></button>
+  </div>
+  <div class="pad right" id="drive">
+    <button type="button" class="key wing" data-key="wing" aria-label="Wings: tap to hop, hold to fly"><i id="wingBar"></i><b>🪽</b><span>Hop · Fly</span><kbd>↑</kbd></button>
+    <button type="button" class="key" data-key="left" aria-label="Ride left"><b>◀</b><kbd>←</kbd></button>
+    <button type="button" class="key" data-key="right" aria-label="Ride right"><b>▶</b><kbd>→</kbd></button>
+  </div>
+</div>
+<div id="menu" hidden></div>
+<div id="card" hidden></div>
+</body>
+</html>
