@@ -86,3 +86,6 @@ export function createControls(el: HTMLElement, o: { car: () => OwnCarHandle | n
     },
   };
 }
+
+/** For a tall card's last button: takes the keyboard as autoFocus does, but leaves the card at its top. */
+export const focusAtTop = (el: HTMLElement | null) => el?.focus({ preventScroll: true });

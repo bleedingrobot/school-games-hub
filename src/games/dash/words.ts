@@ -30,7 +30,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Follow the arrows on the road. The little map shows the way too.',
   'Hold a drift round a corner, then let go for a burst of speed. The longer the drift, the bigger the burst.',
   'After a big ramp, press E or Hop to flip, or Shift or Turbo to roll. Tricks you start always land.',
-  'Yellow boost pads fill your turbo. So does driving close behind another car.',
+  'Blue boost pads fill your turbo. So does driving close behind another car.',
   'Before each race there is a fuel stop with two maths questions. One right fills two turbo cells, both right fills three.',
   'Against a friend it is the best of three races, one of each kind.',
   `Bay Road has ${RIVALS.length} rivals. You can race the first ${OPEN_AT_START} today. After that, ${NEW_RIVALS_A_DAY === 1 ? 'one new rival comes' : `${NEW_RIVALS_A_DAY} new rivals come`} each day. You can race the others again any time.`,

@@ -2,7 +2,7 @@
 import { Canvas } from '@react-three/fiber';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Object3D } from 'three';
+import type { Material, Mesh, Object3D } from 'three';
 import { PAINTS, type Car, type Paint, type Top } from '../../shared/dash/config';
 import { CarModel } from '../../src/games/dash/city3d/car-model';
 import { Topper } from '../../src/games/dash/city3d/toppers';
@@ -13,8 +13,10 @@ declare global {
 }
 /** Drawn only to hide what is behind it, so a topper's picture has the roof cut out of it. */
 const hide = (o: Object3D | null) => o?.traverse((m) => {
-  const mesh = m as unknown as { material?: { clone: () => { colorWrite: boolean } } };
-  if (mesh.material?.clone) { mesh.material = mesh.material.clone(); (mesh.material as { colorWrite?: boolean }).colorWrite = false; }
+  const mesh = m as Mesh;
+  if (!mesh.material) return;
+  mesh.material = (mesh.material as Material).clone();
+  mesh.material.colorWrite = false;
 });
 
 function Studio() {

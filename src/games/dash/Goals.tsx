@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { Tallies } from '../../../shared/duo/server';
+import { focusAtTop } from './controls';
 import { speak } from '../../speech';
 import { HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
@@ -53,7 +54,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies>
         <ul className="dd-how">{HOW_TO_PLAY.map((line) => <li key={line}>{line}</li>)}</ul>
         <div className="dd-row">
           <button type="button" className="dd-btn" onClick={onGuide}>Replay the guide</button>
-          <button type="button" className="dd-btn dd-btn--main" onClick={onClose} autoFocus>Close</button>
+          <button type="button" className="dd-btn dd-btn--main" onClick={onClose} ref={focusAtTop}>Close</button>
         </div>
       </div>
     </div>

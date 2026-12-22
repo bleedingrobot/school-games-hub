@@ -18,6 +18,7 @@ import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { CarPicture } from './CarPicture';
+import { focusAtTop } from './controls';
 import { DashMatch, type MatchNotes, type RivalMatch } from './DashMatch';
 import { Garage, giftName } from './Garage';
 import { Goals } from './Goals';
@@ -279,7 +280,7 @@ export function DashGame({ backend, trial = false }: { backend: DuoBackend; tria
             <Garage save={save} onLook={setLook} small />
             <div className="dd-row">
               <button type="button" className="dd-btn" onClick={() => setPanel(null)}>Back</button>
-              <button type="button" className="dd-btn dd-btn--main" onClick={() => start(chosen)} autoFocus>Race!</button>
+              <button type="button" className="dd-btn dd-btn--main" onClick={() => start(chosen)} ref={focusAtTop}>Race!</button>
             </div>
           </div>
         </div>
@@ -310,7 +311,7 @@ export function DashGame({ backend, trial = false }: { backend: DuoBackend; tria
             <CarPicture look={save.look} size={190} />
             <Garage save={save} onLook={setLook} />
             <p>Beat rivals on Bay Road to win more.</p>
-            <div className="dd-row"><button type="button" className="dd-btn dd-btn--main" onClick={() => setPanel(null)} autoFocus>Done</button></div>
+            <div className="dd-row"><button type="button" className="dd-btn dd-btn--main" onClick={() => setPanel(null)} ref={focusAtTop}>Done</button></div>
           </div>
         </div>
       )}
