@@ -1,0 +1,101 @@
+{
+  "_from": "docs/overdrive-art/config.json. Tornado Simulator (docs/TORNADO-ART-PLAN.md): the home card and the six places. One try each.",
+  "game": "tornado",
+  "filename_prefix": "tornado/img",
+  "comfy": "http://127.0.0.1:8188",
+  "seed_by": "name+style",
+  "style": "b",
+  "styles": {
+    "b": "Bright bold digital painting for a children's storm adventure game, clean rounded toy-like shapes, rich colours, exciting and fun, cartoon, friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, dark, blood, existing game characters, copyrighted characters, people, person, human, hands, face, eyes, animals, flags, crosses, fire damage",
+  "inbox": "~/dragon-art-inbox/tornado-art",
+  "picks": "docs/tornado-art/picks.json",
+  "art_dir": "src/games/tornado/storm/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-tornado",
+      "prompt": "A huge swirling silver-white tornado spiralling up in the middle of green toy farmland, seen from the front and a little above, with golden round hay bales, a red toy tractor, wooden planks, a red barn roof, a little green tree and a yellow toy ute whirling around it in big glowing rings. Patchwork fields and a tiny toy town below, golden sunshine breaking under dramatic purple and teal storm clouds, a friendly bolt of lightning. Wide landscape picture for a game title picture. Every vehicle is a plain empty toy machine with only headlights and dark windows. No people, no animals, no text, no letters, no numbers, no logos, blank signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "tornado"
+    },
+    {
+      "name": "tornado-farms",
+      "prompt": "A toy model farm valley seen from above: red wooden barns, shiny grain silos, rows of round golden hay bales, wind pumps, patchwork green and gold fields, a small friendly silver twister far away, golden light under purple clouds. Wide landscape picture, a tabletop model village. No people, no animals, no text, no letters, no numbers, no logos, blank signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "farms",
+      "folder": "places"
+    },
+    {
+      "name": "tornado-park",
+      "prompt": "A toy model holiday park beside a blue lake seen from above: rows of colourful little cabins and caravans, stripy tents, picnic tables, a playground, pine trees, a small friendly silver twister far away over the water, warm afternoon light under teal clouds. Wide landscape picture, a tabletop model village. No people, no animals, no text, no letters, no numbers, no logos, blank signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "park",
+      "folder": "places"
+    },
+    {
+      "name": "tornado-town",
+      "prompt": "A toy model country town seen from above: a main street of brick shops with stripy awnings, neat wooden houses with gardens, a tall white water tower, parked toy cars, a small friendly silver twister far away, golden light under purple clouds. Wide landscape picture, a tabletop model village. No people, no animals, no text, no letters, no numbers, no logos, blank signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "town",
+      "folder": "places"
+    },
+    {
+      "name": "tornado-docks",
+      "prompt": "A toy model harbour seen from above: stacks of colourful shipping containers, big orange dock cranes, long warehouses, round storage tanks, a cargo ship at the wharf, blue sea, a small friendly silver twister far away, bright light under teal clouds. Wide landscape picture, a tabletop model village. No people, no animals, no text, no letters, no numbers, no logos, blank signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "docks",
+      "folder": "places"
+    },
+    {
+      "name": "tornado-fair",
+      "prompt": "A toy model fun fair seen from above: a giant colourful Ferris wheel, a looping roller coaster track, stripy red and white circus tents, a carousel roof, stalls with bunting, a small friendly silver twister far away, pink sunset light under purple clouds. Wide landscape picture, a tabletop model village. No people, no animals, no text, no letters, no numbers, no logos, blank signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "fair",
+      "folder": "places"
+    },
+    {
+      "name": "tornado-city",
+      "prompt": "A toy model big city seen from above: tall glass and brick toy skyscrapers in bright colours, a tall thin sky tower with a round top, busy streets with toy cars and buses, a park, a friendly silver twister far away between the towers, golden light under purple clouds. Wide landscape picture, a tabletop model village. No people, no animals, no text, no letters, no numbers, no logos, blank signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "city",
+      "folder": "places"
+    }
+  ]
+}
