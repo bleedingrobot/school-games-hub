@@ -91,7 +91,7 @@ export const LEVELS: readonly Level[] = [
     soil: [220, 290, 420, 490, 630, 700, 830, 900], ledges: [[200, A, 160, 2], [760, A, 160, 2], [440, A, 240, 2], [280, B, 170, 2], [670, B, 170, 2], [470, C, 180, 3]], springs: [[560, A]], dens: [560], giant: [560, C],
   }),
   // Windmill Hill: updraughts and moving ledges.
-  level(1, 'Up the Breeze', 46, 90, 'Step into the swirling wind and it lifts you up.', {
+  level(1, 'Up the Breeze', 46, 90, 'Step into the swirling wind and hold jump. Up you go!', {
     soil: [220, 300, 380, 740, 820, 900], ledges: [[330, B, 170, 3], [620, B, 170, 3], [180, A, 130, 2], [810, A, 130, 2]], winds: [[510, 610, 150]], giant: [705, B],
   }),
   level(1, 'Sail Rides', 48, 95, 'Hop on a sail and let it carry you.', {

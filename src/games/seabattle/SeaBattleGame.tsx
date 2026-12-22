@@ -194,7 +194,7 @@ export function SeaBattleGame({ backend, trial = false }: { backend: DuoBackend;
             const crew = CAPTAINS.map((c, n) => ({ c, n })).filter((x) => x.c.sea === i);
             const picture = seaPicture(sea.id);
             return (
-              <li key={sea.id} className={`seab-sea seab-sea--${sea.id}`} style={picture ? { backgroundImage: `linear-gradient(90deg, rgb(4 30 60 / 62%), rgb(4 30 60 / 12%) 70%), url("${picture}")` } : undefined}>
+              <li key={sea.id} className={`seab-sea seab-sea--${sea.id}`} style={picture ? { backgroundImage: `linear-gradient(90deg, rgb(4 30 60 / 72%), rgb(4 30 60 / 34%) 85%), url("${picture}")` } : undefined}>
                 <h2>{sea.name}</h2>
                 <p>{sea.about}</p>
                 <div className="seab-sea__crew">

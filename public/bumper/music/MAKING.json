@@ -1,0 +1,35 @@
+[
+  {
+    "name": "menu",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "sunny funfair theme, bouncy ukulele, whistling melody, hand claps, warm bass, light drums, happy and relaxed, 112 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 67005,
+    "bpm": 91,
+    "seconds": 73.9,
+    "take_kept": 5,
+    "lufs_target": -18,
+    "note": "5 takes made (seeds 67001 to 67005, 88 s each; the last two added because no join worked in the first three). 67001 has no clean join (its beat wanders), 67002 has a long quiet stretch, 67003 has short silences. 67005 has a steady beat and even level. Kept 67005, cut to the loop 3.05 to 76.90 s with a 50 ms crossfade (3 ms step in the beat at the join), one gain change to about -18 LUFS (measured -18.4), 128 kbps mp3. Asked for 112 bpm; the measured pulse is 182, so about 91. silencedetect n=-40dB d=0.08 on the final file: no silence."
+  },
+  {
+    "name": "battle",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "fast funny party game battle theme, slap bass, bright brass stabs, cowbell, funky drums, cheeky synth lead, high energy, 138 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 67001,
+    "bpm": 80,
+    "seconds": 60.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 67001, 67002, 67003, 88 s each). 67002 has a quiet stretch near the end, 67003 has two quieter dips. Kept 67001, cut to the loop 22.78 to 82.78 s with a 50 ms crossfade (1 ms step in the beat at the join), one gain change to about -18 LUFS (measured -18.4), 128 kbps mp3. Asked for 138 bpm; the measured pulse is 160, so about 80. silencedetect n=-40dB d=0.08 on the final file: no silence."
+  },
+  {
+    "name": "boss",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "comic boss battle theme, big drums, tuba bassline, fairground organ riff, brass hits, exciting and silly, not scary, 146 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 67003,
+    "bpm": 95,
+    "seconds": 63.2,
+    "take_kept": 3,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 67001, 67002, 67003, 88 s each). 67001 is the most even but its best join is 30 ms off the beat; 67003 has the steadiest beat. Kept 67003, cut to the loop 7.01 to 70.17 s with a 50 ms crossfade (1 ms step in the beat at the join), one gain change to about -18 LUFS (measured -18.4), 128 kbps mp3. Asked for 146 bpm; the measured pulse is 190, so about 95. silencedetect n=-40dB d=0.08 on the final file: no silence."
+  }
+]
