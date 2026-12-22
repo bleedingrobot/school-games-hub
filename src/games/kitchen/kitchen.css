@@ -186,6 +186,7 @@
   .ks-hint { flex-basis: 100%; min-height: 32px; }
   .ks-ticket { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "meal" "bar"; justify-items: center; }
   .ks-ticket__steps { display: none; }
+  .ks-ticket .ks-ticket__name { padding: 3px 2px 0; font-size: .75rem; text-align: center; }
   .ks-ticket__bar { justify-self: stretch; }
 }
 @media (prefers-reduced-motion: reduce) {

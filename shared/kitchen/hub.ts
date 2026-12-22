@@ -18,7 +18,7 @@ const hub: HubGame = {
       date: '2026-12-23',
       emoji: '🍳',
       title: 'New game: Kitchen Sync',
-      text: 'Two chefs, one busy kitchen! Chop, cook and serve before the orders run out, with a friend or a computer chef.',
+      text: 'Two chefs, one busy kitchen! Chop, cook and serve with a friend or a computer chef.',
     },
   ],
 };

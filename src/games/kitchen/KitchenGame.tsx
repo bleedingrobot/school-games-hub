@@ -165,8 +165,10 @@ export function KitchenGame({ backend, trial = false }: { backend: DuoBackend; t
     const s = saveRef.current;
     const again = { lv, label: lv === RUSH ? 'Rush again' : stars ? 'Same again' : 'Try again' };
     if (lv === RUSH) return [again, { lv: nextLevel(s) || 1, label: `Kitchen ${nextLevel(s) || 1}` }];
-    const on = lv < LEVELS.length && canPlay(s, lv + 1) ? [{ lv: lv + 1, label: 'Next kitchen' }] : nextLevel(s) && nextLevel(s) !== lv ? [{ lv: nextLevel(s), label: `Kitchen ${nextLevel(s)}` }] : [];
-    return [...(stars ? [...on, again] : [again, ...on]), { lv: RUSH, label: 'Dinner Rush' }];
+    const up = lv < LEVELS.length && canPlay(s, lv + 1) ? [{ lv: lv + 1, label: 'Next kitchen' }] : [];
+    // Won with a friend who is further on: my own next kitchen is the other choice.
+    const mine = !up.length && nextLevel(s) && nextLevel(s) !== lv ? [{ lv: nextLevel(s), label: `Kitchen ${nextLevel(s)}` }] : [];
+    return [...(stars ? [...up, again] : [again, ...up]), ...mine, { lv: RUSH, label: 'Dinner Rush' }];
   };
 
   if (!ready) {
