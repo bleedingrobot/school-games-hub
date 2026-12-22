@@ -3,7 +3,7 @@ import type { HubGame } from '../hubGame';
 const hub: HubGame = {
   id: 'tied',
   name: 'Tied Together',
-  newFrom: '2026-12-22',
+  newFrom: '2026-12-23',
   pulseUnit: 'maths sets',
   dailyLimit: 'new levels',
   maths: 'easy',
@@ -14,8 +14,8 @@ const hub: HubGame = {
   ],
   news: [
     {
-      id: 'tied-new-game-2026-12-22',
-      date: '2026-12-22',
+      id: 'tied-new-game-2026-12-23',
+      date: '2026-12-23',
       emoji: '🪢',
       title: 'New game: Tied Together',
       text: 'Two friends, one rope! Climb, swing and pull each other up, with a friend or the computer.',

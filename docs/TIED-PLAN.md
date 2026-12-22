@@ -1,6 +1,6 @@
 # Tied Together (id `tied`): plan
 
-**Status (22 Dec 2026 NZ):** goes live with its first pull request, switched on for every class. The home card and music are in; the other pictures follow in a second pull request if they are not back in time (drawn stand-ins until then). A co-op game on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (23 Dec 2026 NZ):** live with its first pull request (#1714), switched on for every class, with all its paintings, voice and music. A co-op game on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 ## Where it comes from (licence)
 

@@ -76,6 +76,7 @@
 .tie-bead { width: 20px; height: 20px; border: 2px solid #8a96b0; border-radius: 50%; background: #dfe5f0; }
 .tie-bead--on { background: radial-gradient(circle at 35% 30%, #fff7c2, #ffc72e 45%, #d98200); border-color: #7d4a00; }
 .tie-way { position: absolute; top: calc(26px + env(safe-area-inset-top)); left: 50%; display: flex; align-items: center; justify-content: space-between; width: min(24vw, 260px); height: 8px; border-radius: 4px; background: rgb(255 253 246 / 85%); transform: translateX(-50%); pointer-events: none; }
+@media (max-width: 1100px) { .tie-way { left: 38%; width: 20vw; } }
 .tie-way i { width: 12px; height: 12px; border: 2px solid #5f6d8c; border-radius: 50%; background: #fff; }
 .tie-way .tie-way__done { border-color: #14602a; background: #3fbf57; }
 .tie-way b { position: absolute; width: 22px; height: 22px; margin-left: -11px; border: 3px solid #fff; border-radius: 50%; background: linear-gradient(90deg, #1657b8 50%, #b8322a 50%); transition: left .4s; }
