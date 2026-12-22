@@ -1,4 +1,16 @@
 58a62718b55e7eaa LICENSE
+f475e3dbb41b6186 art/faces/aster.webp
+64c996f92315dcaa art/faces/brakk.webp
+c84100bb0eb5d728 art/faces/khepri.webp
+bd8cc121f5124d06 art/faces/kobalt.webp
+9ef6cd4cc8078e13 art/faces/lyra.webp
+2d71ab082ce926a0 art/faces/nova9.webp
+53f9b3ae7e2e18d9 art/faces/silex.webp
+ecf34008b357f524 art/faces/vex.webp
+b00e96027c8063b1 art/worlds/cloud.webp
+0469e103234f635c art/worlds/ember.webp
+8c078a2de8ef3883 art/worlds/frost.webp
+fee5a4b668acf6fb art/worlds/neon.webp
 ed2852e660069df8 fonts/OFL.txt
 a5888696e9eb1b4b fonts/chakra-petch-latin-600-normal.woff2
 ce5095dc1cb200aa fonts/chakra-petch-latin-700-normal.woff2
@@ -22,3 +34,6 @@ ad4733f52527bb8a js/setup.js
 82da97a0527a3365 js/stage.js
 5588139399db4a28 js/tracks.js
 d5076fff45dc0016 js/world.js
+04627bb5af01ee13 music/MAKING.json
+5ed9247413cf24f9 music/forge.mp3
+7a8f347b6e661181 music/race.mp3
