@@ -103,7 +103,7 @@ export function VolleyGame({ backend, match, openFriends = false, trial = false,
       kept.current = readSave(data.stash);
       setSave(kept.current);
       setStatus({ kind: 'ready', data });
-      if (!kept.current.guided && match === null) setGuide(0);
+      if (!kept.current.guided && match === null && !openFriends) setGuide(0);
     } catch (e) {
       setStatus({ kind: 'failed', why: e instanceof DuoError ? e.message : 'The beach couldn’t be reached. Check the internet and try again.' });
     }
@@ -377,7 +377,7 @@ export function VolleyGame({ backend, match, openFriends = false, trial = false,
         />
       )}
       {friends && !playing && <DuoFriends game="volley" setup={{ m: 'duo', b: beach }} onClose={() => setFriends(false)} />}
-      {goals && <Goals tallies={status.data.tallies} onClose={() => setGoals(false)} onGuide={() => { setGoals(false); setGuide(0); }} />}
+      {goals && !playing && <Goals tallies={status.data.tallies} onClose={() => setGoals(false)} onGuide={() => { setGoals(false); setGuide(0); }} />}
       {guide !== null && !playing && (
         <div className="vol-cover">
           <div className="vol-card vol-card--small" role="dialog" aria-modal="true" aria-labelledby="vol-guide">

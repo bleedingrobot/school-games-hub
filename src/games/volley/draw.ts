@@ -11,6 +11,8 @@ type Ctx = CanvasRenderingContext2D;
 const PAINTED = Object.fromEntries(
   Object.entries(import.meta.glob<string>('./art/beaches/*.webp', { eager: true, query: '?url', import: 'default' })).map(([p, url]) => [p.replace(/^.*\/|\.webp$/g, ''), url]),
 );
+/** How far down a painted beach the water ends (a share of its height). */
+const SHORE = 0.755;
 const pictures = new Map<string, HTMLImageElement>();
 /** The painted beach, once it is here (the first call starts fetching it). */
 function painted(id: string): HTMLImageElement | null {
@@ -125,7 +127,13 @@ export function drawBeach(c: Ctx, s: Stage, beach: number) {
   const img = painted(id);
   if (img) {
     const k = Math.max(wide / img.naturalWidth, (bottom - top) / img.naturalHeight);
-    c.drawImage(img, left + (wide - img.naturalWidth * k) / 2, bottom - img.naturalHeight * k, img.naturalWidth * k, img.naturalHeight * k);
+const [w, h] = [img.naturalWidth * k, img.naturalHeight * k];
+    const x = left + (wide - w) / 2;
+    // On a tall screen the painting moves up until its shore is behind the court, so nobody stands in the sea; its last row of
+    // sand is stretched down to fill what is left.
+    const y = Math.min(bottom - h, FLOOR - 80 - h * SHORE);
+    c.drawImage(img, x, y, w, h);
+    if (y + h < bottom) c.drawImage(img, 0, img.naturalHeight - 2, img.naturalWidth, 2, x, y + h - 1, w, bottom - y - h + 2);
   } else {
     const sea = FLOOR - 82;
     const sky = c.createLinearGradient(0, top, 0, sea);
