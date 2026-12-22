@@ -1,0 +1,59 @@
+{
+  "_from": "docs/mist-trophies-art/config.json. Marble Mist's Golden Marble Trophy (docs/MIST-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+  "game": "mist-trophies",
+  "filename_prefix": "mist-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/mist-trophies",
+  "picks": "docs/mist-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "mist-trophy-bronze",
+      "prompt": "Close-up of a trophy: one big perfectly smooth plain round ball resting on top of a spiral ramp that winds down around a trophy stand with a plain smooth base, a swirl of white mist around it, the ball has no face and no markings, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "mist-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "mist-trophy-silver",
+      "prompt": "Close-up of a trophy: one big perfectly smooth plain round ball resting on top of a spiral ramp that winds down around a trophy stand with a plain smooth base, a swirl of white mist around it, the ball has no face and no markings, no writing, made of gleaming bright silver metal, smooth plain polished cup with no band, no markings, no engraving, all cast from the same metal, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "mist-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "mist-trophy-gold",
+      "prompt": "Close-up of a trophy: one big perfectly smooth plain round ball resting on top of a spiral ramp that winds down around a trophy stand with a plain smooth base, a swirl of white mist around it, the ball has no face and no markings, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "mist-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}
