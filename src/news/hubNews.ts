@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'blob-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🗡️',
+    title: 'New game: Blob Knight',
+    text: 'Bop the gloom out of 16 worlds and make friends with every boss. How deep can you dive?',
+    game: 'blob',
+  },
+  {
     id: 'skijump-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '⛷️',
