@@ -43,7 +43,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     publicDir: false,
     mode: 'production',
     // WebGL only: Babylon's WebGPU shaders are never asked for, so they stay out of the build.
-    plugins: [{ name: 'no-wgsl', enforce: 'pre', load: (id) => (/\/ShadersWGSL\//.test(id) ? 'export {}' : null) }],
+    plugins: [{ name: 'no-wgsl', enforce: 'pre', load: (id) => (/\/ShadersWGSL\//.test(id) ? 'export {}' : null) },
+      // Babylon's own online helpers (never used here) lose their addresses, so nothing can be fetched from outside the hub.
+      { name: 'nothing-online', renderChunk: (code) => code.replace(/https:\/\/(unpkg\.com|(cdn|assets|snippet)\.babylonjs\.com)/g, '.') }],
     logLevel: 'warn',
     build: {
       outDir: tmp,
@@ -55,7 +57,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       modulePreload: false,
       assetsInlineLimit: 0,
       rollupOptions: {
-        output: { entryFileNames: 'build/game.js', inlineDynamicImports: true, chunkFileNames: 'build/[name].js', assetFileNames: 'build/[name][extname]' },
+        output: { entryFileNames: 'build/game.js', codeSplitting: false, chunkFileNames: 'build/[name].js', assetFileNames: 'build/[name][extname]' },
       },
     },
   });

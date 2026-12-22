@@ -12,5 +12,5 @@ it('has public/tornado/ built from the game as it is now, with the MIT notices k
   expect(licence()).toMatch(/oryn-dev[\s\S]*MIT License[\s\S]*Babylon\.js/);
   expect(readFileSync(join(OUT, 'index.html'), 'utf8')).toContain('Based on Tornado Simulator: Storm County by oryn-dev');
   const game = readFileSync(join(OUT, 'build/game.js'), 'utf8');
-  expect(game).not.toMatch(/stun:|googleapis|unpkg\.com|jsdelivr/);
+  expect(game).not.toMatch(/babylonjs\.com\/(?!setup)|stun:|googleapis|unpkg\.com|jsdelivr/);
 });
