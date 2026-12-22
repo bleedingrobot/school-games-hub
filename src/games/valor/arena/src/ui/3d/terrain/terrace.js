@@ -4,7 +4,7 @@
 // `terrain` = { kind, seed, discRadius, columns: [[x, z, height, broken] ...], beams: [[i, j] ...] }.
 import {
   BoxGeometry, CylinderGeometry, LatheGeometry, RingGeometry, SphereGeometry, TorusGeometry, Vector2,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { jitter } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { mergedMesh, mergeParts } from '../merge.js';

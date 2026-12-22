@@ -1,6 +1,6 @@
 // Spore King (stage 1-2): a small, grumpy mushroom under a huge spotted cap with a crown on top. Big eyes and heavy brows
 // under the rim, a beard of threads, root feet and four spore pods that circle it. The cap sways in `idle(t)`.
-import { DoubleSide } from '../vendor/three-slim.js';
+import { DoubleSide } from 'three';
 import { mat } from '../model-parts.js';
 import { orbitRing, vertexMesh } from '../model-kit.js';
 import { cuteEye } from '../eyes.js';

@@ -98,6 +98,16 @@ export function createBattleLoop({
       lastMs = null;
       schedule();
     },
+    // Carries on from a new state after the battle had ended (everybody back up).
+    restart(next) {
+      if (disposed) return;
+      state = next;
+      queued = [];
+      running = true;
+      paused = false;
+      lastMs = null;
+      schedule();
+    },
     pause() {
       if (!running || paused) return;
       paused = true;

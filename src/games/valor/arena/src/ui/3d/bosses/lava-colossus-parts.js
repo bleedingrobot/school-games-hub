@@ -1,7 +1,7 @@
 // Lava Colossus (2-1), parts: a chubby furnace golem. A round body and head of overlapping basalt plates with the lava inside
 // showing between them, a barred furnace in its belly, a dark visor, horned shoulder guards, chimneys on its back and fists
 // as big as its feet. Merge parts with vertex colours; it faces +z.
-import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';

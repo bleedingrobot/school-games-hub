@@ -1,6 +1,6 @@
 // Shared pieces of the chapter 6 (sunken ruins) models: the palette and small helpers. The palette is coral pink and
 // shell over deep teal, with the glowing jellyfish blue kept for lights and lures only.
-import { Group } from '../vendor/three-slim.js';
+import { Group } from 'three';
 import { glowSprite } from '../model-kit.js';
 import { hideOnDeath } from '../model-parts.js';
 

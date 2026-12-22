@@ -5,7 +5,7 @@ import {
   IcosahedronGeometry,
   OctahedronGeometry,
   TorusGeometry,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { mixHex, stoneTint } from '../palette.js';
 import { BLACK, TAU, WHITE } from '../constants.js';
 import { cachedBuild, keyOf } from './geometry-cache.js';

@@ -2,7 +2,7 @@
 // Colours come from the scene recipe; shadow settings match the arena sun this replaces.
 import { mixHex } from './palette.js';
 import { WHITE } from './constants.js';
-import { DirectionalLight, HemisphereLight, PointLight } from './vendor/three-slim.js';
+import { DirectionalLight, HemisphereLight, PointLight } from 'three';
 
 const SUN_POSITION = [9, 16, 10];
 const SHADOW_NEAR = 2;

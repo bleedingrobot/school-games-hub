@@ -1,6 +1,6 @@
 // Stone circle (1-1): seven mossy standing stones, some still carrying their lintels, round a low altar. The eighth has got up
 // and left: there is a hole where it stood and two big footprints that lead to the clearing.
-import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { vary } from '../merge.js';

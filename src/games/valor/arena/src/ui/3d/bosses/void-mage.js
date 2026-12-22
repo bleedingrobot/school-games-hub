@@ -1,7 +1,7 @@
 // Void Mage (stage 4-3): a round, self-important little sorcerer who hovers over the platform. In the dark of a tall bent
 // hood shine two big eyes with a star in each; a flared collar, a starry robe trimmed in gold, a staff with a caged star, a
 // ring of rune tablets round the hem and three orbs that circle. Everything that moves on its own is driven by `idle(t)`.
-import { DoubleSide } from '../vendor/three-slim.js';
+import { DoubleSide } from 'three';
 import { hideOnDeath, mat } from '../model-parts.js';
 import { glowSprite, vertexMesh } from '../model-kit.js';
 import { cuteEye } from '../eyes.js';

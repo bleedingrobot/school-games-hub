@@ -1,7 +1,7 @@
 // The void of chapter 4: a round platform of rune stones, broken off all round, that hangs over a star abyss. Pieces of it
 // drift away below the rim, broken bridges lead out into nothing, and ruined towers float on islands of rock behind it.
 // `terrain` = { kind, seed, discRadius, towers: [[x, z, height, broken] ...], bridges: [[heading, length] ...] }.
-import { BoxGeometry, CylinderGeometry, OctahedronGeometry, RingGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, OctahedronGeometry, RingGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { mergedMesh, mergeParts, vary } from '../merge.js';

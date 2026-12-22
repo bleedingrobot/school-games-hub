@@ -1,6 +1,6 @@
 // Goblin throne (1-3): a chair of logs and great bones with a horned skull on top, on a platform of planks, a palisade of
 // sharpened stakes behind it, and a cauldron of green stew that bubbles over a camp fire.
-import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';

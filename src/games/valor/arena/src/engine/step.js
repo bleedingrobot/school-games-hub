@@ -12,6 +12,7 @@ import {
 } from './skills.js';
 import { tickPlague } from './plague.js';
 import { isSealed, tickStatuses } from './statuses.js';
+import { fullPower, teamHeal } from './moments.js';
 import {
   cancelValor, gainValor, prepValor, strikeValor, tickValorPrep,
 } from './valor.js';
@@ -96,6 +97,8 @@ function applyCommands(work, commands, events) {
     if (command?.type === 'comboPrep') events.push(...prepCombo(work, command));
     if (command?.type === 'setFormation') events.push(...applySetFormation(work, command.formationId));
     if (command?.type === 'comboCancel') events.push(...cancelComboPrep(work, command.comboId));
+    if (command?.type === 'fullPower') events.push(...fullPower(work));
+    if (command?.type === 'teamHeal') events.push(...teamHeal(work));
     if (command?.type === 'valorPrep') events.push(...prepValor(work, command));
     if (command?.type === 'valorStrike') events.push(...strikeValor(work, command));
     if (command?.type === 'valorCancel') events.push(...cancelValor(work));

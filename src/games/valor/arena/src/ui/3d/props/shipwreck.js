@@ -1,7 +1,7 @@
 // Shipwreck: a wooden hull lying keel up, its planks sprung and partly gone, the broken end open so the ribs inside
 // show, with coral and barnacles growing on it and a rusted anchor in the sand beside it. The hull runs along x: the
 // broken end at -x, the bow at +x.
-import { ConeGeometry, IcosahedronGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { ConeGeometry, IcosahedronGeometry, TorusGeometry } from 'three';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';
 import { BLACK, TAU, WHITE } from '../constants.js';

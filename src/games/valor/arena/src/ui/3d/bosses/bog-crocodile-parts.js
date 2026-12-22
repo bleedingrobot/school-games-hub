@@ -1,7 +1,7 @@
 // Bog Crocodile (7-1), parts: a fat low body with round scutes, a big head with a broad snout, the hinged lower jaw, four
 // stubby legs (the front two are its arms), a curling tail and the lime pustules on its back. All of them are merge parts
 // (vertex colours) built once and handed to vertexMesh by the model file. The head points to +z.
-import { CylinderGeometry, IcosahedronGeometry, SphereGeometry } from '../vendor/three-slim.js';
+import { CylinderGeometry, IcosahedronGeometry, SphereGeometry } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

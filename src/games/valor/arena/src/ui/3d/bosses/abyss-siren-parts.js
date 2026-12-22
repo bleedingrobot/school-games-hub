@@ -1,6 +1,6 @@
 // Abyss Siren (6-2), parts: the armoured torso, the tail that coils once on the sand, her see-through fins, the face,
 // the layered hair, the coral crown and the two arms. Merge parts handed to vertexMesh by the model file.
-import { DoubleSide, IcosahedronGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { DoubleSide, IcosahedronGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { fan, limb, loft, sculpt } from '../sculpt.js';

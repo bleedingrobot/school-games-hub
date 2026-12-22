@@ -28,7 +28,7 @@
 //    It may move only nodes the loop does not own. It never writes `visible`, any material property, or
 //    the transforms of `root`, `body`, `leftArm`, `rightArm` and the floating orbitals; those belong to the
 //    hit flash, the death look, the locked-map dim and the unit step.
-import { Mesh, MeshStandardMaterial, Vector3 } from './vendor/three-slim.js';
+import { Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { BYTE, channelsOf, luminanceOf } from './palette.js';
 
 export function mat(color, opts = {}) {

@@ -1,6 +1,6 @@
 // Storm Hawk Knight (5-2), parts: a fat, fluffy hawk with a cream chest, a big frowning head and stubby yellow feet, and the
 // tiny armoured knight who sits on its back with a lance and a round shield. Merge parts with vertex colours, facing +z.
-import { CylinderGeometry, IcosahedronGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { CylinderGeometry, IcosahedronGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { hideOnDeath } from '../model-parts.js';
 import { limb, sculpt } from '../sculpt.js';

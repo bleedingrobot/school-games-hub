@@ -7,7 +7,7 @@ import {
   PerspectiveCamera,
   RingGeometry,
   Scene,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { HERO_BY_ID } from '../../../data/heroes.js';
 import { BOSS_BY_ID } from '../../../data/bosses.js';
 import { createEnemyModel, createHeroModel } from '../models.js';

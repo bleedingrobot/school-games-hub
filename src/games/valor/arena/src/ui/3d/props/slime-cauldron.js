@@ -1,6 +1,6 @@
 // Slime cauldron (7-2): a huge iron pot tipped on its side, still glowing inside, with the goo that became the slime
 // running out over the rim into a puddle, and the bottles and spoon of whoever was brewing it.
-import { CylinderGeometry, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from '../vendor/three-slim.js';
+import { CylinderGeometry, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from 'three';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';
 import { BLACK, WHITE } from '../constants.js';

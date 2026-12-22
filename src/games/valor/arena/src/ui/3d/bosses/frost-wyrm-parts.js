@@ -1,7 +1,7 @@
 // Frost Wyrm (3-3), parts: a chubby young ice dragon without wings. A fat coil lies on the ice, a short thick neck rises out of
 // it to a big round head with a crystal crest, ear fins, a blunt snout and long whiskers; two stubby forelegs rest on
 // the coil, and ice fins run down its back. Merge parts with vertex colours; it faces +z.
-import { SphereGeometry } from '../vendor/three-slim.js';
+import { SphereGeometry } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { fan, limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

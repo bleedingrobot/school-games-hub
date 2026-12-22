@@ -2,7 +2,7 @@
 // (bark from the mud and moss roles, reeds from the moss, fog from the moss and water), the shapes from the spots, so
 // no two scenes grow the same mire. The trees and reeds are merged and cached like every other prop; the fog is a few
 // soft glow sprites that breathe and drift a little in stepProps.
-import { ConeGeometry, CylinderGeometry, Group, SphereGeometry } from '../vendor/three-slim.js';
+import { ConeGeometry, CylinderGeometry, Group, SphereGeometry } from 'three';
 import { glowSprite, jitter, tube } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { BLACK, SEED_RANGE, TAU, WHITE } from '../constants.js';

@@ -1,6 +1,6 @@
 // Goblin Chief (stage 1-3): a pot-bellied little warlord, all head, ears and belly. An under-bite with tusks, fur round its
 // neck, bone armour, a belt of trophies, a notched cleaver in one hand and a war horn in the other. The ears twitch in `idle(t)`.
-import { DoubleSide, SphereGeometry } from '../vendor/three-slim.js';
+import { DoubleSide, SphereGeometry } from 'three';
 import { addDetail, mat } from '../model-parts.js';
 import { vertexMesh } from '../model-kit.js';
 import { cuteEye } from '../eyes.js';

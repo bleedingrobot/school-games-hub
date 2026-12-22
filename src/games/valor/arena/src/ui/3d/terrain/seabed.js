@@ -5,7 +5,7 @@
 import {
   AdditiveBlending, BoxGeometry, BufferGeometry, Color, Float32BufferAttribute, IcosahedronGeometry, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, Points, PointsMaterial,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { jitter } from '../model-kit.js';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';

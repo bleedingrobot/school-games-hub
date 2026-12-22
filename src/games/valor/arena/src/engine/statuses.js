@@ -5,7 +5,7 @@ import { PLAGUE_KIND } from '../data/vocab.js';
 
 // 全隊減傷不該蓋掉坦克身上較強的自身減傷:這些狀態可以並存(較強或較久的都留著),
 // 數值取最高;只丟掉數值和剩餘時間都不勝出的那一份
-const STACK_BEST = ['mitigate'];
+const STACK_BEST = ['mitigate', 'atkUp'];
 
 const covers = (a, b) => a.value >= b.value && a.remaining >= b.remaining;
 

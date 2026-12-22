@@ -15,29 +15,13 @@ export function makeValorHud(onClick) {
   return { el, bar, label, button };
 }
 
-// What the button sends for this player, or null when there is nothing to send.
-export function valorButtonCommand(state, myId) {
-  const { valor } = state;
-  if (!canStrike(state)) return null;
-  const playerId = myId ?? null;
-  if (!valor.needsConfirm) return { type: 'valorStrike', playerId };
-  if (!valor.prep) return { type: 'valorPrep', playerId };
-  if (valor.prep.playerId === playerId) return { type: 'valorCancel', playerId };
-  return { type: 'valorStrike', playerId };
-}
+// What the button sends, or null when there is nothing to send.
+export const valorButtonCommand = (state) => (canStrike(state) ? { type: 'valorStrike' } : null);
 
-function buttonModel(state, myId) {
-  const { valor } = state;
-  if (valor.used) return { text: t('battle.valor.used'), cls: 'btn valor-btn', disabled: true };
-  if (!canStrike(state)) return { text: t('battle.valor.strike'), cls: 'btn valor-btn', disabled: true };
-  const prep = valor.needsConfirm ? valor.prep : null;
-  if (!prep) return { text: t('battle.valor.strike'), cls: 'btn valor-btn is-ready', disabled: false };
-  const mine = prep.playerId === (myId ?? null);
-  return {
-    text: t(mine ? 'battle.valor.waiting' : 'battle.valor.confirm'),
-    cls: `btn valor-btn ${mine ? 'is-waiting' : 'is-ready is-confirm'}`,
-    disabled: false,
-  };
+function buttonModel(state) {
+  if (state.valor.used) return { text: t('battle.valor.used'), cls: 'btn valor-btn', disabled: true };
+  const ready = canStrike(state);
+  return { text: t('battle.valor.strike'), cls: ready ? 'btn valor-btn is-ready' : 'btn valor-btn', disabled: !ready };
 }
 
 function setIf(cache, key, value, apply) {
@@ -46,13 +30,13 @@ function setIf(cache, key, value, apply) {
   apply(value);
 }
 
-export function patchValorHud(cache, view, state, { myId = null } = {}) {
+export function patchValorHud(cache, view, state) {
   const { valor } = state;
   setIf(cache, 'valor:cls', !valor ? 'valor-hud is-off' : `valor-hud${valor.used ? ' is-used' : ''}`, (c) => { view.el.className = c; });
   if (!valor) return;
   const pct = Math.min(PERCENT, Math.round((valor.gauge / valor.max) * PERCENT));
   setIf(cache, 'valor:fill', `${pct}%`, (w) => { view.bar.style.width = w; });
-  const model = buttonModel(state, myId);
+  const model = buttonModel(state);
   setIf(cache, 'valor:btncls', model.cls, (c) => { view.button.className = c; });
   setIf(cache, 'valor:btntext', model.text, (text) => { view.button.textContent = text; });
   setIf(cache, 'valor:dis', model.disabled, (d) => { view.button.disabled = d; });

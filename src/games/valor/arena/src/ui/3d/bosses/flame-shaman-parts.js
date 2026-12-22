@@ -1,7 +1,7 @@
 // Flame Shaman (2-2), parts: a small hunched priest under a carved mask far too big for it. Layers of fringed cloth, bare arms
 // with bangles, beads and bones round its neck, a crown of feathers, a staff with a bowl of fire, and three little totems.
 // Merge parts with vertex colours; it faces +z.
-import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { glowSprite, vertexMesh } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mergeParts, mergedMesh } from '../merge.js';

@@ -2,7 +2,7 @@ import { FEATURE_IDS } from '../data/vocab.js';
 import { HEROES, VARIANT_HERO_IDS } from '../data/heroes.js';
 import { BOSSES } from '../data/bosses.js';
 import { CHAPTER_LEVEL_CAPS, SKILL_MAX_LEVEL } from '../data/progression.js';
-import { xpToNext } from '../game/progression.js';
+import { xpToNext } from '../game/levels.js';
 import { PARTY_SIZE } from '../game/party.js';
 import { FORMATION_BY_ID, DEFAULT_FORMATION_ID } from '../data/formations.js';
 import { COMBO_BY_ID } from '../data/combos.js';
@@ -14,10 +14,13 @@ const DEFAULT_SPEED = 1;
 const ALLOWED_SPEEDS = [1, 1.5];
 export const SOUND_LEVELS = [0, 1, 2, 3];
 export const STRONG_FX_MODES = ['auto', 'on', 'off'];
+export const HINT_MODES = ['auto', 'on', 'off'];
+const DEFAULT_HINTS = 'auto';
 const DEFAULT_SOUND = 2;
 const DEFAULT_STRONG_FX = 'auto';
 const MAX_SKILL_POINTS = 999;
 const MAX_COUNTER = 9999;
+const MAX_TALLY = 10_000_000;
 const STAR_COUNT = 3;
 const MIN_COUNT = 0;
 
@@ -30,7 +33,7 @@ function newBossRecord() {
 }
 
 function newHeroRecord(hero) {
-  return { unlocked: hero.starter === true, skillLevels: [START_SKILL_LEVEL, START_SKILL_LEVEL], useVariant: false };
+  return { unlocked: hero.starter === true, offered: false, skillLevels: [START_SKILL_LEVEL, START_SKILL_LEVEL], useVariant: false };
 }
 
 export function createNewSave(now) {
@@ -38,8 +41,6 @@ export function createNewSave(now) {
     version: SAVE_VERSION,
     createdAt: now,
     updatedAt: now,
-    lastExportAt: null,
-    dirtySinceExport: false,
     teamLevel: START_LEVEL,
     xp: 0,
     skillPoints: 0,
@@ -50,7 +51,11 @@ export function createNewSave(now) {
     unlockedFormations: [],
     lastFormation: DEFAULT_FORMATION_ID,
     unlockedCombos: [],
-    settings: { speed: DEFAULT_SPEED, autoCast: false, sound: DEFAULT_SOUND, music: DEFAULT_SOUND, strongFx: DEFAULT_STRONG_FX },
+    // Every win ever, the longest Boss Rush and the fastest first boss (ms); storage.js puts them on the leaderboards' key.
+    tally: { beaten: 0, rush: 0, golem: 0 },
+    // New bosses beaten today, against the hub's allowance (game/daily.js).
+    daily: { day: '', n: 0 },
+    settings: { speed: DEFAULT_SPEED, autoCast: true, hints: DEFAULT_HINTS, sound: DEFAULT_SOUND, music: DEFAULT_SOUND, strongFx: DEFAULT_STRONG_FX },
   };
 }
 
@@ -85,7 +90,7 @@ function sanitizeHero(raw, base, heroId) {
     Array.isArray(rawLevels) ? clampInt(rawLevels[i], START_SKILL_LEVEL, SKILL_MAX_LEVEL, fallback) : fallback
   ));
   const useVariant = field(raw, 'useVariant') === true && VARIANT_HERO_IDS.includes(heroId);
-  return { unlocked: base.unlocked || field(raw, 'unlocked') === true, skillLevels, useVariant };
+  return { unlocked: base.unlocked || field(raw, 'unlocked') === true, offered: field(raw, 'offered') === true, skillLevels, useVariant };
 }
 
 function sanitizeStars(rawStars, fallback) {
@@ -140,7 +145,7 @@ function sanitizeUnlockedCombos(raw) {
 
 const union = (list, extra) => [...new Set([...list, ...extra])];
 
-// 依通關紀錄補回首通獎勵(英雄、功能、陣形、守護連攜)。只加不減;回傳新物件
+// Gives back what each beaten boss opened (a hero to ask, features, team plans, together moves). Only ever adds; returns a new save.
 export function rederiveUnlocks(save) {
   const heroes = { ...save.heroes };
   const features = { ...save.features };
@@ -149,7 +154,7 @@ export function rederiveUnlocks(save) {
   for (const boss of BOSSES) {
     if (!save.bosses[boss.id]?.cleared) continue;
     const { unlockHero, unlockFeature, unlockFormations = [], unlockCombos = [] } = boss.rewards;
-    if (unlockHero && heroes[unlockHero]) heroes[unlockHero] = { ...heroes[unlockHero], unlocked: true };
+    if (unlockHero && heroes[unlockHero]) heroes[unlockHero] = { ...heroes[unlockHero], offered: true };
     if (unlockFeature) features[unlockFeature] = true;
     unlockedFormations = union(unlockedFormations, unlockFormations);
     unlockedCombos = union(unlockedCombos, unlockCombos);
@@ -170,8 +175,8 @@ function sanitizeSettings(raw, base) {
   return {
     speed: ALLOWED_SPEEDS.includes(speed) ? speed : base.speed,
     autoCast: boolOr(field(raw, 'autoCast'), base.autoCast),
+    hints: HINT_MODES.includes(field(raw, 'hints')) ? field(raw, 'hints') : base.hints,
     sound,
-    // 舊存檔沒有音樂音量:跟著音效走,把聲音關掉的玩家不會突然聽到音樂
     music: SOUND_LEVELS.includes(music) ? music : sound,
     strongFx: STRONG_FX_MODES.includes(strongFx) ? strongFx : base.strongFx,
   };
@@ -188,8 +193,6 @@ export function sanitizeSave(raw, now) {
     version: SAVE_VERSION,
     createdAt: timeOr(field(raw, 'createdAt'), now),
     updatedAt: timeOr(field(raw, 'updatedAt'), now),
-    lastExportAt: timeOr(field(raw, 'lastExportAt'), null),
-    dirtySinceExport: boolOr(field(raw, 'dirtySinceExport'), base.dirtySinceExport),
     teamLevel,
     xp: clampInt(field(raw, 'xp'), 0, xpToNext(teamLevel) - 1, base.xp),
     skillPoints: clampInt(field(raw, 'skillPoints'), 0, MAX_SKILL_POINTS, base.skillPoints),
@@ -200,6 +203,8 @@ export function sanitizeSave(raw, now) {
     unlockedFormations,
     lastFormation: sanitizeLastFormation(field(raw, 'lastFormation'), unlockedFormations),
     unlockedCombos: sanitizeUnlockedCombos(field(raw, 'unlockedCombos')),
+    tally: Object.fromEntries(Object.keys(base.tally).map((k) => [k, clampInt(field(field(raw, 'tally'), k), 0, MAX_TALLY, 0)])),
+    daily: { day: String(field(field(raw, 'daily'), 'day') ?? '').slice(0, 10), n: clampInt(field(field(raw, 'daily'), 'n'), 0, MAX_COUNTER, 0) },
     settings: sanitizeSettings(field(raw, 'settings'), base.settings),
   };
   return { ok: true, save: rederiveUnlocks(save) };

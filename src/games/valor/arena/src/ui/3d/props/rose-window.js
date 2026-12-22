@@ -1,7 +1,7 @@
 // Rose window (5-3): the great round stained-glass window of a fallen chapel wall. Its stone ring still stands on a broken
 // piece of wall, but the upper right of the glass burst when the angel fell through it: petals are gone and splinters
 // hang in the air beside the hole. The glass glows with the sky behind it.
-import { BoxGeometry, CylinderGeometry, IcosahedronGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, IcosahedronGeometry, TorusGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { fan, limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';

@@ -45,7 +45,6 @@
   border-color: #ffe08a;
   animation: valor-glow 1.1s ease-in-out infinite alternate;
 }
-.valor-btn.is-waiting { border-color: #ffd166; }
 
 .float-valor {
   color: #ffd166;

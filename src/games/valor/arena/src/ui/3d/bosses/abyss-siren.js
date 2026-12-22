@@ -3,7 +3,7 @@
 // in a wide see-through fin. She has huge violet eyes, rosy cheeks and a small smile under a crown of coral. Her right
 // hand lifts a bubble of jellyfish-blue light and small bubbles drift up beside her. Hair and fin sway, the bubble pulses
 // and the small bubbles rise in `idle(t)`.
-import { SphereGeometry } from '../vendor/three-slim.js';
+import { SphereGeometry } from 'three';
 import { addDetail, hideOnDeath, mat } from '../model-parts.js';
 import { glowSprite, vertexMesh } from '../model-kit.js';
 import { cuteEye } from '../eyes.js';

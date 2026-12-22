@@ -2,7 +2,7 @@
 // collar, a big head with feathery feelers and little antlers, tattered moth wings with eyespots, short sleeves with
 // mitten hands, the sacs on her body that crack open in the Hard second phase, and the censer that circles her.
 // All body pieces are merge parts (vertex colours) built once and handed to vertexMesh by plague-matron.js. She faces +z.
-import { ConeGeometry, Group, LatheGeometry, SphereGeometry, Vector2 } from '../vendor/three-slim.js';
+import { ConeGeometry, Group, LatheGeometry, SphereGeometry, Vector2 } from 'three';
 import { addDetail, hideOnDeath, mat } from '../model-parts.js';
 import { coneAlong, glowSprite, tube, vertexMesh } from '../model-kit.js';
 import { fan, limb, sculpt } from '../sculpt.js';

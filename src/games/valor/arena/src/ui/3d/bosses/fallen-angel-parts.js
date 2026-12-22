@@ -2,7 +2,7 @@
 // cracked halo, great feathered wings, sleeved arms with a glowing orb, the orbiting light crystals and the two looks of the
 // model. Phase 1 is white wings and a gold halo; phase 2 (`setPhase(2)`) is black wings and a dark-violet glow. The look
 // table is data: every recoloured part is named here. Recoloured meshes carry white vertex colours (shaded greys at most).
-import { SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { SphereGeometry, TorusGeometry } from 'three';
 import { addDetail, mat } from '../model-parts.js';
 import { glowSprite, orbitRing, vertexMesh } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';

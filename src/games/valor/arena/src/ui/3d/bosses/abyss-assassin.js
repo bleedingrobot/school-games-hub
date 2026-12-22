@@ -1,7 +1,7 @@
 // Abyss Assassin (stage 4-2): a sneaky little killer lost in a huge violet hood. Two big slanted eyes shine out of the dark
 // of it; a torn cloak, a crimson scarf whose tails stream behind, and a curved blade with a cold glowing edge in each fist.
 // The scarf tails sway in `idle(t)`.
-import { DoubleSide } from '../vendor/three-slim.js';
+import { DoubleSide } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { cuteEye } from '../eyes.js';
 import { haloAt } from './sea-ruins-parts.js';

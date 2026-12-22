@@ -69,7 +69,7 @@ export const HARD_BOSSES = {
   },
   // already transforms at half health (thorns); phase 2 adds a team-wide judgment on top of the dark ambush
   'fallen-angel': {
-    hpMult: 1.7, atkMult: 1.3, cooldownMult: 0.85, attackIntervalMult: 1,
+    hpMult: 1.2, atkMult: 1.1, cooldownMult: 1, attackIntervalMult: 1,
     phaseStats: { 2: { atkMult: 1.1 } },
     phaseHints: { 2: '' },
     abilities: [{
@@ -102,7 +102,7 @@ export const HARD_BOSSES = {
   // attack and swing pace carry it
   'frost-yeti': { hpMult: 1.3, atkMult: 2.3, cooldownMult: 1, attackIntervalMult: 0.7 },
   // health and swing pace carry it; assault cannot win it, only iron-wall and renewal can
-  'ice-lich': { hpMult: 2.3, atkMult: 2.05, cooldownMult: 1, attackIntervalMult: 0.7 },
+  'ice-lich': { hpMult: 1.6, atkMult: 2.05, cooldownMult: 1, attackIntervalMult: 0.7 },
   // heavy hits and faster calls; health stays modest so wins finish in time
   'abyss-gargoyle': { hpMult: 1.45, atkMult: 2.4, cooldownMult: 0.7, attackIntervalMult: 0.7 },
   // the owned floor collapses above this attack; the 0.7 interval is floored to 1.5 s (about 0.71x)
@@ -119,7 +119,7 @@ export const HARD_BOSSES = {
   // casts and the Valor gauge fills for an average player. The tuner scaled the boss by 1.15 / 0.75 on top of the old row and left
   // the leeches at the old 1.3 / 2.3, so the leeches keep those as their own multipliers.
   // Veteran win rate: 62% at 60 runs (test settings) but 49.5% at the spec's 200-run confirm (spec §3: a miss is written down with its real number). Not a chapter boss, so no transformation
-  'bog-crocodile': { hpMult: 1.495, atkMult: 1.725, minionHpMult: 1.3, minionAtkMult: 2.3, cooldownMult: 0.85, attackIntervalMult: 1 },
+  'bog-crocodile': { hpMult: 1.2, atkMult: 1.3, minionHpMult: 1.1, minionAtkMult: 1.3, cooldownMult: 1, attackIntervalMult: 1 },
   // tuned with the balance tuner (ch7Hard profile, 30-run grid, 200-run confirm): the row's attack went from 2.0 to 2.85 (x1.425) with hp unchanged; 200-run confirm: veteran win 51%, owned about 30%.
   // Attack has a steep edge here: x1.3 gives the owned party 87% wins and x1.5 gives it none, so the row sits just under x1.45 (49% at 200 runs) where the owned floor still wins. Not a chapter boss, so no transformation
   'sticky-slime': { hpMult: 1.3, atkMult: 2.85, cooldownMult: 0.85, attackIntervalMult: 1 },

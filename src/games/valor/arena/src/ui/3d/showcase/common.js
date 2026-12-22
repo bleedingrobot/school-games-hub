@@ -8,7 +8,7 @@ import {
   PointsMaterial,
   SRGBColorSpace,
   WebGLRenderer,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { createGlowTexture } from '../textures.js';
 import { disposeRenderer, disposeTree } from '../budget.js';
 import { stepOrbitals } from '../unit-step.js';

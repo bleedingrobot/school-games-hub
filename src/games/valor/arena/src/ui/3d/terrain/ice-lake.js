@@ -2,7 +2,7 @@
 // broken into floes that bob on dark water, snow banks rise out of the lake (high behind the boss, low in front), and
 // faceted cliffs of blue ice with snow on top and frozen waterfalls close the view.
 // `terrain` = { kind, seed, discRadius, cliffs: [[x, z, width, height] ...], falls: [cliff index ...] }.
-import { CylinderGeometry, LatheGeometry, RingGeometry, Vector2 } from '../vendor/three-slim.js';
+import { CylinderGeometry, LatheGeometry, RingGeometry, Vector2 } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';

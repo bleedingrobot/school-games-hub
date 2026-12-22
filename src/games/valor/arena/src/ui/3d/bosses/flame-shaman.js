@@ -1,7 +1,7 @@
 // Flame Shaman (stage 2-2): a small fire priest that hides behind a huge horned mask with a crown of feathers. Fringed cloth in
 // red and turquoise, beads, a staff topped with a bowl of fire, a flame in its open hand and three fire totems that circle it.
 // The feathers sway and the fires leap in `idle(t)`.
-import { DoubleSide } from '../vendor/three-slim.js';
+import { DoubleSide } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { cuteEye } from '../eyes.js';
 import { EYES, SHAMAN, addTotems, bodyParts, boneParts, buildArm, buildFeathers, clothParts, hairPart, maskParts } from './flame-shaman-parts.js';

@@ -1,6 +1,6 @@
 // The big shining eye every boss has. It carries no glow sprite: a lit eye glows through its iris material, so the pupil always stays readable.
 // It faces +Z, casts no shadow and is marked userData.eye.
-import { BufferGeometry, Float32BufferAttribute, Group, SphereGeometry } from './vendor/three-slim.js';
+import { BufferGeometry, Float32BufferAttribute, Group, SphereGeometry } from 'three';
 import { addDetail, mat } from './model-parts.js';
 import { mergeParts } from './merge.js';
 import { smoothNormals } from './sculpt.js';

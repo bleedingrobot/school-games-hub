@@ -4,7 +4,7 @@ import {
   Float32BufferAttribute,
   IcosahedronGeometry,
   TorusGeometry,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { jitter, lathe } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { BLACK, SEED_RANGE, TAU, WHITE } from '../constants.js';

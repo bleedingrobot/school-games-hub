@@ -5,8 +5,8 @@ import { availableCombos } from '../../data/combos.js';
 import { canCastCombo } from '../../engine/skills.js';
 import { isSealed } from '../../engine/statuses.js';
 import { displayedBossTarget, displayedMinionTarget, getFocus } from '../../engine/targeting.js';
-import { canPlayerControlHero, comboControlForPlayer } from '../../net/protocol.js';
 import { clear, h } from '../dom.js';
+import { goldButton } from '../gold.js';
 import { floatAnchor, floatFloor } from './float-anchor.js';
 import { formationLabelText } from '../formation-view.js';
 import { portrait } from '../portrait.js';
@@ -107,11 +107,10 @@ function makeSkillButton(hero, skillIndex, onCast) {
 
 function makeSkillGroup(hero, onCast) {
   const buttons = [0, 1].map((i) => makeSkillButton(hero, i, onCast));
-  const ownerTag = h('span', { class: 'skill-owner-tag' });
   const el = h('div', { class: 'skill-group', attrs: { 'data-role': hero.role } },
-    h('div', { class: 'skill-owner' }, h('span', { text: unitName(hero) }), ownerTag),
+    h('div', { class: 'skill-owner' }, h('span', { text: unitName(hero) })),
     h('div', { class: 'skill-pair' }, ...buttons.map((b) => b.el)));
-  return { el, buttons, ownerTag };
+  return { el, buttons };
 }
 
 function comboBadgesFor(combo) {
@@ -215,9 +214,10 @@ function buildTop(v, { onPause, onSpeed, onValor }) {
   v.formationTag = h('span', { class: 'formation-tag is-off' });
   v.bossHp = makeBar('hp-bar boss-hp');
   v.bossShield = makeBar('shield-bar boss-shield is-off');
-  v.pauseBtn = h('button', { class: 'btn ctl-btn', text: t('battle.pause'), onClick: () => onPause() });
+  v.pauseBtn = h('button', { class: 'btn ctl-btn', text: '⏸', attrs: { 'aria-label': t('battle.pause') }, onClick: () => onPause() });
   v.speedBtn = h('button', {
     class: 'btn ctl-btn',
+    attrs: { 'aria-label': t('settings.speed') },
     onClick: () => onSpeed(v.speedNow === SPEEDS[0] ? SPEEDS[1] : SPEEDS[0]),
   });
   v.topBar = h('div', { class: 'b-top' }, v.pauseBtn, v.speedBtn,
@@ -251,14 +251,16 @@ function buildPauseLayer({ onPause, onLeave }) {
 function buildShell(v, handlers) {
   v.enemyArea = h('div', { class: 'b-enemies' }, fxZone('enemies'));
   v.coachText = h('div', { class: 'coach-text is-off' });
-  v.pingBar = h('div', { class: 'coop-ping-bar is-off' });
+  v.powerBtn = goldButton(t('battle.power'), () => handlers.onPower());
+  v.healBtn = goldButton(t('battle.heal'), () => handlers.onHeal());
+  v.goldBar = h('div', { class: 'b-gold' }, v.powerBtn, v.healBtn);
   v.comboBar = h('div', { class: 'b-combos is-off' });
   v.skillBar = h('div', { class: 'b-skills' });
   v.pauseLayer = buildPauseLayer(handlers);
   return h('div', { class: 'battle' },
     buildTop(v, handlers), buildCastRow(v),
     h('div', { class: 'b-arena' }, v.enemyArea, buildHeroRow(v), fxZone('arena')),
-    v.coachText, v.pingBar, v.comboBar, v.skillBar, v.pauseLayer);
+    v.coachText, v.goldBar, v.comboBar, v.skillBar, v.pauseLayer);
 }
 
 // Heroes and the boss card are created once from the first state.
@@ -266,6 +268,7 @@ function buildUnits(v, state, { onCast, onFocus, onCombo }) {
   const boss = state.enemies[0];
   v.topName.textContent = unitName(boss);
   if (isHard(defDifficulty(boss.def))) v.topName.append(h('span', { class: 'difficulty-badge', text: t('difficulty.hard') }));
+  if (v.rushTag) v.topName.append(h('span', { class: 'difficulty-badge', text: v.rushTag }));
   v.bossCard = makeUnitCard(boss, 'enemy boss-card', onFocus);
   v.enemyArea.append(v.bossCard.el);
   for (const hero of state.heroes) {
@@ -457,48 +460,28 @@ function skillNote(hero, cd, queued, castBonus) {
 }
 
 // Pure view state of one skill button; a sealed hero's buttons are disabled everywhere.
-export function skillButtonState(hero, i, ctx, lockedByOther = false) {
+export function skillButtonState(hero, i, ctx) {
   const key = `${hero.id}:${i}`;
   const cd = hero.cooldowns[i];
   const cooling = cd > 0;
-  const castBonus = lockedByOther ? 0 : castBonusOf(hero, i, ctx.bossCasting);
+  const castBonus = castBonusOf(hero, i, ctx.bossCasting);
   const flags = skillFlags(hero, key, cooling, ctx, castBonus);
-  if (lockedByOther) flags.push('locked-other');
   return {
     key,
     flags,
     note: skillNote(hero, cd, ctx.queued?.has(key) ?? false, castBonus),
-    disabled: lockedByOther || cooling || !hero.alive || isSealed(hero),
+    disabled: cooling || !hero.alive || isSealed(hero),
   };
 }
 
-function patchSkillButton(cache, btn, hero, i, ctx, lockedByOther = false) {
-  const { key, flags, note, disabled: off } = skillButtonState(hero, i, ctx, lockedByOther);
+function patchSkillButton(cache, btn, hero, i, ctx) {
+  const { key, flags, note, disabled: off } = skillButtonState(hero, i, ctx);
   setClass(cache, `sk:${key}`, btn.el, ['skill-btn', ...flags].join(' '));
   setText(cache, `skn:${key}`, btn.note, note);
   if (cache.get(`skd:${key}`) !== off) {
     cache.set(`skd:${key}`, off);
     btn.el.disabled = off;
   }
-}
-
-function patchCoopOwner(cache, view, hero, coopInfo) {
-  if (!coopInfo) {
-    setClass(cache, `sg:${hero.id}`, view.skills.el, 'skill-group');
-    setText(cache, `sgo:${hero.id}`, view.skills.ownerTag, '');
-    return false;
-  }
-  const { assignments, myId, isHost, players } = coopInfo;
-  const ownerId = assignments?.[hero.id] ?? null;
-  const isMine = ownerId === myId;
-  const controllable = canPlayerControlHero(assignments, myId, hero.id, isHost);
-  const owner = ownerId ? players.find((p) => p.id === ownerId) : null;
-  const cls = isMine ? 'skill-group is-mine' : !controllable ? 'skill-group is-other' : 'skill-group is-ai';
-  const tag = isMine ? t('battle.ownerYou') : owner ? t('battle.ownerPlayer', { name: owner.name }) : t('battle.ownerAi');
-  setClass(cache, `sg:${hero.id}`, view.skills.el, cls);
-  setText(cache, `sgo:${hero.id}`, view.skills.ownerTag, tag);
-  if (owner?.color) view.skills.el.style.setProperty('--owner-color', owner.color);
-  return !controllable;
 }
 
 function updateHeroes(v, state, extras, bossTarget, minionTarget) {
@@ -513,42 +496,23 @@ function updateHeroes(v, state, extras, bossTarget, minionTarget) {
     setClass(v.cache, `mark:${hero.id}`, view.card.mark, bossTarget === hero.id ? 'target-mark' : 'target-mark is-off');
     setClass(v.cache, `mmark:${hero.id}`, view.card.minionMark, minionTarget === hero.id ? 'minion-mark' : 'minion-mark is-off');
     patchPlague(v.cache, view.card.plague, plagueCardState(hero, state));
-    const lockedByOther = patchCoopOwner(v.cache, view, hero, extras.coopInfo);
-    view.skills.buttons.forEach((btn, i) => patchSkillButton(v.cache, btn, hero, i, ctx, lockedByOther));
+    view.skills.buttons.forEach((btn, i) => patchSkillButton(v.cache, btn, hero, i, ctx));
   }
 }
 
 function updateControls(v, extras) {
   const { cache } = v;
   v.speedNow = extras.speed;
-  setText(cache, 'speed', v.speedBtn, `${extras.speed}x`);
-  setText(cache, 'pausebtn', v.pauseBtn, t(extras.paused ? 'battle.resume' : 'battle.pause'));
-  const guestReadOnly = Boolean(extras.coopInfo && !extras.coopInfo.isHost);
-  if (cache.get('ctlguest') !== guestReadOnly) {
-    cache.set('ctlguest', guestReadOnly);
-    v.speedBtn.disabled = guestReadOnly;
-    v.pauseBtn.disabled = guestReadOnly;
-  }
-  setClass(cache, 'pause', v.pauseLayer, extras.paused && !guestReadOnly ? 'pause-layer' : 'pause-layer is-off');
+  setText(cache, 'speed', v.speedBtn, extras.speed === SPEEDS[0] ? '▶' : '▶▶');
+  setClass(cache, 'pause', v.pauseLayer, extras.paused ? 'pause-layer' : 'pause-layer is-off');
   const prompt = extras.coachPrompt;
   setClass(cache, 'coach', v.coachText, prompt ? 'coach-text' : 'coach-text is-off');
   if (prompt) setText(cache, 'coachtext', v.coachText, prompt.text);
-
-  const hasPings = Boolean(extras.coopInfo?.pings?.length);
-  setClass(cache, 'pingbar', v.pingBar, hasPings ? 'coop-ping-bar' : 'coop-ping-bar is-off');
-  if (hasPings && !v.pingsBuilt) {
-    v.pingsBuilt = true;
-    for (const p of extras.coopInfo.pings) {
-      v.pingBar.append(h('button', {
-        class: 'btn coop-ping-btn',
-        text: t(`coop.ping.${p.id}`),
-        onClick: () => extras.coopInfo.onPing?.(p.id),
-      }));
-    }
-  }
+  setClass(cache, 'power', v.powerBtn, extras.offers.power ? 'gold-btn' : 'gold-btn is-off');
+  setClass(cache, 'heal', v.healBtn, extras.offers.heal ? 'gold-btn' : 'gold-btn is-off');
 }
 
-export function comboPresentation(combo, state, coopInfo) {
+export function comboPresentation(combo, state) {
   const pair = combo.heroes.map((id) => state.heroes.find((h) => h.id === id));
   const bothAlive = pair.every((h) => h?.alive);
   if (!bothAlive) {
@@ -562,49 +526,14 @@ export function comboPresentation(combo, state, coopInfo) {
     const wait = Math.max(...pair.map((h) => h.cooldowns[1] ?? 0));
     return { title: combo.name, note: t('battle.combo.wait', { n: Math.ceil(wait) }), cls: 'combo-btn is-cooling', disabled: true };
   }
-  const prep = state.comboPrep?.comboId === combo.id ? state.comboPrep : null;
-  if (!coopInfo) {
-    return { title: t('battle.combo.readyTitle', { name: combo.name }), note: t('battle.combo.readyNote'), cls: 'combo-btn is-ready', disabled: false };
-  }
-  const { controllableHeroes, needsPartner } = comboControlForPlayer(
-    combo, coopInfo.assignments, coopInfo.myId, coopInfo.isHost,
-  );
-  if (controllableHeroes.length === 0) {
-    return {
-      title: combo.name,
-      note: t(prep ? 'battle.combo.prepping' : 'battle.combo.spectatorReady'),
-      cls: 'combo-btn is-spectator',
-      disabled: true,
-    };
-  }
-  if (!needsPartner) {
-    return { title: t('battle.combo.readyTitle', { name: combo.name }), note: t('battle.combo.readyNote'), cls: 'combo-btn is-ready', disabled: false };
-  }
-  if (prep) {
-    const secs = Math.max(1, Math.ceil(prep.remaining));
-    if (prep.playerId === coopInfo.myId) {
-      return {
-        title: t('battle.combo.waitingTitle', { n: secs }),
-        note: t('battle.combo.cancelNote'),
-        cls: 'combo-btn is-waiting',
-        disabled: false,
-      };
-    }
-    return {
-      title: t('battle.combo.partnerCallTitle', { name: combo.name }),
-      note: t('battle.combo.partnerCallNote', { n: secs }),
-      cls: 'combo-btn is-partner-call',
-      disabled: false,
-    };
-  }
-  return { title: t('battle.combo.callTitle', { name: combo.name }), note: t('battle.combo.callNote'), cls: 'combo-btn is-ready', disabled: false };
+  return { title: t('battle.combo.readyTitle', { name: combo.name }), note: t('battle.combo.readyNote'), cls: 'combo-btn is-ready', disabled: false };
 }
 
-function updateCombos(v, state, extras) {
+function updateCombos(v, state) {
   if (v.comboViews.size === 0) return;
   for (const view of v.comboViews.values()) {
     const { combo, el, titleEl, noteEl } = view;
-    const p = comboPresentation(combo, state, extras.coopInfo);
+    const p = comboPresentation(combo, state);
     setClass(v.cache, `cbcls:${combo.id}`, el, p.cls);
     setText(v.cache, `cbtitle:${combo.id}`, titleEl, p.title);
     setText(v.cache, `cbnote:${combo.id}`, noteEl, p.note);
@@ -615,11 +544,12 @@ function updateCombos(v, state, extras) {
   }
 }
 
-export function createBattleView(handlers) {
+export function createBattleView(handlers, tag = '') {
   const v = {
     cache: new Map(), heroViews: new Map(), minionViews: new Map(), comboViews: new Map(),
     built: false, speedNow: SPEEDS[0],
   };
+  v.rushTag = tag;
   v.el = buildShell(v, handlers);
 
   function update(state, extras) {
@@ -631,8 +561,8 @@ export function createBattleView(handlers) {
     updateEnemies(v, state, focusId, handlers.onFocus, prompt?.kind === 'focus' ? prompt.enemyId : null, extras.scene3d);
     updateCast(v, state, extras.banner);
     updateHeroes(v, state, extras, displayedBossTarget(state)?.id ?? null, displayedMinionTarget(state)?.id ?? null);
-    updateCombos(v, state, extras);
-    patchValorHud(v.cache, v.valor, state, { myId: extras.coopInfo?.myId ?? null });
+    updateCombos(v, state);
+    patchValorHud(v.cache, v.valor, state);
     updateControls(v, extras);
   }
 

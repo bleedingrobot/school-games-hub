@@ -1,10 +1,7 @@
 import { HEROES, HERO_BY_ID, heroDefFor } from '../data/heroes.js';
-import { BOSS_BY_ID } from '../data/bosses.js';
 import { ROLES, ROLE_ROW, ROLE_TARGET_PRIORITY } from '../data/vocab.js';
 import { GROWTH_PER_LEVEL, INSPIRE_PER_STACK } from '../data/progression.js';
 import { DIFFICULTY_HARD, DIFFICULTY_NORMAL } from '../data/hard.js';
-import { resolveBossDef } from './difficulty.js';
-import { battleDifficulty } from './progression.js';
 import { DEFAULT_FORMATION_ID, FORMATION_BY_ID } from '../data/formations.js';
 
 export const PARTY_SIZE = 5;
@@ -89,15 +86,13 @@ export function resolveFormationId(save, formationId) {
   return formationId === DEFAULT_FORMATION_ID || owned ? formationId : DEFAULT_FORMATION_ID;
 }
 
+// `boss` is ready to fight: scaled for Hard or Boss Rush already.
 export function buildBattleConfig({
-  save, bossId, partyIds, inspireStacks, seed, formationId = DEFAULT_FORMATION_ID,
-  difficulty = DIFFICULTY_NORMAL, variantHeroIds,
+  save, boss, partyIds, inspireStacks, seed, formationId = DEFAULT_FORMATION_ID, difficulty = DIFFICULTY_NORMAL,
 }) {
-  const actual = battleDifficulty(save, bossId, difficulty);
-  const inspire = actual === DIFFICULTY_HARD ? 1 : 1 + INSPIRE_PER_STACK * inspireStacks;
+  const inspire = 1 + INSPIRE_PER_STACK * inspireStacks;
   const heroes = orderParty(partyIds).map((id) => {
-    // Co-op passes the room's list: it, not the save, says who fights with a variant
-    const def = Array.isArray(variantHeroIds) ? heroDefFor(id, variantHeroIds.includes(id)) : battleHeroDef(save, id);
+    const def = battleHeroDef(save, id);
     const stats = heroStatsAtLevel(def, save.teamLevel);
     return {
       def,
@@ -107,10 +102,9 @@ export function buildBattleConfig({
     };
   });
   return {
-    seed, heroes,
-    boss: resolveBossDef(BOSS_BY_ID[bossId], { difficulty: actual, teamLevel: save.teamLevel }),
+    seed, heroes, boss,
     formationId: resolveFormationId(save, formationId),
-    unlockedCombos: [...(save.unlockedCombos ?? [])],
-    valor: { enabled: actual === DIFFICULTY_HARD && save.features?.valorStrike === true, needsConfirm: false },
+    unlockedCombos: [...save.unlockedCombos],
+    valor: { enabled: difficulty === DIFFICULTY_HARD && save.features.valorStrike === true, needsConfirm: false },
   };
 }

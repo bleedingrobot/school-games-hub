@@ -9,7 +9,7 @@ import {
   RingGeometry,
   Scene,
   Vector3,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { HERO_BY_ID } from '../../../data/heroes.js';
 import { orderParty } from '../../../game/party.js';
 import { createHeroModel } from '../models.js';

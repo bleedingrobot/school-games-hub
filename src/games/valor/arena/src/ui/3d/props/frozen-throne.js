@@ -1,6 +1,6 @@
 // Frozen throne (3-2): a tall seat of blue ice on snowy steps, its back a fan of great spikes, and beside it two blocks of
 // clear ice in which a sword and an axe of beaten heroes are still stuck.
-import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';

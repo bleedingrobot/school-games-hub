@@ -2,7 +2,7 @@
 // scatters many copies (grass, flowers, shards, boulders) bakes them into one BufferGeometry and
 // draws one mesh. A part is { geo, x, y, z, rx, ry, rz, sx, sy, sz, color | gradient | paint }, where
 // paint({ x, y, z }) gives the colour of the vertex that ends up at that place.
-import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshStandardMaterial } from './vendor/three-slim.js';
+import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshStandardMaterial } from 'three';
 import { seededRand } from './textures/core.js';
 
 const POSITION_SIZE = 3;

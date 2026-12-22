@@ -1,5 +1,5 @@
 // Hero and enemy model entry points. The overlays every rig shares live in shared-overlays.js.
-import { Group } from './vendor/three-slim.js';
+import { Group } from 'three';
 import { bossLook, minionLook } from './appearance.js';
 import { ENEMY_BUILDERS } from './bosses/index.js';
 import { BOSS_BY_ID } from '../../data/bosses.js';

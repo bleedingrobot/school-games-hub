@@ -1,6 +1,6 @@
 // The hub look shared by the title, the party stage and the turntables: the arcane-sanctuary floor and skies and lights
 // built from the hub recipe. Hub screens stay dark (spec 5.1), whatever the scene they show on the ground.
-import { CircleGeometry, Mesh, MeshStandardMaterial } from '../vendor/three-slim.js';
+import { CircleGeometry, Mesh, MeshStandardMaterial } from 'three';
 import { createTitleBumpTexture, createTitleFloorTexture } from '../textures.js';
 import { mixHex, roleBackdrop, ROLE_HEX } from '../palette.js';
 import { sceneRecipe } from '../scene-recipes.js';

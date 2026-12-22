@@ -1,7 +1,7 @@
 // Abyss Leviathan (6-3), parts: a long body that rises out of the sand and sinks back into it, a big round head,
 // the hinged lower jaw with a few small teeth, torn fins on bone rays, sucker-lined tentacle arms and the glowing lure.
 // Merge parts handed to vertexMesh by the model file.
-import { CylinderGeometry, DoubleSide, PlaneGeometry, SphereGeometry } from '../vendor/three-slim.js';
+import { CylinderGeometry, DoubleSide, PlaneGeometry, SphereGeometry } from 'three';
 import { addDetail, hideOnDeath, mat } from '../model-parts.js';
 import { glowSprite, vertexMesh } from '../model-kit.js';
 import { mixHex } from '../palette.js';

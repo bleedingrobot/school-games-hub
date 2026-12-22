@@ -1,6 +1,6 @@
 // Snow cave (3-1): the yeti's home. A great mound of snow over warm rock with a dark round mouth, a rim of icicles that
 // looks like teeth, and the leftovers of a good many dinners outside: gnawed bones, a fish skeleton and a big ribcage.
-import { IcosahedronGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { IcosahedronGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

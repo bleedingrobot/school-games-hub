@@ -1,7 +1,7 @@
 // Whale ribs: the skeleton of something huge, ribs standing in the sand on both sides and meeting under a line of spine
 // blocks, so it makes an archway. The skull lies half buried at the front, and a dark trench is cut behind. The
 // skeleton runs back along -z from the origin.
-import { CircleGeometry, IcosahedronGeometry, SphereGeometry } from '../vendor/three-slim.js';
+import { CircleGeometry, IcosahedronGeometry, SphereGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb, loft, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

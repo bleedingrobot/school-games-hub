@@ -2,7 +2,7 @@
 // Round it the columns have crumbled into steps, plates of black crust drift on the glow, and behind it rise crater walls
 // of tall columns from which lava falls into the lake.
 // `terrain` = { kind, seed, discRadius, cliffs: [[x, z, width, height] ...], falls: [cliff index ...] }.
-import { CylinderGeometry, Mesh, MeshBasicMaterial, RingGeometry, SphereGeometry } from '../vendor/three-slim.js';
+import { CylinderGeometry, Mesh, MeshBasicMaterial, RingGeometry, SphereGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

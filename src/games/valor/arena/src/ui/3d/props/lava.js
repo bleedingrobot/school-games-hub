@@ -1,6 +1,6 @@
 // Props of the lava fields (chapter 2): clusters of basalt stalagmites. The colour comes from the scene recipe
 // role the row names; the cluster shapes come from the spots, so no two scenes grow the same spikes.
-import { ConeGeometry } from '../vendor/three-slim.js';
+import { ConeGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { roleColour } from '../scene-recipes.js';

@@ -12,7 +12,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   RingGeometry,
-} from './vendor/three-slim.js';
+} from 'three';
 import { requireRecipe } from './scene-recipes.js';
 
 const BACKING_MARGIN = 0.12; // of the ring width, on each side

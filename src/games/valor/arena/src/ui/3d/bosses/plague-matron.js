@@ -3,7 +3,7 @@
 // wings with eyespots spread behind her and a censer on a chain circles her leaking green plague mist (an orbital). Sacs
 // on her back are shut and dull. On Hard, `setPhase(2)` cracks them open and lights them, shows the bright slits, and the
 // mist thickens; `setPhase(1)` puts it all back. In `idle(t)` she breathes, the wings stir and the sacs swell a little.
-import { DoubleSide } from '../vendor/three-slim.js';
+import { DoubleSide } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { cuteEye } from '../eyes.js';
 import { BOG_COLORS as C } from './bog-parts.js';

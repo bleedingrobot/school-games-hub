@@ -1,6 +1,6 @@
 // Sunken boat (7-1): a fat little rowing boat gone down by the bow, its stern in the air and a crooked mast with a torn
 // flag, and beside it the crocodile's nest: a ring of sticks with speckled eggs, one of them hatching.
-import { ConeGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { ConeGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { fan, limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';
 import { BLACK, TAU, WHITE } from '../constants.js';

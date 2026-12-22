@@ -138,8 +138,19 @@ function phaseOverrides(bossDef, rules) {
   return { overrides, gained };
 }
 
+// The original's Hard is made for grown-ups who know every skill: ours keeps this much of the extra health and hitting power.
+const HARD_SHARE = { hp: 0.5, atk: 0.3 };
+const soften = (mult, share) => 1 + (mult - 1) * share;
+
+function forKids(rules) {
+  const phaseStats = rules.phaseStats && Object.fromEntries(Object.entries(rules.phaseStats).map(([phase, stats]) => [
+    phase, typeof stats.atkMult === 'number' ? { ...stats, atkMult: soften(stats.atkMult, HARD_SHARE.atk) } : stats,
+  ]));
+  return { ...rules, hpMult: soften(rules.hpMult, HARD_SHARE.hp), atkMult: soften(rules.atkMult, HARD_SHARE.atk), ...(phaseStats ? { phaseStats } : {}) };
+}
+
 export function buildHardDef(bossDef, config, teamLevel) {
-  const rules = { ...HARD_DEFAULTS, ...config };
+  const rules = forKids({ ...HARD_DEFAULTS, ...config });
   const scaledLevel = clampLevel(teamLevel);
   const scale = levelScale(scaledLevel, bossDef.recommendedLevel);
   const { overrides, gained } = phaseOverrides(bossDef, rules);
@@ -154,6 +165,12 @@ export function buildHardDef(bossDef, config, teamLevel) {
     scaledLevel,
   });
   return hydrateHardText(copyWith(bossDef, overrides));
+}
+
+// The same boss with its strength multiplied (Boss Rush).
+export function scaledCopy(bossDef, { hp, atk }) {
+  const rules = { hpMult: hp, atkMult: atk, attackIntervalMult: 1 };
+  return copyWith(bossDef, { base: scaleBase(bossDef.base, rules, 1), minions: scaleMinions(bossDef.minions, rules, 1) });
 }
 
 export function resolveBossDef(bossDef, { difficulty = DIFFICULTY_NORMAL, teamLevel = 1 } = {}) {

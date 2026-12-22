@@ -9,7 +9,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { glowSprite, jitter, lathe } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { roleColour } from '../scene-recipes.js';

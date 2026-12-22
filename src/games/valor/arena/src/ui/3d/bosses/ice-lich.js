@@ -1,7 +1,7 @@
 // Ice Lich (stage 3-2): a small, vain skeleton king who hovers above the ice: a huge skull with bright blue eyes in dark
 // sockets, an ice crown too big for him, a royal violet robe open over his ribs, a high collar and a frost orb in his right
 // hand. His caged phylactery and three ice shards circle him. The jaw chatters and the hem sways in `idle(t)`.
-import { DoubleSide } from '../vendor/three-slim.js';
+import { DoubleSide } from 'three';
 import { mat } from '../model-parts.js';
 import { orbitRing, vertexMesh } from '../model-kit.js';
 import { cuteEye } from '../eyes.js';

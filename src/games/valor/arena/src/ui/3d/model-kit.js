@@ -2,7 +2,7 @@
 import {
   AdditiveBlending, BufferGeometry, CatmullRomCurve3, Color, ConeGeometry, ExtrudeGeometry, Float32BufferAttribute, Group, LatheGeometry,
   OctahedronGeometry, Shape, SphereGeometry, Sprite, SpriteMaterial, TubeGeometry, Vector2, Vector3,
-} from './vendor/three-slim.js';
+} from 'three';
 import { mat, addDetail, addPart } from './model-parts.js';
 import { mergeParts } from './merge.js';
 import { createGlowTexture, seededRand } from './textures/core.js';

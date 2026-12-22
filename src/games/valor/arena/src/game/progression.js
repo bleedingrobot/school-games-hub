@@ -1,16 +1,17 @@
 import { HERO_BY_ID } from '../data/heroes.js';
 import { BOSSES } from '../data/bosses.js';
 import {
-  CHAPTER_LEVEL_CAPS, XP_BASE, XP_PER_LEVEL, LOSS_XP_RATIO, STAR_SKILL_POINTS,
+  CHAPTER_LEVEL_CAPS, LOSS_XP_RATIO, STAR_SKILL_POINTS,
   SKILL_MAX_LEVEL, SKILL_UPGRADE_COST, ASSIST_LOSS_STREAK, INSPIRE_MAX_STACKS,
 } from '../data/progression.js';
 import { SKILL_COUNT } from '../data/vocab.js';
 import { DIFFICULTY_HARD, DIFFICULTY_NORMAL } from '../data/hard.js';
 import { normalizeDifficulty } from './difficulty.js';
+import { xpToNext } from './levels.js';
+import { countNewBoss } from './daily.js';
 
-export function xpToNext(level) {
-  return XP_BASE + XP_PER_LEVEL * (level - 1);
-}
+export { xpToNext };
+
 
 export function levelCap(save) {
   const cleared = BOSSES.filter((boss) => boss.chapterBoss && save.bosses[boss.id]?.cleared).length;
@@ -43,6 +44,26 @@ function addXp(save, gained) {
   return { teamLevel: level, xp, levelsGained: level - save.teamLevel };
 }
 
+// The team is never far under the level the next boss is made for, so nobody has to play old bosses over and over first.
+function keepUp(save, grown) {
+  const next = BOSSES.find((boss) => !save.bosses[boss.id]?.cleared);
+  const floor = next?.recommendedLevel ?? 1;
+  if (grown.teamLevel >= floor) return grown;
+  return { teamLevel: floor, xp: 0, levelsGained: floor - save.teamLevel };
+}
+
+// The golden chest and Boss Rush: more XP outside a boss's own first win.
+export function gainXp(save, amount, skillPoints = 0) {
+  const grown = addXp(save, amount);
+  return { ...save, teamLevel: grown.teamLevel, xp: grown.xp, skillPoints: save.skillPoints + skillPoints };
+}
+
+// A hero the pupil won with a right answer.
+export function joinTeam(save, heroId) {
+  if (!save.heroes[heroId]?.offered) return save;
+  return { ...save, heroes: { ...save.heroes, [heroId]: { ...save.heroes[heroId], unlocked: true } } };
+}
+
 function recordBoss(prev, won, stars) {
   return {
     cleared: prev.cleared || won,
@@ -60,12 +81,12 @@ function firstClearUnlocks(save, bossDef) {
   return {
     formations: unlockFormations.filter((id) => !owned.includes(id)),
     combos: unlockCombos.filter((id) => !ownedCombos.includes(id)),
-    heroes: unlockHero && !save.heroes[unlockHero]?.unlocked ? [unlockHero] : [],
+    heroes: unlockHero && !save.heroes[unlockHero]?.offered ? [unlockHero] : [],
     features: unlockFeature && !save.features[unlockFeature] ? [unlockFeature] : [],
   };
 }
 
-// 陣形選單是否已開放(至少解鎖過一個陣形)
+// Team plans show once the first ones are won.
 export function formationsUnlocked(save) {
   return (save?.unlockedFormations?.length ?? 0) > 0;
 }
@@ -88,6 +109,12 @@ function recordHard(prev, won, stars) {
   };
 }
 
+const tallyWin = (tally, won, golemMs = 0) => ({
+  ...tally,
+  beaten: tally.beaten + (won ? 1 : 0),
+  golem: golemMs > 0 && (tally.golem === 0 || golemMs < tally.golem) ? golemMs : tally.golem,
+});
+
 // Hard pays xp and one skill point per new Hard star; it never touches the Normal record, unlocks or level cap.
 function applyHardResult(save, bossDef, result, stars, now) {
   const won = result.outcome === 'win';
@@ -101,9 +128,9 @@ function applyHardResult(save, bossDef, result, stars, now) {
   const grown = addXp(withBoss, xpGained);
   return {
     save: {
-      ...withBoss, teamLevel: grown.teamLevel, xp: grown.xp,
+      ...withBoss, teamLevel: grown.teamLevel, xp: grown.xp, tally: tallyWin(save.tally, won),
       skillPoints: save.skillPoints + skillPointsGained,
-      lastParty: [...result.partyIds], updatedAt: now, dirtySinceExport: true,
+      lastParty: [...result.partyIds], updatedAt: now,
     },
     summary: {
       difficulty: DIFFICULTY_HARD, xpGained, levelsGained: grown.levelsGained, newStarCount, skillPointsGained,
@@ -127,20 +154,21 @@ export function applyBattleResult(save, bossDef, result, stars, now, difficulty 
   const unlocks = firstClear ? firstClearUnlocks(save, bossDef) : { heroes: [], features: [], formations: [], combos: [] };
 
   const withBoss = { ...save, bosses: { ...save.bosses, [bossDef.id]: boss } };
-  const grown = addXp(withBoss, xpGained);
+  const grown = keepUp(withBoss, addXp(withBoss, xpGained));
   const heroes = { ...save.heroes };
-  for (const id of unlocks.heroes) heroes[id] = { ...heroes[id], unlocked: true };
+  for (const id of unlocks.heroes) heroes[id] = { ...heroes[id], offered: true };
   const features = { ...save.features };
   for (const name of unlocks.features) features[name] = true;
   const unlockedFormations = [...(save.unlockedFormations ?? []), ...unlocks.formations];
   const unlockedCombos = [...(save.unlockedCombos ?? []), ...unlocks.combos];
 
+  const golemMs = won && bossDef.id === BOSSES[0].id ? Math.round(result.duration * 1000) : 0;
   return {
     save: {
-      ...withBoss, heroes, features, unlockedFormations, unlockedCombos,
+      ...withBoss, heroes, features, tally: tallyWin(save.tally, won, golemMs), daily: firstClear ? countNewBoss(save, bossDef.id) : save.daily, unlockedFormations, unlockedCombos,
       teamLevel: grown.teamLevel, xp: grown.xp,
       skillPoints: save.skillPoints + skillPointsGained,
-      lastParty: [...result.partyIds], updatedAt: now, dirtySinceExport: true,
+      lastParty: [...result.partyIds], updatedAt: now,
     },
     summary: {
       difficulty: DIFFICULTY_NORMAL, xpGained, levelsGained: grown.levelsGained, newStarCount, skillPointsGained, firstClear,
@@ -165,7 +193,7 @@ export function upgradeSkill(save, heroId, skillIndex) {
   return {
     ok: true,
     save: {
-      ...save, skillPoints: save.skillPoints - cost, dirtySinceExport: true,
+      ...save, skillPoints: save.skillPoints - cost,
       heroes: { ...save.heroes, [heroId]: { ...record, skillLevels } },
     },
   };

@@ -1,7 +1,7 @@
 // Abyss Assassin (4-2), parts: a small thief in a hood far too big for it. A dark face in the hood, a short tunic with straps,
 // a cloak with a torn hem that is open in front, boots, a thick scarf with two long tails, and a curved glowing blade in
 // each fist. Merge parts with vertex colours; it faces +z.
-import { SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { SphereGeometry, TorusGeometry } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

@@ -1,7 +1,7 @@
 // Scenery for the showcases: the painted ground of one battle scene with its props, built from that
 // scene's recipe so a map, a stage or a turntable looks like the place it stands for. Showcases keep their own
 // camera, so only what a showcase asks for is built; terrains and landmarks are never part of it.
-import { Group } from '../vendor/three-slim.js';
+import { Group } from 'three';
 import { LANDMARK_KINDS } from '../props/index.js';
 import { sceneRecipe } from '../scene-recipes.js';
 import { buildProps, makeGroundDisc, stepProps } from '../scenery-parts.js';

@@ -154,7 +154,7 @@ export function summarize(state) {
     bossId: state.boss.def.id,
     outcome: state.outcome,
     duration: state.time,
-    heroesDowned: state.heroes.filter((h) => !h.alive).length,
+    heroesDowned: Math.max(state.heroes.filter((h) => !h.alive).length, state.log.deaths.length),
     partyIds,
     log: state.log,
     formation: formationSegments(state),

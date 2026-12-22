@@ -1,6 +1,6 @@
 // Dragon nest (2-3): the hoard the magma dragon sleeps on. A hill of gold in a ring of bones and boulders, with coins that have
 // rolled off, a crown, goblets, an open chest, a hero's sword, and three spotted eggs on top.
-import { BoxGeometry, CylinderGeometry, DodecahedronGeometry, OctahedronGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, DodecahedronGeometry, OctahedronGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

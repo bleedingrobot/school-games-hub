@@ -5,7 +5,7 @@ import {
   MeshStandardMaterial,
   OctahedronGeometry,
   TorusGeometry,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { glowSprite } from '../model-kit.js';
 import { mixHex, stoneTint } from '../palette.js';
 import { roleColour } from '../scene-recipes.js';

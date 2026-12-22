@@ -1,7 +1,7 @@
 // Void Mage (4-3), parts: a round little sorcerer that hovers. A bell robe with a starry front panel, a flared collar, a tall
 // bent hood with nothing but dark in it, wide sleeves, a staff with a caged star, a ring of rune tablets, a hem that frays
 // into wisps, and the three orbs. Merge parts with vertex colours; it faces +z.
-import { OctahedronGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { OctahedronGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { addDetail, addPart, hideOnDeath, mat } from '../model-parts.js';
 import { glowSprite, membrane, vertexMesh } from '../model-kit.js';
 import { fan, limb, sculpt } from '../sculpt.js';

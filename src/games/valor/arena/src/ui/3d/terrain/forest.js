@@ -3,7 +3,7 @@
 // clearing in its own bed, and bushes grow at the feet of the trunks.
 // `terrain` = { kind, seed, discRadius, trunks: [[x, z, size] ...], fall: [heading, height], stream: [from, to], earth }.
 // Headings run from +x through +z, so -PI / 2 is straight behind the boss. `earth` (0 to 1) is how bare the soil is.
-import { CylinderGeometry, IcosahedronGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, RingGeometry, SphereGeometry } from '../vendor/three-slim.js';
+import { CylinderGeometry, IcosahedronGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, RingGeometry, SphereGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

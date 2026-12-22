@@ -6,7 +6,6 @@
   align-items: stretch;
   margin: var(--space-2) 0;
 }
-.variant-locked { margin: var(--space-2) 0; }
 .variant-option {
   display: flex;
   flex: 1 1 140px;
@@ -27,5 +26,3 @@
 }
 .variant-option.active strong { color: #ffe08a; }
 .variant-option-desc { font-size: var(--font-size-sm); font-weight: 400; }
-.variant-readout { flex-direction: column; gap: 2px; }
-.roster-variant-tag { font-size: var(--font-size-sm); color: var(--color-accent, #ffb23e); }

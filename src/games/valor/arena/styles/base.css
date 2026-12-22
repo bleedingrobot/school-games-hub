@@ -1,6 +1,4 @@
 :root {
-  /* Horizontal room the absolutely positioned .lang-toggle takes, so the title heading can stay clear of it. */
-  --lang-toggle-clear: 124px;
   /* Hub palette (title, saves, heroes, settings, co-op): arcane indigo. Chapter screens override these in themes.css. */
   --color-bg: #14142e;
   --color-surface: #1f2046;
@@ -25,7 +23,7 @@
   --color-danger: #ff6b6b;
   --color-good: #5fd48a;
 
-  --font-body: system-ui, "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-body: system-ui, "Segoe UI", Roboto, sans-serif;
   --font-size-sm: 14px;
   --font-size-md: 18px;
   --font-size-lg: 24px;
@@ -39,10 +37,6 @@
 
   --radius: 8px;
   --touch-min: 56px;
-}
-
-:root:lang(zh-Hant) {
-  --font-body: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -120,26 +114,6 @@ button:disabled {
 
 .dim { color: var(--color-text-dim); margin: 0 0 var(--space-3); }
 .warn { color: var(--color-danger); font-weight: 700; margin: 0 0 var(--space-3); }
-
-#portrait-overlay {
-  display: none;
-}
-
-@media (orientation: portrait) {
-  #portrait-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--color-bg);
-    color: var(--color-accent);
-    font-size: var(--font-size-xl);
-    font-weight: 800;
-    text-align: center;
-  }
-}
 
 /* Role colours (also used for portrait placeholders) */
 :root {

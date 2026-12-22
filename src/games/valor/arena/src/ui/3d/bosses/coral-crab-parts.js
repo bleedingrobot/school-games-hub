@@ -1,6 +1,6 @@
 // Coral Crab (6-1), parts: the overlapping carapace plates, belly and mouth, jointed legs, the two uneven claws, and the
 // reef that grows on its back. All of them are merge parts, built once and handed to vertexMesh by the model file.
-import { ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, SphereGeometry } from '../vendor/three-slim.js';
+import { ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, SphereGeometry } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { limb, sculpt } from '../sculpt.js';

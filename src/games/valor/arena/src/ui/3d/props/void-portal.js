@@ -1,6 +1,6 @@
 // Void portal (4-3): a tear in the air above a floating dais. A swirl of nebula light with a ragged bright rim turns in it, the
 // stones of the gate that once held it hang round it, each with a gold rune, and splinters are being pulled in.
-import { BoxGeometry, CylinderGeometry, OctahedronGeometry, RingGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, OctahedronGeometry, RingGeometry, TorusGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { seededRand } from '../textures/core.js';

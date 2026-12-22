@@ -4,7 +4,7 @@
 // Piranha Swarm (the siren's minion): six small orange fish swimming in a tight loose school, one model. Two fish swim
 // in the body group, two in each arm group (so they dart forward when it attacks). Each fish is a flat ellipsoid with a
 // forked tail, a back fin, white eyes and a few white teeth; the two in the middle glow red-eyed.
-import { ConeGeometry, Group, SphereGeometry } from '../vendor/three-slim.js';
+import { ConeGeometry, Group, SphereGeometry } from 'three';
 import { tube, vertexMesh } from '../model-kit.js';
 import { settle } from '../merge.js';
 import { SEA_COLORS as C } from './sea-ruins-parts.js';

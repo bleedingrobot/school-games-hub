@@ -1,6 +1,6 @@
 // Shell throne: a giant open scallop, its fluted fan standing behind the seat, a pearl set in the back, coral arms and a
 // harp with glowing strings on one side.
-import { PlaneGeometry, SphereGeometry } from '../vendor/three-slim.js';
+import { PlaneGeometry, SphereGeometry } from 'three';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';
 import { BLACK, TAU, WHITE } from '../constants.js';

@@ -1,7 +1,7 @@
 // Temple Warden (5-1), parts: a stout marble guardian. A barrel body with a gold sun on the chest and a blue tabard, short
 // legs in gold boots, a huge crested helmet round a stern stone face, small marble wings, and arms with gold gauntlets, the
 // right one holding a greatsword as tall as itself. Merge parts with vertex colours; it faces +z.
-import { SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { SphereGeometry, TorusGeometry } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

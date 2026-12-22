@@ -1,6 +1,6 @@
 // Shared pieces of the chapter 5 (Sky Temple) models: the palette, flat feathers and wings made of them, and the
 // helpers that recolour a model when a boss transforms.
-import { Group, TorusGeometry } from '../vendor/three-slim.js';
+import { Group, TorusGeometry } from 'three';
 import { membrane, vertexMesh } from '../model-kit.js';
 
 export const SKY_COLORS = {

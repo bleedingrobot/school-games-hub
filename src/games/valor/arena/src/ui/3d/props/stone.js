@@ -3,7 +3,7 @@ import {
   CylinderGeometry,
   OctahedronGeometry,
   TorusGeometry,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { glowSprite, lathe } from '../model-kit.js';
 import { crystalHues, mixHex, stoneTint } from '../palette.js';
 import { BLACK, TAU, WHITE } from '../constants.js';

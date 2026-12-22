@@ -1,6 +1,6 @@
 // Hollow log (1-2): a fallen giant, as thick as a house, whose open end gapes at the clearing like a cave. Moss lies on its
 // back, shelf fungus climbs its side and glowing mushrooms crowd round the mouth and inside it.
-import { CylinderGeometry, LatheGeometry, SphereGeometry, Vector2 } from '../vendor/three-slim.js';
+import { CylinderGeometry, LatheGeometry, SphereGeometry, Vector2 } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

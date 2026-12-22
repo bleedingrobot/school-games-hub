@@ -1,7 +1,7 @@
 // Abyss Gargoyle (4-1), parts: a pudgy stone imp. A round body with belly plates, a big head with bat ears, curled horns and a
 // blunt muzzle, stubby feet, heavy stone fists, small bat wings and violet light in its cracks. Merge parts with vertex
 // colours; it faces +z.
-import { DoubleSide, Group, OctahedronGeometry, SphereGeometry } from '../vendor/three-slim.js';
+import { DoubleSide, Group, OctahedronGeometry, SphereGeometry } from 'three';
 import { addPart, mat } from '../model-parts.js';
 import { batWingBones, batWingWeb, vertexMesh } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';

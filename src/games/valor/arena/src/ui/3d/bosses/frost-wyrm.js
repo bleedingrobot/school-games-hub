@@ -1,7 +1,7 @@
 // Frost Wyrm (stage 3-3): a chubby young ice dragon curled up on its own tail. A big round head with golden eyes, a blunt
 // pale snout with two fangs, a crest of ice crystals, ear fins and long whiskers sits on a short thick neck; three ice
 // crystals circle it. The jaw opens and the whiskers drift in `idle(t)`. It has no wings: the Magma Dragon (2-3) has.
-import { DoubleSide } from '../vendor/three-slim.js';
+import { DoubleSide } from 'three';
 import { mat } from '../model-parts.js';
 import { orbitRing, vertexMesh } from '../model-kit.js';
 import { cuteEye } from '../eyes.js';

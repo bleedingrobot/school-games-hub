@@ -1,6 +1,6 @@
 // Totem altar (2-2): a stepped round altar with a great bowl of fire, watched by three carved totem poles. Every pole is a pile
 // of grumpy painted faces: round eyes, a beak or teeth, and wings or horns on the top one.
-import { BoxGeometry, ConeGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, ConeGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';
 import { placed } from '../merge.js';

@@ -35,7 +35,6 @@
   }
   .hero-list { max-height: none; min-height: 0; }
   .hero-detail { min-height: 0; overflow-y: auto; }
-  .drag-hint { font-size: var(--font-size-md); }
 }
 
 /* --- settings: the two panel columns scroll as one box --- */
@@ -48,94 +47,19 @@
 }
 
 /* --- co-op: the lobby scrolls, the start bar stays pinned to the bottom --- */
-@media (max-height: 520px) {
-  .coop-body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-  }
-  .coop-footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
-  }
-  .coop-boss-brief,
-  .coop-combo-hint { font-size: var(--font-size-md); }
-}
 
 /* --- result: summary card and combat report each fit their column --- */
 @media (max-height: 520px) {
-  .result.has-report {
-    align-items: stretch;
-    padding-top: 0;
-  }
-  .result-layout {
-    flex: 1;
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  }
-  .result.has-report .result-actions {
-    position: sticky;
-    bottom: 0;
-    margin-top: auto;
-    padding-top: var(--space-2);
-    background: var(--card-b);
-  }
   /* Combo notes sit in scrolling panels; keep them at the phone minimum text size. */
   .party-combos-title,
-  .party-combo-item,
-  .coop-combo-partner-note,
-  .coop-slot-combo { font-size: var(--font-size-md); }
+  .party-combo-item { font-size: var(--font-size-md); }
   /* Three actions share one row; the English labels are longer than the Chinese ones. */
-  .result.has-report .result-actions { flex-wrap: nowrap; }
-  .result.has-report .result-card,
-  .report-panel {
-    min-height: 0;
-    overflow-y: auto;
-  }
-  .result.has-report .star-cond,
-  .result.has-report .star3-log li,
-  .report-sub,
-  .report-totals { font-size: var(--font-size-md); }
-  .award-badge { font-size: var(--font-size-sm); }
 
   /* The card scrolls: start from the top so the title is never cut off above the fold. */
-  .result.has-report .result-card { justify-content: flex-start; padding: var(--space-2) var(--space-3); }
-  .result.has-report .result-title { margin: 0; font-size: 32px; line-height: 1.1; }
-  .result.has-report .result-boss { margin-bottom: 0; }
-  .result.has-report .result-rewards,
-  .result.has-report .advice,
-  .result.has-report .assist-hint,
-  .result.has-report .chapter-clear { margin-bottom: var(--space-1); }
-  .result.has-report .advice { padding: var(--space-1) var(--space-2); font-size: var(--font-size-md); line-height: 1.35; }
-  .result.has-report .reward-line,
-  .result.has-report .assist-hint,
-  .result.has-report .chapter-clear { font-size: var(--font-size-md); }
-  .result.has-report .unlock-hero { margin-top: 0; }
-  .result.has-report .result-stars { margin-bottom: var(--space-1); }
   /* One star per line (glyph, then its condition): three narrow columns turn a long English condition into a tall strip. */
-  .result.has-report .result-stars { flex-direction: column; align-items: stretch; gap: 0; }
-  .result.has-report .result-star { flex: none; flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-2); text-align: left; }
-  .result.has-report .star-glyph { flex: none; width: 1.2em; font-size: 22px; text-align: center; }
-  .result.has-report .star-cond { min-height: 0; line-height: 1.2; }
-  .result.has-report .result-actions .btn { flex: 1 1 auto; min-width: 0; padding-inline: var(--space-1); font-size: var(--font-size-md); }
-  .report-tab { padding-inline: var(--space-1); font-size: var(--font-size-md); }
   /* The card scrolls, so the formation report moves up under the stars; log, rewards and advice follow it. */
-  .result.has-report .result-card > * { order: 2; }
-  .result.has-report .result-boss,
-  .result.has-report .result-title,
-  .result.has-report .result-stars,
-  .result.has-report .formation-report { order: 1; }
-  .result.has-report .result-actions { order: 3; }
-  .result.has-report .result-rewards { flex-flow: row wrap; justify-content: center; gap: 0 var(--space-3); }
 
   /* Formation report: one line per segment (name, then what it did). */
-  .formation-report { margin: var(--space-1) 0; padding: var(--space-1) var(--space-2); }
-  .formation-report-title { display: none; }
-  .formation-report-row + .formation-report-row { margin-top: 2px; }
-  .formation-report-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
-  .formation-report-name { margin: 0; font-size: var(--font-size-md); }
-  .formation-report ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); padding: 0; list-style: none; font-size: var(--font-size-md); }
 }
 
 /* --- map: the 3D map strip takes whatever height is left over --- */
@@ -146,37 +70,12 @@
     min-height: 56px;
   }
   .map .chapter-tabs,
-  .map .node-row,
-  .map .map-header-slot { flex: none; }
+  .map .node-row { flex: none; }
   /* English chapter names ("Chapter 1: Misty Forest") need the tab's full width to stay on two lines. */
   .map .chapter-tabs { gap: var(--space-1); }
   .map .chapter-tab { padding-inline: var(--space-1); }
   /* 44px tap area around the same 26px dot; the negative margin keeps the map bar's layout */
-  .help-dot {
-    position: relative;
-    isolation: isolate; /* keeps the ::before dot above the panel */
-    width: var(--touch-min);
-    height: var(--touch-min);
-    margin: -9px;
-    border: 0;
-    background: none;
-    font-size: var(--font-size-md);
-  }
-  .help-dot::before {
-    content: "";
-    position: absolute;
-    inset: 9px;
-    z-index: -1;
-    border-radius: 50%;
-    border: 1.5px solid var(--color-accent);
-    background: rgba(255, 200, 61, 0.14);
-  }
-  .help-dot:hover,
-  .help-dot.active { background: none; }
-  .help-dot:hover::before,
-  .help-dot.active::before { background: var(--color-accent); }
-  .xp-text,
-  .chapter-locked { font-size: var(--font-size-md); }
+  .xp-text { font-size: var(--font-size-md); }
 }
 
 /* --- map: boss cards put the text beside the portrait --- */
@@ -205,7 +104,6 @@
   .map .node-stars-hard { grid-area: hard; justify-self: end; letter-spacing: 0; line-height: 1; }
   .map .node-status { grid-area: status; }
   .map .node-level { grid-area: level; justify-self: start; }
-  .map .chapter-locked { flex: none; padding: 4px 8px; }
 }
 
 /* --- boss info: boss on the left, the info blocks scroll on the right --- */
@@ -270,7 +168,6 @@
   .variant-picker { gap: var(--space-1); margin: var(--space-1) 0; }
   .variant-option { flex: 1 1 0; min-width: 0; min-height: var(--touch-min); padding: var(--space-1) var(--space-2); }
   .variant-option-desc { font-size: var(--font-size-md); overflow-wrap: anywhere; }
-  .roster-variant-tag { font-size: var(--font-size-sm); }
 
   /* Picker on phones: one row of names, the selected formation's description underneath. */
   .formation-picker:not(.formation-readout) .formation-option-desc,
@@ -389,7 +286,6 @@
 @media (max-height: 520px) {
   .screen-head .difficulty-toggle { flex: none; gap: var(--space-1); }
   .screen-head .difficulty-toggle .btn { min-height: 44px; padding-inline: var(--space-2); }
-  .difficulty-locked { max-width: 9em; font-size: var(--font-size-sm); line-height: 1.2; }
   .screen-head .difficulty-badge { margin-left: var(--space-1); }
 }
 

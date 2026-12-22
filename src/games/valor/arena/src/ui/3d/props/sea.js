@@ -1,7 +1,7 @@
 // Props of the sunken ruins (chapter 6): branching coral and swaying kelp. Colours come from the scene recipe (coral
 // from the role the row names, kelp from the dominant teal warmed towards the light colour), the shapes from the spots,
 // so no two scenes grow the same reef. Merged and cached like every other prop.
-import { ConeGeometry, IcosahedronGeometry } from '../vendor/three-slim.js';
+import { ConeGeometry, IcosahedronGeometry } from 'three';
 import { jitter, tube } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { roleColour } from '../scene-recipes.js';

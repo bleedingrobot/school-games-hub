@@ -29,7 +29,7 @@ import { addVoidPortal } from './void-portal.js';
 import { addTempleGate } from './temple-gate.js';
 import { addHawkNest } from './hawk-nest.js';
 import { addRoseWindow } from './rose-window.js';
-import { Group } from '../vendor/three-slim.js';
+import { Group } from 'three';
 import { requireRecipe } from '../scene-recipes.js';
 
 // The one big thing behind a boss. A showcase leaves these out: they are built for the battle camera.

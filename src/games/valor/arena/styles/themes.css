@@ -294,19 +294,6 @@ body:has(.screen[data-chapter="7"]) {
 }
 
 /* Co-op lobby */
-.coop-hero-slot[data-role],
-.coop-roster-chip[data-role] {
-  background:
-    linear-gradient(165deg, rgba(var(--role-rgb), 0.26), rgba(var(--role-rgb), 0) 60%),
-    linear-gradient(165deg, var(--card-a), var(--card-b));
-}
-
-.coop-roster-chip[data-role].on {
-  background:
-    linear-gradient(165deg, rgba(var(--role-rgb), 0.26), rgba(var(--role-rgb), 0) 60%),
-    linear-gradient(165deg, rgba(34, 197, 94, 0.22), rgba(34, 197, 94, 0.12)),
-    linear-gradient(165deg, var(--card-a), var(--card-b));
-}
 
 /* Battle HUD: each hero's card and skill pair wear the hero's role colour.
    :where() keeps specificity at .skill-btn level so disabled, queued, respond and bonus-window states still win. */

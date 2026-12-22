@@ -1,7 +1,7 @@
 // Spore King (1-2), parts: a grumpy, pear-shaped mushroom under a big spotted cap with a crown on it. Gills under the cap, a
 // frill round its neck, a beard of threads, root feet, stubby arms and little mushrooms that grow where they like.
 // Merge parts with vertex colours; it faces +z.
-import { CylinderGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

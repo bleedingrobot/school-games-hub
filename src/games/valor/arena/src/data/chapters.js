@@ -28,20 +28,11 @@ export function latestUnlockedChapter(nodes, fallback = 1) {
   );
 }
 
-export function upcomingChapterBanner(bosses = BOSSES) {
-  const chapters = playableChapters(bosses);
-  const lastId = chapters.length ? chapters[chapters.length - 1].id : 0;
-  const next = CHAPTER_BY_ID[lastId + 1];
-  return next ? t('chapter.comingSoon', { title: next.title }) : t('chapter.moreComingSoon');
-}
-
 export function chapterClearMessage(chapterId, bosses = BOSSES) {
   const cur = chapterTitle(chapterId);
   const nextId = chapterId + 1;
   if (hasChapter(nextId, bosses)) {
     return t('chapter.clearedUnlocked', { cur, next: chapterTitle(nextId) });
   }
-  const next = CHAPTER_BY_ID[nextId];
-  const upcoming = next ? t('chapter.upcoming', { title: next.title }) : t('chapter.moreUpcoming');
-  return t('chapter.clearedUpcoming', { cur, upcoming });
+  return t('chapter.allCleared');
 }

@@ -1,6 +1,6 @@
 // Blade field (4-2): a floating mound where the assassin plants the weapons of its victims: swords, axes and spears stuck in
 // the stone at every angle, with torn rags tied to them.
-import { BoxGeometry, CylinderGeometry, SphereGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, SphereGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';

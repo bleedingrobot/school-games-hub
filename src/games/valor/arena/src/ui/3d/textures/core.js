@@ -1,6 +1,6 @@
 // Sophisticated procedural stylized PBR textures (albedo, bump, emissive, animated liquid)
 // inspired by hand-painted 3/4 fantasy RPG arenas. Cached per key for instant reuse.
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from '../vendor/three-slim.js';
+import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 
 const CACHE = new Map();
 

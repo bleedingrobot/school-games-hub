@@ -1,6 +1,6 @@
 // Temple gate (5-1): the great double doors the warden guards, one of them a little open on a warm light, in a marble
 // frame under a gabled roof with a gold sun, on its own steps above the cloud.
-import { BoxGeometry, CylinderGeometry, PlaneGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, PlaneGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';
 import { BLACK, TAU, WHITE } from '../constants.js';

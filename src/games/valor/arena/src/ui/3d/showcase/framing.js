@@ -1,6 +1,6 @@
 // Camera framing for the boss turntable: place and aim the camera from the rig's measured extent so the
 // whole boss fits the square card at every turn of the pedestal.
-import { Vector3 } from '../vendor/three-slim.js';
+import { Vector3 } from 'three';
 import { TAU } from '../constants.js';
 
 const PITCH = 0.2;

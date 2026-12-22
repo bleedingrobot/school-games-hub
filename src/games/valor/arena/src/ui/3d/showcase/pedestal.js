@@ -1,7 +1,7 @@
 // A detailed showcase pedestal (spec 5.8): a stepped plinth, the tapered body, a trim band in the recipe's accent and a
 // curb of alternating stone blocks round the rim. Colours come from the scene recipe; nothing is random, and the whole
 // thing costs four meshes. The group's top face sits at y = 0, where the old plain cylinder's did.
-import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 import { mixHex, stoneTint } from '../palette.js';
 import { BLACK, TAU } from '../constants.js';
 import { mergedMesh, mergeParts } from '../merge.js';

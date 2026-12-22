@@ -9,7 +9,7 @@ import {
   PointLight,
   Points,
   PointsMaterial,
-} from './vendor/three-slim.js';
+} from 'three';
 import {
   createGlowTexture,
   seededRand,

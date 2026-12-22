@@ -5,7 +5,7 @@ import {
   Group,
   OctahedronGeometry,
   SphereGeometry,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { blob, coneAlong, glowSprite, jitter, lathe, membrane, tube, vertexMesh } from '../model-kit.js';
 import { SKY_COLORS, featherFan } from './sky-temple-parts.js';
 

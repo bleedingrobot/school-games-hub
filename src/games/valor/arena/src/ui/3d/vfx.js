@@ -19,7 +19,7 @@ import {
   SpriteMaterial,
   TorusGeometry,
   Vector3,
-} from './vendor/three-slim.js';
+} from 'three';
 import { cached, createGlowTexture, finishTexture, makeCanvas } from './textures/core.js';
 
 function createRuneCircleTexture() {

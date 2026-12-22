@@ -1,6 +1,6 @@
 // Forge (2-1): where the colossus was hammered together. A furnace of basalt blocks with a glowing mouth and a chimney in iron
 // bands, an anvil as big as a hero with a red-hot bar on it, the hammer that leans on it, and chains that hang from a beam.
-import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';

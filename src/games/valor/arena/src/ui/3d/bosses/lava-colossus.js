@@ -1,7 +1,7 @@
 // Lava Colossus (stage 2-1): a chubby furnace golem of overlapping basalt plates. Lava shows between the plates and behind the
 // bars of the furnace in its belly; big eyes glare out of a dark visor over an under-bite, its shoulders carry horns, and two
 // chimneys on its back puff smoke in `idle(t)`.
-import { SphereGeometry } from '../vendor/three-slim.js';
+import { SphereGeometry } from 'three';
 import { addDetail, hideOnDeath, mat } from '../model-parts.js';
 import { vertexMesh } from '../model-kit.js';
 import { cuteEye } from '../eyes.js';

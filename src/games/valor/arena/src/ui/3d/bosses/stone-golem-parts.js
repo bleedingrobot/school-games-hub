@@ -1,6 +1,6 @@
 // Stone Golem (1-1), parts: a chubby giant of round, mossy boulders. A big head on a round body, a cap of moss with flowers
 // and a sapling, a shawl of moss, vines in the joints, one huge arm and one small one. Merge parts with vertex colours; it faces +z.
-import { BoxGeometry, IcosahedronGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, IcosahedronGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { jitter, vertexMesh } from '../model-kit.js';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';

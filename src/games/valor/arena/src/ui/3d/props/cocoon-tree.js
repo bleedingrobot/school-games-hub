@@ -1,6 +1,6 @@
 // Cocoon tree (7-3): the plague matron's home. A vast old trunk with a round hollow in its front, silk stretched over it,
 // and fat striped cocoons hanging in the hollow and from two heavy branches. The cocoons glow softly from within.
-import { SphereGeometry } from '../vendor/three-slim.js';
+import { SphereGeometry } from 'three';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';
 import { BLACK, TAU, WHITE } from '../constants.js';

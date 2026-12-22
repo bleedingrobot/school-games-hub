@@ -7,7 +7,7 @@ import {
   OctahedronGeometry,
   SphereGeometry,
   TorusGeometry,
-} from './vendor/three-slim.js';
+} from 'three';
 import { addPart, mat } from './model-parts.js';
 import { membrane, tube } from './model-kit.js';
 import { mergeParts } from './merge.js';

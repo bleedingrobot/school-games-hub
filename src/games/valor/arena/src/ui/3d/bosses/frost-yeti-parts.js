@@ -1,6 +1,6 @@
 // Frost Yeti (3-1), parts: one round ball of white fur with a blue face, curled ram horns of ice, an icicle beard, big blue
 // feet and long furry arms with huge fists. Merge parts with vertex colours; it faces +z.
-import { SphereGeometry } from '../vendor/three-slim.js';
+import { SphereGeometry } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';

@@ -1,7 +1,7 @@
 // Sticky Slime (7-2), parts: a wide glassy jelly dome with a dripping skirt, a pale nucleus with swallowed treasure round
 // it, a cheeky face, a sprout on top, two jelly nubs for arms and the puddle it sits in. Every list here is a set of merge
 // parts (vertex colours) built once and handed to vertexMesh by the model file. The face points to +z.
-import { CylinderGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { vertexMesh } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

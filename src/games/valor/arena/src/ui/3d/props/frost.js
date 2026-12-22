@@ -1,7 +1,7 @@
 // Props of the frost fields (chapter 3): clusters of blue ice spires and snow-laden pines. The colour comes from
 // the scene recipe role the row names (the snow is always the recipe's dominant); the shapes come from the spots,
 // so no two scenes grow the same trees.
-import { ConeGeometry, IcosahedronGeometry } from '../vendor/three-slim.js';
+import { ConeGeometry, IcosahedronGeometry } from 'three';
 import { jitter, lathe } from '../model-kit.js';
 import { mixHex } from '../palette.js';
 import { roleColour } from '../scene-recipes.js';

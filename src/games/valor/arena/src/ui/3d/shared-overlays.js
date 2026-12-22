@@ -9,7 +9,7 @@ import {
   MeshStandardMaterial,
   OctahedronGeometry,
   TorusGeometry,
-} from './vendor/three-slim.js';
+} from 'three';
 import { makeGroundRing } from './markers.js';
 
 export const ROLE_RING = {

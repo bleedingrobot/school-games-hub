@@ -1,7 +1,7 @@
 // Goblin Chief (1-3), parts: a pot-bellied little warlord with a head as big as its belly and ears wider than its shoulders.
 // Fur round its neck, ribs of bone over its chest, patched leather, a belt of trophies, a notched cleaver and a war horn.
 // Merge parts with vertex colours; it faces +z.
-import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { membrane, vertexMesh } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

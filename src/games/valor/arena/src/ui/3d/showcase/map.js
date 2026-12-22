@@ -13,7 +13,7 @@ import {
   Scene,
   TorusGeometry,
   Vector2,
-} from '../vendor/three-slim.js';
+} from 'three';
 import { dimLockedRig } from '../rig-dim.js';
 import { BOSS_BY_ID } from '../../../data/bosses.js';
 import { createEnemyModel } from '../models.js';

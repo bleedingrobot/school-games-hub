@@ -1,6 +1,6 @@
 // Stone Golem (stage 1-1): a chubby giant of mossy boulders with a sapling and flowers on its head, a glowing crystal in its
 // chest, one huge arm and one small one. It stands as still as a stone, so it has no `idle(t)`.
-import { OctahedronGeometry } from '../vendor/three-slim.js';
+import { OctahedronGeometry } from 'three';
 import { addDetail, mat } from '../model-parts.js';
 import { vertexMesh } from '../model-kit.js';
 import { cuteEye } from '../eyes.js';

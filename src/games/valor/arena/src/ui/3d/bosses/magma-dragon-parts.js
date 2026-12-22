@@ -1,7 +1,7 @@
 // Magma Dragon (2-3), parts: a fat young dragon that sits like a dog. A round body with glowing belly plates, a big head with a
 // blunt snout and a jaw that opens, swept horns, frilled cheeks, a row of back spines, a tail with a flame-shaped fin and two
 // spread bat wings. Merge parts with vertex colours; it faces +z.
-import { DoubleSide, Group, SphereGeometry } from '../vendor/three-slim.js';
+import { DoubleSide, Group, SphereGeometry } from 'three';
 import { addPart, mat } from '../model-parts.js';
 import { batWingBones, batWingWeb, vertexMesh } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';

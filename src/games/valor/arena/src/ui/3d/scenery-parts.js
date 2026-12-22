@@ -1,7 +1,7 @@
 // Pieces of a battle scene that the arena and the showcases build the same way: the painted ground disc, the props of
 // a scene and the per-frame animation of the props that move. One definition, so a showcase's scenery and the arena
 // it stands for cannot drift apart.
-import { CircleGeometry, Mesh, MeshStandardMaterial } from './vendor/three-slim.js';
+import { CircleGeometry, Mesh, MeshStandardMaterial } from 'three';
 import { createArenaBumpTexture, createArenaGroundTexture, createEdgeFadeTexture } from './textures.js';
 import { PROP_BUILDERS } from './props/index.js';
 import { ARENA_DISC_RADIUS, CRYSTAL_HEIGHT } from './constants.js';

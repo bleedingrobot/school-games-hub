@@ -1,7 +1,7 @@
 // Ice Lich (3-2), parts: a small, vain skeleton king. A huge round skull with dark sockets under a crown of ice, a tiny jaw
 // with a few square teeth, a bell-shaped royal robe that hangs open over three ribs and a cold light, a high collar and
 // shoulder spikes of ice, a ragged hem, bony hands in wide sleeves, and the caged phylactery that circles him.
-import { OctahedronGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { OctahedronGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { addDetail } from '../model-parts.js';
 import { glowSprite, vertexMesh } from '../model-kit.js';
 import { fan, limb, sculpt } from '../sculpt.js';

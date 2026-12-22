@@ -1,6 +1,6 @@
 // Gothic tower (4-1): the ruined front of a chapel on a floating island: a tall pointed window with violet light behind its
 // bars between two turrets, one with its spire and one broken off, and before it the empty plinth the gargoyle climbed down from.
-import { BoxGeometry, CylinderGeometry, SphereGeometry } from '../vendor/three-slim.js';
+import { BoxGeometry, CylinderGeometry, SphereGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb } from '../sculpt.js';
 import { seededRand } from '../textures/core.js';

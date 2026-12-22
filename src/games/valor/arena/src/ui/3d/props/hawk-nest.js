@@ -1,6 +1,6 @@
 // Hawk nest (5-2): a crooked tower of broken marble drums rising from the cloud with a huge nest of sticks on top, speckled
 // eggs and one hungry chick, and two poles whose long wind flags stream sideways.
-import { CylinderGeometry, IcosahedronGeometry, PlaneGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { CylinderGeometry, IcosahedronGeometry, PlaneGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb, sculpt } from '../sculpt.js';
 import { mixHex } from '../palette.js';

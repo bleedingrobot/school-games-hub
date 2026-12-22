@@ -13,7 +13,7 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
-} from './vendor/three-slim.js';
+} from 'three';
 import { buildArenaEnvironment } from './environments.js';
 import { disposeRenderer, disposeTree } from './budget.js';
 import { createEnemyModel, createHeroModel } from './models.js';

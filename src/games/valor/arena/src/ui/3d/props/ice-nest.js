@@ -1,6 +1,6 @@
 // Ice nest (3-3): the wyrm's nest. A ring of ice spikes leans outwards round a bowl of snow with three big scaled eggs in
 // it; one has cracked, and a cold light shines out of it.
-import { CylinderGeometry, SphereGeometry, TorusGeometry } from '../vendor/three-slim.js';
+import { CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { jitter } from '../model-kit.js';
 import { limb } from '../sculpt.js';
 import { mixHex } from '../palette.js';
