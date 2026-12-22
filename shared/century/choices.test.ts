@@ -5,7 +5,7 @@ import { markQuestion } from '../maths/serverQuestions';
 import { ladderSkillOf } from '../maths/untimed';
 import { centuryView, hideAnswer, isTimedSkill, makeSet, showAnswer, skillsFor } from './choices';
 import { readdirSync, readFileSync } from 'node:fs';
-import { UNLIMITED_GAMES } from '../unlimited';
+import { UNLIMITED_GAMES } from '../unlimitedGames';
 import { checkpointsPassed } from './config';
 import { CHEST_GAMES } from './rewards';
 import { CENTURY_UNLOCKS, hasUnlock, lockWords } from './unlocks';

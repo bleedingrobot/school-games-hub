@@ -1,6 +1,6 @@
 # Wave Riders (id `waveriders`): plan
 
-**Status (22 Dec 2026 NZ):** built, in its PR; not live yet.
+**Status (22 Dec 2026 NZ):** live and switched on for every class with paintings and Bella's clips (PR #1647, merged as cd72fed79, publish green; last race opened on gameshub.nz, tables and switches checked in Supabase). Not yet played live by a signed-in pupil, nor on a real iPad or Chromebook.
 
 James, 22 Dec 2026 NZ, approved games list 14 (`docs/handover/open-source-games.md`, "List 14"). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 
