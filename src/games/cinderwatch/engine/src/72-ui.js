@@ -387,7 +387,7 @@ const UI = (() => {
     if (hot !== U.hotBtn && hot) sfx('uiHover', CAM.x, CAM.z, .5);
     U.hotBtn = hot;
     if (U.armed && mouse && G.phase === 'play') { const l = TOWER[U.armed].name + ': click a pad', w = tw(l) + pad * 2; const xx = clamp(U.mx + 10 * s, 2 * s, W - w - 2 * s), yy = clamp(U.my + 10 * s, 2 * s, H - LH - pad * 2); plate(xx, yy, w, LH + pad * 2 - s, { bd: COLR.bdHi }); text(l, xx + pad, yy + pad - s, COLR.tx); }
-    if (U.titleT < 7 && !U.menu) {
+    if (U.titleT < 7 && !U.menu && !HOST.tips) {
       const a = sat(Math.min((U.titleT - .4) * 1.5, (6.6 - U.titleT) * 1.2));
       if (a > 0) {
         const sc = s * 2, t1 = 'Cinderwatch', say = HOST.on ? (tch ? 'Tap a glowing flag to build a tower.' : 'Click a glowing flag to build a tower.') : 'The commander plays until you take over.', full = G.B.bio.name + ' · ' + say, t2 = tw(full) + pad * 4 > Wr - iL - 6 * s ? (HOST.on ? [G.B.bio.name, 'Tap a glowing flag', 'to build a tower.'] : [G.B.bio.name, 'The commander plays', 'until you take over.']) : [full]; if (G.best > 5 && !HOST.on) t2.push('Best run: wave ' + G.best);

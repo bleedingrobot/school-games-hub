@@ -77,7 +77,7 @@ const HASH = (() => {
 // upgrading a tower first asks the hub for a maths question, the AI commander stays out, and the end of a battle is told to
 // the hub. Messages go to and come from the same origin only. Opened on its own, the game plays as the original did.
 const HOST = (() => {
-  const H = { on: window.parent !== window, asks: new Map(), n: 0, land: 0, waves: 0 };
+  const H = { on: window.parent !== window, tips: /[#&]tips=1/.test(location.hash), asks: new Map(), n: 0, land: 0, waves: 0 };
   H.send = (type, data) => { if (H.on) { try { window.parent.postMessage(Object.assign({ cw: type }, data || {}), location.origin); } catch (e) {} } };
   // Asks the hub for a question; `go` runs only after a right answer. The battle waits meanwhile.
   H.ask = (what, kind, cost, go) => {
@@ -4993,7 +4993,7 @@ const UI = (() => {
     if (hot !== U.hotBtn && hot) sfx('uiHover', CAM.x, CAM.z, .5);
     U.hotBtn = hot;
     if (U.armed && mouse && G.phase === 'play') { const l = TOWER[U.armed].name + ': click a pad', w = tw(l) + pad * 2; const xx = clamp(U.mx + 10 * s, 2 * s, W - w - 2 * s), yy = clamp(U.my + 10 * s, 2 * s, H - LH - pad * 2); plate(xx, yy, w, LH + pad * 2 - s, { bd: COLR.bdHi }); text(l, xx + pad, yy + pad - s, COLR.tx); }
-    if (U.titleT < 7 && !U.menu) {
+    if (U.titleT < 7 && !U.menu && !HOST.tips) {
       const a = sat(Math.min((U.titleT - .4) * 1.5, (6.6 - U.titleT) * 1.2));
       if (a > 0) {
         const sc = s * 2, t1 = 'Cinderwatch', say = HOST.on ? (tch ? 'Tap a glowing flag to build a tower.' : 'Click a glowing flag to build a tower.') : 'The commander plays until you take over.', full = G.B.bio.name + ' · ' + say, t2 = tw(full) + pad * 4 > Wr - iL - 6 * s ? (HOST.on ? [G.B.bio.name, 'Tap a glowing flag', 'to build a tower.'] : [G.B.bio.name, 'The commander plays', 'until you take over.']) : [full]; if (G.best > 5 && !HOST.on) t2.push('Best run: wave ' + G.best);

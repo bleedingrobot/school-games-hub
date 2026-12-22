@@ -2,7 +2,7 @@
 // upgrading a tower first asks the hub for a maths question, the AI commander stays out, and the end of a battle is told to
 // the hub. Messages go to and come from the same origin only. Opened on its own, the game plays as the original did.
 const HOST = (() => {
-  const H = { on: window.parent !== window, asks: new Map(), n: 0, land: 0, waves: 0 };
+  const H = { on: window.parent !== window, tips: /[#&]tips=1/.test(location.hash), asks: new Map(), n: 0, land: 0, waves: 0 };
   H.send = (type, data) => { if (H.on) { try { window.parent.postMessage(Object.assign({ cw: type }, data || {}), location.origin); } catch (e) {} } };
   // Asks the hub for a question; `go` runs only after a right answer. The battle waits meanwhile.
   H.ask = (what, kind, cost, go) => {
