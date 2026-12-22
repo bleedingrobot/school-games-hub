@@ -149,7 +149,8 @@
 }
 @media (max-width: 640px) {
   .dd-main { grid-template-columns: 1fr; overflow: auto; }
-  .dd-you, .dd-road { overflow: visible; }
+  .dd-main { grid-auto-rows: max-content; }
+  .dd-you, .dd-road { min-height: auto; overflow: visible; }
   .dd-top { flex-wrap: wrap; }
   .dd-visit { display: none; }
 }

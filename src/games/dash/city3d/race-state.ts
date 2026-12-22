@@ -8,6 +8,8 @@ export const race = {
   auto: false,
   /** Turbo cells left, from the snack break: each fills the tank once more when it runs dry. */
   cells: 0,
+  /** Which way the race goes from here: a car put back on the road faces it. */
+  way: (): number | null => null,
   /** Points won (and tricks landed), for a Stunt Show. */
   stunt: (_points: number, _tricks: number) => {},
 };

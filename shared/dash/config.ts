@@ -108,8 +108,8 @@ export const MAX_EASE = 5;
 export const STAND_IN = { skill: 0.4, good: 0.6 };
 
 /** The computer's cars, from their skill. Metres and seconds. */
-export const DRIVE = { slow: 14, more: 16, corner: 9, cornerMore: 6, speedUp: 13, brake: 26, perCell: 1.1, cellMs: 12_000 };
+export const DRIVE = { slow: 14, more: 18, corner: 9, cornerMore: 6, speedUp: 13, brake: 26, perCell: 1.1, cellMs: 12_000 };
 /** The computer's Stunt Show: a trick every so many seconds, for so many points. */
-export const TRICKS = { every: 6.2, sooner: 3.2, points: 260, more: 620 };
+export const TRICKS = { every: 10, sooner: 4, points: 100, more: 500 };
 /** A device's stunt points come in at most this fast (points a second, and saved up). */
 export const STUNT_RATE = { perSecond: 420, most: 4200 };

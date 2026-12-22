@@ -1,5 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { FOG_END } from "./city/draw-distance";
+import { cull, keepTable, type InstanceTable } from "./city/instances";
 
 export type StaticInstance = {
   position: [number, number, number];
@@ -17,7 +20,7 @@ interface StaticInstancesProps {
   shadows?: boolean;
 }
 
-/** Upload immutable scenery once. Separate batches retain useful frustum-culling bounds. */
+/** Immutable scenery: only what is near and ahead is drawn. */
 export function StaticInstances({
   items,
   geometry,
@@ -27,6 +30,7 @@ export function StaticInstances({
   shadows,
 }: StaticInstancesProps) {
   const ref = useRef<THREE.InstancedMesh>(null);
+  const table = useRef<InstanceTable | null>(null);
   useLayoutEffect(() => {
     const mesh = ref.current;
 
@@ -63,7 +67,13 @@ export function StaticInstances({
     }
 
     mesh.computeBoundingSphere();
+    table.current = keepTable(mesh);
   }, [items, localMatrix]);
+  useFrame(({ camera, clock }) => {
+    if (ref.current && table.current) {
+      cull(ref.current, table.current, FOG_END, camera, clock.elapsedTime);
+    }
+  });
 
   return (
     <instancedMesh

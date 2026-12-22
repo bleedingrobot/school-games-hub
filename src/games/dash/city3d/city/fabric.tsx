@@ -85,17 +85,43 @@ interface BuildingDistrictProps {
   style: (typeof FACADE_STYLES)[number];
 }
 
+/** Games Hub: the island cut into squares this wide, so the ones behind the camera aren't drawn. */
+const SQUARE = 250;
+
 function BuildingDistrict({ buildings, style }: BuildingDistrictProps) {
-  const mesh = useRef<THREE.InstancedMesh>(null);
 
   const material = useMemo(() => {
     const { mapTexture, glowTexture } = makeFacade(style);
 
     return facadeMaterial(mapTexture, glowTexture);
   }, [style]);
+  useEffect(
+    () => () => {
+      material.map?.dispose();
+      material.emissiveMap?.dispose();
+      material.dispose();
+    },
+    [material],
+  );
+  const squares = useMemo(() => {
+    const cut = new Map<string, CityData["buildings"]>();
+
+    for (const b of buildings) {
+      const key = `${Math.floor(b.x / SQUARE)}:${Math.floor(b.z / SQUARE)}`;
+      cut.set(key, [...(cut.get(key) ?? []), b]);
+    }
+
+    return [...cut];
+  }, [buildings]);
+
+  return squares.map(([key, inside]) => <BuildingSquare key={key} buildings={inside} style={style} material={material} />);
+}
+
+function BuildingSquare({ buildings, style, material }: BuildingDistrictProps & { material: THREE.Material }) {
+  const mesh = useRef<THREE.InstancedMesh>(null);
 
   const geometry = useMemo(() => {
-    const outline = new RoundedBoxGeometry(1, 1, 1, 2, 0.035);
+    const outline = new RoundedBoxGeometry(1, 1, 1, 1, 0.035);
     outline.setAttribute(
       "facadeSize",
       new THREE.InstancedBufferAttribute(
@@ -114,13 +140,8 @@ function BuildingDistrict({ buildings, style }: BuildingDistrictProps) {
   }, [buildings, style.rows]);
 
   useEffect(
-    () => () => {
-      material.map?.dispose();
-      material.emissiveMap?.dispose();
-      material.dispose();
-      geometry.dispose();
-    },
-    [geometry, material],
+    () => () => geometry.dispose(),
+    [geometry],
   );
   useLayoutEffect(() => {
     const instanced = mesh.current;
@@ -147,6 +168,8 @@ function BuildingDistrict({ buildings, style }: BuildingDistrictProps) {
     if (instanced.instanceColor) {
       instanced.instanceColor.needsUpdate = true;
     }
+
+    instanced.computeBoundingSphere();
   }, [buildings]);
 
   return (

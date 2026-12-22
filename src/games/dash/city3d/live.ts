@@ -5,7 +5,7 @@
 import type { DashMove, DashView, PackedPose } from "../../../../shared/dash/duo";
 import { LEG } from "../../../../shared/dash/config";
 import { courseFor, theCity, type Course } from "../../../../shared/dash/course";
-import { route } from "../../../../shared/dash/route";
+import { lengthOf, route } from "../../../../shared/dash/route";
 import type { Pos2, Ramp } from "../../../../shared/dash/city/city";
 import { CAR_ORIGIN_HEIGHT } from "../../../../shared/dash/city/vehicle";
 import { cameraPose, drivingRequests, drivingTelemetry, ownPose } from "./driving-state";
@@ -201,21 +201,21 @@ function pickRamp(now: number): Ramp | null {
     usedAt = now;
   }
 
+  const lined = (ramp: Ramp) =>
+    Math.cos(ownPose.yaw - ramp.yaw) > 0.8 &&
+    Math.sin(ramp.yaw) * (ramp.x - ownPose.x) + Math.cos(ramp.yaw) * (ramp.z - ownPose.z) > ramp.length / 2 &&
+    Math.abs((ownPose.x - ramp.x) * Math.cos(ramp.yaw) - (ownPose.z - ramp.z) * Math.sin(ramp.yaw)) < 8;
+  const near = theCity()
+    .ramps.filter((ramp) => ramp.kind === "kicker" && !(ramp === used && now - usedAt < 7000))
+    .map((ramp) => ({ ramp, far: Math.hypot(ramp.x - ownPose.x, ramp.z - ownPose.z) }))
+    .sort((a, b) => a.far - b.far)
+    .slice(0, 5);
   let best: Ramp | null = null;
   let least = Infinity;
 
-  for (const ramp of theCity().ramps) {
-    if (ramp.kind !== "kicker" || (ramp === used && now - usedAt < 7000)) {
-      continue;
-    }
-
-    const x = ramp.x - Math.sin(ramp.yaw) * (ramp.length / 2 + 22);
-    const z = ramp.z - Math.cos(ramp.yaw) * (ramp.length / 2 + 22);
-    const far = Math.hypot(ramp.x - ownPose.x, ramp.z - ownPose.z);
-    const facing = Math.sin(ownPose.yaw) * (ramp.x - ownPose.x) + Math.cos(ownPose.yaw) * (ramp.z - ownPose.z);
-    // Already lined up beats everything; behind the car costs a turn round.
-    const lined = Math.cos(ownPose.yaw - ramp.yaw) > 0.8 && facing > 0;
-    const cost = (lined ? far : Math.hypot(x - ownPose.x, z - ownPose.z) + 40) + (facing < 0 ? 50 : 0) - (ramp === live.ramp ? 25 : 0);
+  // The quickest to drive to, by the streets.
+  for (const { ramp, far } of near) {
+    const cost = lined(ramp) ? far * 0.6 : lengthOf(route(theCity(), ahead(), runUp(ramp))) + 30 - (ramp === live.ramp ? 40 : 0);
 
     if (cost < least) {
       least = cost;
@@ -224,6 +224,16 @@ function pickRamp(now: number): Ramp | null {
   }
 
   return best;
+}
+
+/** Where to line up for a ramp. */
+const runUp = ({ x, z, yaw, length }: Ramp): Pos2 => [x - Math.sin(yaw) * (length / 2 + 22), z - Math.cos(yaw) * (length / 2 + 22)];
+
+/** Where the car will be in a moment: ways start there, so they seldom ask for a turn right round. */
+function ahead(): Pos2 {
+  const on = Math.min(16, Math.max(0, ownPose.speed - 6) * 0.6);
+
+  return [ownPose.x + Math.sin(ownPose.yaw) * on, ownPose.z + Math.cos(ownPose.yaw) * on];
 }
 
 function findWay(now: number) {
@@ -245,12 +255,12 @@ function findWay(now: number) {
     to = null;
 
     if (live.ramp) {
-      const { x, z, yaw, length } = live.ramp;
+      const { x, z, yaw } = live.ramp;
       const lined =
         Math.cos(ownPose.yaw - yaw) > 0.75 &&
         Math.abs((ownPose.x - x) * Math.cos(yaw) - (ownPose.z - z) * Math.sin(yaw)) < 8;
-      const back = lined ? 0 : length / 2 + 22;
-      to = { x: x - Math.sin(yaw) * back, z: z - Math.cos(yaw) * back };
+      const [rx, rz] = runUp(live.ramp);
+      to = lined ? { x, z } : { x: rx, z: rz };
 
       if (lined) {
         live.target = to;
@@ -262,22 +272,44 @@ function findWay(now: number) {
   }
 
   live.target = to;
-  live.path = to ? [[ownPose.x, ownPose.z], ...route(theCity(), [ownPose.x, ownPose.z], [to.x, to.z]), [to.x, to.z]] : [];
+  live.path = to ? [[ownPose.x, ownPose.z], ...route(theCity(), ahead(), [to.x, to.z]), [to.x, to.z]] : [];
 }
 
-/** Which way to point the arrows: along the streets, a little ahead. */
+/** Which way to point the arrows: along the streets, a little ahead of the car. */
 export function wayYaw(): number | null {
-  const { path } = live;
+  // The first point is where the car was when the way was worked out.
+  const path = live.path.length > 2 ? live.path.slice(1) : live.path;
 
   if (path.length < 2) {
     return null;
   }
 
-  let left = 26;
-  let [x, z] = [ownPose.x, ownPose.z];
+  // Where along the way the car is now: a corner it has passed doesn't count.
+  let at = 1;
+  let [x, z] = path[0];
+  let least = Infinity;
 
-  // The corner already behind the car doesn't count.
   for (let i = 1; i < path.length; i++) {
+    const [ax, az] = path[i - 1];
+    const dx = path[i][0] - ax;
+    const dz = path[i][1] - az;
+    const long = dx * dx + dz * dz;
+    const u = long ? Math.max(0, Math.min(1, ((ownPose.x - ax) * dx + (ownPose.z - az) * dz) / long)) : 0;
+    const off = Math.hypot(ax + dx * u - ownPose.x, az + dz * u - ownPose.z);
+
+    if (off < least) {
+      least = off;
+      at = i;
+      x = ax + dx * u;
+      z = az + dz * u;
+    }
+  }
+
+  // Look further ahead the faster it goes, but wait for a corner until it is time to turn, so the arrows never point at a building.
+  const turnIn = 9 + ownPose.speed * 0.4;
+  let left = turnIn + 6;
+
+  for (let i = at; i < path.length; i++) {
     const dx = path[i][0] - x;
     const dz = path[i][1] - z;
     const far = Math.hypot(dx, dz);
@@ -288,12 +320,19 @@ export function wayYaw(): number | null {
       break;
     }
 
-    left -= far;
     [x, z] = path[i];
+
+    if (turnIn + 6 - left + far > turnIn) {
+      break;
+    }
+
+    left -= far;
   }
 
-  return Math.atan2(x - ownPose.x, z - ownPose.z);
+  return Math.hypot(x - ownPose.x, z - ownPose.z) < 1 ? ownPose.yaw : Math.atan2(x - ownPose.x, z - ownPose.z);
 }
+
+race.way = wayYaw;
 
 /** One step of the race for this device's car: called before anything is drawn. */
 export function drive(car: OwnCarHandle, dt: number, elapsed: number) {

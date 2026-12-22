@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { AABB } from "../../../../../shared/dash/city/city";
-import { DRAW_EVERYTHING, drawRadius, shouldRecull, type CullState } from "./draw-distance";
+import { FOG_END, KEEP_NEAR, drawRadius, shouldReview, type CullState } from "./draw-distance";
 
 export type Instance = {
   pos: [number, number, number];
@@ -18,23 +18,100 @@ export const PROP_DRAW_DISTANCE = 340;
 export const TREE_DRAW_DISTANCE = 460;
 
 /** Full transform and colour tables, kept so a culled batch can be repacked without recomputing. */
-type InstanceTable = {
+export type InstanceTable = {
   matrices: Float32Array;
   colors: Float32Array | undefined;
-  xs: Float32Array;
-  zs: Float32Array;
+  /** How far each instance reaches from its middle. */
+  reach: Float32Array;
   last: CullState;
 };
 
+/** Remembers a batch that has just been uploaded whole. */
+export function keepTable(mesh: THREE.InstancedMesh): InstanceTable {
+  const matrices = Float32Array.from(mesh.instanceMatrix.array);
+  mesh.geometry.computeBoundingSphere();
+  const sphere = mesh.geometry.boundingSphere;
+  const size = sphere ? sphere.radius + sphere.center.length() : 1;
+  const reach = new Float32Array(mesh.count);
+
+  for (let i = 0; i < reach.length; i++) {
+    const at = i * 16;
+    const long = (from: number) => Math.hypot(matrices[at + from], matrices[at + from + 1], matrices[at + from + 2]);
+    reach[i] = size * Math.max(long(0), long(4), long(8));
+  }
+
+  return {
+    matrices,
+    colors: mesh.instanceColor ? Float32Array.from(mesh.instanceColor.array) : undefined,
+    reach,
+    last: { x: Number.NaN, z: Number.NaN, radius: 0, time: -Infinity },
+  };
+}
+
+const facing = new THREE.Vector3();
+
 /**
- * Upload a static batch. With a `drawDistance`, only instances within that distance of the camera
- * are drawn, so a large island's props do not all cost vertex and shadow work every frame. The
- * range grows with camera height, so City View's overview still shows everything.
+ * Draws only the instances near enough to see and not behind the camera (half the screen is wider than half the height by its shape,
+ * so the kept view is worked out from both). Runs a few times a second at most.
+ */
+export function cull(mesh: THREE.InstancedMesh, full: InstanceTable, distance: number, camera: THREE.Camera, time: number, slots?: Int32Array) {
+  const { x, y, z } = camera.position;
+  const radius = drawRadius(distance, y);
+  camera.getWorldDirection(facing);
+  const yaw = Math.atan2(facing.x, facing.z);
+
+  if (!shouldReview(full.last, x, z, radius, time, yaw)) {
+    return;
+  }
+
+  const wide = camera instanceof THREE.PerspectiveCamera ? Math.atan(Math.tan(0.62) * camera.aspect) : 1;
+  const least = Math.cos(Math.min(Math.PI, wide + 0.4));
+  const sin = Math.sin(yaw);
+  const cos = Math.cos(yaw);
+  const matrices = mesh.instanceMatrix.array;
+  const colors = mesh.instanceColor?.array;
+  let drawn = 0;
+  slots?.fill(-1);
+
+  for (let index = 0; index < full.reach.length; index++) {
+    const dx = full.matrices[index * 16 + 12] - x;
+    const dz = full.matrices[index * 16 + 14] - z;
+    const far = Math.hypot(dx, dz) - full.reach[index];
+
+    if (far > radius || (far > KEEP_NEAR && dx * sin + dz * cos < least * far)) {
+      continue;
+    }
+
+    matrices.set(full.matrices.subarray(index * 16, index * 16 + 16), drawn * 16);
+
+    if (colors && full.colors) {
+      colors.set(full.colors.subarray(index * 3, index * 3 + 3), drawn * 3);
+    }
+
+    if (slots) {
+      slots[index] = drawn;
+    }
+
+    drawn++;
+  }
+
+  mesh.count = drawn;
+  mesh.visible = drawn > 0;
+  mesh.instanceMatrix.needsUpdate = true;
+
+  if (mesh.instanceColor) {
+    mesh.instanceColor.needsUpdate = true;
+  }
+}
+
+/**
+ * Upload a static batch. Only instances within `drawDistance` of the camera and in front of it are
+ * drawn, so a large island's props do not all cost vertex and shadow work every frame.
  */
 export function useInstances(
   ref: RefObject<THREE.InstancedMesh | null>,
   items: Instance[],
-  drawDistance?: number,
+  drawDistance = FOG_END,
   trackSlots = false,
 ) {
   const slots = useRef<Int32Array | undefined>(undefined);
@@ -85,65 +162,12 @@ export function useInstances(
     mesh.computeBoundingBox();
     mesh.computeBoundingSphere();
 
-    table.current = drawDistance
-      ? {
-          matrices: Float32Array.from(mesh.instanceMatrix.array),
-          colors: mesh.instanceColor ? Float32Array.from(mesh.instanceColor.array) : undefined,
-          xs: Float32Array.from(items, (item) => item.pos[0]),
-          zs: Float32Array.from(items, (item) => item.pos[2]),
-          last: { x: Number.NaN, z: Number.NaN, radius: 0, time: -Infinity },
-        }
-      : undefined;
-  }, [ref, items, drawDistance, trackSlots]);
+    table.current = keepTable(mesh);
+  }, [ref, items, trackSlots]);
 
   useFrame(({ camera, clock }) => {
-    const mesh = ref.current;
-    const full = table.current;
-
-    if (!mesh || !full || !drawDistance) {
-      return;
-    }
-
-    const { x, y, z } = camera.position;
-    const radius = drawRadius(drawDistance, y);
-
-    if (!shouldRecull(full.last, x, z, radius, clock.elapsedTime)) {
-      return;
-    }
-
-    const matrices = mesh.instanceMatrix.array;
-    const colors = mesh.instanceColor?.array;
-    const limit = radius >= DRAW_EVERYTHING ? Infinity : radius * radius;
-    let drawn = 0;
-    const visibleSlots = slots.current;
-    visibleSlots?.fill(-1);
-
-    for (let index = 0; index < full.xs.length; index++) {
-      const dx = full.xs[index] - x;
-      const dz = full.zs[index] - z;
-
-      if (dx * dx + dz * dz > limit) {
-        continue;
-      }
-
-      matrices.set(full.matrices.subarray(index * 16, index * 16 + 16), drawn * 16);
-
-      if (colors && full.colors) {
-        colors.set(full.colors.subarray(index * 3, index * 3 + 3), drawn * 3);
-      }
-
-      if (visibleSlots) {
-        visibleSlots[index] = drawn;
-      }
-
-      drawn++;
-    }
-
-    mesh.count = drawn;
-    mesh.instanceMatrix.needsUpdate = true;
-
-    if (mesh.instanceColor) {
-      mesh.instanceColor.needsUpdate = true;
+    if (ref.current && table.current) {
+      cull(ref.current, table.current, drawDistance, camera, clock.elapsedTime, slots.current);
     }
   });
 

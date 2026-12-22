@@ -59,6 +59,9 @@ const NORMAL_MAX_SPEED = 38;
 
 const REVERSE_MAX_SPEED = 16;
 
+/** What a hard turn slows to. */
+const CORNER_SPEED = 23;
+
 const BOOST_DRAIN_PER_SECOND = 27;
 
 /** Games Hub: half the original, so the turbo cells from the snack break matter. */
@@ -82,8 +85,11 @@ const OLLIE_BONUS = 9;
 
 const HOP_COOLDOWN = 0.45;
 
-/** Seconds of air a trick needs: a jump off a ramp, not a hop on the flat. */
-const TRICK_AIR = 0.6;
+/** Seconds of air left that a trick needs: a jump off a ramp, or a quick second press in a hop. */
+const TRICK_AIR = 0.38;
+
+/** A trick from a hop on the flat pays this, and less each time until the car takes a ramp again. */
+const FLAT_TRICK = 120;
 
 /** A hop pressed just before the wheels touch still fires, so landings can chain into hops. */
 const HOP_BUFFER = 0.18;
@@ -249,7 +255,7 @@ function createDrivingVectors() {
 
 /**
  * Games Hub: the original's React hook as a plain object, so the page (car.tsx), and pretend pupils in Node
- * (scripts/dash-play.mjs), drive the very same car.
+ * (scripts/dash-play.ts), drive the very same car.
  */
 export function createOwnCar({ city, spawn }: OwnCarOptions) {
   const group = ref<THREE.Group | null>(null);
@@ -286,6 +292,8 @@ export function createOwnCar({ city, spawn }: OwnCarOptions) {
   const steering = ref(0);
   /** How much faster than usual the assisted trick on now must turn to be done before the road. */
   const assist = ref(1);
+  /** Tricks from flat hops since the last ramp, and whether this flight began with one. */
+  const flat = ref({ tricks: 0, now: false });
   /** Seconds the car has been pushing without getting anywhere. */
   const stuck = ref(0);
   const seenRecovery = ref(drivingRequests.recovery);
@@ -421,7 +429,7 @@ export function createOwnCar({ city, spawn }: OwnCarOptions) {
 
       if (driving && drivingTelemetry.recoverySeconds === 0) {
         reset(
-          findCarRecovery(city, ownPose, { ...spawn }, trafficCars),
+          findCarRecovery(city, { ...ownPose, yaw: race.way() ?? ownPose.yaw }, { ...spawn }, trafficCars),
           false,
         );
         drivingTelemetry.recoverySeconds = RECOVERY_SECONDS;
@@ -533,11 +541,15 @@ export function createOwnCar({ city, spawn }: OwnCarOptions) {
 
       const rushing = !flying && rush.current.remaining > 0;
 
-      const maxForward = Math.max(
+      // Games Hub: a car turning hard without a drift eases off by itself, so a corner can be driven without the brake.
+      const cornering = !flying && !handbrake && Math.abs(handling.steering) > 0.55;
+      const top = Math.max(
         NORMAL_MAX_SPEED,
         boosting ? BOOST_MAX_SPEED : 0,
         rushing ? rush.current.maxSpeed : 0,
       );
+      const maxForward = cornering ? Math.min(top, boosting || rushing ? CORNER_SPEED + 8 : CORNER_SPEED) : top;
+      const easeOff = cornering ? 26 : 9;
 
       if (flying) {
         longitudinal *= Math.exp(-0.15 * d);
@@ -562,7 +574,7 @@ export function createOwnCar({ city, spawn }: OwnCarOptions) {
       if (longitudinal >= 0) {
         longitudinal =
           longitudinal > maxForward
-            ? Math.max(maxForward, longitudinal - 9 * d)
+            ? Math.max(maxForward, longitudinal - easeOff * d)
             : Math.min(maxForward, longitudinal);
       } else {
         longitudinal = Math.max(-REVERSE_MAX_SPEED, longitudinal);
@@ -578,7 +590,7 @@ export function createOwnCar({ city, spawn }: OwnCarOptions) {
 
       if (totalSpeed > speedLimit) {
         const easedLimit =
-          boosting || rushing ? speedLimit : Math.max(speedLimit, totalSpeed - 9 * d);
+          (boosting || rushing) && !cornering ? speedLimit : Math.max(speedLimit, totalSpeed - easeOff * d);
 
         velocity.setLength(easedLimit);
       }
@@ -926,7 +938,9 @@ export function createOwnCar({ city, spawn }: OwnCarOptions) {
             velocity.set(Math.sin(ownPose.yaw), Math.cos(ownPose.yaw)).multiplyScalar(travelSpeed);
             const count = landing.tricks.spin + landing.tricks.flip + landing.tricks.roll;
             const reward = rushRewardForTier(count >= 3 ? 3 : count === 2 ? 2 : 1);
-            const score = landing.score + drivingTelemetry.airTime * 260;
+            const score = flat.current.now
+              ? FLAT_TRICK * 0.6 ** flat.current.tricks++
+              : landing.score + drivingTelemetry.airTime * 260;
             rush.current = {
               remaining: reward.duration,
               maxSpeed: reward.maxSpeed,
@@ -1013,8 +1027,11 @@ export function createOwnCar({ city, spawn }: OwnCarOptions) {
       hopBuffer.current = Math.max(0, hopBuffer.current - d);
       hopCooldown.current = Math.max(0, hopCooldown.current - d);
 
-      if (hopBuffer.current > 0 && !airborne.current && hopCooldown.current === 0) {
+      const hopped = hopBuffer.current > 0 && !airborne.current && hopCooldown.current === 0;
+
+      if (hopped) {
         const ollie = vertical.current > 2;
+        flat.current.now = !ollie;
         vertical.current = Math.max(0, vertical.current) + (ollie ? OLLIE_BONUS : HOP_SPEED);
         airborne.current = true;
         drivingTelemetry.airTime = 0;
@@ -1030,6 +1047,10 @@ export function createOwnCar({ city, spawn }: OwnCarOptions) {
           drivingTelemetry.rewardSequence++;
           rewardCalloutHold.current = 0.5;
         }
+      }
+
+      if (airborne.current && !wasAirborne && !hopped) {
+        flat.current = { tricks: 0, now: false };
       }
 
       if (airborne.current && !wasAirborne) {
@@ -1195,7 +1216,7 @@ export function createOwnCar({ city, spawn }: OwnCarOptions) {
       stuck.current = throttle !== 0 && finalSpeed < 2 && !airborne.current ? stuck.current + d : 0;
 
       // Nose against a wall: put it back on the road without being asked.
-      if (stuck.current > 2.2) {
+      if (stuck.current > 1.3) {
         stuck.current = 0;
         requestCarRecovery();
       }

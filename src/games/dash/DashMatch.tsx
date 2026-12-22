@@ -13,6 +13,7 @@ import { DuoQuestion } from '../../duo/DuoQuestion';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
+import { drivingTelemetry, ownPose } from './city3d/driving-state';
 import { clearLive, feed, live } from './city3d/live';
 import type { OwnCarHandle } from './city3d/own-car';
 import { race } from './city3d/race-state';
@@ -109,6 +110,8 @@ export function DashMatch({ backend, friend, rival, look, picker, tip, onRivalEn
     race.auto = window.matchMedia?.('(pointer: coarse)').matches ?? false;
     const c = createControls(road.current as HTMLElement, { car: () => car.current, on: () => driving.current, onThumb: setThumb, onTouch: () => setTouch(true) });
     controls.current = c;
+    // For scripts/dash-play.ts and the browser checks.
+    if (new URLSearchParams(window.location.search).has('debug')) (window as unknown as { __dash?: unknown }).__dash = { live, race, ownPose, telemetry: drivingTelemetry, car: () => car.current, duo: () => duoRef.current };
     const quiet = startEngine(() => driving.current && soundRef.current);
     return () => {
       c.close();

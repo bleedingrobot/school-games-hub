@@ -66,6 +66,16 @@ function make(kind: Kind, place: PlaceId, seed: number): Course {
     return null;
   };
 
+  if (kind === 'stunts') {
+    // The start looks straight at a ramp, so the show opens with a jump.
+    const clear = c.ramps.filter((r) => r.kind === 'kicker' && Math.hypot(r.x - zone.x, r.z - zone.z) < 270)
+      .map((r) => ({ x: r.x - Math.sin(r.yaw) * 52, z: r.z - Math.cos(r.yaw) * 52, yaw: r.yaw }))
+      .filter((r) => {
+        const [on] = route(c, [r.x, r.z], [r.x, r.z]);
+        return !on || Math.hypot(on[0] - r.x, on[1] - r.z) < 6;
+      });
+    if (clear.length) return { kind, start: pick(clear), goals: [] };
+  }
   for (let tries = 0; ; tries++) {
     ways.length = 0;
     const line = pick(spots);

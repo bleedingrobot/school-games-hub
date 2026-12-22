@@ -10,6 +10,7 @@ import { ChassisShadow, ImpactSparks } from "./car-effects";
 import type { CarLod } from "./car-model";
 import { CarVisual } from "./car-visual";
 import { City } from "./city";
+import { drawing } from "./city/draw-distance";
 import { Billboard, Environment, Text } from "./drei";
 import { ownPose } from "./driving-state";
 import { drive, live, playRival } from "./live";
@@ -24,6 +25,12 @@ let quality: Quality | null = null;
 
 /** Software WebGL can take seconds over a shadow map. */
 function firstQuality(gl: THREE.WebGLRenderer): Quality {
+  const asked = /[?&]quality=([012])/.exec(window.location.search);
+
+  if (asked) {
+    return Number(asked[1]) as Quality;
+  }
+
   const context = gl.getContext();
   const info = context.getExtension("WEBGL_debug_renderer_info");
   const name = info ? String(context.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
@@ -184,13 +191,14 @@ function useQuality(): Quality {
   const [now, setNow] = useState<Quality>(() => (quality ??= firstQuality(gl)));
   const spent = useRef({ seconds: 0, frames: 0, warm: 0 });
   useEffect(() => {
+    drawing.share = now === 2 ? 1 : now === 1 ? 0.8 : 0.55;
     setDpr(now === 2 ? Math.min(1.5, window.devicePixelRatio) : now === 1 ? Math.min(1.25, window.devicePixelRatio) : 0.8);
   }, [now, setDpr]);
   useFrame((_, dt) => {
     const s = spent.current;
 
     // A tab that was hidden, and the first seconds of loading, say nothing about the device.
-    if (dt > 0.5 || live.view?.p !== "go" || (s.warm += dt) < 2) {
+    if (/[?&]quality=/.test(window.location.search) || dt > 0.5 || live.view?.p !== "go" || (s.warm += dt) < 2) {
       return;
     }
 
@@ -260,7 +268,7 @@ function Scene({ looks, rival, goal, theirs, leg, onCar, onReady }: StageProps) 
   return (
     <>
       <Environment map={sky} light={level > 0} environmentIntensity={0.51} />
-      <fog attach="fog" args={["#a7cff4", 65, level ? 460 : 330]} />
+      <fog attach="fog" args={["#a7cff4", 65, level === 2 ? 460 : level ? 380 : 260]} />
       <hemisphereLight intensity={level ? 1.49 : 2.3} color="#badbff" groundColor="#d8bdac" />
       <Sun shadows={level === 2} />
       <Suspense fallback={null}>
@@ -279,9 +287,13 @@ export function DashStage(props: StageProps) {
   return (
     <Canvas
       shadows="percentage"
-      onCreated={({ gl }) => {
+      onCreated={({ gl, scene, camera }) => {
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.toneMappingExposure = 1.12;
+
+        if (new URLSearchParams(window.location.search).has("debug")) {
+          (window as unknown as { __dashGl?: unknown }).__dashGl = { gl, scene, camera };
+        }
       }}
       camera={{ position: [0, 5.4, -10], fov: 62, near: 0.35, far: 3000 }}
       dpr={1}
