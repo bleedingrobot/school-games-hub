@@ -1,0 +1,4880 @@
+/**
+ * Rocket Cars: the races. This is Tryskoauta by Jiří Rajský (MIT, LICENSE.txt), its one big script kept nearly whole, in English. What
+ * School Games Hub changed is marked "Games Hub": races set up from league.js, Flying help, upgrades, Rocket Boost, the tow, the bosses'
+ * tricks, Moon gravity / Lights out / Turbo fuel, arrow keys and the pupil's own looks. The screens are menus.js.
+ */
+// ============================================================ setup
+// The game is drawn into a small buffer (1 art pixel = S world pixels) that is scaled up
+// to the screen by K screen (CSS) px per art pixel without smoothing, so everything stays pixel art.
+// K is a whole number from the window height, except on phones and tablets with a dense screen (draft 62: on a
+// phone the view showed too little of the track, in portrait one car length was a quarter of the width): there
+// K is lowered, and need not be whole, until the view is at least VIEW_SHORT art px on its short side and
+// VIEW_LONG on its long side. At 1.5+ device px per CSS px an art pixel one device px wider is not visible.
+const VIEW_SHORT = 500, VIEW_LONG = 800;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const S = 2;
+const buf = document.createElement('canvas');
+const bx = buf.getContext('2d');
+let W = 0, H = 0, DPR = 1, K = 2, BW = 0, BH = 0;
+function resize() {
+  DPR = window.devicePixelRatio || 1;
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  K = Math.max(1, Math.round(H / 480));
+  if (DPR >= 1.5 && matchMedia('(pointer: coarse)').matches) {
+    const fit = Math.min(Math.min(W, H) / VIEW_SHORT, Math.max(W, H) / VIEW_LONG);
+    if (fit < K) K = Math.max(1.5 / DPR, fit);
+  }
+  BW = Math.ceil(W / K); BH = Math.ceil(H / K);
+  buf.width = BW; buf.height = BH;
+  skyCanvas = null;
+}
+let skyCanvas = null;
+addEventListener('resize', resize);
+resize();
+
+// Physics tuning (world pixels and seconds)
+const P = {
+  gravity: 420,      // px/s²
+  thrust: 1050,      // px/s² from both thrusters together
+  heatTime: 3.5,     // seconds of continuous thrust until overheating
+  coolTime: 3,       // seconds to cool from hot to cold in the air (twice as fast on the ground)
+  gyro: 6,           // how strongly a car levels itself in the air
+  drag: 0.25,        // linear air drag per second
+  crash: 950,        // impact speed (along the wall normal) that wrecks a car
+  podFriction: 0.15, // thrusters sliding on the ground
+};
+const STEP = 1 / 240, MASS = 1, INERTIA = 520;
+// the air in a shortcut flows along it in the direction of the race (a draft that carries cars: it pulls their
+// velocity toward FLOW_V along the passage with strength FLOW_K, damps the sideways motion with FLOW_KN and
+// draws the car toward the middle of the passage with FLOW_KC)
+const FLOW_V = 760, FLOW_K = 3.5, FLOW_KN = 6, FLOW_KC = 14;
+const LAVA_REACH = 320, LAVA_LIFT = 300, LAVA_HEAT = 0.55; // hot air above lava: height, lift px/s², heat per s
+let LAPS = 3; // (Games Hub: set by each race)
+const WEAR_PER_OVERHEAT = 0.2;                 // five overheats wear the engines out completely
+const SPUT_RATE = 0.5, SPUT_RATE_W = 1.5;      // dropouts per second of thrust: base and extra at full wear
+const SPUT_MIN = 0.05, SPUT_VAR = 0.06, SPUT_VAR_W = 0.16; // dropout length in seconds
+const HIC_N = 3, HIC_GAP = 0.26; // the overheat hiccup: this many backfires, this far apart (seconds)
+const HEAT_RESUME = 0.35; // an overheated car can thrust again once it cools below this
+
+function rng(seed) { // small deterministic random generator
+  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+
+// ============================================================ geometry helpers
+function catmull(a, b, c, d, t) {
+  const t2 = t * t, t3 = t2 * t;
+  return 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+}
+// Smooth control points with Catmull-Rom and resample at even spacing. Points may carry extra values (width).
+function smoothPath(ctrl, closed, spacing) {
+  const n = ctrl.length, SUB = 30, dense = [];
+  const get = i => closed ? ctrl[(i % n + n) % n] : ctrl[Math.max(0, Math.min(n - 1, i))];
+  const segs = closed ? n : n - 1;
+  for (let i = 0; i < segs; i++) {
+    const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
+    for (let s = 0; s < SUB; s++) dense.push(p1.map((_, k) => catmull(p0[k], p1[k], p2[k], p3[k], s / SUB)));
+  }
+  if (!closed) dense.push(ctrl[n - 1].slice());
+  const out = [dense[0]];
+  let acc = 0;
+  const M = closed ? dense.length : dense.length - 1;
+  for (let i = 0; i < M; i++) {
+    const a = dense[i], b = dense[(i + 1) % dense.length];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    let pos = spacing - acc;
+    while (pos <= L) { const t = pos / L; out.push(a.map((v, k) => v + (b[k] - v) * t)); pos += spacing; }
+    acc = L - (pos - spacing);
+  }
+  const f = out[0], l = out[out.length - 1];
+  if (closed) { if (Math.hypot(f[0] - l[0], f[1] - l[1]) < spacing * 0.5) out.pop(); }
+  else if (acc > spacing * 0.3) out.push(dense[dense.length - 1]);
+  return out;
+}
+function signedArea(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; s += a[0] * b[1] - b[0] * a[1]; }
+  return s / 2;
+}
+
+// Wall segments live in a flat array (ax, ay, bx, by, nx, ny; the normal points into free space)
+// with a uniform grid so a point only checks the segments near it.
+function makeCollider(segs) {
+  const SEG = new Float64Array(segs), CELL = 96, MARGIN = 70;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let k = 0; k < SEG.length; k += 6) {
+    x0 = Math.min(x0, SEG[k], SEG[k + 2]); x1 = Math.max(x1, SEG[k], SEG[k + 2]);
+    y0 = Math.min(y0, SEG[k + 1], SEG[k + 3]); y1 = Math.max(y1, SEG[k + 1], SEG[k + 3]);
+  }
+  x0 -= 200; y0 -= 200; x1 += 200; y1 += 200;
+  const gw = Math.ceil((x1 - x0) / CELL), gh = Math.ceil((y1 - y0) / CELL);
+  const cells = new Array(gw * gh).fill(null);
+  for (let k = 0; k < SEG.length; k += 6) {
+    const cx0 = Math.floor((Math.min(SEG[k], SEG[k + 2]) - MARGIN - x0) / CELL);
+    const cx1 = Math.floor((Math.max(SEG[k], SEG[k + 2]) + MARGIN - x0) / CELL);
+    const cy0 = Math.floor((Math.min(SEG[k + 1], SEG[k + 3]) - MARGIN - y0) / CELL);
+    const cy1 = Math.floor((Math.max(SEG[k + 1], SEG[k + 3]) + MARGIN - y0) / CELL);
+    for (let gy = Math.max(0, cy0); gy <= Math.min(gh - 1, cy1); gy++)
+      for (let gx = Math.max(0, cx0); gx <= Math.min(gw - 1, cx1); gx++) {
+        const i = gy * gw + gx;
+        (cells[i] || (cells[i] = [])).push(k);
+      }
+  }
+  return { SEG, x0, y0, gw, gh, CELL, cells };
+}
+function addSeg(out, a, b, nx, ny) {
+  if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.01) return;
+  out.push(a[0], a[1], b[0], b[1], nx, ny);
+}
+function addSolid(out, pts) { // closed polygon of solid ground, normals outward
+  const s = signedArea(pts) > 0 ? 1 : -1;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    addSeg(out, a, b, s * dy / l, -s * dx / l);
+  }
+}
+// Pieces of a polygon outline whose surface faces up (for grass)
+function upFacing(pts, closed, limit) {
+  const s = signedArea(closed ? pts : pts.concat([[pts[pts.length - 1][0], 1e5], [pts[0][0], 1e5]])) > 0 ? 1 : -1;
+  const runs = []; let cur = null;
+  const n = closed ? pts.length : pts.length - 1;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const ny = -s * (b[0] - a[0]) / l;
+    if (ny < limit) { if (!cur) { cur = [a]; runs.push(cur); } cur.push(b); } else cur = null;
+  }
+  return runs;
+}
+
+// ============================================================ tracks
+function centerline(t, ctrl) {
+  const C = smoothPath(ctrl, true, 12), N = C.length, TAN = [], NRM = [];
+  for (let i = 0; i < N; i++) {
+    const p = C[(i - 1 + N) % N], q = C[(i + 1) % N];
+    let tx = q[0] - p[0], ty = q[1] - p[1];
+    const l = Math.hypot(tx, ty); tx /= l; ty /= l;
+    TAN.push([tx, ty]); NRM.push([-ty, tx]);
+  }
+  Object.assign(t, { C, N, TAN, NRM });
+  t.gate = i => [[t.C[i][0] + t.NRM[i][0] * t.C[i][2] / 2, t.C[i][1] + t.NRM[i][1] * t.C[i][2] / 2],
+                 [t.C[i][0] - t.NRM[i][0] * t.C[i][2] / 2, t.C[i][1] - t.NRM[i][1] * t.C[i][2] / 2]];
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of C) {
+    x0 = Math.min(x0, p[0] - p[2] / 2); x1 = Math.max(x1, p[0] + p[2] / 2);
+    y0 = Math.min(y0, p[1] - p[2] / 2); y1 = Math.max(y1, p[1] + p[2] / 2);
+  }
+  t.BB = { x0, y0, x1, y1 };
+}
+
+// Driving a track backwards: the centerline is walked in the opposite order. The walls, the collider and the
+// decor stay as they are (the caps collider keeps its own reference to the forward C), only what is indexed
+// along the track is swapped: C, TAN, NRM and the start index. The start line moves back by
+// GRID_BACK indices so the grid of cars stays on the same stretch of floor, now behind a line that faces the other way.
+const GRID_BACK = 46;
+function orientTrack(t, rev) {
+  if (!t.fwd) t.fwd = { C: t.C, TAN: t.TAN, NRM: t.NRM, sIdx: t.sIdx };
+  const N = t.N, f = t.fwd, back = rev && !t.test;
+  if (back) {
+    if (!t.bwd) {
+      const flip = a => Array.from({ length: N }, (_, j) => a[(N - j) % N]), neg = v => [-v[0], -v[1]];
+      t.bwd = { C: flip(f.C), TAN: flip(f.TAN).map(neg), NRM: flip(f.NRM).map(neg), sIdx: (N - (((f.sIdx - GRID_BACK) % N) + N) % N) % N };
+    }
+    Object.assign(t, t.bwd);
+  } else Object.assign(t, f);
+  // what depends on the direction and on the walls: the shortcuts as routes, and where the start flag stands
+  // (the colliders are the track's own, COL is already set by setupRace)
+  const o = back ? t.bwd : f;
+  if (!o.alts) o.alts = (t.shortcuts || []).map(sc => makeAlt(t, sc, back));
+  if (o.flag === undefined) o.flag = floorSpot(t.gate(t.sIdx));
+  t.alts = o.alts; t.flag = o.flag;
+}
+
+// ---- Shortcuts. A shortcut is a side branch with its own centerline that leaves the main centerline at index a
+// and rejoins it at index b > a (neither may wrap through index 0 or sit on the start line). Everything that is
+// indexed along the track stays on the main centerline: a car on a shortcut is given the index of the main point
+// "at the same fraction" (map), so progress, laps and standings need no second coordinate. The geometry
+// (t.shortcuts, forward only) is built once; t.alts is the same set as routes in the current direction.
+function nearIdx(C, x, y) {
+  let best = Infinity, bi = 0;
+  for (let i = 0; i < C.length; i++) { const d = (C[i][0] - x) ** 2 + (C[i][1] - y) ** 2; if (d < best) { best = d; bi = i; } }
+  return bi;
+}
+// defs: { from: [x, y], to: [x, y] (spots on the main line), tan: [d1, d2] (a curve that leaves and joins the main line
+// along its direction, with handles of those lengths) or via: [[x, y], ...] (points to pass), w: width, name }
+function addShortcuts(t, defs) {
+  t.shortcuts = defs.map((d, id) => {
+    const a = nearIdx(t.C, d.from[0], d.from[1]), b = nearIdx(t.C, d.to[0], d.to[1]);
+    if (!(a > t.sIdx + 60 && b > a && b < t.N - 10)) console.warn('shortcut', t.key, id, 'must lie after the start line without wrapping', a, b);
+    let via = d.via;
+    if (!via) { // leave and join the main line along its direction (cubic Bezier, handles d.tan = [at the mouth, at the exit])
+      const A = t.C[a], B = t.C[b], ta = t.TAN[a], tb = t.TAN[b];
+      const P1 = [A[0] + ta[0] * d.tan[0], A[1] + ta[1] * d.tan[0]], P2 = [B[0] - tb[0] * d.tan[1], B[1] - tb[1] * d.tan[1]];
+      via = [];
+      for (let u = 0.08; u < 0.97; u += 0.08) {
+        const v = 1 - u, f0 = v * v * v, f1 = 3 * v * v * u, f2 = 3 * v * u * u, f3 = u * u * u;
+        via.push([f0 * A[0] + f1 * P1[0] + f2 * P2[0] + f3 * B[0], f0 * A[1] + f1 * P1[1] + f2 * P2[1] + f3 * B[1]]);
+      }
+    }
+    const we = d.wEnd || 240; // the passage is wider at both mouths, like a funnel
+    const ctrl = [[t.C[a][0], t.C[a][1], we], ...via.map(p => [p[0], p[1], p[2] || d.w]), [t.C[b][0], t.C[b][1], we]];
+    return { id, a, b, C: smoothPath(ctrl, false, 12), w: d.w, name: d.name || 'zkratka' };
+  });
+  for (const sc of t.shortcuts) for (const p of sc.C) {
+    t.BB.x0 = Math.min(t.BB.x0, p[0] - p[2] / 2); t.BB.x1 = Math.max(t.BB.x1, p[0] + p[2] / 2);
+    t.BB.y0 = Math.min(t.BB.y0, p[1] - p[2] / 2); t.BB.y1 = Math.max(t.BB.y1, p[1] + p[2] / 2);
+  }
+}
+function makeAlt(t, sc, back) {
+  const N = t.N, C = back ? sc.C.slice().reverse() : sc.C, n = C.length, TAN = [], NRM = [];
+  for (let k = 0; k < n; k++) {
+    const p = C[Math.max(0, k - 1)], q = C[Math.min(n - 1, k + 1)];
+    let tx = q[0] - p[0], ty = q[1] - p[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+    TAN.push([tx, ty]); NRM.push([-ty, tx]);
+  }
+  const a = back ? N - sc.b : sc.a, b = back ? N - sc.a : sc.b;
+  const al = { id: sc.id, name: sc.name, a, b, C, TAN, NRM, n, w: sc.w };
+  al.map = Array.from({ length: n }, (_, k) => Math.round(a + (b - a) * k / (n - 1)));
+  return al;
+}
+// the floor under the lower end of a cross-section of the track (where the start flag stands), or null when there is no floor
+function floorSpot(g) {
+  const lo = g[0][1] > g[1][1] ? g[0] : g[1];
+  for (let dy = -30; dy < 160; dy += 2) {
+    wallQuery(lo[0], lo[1] + dy);
+    if (hitD < 0) return hitNY < -0.5 ? [lo[0], lo[1] + dy + hitD] : null;
+  }
+  return null;
+}
+// ---- carving shortcuts through the rock of an offset-wall tunnel: the walls of the main tunnel that fall inside the
+// new passage are removed, the new passage's own walls are added except where they run through the main tunnel.
+function inPoly(x, y, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+  }
+  return c;
+}
+function distToPath(C, x, y) {
+  let best = Infinity;
+  for (let i = 0; i + 1 < C.length; i++) {
+    const a = C[i], b = C[i + 1], dx = b[0] - a[0], dy = b[1] - a[1];
+    let u = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1); u = u < 0 ? 0 : u > 1 ? 1 : u;
+    const d = Math.hypot(x - a[0] - dx * u, y - a[1] - dy * u);
+    if (d < best) best = d;
+  }
+  return best;
+}
+function carveShortcuts(t, segs) {
+  const out = [], inAlt = (x, y) => t.shortcuts.some(sc => distToPath(sc.C, x, y) < sc.w / 2);
+  const freeMain = (x, y) => inPoly(x, y, t.outer) && !inPoly(x, y, t.inner);
+  // pieces of a wall segment, split finely where it straddles the edge of the test region
+  const clip = (ax, ay, bx, by, nx, ny, keep) => {
+    const ka = keep(ax, ay), kb = keep(bx, by);
+    if (ka && kb) return addSeg(out, [ax, ay], [bx, by], nx, ny);
+    const P = 8;
+    for (let p = 0; p < P; p++) {
+      const x0 = ax + (bx - ax) * p / P, y0 = ay + (by - ay) * p / P, x1 = ax + (bx - ax) * (p + 1) / P, y1 = ay + (by - ay) * (p + 1) / P;
+      if (keep((x0 + x1) / 2, (y0 + y1) / 2)) addSeg(out, [x0, y0], [x1, y1], nx, ny);
+    }
+  };
+  for (let k = 0; k < segs.length; k += 6) clip(segs[k], segs[k + 1], segs[k + 2], segs[k + 3], segs[k + 4], segs[k + 5], (x, y) => !inAlt(x, y));
+  for (const sc of t.shortcuts) for (const sgn of [1, -1]) {
+    const edge = sc.C.map((p, i) => {
+      const q = sc.C[Math.min(sc.C.length - 1, i + 1)], r = sc.C[Math.max(0, i - 1)];
+      let tx = q[0] - r[0], ty = q[1] - r[1]; const l = Math.hypot(tx, ty) || 1;
+      return [p[0] - ty / l * sgn * p[2] / 2, p[1] + tx / l * sgn * p[2] / 2, p];
+    });
+    for (let i = 0; i + 1 < edge.length; i++) {
+      const a = edge[i], b = edge[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+      let nx = -dy / l, ny = dx / l;
+      if (nx * (a[2][0] - a[0]) + ny * (a[2][1] - a[1]) < 0) { nx = -nx; ny = -ny; } // facing the passage
+      clip(a[0], a[1], b[0], b[1], nx, ny, (x, y) => !freeMain(x, y));
+    }
+  }
+  return out;
+}
+
+// Decorations (PixelLab sprites), drawn into the terrain; they don't collide.
+// Every track has its own set of things along the road: ordinary rooted decor is painted into the terrain, the rest
+// lives on as props (PROPS, BREAKS, SMASH, SWING). Repeats in a list make a thing more common.
+const NEW_DECOR = ['glowshroom_big', 'cave_bats', 'explorer_tent', 'camp_lamp', 'glow_pool', 'bone_pile', 'stone_cairn', 'ammonite_fossil', 'glow_vines', 'windmill', 'hay_bale', 'picket_fence', 'scarecrow', 'signpost', 'birdhouse_pole', 'milk_cans', 'apple_tree', 'pumpkins', 'bunting_flags', 'sulfur_crystals', 'dragon_ribs', 'fuel_barrel', 'hazard_sign', 'charred_stump', 'steam_pipes', 'obsidian_spikes', 'drill_rig', 'ash_pile', 'ember_chains', 'snowman', 'igloo', 'ice_sculpture', 'penguins', 'sled', 'snow_pine', 'frozen_barrel', 'snow_signpost', 'hockey_goal', 'frost_stalactite', 'tnt_crate', 'timber_frame', 'gold_nuggets', 'ore_bucket', 'danger_sign', 'mine_lamp_post', 'pickaxe_rack', 'water_barrel', 'dynamite_bundle', 'bulb_string', 'tumbleweed', 'wagon_wheel', 'rusty_barrel', 'nomad_tent', 'desert_signpost', 'rail_fence', 'clay_pots', 'totem', 'oil_derrick', 'ruin_pillar', 'cow_skull_post', 'water_tower'];
+const FLOOR_DECOR = ['crystal', 'crystal', 'stalagmite', 'mushrooms', 'mushrooms', 'glowshroom_big', 'glowshroom_big', 'explorer_tent', 'camp_lamp', 'glow_pool', 'bone_pile', 'stone_cairn', 'ammonite_fossil', 'stalagmite'];
+const CEIL_DECOR = ['stalactite', 'stalactite', 'crystal', 'lantern', 'cave_bats', 'cave_bats', 'glow_vines', 'glow_vines'];
+const VOLC_FLOOR = ['obsidian', 'magma_rock', 'vent', 'dead_tree', 'obsidian', 'magma_rock', 'sulfur_crystals', 'sulfur_crystals', 'dragon_ribs', 'fuel_barrel', 'fuel_barrel', 'hazard_sign', 'charred_stump', 'steam_pipes', 'obsidian_spikes', 'drill_rig', 'ash_pile'];
+const VOLC_CEIL = ['drip', 'drip', 'obsidian', 'ember_chains', 'ember_chains'];
+const MINE_FLOOR = ['ore_pile', 'crates', 'pickaxe', 'ore_pile', 'mine_cart', 'tnt_crate', 'tnt_crate', 'timber_frame', 'timber_frame', 'gold_nuggets', 'ore_bucket', 'danger_sign', 'mine_lamp_post', 'pickaxe_rack', 'water_barrel', 'dynamite_bundle'];
+const MINE_CEIL = ['lantern', 'lantern', 'cobweb', 'cobweb', 'bulb_string', 'bulb_string'];
+const ICE_FLOOR = ['ice_crystal', 'snowdrift', 'ice_crystal', 'snowdrift', 'ice_crystal', 'frozen_mammoth', 'snowman', 'snowman', 'igloo', 'ice_sculpture', 'penguins', 'penguins', 'sled', 'snow_pine', 'snow_pine', 'frozen_barrel', 'snow_signpost', 'hockey_goal'];
+const ICE_CEIL = ['icicles', 'icicles', 'icicles', 'ice_lamp', 'frost_stalactite', 'frost_stalactite'];
+const FLIP_HANG = new Set(['crystal', 'obsidian', 'ice_crystal']); // drawn pointing up: flip them to hang from a ceiling
+const GROUND_DECOR = ['pine', 'pine', 'pine_tall', 'tree_oak', 'bush', 'bush', 'boulder', 'flowers', 'flowers', 'flowers', 'windmill', 'hay_bale', 'hay_bale', 'picket_fence', 'picket_fence', 'scarecrow', 'signpost', 'birdhouse_pole', 'milk_cans', 'apple_tree', 'apple_tree', 'pumpkins', 'pumpkins', 'bunting_flags'];
+const GROUND_BIG = new Set(['pine', 'pine_tall', 'tree_oak', 'windmill', 'apple_tree', 'bunting_flags']); // not on the start grid
+const DESERT_DECOR = ['cactus', 'cactus', 'cactus_small', 'cactus_small', 'desert_rock', 'desert_rock', 'dead_bush', 'dead_bush', 'skull', 'palm', 'tumbleweed', 'tumbleweed', 'wagon_wheel', 'rusty_barrel', 'nomad_tent', 'desert_signpost', 'rail_fence', 'clay_pots', 'totem', 'oil_derrick', 'ruin_pillar', 'cow_skull_post', 'water_tower'];
+const DESERT_BIG = new Set(['cactus', 'palm', 'nomad_tent', 'oil_derrick', 'water_tower', 'totem']);
+const pick = (r, list) => list[Math.floor(r() * list.length)];
+
+// A closed tunnel loop: the walls are offsets of the centerline.
+function buildCave() {
+  return buildTunnel({ key: 'cave', sIdx: 40 }, [
+    [700, 1760, 260], [1150, 1720, 260], [1550, 1560, 280], [1950, 1650, 280],
+    [2450, 1790, 250], [2950, 1660, 260], [3350, 1480, 280], [3640, 1220, 290],
+    [3740, 880, 270], [3640, 540, 270], [3330, 330, 280], [2850, 290, 260],
+    [2350, 440, 230], [1850, 360, 260], [1350, 260, 260], [850, 340, 280],
+    [480, 580, 290], [360, 980, 290], [390, 1380, 280], [480, 1640, 270],
+  ], FLOOR_DECOR, CEIL_DECOR, 5, [], [
+    // a steep, narrow chimney up through the right lobe of rock, past the whole right-hand bend
+    { from: [3239, 1543], to: [2878, 287], tan: [130, 150], w: 170, name: 'Chimney' },
+  ]);
+}
+
+// Inside a volcano: a tunnel loop whose floor sags into pits of lava, and a steep dive
+// with a lava pool at the bottom of the upper corridor.
+function buildVolcano() {
+  const t = buildTunnel({ key: 'volcano', sIdx: 50 }, [
+    [500, 1780, 270], [900, 1790, 260], [1300, 1770, 260], [1680, 1840, 340], [2050, 1770, 260],
+    [2400, 1720, 270], [2800, 1810, 350], [3150, 1740, 270], [3500, 1620, 280],
+    [3780, 1380, 290], [3880, 1050, 280], [3780, 720, 280], [3500, 480, 280],
+    [3100, 380, 260], [2750, 430, 250], [2520, 600, 270], [2400, 800, 290], [2240, 890, 300],
+    [2080, 800, 290], [1960, 600, 270], [1720, 430, 250], [1300, 330, 260], [900, 380, 270],
+    [560, 560, 290], [380, 900, 290], [360, 1250, 280], [400, 1580, 280],
+  ], VOLC_FLOOR, VOLC_CEIL, 8, [[1450, 1920, 70, 1400], [2560, 3050, 70, 1400], [2090, 2390, 55, 1200]], [
+    // a narrow vent shaft through the rock beside the last lava pit, up to the upper corridor
+    { from: [3262, 1710], to: [3173, 387], tan: [130, 150], w: 170, name: 'Vent' },
+  ]);
+  return t;
+}
+
+// Ice cave: a slippery floor (low grip). (Falling icicles were removed in draft 47: players crashed on them
+// without ever noticing why.)
+function buildIce() {
+  const t = buildTunnel({ key: 'ice', sIdx: 45, grip: 0.12, coolGround: 3 }, [
+    [500, 1700, 280], [1000, 1760, 270], [1500, 1700, 260], [1900, 1560, 260], [2300, 1480, 270],
+    [2750, 1560, 270], [3200, 1720, 280], [3600, 1700, 280], [3950, 1450, 290], [4050, 1050, 280],
+    [3900, 700, 280], [3550, 520, 270], [3100, 560, 250], [2650, 470, 240], [2200, 330, 250],
+    [1750, 420, 260], [1300, 560, 250], [900, 500, 270], [560, 640, 290], [380, 950, 300],
+    [360, 1300, 290], [420, 1550, 280],
+  ], ICE_FLOOR, ICE_CEIL, 13, [], [
+    // a narrow ice crevasse up through the right lobe
+    { from: [3757, 1623], to: [3339, 533], tan: [130, 150], w: 170, name: 'Crack' },
+  ]);
+  return t;
+}
+
+// Gold mine: a vertical figure eight. The tunnel crosses itself in the middle (climbing through the
+// crossing one way, diving through it the other), so the walls cannot be two offset lines: the free
+// space is the union of round-capped strokes along the centerline and collisions use distances to it.
+function buildMine() {
+  const t = { key: 'mine', sIdx: 44, enclosed: true, caps: true, dustOff: 350 };
+  centerline(t, [
+    [2000, 2750, 270], [1500, 2860, 270], [1000, 2750, 270], [660, 2400, 280], [700, 2000, 270],
+    [1100, 1700, 250], [1500, 1300, 250], [1900, 900, 250], [2300, 600, 270], [2350, 200, 280],
+    [2000, -150, 270], [1500, -250, 270], [1000, -150, 270], [650, 200, 280], [700, 600, 270],
+    [1100, 900, 250], [1500, 1300, 250], [1900, 1700, 250], [2300, 2000, 270], [2350, 2400, 280],
+  ]);
+  // a straight shaft from the climb to the top of the upper loop, through the rock inside it
+  addShortcuts(t, [{ from: [1757, 1035], to: [1559, -249], tan: [130, 150], w: 170, name: 'Shaft' }]);
+  t.col = makeCapsCollider(t);
+  // decorations on the walls, except where the wall is open into the other tunnel
+  const r = rng(21); t.decor = [];
+  const otherPass = (x, y, i) => {
+    let d = Infinity;
+    for (let j = 0; j < t.N; j += 2) {
+      const k = Math.min((i - j + t.N) % t.N, (j - i + t.N) % t.N);
+      if (k > 40) d = Math.min(d, Math.hypot(t.C[j][0] - x, t.C[j][1] - y) - t.C[j][2] / 2);
+    }
+    return d < 30;
+  };
+  for (let i = 0; i < t.N; i++) {
+    const [a, b] = t.gate(i);
+    for (const [p, sgn] of [[a, 1], [b, -1]]) {
+      const ny = -t.NRM[i][1] * sgn; // wall normal (into the tunnel) at this gate end
+      if (ny < -0.94 && r() < 0.24 && !otherPass(p[0], p[1], i)) t.decor.push({ x: p[0], y: p[1], img: pick(r, MINE_FLOOR), up: true });
+      else if (ny > 0.94 && r() < 0.12 && !otherPass(p[0], p[1], i)) t.decor.push({ x: p[0], y: p[1], img: pick(r, MINE_CEIL), up: false });
+    }
+  }
+  t.decor = t.decor.filter(d => !t.shortcuts.some(sc => distToPath(sc.C, d.x, d.y) < sc.w / 2 + 30));
+  // warning signs on the floor before the crossing
+  t.crossSigns = true;
+  return t;
+}
+function makeCapsCollider(t) {
+  const CELL = 96, MARGIN = 80, B = t.BB;
+  // the strokes: the closed main centerline, then every shortcut as an open one
+  const A = [], E = [];
+  for (let i = 0; i < t.N; i++) { A.push(t.C[i]); E.push(t.C[(i + 1) % t.N]); }
+  for (const sc of t.shortcuts || []) for (let k = 0; k + 1 < sc.C.length; k++) { A.push(sc.C[k]); E.push(sc.C[k + 1]); }
+  const x0 = B.x0 - 300, y0 = B.y0 - 300, gw = Math.ceil((B.x1 - B.x0 + 600) / CELL), gh = Math.ceil((B.y1 - B.y0 + 600) / CELL);
+  const cells = new Array(gw * gh).fill(null);
+  for (let i = 0; i < A.length; i++) {
+    const a = A[i], b = E[i], r = Math.max(a[2], b[2]) / 2 + MARGIN;
+    const cx0 = Math.floor((Math.min(a[0], b[0]) - r - x0) / CELL), cx1 = Math.floor((Math.max(a[0], b[0]) + r - x0) / CELL);
+    const cy0 = Math.floor((Math.min(a[1], b[1]) - r - y0) / CELL), cy1 = Math.floor((Math.max(a[1], b[1]) + r - y0) / CELL);
+    for (let gy = Math.max(0, cy0); gy <= Math.min(gh - 1, cy1); gy++)
+      for (let gx = Math.max(0, cx0); gx <= Math.min(gw - 1, cx1); gx++) (cells[gy * gw + gx] ||= []).push(i);
+  }
+  return { caps: true, A, E, x0, y0, gw, gh, CELL, cells };
+}
+
+// lava: [x0, x1, depth, yMin]: lava fills the lowest part of the floor between x0 and x1 (centerline below yMin
+// or above it, whichever is the given corridor) up to depth below that lowest point
+function buildTunnel(t, ctrl, floorDecor, ceilDecor, seed, lava = [], shortcuts = []) {
+  t.enclosed = true;
+  centerline(t, ctrl);
+  if (shortcuts.length) addShortcuts(t, shortcuts);
+  t.lava = lava.map(([x0, x1, depth, ySplit]) => {
+    let bottom = -Infinity;
+    const lower = ySplit > 1300; // zone in the lower corridor (centerline below ySplit) or the upper one
+    const inZ = p => p[0] > x0 && p[0] < x1 && (lower ? p[1] > ySplit : p[1] < ySplit);
+    for (let i = 0; i < t.N; i++) if (inZ(t.C[i])) {
+      const [a, b] = t.gate(i); bottom = Math.max(bottom, a[1], b[1]);
+    }
+    return { x0, x1, inZ, level: bottom - depth, sx0: x0, sx1: x1 };
+  });
+  const inLava = (x, y) => t.lava.some(z => x > z.x0 - 60 && x < z.x1 + 60 && Math.abs(y - z.level) < 400);
+  const A = [], B = [];
+  for (let i = 0; i < t.N; i++) { const [a, b] = t.gate(i); A.push(a); B.push(b); }
+  t.outer = Math.abs(signedArea(A)) > Math.abs(signedArea(B)) ? A : B;
+  t.inner = t.outer === A ? B : A;
+  let segs = [];
+  const r = rng(seed);
+  t.decor = [];
+  for (const wall of [t.outer, t.inner]) {
+    for (let i = 0; i < t.N; i++) {
+      const a = wall[i], b = wall[(i + 1) % t.N];
+      const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+      let nx = -dy / l, ny = dx / l;
+      const cx = (t.C[i][0] + t.C[(i + 1) % t.N][0] - a[0] - b[0]) / 2;
+      const cy = (t.C[i][1] + t.C[(i + 1) % t.N][1] - a[1] - b[1]) / 2;
+      if (nx * cx + ny * cy < 0) { nx = -nx; ny = -ny; }
+      addSeg(segs, a, b, nx, ny);
+      if (ny < -0.94 && r() < 0.14 && !inLava(a[0], a[1])) t.decor.push({ x: a[0], y: a[1], img: pick(r, floorDecor), up: true });
+      else if (ny > 0.94 && r() < 0.08) t.decor.push({ x: a[0], y: a[1], img: pick(r, ceilDecor), up: false });
+    }
+  }
+  if (shortcuts.length) { // cut the passages through the rock; no decor inside them
+    segs = carveShortcuts(t, segs);
+    t.decor = t.decor.filter(d => !t.shortcuts.some(sc => distToPath(sc.C, d.x, d.y) < sc.w / 2 + 30));
+  }
+  t.col = makeCollider(segs);
+  return t;
+}
+
+// Open air: a valley between two mountains with a floating island in the middle.
+function buildOutdoor() {
+  const t = { key: 'outdoor', sIdx: 45 };
+  centerline(t, [
+    [1000, 1660, 320], [1500, 1640, 320], [2000, 1520, 320], [2450, 1560, 320],
+    [2900, 1580, 320], [3500, 1480, 320], [4100, 1600, 320], [4500, 1400, 340],
+    [4620, 1000, 340], [4400, 600, 340], [3900, 560, 300], [3300, 620, 300],
+    [2700, 600, 300], [2100, 660, 300], [1600, 640, 300], [1150, 760, 340],
+    [850, 1050, 340], [800, 1400, 340],
+  ]);
+  t.top = smoothPath([
+    [-700, -1300], [-250, -650], [150, 300], [450, 1100], [680, 1620], [900, 1790], [1300, 1805],
+    [1650, 1790], [1900, 1710], [2060, 1640], [2160, 1900], [2330, 2160], [2560, 2160], [2700, 1900],
+    [2800, 1700], [3150, 1725], [3500, 1610], [3800, 1700], [4150, 1800], [4420, 1780], [4720, 1520],
+    [4950, 1000], [5150, 400], [5400, -400], [5800, -1300],
+  ], false, 12);
+  t.ground = t.top.concat([[t.top[t.top.length - 1][0], 4200], [t.top[0][0], 4200]]);
+  t.island = smoothPath([
+    [1400, 830], [1700, 760], [2100, 800], [2500, 720], [2900, 780], [3300, 740], [3700, 780],
+    [3960, 860], [3900, 1010], [3650, 1120], [3450, 1260], [3250, 1130], [2900, 1180], [2650, 1310],
+    [2450, 1170], [2100, 1150], [1800, 1230], [1600, 1100], [1420, 970],
+  ], true, 12);
+  const segs = [];
+  addSolid(segs, t.ground);
+  addSolid(segs, t.island);
+  const CEIL = -550; // invisible ceiling so nobody flies off into space (harmless to cars, see physStep)
+  t.ceilY = CEIL;
+  addSeg(segs, [t.top[0][0] - 400, CEIL], [t.top[t.top.length - 1][0] + 400, CEIL], 0, 1);
+  t.col = makeCollider(segs);
+  t.grass = upFacing(t.top, false, -0.45).concat(upFacing(t.island, true, -0.45));
+  // trees, bushes, rocks and flowers on flat grass (no big trees on the start grid),
+  // roots hanging under the floating island
+  const r = rng(7), decor = [];
+  for (const run of t.grass) for (let i = 1; i < run.length - 1; i += 2) {
+    const a = run[i - 1], b = run[i + 1];
+    const flat = Math.abs(b[1] - a[1]) / Math.abs(b[0] - a[0] || 1) < 0.3;
+    if (!flat || r() > 0.45) continue;
+    const img = pick(r, GROUND_DECOR), x = run[i][0];
+    const big = GROUND_BIG.has(img);
+    if (big && Math.abs(x - 1250) < 550) continue;
+    if (decor.some(d => Math.abs(d.x - x) < (big ? 70 : 40) && Math.abs(d.y - run[i][1]) < 60)) continue;
+    decor.push({ x, y: run[i][1], img, up: true });
+  }
+  const is = t.island, sa = signedArea(is) > 0 ? 1 : -1;
+  for (let i = 0; i < is.length; i += 3) {
+    const a = is[i], b = is[(i + 1) % is.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const ny = sa * (b[0] - a[0]) / l; // outward normal y
+    if (ny < -0.6 || r() > 0.3) continue; // only the underside, facing down
+    if (ny > 0.5) decor.push({ x: a[0], y: a[1], img: 'roots', up: false });
+  }
+  t.decor = decor;
+  const r2 = rng(3);
+  t.clouds = Array.from({ length: 24 }, () => ({ x: -1400 + r2() * 4400, y: -250 + r2() * 700, s: 0.6 + r2() * 1.1, v: Math.floor(r2() * 3) }));
+  return t;
+}
+
+// Desert canyon: a huge open course. No tunnel at all: the route climbs over a sandstone mesa, threads
+// a rock overhang, floats over a canyon, shoots up a cliff chimney and returns high above floating slabs.
+function buildDesert() {
+  const t = { key: 'desert', sIdx: 0, bounds: [-1000, -1200, 8400, 2900] };
+  centerline(t, [
+    [700, 1620, 480], [1250, 1610, 480], [1650, 1400, 560], [1980, 800, 580], [2450, 780, 580], [2900, 1100, 580],
+    [3200, 1350, 600], [3750, 1250, 640], [4300, 1350, 600], [4800, 1500, 560], [5200, 1400, 560],
+    [5650, 1380, 540], [6150, 1320, 560], [6600, 1200, 560], [6950, 900, 540], [7000, 450, 520],
+    [6800, 0, 560], [6300, -200, 640], [5700, -250, 640], [5100, -20, 640], [4500, 120, 640],
+    [3950, -150, 640], [3400, -100, 640], [2800, 60, 620], [2200, -120, 600], [1650, 120, 600],
+    [1150, 320, 580], [700, 600, 560], [450, 980, 540], [420, 1320, 540],
+  ]);
+  // the start line sits on the first straight, so the grid behind it stays over the sand
+  let best = Infinity;
+  t.C.forEach((p, i) => { const d = Math.hypot(p[0] - 1250, p[1] - 1610); if (d < best) { best = d; t.sIdx = i; } });
+
+  const dune = x => 1800 + 55 * Math.sin(x / 330) + 35 * Math.sin(x / 127 + 1);
+  const top = [[-1000, -1300], [-320, -400], [-80, 700], [10, 1450], [160, 1740]];
+  for (let x = 420; x <= 3050; x += 230) top.push([x, dune(x)]);
+  top.push([3250, 1810], [3315, 1880], [3355, 2300], [3420, 2600], [3700, 2640], [4150, 2610], [4230, 2300], [4275, 1890], [4340, 1810]);
+  for (let x = 4560; x <= 6950; x += 230) top.push([x, dune(x)]);
+  top.push([7230, 1790], [7370, 1520], [7440, 720], [7520, -400], [8000, -1300]);
+  t.top = smoothPath(top, false, 12);
+  t.ground = t.top.concat([[t.top[t.top.length - 1][0], 4200], [t.top[0][0], 4200]]);
+  // sandstone mesas and spires standing on the sand (their feet are sunk into it)
+  const mesa = (cx, topY, w, baseY = 2000, flare = 60) => smoothPath([
+    [cx - w / 2 - flare, baseY], [cx - w / 2 - 8, topY + (baseY - topY) * 0.55], [cx - w / 2 + 4, topY + 60], [cx - w / 2 + 26, topY + 6],
+    [cx + w / 2 - 26, topY + 6], [cx + w / 2 - 4, topY + 60], [cx + w / 2 + 8, topY + (baseY - topY) * 0.55], [cx + w / 2 + flare, baseY],
+  ], true, 12);
+  // a floating slab: flat top, a stalactite-like belly
+  const slab = (cx, cy, w, h) => smoothPath([
+    [cx - w / 2, cy + 4], [cx - w / 4, cy - 14], [cx + w / 4, cy - 10], [cx + w / 2, cy + 6], [cx + w * 0.34, cy + h * 0.5],
+    [cx + w * 0.15, cy + h * 0.85], [cx - w * 0.08, cy + h * 1.35], [cx - w * 0.3, cy + h * 0.8], [cx - w / 2 + 12, cy + h * 0.35],
+  ], true, 12);
+  t.mesas = [
+    mesa(2300, 1060, 440, 2000, 80),     // the mesa the route climbs over
+    mesa(2850, 1560, 300, 2000, 70),     // a low butte
+    slab(5500, 700, 900, 170),    // an overhang the low route passes under
+     slab(3700, 400, 520, 150), slab(1450, 760, 420, 130), slab(800, 1080, 360, 120),
+    slab(4700, 760, 300, 110),
+  ];
+  const segs = [];
+  addSolid(segs, t.ground);
+  for (const s of t.mesas) addSolid(segs, s);
+  const CEIL = -900; // invisible ceiling so nobody flies off into space (harmless to cars, see physStep)
+  t.ceilY = CEIL;
+  addSeg(segs, [t.top[0][0] - 400, CEIL], [t.top[t.top.length - 1][0] + 400, CEIL], 0, 1);
+  t.col = makeCollider(segs);
+  const r = rng(17), decor = [];
+  const runs = upFacing(t.top, false, -0.45);
+  for (const s of t.mesas) runs.push(...upFacing(s, true, -0.45));
+  const sx = t.C[t.sIdx][0];
+  for (const run of runs) for (let i = 1; i < run.length - 1; i += 2) {
+    const a = run[i - 1], b = run[i + 1];
+    if (Math.abs(b[1] - a[1]) / Math.abs(b[0] - a[0] || 1) >= 0.3 || r() > 0.38) continue;
+    const img = pick(r, DESERT_DECOR), x = run[i][0];
+    const big = DESERT_BIG.has(img);
+    if (big && Math.abs(x - sx) < 500) continue;
+    if (decor.some(d => Math.abs(d.x - x) < (big ? 70 : 40) && Math.abs(d.y - run[i][1]) < 60)) continue;
+    decor.push({ x, y: run[i][1], img, up: true });
+  }
+  t.decor = decor;
+  const r2 = rng(5);
+  t.clouds = Array.from({ length: 16 }, () => ({ x: -800 + r2() * 3800, y: -900 + r2() * 1100, s: 0.6 + r2() * 1.1, v: Math.floor(r2() * 3) }));
+  return t;
+}
+
+const TRACKS = { cave: buildCave(), outdoor: buildOutdoor(), volcano: buildVolcano(), ice: buildIce(), mine: buildMine(), desert: buildDesert(), test: buildTest() };
+// a respawn spot must not be over lava
+function hazardAt(x, y) {
+  return lavaAt(x, y, 90);
+}
+// lava zone under a world point (with a margin), or null
+function lavaAt(x, y, m = 0) {
+  if (!T.lava) return null;
+  for (const z of T.lava) if (x > z.sx0 - m && x < z.sx1 + m && y > z.level - LAVA_REACH - 250 && y < z.level + 250) return z;
+  return null;
+}
+let T = TRACKS.cave, COL = T.col;
+
+// Signed distance from a point to the nearest wall (negative = inside solid ground). Results in globals.
+let hitD = 0, hitNX = 0, hitNY = 0;
+function wallQuery(px, py) {
+  hitD = 1e9;
+  if (COL.caps) { capsQuery(px, py); if (COL.solids) solidQuery(px, py); return; }
+  const gx = Math.floor((px - COL.x0) / COL.CELL), gy = Math.floor((py - COL.y0) / COL.CELL);
+  if (gx < 0 || gy < 0 || gx >= COL.gw || gy >= COL.gh) return;
+  const list = COL.cells[gy * COL.gw + gx];
+  if (!list) return;
+  const S = COL.SEG;
+  let best = Infinity, bk = -1, bcx = 0, bcy = 0, bt = 0.5;
+  for (let j = 0; j < list.length; j++) {
+    const k = list[j], ax = S[k], ay = S[k + 1], dx = S[k + 2] - ax, dy = S[k + 3] - ay;
+    let t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const cx = ax + dx * t, cy = ay + dy * t;
+    const d2 = (px - cx) * (px - cx) + (py - cy) * (py - cy);
+    if (d2 < best) { best = d2; bk = k; bcx = cx; bcy = cy; bt = t; }
+  }
+  if (bk < 0) return;
+  hitNX = S[bk + 4]; hitNY = S[bk + 5];
+  hitD = (px - bcx) * hitNX + (py - bcy) * hitNY;
+  if (hitD < 0 && (bt === 0 || bt === 1)) spikeQuery(list, bk, bcx, bcy, px, py);
+}
+// The nearest wall feature is the end of a segment, and by that segment's normal the point is inside the rock.
+// At a spike of rock pointing into free space (the tip of the wedge between a shortcut and the main tunnel)
+// that is wrong for a point beyond the tip: it is free if it is on the free side of the other face too.
+function spikeQuery(list, bk, vx, vy, px, py) {
+  const S = COL.SEG, far = (k) => { // the end of segment k that is farther from the vertex
+    const d0 = Math.hypot(S[k] - vx, S[k + 1] - vy), d1 = Math.hypot(S[k + 2] - vx, S[k + 3] - vy);
+    return d0 > d1 ? [S[k], S[k + 1]] : [S[k + 2], S[k + 3]];
+  };
+  const n1x = S[bk + 4], n1y = S[bk + 5], [gx, gy] = far(bk);
+  for (let j = 0; j < list.length; j++) {
+    const k = list[j];
+    if (k === bk) continue;
+    const n2x = S[k + 4], n2y = S[k + 5];
+    if (n1x * n2x + n1y * n2y > 0.95) continue; // the same face, cut into small pieces
+    // the other face must touch the vertex (the pieces near the tip are a few px long)
+    const ax = S[k], ay = S[k + 1], dx = S[k + 2] - ax, dy = S[k + 3] - ay;
+    let u = ((vx - ax) * dx + (vy - ay) * dy) / (dx * dx + dy * dy); u = u < 0 ? 0 : u > 1 ? 1 : u;
+    if (Math.hypot(ax + dx * u - vx, ay + dy * u - vy) > 6) continue;
+    const [fx, fy] = far(k);
+    if ((fx - vx) * n1x + (fy - vy) * n1y >= 0 || (gx - vx) * n2x + (gy - vy) * n2y >= 0) continue; // not a spike
+    if ((px - vx) * n2x + (py - vy) * n2y > 0) {
+      const d = Math.hypot(px - vx, py - vy) || 1;
+      hitD = d; hitNX = (px - vx) / d; hitNY = (py - vy) / d;
+      return;
+    }
+  }
+}
+
+// distance to the union of round-capped strokes (the free space): negative inside rock
+function capsQuery(px, py) {
+  const gx = Math.floor((px - COL.x0) / COL.CELL), gy = Math.floor((py - COL.y0) / COL.CELL);
+  if (gx < 0 || gy < 0 || gx >= COL.gw || gy >= COL.gh) return;
+  const list = COL.cells[gy * COL.gw + gx];
+  if (!list) return;
+  const A = COL.A, E = COL.E;
+  let best = Infinity, cx = 0, cy = 0, dd = 1;
+  for (let j = 0; j < list.length; j++) {
+    const a = A[list[j]], b = E[list[j]];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    let t = ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1);
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const qx = a[0] + dx * t, qy = a[1] + dy * t, d = Math.hypot(px - qx, py - qy);
+    const v = d - (a[2] + (b[2] - a[2]) * t) / 2;
+    if (v < best) { best = v; cx = qx; cy = qy; dd = d; }
+  }
+  hitD = -best; hitNX = (cx - px) / (dd || 1); hitNY = (cy - py) / (dd || 1);
+}
+
+// Nearest centerline point, searched around the car's last one: where the track crosses itself the
+// other pass is just as close, but far away along the track. Shortcuts are searched too (while the car's
+// index is near theirs) and answer with the main index at the same fraction of the way (al.map).
+let onAlt = null;                 // the shortcut the last trackIdx call found the car on (a car in the mouth is still on the main line), or null
+let flowAlt = null, flowK = 0, flowMain = 0; // the shortcut whose draft blows on the car, the nearest point of it, and the car's distance from the main line
+function trackIdx(c) {
+  const C = T.C, N = T.N;
+  let best = Infinity, bi = c.cIdx;
+  for (let k = -40; k <= 80; k++) {
+    const i = (c.cIdx + k + N) % N, dx = C[i][0] - c.x, dy = C[i][1] - c.y, d = dx * dx + dy * dy;
+    if (d < best) { best = d; bi = i; }
+  }
+  const mainBest = best, mainHalf = C[bi][2] / 2;
+  onAlt = null; flowAlt = null;
+  let altBest = Infinity;
+  for (const al of T.alts) {
+    if (c.cIdx < al.a - 50 || c.cIdx > al.b + 50) continue;
+    for (let k = 0; k < al.n; k++) {
+      const dx = al.C[k][0] - c.x, dy = al.C[k][1] - c.y, d = dx * dx + dy * dy;
+      if (d < altBest) { altBest = d; flowAlt = al; flowK = k; }
+      if (d < best) { best = d; bi = al.map[k]; onAlt = al; }
+    }
+  }
+  if (onAlt && Math.sqrt(mainBest) < mainHalf + 15) onAlt = null; // still inside the main tunnel (at the mouth)
+  flowMain = Math.sqrt(mainBest);
+  if (flowAlt && (altBest > (flowAlt.w / 2 + 15) ** 2 || altBest > mainBest * 0.6)) flowAlt = null; // the draft blows inside the passage only, where it is the nearer route
+  return best > 400 * 400 ? nearestCenter(c.x, c.y) : bi;
+}
+function nearestCenter(x, y) {
+  const C = T.C;
+  let best = Infinity, bi = 0;
+  for (let i = 0; i < C.length; i++) {
+    const dx = C[i][0] - x, dy = C[i][1] - y, d = dx * dx + dy * dy;
+    if (d < best) { best = d; bi = i; }
+  }
+  for (const al of T.alts || []) for (let k = 0; k < al.n; k++) {
+    const dx = al.C[k][0] - x, dy = al.C[k][1] - y, d = dx * dx + dy * dy;
+    if (d < best) { best = d; bi = al.map[k]; }
+  }
+  return bi;
+}
+
+// ============================================================ cars
+// Collision points in car space (car faces +x, y down). mu < 0 means "use pod friction".
+const PTS = [
+  { x: -24, y: 20, mu: -1 }, { x: 24, y: 20, mu: -1 },   // thruster pods
+  { x: -44, y: 4, mu: 0.6 }, { x: 44, y: 4, mu: 0.6 },     // tail and nose
+  { x: -42, y: -14, mu: 0.6 }, { x: 30, y: -6, mu: 0.6 },  // spoiler, front deck
+  { x: 0, y: -17, mu: 0.6 },                               // cockpit
+];
+const PODS = [[-24, 14], [24, 14]];
+
+// Games Hub: English names, `key` for the league's bosses (league.js), and Captain Nova, who only comes for the last boss race.
+const RIVALS = [
+  // risk: how often the driver goes all-out and ignores the heat (and so sometimes overheats)
+  { key: 'comet', name: 'Comet', sprite: 'car_kometa', color: '#3fa7ff', hue: 212, v: 720, gain: 2.8, heatCap: 0.9, lane: -25, risk: 0.6 },
+  { key: 'zap', name: 'Zap', sprite: 'car_blesk', color: '#5ad16a', hue: 120, v: 670, gain: 2.6, heatCap: 0.85, lane: 30, risk: 0.9 },
+  { key: 'meteor', name: 'Meteor', sprite: 'car_meteor', color: '#ffc93c', hue: 46, lMul: 1.3, v: 620, gain: 2.4, heatCap: 0.8, lane: -45, risk: 0.8 },
+  { key: 'turbo', name: 'Turbo', sprite: 'car_turbina', color: '#b77bff', hue: 272, lMul: 1.1, v: 570, gain: 2.2, heatCap: 0.75, lane: 10, risk: 1.1 },
+  { key: 'nova', name: 'Nova', sprite: 'car_nova', color: '#ff6ad0', hue: 300, v: 730, gain: 2.8, heatCap: 0.9, lane: 0, risk: 0.7 },
+];
+/** Games Hub: the race on now: { laps, rev, twist, pace, boss }. */
+let R = { laps: 3, rev: false, twist: null, pace: 1, boss: null };
+/** Games Hub: the pupil's car: carFor() times the original numbers, and Flying help (on: the car flies the way it is pushed, and floats down gently). */
+let mine = { thrust: 1, heatTime: 1, cool: 1, crash: 1, boost: 7 }, help = true;
+let boostT = 0, towT = 0, towed = false, boosted = false;
+/** Games Hub: what the screens (menus.js) want to hear about. */
+export const on = { finish() {}, school() {}, call() {}, frame() {}, pause() {} };
+
+function makeCar(name, color, skill) {
+  return {
+    name, color, skill, ai: !!skill, pilot: skill ? skill.sprite.replace('car_', 'pilot_') : 'pilot_ty',
+    x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0, face: 1,
+    alive: true, wreckT: 0, airT: 1, invulnT: 0, flamePhase: Math.random() * 8, spool: 0, fl: 0, burnT: 0, offT: 1, cold: true, wasThr: false, groundI: 0, blastT: 0, char: 0, burnT: 0, heatNow: 0, wear: 0, sputT: 0, sputFx: false, hicT: 0, hicK: 0, smkAcc: 0, marks: [], markT: 0, scrT: 0, wreckKind: 'crash',
+    heat: 0, overheated: false, wantThrust: false, thrusting: false, thrustDir: -Math.PI / 2,
+    cIdx: 0, pIdx: 0, dist: 0, routeV: 0, offRouteT: 0, wrongT: 0, lap: 0, lapStart: 0, lastLap: null, bestLap: null,
+    finished: false, finishTime: 0, prog: 0, bestProg: -1e9, stuckT: 0, crashes: 0, pushT: 0, overheats: 0,
+  };
+}
+
+// ============================================================ game state
+let state = 'menu';              // menu | countdown | race | done | pause
+let pausedFrom = 'race';
+let mode = 'race';               // race | test (the pilot test); the time trial and the championship were removed in draft 50
+let trackKey = 'cave';
+let cars = [], player = null, standings = [], finishOrder = [];
+let raceSteps = 0, countT = 0;
+let invert = false;
+let reverse = false;             // drive the track backwards (not in the pilot test); chosen at random for each new race (pickDir)
+// records are kept separately for each direction
+const recKey = (k = trackKey) => k + (reverse && k !== 'test' ? '~' : '');
+const save = { best: {} }; // (Games Hub: this visit only; menus.js keeps the pupil's save)
+let message = '', messageT = 0, resultsT = 0, lastCount = 0;
+
+function say(text, t = 2) { message = text; messageT = t; }
+// the warnings, shown in red (render)
+const MSG = { crash: 'CRASH', heat: 'OVERHEATED!', lava: 'LAVA!', wrong: 'WRONG WAY', back: 'BACK TO THE TRACK' };
+const placeEn = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+const nameOf = c => c === player ? 'You' : c.name; // the player's car keeps the name 'Ty' as its sprite key
+
+// ---- The starting grid. One slot per car behind the start line, each at least GRID_GAP px from the previous one
+// sideways (in a side view two cars closer than a car's length in x overlap, also on a slope), standing on the
+// floor and tilted with it, clear of lava. The cars are held there until the start (simStep).
+// dir 1 = the direction the track was built in, -1 = reversed; worked out on the forward centerline, so that
+// prerender can clear the decor from both directions' grids at once.
+const GRID_GAP = 106, GRID_FIRST = 5, GRID_SLOPE = 0.4;
+function gridSlots(t, dir, n) {
+  const f = t.fwd || t, C = f.C, TAN = f.TAN, N = t.N, slots = [];
+  let i = dir > 0 ? f.sIdx - GRID_FIRST : f.sIdx - GRID_BACK + GRID_FIRST; // see orientTrack for the reversed start
+  for (let k = 0; k < 600 && slots.length < n; k++, i -= dir) {
+    const j = ((i % N) + N) % N, p = C[j];
+    if (slots.length && Math.abs(p[0] - slots[slots.length - 1].x) < GRID_GAP) continue;
+    const pose = restPose(p[0], p[1], TAN[j][0] * dir >= 0 ? 1 : -1);
+    if (pose) slots.push(Object.assign(pose, { idx: dir > 0 ? j : (N - j) % N }));
+  }
+  return slots;
+}
+// a car standing on the floor below (x, cy): tilted with the floor under its pods, every collision point above it;
+// null where the floor is too steep there (where it bends up into a wall the car would rest on the wall, in the air)
+function restPose(x, cy, face) {
+  const down = (fx, fy) => { const d = rayWall(fx, fy, 0, 1, 900); return d < 0 || RLAVA ? null : fy + d; };
+  const fc = down(x, cy); // the floor under the middle; the other rays start just above it, so they cannot meet a side wall higher up
+  if (fc === null) return null;
+  const floor = fx => down(fx, fc - 60);
+  const l = floor(x - 24), r = floor(x + 24), nl = floor(x - 46), nr = floor(x + 46);
+  if (l === null || r === null || nl === null || nr === null || hazardAt(x, cy)) return null;
+  if (Math.abs(r - l) > 48 * GRID_SLOPE || Math.abs(nr - nl) > 92 * GRID_SLOPE) return null;
+  const a = Math.atan2(r - l, 48), cs = Math.cos(a), sn = Math.sin(a);
+  let y = Infinity;
+  for (const q of PTS) {
+    const lx = q.x * face, rx = lx * cs - q.y * sn, ry = lx * sn + q.y * cs, f = floor(x + rx);
+    if (f !== null) y = Math.min(y, f - ry - 2);
+  }
+  return { x, y, a, face };
+}
+function spawnAt(c, i) {
+  for (let k = 0; k < 80 && hazardAt(T.C[i][0], T.C[i][1]); k++) i = (i + 4) % T.N;
+  const p = T.C[i];
+  c.x = p[0]; c.y = p[1] + p[2] * 0.15;
+  c.vx = c.vy = c.w = 0; c.a = 0;
+  c.face = T.TAN[i][0] >= 0 ? 1 : -1;
+  c.alive = true; c.invulnT = 0.4; c.airT = 1; c.stuckT = 0;
+  c.cIdx = i;
+}
+// Back on the route a little behind where the car's progress stands (c.pIdx, see routeStep), so a crash costs
+// only the wreck's time and the short way back; a stuck computer driver (ahead) is put a little ahead instead,
+// past whatever held it. The spot is moved further (back, or ahead) until it has a
+// run-up of RESPAWN_LAVA px before any lava (a car starting at rest right at the edge of a pit falls in again).
+// The distance flown changes by the same number of points, so nothing is gained or lost on the lap count.
+const RESPAWN_BACK = 15, RESPAWN_AHEAD = 20, RESPAWN_LAVA = 320;
+function respawn(c, ahead = false) {
+  c.char = 0; c.burnT = 0; c.marks = []; // a fresh car (worn engines stay worn, see c.wear)
+  if (c.altPlan) for (const id in c.altPlan) c.altPlan[id].want = false; // a driver who came to grief in a shortcut gives it up for this lap
+  c.alt = null; c.flowAlt = null; c.flow = 0;
+  if (T.test && test) return testRespawn(c);
+  const N = T.N;
+  let k = ahead ? RESPAWN_AHEAD : -RESPAWN_BACK;
+  for (let n = 0; n < 60; n++, k += ahead ? 4 : -4) { const p = T.C[(c.pIdx + k + N) % N]; if (!hazardAt(p[0], p[1]) && !lavaAt(p[0], p[1], RESPAWN_LAVA)) break; }
+  spawnAt(c, (c.pIdx + k + N) % N);
+  c.dist += routeOff(c.pIdx, c.cIdx); c.pIdx = c.cIdx;
+  c.bestProg = c.dist; c.offRouteT = c.wrongT = c.routeV = 0;
+}
+// signed number of centerline points from main index i to j (the shorter way round)
+const routeOff = (i, j) => ((j - i + T.N + (T.N >> 1)) % T.N) - (T.N >> 1);
+
+const BASE = { gravity: P.gravity, thrust: P.thrust };
+const TRICK_OF = { turbo: 'start', meteor: 'bump', zap: 'cut', comet: 'cool', nova: 'all' };
+let adviseT = 0;
+function setupRace() {
+  T = TRACKS[trackKey]; COL = T.col;
+  P.gravity = BASE.gravity * (R.twist === 'moon' ? 0.55 : 1); P.thrust = BASE.thrust * (R.twist === 'turbo' ? 1.22 : 1);
+  LAPS = R.laps; boostT = towT = 0; towed = boosted = false;
+  orientTrack(T, reverse);
+  if (T.test) cakeLayout(T);
+  prerender(T);
+  player = makeCar('Ty', '#ff4d3a', null);
+  // Games Hub: four rivals; Captain Nova takes the slowest one's place in the last boss race
+  const field = RIVALS.filter(v => R.boss === 'nova' ? v.key !== 'turbo' : v.key !== 'nova').map(v => {
+    const c = makeCar(v.name, v.color, { ...v, v: v.v * R.pace, trick: v.key === R.boss ? TRICK_OF[v.key] : null });
+    if (c.skill.trick === 'cut' || c.skill.trick === 'all') c.skill.cut = 1;
+    if (c.skill.trick) c.skill.v *= 1.03 * 720 / v.v * (v.key === 'comet' || v.key === 'nova' ? 1 : 0.97); // a boss is the one to beat
+    else if (R.boss) c.skill.v = Math.min(c.skill.v, 640 * R.pace);
+    return c;
+  });
+  cars = mode === 'race' ? [field[0], field[1], player, field[2], field[3]] : [player];
+  const slots = T.test ? [] : gridSlots(T, reverse ? -1 : 1, cars.length);
+  cars.forEach((c, k) => {
+    const g = slots[k];
+    spawnAt(c, g ? g.idx : (T.sIdx - 7 - 8 * k + T.N) % T.N);
+    if (g) { c.x = g.x; c.y = g.y; c.a = g.a; c.face = g.face; c.airT = 0; }
+    c.pIdx = c.cIdx; c.dist = routeOff(T.sIdx, c.cIdx);
+  });
+  finishOrder = []; standings = cars.slice();
+  raceSteps = 0;
+  particles.length = 0; booms.length = 0; mushrooms.length = 0; vortices.length = 0; trails.length = 0; trailPts = 0; hazeTiles.clear();
+  qs.skip = 30; qs.t = qs.n = 0;
+  T.scorch = null;
+  setupProps();
+  test = null;
+  if (T.test) setupTest();
+  countT = mode === 'race' ? 3 : 1.2; adviseT = 0; lastCount = 0;
+  state = 'countdown';
+  edgeA = 0;
+  updateCamera(0, true);
+  warmCaches();
+}
+// Draft 65: what used to be built while the first seconds of a race ran (puff pixels, haze stamps, soot overlays,
+// the pods) is built here, so the first race after loading does not stutter more than the next ones. All the
+// caches are kept across races, so a track's second race builds almost nothing.
+function warmCaches() {
+  for (const pal of [...Object.values(SMOKE_PAL), ...FIRE_PAL, ...CAP_TRI.flat(), DUST_PAL[T.key] || DUST_PAL.cave])
+    for (let r = 1; r <= 24; r++) if (r < LAY_BIG) puffPx(pal, r); else puff(pal, r);
+  for (const r of [3, 4]) puff(['#ffffff', '#fff3b0', '#ffb347'], r); // the ignition flash (drawFlame)
+  const hc = HAZE_COL[T.key] || HAZE_COL.cave;
+  for (let r = 2; r <= HAZE_PAD - 3; r++) for (let k = 0; k < 16; k++) hazeSprite(hc, r, k & 3, k >> 2);
+  for (let l = 0; l <= 5; l++) podSprite(l / 5);
+  for (let l = 0; l <= CHAR_LV; l++) { // (a char just over 0.04 rounds to level 0)
+    for (const st of statics) if (!st.self) charOverlay(st.key, st.img, l);
+    for (const p of props) charOverlay(p.name, p.img, l);
+    for (const w of swings) { const fr = SPR.anim[w.name]; if (fr) fr.forEach((f, k) => charOverlay('sw:' + w.name + k, f, l)); else charOverlay('sw:' + w.name, w.img, l); }
+    for (const a of T.anims || []) if (a.st) SPR.anim[a.name].forEach((f, k) => charOverlay('an:' + a.name + k, f, l));
+  }
+  layBegin();
+  if (!shimCv) shimCv = canvasOf(2 * SHIM_R, 2 * SHIM_R);
+}
+
+// ============================================================ sound
+// Everything is synthesised with Web Audio (noise and oscillators), no sound files.
+// Sound on/off (draft 60) is kept in localStorage, so a player who muted the game finds it muted next time.
+function loadSoundOn() { return true; } // (Games Hub: the hub's own switch)
+const SND = (() => {
+  let ac = null, out = null, noise = null, on = loadSoundOn(), eng = null, riv = null, lava = null, hitT = 0, thudT = 0, rumble = null, whine = null;
+  const VOL = 0.55;
+  function init() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC(); out = ac.createGain(); out.gain.value = on ? VOL : 0; out.connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    eng = loop('lowpass', 500, 1.5); riv = loop('bandpass', 650, 1.2); lava = loop('lowpass', 150, 1);
+    rumble = loop('lowpass', 90, 0.8);
+    // turbine whine: a sawtooth through a narrow band-pass, its pitch follows the spool
+    const o = ac.createOscillator(), fl = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 200; fl.type = 'bandpass'; fl.Q.value = 6; fl.frequency.value = 1200; g.gain.value = 0;
+    o.connect(fl); fl.connect(g); g.connect(out); o.start();
+    whine = { o, fl, g };
+  }
+  function loop(type, f, q) { // endless filtered noise with its own volume
+    const src = ac.createBufferSource(); src.buffer = noise; src.loop = true;
+    const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    const g = ac.createGain(); g.gain.value = 0;
+    src.connect(fl); fl.connect(g); g.connect(out); src.start();
+    return { fl, g };
+  }
+  const set = (ch, gain, f, tc = 0.04) => {
+    ch.g.gain.setTargetAtTime(gain, ac.currentTime, tc);
+    if (f) ch.fl.frequency.setTargetAtTime(f, ac.currentTime, 0.08);
+  };
+  function burst(dur, f0, f1, vol, type = 'lowpass', delay = 0) {
+    if (!ac || vol < 0.01) return;
+    const t = ac.currentTime + delay, src = ac.createBufferSource(); src.buffer = noise;
+    const fl = ac.createBiquadFilter(); fl.type = type;
+    fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(fl); fl.connect(g); g.connect(out); src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
+  }
+  function tone(f, dur, vol, type = 'square', delay = 0, f1 = 0) {
+    if (!ac || vol < 0.005) return;
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05);
+  }
+  return {
+    init,
+    /** Games Hub: the hub's sound switch, and everything stops while a question is up. */
+    setOn(v) { on = v; if (out) out.gain.setTargetAtTime(on ? VOL : 0, ac.currentTime, 0.05); },
+    sleep(v) { if (ac) (v ? ac.suspend() : ac.resume()).catch(() => {}); },
+    get ctx() { return ac; }, get out() { return out; },
+    toggle() { on = !on; if (out) out.gain.setTargetAtTime(on ? VOL : 0, ac.currentTime, 0.05); return on; },
+    get on() { return on; },
+    // continuous: own thrusters (brighter when hot), rivals nearby, lava rumble
+    update(dt, active) {
+      if (!ac) return;
+      const p = player, thr = active && p && p.alive && p.thrusting;
+      const sp = active && p && p.alive ? p.spool : 0;
+      set(eng, thr ? 0.22 + 0.22 * sp + 0.15 * p.groundI : 0, 380 + 900 * sp + 1100 * (p ? p.heat : 0), thr ? 0.05 : 0.14); // the roar dies away, not off
+      set(rumble, thr ? 0.5 * sp + 0.4 * p.groundI : 0.15 * sp);
+      const wf = 140 + 520 * sp + 160 * (p ? p.heat : 0);
+      whine.o.frequency.setTargetAtTime(wf, ac.currentTime, 0.06);
+      whine.fl.frequency.setTargetAtTime(wf * 4, ac.currentTime, 0.06);
+      whine.g.gain.setTargetAtTime(0.05 * sp, ac.currentTime, 0.08);
+      let r = 0;
+      if (active) for (const c of cars) if (c !== p && c.alive && c.thrusting) r += Math.max(0, 1 - Math.hypot(c.x - cam.x, c.y - cam.y) / 900);
+      set(riv, 0.1 * Math.min(1.5, r));
+      let k = 0;
+      if (state !== 'menu' && state !== 'pause') for (const z of T.lava || []) {
+        const dx = Math.max(0, z.sx0 - cam.x, cam.x - z.sx1), dy = cam.y - z.level;
+        k = Math.max(k, 1 - Math.hypot(dx, dy) / 800);
+      }
+      set(lava, 0.4 * k);
+      if (k > 0.1 && Math.random() < dt * 5 * k) tone(110 + Math.random() * 90, 0.16, 0.2 * k, 'sine', 0, 55);
+    },
+    light() { tone(1568, 0.1, 0.07, 'triangle'); tone(2093, 0.14, 0.05, 'triangle', 0.06); },
+    chuff(v) { burst(0.3, 900, 110, 0.3 * v); },
+    cough(v) { burst(0.22, 450, 90, 0.8 * v); tone(58, 0.2, 0.4 * v, 'sawtooth', 0, 30); burst(0.08, 2500, 800, 0.3 * v, 'bandpass'); },
+    sputter(v) { burst(0.1, 600, 120, 0.5 * v); tone(70, 0.12, 0.22 * v, 'sawtooth', 0, 42); },
+    ignite(v) { burst(0.4, 1400, 70, 0.55 * v); tone(75, 0.35, 0.35 * v, 'sine', 0, 38); },
+    boom(v) { burst(1.2, 1800, 50, 0.9 * v); tone(120, 0.7, 0.55 * v, 'sine', 0, 32); },
+    hit(v) { if (!ac || hitT > ac.currentTime) return; hitT = ac.currentTime + 0.07; burst(0.1, 2600, 350, 0.45 * v, 'bandpass'); },
+    thud(v, mat) {
+      if (!ac || v < 0.03 || thudT > ac.currentTime) return; thudT = ac.currentTime + 0.05;
+      if (mat === 'metal') { burst(0.08, 2200, 700, 0.3 * v, 'bandpass'); tone(330 + Math.random() * 200, 0.12, 0.05 * v, 'triangle'); }
+      else if (mat === 'plastic') burst(0.05, 1500, 900, 0.22 * v, 'bandpass');
+      else burst(0.13, 420, 110, 0.55 * v);
+    },
+    crunch(v) { if (!ac) return; burst(0.2, 1300, 220, 0.5 * v, 'bandpass'); burst(0.14, 3200, 900, 0.25 * v, 'bandpass', 0.04); },
+    cp() { tone(880, 0.09, 0.09); tone(1320, 0.16, 0.09, 'square', 0.08); },
+    lap() { [660, 880, 1175].forEach((f, i) => tone(f, 0.13, 0.09, 'square', i * 0.09)); },
+    finish() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, i === 5 ? 0.6 : 0.14, 0.1, 'square', i * 0.12)); },
+    count(go) { tone(go ? 880 : 440, go ? 0.5 : 0.16, 0.12); },
+    alarm() {
+      for (let i = 0; i < 3; i++) { tone(988, 0.08, 0.08, 'square', i * 0.2); tone(740, 0.08, 0.08, 'square', i * 0.2 + 0.1); }
+      burst(1.3, 7000, 2500, 0.18, 'highpass');
+    },
+    splash(v) { burst(0.5, 900, 120, 0.7 * v); burst(1.5, 7000, 3000, 0.25 * v, 'highpass', 0.1); },
+    shatter(v) { burst(0.4, 9000, 3000, 0.5 * v, 'highpass'); [2600, 3300, 2100, 3900].forEach((f, i) => tone(f, 0.12, 0.05 * v, 'triangle', i * 0.04)); },
+  };
+})();
+const sndVol = (x, y) => Math.max(0, 1 - Math.hypot(x - cam.x, y - cam.y) / 1500);
+for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, () => { if (state !== 'menu') SND.init(); });
+
+// ============================================================ particles
+const particles = [];
+// Automatic effects quality (draft 65, reworked after measuring what each effect costs since the particle layer):
+// heat shimmer stalls the GPU (it reads the drawn picture back) and the number of particles is the only other cost
+// worth cutting; air streaks, cave dust motes, bent flames, the vortex cap and the length of the smoke lines cost
+// under a millisecond together, yet they are what the eye misses when they come and go. So two controls:
+// - the particle budget FX (count cap and emission, FX_MIN..1) follows the frame rate fast and smoothly, every
+//   Q_WIN s: down by FX_DOWN in each slow window (the burst at a race start is caught within a second), back up
+//   by FX_UP in each good one. Fewer smoke and dust puffs are hard to notice, so it may move often;
+// - the visible levels (QUALITY) change rarely: the shimmer goes after Q_SHIM_SECS slow seconds, the last resort
+//   (level 2) only when the particles are already at FX_MIN and it is still slow for Q_SLOW_SECS. Particles come
+//   back before any level does. A step up that soon proves too much is undone and that level's next try waits
+//   twice as long. Only visuals change, never the physics.
+const QUALITY = [
+  { shimmer: 1, wisps: 1, motes: 1, trail: 1, vort: 64, bend: 1 },   // everything
+  { shimmer: 0, wisps: 1, motes: 1, trail: 1, vort: 64, bend: 1 },   // no heat shimmer
+  { shimmer: 0, wisps: 0, motes: 0, trail: 0.5, vort: 24, bend: 0 }, // last resort: no air streaks or dust motes, half-length smoke lines, straight flames
+];
+// ms per frame averaged over a window: slower than FX_SLOW (~45 fps) cuts particles and, for long, the shimmer;
+// slower than Q_SLOW (~36 fps) with the particles at their minimum is the last resort; 57+ fps is good
+const Q_WIN = 0.5, FX_SLOW = 22, Q_SLOW = 28, Q_GOOD = 17.6, Q_SHIM_SECS = 2, Q_SLOW_SECS = 3;
+const FX_MIN = 0.25, FX_DOWN = 0.75, FX_UP = 1.08;
+const Q_KEY = 'rocketcars-quality'; // (about this device, so not in the pupil's save)
+let qLevel = 0, Q = QUALITY[0], FX = 1;
+const qs = { t: 0, n: 0, slow: 0, good: 0, clock: 0, upAt: -1e9, skip: 30, fps: 0, wait: QUALITY.map(() => 5) };
+try { const s = JSON.parse(localStorage.getItem(Q_KEY)); // start where the last session ended
+  if (s && s.level >= 0) { qLevel = Math.min(s.level | 0, 1); Q = QUALITY[qLevel]; } // (a bad spell last time must not cost the lines this time)
+  if (s && s.fx > 0) FX = Math.min(1, Math.max(0.5, +s.fx)); // nor most of the particles
+  if (s && Array.isArray(s.wait) && s.wait.length === QUALITY.length) qs.wait = s.wait.map(w => Math.min(120, Math.max(5, +w || 5)));
+} catch (e) { /* no storage */ }
+showQuality();
+function saveQuality() { try { localStorage.setItem(Q_KEY, JSON.stringify({ level: qLevel, fx: +FX.toFixed(2), wait: qs.wait })); } catch (e) { /* no storage */ } }
+function setQuality(l) {
+  qLevel = l; Q = QUALITY[l]; showQuality(); saveQuality();
+}
+function showQuality() { // in the tuning panel (T)
+  const el = document.getElementById('qInfo');
+  if (el) el.textContent = (qLevel ? `level ${qLevel}/${QUALITY.length - 1}` : 'full')
+    + ` · particles ${Math.round(FX * 100)}%` + (qs.fps ? ` · ${Math.round(qs.fps)} fps` : '');
+}
+function adaptFx(dt) { // every running frame
+  if (qs.skip > 0) { qs.skip--; return; } // the first frames of a race stutter anyway
+  qs.clock += dt; qs.t += Math.min(dt * 1000, 50); qs.n++;
+  if (qs.t < Q_WIN * 1000) return;
+  const ms = qs.t / qs.n; qs.t = qs.n = 0; qs.fps = 1000 / ms;
+  const sinceUp = qs.clock - qs.upAt, fx0 = FX, l0 = qLevel;
+  if (ms > FX_SLOW) {
+    qs.good = 0; qs.slow += Q_WIN;
+    if (sinceUp < 4.5 && qLevel < QUALITY.length - 1) { // the last step up did not hold: undo it, and wait longer next time
+      qs.wait[qLevel + 1] = Math.min(120, qs.wait[qLevel + 1] * 2); qs.upAt = -1e9; qs.slow = 0; qLevel++;
+    } else if (qLevel === 0 && qs.slow >= Q_SHIM_SECS) { qLevel = 1; qs.slow = 0; }
+    else if (FX > FX_MIN) FX = Math.max(FX_MIN, FX * FX_DOWN);
+    else if (qLevel < QUALITY.length - 1 && ms > Q_SLOW && qs.slow >= Q_SLOW_SECS) { qLevel++; qs.slow = 0; }
+  } else {
+    qs.slow = 0;
+    if (ms < Q_GOOD) {
+      if (FX < 1) FX = Math.min(1, FX * FX_UP); // the particles come back first
+      else if (qLevel > 0 && (qs.good += Q_WIN) >= qs.wait[qLevel]) { qs.good = 0; qs.upAt = qs.clock; qLevel--; }
+    } else qs.good = 0;
+  }
+  if (qLevel !== l0) setQuality(qLevel);
+  else if (Math.abs(FX - fx0) > 0.001 && (FX === 1 || FX === FX_MIN || Math.random() < 0.1)) saveQuality(); // (not every half second)
+  showQuality();
+}
+// Off screen (draft 65): a particle further than PART_KEEP world px outside the view is not made, or is dropped
+// when it drifts there (nobody sees it; the camera moves with the player's car, so it rarely comes back). One
+// past PART_CALM, out of sight but possibly drifting back, moves on its own speed without the costly air flow and
+// rock tests; at the start of a race about half of all particles were off screen and still sampled the air.
+const PART_KEEP = 500, PART_CALM = 200;
+function addParticle(o) { if (particles.length < 3000 * FX && (Q.wisps || o.kind !== 'wisp') && nearCam(o.x, o.y, PART_KEEP)) particles.push(o); }
+function sparks(x, y, nx, ny, n, speed) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.atan2(ny, nx) + (Math.random() - 0.5) * 2.2, s = speed * (0.3 + Math.random());
+    addParticle({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.4 + Math.random() * 0.4, max: 0.8, size: 2, kind: 'spark' });
+  }
+}
+function explode(c) {
+  booms.push({ x: c.x, y: c.y, t: 0 });
+  for (const sd of [-1, 1]) addVortex(c.x + sd * 26, c.y - 10, 0, -150, sd * 9000, 20, 1.8);
+  SND.boom(sndVol(c.x, c.y));
+  for (let i = 0; i < 60; i++) {
+    const a = Math.random() * Math.PI * 2, s = 100 + Math.random() * 600;
+    addParticle({ x: c.x, y: c.y, vx: Math.cos(a) * s + c.vx * 0.3, vy: Math.sin(a) * s + c.vy * 0.3,
+      life: 0.5 + Math.random() * 0.9, max: 1.4, size: 2 + Math.random() * 3, kind: Math.random() < 0.6 ? 'spark' : 'fire' });
+  }
+  for (let i = 0; i < 30; i++) {
+    const a = Math.random() * Math.PI * 2, s = Math.random() * 160;
+    addParticle({ x: c.x, y: c.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: 1.2 + Math.random(), max: 2.2,
+      size: 10 + Math.random() * 14, kind: 'smoke' });
+  }
+}
+function splash(x, y) {
+  for (let i = 0; i < 40; i++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.6, s = 150 + Math.random() * 450;
+    addParticle({ x: x + (Math.random() - 0.5) * 50, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6 + Math.random() * 0.6, max: 1.2, size: 3, kind: 'lava' });
+  }
+}
+// ============================================================ air: vortices, jets and kicked-up dust
+// Purely visual flow field. Smoke, dust and wisps drift with the air velocity at their position, which is
+// the sum of point vortices (Lamb–Oseen cores), the thruster jets, the wall jets spreading out where a
+// jet hits the ground, and the hot updraft above lava.
+const vortices = [];   // { x, y, vx, vy, g (circulation), rc (core radius), life, max }
+let jets = [], wallJets = [];
+const JET_REACH = 240; // how far an exhaust jet stirs the ground
+// dust colours per track: light, mid, dark
+const DUST_PAL = {
+  cave: ['#a8968a', '#7d6c60', '#54473f'], outdoor: ['#d8bb88', '#b0905e', '#7e6240'],
+  volcano: ['#7a6a66', '#544846', '#332a2a'], ice: ['#ffffff', '#dceaff', '#a9c4e6'], mine: ['#c9a46a', '#957248', '#614a30'], desert: ['#f0d09a', '#d2a468', '#a67a44'],
+};
+const FIRE_PAL = [['#fff3b0', '#ffb347', '#e0601c'], ['#ffb347', '#e0601c', '#9a2a10'], ['#d0501c', '#8a2a12', '#4a1a10']];
+// thick: the dense overheat smoke, opaque and readable on dark rock
+const SMOKE_PAL = { cave: ['#b4aab8', '#8c8492', '#5e5866'], light: ['#ffffff', '#e2e4ec', '#b6bac8'],
+  soot: ['#6a6068', '#403a42', '#26222a'], thick: ['#958c98', '#605966', '#37313c'], hot: ['#ffd8a0', '#c8a088', '#8a7070'], steam: ['#ffffff', '#f0f4ff', '#c8d4ea'] };
+
+function addVortex(x, y, vx, vy, g, rc, life) {
+  while (vortices.length >= Q.vort) { // replace the weakest
+    let k = 0, w = Infinity;
+    for (let i = 0; i < vortices.length; i++) { const s = Math.abs(vortices[i].g) * vortices[i].life / vortices[i].max; if (s < w) { w = s; k = i; } }
+    vortices[k] = vortices[vortices.length - 1]; vortices.pop();
+  }
+  vortices.push({ x, y, vx, vy, g, g0: g, rc, life, max: life });
+}
+
+let AX = 0, AY = 0;
+function airVel(x, y, skip) {
+  AX = 0; AY = 0;
+  for (let i = 0; i < vortices.length; i++) {
+    const v = vortices[i];
+    if (v === skip) continue;
+    const dx = x - v.x, dy = y - v.y, r2 = dx * dx + dy * dy, R = v.rc * 7;
+    if (r2 > R * R) continue;
+    const f = v.g / (r2 + v.rc * v.rc) * (1 - r2 / (R * R)); // tapered so the field ends at R
+    AX -= dy * f; AY += dx * f;
+  }
+  if (skip) return;
+  for (let i = 0; i < jets.length; i++) {
+    const j = jets[i], rx = x - j.x, ry = y - j.y, s = rx * j.dx + ry * j.dy;
+    if (s < 0 || s > j.len + 15) continue;
+    const lat = rx * j.dy - ry * j.dx, w = 7 + s * 0.22;
+    if (Math.abs(lat) > w * 2.5) continue;
+    const f = j.v * Math.exp(-(lat * lat) / (w * w)) * (1 - 0.6 * s / JET_REACH);
+    AX += j.dx * f; AY += j.dy * f;
+  }
+  for (let i = 0; i < wallJets.length; i++) {
+    const j = wallJets[i], rx = x - j.x, ry = y - j.y;
+    const h = rx * j.nx + ry * j.ny;           // height above the surface
+    if (h < -12 || h > 90) continue;
+    const a = rx * -j.ny + ry * j.nx, aa = Math.abs(a); // distance along it
+    if (aa > 260) continue;
+    const f = j.v * Math.min(1, aa / 14) * Math.exp(-aa / 150) * Math.exp(-Math.max(0, h) / 28);
+    const sg = a < 0 ? -1 : 1;
+    AX += (-j.ny * sg) * f + j.nx * f * 0.3; AY += (j.nx * sg) * f + j.ny * f * 0.3;
+  }
+  if (T.lava) for (const z of T.lava) if (x > z.sx0 && x < z.sx1 && y < z.level && y > z.level - LAVA_REACH) AY -= 70 * (1 - (z.level - y) / LAVA_REACH);
+  if (!T.enclosed) AX += WIND;
+}
+
+// Distance an exhaust travels before it hits ground (sphere tracing on the wall distance), or -1.
+// The hit normal is left in RNX/RNY; RLAVA tells whether it hit the lava surface.
+let RNX = 0, RNY = -1, RLAVA = false;
+function rayWall(x, y, dx, dy, maxL) {
+  let s = 4;
+  for (let i = 0; i < 40 && s < maxL; i++) {
+    const qx = x + dx * s, qy = y + dy * s;
+    if (T.lava) { const z = lavaAt(qx, qy); if (z && qx > z.sx0 && qx < z.sx1 && qy > z.level && qy < z.level + 200) { RNX = 0; RNY = -1; RLAVA = true; return s; } }
+    wallQuery(qx, qy);
+    if (hitD < 3) { RNX = hitNX; RNY = hitNY; RLAVA = false; return s; }
+    s += Math.max(4, Math.min(hitD > 1e8 ? 40 : hitD, 40));
+  }
+  return -1;
+}
+
+// Worn engines (every overheat adds `wear`): the nozzles leak dark smoke even at rest, and a thrusting engine
+// throws sparks and thicker smoke, both more the worse the wear. Purely visual.
+function wornEngineFx(c, dt) {
+  const w = c.wear, ed = c.thrustDir + Math.PI, ex = Math.cos(ed), ey = Math.sin(ed), cs = Math.cos(c.a), sn = Math.sin(c.a);
+  const smokeRate = (c.thrusting ? 2.5 + 6 * w : 1 + 4 * w) * FX, sparkRate = c.thrusting ? (0.6 + 5 * w) * FX : 0;
+  for (const [px0, py] of PODS) {
+    const lx = px0 * c.face, wx = c.x + lx * cs - py * sn, wy = c.y + lx * sn + py * cs;
+    if (Math.random() < dt * smokeRate) {
+      const up = c.thrusting ? 0 : 1; // at rest it drifts upward, in flight it trails behind the nozzle
+      addParticle({ x: wx + ex * 12 * (1 - up), y: wy + ey * 12 * (1 - up), vx: c.vx * 0.5 + ex * 60 * (1 - up) + (Math.random() - 0.5) * 24,
+        vy: c.vy * 0.5 + ey * 60 * (1 - up) - 35 * up, life: 0.7 + Math.random() * 0.6, max: 1.3, size: 5 + Math.random() * 4 + 4 * w, kind: 'smoke', pal: 'soot' });
+    }
+    if (Math.random() < dt * sparkRate) sparks(wx + ex * 14, wy + ey * 14, ex, ey, 1 + (Math.random() < w), 120 + 160 * w);
+  }
+}
+// The overheat hiccup: the engine backfires HIC_N times as it cuts out (a black cloud, a flash, a bang, the car
+// hops a little: see hicPulse in drawCarPx). Purely visual.
+function coughFx(c, k) {
+  const amp = 1 - k * 0.2, ed = c.thrustDir + Math.PI, ex = Math.cos(ed), ey = Math.sin(ed), cs = Math.cos(c.a), sn = Math.sin(c.a);
+  for (const [px0, py] of PODS) {
+    const lx = px0 * c.face, wx = c.x + lx * cs - py * sn + ex * 14, wy = c.y + lx * sn + py * cs + ey * 14;
+    for (let i = 0, n = Math.max(2, Math.round((6 - 1.5 * k) * FX)); i < n; i++) {
+      const a = ed + (Math.random() - 0.5) * 1.4, sp = (50 + Math.random() * 150) * amp;
+      addParticle({ x: wx, y: wy, vx: c.vx * 0.5 + Math.cos(a) * sp, vy: c.vy * 0.5 + Math.sin(a) * sp - 25, life: 1.2 + Math.random() * 0.9, max: 2.1,
+        size: 34 + Math.random() * 22, kind: 'smoke', pal: 'thick' });
+    }
+    for (let i = 0; i < 3; i++) addParticle({ x: wx, y: wy, vx: c.vx * 0.5 + (ex + (Math.random() - 0.5) * 0.6) * 260 * amp, vy: c.vy * 0.5 + (ey + (Math.random() - 0.5) * 0.6) * 260 * amp,
+      life: 0.12 + Math.random() * 0.12, max: 0.25, size: 4, kind: 'fire' });
+    sparks(wx, wy, ex, ey, 4, 260 * amp);
+  }
+  SND.cough(c === player ? amp : 0.4 * amp * sndVol(c.x, c.y));
+  if (c === player) shake = Math.max(shake, 6 * amp);
+}
+// 0..1: how high the car is hopping from the current backfire of its overheat hiccup
+function hicPulse(c) {
+  if (!(c.hicT > 0)) return 0;
+  const el = HIC_N * HIC_GAP - c.hicT, k = Math.floor(el / HIC_GAP), ph = el / HIC_GAP - k;
+  return (1 - k * 0.2) * Math.max(0, 1 - ph * 3.5);
+}
+// Every frame: rebuild the jets from the cars near the camera, kick up dust and shed vortices.
+function updateAir(dt) {
+  jets = []; wallJets = [];
+  const key = T.key, pal = DUST_PAL[key] || DUST_PAL.cave;
+  for (const c of cars) {
+    // the turbine spools up in about a third of a second and winds down slower
+    const was = c.spool;
+    c.spool = c.thrusting ? Math.min(1, c.spool + dt / 0.3) : Math.max(0, c.spool - dt / 0.8);
+    c.blastT -= dt;
+    if (c.sputFx) { // the engine coughs: a puff of black smoke and a few sparks out of the nozzles
+      c.sputFx = false;
+      c.trail = null; // the smoke lines break where the engine cuts out (a pause the pilot chose is still bridged)
+      if (nearCam(c.x, c.y, 500)) {
+        const ed = c.thrustDir + Math.PI, ex = Math.cos(ed), ey = Math.sin(ed), cs = Math.cos(c.a), sn = Math.sin(c.a);
+        for (const [px0, py] of PODS) {
+          const lx = px0 * c.face, wx = c.x + lx * cs - py * sn + ex * 14, wy = c.y + lx * sn + py * cs + ey * 14;
+          addParticle({ x: wx, y: wy, vx: c.vx * 0.5 + ex * 90, vy: c.vy * 0.5 + ey * 90, life: 0.7 + Math.random() * 0.5, max: 1.2, size: 7 + Math.random() * 4, kind: 'smoke', pal: 'cave' });
+          sparks(wx, wy, ex, ey, 3, 220);
+        }
+        SND.sputter(c === player ? 1 : 0.35 * sndVol(c.x, c.y));
+        if (c === player) shake = Math.max(shake, 4);
+      }
+    }
+    if (c.hicT > 0) {
+      c.hicT -= dt;
+      const k = Math.min(HIC_N - 1, Math.floor((HIC_N * HIC_GAP - c.hicT) / HIC_GAP));
+      if (k > c.hicK) { c.hicK = k; if (c.alive && nearCam(c.x, c.y, 500)) coughFx(c, k); }
+    }
+    if (c.alive && c.wear > 0 && !T.test && nearCam(c.x, c.y, 300)) wornEngineFx(c, dt);
+    c.groundI = 0;
+    updateFlame(c, dt);
+    if (!c.alive || !c.thrusting) { c.trailGap = (c.trailGap || 0) + dt; if (c.trailGap > 0.3 || !c.alive) c.trail = null; continue; }
+    c.trailGap = 0;
+    const ed0 = c.thrustDir + Math.PI, ex0 = Math.cos(ed0), ey0 = Math.sin(ed0);
+    // the lingering smoke is one line along the path the car flew (also off screen, so the track
+    // keeps the traces of the race like rubber on a real circuit)
+    addTrailPoint(c);
+    if (!nearCam(c.x, c.y, 500)) continue;
+    // ignition from cold: a bang, a flash and a smoke ring blown out of the nozzles
+    if (was < 0.35 && c.spool < 0.5) ignite(c, ex0, ey0);
+    const cs = Math.cos(c.a), sn = Math.sin(c.a);
+    const ed = c.thrustDir + Math.PI, ex = Math.cos(ed), ey = Math.sin(ed);
+    const power = c.pushT > 0 ? 1.25 : 1;
+    c.vortT = c.vortT || [0, 0];
+    PODS.forEach(([px0, py], pi) => {
+      const lx = px0 * c.face;
+      const ox = c.x + lx * cs - py * sn + ex * 12, oy = c.y + lx * sn + py * cs + ey * 12;
+      const L = rayWall(ox, oy, ex, ey, JET_REACH);
+      jets.push({ x: ox, y: oy, dx: ex, dy: ey, len: L < 0 ? JET_REACH : L, v: 520 * power });
+      if (L < 0) return;
+      const I = Math.pow(1 - L / JET_REACH, 1.3) * power * (0.4 + 0.6 * c.spool); // stronger the closer the ground
+      const hx = ox + ex * L, hy = oy + ey * L, nx = RNX, ny = RNY, tx = -ny, ty = nx;
+      c.groundI = Math.max(c.groundI, I);
+      if (!RLAVA && I > 0.35) groundFire(hx, hy, nx, ny, I, dt, c === player ? 1 : 0.6);
+      if (!RLAVA && I > 0.3) { c.scorchT = (c.scorchT || 0) + dt * 60 * I; while (c.scorchT >= 1) { c.scorchT--; scorch(hx, hy, nx, ny, I); } }
+      wallJets.push({ x: hx, y: hy, nx, ny, v: 380 * I });
+      // which way along the surface the jet leans
+      const lean = ex * tx + ey * ty;
+      const many = (c === player ? 1 : 0.6) * FX;
+      const side = () => (Math.random() < 0.5 + 0.45 * lean ? 1 : -1);
+      if (RLAVA) {
+        if (Math.random() < dt * 40 * I) for (let i = 0; i < 3; i++) addParticle({ x: hx + (Math.random() - 0.5) * 30, y: hy, vx: tx * side() * Math.random() * 300, vy: -150 - Math.random() * 300 * I, life: 0.5 + Math.random() * 0.4, max: 0.9, size: 2, kind: 'lava' });
+        for (let i = 0, n = Math.ceil(dt * 50 * I * many); i < n; i++) addParticle({ x: hx + (Math.random() - 0.5) * 40, y: hy - 6, vx: tx * side() * (100 + Math.random() * 200), vy: -40 - Math.random() * 80, life: 1 + Math.random() * 0.8, max: 1.8, size: 8 + Math.random() * 8, kind: 'smoke', pal: 'steam' });
+      } else {
+        // dust sheet blown along the surface
+        for (let i = 0, n = Math.round(dt * 170 * I * many + Math.random()); i < n; i++) {
+          const sd = side(), sp = (120 + Math.random() * 380) * (0.4 + I);
+          addParticle({ x: hx + tx * (Math.random() - 0.5) * 24 + nx * (2 + Math.random() * 6), y: hy + ty * (Math.random() - 0.5) * 24 + ny * (2 + Math.random() * 6),
+            vx: tx * sd * sp + nx * Math.random() * 120, vy: ty * sd * sp + ny * Math.random() * 120,
+            life: 0.7 + Math.random() * 1.3, max: 2, size: 3 + Math.random() * 6, kind: 'dust', col: pal });
+        }
+        // fast streaks of air
+        if (Math.random() < dt * 30 * I * many) {
+          const sd = side();
+          addParticle({ x: hx + nx * 6, y: hy + ny * 6, vx: tx * sd * 500, vy: ty * sd * 500, life: 0.35 + Math.random() * 0.35, max: 0.7, size: 1, kind: 'wisp' });
+        }
+        // grit and pebbles when it is really close
+        if (I > 0.45 && Math.random() < dt * 30 * I * many) addParticle({ x: hx + nx * 3, y: hy + ny * 3,
+          vx: nx * (120 + Math.random() * 300) + tx * (Math.random() - 0.5) * 400, vy: ny * (120 + Math.random() * 300) + ty * (Math.random() - 0.5) * 400,
+          life: 0.8 + Math.random() * 0.8, max: 1.6, size: 1 + (Math.random() < 0.3), kind: 'grit', col: pal });
+        if (key === 'ice' && Math.random() < dt * 20 * I) addParticle({ x: hx, y: hy, vx: tx * side() * 200, vy: ny * 200, life: 0.6, max: 0.6, size: 2, kind: 'ice' });
+        if (key === 'volcano' && Math.random() < dt * 6 * I) addParticle({ x: hx, y: hy, vx: tx * side() * 150, vy: ny * 160 - 60, life: 0.8, max: 0.8, size: 2, kind: 'fire' });
+      }
+      // a pair of counter-rotating vortices rolls up and travels outward along the surface
+      c.vortT[pi] += dt * 7 * I;
+      if (c.vortT[pi] >= 1) {
+        c.vortT[pi] -= 1;
+        for (const sd of [-1, 1]) {
+          if (lean * sd < -0.6 && Math.random() < 0.7) continue; // little flows against a slanted jet
+          const ux = tx * sd, uy = ty * sd;
+          // spin so the flow under the vortex runs outward (the rolled-up wall jet)
+          const g = (ny * ux - nx * uy) * (2600 + 3200 * I) * (0.7 + Math.random() * 0.6);
+          const vx0 = hx + ux * 22 + nx * 16, vy0 = hy + uy * 22 + ny * 16, rc = 12 + Math.random() * 8;
+          addVortex(vx0, vy0, ux * (160 + 220 * I) + nx * 30, uy * (160 + 220 * I) + ny * 30, g, rc, 1.1 + Math.random() * 0.9);
+          if (!RLAVA) entrain(vx0, vy0, g, rc, pal, many);
+        }
+      }
+    });
+  }
+  // fast cars shed a wake of alternating vortices
+  for (const c of cars) {
+    if (!c.alive || !nearCam(c.x, c.y, 300)) continue;
+    const sp = Math.hypot(c.vx, c.vy);
+    if (sp < 320) continue;
+    c.wakeT = (c.wakeT || 0) + dt * sp / 60;
+    if (c.wakeT < 1) continue;
+    c.wakeT = 0; c.wakeS = -(c.wakeS || 1);
+    const ux = c.vx / sp, uy = c.vy / sp;
+    addVortex(c.x - ux * 34 - uy * 12 * c.wakeS, c.y - uy * 34 + ux * 12 * c.wakeS, c.vx * 0.25, c.vy * 0.25, c.wakeS * sp * 6, 10, 0.9);
+  }
+  // vortices drift with the others' flow, slow down, weaken and stay out of the rock
+  for (let i = vortices.length - 1; i >= 0; i--) {
+    const v = vortices[i];
+    v.life -= dt;
+    if (v.life <= 0) { vortices[i] = vortices[vortices.length - 1]; vortices.pop(); continue; }
+    airVel(v.x, v.y, v);
+    const k = Math.exp(-1.6 * dt);
+    v.vx *= k; v.vy = v.vy * k - 25 * dt;
+    v.x += (v.vx + AX * 0.5) * dt; v.y += (v.vy + AY * 0.5) * dt;
+    const f = v.life / v.max;
+    v.g = v.g0 * f * (2 - f);           // ease out
+    v.rc += 10 * dt;                    // cores spread as they diffuse
+    sdfAt(v.x, v.y);
+    if (SD < v.rc) {
+      v.x += SNX * (v.rc - SD); v.y += SNY * (v.rc - SD);
+      const vn = v.vx * SNX + v.vy * SNY;
+      if (vn < 0) { v.vx -= SNX * vn; v.vy -= SNY * vn; }
+    }
+  }
+}
+
+// ---- the flame's life: ignition (grows, sputters, overshoots), burn, and dying away after release
+function updateFlame(c, dt) {
+  const on = c.alive && c.thrusting;
+  if (on) {
+    if (!c.wasThr) { c.burnT = 0; c.cold = c.fl < 0.3; }
+    c.burnT += dt; c.offT = 0;
+    const kick = c.cold && c.burnT < 0.2 ? 0.3 * Math.sin(c.burnT / 0.2 * Math.PI) : 0; // ignition overshoot
+    c.fl += (1 + kick - c.fl) * (1 - Math.exp(-dt * (c.cold ? 10 : 16)));
+  } else {
+    if (c.wasThr && c.alive && nearCam(c.x, c.y, 200)) flameOut(c);
+    c.offT += dt;
+    c.fl = c.fl * Math.exp(-dt * 7);
+    if (c.fl < 0.04) c.fl = 0;
+  }
+  c.wasThr = on;
+}
+// on shutdown the last of the flame tears off the nozzles in a few burning puffs
+function flameOut(c) {
+  const cs = Math.cos(c.a), sn = Math.sin(c.a), ex = -Math.cos(c.thrustDir), ey = -Math.sin(c.thrustDir), n = c.fl > 0.6 ? 3 : 1;
+  for (const [px0, py] of PODS) {
+    const lx = px0 * c.face, x = c.x + lx * cs - py * sn + ex * 22, y = c.y + lx * sn + py * cs + ey * 22;
+    for (let i = 0; i < n; i++) {
+      const sp = 60 + Math.random() * 160;
+      addParticle({ x: x + ex * i * 10, y: y + ey * i * 10, vx: c.vx * 0.6 + ex * sp + (Math.random() - 0.5) * 50, vy: c.vy * 0.6 + ey * sp + (Math.random() - 0.5) * 50,
+        life: 0.25 + Math.random() * 0.25, max: 0.5, size: 8 + Math.random() * 8 - i * 2, kind: 'blob' });
+    }
+    addParticle({ x: x + ex * 16, y: y + ey * 16, vx: c.vx * 0.4 + ex * 60, vy: c.vy * 0.4 + ey * 60 - 20, life: 1 + Math.random() * 0.6, max: 1.6, size: 10 + Math.random() * 6, kind: 'smoke', hot: 1 });
+  }
+  if (c === player) SND.chuff(c.fl);
+}
+
+// ---- long-lived haze
+const WIND = 18; // a light breeze outside, px/s
+const HAZE_COL = { cave: '#a49cae', outdoor: '#ffffff', volcano: '#7e706e', ice: '#eef4ff', mine: '#b0a090', desert: '#f4dcb0' };
+// Soft round haze: ordered (Bayer) dithering of a radial falloff, one colour. The dither pattern must stay
+// fixed to the world, not to the puff, or it crawls when the camera moves: so there is a variant for each
+// of the 4×4 pattern phases (px, py), cached per colour, radius and phase.
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const hazeCache = new Map();
+function hazeSprite(col, r, px0, py0) {
+  const key = col + r + '|' + px0 + py0;
+  let cv = hazeCache.get(key);
+  if (cv) return cv;
+  const d = 2 * r + 1;
+  cv = canvasOf(d, d);
+  const g = cv.getContext('2d'), im = g.createImageData(d, d), D = im.data, n = parseInt(col.slice(1), 16);
+  for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) {
+    const q = Math.hypot(x - r, y - r) / (r + 0.5);
+    if (q >= 1 || (1 - q * q) * 0.85 <= (BAYER[((y + py0) & 3) * 4 + ((x + px0) & 3)] + 0.5) / 16) continue;
+    const k = (y * d + x) * 4;
+    D[k] = n >> 16; D[k + 1] = n >> 8 & 255; D[k + 2] = n & 255; D[k + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  hazeCache.set(key, cv);
+  return cv;
+}
+
+// The trail: two lines (one per thruster) of points sampled along the car's path while the thrusters burn.
+// A short pause in thrust (< 0.3 s) is bridged, so the line shows where the car flew; a respawn or a long
+// coast starts a new line.
+const trails = [];
+let trailClock = 0, trailPts = 0, trailSeq = 0;
+const TRAIL_STEP = 7, TRAIL_LIFE = 20;
+function addTrailPoint(c) {
+  const cs = Math.cos(c.a), sn = Math.sin(c.a);
+  if (!c.trail) c.trail = [null, null];
+  PODS.forEach(([px0, py], k) => { // one line from each thruster
+    const lx = px0 * c.face, x = c.x + lx * cs - py * sn, y = c.y + lx * sn + py * cs;
+    let tr = c.trail[k];
+    const last = tr && tr.pts[tr.pts.length - 1];
+    if (last && Math.hypot(x - last.x, y - last.y) > 200) tr = c.trail[k] = null; // teleported
+    if (!tr) { tr = c.trail[k] = { pts: [], done: 1 }; trails.push(tr); }
+    else if (last && Math.hypot(x - last.x, y - last.y) < TRAIL_STEP) return; // (the cap may have taken all its points)
+    if (trailPts >= 8000 * Q.trail) { // too many: the oldest point gives way (updateHaze drops lines left empty,
+      const o = trails.find(o => o.pts.length); // but not one a car is still drawing)
+      if (o) { o.pts.shift(); trailPts--; o.done = Math.max(1, o.done - 1); }
+    }
+    tr.pts.push({ x: x + (Math.random() - 0.5) * 2, y: y + (Math.random() - 0.5) * 2, t: trailClock, w: 0.8 + Math.random() * 0.4, id: trailSeq++ });
+    trailPts++;
+  });
+}
+function updateHaze(dt) {
+  trailClock += dt;
+  for (let i = 0; i < trails.length; i++) {
+    const tr = trails[i], p = tr.pts;
+    let n = 0;
+    while (n < p.length && trailClock - p[n].t > TRAIL_LIFE) n++;
+    if (n) { p.splice(0, n); trailPts -= n; tr.done = Math.max(1, tr.done - n); }
+  }
+  for (let i = trails.length - 1; i >= 0; i--) if (!trails[i].pts.length && !cars.some(c => c.trail && c.trail.includes(trails[i]))) trails.splice(i, 1);
+}
+// Stamping every line each frame meant thousands of small draws, so the smoke is cached. Each line segment
+// (pts[i-1] -> pts[i]) is stamped live while it is fresh (it is still fading in), then once into world-fixed
+// tiles of the buffer (tr.done = first segment not in the tiles yet). A visible tile is redrawn from the lines
+// every HAZE_REDRAW s so its smoke keeps ageing; a tile whose smoke has all expired is dropped. One colour
+// stamped with alpha composites the same in any order, so the cached look matches stamping every frame.
+// The smoke disperses as it ages: the line widens like diffusion (radius ~ square root of its age, HAZE_SPREAD)
+// and thins as it widens (HAZE_THIN), then dies away. To keep the cost flat, wider stamps are spaced further
+// apart (about 0.8 r; a segment may be skipped, chosen by the point's id so it stays put between redraws) and
+// each stamp's alpha makes up for the overlap, so the line keeps its density whatever the spacing.
+const HAZE_TILE = 128, HAZE_FRESH = 0.25, HAZE_REDRAW = 0.75, HAZE_SPREAD = 7, HAZE_THIN = 0.7, HAZE_PAD = 13;
+const hazeTiles = new Map();
+function hazeStamp(g, a, b, ox, oy, col, base) { // one segment onto context g; ox, oy as in render
+  const ax = a.x / S + ox, ay = a.y / S + oy, bx2 = b.x / S + ox, by2 = b.y / S + oy;
+  const age = (trailClock - b.t) / TRAIL_LIFE, r = Math.max(2, Math.round((1.6 + HAZE_SPREAD * Math.sqrt(age)) * b.w));
+  const len = Math.hypot(bx2 - ax, by2 - ay), sp = Math.max(2, 0.8 * r);
+  let n = r <= 2 ? Math.max(1, Math.ceil(len / 2)) : Math.max(1, Math.round(len / sp)), s = len / n;
+  if (r > 2 && len < sp * 0.67) { const m = len < sp * 0.35 ? 4 : 2; if (b.id % m) return; s = len * m; }
+  // per-stamp alpha: the young line's (spacing ~1.75 px, r 2), scaled for this spacing and thinned as it widens
+  const thin = r <= 2 ? 1 : Math.min(2.5, s / 1.75) * Math.pow(2 / r, 1 + HAZE_THIN);
+  const fade = Math.min(1, (trailClock - b.t) * 3 + 0.3) * Math.pow(1 - age, 0.6);
+  g.globalAlpha = Math.min(1, base * fade * thin);
+  for (let k = 0; k < n; k++) {
+    const x = ax + (bx2 - ax) * k / n, y = ay + (by2 - ay) * k / n;
+    // whole buffer pixels, with the pattern phase taken from the world position of the sprite's corner
+    const sx = Math.round(x - r), sy = Math.round(y - r);
+    g.drawImage(hazeSprite(col, r, (sx - ox) & 3, (sy - oy) & 3), sx, sy);
+  }
+}
+function segTiles(a, b, f) { // calls f(kx, ky) for each tile the segment's stamps may touch
+  const x0 = Math.floor((Math.min(a.x, b.x) / S - HAZE_PAD) / HAZE_TILE), x1 = Math.floor((Math.max(a.x, b.x) / S + HAZE_PAD) / HAZE_TILE);
+  const y0 = Math.floor((Math.min(a.y, b.y) / S - HAZE_PAD) / HAZE_TILE), y1 = Math.floor((Math.max(a.y, b.y) / S + HAZE_PAD) / HAZE_TILE);
+  for (let ky = y0; ky <= y1; ky++) for (let kx = x0; kx <= x1; kx++) f(kx, ky);
+}
+function redrawHazeTile(tl, col, base) {
+  tl.g.globalAlpha = 1; tl.g.clearRect(0, 0, HAZE_TILE, HAZE_TILE);
+  const X0 = tl.kx * HAZE_TILE - HAZE_PAD, Y0 = tl.ky * HAZE_TILE - HAZE_PAD, X1 = X0 + HAZE_TILE + 2 * HAZE_PAD, Y1 = Y0 + HAZE_TILE + 2 * HAZE_PAD;
+  let last = -1;
+  for (const tr of trails) {
+    const p = tr.pts;
+    for (let i = 1; i < tr.done && i < p.length; i++) {
+      const a = p[i - 1], b = p[i];
+      if (Math.max(a.x, b.x) / S < X0 || Math.min(a.x, b.x) / S > X1 || Math.max(a.y, b.y) / S < Y0 || Math.min(a.y, b.y) / S > Y1) continue;
+      hazeStamp(tl.g, a, b, -tl.kx * HAZE_TILE, -tl.ky * HAZE_TILE, col, base);
+      last = Math.max(last, b.t);
+    }
+  }
+  tl.t = trailClock; tl.last = last;
+}
+function drawHaze(ox, oy) {
+  const col = HAZE_COL[T.key] || HAZE_COL.cave, base = T.enclosed ? 0.3 : 0.34, Z = HAZE_TILE;
+  // segments old enough go into their tiles
+  for (const tr of trails) {
+    const p = tr.pts;
+    while (tr.done < p.length && trailClock - p[tr.done].t >= HAZE_FRESH) {
+      const a = p[tr.done - 1], b = p[tr.done++];
+      segTiles(a, b, (kx, ky) => {
+        const key = kx + ',' + ky;
+        let tl = hazeTiles.get(key);
+        if (!tl) { tl = { cv: canvasOf(Z, Z), kx, ky, t: trailClock, last: -1 }; tl.g = tl.cv.getContext('2d'); hazeTiles.set(key, tl); }
+        hazeStamp(tl.g, a, b, -kx * Z, -ky * Z, col, base);
+        tl.last = Math.max(tl.last, b.t);
+      });
+    }
+  }
+  // draw the visible tiles; the two that went longest without a redraw are redrawn first
+  let s1 = null, s2 = null;
+  for (const [key, tl] of hazeTiles) {
+    if (trailClock - tl.last > TRAIL_LIFE) { hazeTiles.delete(key); continue; } // all its smoke is gone
+    const x = tl.kx * Z + ox, y = tl.ky * Z + oy;
+    if (x <= -Z || y <= -Z || x >= BW || y >= BH) continue;
+    tl.x = x; tl.y = y;
+    if (trailClock - tl.t > HAZE_REDRAW) {
+      if (!s1 || tl.t < s1.t) { s2 = s1; s1 = tl; } else if (!s2 || tl.t < s2.t) s2 = tl;
+    }
+  }
+  for (const tl of [s1, s2]) if (tl) redrawHazeTile(tl, col, base);
+  for (const tl of hazeTiles.values()) {
+    if (tl.x === undefined) continue;
+    bx.drawImage(tl.cv, tl.x, tl.y);
+    tl.x = undefined;
+  }
+  // the fresh ends of the lines, live
+  for (const tr of trails) {
+    const p = tr.pts;
+    for (let i = tr.done; i < p.length; i++) {
+      const a = p[i - 1], b = p[i];
+      if (onBuf((a.x + b.x) / 2 / S + ox, (a.y + b.y) / 2 / S + oy, 24)) hazeStamp(bx, a, b, ox, oy, col, base);
+    }
+  }
+  bx.globalAlpha = 1;
+}
+
+// ---- scorch marks: the jet blast darkens the ground it hits; painted onto an overlay of the terrain
+// Kept in small tiles (in terrain-canvas pixels) so only the touched ones change.
+const SCORCH_TILE = 64;
+function scorch(x, y, nx, ny, I) {
+  if (!T.tc) return;
+  const tiles = T.scorch || (T.scorch = new Map()), tx = -ny, ty = nx, Z = SCORCH_TILE;
+  const ax = x / S - T.tx0, ay = y / S - T.ty0;
+  const kx = Math.floor(ax / Z), ky = Math.floor(ay / Z), key = kx + ',' + ky;
+  if (kx < 0 || ky < 0 || (kx + 1) * Z > T.tc.width || (ky + 1) * Z > T.tc.height) return;
+  let tile = tiles.get(key);
+  if (!tile) { tile = { cv: canvasOf(Z, Z), kx, ky }; tile.g = tile.cv.getContext('2d'); tiles.set(key, tile); }
+  const g = tile.g, lx = ax - kx * Z, ly = ay - ky * Z;
+  const al = (0.11 + 0.17 * I).toFixed(3); // the closer the jet, the blacker
+  g.fillStyle = T.key === 'ice' ? `rgba(24,40,80,${al})` : `rgba(18,10,6,${al})`;
+  for (let i = 0; i < 4; i++) {
+    const a = (Math.random() - 0.5) * (6 + 10 * I), d = Math.random() * 3;
+    g.fillRect(Math.round(lx + tx * a - nx * d), Math.round(ly + ty * a - ny * d), 1 + (Math.random() < 0.5), 1);
+  }
+  // keep it on the rock only
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(T.tc, kx * Z, ky * Z, Z, Z, 0, 0, Z, Z);
+  g.globalCompositeOperation = 'source-over';
+}
+function drawScorch(ox, oy) {
+  if (!T.scorch) return;
+  for (const t of T.scorch.values()) {
+    const x = T.tx0 + ox + t.kx * SCORCH_TILE, y = T.ty0 + oy + t.ky * SCORCH_TILE;
+    if (x > -SCORCH_TILE && y > -SCORCH_TILE && x < BW && y < BH) bx.drawImage(t.cv, x, y);
+  }
+}
+
+// ---- charring: a jet that burns close to something scorches it: embers and small flames, then soot.
+// Ground: darker scorch marks (above) plus embers and flames where the jet hits. Props and cars keep a
+// `char` value (0..1) that blackens their sprite in steps (a dithered overlay) and can set small flames
+// dancing on them for a few seconds. All of it is cosmetic.
+const CHAR_LV = 6, CHAR_RATE = 1.3, CAR_CHAR_RATE = 0.85, CAR_CHAR_MAX = 0.85, HEAT_REACH = 200;
+const CHAR_PROF = { // r: how readily it chars, max: how black it gets, fl: small flames can take hold
+  wood: { r: 1, max: 1, fl: 1 }, plastic: { r: 1, max: 1, fl: 1 }, soft: { r: 1.3, max: 1, fl: 1 },
+  metal: { r: 0.4, max: 0.7, fl: 0 }, rock: { r: 0.7, max: 0.9, fl: 0 }, glass: { r: 0.6, max: 0.8, fl: 0 },
+};
+const NO_CHAR = { r: 0, max: 0, fl: 0 };
+// sprites painted into the terrain (stalagmites, trees...): what they are made of; anything not listed is rock
+const STATIC_MAT = { pine: 'soft', pine_tall: 'soft', tree_oak: 'soft', bush: 'soft', flowers: 'soft', dead_tree: 'soft', roots: 'soft', cobweb: 'soft', cactus: 'soft', cactus_small: 'soft', palm: 'soft',
+  sign: 'wood', sign_cross: 'wood', pickaxe: 'metal', vent: 'metal', flag: 'soft', lantern: 'metal', floodlight: 'metal', ice_lamp: 'glass',
+  glow_pool: 'glass', windmill: 'wood', apple_tree: 'soft', steam_pipes: 'metal', drill_rig: 'metal', snow_pine: 'glass', igloo: 'glass', frost_stalactite: 'glass',
+  timber_frame: 'wood', totem: 'wood', oil_derrick: 'wood', water_tower: 'wood',
+  crystal: 'glass', ice_crystal: 'glass', icicles: 'glass', snowdrift: 'glass', frozen_mammoth: 'glass', drip: 'glass' };
+const charProf = p => CHAR_PROF[p.def.mat || p.def.snd] || NO_CHAR;
+function ember(x, y, vx, vy) { addParticle({ x, y, vx, vy, life: 0.7 + Math.random() * 1.8, max: 2.5, size: 1 + (Math.random() < 0.4), kind: 'ember' }); }
+function flame(x, y, vx = 0, vy = 0) { addParticle({ x, y, vx: vx + (Math.random() - 0.5) * 30, vy: vy - 50 - Math.random() * 60, life: 0.25 + Math.random() * 0.3, max: 0.55, size: 2, kind: 'fire' }); }
+function groundFire(hx, hy, nx, ny, I, dt, many) {
+  const tx = -ny, ty = nx;
+  if (Math.random() < dt * 16 * I * many) {
+    const o = (Math.random() - 0.5) * 26, sp = 40 + Math.random() * 160, sd = Math.random() < 0.5 ? -1 : 1;
+    ember(hx + tx * o + nx * 2, hy + ty * o + ny * 2, nx * sp + tx * sd * sp * 0.6, ny * sp + ty * sd * sp * 0.6 - 30);
+  }
+  if (Math.random() < dt * 9 * I * many) { const o = (Math.random() - 0.5) * 20; flame(hx + tx * o + nx * 3, hy + ty * o + ny * 3, nx * 20, ny * 40); }
+}
+// a random point on a body (car or prop) at angle a, biased to its upper half
+function bodyPoint(x, y, a, hw, hh) {
+  const lx = (Math.random() * 2 - 1) * hw, ly = -hh * (0.3 + 0.7 * Math.random()) * (Math.random() < 0.8 ? 1 : -1), cs = Math.cos(a), sn = Math.sin(a);
+  BPX = x + lx * cs - ly * sn; BPY = y + lx * sn + ly * cs;
+}
+let BPX = 0, BPY = 0;
+function heatProp(p, h, dt) {
+  const cp = charProf(p);
+  if (!cp.r) return;
+  p.char = Math.min(cp.max, (p.char || 0) + h * cp.r * CHAR_RATE * dt);
+  p.heatNow = Math.max(p.heatNow || 0, h);
+  if (cp.fl && p.char > 0.2 && !(p.burnT > 0) && Math.random() < h * dt * 3) p.burnT = 2 + Math.random() * 3;
+}
+function heatCar(c, h, dt) {
+  c.char = Math.min(CAR_CHAR_MAX, c.char + h * CAR_CHAR_RATE * dt);
+  c.heatNow = Math.max(c.heatNow, h);
+  if (c.char > 0.2 && !(c.burnT > 0) && Math.random() < h * dt * 2) c.burnT = 1.5 + Math.random() * 2;
+}
+// every frame: embers fly from whatever is being heated, flames and smoke from whatever has caught fire
+function burnFx(dt) {
+  const one = (o, x, y, a, hw, hh, vx, vy) => {
+    const hn = o.heatNow || 0; o.heatNow = 0;
+    const lit = o.burnT > 0;
+    if (lit) o.burnT -= dt;
+    if (!(hn > 0.05 || lit) || !nearCam(x, y, 300)) return;
+    if (hn > 0.05 && Math.random() < dt * 24 * hn) { bodyPoint(x, y, a, hw, hh); ember(BPX, BPY, vx * 0.5 + (Math.random() - 0.5) * 140, vy * 0.5 - 40 - Math.random() * 120); }
+    if (lit) {
+      if (Math.random() < dt * 16) { bodyPoint(x, y, a, hw, hh); flame(BPX, BPY, vx * 0.5, vy * 0.5); }
+      if (Math.random() < dt * 6) { bodyPoint(x, y, a, hw, hh); ember(BPX, BPY, vx * 0.5 + (Math.random() - 0.5) * 90, vy * 0.5 - 30 - Math.random() * 70); }
+      if (Math.random() < dt * 4) { bodyPoint(x, y, a, hw, hh); addParticle({ x: BPX, y: BPY, vx: vx * 0.3, vy: vy * 0.3 - 20, life: 0.8 + Math.random() * 0.5, max: 1.3, size: 5 + Math.random() * 3, kind: 'smoke' }); }
+    }
+  };
+  for (const p of props) if (!p.dead) one(p, p.x, p.y, p.a, p.hw || 14, p.hh || 14, p.vx, p.vy);
+  for (const p of statics) one(p, p.x, p.y, 0, p.hw, p.hh, 0, 0);
+  for (const w of swings) one(w, w.x + w.L * Math.sin(w.th), w.y + w.L * Math.cos(w.th), 0, w.rb, w.rb, 0, 0);
+  for (const c of cars) if (c.alive) one(c, c.x, c.y, c.a, 34, 12, c.vx, c.vy);
+}
+// soot: a dithered overlay (the same silhouette as the sprite) that gets denser with every level
+const charCache = new Map();
+function hash2(x, y, sd) {
+  let h = Math.imul(x + sd, 374761393) ^ Math.imul(y, 668265263);
+  h = Math.imul(h ^ h >>> 13, 1274126177);
+  return ((h ^ h >>> 16) >>> 0) / 4294967296;
+}
+function charOverlay(key, img, lvl) {
+  const k = key + '|' + lvl;
+  let cv = charCache.get(k);
+  if (cv) return cv;
+  const w = img.width, h = img.height, th = lvl / CHAR_LV, sd = key.length * 131 + key.charCodeAt(0);
+  cv = canvasOf(w, h);
+  const g = cv.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const im = g.getImageData(0, 0, w, h), D = im.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (!D[i + 3]) continue;
+    const n = 0.55 * hash2(x >> 1, y >> 1, sd) + 0.45 * hash2(x, y, sd + 7);
+    if (n >= th) { D[i + 3] = 0; continue; }
+    D[i] = D[i] * 0.18 + 10; D[i + 1] = D[i + 1] * 0.15 + 7; D[i + 2] = D[i + 2] * 0.15 + 6;
+  }
+  g.putImageData(im, 0, 0);
+  charCache.set(k, cv);
+  return cv;
+}
+const charLevel = ch => Math.min(CHAR_LV, Math.round(ch * CHAR_LV));
+
+// ============================================================ car damage
+// Damage is painted from each car's own sprite, in the same pixel-art way as the art itself, and never uses
+// radiating crack lines. Three kinds, all cosmetic:
+//  - scorch: smooth soot smears that follow the airflow from the thruster pods back along the body (`c.char`
+//    from other cars' jets, `c.wear` from overheating); three tones, dithered only where they meet
+//  - marks: where the car actually hit something (`c.marks`): scratches, chipped paint showing steel, dents
+//    (shaded on one side, lit on the other) and, after a hard hit, a bitten-off edge
+//  - wrecks: one per cause (crash: crumpled and torn in two; lava: molten glow from below)
+// Each combination is baked once into a small canvas and cached.
+const DMG_MAX_MARKS = 18, DMG_SOOT_STEPS = 10;
+function dmgRand(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function vnoise(x, y, sd) { // smooth value noise, 0..1
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const a = hash2(xi, yi, sd), b = hash2(xi + 1, yi, sd), c = hash2(xi, yi + 1, sd), d = hash2(xi + 1, yi + 1, sd);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+}
+const BAYER2 = [0, 2, 3, 1];
+const dOp = (D, w, h, x, y) => x >= 0 && y >= 0 && x < w && y < h && D[(y * w + x) * 4 + 3] > 40;
+const dLum = (D, i) => 0.3 * D[i] + 0.59 * D[i + 1] + 0.11 * D[i + 2];
+function dMix(D, i, r, g, b, m) { D[i] += (r - D[i]) * m; D[i + 1] += (g - D[i + 1]) * m; D[i + 2] += (b - D[i + 2]) * m; }
+function dShade(D, i, k, add = 0) { D[i] = D[i] * k + add; D[i + 1] = D[i + 1] * k + add; D[i + 2] = D[i + 2] * k + add; }
+// the nearest visible pixel to (u, v); with edge, the nearest one that touches empty space
+function dNear(D, w, h, u, v, R, edge) {
+  let best = null, bd = 1e9;
+  for (let y = Math.max(0, v - R); y <= Math.min(h - 1, v + R); y++) for (let x = Math.max(0, u - R); x <= Math.min(w - 1, u + R); x++) {
+    if (!dOp(D, w, h, x, y)) continue;
+    if (edge && dOp(D, w, h, x - 1, y) && dOp(D, w, h, x + 1, y) && dOp(D, w, h, x, y - 1) && dOp(D, w, h, x, y + 1)) continue;
+    const d = (x - u) * (x - u) + (y - v) * (y - v);
+    if (d < bd) { bd = d; best = [x, y]; }
+  }
+  return best;
+}
+
+// ---- soot
+const sootCache = new Map();
+function sootField(key, w, h, box) {
+  let F = sootCache.get(key);
+  if (F) return F;
+  F = new Float32Array(w * h);
+  const cx = (box.x0 + box.x1 + 1) / 2, cy = (box.y0 + box.y1 + 1) / 2, bw = box.x1 - box.x0 + 1, bh = box.y1 - box.y0 + 1, sd = key.length * 97 + key.charCodeAt(0) * 13;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const rear = Math.max(0, Math.min(1, 1 - (x - box.x0) / bw));
+    let pod = 0;
+    for (const sx of [-12, 12]) pod = Math.max(pod, Math.exp(-Math.hypot((x - cx - sx) * 0.8, (y - cy - 7) * 1.4) / 7));
+    const belly = Math.max(0, Math.min(1, (y - cy) / (bh * 0.5)));
+    const n = vnoise(x * 0.2, y * 0.6, sd) * 0.65 + vnoise(x * 0.5, y * 1.3, sd + 9) * 0.35; // streaks along the body
+    F[y * w + x] = 0.22 * rear + 0.36 * pod + 0.14 * belly + 0.34 * n;
+  }
+  sootCache.set(key, F);
+  return F;
+}
+const SOOT_TONES = [[92, 66, 50, 0.38], [52, 38, 32, 0.62], [26, 20, 19, 0.85]]; // colour and how much of it: light smudge, soot, black
+function applySoot(D, w, h, key, box, e) {
+  if (e <= 0.01) return;
+  const F = sootField(key, w, h, box);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (D[i + 3] < 40) continue;
+    const s = F[y * w + x] + e * 0.8 - 0.5 + (BAYER2[(y & 1) * 2 + (x & 1)] / 4 - 0.4) * 0.05;
+    const t = s > 0.7 ? SOOT_TONES[2] : s > 0.45 ? SOOT_TONES[1] : s > 0.2 ? SOOT_TONES[0] : null;
+    if (t) dMix(D, i, t[0], t[1], t[2], t[3]);
+  }
+}
+
+// ---- marks (positions are sprite pixels)
+function stampScratch(D, w, h, u, v, rnd) {
+  const len = 4 + Math.floor(rnd() * 6), ang = (rnd() < 0.5 ? 0 : Math.PI) + (rnd() - 0.5) * (rnd() < 0.3 ? 1.9 : 0.8);
+  const pts = [];
+  for (let i = 0; i < len; i++) { const x = Math.round(u + Math.cos(ang) * i), y = Math.round(v + Math.sin(ang) * i); if (dOp(D, w, h, x, y) && !pts.some(p => p[0] === x && p[1] === y)) pts.push([x, y]); }
+  for (const [x, y] of pts) if (dOp(D, w, h, x, y + 1) && !pts.some(p => p[0] === x && p[1] === y + 1)) dShade(D, ((y + 1) * w + x) * 4, 0.7); // the gouge casts a shadow below
+  pts.forEach(([x, y], k) => {
+    const i = (y * w + x) * 4, L = dLum(D, i);
+    if (k === 0 || k === pts.length - 1) { dMix(D, i, 128, 130, 140, 0.35); return; } // the ends fade out
+    if (L > 125) dMix(D, i, 70, 72, 84, 0.75); else dMix(D, i, 214, 218, 228, 0.7); // dark steel on light paint, bright steel on dark paint
+  });
+}
+function stampChip(D, w, h, u, v, rnd) { // paint knocked off, bare steel showing
+  const P = [[0, 0]];
+  const n = 2 + Math.floor(rnd() * 3);
+  for (let i = 0; i < n; i++) { const b = P[Math.floor(rnd() * P.length)], d = [[1, 0], [0, 1], [-1, 0], [1, 1], [0, -1]][Math.floor(rnd() * 5)]; if (!P.some(p => p[0] === b[0] + d[0] && p[1] === b[1] + d[1])) P.push([b[0] + d[0], b[1] + d[1]]); }
+  const has = (x, y) => P.some(p => p[0] + u === x && p[1] + v === y);
+  for (const [dx, dy] of P) {
+    const x = u + dx, y = v + dy;
+    if (!dOp(D, w, h, x, y)) continue;
+    const i = (y * w + x) * 4;
+    dMix(D, i, 118, 124, 138, 0.9);
+    if (!has(x, y + 1)) dMix(D, i, 176, 182, 196, 0.5); // lit lower lip
+  }
+  for (const [dx, dy] of P) { const x = u + dx, y = v + dy - 1; if (!has(x, y) && dOp(D, w, h, x, y)) dShade(D, (y * w + x) * 4, 0.55); } // shadow rim above
+}
+function stampDent(D, w, h, u, v, r) { // a pressed-in panel: shadowed top-left, lit bottom-right
+  const rx = r * 1.35, ry = r * 0.95;
+  for (let dy = -Math.ceil(ry); dy <= Math.ceil(ry); dy++) for (let dx = -Math.ceil(rx); dx <= Math.ceil(rx); dx++) {
+    const q = dx * dx / (rx * rx) + dy * dy / (ry * ry);
+    if (q > 1) continue;
+    const x = u + dx, y = v + dy;
+    if (!dOp(D, w, h, x, y)) continue;
+    const t = (dx / rx + dy / ry) / 2, i = (y * w + x) * 4;
+    if (q > 0.55) { if (t < -0.2) dShade(D, i, 0.5); else if (t > 0.2) dShade(D, i, 1.25, 22); else dShade(D, i, 0.82); }
+    else { if (t < -0.15) dShade(D, i, 0.78); else if (t > 0.15) dShade(D, i, 1.08, 6); else dShade(D, i, 0.92); }
+  }
+}
+// small detached bits (left behind when an edge is bitten off) vanish
+function dropSpecks(D, w, h, min = 16) {
+  const seen = new Uint8Array(w * h);
+  for (let s0 = 0; s0 < w * h; s0++) {
+    if (seen[s0] || D[s0 * 4 + 3] < 40) continue;
+    const comp = [s0]; seen[s0] = 1;
+    for (let k = 0; k < comp.length; k++) {
+      const x = comp[k] % w, y = (comp[k] / w) | 0;
+      for (let ay = -1; ay <= 1; ay++) for (let ax = -1; ax <= 1; ax++) {
+        const n = (y + ay) * w + x + ax;
+        if (dOp(D, w, h, x + ax, y + ay) && !seen[n]) { seen[n] = 1; comp.push(n); }
+      }
+    }
+    if (comp.length < min) for (const n of comp) D[n * 4 + 3] = 0;
+  }
+}
+function stampBite(D, w, h, u, v, rnd) { // a chunk torn off the edge
+  const gone = [];
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const d = dx * dx + dy * dy;
+    if (d > 5 || (d > 2 && rnd() < 0.45) || !dOp(D, w, h, u + dx, v + dy)) continue;
+    gone.push([u + dx, v + dy]);
+  }
+  for (const [x, y] of gone) D[(y * w + x) * 4 + 3] = 0;
+  dropSpecks(D, w, h);
+  for (const [x, y] of gone) for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (dOp(D, w, h, x + ax, y + ay)) dMix(D, ((y + ay) * w + x + ax) * 4, 24, 19, 22, 0.6);
+}
+function stampMark(D, w, h, m) {
+  const rnd = dmgRand(m.seed), q = m.imp;
+  const p = dNear(D, w, h, m.u, m.v, 7, false);
+  if (!p) return;
+  const e = dNear(D, w, h, m.u, m.v, 7, true) || p;
+  if (m.k === 's') { stampScratch(D, w, h, p[0], p[1], rnd); return; } // sliding along something
+  if (q > 330) stampChip(D, w, h, p[0] + Math.round(rnd() * 4 - 2), p[1] + Math.round(rnd() * 3 - 1), rnd);
+  if (q > 480) stampDent(D, w, h, p[0], p[1], q > 750 ? 3.4 : 2.4);
+  stampScratch(D, w, h, p[0], p[1], rnd);
+  if (q > 700) { stampBite(D, w, h, e[0], e[1], rnd); stampScratch(D, w, h, p[0] + 2, p[1] - 1, rnd); }
+}
+
+// ---- the live car: marks and soot baked onto its own sprite
+const carDmgCache = new Map();
+function carDmgSprite(name, marks, e) {
+  const q = Math.min(DMG_SOOT_STEPS, Math.round(e * DMG_SOOT_STEPS)), base = SPR.car[name];
+  if (!marks.length && q === 0) return base;
+  const key = name + '|' + marks.map(m => m.seed).join(',') + '|' + q;
+  let cv = carDmgCache.get(key);
+  if (cv) return cv;
+  const w = base.width, h = base.height;
+  cv = canvasOf(w, h);
+  const g = cv.getContext('2d'), im = (g.drawImage(base, 0, 0), g.getImageData(0, 0, w, h)), D = im.data;
+  for (const m of marks) stampMark(D, w, h, m);
+  applySoot(D, w, h, name, SPR.box[name], q / DMG_SOOT_STEPS);
+  g.putImageData(im, 0, 0);
+  if (carDmgCache.size > 400) carDmgCache.clear();
+  carDmgCache.set(key, cv);
+  return cv;
+}
+// the soot a car shows: jet scorch plus the baseline of worn engines (the pods sit in the thickest of it)
+const carSootLevel = c => Math.min(1, c.char + c.wear * 0.22);
+// a hit at car-space (px, py) of strength imp, or a scrape (kind 's')
+function addCarMark(c, px, py, imp, kind) {
+  if (c.marks.length >= DMG_MAX_MARKS) { const k = c.marks.findIndex(m => m.k === 's'); c.marks.splice(k < 0 ? 0 : k, 1); } // the oldest scratch gives way first
+  if (kind === 's' && c.marks.filter(m => m.k === 's').length >= 7) return;
+  const b = SPR.box[c.name];
+  c.marks.push({ u: Math.round((b.x0 + b.x1 + 1) / 2) + Math.round(px / S), v: Math.round((b.y0 + b.y1 + 1) / 2) + Math.round(py / S), imp, k: kind || 'h', seed: (Math.random() * 1e9) | 0 });
+}
+
+// thruster pod: worn engines go dull, rust-brown and heat-tempered
+const podCache = [];
+function podSprite(wear) {
+  const lv = Math.min(5, Math.round(wear * 5));
+  if (podCache[lv]) return podCache[lv];
+  const pod = canvasOf(7, 7), g = pod.getContext('2d'), t = lv / 5;
+  const mix = (a, b, k) => Math.round(a + (b - a) * k);
+  for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) {
+    const r2 = x * x + y * y;
+    if (r2 > 10) continue;
+    let c = r2 > 6 ? [20, 22, 30] : (x + y < -1 ? [106, 112, 136] : [58, 63, 82]);
+    if (lv) {
+      if (r2 > 6) c = [mix(20, 56, t), mix(22, 40, t), mix(30, 62, t)]; // a tempered, blue-brown rim
+      else c = [mix(c[0], 74, t * 0.8), mix(c[1], 56, t * 0.8), mix(c[2], 46, t * 0.8)];
+      if (r2 <= 2 && lv >= 3) c = [mix(c[0], 30, 0.7), mix(c[1], 24, 0.7), mix(c[2], 24, 0.7)]; // a sooty mouth
+    }
+    g.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; g.fillRect(x + 3, y + 3, 1, 1);
+  }
+  return podCache[lv] = pod;
+}
+
+// ---- wrecks
+function makeWreck(img, box, kind, seed) {
+  const w = img.width, h = img.height, g0 = copyImg(img).getContext('2d'), S0 = g0.getImageData(0, 0, w, h).data;
+  const cv = canvasOf(w, h), g = cv.getContext('2d'), im = g.createImageData(w, h), D = im.data, rnd = dmgRand(seed), emb = [];
+  const bw = box.x1 - box.x0 + 1, bh = box.y1 - box.y0 + 1, cx = box.x0 + bw / 2, cy = box.y0 + bh / 2;
+  // the windscreen and canopy: smoked over, with ragged holes (glass is the light blue in the upper half)
+  const glass = (x, y) => { const i = (y * w + x) * 4; return S0[i + 3] > 40 && y < cy + 1 && S0[i + 2] > 170 && S0[i + 1] > 130 && S0[i + 2] > S0[i]; };
+  const src = (x, y) => x >= 0 && y >= 0 && x < w && y < h && S0[(y * w + x) * 4 + 3] > 40;
+  const put = (X, Y, x, y) => { const j = (Y * w + X) * 4, i = (y * w + x) * 4; D[j] = S0[i]; D[j + 1] = S0[i + 1]; D[j + 2] = S0[i + 2]; D[j + 3] = S0[i + 3]; };
+  const xs = box.x0 + 0.62 * bw, xt0 = box.x0 + 0.44 * bw;
+  const tearX = Y => Math.round(xt0 + Math.sin(Y * 1.35 + seed) * 1.3);
+  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
+    if (kind === 'crash') {
+      const tx = tearX(Y);
+      let sx = X, sy = Y, gap = false;
+      if (X > tx + 1) { sx = X - 1; sy = Y - 1; } else if (X >= tx) gap = true;
+      if (!gap && sx > xs) { const t = Math.min(1, (sx - xs) / (box.x1 - xs)); sx = Math.round(xs + (sx - xs) / 0.84); sy -= Math.round(t * t * 3.4); } // the nose is pushed in and droops
+      if (gap) { if (src(X, Y) || src(X - 1, Y - 1)) { const j = (Y * w + X) * 4; D[j] = 24; D[j + 1] = 17; D[j + 2] = 18; D[j + 3] = 255; if (Y > cy - 1 && rnd() < 0.75) emb.push([X, Y]); } continue; }
+      if (src(sx, sy)) put(X, Y, sx, sy);
+    } else if (src(X, Y)) put(X, Y, X, Y);
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { // smoked glass
+    const i = (y * w + x) * 4;
+    if (!glass(x, y) || D[i + 3] < 40) continue;
+    D[i] = 26; D[i + 1] = 30; D[i + 2] = 40; // dark, sooty glass (no cracks)
+    if (!src(x - 1, y - 1) || !src(x, y - 1)) { D[i] = 58; D[i + 1] = 66; D[i + 2] = 84; } // a dull gloss along its upper edge
+  }
+  const take = () => { const a = rnd() * Math.PI * 2; return dNear(D, w, h, Math.round(cx + Math.cos(a) * bw * 0.4), Math.round(cy + Math.sin(a) * bh * 0.6), 9, true); };
+  if (kind === 'crash') {
+    for (let i = 0; i < 3; i++) { const p = take(); if (p) stampBite(D, w, h, p[0], p[1], rnd); }
+    stampDent(D, w, h, Math.round(box.x0 + bw * 0.25), Math.round(cy), 3.4); stampDent(D, w, h, Math.round(box.x0 + bw * 0.8), Math.round(cy + 1), 2.8);
+    stampScratch(D, w, h, Math.round(box.x0 + bw * 0.3), Math.round(cy + 2), rnd); stampScratch(D, w, h, Math.round(box.x0 + bw * 0.7), Math.round(cy - 1), rnd);
+  }
+  dropSpecks(D, w, h);
+  applySoot(D, w, h, 'wreck' + kind + seed, box, kind === 'crash' ? 0.8 : kind === 'lava' ? 0.7 : 0.3);
+  for (const [x, y] of emb) { // glowing metal along the tear
+    const i = (y * w + x) * 4, k = rnd();
+    D[i] = 255; D[i + 1] = k < 0.3 ? 200 : k < 0.7 ? 130 : 80; D[i + 2] = k < 0.3 ? 80 : 24;
+    if (rnd() < 0.5 && dOp(D, w, h, x + 1, y + 1)) dMix(D, ((y + 1) * w + x + 1) * 4, 255, 110, 30, 0.55); // glow spilling on the plating
+  }
+  if (kind === 'lava') { // glowing from below, cooling crust above
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (D[i + 3] < 40) continue;
+      const m = Math.pow(Math.max(0, (y - (box.y0 + bh * 0.35)) / (bh * 0.65)), 1.1) + (vnoise(x * 0.6, y * 0.9, seed) - 0.5) * 0.35 + (BAYER2[(y & 1) * 2 + (x & 1)] / 4 - 0.4) * 0.07;
+      if (m > 0.78) dMix(D, i, 255, 176, 64, 0.88); else if (m > 0.55) dMix(D, i, 236, 98, 26, 0.8); else if (m > 0.32) dMix(D, i, 150, 48, 20, 0.62);
+    }
+  }
+  g.putImageData(im, 0, 0);
+  return cv;
+}
+
+function ignite(c, ex, ey) {
+  const cs = Math.cos(c.a), sn = Math.sin(c.a), qx = -ey, qy = ex;
+  for (const [px0, py] of PODS) {
+    const lx = px0 * c.face, x = c.x + lx * cs - py * sn + ex * 18, y = c.y + lx * sn + py * cs + ey * 18;
+    for (let i = 0; i < 6; i++) addParticle({ x, y, vx: c.vx * 0.5 + ex * (300 + Math.random() * 300) + qx * (Math.random() - 0.5) * 200,
+      vy: c.vy * 0.5 + ey * (300 + Math.random() * 300) + qy * (Math.random() - 0.5) * 200, life: 0.15 + Math.random() * 0.15, max: 0.3, size: 3, kind: 'fire' });
+    addMushroom(x, y, ex, ey, c, cs * (Math.sign(lx) || 1), sn * (Math.sign(lx) || 1)); // the mushroom of fire spat out of the nozzle is a thing of its own from here on; only a little smoke goes with it
+    for (let i = 0; i < 3; i++) { const a = (i / 3 - 0.5) * 1.6; addParticle({ x: x + ex * 6, y: y + ey * 6,
+      vx: c.vx * 0.4 + ex * 150 + qx * Math.sin(a) * 60, vy: c.vy * 0.4 + ey * 150 + qy * Math.sin(a) * 60, life: 0.9 + Math.random() * 0.5, max: 1.4, size: 5 + Math.random() * 3, kind: 'smoke', hot: 1 }); }
+    // the cross-section of a smoke ring: two opposite vortices travelling with the exhaust
+    for (const sd of [-1, 1]) addVortex(x + qx * sd * 14, y + qy * sd * 14, ex * 300, ey * 300, sd * 4200, 10, 0.8); // q = e turned 90°, so +q side spins to push the middle along e
+  }
+  if (c === player) shake = Math.max(shake, 7);
+  SND.ignite((c === player ? 1 : 0.35) * sndVol(c.x, c.y));
+}
+
+// dust and air streaks caught in a fresh vortex, already circling it
+function entrain(x, y, g, rc, pal, many) {
+  const n = Math.round(5 * many + Math.random() * 2);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, r = rc * (0.6 + Math.random() * 0.9), dx = Math.cos(a) * r, dy = Math.sin(a) * r;
+    const f = g / (r * r + rc * rc);
+    addParticle({ x: x + dx, y: y + dy, vx: -dy * f, vy: dx * f, life: 0.8 + Math.random() * 0.8, max: 1.6, size: 4 + Math.random() * 6, kind: 'dust', col: pal });
+  }
+  if (Math.random() < 0.8 * many) {
+    const a = Math.random() * Math.PI * 2, r = rc * 1.1, dx = Math.cos(a) * r, dy = Math.sin(a) * r, f = g / (r * r + rc * rc);
+    addParticle({ x: x + dx, y: y + dy, vx: -dy * f, vy: dx * f, life: 0.6 + Math.random() * 0.4, max: 1, size: 1, kind: 'wisp' });
+  }
+}
+
+// Wall distance for particles: a lazily filled 8 px grid of wallQuery samples per track, read bilinearly.
+// Much cheaper than an exact query, and good enough for smoke and dust. Results in SD, SNX, SNY.
+let SD = 0, SNX = 0, SNY = -1;
+const SDF_CELL = 8;
+function sdfAt(x, y) {
+  const C = COL;
+  let F = C.sdf;
+  if (!F) {
+    C.sdfW = Math.ceil(C.gw * C.CELL / SDF_CELL) + 1; C.sdfH = Math.ceil(C.gh * C.CELL / SDF_CELL) + 1;
+    F = C.sdf = new Float32Array(C.sdfW * C.sdfH).fill(NaN);
+  }
+  const fx = (x - C.x0) / SDF_CELL, fy = (y - C.y0) / SDF_CELL, ix = Math.floor(fx), iy = Math.floor(fy);
+  if (ix < 0 || iy < 0 || ix >= C.sdfW - 1 || iy >= C.sdfH - 1) { SD = 1e9; return; }
+  const u = fx - ix, v = fy - iy, k = iy * C.sdfW + ix;
+  const a = sdfCell(F, k, ix, iy), b = sdfCell(F, k + 1, ix + 1, iy), c = sdfCell(F, k + C.sdfW, ix, iy + 1), d = sdfCell(F, k + C.sdfW + 1, ix + 1, iy + 1);
+  SD = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  const gx = (b - a) * (1 - v) + (d - c) * v, gy = (c - a) * (1 - u) + (d - b) * u, gl = Math.hypot(gx, gy) || 1;
+  SNX = gx / gl; SNY = gy / gl;
+}
+function sdfCell(F, k, ix, iy) {
+  let v = F[k];
+  if (v !== v) { wallQuery(COL.x0 + ix * SDF_CELL, COL.y0 + iy * SDF_CELL); v = F[k] = Math.max(-40, Math.min(40, hitD)); }
+  return v;
+}
+
+// move the particles: air-borne ones follow the flow, grit bounces, everything stays out of the rock
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life -= dt;
+    if (p.life <= 0) {
+      particles[i] = particles[particles.length - 1]; particles.pop(); continue;
+    }
+    const k = p.kind;
+    if (!nearCam(p.x, p.y, PART_CALM)) { // out of sight (see PART_KEEP)
+      if (!nearCam(p.x, p.y, PART_KEEP)) { particles[i] = particles[particles.length - 1]; particles.pop(); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (k === 'wisp') p.h = null; // its tail would be a long jump; it grows again on screen
+      continue;
+    }
+    if (k === 'smoke' || k === 'dust' || k === 'wisp' || k === 'blob') {
+      airVel(p.x, p.y);
+      const drag = k === 'wisp' ? 5 : k === 'dust' ? 2.4 : 2.8, a = 1 - Math.exp(-drag * dt);
+      p.vx += (AX - p.vx) * a; p.vy += (AY - p.vy) * a;
+      if (k === 'smoke') p.vy -= (p.pal === 'steam' ? 60 : p.pal === 'thick' ? 55 : 22) * dt;
+      else if (k === 'blob') p.vy -= 50 * dt;
+      else if (k === 'dust') p.vy += (T.key === 'ice' ? 50 : 90) * dt;
+    } else if (k === 'spark' || k === 'lava' || k === 'ice' || k === 'grit' || k === 'ember') p.vy += P.gravity * (k === 'spark' ? 0.8 : k === 'grit' ? 1.2 : k === 'ember' ? 0.55 : 1.4) * dt;
+    if (k === 'wisp') { (p.h || (p.h = [])).push(p.x, p.y); if (p.h.length > 14) p.h.splice(0, 2); }
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (k === 'fire' || k === 'lava') {
+      sdfAt(p.x, p.y);
+      if (SD < 0) p.life = Math.min(p.life, 0.02);
+    } else if (k === 'dust' || k === 'grit' || k === 'smoke' || k === 'spark' || k === 'ember') {
+      sdfAt(p.x, p.y);
+      const r = k === 'smoke' || k === 'dust' ? p.size * 0.4 : 1;
+      if (SD < r) {
+        p.x += SNX * (r - SD); p.y += SNY * (r - SD);
+        const vn = p.vx * SNX + p.vy * SNY;
+        if (vn < 0) {
+          const e = k === 'grit' || k === 'spark' ? 0.45 : k === 'ember' ? 0.3 : 0, fr = k === 'grit' ? 0.7 : k === 'ember' ? 0.8 : 0.92;
+          p.vx = (p.vx - SNX * vn) * fr - SNX * vn * e; p.vy = (p.vy - SNY * vn) * fr - SNY * vn * e;
+        }
+      }
+    }
+  }
+}
+
+// scraping along the ground throws a little dust
+function scrapeDust(x, y, nx, ny, vt, n) {
+  const pal = DUST_PAL[T.key] || DUST_PAL.cave, tx = -ny, ty = nx;
+  for (let i = 0; i < n; i++) addParticle({ x: x + nx * 3, y: y + ny * 3, vx: tx * vt * (0.2 + Math.random() * 0.5) + nx * Math.random() * 90,
+    vy: ty * vt * (0.2 + Math.random() * 0.5) + ny * Math.random() * 90, life: 0.5 + Math.random() * 0.8, max: 1.3, size: 3 + Math.random() * 4, kind: 'dust', col: pal });
+}
+
+// shaded pixel puffs, cached per palette and radius
+const puffCache = new Map();
+function puff(pal, r) {
+  const key = pal[0] + pal[2] + r;
+  let cv = puffCache.get(key);
+  if (cv) return cv;
+  const d = 2 * r + 1;
+  cv = document.createElement('canvas'); cv.width = cv.height = d;
+  const g = cv.getContext('2d');
+  for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) {
+    const s = puffShade(r, x, y);
+    if (s < 0) continue;
+    g.fillStyle = pal[s];
+    g.fillRect(x, y, 1, 1);
+  }
+  puffCache.set(key, cv);
+  return cv;
+}
+function puffShade(r, x, y) { // which of the palette's three shades pixel (x, y) of a puff of radius r gets, or -1 outside
+  const dx = x - r, dy = y - r, q = (dx * dx + dy * dy) / ((r + 0.5) * (r + 0.5));
+  if (q > 1) return -1;
+  const lit = (-dx - dy) / (r + 0.5); // light from the top left
+  return r < 2 ? 1 : lit > 0.45 && q < 0.7 ? 0 : q > 0.6 && lit < -0.2 ? 2 : 1;
+}
+// the same puff as a list of pixels for the particle layer (layPuff): offsets and packed colours
+const puffPxCache = new Map();
+function puffPx(pal, r) {
+  const key = pal[0] + pal[2] + r;
+  let sp = puffPxCache.get(key);
+  if (sp) return sp;
+  const d = 2 * r + 1, xs = [], ys = [], cs = [], col = pal.map(packCol);
+  for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) {
+    const s = puffShade(r, x, y);
+    if (s >= 0) { xs.push(x); ys.push(y); cs.push(col[s]); }
+  }
+  sp = { d, n: xs.length, xs: Int16Array.from(xs), ys: Int16Array.from(ys), cs: Uint32Array.from(cs) };
+  puffPxCache.set(key, sp);
+  return sp;
+}
+
+let shake = 0;
+const booms = [];
+const nearCam = (x, y, r) => Math.abs(x - cam.x) < BW * S / 2 + r && Math.abs(y - cam.y) < BH * S / 2 + r;
+
+// ============================================================ physics
+function wrapAngle(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
+
+const PLAIN = { thrust: 1, heatTime: 1, cool: 1, crash: 1 }, BOSS = { thrust: 1.06, heatTime: 1.2, cool: 1.2, crash: 1.3 };
+function physStep(c, dt, racing) {
+  if (!c.alive) { c.wreckT -= dt; if (c.inLava) c.y += 22 * dt; if (c.wreckT <= 0) respawn(c); return; }
+  c.invulnT -= dt;
+  // Games Hub: the pupil's upgrades, Flying help, Rocket Boost and the bosses' tricks
+  const me = c === player && !c.ai, soft = me && help, boost = me && boostT > 0, k = me ? mine : c.skill && c.skill.trick ? BOSS : PLAIN;
+  if (boost) { c.heat = Math.min(c.heat, 0.3); c.overheated = false; }
+
+  // above lava the hot air lifts the car but heats the thrusters (they cannot cool there)
+  const z = lavaAt(c.x, c.y, 30), hot = z ? Math.max(0, 1 - (z.level - c.y) / LAVA_REACH) : 0;
+  c.hot = hot;
+
+  // thrust + heat
+  let fire = racing && c.wantThrust && (!c.overheated || soft);
+  // every overheat leaves the engines permanently worse: short random dropouts in the thrust, more and longer the more wear
+  if (c.sputT > 0) c.sputT -= dt;
+  if (fire && c.wear > 0 && !T.test && !soft && !boost) {
+    if (c.sputT <= 0 && Math.random() < dt * (SPUT_RATE + SPUT_RATE_W * c.wear)) {
+      c.sputT = SPUT_MIN + (SPUT_VAR + SPUT_VAR_W * c.wear) * Math.random(); c.sputFx = true;
+    }
+    if (c.sputT > 0) fire = false;
+  }
+  c.thrusting = fire;
+  if (fire && !(c.overheated && soft)) c.heat += c.skill && (c.skill.trick === 'cool' || c.skill.trick === 'all') ? 0 : boost ? 0 : dt / (P.heatTime * k.heatTime);
+  else if (hot < 0.05 || c.overheated) c.heat -= dt / P.coolTime * k.cool * (c.airT < 0.1 ? T.coolGround || 2 : 1);
+  c.heat += dt * hot * LAVA_HEAT * (soft ? 0.4 : 1);
+  if (c.heat >= 1) {
+    c.heat = 1;
+    if (!c.overheated) {
+      c.overheats++;
+      if (!T.test && !soft) c.wear = Math.min(1, c.wear + WEAR_PER_OVERHEAT);
+      c.hicT = HIC_N * HIC_GAP; c.hicK = -1; // the engine hiccups (visual and sound only, see coughFx)
+      if (c === player) { say(MSG.heat, 1.6); SND.alarm(); }
+    }
+    c.overheated = true;
+  }
+  if (c.heat < 0) c.heat = 0;
+  if (c.overheated && c.heat <= HEAT_RESUME) c.overheated = false;
+
+  let ax = 0, ay = P.gravity * (soft ? fire ? 0.2 : 0.5 : 1) - LAVA_LIFT * hot;
+  if (fire) {
+    const push = P.thrust * k.thrust * (boost ? 1.45 : 1) * (soft ? c.overheated ? 0.45 : 0.78 : 1); // (with help gravity pulls less, so the rockets push less)
+    ax += Math.cos(c.thrustDir) * push; ay += Math.sin(c.thrustDir) * push;
+  }
+  if (soft && racing && !T.test) { // Flying help: a cushion of air near the rock
+    sdfAt(c.x, c.y);
+    if (SD < 70) { const f = (1 - Math.max(0, SD) / 70) * 520; ax += SNX * f; ay += SNY * f; }
+  }
+  if (c.flow > 0) { // the draft in a shortcut
+    const [tx, ty] = c.flowAlt.TAN[c.altK], vt = c.vx * tx + c.vy * ty, vn = c.vy * tx - c.vx * ty; // along, sideways (normal = (-ty, tx))
+    const q = c.flowAlt.C[c.altK], off = (c.y - q[1]) * tx - (c.x - q[0]) * ty; // distance from the middle of the passage
+    const at = FLOW_K * (FLOW_V - vt) * c.flow, an = (-FLOW_KN * vn - FLOW_KC * off) * c.flow;
+    ax += at * tx - an * ty; ay += at * ty + an * tx;
+  }
+  c.vx += ax * dt; c.vy += ay * dt;
+  const dragK = Math.exp(-P.drag * (soft ? 1.7 : 1) * dt);
+  c.vx *= dragK; c.vy *= dragK;
+
+  c.airT += dt;
+  if (c.airT > 0.12) c.w += (wrapAngle(-c.a) * P.gyro - c.w * 2.5) * dt;
+  else c.w *= Math.exp(-1.5 * dt);
+
+  c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.w * dt;
+
+  // collisions: each point against the nearest wall, sequential impulses
+  let impact = 0, ix = 0, iy = 0, inx = 0, iny = 0, ilx = 0, ily = 0;
+  c.markT -= dt; c.scrT -= dt;
+  for (const p of PTS) {
+    const cs = Math.cos(c.a), sn = Math.sin(c.a), lx = p.x * c.face;
+    const rx = lx * cs - p.y * sn, ry = lx * sn + p.y * cs;
+    const px = c.x + rx, py = c.y + ry;
+    wallQuery(px, py);
+    if (hitD >= 0) continue;
+    const nx = hitNX, ny = hitNY;
+    c.airT = 0;
+    c.x -= nx * hitD * 0.9; c.y -= ny * hitD * 0.9;
+
+    const vpx = c.vx - c.w * ry, vpy = c.vy + c.w * rx;
+    const vn = vpx * nx + vpy * ny;
+    if (vn >= 0) continue;
+    const rn = rx * ny - ry * nx;
+    const e = -vn > 150 ? 0.3 : 0;
+    const jn = -(1 + e) * vn / (1 / MASS + rn * rn / INERTIA);
+    c.vx += jn * nx / MASS; c.vy += jn * ny / MASS; c.w += (rx * jn * ny - ry * jn * nx) / INERTIA;
+    // the invisible ceiling of the open tracks only turns the car back: the player cannot see it, so a hit must never wreck or mark the car
+    const softCeil = T.ceilY !== undefined && nx === 0 && ny === 1 && Math.abs(py - T.ceilY) < 60;
+    if (!softCeil && -vn > impact) { impact = -vn; ix = px; iy = py; inx = nx; iny = ny; ilx = p.x; ily = p.y; }
+
+    const tx = -ny, ty = nx;
+    const vt = (c.vx - c.w * ry) * tx + (c.vy + c.w * rx) * ty;
+    const rt = rx * ty - ry * tx;
+    const lim = (p.mu < 0 ? P.podFriction : p.mu) * jn * (T.grip || 1);
+    const jt = Math.max(-lim, Math.min(lim, -vt / (1 / MASS + rt * rt / INERTIA)));
+    c.vx += jt * tx / MASS; c.vy += jt * ty / MASS; c.w += (rx * jt * ty - ry * jt * tx) / INERTIA;
+    if (Math.abs(vt) > 120 && Math.random() < dt * 25 && nearCam(px, py, 100)) scrapeDust(px, py, nx, ny, vt, 2);
+    if (p.mu > 0 && Math.abs(vt) > 220 && c.scrT <= 0 && Math.random() < dt * 10) { addCarMark(c, p.x, p.y, 0, 's'); c.scrT = 0.6; } // sliding along rock scratches the paint
+  }
+
+  const seen = nearCam(c.x, c.y, 200);
+  const limit = boost || towT > 0 && me ? 1e9 : P.crash * k.crash;
+  if (impact > 260 && impact <= limit && c.markT <= 0) { addCarMark(c, ilx, ily, impact); c.markT = 0.2; } // a hit that did not wreck it leaves its mark
+  if (impact > 220 && seen) {
+    sparks(ix, iy, inx, iny, Math.min(30, impact / 40) | 0, impact * 0.4);
+    scrapeDust(ix, iy, inx, iny, (Math.random() - 0.5) * impact, Math.min(24, impact / 40) | 0);
+    SND.hit(Math.min(1, impact / 1100) * sndVol(c.x, c.y));
+    if (c === player) shake = Math.max(shake, Math.min(14, impact / 70));
+  }
+  if (impact > limit && c.invulnT <= 0) {
+    c.alive = false; c.wreckT = 1.3; c.crashes++; c.inLava = false; c.wreckKind = 'crash';
+    c.thrusting = false;
+    if (seen) explode(c);
+    if (c === player) { shake = 22; say(MSG.crash, 1.3); }
+  } else if (z && c.y + 12 > z.level && (boost || soft && c.vy < 420)) { // Games Hub: boost and Flying help bounce off it
+    c.y = z.level - 13; c.vy = -Math.max(260, Math.abs(c.vy) * 0.6); if (!boost) c.heat = Math.min(0.98, c.heat + 0.25);
+    if (seen) { splash(c.x, z.level); SND.splash(sndVol(c.x, c.y)); }
+  } else if (z && c.y + 12 > z.level) { // fell into the lava
+    c.alive = false; c.wreckT = 1.6; c.crashes++; c.lavaDeaths = (c.lavaDeaths || 0) + 1; c.inLava = true; c.wreckKind = 'lava';
+    c.thrusting = false; c.vx = c.vy = 0;
+    if (seen) { explode(c); splash(c.x, z.level); SND.splash(sndVol(c.x, c.y)); }
+    if (c === player) { shake = 22; say(MSG.lava, 1.3); }
+  }
+  if (c.vx > 60) c.face = 1; else if (c.vx < -60) c.face = -1;
+}
+
+// ============================================================ loose props
+// Crates, barrels, cones, carts and rocks on the floor are rigid bodies: the jet blast blows them about
+// and cars knock them over. Lamps hanging from the ceiling swing. Everything else stays painted in the rock.
+const PROPS = {
+  cones:      { m: 0.07, mu: 0.6,  e: 0.35, mat: 'plastic' },
+  pickaxe:    { m: 0.09, mu: 0.5,  e: 0.25, mat: 'metal' },
+  barrels:    { m: 0.3,  mu: 0.45, e: 0.25, mat: 'metal' },
+  crates:     { m: 0.26, mu: 0.7,  e: 0.15, mat: 'wood', brk: 620 },
+  toolcart:   { m: 0.4,  mu: 0.05, e: 0.15, mat: 'metal' },
+  mine_cart:  { m: 0.55, mu: 0.04, e: 0.1,  mat: 'metal' },
+  ore_pile:   { m: 0.4,  mu: 0.9,  e: 0.05, mat: 'rock' },
+  boulder:    { m: 1.0,  mu: 0.9,  e: 0.08, mat: 'rock', round: true },
+  magma_rock: { m: 0.85, mu: 0.9,  e: 0.08, mat: 'rock', round: true },
+  desert_rock: { m: 0.9, mu: 0.9,  e: 0.08, mat: 'rock', round: true },
+  dead_bush:  { m: 0.03, mu: 0.3,  e: 0.45, mat: 'soft', round: true },
+  skull:      { m: 0.08, mu: 0.6,  e: 0.2,  mat: 'rock' },
+  hay_bale:   { m: 0.22, mu: 0.85, e: 0.2,  mat: 'soft', round: true },
+  milk_cans:  { m: 0.2,  mu: 0.5,  e: 0.3,  mat: 'metal' },
+  sled:       { m: 0.2,  mu: 0.06, e: 0.2,  mat: 'wood' },
+  frozen_barrel: { m: 0.3, mu: 0.08, e: 0.2, mat: 'metal' },
+  ore_bucket: { m: 0.18, mu: 0.5,  e: 0.3,  mat: 'metal' },
+  tumbleweed: { m: 0.02, mu: 0.3,  e: 0.6,  mat: 'soft', round: true },
+  wagon_wheel: { m: 0.12, mu: 0.5, e: 0.3,  mat: 'wood', round: true },
+  rusty_barrel: { m: 0.3, mu: 0.45, e: 0.25, mat: 'metal' },
+};
+// rooted in the rock: they don't budge, but a car ploughing through shatters them (they grow back)
+const BREAKS = {
+  crystal:     { pals: [['#44e1f3', '#279cbc', '#279cbc'], ['#c890ff', '#9843df', '#9843df']], ice: false, snd: 'glass' },
+  ice_crystal: { pals: [['#d3f8fb', '#8fdef2', '#8fdef2'], ['#8fdef2', '#3ea9c4', '#3ea9c4']], ice: true, snd: 'glass' },
+  mushrooms:   { pals: [['#36e1f0', '#21b0cf', '#21b0cf'], ['#ff7ae0', '#e945c8', '#e945c8']], ice: false, snd: 'soft' },
+  glowshroom_big: { pals: [['#7af8ff', '#36e1f0', '#21b0cf'], ['#c8fff4', '#7ae0c0', '#3a8a80']], ice: false, snd: 'soft' },
+  sulfur_crystals: { pals: [['#fff070', '#f0d020', '#b09010'], ['#ffd040', '#c09018', '#705010']], ice: false, snd: 'glass' },
+  obsidian_spikes: { pals: [['#6a5a78', '#2a2434', '#14101c'], ['#ff6a3a', '#c02a10', '#5a1008']], ice: false, snd: 'glass' },
+  ice_sculpture: { pals: [['#d3f8fb', '#8fdef2', '#8fdef2'], ['#ffffff', '#c8ecf8', '#8fdef2']], ice: true, snd: 'glass' },
+  gold_nuggets: { pals: [['#fff0a0', '#ffc020', '#c08010'], ['#ffd040', '#d09018', '#805008']], ice: false, snd: 'glass' },
+  ruin_pillar: { pals: [['#e8c88a', '#c9a46a', '#8a6a42'], ['#d9b078', '#a07c44', '#6a4c28']], ice: false, snd: 'soft' },
+};
+const BREAK_SPEED = 160, REGROW = 20;
+// One-time objects, rooted like BREAKS but gone for the rest of the race (they stand again in the next one): a car
+// ploughing into them destroys them. snd: the sound of it; mat: what they are made of (for soot); boom: explodes
+// (and sets off the other explosives and shoves the loose props around); scare: no collision needed, a car
+// passing close frightens it away (bats, penguins); hang: hangs from the ceiling; speed: the speed it takes.
+const PAL = {
+  wood: [['#d9a066', '#b07a44', '#8a5a2c'], ['#c08850', '#8a5a2c', '#6b4423']], white_wood: [['#f4f0e6', '#cfc8b8', '#9a927c'], ['#d9a066', '#b07a44', '#8a5a2c']],
+  cloth_o: [['#ff9a3c', '#e0701c', '#a84a10'], ['#f2d7a0', '#c9a46a', '#8a6a42']], cloth_r: [['#e04848', '#a02424', '#701818'], ['#f2e6d0', '#c9b99a', '#8a7a60'], ['#5aa0e0', '#3a70b0', '#204c80']],
+  straw: [['#f0d060', '#d0a840', '#a07c28'], ['#c08850', '#8a5a2c', '#6b4423']], bone: [['#f0e8d8', '#cbbf9f', '#9a8e72']],
+  stone: [['#9a8f86', '#6f665f', '#4a4440']], ash: [['#b0b0b0', '#7a7a7a', '#4a4a4a']], coal: [['#4a4040', '#2a2424', '#14100f'], ['#ff9a3c', '#c0501c', '#5a2010']],
+  clay: [['#d97a4a', '#b05a30', '#7a3c20']], snow: [['#ffffff', '#dcecf8', '#a8c8e8']], metal: [['#c9ced8', '#8a94a6', '#5a6070']],
+  pumpkin: [['#ff9a2a', '#e06a10', '#a04008'], ['#5ab04a', '#3a8030', '#245a20']], bat: [['#4a3a40', '#2a1e24', '#14100f']],
+  penguin: [['#2a2e3a', '#14161e', '#0a0a10'], ['#f4f4f4', '#cfd4dc', '#9aa4b4'], ['#ff9a2a', '#e06a10', '#a04008']],
+  water: [['#d8f0ff', '#8fcfff', '#4a98e0']], boom: [['#ffd35a', '#ff8a2a', '#c03010'], ['#4a4040', '#2a2424', '#14100f'], ['#d9a066', '#b07a44', '#8a5a2c']],
+  red_metal: [['#e04848', '#a02424', '#701818'], ['#c9ced8', '#8a94a6', '#5a6070']] };
+const SMASH = {
+  explorer_tent:   { pals: PAL.cloth_o, snd: 'soft', mat: 'soft' },
+  camp_lamp:       { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  stone_cairn:     { pals: PAL.stone, snd: 'rock', mat: 'rock' },
+  cave_bats:       { pals: PAL.bat, snd: 'none', mat: 'soft', scare: true, hang: true },
+  picket_fence:    { pals: PAL.white_wood, snd: 'wood', mat: 'wood' },
+  scarecrow:       { pals: PAL.straw, snd: 'soft', mat: 'soft' },
+  signpost:        { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  birdhouse_pole:  { pals: PAL.cloth_r.concat(PAL.wood), snd: 'wood', mat: 'wood' },
+  pumpkins:        { pals: PAL.pumpkin, snd: 'soft', mat: 'soft' },
+  bunting_flags:   { pals: PAL.cloth_r, snd: 'soft', mat: 'soft' },
+  hazard_sign:     { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  charred_stump:   { pals: PAL.coal, snd: 'rock', mat: 'rock' },
+  ash_pile:        { pals: PAL.ash, snd: 'soft', mat: 'soft' },
+  fuel_barrel:     { pals: PAL.boom, snd: 'boom', mat: 'metal', boom: true },
+  snowman:         { pals: PAL.snow, snd: 'soft', mat: 'glass' },
+  snow_signpost:   { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  hockey_goal:     { pals: PAL.red_metal, snd: 'metal', mat: 'metal' },
+  penguins:        { pals: PAL.penguin, snd: 'none', mat: 'soft', scare: true },
+  tnt_crate:       { pals: PAL.boom, snd: 'boom', mat: 'wood', boom: true },
+  dynamite_bundle: { pals: PAL.boom, snd: 'boom', mat: 'wood', boom: true },
+  danger_sign:     { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  mine_lamp_post:  { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  pickaxe_rack:    { pals: PAL.wood.concat(PAL.metal), snd: 'wood', mat: 'wood' },
+  water_barrel:    { pals: PAL.water.concat(PAL.wood), snd: 'water', mat: 'wood' },
+  nomad_tent:      { pals: PAL.cloth_r, snd: 'soft', mat: 'soft' },
+  desert_signpost: { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  rail_fence:      { pals: PAL.wood, snd: 'wood', mat: 'wood' },
+  clay_pots:       { pals: PAL.clay, snd: 'wood', mat: 'rock' },
+  cow_skull_post:  { pals: PAL.bone.concat(PAL.wood), snd: 'wood', mat: 'wood' },
+};
+const SWING = { lantern: { k: 0 }, ice_lamp: { k: 0 }, floodlight: { k: 40 }, bulb_string: { k: 0 }, glow_vines: { k: 0 }, ember_chains: { k: 0 } }; // k: a stiff mount springs back
+// the light a swinging thing throws: colour, strength, radius, flicker speed
+const GLOWS = { lantern: ['255,170,70', 0.22, 30, 0.009], ice_lamp: ['120,210,255', 0.2, 34, 0.004], bulb_string: ['255,232,130', 0.2, 30, 0.02],
+  glow_vines: ['90,235,205', 0.15, 30, 0.004], ember_chains: ['255,120,40', 0.2, 26, 0.012] };
+const PROP_BLAST = 0.5, CAR_AREA = 2400, PROP_VMAX = 1500;
+const CHIPS = { wood: [['#d9a066', '#b07a44', '#8a5a2c'], ['#c08850', '#8a5a2c', '#6b4423']], metal: [['#c9ced8', '#8a94a6', '#5a6070']],
+  plastic: [['#ffb070', '#ff7a2a', '#e85a1a']], rock: [['#9a8f86', '#6f665f', '#4a4440']] };
+let props = [], swings = [], statics = [];
+
+function setupProps() {
+  props = []; swings = []; statics = [];
+  // things drawn on their own (animated decor) char through the same records
+  const own = (name, x, y, hw, hh, mat) => { const o = { name, self: true, def: { mat }, hw, hh, rad: Math.hypot(hw, hh), x, y, a: 0, vx: 0, vy: 0, char: 0, burnT: 0 }; statics.push(o); return o; };
+  for (const a of T.anims || []) {
+    const b = SPR.decorBox[a.name];
+    a.st = own(a.name, (T.tx0 + a.cx) * S, (T.ty0 + a.cy) * S, (b.x1 - b.x0 + 1) * S * 0.4, (b.y1 - b.y0 + 1) * S * 0.4, STATIC_MAT[a.name] || 'metal');
+  }
+  for (const d of T.statics || []) { // painted-in decor can char too: a soot overlay drawn over the terrain
+    const mat = STATIC_MAT[d.name] || 'rock', b = d.b, h = d.img.height;
+    const y0 = d.flip ? h - 1 - b.y1 : b.y0, y1 = d.flip ? h - 1 - b.y0 : b.y1;
+    const bw = (b.x1 - b.x0 + 1) * S, bh = (y1 - y0 + 1) * S;
+    statics.push({ name: d.name, key: d.name + (d.flip ? '~' : ''), img: d.img, dx: d.dx, dy: d.dy, def: { mat }, hw: bw / 2 * 0.8, hh: bh / 2 * 0.8, rad: Math.hypot(bw, bh) / 2,
+      x: (T.tx0 + d.dx + (b.x0 + b.x1 + 1) / 2) * S, y: (T.ty0 + d.dy + (y0 + y1 + 1) / 2) * S, a: 0, vx: 0, vy: 0, char: 0, burnT: 0 });
+  }
+  for (const d of T.decor || []) {
+    const img = IMG[d.img], b = SPR.decorBox[d.img];
+    if (!img || !b) continue;
+    const bw = (b.x1 - b.x0 + 1) * S, bh = (b.y1 - b.y0 + 1) * S;
+    if (d.up && PROPS[d.img]) {
+      const def = PROPS[d.img], hw = bw / 2 * 0.94, hh = bh / 2, m = def.m;
+      const pts = def.round
+        ? Array.from({ length: 14 }, (_, i) => { const t = i / 14 * Math.PI * 2; return [Math.cos(t) * hw, Math.sin(t) * hh]; })
+        : [[-hw, -hh * 0.7], [-hw * 0.7, -hh], [hw * 0.7, -hh], [hw, -hh * 0.7], [-hw, hh * 0.7], [-hw * 0.7, hh], [hw * 0.7, hh], [hw, hh * 0.7],
+           [0, hh], [0, -hh], [-hw, 0], [hw, 0]];
+      const area = Math.min(1.2, Math.max(0.3, bw * bh / CAR_AREA));
+      props.push({ name: d.img, img, b, def, task: !!d.task, hw, hh, m, I: m * (hw * hw + hh * hh) / 3, pts, area, drag: 0.08 * area / m,
+        rad: Math.hypot(hw, hh), x: d.x, y: d.y - hh + 2, a: 0, vx: 0, vy: 0, w: 0, sleep: false, still: 0, dead: false });
+    } else if (d.up && BREAKS[d.img]) {
+      props.push({ name: d.img, img, b, def: BREAKS[d.img], fixed: true, hw: bw / 2 * 0.8, hh: bh / 2 * 0.85, rad: Math.hypot(bw, bh) / 2,
+        x: d.x, y: d.y - bh / 2 + 4, a: 0, vx: 0, vy: 0, w: 0, sleep: true, dead: false, t: 0, pts: [] });
+    } else if (SMASH[d.img] && !!d.up === !SMASH[d.img].hang) {
+      const def = SMASH[d.img], hang = !!def.hang;
+      props.push({ name: d.img, img, b, def, fixed: true, one: true, hang, hw: bw / 2 * (def.scare ? 1 : 0.8), hh: bh / 2 * 0.85, rad: Math.hypot(bw, bh) / 2,
+        x: d.x, y: hang ? d.y + bh / 2 - 4 : d.y - bh / 2 + 4, a: 0, vx: 0, vy: 0, w: 0, sleep: true, dead: false, t: 0, pts: [], char: 0, burnT: 0 });
+    } else if (!d.up && SWING[d.img]) {
+      const L = bh / 2 + 2 * S;
+      swings.push({ name: d.img, img, b, k: SWING[d.img].k, x: d.x, y: d.y, L, rb: Math.min(bw, bh) / 2, th: 0, om: 0, phase: swings.length * 3.7,
+        def: { mat: STATIC_MAT[d.img] || 'metal' }, char: 0, burnT: 0 });
+    }
+  }
+  // stand them on the ground just as they were painted, asleep until something disturbs them
+  for (const p of props) {
+    if (p.fixed) continue;
+    let y = p.y - 30;
+    for (let k = 0; k < 40; k++, y += 2) if (p.pts.some(([lx, ly]) => (wallQuery(p.x + lx, y + ly), hitD < -1))) break;
+    p.y = y; p.sleep = true;
+  }
+}
+
+const wake = p => { if (!p.fixed) { p.sleep = false; p.still = 0; } };
+
+function propStep(dt, quiet) {
+  if (!props.length && !swings.length) return;
+  if (!quiet) { propJets(dt); propCars(); }
+  for (const p of props) {
+    if (p.fixed) {
+      if (p.fuse > 0 && (p.fuse -= dt) <= 0 && !p.dead) smash(p, { vx: 0, vy: 0 });
+      if (p.dead && !p.one && (p.t -= dt) <= 0) { p.dead = false; p.char = 0; p.burnT = 0; }
+      continue;
+    }
+    if (p.dead || p.sleep) continue;
+    p.vy += P.gravity * dt;
+    const dr = 1 - p.drag * dt;
+    p.vx *= dr; p.vy *= dr; p.w *= 1 - 0.4 * dt;
+    const v = Math.hypot(p.vx, p.vy);
+    if (v > PROP_VMAX) { p.vx *= PROP_VMAX / v; p.vy *= PROP_VMAX / v; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt;
+    if (p.a > Math.PI) p.a -= 2 * Math.PI; else if (p.a < -Math.PI) p.a += 2 * Math.PI;
+    // contacts with the rock, the same impulse model as the cars
+    const c = Math.cos(p.a), s = Math.sin(p.a), d = p.def;
+    let touched = false, impact = 0, ix = 0, iy = 0, inx = 0, iny = 0, slide = 0;
+    for (const [lx, ly] of p.pts) {
+      const rx = lx * c - ly * s, ry = lx * s + ly * c;
+      wallQuery(p.x + rx, p.y + ry);
+      if (hitD >= 0) continue;
+      touched = true;
+      const nx = hitNX, ny = hitNY;
+      p.x -= nx * hitD * 0.6; p.y -= ny * hitD * 0.6;
+      const vn = (p.vx - p.w * ry) * nx + (p.vy + p.w * rx) * ny;
+      if (vn >= 0) continue;
+      const rn = rx * ny - ry * nx, e = -vn > 120 ? d.e : 0;
+      const jn = -(1 + e) * vn / (1 / p.m + rn * rn / p.I);
+      p.vx += jn * nx / p.m; p.vy += jn * ny / p.m; p.w += rn * jn / p.I;
+      if (-vn > impact) { impact = -vn; ix = p.x + rx; iy = p.y + ry; inx = nx; iny = ny; }
+      const tx = -ny, ty = nx;
+      const vt = (p.vx - p.w * ry) * tx + (p.vy + p.w * rx) * ty, rt = rx * ty - ry * tx;
+      const lim = d.mu * jn * (T.grip || 1);
+      const jt = Math.max(-lim, Math.min(lim, -vt / (1 / p.m + rt * rt / p.I)));
+      p.vx += jt * tx / p.m; p.vy += jt * ty / p.m; p.w += rt * jt / p.I;
+      slide = Math.max(slide, Math.abs(vt));
+    }
+    if (touched && d.round) p.w *= 1 - 1.2 * dt; // rolling resistance
+    if (!quiet && impact > 160) propImpact(p, impact, ix, iy, inx, iny);
+    if (!quiet && slide > 140 && d.mat !== 'plastic' && Math.random() < dt * 20 && nearCam(ix, iy, 100)) scrapeDust(ix, iy, inx, iny, slide, 1);
+    // lava swallows it, the void below the world too
+    const z = T.lava && lavaAt(p.x, p.y);
+    if (z && p.x > z.sx0 && p.x < z.sx1 && p.y > z.level) {
+      p.dead = true;
+      if (nearCam(p.x, p.y, 200)) { splash(p.x, z.level); SND.splash(sndVol(p.x, p.y) * 0.6); }
+      continue;
+    }
+    if (p.y > (T.BB ? T.BB.y1 + 900 : 9000)) { p.dead = true; continue; }
+    // rest
+    if (touched && Math.hypot(p.vx, p.vy) < 8 && Math.abs(p.w) < 0.3) { p.still += dt; if (p.still > 0.6) { p.sleep = true; p.vx = p.vy = p.w = 0; } }
+    else p.still = 0;
+  }
+  // props bump into one another (as circles: good enough for a tumble)
+  for (let i = 0; i < props.length; i++) {
+    const a = props[i];
+    if (a.dead || a.fixed) continue;
+    for (let j = i + 1; j < props.length; j++) {
+      const b = props[j];
+      if (b.dead || b.fixed || (a.sleep && b.sleep)) continue;
+      const ra = Math.min(a.hw, a.hh) * 0.95, rb = Math.min(b.hw, b.hh) * 0.95;
+      let dx = b.x - a.x, dy = b.y - a.y;
+      if (Math.abs(dx) > ra + rb || Math.abs(dy) > ra + rb) continue;
+      const dd = Math.hypot(dx, dy);
+      if (dd >= ra + rb || dd < 0.01) continue;
+      dx /= dd; dy /= dd;
+      const ia = a.sleep ? 0 : 1 / a.m, ib = b.sleep ? 0 : 1 / b.m, pen = ra + rb - dd;
+      if (ia + ib === 0) continue;
+      a.x -= dx * pen * ia / (ia + ib); a.y -= dy * pen * ia / (ia + ib);
+      b.x += dx * pen * ib / (ia + ib); b.y += dy * pen * ib / (ia + ib);
+      const vrel = (b.vx - a.vx) * dx + (b.vy - a.vy) * dy;
+      if (vrel < 0) {
+        const jn = -1.2 * vrel / (ia + ib);
+        a.vx -= jn * dx * ia; a.vy -= jn * dy * ia; b.vx += jn * dx * ib; b.vy += jn * dy * ib;
+        if (-vrel > 60) { wake(a); wake(b); }
+      }
+    }
+  }
+  // lamps on their chains
+  for (const w of swings) {
+    w.om += (-(P.gravity / w.L) * Math.sin(w.th) - w.k * w.th - 0.5 * w.om) * dt;
+    w.th += w.om * dt;
+    if (w.th > 2.4) { w.th = 2.4; w.om = -Math.abs(w.om) * 0.3; } else if (w.th < -2.4) { w.th = -2.4; w.om = Math.abs(w.om) * 0.3; }
+  }
+}
+
+function propImpact(p, v, x, y, nx, ny) {
+  const d = p.def, seen = nearCam(x, y, 120);
+  if (d.brk && v > d.brk) return breakProp(p);
+  if (!seen) return;
+  if (v > 260) {
+    SND.thud(Math.min(1, v / 900) * sndVol(x, y), d.mat);
+    if (d.mat !== 'plastic') scrapeDust(x, y, nx, ny, (Math.random() - 0.5) * v, Math.min(10, v / 80) | 0);
+    if (d.mat === 'metal' && v > 450) sparks(x, y, nx, ny, 5, v * 0.4);
+  }
+}
+
+// a crate hit hard enough bursts into splinters
+function breakProp(p) {
+  p.dead = true;
+  if (!nearCam(p.x, p.y, 200)) return;
+  const pals = CHIPS[p.def.mat] || CHIPS.wood;
+  for (let k = 0; k < 40; k++) {
+    const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 380;
+    addParticle({ x: p.x + (Math.random() - 0.5) * p.hw * 1.6, y: p.y + (Math.random() - 0.5) * p.hh * 1.6,
+      vx: p.vx * 0.5 + Math.cos(a) * sp, vy: p.vy * 0.5 + Math.sin(a) * sp - 120,
+      life: 0.9 + Math.random() * 1.2, max: 2.1, size: 1 + (Math.random() < 0.45), kind: 'grit', col: pals[k % pals.length] });
+  }
+  scrapeDust(p.x, p.y + p.hh * 0.5, 0, -1, 0, 10);
+  SND.crunch(sndVol(p.x, p.y));
+}
+
+function shatter(p, c) {
+  p.dead = true; p.t = REGROW;
+  if (!nearCam(p.x, p.y, 200)) return;
+  const d = p.def;
+  for (let k = 0; k < 46; k++) {
+    const a = Math.random() * Math.PI * 2, sp = 80 + Math.random() * 360;
+    const o = { x: p.x + (Math.random() - 0.5) * p.hw * 2, y: p.y + (Math.random() - 0.3) * p.hh * 2,
+      vx: c.vx * 0.45 + Math.cos(a) * sp, vy: c.vy * 0.45 + Math.sin(a) * sp - 140, life: 0.7 + Math.random() * 1.1, max: 1.8 };
+    if (d.ice && k % 2) addParticle(Object.assign(o, { size: 2, kind: 'ice' }));
+    else addParticle(Object.assign(o, { size: 1 + (Math.random() < 0.5), kind: 'grit', col: d.pals[k % d.pals.length] }));
+  }
+  if (d.snd === 'glass') SND.shatter(sndVol(p.x, p.y) * 0.8); else { SND.thud(sndVol(p.x, p.y) * 0.7, 'plastic'); scrapeDust(p.x, p.y + p.hh * 0.6, 0, -1, 0, 8); }
+}
+// any rooted object a car runs into: the regrowing ones shatter, the one-time ones are gone for this race
+function smash(p, c) {
+  if (p.dead) return;
+  if (!p.one) return shatter(p, c);
+  p.dead = true; p.t = Infinity;
+  const d = p.def, seen = nearCam(p.x, p.y, 200);
+  if (d.boom) return blast(p, seen);
+  if (!seen) return;
+  const n = d.scare ? 14 : 36;
+  for (let k = 0; k < n; k++) {
+    const a = d.scare ? -Math.PI / 2 + (Math.random() - 0.5) * 2.4 : Math.random() * Math.PI * 2, sp = d.scare ? 120 + Math.random() * 300 : 70 + Math.random() * 340;
+    addParticle({ x: p.x + (Math.random() - 0.5) * p.hw * 2, y: p.y + (Math.random() - 0.4) * p.hh * 2,
+      vx: c.vx * 0.4 + Math.cos(a) * sp, vy: c.vy * 0.4 + Math.sin(a) * sp - (d.scare ? 60 : 130), life: 0.8 + Math.random() * 1.1, max: 1.9,
+      size: d.scare ? 2 : 1 + (Math.random() < 0.45), kind: d.scare ? 'ember' : 'grit', col: d.pals[k % d.pals.length] });
+  }
+  const v = sndVol(p.x, p.y);
+  if (d.snd === 'wood') SND.crunch(v * 0.9);
+  else if (d.snd === 'metal') { SND.thud(v * 0.8, 'metal'); sparks(p.x, p.y, 0, -1, 6, 200); }
+  else if (d.snd === 'rock') { SND.thud(v * 0.9, 'rock'); scrapeDust(p.x, p.y + p.hh * 0.6, 0, -1, 0, 8); }
+  else if (d.snd === 'water') { SND.splash(v * 0.4); SND.crunch(v * 0.5); }
+  else if (d.snd !== 'none') { SND.thud(v * 0.7, 'plastic'); scrapeDust(p.x, p.y + p.hh * 0.6, 0, -1, 0, 8); }
+}
+// an explosive container goes up: a blast that shoves cars and loose props, and sets the next one off
+function blast(p, seen) {
+  const R = 230;
+  if (seen) {
+    for (let i = 0; i < 40; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 80 + Math.random() * 420;
+      addParticle({ x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, life: 0.4 + Math.random() * 0.7, max: 1.2, size: 2 + Math.random() * 2, kind: Math.random() < 0.55 ? 'spark' : 'fire' });
+    }
+    for (let i = 0; i < 24; i++) addParticle({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 220, vy: -Math.random() * 160, life: 1 + Math.random() * 0.9, max: 1.9, size: 8 + Math.random() * 10, kind: 'smoke' });
+    for (let k = 0; k < 22; k++) {
+      const a = Math.random() * Math.PI * 2, sp = 100 + Math.random() * 380;
+      addParticle({ x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 140, life: 0.8 + Math.random(), max: 1.8, size: 1 + (Math.random() < 0.5), kind: 'grit', col: p.def.pals[k % p.def.pals.length] });
+    }
+    addVortex(p.x, p.y - 10, 0, -120, 7000, 16, 1.4);
+    SND.boom(sndVol(p.x, p.y) * 0.7);
+  }
+  for (const c of cars) {
+    if (!c.alive) continue;
+    const dx = c.x - p.x, dy = c.y - p.y, dd = Math.hypot(dx, dy);
+    if (dd > R) continue;
+    const k = (1 - dd / R) * 520 / (dd || 1);
+    c.vx += dx * k; c.vy += dy * k - 60 * (1 - dd / R);
+  }
+  for (const q of props) {
+    const dx = q.x - p.x, dy = q.y - p.y, dd = Math.hypot(dx, dy);
+    if (q === p || q.dead || dd > R * 1.3) continue;
+    if (q.fixed) { if (q.def.boom && !(q.fuse > 0)) q.fuse = 0.12 + dd / 900; continue; }
+    const k = (1 - dd / (R * 1.3)) * 700 / (dd || 1);
+    wake(q); q.vx += dx * k; q.vy += dy * k - 120; q.w += (Math.random() - 0.5) * 8;
+    q.char = Math.min(1, (q.char || 0) + 0.3);
+  }
+}
+
+// the jet pushes what is in its path, and where it hits the ground it blows things outwards
+function propJets(dt) {
+  for (const a of cars) {
+    if (!a.alive || !a.thrusting) continue;
+    const ex = -Math.cos(a.thrustDir), ey = -Math.sin(a.thrustDir), pw = 0.5 + 0.5 * a.spool;
+    let L = null, ix = 0, iy = 0, inx = 0, iny = 0;
+    const R = BLAST_REACH;
+    const near = (x, y, m) => Math.abs(x - a.x) < R + m && Math.abs(y - a.y) < R + m;
+    const hitPoint = () => { if (L === null) { L = rayWall(a.x, a.y, ex, ey, R); if (L > 0) { ix = a.x + ex * L; iy = a.y + ey * L; inx = RNX; iny = RNY; } } };
+    // force in "car units" (what BLAST does to a car), returns [fx, fy]
+    const force = (x, y, r) => {
+      let fx = 0, fy = 0;
+      const dx = x - a.x, dy = y - a.y, s = dx * ex + dy * ey;
+      hitPoint();
+      if (s > 8 && s < R && (L < 0 || s < L + r)) {
+        const lat = dx * ey - dy * ex, wd = 22 + s * 0.25 + r * 0.5;
+        if (Math.abs(lat) < 2.5 * wd) { const f = BLAST * (1 - s / R) * Math.exp(-(lat * lat) / (wd * wd)) * pw; fx += ex * f; fy += ey * f; }
+      }
+      if (L > 0) { // splash where the jet meets the rock
+        let qx = x - ix, qy = y - iy;
+        const q = Math.hypot(qx, qy), SP = 170 + r;
+        if (q < SP) {
+          const f = BLAST * 0.8 * (1 - L / R) * (1 - q / SP) * pw;
+          qx = qx / (q || 1) + inx * 0.5; qy = qy / (q || 1) + iny * 0.5;
+          const ql = Math.hypot(qx, qy) || 1;
+          fx += qx / ql * f; fy += qy / ql * f;
+        }
+      }
+      return [fx, fy];
+    };
+    // scorching: the close part of the jet (and its splash on the rock) chars what it touches
+    const RH = HEAT_REACH, heat = (x, y, r) => {
+      let h = 0;
+      const dx = x - a.x, dy = y - a.y, s = dx * ex + dy * ey;
+      hitPoint();
+      if (s > 8 && s < RH && (L < 0 || s < L + r)) {
+        const lat = dx * ey - dy * ex, wd = 16 + s * 0.22 + r * 0.5;
+        if (Math.abs(lat) < 2.5 * wd) h += Math.pow(1 - s / RH, 1.3) * Math.exp(-(lat * lat) / (wd * wd));
+      }
+      if (L > 0 && L < RH) {
+        const q = Math.hypot(x - ix, y - iy), SP = 70 + r;
+        if (q < SP) h += 0.9 * Math.pow(1 - L / RH, 1.3) * (1 - q / SP);
+      }
+      return Math.min(1, h) * pw;
+    };
+    for (const list of [props, statics]) for (const p of list) {
+      if (p.dead || !near(p.x, p.y, 200) || !charProf(p).r) continue;
+      const h = heat(p.x, p.y, p.rad);
+      if (h > 0.02) heatProp(p, h, dt);
+    }
+    for (const w of swings) {
+      const sx = w.x + w.L * Math.sin(w.th), sy = w.y + w.L * Math.cos(w.th);
+      if (!near(sx, sy, 200) || !charProf(w).r) continue;
+      const h = heat(sx, sy, w.rb);
+      if (h > 0.02) heatProp(w, h, dt);
+    }
+    for (const p of props) {
+      if (p.dead || p.fixed || !near(p.x, p.y, 200)) continue;
+      const [fx, fy] = force(p.x, p.y, p.rad);
+      if (!fx && !fy) continue;
+      const k = PROP_BLAST * p.area / p.m, ax = fx * k, ay = fy * k;
+      if (p.sleep) { if (Math.hypot(ax, ay) < 140) continue; wake(p); }
+      p.vx += ax * dt; p.vy += ay * dt;
+      p.w += 0.6 * p.hh * ax * 3 / (p.hw * p.hw + p.hh * p.hh) * dt; // pushed high up, it tips over
+    }
+    for (const w of swings) {
+      const sn = Math.sin(w.th), cs = Math.cos(w.th), bxp = w.x + w.L * sn, byp = w.y + w.L * cs;
+      if (!near(bxp, byp, 120)) continue;
+      const [fx, fy] = force(bxp, byp, w.rb);
+      const ft = fx * cs - fy * sn, fa = Math.hypot(fx, fy); // along the swing, plus a buffeting jiggle
+      w.om += (ft + fa * (Math.random() - 0.5) * 1.5) * 0.9 / w.L * dt;
+    }
+  }
+}
+
+// cars shove props (two circles per car against the prop's box) and set lamps swinging
+function propCars() {
+  const R = 19, OFF = 22;
+  for (const c of cars) {
+    if (!c.alive) continue;
+    const ca = Math.cos(c.a), sa = Math.sin(c.a);
+    for (const p of props) {
+      if (p.dead || Math.abs(p.x - c.x) > p.rad + 70 || Math.abs(p.y - c.y) > p.rad + 70) continue;
+      if (p.fixed) { // only a fast car breaks it; a slow one just passes in front
+        const v = Math.hypot(c.vx, c.vy);
+        if (p.def.scare) { if (v > 40 && Math.abs(c.x - p.x) < p.hw + 90 && Math.abs(c.y - p.y) < p.hh + 90) smash(p, c); continue; }
+        if (v > (p.one ? 120 : BREAK_SPEED) && [-OFF, OFF].some(o => Math.abs(c.x + ca * o - p.x) < p.hw + R * 0.6 && Math.abs(c.y + sa * o - p.y) < p.hh + R * 0.6)) smash(p, c);
+        continue;
+      }
+      const pc = Math.cos(p.a), ps = Math.sin(p.a);
+      for (const o of [-OFF, OFF]) {
+        const cx = c.x + ca * o, cy = c.y + sa * o, dx = cx - p.x, dy = cy - p.y;
+        const lx = dx * pc + dy * ps, ly = -dx * ps + dy * pc;
+        let qx = Math.max(-p.hw, Math.min(p.hw, lx)), qy = Math.max(-p.hh, Math.min(p.hh, ly));
+        let nlx = lx - qx, nly = ly - qy, dd = Math.hypot(nlx, nly), pen;
+        if (dd < 0.01) { // the circle's centre is inside: out along the nearest side
+          const ex = p.hw - Math.abs(lx), ey = p.hh - Math.abs(ly);
+          if (ex < ey) { nlx = Math.sign(lx) || 1; nly = 0; qx = nlx * p.hw; pen = ex + R; } else { nlx = 0; nly = Math.sign(ly) || 1; qy = nly * p.hh; pen = ey + R; }
+          dd = 1;
+        } else { if (dd >= R) continue; pen = R - dd; }
+        const nx = (nlx * pc - nly * ps) / dd, ny = (nlx * ps + nly * pc) / dd; // world normal, prop → car
+        const rx = qx * pc - qy * ps, ry = qx * ps + qy * pc;
+        const ic = 1 / MASS, ip = 1 / p.m;
+        wake(p);
+        c.x += nx * pen * ic / (ic + ip); c.y += ny * pen * ic / (ic + ip);
+        p.x -= nx * pen * ip / (ic + ip); p.y -= ny * pen * ip / (ic + ip);
+        const vrel = (c.vx - (p.vx - p.w * ry)) * nx + (c.vy - (p.vy + p.w * rx)) * ny;
+        if (vrel >= 0) continue;
+        const rn = rx * ny - ry * nx;
+        const jn = -(1 + p.def.e) * vrel / (ic + ip + rn * rn / p.I);
+        c.vx += jn * nx * ic; c.vy += jn * ny * ic;
+        p.vx -= jn * nx * ip; p.vy -= jn * ny * ip; p.w -= rn * jn / p.I;
+        p.w += (Math.random() - 0.5) * Math.min(6, -vrel / 80); // a bit of tumble
+        if (-vrel > 80) propImpact(p, -vrel, p.x + rx, p.y + ry, nx, ny);
+        if (p.dead) break;
+      }
+    }
+    for (const w of swings) {
+      const sn = Math.sin(w.th), cs = Math.cos(w.th), bxp = w.x + w.L * sn, byp = w.y + w.L * cs;
+      if (Math.abs(bxp - c.x) > 80 || Math.abs(byp - c.y) > 80) continue;
+      for (const o of [-OFF, OFF]) {
+        const cx = c.x + ca * o, cy = c.y + sa * o;
+        if (Math.hypot(bxp - cx, byp - cy) > R + w.rb) continue;
+        const vt = c.vx * cs - c.vy * sn; // car velocity along the swing
+        w.om += (vt / w.L - w.om) * 0.5;
+        if (Math.abs(vt) > 150 && nearCam(bxp, byp, 60)) SND.thud(Math.min(0.6, Math.abs(vt) / 1200) * sndVol(bxp, byp), 'metal');
+        break;
+      }
+    }
+  }
+}
+
+function drawProps(ox, oy, now) {
+  for (const st of statics) { // soot on the sprites painted into the terrain
+    if (st.self || !(st.char > 0.04)) continue;
+    const X = T.tx0 + st.dx + ox, Y = T.ty0 + st.dy + oy;
+    if (onBuf(X + st.img.width / 2, Y + st.img.height / 2, st.img.width)) bx.drawImage(charOverlay(st.key, st.img, charLevel(st.char)), X, Y);
+  }
+  for (const p of props) {
+    if (p.dead && !(p.fixed && p.t < 2)) continue;
+    const X = p.x / S + ox, Y = p.y / S + oy;
+    if (!onBuf(X, Y, 40)) continue;
+    const b = p.b, cx = (b.x0 + b.x1 + 1) / 2, cy = (b.y0 + b.y1 + 1) / 2, lv = p.char > 0.04 ? charLevel(p.char) : 0, ov = lv ? charOverlay(p.name, p.img, lv) : null;
+    if (p.fixed) { // rooted: drawn where it was painted, fading back in as it regrows
+      if (p.dead) bx.globalAlpha = 1 - p.t / 2;
+      const fx0 = Math.round(p.x / S + ox - (b.x0 + b.x1) / 2), fy0 = p.hang ? Math.round((p.y - p.hh / 0.85 + 4) / S + oy - b.y0) - 2 : Math.round((p.y + p.hh / 0.85 - 4) / S + oy - b.y1) + 2;
+      bx.drawImage(p.img, fx0, fy0);
+      if (lv) bx.drawImage(charOverlay(p.name, p.img, lv), fx0, fy0);
+      bx.globalAlpha = 1; continue;
+    }
+    if (Math.abs(p.a) < 0.03) { bx.drawImage(p.img, Math.round(X - cx), Math.round(Y - cy)); if (ov) bx.drawImage(ov, Math.round(X - cx), Math.round(Y - cy)); continue; }
+    bx.save(); bx.translate(Math.round(X), Math.round(Y)); bx.rotate(Math.round(p.a / 0.06) * 0.06);
+    bx.drawImage(p.img, -cx, -cy); if (ov) bx.drawImage(ov, -cx, -cy); bx.restore();
+  }
+  for (const w of swings) {
+    const X = w.x / S + ox, Y = w.y / S + oy;
+    if (!onBuf(X, Y, 50)) continue;
+    const b = w.b, cx = (b.x0 + b.x1 + 1) / 2, fr = SPR.anim[w.name];
+    const img = fr ? fr[Math.floor(now / 130 + w.phase) % fr.length] : w.img;
+    const lx = X + Math.sin(w.th) * w.L / S, ly = Y + Math.cos(w.th) * w.L / S + 3;
+    const gl = GLOWS[w.name];
+    if (gl) { // its light swings with it
+      const R = gl[2], dim = 1 - 0.85 * (w.char || 0);
+      const gr = bx.createRadialGradient(lx, ly, 2, lx, ly, R);
+      gr.addColorStop(0, `rgba(${gl[0]},${((gl[1] + gl[1] * 0.28 * Math.sin(now * gl[3] + w.phase)) * dim).toFixed(3)})`);
+      gr.addColorStop(1, `rgba(${gl[0]},0)`);
+      bx.globalCompositeOperation = 'lighter'; bx.fillStyle = gr; bx.fillRect(lx - R, ly - R, 2 * R, 2 * R); bx.globalCompositeOperation = 'source-over';
+    }
+    bx.save(); bx.translate(Math.round(X), Math.round(Y)); bx.rotate(-Math.round(w.th / 0.05) * 0.05);
+    bx.drawImage(img, -cx, -2 - b.y0);
+    if (w.char > 0.04) bx.drawImage(charOverlay('sw:' + w.name + (fr ? Math.floor(now / 130 + w.phase) % fr.length : ''), img, charLevel(w.char)), -cx, -2 - b.y0);
+    bx.restore();
+  }
+}
+
+// Cars bump into each other: two circles per car.
+const heavy = c => c.skill && (c.skill.trick === 'bump' || c.skill.trick === 'all') ? 2.6 : c === player && boostT > 0 ? 3 : 1;
+function carCollisions() {
+  const R = 19, OFF = 22;
+  for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) {
+    const a = cars[i], b = cars[j];
+    if (!a.alive || !b.alive || Math.abs(a.x - b.x) > 110 || Math.abs(a.y - b.y) > 110) continue;
+    const ca = Math.cos(a.a), sa = Math.sin(a.a), cb = Math.cos(b.a), sb = Math.sin(b.a);
+    for (const oa of [-OFF, OFF]) for (const ob of [-OFF, OFF]) {
+      const ax = a.x + ca * oa, ay = a.y + sa * oa, bx = b.x + cb * ob, by = b.y + sb * ob;
+      let dx = bx - ax, dy = by - ay;
+      const d = Math.hypot(dx, dy);
+      if (d >= 2 * R || d < 0.001) continue;
+      dx /= d; dy /= d;
+      const push = (2 * R - d) / 2;
+      a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push;
+      const vrel = (b.vx - a.vx) * dx + (b.vy - a.vy) * dy;
+      if (vrel < 0) {
+        const jn = -(1.4) * vrel / 2;
+        const ha = heavy(a), hb = heavy(b), wa = 2 * hb / (ha + hb), wb = 2 * ha / (ha + hb); // (Games Hub: Meteor is hard to push)
+        a.vx -= jn * dx * wa; a.vy -= jn * dy * wa; b.vx += jn * dx * wb; b.vy += jn * dy * wb;
+        if (-vrel > 200 && nearCam(ax, ay, 100)) sparks((ax + bx) / 2, (ay + by) / 2, -dy, dx, 8, -vrel * 0.5);
+      }
+    }
+  }
+}
+
+// A car caught in another one's exhaust gets shoved along it (unless rock is in between).
+const BLAST = 1100, BLAST_REACH = 280;
+function jetBlast() {
+  for (const a of cars) {
+    if (!a.alive || !a.thrusting) continue;
+    const ex = -Math.cos(a.thrustDir), ey = -Math.sin(a.thrustDir);
+    for (const b of cars) {
+      if (b === a || !b.alive) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, s = dx * ex + dy * ey;
+      if (s < 20 || s > BLAST_REACH) continue;
+      const lat = dx * ey - dy * ex, w = 26 + s * 0.2;
+      if (Math.abs(lat) > 2.2 * w) continue;
+      const L = rayWall(a.x, a.y, ex, ey, s);
+      if (L >= 0 && L < s - 20) continue;
+      const f = BLAST * (1 - s / BLAST_REACH) * Math.exp(-(lat * lat) / (w * w)) * (0.5 + 0.5 * a.spool);
+      b.vx += ex * f * STEP; b.vy += ey * f * STEP;
+      if (f > 300) b.blastT = 0.1;
+      const hs = Math.pow(Math.max(0, 1 - s / HEAT_REACH), 1.3) * Math.exp(-(lat * lat) / (w * w)) * (0.5 + 0.5 * a.spool);
+      if (hs > 0.02) heatCar(b, hs, STEP);
+    }
+  }
+}
+
+function simStep() {
+  const racing = state === 'race' || state === 'done';
+  const hold = state === 'countdown' && !T.test; // the grid stands still until the start (nothing slides off it)
+  for (const c of cars) if (hold) c.vx = c.vy = c.w = 0; else physStep(c, STEP, racing);
+  jetBlast();
+  if (!hold) carCollisions();
+  propStep(STEP);
+  if (racing) raceSteps++;
+}
+
+// ============================================================ laps, progress, standings
+// There are no checkpoints. Each car has a pointer on the main centerline (c.pIdx) and the number of centerline
+// points it has flown along the route since the start line (c.dist; a lap is T.N). Each frame routeStep moves
+// the pointer to the nearest route point (main line or shortcut; a shortcut point counts as the main index at
+// the same fraction, al.map) from ROUTE_BACK points behind it to an eighth of a lap ahead, but only when the car
+// is within reach of that point. A car that strays further (on the open tracks) leaves the pointer waiting
+// where it left the route, so a stretch that was skipped is never counted, and the player is shown the way
+// back (drawChevrons, drawGuide). Going backwards counts backwards. A lap is complete when c.dist reaches
+// lap × T.N, so the start line has to be crossed with the whole lap behind it.
+const ROUTE_BACK = 40, ROUTE_REACH = 260; // reach: how far beyond the route's half-width the car may be
+function routeStep(c) {
+  const C = T.C, N = T.N, ahead = N >> 3;
+  let best = Infinity, bk = 0, bw = 0;
+  for (let k = -ROUTE_BACK; k <= ahead; k++) {
+    const p = C[(c.pIdx + k + N) % N], d = (p[0] - c.x) ** 2 + (p[1] - c.y) ** 2;
+    if (d < best) { best = d; bk = k; bw = p[2]; }
+  }
+  for (const al of T.alts) for (let k = 0; k < al.n; k++) {
+    const off = routeOff(c.pIdx, al.map[k]);
+    if (off < -ROUTE_BACK || off > ahead) continue;
+    const p = al.C[k], d = (p[0] - c.x) ** 2 + (p[1] - c.y) ** 2;
+    if (d < best) { best = d; bk = off; bw = p[2]; }
+  }
+  const reach = bw / 2 + ROUTE_REACH;
+  if (best > reach * reach) return false;
+  c.pIdx = (c.pIdx + bk + N) % N; c.dist += bk;
+  return true;
+}
+// the point on the route a little ahead of the car's progress: on its shortcut when it is in one
+function routeAhead(c, k) {
+  const i = (c.pIdx + k) % T.N;
+  if (c.alt && i >= c.alt.a && i < c.alt.b) { const al = c.alt; return al.C[Math.min(al.n - 1, Math.round((i - al.a) / (al.b - al.a) * (al.n - 1)))]; }
+  return T.C[i];
+}
+function updateProgress(c, dt) {
+  if (!c.alive || T.test) return;
+  const N = T.N;
+  c.cIdx = trackIdx(c);
+  if (c.alt !== onAlt) { // taking a shortcut (a short message the first time in a race)
+    if (onAlt && c === player && !c.altSaid && mode !== 'test') { say('Shortcut!', 1); c.altSaid = true; }
+    c.alt = onAlt;
+  }
+  // the draft blows inside the passage, from 25 px in to 100 px in and the same at the other end (and only where
+  // the shortcut is the nearer route, so a car passing the mouth on the main line is not drawn in)
+  c.flowAlt = flowAlt; c.altK = flowK;
+  // (and not on the main line: a car cruising past the mouth within 60 px of it is not drawn in)
+  c.flow = flowAlt ? Math.max(0, Math.min(1, Math.min(flowK - 2, flowAlt.n - 3 - flowK) / 8, (flowMain - 60) / 70)) : 0;
+  const d0 = c.dist, on = routeStep(c); // (also after the finish, so a crash there puts the car back near it)
+  if (c.finished) { c.prog = 1e9 - c.finishTime; return; }
+  if (c.dist >= c.lap * N) { if (c.lap === 0) startLap(c, 1); else completeLap(c); }
+  c.prog = c.finished ? 1e9 - c.finishTime : c.dist;
+  // the player is told when off the route or going the wrong way, and an arrow shows the way (drawGuide)
+  if (c === player && !c.ai) {
+    if (state !== 'race') { c.offRouteT = c.wrongT = 0; return; }
+    if (!dt) return;
+    c.routeV += ((c.dist - d0) / dt - c.routeV) * Math.min(1, dt * 4); // points per second along the route, smoothed
+    c.offRouteT = on ? 0 : c.offRouteT + dt;
+    c.wrongT = on && c.routeV < -8 ? c.wrongT + dt : 0;
+    if (messageT < 0.15) {
+      if (c.offRouteT > OFF_ROUTE_T) say(MSG.back, 1);
+      else if (c.wrongT > WRONG_WAY_T) say(MSG.wrong, 1);
+    }
+  }
+}
+const OFF_ROUTE_T = 1, WRONG_WAY_T = 0.8;
+function startLap(c, n) {
+  c.lap = n; c.lapStart = raceSteps;
+  if (c === player) { if (n > 1) SND.lap(); if (n === LAPS && n > 1) on.call('lap'); if (mode === 'race') say(n === LAPS ? 'Final lap!' : 'Lap ' + n + (n > 1 && c.lastLap ? '  ·  ' + fmt(c.lastLap) : ''), n > 1 ? 2 : 1.2); }
+}
+function completeLap(c) {
+  const t = (raceSteps - c.lapStart) * STEP;
+  c.lastLap = t;
+  const best = c.bestLap === null || t < c.bestLap;
+  if (best) c.bestLap = t;
+  if (c === player && !(save.best[recKey()] <= t)) { save.best[recKey()] = t; }
+  if (mode === 'race' && c.lap >= LAPS) {
+    c.finished = true; c.finishTime = raceSteps * STEP;
+    finishOrder.push(c);
+    if (c === player) {
+      state = 'done';
+      player.ai = true; player.skill = RIVALS[2]; boostT = towT = 0;
+      say((placeEn(finishOrder.length) + ' place!'), 3);
+      SND.finish();
+      resultsT = 1.2;
+    }
+    return;
+  }
+  startLap(c, c.lap + 1);
+}
+
+// ============================================================ pilot test
+// Not a race: a timed run of precision tasks in a test hangar, one after another.
+const TEST_LIMIT = 240;               // seconds for the whole test
+export const TEST_MEDALS = [75, 110];         // gold under, silver under (bronze = passed)
+const TEST_START = [300, 1110];
+const TEST_TASKS = [
+  { type: 'hover', name: 'Take-off', desc: 'Lift off and hover for 3 s in the green zone', x: 380, y: 760, w: 240, h: 170, hold: 3, spawn: [300, 1110] },
+  { type: 'land', name: 'Landing', desc: 'Land on the yellow pad and stay there', x0: 670, x1: 890, y: 960, hold: 1.2, spawn: [300, 1110] },
+  { type: 'candles', name: 'Candles', desc: 'Light all 5 candles on the cake with your flame', spawn: [780, 940] },
+  { type: 'push', name: 'Push', desc: 'Push the barrel onto the marked pad – with your jets or by ramming it', spawn: [1000, 1110],
+    x0: 1930, x1: 2220, floor: 1140, hold: 0.8 }, // the barrel itself is a decor entry in buildTest
+  { type: 'hover', name: 'Precision', desc: 'Hover for 3 s in the small zone above the ledge', x: 1840, y: 465, w: 130, h: 80, hold: 3, spawn: [1600, 1110] },
+  { type: 'land', name: 'Ledge', desc: 'Land on the narrow ledge', x0: 1720, x1: 1960, y: 560, hold: 1.2, spawn: [1600, 1110] },
+  { type: 'gates', name: 'Tunnel', desc: 'Fly through the low tunnel under the slab', spawn: [2300, 1110],
+    gates: [[2560, 1020, 2560, 1140], [3170, 1020, 3170, 1140]] },
+  { type: 'speed', name: 'Speed', desc: 'Reach 300 km/h', v: 300, spawn: [3300, 1110] },
+  { type: 'land', name: 'Finish', desc: 'Stop in the finish box by the start', x0: 160, x1: 460, y: 1140, hold: 1, spawn: [1000, 1110] },
+];
+let test = null;
+const TASK_BANNER = 4.5; // seconds the current task is shown in the middle of the screen
+
+function buildTest() {
+  const t = { key: 'test', sIdx: 10, enclosed: true, caps: true, test: true };
+  // the hall: a long flat-bottomed room (the union of thick round-capped strokes along a thin loop)
+  centerline(t, [[-100, 600, 1000], [1600, 600, 1000], [2800, 600, 1000], [3400, 600, 1000], [3440, 620, 1000],
+    [3400, 640, 1000], [2800, 640, 1000], [1600, 640, 1000], [-100, 640, 1000], [-140, 620, 1000]]);
+  // solid blocks inside it; hidden ones collide but are drawn as sprites (the cake)
+  t.solids = [
+    { x0: 650, y0: 960, x1: 910, y1: 1200, r: 8 },      // landing platform
+    { x0: 1700, y0: 560, x1: 1980, y1: 614, r: 14 },    // floating ledge
+    { x0: 2580, y0: 970, x1: 3150, y1: 1020, r: 14 },   // tunnel roof
+    { x0: 2222, y0: 1100, x1: 2262, y1: 1200, r: 8 },   // curb behind the barrel pad (a barrel rammed too hard stops against it)
+  ];
+  t.cake = { x: 1290, floor: 1140 };
+  t.col = makeCapsCollider(t);
+  t.col.solids = t.solids;
+  t.decor = [
+    { x: 200, y: 1140, img: 'cones', up: true }, { x: 1080, y: 1140, img: 'toolcart', up: true },
+    { x: 2420, y: 1140, img: 'cones', up: true }, { x: 3350, y: 1140, img: 'barrels', up: true }, { x: 3450, y: 1140, img: 'cones', up: true },
+    { x: 1560, y: 1140, img: 'barrels', up: true, task: true }, // the barrel of the pushing task (setupTest finds it by `task`; buildTest runs before TEST_TASKS exists)
+  ];
+  for (let x = 300; x < 3500; x += 460) t.decor.push({ x, y: 100, img: 'floodlight', up: false });
+  return t;
+}
+
+// the cake's collision blocks and candles, from the sprite's outline (drawn at 2× scale)
+const CAKE_SCALE = 3;
+function cakeLayout(t) {
+  if (t.cakeDone || !IMG.cake) return;
+  t.cakeDone = true;
+  const img = IMG.cake, b = alphaBox(img), g = copyImg(img).getContext('2d'), d = g.getImageData(0, 0, img.width, img.height).data;
+  const k = S * CAKE_SCALE, left = t.cake.x - (b.x0 + b.x1 + 1) / 2 * k, top = t.cake.floor - (b.y1 + 1) * k;
+  t.cake.left = left; t.cake.top = top;
+  const colTop = x => { for (let y = 0; y < img.height; y++) if (d[(y * img.width + x) * 4 + 3] > 128) return y; return null; };
+  for (let x = b.x0; x <= b.x1; x += 3) {
+    let ty = Infinity;
+    for (let xx = x; xx < Math.min(b.x1 + 1, x + 3); xx++) { const c = colTop(xx); if (c !== null) ty = Math.min(ty, c); }
+    if (ty < Infinity) t.solids.push({ x0: left + x * k, y0: top + ty * k + 4, x1: left + Math.min(b.x1 + 1, x + 3) * k, y1: t.cake.floor + 60, r: 3, hidden: true });
+  }
+  // five candles standing on the flat top (wick 8 art px above the frosting)
+  let minTop = Infinity, p0 = b.x1, p1 = b.x0;
+  for (let x = b.x0; x <= b.x1; x++) minTop = Math.min(minTop, colTop(x) ?? Infinity);
+  for (let x = b.x0; x <= b.x1; x++) if (colTop(x) !== null && colTop(x) <= minTop + 1) { p0 = Math.min(p0, x); p1 = Math.max(p1, x); }
+  t.cake.candles = [0, 1, 2, 3, 4].map(i => {
+    const x = Math.round(p0 + 1 + (p1 - p0 - 2) * i / 4);
+    return { bx: left + (x + 0.5) * k, by: top + colTop(x) * k - 16 };
+  });
+}
+
+// rounded boxes inside the free space (signed distance, positive outside the box)
+function solidQuery(px, py) {
+  for (const s of COL.solids) {
+    const cx = (s.x0 + s.x1) / 2, cy = (s.y0 + s.y1) / 2, hx = (s.x1 - s.x0) / 2 - s.r, hy = (s.y1 - s.y0) / 2 - s.r;
+    const dx = px - cx, dy = py - cy, qx = Math.abs(dx) - hx, qy = Math.abs(dy) - hy;
+    if (qx > hitD + s.r || qy > hitD + s.r) continue;
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0), out = Math.hypot(ox, oy);
+    const d = out + Math.min(Math.max(qx, qy), 0) - s.r;
+    if (d >= hitD) continue;
+    hitD = d;
+    if (out > 0) { hitNX = Math.sign(dx) * ox / out; hitNY = Math.sign(dy) * oy / out; }
+    else if (qx > qy) { hitNX = Math.sign(dx); hitNY = 0; }
+    else { hitNX = 0; hitNY = Math.sign(dy); }
+  }
+}
+
+function placeAt(c, x, y) {
+  c.x = x; c.y = y; c.vx = c.vy = c.w = 0; c.a = 0; c.face = 1;
+  c.alive = true; c.invulnT = 0.4; c.airT = 1; c.stuckT = 0; c.cIdx = 0;
+}
+function setupTest() {
+  cakeLayout(T);
+  test = { i: 0, t: 0, banT: TASK_BANNER, hold: 0, gate: 0, splits: [], over: false, passed: false, px: TEST_START[0], py: TEST_START[1],
+    candles: (T.cake.candles || []).map(c => ({ ...c, lit: false, heat: 0 })) };
+  placeAt(player, TEST_START[0], TEST_START[1]);
+  test.obj = props.find(p => p.task); // the barrel of the pushing task and where it stands at the start
+  if (test.obj) test.home = [test.obj.x, test.obj.y];
+}
+function resetTestObj() { // the barrel goes back to its place (pushed out of the hall, lost, or the task is starting)
+  const o = test.obj;
+  if (!o || !test.home) return;
+  o.x = test.home[0]; o.y = test.home[1]; o.a = o.vx = o.vy = o.w = 0; o.dead = false; o.sleep = true; o.still = 0;
+}
+function testRespawn(c) { const s = (TEST_TASKS[Math.min(test.i, TEST_TASKS.length - 1)] || {}).spawn || TEST_START; placeAt(c, s[0], s[1]); test.hold = 0; }
+
+const grounded = c => c.alive && c.airT < 0.25 && Math.hypot(c.vx, c.vy) < 45; // resting contact touches every few steps
+function crossed(ax, ay, bx2, by2, g) { // the move a→b crossed gate segment g left to right
+  const [x1, y1, x2, y2] = g;
+  if (!(ax < x1 && bx2 >= x1)) return false;
+  const y = ay + (by2 - ay) * (x1 - ax) / (bx2 - ax);
+  return y >= Math.min(y1, y2) && y <= Math.max(y1, y2);
+}
+function updateTest(dt) {
+  if (!test || test.over || state !== 'race') return;
+  const c = player, task = TEST_TASKS[test.i];
+  test.t += dt;
+  candleFlames(c, dt);
+  let done = false;
+  if (c.alive) {
+    if (task.type === 'hover') {
+      const inside = Math.abs(c.x - task.x) < task.w / 2 && Math.abs(c.y - task.y) < task.h / 2;
+      test.hold = inside ? test.hold + dt : 0;
+      done = test.hold >= task.hold;
+    } else if (task.type === 'land') {
+      const on = c.x > task.x0 && c.x < task.x1 && Math.abs(c.y + 22 - task.y) < 18 && grounded(c);
+      test.hold = on ? test.hold + dt : 0;
+      done = test.hold >= task.hold;
+    } else if (task.type === 'gates') {
+      const g = task.gates[test.gate];
+      if (crossed(test.px, test.py, c.x, c.y, g)) {
+        test.gate++; SND.cp();
+        if (test.gate < task.gates.length) say(`Gate ${test.gate}/${task.gates.length}`, 0.8);
+      }
+      done = test.gate >= task.gates.length;
+    } else if (task.type === 'push') {
+      const o = test.obj;
+      if (!o || o.dead || o.x < 160 || o.x > 2480 || o.y > task.floor + 120) { resetTestObj(); test.hold = 0; say('Barrel put back', 1.5); }
+      else {
+        const inZone = o.x > task.x0 + 10 && o.x < task.x1 - 10 && Math.abs(o.y + o.hh - task.floor) < 30 && Math.hypot(o.vx, o.vy) < 40;
+        test.hold = inZone ? test.hold + dt : 0;
+        done = test.hold >= task.hold;
+      }
+    } else if (task.type === 'speed') {
+      done = Math.hypot(c.vx, c.vy) * 0.36 >= task.v;
+    } else if (task.type === 'candles') {
+      done = test.candles.length > 0 && test.candles.every(k => k.lit);
+    }
+  }
+  test.px = c.x; test.py = c.y;
+  if (done) {
+    test.splits.push(test.t);
+    test.i++; test.hold = 0; test.gate = 0; test.banT = TASK_BANNER;
+    if ((TEST_TASKS[test.i] || {}).type === 'push') resetTestObj(); // it may have been blown into the pad on the way
+    if (test.i >= TEST_TASKS.length) {
+      test.over = true; test.passed = true; state = 'done';
+      say('YOU PASSED!', 3); SND.finish(); resultsT = 1.5;
+      if (!(save.best.test <= test.t)) { save.best.test = test.t; test.record = true; }
+    } else { say('Done!', 1); SND.lap(); }
+  } else if (test.t >= TEST_LIMIT) {
+    test.over = true; state = 'done'; say('TIME IS UP', 3); SND.alarm(); resultsT = 1.5;
+  }
+}
+
+// The flame lights a wick it touches for a moment; a lit candle stays lit (draft 58: the user removed blowing them out).
+function candleFlames(c, dt) {
+  if (!c.alive || c.fl < 0.3) return;
+  const ex = -Math.cos(c.thrustDir), ey = -Math.sin(c.thrustDir), cs = Math.cos(c.a), sn = Math.sin(c.a);
+  const reach = 50 * c.fl; // world px of visible flame past the nozzle
+  for (const [px0, py] of PODS) {
+    const lx = px0 * c.face, nx = c.x + lx * cs - py * sn, ny = c.y + lx * sn + py * cs;
+    for (const k of test.candles) {
+      const dx = k.bx - nx, dy = k.by - ny, s = dx * ex + dy * ey, lat = Math.abs(dx * ey - dy * ex);
+      if (!k.lit && c.thrusting && s > 4 && s < reach + 6 && lat < 12) {
+        k.heat += dt;
+        if (k.heat > 0.3) { k.lit = true; SND.light(); sparks(k.bx, k.by - 4, 0, -1, 6, 120); }
+      }
+    }
+  }
+}
+
+// ---- drawing: zones, pads, gates and the cake
+function drawTest(ox, oy, now) {
+  if (!test) return;
+  const task = TEST_TASKS[test.i], blink = Math.floor(now / 300) % 2;
+  // the cake and its candles are always there
+  if (IMG.cake && T.cake.left !== undefined) {
+    bx.drawImage(IMG.cake, Math.round(T.cake.left / S + ox), Math.round(T.cake.top / S + oy), IMG.cake.width * CAKE_SCALE, IMG.cake.height * CAKE_SCALE);
+    const cols = ['#ff7aa8', '#7ad0ff', '#ffe066', '#9dff7a', '#c8a0ff'];
+    test.candles.forEach((k, i) => {
+      const x = Math.round(k.bx / S + ox), y = Math.round(k.by / S + oy);
+      bx.fillStyle = '#2a1a20'; px(x - 1, y - 1, 3, 10);
+      bx.fillStyle = cols[i]; px(x, y, 1, 8);
+      bx.fillStyle = '#ffffff'; for (let j = 1; j < 8; j += 3) px(x, y + j);
+      bx.fillStyle = '#20181a'; px(x, y - 2, 1, 2); // wick
+      if (k.lit) {
+        const f = Math.floor(now / 90 + i * 3) % 3;
+        bx.fillStyle = 'rgba(255,200,90,0.18)'; px(x - 3, y - 9, 7, 7);
+        bx.fillStyle = '#ff9a3a'; px(x - 1, y - 5, 3, 3);
+        bx.fillStyle = '#ffe27a'; px(x, y - 6 - (f === 1), 1, 4);
+        bx.fillStyle = '#ffffff'; px(x, y - 4, 1, 1);
+      } else if (task.type === 'candles' && blink) { bx.fillStyle = '#78ffaa'; px(x, y - 5, 1, 1); }
+    });
+  }
+  if (test.over) return;
+  const X = v => Math.round(v / S + ox), Y = v => Math.round(v / S + oy);
+  const prog = task.hold ? test.hold / task.hold : 0;
+  if (task.type === 'hover') {
+    const x0 = X(task.x - task.w / 2), y0 = Y(task.y - task.h / 2), w = Math.round(task.w / S), h = Math.round(task.h / S);
+    bx.fillStyle = test.hold > 0 ? 'rgba(120,255,170,0.22)' : 'rgba(120,255,170,0.1)'; bx.fillRect(x0, y0, w, h);
+    bx.fillStyle = 'rgba(120,255,170,0.35)'; bx.fillRect(x0, y0 + h - Math.round(h * prog), w, Math.round(h * prog));
+    const col = test.hold > 0 ? '#b4ffd0' : '#78ffaa';
+    pixLine(x0, y0, x0 + w, y0, col, 3, 2); pixLine(x0, y0 + h, x0 + w, y0 + h, col, 3, 2);
+    pixLine(x0, y0, x0, y0 + h, col, 3, 2); pixLine(x0 + w, y0, x0 + w, y0 + h, col, 3, 2);
+  } else if (task.type === 'land') {
+    const x0 = X(task.x0), x1 = X(task.x1), y = Y(task.y);
+    for (let x = x0; x < x1; x++) { bx.fillStyle = ((x - ox) >> 2) & 1 ? '#ffd21e' : '#1a1a1a'; px(x, y - 1, 1, 2); }
+    for (const x of [x0, x1 - 1]) { bx.fillStyle = '#6a7080'; px(x, y - 8, 1, 7); bx.fillStyle = blink ? '#ffd21e' : '#7a5a10'; px(x - 1, y - 10, 3, 2); }
+    // the progress bar stands well above a car parked on the pad (the car is ~28 art px tall with its pods), draft 58
+    if (prog > 0) { bx.fillStyle = '#1a1a1a'; px(x0 - 1, y - 41, x1 - x0 + 2, 5); bx.fillStyle = '#78ffaa'; px(x0, y - 40, Math.round((x1 - x0) * prog), 3); }
+  } else if (task.type === 'push') { // the target bay on the floor and a blinking arrow over the barrel
+    const x0 = X(task.x0), x1 = X(task.x1), y = Y(task.floor), h = 24, col = test.hold > 0 ? '#b4ffd0' : '#78ffaa';
+    bx.fillStyle = test.hold > 0 ? 'rgba(120,255,170,0.3)' : 'rgba(120,255,170,0.14)'; bx.fillRect(x0, y - h, x1 - x0, h);
+    for (let x = x0; x < x1; x++) { bx.fillStyle = ((x - ox) >> 2) & 1 ? '#78ffaa' : '#1a1a1a'; px(x, y - 2, 1, 2); }
+    pixLine(x0, y - h, x1, y - h, col, 3, 2); pixLine(x0, y - h, x0, y, col, 3, 2); pixLine(x1, y - h, x1, y, col, 3, 2);
+    if (prog > 0) { bx.fillStyle = '#78ffaa'; px(x0, y - h - 4, Math.round((x1 - x0) * prog), 2); }
+    const o = test.obj;
+    if (o && !o.dead && blink && !test.hold) { const ax = X(o.x), ay = Y(o.y - o.hh) - 10; bx.fillStyle = '#ffd21e'; px(ax - 2, ay, 5, 1); px(ax - 1, ay + 1, 3, 1); px(ax, ay + 2, 1, 1); }
+  } else if (task.type === 'gates') {
+    task.gates.forEach((g, i) => {
+      if (i < test.gate) return;
+      const cur = i === test.gate, col = cur ? '#ffd21e' : 'rgba(255,210,30,0.35)';
+      const ax = X(g[0]), ay = Y(g[1]), bx2 = X(g[2]), by2 = Y(g[3]);
+      pixLine(ax, ay, bx2, by2, col, 2, 3);
+      for (const [x, y] of [[ax, ay], [bx2, by2]]) { bx.fillStyle = '#1a1a1a'; px(x - 2, y - 2, 5, 5); bx.fillStyle = cur && blink ? '#ffffff' : col; px(x - 1, y - 1, 3, 3); }
+      if (cur) { bx.fillStyle = '#ffd21e'; drawDigit(i + 1, ax - 2, Math.min(ay, by2) - 12); }
+    });
+  }
+}
+// tiny 3×5 pixel digits for gate numbers
+const DIGITS = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001'];
+function drawDigit(n, x, y) {
+  const d = DIGITS[n] || DIGITS[0];
+  for (let i = 0; i < 15; i++) if (d[i] === '1') px(x + i % 3, y + (i / 3 | 0));
+}
+// where the current task is, for the arrow at the screen edge
+function testTarget() {
+  const t = TEST_TASKS[test.i];
+  if (!t) return null;
+  if (t.type === 'hover') return [t.x, t.y];
+  if (t.type === 'land') return [(t.x0 + t.x1) / 2, t.y - 30];
+  if (t.type === 'push') { const o = test.obj; return o && Math.hypot(player.x - o.x, player.y - o.y) > 450 ? [o.x, o.y] : [(t.x0 + t.x1) / 2, t.floor - 30]; }
+  if (t.type === 'gates') { const g = t.gates[test.gate] || t.gates[0]; return [(g[0] + g[2]) / 2, (g[1] + g[3]) / 2]; }
+  if (t.type === 'candles') return [T.cake.x, T.cake.top || 1000];
+  return null;
+}
+
+function drawTestHud(now) {
+  const p = player, task = TEST_TASKS[Math.min(test.i, TEST_TASKS.length - 1)];
+  const left = Math.max(0, TEST_LIMIT - test.t);
+  ctx.save(); const u = hudScale(); ctx.scale(u, u); // the panel is smaller on phones (the task banner below is not)
+  panel(14, 14, 330, 172);
+  ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
+  ctx.fillText('PILOT SCHOOL', 28, 24);
+  ctx.fillText(`${'TASK'} ${Math.min(test.i + 1, TEST_TASKS.length)}/${TEST_TASKS.length}`, 250, 24);
+  ctx.font = `400 39px ${FONT}`;
+  const big = fmt(left);
+  ctx.fillStyle = '#000'; ctx.fillText(big, 30, 40);
+  ctx.fillStyle = left < 15 && Math.floor(now / 250) % 2 ? '#ff6a4a' : left < 30 ? '#ffb07a' : '#f2ece4'; ctx.fillText(big, 28, 38);
+  ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5'; ctx.fillText('left', 160, 56);
+  ctx.font = `400 24px ${FONT}`; ctx.fillStyle = '#ffd27a'; ctx.fillText(task.name, 28, 84);
+  ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#e6e0d6';
+  // wrap the description into the panel
+  const words = task.desc.split(' '); let line = '', y = 110;
+  for (const w of words) {
+    if (ctx.measureText(line + w).width > 296) { ctx.fillText(line, 28, y); line = ''; y += 19; }
+    line += w + ' ';
+  }
+  ctx.fillText(line, 28, y);
+  // progress of this task
+  let frac = 0, label = '';
+  if (task.hold) { frac = test.hold / task.hold; label = test.hold.toFixed(1) + ' / ' + task.hold + ' s'; }
+  else if (task.type === 'gates') { frac = test.gate / task.gates.length; label = `${'gates'} ${test.gate}/${task.gates.length}`; }
+  else if (task.type === 'candles') { const n = test.candles.filter(k => k.lit).length; frac = n / 5; label = `${'lit'} ${n}/5`; }
+  else if (task.type === 'speed') { const v = Math.round(Math.hypot(p.vx, p.vy) * 0.36); frac = Math.min(1, v / task.v); label = `${v} / ${task.v} km/h`; }
+  y = 160;
+  ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(28, y, 200, 12);
+  ctx.fillStyle = '#78ffaa'; ctx.fillRect(28, y, Math.round(200 * Math.min(1, frac)), 12);
+  ctx.fillStyle = '#c9c3ba'; ctx.fillText(label, 238, y - 3);
+  ctx.restore();
+  // the current task, large in the middle of the screen when it starts (fades out)
+  if (test.banT > 0 && !test.over) {
+    const al = Math.min(1, test.banT * 1.5), cx = W / 2, cy = H * 0.22;
+    const lines = []; ctx.font = `400 ${Math.round(Math.min(34, W / 28))}px ${FONT}`;
+    const maxW = Math.min(W - 80, 760); let ln = '';
+    for (const w of task.desc.split(' ')) { if (ln && ctx.measureText(ln + ' ' + w).width > maxW) { lines.push(ln); ln = w; } else ln = ln ? ln + ' ' + w : w; }
+    lines.push(ln);
+    const lh = Math.round(Math.min(34, W / 28)) * 1.3, hh = 150 + lines.length * lh;
+    ctx.save(); ctx.globalAlpha = al;
+    ctx.fillStyle = 'rgba(8,10,20,0.62)'; ctx.fillRect(cx - maxW / 2 - 30, cy - 50, maxW + 60, hh);
+    ctx.textAlign = 'center';
+    ctx.font = `400 22px ${FONT}`; ctx.fillStyle = '#8b91a5'; ctx.fillText(`${'TASK'} ${Math.min(test.i + 1, TEST_TASKS.length)}/${TEST_TASKS.length}`, cx, cy - 36);
+    const nsz = Math.round(Math.min(64, W / 16));
+    ctx.font = `400 ${nsz}px ${FONT}`; ctx.fillStyle = '#000'; ctx.fillText(task.name, cx + 3, cy + 3); ctx.fillStyle = '#ffd27a'; ctx.fillText(task.name, cx, cy);
+    ctx.font = `400 ${Math.round(Math.min(34, W / 28))}px ${FONT}`; ctx.fillStyle = '#f2ece4';
+    lines.forEach((l, i) => ctx.fillText(l, cx, cy + nsz + 22 + i * lh));
+    ctx.restore();
+  }
+  // an arrow at the screen edge pointing to an off-screen target
+  const tg = testTarget();
+  if (tg && !test.over) {
+    const sx = ((tg[0] - cam.x) / S + BW / 2) * K, sy = ((tg[1] - cam.y) / S + BH / 2) * K;
+    if (sx < 20 || sy < 20 || sx > W - 20 || sy > H - 20) {
+      const a = Math.atan2(sy - H / 2, sx - W / 2), m = 46;
+      const ex = Math.max(m, Math.min(W - m, W / 2 + Math.cos(a) * W)), ey = Math.max(m, Math.min(H - m, H / 2 + Math.sin(a) * H));
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(a);
+      ctx.fillStyle = Math.floor(now / 300) % 2 ? '#78ffaa' : '#3fbf74';
+      ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -13); ctx.lineTo(-4, 0); ctx.lineTo(-10, 13); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+function showTestResults() { // (Games Hub: menus.js shows them)
+  on.school({ passed: test.passed, t: test.t, done: test.splits.length, tasks: TEST_TASKS.map((t, i) => ({ name: t.name, t: test.splits[i] ?? null })) });
+}
+
+// ============================================================ computer drivers
+// At a fork each driver decides, once per lap, whether to take the shortcut (the better ones more often).
+function altPlan(c, al) {
+  const plan = c.altPlan || (c.altPlan = {});
+  if (!plan[al.id] || plan[al.id].lap !== c.lap) plan[al.id] = { lap: c.lap, want: Math.random() < (c.skill.cut ?? 0.5) };
+  return plan[al.id];
+}
+// Where the driver aims for main index i: the main centerline, or the shortcut it has chosen. Returns the
+// point, its normal and the width of the passage.
+function aiAim(c, i) {
+  for (const al of T.alts) {
+    if (i < al.a || i >= al.b || !altPlan(c, al).want) continue;
+    const k = Math.min(al.n - 1, Math.round((i - al.a) / (al.b - al.a) * (al.n - 1)));
+    return [al.C[k], al.NRM[k], al.C[k][2], al];
+  }
+  return [T.C[i], T.NRM[i], T.C[i][2], null];
+}
+function clearLine(x0, y0, x1, y1) {
+  for (let k = 1; k <= 6; k++) {
+    wallQuery(x0 + (x1 - x0) * k / 6, y0 + (y1 - y0) * k / 6);
+    if (hitD < 12) return false;
+  }
+  return true;
+}
+function aiControl(c, dt) {
+  const s = c.skill, N = T.N;
+  const sp = Math.hypot(c.vx, c.vy);
+  // look ahead along the route; near a shortcut the straight line to that point may cut a corner of rock,
+  // then the driver looks less far ahead
+  if (c.flowAlt && c.flow > 0.15) altPlan(c, c.flowAlt).want = true; // a car the draft has taken in follows the shortcut
+  let look = 18 + (sp / 45 | 0), i, aim, nrm, pw, route;
+  const nearAlt = T.alts.some(al => c.cIdx >= al.a - 40 && c.cIdx <= al.b + 10);
+  for (let tries = 0; ; tries++) {
+    i = (c.cIdx + look) % N;
+    [aim, nrm, pw, route] = aiAim(c, i);
+    if (!nearAlt || tries >= 5 || look <= 4 || clearLine(c.x, c.y, aim[0], aim[1])) break;
+    look = Math.max(4, look - 5);
+  }
+  const near = (s.trick === 'bump' || s.trick === 'all') && player !== c && player.alive && Math.hypot(player.x - c.x, player.y - c.y) < 260;
+  const lane = (near ? (player.x - aim[0]) * nrm[0] + (player.y - aim[1]) * nrm[1] : s.lane) * Math.max(0, Math.min(1, (pw - 110) / 170)); // less room to wander in a narrow passage
+  const tx = aim[0] + nrm[0] * lane;
+  let ty = aim[1] + nrm[1] * lane;
+  const zt = lavaAt(tx, ty, 120), zc = lavaAt(c.x, c.y, 60);
+  if (zt) ty = Math.min(ty, zt.level - 130);
+  if (zc) ty = Math.min(ty, zc.level - 130);
+  const danger = zc && c.y > zc.level - 220;
+  const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy) || 1;
+  // Going all-out: now and then (more often with a rival close ahead) the driver pushes harder
+  // and stops minding the heat for a few seconds. Risky drivers do it more and may overheat.
+  if (c.pushT > 0) { c.pushT -= dt; if (c.overheated) c.pushT = 0; }
+  else if (state === 'race' && !c.overheated && c.heat < 0.5) {
+    const rivalAhead = cars.some(o => o !== c && o.alive && o.prog > c.prog && o.prog - c.prog < 30);
+    if (Math.random() < dt * s.risk * (rivalAhead ? 1.5 : 0.7)) c.pushT = 3 + Math.random() * 4;
+  }
+  const push = c.pushT > 0;
+  // slower at the mouth of the shortcut it has chosen, so as to make the turn in
+  const mouth = T.alts.some(al => c.cIdx >= al.a - 40 && c.cIdx < al.a + 25 && altPlan(c, al).want);
+  // Games Hub: rivals wait a little when far in front of the pupil and hurry a little when far behind; the bosses' tricks
+  const gap = c === player ? 0 : (c.dist - player.dist) / T.N, band = gap > 0 ? 1 - Math.min(0.24, gap * 0.9) : 1 + Math.min(0.1, -gap * 0.35);
+  const trick = s.trick || '', quick = trick === 'start' || trick === 'all' ? raceSteps * STEP < 5 ? 1.35 : 1 : 1;
+  const v = s.v * band * quick * (push ? 1.3 : 1) * Math.min(1, 0.45 + pw / 380) * (mouth ? 0.62 : 1), gain = s.gain * (push ? 1.4 : 1);
+  const vAim = route && c.flow > 0 ? Math.max(v, FLOW_V * 1.05) : v; // inside the draft, do not fight it
+  const vdx = dx / d * vAim, vdy = Math.min(dy / d * vAim, route ? 900 : push ? 480 : 380); // careful when going down (not in a shortcut: the draft holds the car)
+  const ax = (vdx - c.vx) * gain, ay = (vdy - c.vy) * gain - P.gravity;
+  c.thrustDir = Math.atan2(ay, ax);
+  let want = Math.hypot(ax, ay) > P.thrust * (push ? 0.12 : 0.3);
+  // before lava: arrive with cool thrusters
+  if (!push && !danger && c.heat > s.heatCap - (zt && !zc ? 0.3 : 0) && c.vy < 250) want = false; // save the thrusters unless falling hard
+  c.wantThrust = want;
+  // stuck? put it back on track
+  if (c.finished) c.stuckT = 0;
+  else if (c.prog > c.bestProg + 2) { c.bestProg = c.prog; c.stuckT = 0; }
+  else if (state !== 'countdown' && (c.stuckT += dt) > 4) respawn(c, true);
+}
+
+// ============================================================ input
+const mouse = { x: innerWidth / 2 + 100, y: innerHeight / 2 - 100, down: false };
+// Pointer input covers mouse, pen and touch alike. The thrusters aim at the cursor, or at the finger held on
+// the screen; a second finger does not take the aim over.
+let aimId = null, isTouch = false, lastPtr = 'mouse';   // lastPtr: pointer type of the latest press; touch never locks the mouse
+addEventListener('pointerdown', e => { lastPtr = e.pointerType; }, true);
+cv.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' ? e.button !== 0 : aimId !== null) return;
+  if (e.pointerType !== 'mouse' && !isTouch) { isTouch = true; document.body.classList.add('touch'); }
+  e.preventDefault();
+  // a click into a paused game carries on (and locks the mouse again)
+  if (state === 'pause') return;
+  if (e.pointerType === 'mouse' && inGame()) lockMouse();
+  if (e.pointerType === 'touch') return; // touch steers with the stick (draft 59)
+  aimId = e.pointerId; mouse.down = true;
+  if (!locked) { mouse.x = e.clientX; mouse.y = e.clientY; }
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { /* keep the button even when the cursor leaves the window */ }
+});
+addEventListener('pointermove', e => {
+  if (locked) { // the aim is an offset from the car, kept within reach, so the mouse never has to travel far
+    aimOff.x += e.movementX; aimOff.y += e.movementY;
+    const l = Math.hypot(aimOff.x, aimOff.y), R = AIM_R * Math.max(1, K / 2);
+    if (l > R) { aimOff.x *= R / l; aimOff.y *= R / l; }
+  } else if (e.pointerType === 'mouse' || e.pointerId === aimId) { mouse.x = e.clientX; mouse.y = e.clientY; }
+});
+const release = e => { if (e.pointerId === aimId) { aimId = null; mouse.down = false; } };
+// ---- touch stick (draft 59): on touch devices the car is flown from a joystick in the bottom-right corner, so
+// the finger no longer covers the car. The way from the stick's centre is the thrust direction; within the dead
+// zone in the middle the thrusters are off and keep their last direction. Touches elsewhere do not steer.
+const stickEl = document.getElementById('stick'), stickBase = stickEl.querySelector('.base'), stickKnob = stickEl.querySelector('.knob');
+const STICK_DEAD = 0.22;         // dead zone, part of the base radius
+const stick = { id: null, x: 0, y: 0 }; // x, y: finger from the centre, in base radii (clamped to 1)
+function stickAt(e) {
+  const r = stickBase.getBoundingClientRect(), R = r.width / 2;
+  let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R;
+  const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+  stick.x = x; stick.y = y;
+  stickKnob.style.transform = `translate(${x * R * 0.62}px, ${y * R * 0.62}px)`;
+  stickEl.classList.toggle('on', l > STICK_DEAD);
+}
+function stickOff() { stick.id = null; stick.x = stick.y = 0; stickKnob.style.transform = ''; stickEl.classList.remove('on'); }
+stickEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  lastPtr = e.pointerType;
+  if (state === 'pause') return;
+  if (stick.id !== null) return;
+  stick.id = e.pointerId; stickAt(e);
+  try { stickEl.setPointerCapture(e.pointerId); } catch (err) { /* keep the stick when the finger slides off it */ }
+});
+stickEl.addEventListener('pointermove', e => { if (e.pointerId === stick.id) stickAt(e); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) stickEl.addEventListener(ev, e => { if (e.pointerId === stick.id) stickOff(); });
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+addEventListener('blur', () => { aimId = null; mouse.down = false; stickOff(); }); // (Games Hub: the hub's pop-ups take the focus, so this doesn't pause)
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
+
+// ---- mouse lock: inside the game the cursor cannot wander off into other windows.
+// Esc frees it (the browser insists); the game pauses then and a click carries on.
+const AIM_R = 170;               // how far the aim point can be from the car, css px
+const aimOff = { x: 120, y: -120 };
+let locked = false, lockOn = false, lockWorked = false, lockWarned = false, lockTold = false;
+const inGame = () => state === 'countdown' || state === 'race' || state === 'done';
+function lockMouse() {
+  if (!lockOn || locked || !cv.requestPointerLock || lastPtr !== 'mouse') return;
+  try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => lockError()); } catch (e) { lockError(); }
+}
+// a refusal right after Esc is normal (the browser wants a pause); only say so if it never worked here
+function lockError() { if (!lockWorked && !lockWarned) { lockWarned = true; say('Mouse lock is not allowed here', 2); } }
+function unlockMouse() { if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); }
+document.addEventListener('pointerlockerror', lockError);
+document.addEventListener('pointerlockchange', () => {
+  const was = locked;
+  locked = document.pointerLockElement === cv;
+  if (locked) lockWorked = true;
+  if (locked && !was && !lockTold) { lockTold = true; say('Esc = pause and menu', 2.5); }
+  if (locked && !was && player) { // start the aim where the cursor was
+    const csx = ((player.x - cam.x) / S + BW / 2) * K, csy = ((player.y - cam.y) / S + BH / 2) * K;
+    aimOff.x = mouse.x - csx; aimOff.y = mouse.y - csy;
+    const l = Math.hypot(aimOff.x, aimOff.y), R = AIM_R * Math.max(1, K / 2);
+    if (l > R) { aimOff.x *= R / l; aimOff.y *= R / l; }
+  }
+  if (!locked && was) { mouse.down = false; aimId = null; autoPause(); }
+});
+function autoPause() { if (state === 'race' || state === 'countdown') { pausedFrom = state; state = 'pause'; keysHeld.clear(); on.pause(true); } }
+function unpause() { if (state === 'pause') { state = pausedFrom; on.pause(false); } }
+// Games Hub: arrow keys or WASD fly the car too (hold a way, or two at once), for Chromebooks with no mouse
+const WAYS = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+const keysHeld = new Set();
+let keysLast = false; // the keys flew the car last, not the mouse
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (WAYS[k]) { e.preventDefault(); if (state !== 'pause') { keysHeld.add(k); keysLast = true; } } });
+addEventListener('keyup', e => keysHeld.delete(e.key.toLowerCase()));
+addEventListener('blur', () => keysHeld.clear());
+addEventListener('pointerdown', () => { keysLast = false; }, true);
+function keyWay() { let x = 0, y = 0; for (const k of keysHeld) { x += WAYS[k][0]; y += WAYS[k][1]; } return x || y ? [x, y] : null; }
+// no pinch zoom, double-tap zoom or long-press menu over the game
+for (const ev of ['gesturestart', 'dblclick', 'contextmenu']) cv.addEventListener(ev, e => e.preventDefault());
+// a touch-capable device shows its help line in the menu straight away
+if (matchMedia('(pointer: coarse)').matches) { isTouch = true; lastPtr = 'touch'; document.body.classList.add('touch'); }
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+addEventListener('keydown', e => { if (!e.repeat) doKey(e.key.toLowerCase()); });
+function doKey(k) {
+  if (state === 'menu') return;
+  if (k === 'r') { if (player.alive && !player.ai && state === 'race') respawn(player); }
+  else if (k === 'escape' || k === 'p') { if (state === 'pause') unpause(); else autoPause(); }
+}
+const touchUi = document.getElementById('touchUi');
+for (const b of touchUi.querySelectorAll('button')) b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); doKey(b.dataset.k); });
+let resultsUp = false;
+function updateTouchUi() {
+  const show = state !== 'menu' && !resultsUp;
+  if (touchUi.hidden === show) touchUi.hidden = !show;
+  const st = show && isTouch && state !== 'pause' && !player.ai;
+  if (stickEl.hidden === st) { stickEl.hidden = !st; if (!st) stickOff(); }
+}
+
+// ============================================================ results (Games Hub: menus.js shows them)
+function resultNow() {
+  const place = finishOrder.indexOf(player) + 1, boss = cars.find(c => c.skill && c.skill.trick && c !== player);
+  const table = finishOrder.concat(cars.filter(c => !c.finished).sort((a, b) => b.prog - a.prog));
+  return { place, beatBoss: !!boss && !(boss.finished && finishOrder.indexOf(boss) < place - 1), time: player.finishTime, best: player.bestLap,
+    table: table.map(c => ({ name: nameOf(c), me: c === player, face: IMG[c.pilot] ? IMG[c.pilot].src : '', color: c.color, time: c.finished ? c.finishTime : null })) };
+}
+function showResults() {
+  resultsUp = true;
+  if (T.test && test) return showTestResults();
+  on.finish(resultNow());
+}
+
+// ============================================================ camera
+// The camera leads the car by its speed (which also makes up for the smoothing lag) and, in a race, along the
+// route (draft 62): toward the point CAM_LOOK of the view's short side further along it, so more of the screen
+// shows where the track goes on, which matters most on small phone screens. The route lead fades out while the
+// player is off the route (the guide arrow shows the way then). The car never gets closer to the screen's edge
+// than (1 - CAM_KEEP) of the view's half size.
+const CAM_LOOK = 0.55, CAM_ROUTE = 0.6, CAM_LEAD = 0.3, CAM_KEEP = 0.62;
+const cam = { x: 0, y: 0 };
+let camRW = 0; // how much the route lead counts (0..1, eased)
+// the point on the route (the player's shortcut included) about `dist` world px ahead of the car's progress
+function routeLook(c, dist) {
+  let a = routeAhead(c, 0), s = 0;
+  for (let k = 1; k < T.N >> 2; k++) {
+    const b = routeAhead(c, k);
+    s += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b;
+    if (s >= dist) break;
+  }
+  return a;
+}
+function updateCamera(dt, snap) {
+  const c = player || { x: 0, y: 0, vx: 0, vy: 0 };
+  const vw = BW * S, vh = BH * S;
+  let tx = c.x + Math.max(-300, Math.min(300, c.vx * 0.3));
+  let ty = c.y + Math.max(-220, Math.min(220, c.vy * 0.3));
+  const routed = player && T && !T.test && (state === 'countdown' || state === 'race' || state === 'done');
+  const want = routed && !(player.offRouteT > OFF_ROUTE_T * 0.5) ? 1 : 0;
+  camRW = snap ? want : camRW + (want - camRW) * Math.min(1, dt * 1.5);
+  if (routed && camRW > 0.001) {
+    const q = routeLook(c, CAM_LOOK * Math.min(vw, vh));
+    tx += camRW * Math.max(-CAM_LEAD * vw, Math.min(CAM_LEAD * vw, (q[0] - c.x) * CAM_ROUTE));
+    ty += camRW * Math.max(-CAM_LEAD * vh, Math.min(CAM_LEAD * vh, (q[1] - c.y) * CAM_ROUTE));
+  }
+  if (snap) { cam.x = tx; cam.y = ty; }
+  else { const k = Math.min(1, dt * 4); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; }
+  const kx = CAM_KEEP * vw / 2, ky = CAM_KEEP * vh / 2;
+  cam.x = Math.max(c.x - kx, Math.min(c.x + kx, cam.x));
+  cam.y = Math.max(c.y - ky, Math.min(c.y + ky, cam.y));
+}
+
+// ============================================================ pixel art assets
+const IMG = {}, SPR = {};
+function loadAssets() {
+  return Promise.all(Object.entries(window.ASSETS || {}).map(([k, src]) => new Promise((res, rej) => {
+    const i = new Image(); i.onload = () => { IMG[k] = i; res(); }; i.onerror = rej; i.src = src;
+  })));
+}
+function canvasOf(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function copyImg(img) { const c = canvasOf(img.width, img.height); c.getContext('2d').drawImage(img, 0, 0); return c; }
+function alphaBox(img) { // bounding box of the visible pixels
+  const c = copyImg(img), p = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (p[(y * c.width + x) * 4 + 3] > 20) {
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  return { x0, y0, x1, y1 };
+}
+function rgb2hsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  let h = 0, s = 0;
+  if (mx !== mn) {
+    const d = mx - mn;
+    s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h *= 60;
+  }
+  return [h, s, l];
+}
+function hsl2rgb(h, s, l) {
+  const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
+  return [f(0), f(8), f(4)];
+}
+// Repaint the red parts of the car sprite in another hue (rivals share the player's model)
+function recolor(img, hue, lMul) {
+  const c = copyImg(img), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    if (!p[i + 3]) continue;
+    const [h, s, l] = rgb2hsl(p[i], p[i + 1], p[i + 2]);
+    if (s > 0.3 && (h < 30 || h > 330)) {
+      const [r, gg, b] = hsl2rgb(hue, s, Math.min(0.92, l * lMul));
+      p[i] = r; p[i + 1] = gg; p[i + 2] = b;
+    }
+  }
+  g.putImageData(d, 0, 0);
+  return c;
+}
+// Games Hub: a whole picture turned round the colour wheel (the pupil's cars and flames, Captain Nova)
+function hueShift(img, by, sMul = 1, lMul = 1, to = null) {
+  const c = copyImg(img), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    if (!p[i + 3]) continue;
+    const [h, s, l] = rgb2hsl(p[i], p[i + 1], p[i + 2]);
+    if (s < 0.12 && to === null) continue;
+    const [r, gg, b] = hsl2rgb(((to ?? h) + by + 720) % 360, Math.min(1, s * sMul), Math.min(0.97, l * lMul));
+    p[i] = r; p[i + 1] = gg; p[i + 2] = b;
+  }
+  g.putImageData(d, 0, 0);
+  return c;
+}
+/** The pupil's cars: the original's five pictures in other colours, so none looks just like a rival. */
+const CAR_ART = { rocket: ['car', 0], arrow: ['car_kometa', 155], manta: ['car_blesk', 285], rod: ['car_meteor', 125], bubble: ['car_turbina', 200], gold: ['car', 45, 1.35, 1] };
+export function carPicture(id) {
+  const [k, by, s, l] = CAR_ART[id] || CAR_ART.rocket;
+  if (id === 'gold') return hueShift(IMG[k], 0, 1, 0.95, 44) && goldOf(IMG[k]);
+  return by ? hueShift(IMG[k], by, s, l) : copyImg(IMG[k]);
+}
+function goldOf(img) {
+  const c = copyImg(img), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) if (p[i + 3]) { const l = rgb2hsl(p[i], p[i + 1], p[i + 2])[2], [r, gg, b] = hsl2rgb(36 + 14 * l, 0.95, Math.min(0.93, l * 0.95 + 0.03)); p[i] = r; p[i + 1] = gg; p[i + 2] = b; }
+  g.putImageData(d, 0, 0);
+  return c;
+}
+let mineLook = { car: 'rocket', hue: null, pal: null };
+const PALS = [['#ffd0d0', '#ff9a9a', '#c86a6a'], ['#fff3c0', '#ffe28a', '#c8a850'], ['#d0ffda', '#9affb0', '#62b878'], ['#d0f0ff', '#9ad8ff', '#5f98c0'], ['#f0dcff', '#d8a8ff', '#9a72c0']];
+function minePal(now) {
+  const p = mineLook.pal;
+  if (!p) return undefined;
+  if (p === 'rainbow') { PALS.forEach((x, i) => { SMOKE_PAL['mine' + i] = x; }); return 'mine' + (Math.floor(now / 140) % PALS.length); }
+  SMOKE_PAL.mine = p; return 'mine';
+}
+/** Games Hub: the pupil's car, flames and smoke (league.js LOOKS). */
+export function setLook(car, flame, smoke) {
+  if (mineLook.car !== car) { SPR.addCar('Ty', carPicture(car), car); for (const m of [carDmgCache, sootCache]) m.clear(); }
+  mineLook = { car, hue: flame.hue, pal: smoke.pal };
+  const hues = flame.hue === null ? null : flame.hue === 'rainbow' ? [0, 45, 115, 200, 280] : [flame.hue];
+  SPR.mineFlames = hues && SPR.flame ? hues.map(h => SPR.flame.map(f => hueShift(f, 0, 1, 1.05, h))) : null;
+}
+function tinted(img, color, op = 'source-atop') {
+  const c = copyImg(img), g = c.getContext('2d');
+  g.globalCompositeOperation = op; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+// 2x2 mirrored tile: the edges always match, so the texture repeats without seams
+function mirrorTile(img) {
+  const w = img.width, h = img.height, c = canvasOf(w * 2, h * 2), g = c.getContext('2d');
+  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    g.setTransform(sx, 0, 0, sy, sx < 0 ? 2 * w : 0, sy < 0 ? 2 * h : 0);
+    g.drawImage(img, 0, 0);
+  }
+  return c;
+}
+function flippedV(img) {
+  const c = canvasOf(img.width, img.height), g = c.getContext('2d');
+  g.translate(0, img.height); g.scale(1, -1); g.drawImage(img, 0, 0);
+  return c;
+}
+
+function buildSprites() {
+  // each car: its own PixelLab model (or the player's recoloured, if missing) and a burnt wreck
+  SPR.car = {}; SPR.box = {}; SPR.wreck = {};
+  const add = (name, img, key) => {
+    SPR.car[name] = img.tagName ? copyImg(img) : img;
+    SPR.box[name] = alphaBox(img);
+    SPR.wreck[name] = {}; // one wreck per cause, painted from the car itself (see "car damage")
+    for (const kind of ['crash', 'lava']) SPR.wreck[name][kind] = makeWreck(SPR.car[name], SPR.box[name], kind, name.length * 31 + kind.length * 7 + name.charCodeAt(0));
+  };
+  add('Ty', IMG.car, 'ty');
+  SPR.addCar = add; // Games Hub: the pupil's other cars (setLook)
+  IMG.car_nova = hueShift(IMG.car_kometa, 90, 1.1, 0.95);
+  for (const r of RIVALS) add(r.name, IMG[r.sprite] || recolor(IMG.car, r.hue, r.lMul || 1), r.sprite.slice(4));
+  SPR.boom = Object.keys(IMG).filter(k => /^boom_\d+$/.test(k)).sort((a, b) => a.slice(5) - b.slice(5)).map(k => IMG[k]);
+  if (!SPR.boom.length && IMG.explosion) SPR.boom = [IMG.explosion];
+  SPR.decorBox = {};
+  for (const k of ['crystal', 'stalagmite', 'stalactite', 'mushrooms', 'lantern', 'pine', 'pine_tall', 'tree_oak', 'bush', 'boulder', 'flowers', 'roots', 'flag',
+    'obsidian', 'magma_rock', 'vent', 'dead_tree', 'drip', 'sign',
+    'ice_crystal', 'snowdrift', 'frozen_mammoth', 'icicles', 'ice_lamp',
+    'ore_pile', 'crates', 'pickaxe', 'mine_cart', 'cobweb', 'sign_cross', 'cones', 'barrels', 'floodlight', 'toolcart',
+    'cactus', 'cactus_small', 'desert_rock', 'dead_bush', 'skull', 'palm'].concat(NEW_DECOR))
+    if (IMG[k]) SPR.decorBox[k] = alphaBox(IMG[k]);
+  SPR.clouds = ['cloud', 'cloud2', 'cloud3'].filter(k => IMG[k]).map(k => IMG[k]);
+  // parallax strips: mirror horizontally so they repeat without seams
+  const hstrip = img => { const c = canvasOf(img.width * 2, img.height), g = c.getContext('2d');
+    g.drawImage(img, 0, 0); g.setTransform(-1, 0, 0, 1, img.width * 2, 0); g.drawImage(img, 0, 0); return c; };
+  if (IMG.mountains_far) SPR.far = hstrip(IMG.mountains_far);
+  if (IMG.hills_near) SPR.near = hstrip(IMG.hills_near);
+  if (IMG.desert_far) SPR.dFar = hstrip(IMG.desert_far);
+  if (IMG.desert_near) SPR.dNear = hstrip(IMG.desert_near);
+  SPR.rock = IMG.rock;   // PixelLab textures that tile on their own
+  SPR.dirt = IMG.dirt;
+  SPR.sand = IMG.sand || SPR.dirt;
+  SPR.mesa = IMG.mesa || SPR.islandRock || SPR.rock;
+  SPR.rockDark = IMG.cave_back ? tinted(mirrorTile(IMG.cave_back), 'rgba(8,8,24,0.35)') : tinted(SPR.rock, 'rgba(14,12,40,0.8)');
+  SPR.islandRock = IMG.isle || tinted(SPR.rock, 'rgba(120,110,150,0.22)');
+  SPR.basalt = IMG.basalt ? tinted(tinted(mirrorTile(IMG.basalt), 'rgb(70,40,36)', 'color'), 'rgba(14,6,6,0.25)') : tinted(SPR.rock, 'rgba(30,20,20,0.6)');
+  SPR.volcBack = IMG.volcano_back ? tinted(mirrorTile(IMG.volcano_back), 'rgba(12,4,6,0.45)') : SPR.rockDark;
+  SPR.lava = IMG.lava ? mirrorTile(IMG.lava) : null;
+  SPR.ice = IMG.ice_tex ? tinted(IMG.ice_tex, 'rgba(14,30,70,0.38)') : tinted(SPR.rock, 'rgba(120,180,255,0.6)');
+  SPR.mine = IMG.mine_tex ? tinted(IMG.mine_tex, 'rgba(14,10,8,0.32)') : SPR.rock;
+  SPR.hangar = IMG.hangar_tex ? tinted(IMG.hangar_tex, 'rgba(12,16,28,0.42)') : SPR.rock;
+  SPR.hangarBack = IMG.hangar_back ? tinted(IMG.hangar_back, 'rgba(4,6,14,0.25)') : SPR.rockDark;
+  SPR.mineBack = IMG.mine_back ? tinted(mirrorTile(IMG.mine_back), 'rgba(10,6,4,0.5)') : SPR.rockDark;
+  SPR.iceBack = IMG.ice_back ? tinted(mirrorTile(IMG.ice_back), 'rgba(6,10,30,0.45)') : SPR.rockDark;
+  // animated decorations (PixelLab animations): name_a0, name_a1, ...
+  // thruster flames: animation frames scaled down to the size of the pods
+  const shrink = img => {
+    const c = canvasOf(Math.round(img.width * FLAME_SCALE), Math.round(img.height * FLAME_SCALE)), g = c.getContext('2d');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const d = g.getImageData(0, 0, c.width, c.height);
+    for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 90 ? 255 : 0; // crisp edge
+    g.putImageData(d, 0, 0);
+    return c;
+  };
+  const frames = n => Object.keys(IMG).filter(k => k.startsWith(n + '_a')).sort((a, b) => a.slice(n.length + 2) - b.slice(n.length + 2)).map(k => shrink(IMG[k]));
+  const fo = frames('flame_o');
+  // the hot flame: the same frames recoloured from orange-red to white-cyan-blue
+  const hotOf = (img, white) => {
+    const c = copyImg(img), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue;
+      const [h, sat, l] = rgb2hsl(p[i], p[i + 1], p[i + 2]);
+      const [r, gg, b] = white ? hsl2rgb(Math.min(60, h + 18), sat * 0.75, Math.min(0.96, l * 1.22 + 0.06))
+        : hsl2rgb(230 - Math.min(60, h) * 0.7, sat, Math.min(0.95, l * 1.12 + 0.05));
+      p[i] = r; p[i + 1] = gg; p[i + 2] = b;
+    }
+    g.putImageData(d, 0, 0);
+    return c;
+  };
+  if (fo.length) { SPR.flame = fo; SPR.flameBox = alphaBox(fo[0]); SPR.flameWhite = fo.map(f => hotOf(f, true)); SPR.flameHot = fo.map(f => hotOf(f, false));
+    // the dying flame: deeper, darker orange-red
+    SPR.flameCool = fo.map(f => {
+      const c = copyImg(f), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4) {
+        if (!p[i + 3]) continue;
+        const [h, sat, l] = rgb2hsl(p[i], p[i + 1], p[i + 2]), [r, gg, b] = hsl2rgb(Math.max(2, h - 14), Math.min(1, sat * 1.05), l * 0.72);
+        p[i] = r; p[i + 1] = gg; p[i + 2] = b;
+      }
+      g.putImageData(d, 0, 0);
+      return c;
+    }); }
+  SPR.anim = {};
+  for (const n of ['flag', 'lantern']) {
+    const fr = Object.keys(IMG).filter(k => k.startsWith(n + '_a')).sort((a, b) => a.slice(n.length + 2) - b.slice(n.length + 2)).map(k => IMG[k]);
+    if (fr.length > 1) SPR.anim[n] = fr;
+  }
+
+  // thruster pod: a small round housing
+  const pod = canvasOf(7, 7), g = pod.getContext('2d');
+  for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) {
+    const r2 = x * x + y * y;
+    if (r2 > 10) continue;
+    g.fillStyle = r2 > 6 ? '#14161e' : (x + y < -1 ? '#6a7088' : '#3a3f52');
+    g.fillRect(x + 3, y + 3, 1, 1);
+  }
+  SPR.pod = pod;
+}
+
+function tracePath(g, pts, close = true) {
+  g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  if (close) g.closePath();
+}
+
+// Pre-render a track's solid ground once: PixelLab textures, crisp pixel edges, grass or
+// rock highlights along the surface, and decorations (trees, crystals).
+function prerender(t) {
+  if (t.tc) return;
+  // nothing stands right under the start flag, and nothing on the floor of the starting grid (either direction)
+  const fl = t.flag;
+  if (fl && t.decor) t.decor = t.decor.filter(d => !(Math.abs(fl[0] - d.x) < 80 && Math.abs(fl[1] - d.y) < 170));
+  if (!t.test && t.decor) {
+    const slots = gridSlots(t, 1, 5).concat(gridSlots(t, -1, 5));
+    t.decor = t.decor.filter(d => {
+      if (!d.up) return true;
+      const b = SPR.decorBox[d.img], hw = b ? (b.x1 - b.x0 + 1) * S / 2 : 40;
+      return !slots.some(g => Math.abs(g.x - d.x) < 56 + hw && d.y > g.y - 60 && d.y < g.y + 160);
+    });
+  }
+  const m = t.caps ? [t.BB.x0 - 900, t.BB.y0 - 700, t.BB.x1 + 900, t.BB.y1 + 700]
+    : t.enclosed ? [-1100, -1000, 5000, 3000] : t.bounds || [-900, -700, 6100, 2700];
+  const ax0 = Math.floor(m[0] / S), ay0 = Math.floor(m[1] / S);
+  const tw = Math.ceil((m[2] - m[0]) / S), th = Math.ceil((m[3] - m[1]) / S);
+  const c = canvasOf(tw, th), g = c.getContext('2d');
+  const toArt = () => g.setTransform(1 / S, 0, 0, 1 / S, -ax0, -ay0);
+  const fillWith = (img, path) => {
+    g.save(); toArt(); g.beginPath(); path(); g.clip();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = g.createPattern(img, 'repeat'); g.fillRect(0, 0, tw, th);
+    g.restore();
+  };
+  const cave = t.enclosed, volc = t.key === 'volcano', ice = t.key === 'ice', mine = t.key === 'mine', desert = t.key === 'desert';
+  if (cave) {
+    g.fillStyle = g.createPattern(volc ? SPR.basalt : ice ? SPR.ice : mine ? SPR.mine : t.test ? SPR.hangar : SPR.rock, 'repeat'); g.fillRect(0, 0, tw, th);
+    g.globalCompositeOperation = 'destination-out';
+    toArt();
+    if (t.caps) { // the free space: a thick round-capped stroke along the centerline
+      g.lineCap = 'round'; g.strokeStyle = '#000';
+      for (let i = 0; i < t.N; i++) {
+        const a = t.C[i], b = t.C[(i + 1) % t.N];
+        g.lineWidth = (a[2] + b[2]) / 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      }
+      for (const sc of t.shortcuts || []) for (let k = 0; k + 1 < sc.C.length; k++) {
+        const a = sc.C[k], b = sc.C[k + 1];
+        g.lineWidth = (a[2] + b[2]) / 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      }
+    } else { g.beginPath(); tracePath(g, t.outer); tracePath(g, t.inner); g.fill('evenodd'); }
+    // shortcuts: round-capped strokes (for the caps tracks they are drawn with the main one above)
+    if (!t.caps) {
+      g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#000';
+      for (const sc of t.shortcuts || []) for (let k = 0; k + 1 < sc.C.length; k++) {
+        const a = sc.C[k], b = sc.C[k + 1];
+        g.lineWidth = (a[2] + b[2]) / 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      }
+    }
+    g.globalCompositeOperation = 'source-over'; g.setTransform(1, 0, 0, 1, 0, 0);
+    // solid blocks standing in the free space (platforms, ledges)
+    for (const b of t.solids || []) if (!b.hidden) fillWith(SPR.hangar || SPR.rock, () => g.roundRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, b.r));
+  } else if (desert) {
+    fillWith(SPR.sand, () => tracePath(g, t.ground));
+    for (const m of t.mesas) fillWith(SPR.mesa, () => tracePath(g, m));
+  } else {
+    fillWith(SPR.dirt, () => tracePath(g, t.ground));
+    fillWith(SPR.islandRock, () => tracePath(g, t.island));
+  }
+
+  const d = g.getImageData(0, 0, tw, th), p = d.data, n = tw * th;
+  const solid = new Uint8Array(n);
+  for (let i = 0; i < n; i++) solid[i] = p[i * 4 + 3] >= 128 ? 1 : 0;
+  const set = (i, hex) => { p[i * 4] = hex >> 16 & 255; p[i * 4 + 1] = hex >> 8 & 255; p[i * 4 + 2] = hex & 255; p[i * 4 + 3] = 255; };
+  const tops = [];
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+    const i = y * tw + x;
+    if (!solid[i]) { p[i * 4 + 3] = 0; continue; }
+    p[i * 4 + 3] = 255;
+    let above = 0;
+    for (let k = 1; k <= 4 && y - k >= 0; k++) if (!solid[i - k * tw]) { above = k; break; }
+    const side = (x > 0 && !solid[i - 1]) || (x < tw - 1 && !solid[i + 1]);
+    const below = y < th - 1 && !solid[i + tw];
+    if (t.test) { // steel: light top edge, dark outline
+      if (above === 1) set(i, 0xd8dee8);
+      else if (above === 2) set(i, 0x8a94a6);
+      else if (side || below) set(i, 0x07090e);
+      else if (y < th - 2 && !solid[i + 2 * tw]) set(i, 0x1e2430);
+    } else if (mine) { // dusty brown floor edge, dark outline
+      if (above === 1) set(i, 0xc9a46a);
+      else if (above === 2) set(i, 0x8a6a42);
+      else if (side || below) set(i, 0x0d0a08);
+      else if (y < th - 2 && !solid[i + 2 * tw]) set(i, 0x2a2018);
+    } else if (ice) { // snow on the floors, dark blue outline
+      if (above === 1) set(i, 0xffffff);
+      else if (above === 2) set(i, 0xe4f4ff);
+      else if (above === 3) set(i, 0xb4dcf4);
+      else if (side || below) set(i, 0x0b1a33);
+      else if (y < th - 2 && !solid[i + 2 * tw]) set(i, 0x24466e);
+    } else if (volc) {
+      if (above === 1) set(i, 0xa0705c);
+      else if (above === 2) set(i, 0x5e3b33);
+      else if (side || below) set(i, 0x0b0606);
+      else if (y < th - 2 && !solid[i + 2 * tw]) set(i, 0x2a1310);
+    } else if (cave) {
+      if (above === 1) set(i, 0xb3906a);
+      else if (above === 2) set(i, 0x7d5f45);
+      else if (side || below) set(i, 0x120c0a);
+      else if (y < th - 2 && !solid[i + 2 * tw]) set(i, 0x2b1e17);
+    } else if (desert) { // wind-blown sand on every top surface
+      if (above === 1) { set(i, 0xf8dc96); tops.push(i); }
+      else if (above === 2) set(i, 0xe6b46a);
+      else if (above === 3) set(i, 0xc98a4c);
+      else if (above === 4) set(i, 0xa5663a);
+      else if (side || below) set(i, 0x2a1209);
+    } else {
+      if (above === 1) { set(i, 0xa6e861); tops.push(i); }
+      else if (above === 2) set(i, 0x62bb41);
+      else if (above === 3) set(i, 0x3f9136);
+      else if (above === 4) set(i, 0x2c6a2c);
+      else if (side || below) set(i, 0x24160e);
+    }
+  }
+  const r = rng(9);
+  for (const i of tops) if (r() < 0.22 && i - 2 * tw >= 0) {
+    set(i - tw, desert ? (r() < 0.5 ? 0xf8dc96 : 0xe6b46a) : r() < 0.5 ? 0xa6e861 : 0x74cf4b);
+    if (r() < 0.3) set(i - 2 * tw, desert ? 0xf8dc96 : 0xa6e861);
+  }
+  g.putImageData(d, 0, 0);
+
+  // lava: the width of each pit at its level, found by walking along the level line
+  for (const z of t.lava || []) {
+    let mid = (z.x0 + z.x1) / 2, best = -Infinity;
+    for (let i = 0; i < t.N; i++) if (z.inZ(t.C[i])) {
+      const [a, b] = t.gate(i), lo = a[1] > b[1] ? a : b;
+      if (lo[1] > best) { best = lo[1]; mid = lo[0]; }
+    }
+    const free = x => { wallQuery(x, z.level + 1); return hitD > 0; };
+    let x0 = mid, x1 = mid;
+    while (free(x0 - 2) && x0 > z.x0 - 400) x0 -= 2;
+    while (free(x1 + 2) && x1 < z.x1 + 400) x1 += 2;
+    z.sx0 = x0; z.sx1 = x1;
+  }
+  // sprites standing on a floor (bottom edge at the surface) or hanging from a ceiling;
+  // animated ones are only placed here and drawn every frame
+  t.anims = []; t.lights = []; t.statics = [];
+  const stamp = (name, x, y, up) => {
+    let img = IMG[name], b = SPR.decorBox[name];
+    if (!img) return;
+    const dx = Math.round(x / S - ax0 - (b.x0 + b.x1) / 2);
+    let dy;
+    if (up) dy = Math.round(y / S - ay0 - b.y1) + 2;
+    else if (FLIP_HANG.has(name)) { img = flippedV(img); dy = Math.round(y / S - ay0 - (img.height - 1 - b.y1)) - 2; }
+    else dy = Math.round(y / S - ay0 - b.y0) - 2;
+    if (name === 'ice_lamp') (t.lights = t.lights || []).push({ x: dx + (b.x0 + b.x1) / 2, y: dy + b.y1 - 6, phase: t.lights.length * 2.1 });
+    if (SPR.anim[name]) t.anims.push({ name, x: dx, y: dy, phase: t.anims.length * 3.7, cx: dx + (b.x0 + b.x1) / 2, cy: dy + (b.y0 + b.y1) / 2 });
+    else { g.drawImage(img, dx, dy); t.statics.push({ name, img, dx, dy, flip: !up && FLIP_HANG.has(name), b }); }
+  };
+  for (const d of t.decor) if (!(d.up ? PROPS[d.img] || BREAKS[d.img] : SWING[d.img]) && !(SMASH[d.img] && !!d.up === !SMASH[d.img].hang)) stamp(d.img, d.x, d.y, d.up); // loose props are drawn live
+  // the start flag stands on the floor below the start line's lower end (t.flag was placed by orientTrack)
+  if (t.flag && !t.test) stamp('flag', t.flag[0] - 26, t.flag[1], true);
+  if (t.crossSigns) {
+    // the crossing: centerline points far apart along the track but close in space
+    let ci = -1, cj = -1, bd = Infinity;
+    for (let i = 0; i < t.N; i += 2) for (let j = i + 60; j < t.N; j += 2) {
+      if (t.N - (j - i) < 60) continue;
+      const d = Math.hypot(t.C[i][0] - t.C[j][0], t.C[i][1] - t.C[j][1]);
+      if (d < bd) { bd = d; ci = i; cj = j; }
+    }
+    t.cross = [t.C[ci][0], t.C[ci][1]];
+    for (const k of [ci, cj]) {
+      const i = (k - 32 + t.N) % t.N, [a, b] = t.gate(i), lo = a[1] > b[1] ? a : b;
+      for (let dy = -30; dy < 200; dy += 2) { wallQuery(lo[0], lo[1] + dy); if (hitD < 0) { if (hitNY < -0.5) stamp('sign_cross', lo[0], lo[1] + dy + hitD, true); break; } }
+    }
+  }
+  // warning signs on the floor before each lava pit (seen from the direction of travel)
+  for (const z of t.lava || []) {
+    const i = nearestCenter((z.sx0 + z.sx1) / 2, z.level - 100), right = t.TAN[i][0] > 0;
+    const sx = right ? z.sx0 - 70 : z.sx1 + 70;
+    for (let y = z.level - 200; y < z.level + 200; y += 3) { wallQuery(sx, y); if (hitD < 0) { if (hitNY < -0.5) stamp('sign', sx, y + hitD, true); break; } }
+  }
+  t.tc = c; t.tx0 = ax0; t.ty0 = ay0;
+}
+
+// ============================================================ drawing helpers (buffer pixels)
+function px(x, y, w = 1, h = 1) { bx.fillRect(Math.round(x), Math.round(y), w, h); }
+function pixLine(x0, y0, x1, y1, color, on = 0, off = 0, size = 1) {
+  const dx = x1 - x0, dy = y1 - y0, n = Math.max(1, Math.round(Math.max(Math.abs(dx), Math.abs(dy))));
+  bx.fillStyle = color;
+  for (let i = 0; i <= n; i++) {
+    if (off && i % (on + off) >= on) continue;
+    px(x0 + dx * i / n - (size - 1) / 2, y0 + dy * i / n - (size - 1) / 2, size, size);
+  }
+}
+const onBuf = (x, y, m) => x > -m && x < BW + m && y > -m && y < BH + m;
+
+// ---- particle layer (draft 65). Particles and the ignition mushrooms were one drawImage or fillRect each, and
+// at the start of a race (2000+ particles) those calls alone took 15-20 ms a frame on the user's laptop (measured
+// in their Chrome: 16-30 fps; drawing them from one shared texture did not help, the cost is per call). Now they
+// are blended in JavaScript into the pixels of one transparent layer the size of the buffer, which goes onto the
+// buffer with a single drawImage (only the rectangle they touched). "Over" compositing is associative, so this
+// looks the same as drawing each one onto the buffer in turn. Pixels are packed ABGR (little-endian), straight alpha.
+const LAY = { cv: null, g: null, im: null, w: 0, h: 0, x0: 0, y0: 0, x1: -1, y1: -1 };
+let LU = null; // the layer's pixels
+const colPack = new Map();
+function packCol(css) { // a CSS colour as an opaque packed pixel
+  let c = colPack.get(css);
+  if (c !== undefined) return c;
+  let r, g, b;
+  if (/^#[0-9a-f]{6}$/i.test(css)) { const n = parseInt(css.slice(1), 16); r = n >> 16; g = n >> 8 & 255; b = n & 255; }
+  else if (/^#[0-9a-f]{3}$/i.test(css)) [r, g, b] = [1, 2, 3].map(i => parseInt(css[i] + css[i], 16));
+  else { const t = canvasOf(1, 1).getContext('2d'); t.fillStyle = css; t.fillRect(0, 0, 1, 1); [r, g, b] = t.getImageData(0, 0, 1, 1).data; }
+  c = (255 << 24 | b << 16 | g << 8 | r) >>> 0;
+  colPack.set(css, c);
+  return c;
+}
+function layBegin() {
+  if (LAY.w !== BW || LAY.h !== BH) {
+    LAY.w = BW; LAY.h = BH; LAY.cv = canvasOf(BW, BH); LAY.g = LAY.cv.getContext('2d', { willReadFrequently: true });
+    LAY.im = LAY.g.createImageData(BW, BH); LU = new Uint32Array(LAY.im.data.buffer);
+  }
+  LAY.x0 = LAY.y0 = 1e9; LAY.x1 = LAY.y1 = -1;
+}
+function layEnd() { // the touched rectangle onto the buffer, then clear it for the next frame
+  const { x0, y0, x1, y1, w } = LAY;
+  if (x1 < x0) return;
+  const rw = x1 - x0 + 1, rh = y1 - y0 + 1;
+  LAY.g.putImageData(LAY.im, 0, 0, x0, y0, rw, rh);
+  bx.drawImage(LAY.cv, x0, y0, rw, rh, x0, y0, rw, rh);
+  for (let y = y0; y <= y1; y++) LU.fill(0, y * w + x0, y * w + x1 + 1);
+}
+function layGrow(x0, y0, x1, y1) { // x1, y1 inclusive, already clipped
+  if (x0 < LAY.x0) LAY.x0 = x0; if (y0 < LAY.y0) LAY.y0 = y0;
+  if (x1 > LAY.x1) LAY.x1 = x1; if (y1 > LAY.y1) LAY.y1 = y1;
+}
+function layBlend(i, c, a) { // colour c (opaque packed) at alpha a (1..255) over layer pixel i
+  const d = LU[i];
+  if (a === 255 || d === 0) { LU[i] = (c & 0xffffff | a << 24) >>> 0; return; }
+  const k = (255 - a) * (d >>> 24), o = a * 255 + k, sa = a * 255;
+  LU[i] = (((c & 255) * sa + (d & 255) * k) / o + 0.5 | ((c >>> 8 & 255) * sa + (d >>> 8 & 255) * k) / o + 0.5 << 8
+    | ((c >>> 16 & 255) * sa + (d >>> 16 & 255) * k) / o + 0.5 << 16 | (o + 127) / 255 << 24) >>> 0;
+}
+const alpha8 = al => al >= 1 ? 255 : Math.round(al * 255);
+// Big puffs (the thick overheat smoke, explosion and steam clouds; radius LAY_BIG+) cover so many pixels that
+// blending them in JavaScript cost more than the draw calls it saves (two or three overheated cars made a million
+// pixels a frame, 30-45 ms), so they go straight onto the buffer: a draw call costs about what 250 blended pixels
+// do. They end up under the layer's small particles, which suits them (sparks and dust over the smoke).
+const LAY_BIG = 8;
+function drawPuff(pal, r, x, y, al) { // a puff whose corner is at (x, y): big ones to the buffer, the rest into the layer
+  if (r < LAY_BIG) { layPuff(puffPx(pal, r), x, y, al); return; }
+  if (al <= 0 || x >= LAY.w || y >= LAY.h || x + 2 * r < 0 || y + 2 * r < 0) return;
+  bx.globalAlpha = Math.min(1, al); bx.drawImage(puff(pal, r), x, y); bx.globalAlpha = 1;
+}
+function layPuff(sp, x, y, al) { // a puffPx sprite with its corner at whole buffer pixel (x, y)
+  const a = alpha8(al), W = LAY.w, H = LAY.h, d = sp.d;
+  if (a <= 0 || x >= W || y >= H || x + d <= 0 || y + d <= 0) return;
+  const { xs, ys, cs, n } = sp;
+  if (x >= 0 && y >= 0 && x + d <= W && y + d <= H) {
+    for (let k = 0; k < n; k++) layBlend((y + ys[k]) * W + x + xs[k], cs[k], a);
+  } else for (let k = 0; k < n; k++) {
+    const px = x + xs[k], py = y + ys[k];
+    if (px >= 0 && py >= 0 && px < W && py < H) layBlend(py * W + px, cs[k], a);
+  }
+  layGrow(Math.max(0, x), Math.max(0, y), Math.min(W - 1, x + d - 1), Math.min(H - 1, y + d - 1));
+}
+function layRect(x, y, w, h, c, al = 1) { // like px(): (x, y) rounded to whole pixels; c a packed colour
+  x = Math.round(x); y = Math.round(y);
+  const a = alpha8(al), W = LAY.w, H = LAY.h, xa = Math.max(0, x), ya = Math.max(0, y), xb = Math.min(W, x + w) - 1, yb = Math.min(H, y + h) - 1;
+  if (a <= 0 || xb < xa || yb < ya) return;
+  for (let py = ya; py <= yb; py++) for (let px = xa; px <= xb; px++) layBlend(py * W + px, c, a);
+  layGrow(xa, ya, xb, yb);
+}
+function layLine(x0, y0, x1, y1, c, al) { // like pixLine() with size 1
+  const dx = x1 - x0, dy = y1 - y0, n = Math.max(1, Math.round(Math.max(Math.abs(dx), Math.abs(dy))));
+  for (let i = 0; i <= n; i++) layRect(x0 + dx * i / n, y0 + dy * i / n, 1, 1, c, al);
+}
+
+function heatRGB(h) {
+  return `rgb(${140 + 115 * h | 0},${146 - 90 * h | 0},${166 - 140 * h | 0})`;
+}
+
+// The sky of the open tracks (draft 55; before it was 9 flat bands fixed to the screen, which the user found odd):
+// one smooth gradient from deep blue up high to the warm haze at the horizon, ordered-dithered (Bayer 4x4)
+// between finely interpolated shades so it stays pixel art without visible steps. It is a world backdrop at the
+// far mountains' parallax (SKY_F, like their strip in drawBackground), so the horizon colour stays behind the
+// mountains and flying high shows more of the deep blue. Baked once per track as a 4 px wide column (skyCanvas)
+// and laid over the buffer as a horizontally repeating pattern; the sun is fixed on the screen.
+const SKY_F = 0.2, SKY_U0 = -150, SKY_U1 = 480, SKY_POW = 1.8; // parallax factor; gradient from SKY_U0 (top) to SKY_U1 (horizon, the far strip's base)
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function buildSky() {
+  const stops = T.key === 'desert' ? ['#2c64c0', '#3d79cf', '#5690da', '#72a8e2', '#97bfe6', '#c2d4e2', '#ecd9b8', '#f6caa0', '#f0b684']
+    : ['#3a66b8', '#4777c6', '#5689d3', '#689cdd', '#7fb1e5', '#9bc5ec', '#bad6ee', '#dcdcd2', '#f0d4a6'];
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const S0 = stops.map(rgb), at = t => { // the smooth colour at 0..1 down the sky
+    const f = t * (S0.length - 1), i = Math.min(S0.length - 2, Math.floor(f)), k = f - i;
+    return S0[i].map((v, j) => v + (S0[i + 1][j] - v) * k);
+  };
+  // fine shades to dither between; SKY_POW keeps most of the sky blue and the warm colours close to the horizon
+  const N = 40, ramp = Array.from({ length: N }, (_, i) => at(Math.pow(i / (N - 1), SKY_POW)).map(Math.round));
+  const h = Math.round((SKY_U1 - SKY_U0) / S), w = 4;
+  const c = canvasOf(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+  for (let y = 0; y < h; y++) {
+    const L = (y / (h - 1)) * (N - 1), i = Math.min(N - 2, Math.floor(L)), fr = L - i;
+    for (let x = 0; x < w; x++) {
+      const col = fr > (BAYER4[(y & 3) * 4 + x] + 0.5) / 16 ? ramp[i + 1] : ramp[i], o = (y * w + x) * 4;
+      d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+    }
+  }
+  g.putImageData(im, 0, 0);
+  // pixel sun with a halo ring
+  const sun = canvasOf(48, 48), sg = sun.getContext('2d');
+  const disc = (r, col) => { sg.fillStyle = col; for (let y = -r; y <= r; y++) { const q = Math.floor(Math.sqrt(r * r - y * y + r * 0.8)); sg.fillRect(24 - q, 24 + y, 2 * q + 1, 1); } };
+  disc(22, 'rgba(255,240,190,0.25)'); disc(17, 'rgba(255,240,190,0.45)'); disc(13, '#fff1b8'); disc(10, '#fffbe6');
+  const css = v => `rgb(${v[0]},${v[1]},${v[2]})`;
+  skyCanvas = { key: T.key, col: c, pat: bx.createPattern(c, 'repeat-x'), top: css(ramp[0]), bottom: css(ramp[N - 1]), sun };
+}
+function drawSky() {
+  if (!skyCanvas || skyCanvas.key !== T.key) buildSky();
+  const sk = skyCanvas, h = sk.col.height, y0 = Math.round(BH / 2 + (SKY_U0 - cam.y * SKY_F) / S);
+  const a = Math.max(0, y0), b = Math.min(BH, y0 + h);
+  if (a > 0) { bx.fillStyle = sk.top; bx.fillRect(0, 0, BW, a); }
+  if (b > a) { sk.pat.setTransform(new DOMMatrix([1, 0, 0, 1, 0, y0])); bx.fillStyle = sk.pat; bx.fillRect(0, a, BW, b - a); }
+  if (b < BH) { bx.fillStyle = sk.bottom; bx.fillRect(0, Math.max(0, b), BW, BH - Math.max(0, b)); }
+  bx.drawImage(sk.sun, Math.round(BW * 0.8) - 24, Math.round(BH * 0.2) - 24);
+}
+
+const DUST = (() => { const r = rng(11); return Array.from({ length: 260 }, () => ({
+  x: -600 + r() * 5200, y: -400 + r() * 2800, f: r() < 0.5 ? 0.45 : 0.7 })); })();
+
+function bottomColor(img) { // most common opaque colour in the bottom rows of a strip
+  const g = img.getContext('2d');
+  for (let y = img.height - 3; y >= 0; y -= 3) { // strips that end in transparent rows: use the lowest rows with content
+    const d = g.getImageData(0, y, img.width, 3).data, n = {};
+    let solid = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { solid++; const k = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; n[k] = (n[k] || 0) + 1; }
+    if (solid > img.width * 3 * 0.5 || y < 3) return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || '#6f9188';
+  }
+  return '#6f9188';
+}
+
+function hills(lx, seed) {
+  return 170 * Math.sin(lx * 0.0021 + seed) + 90 * Math.sin(lx * 0.0057 + seed * 2) + 35 * Math.sin(lx * 0.013 + seed * 3);
+}
+
+function drawBackground(ox, oy, now) {
+  if (T.enclosed) {
+    const volc = T.key === 'volcano', ice = T.key === 'ice', mine = T.key === 'mine';
+    const pat = bx.createPattern(volc ? SPR.volcBack : ice ? SPR.iceBack : mine ? SPR.mineBack : T.test ? SPR.hangarBack : SPR.rockDark, 'repeat');
+    pat.setTransform(new DOMMatrix([1, 0, 0, 1, Math.round(-cam.x / S * 0.5), Math.round(-cam.y / S * 0.5)]));
+    bx.fillStyle = pat; bx.fillRect(0, 0, BW, BH);
+    if (Q.motes) for (const d of DUST) {
+      // in the volcano the dust is embers drifting up
+      // in the ice cave snowflakes drift down
+      const rise = volc ? ((now * 0.05 * d.f + d.x) % 2800) : ice ? -((now * 0.035 * d.f + d.x) % 2800) : 0;
+      let wy = d.y - rise; if (wy < -400) wy += 2800; if (wy > 2400) wy -= 2800;
+      wy += T.dustOff || 0;
+      const x = (d.x + cam.x * (1 - d.f)) / S + ox + (volc || ice ? Math.sin(now * 0.001 + d.x) * 3 : 0), y = (wy + cam.y * (1 - d.f)) / S + oy;
+      if (!onBuf(x, y, 2)) continue;
+      bx.fillStyle = mine ? (d.f < 0.6 ? 'rgba(220,180,110,0.35)' : 'rgba(255,220,150,0.5)') : ice ? (d.f < 0.6 ? 'rgba(200,225,255,0.45)' : 'rgba(255,255,255,0.75)') : volc ? (d.f < 0.6 ? 'rgba(255,120,50,0.45)' : 'rgba(255,200,90,0.6)') : d.f < 0.6 ? 'rgba(170,180,255,0.35)' : 'rgba(255,210,190,0.45)';
+      px(x, y);
+    }
+    return;
+  }
+  drawSky();
+  for (const cl of T.clouds) {
+    const sc = cl.s > 1.1 ? 2 : 1, f = 0.3, img = SPR.clouds[cl.v % SPR.clouds.length];
+    const x = Math.round(BW / 2 + (cl.x - cam.x * f) / S), y = Math.round(BH / 2 + (cl.y - cam.y * f) / S);
+    if (!onBuf(x, y, 64 * sc)) continue;
+    bx.drawImage(img, x - 32 * sc, y - 16 * sc, 64 * sc, 32 * sc);
+  }
+  const desert = T.key === 'desert', far = desert ? SPR.dFar : SPR.far, near = desert ? SPR.dNear : SPR.near;
+  if (far && near) {
+    // PixelLab mountain and hill strips; below each strip its bottom colour continues
+    const strip = (img, f, base, fill) => {
+      const bottom = Math.round(BH / 2 + (base - cam.y * f) / S), top = bottom - img.height;
+      const off = ((-Math.round(cam.x * f / S)) % img.width + img.width) % img.width;
+      for (let x = off - img.width; x < BW; x += img.width) bx.drawImage(img, x, top);
+      if (bottom < BH) { bx.fillStyle = fill; bx.fillRect(0, bottom, BW, BH - bottom); }
+    };
+    const k = desert ? 'd' : '';
+    strip(far, 0.2, 480, SPR[k + 'farFill'] || (SPR[k + 'farFill'] = bottomColor(far)));
+    strip(near, 0.4, 820, SPR[k + 'nearFill'] || (SPR[k + 'nearFill'] = bottomColor(near)));
+    return;
+  }
+  const layer = (f, base, col, top, seed) => {
+    for (let x = 0; x < BW; x++) {
+      const lx = (x - BW / 2) * S + cam.x * f;
+      const y = Math.round(BH / 2 + (base - 200 - hills(lx, seed) - cam.y * f) / S);
+      if (y >= BH) continue;
+      bx.fillStyle = col; bx.fillRect(x, y, 1, BH - y);
+      bx.fillStyle = top; bx.fillRect(x, y, 1, 1);
+    }
+  };
+  layer(0.2, 650, '#93abcb', '#b4c8e0', 1.3);
+  layer(0.4, 1150, '#6f9188', '#8fb0a2', 4.1);
+}
+
+function drawLava(ox, oy, now, glow) {
+  for (const z of T.lava || []) {
+    const x0 = Math.floor(z.sx0 / S + ox), x1 = Math.ceil(z.sx1 / S + ox), ly = Math.round(z.level / S + oy);
+    if (x1 < -10 || x0 > BW + 10 || ly < -LAVA_REACH / S || ly > BH + 40) continue;
+    if (glow) { // behind the rock: slowly flowing lava (the rock hides all but the pit) and its heat glow
+      if (SPR.lava) {
+        const pat = bx.createPattern(SPR.lava, 'repeat');
+        pat.setTransform(new DOMMatrix([1, 0, 0, 1, Math.round(ox + now * 0.004), Math.round(oy + Math.sin(now * 0.0015) * 2)]));
+        bx.fillStyle = pat; bx.fillRect(x0 - 4, ly, x1 - x0 + 8, 220);
+      }
+      const R = LAVA_REACH / S, rx = (x1 - x0) / 2 + 20;
+      bx.save(); bx.translate((x0 + x1) / 2, ly); bx.scale(rx / R, 1);
+      const gr = bx.createRadialGradient(0, 0, 0, 0, 0, R);
+      gr.addColorStop(0, `rgba(255,90,20,${(0.34 + 0.05 * Math.sin(now * 0.004)).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,80,20,0)');
+      bx.globalCompositeOperation = 'lighter'; bx.fillStyle = gr; bx.fillRect(-R, -R, 2 * R, R);
+      bx.restore();
+      continue;
+    }
+    // bubbling surface
+    for (let x = x0; x <= x1; x++) {
+      const w = Math.sin(x * 0.35 + now * 0.005) + Math.sin(x * 0.13 - now * 0.003);
+      const y = ly + (w > 0.9 ? -1 : 0);
+      bx.fillStyle = '#ffe98a'; px(x, y);
+      bx.fillStyle = '#ffb02e'; px(x, y + 1);
+    }
+  }
+}
+function drawAnims(ox, oy, now) {
+  for (const l of T.lights || []) { // cold blue lamp light
+    const lx = l.x + T.tx0 + ox, ly = l.y + T.ty0 + oy;
+    if (!onBuf(lx, ly, 40)) continue;
+    const gr = bx.createRadialGradient(lx, ly, 2, lx, ly, 34);
+    gr.addColorStop(0, `rgba(120,210,255,${(0.2 + 0.05 * Math.sin(now * 0.004 + l.phase)).toFixed(3)})`); gr.addColorStop(1, 'rgba(120,200,255,0)');
+    bx.globalCompositeOperation = 'lighter'; bx.fillStyle = gr; bx.fillRect(lx - 34, ly - 34, 68, 68); bx.globalCompositeOperation = 'source-over';
+  }
+  for (const a of T.anims || []) {
+    const fr = SPR.anim[a.name], x = a.x + T.tx0 + ox, y = a.y + T.ty0 + oy;
+    if (!onBuf(x + 16, y + 16, 64)) continue;
+    const k = Math.floor(now / (a.name === 'flag' ? 90 : 130) + a.phase) % fr.length;
+    if (a.name === 'lantern') { // warm pulsing light
+      const lx = a.cx + T.tx0 + ox, lyy = a.cy + T.ty0 + oy + 4;
+      const gr = bx.createRadialGradient(lx, lyy, 2, lx, lyy, 30);
+      gr.addColorStop(0, `rgba(255,170,70,${((0.22 + 0.06 * Math.sin(now * 0.009 + a.phase)) * (1 - 0.85 * (a.st ? a.st.char : 0))).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,150,60,0)');
+      bx.globalCompositeOperation = 'lighter'; bx.fillStyle = gr; bx.fillRect(lx - 30, lyy - 30, 60, 60); bx.globalCompositeOperation = 'source-over';
+    }
+    bx.drawImage(fr[k], x, y);
+    if (a.st && a.st.char > 0.04) bx.drawImage(charOverlay('an:' + a.name + k, fr[k], charLevel(a.st.char)), x, y);
+  }
+}
+
+// Route chevrons: they show which way the race goes, and for the player also how much of the lap counts so far.
+// Chevrons the player's progress has passed this lap go dark, those still ahead stay lit and the next two
+// are green. A stretch that was skipped (see routeStep) therefore stays lit behind the car.
+function drawChevrons(ox, oy) {
+  if (T.test) return;
+  const N = T.N, out = !T.enclosed, pl = player;
+  const live = pl && !pl.ai && !pl.finished && (state === 'race' || state === 'countdown' || state === 'pause');
+  const prel = live ? pl.dist - Math.max(0, pl.lap - 1) * N : null; // the player's progress in this lap
+  // a chevron at main index i is passed (-1), still to go (0), or one of the next two or three (1, green);
+  // win: how many main points the next ones span (shortcut chevrons stand closer together)
+  const look = (i, win) => {
+    if (prel === null) return 0;
+    const rel = (i - T.sIdx + N) % N;
+    return rel < prel ? -1 : rel - prel < win ? 1 : 0;
+  };
+  const LIT = out ? 0.32 : 0.16, DIM = out ? 0.1 : 0.05, NEXT = out ? 0.85 : 0.6;
+  const col = st => st < 0 ? `rgba(255,255,255,${DIM})` : st > 0 ? `rgba(92,255,157,${NEXT})` : `rgba(255,255,255,${LIT})`;
+  for (let i = 30; i < N; i += 55) {
+    const [wx, wy] = T.C[i], [tx, ty] = T.TAN[i], nx = -ty, ny = tx;
+    const x = wx / S + ox, y = wy / S + oy;
+    if (!onBuf(x, y, 30)) continue;
+    const tipx = x + tx * 5, tipy = y + ty * 5, c = col(look(i, 110));
+    pixLine(x - tx * 11 + nx * 13, y - ty * 11 + ny * 13, tipx, tipy, c, 0, 0, 3);
+    pixLine(x - tx * 11 - nx * 13, y - ty * 11 - ny * 13, tipx, tipy, c, 0, 0, 3);
+  }
+  // shortcuts: closer together and amber, so the way in can be spotted
+  const HOT = out ? 0.5 : 0.3;
+  for (const al of T.alts) for (let k = 4, win = 10 * (al.b - al.a) / (al.n - 1); k < al.n - 2; k += 4) {
+    const [wx, wy] = al.C[k], [tx, ty] = al.TAN[k], nx = -ty, ny = tx, hw = Math.min(13, al.w / S / 2 - 3);
+    const x = wx / S + ox, y = wy / S + oy;
+    if (!onBuf(x, y, 30)) continue;
+    const st = look(al.map[k], win), c = st < 0 ? `rgba(255,196,64,${DIM})` : st > 0 ? `rgba(92,255,157,${NEXT})` : `rgba(255,196,64,${HOT})`;
+    pixLine(x - tx * 9 + nx * hw, y - ty * 9 + ny * hw, x + tx * 4, y + ty * 4, c, 0, 0, 3);
+    pixLine(x - tx * 9 - nx * hw, y - ty * 9 - ny * hw, x + tx * 4, y + ty * 4, c, 0, 0, 3);
+  }
+}
+
+// the checkered start/finish line (the only line across the track; laps are counted by routeStep)
+function drawStartLine(ox, oy) {
+  if (T.test) return drawTest(ox, oy, performance.now());
+  const [a, b] = T.gate(T.sIdx);
+  const ax = a[0] / S + ox, ay = a[1] / S + oy, bxx = b[0] / S + ox, byy = b[1] / S + oy;
+  if (!onBuf(ax, ay, 200) && !onBuf(bxx, byy, 200)) return;
+  const dx = bxx - ax, dy = byy - ay, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+  const n = Math.round(len);
+  for (let i = 0; i <= n; i++) for (let j = -1; j <= 1; j++) {
+    bx.fillStyle = ((Math.floor(i / 2) + j) & 1) ? '#f4f4f4' : '#15151a';
+    px(ax + ux * i - uy * j * 2, ay + uy * i + ux * j * 2, 2, 2);
+  }
+  if (!T.enclosed) { bx.fillStyle = '#d33'; px(ax - 2, ay - 2, 4, 4); px(bxx - 2, byy - 2, 4, 4); }
+}
+
+// When the player is off the route or going the wrong way: a big blinking green arrow beside the car that
+// points to where the route goes on (off the route: back to where the counted part of the lap ends).
+function drawGuide(p, X, Y, now) {
+  const off = p.offRouteT > OFF_ROUTE_T * 0.5, wrong = p.wrongT > WRONG_WAY_T * 0.5;
+  drawEdgeArrow(p, X, Y, now, !off && !wrong);
+  if (!off && !wrong) return;
+  const q = routeAhead(p, off ? 4 : 30), d = Math.atan2(q[1] - p.y, q[0] - p.x), cx = Math.cos(d), cy = Math.sin(d);
+  const r0 = 62, hx = X + cx * (r0 + 26), hy = Y + cy * (r0 + 26);
+  const segs = [[X + cx * r0, Y + cy * r0, hx - cx * 3, hy - cy * 3],
+    [hx, hy, hx - Math.cos(d - 0.6) * 14, hy - Math.sin(d - 0.6) * 14],
+    [hx, hy, hx - Math.cos(d + 0.6) * 14, hy - Math.sin(d + 0.6) * 14]];
+  const col = Math.floor(now / 180) % 2 ? '#5cff9d' : '#d8ffe6';
+  for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, '#0b0c12', 0, 0, 6);
+  for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, col, 0, 0, 3);
+}
+
+// Draft 62 (small phone screens): when the route EDGE_LOOK of the view's short side ahead is out of the view, a small green
+// chevron at the screen's edge, in the direction of that point from the car, shows where the track goes on.
+// It fades in and out (no popping) and gives way to the big guide arrow when the player is off the route.
+const EDGE_LOOK = 0.9, EDGE_M = 14;
+let edgeA = 0, edgeT = 0, edgeD = 0;
+function drawEdgeArrow(p, X, Y, now, allowed) {
+  const dt = Math.min(0.1, Math.max(0, (now - edgeT) / 1000)); edgeT = now;
+  const q = routeLook(p, EDGE_LOOK * Math.min(BW, BH) * S), qx = X + (q[0] - p.x) / S, qy = Y + (q[1] - p.y) / S;
+  const m = EDGE_M + 6, out = qx < m || qx > BW - m || qy < m || qy > BH - m;
+  edgeA += ((allowed && out ? 1 : 0) - edgeA) * Math.min(1, dt * 5);
+  if (edgeA < 0.02) return;
+  const dx = qx - X, dy = qy - Y, len = Math.hypot(dx, dy);
+  if (len < 1) return;
+  const d = Math.atan2(dy, dx);
+  edgeD = edgeA < 0.1 ? d : edgeD + Math.atan2(Math.sin(d - edgeD), Math.cos(d - edgeD)) * Math.min(1, dt * 8);
+  const cx = Math.cos(edgeD), cy = Math.sin(edgeD);
+  // where the ray from the car leaves the view, EDGE_M inside the edge
+  let t = Infinity;
+  if (cx > 1e-6) t = Math.min(t, (BW - EDGE_M - X) / cx); else if (cx < -1e-6) t = Math.min(t, (EDGE_M - X) / cx);
+  if (cy > 1e-6) t = Math.min(t, (BH - EDGE_M - Y) / cy); else if (cy < -1e-6) t = Math.min(t, (EDGE_M - Y) / cy);
+  if (!(t > 40)) return; // the car itself is at the edge
+  const hx = X + cx * t, hy = Y + cy * t;
+  const segs = [];
+  for (const o of [0, 7]) { // a double chevron, pointing out of the screen
+    const tx = hx - cx * o, ty = hy - cy * o;
+    segs.push([tx, ty, tx - Math.cos(edgeD - 0.75) * 9, ty - Math.sin(edgeD - 0.75) * 9],
+      [tx, ty, tx - Math.cos(edgeD + 0.75) * 9, ty - Math.sin(edgeD + 0.75) * 9]);
+  }
+  bx.globalAlpha = edgeA * (0.8 + 0.2 * Math.sin(now / 160));
+  for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, '#0b0c12', 0, 0, 5);
+  for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, '#5cff9d', 0, 0, 3);
+  bx.globalAlpha = 1;
+}
+
+const FLAME = ['#fffbe0', '#fff1a0', '#ffd35a', '#ffb03a', '#ff8a2a', '#f0602a', '#d8401c'];
+// Animated PixelLab flame (pointing down in the sprite, nozzle end on top), turned to the exhaust
+// direction; as the thrusters heat up the flame turns yellow-white and then blue.
+const FLAME_SCALE = 1;
+function drawFlame(x, y, ux, uy, c, wx, wy, pi) {
+  if (!SPR.flame) return drawFlamePx(x, y, ux, uy);
+  const now = performance.now(), on = c.thrusting, b = SPR.flameBox;
+  const ign = on && c.cold && c.burnT < 0.22; // sputtering ignition
+  const k = Math.floor(now / (ign ? 35 : 55) + c.flamePhase) % SPR.flame.length;
+  let len = c.fl * (c.pushT > 0 ? 1.25 : 1), wid;
+  if (on) {
+    len *= ign ? 0.7 + Math.random() * 0.55 : 1.15 + 0.08 * Math.sin(now / 45 + c.flamePhase * 3) + (Math.random() - 0.5) * 0.1;
+    wid = 0.6 + 0.3 * Math.min(1, c.burnT / 0.2) + 0.04 * Math.sin(now / 30 + c.flamePhase);
+  } else { len *= 0.9; wid = 0.4 + 0.45 * c.fl; }
+  const gap = on ? 0 : Math.min(9, c.offT * 32); // the dying flame lets go of the nozzle
+  // colour: a white flash at a cold ignition, then three stages of heat; cooling red when dying
+  const own = c === player && SPR.mineFlames && SPR.mineFlames[Math.floor(now / 160) % SPR.mineFlames.length];
+  const set = !on ? SPR.flameCool : own ? own : c.cold && c.burnT < 0.07 ? SPR.flameWhite : c.heat > 0.8 ? SPR.flameHot : c.heat > 0.5 ? SPR.flameWhite : SPR.flame;
+  // the flame is a stream of gas: crossflow, vortices and other jets bend it, and rock in its way squashes and splays it
+  const H = b.y1 - b.y0 + 1, bent = Q.bend && wx !== undefined && flameBend(c, pi, ux, uy, wx + ux * (2 + gap) * S, wy + uy * (2 + gap) * S, H * len);
+  if (bent) len *= FCUT;
+  bx.save();
+  if (!on) bx.globalAlpha = Math.min(1, c.fl * 2.2);
+  bx.translate(Math.round(x + ux * (2 + gap)), Math.round(y + uy * (2 + gap)));
+  bx.rotate(Math.atan2(uy, ux) - Math.PI / 2);
+  if (!bent) {
+    bx.scale(wid, len);
+    bx.drawImage(set[k], -Math.round((b.x0 + b.x1 + 1) / 2), -b.y0);
+  } else { // drawn in slices, each shifted sideways (local x) by the bend and widened where the flame flares out
+    const img = set[k], cc = Math.round((b.x0 + b.x1 + 1) / 2), n = FL_SLICES;
+    for (let j = 0; j < n; j++) {
+      const r0 = b.y0 + Math.round(H * j / n), r1 = b.y0 + Math.round(H * (j + 1) / n), sh = r1 - r0 + (j < n - 1 ? 1 : 0); // one row of overlap hides the seams
+      if (sh <= 0) continue;
+      const u = (j + 0.5) / n, wj = wid * (1 + FLARE * 1.3 * u * u);
+      bx.drawImage(img, 0, r0, img.width, sh, (FLO[j] + FLO[j + 1]) / 2 - cc * wj, (r0 - b.y0) * len, img.width * wj, sh * len);
+    }
+  }
+  bx.restore();
+  if (on && c.cold && c.burnT < 0.08) { // ignition flash at the nozzle
+    const r = c.burnT < 0.04 ? 4 : 3;
+    bx.drawImage(puff(['#ffffff', '#fff3b0', '#ffb347'], r), Math.round(x + ux * 4 - r), Math.round(y + uy * 4 - r));
+  }
+  const stretch = len;
+  if (!on) return;
+  // a jet core and shock diamonds trailing past the visible flame once the turbine is spooled up
+  if (c.spool > 0.5) {
+    const hot = c.heat > 0.8, L = (b.y1 - b.y0) * stretch * 0.85, sp = (c.spool - 0.5) * 2;
+    const fl = (performance.now() / 40 + c.flamePhase) | 0;
+    // white-hot core inside the flame
+    bx.globalAlpha = 0.9 * sp;
+    const coreCol = hot ? '#f0fbff' : '#fffbe8', Lc = H * len;
+    if (!bent) pixLine(x + ux * 3, y + uy * 3, x + ux * L * 0.55, y + uy * L * 0.55, coreCol);
+    else { // the core follows the bend of the flame
+      let ax = x + ux * 3, ay = y + uy * 3;
+      for (let m = 1; m <= 3; m++) {
+        const d = 3 + (L * 0.55 - 3) * m / 3, o = flameOffAt((d - 2) / Lc), nx = x + ux * d + uy * o, ny = y + uy * d - ux * o;
+        pixLine(ax, ay, nx, ny, coreCol); ax = nx; ay = ny;
+      }
+    }
+    const edge = hot ? '#6ac8ff' : c.heat > 0.5 ? '#ffe070' : '#ffb840', mid = hot ? '#e0f6ff' : '#fff8d8';
+    for (let i = 0; i < 4; i++) {
+      if ((fl + i * 5) % 9 === 0) continue; // flicker
+      const d = L * 0.75 + i * 5, o = bent ? flameOffAt((d - 2) / Lc) : 0, cx = Math.round(x + ux * d + uy * o), cy = Math.round(y + uy * d - ux * o);
+      bx.globalAlpha = sp * (0.95 - i * 0.2);
+      bx.fillStyle = edge; px(cx - 1, cy); px(cx + 1, cy); px(cx, cy - 1); px(cx, cy + 1);
+      if (i < 3) { px(cx - ux * 2.5, cy - uy * 2.5); } // faint link between diamonds
+      bx.fillStyle = mid; px(cx, cy);
+    }
+    bx.globalAlpha = 1;
+  }
+}
+
+// ---- the flame follows the air (visual only, never feeds back into the physics)
+// The exhaust is a stream of gas, so the same air that moves the smoke bends it: the crossflow (the car's own speed
+// through the air, vortices, other jets, wind) shears it sideways like a streamline, and rock in its way cuts it
+// short and splays it. `flameBend` fills FLO (sideways offset in art px at the edges of FL_SLICES slices, local x of
+// the flame), FCUT (length factor) and FLARE (0..1 widening) and returns false when the flame stays straight.
+const FL_SLICES = 8, FLAME_V = 520, FLAME_BEND = 0.3, FLAME_LEAN = 0.6; // FLAME_V: the speed of the exhaust (see the jets in updateAir); FLAME_LEAN: the steepest slope, the flame still has to show where the thrust points
+const FLO = new Float32Array(FL_SLICES + 1);
+let FCUT = 1, FLARE = 0;
+function flameBend(c, pi, ux, uy, wx, wy, Lf) {
+  FCUT = 1; FLARE = 0;
+  const lx = uy, ly = -ux, now = performance.now(); // (lx, ly): the flame's sideways axis in the world
+  const st = (c.flB || (c.flB = []))[pi] || (c.flB[pi] = { t: now, s: [0, 0, 0, 0], sp: 0 });
+  const k = 1 - Math.exp(-Math.min(0.05, (now - st.t) / 1000) * 18); st.t = now; // smooth, so it does not jitter with the particles
+  // rock in the way: a jet that hits the ground is shortened and spreads sideways along the surface
+  let side = 0;
+  const hit = Lf > 4 ? rayWall(wx, wy, ux, uy, Lf * S + 16) : -1;
+  if (hit >= 0 && hit / S < Lf) {
+    const room = Math.max(3, hit / S - 1);
+    FCUT = room / Lf; FLARE = 1 - FCUT; Lf = room;
+    side = -RNY * lx + RNX * ly; // the surface tangent seen along the flame's sideways axis
+  }
+  st.sp += (side - st.sp) * k;
+  // crossflow at four points along the flame: the slope of the stream there (sideways speed relative to the exhaust speed)
+  const carLat = c.vx * lx + c.vy * ly, ds = Lf / 4;
+  let o = 0, max = 0;
+  const at = [0];
+  for (let m = 0; m < 4; m++) {
+    airVel(wx + ux * ds * (m + 1) * S, wy + uy * ds * (m + 1) * S);
+    const slope = Math.max(-FLAME_LEAN, Math.min(FLAME_LEAN, ((AX * lx + AY * ly) - carLat) / FLAME_V * FLAME_BEND));
+    st.s[m] += (slope - st.s[m]) * k;
+    o += st.s[m] * ds; at.push(o);
+  }
+  for (let j = 0; j <= FL_SLICES; j++) {
+    const u = j / FL_SLICES, f = u * 4, i = Math.min(3, f | 0);
+    FLO[j] = at[i] + (at[i + 1] - at[i]) * (f - i) + st.sp * FLARE * 7 * u * u; // the splay of a flame pressed on the ground
+    max = Math.max(max, Math.abs(FLO[j]));
+  }
+  return max > 0.4 || FLARE > 0.02;
+}
+function flameOffAt(u) { // sideways offset at the fraction u (0..1) of the flame's length
+  const f = Math.max(0, Math.min(1, u)) * FL_SLICES, i = Math.min(FL_SLICES - 1, f | 0);
+  return FLO[i] + (FLO[i + 1] - FLO[i]) * (f - i);
+}
+
+// The ignition mushroom: when a thruster lights it spits a small mushroom cloud of fire out of the nozzle. From that
+// moment it is its own thing in the world, not part of the car or the flame, and it is a cloud of PARTICLES (puffs),
+// not a rigid picture: the puffs are held in the mushroom shape by a soft pull towards their place in it, while the air
+// (the swirl of vortices, wind) carries the whole cloud and pulls each puff a little differently, so a vortex smears and
+// distorts the shape but never turns it round as one piece. The shape: two lobes of puffs rolling round the rim of the
+// cap (the torus of a mushroom cloud), a core, a curled skirt; there is no stalk, just the cap. It is stopped and
+// flattened by rock and ends as smoke. Visual only. (a, s = distance along the cap's axis and sideways, in art px.)
+const CAP_PAL = [ // [core, mid, rim, skirt] for the three stages of heat
+  ['#fff6c0', '#ffc84a', '#f0702a', '#a8401a'],
+  ['#ffffff', '#fff1a0', '#ffb03a', '#e0601c'],
+  ['#f4fdff', '#bfeaff', '#4aa8ff', '#2a62d0'],
+];
+// puff palettes [light, mid, dark] for each heat and each stage of cooling (a bright puff at the start, a dark one at the end)
+const CAP_TRI = CAP_PAL.map(pl => [0, 1, 2, 3].map(k => [pl[k], pl[Math.min(3, k + 1)], pl[Math.min(3, k + 2)]]));
+const MUSH_LIFE = 1.1, mushrooms = []; // seconds a mushroom lasts; the live ones
+const mushR = m => { const g = Math.min(1, m.t / 0.6); return 3 + 13 * (1 - (1 - g) * (1 - g)); }; // radius of the cap (art px): swells, then holds
+function addMushroom(x, y, ex, ey, c, ox, oy) { // (x, y): in front of the nozzle, (ex, ey): the exhaust direction, (ox, oy): the way from the car's middle to this pod, so the two clouds part
+  if (mushrooms.length > 8) return;
+  const dp = ox * ex + oy * ey, qx = ox - dp * ex, qy = oy - dp * ey, ql = Math.hypot(qx, qy) || 1;
+  const m = { x, y, vx: c.vx * 0.6 + ex * 480 + qx / ql * 70, vy: c.vy * 0.6 + ey * 480 + qy / ql * 70,
+    dx: ex, dy: ey, t: 0, flat: 0, heat: c.heat, ph: Math.random() * 6.3, puffs: [] };
+  const n = FX < 0.5 ? 0.6 : 1, pf = m.puffs, rnd = Math.random;
+  // kind 1 skirt, 2 core, 3 lobe (with a side sg = -1/+1 and an angle round the lobe); k: how closely it holds to its place. No stalk: just the cap
+  for (let i = 0; i < 8 * n; i++) pf.push({ kind: 1, sg: i % 2 ? 1 : -1, f: rnd(), ox: 0, oy: 0, k: 11, lag: 0.9 });
+  for (let i = 0; i < 9 * n; i++) pf.push({ kind: 2, ra: rnd(), rs: rnd() - 0.5, ox: 0, oy: 0, k: 13, lag: 1 });
+  for (let sg = -1; sg <= 1; sg += 2) for (let i = 0; i < 12 * n; i++)
+    pf.push({ kind: 3, sg, th: rnd() * 6.3, rho: 0.5 + 0.5 * rnd(), ox: 0, oy: 0, k: 15, lag: 1 });
+  mushrooms.push(m);
+  // the puffs start squeezed at the nozzle and unfold from there
+  m.t = 0; placePuffs(m, 0, true);
+}
+// where a puff would sit in the ideal mushroom (art px along the axis and sideways), for the age and the squashing
+function puffPlace(m, q, R, RA, ph, out) {
+  const t = m.t;
+  if (q.kind === 1) { // the skirt, curled under the cap
+    out[0] = -1 - q.f * 4; out[1] = q.sg * R * (0.95 - q.f * 0.3);
+  } else if (q.kind === 2) { // the core of the dome
+    out[0] = RA * (0.25 + 0.5 * q.ra); out[1] = q.rs * R * 0.8;
+  } else { // the lobes rolling round the rim: material goes out along the top and curls back in underneath
+    const rl = R * 0.36, th = q.th - q.sg * (6 * (m.age || 0) + m.ph);
+    out[0] = RA * 0.52 + 0.8 * rl * q.rho * Math.sin(th); out[1] = q.sg * R * 0.62 + rl * q.rho * Math.cos(th);
+  }
+}
+const _pp = [0, 0];
+function placePuffs(m, dt, init) { // (init: put every puff on its place at once; otherwise they relax towards it)
+  const R = mushR(m) * (1 + 0.5 * m.flat), RA = mushR(m) * 0.85 * (1 - 0.55 * m.flat);
+  const ux = m.dx, uy = m.dy, qx = -uy, qy = ux, decay = 1 - 0.7 * m.t;
+  let cax = 0, cay = 0;
+  if (!init) { airVel(m.x, m.y, m); cax = AX; cay = AY; } // the swirl in the middle of the cloud, to compare each puff with
+  for (const q of m.puffs) {
+    puffPlace(m, q, R, RA, m.ph, _pp);
+    const tx = (ux * _pp[0] + qx * _pp[1]) * S, ty = (uy * _pp[0] + qy * _pp[1]) * S; // the place in world px, relative to the middle of the cap
+    if (init) { q.ox = tx; q.oy = ty; continue; }
+    const r = 1 - Math.exp(-q.k * decay * dt);
+    q.ox += (tx - q.ox) * r; q.oy += (ty - q.oy) * r;
+    // each puff feels the swirl a little differently from the middle of the cloud: that smears and bends the cloud
+    airVel(m.x + q.ox, m.y + q.oy, m);
+    q.ox += (AX - cax) * 0.8 * dt; q.oy += (AY - cay) * 0.8 * dt;
+    // the puffs do not go through rock either
+    sdfAt(m.x + q.ox, m.y + q.oy);
+    if (SD < 2) { q.ox += SNX * (2 - SD); q.oy += SNY * (2 - SD); }
+  }
+}
+function updateMushrooms(dt) {
+  for (let i = mushrooms.length - 1; i >= 0; i--) {
+    const m = mushrooms[i];
+    m.t += dt / MUSH_LIFE; m.age = m.t * MUSH_LIFE;
+    if (m.t >= 1) { // it has cooled and thinned out: a last bit of smoke
+      for (let k = 0; k < 3; k++) addParticle({ x: m.x + (Math.random() - 0.5) * 16, y: m.y + (Math.random() - 0.5) * 16, vx: m.vx * 0.2, vy: m.vy * 0.2 - 15,
+        life: 0.8 + Math.random() * 0.6, max: 1.4, size: 6 + Math.random() * 4, kind: 'smoke', hot: 1 });
+      mushrooms[i] = mushrooms[mushrooms.length - 1]; mushrooms.pop(); continue;
+    }
+    // the middle of the cloud relaxes towards the air around it (the swirl of the ring and the wind, not the car's own
+    // jets), rises a little, being hot, and is stopped by rock
+    airVel(m.x, m.y, m); // (a skip object that is no vortex: only the vortices count)
+    if (!T.enclosed) AX += WIND;
+    const a = 1 - Math.exp(-3 * dt);
+    m.vx += (AX * 0.4 - m.vx) * a; m.vy += (AY * 0.4 - m.vy) * a - 55 * dt;
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    const rw = mushR(m) * S * 0.6;
+    sdfAt(m.x, m.y);
+    if (SD < rw) {
+      m.x += SNX * (rw - SD); m.y += SNY * (rw - SD);
+      const vn = m.vx * SNX + m.vy * SNY;
+      if (vn < 0) { m.vx -= SNX * vn; m.vy -= SNY * vn; }
+      m.flat = Math.min(1, m.flat + dt * 7);
+      m.dx += (-SNX - m.dx) * 0.35; m.dy += (-SNY - m.dy) * 0.35; // the dome presses against the surface
+      const dl = Math.hypot(m.dx, m.dy) || 1; m.dx /= dl; m.dy /= dl;
+    } else m.flat = Math.max(0, m.flat - dt * 2);
+    placePuffs(m, dt, false);
+  }
+}
+function drawMushrooms(ox, oy) { // into the particle layer (render calls it between layBegin and layEnd)
+  for (const m of mushrooms) {
+    const X = m.x / S + ox, Y = m.y / S + oy, t = m.t;
+    if (!onBuf(X, Y, 60)) continue;
+    const fade = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
+    if (fade <= 0.02) continue;
+    const tri = CAP_TRI[m.heat > 0.8 ? 2 : m.heat > 0.5 ? 1 : 0];
+    const sh = t > 0.7 ? 2 : t > 0.4 ? 1 : 0; // the cloud cools: bright, orange, dark
+    const kk = mushR(m) / 16, al = 0.95 * fade;
+    // back to front: the skirt, the lobes (their outer puffs cooler than the core), the core on top
+    for (let pass = 0; pass < 3; pass++) {
+      const kind = [1, 3, 2][pass];
+      for (const q of m.puffs) {
+        if (q.kind !== kind) continue;
+        const x = (m.x + q.ox) / S + ox, y = (m.y + q.oy) / S + oy;
+        const r = kind === 1 ? Math.max(1, Math.round(2.4 * kk)) : kind === 2 ? Math.max(1, Math.round(4 * kk)) : Math.max(1, Math.round(3.2 * kk));
+        const st = Math.min(3, sh + (kind === 3 ? 1 : kind === 1 ? 2 : 0));
+        drawPuff(tri[st], r, Math.round(x - r), Math.round(y - r), al);
+      }
+    }
+  }
+}
+
+// hot air behind the nozzles bends the light: shift thin strips of what is already drawn by a pixel
+let shimCv = null;
+const SHIM_R = 80; // the shimmer reaches at most this far from the car's centre (buffer pixels)
+function drawShimmer(ox, oy, now) {
+  for (const c of cars) {
+    if (!c.alive || c.spool < 0.2) continue;
+    const X = c.x / S + ox, Y = c.y / S + oy;
+    if (!onBuf(X, Y, 60)) continue;
+    // a snapshot of just the patch around the car (drawing a canvas onto itself would copy it every time;
+    // a snapshot of the whole buffer cost far more than the shimmer itself)
+    const x0 = Math.max(0, Math.round(X) - SHIM_R), y0 = Math.max(0, Math.round(Y) - SHIM_R);
+    const pw = Math.min(BW, Math.round(X) + SHIM_R) - x0, ph = Math.min(BH, Math.round(Y) + SHIM_R) - y0;
+    if (pw <= 0 || ph <= 0) continue;
+    let snap = false;
+    const ux = -Math.cos(c.thrustDir), uy = -Math.sin(c.thrustDir);
+    for (const [x, y] of podPositions(c, X, Y)) {
+      for (let t = 10; t < 10 + 34 * c.spool; t += 2) {
+        const dx = Math.round(Math.sin(now / 35 + t * 0.9 + c.flamePhase) * (t < 24 ? 1.4 : 0.9));
+        if (!dx) continue;
+        const cx = Math.round(x + ux * t), cy = Math.round(y + uy * t), w = Math.round(3 + t * 0.2);
+        if (cx - w < x0 + 1 || cy < y0 || cx + w + 1 >= x0 + pw || cy + 2 >= y0 + ph) continue;
+        if (!snap) {
+          if (!shimCv) shimCv = canvasOf(2 * SHIM_R, 2 * SHIM_R);
+          const g = shimCv.getContext('2d'); g.clearRect(0, 0, pw, ph); g.drawImage(bx.canvas, x0, y0, pw, ph, 0, 0, pw, ph);
+          snap = true;
+        }
+        bx.drawImage(shimCv, cx - w - x0, cy - y0, 2 * w, 2, cx - w + dx, cy, 2 * w, 2);
+      }
+    }
+  }
+}
+function drawFlamePx(x, y, ux, uy) {
+  const qx = -uy, qy = ux, L = 8 + Math.random() * 7;
+  for (let t = 0; t <= L; t++) {
+    const f = t / L, w = 1.7 * (1 - f) + 0.2;
+    bx.fillStyle = FLAME[Math.min(FLAME.length - 1, f * FLAME.length | 0)];
+    for (let s = -w; s <= w; s += 1) px(x + ux * (t + 5) + qx * s + (Math.random() - 0.5) * 0.8, y + uy * (t + 5) + qy * s);
+  }
+}
+
+function podPositions(pose, X, Y) {
+  const cs = Math.cos(pose.a), sn = Math.sin(pose.a);
+  return PODS.map(([wx, wy]) => {
+    const lx = wx * pose.face / S, ly = wy / S;
+    return [X + lx * cs - ly * sn, Y + lx * sn + ly * cs];
+  });
+}
+
+function drawCarPx(c, ox, oy, opt = {}) {
+  const pose = opt.pose || c;
+  const X = pose.x / S + ox, Y = pose.y / S + oy - (opt.wreck ? 0 : hicPulse(c) * 2); // the hiccup hops the car
+  if (!onBuf(X, Y, 40)) return null;
+  const pods = podPositions(pose, X, Y);
+  const nd = c.thrustDir + Math.PI, ux = Math.cos(nd), uy = Math.sin(nd);
+  const b = SPR.box[c.name], cx = (b.x0 + b.x1 + 1) / 2, cy = (b.y0 + b.y1 + 1) / 2;
+  bx.save();
+  bx.globalAlpha = opt.alpha ?? 1;
+  bx.translate(Math.round(X), Math.round(Y)); bx.rotate(pose.a); bx.scale(pose.face, 1);
+  bx.drawImage(opt.sprite || carDmgSprite(c.name, c.marks, carSootLevel(c)), -Math.round(cx), -Math.round(cy)); // with its scratches, dents and soot
+  bx.restore();
+  if (opt.wreck) return [X, Y];
+  if (c.fl > 0.04) pods.forEach(([x, y], pi) => drawFlame(x, y, ux, uy, c, (x - X) * S + pose.x, (y - Y) * S + pose.y, pi)); // over the body, under the pods (world position and pod index let the flame bend with the air)
+  for (const [x, y] of pods) {
+    bx.drawImage(podSprite(c.wear), Math.round(x) - 3, Math.round(y) - 3);
+    // rotating nozzle
+    const qx = -uy, qy = ux;
+    for (let t = 1; t <= 5; t++) {
+      bx.fillStyle = t === 5 ? (c.thrusting ? '#ffe27a' : c.overheated ? '#ff4a2a' : c.heat > 0.6 ? '#c8401c' : c.heat > 0.3 ? '#6a2414' : '#15171f') : heatRGB(c.heat);
+      for (let w = -1; w <= 1; w++) px(x + ux * t + qx * w * (0.8 + t * 0.12), y + uy * t + qy * w * (0.8 + t * 0.12));
+    }
+  }
+  return [X, Y];
+}
+
+function fmt(t) {
+  if (t == null) return '–:––.––';
+  const m = Math.floor(t / 60), s = t - m * 60;
+  return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2);
+}
+
+const FONT = '"Jersey 10", ui-monospace, monospace';
+function render(now) {
+  const shx = Math.round((Math.random() - 0.5) * shake / S), shy = Math.round((Math.random() - 0.5) * shake / S);
+  const ox = Math.round(BW / 2 - cam.x / S) + shx, oy = Math.round(BH / 2 - cam.y / S) + shy;
+  bx.setTransform(1, 0, 0, 1, 0, 0);
+  bx.imageSmoothingEnabled = false;
+  bx.globalAlpha = 1;
+
+  drawBackground(ox, oy, now);
+  if (T.enclosed) drawChevrons(ox, oy);
+  drawLava(ox, oy, now, true);
+  bx.drawImage(T.tc, T.tx0 + ox, T.ty0 + oy);
+  drawScorch(ox, oy);
+  drawLava(ox, oy, now, false);
+  drawAnims(ox, oy, now);
+  drawProps(ox, oy, now);
+  if (!T.enclosed) drawChevrons(ox, oy);
+  drawStartLine(ox, oy);
+  drawHaze(ox, oy);
+  if (Q.shimmer) drawShimmer(ox, oy, now);
+
+  // particles as chunky pixels, blended into the particle layer (see layBegin) with the ignition mushrooms
+  const cave = T.enclosed;
+  layBegin();
+  for (const p of particles) {
+    const x = p.x / S + ox, y = p.y / S + oy;
+    if (!onBuf(x, y, 8)) continue;
+    const t = p.life / p.max;
+    if (p.kind === 'smoke') {
+      const r = Math.max(1, Math.round(p.size * (1.8 - t) / S / 2));
+      const pal = SMOKE_PAL[p.pal || (p.hot && t > 0.7 ? 'hot' : cave ? 'cave' : 'light')];
+      drawPuff(pal, r, Math.round(x - r), Math.round(y - r), p.pal === 'thick' ? 0.82 * Math.min(1, t * 1.6) : (cave ? 0.32 : 0.45) * t);
+    } else if (p.kind === 'blob') {
+      const r = Math.max(1, Math.round(p.size * (0.4 + 0.6 * t) / S / 2));
+      drawPuff(t > 0.6 ? FIRE_PAL[0] : t > 0.3 ? FIRE_PAL[1] : FIRE_PAL[2], r, Math.round(x - r), Math.round(y - r), Math.min(1, t * 2));
+    } else if (p.kind === 'dust') {
+      const r = Math.max(1, Math.round(p.size * (0.7 + 1.1 * (1 - t)) / S / 2));
+      drawPuff(p.col, r, Math.round(x - r), Math.round(y - r), Math.min(1, t * 2.5) * (0.85 - 0.25 * (1 - t)));
+    } else if (p.kind === 'wisp') {
+      const h = p.h;
+      if (!h || h.length < 4) continue;
+      const col = packCol(cave ? '#d8cfc4' : '#ffffff');
+      for (let i = 2; i < h.length; i += 2) layLine(h[i - 2] / S + ox, h[i - 1] / S + oy, h[i] / S + ox, h[i + 1] / S + oy, col, 0.55 * t * i / h.length);
+    } else if (p.kind === 'grit') {
+      layRect(x, y, p.size, p.size, packCol(p.col[2]));
+    } else if (p.kind === 'ice') {
+      layRect(x - 1, y - 1, 2, 2, packCol(t > 0.5 ? '#ffffff' : '#a8dcff'));
+    } else if (p.kind === 'lava') {
+      layRect(x - 1, y - 1, 2, 2, packCol(t > 0.5 ? '#ffd24a' : t > 0.25 ? '#ff7a1e' : '#a82a10'));
+    } else if (p.kind === 'ember') { // glows yellow, orange, red, then burns out dark
+      layRect(x, y, t > 0.6 && p.size > 1 ? 2 : 1, 1, packCol(t > 0.7 ? '#ffe27a' : t > 0.42 ? '#ff8a2a' : t > 0.18 ? '#d8401c' : '#5a2418'));
+    } else if (p.kind === 'fire') {
+      layRect(x - 1, y - 1, 2, 2, packCol(t > 0.6 ? '#ffe27a' : t > 0.3 ? '#ff9a3a' : '#d8401c'));
+    } else {
+      layRect(x, y, 1, 1, packCol(t > 0.5 ? '#fff6c8' : '#ffb347'));
+    }
+  }
+  drawMushrooms(ox, oy);
+  layEnd();
+  if (window.__dbgAir) for (const v of vortices) {
+    bx.strokeStyle = v.g > 0 ? '#ff00ff' : '#00ffff'; bx.beginPath(); bx.arc(v.x / S + ox, v.y / S + oy, v.rc / S, 0, 7); bx.stroke();
+  }
+  // wrecks stay where they crashed until respawn, then fade
+  for (const c of cars) if (!c.alive) {
+    drawCarPx(c, ox, oy, { sprite: SPR.wreck[c.name][c.wreckKind] || SPR.wreck[c.name].crash, wreck: true, alpha: Math.min(1, c.wreckT * 3) });
+  }
+  // explosion animation (PixelLab frames)
+  for (let i = booms.length - 1; i >= 0; i--) {
+    const b = booms[i], f = Math.floor(b.t / 0.075);
+    if (f >= SPR.boom.length) { booms.splice(i, 1); continue; }
+    const img = SPR.boom[f], x = Math.round(b.x / S + ox - img.width / 2), y = Math.round(b.y / S + oy - img.height / 2 - 6);
+    bx.globalAlpha = Math.min(1, (SPR.boom.length - b.t / 0.075) / 3);
+    if (onBuf(x + 32, y + 32, 64)) bx.drawImage(img, x, y);
+    bx.globalAlpha = 1;
+  }
+
+  // cars (player on top)
+  const tags = [];
+  for (const c of cars) {
+    if (c === player || !c.alive) continue;
+    const at = drawCarPx(c, ox, oy);
+    if (at) tags.push([c, at]);
+  }
+  if (player && player.alive) {
+    const p = player, at = drawCarPx(p, ox, oy);
+    if (at && !p.ai) {
+      // the aim arrow: a solid 2 px line with a chevron, outlined in black so it reads on sky, smoke and snow
+      const [X, Y] = at, d = p.thrustDir, cx = Math.cos(d), cy = Math.sin(d);
+      const col = p.overheated ? (Math.floor(now / 150) % 2 ? '#ff5a3c' : '#ffffff') : p.thrusting ? '#ffd27a' : '#eef2fa';
+      const hx = X + cx * 50, hy = Y + cy * 50;
+      const segs = [[X + cx * 26, Y + cy * 26, hx - cx * 2, hy - cy * 2],
+        [hx, hy, hx - Math.cos(d - 0.55) * 9, hy - Math.sin(d - 0.55) * 9],
+        [hx, hy, hx - Math.cos(d + 0.55) * 9, hy - Math.sin(d + 0.55) * 9]];
+      for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, '#0b0c12', 0, 0, 4);
+      for (const [a0, a1, b0, b1] of segs) pixLine(a0, a1, b0, b1, col, 0, 0, 2);
+      if (!T.test && (state === 'race' || state === 'countdown')) drawGuide(p, X, Y, now);
+    }
+    // the thruster heat bar over the car (the HUD has none): its frame blinks orange while another car's jet
+    // heats this one; while overheated a white mark shows where the thrusters come back; below it one pip
+    // per overheat the engines have survived (c.wear, not in the pilot test)
+    const wl = T.test ? 0 : Math.round(p.wear / WEAR_PER_OVERHEAT);
+    if (at && (p.heat > 0.02 || wl)) {
+      const [X, Y] = at, blink = p.overheated && Math.floor(now / 120) % 2, jet = p.hot > 0.15 && Math.floor(now / 200) % 2;
+      bx.fillStyle = jet ? '#ff7a3a' : '#0b0c12'; px(X - 16, Y - 27, 32, 5);
+      bx.fillStyle = 'rgba(255,255,255,0.14)'; px(X - 15, Y - 26, 30, 3);
+      bx.fillStyle = blink ? '#ffffff' : heatColor(p.heat, p.overheated);
+      if (p.heat > 0.02) px(X - 15, Y - 26, Math.max(1, Math.round(30 * Math.min(1, p.heat))), 3);
+      if (p.overheated) { bx.fillStyle = '#ffffff'; px(X - 15 + Math.round(30 * HEAT_RESUME), Y - 28, 1, 7); }
+      if (wl) {
+        bx.fillStyle = '#0b0c12'; px(X - 8, Y - 22, 17, 4);
+        for (let i = 0; i < 5; i++) {
+          bx.fillStyle = i < wl ? (wl >= 4 ? '#ff3b2a' : wl >= 2 ? '#ff7a3a' : '#ffc34a') : 'rgba(255,255,255,0.18)';
+          px(X - 7 + i * 3, Y - 21, 2, 2);
+        }
+      }
+    }
+  }
+
+  // scale the buffer up to the screen
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(buf, 0, 0, BW * K * DPR, BH * K * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  if (R.twist === 'night' && !T.test && state !== 'menu') drawNight();
+  // name tags (screen space, pixel font)
+  ctx.font = `400 ${Math.max(9, 9 * K)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  for (const [c, [X, Y]] of tags) {
+    ctx.fillStyle = '#000'; ctx.fillText(nameOf(c), X * K + K, (Y - 18) * K + K);
+    ctx.fillStyle = c.color; ctx.fillText(nameOf(c), X * K, (Y - 18) * K);
+  }
+  ctx.textAlign = 'left';
+
+  drawHUD(now);
+  drawMinimap();
+
+  if (state !== 'menu' && state !== 'pause' && lastPtr !== 'touch' && stick.id === null && !keysLast) { // pixel crosshair (not with the touch stick)
+    const q = Math.max(2, K), mx = Math.round(mouse.x), my = Math.round(mouse.y);
+    ctx.fillStyle = '#000';
+    for (const [x, y, w, h] of [[-6, -1, 4, 3], [3, -1, 4, 3], [-1, -6, 3, 4], [-1, 3, 3, 4]]) ctx.fillRect(mx + x * q / 2, my + y * q / 2, w * q / 2, h * q / 2);
+    ctx.fillStyle = mouse.down ? '#ffd27a' : '#ffffff';
+    for (const [x, y, w, h] of [[-5, 0, 2, 1], [4, 0, 2, 1], [0, -5, 1, 2], [0, 4, 1, 2]]) ctx.fillRect(mx + x * q / 2, my + y * q / 2, w * q / 2, h * q / 2);
+  }
+}
+
+// Games Hub: Lights out. The dark is a small picture with a hole of light round each car (its headlights), lava and the start line.
+let nightCv = null;
+function drawNight() {
+  const D = 6, w = Math.ceil(BW / D), h = Math.ceil(BH / D);
+  if (!nightCv || nightCv.width !== w || nightCv.height !== h) nightCv = canvasOf(w, h);
+  const g = nightCv.getContext('2d');
+  g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(4,6,22,0.9)'; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'destination-out';
+  const hole = (wx, wy, r, a) => {
+    const x = ((wx - cam.x) / S + BW / 2) / D, y = ((wy - cam.y) / S + BH / 2) / D, q = r / S / D;
+    if (x < -q || y < -q || x > w + q || y > h + q) return;
+    const f = g.createRadialGradient(x, y, 0, x, y, q); f.addColorStop(0, `rgba(0,0,0,${a})`); f.addColorStop(0.55, `rgba(0,0,0,${a * 0.75})`); f.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = f; g.fillRect(x - q, y - q, 2 * q, 2 * q);
+  };
+  for (const c of cars) hole(c.x + c.vx * 0.12, c.y + c.vy * 0.12, c === player ? 430 : 200, 1);
+  for (let k = 10; k <= 60; k += 10) { const q = routeAhead(player, k); hole(q[0], q[1], 190, 0.75); }
+  for (const z of T.lava || []) hole((z.sx0 + z.sx1) / 2, z.level, 330, 0.8);
+  const st = T.C[T.sIdx]; hole(st[0], st[1], 220, 0.7);
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(nightCv, 0, 0, w * D * K, h * D * K); ctx.imageSmoothingEnabled = false;
+}
+
+function heatColor(h, over) {
+  if (over) return '#ff3b2a';
+  return h < 0.5 ? '#6fdc7a' : h < 0.8 ? '#ffc34a' : '#ff7a3a';
+}
+
+// Draft 63: on a phone the HUD panel and the minimap covered a large part of the small screen, so on touch screens
+// whose short side is under HUD_FULL CSS px they are drawn smaller (down to HUD_MIN of their size).
+const HUD_FULL = 560, HUD_MIN = 0.65;
+const hudScale = () => isTouch ? Math.max(HUD_MIN, Math.min(1, Math.min(W, H) / HUD_FULL)) : 1;
+function panel(x, y, w, h) {
+  ctx.fillStyle = 'rgba(14,16,26,0.86)'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#07080d';
+  ctx.fillRect(x - 3, y - 3, w + 6, 3); ctx.fillRect(x - 3, y + h, w + 6, 3);
+  ctx.fillRect(x - 3, y, 3, h); ctx.fillRect(x + w, y, 3, h);
+  ctx.fillStyle = '#3a4060';
+  ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y + h - 2, w, 2); ctx.fillRect(x, y, 2, h); ctx.fillRect(x + w - 2, y, 2, h);
+}
+
+// A pilot's portrait in the car's colour, small, with what is happening to the car: crashed (grey, red frame),
+// overheated (blinking frame), finished (a checkered corner). The player's has a white outline.
+function drawFace(c, x, y, sz, now) {
+  const dead = !c.alive, hot = c.overheated && Math.floor(now / 200) % 2;
+  if (c === player) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 2, sz + 4, sz + 4); }
+  ctx.fillStyle = dead ? '#ff3b2a' : hot ? '#ff8a3a' : c.color; ctx.fillRect(x, y, sz, sz);
+  ctx.fillStyle = '#0b0c12'; ctx.fillRect(x + 2, y + 2, sz - 4, sz - 4);
+  if (IMG[c.pilot]) {
+    ctx.globalAlpha = dead ? 0.35 : 1;
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(IMG[c.pilot], x + 2, y + 2, sz - 4, sz - 4); ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = 1;
+  }
+  if (c.finished) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    ctx.fillStyle = (i + j) & 1 ? '#15151a' : '#f4f4f4'; ctx.fillRect(x + sz - 10 + i * 4, y + sz - 10 + j * 4, 4, 4);
+  }
+}
+const shadowText = (t, x, y, col) => { ctx.fillStyle = '#000'; ctx.fillText(t, x + 2, y + 2); ctx.fillStyle = col; ctx.fillText(t, x, y); };
+// The HUD is one small panel top left. Race: the place, big, and the field as portraits in running order,
+// then the lap and the race time. Thruster heat and engine
+// wear are shown on the bar over the player's car (drawCarPx's caller), where the player is looking.
+function drawHUD(now) {
+  if (state === 'menu' || !player) return;
+  const p = player;
+  ctx.textBaseline = 'top';
+  if (T.test && test) drawTestHud(now);
+  else {
+    ctx.save(); const u = hudScale(); ctx.scale(u, u); // smaller on phones, toward the top-left corner
+    const w = 66 + cars.length * 34;
+    panel(14, 14, w, 86);
+    ctx.font = `400 39px ${FONT}`;
+    shadowText(`${standings.indexOf(p) + 1}.`, 26, 20, '#ffd2a6');
+    standings.forEach((c, i) => drawFace(c, 76 + i * 34, 22, 30, now));
+    ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
+    ctx.fillText(p.lap === 0 ? 'ON THE GRID' : `${'LAP'} ${Math.min(p.lap, LAPS)}/${LAPS}`, 26, 68);
+    ctx.font = `400 21px ${FONT}`; ctx.textAlign = 'right';
+    shadowText(fmt(p.finished ? p.finishTime : raceSteps * STEP), 14 + w - 12, 66, '#f2ece4');
+    ctx.textAlign = 'left';
+    ctx.restore();
+  }
+
+  const bigText = (text, size, yy, col) => {
+    ctx.textAlign = 'center'; ctx.font = `400 ${Math.round(size * 1.3)}px ${FONT}`;
+    ctx.fillStyle = '#000'; ctx.fillText(text, W / 2 + size / 10, yy + size / 10);
+    ctx.fillStyle = col; ctx.fillText(text, W / 2, yy);
+    ctx.textAlign = 'left';
+  };
+  if (state === 'countdown') bigText(String(Math.ceil(countT)), 96, H * 0.16, '#ffe2b8');
+  if (messageT > 0) {
+    ctx.globalAlpha = Math.min(1, messageT * 2);
+    bigText(message, 40, H * 0.16, Object.values(MSG).includes(message) ? '#ff7a5c' : '#ffe2b8');
+    ctx.globalAlpha = 1;
+  }
+  // the pause itself is the HTML panel #pausePanel (Resume / Again / Menu); the game shows through, dimmed
+}
+
+function drawMinimap() {
+  if (state === 'menu' || T.test) return;
+  const u = hudScale(), BB = T.BB, s = u * Math.min(168 / (BB.x1 - BB.x0), 144 / (BB.y1 - BB.y0)), mw = (BB.x1 - BB.x0) * s, mh = (BB.y1 - BB.y0) * s;
+  const mg = Math.round(20 * u), x0 = isTouch ? mg : W - mw - mg, y0 = H - mh - mg; // touch: the stick has the bottom-right corner
+  const r = n => Math.max(1, Math.round(n * u)); // dot sizes shrink with the map
+  panel(x0 - 8, y0 - 8, mw + 16, mh + 16);
+  const mx = x => Math.round(x0 + (x - BB.x0) * s), my = y => Math.round(y0 + (y - BB.y0) * s);
+  // the part of the lap the player has flown (and that counts) is green, the rest is still to go
+  const N = T.N, pl = player, prel = !pl.ai && !pl.finished && pl.lap > 0 ? pl.dist - (pl.lap - 1) * N : -1;
+  const done = i => (i - T.sIdx + N) % N < prel;
+  for (const g of [false, true]) {
+    ctx.fillStyle = g ? 'rgba(92,255,157,0.55)' : 'rgba(255,255,255,0.18)';
+    for (let i = 0; i < N; i += 2) if (done(i) === g) { const p = T.C[i]; ctx.fillRect(mx(p[0]) - r(3), my(p[1]) - r(3), 2 * r(3), 2 * r(3)); }
+    ctx.fillStyle = g ? 'rgba(92,255,157,0.45)' : 'rgba(255,196,64,0.32)'; // shortcuts, a little thinner
+    for (const al of T.alts) for (let k = 0; k < al.n; k += 2) if (done(al.map[k]) === g) { const p = al.C[k]; ctx.fillRect(mx(p[0]) - r(2), my(p[1]) - r(2), r(5), r(5)); }
+  }
+  const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.fillRect(mx(x) - r, my(y) - r, 2 * r, 2 * r); };
+  ctx.fillStyle = '#ff7a2a';
+  for (const z of T.lava || []) ctx.fillRect(mx(z.sx0), my(z.level) - 1, Math.max(3, mx(z.sx1) - mx(z.sx0)), r(5));
+  const st = T.C[T.sIdx]; dot(st[0], st[1], 2, '#ffffff');
+  for (const c of cars) if (c !== player && c.alive) dot(c.x, c.y, r(3), c.color);
+  dot(player.x, player.y, r(3) + 1, '#ffffff'); dot(player.x, player.y, r(3), player.color);
+}
+
+// ============================================================ loop
+let lastT = performance.now(), acc = 0;
+function frame(now) {
+  if (!window.__manual) requestAnimationFrame(frame); // first, so an error in this frame cannot stop the game
+  try { frameBody(now); } catch (e) { if (window.__manual) throw e; console.error(e); }
+}
+function frameBody(now) {
+  const dt = window.__freeze || held ? 0 : Math.max(0, Math.min(0.05, (now - lastT) / 1000)) * easeIn;
+  if (easeIn < 1) easeIn = Math.min(1, easeIn + dt * 0.8);
+  lastT = now;
+  const running = state === 'countdown' || state === 'race' || state === 'done';
+
+  if (running) {
+    // player input: thrust toward the mouse cursor
+    if (!player.ai && (stick.id !== null || lastPtr === 'touch')) { // the touch stick
+      const on = stick.id !== null && Math.hypot(stick.x, stick.y) > STICK_DEAD;
+      if (on) { const aim = Math.atan2(stick.y, stick.x); player.thrustDir = invert ? aim + Math.PI : aim; }
+      player.wantThrust = on;
+    } else if (!player.ai && keysLast) { // Games Hub: the arrow keys
+      const w = keyWay();
+      if (w) player.thrustDir = Math.atan2(w[1], w[0]);
+      player.wantThrust = !!w;
+    } else if (!player.ai) {
+      const csx = ((player.x - cam.x) / S + BW / 2) * K, csy = ((player.y - cam.y) / S + BH / 2) * K;
+      if (locked) { mouse.x = csx + aimOff.x; mouse.y = csy + aimOff.y; }
+      const aim = Math.atan2(mouse.y - csy, mouse.x - csx);
+      player.thrustDir = invert ? aim + Math.PI : aim;
+      player.wantThrust = mouse.down;
+    }
+    for (const c of cars) if (c.ai) aiControl(c, dt);
+    if (window.__pilot && !player.ai) window.__pilot(player, dt); // (scripts/rocketcars-play.mjs: pretend pupils)
+    if (boostT > 0) boostT -= dt;
+    if (towT > 0) towStep(dt);
+    on.frame(dt);
+
+    acc += dt;
+    while (acc >= STEP) { simStep(); acc -= STEP; }
+    for (const c of cars) updateProgress(c, dt);
+    if (T.test) updateTest(dt);
+    standings = cars.slice().sort((a, b) => b.prog - a.prog);
+
+    if (state === 'countdown') {
+      if (mode === 'race' && Math.ceil(countT) !== lastCount) { lastCount = Math.ceil(countT); SND.count(false); }
+      countT -= dt;
+      if (countT <= 0) { state = 'race'; say('GO!', 1); on.call('go'); if (mode === 'race') SND.count(true); }
+    }
+    messageT -= dt;
+    if (test) test.banT -= dt;
+    if (resultsT > 0 && (resultsT -= dt) <= 0) showResults();
+
+    // lava bubbles pop and throw drops
+    for (const z of T.lava || []) {
+      if (Math.abs((z.sx0 + z.sx1) / 2 - cam.x) > BW * S / 2 + (z.sx1 - z.sx0) / 2 + 100 || Math.abs(z.level - cam.y) > BH * S / 2 + 200) continue;
+      if (Math.random() < dt * 2.5) {
+        const x = z.sx0 + 20 + Math.random() * (z.sx1 - z.sx0 - 40);
+        for (let i = 0; i < 6; i++) addParticle({ x, y: z.level, vx: (Math.random() - 0.5) * 120, vy: -120 - Math.random() * 220, life: 0.5 + Math.random() * 0.4, max: 0.9, size: 2, kind: 'lava' });
+      }
+      if (Math.random() < dt * 4) addParticle({ x: z.sx0 + Math.random() * (z.sx1 - z.sx0), y: z.level - 4, vx: (Math.random() - 0.5) * 20, vy: -40 - Math.random() * 50,
+        life: 1.2 + Math.random(), max: 2.2, size: 8 + Math.random() * 8, kind: 'smoke' });
+    }
+    // burning wrecks smoke
+    for (const c of cars) if (!c.alive && nearCam(c.x, c.y, 100) && Math.random() < dt * 20)
+      addParticle({ x: c.x + (Math.random() - 0.5) * 40, y: c.y - 10, vx: (Math.random() - 0.5) * 30, vy: -70 - Math.random() * 50,
+        life: 1 + Math.random() * 0.6, max: 1.6, size: 8 + Math.random() * 8, kind: 'smoke' });
+    // exhaust and overheat smoke
+    for (const c of cars) {
+      if (!c.alive || !nearCam(c.x, c.y, 150)) continue;
+      const cs = Math.cos(c.a), sn = Math.sin(c.a);
+      const ed = c.thrustDir + Math.PI, ex = Math.cos(ed), ey = Math.sin(ed);
+      // puffs per second and thruster as the look was tuned at 60 fps, whatever the frame rate; fewer when frames run slow
+      let n = 0, m = 0;
+      if (c.overheated) { c.smkAcc += dt * (60 + 100 * c.heat) * FX; m = Math.floor(c.smkAcc); c.smkAcc -= m; } else c.smkAcc = 0;
+      if (c.thrusting) { c.puffAcc = (c.puffAcc || 0) + dt * (c === player ? 120 : 60) * FX; n = Math.floor(c.puffAcc); c.puffAcc -= n; }
+      for (const [px0, py] of PODS) {
+        const lx = px0 * c.face;
+        const wx = c.x + lx * cs - py * sn + ex * 16, wy = c.y + lx * sn + py * cs + ey * 16;
+        if (c.thrusting) {
+          for (let i = 0; i < n; i++) {
+            const sp = 250 + Math.random() * 200, j = (Math.random() - 0.5) * 0.5;
+            const dx = Math.cos(ed + j), dy = Math.sin(ed + j);
+            addParticle({ x: wx, y: wy, vx: c.vx * 0.4 + dx * sp, vy: c.vy * 0.4 + dy * sp,
+              life: 0.9 + Math.random() * 0.9, max: 1.8, size: 5 + Math.random() * 6, kind: 'smoke', hot: 1, pal: c === player ? minePal(now) : undefined });
+            if (Math.random() < 0.5) addParticle({ x: wx, y: wy, vx: c.vx * 0.5 + dx * sp * 1.4, vy: c.vy * 0.5 + dy * sp * 1.4,
+              life: 0.15 + Math.random() * 0.15, max: 0.3, size: 3, kind: 'fire' });
+          }
+        } else for (let i = 0; i < m; i++) { // overheated: a thick black column rising from the nozzles
+          addParticle({ x: wx - ex * 10 + (Math.random() - 0.5) * 8, y: wy - ey * 10, vx: c.vx * 0.5 + (Math.random() - 0.5) * 70, vy: c.vy * 0.5 - 50 - Math.random() * 70,
+            life: 1.4 + Math.random() * 1.0, max: 2.4, size: 28 + Math.random() * 22, kind: 'smoke', pal: 'thick' });
+        }
+        if (c.overheated && !c.thrusting && Math.random() < dt * 4 * FX) sparks(wx, wy, 0, -1, 1, 90);
+      }
+    }
+  }
+
+  if (state !== 'pause') {
+    if (dt > 0) { if (running) adaptFx(dt); updateAir(dt); if (running) burnFx(dt); updateParticles(dt); updateMushrooms(dt); updateHaze(dt); }
+    // the jets rumble through the car: more when spooled up, near the ground or in someone's blast
+    if (player && player.alive && running) {
+      if (player.thrusting) shake = Math.max(shake, 1.6 + 2.2 * player.spool + 5 * player.groundI);
+      if (player.blastT > 0) shake = Math.max(shake, 5);
+    }
+    shake *= Math.exp(-8 * dt);
+    for (const b of booms) b.t += dt;
+    updateCamera(dt, false);
+  }
+
+  SND.update(dt, running);
+  updateTouchUi();
+  render(now);
+}
+
+// expose a few internals for automated tests
+window.__game = { get cars() { return cars; }, get state() { return state; }, set state(s) { state = s; },
+  setup(track, m, rev = false) { trackKey = track; mode = m; reverse = rev; setupRace(); }, simStep, updateProgress, aiControl,
+  get standings() { return standings; }, set standings(s) { standings = s; }, get finishOrder() { return finishOrder; },
+  snap() { updateCamera(0, true); }, crash(i) { const c = cars[i]; c.alive = false; c.wreckT = 1.3; explode(c); }, get T() { return T; }, get nParts() { return particles.length; }, frame, mouse, get test() { return test; }, TEST_TASKS, scr: (x, y) => [((x - cam.x) / S + BW / 2) * K, ((y - cam.y) / S + BH / 2) * K], get nVort() { return vortices.length; }, wallQuery: (x, y) => (wallQuery(x, y), [hitD, hitNX, hitNY]), get save() { return save; }, RIVALS, resultNow, on, get test_() { return test; }, P, STEP, get countT() { return countT; }, set countT(v) { countT = v; }, get props() { return props; }, propCars, propStep, get statics() { return statics; }, get swings() { return swings; }, get quality() { return qLevel; }, setQuality, get qs() { return qs; }, get edgeA() { return edgeA; }, get cam() { return cam; } };
+
+// ============================================================ Games Hub: what the screens ask for
+/** A tow back to the others: the car is flown along the route, untouchable, until it is just behind the car in third. */
+function towStep(dt) {
+  towT -= dt;
+  const p = player, pack = cars.filter(c => c !== p && !c.finished).sort((a, b) => b.dist - a.dist), at = pack[Math.min(2, pack.length - 1)];
+  if (!at || !p.alive || p.finished || p.dist > at.dist - 12) towT = Math.min(towT, 0.25);
+  const q = routeAhead(p, 9), d = Math.hypot(q[0] - p.x, q[1] - p.y) || 1, v = 1500, k = Math.min(1, dt * 9);
+  p.vx += (q[0] - p.x) / d * v * k - p.vx * k; p.vy += (q[1] - p.y) / d * v * k - p.vy * k; p.heat = 0; p.overheated = false; p.wantThrust = true; p.thrustDir = Math.atan2(p.vy, p.vx);
+  if (towT <= 0) { p.vx *= 0.45; p.vy *= 0.45; }
+}
+export const game = {
+  /** r: a race of league.js; opt: { pace, car: carFor(), help }. */
+  start(r, opt) { R = { laps: r.laps, rev: r.rev, twist: r.twist, pace: opt.pace, boss: r.boss }; mode = 'race'; trackKey = r.track; reverse = r.rev; mine = opt.car; help = opt.help; resultsUp = false; SND.init(); setupRace(); },
+  school(opt) { R = { laps: 1, rev: false, twist: null, pace: 1, boss: null }; mode = 'test'; trackKey = 'test'; reverse = false; mine = opt.car; help = opt.help; resultsUp = false; SND.init(); setupRace(); },
+  /** Behind the menus: a track with nobody racing. */
+  menu(track = 'outdoor') { R = { laps: 3, rev: false, twist: null, pace: 0.6, boss: null }; mode = 'race'; trackKey = track; reverse = false; resultsUp = false; setupRace(); state = 'menu'; },
+  pause(v) { if (v) autoPause(); else unpause(); },
+  /** The hub's question is up: nothing moves, and no pause card shows. */
+  hold(v) { if (held && !v && state === 'race') easeIn = 0.25; held = v; keysHeld.clear(); mouse.down = false; stickOff(); lastT = performance.now(); },
+  help(v) { help = v; },
+  boost() { boostT = mine.boost; boosted = true; player.overheated = false; player.heat = 0; say('ROCKET BOOST!', 1.5); shake = 14; },
+  tow() { towed = true; towT = 9; if (!player.alive) respawn(player); say('TOW!', 1.2); },
+  say,
+  get boostLeft() { return Math.max(0, boostT); }, get towing() { return towT > 0; }, get boosted() { return boosted; }, get towed() { return towed; },
+  get racing() { return state === 'race' && mode === 'race' && !player.ai; }, get state() { return state; }, get player() { return player; }, get touch() { return isTouch || lastPtr === 'touch'; }, get keys() { return keysLast; },
+  /** How far behind the car in third the pupil is, in laps (0 when in the top three). */
+  get behind() { const o = cars.filter(c => c !== player).sort((a, b) => b.prog - a.prog)[2]; return o ? Math.max(0, ((o.finished ? LAPS * T.N : o.dist) - player.dist) / T.N) : 0; },
+  sound: SND,
+};
+let held = false, easeIn = 1; // easeIn: after a question the race starts again slowly
+export { IMG, fmt, placeEn };
+
+/** Ready once the pixel art is loaded. */
+export const ready = loadAssets().then(async () => {
+  buildSprites();
+  SPR.car.Nova = IMG.car_nova;
+  const nova = new Image(); nova.src = hueShift(IMG.pilot_kometa, 90, 1.1, 1).toDataURL(); await nova.decode(); IMG.pilot_nova = nova;
+  game.menu();
+  if (!window.__manual) requestAnimationFrame(frame);
+});
