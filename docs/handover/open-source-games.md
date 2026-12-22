@@ -385,6 +385,8 @@ All ten repos have an MIT licence. Pictures: project files `games-list-18/`. Cap
 
 **Runners-up:** Pitch Duel (`Matdata-eu/game-football-duel`, 1v1 football with powers; near Boost Ball, one device), Signal Foundry (`LucasLee1234/Multi-Player-Game-with-AI`, two robots power each other's gates; only six rooms, no computer partner), Wyrfl (`schmarante/wyrfl`, cube-building race), Arena Maze (`mrpia/arena-maze`, monster maze for two, one keyboard), Golf Racer (`narbrgh/golfracer`, near Mini Golf, no README), CraterClub (`MrPerryAI/CraterClub`, artillery like Boundshot), Smash Rally (`rajinsyed`, badminton, near Hyper Ping Pong), city-pool-2d (`Refineder`).
 
+**James (22 Dec 2026 NZ): "Build them".** All ten, after list 17, easiest first: Capy Duel, Doodle Dash, Penalty Shootout, Boundshot, Sea Battle, Maze Duel, Blobby Beach Volley, Dodgeball Duel, Delivery Dash, then Two-Player Escape. The first build makes the live match room (Lobby challenge, Cloudflare room, computer player stepping in) as shared code, and the other nine reuse it, so get that one live before the rest start.
+
 **Ruled out:** Crown Clash and trying-a-game (Clash Royale copies), Squaretris (Tetris copy), Sky07 (pictures not under MIT), LumaRush (Porsche model), Qup RTS (art not included), and the shooters, horror and gore ones.
 
 ## Art and sound licence check (22 Dec 2026 NZ), queued games in lists 13-17
