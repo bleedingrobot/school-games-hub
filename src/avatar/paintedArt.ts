@@ -25,7 +25,10 @@ export function paintedPictureByTier(name: string): Record<Tier, { art: string; 
   return bronze && silver && gold ? { bronze, silver, gold } : undefined;
 }
 
-/** The art name of each trophy (kind 'trophy') id; every one is painted in all three metals. */
+/**
+ * The art name of each trophy (kind 'trophy') id, where the two differ. A new trophy needs no line: its painting is found by its
+ * own id (art/trophies/<trophy id>-gold.webp), and the drawn stand-in shows until the file exists.
+ */
 export const TROPHY_ART: Record<string, string> = {
   'dm-slayer': 'slayers-sword',
   'dm-crown': 'dragon-crown',
@@ -238,8 +241,6 @@ export const TROPHY_ART: Record<string, string> = {
   'hyperforge-trophy': 'hyperforge-trophy',
   // Pelico Mania (docs/pelico-trophies-art/config.json).
   'pelico-trophy': 'pelico-trophy',
-  // Bite (docs/bite-trophies-art/config.json).
-  'bite-trophy': 'bite-trophy',
   // Wave Riders (docs/waveriders-trophies-art/config.json).
   'waveriders-trophy': 'waveriders-trophy',
   // Overdrive Riot (docs/overdrive-trophies-art/config.json).
@@ -289,15 +290,14 @@ export const TROPHY_ART: Record<string, string> = {
 /** Each early-years game's Garden Cup is `<game>-cup`. */
 const GARDEN_GAMES = ['beanstalk', 'hop', 'pipi', 'korora', 'weka', 'tui', 'lizard', 'parrot', 'pigeon', 'robin', 'swamphen'];
 
-export function trophyArtName(trophyId: string): string | undefined {
+export function trophyArtName(trophyId: string): string {
   if (TROPHY_ART[trophyId]) return TROPHY_ART[trophyId];
-  return GARDEN_GAMES.some((g) => trophyId === `${g}-cup`) ? 'garden-cup' : undefined;
+  return GARDEN_GAMES.some((g) => trophyId === `${g}-cup`) ? 'garden-cup' : trophyId;
 }
 
 /** A painted trophy in a metal, or undefined when it is not painted (the drawn stand-in is used). */
 export function paintedTrophy(trophyId: string, tier: Tier, small = false): string | undefined {
-  const name = trophyArtName(trophyId);
-  return name ? find('trophies', `${name}-${tier}${small ? '-small' : ''}`) : undefined;
+  return find('trophies', `${trophyArtName(trophyId)}-${tier}${small ? '-small' : ''}`);
 }
 
 /** The painted ring for a metal, cut out with a see-through middle. For big sizes only. */

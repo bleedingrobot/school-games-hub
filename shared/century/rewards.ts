@@ -5,7 +5,7 @@
  * Bonus Turns games (a test checks). Chests never give hub points.
  */
 import { COIN_POUCH, type CoinGame } from '../quests/rewards';
-import { UNLIMITED_GAMES } from '../unlimited';
+import { UNLIMITED_GAMES } from '../unlimitedGames';
 
 export const MAX_CHESTS = 3;
 /** Coin pouches from chests for one game, at most, in 7 days. */
