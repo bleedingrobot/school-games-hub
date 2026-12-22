@@ -1,0 +1,198 @@
+{
+  "_from": "docs/pingpong-art/config.json. Overdrive Riot (docs/OVERDRIVE-ART-PLAN.md): the home card, nine rival drivers and the four planets. One try each.",
+  "game": "overdrive",
+  "filename_prefix": "overdrive/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright bold digital painting for a children's racing game, clean shapes, rich glowing colours, exciting and fun, cartoon, friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, person, human, hands, face on car, eyes on car, guns, flags",
+  "inbox": "~/dragon-art-inbox/overdrive-art",
+  "picks": "docs/overdrive-art/picks.json",
+  "art_dir": "src/games/overdrive/riot/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-overdrive",
+      "prompt": "A chunky bright blue cartoon buggy racing car with big wheels and a rear wing leaping over a glowing orange lava gap on a space racing track, blue flames from its exhausts, a yellow racing truck and a red racing car chasing behind on the track, orange and white barriers, a giant ringed planet and stars in a purple sky, sparks and speed lines, exciting and fun. Wide landscape picture for a game title picture, plain cars, empty dark car windows, no people, no person, no faces, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "overdrive"
+    },
+    {
+      "name": "overdrive-viper",
+      "prompt": "Close-up portrait of a green cartoon snake alien wearing a red racing helmet with the visor up, sitting in a racing car seat, wearing a colourful racing suit, head and shoulders, big friendly cheeky grin, looking at the viewer, plain bright glowing background, cartoon game character. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "viper",
+      "max": 320
+    },
+    {
+      "name": "overdrive-grimm",
+      "prompt": "Close-up portrait of a big grey-green cartoon rhino wearing a small olive racing helmet, sitting in a racing car seat, wearing a colourful racing suit, head and shoulders, big friendly cheeky grin, looking at the viewer, plain bright glowing background, cartoon game character. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "grimm",
+      "max": 320
+    },
+    {
+      "name": "overdrive-blaze",
+      "prompt": "Close-up portrait of an orange cartoon fox with a yellow racing helmet and goggles, sitting in a racing car seat, wearing a colourful racing suit, head and shoulders, big friendly cheeky grin, looking at the viewer, plain bright glowing background, cartoon game character. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "blaze",
+      "max": 320
+    },
+    {
+      "name": "overdrive-nova",
+      "prompt": "Close-up portrait of a purple cartoon cat alien with big shiny eyes and a violet racing helmet, sitting in a racing car seat, wearing a colourful racing suit, head and shoulders, big friendly cheeky grin, looking at the viewer, plain bright glowing background, cartoon game character. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "nova",
+      "max": 320
+    },
+    {
+      "name": "overdrive-scrapjaw",
+      "prompt": "Close-up portrait of a chunky rusty cartoon crocodile robot with a big metal jaw and glowing yellow eyes, sitting in a racing car seat, wearing a colourful racing suit, head and shoulders, big friendly cheeky grin, looking at the viewer, plain bright glowing background, cartoon game character. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "scrapjaw",
+      "max": 320
+    },
+    {
+      "name": "overdrive-betty",
+      "prompt": "Close-up portrait of a big pink cartoon hippo wearing a leather flying cap and round goggles, sitting in a racing car seat, wearing a colourful racing suit, head and shoulders, big friendly cheeky grin, looking at the viewer, plain bright glowing background, cartoon game character. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "betty",
+      "max": 320
+    },
+    {
+      "name": "overdrive-frostbyte",
+      "prompt": "Close-up portrait of a cool pale blue cartoon penguin robot with icicle spikes on its helmet and glowing blue eyes, sitting in a racing car seat, wearing a colourful racing suit, head and shoulders, big friendly cheeky grin, looking at the viewer, plain bright glowing background, cartoon game character. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "frostbyte",
+      "max": 320
+    },
+    {
+      "name": "overdrive-turbo",
+      "prompt": "Close-up portrait of a cartoon purple bat with big ears, a high red collar cape and shiny black racing goggles, sitting in a racing car seat, wearing a colourful racing suit, head and shoulders, big friendly cheeky grin, looking at the viewer, plain bright glowing background, cartoon game character. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "turbo",
+      "max": 320
+    },
+    {
+      "name": "overdrive-kaboom",
+      "prompt": "Close-up portrait of a proud cartoon golden lion robot with a glowing orange mane like flames and a small gold crown, sitting in a racing car seat, wearing a colourful racing suit, head and shoulders, big friendly cheeky grin, looking at the viewer, plain bright glowing background, cartoon game character. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "kaboom",
+      "max": 320
+    },
+    {
+      "name": "overdrive-dust",
+      "prompt": "A wide picture of a rust-red desert planet: tall striped rock towers, cactus plants, piles of old tyres, a curving empty racing track with red and white barriers, warm orange sunset sky. Exciting and fun cartoon game scene, no cars, no people, no person, no signs, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "planets",
+      "file": "dust",
+      "max": 900
+    },
+    {
+      "name": "overdrive-neon",
+      "prompt": "A wide picture of a glowing neon city planet at night: tall purple and blue towers with coloured lit windows, a curving empty racing track with pink and cyan glowing barriers on a bridge, shiny wet ground, starry violet sky. Exciting and fun cartoon game scene, no cars, no people, no person, no signs, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "planets",
+      "file": "neon",
+      "max": 900
+    },
+    {
+      "name": "overdrive-cryo",
+      "prompt": "A wide picture of a bright ice moon: giant blue ice crystals and snow drifts, a curving empty racing track with white and blue ice barriers, falling snow, a huge lilac ringed planet in a pale blue sky. Exciting and fun cartoon game scene, no cars, no people, no person, no signs, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "planets",
+      "file": "cryo",
+      "max": 900
+    },
+    {
+      "name": "overdrive-magma",
+      "prompt": "A wide picture of a lava planet: black rock and glowing orange lava rivers, a curving empty racing track with orange and black barriers and a jump ramp over the lava, small volcanoes puffing, dark red sky with glowing sparks. Exciting and fun cartoon game scene, no cars, no people, no person, no signs, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "planets",
+      "file": "magma",
+      "max": 900
+    }
+  ]
+}

@@ -1872,6 +1872,28 @@
       "file": "quest-pingpong-total"
     },
     {
+      "name": "quest-overdrive-daily",
+      "prompt": "A wide cartoon picture of a chunky blue buggy racing car and a yellow racing truck side by side on a curving desert racing track with red and white barriers, dust clouds behind the wheels, tall striped rock towers and an orange sunset, plain cars with dark empty windows, no people, no faces, exciting and bright, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-overdrive-daily"
+    },
+    {
+      "name": "quest-overdrive-total",
+      "prompt": "A wide cartoon picture of a chunky blue buggy racing car with blue exhaust flames leaping over a glowing lava gap from a ramp, a big shiny golden cup waiting on the other side, small volcanoes and a purple starry sky with a ringed planet, plain car with dark empty windows, no people, no faces, exciting and bright, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-overdrive-total"
+    },
+    {
       "name": "quest-parkour-daily",
       "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
       "size": [
