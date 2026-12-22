@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Ember Rescue</title>
+    <!-- Based on Ember Rescue by Fitri Wulandari, MIT licence (LICENSE.txt) -->
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./ember.css" />
+  </head>
+  <body>
+    <canvas id="cv" aria-label="A rescue helicopter flying down a valley"></canvas>
+
+    <section id="map" hidden aria-label="Missions">
+      <header>
+        <button class="btn" data-act="home"><span aria-hidden="true">⌂</span> Hub</button>
+        <h1>Ember Rescue</h1>
+        <div class="chips"><span class="chip" id="purse"></span><button class="btn" data-act="goals" id="goals">Goals</button><button class="btn" data-act="sound" id="snd" aria-label="Sound"></button></div>
+      </header>
+      <div id="landrow">
+        <button class="btn arrow" data-act="prev" aria-label="The land before">‹</button>
+        <h2 id="landname"></h2>
+        <button class="btn arrow" data-act="next" aria-label="The next land">›</button>
+      </div>
+      <div id="missions"></div>
+      <p id="today" role="status"></p>
+      <footer id="doors"></footer>
+    </section>
+
+    <section id="hud" hidden aria-label="Flying">
+      <div id="left"><div id="hearts"></div><div id="fuel"><i></i><b>Fuel</b></div><div id="row2"><span id="coins"></span><span id="combo"></span></div></div>
+      <div id="middle"><div id="jobs"></div><div id="chase" hidden><b>Avalanche</b><i></i></div></div>
+      <button class="btn" id="pausebtn" data-act="pause" aria-label="Pause">❚❚</button>
+      <div id="mark"><span></span><b></b></div>
+      <div id="pops" aria-live="polite"></div>
+      <p id="tip" role="status"></p>
+      <div id="gold">
+        <button class="maths" data-act="hero" id="m-hero"><b>★ Hero Time!</b><span>Maths</span></button>
+        <button class="maths" data-act="fuelup" id="m-fuel" hidden><b>⛽ Full tank!</b><span>Maths</span></button>
+      </div>
+      <div id="stick"><i></i></div>
+      <div id="right"><button id="turbo" aria-label="Turbo">Turbo</button><button id="act">Winch</button></div>
+      <div id="wash"></div>
+    </section>
+
+    <div id="cover" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+    <p id="loading">Warming up the rotors…</p>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
