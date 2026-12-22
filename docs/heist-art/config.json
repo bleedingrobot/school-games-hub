@@ -1,0 +1,89 @@
+{
+  "_from": "docs/mates-art/config.json. Carrot Heist (docs/HEIST-ART-PLAN.md): the home card and a backdrop for each of the five gardens. One try each.",
+  "game": "heist",
+  "filename_prefix": "heist/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Warm storybook cartoon illustration for a children's game, soft painterly light, clean rounded shapes, rich friendly colours, funny and charming, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, weapon, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/heist-art",
+  "picks": "docs/heist-art/picks.json",
+  "art_dir": "src/games/heist/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-heist",
+      "prompt": "Two cute rabbit friends, one fluffy CREAM-WHITE rabbit wearing an orange scarf and one soft GREY rabbit wearing a green scarf, tiptoeing out of a moonlit vegetable garden together carrying a huge glowing GOLDEN carrot and baskets full of orange carrots, cheeky happy grins, a sleepy possum peeking over the fence, warm lantern light. Wide title picture, exactly two rabbits. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "heist"
+    },
+    {
+      "name": "heist-garden",
+      "prompt": "A sunny cottage vegetable garden with a picket fence, bean poles, sunflowers and a little cottage far away, blue morning sky. Wide game background with a calm open sky in the middle and top, all detail low down near the horizon, soft and slightly hazy so things in front stand out. No animals, no faces, no platforms. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "garden"
+    },
+    {
+      "name": "heist-windmill",
+      "prompt": "Rolling green hills with old wooden windmills far away, kites and puffy clouds, breezy bright day. Wide game background with a calm open sky in the middle and top, all detail low down near the horizon, soft and slightly hazy so things in front stand out. No animals, no faces, no platforms. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "windmill"
+    },
+    {
+      "name": "heist-farm",
+      "prompt": "A pumpkin farm in golden autumn afternoon light, rows of pumpkins, hay bales and a red barn far away. Wide game background with a calm open sky in the middle and top, all detail low down near the horizon, soft and slightly hazy so things in front stand out. No animals, no faces, no platforms. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "farm"
+    },
+    {
+      "name": "heist-woods",
+      "prompt": "A misty enchanted forest edge with giant old trees, ferns, mushrooms and soft green light beams. Wide game background with a calm open sky in the middle and top, all detail low down near the horizon, soft and slightly hazy so things in front stand out. No animals, no faces, no platforms. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "woods"
+    },
+    {
+      "name": "heist-market",
+      "prompt": "A cosy night market on a hill with strings of glowing lanterns, striped tents and a big full moon, deep blue starry sky. Wide game background with a calm open sky in the middle and top, all detail low down near the horizon, soft and slightly hazy so things in front stand out. No animals, no faces, no platforms. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "market"
+    }
+  ]
+}
