@@ -10,7 +10,7 @@ import { MAX_LEVEL, UPGRADES, noUpgrades } from './shop.js';
 /** The first few missions are ready at once; after that the hub says how many new ones a day (NEW_MISSIONS_A_DAY). */
 export const FREE_MISSIONS = 3;
 
-export const fresh = () => ({ stars: {}, coins: 0, earned: 0, up: noUpgrades(), ships: ['classic'], beams: ['mint'], hats: ['none'], ship: 'classic', beam: 'mint', hat: 'none', losses: {}, zoo: {}, snatched: 0, most: 0, rush: { score: 0, time: 0 }, day: '', used: 0, music: true, tilt: false });
+export const fresh = () => ({ stars: {}, coins: 0, earned: 0, up: noUpgrades(), ships: ['classic'], beams: ['mint'], hats: ['none'], ship: 'classic', beam: 'mint', hat: 'none', losses: {}, zoo: {}, snatched: 0, most: 0, rush: { score: 0, time: 0 }, day: '', used: 0, music: true });
 
 export function readSave(text) {
   const s = fresh();

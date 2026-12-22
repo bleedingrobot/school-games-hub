@@ -106,7 +106,7 @@ export const PLACES = [
   },
   {
     id: 'moon', name: 'Moon Base', emoji: '🌙', gold: 'alien', road: true, traffic: ['mooncar', 'rover', 'mooncar', 'rover', 'mooncar'], trees: ['crystal', 'crystal_b'], treeKind: 'crystal', cover: 'moonrock', space: true,
-    ground: { a: '#a9a4be', b: '#9994b2', edge: '#87829f', road: '#6f6a88', line: '#c8f0ff', far: '#837d9c', pen: '#b5b0ca', plaza: '#c5cad8', crater: '#7d7896' },
+    ground: { a: '#a99cd0', b: '#978ac4', edge: '#8478b0', road: '#6f6a88', line: '#c8f0ff', far: '#7f73aa', pen: '#b9aedc', plaza: '#c5cad8', crater: '#74689f' },
     lay(g) {
       for (const [x, z] of [[-34, 40], [-14, 48], [30, 44], [44, -18]]) g.mark('moondome', 'moondome', x, z, Math.atan2(-x, -z));
       g.mark('rocket', 'rocket', 0, -14); g.region('plaza', 0, -14, 7, 7); g.mark('rocket', 'rocket', -42, -40); g.region('plaza', -42, -40, 7, 7);
@@ -205,7 +205,7 @@ export function layOut(n, seed = 1) {
     const kind = CARS.includes(model) ? 'car' : model, lane = i % 2;
     raw(kind, model, 0, 0, 0, { lane, s: ((Math.floor(i / 2) + rand(0.1, 0.4)) * road.length) / Math.ceil(place.traffic.length / 2) + lane * 37 });
   });
-  g.near(place.treeKind ?? 'tree', place.trees, place.sea ? 26 : place.space ? 26 : 34, 0, 0, HALF * 1.2);
+  g.near(place.treeKind ?? 'tree', place.trees, place.sea ? 26 : place.space ? 42 : 34, 0, 0, HALF * 1.2);
   // The golden one hides somewhere away from the start and runs when a saucer comes near.
   for (let tries = 0; tries < 60; tries++) {
     const x = rand(-55, 55), z = rand(-55, 40);

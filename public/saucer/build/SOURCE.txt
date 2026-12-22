@@ -10,9 +10,9 @@ a68893ae22f2fff4 js/kit.js
 af308b9d42b17be7 js/main.js
 1af2deaf27ccfa16 js/missions.js
 f161e354d2342409 js/models.js
-57ebf17437f8c3c5 js/places.js
+3a1f6cba4772e033 js/places.js
 868ae2b898f375e8 js/saucers.js
-8de504fe3239d819 js/save.js
+9d8a8f3a87f005c0 js/save.js
 fef705b0660fbb67 js/shop.js
 6cc02acf7cfcff7b js/sim.js
 d198cf2c0e7ecfab js/stage.js
