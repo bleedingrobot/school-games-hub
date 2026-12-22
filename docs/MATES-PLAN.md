@@ -1,6 +1,6 @@
 # Magnet Mates (id `mates`): plan
 
-**Status (22 Dec 2026 NZ):** live with its go-live pull request, switched on for every class. Painted and with its theme music, except the last two world banners (volcano and space), which are still plain colours. A co-op game on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (22 Dec 2026 NZ):** live with its go-live pull request, switched on for every class. Painted, with its theme music. A co-op game on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 ## Where it comes from (licence)
 
