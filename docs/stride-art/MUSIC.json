@@ -37,7 +37,8 @@
     "bpm": 112,
     "seeds": [
       72011,
-      72012
+      72012,
+      72013
     ],
     "prompt": "big stomping adventure theme for a kids giant robot game, heavy drum on every beat, bold brass melody, bouncy synth bass, bright and brave, steady unbroken groove, continuous driving beat, no stops, no breaks, 112 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo",
     "seed_kept": 72011,
@@ -60,7 +61,8 @@
           "beat_average": 0.138,
           "beat_weakest": -0.003
         }
-      ]
+      ],
+      "note": "72011 falls almost silent at 54 s, so the loop is its first 20 bars (50.5 s). 72012 has a wandering tempo. 72013 (90 bpm, extra take) has a 3 second soft dip at 34 s, not used."
     }
   },
   {
