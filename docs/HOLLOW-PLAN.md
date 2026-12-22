@@ -57,6 +57,7 @@ right answers today), Progress tab "farm level" column, Pulse counts days played
 ## 7. Making it longer (22 Dec 2026)
 
 James's own farm reached level 20 within 5 days (about 80 questions a day), so he asked for more and picked every idea.
+All four stages went out together in PR #1631, with their paintings.
 Everything is in the one saved farm (`shared/hollow/engine.ts`) and worked out on the server like the rest.
 
 | Stage | What | Roughly adds (keen pupil) |
