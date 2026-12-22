@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Spellbound Orbit</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="cv" width="480" height="270" aria-label="The night sky, with your planet and its wizards in the middle"></canvas>
+
+    <section id="map" hidden aria-label="Nights">
+      <header>
+        <button class="btn" data-act="home"><span aria-hidden="true">⌂</span> Hub</button>
+        <h1><span>Spellbound</span> Orbit</h1>
+        <div class="chips"><span class="chip" id="purse"></span><button class="btn" data-act="goals" id="goals">Goals</button><button class="btn" data-act="sound" id="snd" aria-label="Sound"></button></div>
+      </header>
+      <div class="gap"></div>
+      <p id="today" role="status"></p>
+      <div id="planets"></div>
+      <footer id="doors"></footer>
+    </section>
+
+    <section id="hud" hidden aria-label="The game">
+      <div id="topbar">
+        <div id="health"><span id="world"></span><div class="bar"><i id="hpfill"></i><i id="shfill"></i><b id="hptxt"></b></div></div>
+        <div id="wavebox">Wave <b id="wavetxt">1</b></div>
+        <div id="goldbox"><i class="coin"></i><b id="goldtxt">0</b></div>
+        <div id="btns">
+          <button class="btn" data-act="auto" id="b-auto" title="Cast spells for me (A)">Auto</button>
+          <button class="btn" data-act="speed" id="b-speed" title="Game speed (G)">1x</button>
+          <button class="btn" data-act="shop" id="b-shop" title="Spend gold on your team (B)">Team</button>
+          <button class="btn" data-act="pause" id="b-pause" aria-label="Pause">❚❚</button>
+        </div>
+      </div>
+      <div id="relics"></div>
+      <div id="bossbar" hidden><span id="bossname"></span><div class="bar"><i id="bossfill"></i></div></div>
+      <div id="gold">
+        <button class="maths" data-act="power" id="m-power" hidden><b>★ Starlight!</b><span>Maths</span></button>
+        <button class="maths" data-act="heal" id="m-heal" hidden><b>♥ Mend!</b><span>Maths</span></button>
+      </div>
+      <div id="banner" role="status"></div>
+      <div id="casttxt"></div>
+      <div id="pickmsg"></div>
+      <div id="dock">
+        <p id="tip" role="status"></p>
+        <div class="dockrow">
+          <div id="spellbar"></div>
+          <button id="ultbtn" data-act="ult"><i id="ultfill"></i><span id="ulttxt">Big Bang</span></button>
+          <button id="startbtn" data-act="start">Start</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="shop" hidden aria-label="Your team"></aside>
+    <div id="cover" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+    <p id="loading">Looking up at the stars…</p>
+
+    <script src="js/hub.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/nights.js"></script>
+    <script src="js/sprites.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/spells.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
