@@ -510,7 +510,7 @@
   },
   {
    "name": "foe-gilded_mimic",
-   "prompt": "One cute chunky cartoon living treasure chest: a wide square golden treasure chest box with its lid a little open, two big surprised round eyes looking out from the dark gap under the lid, shiny gold coins spilling out over the front, two short stubby running legs under the box, funny not scary. No arms. All of it in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "One cute chunky cartoon living treasure chest: a wide square golden treasure chest box with its lid a little open, two big surprised round eyes looking out from the dark gap under the lid, a heap of smooth round pink and blue gems spilling out over the front, two short stubby running legs under the box, funny not scary. No arms. All of it in the picture, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -606,7 +606,7 @@
   },
   {
    "name": "boss-8",
-   "prompt": "One big chunky cartoon game boss creature: a giant teal octopus professor with round golden glasses and a small square graduation cap, holding books in its arms, a grumpy cross frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "One big chunky cartoon game boss creature: a giant bright teal octopus, a very big smooth round dome head that is also its whole body, no nose, eight long thick curly tentacles spread out below, small round golden glasses over two round eyes, a small square black graduation cap on top, one closed plain red book held in a tentacle, a grumpy cross little frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -727,7 +727,7 @@
   },
   {
    "name": "item-chainblade",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a silver sword whose blade is made of linked segments joined by a red ribbon, standing perfectly upright, pointing straight up, the handle at the bottom. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a tall silver sword with a zigzag stepped blade made of five thick steel pieces stacked in a line, a small red ribbon tied round the golden handle, nothing behind the sword, standing perfectly upright, pointing straight up, the handle at the bottom. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
