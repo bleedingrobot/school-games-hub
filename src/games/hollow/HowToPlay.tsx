@@ -1,6 +1,6 @@
 /** How to play, over the farm. Every number is read from the game's settings (shared/hollow/config.ts). */
 import { useEffect, useRef } from 'react';
-import { BIG_FARM, BUILDINGS, CROPS, MAX_LEVEL, MAX_PLOTS, ORDER_SLOTS, ORDERS_PER_DAY, PLACES, POINTS, RAIN_MAX, RAIN_PER_RIGHT, RIGHT_PER_DAY, SLOW_CAP, SLOW_SPEED, START_PLOTS } from '../../../shared/hollow/config';
+import { BIG_FARM, BUILDINGS, CROPS, FAIR_LEVEL, FAIR_STALLS, HEARTS_AT, MAX_LEVEL, MAX_PLOTS, ORDER_SLOTS, ORDERS_PER_DAY, PLACES, POINTS, RAIN_MAX, RAIN_PER_RIGHT, RIGHT_PER_DAY, SLOW_CAP, SLOW_SPEED, START_PLOTS } from '../../../shared/hollow/config';
 
 export function HowToPlay({ onClose }: { onClose: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -29,8 +29,10 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
       <ul className="hh-howto__list">
         {PLACES.map((p) => <li key={p.id}><b>{p.emoji} {p.name}</b> (level {p.level}): {p.perk}</li>)}
       </ul>
+      <h2 className="hh-h3">Friends, gold and the fair</h2>
+      <p><b>💛 Friends:</b> every order you fill for someone brings you closer to a heart, a gift and a story ({HEARTS_AT.length} hearts each). <b>✨ Golden book:</b> any harvest might hide a golden crop. Can you find all {CROPS.length}? <b>🎪 Harvest Fair:</b> from level {FAIR_LEVEL}, a new fair opens every Monday. Show crops and goods at its {FAIR_STALLS} stalls to win yellow, red and blue ribbons.</p>
       <h2 className="hh-h3">Levels and points</h2>
-      <p>Harvests, orders and things you make give XP. Each level opens new seeds, buildings or recipes, up to level {MAX_LEVEL}. From level {BIG_FARM} you also need to fill some orders to level up. Points: 1 for every {POINTS.rightPerPoint} right answers (up to {POINTS.answerPointsPerDay} a day) {POINTS.levelUp} for each new level and {POINTS.place} for each place you fix. Your farm is kept for good.</p>
+      <p>Harvests, orders and things you make give XP. Each level opens new seeds, buildings or recipes, up to level {MAX_LEVEL}. From level {BIG_FARM} you also need to fill some orders to level up. Points: 1 for every {POINTS.rightPerPoint} right answers (up to {POINTS.answerPointsPerDay} a day) {POINTS.levelUp} for each new level, {POINTS.place} for each place you fix and {POINTS.blueRibbon} for each blue ribbon. Your farm is kept for good.</p>
       <p className="hh-credit">Harvest Hollow is based on the open-source game <i>Harvest Hollow</i> by Krasimir Kralev (MIT licence). 3D models by Quaternius, Kenney and vertexcat (CC0). Music: “Champ de tournesol” by Komiku (CC0).</p>
     </section>
   );

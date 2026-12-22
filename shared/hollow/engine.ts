@@ -6,8 +6,8 @@
 import { nzDate } from '../kit/dayArc';
 import { seededRandom } from '../maths/serverQuestions';
 import {
-  BIG_FARM, BUILDINGS, CROPS, ITEM_IDS, MAX_ACTIONS, MAX_LEVEL, MAX_PLOTS, ORDER_BONUS, ORDER_SLOTS, ORDERS_PER_DAY, PLACES, PRODUCTS, RAIN_MAX, RAIN_PER_RIGHT,
-  SKIP_WAIT, SLOW_CAP, SLOW_SPEED, START_PLOTS, TIP_BASE, TOWNSFOLK, itemSell, itemXp, levelOrders, levelXp, plotCost, type CropKind, type Recipe,
+  BEST_FRIEND_PAY, BIG_FARM, BUILDINGS, CROPS, FAIR_LEVEL, FAIR_PAY, FAIR_STALLS, FAIR_XP, GOLDEN_PAY, GOLDEN_STARS, HEARTS_AT, HEART_GIFT, ITEM_IDS, MAX_ACTIONS, MAX_LEVEL, MAX_PLOTS, ORDER_BONUS, ORDER_SLOTS, ORDERS_PER_DAY, PLACES, PRODUCTS, RAIN_MAX, RAIN_PER_RIGHT,
+  SKIP_WAIT, SLOW_CAP, SLOW_SPEED, START_PLOTS, TIP_BASE, TOWNSFOLK, fairGoals, goldenChance, itemSell, itemXp, levelOrders, levelXp, plotCost, type CropKind, type Recipe,
 } from './config';
 
 export interface Plot {
@@ -65,6 +65,24 @@ export interface Farm {
   valley: Record<string, Record<string, number>>;
   /** How many places are finished (kept for the database: achievements, the trophy and the leaderboard). */
   fixed: number;
+  /** Orders filled for each of the townsfolk, and hearts earned from everyone together. */
+  friends: Record<string, number>;
+  hearts: number;
+  /** Plots harvested ever (each harvest's golden luck comes from the seed and this number). */
+  picks: number;
+  /** Golden crops found, by crop, and how many different ones (pages in the book). */
+  golden: Record<string, number>;
+  goldenKinds: number;
+  /** This week's Harvest Fair (null before FAIR_LEVEL), and blue ribbons won ever. */
+  fair: Fair | null;
+  blue: number;
+}
+
+export interface Fair {
+  /** The Monday it opened, NZ ('2026-12-21'). */
+  week: string;
+  /** What each stall asks for, what its three ribbons need, and how many have been shown. */
+  stalls: { item: string; goals: number[]; shown: number }[];
 }
 
 export type Action =
@@ -77,7 +95,35 @@ export type Action =
   | { t: 'build'; id: string }
   | { t: 'make'; b: string; recipe: string }
   | { t: 'collect'; b: string }
-  | { t: 'give'; place: string; item: string; n: number };
+  | { t: 'give'; place: string; item: string; n: number }
+  | { t: 'show'; week: string; stall: number; n: number };
+
+/** Hearts from this many orders filled for one person. */
+export const heartsOf = (filled: number): number => HEARTS_AT.filter((n) => filled >= n).length;
+export const isBestFriend = (farm: Farm, who: string): boolean => heartsOf(farm.friends[who] ?? 0) === HEARTS_AT.length;
+export const goldenStars = (found: number): number => GOLDEN_STARS.filter((n) => found >= n).length;
+export const ribbonsOf = (stall: Fair['stalls'][number]): number => stall.goals.filter((g) => stall.shown >= g).length;
+
+/** The Monday (NZ) of the week `now` is in. */
+export function fairWeek(now: number): string {
+  const day = new Date(`${nzDate(new Date(now))}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+  return day.toISOString().slice(0, 10);
+}
+
+/** The week's fair for this farm: crops and something made, from what it can grow and make now. */
+export function makeFair(farm: Farm, week: string): Fair {
+  const rnd = seededRandom(`${farm.seed}:fair:${week}`);
+  const pool = orderPool(farm);
+  const goods = pool.filter((id) => PRODUCTS.some((p) => p.id === id));
+  const crops = pool.filter((id) => !goods.includes(id));
+  const stalls = Array.from({ length: FAIR_STALLS }, (_, i) => {
+    const from = i === FAIR_STALLS - 1 && goods.length ? goods : crops;
+    const [item] = from.splice(Math.floor(rnd() * from.length), 1);
+    return { item, goals: fairGoals(from === goods, farm.level), shown: 0 };
+  });
+  return { week, stalls };
+}
 
 export const placeOf = (id: string) => PLACES.find((p) => p.id === id);
 /** Is a run-down place finished on this farm? */
@@ -104,7 +150,8 @@ export function perks(farm: Pick<Farm, 'valley'>) {
 }
 export const seedCost = (farm: Farm, c: CropKind): number => Math.max(1, Math.round(c.seed * perks(farm).seeds));
 export const sellPrice = (farm: Farm, id: string): number => Math.ceil(Math.round(itemSell(id) * perks(farm).market * 100) / 100);
-export const orderCoins = (farm: Farm, o: Order): number => Math.round(o.coins * perks(farm).orderCoins);
+export const orderCoins = (farm: Farm, o: Order): number =>
+  Math.round(o.coins * perks(farm).orderCoins * (isBestFriend(farm, o.who) ? BEST_FRIEND_PAY : 1));
 
 export const cropOf = (id: string | null) => CROPS.find((c) => c.id === id);
 export const buildingOf = (id: string) => BUILDINGS.find((b) => b.id === id);
@@ -146,6 +193,10 @@ export function advance(farm: Farm, now: number): Farm {
   }
   let next: Farm = { ...farm, plots, buildings, at: now };
   next = refill(next, now);
+  if (next.level >= FAIR_LEVEL) {
+    const week = fairWeek(now);
+    if (next.fair?.week !== week) next = { ...next, fair: makeFair(next, week) };
+  }
   return next;
 }
 
@@ -218,6 +269,13 @@ export function newFarm(at: number, seed: string): Farm {
     lvOrders: 0,
     valley: {},
     fixed: 0,
+    friends: {},
+    hearts: 0,
+    picks: 0,
+    golden: {},
+    goldenKinds: 0,
+    fair: null,
+    blue: 0,
   };
   return refill(base, at);
 }
@@ -263,7 +321,13 @@ export function act(farm: Farm, a: Action): Farm | null {
       const plots = farm.plots.slice();
       plots[a.plot] = { crop: null, grown: 0 };
       const barn = { ...farm.barn, [c.id]: (farm.barn[c.id] ?? 0) + c.yield };
-      return addXp({ ...farm, plots, barn, harvested: farm.harvested + c.yield }, c.xp * c.yield);
+      const picked: Farm = { ...farm, plots, barn, harvested: farm.harvested + c.yield, picks: farm.picks + 1 };
+      if (seededRandom(`${farm.seed}:gold:${farm.picks}`)() < goldenChance(c)) {
+        picked.golden = { ...farm.golden, [c.id]: (farm.golden[c.id] ?? 0) + 1 };
+        picked.goldenKinds = Object.keys(picked.golden).length;
+        picked.coins += c.sell * GOLDEN_PAY;
+      }
+      return addXp(picked, c.xp * c.yield);
     }
     case 'sell': {
       const have = farm.barn[a.item] ?? 0;
@@ -282,7 +346,14 @@ export function act(farm: Farm, a: Action): Farm | null {
       const orderWait = farm.orderWait.slice();
       orderWait[a.slot] = 0;
       const filled = addXp({ ...farm, barn, orders, orderWait, coins: farm.coins + orderCoins(farm, o), ordersDone: farm.ordersDone + 1, lvOrders: farm.lvOrders + 1, day: nzDate(new Date(farm.at)), dayOrders: perks(farm).ordersPerDay - ordersLeftToday(farm, farm.at) + 1 }, o.xp);
-      return refill(filled, farm.at);
+      const count = (farm.friends[o.who] ?? 0) + 1;
+      const heart = heartsOf(count);
+      const more = heart > heartsOf(count - 1);
+      return refill({
+        ...filled,
+        friends: { ...farm.friends, [o.who]: count },
+        ...(more ? { hearts: farm.hearts + 1, coins: filled.coins + HEART_GIFT * heart * farm.level } : {}),
+      }, farm.at);
     }
     case 'skip': {
       if (!farm.orders[a.slot]) return null;
@@ -343,6 +414,23 @@ export function act(farm: Farm, a: Action): Farm | null {
       next = { ...next, valley: { ...farm.valley, [p.id]: { ...got, [a.item]: (got[a.item] ?? 0) + a.n } } };
       return placeDone(next, p.id) ? addXp({ ...next, fixed: placesDone(next) }, p.xp) : next;
     }
+    case 'show': {
+      const s = farm.fair?.week === a.week ? farm.fair.stalls[a.stall] : undefined;
+      if (!farm.fair || !s || !Number.isInteger(a.n) || a.n < 1 || s.shown + a.n > s.goals[s.goals.length - 1]) return null;
+      const barn = take(farm.barn, { [s.item]: a.n });
+      if (!barn) return null;
+      const after = { ...s, shown: s.shown + a.n };
+      let coins = 0;
+      let xp = 0;
+      for (let k = ribbonsOf(s); k < ribbonsOf(after); k++) {
+        const asked = s.goals[k] - (s.goals[k - 1] ?? 0);
+        coins += Math.round(asked * itemSell(s.item) * FAIR_PAY);
+        xp += Math.round(asked * itemXp(s.item) * FAIR_XP);
+      }
+      const won = ribbonsOf(after) === s.goals.length && ribbonsOf(s) < s.goals.length ? 1 : 0;
+      const stalls = farm.fair.stalls.map((x, i) => (i === a.stall ? after : x));
+      return addXp({ ...farm, barn, coins: farm.coins + coins, blue: farm.blue + won, fair: { ...farm.fair, stalls } }, xp);
+    }
   }
 }
 
@@ -387,6 +475,7 @@ export function parseActions(raw: unknown): Action[] | null {
     else if (a.t === 'make' && str(a.b) && str(a.recipe)) out.push({ t: 'make', b: a.b as string, recipe: a.recipe as string });
     else if (a.t === 'collect' && str(a.b)) out.push({ t: 'collect', b: a.b as string });
     else if (a.t === 'give' && str(a.place) && str(a.item) && Number.isInteger(a.n) && (a.n as number) > 0 && (a.n as number) <= 100_000) out.push({ t: 'give', place: a.place as string, item: a.item as string, n: a.n as number });
+    else if (a.t === 'show' && str(a.week) && int(a.stall) && Number.isInteger(a.n) && (a.n as number) > 0 && (a.n as number) <= 100_000) out.push({ t: 'show', week: a.week as string, stall: a.stall as number, n: a.n as number });
     else return null;
   }
   return out;
@@ -432,6 +521,19 @@ export function parseFarm(raw: unknown, at: number, seed: string): Farm {
     const kept = Object.entries(p.needs).map(([k, n]) => [k, Math.floor(num(got[k], 0, 0, n))] as const).filter(([, n]) => n > 0);
     if (kept.length) valley[p.id] = Object.fromEntries(kept);
   }
+  const counts = (raw: unknown, ids: readonly string[]): Record<string, number> => {
+    const out: Record<string, number> = {};
+    for (const id of ids) {
+      const n = Math.floor(num((raw as Record<string, unknown> | undefined)?.[id], 0));
+      if (n > 0) out[id] = n;
+    }
+    return out;
+  };
+  const friends = counts(r.friends, TOWNSFOLK.map((t) => t.id));
+  const golden = counts(r.golden, CROPS.map((c) => c.id));
+  const f = r.fair as Fair | null | undefined;
+  const fairOk = !!f && typeof f.week === 'string' && Array.isArray(f.stalls)
+    && f.stalls.every((s) => ITEM_IDS.includes(s?.item) && Array.isArray(s.goals) && s.goals.length === 3 && s.goals.every(Number.isInteger) && Number.isInteger(s.shown));
   const waits = Array.isArray(r.orderWait) ? (r.orderWait as unknown[]) : [];
   return {
     coins: num(r.coins, 0, 0, 1e12),
@@ -454,8 +556,15 @@ export function parseFarm(raw: unknown, at: number, seed: string): Farm {
     lvOrders: Math.round(num(r.lvOrders, 0)),
     valley,
     fixed: placesDone({ valley }),
+    friends,
+    hearts: Object.values(friends).reduce((sum, n) => sum + heartsOf(n), 0),
+    picks: Math.round(num(r.picks, 0)),
+    golden,
+    goldenKinds: Object.keys(golden).length,
+    fair: fairOk ? f : null,
+    blue: Math.round(num(r.blue, 0)),
   };
 }
 
 /** The measures the database's `hollow_counts` reads (keep the two the same). */
-export const countsOf = (farm: Farm) => ({ hollow_level: farm.best, hollow_orders: farm.ordersDone, hollow_harvest: farm.harvested, hollow_places: farm.fixed });
+export const countsOf = (farm: Farm) => ({ hollow_level: farm.best, hollow_orders: farm.ordersDone, hollow_harvest: farm.harvested, hollow_places: farm.fixed, hollow_hearts: farm.hearts, hollow_golden: farm.goldenKinds, hollow_ribbons: farm.blue });

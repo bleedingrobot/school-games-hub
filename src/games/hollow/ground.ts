@@ -8,6 +8,9 @@ import * as THREE from 'three';
 const PAINT = import.meta.glob('./art/paint/**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const paintUrl = (name: string): string | undefined => PAINT[`./art/paint/${name}.webp`];
 
+/** A crop's ripe painting, for the golden book. */
+export const cropPainting = (id: string): string | undefined => paintUrl(`crops/${id}-3`);
+
 const loader = new THREE.TextureLoader();
 
 /** A painted texture that repeats every `size` units, or null when it isn't painted yet. */

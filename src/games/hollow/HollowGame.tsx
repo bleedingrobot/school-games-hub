@@ -5,8 +5,8 @@
  * server's clock. Taps on the farm go with the next answer, or on their own a moment later.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BUILDINGS, CROPS, MAX_LEVEL, MAX_PLOTS, PLACES, RAIN_PER_RIGHT, RIGHT_PER_DAY, TOWNSFOLK, itemName, levelOrders, levelXp, plotCost } from '../../../shared/hollow/config';
-import { advance, applyActions, cropOf, isRipe, orderCoins, ordersLeftToday, perks, placeDone, placesDone, rainLeft, recipeOf, seedCost, sellPrice, tipOf, type Action, type Farm, type Order } from '../../../shared/hollow/engine';
+import { BUILDINGS, CROPS, GOLDEN_PAY, MAX_LEVEL, MAX_PLOTS, PLACES, RAIN_PER_RIGHT, RIGHT_PER_DAY, TOWNSFOLK, itemName, levelOrders, levelXp, plotCost } from '../../../shared/hollow/config';
+import { advance, applyActions, cropOf, isRipe, orderCoins, ordersLeftToday, perks, placeDone, placesDone, rainLeft, recipeOf, ribbonsOf, seedCost, sellPrice, tipOf, type Action, type Farm, type Order } from '../../../shared/hollow/engine';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -17,12 +17,13 @@ import { PhoneFullScreenButton } from '../../components/PhoneKit';
 import { HollowError, type FarmView, type HollowBackend } from './backend';
 import { FarmScene, type Pick } from './scene';
 import { ItemPic } from './ItemPic';
+import { FairPanel, FriendsPanel, GoldenPanel } from './TownPanels';
 import { ValleyPanel, canGive } from './ValleyPanel';
 import { sfx } from './sfx';
 import { HowToPlay } from './HowToPlay';
 import { factText } from './factText';
 import { VOICE_FOLDER } from './voiceLines';
-import { GUIDE, GUIDE_DONE, SAY_BUILT, SAY_DRY, SAY_FULL_DAY, SAY_LEVEL, SAY_ORDER, SAY_PLACE, SAY_VALLEY, type GuideStep } from './words';
+import { GUIDE, GUIDE_DONE, SAY_BUILT, SAY_DRY, SAY_FULL_DAY, SAY_GOLD, SAY_HEART, SAY_LEVEL, SAY_ORDER, SAY_PLACE, SAY_RIBBON, SAY_VALLEY, type GuideStep } from './words';
 import './hollow.css';
 
 const PORTRAITS = import.meta.glob('./art/npc-*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -32,6 +33,9 @@ const portrait = (id: string) => PORTRAITS[`./art/npc-${id}.webp`];
 const SEND_MS = 1500;
 
 type Panel = null | 'orders' | 'market' | 'barn' | 'shop' | 'valley' | { building: string };
+
+type Tab = 'places' | 'friends' | 'golden' | 'fair';
+const TABS: readonly [Tab, string, string][] = [['places', '🏘️', 'Places'], ['friends', '💛', 'Friends'], ['golden', '✨', 'Golden book'], ['fair', '🎪', 'Fair']];
 
 export const secondsWords = (s: number) => (s >= 90 ? `${Math.ceil(s / 60)} min` : `${Math.ceil(s)} s`);
 
@@ -44,6 +48,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
   const [questionKey, setQuestionKey] = useState(0);
   const [seed, setSeed] = useState('wheat');
   const [panel, setPanel] = useState<Panel>(null);
+  const [tab, setTab] = useState<Tab>('places');
   const [toast, setToast] = useState('');
   const [howTo, setHowTo] = useState(false);
   const [guide, setGuide] = useState<GuideStep | 'done' | null>(null);
@@ -60,6 +65,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
   const sendTimer = useRef<number | null>(null);
   const nextQuestion = useRef<FarmView['question'] | null>(null);
   const lastLevel = useRef(0);
+  const lastTown = useRef<{ friends: Farm['friends']; hearts: number; golden: Farm['golden']; found: number; ribbons: number; week: string } | null>(null);
   const scrolled = useRef(false);
   const lastPlaces = useRef(-1);
   const shownPlaces = useRef(new Set<string>());
@@ -174,6 +180,28 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
       }
     }
     lastPlaces.current = fixed;
+    // New hearts, golden crops and ribbons.
+    const town = {
+      friends: farm.friends, hearts: farm.hearts, golden: farm.golden, found: Object.values(farm.golden).reduce((a, b) => a + b, 0),
+      ribbons: farm.fair ? farm.fair.stalls.reduce((n, s) => n + ribbonsOf(s), 0) : 0, week: farm.fair?.week ?? '',
+    };
+    const was = lastTown.current;
+    if (was && town.hearts > was.hearts) {
+      const who = TOWNSFOLK.find((t) => (farm.friends[t.id] ?? 0) > (was.friends[t.id] ?? 0));
+      sfx('done');
+      say(SAY_HEART);
+      setToast(`💛 A heart from ${who?.name ?? 'a friend'}! They left you a gift of coins and a new story.`);
+    } else if (was && town.found > was.found) {
+      const c = CROPS.find((x) => (farm.golden[x.id] ?? 0) > (was.golden[x.id] ?? 0));
+      sfx('levelup');
+      say(SAY_GOLD);
+      if (c) setToast(`✨ A golden ${c.name.toLowerCase()} find! +${(c.sell * GOLDEN_PAY).toLocaleString('en-NZ')} coins.`);
+    } else if (was && town.week === was.week && town.ribbons > was.ribbons) {
+      sfx('levelup');
+      say(SAY_RIBBON);
+      setToast('🎀 You won a ribbon at the fair, and a prize of coins!');
+    }
+    lastTown.current = town;
     shownPlaces.current = new Set(PLACES.filter((x) => placeDone(farm, x.id)).map((x) => x.id));
     const raining = farm.rainUntil > now();
     if (wasRaining.current && !raining && !asking) say(SAY_DRY);
@@ -237,6 +265,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
   };
 
   const openValley = () => {
+    setTab('places');
     setPanel('valley');
     if (farm && !Object.keys(farm.valley).length) say(SAY_VALLEY);
   };
@@ -451,7 +480,17 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
             {panel === 'market' && <MarketPanel farm={farm} onSell={(item, n) => { if (doAction({ t: 'sell', item, n })) sfx('register'); }} />}
             {panel === 'barn' && <BarnPanel farm={farm} open={(b) => setPanel({ building: b })} />}
             {panel === 'shop' && <ShopPanel farm={farm} onPlot={() => { if (doAction({ t: 'plot' })) sfx('build'); }} onBuild={(id) => { if (doAction({ t: 'build', id })) { sfx('build'); say(SAY_BUILT); setPanel({ building: id }); } }} />}
-            {panel === 'valley' && <ValleyPanel farm={farm} onGive={(place, item, n) => { if (doAction({ t: 'give', place, item, n })) sfx(item === 'coins' ? 'register' : 'pluck'); }} onShow={(id) => { setPanel(null); scene.current?.lookAt(id); }} />}
+            {panel === 'valley' && (
+              <div className="hh-tabs" role="tablist" aria-label="The valley">
+                {TABS.map(([id, emoji, name]) => (
+                  <button key={id} type="button" role="tab" aria-selected={tab === id} className="hh-tab" onClick={() => setTab(id)}>{emoji} {name}</button>
+                ))}
+              </div>
+            )}
+            {panel === 'valley' && tab === 'friends' && <FriendsPanel farm={farm} portrait={portrait} onRead={(text) => speak(text, VOICE_FOLDER)} />}
+            {panel === 'valley' && tab === 'golden' && <GoldenPanel farm={farm} />}
+            {panel === 'valley' && tab === 'fair' && <FairPanel farm={farm} now={now()} onShow={(week, stall, n) => { if (doAction({ t: 'show', week, stall, n })) sfx('pluck'); }} />}
+            {panel === 'valley' && tab === 'places' && <ValleyPanel farm={farm} onGive={(place, item, n) => { if (doAction({ t: 'give', place, item, n })) sfx(item === 'coins' ? 'register' : 'pluck'); }} onShow={(id) => { setPanel(null); scene.current?.lookAt(id); }} />}
             {typeof panel === 'object' && <BuildingPanel farm={farm} id={panel.building} onMake={(recipe) => { if (doAction({ t: 'make', b: panel.building, recipe })) sfx(panel.building === 'coop' ? 'cluck' : panel.building === 'cowshed' ? 'moo' : 'click'); }} onCollect={() => { if (doAction({ t: 'collect', b: panel.building })) sfx('done'); }} />}
           </div>
         </div>
