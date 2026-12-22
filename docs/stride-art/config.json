@@ -1,0 +1,174 @@
+{
+  "_from": "docs/saucer-art/config.json. Iron Stride (docs/STRIDE-ART-PLAN.md): the home card, Grandad Cog, five robot bosses and the five places. One try each.",
+  "game": "stride",
+  "filename_prefix": "stride/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright bold digital painting for a children's giant robot adventure game, clean chunky shapes, rich cheerful colours, soft shiny highlights, exciting and fun, cartoon, friendly, not scary, no text. ",
+    "place": "Bright bold digital painting of a landscape for a children's adventure game, clean chunky shapes, rich cheerful colours, soft shiny highlights, exciting and fun, friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, person, human, soldier, army, flags, handgun, rifle",
+  "inbox": "~/dragon-art-inbox/stride-art",
+  "picks": "docs/stride-art/picks.json",
+  "art_dir": "src/games/stride/mech/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-stride",
+      "prompt": "One enormous friendly walking robot, as tall as a hill, strides towards the viewer in the middle of the picture through a sunny green mountain valley, one huge foot lifted high in mid step. The robot has a wide teal armoured barrel chest made of thick overlapping bolted metal plates with grey seams and round rivets, and its head is a low smooth round teal half dome like an upside-down bowl sitting straight on the chest, completely smooth on top, with one single long narrow curved glowing mint green window band wrapped around the dome. It has big round blue armoured shoulders, thick blue armoured legs with grey piston joints and giant wide blue metal boots. Its two thick arms have no hands: each forearm is one big long round blue cannon barrel with a glowing mint green end, one cannon arm hangs down and the other cannon arm is stretched straight out to the side shooting a bright mint green light beam. Tiny green pine trees only reach its knees. Far behind it a smaller rusty orange robot falls backwards into loose springs, cogs and bolts with a puff of white smoke. Snowy mountains, a winding blue river, bright blue sky with soft clouds, heroic and exciting. Wide landscape picture for a game title picture. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "stride"
+    },
+    {
+      "name": "stride-cog",
+      "prompt": "Portrait of a kind old grandad robot made of warm polished brass, round head, two big round glowing friendly blue eyes with small round spectacles, a big white bushy brush for a moustache, a flat green tweed cap on top, a gentle smile. Head and shoulders, head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded metal shapes, soft studio light, the whole background is one plain warm sunny yellow colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "cog",
+      "max": 320
+    },
+    {
+      "name": "stride-clanker",
+      "prompt": "Close-up portrait of a big clumsy digger machine boss, his whole head is one wide dented metal box painted green with yellow stripes, chipped paint and round bolts, his jaw is a big wide yellow steel digger bucket with square metal teeth sticking out at the bottom, two small round glowing orange lamps for eyes under one heavy green metal brow plate, one bent antenna on top, a grumpy but funny look. Everything is metal. Head and shoulders, head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded metal shapes, soft studio light, the whole background is one plain warm sunny yellow colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "clanker",
+      "max": 320
+    },
+    {
+      "name": "stride-dune",
+      "prompt": "Close-up portrait of a proud queen robot whose whole head is a shiny polished golden scarab beetle made of sandy gold and copper metal plates, a smooth golden metal face with no skin, a pointed golden metal crest, two long slim curved golden beetle horns, two glowing turquoise lamp eyes, one copper eyebrow plate raised, a sly little smile cut in the metal, a wide striped gold and turquoise metal collar. Everything is metal. Head and shoulders, head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded metal shapes, soft studio light, the whole background is one plain warm sunny yellow colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "dune",
+      "max": 320
+    },
+    {
+      "name": "stride-frost",
+      "prompt": "Portrait of a chilly robot boss made of shiny pale blue and white metal covered in little icicles and snow, square head, glowing bright blue visor eyes, a big frosty icicle beard, a cheeky grin. Head and shoulders, head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded metal shapes, soft studio light, the whole background is one plain warm sunny yellow colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "frost",
+      "max": 320
+    },
+    {
+      "name": "stride-fizz",
+      "prompt": "Portrait of a mad scientist robot made of purple and pink metal with a clear glass dome on top of its head full of crackling yellow lightning, big round mismatched glowing yellow eyes, a wild excited grin. Head and shoulders, head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded metal shapes, soft studio light, the whole background is one plain warm sunny yellow colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "fizz",
+      "max": 320
+    },
+    {
+      "name": "stride-warlord",
+      "prompt": "Close-up portrait of a big bossy round robot king, his whole head is one huge heavy round dark crimson red iron pot shape with black iron bands and big gold rivets, a wide shining golden king's crown with short round-tipped points sits on top, two narrow glowing orange lamp eyes, a huge wide black iron underbite jaw like a drawbridge with gold trim, looking very proud and grumpy, funny not scary. Everything is metal. Head and shoulders, head very large and whole head inside the picture, looking at the viewer. Soft shaded 3D animated film character render, smooth rounded metal shapes, soft studio light, the whole background is one plain warm sunny yellow colour. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "warlord",
+      "max": 320
+    },
+    {
+      "name": "stride-valley",
+      "prompt": "A wide picture of a sunny green mountain valley from high in the air: pine trees, a winding blue river, a dirt road, a tall steel radar tower with a big round dish, snowy mountains far away, blue sky with soft clouds. Exciting and fun cartoon game scene, an empty quiet landscape with nobody in it, no signs. No people, no human, no characters, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "place",
+      "folder": "places",
+      "file": "valley",
+      "max": 900
+    },
+    {
+      "name": "stride-canyon",
+      "prompt": "A wide picture of a deep rusty orange desert canyon from high in the air: tall red rock arches and pillars, orange sand dunes, green cactus plants, one huge old rusty cog wheel half buried in the sand, warm golden evening sky. Exciting and fun cartoon game scene, an empty quiet landscape with nobody in it, no signs. No people, no human, no characters, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "place",
+      "folder": "places",
+      "file": "canyon",
+      "max": 900
+    },
+    {
+      "name": "stride-snow",
+      "prompt": "A wide picture of a snowy mountain pass from high in the air: white snow, dark green pine trees covered in snow, a frozen pale blue lake, sharp blue ice crystals, green northern lights glowing in a dark blue evening sky. Exciting and fun cartoon game scene, an empty quiet landscape with nobody in it, no signs. No people, no human, no characters, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "place",
+      "folder": "places",
+      "file": "snow",
+      "max": 900
+    },
+    {
+      "name": "stride-city",
+      "prompt": "A wide picture of an old empty overgrown toy-like city from high in the air: tall grey blocky towers with green vines and trees growing on them, wide empty streets with grass, purple and pink sunset sky, glowing blue crystals. Exciting and fun cartoon game scene, an empty quiet landscape with nobody in it, no signs. No people, no human, no characters, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "place",
+      "folder": "places",
+      "file": "city",
+      "max": 900
+    },
+    {
+      "name": "stride-ember",
+      "prompt": "A wide picture of a big cartoon volcano land from high in the air: dark grey rocks, glowing orange rivers of lava, a huge black metal fortress with orange lights on top of a hill, dramatic red and purple sky with sparks. Exciting and fun cartoon game scene, empty of people, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "ember",
+      "max": 900
+    }
+  ],
+  "_crops": "Faces: the chosen try was cropped square, closer to the head, before tidy (tries 3 and up of the faces are those crops)."
+}
