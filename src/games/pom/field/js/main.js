@@ -17,7 +17,7 @@ import { Stage } from './stage.js';
 const $ = (id) => document.getElementById(id);
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const art = import.meta.glob('../art/**/*.webp', { eager: true, query: '?url', import: 'default' });
-const face = (key) => `<span class="face">${art[`../art/faces/${key}.webp`] ? `<img src="${art[`../art/faces/${key}.webp`]}" alt="">` : key === 'biscuit' ? '🐶' : '🐱'}</span>`;
+const face = (key) => `<span class="face">${art[`../art/faces/${key}.webp`] ? `<img src="${art[`../art/faces/${key}.webp`]}" alt="">` : `<img class="drawn" src="${pics[key === 'biscuit' ? 'barker' : key]}" alt="">`}</span>`;
 const back = (n) => (art[`../art/places/${PLACES[n].id}.webp`] ? `style="background-image:linear-gradient(rgba(42,26,16,0) 40%,rgba(42,26,16,.8)),url('${art[`../art/places/${PLACES[n].id}.webp`]}')"` : `data-place="${n}"`);
 const num = (n) => Math.round(n).toLocaleString('en-NZ');
 const treat = (n) => `🍪 ${num(n)}`;
@@ -114,7 +114,7 @@ function drawMenu() {
       <button type="button" class="round hub" aria-label="Back to the hub">⌂</button>
       <button type="button" class="round goals" aria-label="Goals and how to play">🏆</button>
       <button type="button" class="round snd ${soundOn ? '' : 'off'}" aria-label="Sound" aria-pressed="${soundOn}">${soundOn ? '🔊' : '🔇'}</button>
-      <button type="button" class="round mus ${save.music ? '' : 'off'}" aria-label="Music" aria-pressed="${save.music}">🎵</button></div>`));
+      <button type="button" class="round mus ${save.music ? '' : 'off'}" aria-label="Music" aria-pressed="${save.music}" ${A.hasSongs ? '' : 'hidden'}>🎵</button></div>`));
   const mid = el('<div class="mid"></div>');
   m.append(mid);
   ({ patrols, long, training, outfits, book })[screen](mid);

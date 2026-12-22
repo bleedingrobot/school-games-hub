@@ -3,6 +3,7 @@
  * music/ are ours. Read-aloud lines go to the hub (main.js), which says them in its own voice.
  */
 const songs = import.meta.glob('../music/*.mp3', { eager: true, query: '?url', import: 'default' });
+export const hasSongs = Object.keys(songs).length > 0;
 let ctx = null, master, music, on = true, wantMusic = true, wanted = '', playing = null;
 const bank = new Map();
 const LOUD = 0.34;
