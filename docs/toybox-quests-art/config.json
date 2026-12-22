@@ -1,0 +1,38 @@
+{
+  "_from": "Toybox Crew's two class quest paintings (shared/toybox/hub.ts).",
+  "game": "toybox-quests",
+  "filename_prefix": "toybox-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/toybox-quests",
+  "picks": "docs/toybox-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-toybox-daily",
+      "prompt": "A wide cartoon picture of two tiny chunky toy builders with round heads, big round hard hats and bright vests carrying one plain orange toy block together towards a small neat tower of blocks on a sunny sandy toy building site, cheerful, no real people, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-toybox-daily"
+    },
+    {
+      "name": "quest-toybox-total",
+      "prompt": "A wide cartoon picture of a grand toy castle with four corner towers made of plain colourful toy blocks, a row of five tiny chunky toy builders with round heads, big round hard hats and bright vests cheering in front of it, confetti in the air, sunny blue sky, no real people, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-toybox-total"
+    }
+  ]
+}
