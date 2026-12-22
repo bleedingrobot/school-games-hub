@@ -212,6 +212,8 @@ export const TROPHY_ART: Record<string, string> = {
   'skyway-trophy': 'skyway-trophy',
   // Magic Star Adventure (docs/magicstar-trophies-art/config.json; none shows until the file exists).
   'magicstar-trophy': 'magicstar-trophy',
+  // Reel Bay's crab races (docs/reel-trophies-art/config.json).
+  'reel-golden-claw': 'reel-claw',
   // Demolition Derby (docs/derby-trophies-art/config.json; none shows until the file exists).
   'derby-trophy': 'derby-trophy',
   // Skybreak Protocol (docs/skybreak-trophies-art/config.json; none shows until the file exists).
@@ -226,6 +228,8 @@ export const TROPHY_ART: Record<string, string> = {
   'wand-trophy': 'wand-trophy',
   // Doodle Drive (docs/doodle-trophies-art/config.json).
   'doodle-trophy': 'doodle-trophy',
+  // Hivebound (docs/hivebound-trophies-art/config.json).
+  'hivebound-trophy': 'hivebound-trophy',
   // Paper Plane (docs/plane-trophies-art/config.json; none shows until the file exists).
   'plane-trophy': 'plane-trophy',
   'plane-checkpoint-trophy': 'plane-checkpoint-trophy',

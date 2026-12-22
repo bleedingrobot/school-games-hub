@@ -32,6 +32,22 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'hollow',
   },
   {
+    id: 'reel-crab-team-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🦀',
+    title: 'Reel Bay: new crab races',
+    text: 'Tap to the beat to race. Train your crabs, win five cups and give them hats!',
+    game: 'reel',
+  },
+  {
+    id: 'hivebound-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🐝',
+    title: 'New game: Hivebound',
+    text: 'Be a little bee and build the Queen’s hive. Maths wins Busy Buzzes and shy bee friends!',
+    game: 'hivebound',
+  },
+  {
     id: 'blocky-levels-2026-12-22',
     date: '2026-12-22',
     emoji: '⚡',
@@ -46,6 +62,14 @@ export const HUB_NEWS: NewsItem[] = [
     title: 'Best scores on the leaderboard',
     text: 'New games now rank longest runs, most points and fastest times. Can you get to the top?',
     to: '/leaderboard?board=games',
+  },
+  {
+    id: 'reel-chill-music-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🎧',
+    title: 'Reel Bay: chill music',
+    text: 'Every fishing spot has its own relaxing tune. Turn the sound on for waves and whales.',
+    game: 'reel',
   },
   {
     id: 'claw-toy-book-2026-12-22',

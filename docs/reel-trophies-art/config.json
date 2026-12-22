@@ -1,0 +1,59 @@
+{
+  "_from": "docs/derby-trophies-art/config.json. Reel Bay's Golden Claw trophy (crab beat races) in bronze, silver and gold (--style epic).",
+  "game": "reel-trophies",
+  "filename_prefix": "reel-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/reel-trophies",
+  "picks": "docs/reel-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "reel-claw-bronze",
+      "prompt": "A whole small trophy shown in full from top to bottom with space around it: one big chunky toy-like crab claw raised up proudly, open like a victory sign, standing on top of a round stepped trophy stand with a plain smooth base ringed with little scallop shells, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. Only the claw, no crab body, no face, no eyes. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "reel-claw-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "reel-claw-silver",
+      "prompt": "A whole small trophy shown in full from top to bottom with space around it: one big chunky toy-like crab claw raised up proudly, open like a victory sign, standing on top of a round stepped trophy stand with a plain smooth base ringed with little scallop shells, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. Only the claw, no crab body, no face, no eyes. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "reel-claw-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "reel-claw-gold",
+      "prompt": "A whole small trophy shown in full from top to bottom with space around it: one big chunky toy-like crab claw raised up proudly, open like a victory sign, standing on top of a round stepped trophy stand with a plain smooth base ringed with little scallop shells, no writing, made of brilliant shining gold metal, ornate engraving, a dazzling golden glow. Only the claw, no crab body, no face, no eyes. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "reel-claw-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

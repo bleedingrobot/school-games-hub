@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh reel, then scripts/scratch-test.sh reel supabase/tests/database/reel.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(43);
+select plan(45);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -130,9 +130,19 @@ select is((public.reel_clean_bay('00000000-0000-0000-0000-00000000000a') ->> 'n'
 select public.reel_add_trash('00000000-0000-0000-0000-00000000000a', 12, 'trip-' || i) from generate_series(2, 5) i;
 select is((public.reel_clean_bay('00000000-0000-0000-0000-00000000000a') ->> 'fullDay'),
   ((now() at time zone 'Pacific/Auckland')::date)::text, 'a full meter turns the boost on for today');
-select is((select count(*)::int from public.achievement_types where game = 'reel'), 23, 'Reel Bay has 23 achievements');
-select is((select count(*)::int from public.trophy_types where game = 'reel'), 7, '... and 7 trophies');
+select is((select count(*)::int from public.achievement_types where game = 'reel'), 28, 'Reel Bay has 28 achievements');
+select is((select count(*)::int from public.trophy_types where game = 'reel'), 8, '... and 8 trophies');
 select is((select (public.reel_counts(t.player) ->> 'reel_species')::int from public.reel_saves t limit 1) >= 0, true, 'the counts still read');
+
+-- The crab team (shared/reel/team.ts): five cups won give the Golden Claw once, the counts and the best-score boards read the save.
+update public.reel_saves set progress = progress || '{"races": {"day": "2026-12-22", "n": 1, "wins": 9}, "team": {"stars": [3, 3, 3, 3, 3], "streak": 31, "coach": 9, "hats": ["party", "crown"]}}'
+where player = pg_temp.id('0a');
+update public.reel_saves set progress = progress || '{"coins": 5}' where player = pg_temp.id('0a');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'reel-golden-claw'), 1, 'winning the last cup gives the Golden Claw, once');
+select is((select array[c ->> 'reel_race_wins', c ->> 'reel_race_streak', c ->> 'reel_race_coach', c ->> 'reel_race_hats', c ->> 'reel_race_cups',
+    (select public.board_pick(array(select public.board_values(s.progress, g.path)), g.pick, g.low, g.high)::int::text from public.reel_saves s, public.game_measures g
+     where s.player = pg_temp.id('0a') and g.game = 'reel' and g.id = 'race-streak')]
+  from public.reel_counts(pg_temp.id('0a')) c), array['9', '31', '9', '2', '5', '31'], 'the crab race counts and the beats board read the save');
 
 select * from finish();
 rollback;

@@ -4,7 +4,7 @@ import { markQuestion, seededRandom } from '../maths/serverQuestions';
 import { botFight } from './bot';
 import { chances, planTrip } from './bites';
 import { POOLS_KINDS, addTrip, buyItem, emptyProgress, poolsKey, readProgress, spotOpen, type Progress } from './collection';
-import { LEGENDS, MAP_PIECES, SETS, pickNote, raceOrder, rollVariant, seasonOn, tideAt, weatherFor } from './extras';
+import { LEGENDS, MAP_PIECES, SETS, pickNote, rollVariant, seasonOn, tideAt, weatherFor } from './extras';
 import { encodeInputs } from './fight';
 import { FISH, FISH_IDS, isPoolCatch, kindOf } from './fish';
 import { CLEAN_BAY_GOAL, memoryServices } from './memoryServices';
@@ -43,7 +43,6 @@ describe('Reel Bay expansion', () => {
     expect([t.tide, t.level]).toEqual(['low', 0]);
     expect(tideAt(t.nextHigh).tide).toBe('high');
     expect(pickNote('s', 0, [], 0) === 'map1' || !MAP_PIECES.includes(pickNote('s', 0, [], 0))).toBe(true);
-    expect(raceOrder('x', 'paddlecrab', true)).toEqual(raceOrder('x', 'paddlecrab', true));
 
     // Rock Pools: shut at first; 10 kinds, reef boots or the tide map bottle each open them.
     const fresh = emptyProgress();
@@ -64,7 +63,7 @@ describe('Reel Bay expansion', () => {
     // Old saves get every new field.
     expect(readProgress({ coins: 1 })).toMatchObject({ pearls: 0, notes: [], pools: '', tank: { fish: [], deco: [] }, look: '' });
 
-    // Server: bait must be owned; a Rock Pools trip needs no fights; Clean Bay fills; the pot, tank, look and a crab race.
+    // Server: bait must be owned; a Rock Pools trip needs no fights; Clean Bay fills; the pot, tank and look.
     const clock = { now: Date.UTC(2026, 11, 1, 0, 0, 0) };
     const services = memoryServices({ now: () => clock.now, random: seededRandom('expansion') });
     const call = (body: Record<string, unknown>) => handleReel(services, 'kid', body);
@@ -95,12 +94,6 @@ describe('Reel Bay expansion', () => {
     expect((await call({ type: 'tank', fish: [crab], deco: [] })).body).toMatchObject({ progress: { tank: { fish: [crab] } } });
     expect((await call({ type: 'tank', fish: ['mako'], deco: [] })).status).toBe(400);
     expect((await call({ type: 'look', look: 'lookGold' })).status).toBe(400);
-    const asked = (await call({ type: 'shop', race: crab })).body as Record<string, any>;
-    expect(asked.item).toBe(`race:${crab}`);
-    const q = readProgress(services.data.players.kid.progress).ask!.question;
-    const raced = (await call({ type: 'shop', answer: markQuestion(q)!.answer, ms: 1000 })).body as Record<string, any>;
-    expect(raced.race).toMatchObject({ crab, boosted: true });
-    expect(raced.progress.races.n).toBe(1);
     // Trash fills the class meter; a full meter turns the boost on for that NZ day.
     services.data.clean = { n: CLEAN_BAY_GOAL - 1, fullDay: '' };
     await services.addTrash!('kid', 1, 'once-a');
