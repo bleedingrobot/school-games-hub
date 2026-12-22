@@ -1,6 +1,6 @@
 # Bite (id `bite`): plan
 
-**Status (22 Dec 2026 NZ):** being built in one PR, switched on for pupils when it merges (James, 21 Dec 2026: new games on by default, with a 3-week New tag).
+**Status (22 Dec 2026 NZ):** built in one PR, switched on for pupils when it merges (James, 21 Dec 2026: new games on by default, with a 3-week New tag).
 
 James, 22 Dec 2026 NZ, approved games list 14 (`docs/handover/open-source-games.md`, "List 14"), and named it just **Bite**. Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 

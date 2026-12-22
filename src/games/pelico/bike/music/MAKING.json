@@ -1,0 +1,24 @@
+[
+  {
+    "name": "pelico-ride",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "sunny upbeat surf rock theme for a kids stunt motorbike game starring a pelican, twangy surf guitar, bouncy bass, hand claps, bright organ, crisp drums, cheeky and joyful, steady unbroken groove, continuous driving beat, no stops, no breaks, 132 bpm, instrumental, no vocals, video game soundtrack, kids game music, friendly, high quality, loopable, steady tempo",
+    "seed": 62001,
+    "bpm": 180,
+    "seconds": 85.32,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 62001, 62002, 62003, 90 s each). silencedetect n=-40dB d=0.08 found the tail in each: 62001 from 87.7 s, 62002 from 88.0 s, 62003 from 88.5 s. By loudness over time 62001 is the steadiest (within about 2 dB all the way) and its beat locks tightly; 62002 is softer with a dip near the end and 62003 has no steady measurable tempo, so 62001 was kept. Measured tempo 180.02 bpm (asked for 132; the model played it faster); trimmed to 64 bars (85.32 s), 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.4), 128 kbps mp3. Final file: silencedetect finds no silence."
+  },
+  {
+    "name": "pelico-rush",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "fast energetic surf rock and chiptune chase theme for a kids arcade game, galloping drums, racing twangy guitar, sparkling 8-bit arpeggios, brass stabs, exciting and fun, steady unbroken groove, continuous driving beat, no stops, no breaks, 156 bpm, instrumental, no vocals, video game soundtrack, kids game music, high quality, loopable, steady tempo",
+    "seed": 62002,
+    "bpm": 181,
+    "seconds": 84.86,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 62001, 62002, 62003, 90 s each). silencedetect n=-40dB d=0.08 found the tail in each: 62001 from 87.6 s, 62002 from 88.2 s; 62003 also starts with a short silence. By loudness over time 62002 is the steadiest (within about 2 dB); 62001 wavers a little more and 62003 drops about 4 dB near 54 s, so 62002 was kept. Measured tempo 181.01 bpm (asked for 156; the model played it faster); trimmed to 64 bars (84.86 s), 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.3), 128 kbps mp3. Final file: silencedetect finds no silence."
+  }
+]

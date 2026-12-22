@@ -1,4 +1,4 @@
--- Bite (migration 20261222180209_bite.sql, id bite): saves, maths sets, finishes, the switch and the hub hooks.
+-- Bite (migration 20261222184811_bite.sql, id bite): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh bite, then scripts/scratch-test.sh bite supabase/tests/database/bite.test.sql
 begin;

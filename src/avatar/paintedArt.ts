@@ -232,6 +232,8 @@ export const TROPHY_ART: Record<string, string> = {
   'pingpong-trophy': 'pingpong-trophy',
   // Extreme Ski Jumping (docs/skijump-trophies-art/config.json).
   'skijump-trophy': 'skijump-trophy',
+  // Pelico Mania (docs/pelico-trophies-art/config.json).
+  'pelico-trophy': 'pelico-trophy',
   // Bite (docs/bite-trophies-art/config.json).
   'bite-trophy': 'bite-trophy',
   // Overdrive Riot (docs/overdrive-trophies-art/config.json).
