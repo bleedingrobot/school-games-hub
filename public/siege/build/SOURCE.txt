@@ -8,6 +8,8 @@ bd5c56030a37f0f5 art/bosses/yeti.webp
 405de21f4bdda29e art/grounds/ground-bay.webp
 39803e3bf362ab8b art/grounds/ground-cave-800.webp
 b2aea4bfbc223212 art/grounds/ground-cave.webp
+77768727dd2947eb art/grounds/ground-lights-800.webp
+acb8e128712d10c6 art/grounds/ground-lights.webp
 6bc7d72fda37fc5c art/grounds/ground-pines-800.webp
 68d50b06c20f01b9 art/grounds/ground-pines.webp
 327c064af01dd8c5 art/worlds/bay-800.webp
