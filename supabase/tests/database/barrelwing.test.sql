@@ -1,4 +1,4 @@
--- Barrelwing (migration 20261222211707_barrelwing.sql, id barrelwing): saves, maths sets, finishes, the switch and the hub hooks.
+-- Barrelwing (migration 20261222214011_barrelwing.sql, id barrelwing): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh barrelwing, then scripts/scratch-test.sh barrelwing supabase/tests/database/barrelwing.test.sql
 begin;
