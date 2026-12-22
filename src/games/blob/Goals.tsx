@@ -27,6 +27,9 @@ export const GOALS: { emoji: string; name: string; how: string; measure: Measure
   { emoji: '🏆', name: 'Gloom Breaker Trophy', how: 'Finish all 32 floors in Blob Knight.', measure: 'floors', goal: 32, trophy: true },
 ];
 
+/** Focus the button without scrolling the card down to it. */
+const focusStill = (b: HTMLButtonElement | null) => b?.focus({ preventScroll: true });
+
 export function Goals({ load, onClose, onGuide }: { load: () => Promise<GoalTallies | null>; onClose: () => void; onGuide: () => void }) {
   const [tallies, setTallies] = useState<GoalTallies | null>(null);
   useEffect(() => {
@@ -63,7 +66,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<GoalTall
         </ul>
         <div className="blb-card__btns">
           <button type="button" className="blb-hbtn" onClick={onGuide}>Replay the guide</button>
-          <button type="button" className="blb-hbtn blb-hbtn--main" onClick={onClose} autoFocus>Close</button>
+          <button type="button" className="blb-hbtn blb-hbtn--main" onClick={onClose} ref={focusStill}>Close</button>
         </div>
       </div>
     </div>

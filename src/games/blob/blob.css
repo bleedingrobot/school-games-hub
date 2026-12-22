@@ -5,8 +5,8 @@
   z-index: 40;
   overflow: hidden;
   overscroll-behavior: contain;
-  background: #4a2c1c;
-  color: #f7ecd3;
+  background: #1b2647;
+  color: #eef3ff;
   font-family: var(--display, system-ui, sans-serif);
 }
 .blb-frame {
@@ -24,7 +24,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: linear-gradient(180deg, #ffc98a 0%, #ffe3bd 55%, #fff4dc 100%);
+  background: linear-gradient(180deg, #5b7fd6 0%, #2f3f8f 55%, #1b2150 100%);
 }
 .blb-cover--painted {
   background-size: cover;
@@ -32,7 +32,7 @@
 }
 .blb-cover--soft {
   z-index: 70;
-  background: rgba(45, 24, 12, 0.55);
+  background: rgba(12, 18, 45, 0.55);
 }
 .blb-card {
   width: min(560px, 100%);
@@ -40,10 +40,10 @@
   overflow-y: auto;
   padding: 22px 24px;
   border-radius: 18px;
-  background: rgba(92, 52, 32, 0.95);
-  border: 1px solid rgba(255, 205, 150, 0.35);
+  background: rgba(32, 46, 98, 0.95);
+  border: 1px solid rgba(160, 195, 255, 0.35);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-  color: #f7ecd3;
+  color: #eef3ff;
   line-height: 1.45;
   font-size: 17px;
 }
@@ -64,7 +64,7 @@
   font-size: clamp(30px, 6vw, 46px);
   letter-spacing: 0.04em;
   color: #ffd23f;
-  text-shadow: 0 3px 0 #8a2a20;
+  text-shadow: 0 3px 0 #141b45;
 }
 .blb-wait {
   opacity: 0.8;
@@ -95,15 +95,15 @@
   min-width: 44px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 205, 150, 0.4);
-  background: rgba(92, 52, 32, 0.9);
-  color: #f7ecd3;
+  border: 1px solid rgba(160, 195, 255, 0.4);
+  background: rgba(32, 46, 98, 0.9);
+  color: #eef3ff;
   font: 600 15px/1 system-ui, sans-serif;
   text-decoration: none;
   cursor: pointer;
 }
 .blb-hbtn:hover {
-  background: rgba(130, 74, 44, 0.95);
+  background: rgba(56, 76, 150, 0.95);
 }
 .blb-hbtn:focus-visible,
 .blb-say:focus-visible {
@@ -161,7 +161,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 205, 150, 0.18);
+  border-bottom: 1px solid rgba(160, 195, 255, 0.18);
 }
 .blb-goal--done {
   opacity: 0.75;
@@ -182,13 +182,13 @@
   display: block;
   height: 6px;
   border-radius: 3px;
-  background: rgba(255, 205, 150, 0.2);
+  background: rgba(160, 195, 255, 0.2);
   overflow: hidden;
 }
 .blb-goal__bar > span {
   display: block;
   height: 100%;
-  background: #ffb98a;
+  background: #8fc4ff;
 }
 .blb-goal__count {
   font-variant-numeric: tabular-nums;
