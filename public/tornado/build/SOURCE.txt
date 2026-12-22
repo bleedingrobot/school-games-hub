@@ -51,7 +51,7 @@ ca9f59fd813463b1 sim/guide.ts
 e98c263bd104b330 sound.ts
 870807ea06674a55 tuning.json
 d55f768086736ba8 ui/icons.ts
-1c28c9f283c0a5b1 ui/ui.css
+166d71fee0003404 ui/ui.css
 fe7443cb0ae5bef8 ui/ui.ts
 8485d4c194eb01fb weather/effects.ts
 15a29b726f019e9e weather/flecks.ts

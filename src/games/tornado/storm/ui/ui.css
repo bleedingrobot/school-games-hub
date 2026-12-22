@@ -363,7 +363,7 @@ body.ts-touch .oryn-touch-button.is-down { filter: brightness(1.15); transform: 
 body.ts-touch .oryn-stick-base { background: rgba(10, 34, 40, 0.5); opacity: 0.8; }
 body.ts-touch .oryn-stick-knob { background: rgba(244, 243, 234, 0.75); }
 
-.ts.is-touch .ts-power { bottom: auto; top: calc(var(--pad) + 74px + var(--oryn-safe-top)); padding: 8px 14px 8px 9px; border-radius: 14px; gap: 10px; }
+.ts.is-touch .ts-power { bottom: auto; top: calc(var(--pad) + 134px + var(--oryn-safe-top)); padding: 8px 14px 8px 9px; border-radius: 14px; gap: 10px; }
 .ts.is-touch .ts-ef { min-width: 56px; padding: 6px 0; font-size: 18px; }
 .ts.is-touch .ts-meter { width: 92px; }
 .ts.is-touch .ts-mph { font-size: 14px; margin-bottom: 5px; }
