@@ -1,11 +1,14 @@
 /**
  * The drawing board (the hub's own way of doing Hyperforge's sketch pad): draw one line with a finger or the mouse and it closes up into a
- * track; tap a piece to add it, slide it along the track, tap it to take it off. Nothing a pupil draws is ever refused (geom.js tidies it).
+ * track; tap a piece to add it, slide it along the track, tap it to take it off. Only a tiny drawing is refused (geom.js tidies the rest).
  */
 import { BOARD, INK, MAX_ITEMS, build, curve, gapRound, mod, pack, tidyStroke, unpack } from './geom.js';
 import { PIECE_INFO } from './cups.js';
 
 const COLORS = { pad: '#ffb020', loop: '#ffe14a', charge: '#3aff94', jump: '#ff5a4a', twist: '#ff6ae0', tunnel: '#5ad8ff' };
+
+/** Metres: a shorter lap than this (a flat back-and-forth line) is not a race. */
+const SHORTEST = 700;
 
 export class Board {
   /** def: { pts, items } to start from, or null. on.change(T | null, note) is called with the built track each time it changes. */
@@ -73,7 +76,7 @@ export class Board {
     if (this.raw) {
       const p = tidyStroke(this.raw);
       this.raw = null;
-      if (p) { this.keepPast(); this.pts = pack(p); this.items = []; this.redo(); this.on.drawn?.(); } else { this.draw(); this.on.short?.(); }
+      if (p && build({ pts: pack(p), items: [], world: this.world }).len > SHORTEST) { this.keepPast(); this.pts = pack(p); this.items = []; this.redo(); this.on.drawn?.(); } else { this.draw(); this.on.short?.(); }
       return;
     }
     const g = this.grab;

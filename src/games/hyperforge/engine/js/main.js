@@ -249,7 +249,7 @@ function drawTrack({ e = null, def = null, id = null }) {
       ${e ? '' : `<div class="worlds">${Object.entries(WORLD_INFO).map(([k, w]) => { const open = worlds.includes(k); return `<button type="button" class="world ${k === world ? 'on' : ''}" data-w="${k}" ${open ? '' : 'disabled'} aria-label="${w.name}${open ? '' : ', locked'}" title="${w.name}">${open ? w.emoji : '🔒'}</button>`; }).join('')}</div>`}
       <button type="button" class="btn btn--main done">🔨 Forge it!</button>
     </div></div>`));
-  const tip = (t, bad) => { $('tip').textContent = t; $('tip').className = bad ? 'bad' : ''; };
+  const tip = (t, bad) => { $('tip').textContent = t; $('tip').className = bad ? 'bad' : board?.items.length ? 'fades' : ''; if (!bad) { $('tip').style.animation = 'none'; void $('tip').offsetWidth; $('tip').style.animation = ''; } };
   const say = (T) => {
     const bad = board.items.some((o) => !o.ok);
     if (!T) tip(touch ? 'Draw one big loop with your finger' : 'Hold the mouse button and draw one big loop');

@@ -213,6 +213,8 @@ s { text-decoration: none; }
 .paper { grid-area: paper; position: relative; display: grid; place-items: center; container-type: size; }
 #board { width: min(100cqw, 100cqh / 0.6); aspect-ratio: 5 / 3; border-radius: 18px; border: 4px solid #6ec0ff; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); touch-action: none; cursor: crosshair; }
 #tip { position: absolute; bottom: 14px; max-width: 92%; background: rgba(6, 14, 40, 0.86); border-radius: 12px; padding: 7px 16px; text-align: center; pointer-events: none; }
+#tip.fades { animation: tipFade 0.5s 2.5s forwards; }
+@keyframes tipFade { to { opacity: 0; } }
 #tip.bad { background: #ffd84a; color: #3a2200; }
 .tools { grid-area: tools; display: flex; flex-direction: column; gap: 10px; justify-content: center; min-height: 0; overflow-y: auto; touch-action: pan-y; }
 .wishes { list-style: none; margin: 0; padding: 8px 12px; border-radius: 14px; background: var(--panel); display: grid; gap: 4px; }
@@ -283,9 +285,11 @@ s { text-decoration: none; }
   .race canvas { width: 45%; }
   .track.own, .track.new { min-height: 104px; }
   .track.own canvas { width: 50%; }
-  .pane { padding: 8px 16px; gap: 7px; }
+  .pane { padding: 6px 14px; gap: 5px; }
   .pane h2, .pane .more, .side .more { display: none; }
   .track { min-height: 52px; font-size: 16px; }
+  .tracks.five .track { min-height: 44px; font-size: 15px; }
+  .pane .btn.go { align-self: center; }
   .pick .btn, .pane .btn { min-height: 44px; }
   .big { font-size: 25px; }
   .side { margin: 0; }
@@ -305,7 +309,7 @@ s { text-decoration: none; }
   #pos { font-size: 38px; }
   #left { width: 170px; }
   #lap { font-size: 16px; }
-  #hint { bottom: 82px; font-size: 16px; padding: 5px 14px; }
+  #hint { bottom: auto; top: 58px; font-size: 16px; padding: 5px 14px; }
   #hint b { font-size: 18px; }
   .touch .tb { width: 62px; height: 62px; }
   .touch .tb.fire { width: 82px; height: 82px; }
@@ -325,6 +329,7 @@ s { text-decoration: none; }
   .desk { grid-template: auto auto 1fr / 1fr; grid-template-areas: 'top' 'paper' 'tools'; }
   .paper { container-type: inline-size; }
   #board { width: 100%; }
+  #tip { position: static; margin-top: 6px; max-width: 100%; }
   .tools { justify-content: flex-start; }
 }
 @media (max-width: 560px) {

@@ -3,11 +3,11 @@ import { PILOTS } from './cups.js';
 import { noUpgrades, statsFor } from './hangar.js';
 
 /** Rivals ease off after each time this pupil has missed out on the race. */
-export const easeFor = (losses) => Math.max(0.8, 1 - 0.03 * losses);
+export const easeFor = (losses) => Math.max(0.78, 1 - 0.036 * losses);
 /** The share of each bump the pupil's own shield takes: less in the first cups and after losses. */
 export const hurtFor = (i, losses) => Math.max(0.3, Math.min(0.95, 0.5 + i * 0.024) - losses * 0.07);
 /** How little the leaders wait and how much the ones behind hurry. */
-export const toughFor = (i, losses) => Math.max(0, Math.min(1, 0.12 + i * 0.045) - losses * 0.15);
+export const toughFor = (i, losses) => Math.max(0, Math.min(1, 0.12 + i * 0.045) - losses * 0.18);
 const PACE = 0.985;
 
 /** A rival in race i: n is their place in the list (the first is the one to beat). */

@@ -9,6 +9,9 @@ import { HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
+/** Close takes the focus, without scrolling the list down to it. */
+const focusQuietly = (b: HTMLButtonElement | null) => b?.focus({ preventScroll: true });
+
 /** The same goals as the migration (20261222181727_hyperforge.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🏁', name: 'First Flight', how: 'Finish your first race.', measure: 'finishes', goal: 1 },
@@ -59,7 +62,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
         </ul>
         <div className="hfg-card__btns">
           <button type="button" className="hfg-hbtn" onClick={onGuide}>Replay the guide</button>
-          <button type="button" className="hfg-hbtn hfg-hbtn--main" onClick={onClose} autoFocus>Close</button>
+          <button type="button" className="hfg-hbtn hfg-hbtn--main" onClick={onClose} ref={focusQuietly}>Close</button>
         </div>
       </div>
     </div>

@@ -189,7 +189,7 @@ export class Stage {
   follow(dt) {
     const { cam, race, camera, o, o2 } = this, { T } = race, p = race.player ?? race.order[0], tall = camera.aspect < 1, T1 = this.viewT;
     let eye, tgt, up = new V(0, 1, 0), fov = 58, quick = 0;
-    if (this.view === 'show') { const a = T1 * 0.35 + 0.7; T.at(p.s, 0, 1.6, o); const d = tall ? 21 : 19; tgt = new V(o.x, o.y, o.z); eye = tgt.clone().add(new V(Math.sin(a) * d, 4.2, Math.cos(a) * d)); fov = 40; }
+    if (this.view === 'show') { const a = T1 * 0.35 + 0.7; T.at(p.s, 0, 1.6, o); const d = tall ? 25 : 19; tgt = new V(o.x, o.y, o.z); eye = tgt.clone().add(new V(Math.sin(a) * d, 4.2, Math.cos(a) * d)); fov = 40; }
     else if (this.view === 'tour') { const s = mod(T1 * (T.len / this.tourT), T.len); T.at(s, 0, 24, o); T.at(s + 95, 0, 2, o2); eye = new V(o.x, o.y + 6, o.z); tgt = new V(o2.x, o2.y, o2.z); quick = 3.2; fov = 66; }
     else if (this.view === 'menu') { T.at(p.s + 75, 15 * Math.sin(T1 * 0.13 + 1), 0, o); T.at(p.s, 0, 2, o2); eye = new V(o.x, Math.max(o.y, o2.y) + 17, o.z); tgt = new V(o2.x, o2.y, o2.z); quick = 2.2; fov = 50; }
     else if (race.phase === 'intro') { const k = smooth(race.introT / 2.6); T.at(lerp(26, p.s - 11, k), lerp(-15, 0, k), lerp(7, 5, k), o); T.at(p.s + lerp(0, 14, k), 0, 1.6, o2); eye = new V(o.x, o.y, o.z); tgt = new V(o2.x, o2.y, o2.z); up = new V(o2.ux, o2.uy, o2.uz); }
