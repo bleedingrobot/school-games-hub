@@ -94,8 +94,8 @@ describe('fractions, decimals and percentages', () => {
       expect(q!.params, where).toEqual(params);
       expect(q!.spoken.length, where).toBeGreaterThan(4);
       expect(q!.spoken, where).not.toMatch(/\d\/\d|%/);
-      // A made question has no lone "?" in the spoken text and says "what" for the blank.
-      if (q!.parts.some((p) => p === '?' || /^(\d+|\?)\/(\d+|\?)$/.test(p) && p.includes('?'))) expect(q!.spoken, where).toMatch(/what/);
+      // A made question has no lone "?" in the spoken text and says "what" (or "how many") for the blank.
+      if (q!.parts.some((p) => p === '?' || /^(\d+|\?)\/(\d+|\?)$/.test(p) && p.includes('?'))) expect(q!.spoken, where).toMatch(/what|how many/i);
       if (isPick) {
         const labels = q!.choiceLabels!;
         expect(labels.length, where).toBe(key === 'deceq:compare' ? 2 : 4);

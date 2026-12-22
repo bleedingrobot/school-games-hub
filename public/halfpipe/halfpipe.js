@@ -1041,9 +1041,11 @@
             ctx.globalAlpha = 1;
         });
         const elapsed = st.tRun || 0;
-        if (parkId === 'bmx') { if (st.cars < 2 && st.mode === 'ground' && elapsed > 1) txt(TXT.hintBmx, CW / 2, CH - 24, 18, 'center', '#1d2a22'); }
-        else if (!hintDone && st.mode === 'ground' && elapsed > 1.5) txt(TXT.hint, CW / 2, CH - 24, 18, 'center', '#1d2a22');
-        else if (parkId === 'street' && !st.grinds && st.mode === 'ground' && elapsed > 6) txt(TXT.hintStreet, CW / 2, CH - 24, 18, 'center', '#1d2a22');
+        // Games Hub: on a sideways phone the touch buttons lie over the foot of the park, so the hints sit above them.
+        const hintY = CH - (document.body.classList.contains('coarse') && window.innerHeight <= 500 && window.innerWidth > window.innerHeight ? 112 : 24);
+        if (parkId === 'bmx') { if (st.cars < 2 && st.mode === 'ground' && elapsed > 1) txt(TXT.hintBmx, CW / 2, hintY, 18, 'center', '#1d2a22'); }
+        else if (!hintDone && st.mode === 'ground' && elapsed > 1.5) txt(TXT.hint, CW / 2, hintY, 18, 'center', '#1d2a22');
+        else if (parkId === 'street' && !st.grinds && st.mode === 'ground' && elapsed > 6) txt(TXT.hintStreet, CW / 2, hintY, 18, 'center', '#1d2a22');
         if ((st.mode === 'ready' || st.mode === 'over') && !hooks.menu) { // Games Hub: the page's menu covers these
             ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(CW / 2 - 260, CH / 2 - 70, 520, 130);
             if (st.mode === 'ready') {

@@ -1511,6 +1511,7 @@ function ForgeGoal({ goal }: { goal: Goal }) {
     <div className="st-hud__item st-hud__moon stf-goal" title={goal.text}>
       <span aria-hidden="true">🌟</span>
       <span className="stf-goal__text" aria-hidden="true">{goal.text}</span>
+      <span className="stf-goal__short" aria-hidden="true">Forge goal</span>
       {goal.need > 0 && <span className="st-moonbar" aria-hidden="true"><i style={{ width: `${goal.pct}%` }} /></span>}
       <span className="st-sr">{goal.text}</span>
     </div>

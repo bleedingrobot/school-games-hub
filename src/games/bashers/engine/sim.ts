@@ -138,6 +138,8 @@ export interface Fighter {
   lastHitAt: number;
   kos: number;
   falls: number;
+  /** Has pressed or pushed anything at all: a pupil who never has can't win on time. */
+  acted: boolean;
   combo: number;
   comboAt: number;
   prev: Input;
@@ -241,7 +243,7 @@ export class Fight {
         pct: 0, lives: f.lives, out: false, away: 0, safe: 0, stun: 0, spin: 0, frozen: 0, dizzy: 0,
         move: null, special: -1, t: 0, hits: [], queued: false, charge: 0, charging: false, smashPower: 0,
         cooldown: 1.5, shield: 1, guarding: false, roll: 0, rollDir: 1, superFor: 0, starFor: 0, bootsFor: 0, bubble: false,
-        lastHitBy: -1, lastHitAt: -99, kos: 0, falls: 0, combo: 0, comboAt: -9, prev: { ...NO_INPUT }, input: { ...NO_INPUT },
+        lastHitBy: -1, lastHitAt: -99, kos: 0, falls: 0, acted: false, combo: 0, comboAt: -9, prev: { ...NO_INPUT }, input: { ...NO_INPUT },
       };
     });
   }
@@ -395,6 +397,7 @@ export class Fight {
     const i = f.input;
     const pressed = { jump: i.jump && !f.prev.jump, bash: i.bash && !f.prev.bash, power: i.power && !f.prev.power, shield: i.shield && !f.prev.shield };
     f.prev = { ...i };
+    if (i.x || i.y || i.jump || i.bash || i.power || i.shield) f.acted = true;
     f.cooldown = Math.max(0, f.cooldown - dt);
     f.superFor = Math.max(0, f.superFor - dt);
     f.starFor = Math.max(0, f.starFor - dt);
@@ -896,14 +899,16 @@ export class Fight {
     const teams = [...new Set(this.fighters.map((f) => f.team))];
     const left = teams.filter(alive);
     let winner: number | null = null;
+    // Time running out never hands the win to a pupil who did nothing at all.
+    const idle = (f: Fighter) => (f.human >= 0 && !f.acted ? 1e9 : 0);
     if (this.mode === 'rush') {
-      if (time) winner = this.best((f) => this.score(f) * 1000 + (f.human >= 0 ? 1 : 0));
+      if (time) winner = this.best((f) => this.score(f) * 1000 + (f.human >= 0 ? 1 : 0) - idle(f));
     } else if (this.mode === 'survive') {
       if (!alive(me.team)) winner = left[0] ?? -1;
-      else if (time) winner = me.team;
+      else if (time) winner = idle(me) ? -1 : me.team;
     } else if (left.length <= 1) winner = left[0] ?? -1;
     else if (people.every((p) => !alive(p.team))) winner = left[0];
-    else if (time) winner = this.best((f) => f.lives * 1000 - f.pct + (f.human >= 0 ? 0.5 : 0));
+    else if (time) winner = this.best((f) => f.lives * 1000 - f.pct + (f.human >= 0 ? 0.5 : 0) - idle(f));
     if (winner === null) return;
     const win = winner === me.team;
     const stars = !win ? 0 : me.falls === 0 ? 3 : me.falls === 1 ? 2 : 1;

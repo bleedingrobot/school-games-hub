@@ -142,7 +142,7 @@ const wholeFromPart: Helper = (q) => {
   const n = m[1] === 'half' ? 2 : m[1] === 'third' ? 3 : 4;
   return withShow(card('half-quarter-of', 'The whole is all the equal groups',
     `Picture the whole split into ${n} equal groups. One group is ${m[2]} counters.`,
-    `The whole is all ${n} groups together.`,
+    n === 2 ? 'The whole is both groups together.' : `The whole is all ${n} groups together.`,
     `How many counters in ${n} groups? ${n} × ${m[2]} = ?`), `The whole is ${n} groups of ${m[2]}.`, `${n} × ${m[2]} = ${n * Number(m[2])}.`, answerLine(n * Number(m[2])));
 };
 

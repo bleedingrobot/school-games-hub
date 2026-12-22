@@ -8,7 +8,7 @@
  *   fraction-add-same      fa4:add  fa4:past  fa4:take
  *   money-y4               cash4:total  cash4:times  cash4:change  cash4:coins
  */
-import { int, isInt, pickOne, type Family, type Made } from '../banded';
+import { int, isInt, pickOne, spokenFraction, type Family, type Made } from '../banded';
 import { oneKey, withMistakes } from './generatedKit';
 import { frac, goodPick, pick, rollPick } from './pickKit';
 import type { Y6Row } from './y6Row';
@@ -155,7 +155,7 @@ const faAdd = oneKey(
     const parts = [frac(a, d), '+', frac(b, d), '=', `?/${d}`];
     const total = a + b;
     return withMistakes(
-      { parts, spoken: `${a} over ${d} plus ${b} over ${d} equals what over ${d}?`, answer: total, fact: `${frac(a, d)} + ${frac(b, d)} = ${frac(total, d)}` },
+      { parts, spoken: `${spokenFraction(`${a}/${d}`)} plus ${spokenFraction(`${b}/${d}`)} equals ${spokenFraction(`?/${d}`)}?`, answer: total, fact: `${frac(a, d)} + ${frac(b, d)} = ${frac(total, d)}` },
       { 'added the bottoms too': 2 * d, 'multiplied the tops': a * b, 'took away instead': Math.abs(a - b), 'gave the bottom': d, 'one too many': total + 1, 'one too few': total - 1 },
     );
   },
@@ -205,7 +205,7 @@ const faTake = oneKey(
     const parts = [frac(a, d), '−', frac(b, d), '=', `?/${d}`];
     const left = a - b;
     return withMistakes(
-      { parts, spoken: `${a} over ${d} minus ${b} over ${d} equals what over ${d}?`, answer: left, fact: `${frac(a, d)} − ${frac(b, d)} = ${frac(left, d)}` },
+      { parts, spoken: `${spokenFraction(`${a}/${d}`)} minus ${spokenFraction(`${b}/${d}`)} equals ${spokenFraction(`?/${d}`)}?`, answer: left, fact: `${frac(a, d)} − ${frac(b, d)} = ${frac(left, d)}` },
       { 'added instead': a + b, 'gave the bottom': d, 'gave the first top': a, 'took the bottoms away too': a - b - d, 'one too many': left + 1, 'one too few': left - 1, 'took the second top off the bottom': d - b },
     );
   },

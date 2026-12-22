@@ -103,7 +103,7 @@ const equation: Helper = (q) => {
   const left = m[1];
   const same = sign === '=' ? [] : ['The sign stays the same.'];
   const eqn = sign === '=' ? '' : ' (like an =)';
-  const title = sign === '=' ? 'Undo it, last step first' : 'Solve it like an equals';
+  const title = sign === '=' ? 'Undo it, last step first' : 'Solve it like an equation';
 
   let x: RegExpExecArray | null;
   // v ÷ k

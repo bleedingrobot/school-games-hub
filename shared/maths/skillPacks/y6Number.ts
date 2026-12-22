@@ -192,7 +192,12 @@ function slips(set: number[], biggest: boolean): Record<string, number> | null {
     used.add(v);
     named[name] = v;
   }
-  return Object.keys(named).length >= 3 ? named : null;
+  if (Object.keys(named).length >= 3) return named;
+  // Only one set has three different slips for "smallest", so the answer never changed: two will do there, and the
+  // set's other number is the last choice.
+  if (biggest || Object.keys(named).length < 2) return null;
+  const rest = set.find((v) => !used.has(v));
+  return rest === undefined ? null : { ...named, 'picked another of the four': rest };
 }
 
 const goodSets = (biggest: boolean) => SETS.map((_, i) => i).filter((i) => slips(SETS[i], biggest));

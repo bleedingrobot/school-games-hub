@@ -158,7 +158,7 @@ function sellAll(t: Trader, random: () => number, options: BotOptions): Trader {
     const qty = state.cargo[good];
     if (qty > 0 && state.market[good].sell > 0) {
       const bp = discountFor(random, options, qty * state.market[good].sell);
-      const r = sell(state, good, qty, bp);
+      const r = sell(state, good, qty, 0, bp);
       if (r.ok) {
         options.market?.traded(state, good, -qty);
         state = r.state;
@@ -266,7 +266,7 @@ export function botJump(galaxy: Galaxy, t: Trader, seed: string, options: BotOpt
   }
   for (const b of target.buys) {
     const bp = discountFor(random, options, b.qty * state.market[b.good].buy);
-    const r = buy(state, b.good, b.qty, -bp);
+    const r = buy(state, b.good, b.qty, bp);
     if (r.ok) {
       options.market?.traded(state, b.good, b.qty);
       state = r.state;

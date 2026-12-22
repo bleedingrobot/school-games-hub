@@ -14,7 +14,10 @@ export type Shade = 'a' | 'b';
 export type Picture =
   /** Five- or ten-frames filled in order: `counts[0]` counters in colour a, then `counts[1]` in colour b. Up to 20 in all.
    * `frames` draws at least that many frames, so there is room up to the total ("4 + ? = 11": a second, empty frame). */
-  | { kind: 'frames'; size: 5 | 10; counts: number[]; frames?: number }
+  /** `upTo` marks the empty squares up to the total of "3 + ? = 7", so the squares past it aren't counted. */
+  | { kind: 'frames'; size: 5 | 10; counts: number[]; frames?: number; upTo?: number }
+  /** `count` berries in rows of 10, fives apart. `plate`: first a covered plate with that many on it (one more beside it). */
+  | { kind: 'berries'; count: number; plate?: number }
   /** Rows of dots, one row per number. `fives` leaves a small gap after every 5 dots. */
   | { kind: 'dot-rows'; rows: number[]; fives?: boolean }
   /**
@@ -52,7 +55,11 @@ export type Picture =
    * `fill`: the `parts` are all shaded and take up only this share of the bar; the rest is one unknown piece marked '?'
    * ("5/?" under "25/30": 5 parts as long as the 25, the rest of the bar not yet cut).
    */
-  | { kind: 'bars'; bars: { parts: number; shaded: number; start?: number; label?: string; shade?: Shade; group?: number; fill?: number }[] }
+  /**
+   * `helpOnly`: this bar is drawn in Help me, not above the question (it would show the answer). `redBlue`: the shaded
+   * boxes are red counters (a dot in each) and the rest blue (a square in each), as the question's words say.
+   */
+  | { kind: 'bars'; bars: { parts: number; shaded: number; start?: number; label?: string; shade?: Shade; group?: number; fill?: number; helpOnly?: boolean; redBlue?: boolean }[] }
   /**
    * Whole circles each cut into `parts`, the first `shaded` parts shaded across them all (mixed numbers, ÷ fractions).
    * `packed: false` draws only the `shaded` slices, loose in rows of `parts`, so the pupil makes the full circles.

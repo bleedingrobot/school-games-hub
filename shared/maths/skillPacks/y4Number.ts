@@ -135,7 +135,7 @@ const skipFamilies = [
         {
           parts,
           prompt: 'What number is missing?',
-          spoken: `${seq.map((n, i) => (i === gap ? 'what' : String(n))).join(', ')}. What number is missing?`,
+          spoken: `${seq.map((n, i) => (i === gap ? 'blank' : String(n))).join(', ')}. What number is missing?`,
           answer: seq[gap],
           fact: seq.join(', '),
         },
@@ -409,7 +409,7 @@ const cntFamilies = [
     if (!stepOk(n, step, false)) return null;
     const answer = n - step;
     return withMistakes(
-      { parts: [plain(step), 'less than', show(n), '=', '?'], spoken: `${step} less than ${n} equals what?`, answer, fact: `${step} less than ${show(n)} is ${show(answer)}` },
+      { parts: [plain(step), 'less than', show(n), '=', '?'], spoken: `What is ${step} less than ${n}?`, answer, fact: `${step} less than ${show(n)} is ${show(answer)}` },
       stepNames(n, step, false),
     );
   }),

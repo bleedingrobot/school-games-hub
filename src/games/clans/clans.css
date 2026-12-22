@@ -788,7 +788,8 @@ span.cq-rowbanner { display: inline-block; width: 25px; }
 [data-keys-on] button.cq-town__spot[data-key-label]::after { display: none; }
 @media (hover: none) and (pointer: coarse) { .cq[data-keys-on] .cq-town__key { display: none; } }
 @media (max-width: 640px) {
-  .cq-town__label { font-size: 0.75rem; padding: 1px 5px; }
+  .cq-town__label { font-size: 0.82rem; padding: 1px 5px; }
+  .cq-town__label small { font-size: 0.84em; }
   .cq-town__long { display: none; }
 }
 

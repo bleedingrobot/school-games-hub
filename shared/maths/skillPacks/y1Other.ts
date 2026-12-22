@@ -51,7 +51,7 @@ function pattern(set: number, unit: number, length: number, gap: number | null, 
   const others = [a, b, c].map((i) => things[i]).filter((t) => t.show !== right.show);
   for (const t of others) if (!Object.values(named).includes(t.show)) named[`picked ${t.say}`] = t.show;
   const parts = seq.map((t, i) => (i === at ? '?' : t.show) + (i < length - 1 ? ',' : ''));
-  const said = seq.map((t, i) => (i === at ? 'what' : t.say));
+  const said = seq.map((t, i) => (i === at ? 'blank' : t.say));
   const made = pick(
     {
       parts,

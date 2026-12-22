@@ -494,7 +494,8 @@
 .stf-goal { max-width: 420px; }
 .stf-goal__text { font-size: 0.85rem; line-height: 1.15; }
 .stf-goal .st-moonbar { width: 60px; flex: none; }
-@media (max-width: 900px) { .stf-goal__text { display: none; } .stf-goal .st-moonbar { display: inline-block; width: 56px; } }
+.stf-goal__short { display: none; white-space: nowrap; }
+@media (max-width: 900px) { .stf-goal__text { display: none; } .stf-goal__short { display: inline; } .stf-goal .st-moonbar { display: inline-block; width: 56px; } }
 .stf-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .stf-head .st-h { margin: 0; }
 /* The Forge uses the whole screen: the 3D view is the big left side, the pieces and choices the right. */

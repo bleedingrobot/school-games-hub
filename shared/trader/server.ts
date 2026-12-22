@@ -498,7 +498,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const sharp = checked?.right === true;
       const bp = sharp ? discountFor(worth) : 0;
       // A Trader in the crew sells for 1% more (A.2).
-      const done = runPlan(t, plan, bp + (hasCrew(t, 'trader') ? TRADER_SELL_BP : 0), bp);
+      const done = runPlan(t, plan, bp, hasCrew(t, 'trader') ? TRADER_SELL_BP : 0);
       if (!done.ok) return refuse(done.reason);
       // Merchant Marlo's counter: the profit from what was sold (quests 11-15, rule 3).
       const q = g.quests;

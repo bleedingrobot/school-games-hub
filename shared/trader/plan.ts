@@ -14,14 +14,14 @@ export interface PlanOutcome {
   earned: number;
 }
 
-/** Apply the plan. `sellBp` and `buyBp` are sharp-trader discounts in hundredths of a percent (0 for none). */
-export function runPlan(t: Trader, plan: readonly number[], sellBp = 0, buyBp = 0): { ok: true; out: PlanOutcome } | { ok: false; reason: string } {
+/** Apply the plan. `sharpBp` is the sharp-trader discount and `crewBp` the crew's better selling price, in hundredths of a percent (0 for none). */
+export function runPlan(t: Trader, plan: readonly number[], sharpBp = 0, crewBp = 0): { ok: true; out: PlanOutcome } | { ok: false; reason: string } {
   let state = t;
   let spent = 0;
   let earned = 0;
   for (let good = 0; good < plan.length; good++) {
     if (plan[good] < 0) {
-      const r = sell(state, good, -plan[good], sellBp);
+      const r = sell(state, good, -plan[good], crewBp, sharpBp);
       if (!r.ok) return { ok: false, reason: r.reason };
       earned += r.info ?? 0;
       state = r.state;
@@ -29,7 +29,7 @@ export function runPlan(t: Trader, plan: readonly number[], sellBp = 0, buyBp = 
   }
   for (let good = 0; good < plan.length; good++) {
     if (plan[good] > 0) {
-      const r = buy(state, good, plan[good], -buyBp);
+      const r = buy(state, good, plan[good], sharpBp);
       if (!r.ok) return { ok: false, reason: r.reason };
       spent += r.info ?? 0;
       state = r.state;

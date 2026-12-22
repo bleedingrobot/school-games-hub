@@ -250,3 +250,8 @@
     padding: 18px;
   }
 }
+
+/* A sideways phone: the maths counter sits bottom left, clear of the garage's rank line and options. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dd-top { top: auto; right: auto; bottom: max(8px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); }
+}

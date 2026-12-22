@@ -482,14 +482,16 @@ const moreLess = (n: number, key: string, size: number): Typed => {
   return { parts: [String(size), more ? 'more' : 'less', 'than', String(n), '=', '?'], spoken: `What is ${size === 10 ? 'ten' : 'a hundred'} ${more ? 'more' : 'less'} than ${n}?`, answer: more ? n + size : n - size };
 };
 
+const ARROW = 'What number is at the arrow?';
+
 const lineFamilies: Record<string, Family> = {
-  place100: numLine('Where a number goes on a 0 to 100 line', 'MS.Y3.NUM.NS.P1', [...LINE_TENS.map((n) => `place100:t${n}`), ...LINE_OTHERS_100.map((n) => `place100:n${n}`)], (n) => ['Place', String(n), 'on', 'the', '100', 'line'], (n) => `Where does ${n} go on the line to 100?`),
-  read100: numLine('Reading a point on a 0 to 100 line', 'MS.Y3.NUM.NS.P1', [...LINE_TENS.map((n) => `read100:t${n}`), ...LINE_OTHERS_100.map((n) => `read100:n${n}`)], (n) => ['Read', String(n), 'on', 'the', '100', 'line'], () => 'What number is at the arrow?'),
+  place100: numLine('Where a number goes on a 0 to 100 line', 'MS.Y3.NUM.NS.P1', [...LINE_TENS.map((n) => `place100:t${n}`), ...LINE_OTHERS_100.map((n) => `place100:n${n}`)], (n) => ['Place', String(n), 'on', 'the', '100', 'line'], () => ARROW),
+  read100: numLine('Reading a point on a 0 to 100 line', 'MS.Y3.NUM.NS.P1', [...LINE_TENS.map((n) => `read100:t${n}`), ...LINE_OTHERS_100.map((n) => `read100:n${n}`)], (n) => ['Read', String(n), 'on', 'the', '100', 'line'], () => ARROW),
   tens100: numLine('Ten more and ten less on a 0 to 100 line', 'MS.Y3.NUM.NS.P1', [...TENS_MORE.map((n) => `tens100:+${n}`), ...TENS_LESS.map((n) => `tens100:-${n}`)], (n, key) => moreLess(n, key, 10)),
   near10: numLine('Which ten a number is closer to', 'MS.Y3.NUM.NS.P5', [...NEAR10_OTHERS.map((n) => `near10:n${n}`), ...NEAR10_HALF.map((n) => `near10:h${n}`)], (n, key) => nearest(n, 10, 'ten', key.includes(':h'))),
-  zoom: numLine('Reading and placing on a zoomed line', 'MS.Y3.NUM.NS.P1', ZOOM_KEYS, (n, key) => ['Zoom', /zoom:(\d+-\d+)/.exec(key)![1], 'at', String(n)], (n) => `Where is ${n} on the zoomed line?`),
-  place1000: numLine('Where a number goes on a 0 to 1000 line', 'MS.Y4.NUM.NS.P1', [...LINE_HUNDREDS.map((n) => `place1000:h${n}`), ...LINE_OTHERS_1000.map((n) => `place1000:n${n}`)], (n) => ['Place', String(n), 'on', 'the', '1000', 'line'], (n) => `Where does ${n} go on the line to 1000?`),
-  read1000: numLine('Reading a point on a 0 to 1000 line', 'MS.Y4.NUM.NS.P1', [...LINE_HUNDREDS.map((n) => `read1000:h${n}`), ...LINE_OTHERS_1000.map((n) => `read1000:n${n}`)], (n) => ['Read', String(n), 'on', 'the', '1000', 'line'], () => 'What number is at the arrow?'),
+  zoom: numLine('Reading and placing on a zoomed line', 'MS.Y3.NUM.NS.P1', ZOOM_KEYS, (n, key) => ['Zoom', /zoom:(\d+-\d+)/.exec(key)![1], 'at', String(n)], () => ARROW),
+  place1000: numLine('Where a number goes on a 0 to 1000 line', 'MS.Y4.NUM.NS.P1', [...LINE_HUNDREDS.map((n) => `place1000:h${n}`), ...LINE_OTHERS_1000.map((n) => `place1000:n${n}`)], (n) => ['Place', String(n), 'on', 'the', '1000', 'line'], () => ARROW),
+  read1000: numLine('Reading a point on a 0 to 1000 line', 'MS.Y4.NUM.NS.P1', [...LINE_HUNDREDS.map((n) => `read1000:h${n}`), ...LINE_OTHERS_1000.map((n) => `read1000:n${n}`)], (n) => ['Read', String(n), 'on', 'the', '1000', 'line'], () => ARROW),
   near100: numLine('Which hundred a number is closer to', 'MS.Y4.NUM.NS.P5', [...NEAR100_OTHERS.map((n) => `near100:n${n}`), ...NEAR100_HALF.map((n) => `near100:h${n}`)], (n, key) => nearest(n, 100, 'hundred', key.includes(':h'))),
   pvbuild: numLine('Build a number with bundles and sticks', 'MS.Y2.NUM.NS.P1', [...PV_TENS.map((n) => `pvbuild:t${n}`), ...PV_OTHERS.map((n) => `pvbuild:n${n}`)], (n) => tensOnes(n, true)),
   pvread: numLine('Read bundles and sticks as a number', 'MS.Y2.NUM.NS.P1', PV_OTHERS.map((n) => `pvread:n${n}`), (n) => tensOnes(n, false)),
@@ -555,11 +557,11 @@ const equals = (label: string, keys: string[]): Family => ({
     const answer = equalsAnswer(key, n);
     const parts = equalsParts(key, n);
     if (key.startsWith('eqtf:')) return { parts, spoken: `True or false: ${n[0]} plus ${n[1]} equals ${n[2]} plus ${n[3]}?`, answer, pick: ['True', 'False'] };
-    // The sum is read aloud, with the gap first ("1 plus what equals 3"), so Bella's clips can say it; then the question.
-    const say = key.startsWith('eqmiss:') ? `${n[1]} plus what equals ${n[0]}`
-      : key.startsWith('eqswap:') ? `${n[1]} plus what equals ${n[0]} plus ${n[1]}`
-      : key.startsWith('eqboth:') ? `${n[2]} plus what equals ${n[0]} plus ${n[1]}`
-      : key.includes('-?') ? `${n[1]} minus what equals ${n[0]}` : `${n[2]} plus what equals ${n[0]} minus ${n[1]}`;
+    // Read in the order it is written: this skill is about reading the equals sign.
+    const say = key.startsWith('eqmiss:') ? `${n[0]} equals ${n[1]} plus what`
+      : key.startsWith('eqswap:') ? `${n[0]} plus ${n[1]} equals ${n[1]} plus what`
+      : key.startsWith('eqboth:') ? `${n[0]} plus ${n[1]} equals ${n[2]} plus what`
+      : key.includes('-?') ? `${n[0]} equals ${n[1]} minus what` : `${n[0]} minus ${n[1]} equals ${n[2]} plus what`;
     return { parts, spoken: `${say}? What number keeps the see-saw level?`, answer, wrong: [answer + 1, answer - 1, answer + 2] };
   },
 });
@@ -589,10 +591,10 @@ export function solveEquals(parts: readonly string[]): { answer: number; key: st
 // wrong cards; these families own the keys so records are kept, and read as a short counting sentence if typed.
 //   give:n6   howmany:n6:ring   counton:5+1   across:n12
 const countingTyped = (key: string, n: number[]): { parts: string[]; spoken: string; answer: number } => {
-  if (key.startsWith('give:')) return { parts: ['Count', 'out', String(n[0]), 'berries:', 'how', 'many?'], spoken: `Count out ${n[0]} ${n[0] === 1 ? 'berry' : 'berries'}. How many is that?`, answer: n[0] };
+  if (key.startsWith('give:')) return { parts: ['Count', 'out', String(n[0]), 'berries:', 'how', 'many?'], spoken: 'Count the berries. How many are there?', answer: n[0] };
   if (key.startsWith('counton:')) return { parts: ['Plate', 'of', String(n[0]), 'and', 'one', 'more:', 'how', 'many?'], spoken: `A plate of ${n[0]} berries and one more. How many now?`, answer: n[0] + 1 };
   const layout = key.split(':')[2];
-  return { parts: ['Count', String(n[0]), ...(layout ? [layout] : []), 'berries:', 'how', 'many?'], spoken: `Count the ${n[0]} berries. How many are there?`, answer: n[0] };
+  return { parts: ['Count', String(n[0]), ...(layout ? [layout] : []), 'berries:', 'how', 'many?'], spoken: 'Count the berries. How many are there?', answer: n[0] };
 };
 const counting = (label: string, keys: string[]): Family => ({
   label,
@@ -660,7 +662,7 @@ const arrayFamilies: Record<string, Family> = {
   turn: arrayFamily('The same array turned round (3 rows of 5 is 5 rows of 3)', 'MS.Y2.NUM.OP.P3', TURN_PAIRS.map(([r, c]) => `turn:${r}x${c}`), (r, c) => ['Turn', String(r), 'rows', 'of', String(c)], (r, c) => `Turn ${rowsWords(r, c)}. How many shoots?`, product, (r, c) => [r + c, (r - 1) * c, Number(`${r}${c}`), r * c + c]),
   share: arrayFamily('Sharing into equal rows (24 into 4 rows)', 'MS.Y3.NUM.OP.P4', SHARE_KEYS, (t, r) => ['Share', String(t), 'into', String(r), 'rows'], (t, r) => `${t} shoots in ${r} equal rows. How many in each row?`, (t, r) => t / r, (t, r) => [t - r, t + r, r, t / r + r]),
   cut: arrayFamily('Cutting an array into parts you know (6 rows of 7)', 'MS.Y3.NUM.OP.P3', CUT_KEYS, (r, c) => ['Cut', String(r), 'rows', 'of', String(c)], (r, c) => `Cut ${rowsWords(r, c)}. How many shoots?`, product, (r, c) => [(r - 1) * c, r + c, r * c + 6, r * c - r]),
-  which: arrayFamily('Which picture is 3 rows of 5', 'MS.Y2.NUM.OP.P3', TURN_PAIRS.map(([r, c]) => `which:${r}x${c}`), (r, c) => ['Which', 'is', String(r), 'rows', 'of', String(c)], (r, c) => `Which garden is ${rowsWords(r, c)}?`, product, (r, c) => [r + c, c * r + r, (r - 1) * c, Number(`${r}${c}`)]),
+  which: arrayFamily('Which picture is 3 rows of 5', 'MS.Y2.NUM.OP.P3', TURN_PAIRS.map(([r, c]) => `which:${r}x${c}`), (r, c) => ['Which', 'is', String(r), 'rows', 'of', String(c)], (r, c) => `${rowsWords(r, c)}. How many shoots?`, product, (r, c) => [r + c, c * r + r, (r - 1) * c, Number(`${r}${c}`)]),
 };
 export const ARRAY_FAMILY_NAMES = Object.keys(arrayFamilies);
 

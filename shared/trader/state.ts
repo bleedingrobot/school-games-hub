@@ -201,15 +201,20 @@ export function startDay(galaxy: Galaxy, t: Trader, day: number, pushes?: Pushes
   return next;
 }
 
-/** Buy some of a good here. `bp` takes a sharp-trader discount off the price (hundredths of a percent). */
+/**
+ * What a sharp-trader discount of `bp` (hundredths of a percent) is worth on a whole line of a trade. Worked out on the
+ * total and rounded up, so a right answer is always worth at least 1 credit and stays small on cheap goods.
+ */
+const sharpWorth = (total: number, bp: number): number => (bp > 0 ? Math.ceil((total * bp) / 10_000) : 0);
+
+/** Buy some of a good here. `bp` takes a sharp-trader discount off the cost (hundredths of a percent). */
 export function buy(t: Trader, good: number, qty: number, bp = 0): Result<Trader> {
   const line = t.market[good];
   if (!Number.isInteger(qty) || qty < 1) return no('Pick how many.');
   if (!line || line.buy <= 0) return no('This planet has none to sell.');
   if (qty > line.stock) return no('There are not that many.');
   if (qty > freeHolds(t)) return no('Your hold is full.');
-  const price = priceWithDiscount(line.buy, -bp);
-  const total = price * qty;
+  const total = Math.max(1, line.buy * qty - sharpWorth(line.buy * qty, bp));
   if (total > t.credits) return no('You cannot afford that.');
   const next = clone(t);
   next.credits -= total;
@@ -218,14 +223,13 @@ export function buy(t: Trader, good: number, qty: number, bp = 0): Result<Trader
   return { ok: true, state: next, info: total };
 }
 
-/** Sell some of a good here. A share of the money goes to pay back any loan. */
-export function sell(t: Trader, good: number, qty: number, bp = 0): Result<Trader> {
+/** Sell some of a good here. A share of the money goes to pay back any loan. `bp` is the crew's better price, `sharpBp` a sharp-trader bonus. */
+export function sell(t: Trader, good: number, qty: number, bp = 0, sharpBp = 0): Result<Trader> {
   const line = t.market[good];
   if (!Number.isInteger(qty) || qty < 1) return no('Pick how many.');
   if (!line || line.sell <= 0) return no('This planet will not buy that.');
   if (qty > t.cargo[good]) return no('You do not have that many.');
-  const price = priceWithDiscount(line.sell, bp);
-  const total = price * qty;
+  const total = priceWithDiscount(line.sell, bp) * qty + sharpWorth(line.sell * qty, sharpBp);
   const next = clone(t);
   setCargo(next, good, next.cargo[good] - qty);
   next.credits += total;
@@ -243,7 +247,7 @@ function payOff(t: Trader, pay: number): void {
   else t.loan.principal = Math.min(t.loan.principal, t.loan.owed);
 }
 
-/** A price with a discount (bp > 0 for a sale: more money; bp < 0 for a purchase: less). Never below 1 credit. */
+/** A price a bit better or worse by `bp` hundredths of a percent. Never below 1 credit. */
 export function priceWithDiscount(price: number, bp: number): number {
   return Math.max(1, Math.floor((price * (10_000 + bp)) / 10_000));
 }

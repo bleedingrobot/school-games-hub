@@ -277,7 +277,7 @@ function tenMore(q: HelpQuestion): MaterialHelp | null {
     card: card(
       'hundreds-board',
       `Go ${down ? 'down' : 'up'} the hundreds board`,
-      [`Find ${start} on the hundreds board.`, `Each row ${down ? 'down' : 'up'} is 10 ${down ? 'more' : 'less'}. Go ${down ? 'down' : 'up'} ${plural(rows, 'row')}, in the same column.`, `What number is under the ?`],
+      [`Find ${start} on the hundreds board.`, `Each row ${down ? 'down' : 'up'} is 10 ${down ? 'more' : 'less'}. Go ${down ? 'down' : 'up'} ${plural(rows, 'row')}, in the same column.`, `What number is hiding in the ? square?`],
       [`${path.join(' → ')}.`, answerLine(end)],
     ),
   };
@@ -315,7 +315,7 @@ function pattern(q: HelpQuestion): MaterialHelp | null {
   const sign = at > 0 ? (step > 0 ? '+' : '−') : step > 0 ? '−' : '+';
   return {
     material: { kind: 'board', first: win.first, rows: win.rows, marks: known.map((x) => x.v), ask },
-    card: card('hundreds-board', Math.max(...all) > 100 ? 'See it on the number board' : 'See it on the hundreds board', ['The numbers are coloured on the board.', how, `Count ${size === 1 ? 'one square' : `${size} squares`} from ${from}. What number is under the ?`], [`${from} ${sign} ${size} = ${ask}.`, answerLine(ask)]),
+    card: card('hundreds-board', Math.max(...all) > 100 ? 'See it on the number board' : 'See it on the hundreds board', ['The numbers are coloured on the board.', how, `Count ${size === 1 ? 'one square' : `${size} squares`} from ${from}. What number is hiding in the ? square?`], [`${from} ${sign} ${size} = ${ask}.`, answerLine(ask)]),
   };
 }
 

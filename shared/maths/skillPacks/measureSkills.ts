@@ -452,6 +452,9 @@ const POLYGONS: [number, string][] = [[3, 'triangle'], [4, 'square'], [5, 'penta
 const SUM_SIDES = [4, 5, 6, 7, 8, 9, 10, 12];
 const polyName = (n: number) => POLYGONS.find(([s]) => s === n)?.[1] ?? { 7: 'heptagon' }[n as 7] ?? `${n}-sided shape`;
 
+/** A square and an equilateral triangle are regular already: "a regular square" says it twice. */
+const shapeCalled = (n: number, name: string) => (n === 3 ? 'an equilateral triangle' : n === 4 ? 'a square' : `a regular ${name}`);
+
 /** "Exterior angle of a regular hexagon = ?°". */
 const exterior = oneKey(
   'polygon:exterior',
@@ -466,8 +469,8 @@ const exterior = oneKey(
     return typed(
       {
         parts: ['Exterior angle', '=', '?°'],
-        spoken: `What is the exterior angle of a regular ${found[1]} with ${n} sides?`,
-        prompt: `A regular ${found[1]} (${n} sides)`,
+        spoken: `What is the exterior angle of ${shapeCalled(n, found[1])} with ${n} sides?`,
+        prompt: `${shapeCalled(n, found[1]).replace(/^a/, 'A')} (${n} sides)`,
         figure: { kind: 'polygon', sides: n, label: '?' },
         answer: a,
       },

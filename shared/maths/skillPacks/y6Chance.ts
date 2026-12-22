@@ -90,7 +90,7 @@ const chwNumber = oneKey(
     NUMBERS.forEach((n, i) => {
       if (i !== w) named[`gave the number for ${WORDS[i]}`] = n;
     });
-    const made = pick({ parts: [cap(word), 'is a chance of', '?'], spoken: `What number is the chance "${word}"?`, fact: `${cap(word)} is a chance of ${num}` }, num, named, { slot, salt });
+    const made = pick({ parts: [cap(word), 'is a chance of', '?'], spoken: word === 'even chance' ? 'Which number shows an even chance?' : `Which number shows a chance that is ${word}?`, fact: `${cap(word)} is a chance of ${num}` }, num, named, { slot, salt });
     return made ? { ...made, prompt: 'Which number fits?' } : null;
   },
 );
@@ -276,7 +276,7 @@ const pat6Gap = oneKey(
     const answer = shown[gap];
     const parts = shown.map((n, i) => (i === gap ? '?,' : i === 3 ? String(n) : `${n},`));
     return withMistakes(
-      { parts, prompt: 'What number is missing?', spoken: `${shown.map((n, i) => (i === gap ? 'what' : String(n))).join(', ')}. What number is missing?`, answer },
+      { parts, prompt: 'What number is missing?', spoken: `${shown.map((n, i) => (i === gap ? 'blank' : String(n))).join(', ')}. What number is missing?`, answer },
       { 'repeated the number before': shown[gap - 1], 'gave the number after': shown[gap + 1], 'one more': answer + 1, 'one less': answer - 1, 'gave the step': step, 'added the two neighbours': shown[gap - 1] + shown[gap + 1] },
     );
   },

@@ -12,7 +12,7 @@
  *   equivalent-fractions equiv:missing-top  equiv:missing-bottom  equiv:same-as  equiv:simplify  equiv:simplify-blank
  *   whole-from-fraction  whole:half  whole:unit  whole:thirds  whole:quarters  whole:other
  */
-import { int, isInt, pickOne, show, type Family } from '../banded';
+import { int, isInt, pickOne, show, spokenFraction, type Family } from '../banded';
 import { oneKey, withMistakes, type Named } from './generatedKit';
 import { frac, gcd, goodPick, pick, rollPick, talk } from './pickKit';
 
@@ -187,7 +187,7 @@ const equivFamilies: Family[] = [
       const parts = ['Simplify', shown, '=', '?'];
       const p = smallestFactor(k);
       return pick(
-        { parts, spoken: talk(parts), fact: `${shown} = ${frac(n, d)} in its simplest form` },
+        { parts, spoken: `What is ${spokenFraction(shown)} in its simplest form?`, fact: `${shown} = ${frac(n, d)} in its simplest form` },
         frac(n, d),
         {
           'divided only the top': frac(n, d * k),

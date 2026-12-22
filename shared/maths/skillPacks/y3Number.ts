@@ -178,7 +178,7 @@ const cntFamilies = [
   }),
   oneKey('cnt3:less', 'Taking away 10 or 100 (100 less than 562)', CNT_TAGS, 2, rollStep, (_k, [n, step]) => {
     if (!stepOk(n, step, false)) return null;
-    return withMistakes({ parts: [plain(step), 'less than', plain(n), '=', '?'], spoken: `${step} less than ${n} equals what?`, answer: n - step, fact: `${step} less than ${n} is ${n - step}` }, stepNames(n, step, false));
+    return withMistakes({ parts: [plain(step), 'less than', plain(n), '=', '?'], spoken: `What is ${step} less than ${n}?`, answer: n - step, fact: `${step} less than ${n} is ${n - step}` }, stepNames(n, step, false));
   }),
   oneKey(
     'cnt3:next',
@@ -447,7 +447,7 @@ const patFamilies = [
     const seq = [0, 1, 2, 3].map((i) => s + i * step);
     const parts = seq.map((n, i) => (i === gap ? '?,' : i === 3 ? String(n) : `${n},`));
     return withMistakes(
-      { parts, prompt: 'What number is missing?', spoken: `${seq.map((n, i) => (i === gap ? 'what' : String(n))).join(', ')}. What number is missing?`, answer: seq[gap], fact: seq.join(', ') },
+      { parts, prompt: 'What number is missing?', spoken: `${seq.map((n, i) => (i === gap ? 'blank' : String(n))).join(', ')}. What number is missing?`, answer: seq[gap], fact: seq.join(', ') },
       { 'repeated the number before': seq[gap - 1], 'gave the number after': seq[gap + 1], 'gave the step': step, 'added 10': seq[gap - 1] + 10, 'jumped twice': seq[gap - 1] + 2 * step + (step === 2 ? 0 : 1) },
     );
   }),
@@ -493,7 +493,7 @@ function estFamily(key: string, take: boolean): Family {
       for (const [k, v] of Object.entries(named)) if (Number(v) <= 0) delete named[k];
       const op = take ? '−' : '+';
       const made = pick(
-        { parts: [plain(a), op, plain(b), 'is about', '?'], spoken: `${a} ${take ? 'take away' : 'plus'} ${b} is about what?`, fact: `${a} ${op} ${b} is about ${ra} ${op} ${rb} = ${right}` },
+        { parts: [plain(a), op, plain(b), 'is about', '?'], spoken: `Round each number to the nearest ${unit}. ${a} ${take ? 'take away' : 'plus'} ${b} is about what?`, fact: `${a} ${op} ${b} is about ${ra} ${op} ${rb} = ${right}` },
         String(right),
         named,
         { slot, salt },

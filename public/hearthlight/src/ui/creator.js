@@ -15,6 +15,7 @@ import { audio } from '../engine/audio.js';
 import { TREASURE_HATS } from '../data/looks.js';
 import { t, getLang } from '../i18n.js';
 import { randomName } from '../data/nicknames.js';
+import { HUB_SOLO } from '../hub/hub.js';
 import { TextField } from './field.js';
 import { bigButton, arrowButton, diceButton, bigLines, drawLines, fitScale } from './big.js';
 
@@ -500,7 +501,8 @@ export class Creator {
       const px = 6, pw = W - 12, inner = pw - 16;
       // the top card: [←] and the title, big; under them, your name
       const T = bigLines(title, inner - (isNew ? 26 : 0), 2), th = Math.max(T.h, isNew ? 20 : 0);
-      L.top = { x: px, y: 4, w: pw, h: 7 + th + (isNew ? 5 + 26 : 0) + 7, T, th };
+      // (in the hub the page's Hub, ? and lantern buttons lie over the top 52 CSS px: the card starts under them)
+      L.top = { x: px, y: HUB_SOLO ? Math.ceil(54 * d.dpr / d.scale) : 4, w: pw, h: 7 + th + (isNew ? 5 + 26 : 0) + 7, T, th };
       const topEnd = L.top.y + L.top.h;
       // (the rows’ space: six of them, or the hero’s card under its row)
       const body = (rowH) => Math.max(maxRows * rowH, isNew ? rowH + 99 : 0);

@@ -923,7 +923,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           <span aria-hidden="true">🧾</span> <span className="ps-btn__word">Workshop</span>{(ordersReady(shop) > 0 || newToBuy(shop, decorSeen).length > 0 || (cauldron && !cauldron.claimed && cauldron.filled >= cauldron.goal)) && <span className="ps-dot" aria-hidden="true" />}
           {ordersReady(shop) > 0 && <span className="ps-btn__ready">Order ready!</span>}
         </button>
-        <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)}>How to play</button>
+        <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)} aria-label="How to play"><span className="ps-btn__word ps-btn__word--howto">How to play</span><span className="ps-btn__q" aria-hidden="true">?</span></button>
       </header>
 
 
