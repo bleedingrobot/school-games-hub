@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Pom Patrol</title>
+<!-- Based on Pom Patrol: Jungle Defense by Mangodude1 (github.com/Mangodude1/pom-patrol), MIT licence: see LICENSE.txt -->
+  <script type="module" crossorigin src="./build/game.js"></script>
+  <link rel="stylesheet" crossorigin href="./build/index.css">
+</head>
+<body>
+<div id="back"></div>
+<canvas id="gl"></canvas>
+<div id="hud" hidden>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="top">
+    <button type="button" id="pauseBtn" class="round" aria-label="Pause">⏸</button>
+    <span class="sign" id="hearts"></span><span class="sign" id="bones"></span><span class="sign" id="rounds"></span>
+    <span class="gap"></span>
+    <button type="button" id="speedBtn" class="round" aria-label="Speed"></button>
+  </div>
+  <div id="boss" hidden></div>
+  <div id="banner" role="status"></div>
+  <div id="hint"></div>
+  <div id="foot">
+    <button type="button" id="goBtn" class="btn btn--main"></button>
+    <div id="howl"><i></i><span>🌕</span></div>
+    <button type="button" id="howlBtn" class="gold" hidden></button>
+  </div>
+  <div id="side"></div>
+</div>
+<div id="menu" hidden></div>
+<div id="card" hidden></div>
+</body>
+</html>
