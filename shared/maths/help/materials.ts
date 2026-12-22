@@ -353,7 +353,7 @@ function jumps(q: HelpQuestion): MaterialHelp | null {
   }
   // A short story: "Liam has 55 stamps. He gives away 20." / "11 frogs are on the log. 4 hop away. Then 5 more hop on."
   if (!q.prompt || !q.parts.includes('?') || s) return null;
-  const sentences = q.prompt.split(/(?<=\.)\s+/).filter(Boolean);
+  const sentences = q.prompt.replace(/\.\s+/g, '.\n').split('\n').filter(Boolean);
   if (sentences.length < 2 || sentences.length > 3) return null;
   const n0 = /(\d+)/.exec(sentences[0]);
   if (!n0) return null;

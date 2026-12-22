@@ -16,6 +16,14 @@ Deno.serve(
   makeHandler({
     now: () => Date.now(),
     userIdFor: userIdFromToken(admin.auth),
+    async isTeacher(who) {
+      const { data, error } = await admin.from('profiles').select('role').eq('id', who).maybeSingle();
+      if (error) {
+        console.error(`pupils: profiles failed (${error.code ?? 'unknown'})`);
+        return 'busy';
+      }
+      return data?.role === 'teacher';
+    },
     async mayCreate(teacher, emails) {
       const { data, error } = await admin.rpc('pupils_may_create', { teacher, emails });
       if (error) {

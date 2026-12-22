@@ -8,6 +8,7 @@ function setup(over: Partial<Services> = {}) {
   const handler = makeHandler({
     now: () => 0,
     userIdFor: async (t) => (t === 'teacher-token' ? 'teacher-1' : null),
+    isTeacher: async () => true,
     mayCreate: async (_t, emails) => emails.filter((e) => e.endsWith('@school.test') && !e.startsWith('old')),
     createAccount: async (email) => {
       created.push(email);
@@ -87,4 +88,6 @@ it('reads emails from a shared Google Doc or Sheet, and explains when it can’t
   });
   expect((await send({ link: 'https://docs.google.com/document/d/private1234/edit' })).status).toBe(422);
   expect((await send({ link: 'https://example.test/file' })).status).toBe(400);
+  const pupil = setup({ isTeacher: async () => false });
+  expect((await pupil.send({ link: 'https://docs.google.com/spreadsheets/d/shared123456/edit' })).status).toBe(403);
 });

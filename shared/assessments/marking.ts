@@ -119,8 +119,8 @@ function labelUnit(u: string): string | null {
 /** A measure such as "7.5 cm", "1 kg 750 g", "75", "60 cm³": its value in the family's base, and the unit family given. */
 export function readMeasure(raw: string, boxUnit?: string): { value: number; unit: string | null } | null {
   const s = tidy(raw)
-    .replace(/(?<![a-z])(cm|mm|km|m)\^?2\b/g, '$1²')
-    .replace(/(?<![a-z])(cm|mm|m)\^?3\b/g, '$1³');
+    .replace(/(^|[^a-z])(cm|mm|km|m)\^?2\b/g, '$1$2²')
+    .replace(/(^|[^a-z])(cm|mm|m)\^?3\b/g, '$1$2³');
   const scale = boxUnit && UNITS[boxUnit.toLowerCase()] ? UNITS[boxUnit.toLowerCase()][1] : 1;
   const plain = readNumber(s);
   if (plain !== null) return { value: plain * scale, unit: null };

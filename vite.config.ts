@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { licencesPage } from './scripts/licences-plugin';
 import { SLOW_TESTS } from './vitest.slow';
 
 // TESTS=slow runs only the slow files, TESTS=all runs everything, otherwise the slow ones are skipped.
@@ -20,7 +21,7 @@ function files(include: string[], folders: string[]) {
 export default defineConfig({
   // Relative paths, so the built site works at bleedingrobot.github.io/school-games-hub/
   base: './',
-  plugins: [react()],
+  plugins: [react(), licencesPage()],
   test: {
     // Screen tests are slow when many run at once; 5 seconds gave false failures on a busy computer.
     testTimeout: 20_000,

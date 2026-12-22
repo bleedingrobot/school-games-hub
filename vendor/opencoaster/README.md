@@ -13,7 +13,8 @@ OpenCoaster is big (about 170,000 lines, and it renders its own sprites before b
 
 ## The hub's changes (hub.patch)
 
-Everything is behind `?hub=1` (`src/hub.ts` there), which is how the Thrill Park page opens the game in its frame.
+Everything is behind `HUB` (`src/hub.ts` there), which is always true. It used to be on only with `?hub=1` in the address, so opening
+`/thrill/index.html` by itself gave the original game with its multiplayer and outside links (review, 23 Dec 2026). Never bring that back.
 
 - No analytics ever (`startAnalytics` returns straight away, and the build's PostHog key is blank), no offline worker, no
   app manifest or icons, no trailer page, no multiplayer (it used WebRTC with Google's STUN server), no sandbox, no scenario

@@ -160,10 +160,10 @@ index 0000000..d709bcf
 +/**
 + * School Games Hub mode (Thrill Park). The hub opens this game in a frame as `index.html?hub=1` and
 + * talks to it through `window.__thrillHost` (set by the hub page, same origin) and `window.__oc`
-+ * (set here). In hub mode there is no analytics, offline worker, multiplayer, sandbox, scenario
++ * (always on). In hub mode there is no analytics, offline worker, multiplayer, sandbox, scenario
 + * editor, cheats or save slots: the hub keeps each pupil's one park on the school server.
 + */
-+export const HUB = typeof location !== 'undefined' && new URLSearchParams(location.search).has('hub');
++export const HUB = true; // always: the page must never offer the original's multiplayer or outside links (review, Dec 2026)
 +
 +export interface HubPark {
 +  scenarioId: string;
