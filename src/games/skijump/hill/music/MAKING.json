@@ -1,0 +1,13 @@
+[
+  {
+    "name": "skijump-theme",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "soaring upbeat winter sports theme for a kids ski jumping game, bright sleigh bells, bouncy bass, sparkling plucky synths, big heroic brass hits, claps and crisp drums, thrilling and joyful, steady unbroken groove, continuous driving beat, no stops, no breaks, 128 bpm, instrumental, no vocals, video game soundtrack, kids game music, friendly, high quality, loopable, steady tempo",
+    "seed": 62001,
+    "bpm": 127,
+    "seconds": 86.89,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 62001, 62002, 62003, 90 s each). silencedetect n=-40dB d=0.08 found only the tail in each: 62001 from 87.7 s, 62002 from 89.0 s, 62003 from 88.1 s. By loudness over time 62001 is the steadiest; 62002 dips near 54 s and 62003 drops into quiet breaks, so 62001 was kept. Measured tempo 127.05 bpm; trimmed to 46 bars (86.89 s), 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.4), 128 kbps mp3. Final file: silencedetect finds no silence."
+  }
+]
