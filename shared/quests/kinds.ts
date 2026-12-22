@@ -1,11 +1,13 @@
 /**
  * The kinds of weekly class quest (docs/CLASS-QUESTS-PLAN.md). Each must match a row in public.quest_kinds (same rule and
- * amount) and a watcher on its game's own table (migrations 20261118000100, 20261118003100 and later ones for newer games). A new kind = an entry here,
- * a row, a watcher, a painting (docs/quests-art/config.json).
+ * amount) and a watcher on its game's own table (migrations 20261118000100, 20261118003100 and later ones for newer games). A new game's
+ * two quests go in its hub file (shared/<id>/hub.ts); the row and watcher in its migration; the painting in docs/<id>-quests-art/config.json.
  *
  * Rules: 'turns' use all of the day's turns on 5 of 7 days; 'days' do `amount` on 5 of 7 days; 'total' reach `amount` in the
  * week on any days; 'distinct' reach `amount` different things in the week.
  */
+import { HUB_GAMES } from '../hubGames';
+
 export type QuestKind = string;
 export type QuestRule = 'turns' | 'days' | 'total' | 'distinct';
 export type QuestGroup = 'complex' | 'easy';
@@ -38,7 +40,8 @@ const k = (
   goal: string, one: string, many: string, spark: string,
 ): QuestKindInfo => ({ id, name, card, game, group, rule, amount, goal, unit: { one, many }, spark });
 
-export const QUEST_KINDS: QuestKindInfo[] = [
+/** Quests of games from before hub files (22 Dec 2026). A new game's two go in its hub file, not here. */
+const BEFORE_HUB_FILES: QuestKindInfo[] = [
   // Complex maths
   k('trader', 'Every Jump', 'trader', 'Star Trader', 'complex', 'turns', undefined, 'Use all your jumps', 'jump', 'jumps', '🚀'),
   k('trader-planets', 'Star Explorer', 'trader', 'Star Trader', 'complex', 'distinct', 6, 'Land at 6 different planets', 'planet', 'planets', '🪐'),
@@ -191,8 +194,6 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('skijump-total', 'Ski Jump Week', 'skijump', 'Extreme Ski Jumping', 'easy', 'total', 12, 'Finish 12 goes (cleared or not)', 'go', 'goes', '🏔️'),
   k('pelico-daily', 'Pelican Day', 'pelico', 'Pelico Mania', 'easy', 'days', 2, 'Finish 2 goes (any result)', 'go', 'goes', '🚲'),
   k('pelico-total', 'Pelican Week', 'pelico', 'Pelico Mania', 'easy', 'total', 12, 'Finish 12 goes (any result)', 'go', 'goes', '🐟'),
-  k('bite-daily', 'Bite Day', 'bite', 'Bite', 'easy', 'days', 2, 'Finish 2 goes (won or not)', 'go', 'goes', '🍬'),
-  k('bite-total', 'Bite Week', 'bite', 'Bite', 'easy', 'total', 12, 'Finish 12 goes (won or not)', 'go', 'goes', '🎂'),
   k('overdrive-daily', 'Riot Day', 'overdrive', 'Overdrive Riot', 'easy', 'days', 2, 'Finish 2 races (any place)', 'race', 'races', '🏁'),
   k('overdrive-total', 'Riot Week', 'overdrive', 'Overdrive Riot', 'easy', 'total', 12, 'Finish 12 races (any place)', 'race', 'races', '🚀'),
   k('pizza-daily', 'Pizza Day', 'pizza', 'Block City Pizza Dash', 'easy', 'days', 2, 'Finish 2 drives (win or lose)', 'drive', 'drives', '🍕'),
@@ -219,6 +220,11 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('fluff-total', 'Rescue Week', 'fluff', 'Fists of Fluff', 'easy', 'total', 10, 'Finish 10 levels (replays count)', 'level', 'levels', '🎀'),
   k('slime-daily', 'Gate Day', 'slime', 'Slime Tamer', 'easy', 'days', 1, 'Finish 1 gate floor (any result)', 'gate floor', 'gate floors', '🟢'),
   k('slime-total', 'Gate Week', 'slime', 'Slime Tamer', 'easy', 'total', 8, 'Finish 8 gate floors (old ones count)', 'gate floor', 'gate floors', '💎'),
+];
+
+export const QUEST_KINDS: QuestKindInfo[] = [
+  ...BEFORE_HUB_FILES,
+  ...HUB_GAMES.flatMap((g) => g.quests.map((q) => ({ ...q, card: g.id, game: g.name, group: g.maths }))),
 ];
 
 export const questKind = (id: string | null | undefined): QuestKindInfo | undefined => QUEST_KINDS.find((q) => q.id === id);

@@ -1916,28 +1916,6 @@
       "file": "quest-skijump-total"
     },
     {
-      "name": "quest-bite-daily",
-      "prompt": "A wide cartoon picture of a round shiny strawberry pink jelly candy with big happy eyes and a wide toothy grin sitting on a giant chocolate bar, a bite-shaped chunk missing from the corner of the chocolate, rainbow sugar sprinkles falling all around, sunny and cheerful, no people, no hands, no arms, no legs, no words, no letters, no numbers.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-bite-daily"
-    },
-    {
-      "name": "quest-bite-total",
-      "prompt": "A wide cartoon picture of a huge layered birthday cake with pink icing, a giant shiny cherry on top and one big bite taken out of its side, five small round colourful jelly candies with big eyes cheering in a row in front of it, sprinkles and party streamers in the air, no people, no hands, no arms, no legs, no words, no letters, no numbers.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-bite-total"
-    },
-    {
       "name": "quest-pingpong-daily",
       "prompt": "A wide cartoon picture of a red table tennis paddle and a blue table tennis paddle crossed over a shiny blue ping pong table with a white net, one plain white ball bouncing between them with a bright curved trail, sunny green backyard behind, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
       "size": [

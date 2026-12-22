@@ -47,8 +47,8 @@ looking, not with a test.
 - `scripts/migrations.test.ts`: no two migrations share a number.
 - `scripts/test-budget.test.ts`: fails the PR when a game or site area goes over its budget below (or the whole suite
   passes 700). Over budget: delete a weaker test. Change a number there only when James agrees a new budget.
-  James, 18 Dec 2026 NZ: each new game adds 5 to the whole-suite cap (650 + 5 for each of 10 games = 700); raise it
-  by 5 in the PR that adds a new game.
+  James, 18 Dec 2026 NZ: each new game adds 5 to the whole-suite cap. The test works that out from the hub files
+  (`shared/<id>/hub.ts`), so a new game changes no number.
 - Server function bundles (`index.ts`) are not in git since 25 Nov 2026: the checks' build job runs
   `npm run build:functions`, and the publish deploys each function whose build changed.
 - The database checks in `supabase/tests/database/` (pgTAP, run by CI on a fresh copy) are the security checks for pupils'

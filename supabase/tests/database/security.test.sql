@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(50);
+select plan(51);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -51,6 +51,15 @@ select is_empty($$
   select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
 $$, 'signed-out visitors cannot call any function');
+
+-- Two functions every game may have need no line in the list below: teacher_set_<id> (its switch) and teacher_<id>_student (one
+-- pupil's tallies), for an id in public.hub_games. Instead each must ask for a teacher itself, which is checked first.
+create temp table t_game_functions as
+  select p.proname::text as name, p.prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  join public.hub_games h on p.proname in ('teacher_set_' || replace(h.id, '-', '_'), 'teacher_' || replace(h.id, '-', '_') || '_student')
+  where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute');
+select is_empty($$ select name from t_game_functions where prosrc !~ 'perform\s+public\.require_teacher(_of)?\(' $$,
+  'each game''s own two teacher functions check for a teacher');
 
 select set_eq($$
   select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -108,7 +117,6 @@ $$, array[
   'teacher_set_pingpong', 'teacher_pingpong_student',
   'teacher_set_skijump', 'teacher_skijump_student',
   'teacher_set_pelico', 'teacher_pelico_student',
-  'teacher_set_bite', 'teacher_bite_student',
   'teacher_set_overdrive', 'teacher_overdrive_student',
   'teacher_set_pizza', 'teacher_pizza_student',
   'teacher_set_iron', 'my_iron', 'teacher_set_boostball',
@@ -138,7 +146,8 @@ $$, array[
   'assessment_report', 'assessment_school_sittings', 'teacher_assessment_results',
   'school_terms', 'admin_school_terms', 'admin_set_school_terms', 'admin_pulse_edges',
   'facts_check_open', 'facts_check_class_sittings', 'facts_check_teacher_view', 'facts_check_end', 'facts_check_pupil_state', 'facts_check_join'
-], 'signed-in users can call only this list of functions (each checks who is asking)');
+] || (select array_agg(name) from t_game_functions),
+  'signed-in users can call only this list of functions, and each game''s own two (each checks who is asking)');
 
 select is_empty($$
   select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace

@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh century, then scripts/scratch-test.sh century supabase/tests/database/century.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(31);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -66,8 +66,13 @@ select throws_ok($$ select public.use_quest_reward((select id from t_chest), '{"
 select lives_ok($$ select public.use_quest_reward((select id from t_chest), '{"game":"diamond","pick":"coins"}') $$, 'a chest can become a Diamond Drop pouch');
 reset role;
 select is((select detail ->> 'amount' from public.quest_rewards where id = (select id from t_chest)), '75', '... of 75 coins, waiting for the game to open it');
-select is(public.century_turns_games(), array['dragon-maths', 'bite', 'pelico', 'skijump', 'overdrive', 'pizza', 'clan-quest', 'monsters', 'diamond', 'trader', 'isles', 'goblinstorm', 'toonflap', 'marble', 'circuit', 'bonkers', 'neonjump', 'iron', 'falcon', 'boostball', 'brawl', 'deepglow', 'tinytown', 'cinderwatch', 'snack', 'spout', 'thrill', 'fruit', 'match', 'doodle', 'crayon', 'tanks', 'parkour', 'hockey', 'moon', 'wand', 'whisker', 'cranky', 'attic', 'safari', 'discdogs', 'citty', 'golf', 'blocky', 'clay', 'halfpipe', 'hotair', 'kaiju', 'menagerie', 'pulsegrid', 'quimble', 'roadster', 'rugby', 'wobble', 'salvage', 'hearthlight', 'slime', 'fluff', 'hivebound', 'mist', 'pingpong'],
-  'the chest turns games are listed');
+-- Each game's own migration adds itself (shared/century/choices.test.ts checks the list against the site's), so nobody types it here.
+select ok(public.century_turns_games() @> array['dragon-maths', 'clan-quest', 'monsters', 'diamond', 'trader', 'isles'], 'the chest turns games are listed');
+select is_empty($$ select g from unnest(public.century_turns_games()) g group by g having count(*) > 1
+                   union all select g from unnest(public.century_turns_games()) g where g not in (select id from public.hub_games) and g not in ('dragon-maths', 'clan-quest', 'monsters')
+                   union all select g from unnest(public.century_turns_games()) g
+                     where position(quote_literal(g) in pg_get_functiondef('public.teacher_set_unlimited_today(text, boolean, uuid)'::regprocedure)) = 0 $$,
+  '... each once, each a real game, and each with a teacher''s Unlimited today switch');
 
 -- ---- Double turns (20261203104810): a chest's turns pick doubles the day's allowance, never unlimited ----
 select public.century_give_chest(pg_temp.id('0a'));

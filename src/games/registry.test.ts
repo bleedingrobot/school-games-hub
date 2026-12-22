@@ -1,13 +1,26 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { migrationIds } from '../../scripts/migrationRows';
+import { HUB_GAMES } from '../../shared/hubGames';
 import { NEW_GAMES } from '../data/newGames';
 import { ALL_GAMES, GAMES, POWER_CLASH_ON, findGame } from './registry';
 import { BOT_LEVELS, isBotLevel, isRanked } from './types';
 
 describe('game registry', () => {
-  it('has unique URL-safe ids, maths notes, dashboard groups, teacher switches and parts, and chess, checkers, Wormholes & Black Holes, 101, Gem Keep, Power Clash, Maths Monsters, Dragon Maths, Clan Quest, Marble Rush, Bond Match, Mine Runner, Archery Challenge, Star Trader, Diamond Drop, Sky Isles, Royal Decree, Glyph Gates, the Order Up! activity, Goblin Storm, Circuit Racer and Class Showdown (Kingdom Keeper is off, kept for teachers)', () => {
-    expect(GAMES.map((g) => g.id)).toEqual(['chess', 'checkers', 'space', '101', 'gem-keep', 'power-clash', 'monsters', 'dragon-maths', 'clan-quest', 'marble', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'hollow', 'neonjump', 'iron', 'falcon', 'boostball', 'brawl', 'reel', 'tinytown', 'cinderwatch', 'cozy', 'citty', 'deepglow', 'snack', 'spout', 'hearthlight', 'klepto', 'menagerie', 'boat', 'squirm', 'merry', 'pulsegrid', 'salvage', 'thrill', 'golf', 'catduck', 'blocky', 'hockey', 'attic', 'quimble', 'whisker', 'rails', 'fruit', 'halfpipe', 'moon', 'cranky', 'doodle', 'crayon', 'rugby', 'match', 'snowdrift', 'plane', 'claw', 'hotair', 'discdogs', 'safari', 'parkour', 'roadster', 'tanks', 'kaiju', 'derby', 'skyway', 'wobble', 'wand', 'skybreak', 'pingpong', 'magicstar', 'clay', 'skijump', 'hivebound', 'pelico', 'mist', 'bashers', 'fluff', 'overdrive', 'pizza', 'bite', 'slime']);
+  it('has every game the database knows, with unique URL-safe ids, maths notes, dashboard groups, teacher switches and parts (Kingdom Keeper is off, kept for teachers)', () => {
+    // Nobody lists new games here: every game with a row in public.hub_games (its migration) has its folder and card, and the
+    // other way round, so one lost in a merge shows up by name. These nine are from before that table; the last three are the
+    // hub's own achievement groups, not games.
+    const BEFORE_HUB_GAMES = ['chess', 'checkers', 'space', '101', 'gem-keep', 'power-clash', 'monsters', 'dragon-maths', 'clan-quest'];
+    const NOT_GAMES = ['homework', 'quests', 'century'];
+    const inDatabase = migrationIds('hub_games').filter((id) => !NOT_GAMES.includes(id) && !BEFORE_HUB_GAMES.includes(id));
+    expect(ALL_GAMES.map((g) => g.id).sort()).toEqual([...BEFORE_HUB_GAMES, ...inDatabase].sort());
+    // A game whose code switch is off must be named here, so none goes missing from the home page by accident.
+    expect(ALL_GAMES.filter((g) => !GAMES.includes(g)).map((g) => g.id)).toEqual(['kingdom']);
+    // Home page order is `order`, then id (two games built side by side may pick the same `order`).
+    expect(GAMES.slice(0, 6).map((g) => g.id)).toEqual(['chess', 'checkers', 'space', '101', 'gem-keep', 'power-clash']);
+    expect(GAMES.every((g, i) => i === 0 || GAMES[i - 1].order <= g.order)).toBe(true);
     // Power Clash shows while its switch is on; games are found by id.
     expect(POWER_CLASH_ON).toBe(true);
     expect(findGame('power-clash')?.name).toBeDefined();
@@ -58,18 +71,22 @@ describe('game registry', () => {
     const inGroup = (group: string) => ALL_GAMES.filter((g) => g.group === group).map((g) => g.id);
     expect(inGroup('no-maths')).toEqual(['chess', 'checkers', '101', 'power-clash']);
     expect(inGroup('foundational')).toEqual(['robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen']);
-    expect(inGroup('complex-maths')).toEqual(['monsters', 'dragon-maths', 'clan-quest', 'trader', 'diamond', 'isles', 'potion', 'hollow', 'tinytown', 'cinderwatch', 'cozy', 'citty', 'hearthlight', 'thrill', 'kingdom']);
-    expect(inGroup('easy-maths')).toEqual(['space', 'gem-keep', 'marble', 'bond-match', 'mine', 'archery', 'decree', 'toonflap', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'neonjump', 'iron', 'falcon', 'boostball', 'brawl', 'reel', 'deepglow', 'snack', 'spout', 'klepto', 'menagerie', 'boat', 'squirm', 'merry', 'pulsegrid', 'salvage', 'golf', 'catduck', 'blocky', 'hockey', 'attic', 'quimble', 'whisker', 'rails', 'fruit', 'halfpipe', 'moon', 'cranky', 'doodle', 'crayon', 'rugby', 'match', 'snowdrift', 'plane', 'claw', 'hotair', 'discdogs', 'safari', 'parkour', 'roadster', 'tanks', 'kaiju', 'derby', 'skyway', 'wobble', 'wand', 'skybreak', 'pingpong', 'magicstar', 'clay', 'skijump', 'hivebound', 'pelico', 'mist', 'bashers', 'fluff', 'overdrive', 'pizza', 'bite', 'slime']);
+    // A new game's group agrees with its quests' list (shared/<id>/hub.ts); the older complex games are listed.
+    const hubIds = new Set(HUB_GAMES.map((g) => g.id));
+    expect(inGroup('complex-maths').filter((id) => !hubIds.has(id))).toEqual(['monsters', 'dragon-maths', 'clan-quest', 'trader', 'diamond', 'isles', 'potion', 'hollow', 'tinytown', 'cinderwatch', 'cozy', 'citty', 'hearthlight', 'thrill', 'kingdom']);
+    for (const hub of HUB_GAMES) expect([hub.id, findGame(hub.id)?.name, findGame(hub.id)?.group]).toEqual([hub.id, hub.name, `${hub.maths}-maths`]);
+    expect(ALL_GAMES.filter((g) => g.group && !['no-maths', 'easy-maths', 'complex-maths', 'foundational'].includes(g.group))).toEqual([]);
     // Activities have no group: they are listed on the Activities page, not the home page.
     expect(ALL_GAMES.filter((g) => !g.group).map((g) => g.id)).toEqual(['glyph', 'orderup']);
     expect(ALL_GAMES.filter((g) => g.activity).map((g) => g.id)).toEqual(['glyph', 'orderup']);
     // The games with a teacher switch and teacher parts say so themselves.
-    expect(ALL_GAMES.filter((g) => g.teacherSwitch).map((g) => g.id)).toEqual(['monsters', 'dragon-maths', 'clan-quest', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'hollow', 'neonjump', 'iron', 'falcon', 'boostball', 'brawl', 'reel', 'tinytown', 'cinderwatch', 'cozy', 'citty', 'deepglow', 'snack', 'spout', 'hearthlight', 'klepto', 'menagerie', 'boat', 'squirm', 'merry', 'pulsegrid', 'salvage', 'thrill', 'golf', 'catduck', 'blocky', 'hockey', 'attic', 'quimble', 'whisker', 'rails', 'fruit', 'halfpipe', 'moon', 'cranky', 'doodle', 'crayon', 'rugby', 'match', 'snowdrift', 'plane', 'claw', 'hotair', 'discdogs', 'safari', 'parkour', 'roadster', 'tanks', 'kaiju', 'derby', 'skyway', 'wobble', 'wand', 'skybreak', 'pingpong', 'magicstar', 'clay', 'skijump', 'hivebound', 'pelico', 'mist', 'bashers', 'fluff', 'overdrive', 'pizza', 'bite', 'slime', 'kingdom']);
+    // Every other game has them, so a new game that forgets its switch or its teacher parts fails here.
+    expect(ALL_GAMES.filter((g) => !g.teacherSwitch).map((g) => g.id)).toEqual(['chess', 'checkers', 'space', '101', 'gem-keep', 'power-clash', 'marble']);
     // Bot levels are Very Easy, Easy and Medium, and unknown levels are rejected.
     expect(BOT_LEVELS.map((l) => l.label)).toEqual(['Very Easy', 'Easy', 'Medium']);
     expect([isBotLevel('easy'), isBotLevel('impossible'), isBotLevel(null)]).toEqual([true, false, false]);
     // The teacher contract (docs/TEACHER-VIEW-PLAN.md, stage 3).
-    expect(ALL_GAMES.filter((g) => g.teacher).map((g) => g.id)).toEqual(['space', 'gem-keep', 'monsters', 'dragon-maths', 'clan-quest', 'marble', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'hollow', 'neonjump', 'iron', 'falcon', 'boostball', 'brawl', 'reel', 'tinytown', 'cinderwatch', 'cozy', 'citty', 'deepglow', 'snack', 'spout', 'hearthlight', 'klepto', 'menagerie', 'boat', 'squirm', 'merry', 'pulsegrid', 'salvage', 'thrill', 'golf', 'catduck', 'blocky', 'hockey', 'attic', 'quimble', 'whisker', 'rails', 'fruit', 'halfpipe', 'moon', 'cranky', 'doodle', 'crayon', 'rugby', 'match', 'snowdrift', 'plane', 'claw', 'hotair', 'discdogs', 'safari', 'parkour', 'roadster', 'tanks', 'kaiju', 'derby', 'skyway', 'wobble', 'wand', 'skybreak', 'pingpong', 'magicstar', 'clay', 'skijump', 'hivebound', 'pelico', 'mist', 'bashers', 'fluff', 'overdrive', 'pizza', 'bite', 'slime', 'kingdom']);
+    expect(ALL_GAMES.filter((g) => !g.teacher).map((g) => g.id)).toEqual(['chess', 'checkers', '101', 'power-clash']);
     }
   });
 });
