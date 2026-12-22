@@ -1,0 +1,35 @@
+[
+  {
+    "name": "calm",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "dreamy magical night sky theme, chiptune arpeggios, soft celesta, warm synth pads, gentle bouncy bass, light drums, wonder and stars, 100 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 65002,
+    "bpm": 80,
+    "seconds": 60.0,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 65001, 65002, 65003, 88 s each). 65002 is the most even (65001 and 65003 swing louder and softer). Kept 65002, cut to the loop 4.24 to 64.24 s with a 50 ms crossfade at the join (beat steady across it), one gain change to about -18 LUFS (measured -18.3), 128 kbps mp3. Asked for 100 bpm; the beat tracker hears about 80 (double time 160). Final file: silencedetect n=-40dB d=0.08 finds no silence anywhere."
+  },
+  {
+    "name": "battle",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "exciting retro chiptune wizard battle theme, bright square wave melody, punchy drums, bouncy synth bass, sparkling bells, heroic and fun, 132 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 65002,
+    "bpm": 80,
+    "seconds": 69.0,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 65001, 65002, 65003, 88 s each). 65001 has a thin quiet first 8 s and 65003 drops out near 39 s; 65002 is the most even. Kept 65002, cut to the loop 9.87 to 78.87 s with a 50 ms crossfade at the join (beat steady across it), one gain change to about -18 LUFS (measured -18.3), 128 kbps mp3. Asked for 132 bpm; the beat tracker hears about 80 (double time 160). Final file: silencedetect n=-40dB d=0.08 finds no silence anywhere."
+  },
+  {
+    "name": "boss",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "epic chiptune boss battle theme, fast driving drums, big synth brass, church organ, racing arpeggios, dramatic but fun, not scary, 150 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 65002,
+    "bpm": 80,
+    "seconds": 69.0,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 65001, 65002, 65003, 88 s each). 65001 has a thin quiet first 8 s and 65003 almost stops near 39 s; 65002 is the most even. Kept 65002, cut to the loop 9.49 to 78.48 s with a 50 ms crossfade at the join (beat steady across it), one gain change to about -18 LUFS (measured -18.4), 128 kbps mp3. Asked for 150 bpm; the beat tracker hears about 80 (double time 160). Final file: silencedetect n=-40dB d=0.08 finds no silence anywhere."
+  }
+]

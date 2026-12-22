@@ -78,3 +78,11 @@ Numbers your rules put in `over()`'s `add`, `best` and `least` land in `duo_play
 A PR with only the game's own files merges as in [8-going-live.md](8-going-live.md). "Test and publish" sees the new `shared/<id>/duo.ts` and puts the rooms live again by itself. Matches being played carry on after a second or two. Changing anything in `shared/duo/`, `src/duo/`, `cloudflare/duo-rooms/` or `supabase/functions/duo/` changes **every** two-player game: that is a shared-code PR of its own.
 
 If friends can't connect: Admin → Site health shows `duo` errors; the rooms' own log is in Cloudflare under Workers, `duo-rooms`. The server function needs `DUO_EDGE_URL` and `DUO_EDGE_SECRET`, set by the publish. Without them `load` says `friends: false`, and the game is computer only.
+
+## Found while building Capy Duel
+
+- **Restart `npm run duo:rooms` after adding `shared/<id>/duo.ts`.** The games are listed when it starts; until then both browsers sit on "Joining the game…".
+- **Keys that wait for a question to close:** look for a `[role="dialog"]` that *shows* (`getClientRects().length > 0`). The "turn your phone" card is always on the page, hidden, so a plain search for a dialog turns every control off.
+- **When two browsers play, check that the players really moved and the match ended with a winner.** Two screens showing the same still picture look perfectly in step.
+- **Your page's text rule goes in `:where(.your-window) p`**, or it recolours the shared notices.
+- **Against a computer player, bring its break answers forward** once the pupil has finished (`shared/capy/duo.ts`, `tick`), so nobody waits.
