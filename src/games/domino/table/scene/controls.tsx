@@ -298,6 +298,19 @@ export function CameraRig({
   const pinch = useRef<{ dist: number } | null>(null)
   const panAnchor = useRef<THREE.Vector3 | null>(null)
 
+  // For the practice player in a browser while developing (never in the built game): where a spot on the table is on the screen.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const w = window as unknown as { __domino?: unknown }
+    w.__domino = {
+      level: levelRef,
+      spot: (x: number, y: number, z: number) => {
+        const v = new THREE.Vector3(x, y, z).project(camera), r = gl.domElement.getBoundingClientRect()
+        return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]
+      },
+    }
+  }, [camera, gl])
+
   function raycastGround(ndc: THREE.Vector2): THREE.Vector3 | null {
     raycaster.setFromCamera(ndc, camera)
     const hit = new THREE.Vector3()

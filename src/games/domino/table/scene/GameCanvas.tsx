@@ -96,8 +96,8 @@ export function GameCanvas(props: SceneProps) {
         role="img"
         onCreated={({ gl }) => {
           gl.outputColorSpace = THREE.SRGBColorSpace
-          gl.toneMapping = THREE.ACESFilmicToneMapping
-          gl.toneMappingExposure = 1.05
+          gl.toneMapping = THREE.NeutralToneMapping
+          gl.toneMappingExposure = 0.72
         }}
       >
         <SimContext.Provider value={simRef}>

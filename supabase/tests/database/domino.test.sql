@@ -1,4 +1,4 @@
--- Domino Topple (migration 20261222181430_domino.sql, id domino): saves, maths sets, finishes, the switch and the hub hooks.
+-- Domino Topple (migration 20261222201123_domino.sql, id domino): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh domino, then scripts/scratch-test.sh domino supabase/tests/database/domino.test.sql
 begin;
@@ -51,12 +51,12 @@ select ok(public.domino_start(pg_temp.id('0a'), '123456', '[{"answer": 4}, {"ans
 select ok(not public.domino_start(pg_temp.id('0a'), '123456', '[{"answer": 4}]'), 'a seed is used once per pupil');
 select is(public.domino_open_visit(pg_temp.id('0b')), null, 'another pupil has no open visit');
 select is(public.domino_open_visit(pg_temp.id('0a')) -> 'questions', '[{"answer": 4}, {"answer": 6}]'::jsonb, 'the questions are kept as the server made them');
-select is(public.domino_claim(pg_temp.id('0a'), '123456', 0, true, 'wings'), '{"finished": false, "right": 1}'::jsonb, 'an answer is marked');
-select is(public.domino_claim(pg_temp.id('0a'), '123456', 0, false, 'wings'), null, '... once');
+select is(public.domino_claim(pg_temp.id('0a'), '123456', 0, true, 'hand'), '{"finished": false, "right": 1}'::jsonb, 'an answer is marked');
+select is(public.domino_claim(pg_temp.id('0a'), '123456', 0, false, 'hand'), null, '... once');
 select throws_ok($$ select public.domino_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'sprint') $$, '22023', null, 'only the four moments count');
 select is(public.domino_claim(pg_temp.id('0a'), '123456', 1, false, 'star'), '{"finished": true, "right": 1}'::jsonb, 'the last answer finishes the visit');
 select is(public.domino_open_visit(pg_temp.id('0a')), null, '... and closes it');
-select is(public.domino_load(pg_temp.id('0a')) -> 'tallies', '{"wings": 1, "rescue": 0, "star": 0, "ride": 0, "visits": 1, "days": 1, "finishes": 0, "finishDays": 0}'::jsonb, 'right answers and the visit are tallied');
+select is(public.domino_load(pg_temp.id('0a')) -> 'tallies', '{"hand": 1, "extra": 0, "star": 0, "set": 0, "visits": 1, "days": 1, "finishes": 0, "finishDays": 0}'::jsonb, 'right answers and the visit are tallied');
 select ok(public.domino_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), 'the stash saves from its version');
 select ok(not public.domino_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), '... but not from an old one');
 select ok(public.domino_save(pg_temp.id('0b'), 0, '{"text": "{}"}'), 'a first stash save lands');
@@ -71,11 +71,11 @@ select ok(exists (select 1 from public.hub_games where id = 'domino' and switch_
 select is(public.domino_counts(pg_temp.id('0a')) -> 'domino_visits', '1'::jsonb, 'its counts give the visits');
 select is(public.domino_counts(pg_temp.id('0a')) -> 'domino_finishes', '2'::jsonb, '... and the finishes');
 select public.game_progress_changed(pg_temp.id('0a'), 'domino');
-select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'domino-first'), '... and First Ride with it');
+select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'domino-first'), '... and First Topple with it');
 
--- ---- The Golden Fish Trophy: finishes on 20 different days ----
+-- ---- The Golden Domino Trophy: finishes on 20 different days ----
 update public.domino_saves set finish_days = 19 where player = pg_temp.id('0a');
-select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'domino-trophy'), 0, 'no Golden Fish Trophy at 19 days');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'domino-trophy'), 0, 'no Golden Domino Trophy at 19 days');
 update public.domino_saves set finish_days = 20 where player = pg_temp.id('0a');
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'domino-trophy'), 1, '... and the trophy on the 20th day');
 
@@ -90,12 +90,12 @@ select pg_temp.reset();
 select is((select coalesce(sum(n), 0)::int from public.quest_tallies where player = pg_temp.id('0a') and measure = 'domino_finishes'), 1, 'only the counted finish counts for the class quest');
 
 -- ---- The board: each best is found in a save as the game writes it ----
-update public.domino_saves set stash = jsonb_build_object('text', jsonb_build_object('domino.save',
-  '{"stars":{"0":[1,1,1]},"rides":["sunny"],"ride":"sunny","misses":{},"best":{"0":26.71},"ghosts":{},"ghostOrder":[],"rush":812,"flips":12,"fish":90,"goes":30,"day":"","used":0,"music":true}')::text)
+update public.domino_saves set stash = jsonb_build_object('text',
+  '{"stars":{"1":[1,1,1],"2":[1,1,0]},"sum":5,"party":87,"fallen":412,"sets":["bright"],"set":"bright","misses":{},"day":"","fresh":0,"table":"","room":0}')
 where player = pg_temp.id('0a');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
-select is((select array_agg(public.game_bests_board('domino', m, 'school') #>> '{rows,0,value}' order by m) from unnest(array['flips', 'pier', 'rush']) m),
-  array['12', '26.7', '812'], 'the board shows the flips, the fastest first stage and the furthest Fish Rush');
+select is((select array_agg(public.game_bests_board('domino', m, 'school') #>> '{rows,0,value}' order by m) from unnest(array['fallen', 'party', 'stars']) m),
+  array['412', '87', '5'], 'the board shows the total toppled, the biggest topple and the stars');
 select pg_temp.reset();
 
 -- ---- The teacher's read and the shared function ----
