@@ -1,4 +1,4 @@
--- Kitchen Sync (migration 20261222231249_kitchen.sql, id kitchen): its place in the hub. Its matches, questions and saves are the shared
+-- Kitchen Sync (migration 20261223020154_kitchen.sql, id kitchen): its place in the hub. Its matches, questions and saves are the shared
 -- ones, tested in duo.test.sql. Run: scripts/plain-db.sh test supabase/tests/database/kitchen.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
