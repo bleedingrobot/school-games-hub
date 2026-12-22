@@ -109,7 +109,7 @@ export function DodgeMatch({ backend, friend, league, pick, picker, tip, onLeagu
     });
     controls.current = c;
     stage.current = new Stage({
-      canvas: el, controls: c, send: (m) => duoRef.current.input(m), sound: (s) => soundRef.current && play(s), hint: setHint,
+      canvas: el, controls: c, send: (m) => duoRef.current.input(m), sound: (s) => soundRef.current && play(s), hint: setHint, lag: () => duoRef.current.lag(),
       calm: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     });
     (window as unknown as { __dodge?: unknown }).__dodge = new URLSearchParams(window.location.search).has('debug') ? { stage: stage.current, duo: () => duoRef.current } : undefined;

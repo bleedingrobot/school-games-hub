@@ -66,7 +66,7 @@ export class Stage {
   private up = false;
 
   constructor(private o: {
-    canvas: HTMLCanvasElement; controls: Controls; send(move: unknown): void; sound(s: DodgeSound): void; hint(h: Hint): void; calm: boolean;
+    canvas: HTMLCanvasElement; controls: Controls; send(move: unknown): void; sound(s: DodgeSound): void; hint(h: Hint): void; lag(): number; calm: boolean;
   }) {
     this.c = o.canvas.getContext('2d') as CanvasRenderingContext2D;
     this.frame = requestAnimationFrame(this.loop);
@@ -308,7 +308,10 @@ export class Stage {
       const secs = (v.t - old.t) / 1000 || 1;
       const was = old.r[i];
       const run = (a: number, b: number) => Math.max(-300, Math.min(300, (a - b) / secs));
-      best = { x: r[0], y: r[1], vx: run(r[0], was[0]), vy: run(r[1], was[1]) };
+      const [vx, vy] = [run(r[0], was[0]), run(r[1], was[1])];
+      // Where they will be once the throw gets to the room.
+      const late = Math.min(0.7, this.o.lag() / 1000);
+      best = { x: r[0] + vx * late, y: r[1] + vy * late, vx, vy };
     });
     return best;
   }
