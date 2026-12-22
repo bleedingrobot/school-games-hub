@@ -2,13 +2,13 @@ f806c02088246c48 LICENSE
 026d16a150d69d0b fonts/OFL.txt
 57313a9d969a4448 fonts/grandstander-latin-700-normal.woff2
 541b4812016f709e fonts/grandstander-latin-900-normal.woff2
-1d5af087bfa63543 index.html
+2ecf27cfd666d1a9 index.html
 a5c9cc0f02d63f81 js/audio.js
 78cc4db75f8deb42 js/hub.js
 6bcb840cf4e6f65c js/kit.js
 ae1e86d236bc3d38 js/land.js
 5c53255814b58d92 js/lines.js
-73d4b6acf6a8cb6a js/main.js
+7e85f0366632b423 js/main.js
 9831fc67d79998b8 js/missions.js
 3430915f385db8de js/robots.js
 c561f18930e13c31 js/save.js
