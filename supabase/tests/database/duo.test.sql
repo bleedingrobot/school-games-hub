@@ -1,4 +1,4 @@
--- Two-player and co-op games on two devices (migration 20261222204135_duo.sql): challenges through board_invites with the
+-- Two-player and co-op games on two devices (migration 20261222210932_duo.sql): challenges through board_invites with the
 -- game's own switch, matches, questions marked once, rounds counted once, tallies, and nothing reachable by pupils.
 -- Uses a made-up game, `tug`, with its own switch column. Run: scripts/plain-db.sh test supabase/tests/database/duo.test.sql
 begin;

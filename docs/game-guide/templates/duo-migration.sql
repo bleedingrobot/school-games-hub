@@ -1,5 +1,5 @@
 -- <Name> (id <id>), a <two-player | co-op> game on two devices: its place in the hub. Its questions, saves, matches and tallies are
--- the shared ones (20261222204135_duo.sql, docs/game-guide/12-two-player-live.md), so there are no tables or server functions here.
+-- the shared ones (20261222210932_duo.sql, docs/game-guide/12-two-player-live.md), so there are no tables or server functions here.
 -- Replace <id> (in names of functions and columns, - becomes _), <Name>, the goals and the pictures.
 
 -- The switch, on for every class.
