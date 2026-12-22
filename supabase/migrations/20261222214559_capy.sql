@@ -105,8 +105,8 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
 
 -- Class quests: the shared watcher already adds `capy_finishes` for every round. Your rows only.
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('capy-daily', 'capy_enabled', (select max(sort) + 1 from public.quest_kinds), 'days', 'capy_finishes', 2),
-  ('capy-total', 'capy_enabled', (select max(sort) + 2 from public.quest_kinds), 'total', 'capy_finishes', 12);
+  ('capy-daily', 'capy_enabled', 880, 'days', 'capy_finishes', 2),
+  ('capy-total', 'capy_enabled', 881, 'total', 'capy_finishes', 12);
 
 -- The trophy, given by a watcher on this game's rows only.
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values

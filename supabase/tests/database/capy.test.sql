@@ -1,4 +1,4 @@
--- Capy Duel (migration 20261222212755_capy.sql, id capy): its place in the hub. Its matches, questions and saves are the shared
+-- Capy Duel (migration 20261222214559_capy.sql, id capy): its place in the hub. Its matches, questions and saves are the shared
 -- ones, tested in duo.test.sql. Run: scripts/plain-db.sh test supabase/tests/database/capy.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
