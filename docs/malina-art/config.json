@@ -1,0 +1,89 @@
+{
+  "_from": "docs/capy-art/config.json. Malina (docs/MALINA-ART-PLAN.md): the home card and a banner for each of the five lands. One try each.",
+  "game": "malina",
+  "filename_prefix": "malina/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy toy-like 3D render for a children's game, clean rounded shapes, bold candy colours, soft shiny highlights, funny and friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, weapon, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/malina-art",
+  "picks": "docs/malina-art/picks.json",
+  "art_dir": "src/games/malina/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-malina",
+      "prompt": "Wide title picture of two animal friends, one round smiling HEDGEHOG with brown spikes in a raspberry red jumper holding a straw broom, and one smiling BADGER with a black and white striped face in a blue jumper and yellow scarf holding a wooden spoon, standing side by side in front of one giant round raspberry bush full of big shiny red raspberries, a sunny garden, small round green pea plant tower beside them. Exactly two animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "malina"
+    },
+    {
+      "name": "malina-garden",
+      "prompt": "A sunny toy raspberry garden with a sandy path, round green trees, hedges and little flowers. Calm and empty in the middle. No animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "garden"
+    },
+    {
+      "name": "malina-glade",
+      "prompt": "A magical teal forest glade with round blue trees, big purple and pink crystals and tiny glowing mushrooms beside a pale blue path. Calm and empty in the middle. No animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "glade"
+    },
+    {
+      "name": "malina-orchard",
+      "prompt": "An autumn apple orchard with round orange trees, golden grass and low grey stone castle walls beside a sandy path. Calm and empty in the middle. No animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "orchard"
+    },
+    {
+      "name": "malina-ember",
+      "prompt": "A warm evening land of dark grey rounded rocks with pools and streams of glowing orange molten lava, and a wide orange path. Only dark grey and orange. No sweets, no coloured pebbles. Calm and empty in the middle. No animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "ember"
+    },
+    {
+      "name": "malina-isle",
+      "prompt": "A quiet misty island with pale blue pine trees, smooth grey stones and pink mushrooms beside a white path, soft moonlight. Calm and empty in the middle. No animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "isle"
+    }
+  ]
+}
