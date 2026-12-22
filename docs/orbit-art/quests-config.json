@@ -1,0 +1,41 @@
+{
+  "_from": "The two class quest pictures; moved into docs/quests-art/config.json when the game is registered.",
+  "game": "quests",
+  "filename_prefix": "quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "plain": "Bright friendly fantasy game reward frame for children, painted with rich detail and glowing colour, crisp clean edges. ",
+    "road": "Bright flat storybook digital painting, clean simple shapes, warm friendly colours, sunny blue sky with soft white clouds, joyful, no text. Cars are drawn like smooth die-cast toy models: plain machines with no face, no eyes, no mouth, only headlights and dark tinted windows. "
+  },
+  "inbox": "~/dragon-art-inbox/quests",
+  "picks": "docs/orbit-art/quests-picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-orbit-daily",
+      "prompt": "A wide cartoon picture of a small round blue and green planet Earth in a starry purple night sky, two cheerful cartoon child wizards in pointy hats floating beside it on little glowing stars, a red one throwing a bright fireball and a pale blue one with a snowflake staff, tiny grumpy round purple shadow puffs tumbling away, shooting stars, cosy and exciting, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-orbit-daily"
+    },
+    {
+      "name": "quest-orbit-total",
+      "prompt": "A wide cartoon picture of a huge friendly golden-red dragon flying in a big circle around a small round blue and green planet Earth in space, breathing sparkling golden fire, five cheerful little cartoon child wizards in coloured pointy hats cheering on the planet, a giant grumpy round purple shadow puff with a tiny crown looking worried on the right, bright stars, heroic and bright, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-orbit-total"
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+ "_from": "docs/blob-art/config.json. Spellbound Orbit (docs/ORBIT-ART-PLAN.md). One try each.",
+ "game": "orbit",
+ "filename_prefix": "orbit/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "toon",
+ "seed_by": "name",
+ "styles": {
+  "toon": "Bright glossy cartoon mobile-game character art for a children's game, chunky rounded shapes, thick soft dark outline, cheerful saturated colours, soft shading, clean edges. ",
+  "scene": "Bright storybook digital painting for a children's game, rich friendly colours, soft magical light, cartoon, not scary, no text. ",
+  "sky": "Dreamy painted outer space background for a children's game, deep dark colours, soft glowing nebula clouds, tiny stars, not scary, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, gore, blood, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/orbit-art",
+ "picks": "docs/orbit-art/picks.json",
+ "art_dir": "public/orbit/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-orbit",
+   "prompt": "A small round bright blue and green planet Earth floating in the middle of a starry purple night sky, with four cheerful chunky cartoon child wizards in pointy hats riding little glowing stars in a ring around it: a red fire wizard throwing a fireball, a pale blue ice witch with a snowflake wand, a yellow thunder wizard with a zigzag spark and a green garden wizard with a leafy staff; on the right a friendly little red dragon breathing golden sparkles; on the left some small grumpy round purple shadow puffs running away; shooting stars, a calm soft violet glow at the top. Wide landscape picture for a game title picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "scene",
+   "file": "orbit"
+  },
+  {
+   "name": "sky-earth",
+   "prompt": "Wide empty outer space background: deep navy blue and violet space with soft purple nebula clouds and a small pale full moon far away in the top left corner. The middle of the picture is calm, dark and empty with nothing in it. No planet in the middle, no spaceships, no characters, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "skies",
+   "file": "earth",
+   "style": "sky"
+  },
+  {
+   "name": "sky-moon",
+   "prompt": "Wide empty outer space background: dark slate blue and silver space with pale grey moon dust drifting, soft blue nebula, a small blue and green planet Earth far away in the top right corner. The middle of the picture is calm, dark and empty with nothing in it. No planet in the middle, no spaceships, no characters, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "skies",
+   "file": "moon",
+   "style": "sky"
+  },
+  {
+   "name": "sky-mars",
+   "prompt": "Wide empty outer space background: dark crimson and burnt orange space with swirling warm red dust clouds and two tiny potato-shaped moons far away in the top left corner. The middle of the picture is calm, dark and empty with nothing in it. No planet in the middle, no spaceships, no characters, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "skies",
+   "file": "mars",
+   "style": "sky"
+  },
+  {
+   "name": "sky-frost",
+   "prompt": "Wide empty outer space background: dark teal and icy blue space with bright green and turquoise northern lights ribbons and tiny drifting ice crystals. The middle of the picture is calm, dark and empty with nothing in it. No planet in the middle, no spaceships, no characters, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "skies",
+   "file": "frost",
+   "style": "sky"
+  },
+  {
+   "name": "sky-bloom",
+   "prompt": "Wide empty outer space background: dark magenta and indigo space with glowing pink and gold nebula clouds shaped like flower petals and tiny floating glowing seeds. The middle of the picture is calm, dark and empty with nothing in it. No planet in the middle, no spaceships, no characters, no people, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "skies",
+   "file": "bloom",
+   "style": "sky"
+  },
+  {
+   "name": "wiz-pyro",
+   "prompt": "One cute chunky cartoon child wizard character: a fire wizard boy with tan skin, a red pointy hat with a gold band and red robes, holding a wooden staff with a warm orange flame on top. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "wizards",
+   "file": "pyro",
+   "max": 420,
+   "style": "toon"
+  },
+  {
+   "name": "wiz-cryo",
+   "prompt": "One cute chunky cartoon child wizard character: an ice witch girl with brown skin, a pale blue pointy hat and frosty blue robes, holding a staff with a big sparkling snowflake on top. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "wizards",
+   "file": "cryo",
+   "max": 420,
+   "style": "toon"
+  },
+  {
+   "name": "wiz-storm",
+   "prompt": "One cute chunky cartoon child wizard character: a thunder wizard boy with dark skin, a bright yellow pointy hat and purple robes, holding a staff with a crackling yellow spark on top. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "wizards",
+   "file": "storm",
+   "max": 420,
+   "style": "toon"
+  },
+  {
+   "name": "wiz-lantern",
+   "prompt": "One cute chunky cartoon child wizard character: a friendly lantern keeper girl in a soft violet hooded cloak with a kind smiling face, holding up a glowing mint green lantern with three tiny glowing fireflies around it. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "wizards",
+   "file": "lantern",
+   "max": 420,
+   "style": "toon"
+  },
+  {
+   "name": "wiz-sage",
+   "prompt": "One cute chunky cartoon child wizard character: a star sage boy with glasses, a midnight blue pointy hat with golden stars and dark blue robes, holding a staff with a glowing pink star on top. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "wizards",
+   "file": "sage",
+   "max": 420,
+   "style": "toon"
+  },
+  {
+   "name": "wiz-druid",
+   "prompt": "One cute chunky cartoon child wizard character: a garden druid girl with freckles, a leafy green hood with little flowers and green robes, holding a twisty wooden staff with fresh leaves on top. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "wizards",
+   "file": "druid",
+   "max": 420,
+   "style": "toon"
+  },
+  {
+   "name": "wiz-chrono",
+   "prompt": "One cute chunky cartoon child wizard character: a time keeper boy with a teal pointy hat and white robes with teal trim, holding a big round golden pocket clock with a plain empty face. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "wizards",
+   "file": "chrono",
+   "max": 420,
+   "style": "toon"
+  },
+  {
+   "name": "wiz-summoner",
+   "prompt": "One cute chunky cartoon child wizard character: a dragon caller girl with an orange hood with two little horns and orange robes, with a tiny cute red baby dragon sitting on her shoulder. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "wizards",
+   "file": "summoner",
+   "max": 420,
+   "style": "toon"
+  }
+ ]
+}
