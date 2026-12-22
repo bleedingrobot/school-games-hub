@@ -12,7 +12,7 @@ export type GoalTallies = Tallies & { rescued: number };
 
 type Measure = keyof GoalTallies;
 
-/** The same goals as the migration (20261222113704_fluff.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222130158_fluff.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🧸', name: 'First Rescue', how: 'Rescue your first lost toy.', measure: 'rescued', goal: 1 },
   { emoji: '💪', name: 'Super Fluff', how: 'Win Super Fluff 5 times.', measure: 'power', goal: 5 },

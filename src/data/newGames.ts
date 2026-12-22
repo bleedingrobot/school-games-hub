@@ -6,6 +6,7 @@ import { nzDay } from '../factscheck/terms';
  * goes live. A game that is not on the site yet (switched off, or still being built) simply shows no tag until it is.
  */
 export const NEW_GAMES: Record<string, string> = {
+  hivebound: '2026-12-22',
   hotair: '2026-12-21',
   parkour: '2026-12-21',
   kaiju: '2026-12-21',

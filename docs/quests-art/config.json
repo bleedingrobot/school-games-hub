@@ -1894,6 +1894,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-derby-total"
+    },
+    {
+      "name": "quest-hivebound-daily",
+      "prompt": "A wide cartoon picture of a chubby round little honey bee carrying a tiny bulging pouch of golden nectar flying home over soft green hexagon tiles towards a big round golden beehive with a little door, morning sun rising, dewy flowers, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hivebound-daily"
+    },
+    {
+      "name": "quest-hivebound-total",
+      "prompt": "A wide cartoon picture of a busy happy beehive inside, golden honeycomb walls glowing warm, many little friendly bees in different colours carrying nectar and pollen and stacking full honey cells, a kind queen bee with a little crown watching, bright and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hivebound-total"
     }
   ]
 }

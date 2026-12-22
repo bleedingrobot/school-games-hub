@@ -58,6 +58,7 @@ export const UNLIMITED_GAMES = [
   { id: 'wobble', name: 'Wobble Rush', lifts: 'races' },
   { id: 'salvage', name: 'Deep Salvage', lifts: 'dives' },
   { id: 'hearthlight', name: 'Hearthlight', lifts: 'new days' },
+  { id: 'hivebound', name: 'Hivebound', lifts: 'new story requests' },
   { id: 'fluff', name: 'Fists of Fluff', lifts: 'new levels' },
 ] as const;
 
