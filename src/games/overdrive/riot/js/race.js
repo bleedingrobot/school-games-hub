@@ -90,7 +90,7 @@ export class Race {
   // ---------------------------------------------------------------- what a right answer gives
   giveOverdrive() { const p = this.player; p.overT = OVERDRIVE_TIME; p.hp = Math.max(p.hp, p.maxHp * 0.6); p.refill(); this.fx.ring(p.pos.clone().setY(p.y), 6, 0xffc83a); }
   /** The Quick fix: straight back, facing the right way, with full armour and weapons. */
-  quickFix() { const p = this.player; p.refill(); this.respawn(p); p.inv = 3.5; }
+  quickFix() { const p = this.player; if (p.alive) return; p.refill(); this.respawn(p); p.inv = 3.5; }
 
   // ---------------------------------------------------------------- one tick
   /** `drive(car, dt)` fills in the player's controls. */

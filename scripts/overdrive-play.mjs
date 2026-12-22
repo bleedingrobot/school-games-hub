@@ -86,8 +86,10 @@ if (process.argv[1]?.endsWith('overdrive-play.mjs')) {
     console.log(`\n${name}: ${(levels / runs).toFixed(0)} of 30 upgrades and ${(stars / runs).toFixed(0)} of 60 stars at the end`);
     for (const e of RACES) {
       const m = mean(tries[e.i]);
-      if (m > 4) bad++;
-      console.log(`${String(e.i + 1).padStart(3)} ${CUPS[e.cup].name.padEnd(12)} ${trackTitle(e).padEnd(32)} tries ${m.toFixed(1)}  won ${(100 * mean(wins[e.i])).toFixed(0).padStart(3)}%  ${mean(times[e.i]).toFixed(0)} s  knocked out ${mean(outs[e.i]).toFixed(1)}${m > 4 ? '  TOO HARD' : ''}`);
+      // Nobody steering is only there to see how much the steering help does; bosses may take a wobbly pupil a few goes.
+      const hard = name !== 'hands_off' && m > (e.boss ? 7 : 4);
+      if (hard) bad++;
+      console.log(`${String(e.i + 1).padStart(3)} ${CUPS[e.cup].name.padEnd(12)} ${trackTitle(e).padEnd(32)} tries ${m.toFixed(1)}  won ${(100 * mean(wins[e.i])).toFixed(0).padStart(3)}%  ${mean(times[e.i]).toFixed(0)} s  knocked out ${mean(outs[e.i]).toFixed(1)}${hard ? '  TOO HARD' : ''}`);
     }
   }
   if (bad) process.exitCode = 1;

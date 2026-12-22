@@ -346,18 +346,19 @@ function knockedOut({ car, by, kind: how }) {
   if (car.isPlayer) {
     banner(how === 'lava' ? 'Into the lava!' : 'Knocked out!', 'Back in a moment…', 'bad');
     if (how === 'lava') call('lava');
-    if (!now.fixed && race.phase === 'race') { now.fixed = true; car.respawnT = 60; setTimeout(quickFixCard, 750); }
+    if (!now.fixed && race.phase === 'race') { now.fixed = true; car.respawnT = 60; const at = now; setTimeout(() => quickFixCard(at), 750); }
     return;
   }
   if (by) feed(`${by.name === 'YOU' ? 'You' : by.name} got ${car.name}!`, color); else feed(`${car.name} ${how === 'lava' ? 'fell in the lava!' : 'crashed out!'}`, '#fff');
   if (by?.isPlayer) { banner(`Got ${car.name}!`, `+${money(KO_CASH)}`, 'good'); call(KO_CALLS[Math.floor(Math.random() * KO_CALLS.length)]); }
 }
 
-function quickFixCard() {
-  if (!now) return;
-  const mineNow = now, { race } = now, me = race.player;
+/** `mineNow`: the race it happened in (the pupil may have left it, or started again, before the card is up). */
+function quickFixCard(mineNow) {
+  if (now !== mineNow) return;
+  const { race } = now, me = race.player;
   if (race.phase !== 'race') { me.respawnT = 0; return; }
-  if (!$('card').hidden || hubPause) { setTimeout(quickFixCard, 400); return; }
+  if (!$('card').hidden || hubPause) { setTimeout(() => quickFixCard(mineNow), 400); return; }
   const box = card('<h2>Knocked out!</h2><p class="say">Get back in the race with full armour, full weapons and a shield?</p><button type="button" class="gold yes">🔧 Quick fix!<small>1 maths question</small></button><button type="button" class="btn btn--small no">No thanks</button>');
   const done = (right) => {
     if (now !== mineNow) return;
