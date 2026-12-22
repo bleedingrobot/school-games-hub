@@ -32,6 +32,8 @@ export async function buildFunction(name) {
   const { output } = await bundle.generate({ format: 'esm', comments: { legal: true, annotation: false, jsdoc: true } });
   await bundle.close();
   let code = output[0].code;
+  // Vite's folder search does nothing outside the website: the function would crash as it starts (shared/hubGames.ts).
+  if (code.includes('import.meta.glob')) throw new Error(`${name} imports something that uses import.meta.glob (often shared/hubGames.ts), which only works on the website`);
   for (const lib of LIBRARIES) {
     code = code.replaceAll(`from "${lib}"`, `from "npm:${lib}@${versionOf(lib)}"`);
   }
