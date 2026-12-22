@@ -6,7 +6,7 @@
  * Before each maze both pupils answer their own two ladder questions at the same moment; right answers fill the bag they
  * start it with. A round goes: quiz, look (plan your way), run, done (who won it), and again.
  */
-import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, type QuestionBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK, type QuestionBreak } from '../duo/break';
 import type { DuoRules, Seat } from '../duo/types';
 import {
   BAG, DIZZY, DONE_MS, DOOR, FLYING, GHOST_RATE, ITEMS, JAM, LATE_MS, LEVELS, LOOK_MS, LOOKS, MIDDLING, MOST_MAZES, OWL_MS, SHIELD_MS,
@@ -462,7 +462,7 @@ export const mazeduel: DuoRules<MazeState> = {
   },
   boost(s, seat, b) {
     if (!s.pause) return;
-    breakBoost(s.pause, seat, b);
+    breakBoost(s.pause, seat, b, READ_BREAK);
     // Nobody waits for a computer player: once the pupil is done, its answers come straight away.
     const c = s.pause.computer[other(seat)];
     if (c && s.pause.answered[seat] >= BREAK.each) c.at = Math.min(c.at, s.pause.ms + 200);

@@ -3,7 +3,7 @@
  * keep the nibblers off the raspberry bush with towers and tools. One shared goal, so there is no winner: `winner: null`.
  * The room decides everything but where a pupil's own hero walks, which their device says and the room checks.
  */
-import { BREAK, breakBoost, breakComputer, breakTick, newBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, newBreak, READ_BREAK } from '../duo/break';
 import type { DuoRules, DuoStart, Seat } from '../duo/types';
 import {
   BURST, EASE, FIRST_REST, FOES, FOE_KINDS, foeHealth, GNAW, GNAW_REACH, GOLDS, HEARTS, HELP_REACH, HELP_SECS, HERO_SPEED, MEND, MEND_REACH, NIGHT_BOSS, NIGHT_STOP, nightHealth, NIGHT_WAVES, REST,
@@ -267,7 +267,7 @@ const malina: DuoRules<MalinaState> = {
   start,
   input,
   boost(s, seat, b) {
-    if (s.q && breakBoost(s.q.b, seat, b)) return;
+    if (s.q && breakBoost(s.q.b, seat, b, READ_BREAK)) return;
     if (b.right) s.heroes[seat].power = Math.min(BURST.keep, s.heroes[seat].power + 1);
   },
   computer(s, seat, on) {

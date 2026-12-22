@@ -180,8 +180,11 @@
   .gs-cards__row { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 }
 @media (max-width: 520px) {
-  .gs-hud { grid-template-columns: 1fr auto; }
-  .gs-hud__mid { grid-column: 1 / -1; grid-row: 2; }
+  /* The buttons in a row of their own: beside them the health and level bars had no room at all. */
+  .gs-hud { grid-template-columns: 1fr; }
+  .gs-hud__right { grid-row: 1; }
+  .gs-hud__bars { grid-row: 2; }
+  .gs-hud__mid { grid-row: 3; }
   .gs-hud__bars { max-width: none; }
   .gs-cards__row { grid-template-columns: 1fr 1fr; }
   .gs-card__note { display: none; }

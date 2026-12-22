@@ -319,6 +319,13 @@ export function SkyScreen({ sky, backend, guided, onGuideDone, onFinished, onLea
           <p className="sw-known__ask">What else do we know?</p>
         </div>
 
+        {lit && (
+          <div className="sw-finish">
+            <p>{counted >= GOLD ? 'Gold! Find more if you like.' : SAY_FINISH_READY}</p>
+            <button type="button" className="sw-btn sw-btn--play" disabled={finishing} onClick={() => void finish()}>Finish {medal === 3 ? '🥇' : medal === 2 ? '🥈' : '🥉'}</button>
+          </div>
+        )}
+
         <ul className="sw-arms" aria-label="Arms">
           {ARMS.map((a) => (
             <li key={a} className={`sw-arm${counts[a] >= ARM_GOAL[a] ? ' sw-arm--lit' : ''}${guide === 0 && a === 'turn' ? ' sw-arm--pulse' : ''}`} style={{ '--arm': ARM_COLOURS[a] } as React.CSSProperties} title={ARM_NAMES[a]}>
@@ -385,12 +392,6 @@ export function SkyScreen({ sky, backend, guided, onGuideDone, onFinished, onLea
           <button type="button" className="sw-link" onClick={() => { lastStarAt.current = 0; }}>{rung ? 'Another hint please' : 'I’m stuck: a hint please'}</button>
         )}
         {problem && <p className="sw-problem" role="alert">{problem}</p>}
-        {lit && (
-          <div className="sw-finish">
-            <p>{counted >= GOLD ? 'Gold! Find more if you like.' : SAY_FINISH_READY}</p>
-            <button type="button" className="sw-btn sw-btn--play" disabled={finishing} onClick={() => void finish()}>Finish {medal === 3 ? '🥇' : medal === 2 ? '🥈' : '🥉'}</button>
-          </div>
-        )}
       </section>
     </div>
   );

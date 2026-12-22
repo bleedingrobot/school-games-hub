@@ -7,7 +7,7 @@
  *
  * Boats, squares and the hunting computer follow NavalGame by Ismael Leon (MIT, LICENSE beside this file).
  */
-import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, type BreakRules, type QuestionBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK, type BreakRules, type QuestionBreak } from '../duo/break';
 import type { DuoRules, Seat } from '../duo/types';
 import {
   AIM_MS, CAPTAINS, CHEST_PEARLS, HELP_A_LOSS, HURRY_MS, MOST_HELP, MOST_PEARLS, PLACE_MS, POWERS, SEAS, SOLO_BREAK_MS, STAND_IN,
@@ -467,7 +467,7 @@ export const seaBattle: DuoRules<SeaState> = {
   },
   input,
   boost(s, seat, b) {
-    if (s.pause) breakBoost(s.pause, seat, b);
+    if (s.pause) breakBoost(s.pause, seat, b, READ_BREAK);
   },
   computer(s, seat, on) {
     const side = s.sides[seat];

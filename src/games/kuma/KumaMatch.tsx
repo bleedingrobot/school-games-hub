@@ -10,6 +10,7 @@ import type { DuoEnd, DuoRules } from '../../../shared/duo/types';
 import type { DuoBackend } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
@@ -81,7 +82,6 @@ export function KumaMatch({ backend, friend, solo, hat, who, onWho, tip, next, o
   const [board, setBoard] = useState<Board | null>(null);
   const [touch, setTouch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
   const [walking, setWalking] = useState(0);
-  const [asked, setAsked] = useState({ key: '', n: 0 });
   const [extra, setExtra] = useState(0);
   const [won, setWon] = useState(false);
   const [broken, setBroken] = useState(false);
@@ -171,9 +171,8 @@ export function KumaMatch({ backend, friend, solo, hat, who, onWho, tip, next, o
 
   // ---- questions
   const gateKey = `${info?.n}:${solo?.go ?? 0}:${board?.lv}:${board?.flag}`;
-  const mine = asked.key === gateKey ? asked.n : 0;
   const gate = phase === 'play' && !!board?.gate;
-  const asking = gate && Math.max(mine, board?.answered ?? 0) < 2;
+  const { asking, n: mine, next: nextQuestion } = useBreakQuestions(gate, gateKey, board?.answered ?? 0);
   const chosen = extra > 0 && !gate && phase === 'play' && !board?.end;
   useEffect(() => {
     if (asking || chosen) controls.current?.drop();
@@ -311,7 +310,7 @@ export function KumaMatch({ backend, friend, solo, hat, who, onWho, tip, next, o
           key={`${gateKey}:${mine}`} duo={duo} game="kuma" activity="campfire" title={CALLS.fire}
           note={mine ? 'One more! Both right makes three charms.' : board?.left != null ? 'Right answers give you charms and more time!' : 'Right answers give you charms. A charm saves you when you fall!'}
           reward={mine ? 'One more charm!' : 'Two charms!'} secondsLeft={friend === null ? null : Math.max(0, 45 - (board?.secs ?? 0))}
-          onDone={() => setAsked({ key: gateKey, n: mine + 1 })}
+          onDone={() => nextQuestion()}
         />
       )}
       {gate && !asking && <p className="km-tip" role="status">{CALLS.wait}</p>}

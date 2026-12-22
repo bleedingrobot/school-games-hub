@@ -7,7 +7,7 @@ import {
   P, G, on, loadProfile, saveProfile, setStore, setDims, startLevel, tap, tick, remaining, useBoost, grantBoost, buyBoost,
   reviveTime, newADay, newLeft, roomBlocked, BOOST_COST, TIME_COST, TIME_ADD, FREEZE_TIME, setRelaxed, relaxLevel, addCoins, addTime, HALF_TIME, HALF_COINS,
 } from './game.js';
-import { ask } from './hub.js';
+import { ask, HUB } from './hub.js';
 import { itemSprite, coinIcon, starIcon, rrect, sprite, clearArtCache, lg, rg, circle, sparkle, shade, OUT } from './art.js';
 const oval = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); };
 import { drawObject } from './objects.js';
@@ -845,7 +845,7 @@ function frame(ts) {
   requestAnimationFrame(frame);   // keep the loop alive even if a draw throws
   if (!banner && G.state === 'play') G.started = true;   // clock runs from the moment the intro banner ends
   syncGameplay();
-  if (!paused && !tabHidden && !popup && !banner) tick(dt);
+  if (!paused && !HUB.held && !tabHidden && !popup && !banner) tick(dt);
   updateFx(dt);
   bump.coins = Math.max(0, bump.coins - dt * 4); bump.timer = Math.max(0, bump.timer - dt * 4);
   dispCoins += (P.coins + G.coinsEarned - holdCoins - dispCoins) * (1 - Math.exp(-dt * 10));

@@ -3,7 +3,7 @@
  * (questions for both at once; right answers put oranges on your head), then a short fight, until one capybara has won enough
  * rounds. The same rules run on Cloudflare for two friends and in the page against a rival.
  */
-import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, type QuestionBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK, type QuestionBreak } from '../duo/break';
 import type { DuoRules, Seat } from '../duo/types';
 import { newBot, playBot, type Bot } from './bot';
 import { COLOURS, EASE, FIGHT, HATS, MAX_BOUTS, MAX_EASE, RIVALS, STAND_IN, STEPS, TOP_SKILL, WINS, islandOf, type Colour, type Hat, type IslandId, type Look } from './config';
@@ -174,7 +174,7 @@ export const capy: DuoRules<CapyState> = {
     Object.assign(h, { t, since: 0, mx: mx / 100 / far, my: my / 100 / far, hold: hold === 1, whacks, rolls });
   },
   boost(s, seat, b) {
-    if (s.pause) breakBoost(s.pause, seat, b);
+    if (s.pause) breakBoost(s.pause, seat, b, READ_BREAK);
   },
   computer(s, seat, on) {
     s.bots[seat] = on ? newBot(levelOf(s, seat).skill) : null;

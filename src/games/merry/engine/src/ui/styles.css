@@ -482,6 +482,10 @@ body:has(.lobby) .touch, body:has(.title-screen) .touch, body:has(.big-card:not(
   --sa-b: env(safe-area-inset-bottom, 0px);
   --sa-l: env(safe-area-inset-left, 0px);
 }
+/* School Games Hub: on phones the hub's buttons sit along the bottom (merry.css .mb-top), so the game keeps clear of them. */
+@media (max-width: 900px), (max-height: 500px) {
+  :root { --sa-b: calc(env(safe-area-inset-bottom, 0px) + 46px); }
+}
 html, body { overscroll-behavior: none; -webkit-touch-callout: none; }
 button { touch-action: manipulation; }
 #game { width: 100%; height: 100%; } /* the visible area, not 100vh (which hides under mobile toolbars) */

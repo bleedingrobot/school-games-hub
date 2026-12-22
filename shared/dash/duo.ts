@@ -4,7 +4,7 @@
  * a Stunt Show. Each device drives its own car, so steering never waits for the wifi, and says where the car is; the room checks
  * it could have got there, counts the gates and stops, and says who won. The same rules run in the page against a rival.
  */
-import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, type QuestionBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK, type QuestionBreak } from '../duo/break';
 import type { DuoNumbers, DuoRules, Seat } from '../duo/types';
 import {
   CARS, DRIVE, EASE, FIRST_LOOK, FRIEND_LEGS, LEG, MAX_EASE, MAX_LEGS, PAINT_IDS, RIVALS, STAND_IN, STUNT_RATE, TOPS, placeOf,
@@ -285,7 +285,7 @@ export const dash: DuoRules<DashState> = {
     if (s.phase === 'go') passed(s, seat, x0, z0);
   },
   boost(s, seat, b) {
-    if (s.pause) breakBoost(s.pause, seat, b);
+    if (s.pause) breakBoost(s.pause, seat, b, READ_BREAK);
   },
   computer(s, seat, on) {
     const c = s.cars[seat];

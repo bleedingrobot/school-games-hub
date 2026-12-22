@@ -4,7 +4,7 @@
  * happens even on slow wifi; the room checks that, and keeps everything the two share: carrots, baskets, possums, splats, the
  * clock. A seat the computer plays, and the possums, run here (brain.ts).
  */
-import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, type QuestionBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK, type QuestionBreak } from '../duo/break';
 import type { DuoNumbers, DuoRules, Seat } from '../duo/types';
 import { choose, drive, newPilot, prowl, type Pilot } from './brain';
 import { fieldOf, floorBelow, FULL, newBody, reach, segOf, step, STEP_MS, type Body, type Field } from './field';
@@ -581,7 +581,7 @@ export const rules: DuoRules<HeistState> = {
     if (m.to === 1) toss(s, f, seat, p.d);
   },
   boost(s, seat, b) {
-    if (s.q) return void breakBoost(s.q, seat, b);
+    if (s.q) return void breakBoost(s.q, seat, b, READ_BREAK);
     if (!b.right || s.done) return;
     const p = s.seats[seat];
     p.juice = Math.min(MOST_JUICE, p.juice + SIP);

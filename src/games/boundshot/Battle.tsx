@@ -9,6 +9,7 @@ import type { Gained, Stash } from '../../../shared/boundshot/road';
 import type { DuoEnd, DuoRules } from '../../../shared/duo/types';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import type { DuoBackend } from '../../duo/backend';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { TankPicker } from './Garage';
@@ -47,7 +48,6 @@ export function Battle({ backend, match, mode, stash, soundOn, onPick, onFinishe
   const early = useRef<unknown>(null);
   const [view, setView] = useState<BoundView | null>(null);
   const [, redraw] = useState(0);
-  const [asked, setAsked] = useState(0);
   const [rights, setRights] = useState(0);
   const [gained, setGained] = useState<{ n: number; g: Gained } | null>(null);
   const seat = useRef<0 | 1>(0);
@@ -104,7 +104,6 @@ export function Battle({ backend, match, mode, stash, soundOn, onPick, onFinishe
         scene.current?.reset();
         if (early.current) scene.current?.see(early.current as BoundView, seat.current);
       }
-      setAsked(0);
       setRights(0);
       setView(scene.current?.shown ?? null);
       duoRef.current.warm();
@@ -131,7 +130,8 @@ export function Battle({ backend, match, mode, stash, soundOn, onPick, onFinishe
     if (over) (won || mode === 'hill' ? sounds.win : sounds.lose)();
   }, [over, won, mode]);
 
-  const asking = phase === 'play' && view?.ph === 'ask' && (view.a?.[0] ?? 0) < 2;
+  const askKey = `${n}:${view?.k ?? 0}:${view?.n}`;
+  const { asking, n: asked, next: nextQuestion } = useBreakQuestions(phase === 'play' && view?.ph === 'ask', askKey, view?.a?.[0] ?? 0);
   useEffect(() => {
     if (view?.ph !== 'ask') setRights(0);
   }, [view?.ph]);
@@ -273,9 +273,9 @@ export function Battle({ backend, match, mode, stash, soundOn, onPick, onFinishe
       {phase === 'play' && view?.ph === 'ask' && !asking && <p className="bsh-waiting" role="status">⚡ {charge ? 'Loading up…' : 'Loading…'} {match !== null && 'Your friend is finishing.'}</p>}
       {asking && (
         <DuoQuestion
-          key={`${n}:${view?.k ?? 0}:${view?.n}:${asked}`} duo={duo} game="boundshot" activity="power" title="Power up! ⚡"
+          key={`${askKey}:${asked}`} duo={duo} game="boundshot" activity="power" title="Power up! ⚡"
           note="Right answers give you ⚡ for bigger shots." reward={rights ? '+1 ⚡' : '+2 ⚡'} secondsLeft={Math.max(0, 30 - (view?.s ?? 0))}
-          onDone={(r) => { if (r?.correct) setRights((x) => x + 1); setAsked((x) => x + 1); }}
+          onDone={(r) => { if (r?.correct) setRights((x) => x + 1); nextQuestion(); }}
         />
       )}
 

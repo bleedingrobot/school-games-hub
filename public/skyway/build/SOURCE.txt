@@ -39,7 +39,7 @@ acb530e049f31c20 src/rear-suspension.mjs
 125757879b8ee0f7 src/scene.mjs
 f4f3040c8ac8078b src/shore-banks.mjs
 de04dbffd705ee2a src/smash-scene.mjs
-e3376dd3b1f88494 src/style.css
+2d0a0382f8ad6cf5 src/style.css
 8d41a96fb81d85c8 src/surfaces.mjs
 32d6b544a131904a src/touch-guard.mjs
 861b6e779d54a02f src/tow-truck.mjs

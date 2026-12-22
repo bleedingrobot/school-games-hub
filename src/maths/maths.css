@@ -1272,6 +1272,9 @@
   .question__figure {
     max-height: 34dvh;
   }
+  .question__picture {
+    max-height: 30dvh;
+  }
 }
 /* Turning help: two little clocks, clockwise and anticlockwise (James, 27 Nov 2026). */
 .turn-help__clocks { display: flex; justify-content: center; gap: 14px; margin-bottom: 4px; }

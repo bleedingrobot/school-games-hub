@@ -10,6 +10,7 @@ import type { DuoEnd, DuoRules } from '../../../shared/duo/types';
 import type { DuoBackend } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
@@ -61,7 +62,6 @@ export function CapyMatch({ backend, friend, rival, look, picker, tip, onRivalEn
   const [board, setBoard] = useState<Board | null>(null);
   const [touch, setTouch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
   const [stick, setStick] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
-  const [asked, setAsked] = useState({ key: '', n: 0 });
   const { soundOn } = useSound();
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
@@ -124,9 +124,8 @@ export function CapyMatch({ backend, friend, rival, look, picker, tip, onRivalEn
 
   // ---- the snack break
   const breakKey = `${info?.n}:${board?.b}`;
-  const mine = asked.key === breakKey ? asked.n : 0;
   const snack = phase === 'play' && board?.p === 'snack';
-  const asking = snack && Math.max(mine, board.answered) < 2;
+  const { asking, n: mine, next: nextQuestion } = useBreakQuestions(snack, breakKey, board?.answered ?? 0);
   useEffect(() => {
     if (asking) controls.current?.drop();
   }, [asking]);
@@ -206,14 +205,14 @@ export function CapyMatch({ backend, friend, rival, look, picker, tip, onRivalEn
         </>
       )}
 
-      {asking && (
+      {asking && board && (
         <DuoQuestion
           key={`${breakKey}:${mine}`} duo={duo} game="capy" activity="snack" title={CALLS.snack}
           note={mine ? 'One more! Both right makes three oranges.' : 'A right answer puts oranges on your head. They soak up whacks!'}
           reward={mine ? 'One more orange!' : 'Two oranges!'} secondsLeft={friend === null ? null : Math.max(0, 45 - board.secs)}
           onDone={(r) => {
             if (!r) duo.input('pass');
-            setAsked({ key: breakKey, n: mine + 1 });
+            nextQuestion();
           }}
         />
       )}

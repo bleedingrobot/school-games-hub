@@ -862,10 +862,26 @@ index deb6634..8133fda 100644
  // A handle for automated play-throughs. Harmless, and it keeps the tests honest
  // about using the real page.
 diff --git a/src/style.css b/src/style.css
-index 658bf7f..5639f7b 100644
+index 658bf7f..7a3ab7f 100644
 --- a/src/style.css
 +++ b/src/style.css
-@@ -1320,3 +1320,121 @@ body[data-state="drive"] .pedal.is-down {
+@@ -797,6 +797,7 @@ body[data-state="drive"] .pedal.is-down {
+   font-size: 18px;
+   transition: transform 0.5s var(--pop);
+   max-width: calc(100% - 2 * var(--pad));
++  visibility: hidden; /* Games Hub: off screen isn't always far enough on a phone (it sat over the pedals). */
+ }
+ 
+ .stuck b {
+@@ -806,6 +807,7 @@ body[data-state="drive"] .pedal.is-down {
+ 
+ .is-stuck .stuck {
+   transform: translate(-50%, 0);
++  visibility: visible;
+ }
+ 
+ /* ---------- result ---------- */
+@@ -1320,3 +1322,121 @@ body[data-state="drive"] .pedal.is-down {
      animation: none;
    }
  }

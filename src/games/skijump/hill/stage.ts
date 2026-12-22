@@ -399,6 +399,7 @@ export class Stage {
   private follow(s: SimState, dt: number, line: number): void {
     const b = 1 + (bigness(line) - 1) * 0.12, v = Math.max(1, Math.hypot(s.vx, s.vy));
     // Moves with the skier exactly; only the way it looks is eased, so fast hills don't leave it behind.
+    if (this.world?.hut) this.world.hut.visible = !(s.phase === 'inrun' || this.waiting);
     if (s.phase === 'inrun' || this.waiting) {
       const slope = this.slopeAt(s.trackS), dx = Math.cos(slope), dy = Math.sin(slope);
       this.carry(s);

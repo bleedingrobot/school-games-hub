@@ -11,6 +11,7 @@ import type { Dir } from '../../../shared/mazeduel/maze';
 import type { DuoBackend } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { Board, MINE, THEIRS, groundOf } from './board';
@@ -68,7 +69,6 @@ export function MazeMatch({ backend, friend, against, look, world, help = 0, say
   children: (view: MazeView, me: Seat, again: () => void) => ReactNode;
 }) {
   const [hud, setHud] = useState<Hud | null>(null);
-  const [asked, setAsked] = useState(0);
   const [final, setFinal] = useState<MazeView | null>(null);
   const { soundOn, setSoundOn } = useSound();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -220,8 +220,8 @@ export function MazeMatch({ backend, friend, against, look, world, help = 0, say
     if (phase === 'run' || !phase) warm();
   }, [phase, warm]);
 
-  const answered = hud?.answered[me] ?? 0;
-  const asking = playing && phase === 'quiz' && answered < BREAK.each;
+  const bagKey = `${duo.info?.n}:${hud?.n}`;
+  const { asking, n: answered, next: nextQuestion } = useBreakQuestions(playing && phase === 'quiz', bagKey, hud?.answered[me] ?? 0, BREAK.each);
   const w = WORLDS[world];
   const bag = (hud?.bag ? hud.bag.split(',') : []) as ItemKind[];
   const last = view.current?.v.mazes.at(-1);
@@ -298,9 +298,9 @@ export function MazeMatch({ backend, friend, against, look, world, help = 0, say
       )}
       {asking && (
         <DuoQuestion
-          key={`${duo.info?.n}:${hud?.n}:${asked}`} duo={duo} game="mazeduel" activity="bag"
+          key={`${bagKey}:${answered}`} duo={duo} game="mazeduel" activity="bag"
           title={`Fill your bag! ${answered + 1} of ${BREAK.each}`} note={answered === 0 ? 'Right answers give you things to use in the maze.' : 'Get this one too for more!'} reward="Into your bag!"
-          onDone={() => setAsked((x) => x + 1)}
+          onDone={() => nextQuestion()}
         />
       )}
       {playing && phase === 'quiz' && !asking && <p className="mzd-banner" role="status">{against ? 'Packing your bag…' : `${name} is on their last question…`}</p>}

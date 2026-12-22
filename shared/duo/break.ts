@@ -17,10 +17,19 @@ export interface BreakRules {
   longestMs: number;
   /** What 0, 1, 2… right answers win. */
   worth: readonly number[];
+  /** How long the break stays after a pupil's last answer, so they can read what the right answer was. */
+  settle?: { right: number; wrong: number };
 }
+
 
 /** Two questions in 30 seconds (45 for someone still on their first): one right wins 2, both win 3. */
 export const BREAK: BreakRules = { each: 2, ms: 30_000, longestMs: 45_000, worth: [0, 2, 3] };
+
+/**
+ * The same break for a game that goes straight on when both have answered: it stays a little longer than the question box
+ * shows its feedback (FEEDBACK_MS in src/maths/QuestionModal.tsx). Pass it to `breakBoost`, and use `useBreakQuestions` on screen.
+ */
+export const READ_BREAK: BreakRules = { ...BREAK, settle: { right: 1000, wrong: 2300 } };
 
 export interface QuestionBreak {
   ms: number;
@@ -29,6 +38,8 @@ export interface QuestionBreak {
   quick: [number, number];
   /** For a seat the computer plays: when its next answer comes (ms into the break) and how good it is (0 to 1). */
   computer: [{ at: number; good: number } | null, { at: number; good: number } | null];
+  /** The break can't end before this (ms into the break): a pupil is reading how their answer went. */
+  until?: number;
 }
 
 /** `computer`: how often each computer-played seat is right (null for a pupil). */
@@ -48,6 +59,8 @@ export function breakBoost(b: QuestionBreak, seat: Seat, boost: DuoBoost, rules:
   b.answered[seat]++;
   if (boost.right) b.right[seat]++;
   if (boost.quick) b.quick[seat]++;
+  // An empty id: no question could be fetched, so there is nothing to read.
+  if (boost.id && rules.settle) b.until = Math.max(b.until ?? 0, b.ms + rules.settle[boost.right ? 'right' : 'wrong']);
   return true;
 }
 
@@ -61,6 +74,7 @@ export function breakTick(b: QuestionBreak, ms: number, random: () => number, ru
     if (random() < c.good) b.right[s]++;
     c.at = b.ms + 4000 + random() * 5000;
   }
+  if (b.ms < (b.until ?? 0)) return false;
   if (b.answered[0] >= rules.each && b.answered[1] >= rules.each) return true;
   if (b.ms >= rules.longestMs) return true;
   return b.ms >= rules.ms && b.answered[0] > 0 && b.answered[1] > 0;

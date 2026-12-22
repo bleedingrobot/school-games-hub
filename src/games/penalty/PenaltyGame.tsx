@@ -15,6 +15,7 @@ import type { DuoBackend } from '../../duo/backend';
 import { DuoError } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch, useMatchInAddress } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
@@ -58,7 +59,6 @@ export function PenaltyGame({ backend, friends, trial = false }: {
   const [power, setPower] = useState(false);
   const [point, setPoint] = useState<Spot | null>(null);
   const [earned, setEarned] = useState<number | null>(null);
-  const [answered, setAnswered] = useState({ pause: '', n: 0 });
   /** What is shown after the ball lands: until then the new score would give the kick away. */
   const [landed, setLanded] = useState(-1);
   const [banner, setBanner] = useState<{ words: string; kind: string; key: number } | null>(null);
@@ -215,8 +215,7 @@ export function PenaltyGame({ backend, friends, trial = false }: {
 
   // ---------------------------------------------------------------- questions
   const pauseKey = `${matchKey}:${info?.n}:${view?.n}`;
-  const doneHere = Math.max(view?.br?.a[me] ?? 0, answered.pause === pauseKey ? answered.n : 0);
-  const asking = playing && !!view?.br && doneHere < 2;
+  const { asking, n: doneHere, next: nextQuestion } = useBreakQuestions(playing && !!view?.br, pauseKey, view?.br?.a[me] ?? 0);
 
   // ---------------------------------------------------------------- choosing
   const mayPick = playing && view?.ph === 'pick' && !view.me && (guide === null || !!match);
@@ -505,7 +504,7 @@ export function PenaltyGame({ backend, friends, trial = false }: {
               secondsLeft={duo.friends ? view?.br?.s : null}
               onDone={(reply) => {
                 if (!reply) input({ skip: view?.n });
-                setAnswered({ pause: pauseKey, n: reply ? doneHere + 1 : 2 });
+                nextQuestion(reply ? doneHere + 1 : 2);
               }}
             />
           )}

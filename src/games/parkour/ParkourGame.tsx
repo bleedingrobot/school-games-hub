@@ -17,6 +17,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MOMENT_LINE, MOMENT_TITLE, REWARD, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/parkour/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
@@ -299,6 +300,7 @@ export function ParkourGame({ backend, trial = false }: { backend: ParkourBacken
   return (
     <div className="pk-window">
       {ready && <iframe ref={frame} className="pk-frame" title="Parkour Universe" src={GAME_URL} allow="autoplay; fullscreen" />}
+      {ready && gameUp && <TurnPhoneCard want="landscape" game="parkour" />}
       {(!ready || !gameUp) && (
         <div className="pk-cover pk-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="pk-card" role="status">

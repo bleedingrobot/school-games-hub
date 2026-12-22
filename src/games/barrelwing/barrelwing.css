@@ -32,7 +32,8 @@
 }
 .bwg-cover--soft {
   z-index: 70;
-  background: rgba(3, 4, 16, 0.62);
+  /* Nearly solid: the game's own story card opens behind it, and two cards at once were confusing. */
+  background: rgba(3, 4, 16, 0.97);
 }
 .bwg-card {
   width: min(560px, 100%);

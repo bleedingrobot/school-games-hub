@@ -10,6 +10,7 @@ import type { DuoEnd, DuoRules } from '../../../shared/duo/types';
 import type { DuoBackend } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
@@ -59,7 +60,6 @@ export function MatesMatch({ backend, friend, solo, hat, tip, next, onEnd, onCou
   const [board, setBoard] = useState<Board | null>(null);
   const [touch, setTouch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
   const [stick, setStick] = useState<Stick | null>(null);
-  const [asked, setAsked] = useState({ key: '', n: 0 });
   const [extra, setExtra] = useState(0);
   const [won, setWon] = useState(false);
   const [broken, setBroken] = useState(false);
@@ -150,9 +150,8 @@ export function MatesMatch({ backend, friend, solo, hat, tip, next, onEnd, onCou
 
   // ---- questions
   const gateKey = `${info?.n}:${solo?.go ?? 0}:${board?.lv}:${board?.hub}`;
-  const mine = asked.key === gateKey ? asked.n : 0;
   const gate = phase === 'play' && !!board?.gate;
-  const asking = gate && Math.max(mine, board?.answered ?? 0) < 2;
+  const { asking, n: mine, next: nextQuestion } = useBreakQuestions(gate, gateKey, board?.answered ?? 0);
   const chosen = extra > 0 && !gate && phase === 'play' && !board?.end;
   useEffect(() => {
     if (asking || chosen) controls.current?.drop();
@@ -282,7 +281,7 @@ export function MatesMatch({ backend, friend, solo, hat, tip, next, onEnd, onCou
           key={`${gateKey}:${mine}`} duo={duo} game="mates" activity="gate" title={CALLS.gate}
           note={mine ? 'One more! Both right makes three bubbles.' : board?.left != null ? 'Right answers give you bubbles and more time!' : 'Right answers give you bubbles. They save you from a fall!'}
           reward={mine ? 'One more bubble!' : 'Two bubbles!'} secondsLeft={friend === null ? null : Math.max(0, 45 - (board?.secs ?? 0))}
-          onDone={() => setAsked({ key: gateKey, n: mine + 1 })}
+          onDone={() => nextQuestion()}
         />
       )}
       {gate && !asking && <p className="mam-tip" role="status">{CALLS.wait}</p>}

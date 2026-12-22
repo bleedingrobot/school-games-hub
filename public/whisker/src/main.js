@@ -215,7 +215,9 @@ function setBehindInert(inert) {
 function showTitle() {
     screen = "title";
     const actions = [];
-    if (progress.level > 0) {
+    if (progress.level > 0 && blockedToday(progress.level))
+        actions.push({ label: "Start from level 1", track: "start_from_level_1", primary: true, onClick: () => startLevel(0, 0, "from_start") });
+    else if (progress.level > 0) {
         actions.push({ label: `Keep playing level ${progress.level + 1}`, track: "continue", primary: true, onClick: () => startLevel(progress.level, 0, "continue") });
         actions.push({ label: `😴 Level ${progress.level + 1} with a sleepy start`, track: "nap", maths: true, onClick: () => napStart(progress.level, 0) });
         actions.push({ label: "Start from level 1", track: "start_from_level_1", onClick: () => startLevel(0, 0, "from_start") });

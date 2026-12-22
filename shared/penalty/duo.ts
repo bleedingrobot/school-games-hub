@@ -6,7 +6,7 @@
  * a goal. Then they swap. Five kicks each, then sudden death. Right answers in the question breaks win power: a rocket shot
  * can't be stopped by a normal dive, and giant gloves cover two places (and stop rockets).
  */
-import { breakBoost, breakComputer, breakTick, breakWon, newBreak, type QuestionBreak } from '../duo/break';
+import { breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK, type QuestionBreak } from '../duo/break';
 import type { DuoResult, DuoRules, Seat } from '../duo/types';
 import {
   ANIMALS, BREAK, GLOVES_COVER, GROUNDS, HALF_TIME, HEARTS, KICK_MS, KICKS_EACH, LOOK_COUNT, LOOK_KINDS, MOST_POWER, PICK_FIRST_MS, PICK_MS, RIVALS, RIVALS_A_GROUND, SOLO_BREAK, STREAK_BREAK, SUDDEN_PAIRS,
@@ -277,7 +277,7 @@ export const penalty: DuoRules<PenaltyState> = {
   },
   boost(s, seat, b) {
     if (!s.pause) return;
-    breakBoost(s.pause, seat, b, breakRules(s));
+    breakBoost(s.pause, seat, b, { ...breakRules(s), settle: READ_BREAK.settle });
     // Against the computer nobody waits: once the pupil is done, its answers come at once.
     const c = s.pause.computer[other(seat)];
     if (c && s.pause.answered[seat] >= BREAK.each) c.at = Math.min(c.at, s.pause.ms + 300);

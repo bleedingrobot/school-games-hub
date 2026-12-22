@@ -726,3 +726,10 @@ button.route-chip { text-align: left; cursor: pointer; font-family: inherit; min
 .truck-card.maths-ready { color: var(--cream); outline: 3px solid #ffd23f; box-shadow: 0 0 20px 4px #ffd23f88; }
 .truck-card.maths-ready .truck-preview { opacity: .85; filter: none; }
 @media (max-width: 560px) { .mega-button { font-size: 18px; min-height: 52px; padding: 10px 18px; } .global-tools { gap: 6px; } }
+
+/* Games Hub: a phone on its side. The race style buttons fit above the race buttons instead of under them. */
+@media (max-height: 460px) and (orientation: landscape) {
+  .menu-eyebrow, .menu-description { display: none; }
+  .menu-copy { top: 74px; transform: none; width: 60vw; }
+  h1 { font-size: 32px; margin-bottom: 10px; }
+}
