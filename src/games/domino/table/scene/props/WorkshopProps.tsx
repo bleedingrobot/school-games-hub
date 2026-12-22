@@ -19,7 +19,7 @@ const PALETTE = {
   red: '#c0392b',
   yellow: '#f2b134',
   oak: '#a3743f',
-  rubber: '#2b2b2b',
+  rubber: '#4f86b8',
   glass: '#cfe3ee',
 }
 

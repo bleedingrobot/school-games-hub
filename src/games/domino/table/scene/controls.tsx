@@ -648,13 +648,14 @@ export function BuildLayer({
   hintsRef.current = hints
   const sweeping = useRef(false)
 
-  /** Builds every glowing shape near the finger. */
-  function sweep(hit: PickResult) {
-    if (hit.x === null || hit.z === null) return
-    const { x, z } = hit
+  /** Builds every glowing shape near the finger: near its spot on the table, or under the finger as it is drawn (a bridge up high). */
+  function sweep({ x, z }: PickResult) {
+    const middle = new THREE.Vector3()
     for (const h of hintsRef.current) {
       const wide = Math.max(HINT_REACH, PIECES[h.kind].halfExtents[0] * 0.8)
-      if (Math.hypot(h.x - x, h.z - z) < wide) dispatchRef.current({ type: 'put', piece: h })
+      const [low, high] = pieceHeightRange(h)
+      middle.set(h.x, (low + high) / 2, h.z)
+      if ((x !== null && z !== null && Math.hypot(h.x - x, h.z - z) < wide) || raycaster.ray.distanceToPoint(middle) < wide) dispatchRef.current({ type: 'put', piece: h })
     }
   }
 

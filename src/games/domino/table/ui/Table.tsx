@@ -225,7 +225,7 @@ export function Table(props: TableProps) {
       </div>
 
       {building && (
-        <p className={`dmt-line${missed ? ' dmt-line--miss' : ''}`} aria-live="polite">
+        <p className={`dmt-line${missed && !hand ? ' dmt-line--miss' : ''}`} aria-live="polite">
           {line}
           {line === level.hint && <button type="button" className="dmt-say" onClick={() => speak(line, VOICE_FOLDER)} aria-label="Hear it">🔈</button>}
         </p>
