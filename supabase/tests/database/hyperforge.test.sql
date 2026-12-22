@@ -1,4 +1,4 @@
--- Hyperforge (migration 20261222162644_hyperforge.sql, id hyperforge): saves, maths sets, finishes, the switch and the hub hooks.
+-- Hyperforge (migration 20261222181727_hyperforge.sql, id hyperforge): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh hyperforge, then scripts/scratch-test.sh hyperforge supabase/tests/database/hyperforge.test.sql
 begin;
@@ -71,11 +71,11 @@ select ok(exists (select 1 from public.hub_games where id = 'hyperforge' and swi
 select is(public.hyperforge_counts(pg_temp.id('0a')) -> 'hyperforge_visits', '1'::jsonb, 'its counts give the visits');
 select is(public.hyperforge_counts(pg_temp.id('0a')) -> 'hyperforge_finishes', '2'::jsonb, '... and the finishes');
 select public.game_progress_changed(pg_temp.id('0a'), 'hyperforge');
-select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'hyperforge-first'), '... and First Flag with it');
+select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'hyperforge-first'), '... and First Flight with it');
 
--- ---- The Riot League Trophy: finishes on 20 different days ----
+-- ---- The Star Forge Trophy: finishes on 20 different days ----
 update public.hyperforge_saves set finish_days = 19 where player = pg_temp.id('0a');
-select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'hyperforge-trophy'), 0, 'no Riot League Trophy at 19 days');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'hyperforge-trophy'), 0, 'no Star Forge Trophy at 19 days');
 update public.hyperforge_saves set finish_days = 20 where player = pg_temp.id('0a');
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'hyperforge-trophy'), 1, '... and the trophy on the 20th day');
 
@@ -91,11 +91,11 @@ select is((select coalesce(sum(n), 0)::int from public.quest_tallies where playe
 
 -- ---- The board: each best is found in a save as the game writes it ----
 update public.hyperforge_saves set stash = jsonb_build_object('text', jsonb_build_object('hyperforge.save',
-  '{"stars":{"0":[1,1,1]},"money":500,"earned":12400,"cars":["buggy"],"losses":{},"won":6,"knocked":17,"trial":{"0":23450,"3":29000},"day":"","used":0}')::text)
+  '{"stars":{"0":[1,1,1]},"sparks":500,"earned":12400,"crafts":["aurora"],"losses":{},"won":6,"loops":17,"trial":{"0":23450,"3":29000},"day":"","used":0}')::text)
 where player = pg_temp.id('0a');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
-select is((select array_agg(public.game_bests_board('hyperforge', m, 'school') #>> '{rows,0,value}' order by m) from unnest(array['knocked', 'lap', 'money', 'won']) m),
-  array['17', '23.45', '12400', '6'], 'the board shows rivals knocked out, the fastest lap, prize money and races won');
+select is((select array_agg(public.game_bests_board('hyperforge', m, 'school') #>> '{rows,0,value}' order by m) from unnest(array['lap', 'loops', 'sparks', 'won']) m),
+  array['23.45', '17', '12400', '6'], 'the board shows the fastest lap, loops flown, sparks and races won');
 select pg_temp.reset();
 
 -- ---- The teacher's read and the shared function ----
@@ -103,7 +103,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.s
 select throws_ok($$ select public.teacher_hyperforge_student('00000000-0000-0000-0000-00000000000a') $$, '42501', null, 'a pupil cannot read another pupil''s stash');
 select pg_temp.reset();
 select ok(pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%hyperforge_saves%'
-  and pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%pingpong_saves%',
+  and pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%skijump_saves%',
   'the Progress tab''s Other games column has a Hyperforge block and still has the others');
 
 select ok('hyperforge' = any (public.century_turns_games())

@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'hyperforge-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '➰',
+    title: 'New game: Hyperforge',
+    text: 'Draw a line and it turns into a 3D racetrack. Add loops and jumps, then race on it!',
+    game: 'hyperforge',
+  },
+  {
     id: 'skijump-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '⛷️',

@@ -14,7 +14,7 @@
  *   answer  {seed, slot, value, ms, activity} -> AnswerReply   marks the next unanswered question of the open visit, once,
  *                            and records it. A right answer adds one to the tally for that moment (power, rescue,
  *                            star, unlock). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
- *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: stars, cars, paints, bests). It decides nothing
+ *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: stars, craft, paints, tracks, bests). It decides nothing
  *                            that counts: points, achievements and quests come only from the marked answers above.
  *
  * Exports (keep stable): handleHyperforge, HyperforgeServices, Settings, MathsContext, KeptVisit, Tallies, Claimed, Reply, LoadReply,
@@ -59,7 +59,7 @@ export const emptyTallies = (): Tallies => ({ power: 0, rescue: 0, star: 0, unlo
 
 export interface Saved {
   stash: Record<string, unknown>;
-  /** Goes up by one on every stash save; a save lands only if it still races (0: no save yet). */
+  /** Goes up by one on every stash save; a save lands only if it still matches (0: no save yet). */
   version: number;
   tallies: Tallies;
 }
@@ -96,7 +96,7 @@ export interface HyperforgeServices {
   /** Marks one answer of an open visit once, adding to the tally for `activity` when right, and closes the visit after its
    *  last answer. Null: already marked or the visit isn't open (or isn't theirs). */
   claim(player: string, seed: string, slot: number, right: boolean, activity: Activity): Promise<Claimed | null | 'busy'>;
-  /** Saves the stash's own save if the version still races (0: first save). False if it moved on. */
+  /** Saves the stash's own save if the version still matches (0: first save). False if it moved on. */
   saveStash(player: string, version: number, stash: Record<string, unknown>): Promise<boolean | 'busy'>;
   /** Counts a finished race if the last counted one was at least `gapMs` ago. False: too soon. */
   finishRace(player: string, gapMs: number): Promise<boolean | 'busy'>;
@@ -126,7 +126,7 @@ export interface LoadReply {
   version: number;
   tallies: Tallies;
   visit: VisitReply | null;
-  /** New league races the pupil may beat today (NEW_RACES_A_DAY, doubled on a Double Turns Day), null when unlimited. */
+  /** New cup races the pupil may beat today (NEW_RACES_A_DAY, doubled on a Double Turns Day), null when unlimited. */
   newRaces?: number | null;
   /** Today's NZ date, which the game's own count of new races is kept against. */
   today?: string;

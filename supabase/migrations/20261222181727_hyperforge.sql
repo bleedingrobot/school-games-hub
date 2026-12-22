@@ -1,19 +1,18 @@
--- Hyperforge (3D combat racing: a league of 20 races on eight alien tracks; from 0xInsiderhq's MIT Hyperforge, id
--- hyperforge): the server side and the hub. Copied from Hyper Ping Pong (20261222150504_pingpong.sql).
+-- Hyperforge (hover racing on 3D tracks, the pupil's own drawings among them; from rickey1990's MIT Hyperforge, id hyperforge): the
+-- server side and the hub. Copied from Overdrive Riot (20261222162644_overdrive.sql).
 --
--- 1. hyperforge_saves: one row a pupil. The game's own save ({ text }: stars, prize money, upgrades, cars, paints, bests: decides
---    nothing that counts) with its version, the tallies the server keeps as it marks answers (Hyperforges, Quick fixes, gold
---    stars, cars and paints won, maths sets finished, days with one) and races finished (counted at most one every 40 seconds, and
---    NZ days with one). Only the `hyperforge` server function writes it.
--- 2. hyperforge_visits: one row a maths set (five maths moments). Its seed, the questions as the server made them (way A:
---    pupils never see the answers) and each answer's mark. A visit closes after its last answer. Closed visits over 60
---    days old go (the tallies stay in hyperforge_saves).
+-- 1. hyperforge_saves: one row a pupil. The game's own save ({ text }: stars, sparks, upgrades, craft, paints, the tracks they drew, bests:
+--    decides nothing that counts) with its version, the tallies the server keeps as it marks answers (Hyper boosts, shields back, gold
+--    stars, craft and paints won, maths sets finished, days with one) and races finished (counted at most one every 40 seconds, and NZ
+--    days with one). Only the `hyperforge` server function writes it.
+-- 2. hyperforge_visits: one row a maths set (five maths moments). Its seed, the questions as the server made them (way A: pupils never see
+--    the answers) and each answer's mark. A visit closes after its last answer. Closed visits over 60 days old go (the tallies stay).
 -- 3. The switch (per class): app_settings.hyperforge_enabled (on to start).
--- 4. The hub: hub_games hooks, achievements, points from the function (add_game_points, one row a finished set), the
---    Progress tab's "Other games" block, a class quest pair (races finished), the Riot League Trophy. Not a season game.
--- 5. One new league race a NZ day after the first three: the count lives in the game's own save, the server sends today's
---    allowance from settings_of (2 on a Double Turns Day, none on an Unlimited today day), so the game joins the teacher's
---    Unlimited today list and the Century Chest Bonus Turns Day list (mirrors UNLIMITED_GAMES in shared/unlimited.ts).
+-- 4. The hub: hub_games hooks, achievements, points from the function (add_game_points, one row a finished set), the Progress tab's
+--    "Other games" block, a class quest pair (races finished), the Star Forge Trophy. Not a season game.
+-- 5. One new cup race a NZ day after the first three: the count lives in the game's own save, the server sends today's allowance from
+--    settings_of (2 on a Double Turns Day, none on an Unlimited today day), so the game joins the teacher's Unlimited today list and the
+--    Century Chest Bonus Turns Day list (mirrors UNLIMITED_GAMES in shared/unlimited.ts).
 --
 -- Pupils can't read or change any of it directly; the server function does everything.
 
@@ -158,7 +157,7 @@ begin
 end;
 $$;
 
--- Saves the game's own save if the version still races. Version 0 means the pupil has no stash save yet (a row made
+-- Saves the game's own save if the version still matches. Version 0 means the pupil has no stash save yet (a row made
 -- by hyperforge_claim keeps version 1 with an empty stash, so a first save then must send 1: the server reads it from hyperforge_load).
 create function public.hyperforge_save(player uuid, version integer, stash jsonb)
 returns boolean
@@ -168,7 +167,7 @@ set search_path = ''
 as $$
 begin
   perform public.gem_keep_check_player(player);
-  if jsonb_typeof(stash) is distinct from 'object' or version is null or version < 0 or length(stash::text) > 20000 or jsonb_typeof(stash -> 'text') is distinct from 'string' then
+  if jsonb_typeof(stash) is distinct from 'object' or version is null or version < 0 or length(stash::text) > 40000 or jsonb_typeof(stash -> 'text') is distinct from 'string' then
     raise exception 'That save is not right.' using errcode = '22023';
   end if;
   if version = 0 then
@@ -294,28 +293,28 @@ insert into public.game_measures
   (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, about)
 values
   ('hyperforge', 'lap', 1, 'Fastest lap', '⏱️', 's', 0.001, 2, true, 'hyperforge_saves', 'stash', array['text', 'hyperforge.save', 'trial', '0'], 'min', 8000, 600000,
-   'Your best Time trial lap of Canyon Scrap Run. Everyone drives the same car.'),
-  ('hyperforge', 'knocked', 2, 'Rivals knocked out', '💥', 'rivals', 1, 0, false, 'hyperforge_saves', 'stash', array['text', 'hyperforge.save', 'knocked'], 'max', 1, 1000000,
-   'All the rivals you have knocked out of a race.'),
-  ('hyperforge', 'money', 3, 'Prize money', '💰', 'dollars', 1, 0, false, 'hyperforge_saves', 'stash', array['text', 'hyperforge.save', 'earned'], 'max', 1, 1000000000,
-   'All the prize money you have ever won, spent or not.'),
-  ('hyperforge', 'won', 4, 'Races won', '🏁', 'wins', 1, 0, false, 'hyperforge_saves', 'stash', array['text', 'hyperforge.save', 'won'], 'max', 1, 100000,
-   'All the races you have come first in, in the league and in Quick race.');
+   'Your best Time trial lap of Sky Oval. Everyone flies the same craft.'),
+  ('hyperforge', 'won', 2, 'Races won', '🏁', 'wins', 1, 0, false, 'hyperforge_saves', 'stash', array['text', 'hyperforge.save', 'won'], 'max', 1, 100000,
+   'All the races you have come first in, in the Star Cups and on your own tracks.'),
+  ('hyperforge', 'loops', 3, 'Loops flown', '➰', 'loops', 1, 0, false, 'hyperforge_saves', 'stash', array['text', 'hyperforge.save', 'loops'], 'max', 1, 1000000,
+   'Every loop-the-loop you have flown round.'),
+  ('hyperforge', 'sparks', 4, 'Sparks collected', '✨', 'sparks', 1, 0, false, 'hyperforge_saves', 'stash', array['text', 'hyperforge.save', 'earned'], 'max', 1, 1000000000,
+   'All the sparks you have ever won, spent or not.');
 
 insert into public.achievement_measures (measure)
 values ('hyperforge_power_maths_right'), ('hyperforge_rescue_maths_right'), ('hyperforge_star_maths_right'), ('hyperforge_unlock_maths_right'),
        ('hyperforge_visits'), ('hyperforge_finishes'), ('hyperforge_finish_days');
 
 insert into public.achievement_types (id, game, name, emoji, measure, goal, sort, how, tier) values
-  ('hyperforge-first', 'hyperforge', 'First Flag', '🏁', 'hyperforge_finishes', 1, 1, 'Finish your first race.', 1),
-  ('hyperforge-star3', 'hyperforge', 'Gold Rush', '⭐', 'hyperforge_star_maths_right', 3, 2, 'Win 3 gold stars.', 1),
-  ('hyperforge-power5', 'hyperforge', 'Full Throttle', '⚡', 'hyperforge_power_maths_right', 5, 3, 'Win Hyperforge 5 times.', 1),
-  ('hyperforge-rescue1', 'hyperforge', 'Quick Fix', '🔧', 'hyperforge_rescue_maths_right', 1, 4, 'Get back in a race with a right answer.', 1),
-  ('hyperforge-unlock3', 'hyperforge', 'New Wheels', '🏎️', 'hyperforge_unlock_maths_right', 3, 5, 'Win 3 new cars or paints.', 2),
-  ('hyperforge-finishes25', 'hyperforge', 'Track Regular', '🛞', 'hyperforge_finishes', 25, 6, 'Finish 25 races.', 2),
-  ('hyperforge-days10', 'hyperforge', 'Riot Days', '📅', 'hyperforge_finish_days', 10, 7, 'Finish a race on 10 different days.', 2),
-  ('hyperforge-star20', 'hyperforge', 'League Star', '🌟', 'hyperforge_star_maths_right', 20, 8, 'Win all 20 gold stars.', 3),
-  ('hyperforge-unlock14', 'hyperforge', 'Dream Garage', '🔑', 'hyperforge_unlock_maths_right', 14, 9, 'Win all 14 new cars and paints.', 3);
+  ('hyperforge-first', 'hyperforge', 'First Flight', '🏁', 'hyperforge_finishes', 1, 1, 'Finish your first race.', 1),
+  ('hyperforge-star3', 'hyperforge', 'Star Catcher', '⭐', 'hyperforge_star_maths_right', 3, 2, 'Win 3 gold stars.', 1),
+  ('hyperforge-power5', 'hyperforge', 'Hyper Pilot', '⚡', 'hyperforge_power_maths_right', 5, 3, 'Win a Hyper boost 5 times.', 1),
+  ('hyperforge-rescue1', 'hyperforge', 'Shields Up', '🛡️', 'hyperforge_rescue_maths_right', 1, 4, 'Win your shields back with a right answer.', 1),
+  ('hyperforge-unlock3', 'hyperforge', 'New Wings', '🚀', 'hyperforge_unlock_maths_right', 3, 5, 'Win 3 new craft or paints.', 2),
+  ('hyperforge-finishes25', 'hyperforge', 'Sky Regular', '🛸', 'hyperforge_finishes', 25, 6, 'Finish 25 races.', 2),
+  ('hyperforge-days10', 'hyperforge', 'Ten Day Pilot', '📅', 'hyperforge_finish_days', 10, 7, 'Finish a race on 10 different days.', 2),
+  ('hyperforge-star20', 'hyperforge', 'Shining Star', '🌟', 'hyperforge_star_maths_right', 20, 8, 'Win 20 gold stars.', 3),
+  ('hyperforge-unlock16', 'hyperforge', 'Full Hangar', '🔑', 'hyperforge_unlock_maths_right', 16, 9, 'Win all 16 new craft and paints.', 3);
 
 -- ---------------------------------------------------------------------------
 -- Shared function: one more block, by exact edit of the newest body (nothing another game added is undone; if the
@@ -332,7 +331,7 @@ declare
 begin
   for i in 1 .. array_length(edits, 1) loop
     if (length(def) - length(replace(def, edits[i][1], ''))) / length(edits[i][1]) <> 1 then
-      raise exception '% edit % did not race exactly once; nothing was changed', sig, i;
+      raise exception '% edit % did not match exactly once; nothing was changed', sig, i;
     end if;
     def := replace(def, edits[i][1], edits[i][2]);
   end loop;
@@ -349,7 +348,7 @@ select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[
   || E'        from public.hyperforge_saves pb join students s on s.id = pb.player\n'
 ]]);
 
--- One new league race a day: Unlimited today (the teacher's list) and the Century Chest Bonus Turns Day list.
+-- One new cup race a day: Unlimited today (the teacher's list) and the Century Chest Bonus Turns Day list.
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
   E'(''dragon-maths'', ',
   E'(''dragon-maths'', ''hyperforge'', '
@@ -377,14 +376,14 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Class quests (same pattern as 20261221053102_crayon.sql; shared/quests/kinds.ts has the same list):
+-- Class quests (same pattern as 20261222162644_overdrive.sql; shared/quests/kinds.ts has the same list):
 --   hyperforge-daily  finish 2 races on 5 of 7 days      hyperforge-total  finish 12 races in the week
 -- A race counts when hyperforge_finish counts it (any place, time trials too; at most one every 40 seconds).
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('hyperforge-daily', 'hyperforge_enabled', 592, 'days', 'hyperforge_finishes', 2),
-  ('hyperforge-total', 'hyperforge_enabled', 593, 'total', 'hyperforge_finishes', 12);
+  ('hyperforge-daily', 'hyperforge_enabled', 622, 'days', 'hyperforge_finishes', 2),
+  ('hyperforge-total', 'hyperforge_enabled', 623, 'total', 'hyperforge_finishes', 12);
 
 create function public.hyperforge_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -402,11 +401,11 @@ create trigger quest_tally_when_saved after update of finishes on public.hyperfo
 for each row execute function public.hyperforge_quest_tally();
 
 -- ---------------------------------------------------------------------------
--- The trophy: the Riot League Trophy, for finishing a race on 20 different NZ days.
+-- The trophy: the Star Forge Trophy, for finishing a race on 20 different NZ days.
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('hyperforge-trophy', 'hyperforge', 'Riot League Trophy', 'Finish a race on 20 different days.', 'trophy', 'once', null, 746);
+  ('hyperforge-trophy', 'hyperforge', 'Star Forge Trophy', 'Finish a race on 20 different days.', 'trophy', 'once', null, 776);
 
 create function public.hyperforge_save_trophies()
 returns trigger

@@ -54,6 +54,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   skybreak: { voice: true }, // the plane game (public/skybreak) and the voice clips
   mist: { voice: true }, // the marble game (public/mist) and the voice clips
   pingpong: { voice: true }, // the table (public/pingpong) and the voice clips
+  hyperforge: { voice: true }, // the race (public/hyperforge) and the voice clips
   skijump: { voice: true }, // the hill (public/skijump) and the voice clips
   pizza: { voice: true }, // the city (public/pizza) and the voice clips
   kaiju: { voice: true }, // the monster game (public/kaiju) and the voice clips

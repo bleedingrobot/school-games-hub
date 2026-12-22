@@ -6,39 +6,39 @@ import { hyperforgeOn } from './switch';
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const HyperforgePlay = lazy(() => import('./HyperforgePlay').then((m) => ({ default: m.HyperforgePlay })));
 
-/** A blue race car with nitro flames jumping a gap of lava. */
+/** An orange hovercraft flying out of a silver loop. */
 function HyperforgeIcon({ size = 64 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="14" fill="#7a1f3a" />
-      <circle cx="46" cy="18" r="9" fill="#ffc83a" />
-      <path d="M0 46 h20 l6 -6 v24 h-12 a14 14 0 0 1 -14 -14 z M44 48 h20 v2 a14 14 0 0 1 -14 14 h-6 z" fill="#3b2230" />
-      <path d="M26 58 h18 v6 h-18 z" fill="#ff7a1a" />
-      <g transform="rotate(-14 32 32)">
-        <path d="M12 32 l-10 -4 l5 5 l-6 3 l11 1 z" fill="#ffd84a" />
-        <path d="M12 36 v-7 l12 -1 l6 -7 h11 l5 7 l9 3 v5 z" fill="#1ec8ff" />
-        <path d="M29 28 l4 -5 h6 l3 5 z" fill="#15303f" />
-        <path d="M9 24 h11 v3 h-11 z" fill="#1ec8ff" />
-        <circle cx="21" cy="37" r="6.5" fill="#17131a" /><circle cx="21" cy="37" r="2.5" fill="#c8ccd4" />
-        <circle cx="46" cy="37" r="6.5" fill="#17131a" /><circle cx="46" cy="37" r="2.5" fill="#c8ccd4" />
+      <rect width="64" height="64" rx="14" fill="#1c5fc0" />
+      <circle cx="50" cy="13" r="6" fill="#ffd84a" />
+      <path d="M2 54 C20 54 30 50 38 40 C48 27 42 10 30 10 C17 10 13 28 24 39 C33 49 46 54 62 54" fill="none" stroke="#0a1c50" strokeWidth="13" />
+      <path d="M2 54 C20 54 30 50 38 40 C48 27 42 10 30 10 C17 10 13 28 24 39 C33 49 46 54 62 54" fill="none" stroke="#dcecff" strokeWidth="9" />
+      <path d="M2 54 C20 54 30 50 38 40 C48 27 42 10 30 10 C17 10 13 28 24 39 C33 49 46 54 62 54" fill="none" stroke="#5f7fc8" strokeWidth="5" />
+      <g transform="translate(43 47) rotate(8)">
+        <path d="M-12 0 l-11 -3 l5 3 l-5 3 z" fill="#5ad8ff" />
+        <path d="M18 1 L-8 -10 L-12 -2 L-12 4 L-8 9 z" fill="#ff8a1e" />
+        <path d="M18 1 L-12 -2 L-12 4 z" fill="#ffb45a" />
+        <path d="M6 0 L-4 -4 L-7 1 L-4 4 z" fill="#123048" />
       </g>
     </svg>
   );
 }
 
 /**
- * Hyperforge (docs/HYPERFORGE-PLAN.md; id hyperforge): 3D combat racing: a Riot League of 20 races on eight alien tracks with a boss in
- * each cup, Quick race, Time trial and a garage (Hyperforge by 0xInsiderhq, MIT). Hyperforge, the Quick fix, gold stars and new
- * cars and paints need a right answer; the `hyperforge` server function makes and marks every question from the pupil's maths
- * focus. On the dashboard while `hyperforgeOn()` is true and the teacher has the game on for the pupil's class (it starts on).
+ * Hyperforge (docs/HYPERFORGE-PLAN.md; id hyperforge): hover racing on 3D tracks with loops, twisters and jumps. Five Star Cups of four races,
+ * the last of each on a track the pupil draws for the champion; My tracks (draw, race and time your own), Time trial, upgrades and craft (from
+ * Hyperforge by rickey1990, MIT). A Hyper boost, shields back, gold stars and new craft and paints need a right answer; the `hyperforge`
+ * server function makes and marks every question from the pupil's maths focus. On the dashboard while `hyperforgeOn()` is true and the
+ * teacher has the game on for the pupil's class (it starts on).
  */
 export const hyperforge: GameDefinition = {
-  order: 753,
+  order: 776,
   on: hyperforgeOn,
   id: 'hyperforge',
   name: 'Hyperforge',
-  tagline: 'Race, blast and jump the lava in the Riot League',
-  colours: ['#ff7a1a', '#7a1f3a'],
+  tagline: 'Draw your own 3D racetrack, then race it',
+  colours: ['#2a8cf0', '#123070'],
   Icon: HyperforgeIcon,
   Play: HyperforgePlay,
   ranked: false,

@@ -1,4 +1,4 @@
-/* Hyperforge (docs/HYPERFORGE-PLAN.md): the hub's layer around the table. The table runs in .hfg-frame (public/hyperforge/, built from ./riot). */
+/* Hyperforge (docs/HYPERFORGE-PLAN.md): the hub's layer around the race. The race runs in .hfg-frame (public/hyperforge/, built from ./engine). */
 .hfg-window {
   position: fixed;
   inset: 0;

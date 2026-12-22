@@ -232,6 +232,8 @@ export const TROPHY_ART: Record<string, string> = {
   'pingpong-trophy': 'pingpong-trophy',
   // Extreme Ski Jumping (docs/skijump-trophies-art/config.json).
   'skijump-trophy': 'skijump-trophy',
+  // Hyperforge (docs/hyperforge-trophies-art/config.json).
+  'hyperforge-trophy': 'hyperforge-trophy',
   // Overdrive Riot (docs/overdrive-trophies-art/config.json).
   'overdrive-trophy': 'overdrive-trophy',
   // Block City Pizza Dash (docs/pizza-trophies-art/config.json).

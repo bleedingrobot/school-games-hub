@@ -9,18 +9,18 @@ import { HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
-/** The same goals as the migration (20261222162644_hyperforge.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222181727_hyperforge.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
-  { emoji: '🏁', name: 'First Flag', how: 'Finish your first race.', measure: 'finishes', goal: 1 },
-  { emoji: '⭐', name: 'Gold Rush', how: 'Win 3 gold stars.', measure: 'star', goal: 3 },
-  { emoji: '⚡', name: 'Full Throttle', how: 'Win Hyperforge 5 times.', measure: 'power', goal: 5 },
-  { emoji: '🔧', name: 'Quick Fix', how: 'Get back in a race with a right answer.', measure: 'rescue', goal: 1 },
-  { emoji: '🏎️', name: 'New Wheels', how: 'Win 3 new cars or paints.', measure: 'unlock', goal: 3 },
-  { emoji: '🛞', name: 'Track Regular', how: 'Finish 25 races.', measure: 'finishes', goal: 25 },
-  { emoji: '📅', name: 'Riot Days', how: 'Finish a race on 10 different days.', measure: 'finishDays', goal: 10 },
-  { emoji: '🌟', name: 'League Star', how: 'Win all 20 gold stars.', measure: 'star', goal: 20 },
-  { emoji: '🔑', name: 'Dream Garage', how: 'Win all 14 new cars and paints.', measure: 'unlock', goal: 14 },
-  { emoji: '🏆', name: 'Riot League Trophy', how: 'Finish a race on 20 different days.', measure: 'finishDays', goal: 20, trophy: true },
+  { emoji: '🏁', name: 'First Flight', how: 'Finish your first race.', measure: 'finishes', goal: 1 },
+  { emoji: '⭐', name: 'Star Catcher', how: 'Win 3 gold stars.', measure: 'star', goal: 3 },
+  { emoji: '⚡', name: 'Hyper Pilot', how: 'Win a Hyper boost 5 times.', measure: 'power', goal: 5 },
+  { emoji: '🛡️', name: 'Shields Up', how: 'Win your shields back with a right answer.', measure: 'rescue', goal: 1 },
+  { emoji: '🚀', name: 'New Wings', how: 'Win 3 new craft or paints.', measure: 'unlock', goal: 3 },
+  { emoji: '🛸', name: 'Sky Regular', how: 'Finish 25 races.', measure: 'finishes', goal: 25 },
+  { emoji: '📅', name: 'Ten Day Pilot', how: 'Finish a race on 10 different days.', measure: 'finishDays', goal: 10 },
+  { emoji: '🌟', name: 'Shining Star', how: 'Win 20 gold stars.', measure: 'star', goal: 20 },
+  { emoji: '🔑', name: 'Full Hangar', how: 'Win all 16 new craft and paints.', measure: 'unlock', goal: 16 },
+  { emoji: '🏆', name: 'Star Forge Trophy', how: 'Finish a race on 20 different days.', measure: 'finishDays', goal: 20, trophy: true },
 ];
 
 export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies | null>; onClose: () => void; onGuide: () => void }) {
@@ -34,7 +34,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="hfg-cover hfg-cover--soft" onClick={onClose}>
       <div className="hfg-card hfg-goals" role="dialog" aria-modal="true" aria-labelledby="hfg-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="hfg-goals-title">Goals</h2>
-        <p className="hfg-goals__sub">Things to do in Hyperforge. Hyperforge, a Quick fix, a gold star and each new car or paint need one maths answer.</p>
+        <p className="hfg-goals__sub">Things to do in Hyperforge. A Hyper boost, your shields back, a gold star and each new craft or paint need one maths answer.</p>
         <ul className="hfg-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

@@ -1,14 +1,14 @@
 /**
- * Hyperforge (docs/HYPERFORGE-PLAN.md): the whole game screen. The race (0xInsiderhq's MIT Hyperforge with the hub's
- * Riot League round it, built from ./riot into public/hyperforge/ by scripts/hyperforge-riot.mjs) runs in a full-window frame on
+ * Hyperforge (docs/HYPERFORGE-PLAN.md): the whole game screen. The race and the drawing board (rickey1990's MIT
+ * Hyperforge made into a cup game for the hub, built from ./engine into public/hyperforge/ by scripts/hyperforge-engine.mjs) runs in a full-window frame on
  * the same site. This page owns everything that counts: the maths questions (the server makes them from the pupil's own
  * focus and marks them, way A), the count of finished races and the pupil's save. The frame and this page talk by
- * postMessage (riot/js/hub.js):
+ * postMessage (engine/js/hub.js):
  *
- * - Hyperforge (`power`): a gold button, once a race; right gives eight seconds of speed, full weapons and a shield.
- * - Quick fix (`rescue`): when the pupil's car is knocked out, once a race; right puts it straight back with full armour.
- * - Gold star (`star`): after passing a race; right gives the third star and doubles the prize money.
- * - New car or paint (`unlock`): the first pick of one the pupil has the stars for; right wins it.
+ * - Hyper boost (`power`): a gold button, once a race; right gives eight seconds of top speed, full shields and boosts.
+ * - Shields back (`rescue`): when the pupil's shields are gone, once a race; right puts them straight back in the race.
+ * - Gold star (`star`): after passing a race; right gives the third star and doubles the sparks.
+ * - New craft or paint (`unlock`): the first pick of one the pupil has the stars for; right wins it.
  *
  * The save: the game keeps its progress in localStorage under `hyperforge.`. Before the frame opens, this page clears those keys
  * and writes the pupil's own save from the server (so two pupils on one iPad never share progress); when the game says
@@ -31,8 +31,8 @@ import './hyperforge.css';
 /** The painted home card behind "Opening Hyperforge…" (docs/hyperforge-art/config.json), if it's painted yet. */
 const COVER = Object.values(import.meta.glob<string>('../../assets/home/hyperforge.webp', { eager: true, query: '?url', import: 'default' }))[0] ?? null;
 
-/** The game's own page (public/hyperforge/, built from ./riot). */
-const RIOT_URL = `${import.meta.env.BASE_URL}hyperforge/index.html`;
+/** The game's own page (public/hyperforge/, built from ./engine). */
+const GAME_URL = `${import.meta.env.BASE_URL}hyperforge/index.html`;
 /** Every key the game keeps in localStorage starts with this. */
 const PREFIX = 'hyperforge.';
 /** The longest wait between saves while the game keeps changing its save. */
@@ -314,7 +314,7 @@ export function HyperforgeGame({ backend, trial = false }: { backend: Hyperforge
 
   return (
     <div className="hfg-window">
-      {ready && <iframe ref={frame} className="hfg-frame" title="Hyperforge" src={RIOT_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe ref={frame} className="hfg-frame" title="Hyperforge" src={GAME_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="hfg-cover hfg-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="hfg-card" role="status">
