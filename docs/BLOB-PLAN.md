@@ -1,6 +1,6 @@
 # Blob Knight (id `blob`): plan
 
-**Status:** built, waiting for its merge turn. Switched on for every class with a 3-week New tag when it goes live.
+**Status:** LIVE since 22 Dec 2026 NZ (PR #1649), switched on for every class with a 3-week New tag. Not yet played live by a signed-in pupil, nor on a real iPad or Chromebook.
 
 James approved it on 22 Dec 2026 NZ (games list 14, PR 1604, `docs/handover/open-source-games.md`). Maths is ladder questions on top, never designed into the bopping.
 
