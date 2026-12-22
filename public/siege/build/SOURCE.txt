@@ -1,5 +1,10 @@
 519b4dee3746b011 LICENSE
 ff7c1d835a664644 LICENSE-synth
+541a73bbcc3cd6b4 art/bosses/dragon.webp
+12cd6c286a13ba92 art/worlds/cave-800.webp
+8a62bc66dc04b4f7 art/worlds/cave.webp
+32067676f3e783ab art/worlds/pines-800.webp
+ab85be031c6ab59f art/worlds/pines.webp
 18aabf190848725e fonts/OFL.txt
 0bf5c8643e32fb72 fonts/fredoka-latin-500-normal.woff2
 c28f2b70e6e1bf0d fonts/fredoka-latin-700-normal.woff2
@@ -18,5 +23,6 @@ f656d8c2648b4112 js/looks.js
 c9ece3b14b7508e7 js/save.js
 206b5eb8be56da74 js/sound.js
 24f57c148c7590a2 js/stage.js
-147993320a92a268 music/MAKING.json
-74d98e36bc51d5a1 style.css
+475b841af52fe664 music/MAKING.json
+cf4ee5f74fca606f music/theme.mp3
+5b4617d1ad6838a7 style.css
