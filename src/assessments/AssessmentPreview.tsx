@@ -106,6 +106,15 @@ function AssessmentPicker({ classId }: { classId: string }) {
     });
   const setMode = (part: Part, mode: PartMode) => setModes((old) => ({ ...old, [part.id]: mode }));
 
+  // Each marker's questions, answers and notes start folded: open, they made a very long page.
+  const [opened, setOpened] = useState<Set<string>>(() => new Set());
+  const openMarker = (id: string) =>
+    setOpened((old) => {
+      const next = new Set(old);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
   // ---- Saved choices ----
   const [saved, setSaved] = useState<SavedPick[] | null>(null);
   const [name, setName] = useState('');
@@ -203,7 +212,7 @@ function AssessmentPicker({ classId }: { classId: string }) {
       </h2>
       <p className="asmt__intro">
         Pick the parts of the Year 5 or Year 6 maths assessment to use, then start it: pupils type the code in the Lobby and answer on their iPads or
-        Chromebooks. They never see marks. Each part below shows how it is answered, its answer and, for multiple choice, the misconception each wrong option catches.
+        Chromebooks. They never see marks. Open a marker below to see how each part is answered, its answer and, for multiple choice, the misconception each wrong option catches.
       </p>
 
       {running.length > 0 && (
@@ -407,8 +416,11 @@ function AssessmentPicker({ classId }: { classId: string }) {
               </label>
               <span className="asmt-marker__strand">{info?.strand}</span>
               <span className="asmt-marker__text">{info?.text}</span>
+              <button type="button" className="button button--light asmt-marker__show" aria-expanded={opened.has(m.id)} onClick={() => openMarker(m.id)}>
+                {opened.has(m.id) ? 'Hide' : 'Show'} {questions.length === 1 ? 'question' : `${questions.length} questions`}
+              </button>
             </header>
-            {questions.map((q) => (
+            {opened.has(m.id) && questions.map((q) => (
               <QuestionCard key={q.n} assessment={assessment} question={q} chosen={chosen} selection={selection} leave={leave} toggle={toggle} setMode={setMode} />
             ))}
           </section>

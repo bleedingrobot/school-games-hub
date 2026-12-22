@@ -1,5 +1,6 @@
 /* The teacher's Quests tab (TeacherQuests.tsx). */
 .tquests { display: grid; gap: 1rem; }
+.tquests__add { justify-self: start; }
 .tquests__line { margin: 0.25rem 0 0.75rem; }
 .tquests__error { color: #b42318; font-weight: 700; }
 

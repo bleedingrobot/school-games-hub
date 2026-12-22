@@ -179,6 +179,10 @@ export function GamesTable({ target, links }: { target: SettingsTarget; links: M
   const [changed, setChanged] = useState<Record<string, boolean>>({});
   const [version, setVersion] = useState(0);
   const [show, setShow] = useRememberedShow();
+  /** "Find a game": part of a name. */
+  const [find, setFind] = useState('');
+  const wanted = find.trim().toLowerCase();
+  const matches = (name: string) => name.toLowerCase().includes(wanted);
   const [confirming, setConfirming] = useState<DashboardGroup | null>(null);
   const [busy, setBusy] = useState<DashboardGroup | null>(null);
   const [problem, setProblem] = useState<{ group: DashboardGroup; text: string } | null>(null);
@@ -230,10 +234,12 @@ export function GamesTable({ target, links }: { target: SettingsTarget; links: M
     const games = GAMES.filter((g) => g.group === group);
     const switchable = games.filter((g) => switchColumnOf(g) !== null);
     const onCount = games.filter((g) => isOn(g) === true).length;
-    const shown = games.filter((g) => show === 'all' || isOn(g) === (show === 'on'));
+    const shown = games.filter((g) => (show === 'all' || isOn(g) === (show === 'on')) && matches(g.name));
     return { title, group, games, switchable, onCount, shown };
   }).filter((section) => section.games.length > 0);
-  const nothingShown = sections.every((section) => section.shown.length === 0);
+  // Century Club isn't a hub game, so its row is filtered on its own.
+  const centuryShown = !school && (show === 'all' || (centuryChanged ?? century.value) === (show === 'on')) && matches('Century Club');
+  const nothingShown = !centuryShown && sections.every((section) => section.shown.length === 0);
 
   return (
     <section className="panel games-table" aria-labelledby="games-table-title">
@@ -263,7 +269,19 @@ export function GamesTable({ target, links }: { target: SettingsTarget; links: M
           ))}
         </div>
       </div>
-      {nothingShown && counts.ready && <p className="panel__empty">{show === 'on' ? 'No games are on for this class.' : 'Every game is on for this class.'}</p>}
+      <label className="games-find">
+        <span>Find a game</span>
+        <input type="search" value={find} onChange={(e) => setFind(e.target.value)} />
+      </label>
+      {nothingShown && counts.ready && (
+        <p className="panel__empty" role="status">
+          {wanted
+            ? `No game ${show === 'all' ? '' : `that is ${show} `}has “${find.trim()}” in its name.`
+            : show === 'on'
+              ? 'No games are on for this class.'
+              : 'Every game is on for this class.'}
+        </p>
+      )}
       {/* The roles are the table's own: they keep it a table for screen readers when a narrow screen lays the rows out as cards. */}
       <table role="table" className="games-table__table" aria-labelledby="games-table-title">
         <thead role="rowgroup">
@@ -362,7 +380,7 @@ export function GamesTable({ target, links }: { target: SettingsTarget; links: M
           );
         })}
         {/* Century Club isn't a hub game (no card, no registry entry), so its switch has a row of its own. A class setting only. */}
-        {!school && (show === 'all' || (centuryChanged ?? century.value) === (show === 'on')) && (
+        {centuryShown && (
           <tbody role="rowgroup">
             <tr role="row" className="games-table__group">
               <th role="columnheader" scope="colgroup" colSpan={5}>
