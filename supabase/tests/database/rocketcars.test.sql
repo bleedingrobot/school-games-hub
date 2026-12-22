@@ -96,7 +96,7 @@ update public.rocketcars_saves set stash = jsonb_build_object('text', jsonb_buil
 where player = pg_temp.id('0a');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
 select is((select array_agg(public.game_bests_board('rocketcars', m, 'school') #>> '{rows,0,value}' order by m) from unnest(array['coins', 'lap', 'school', 'won']) m),
-  array['2600', '14250', '92400', '7'], 'the board shows coins earned, the fastest lap and Pilot School, and races won');
+  array['2600', '14.25', '92.4', '7'], 'the board shows coins earned, the fastest lap and Pilot School, and races won');
 select pg_temp.reset();
 
 -- ---- The teacher's read and the shared function ----
