@@ -34,6 +34,8 @@ For a Claude thread building one game, from an empty branch to live, while other
 
 **Porting an open source game** (most new games since Dec 2026)? It is an older-pupil game: also read [9-open-source-ports.md](9-open-source-ports.md) for picking, stripping, where the engine lives and what James sent back after playing.
 
+**Two pupils playing live on two devices**, against each other or together? Read [12-two-player-live.md](12-two-player-live.md) before the plan: the server function, saves, questions, challenges and live room are shared, so steps 7, 8 and most of 9 are done for you.
+
 ## Start-to-live checklist
 
 Do these in order. Each line says what, then where. Tags: **J** junior only, **O** older only.
@@ -77,6 +79,7 @@ Do these in order. Each line says what, then where. Tags: **J** junior only, **O
 | [2-steps-and-progress.md](2-steps-and-progress.md) | step words; showing on the teacher's Progress tab |
 | [3-files-and-clashes.md](3-files-and-clashes.md) | branches; your files; shared files and database rules; the game definition; reuse; the hub's look; full window |
 | [4-maths.md](4-maths.md) | the maths focus; way A and B; worked example |
+| [12-two-player-live.md](12-two-player-live.md) | two pupils on two devices, live: the shared match room, challenges, computer player, questions |
 | [ladder-skills.md](ladder-skills.md) | adding, changing or taking off maths ladder skills: picks first, build checklist, ladder guard, question sheet |
 | [5-server-and-saving.md](5-server-and-saving.md) | sign-in, school check, saving, cost, points and achievements, what to save per go, replay |
 | [6-art-voice-cards.md](6-art-voice-cards.md) | painted art, the home card, Bella's voice |

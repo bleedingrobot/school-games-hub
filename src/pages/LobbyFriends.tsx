@@ -8,10 +8,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { AvatarImage } from '../avatar/AvatarImage';
 import { ClassTag, SchoolPlayerList, StarButton, useStars, type SchoolPlayer } from '../components/SchoolPlayerList';
-import { GAME_NAMES, STAR_HINT, STAR_HINT_SPOKEN, VOICE_FOLDER, askLine } from '../components/challengeWords';
+import { GAME_NAMES, STAR_HINT, STAR_HINT_SPOKEN, VOICE_FOLDER, askLine, nameOfAsk } from '../components/challengeWords';
 import { starPlayer } from '../data/lobbyStars';
 import { speak } from '../speech';
-import { isClassGame, isInviteGame, type AskGame, type LobbyGame, type HubAsk, type InviteGame, type LiveGame } from '../data/hubAsks';
+import { duoGame, isClassGame, isDuoGame, isInviteGame, type AskGame, type DuoId, type LobbyGame, type HubAsk, type InviteGame, type LiveGame } from '../data/hubAsks';
 import type { HerePlayer, MyGame, MyState, StarAway, WithThem } from '../data/lobbyHere';
 import './lobbyFriends.css';
 
@@ -38,7 +38,7 @@ const SEND: Record<LobbyGame, string> = {
   space: 'Wormholes',
   'power-clash': 'Power Clash',
 };
-export const EMOJI: Record<AskGame, string> = {
+export const EMOJI: Record<Exclude<AskGame, DuoId>, string> = {
   archery: '🏹',
   'dragon-maths': '🐉',
   'clan-quest': '🛡️',
@@ -50,6 +50,7 @@ export const EMOJI: Record<AskGame, string> = {
   showdown: '⚔️',
   classlive: '🌟',
 };
+export const emojiOfAsk = (game: AskGame): string => (isDuoGame(game) ? (duoGame(game)?.emoji ?? '🎮') : EMOJI[game]);
 
 /** Can I play this game with them, and if not, why (in words for the pupil). Board games are always 'ready' for me here. */
 export function withThemWords(game: LobbyGame, mine: MyState, them: HerePlayer): { ok: boolean; text: string } {
@@ -95,10 +96,10 @@ export function ChallengesForYou({ asks, serverNow, onYes, onNo }: {
           const classGame = isClassGame(a.game);
           return (
             <li key={`${a.game}:${a.id}`}>
-              <span className="lobby-list__emoji" aria-hidden="true">{EMOJI[a.game]}</span>
+              <span className="lobby-list__emoji" aria-hidden="true">{emojiOfAsk(a.game)}</span>
               <span className="lobby-list__what">
                 <strong>{askLine(a.game, a.from)}</strong>
-                <span>{GAME_NAMES[a.game]} · {classGame ? 'join any time' : `${left}s to answer`}</span>
+                <span>{nameOfAsk(a.game)} · {classGame ? 'join any time' : `${left}s to answer`}</span>
               </span>
               <span className="lobby-asks__buttons">
                 <button type="button" className="button button--primary" onClick={() => onYes(a)}>{classGame ? 'Join now!' : 'Yes!'}</button>
