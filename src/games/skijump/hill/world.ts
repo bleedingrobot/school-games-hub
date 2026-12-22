@@ -8,7 +8,7 @@ import type { BuiltHill } from './phys/hills';
 import { clamp, createRng, type Rng } from './phys/shared';
 import type { Hill } from './tour';
 
-const ART = import.meta.glob<string>('./art/backdrops/*.webp', { eager: true, query: '?url', import: 'default' });
+const ART = import.meta.glob<string>(['./art/backdrops/*.webp', '!./art/backdrops/*-800.webp'], { eager: true, query: '?url', import: 'default' });
 const PLACE_IDS = ['sheep', 'pine', 'neon', 'monster', 'space'];
 
 interface Look { sky: [top: string, low: string]; fog: number; snow: number; bank: number; sun: number; sunI: number; hemi: number; hemiG: number; hemiI: number; ramp: number; night: boolean }
@@ -548,8 +548,8 @@ function fadeEdges(): THREE.CanvasTexture {
   const c = cv.getContext('2d')!, g = c.createLinearGradient(0, 0, 0, 128);
   g.addColorStop(0, '#000');
   g.addColorStop(0.3, '#fff');
-  g.addColorStop(0.9, '#fff');
-  g.addColorStop(1, '#000');
+  g.addColorStop(0.68, '#fff');
+  g.addColorStop(0.8, '#000');
   c.fillStyle = g;
   c.fillRect(0, 0, 4, 128);
   return new THREE.CanvasTexture(cv);
