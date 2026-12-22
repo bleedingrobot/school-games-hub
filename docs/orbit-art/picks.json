@@ -1,0 +1,16 @@
+{
+ "home-orbit": 2,
+ "sky-earth": 1,
+ "sky-moon": 2,
+ "sky-mars": 2,
+ "sky-frost": 2,
+ "sky-bloom": 1,
+ "wiz-pyro": 1,
+ "wiz-cryo": 2,
+ "wiz-storm": 2,
+ "wiz-lantern": 1,
+ "wiz-sage": 2,
+ "wiz-druid": 1,
+ "wiz-chrono": 1,
+ "wiz-summoner": 1
+}

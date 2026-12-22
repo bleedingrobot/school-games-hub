@@ -1,0 +1,35 @@
+/* The shared parts of two-player games (docs/game-guide/12-two-player-live.md). A game sets its own colours on its wrapper:
+   --duo-card (cards), --duo-ink (words), --duo-main and --duo-main-ink (the big button), --duo-line (borders). */
+.duo-cover { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 12px; overflow: auto; background: rgb(20 30 40 / 45%); }
+.duo-card { box-sizing: border-box; width: min(520px, 100%); max-height: 100%; overflow: auto; padding: 18px; border-radius: 22px; background: var(--duo-card, #fffaf0); color: var(--duo-ink, #3b2a1a); box-shadow: 0 14px 40px rgb(0 0 0 / 30%); text-align: center; font-size: 1.05rem; }
+.duo-card h2 { margin: 0 0 10px; font-size: 1.5rem; color: inherit; }
+.duo-card p { margin: 8px 0; color: inherit; }
+.duo-row { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+.duo-btn { min-height: 48px; padding: 8px 20px; border: 2px solid var(--duo-line, #cdb99a); border-radius: 999px; background: #fff; color: #3b2a1a; font: inherit; font-weight: 700; cursor: pointer; }
+.duo-btn--main { border-color: transparent; background: var(--duo-main, #e8730c); color: var(--duo-main-ink, #fff); }
+.duo-btn:disabled { opacity: .55; cursor: default; }
+.duo-btn:focus-visible, .duo-cheers button:focus-visible { outline: 3px solid #1b6fd1; outline-offset: 2px; }
+.duo-seats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; padding: 0; list-style: none; }
+.duo-seats li { display: grid; gap: 2px; padding: 12px 8px; border: 2px solid var(--duo-line, #cdb99a); border-radius: 16px; overflow-wrap: anywhere; }
+.duo-seats__ready { background: #dff5dc; }
+.duo-friends { text-align: left; }
+.duo-friends__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.duo-friends__head h2 { margin: 0; }
+.duo-friends__list { display: grid; gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
+.duo-friends__list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 14px; background: rgb(255 255 255 / 70%); }
+.duo-friends__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.duo-friends__no { font-size: .9rem; opacity: .8; }
+.duo-friends__wait, .duo-friends__back { text-align: center; }
+.duo-friends__secs { font-size: 2rem; font-weight: 800; }
+.duo-friends__note { padding: 8px 12px; border-radius: 12px; background: #fff1c9; color: #3b2a1a; }
+.duo-note, .duo-notice { position: absolute; left: 50%; z-index: 25; box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 8px 16px; border-radius: 999px; background: rgb(30 40 50 / 88%); color: #fff; font-weight: 700; text-align: center; transform: translateX(-50%); }
+.duo-note { top: 40%; }
+.duo-notice { top: calc(64px + env(safe-area-inset-top)); border-radius: 16px; }
+.duo-bubble { position: absolute; top: calc(110px + env(safe-area-inset-top)); z-index: 24; padding: 8px 14px; border-radius: 18px; background: #fff; color: #3b2a1a; font-weight: 800; box-shadow: 0 4px 14px rgb(0 0 0 / 25%); animation: duo-pop .2s ease-out; }
+.duo-bubble--me { left: 14px; }
+.duo-bubble--them { right: 14px; }
+@keyframes duo-pop { from { transform: scale(.6); opacity: 0; } }
+.duo-cheers { position: absolute; top: 40%; right: calc(8px + env(safe-area-inset-right)); z-index: 26; display: grid; justify-items: end; gap: 6px; }
+.duo-cheers button { min-height: 44px; padding: 6px 12px; border: 0; border-radius: 999px; background: #fff; color: #3b2a1a; font: inherit; font-weight: 700; box-shadow: 0 3px 10px rgb(0 0 0 / 25%); cursor: pointer; }
+.duo-cheers__tab { min-width: 44px; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .duo-bubble { animation: none; } }

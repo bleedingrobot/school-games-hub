@@ -1,0 +1,59 @@
+{
+  "_from": "docs/blob-trophies-art/config.json. Spellbound Orbit's Sky Guardian Trophy (docs/ORBIT-ART-PLAN.md) in bronze, silver and gold (--style epic). Bronze try 3 is gold try 1 with the trophy recoloured: both painted bronze tries grew a one-sided handle.",
+  "game": "orbit-trophies",
+  "filename_prefix": "orbit-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/orbit-trophies",
+  "picks": "docs/orbit-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "orbit-trophy-bronze",
+      "prompt": "Close-up of a trophy: a big smooth round planet ball with one wide flat ring around it, a tall pointy wizard hat sitting on top of the planet, standing on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, smooth plain polished planet, ring, hat and stand with no band, no markings, no engraving, all cast from the same metal, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "orbit-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "orbit-trophy-silver",
+      "prompt": "Close-up of a trophy: a big smooth round planet ball with one wide flat ring around it, a tall pointy wizard hat sitting on top of the planet, standing on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, smooth plain polished planet, ring, hat and stand with no band, no markings, no engraving, all cast from the same metal, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "orbit-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "orbit-trophy-gold",
+      "prompt": "Close-up of a trophy: a big smooth round planet ball with one wide flat ring around it, a tall pointy wizard hat sitting on top of the planet, standing on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, smooth plain polished planet, ring, hat and stand with no band, no markings, no engraving, all cast from the same metal, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "orbit-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

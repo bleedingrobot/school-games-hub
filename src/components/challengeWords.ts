@@ -3,11 +3,13 @@
  * (public/voice/challenge/, challengeVoiceLines.test.ts) can't drift apart. The spoken lines leave out names, so each
  * has a recorded clip.
  */
-import type { AskGame } from '../data/hubAsks';
+import { duoGame, isDuoGame, type AskGame, type DuoId } from '../data/hubAsks';
 
 export const VOICE_FOLDER = 'voice/challenge/';
 
-export const GAME_NAMES: Record<AskGame, string> = {
+type NamedGame = Exclude<AskGame, DuoId>;
+
+export const GAME_NAMES: Record<NamedGame, string> = {
   archery: 'Archery Challenge',
   'dragon-maths': 'Dragon Maths',
   'clan-quest': 'Clan Quest',
@@ -20,6 +22,9 @@ export const GAME_NAMES: Record<AskGame, string> = {
   classlive: 'Class Live',
 };
 
+/** Any asking game's name (a two-player game's is in its hub file). */
+export const nameOfAsk = (game: AskGame): string => (isDuoGame(game) ? (duoGame(game)?.name ?? game) : GAME_NAMES[game]);
+
 /** What the banner says: who, and which game. */
 export function askLine(game: AskGame, from: string): string {
   if (game === 'showdown') return 'Class Showdown is starting! Join in!';
@@ -27,12 +32,12 @@ export function askLine(game: AskGame, from: string): string {
   if (game === 'classlive') return / is starting /.test(from) ? `${from}. Join now?` : 'Class Live is starting! Join in!';
   if (game === 'clan-quest') return `The ${from} clan challenges you to a Clan Quest duel!`;
   if (game === 'dragon-maths') return `${from} challenges you to a Dragon Maths arena clash!`;
-  if (game !== 'archery') return `${from} invites you to play ${GAME_NAMES[game]}!`;
+  if (game !== 'archery') return `${from} invites you to play ${nameOfAsk(game)}!`;
   return `${from} challenges you to an Archery Challenge fight!`;
 }
 
 /** What Bella says (no names, so every line has a clip). */
-export const SPOKEN: Partial<Record<AskGame, string>> = {
+const SPOKEN: Record<NamedGame, string> = {
   archery: 'A friend challenges you to an archery fight!',
   'dragon-maths': 'A friend challenges you to a Dragon Maths clash!',
   'clan-quest': 'Another clan challenges you to a duel!',
@@ -44,11 +49,14 @@ export const SPOKEN: Partial<Record<AskGame, string>> = {
   showdown: 'Class Showdown is starting! Join in!',
   classlive: 'Class Live is starting! Join in!',
 };
+/** One line for every two-player game, so a new one needs no clip. */
+const SPOKEN_DUO = 'A friend wants to play with you!';
+export const spokenAsk = (game: AskGame): string => (isDuoGame(game) ? SPOKEN_DUO : SPOKEN[game]);
 
 /** The Lobby's one-time hint about stars (stage 8): what it shows, and what Bella says. */
 export const STAR_HINT = 'Tap ☆ to keep your friends at the top';
 export const STAR_HINT_SPOKEN = 'Tap the star to keep your friends at the top.';
 
 export function allVoiceLines(): string[] {
-  return [...Object.values(SPOKEN).filter((s): s is string => !!s), STAR_HINT_SPOKEN];
+  return [...Object.values(SPOKEN), SPOKEN_DUO, STAR_HINT_SPOKEN];
 }
