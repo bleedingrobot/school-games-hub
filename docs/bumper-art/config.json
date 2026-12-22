@@ -619,7 +619,9 @@
   },
   {
    "name": "item-bumper",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: one long straight horizontal bar, a very fat red rubber bumper bar with rounded ends like a thick sausage, lying level from left to right, with two big round silver bolts on its front. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: the front bumper of a toy car seen straight from the front, one wide thick smooth red rubber bar curving gently down at both ends, with two chunky square silver metal brackets holding it and a shiny silver stripe along its middle. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "init": "docs/bumper-art/init/bumper.jpg",
+   "denoise": 0.55,
    "size": [
     1024,
     1024
