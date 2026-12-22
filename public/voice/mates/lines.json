@@ -1,0 +1,382 @@
+[
+ {
+  "slug": "warming-up-the-magnets-two-robots-one-team",
+  "text": "Warming up the magnets. Two robots, one team!"
+ },
+ {
+  "slug": "you-are-zip-the-orange-robot-your-mate-is-zap-the-blue-robot-you-can-only-get-through-if-you-help-each-other",
+  "text": "You are Zip, the orange robot. Your mate is Zap, the blue robot. You can only get through if you help each other!"
+ },
+ {
+  "slug": "run-with-the-arrow-keys-or-wasd-press-space-to-jump-and-again-in-the-air-for-a-double-jump-on-a-tablet-slide-your-left-thumb-and-tap-jump",
+  "text": "Run with the arrow keys or WASD. Press Space to jump, and again in the air for a double jump. On a tablet, slide your left thumb and tap Jump."
+ },
+ {
+  "slug": "hold-e-or-shift-or-hold-the-magnet-button-to-fly-to-a-ring-of-your-colour-let-go-to-swing-on",
+  "text": "Hold E or Shift, or hold the Magnet button, to fly to a ring of your colour. Let go to swing on!"
+ },
+ {
+  "slug": "only-you-can-press-things-in-your-colour-only-your-mate-can-press-theirs",
+  "text": "Only you can press things in your colour. Only your mate can press theirs."
+ },
+ {
+  "slug": "at-a-question-gate-you-both-answer-two-maths-questions-right-answers-give-you-bubbles-a-bubble-saves-you-when-you-fall",
+  "text": "At a question gate you both answer two maths questions. Right answers give you bubbles. A bubble saves you when you fall!"
+ },
+ {
+  "slug": "let-s-go",
+  "text": "Let’s go!"
+ },
+ {
+  "slug": "question-gate",
+  "text": "Question gate!"
+ },
+ {
+  "slug": "nearly-there-the-gate-opens-when-your-mate-is-done",
+  "text": "Nearly there! The gate opens when your mate is done."
+ },
+ {
+  "slug": "you-did-it-what-a-team",
+  "text": "You did it! What a team!"
+ },
+ {
+  "slug": "time-s-up-great-teamwork",
+  "text": "Time’s up! Great teamwork!"
+ },
+ {
+  "slug": "you-won-a-new-hat",
+  "text": "You won a new hat!"
+ },
+ {
+  "slug": "tricky-bit-float-over-to-your-mate",
+  "text": "Tricky bit? Float over to your mate."
+ },
+ {
+  "slug": "you-finished-the-whole-world",
+  "text": "You finished the whole world!"
+ },
+ {
+  "slug": "two-more-bubbles",
+  "text": "Two more bubbles!"
+ },
+ {
+  "slug": "jump-across-press-jump-again-in-the-air-for-a-double-jump",
+  "text": "Jump across. Press JUMP again in the air for a double jump!"
+ },
+ {
+  "slug": "the-platforms-slide-watch-then-jump",
+  "text": "The platforms slide. Watch, then jump!"
+ },
+ {
+  "slug": "these-tiles-crumble-keep-moving-they-grow-back",
+  "text": "These tiles crumble! Keep moving. They grow back."
+ },
+ {
+  "slug": "blocks-come-and-go-to-the-beat-jump-when-the-next-one-shows",
+  "text": "Blocks come and go to the beat. Jump when the next one shows!"
+ },
+ {
+  "slug": "slippery-ice-let-go-early-to-stop-in-time",
+  "text": "Slippery ice! Let go early to stop in time."
+ },
+ {
+  "slug": "you-are-light-here-take-giant-moon-jumps",
+  "text": "You are light here. Take giant moon jumps!"
+ },
+ {
+  "slug": "mind-the-hammers-run-when-one-swings-away",
+  "text": "Mind the hammers. Run when one swings away!"
+ },
+ {
+  "slug": "punching-pistons-wait-then-dash-past-each-one",
+  "text": "Punching pistons! Wait, then dash past each one."
+ },
+ {
+  "slug": "jump-over-the-spinning-bar-or-run-round-with-it",
+  "text": "Jump over the spinning bar, or run round with it."
+ },
+ {
+  "slug": "stand-on-the-orange-plate-it-holds-the-bridge-up-for-your-mate",
+  "text": "Stand on the orange plate. It holds the bridge up for your mate."
+ },
+ {
+  "slug": "your-mate-opens-the-way-cross-then-step-on-the-blue-button",
+  "text": "Your mate opens the way. Cross, then step on the blue button."
+ },
+ {
+  "slug": "your-mate-opens-the-way-cross-then-step-on-the-orange-button",
+  "text": "Your mate opens the way. Cross, then step on the orange button."
+ },
+ {
+  "slug": "stand-on-the-blue-plate-it-holds-the-bridge-up-for-your-mate",
+  "text": "Stand on the blue plate. It holds the bridge up for your mate."
+ },
+ {
+  "slug": "stand-on-the-orange-plate-it-turns-the-belt-round-for-your-mate",
+  "text": "Stand on the orange plate. It turns the belt round for your mate."
+ },
+ {
+  "slug": "stand-on-the-blue-plate-it-turns-the-belt-round-for-your-mate",
+  "text": "Stand on the blue plate. It turns the belt round for your mate."
+ },
+ {
+  "slug": "stand-on-the-orange-plate-it-lights-up-the-hidden-path",
+  "text": "Stand on the orange plate. It lights up the hidden path."
+ },
+ {
+  "slug": "stand-on-the-blue-plate-it-lights-up-the-hidden-path",
+  "text": "Stand on the blue plate. It lights up the hidden path."
+ },
+ {
+  "slug": "stand-on-the-orange-plate-it-stops-the-hammers-for-your-mate",
+  "text": "Stand on the orange plate. It stops the hammers for your mate."
+ },
+ {
+  "slug": "stand-on-the-blue-plate-it-stops-the-hammers-for-your-mate",
+  "text": "Stand on the blue plate. It stops the hammers for your mate."
+ },
+ {
+  "slug": "your-orange-plate-makes-your-mate-s-bridge-take-turns",
+  "text": "Your orange plate makes your mate’s bridge. Take turns!"
+ },
+ {
+  "slug": "your-blue-plate-makes-your-mate-s-bridge-take-turns-you-go-first",
+  "text": "Your blue plate makes your mate’s bridge. Take turns! You go first."
+ },
+ {
+  "slug": "your-orange-plate-makes-your-mate-s-bridge-take-turns-you-go-first",
+  "text": "Your orange plate makes your mate’s bridge. Take turns! You go first."
+ },
+ {
+  "slug": "your-blue-plate-makes-your-mate-s-bridge-take-turns",
+  "text": "Your blue plate makes your mate’s bridge. Take turns!"
+ },
+ {
+  "slug": "your-orange-plate-drives-your-mate-s-raft-take-turns",
+  "text": "Your orange plate drives your mate’s raft. Take turns!"
+ },
+ {
+  "slug": "your-blue-plate-drives-your-mate-s-raft-take-turns-you-go-first",
+  "text": "Your blue plate drives your mate’s raft. Take turns! You go first."
+ },
+ {
+  "slug": "your-orange-plate-drives-your-mate-s-raft-take-turns-you-go-first",
+  "text": "Your orange plate drives your mate’s raft. Take turns! You go first."
+ },
+ {
+  "slug": "your-blue-plate-drives-your-mate-s-raft-take-turns",
+  "text": "Your blue plate drives your mate’s raft. Take turns!"
+ },
+ {
+  "slug": "climb-to-the-orange-plate-both-plates-together-open-the-door",
+  "text": "Climb to the orange plate. Both plates together open the door!"
+ },
+ {
+  "slug": "climb-to-the-blue-plate-both-plates-together-open-the-door",
+  "text": "Climb to the blue plate. Both plates together open the door!"
+ },
+ {
+  "slug": "hold-magnet-to-fly-to-your-orange-ring-let-go-to-swing-on",
+  "text": "Hold MAGNET to fly to your orange ring. Let go to swing on!"
+ },
+ {
+  "slug": "hold-magnet-to-fly-to-your-blue-ring-let-go-to-swing-on",
+  "text": "Hold MAGNET to fly to your blue ring. Let go to swing on!"
+ },
+ {
+  "slug": "stand-on-the-orange-cannon-and-press-magnet-whoosh",
+  "text": "Stand on the orange cannon and press MAGNET. Whoosh!"
+ },
+ {
+  "slug": "stand-on-the-blue-cannon-and-press-magnet-whoosh",
+  "text": "Stand on the blue cannon and press MAGNET. Whoosh!"
+ },
+ {
+  "slug": "stand-on-the-orange-end-of-the-see-saw-your-mate-jumps-on-the-other-end",
+  "text": "Stand on the orange end of the see-saw. Your mate jumps on the other end!"
+ },
+ {
+  "slug": "climb-the-step-wait-for-your-mate-on-the-see-saw-then-jump-on-this-end",
+  "text": "Climb the step, wait for your mate on the see-saw, then jump on this end!"
+ },
+ {
+  "slug": "stand-on-the-blue-end-of-the-see-saw-your-mate-jumps-on-the-other-end",
+  "text": "Stand on the blue end of the see-saw. Your mate jumps on the other end!"
+ },
+ {
+  "slug": "stand-on-the-orange-plate-to-blow-your-mate-up-then-they-blow-you-up",
+  "text": "Stand on the orange plate to blow your mate up. Then they blow you up!"
+ },
+ {
+  "slug": "ride-the-wind-up-then-stand-on-the-blue-plate-to-bring-your-mate",
+  "text": "Ride the wind up, then stand on the blue plate to bring your mate."
+ },
+ {
+  "slug": "ride-the-wind-up-then-stand-on-the-orange-plate-to-bring-your-mate",
+  "text": "Ride the wind up, then stand on the orange plate to bring your mate."
+ },
+ {
+  "slug": "stand-on-the-blue-plate-to-blow-your-mate-up-then-they-blow-you-up",
+  "text": "Stand on the blue plate to blow your mate up. Then they blow you up!"
+ },
+ {
+  "slug": "when-your-mate-is-ready-step-on-the-orange-button-it-only-lasts-a-few-seconds",
+  "text": "When your mate is ready, step on the orange button. It only lasts a few seconds!"
+ },
+ {
+  "slug": "get-ready-at-the-edge-when-the-blocks-appear-run-then-press-the-blue-button",
+  "text": "Get ready at the edge. When the blocks appear, RUN! Then press the blue button."
+ },
+ {
+  "slug": "get-ready-at-the-edge-when-the-blocks-appear-run-then-press-the-orange-button",
+  "text": "Get ready at the edge. When the blocks appear, RUN! Then press the orange button."
+ },
+ {
+  "slug": "when-your-mate-is-ready-step-on-the-blue-button-it-only-lasts-a-few-seconds",
+  "text": "When your mate is ready, step on the blue button. It only lasts a few seconds!"
+ },
+ {
+  "slug": "on-the-orange-plate-orange-blocks-off-it-blue-blocks-help-your-mate-over",
+  "text": "On the orange plate: orange blocks. Off it: blue blocks. Help your mate over!"
+ },
+ {
+  "slug": "your-mate-swaps-the-blocks-cross-then-press-the-blue-button",
+  "text": "Your mate swaps the blocks. Cross, then press the blue button."
+ },
+ {
+  "slug": "your-mate-swaps-the-blocks-cross-then-press-the-orange-button",
+  "text": "Your mate swaps the blocks. Cross, then press the orange button."
+ },
+ {
+  "slug": "on-the-blue-plate-blue-blocks-off-it-orange-blocks-help-your-mate-over",
+  "text": "On the blue plate: blue blocks. Off it: orange blocks. Help your mate over!"
+ },
+ {
+  "slug": "the-lava-is-rising-climb-climb-climb",
+  "text": "The lava is rising! Climb, climb, climb!"
+ },
+ {
+  "slug": "fetch-the-orange-battery-and-carry-it-to-the-orange-socket",
+  "text": "Fetch the orange battery and carry it to the orange socket."
+ },
+ {
+  "slug": "fetch-the-blue-battery-and-carry-it-to-the-blue-socket",
+  "text": "Fetch the blue battery and carry it to the blue socket."
+ },
+ {
+  "slug": "step-on-the-pads-in-the-order-on-the-sign-the-orange-ones-are-yours",
+  "text": "Step on the pads in the order on the sign. The orange ones are yours!"
+ },
+ {
+  "slug": "step-on-the-pads-in-the-order-on-the-sign-the-blue-ones-are-yours",
+  "text": "Step on the pads in the order on the sign. The blue ones are yours!"
+ },
+ {
+  "slug": "jump-on-a-drum-to-bounce-way-up-high",
+  "text": "Jump on a drum to bounce way up high!"
+ },
+ {
+  "slug": "swing-over-on-your-rings-then-stand-still-and-hold-magnet-to-pull-your-mate-across",
+  "text": "Swing over on your rings. Then stand still and hold MAGNET to pull your mate across!"
+ },
+ {
+  "slug": "your-mate-goes-first-when-they-hold-their-magnet-hold-yours-to-fly-over",
+  "text": "Your mate goes first. When they hold their magnet, hold yours to fly over!"
+ },
+ {
+  "slug": "run-with-the-arrow-keys-or-wasd-jump-with-space-and-hold-e-or-shift-for-your-magnet-on-a-tablet-slide-your-left-thumb-and-use-the-two-buttons",
+  "text": "Run with the arrow keys or WASD, jump with Space, and hold E or Shift for your magnet. On a tablet, slide your left thumb and use the two buttons."
+ },
+ {
+  "slug": "press-jump-again-in-the-air-for-a-double-jump",
+  "text": "Press jump again in the air for a double jump."
+ },
+ {
+  "slug": "orange-things-are-for-zip-and-blue-things-are-for-zap-a-mate-can-t-press-the-other-one-s-colour",
+  "text": "Orange things are for Zip and blue things are for Zap. A mate can’t press the other one’s colour."
+ },
+ {
+  "slug": "if-your-mate-stands-still-with-their-magnet-on-hold-yours-to-fly-to-them",
+  "text": "If your mate stands still with their magnet on, hold yours to fly to them."
+ },
+ {
+  "slug": "at-a-question-gate-you-both-answer-two-maths-questions-one-right-gives-two-bubbles-both-right-gives-three",
+  "text": "At a question gate you both answer two maths questions. One right gives two bubbles, both right gives three."
+ },
+ {
+  "slug": "a-bubble-floats-you-back-to-safe-ground-when-you-fall-with-no-bubbles-you-go-back-to-the-last-flag",
+  "text": "A bubble floats you back to safe ground when you fall. With no bubbles you go back to the last flag."
+ },
+ {
+  "slug": "want-more-bubbles-tap-the-bubbles-at-the-top-any-time-and-answer-a-question",
+  "text": "Want more bubbles? Tap the bubbles at the top any time and answer a question."
+ },
+ {
+  "slug": "there-are-30-levels-in-five-worlds-the-first-3-are-open-after-that-2-new-levels-open-each-day-you-can-play-the-others-again-any-time",
+  "text": "There are 30 levels in five worlds. The first 3 are open. After that, 2 new levels open each day. You can play the others again any time."
+ },
+ {
+  "slug": "each-level-has-three-stars-finish-it-get-all-three-golden-bolts-and-finish-inside-the-time-stars-win-hats",
+  "text": "Each level has three stars: finish it, get all three golden bolts, and finish inside the time. Stars win hats."
+ },
+ {
+  "slug": "in-mate-rush-the-clock-is-ticking-every-stage-you-both-finish-and-every-right-answer-gives-more-time",
+  "text": "In Mate Rush the clock is ticking. Every stage you both finish and every right answer gives more time."
+ },
+ {
+  "slug": "if-a-friend-s-wifi-drops-the-robot-helper-plays-for-them-until-they-are-back",
+  "text": "If a friend’s wifi drops, the robot helper plays for them until they are back."
+ },
+ {
+  "slug": "a-maths-set-is-5-questions-finish-one-for-2-points-plus-1-for-each-right-answer",
+  "text": "A maths set is 5 questions. Finish one for 2 points, plus 1 for each right answer."
+ },
+ {
+  "slug": "based-on-the-open-source-game-it-takes-two-by-yangliu68-mit-licence",
+  "text": "Based on the open source game it-takes-two by YangLiu68, MIT licence."
+ },
+ {
+  "slug": "first-click-finish-your-first-level-or-rush",
+  "text": "First Click. Finish your first level or rush."
+ },
+ {
+  "slug": "magnet-pals-finish-a-level-or-rush-with-a-friend",
+  "text": "Magnet Pals. Finish a level or rush with a friend."
+ },
+ {
+  "slug": "bubble-blower-get-30-bubble-questions-right",
+  "text": "Bubble Blower. Get 30 bubble questions right."
+ },
+ {
+  "slug": "bolt-hunters-get-15-golden-bolts-with-a-friend",
+  "text": "Bolt Hunters. Get 15 golden bolts with a friend."
+ },
+ {
+  "slug": "team-stars-win-20-stars-with-a-friend",
+  "text": "Team Stars. Win 20 stars with a friend."
+ },
+ {
+  "slug": "rush-crew-finish-5-mate-rushes-with-a-friend",
+  "text": "Rush Crew. Finish 5 Mate Rushes with a friend."
+ },
+ {
+  "slug": "robot-regular-finish-25-levels-or-rushes",
+  "text": "Robot Regular. Finish 25 levels or rushes."
+ },
+ {
+  "slug": "grand-finish-finish-2-world-finales-with-a-friend",
+  "text": "Grand Finish. Finish 2 world finales with a friend."
+ },
+ {
+  "slug": "mate-days-play-to-the-finish-on-10-different-days",
+  "text": "Mate Days. Play to the finish on 10 different days."
+ },
+ {
+  "slug": "magnet-legend-finish-80-levels-or-rushes",
+  "text": "Magnet Legend. Finish 80 levels or rushes."
+ },
+ {
+  "slug": "golden-magnet-trophy-play-to-the-finish-on-20-different-days",
+  "text": "Golden Magnet Trophy. Play to the finish on 20 different days."
+ }
+]
