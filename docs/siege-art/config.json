@@ -1,0 +1,177 @@
+{
+  "_from": "docs/toybox-art/config.json. Snowball Siege (docs/SIEGE-ART-PLAN.md): the home card, four place cards, four arena grounds seen from above, and four bosses. One try each.",
+  "game": "siege",
+  "filename_prefix": "siege/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly toy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, weapons, copyrighted characters, real people",
+  "inbox": "~/dragon-art-inbox/siege-art",
+  "picks": "docs/siege-art/picks.json",
+  "art_dir": "src/games/siege/fort/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-siege",
+      "prompt": "A silly snowball battle between two chubby cartoon penguins in little forts made of stacked snow blocks: on the left a navy penguin in a red knitted scarf hurls a huge snowball with both flippers, on the right a blue penguin with a surprised face ducks behind its snow wall as a snowball splats and snow blocks fly everywhere, a small red flag on one fort and a small blue flag on the other, fluffy snow, frosty pine trees and pale blue mountains behind, bright winter sky. Wide landscape picture for a game title picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "siege"
+    },
+    {
+      "name": "siege-bay",
+      "prompt": "A wide banner picture seen from the side: a sunny snowy bay with a sparkling pale blue sea, chunky floating ice, a little fort of stacked snow blocks with a small red flag, soft snow drifts, clear blue sky. Calm and empty in the middle, no animals. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "bay",
+      "folder": "worlds"
+    },
+    {
+      "name": "siege-pines",
+      "prompt": "A wide banner picture seen from the side: a snowy pine wood in golden afternoon light, tall round snow covered fir trees, a wooden sledge, a little fort of stacked snow blocks with a small green flag, soft lilac shadows. Calm and empty in the middle, no animals. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "pines",
+      "folder": "worlds"
+    },
+    {
+      "name": "siege-cave",
+      "prompt": "A wide banner picture seen from the side: a huge glowing ice cave, big smooth turquoise and blue ice crystals, icicles above, a shiny frozen floor, a little fort of stacked ice blocks with a small yellow flag. Calm and empty in the middle, no animals. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "cave",
+      "folder": "worlds"
+    },
+    {
+      "name": "siege-lights",
+      "prompt": "A wide banner picture seen from the side: a grand castle built from snow blocks on a hill at night, ribbons of green and pink northern lights in a deep indigo starry sky, warm glowing lanterns on the snow. Calm and empty in the middle, no animals. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "lights",
+      "folder": "worlds"
+    },
+    {
+      "name": "ground-bay",
+      "prompt": "A game board background seen straight down from directly above, flat top view, no horizon, no sky: smooth bright white and pale blue packed snow with soft gentle drifts, small pale rocks and little cracks of clear blue sea water at the outer edges. The middle is one large plain calm open area, small details only near the edges. No forts, no animals, no footprints in the middle. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "ground-bay",
+      "folder": "grounds"
+    },
+    {
+      "name": "ground-pines",
+      "prompt": "A game board background seen straight down from directly above, flat top view, no horizon, no sky: a clearing of soft creamy white snow in a pine wood, the round tops of snow covered fir trees all along the outer edges, a few pine cones and twigs, warm light and soft lilac shadows. The middle is one large plain calm open area, small details only near the edges. No forts, no animals, no footprints in the middle. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "ground-pines",
+      "folder": "grounds"
+    },
+    {
+      "name": "ground-cave",
+      "prompt": "A game board background seen straight down from directly above, flat top view, no horizon, no sky: a smooth frozen floor of pale turquoise ice with soft swirls and faint white scratches, clusters of blue ice crystals along the outer edges. The middle is one large plain calm open area, small details only near the edges. No forts, no animals, no footprints in the middle. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "ground-cave",
+      "folder": "grounds"
+    },
+    {
+      "name": "ground-lights",
+      "prompt": "A game board background seen straight down from directly above, flat top view, no horizon, no sky: soft periwinkle blue snow at night with a gentle green and pink glow washing over it, small warm lanterns and grey stones along the outer edges. The middle is one large plain calm open area, small details only near the edges. No forts, no animals, no footprints in the middle. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "ground-lights",
+      "folder": "grounds"
+    },
+    {
+      "name": "boss-walrus",
+      "prompt": "A huge round funny cartoon walrus with big soft whiskers, two short rounded tusks and a tiny orange bobble hat, sitting up proudly with its flippers holding one enormous snowball above its head, cheeky grin. One character only, the whole body in view, facing the viewer, on a plain pure white background, no shadow on the ground. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "file": "walrus",
+      "max": 640,
+      "folder": "bosses"
+    },
+    {
+      "name": "boss-yeti",
+      "prompt": "A big fluffy pale blue cartoon yeti with a round belly, a friendly grumpy face, small horns and huge furry arms raised in the air, wearing a long orange knitted scarf. One character only, the whole body in view, facing the viewer, on a plain pure white background, no shadow on the ground. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "file": "yeti",
+      "max": 640,
+      "folder": "bosses"
+    },
+    {
+      "name": "boss-blower",
+      "prompt": "A big silly cartoon snow blower machine with chunky red and cream painted metal, two round window eyes, a fat round snow funnel on top, puffs of snow and little caterpillar tracks, toy like. One character only, the whole body in view, facing the viewer, on a plain pure white background, no shadow on the ground. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "file": "blower",
+      "max": 640,
+      "folder": "bosses"
+    },
+    {
+      "name": "boss-dragon",
+      "prompt": "A big chubby cartoon ice dragon made of shiny pale blue and lilac ice crystals, with a small golden crown, round belly, little wings spread wide and a cheeky smile, sitting up. One character only, the whole body in view, facing the viewer, on a plain pure white background, no shadow on the ground. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "file": "dragon",
+      "max": 640,
+      "folder": "bosses"
+    }
+  ]
+}
