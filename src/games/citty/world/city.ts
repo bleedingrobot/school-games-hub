@@ -161,7 +161,7 @@ function createSpookyGrassTexture(): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  const palette = ['#213025', '#27382b', '#1c2920', '#2c3e30', '#19241d'];
+  const palette = ['#3d5a45', '#476650', '#37523f', '#4f7158', '#324b3a'];
   let seed = 4099;
   const rand = (): number => {
     seed = (seed * 16807) % 2147483647;
@@ -178,7 +178,7 @@ function createSpookyGrassTexture(): THREE.CanvasTexture {
   for (let i = 0; i < 30; i++) {
     const x = Math.floor(rand() * size);
     const y = Math.floor(rand() * size);
-    ctx.fillStyle = i % 9 === 0 ? '#4e6958' : '#121b15';
+    ctx.fillStyle = i % 9 === 0 ? '#7a9a86' : '#27392d';
     ctx.fillRect(x, y, 1, 1);
   }
 
@@ -386,6 +386,10 @@ export function buildCity(assets: AssetLibrary): BuiltCity {
       map: grassTex,
       roughness: 0.96,
       metalness: 0,
+      // the night lights are dim, so the grass glows a little of its own or it reads as a black void
+      emissive: 0xffffff,
+      emissiveMap: grassTex,
+      emissiveIntensity: 0.22,
     }),
   );
   meadow.rotation.x = -Math.PI / 2;

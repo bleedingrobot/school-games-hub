@@ -274,7 +274,7 @@
   .bb-play { display: flex; flex-direction: column; }
   .bb-stage { position: relative; inset: auto; flex: none; width: 100%; aspect-ratio: 16 / 9; }
   .bb-padarea { position: relative; inset: auto; flex: 1 1 auto; min-height: 0; background: linear-gradient(#1c0e44, #0c0620); border-top: 3px solid var(--bb-pink); }
-  .bb-hud { width: calc(100% - 12px); top: 4px; gap: 6px; }
+  .bb-hud, .bb-play[data-guiding] .bb-hud { width: calc(100% - 12px); top: 4px; gap: 6px; }
   .bb-name { font-size: 0.7rem; }
   .bb-power { height: 14px; border-width: 2px; }
   .bb-dot { width: 10px; height: 10px; }

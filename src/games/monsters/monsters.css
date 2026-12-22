@@ -468,7 +468,7 @@
 .mb-move__enter {
   position: absolute;
   right: 6px;
-  top: 6px;
+  top: -9px; /* over the button's top edge, so it never covers the move's name */
   padding: 1px 6px;
   border-radius: 6px;
   background: #fde047;
@@ -518,3 +518,10 @@
 }
 @keyframes mb-cosmic-twinkle { from { opacity: .35; } to { opacity: .95; } }
 @media (prefers-reduced-motion: reduce) { .mb-me.is-cosmic::after { animation: none; } }
+
+/* Held upright on a phone: the message sits above the buttons, so both moves and Run fit across. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .mb-panel { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 8px 10px; }
+  .mb-msg { min-height: 56px; }
+  .mb-actions--moves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

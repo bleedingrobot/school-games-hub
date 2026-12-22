@@ -555,3 +555,12 @@
   .si-stage::before { transition: none; }
 }
 .si-stage__badge ~ .si-skyclock { top: 44px; }
+
+/* Upright phones: Play a turn comes before Pip, so it is on the first screen; the top bar wraps instead of running off the side. */
+@media (max-width: 759px) {
+  .si-dock > .si-home { order: -1; }
+  .si-top__right { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; margin-left: auto; }
+}
+/* Pip's words keep a readable width; the button goes under them when there isn't room. */
+.si-dock > .si-pipsays { flex-wrap: wrap; align-content: center; min-width: min(100%, 250px); }
+.si-dock > .si-pipsays p { flex: 1 1 9rem; }

@@ -755,7 +755,6 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
         {hud.next && <span className="ff-chip ff-chip--next">{hud.next}</span>}
       </div>
       <div className="ff-hud ff-hud--right" data-ffplay>
-        {guiding && <button type="button" className="ff-btn ff-btn--small ff-btn--ghost" onClick={skipGuide}>Skip guide</button>}
         <button type="button" className="ff-btn ff-btn--small" onClick={openMenu} aria-label="Pause"><span aria-hidden="true">⏸</span> Pause</button>
         <button type="button" className="ff-bombbtn" onClick={bomb} disabled={hud.bombs === 0} aria-label={`Bomb, ${hud.bombs} left`} data-ffplay>
           <span aria-hidden="true">💣</span><span className="ff-bombbtn__n">{hud.bombs}</span><span className="ff-bombbtn__word">Bomb</span>

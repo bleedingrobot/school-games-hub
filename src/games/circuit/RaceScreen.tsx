@@ -33,7 +33,7 @@ import { newRace, readyToRestart, step, willRespawn, type RaceEvent, type RaceOp
 import type { Road } from '../../../shared/circuit/road';
 import { cellAt } from '../../../shared/circuit/road';
 import type { TipId } from '../../../shared/circuit/game';
-import { GUIDE, TIP_LINES, voltSays, type GuideStep } from './voiceLines';
+import { GUIDE, onTouch, TIP_LINES, TOUCH_GUIDE, voltSays, type GuideStep } from './voiceLines';
 import { circuitSound, makeEngine, type CircuitSound } from './audio';
 import dashFrame from './art/paint/dash/frame.webp';
 import dashSmall from './art/paint/dash/frame-small.webp';
@@ -55,7 +55,7 @@ const SOUNDS: Partial<Record<RaceEvent, CircuitSound>> = {
 const SURFACE: Record<string, CircuitSound> = { '>': 'boost', r: 'resistor', g: 'gel' };
 const WHY: Record<string, string> = {
   crashed: 'Crash! Hit walls slower than half speed.',
-  fell: 'Off the road! Jump the gaps with Space.',
+  fell: 'Off the road! Jump the gaps.',
   outOfBattery: 'Flat battery! Drive a bit slower, or find a blue port.',
   outOfSignal: 'Signal lost! Keep moving to the port.',
   outOfTime: 'Time’s up! Hard mode starts again. Nothing lost.',
@@ -211,7 +211,7 @@ export function RaceScreen({ road, number, sound, maths = null, hard = false, co
   // Volt says each guide step as it comes (with the sound on); the last one fades after a few seconds.
   useEffect(() => {
     if (!teach) return;
-    voltSays(GUIDE[teach], soundRef.current);
+    voltSays((onTouch() ? TOUCH_GUIDE : GUIDE)[teach], soundRef.current);
     if (teach === 'go') {
       const t = setTimeout(() => setTeach(null), 5000);
       return () => clearTimeout(t);
@@ -526,7 +526,7 @@ export function RaceScreen({ road, number, sound, maths = null, hard = false, co
       </div>
       <Volt
         point={!!voltLine?.point}
-        line={voltLine?.text ?? (teach ? GUIDE[teach] : null) ?? tip ?? (!started ? (hard ? `Hard mode: no Auto-Pilot, beat the clock (${hardSeconds(road.def.id)}s)!` : 'Arrows steer and speed up. Space jumps. Reach the big port!') : null)}
+        line={voltLine?.text ?? (teach ? (onTouch() ? TOUCH_GUIDE : GUIDE)[teach] : null) ?? tip ?? (!started ? (hard ? `Hard mode: no Auto-Pilot, beat the clock (${hardSeconds(road.def.id)}s)!` : onTouch() ? 'Steer with the arrow buttons, slide the speed bar up, and Jump the gaps. Reach the big port!' : 'Arrows steer and speed up. Space jumps. Reach the big port!') : null)}
       />
       {teach && teach !== 'go' && <TeachKeys step={teach} />}
       {!started && (

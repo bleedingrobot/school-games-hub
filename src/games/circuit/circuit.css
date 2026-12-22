@@ -109,6 +109,8 @@
 .cr-light--on .cr-light__dot { background: #f0abfc; box-shadow: 0 0 10px #f0abfc, 0 0 20px #e879f9; }
 .cr-dash__crashes { font-size: 0.8rem; color: #fca5a5; font-weight: 700; }
 .cr-slow { position: absolute; right: 0.6rem; bottom: 0.4rem; font-size: 0.7rem; color: #64748b; }
+/* A touch screen: the buttons fill the bottom corners, so the note sits just above the middle, and GO names no key. */
+@media (pointer: coarse) { .cr-slow { right: 0; left: 0; bottom: auto; top: 29%; text-align: center; pointer-events: none; } .cr-ready .cr-btn--go small { display: none; } }
 
 .cr-volt { position: absolute; left: 0.6rem; bottom: 0.6rem; display: flex; align-items: flex-end; gap: 0.4rem; max-width: min(28rem, 70vw); pointer-events: none; }
 .cr-volt__face { flex: none; filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.6)); }
