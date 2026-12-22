@@ -124,6 +124,11 @@ function moveX(w: World, s: Sim, b: Body, size: Size, dx: number): boolean {
   return true;
 }
 
+function crumb(w: World, s: Sim, x: number, y: number) {
+  const i = y * w.w + x;
+  if (!s.crumbs.some((k) => k[0] === i)) s.crumbs.push([i, s.n]);
+}
+
 function moveY(w: World, s: Sim, b: Body, size: Size, dy: number) {
   const to = b.y + dy;
   if (dy >= 0) {
@@ -152,6 +157,8 @@ function moveY(w: World, s: Sim, b: Body, size: Size, dy: number) {
         return;
       }
     }
+    // A bump from below sets a crumbly one off too, so nobody hangs under it for ever.
+    if (tileAt(w, tx, top) === '%') crumb(w, s, tx, top);
     b.y = Math.min(b.y, (top + 1) * T + size.h);
     b.vy = 0;
     b.jp = 0;
@@ -292,7 +299,7 @@ export function step(w: World, s: Sim, bits: readonly [number, number]) {
     const b = s.p[role];
     const mate = s.p[role ? 0 : 1];
     const side = walls[role] || (b.dir && !boxFree(w, s, b.x + b.dir * 2, b.y, WHO[role]) ? b.dir : 0);
-    if (b.g || b.out || !side || side !== Math.sign(mate.x - b.x) || mate.y > b.y + 2) continue;
+    if (b.g || b.out || !side || side !== Math.sign(mate.x - b.x) || mate.y > b.y + 1.3 * T) continue;
     // Feet on the wall and a mate holding the rope (gripping the ground, or pulling): walks up it.
     const held = mate.g && !mate.out && (mate.br > 0 || (tight && away(mate, b)));
     if (held && (b.dir === side || tight)) b.vy = Math.min(b.vy, -75);
@@ -368,12 +375,14 @@ function touch(w: World, s: Sim, live: Mover[]) {
         b.jp = b.g = b.co = 0;
         b.on = -1;
       }
-      if (b.g && b.on === -1 && tileAt(w, tx, ty + 1) === '%') {
-        const i = (ty + 1) * w.w + tx;
-        if (!s.crumbs.some((k) => k[0] === i)) s.crumbs.push([i, s.n]);
-      }
+      if (b.g && b.on === -1 && tileAt(w, tx, ty + 1) === '%') crumb(w, s, tx, ty + 1);
     }
   }
+  // A box pushed out of the front of its room goes back to where it was.
+  w.crates.forEach(([x, y], i) => {
+    const r = w.rooms[w.col[x]];
+    if (s.c[i].x < (r.x0 + 2) * T) s.c[i] = newBody((x + 0.5) * T, (y + 1) * T);
+  });
   if (s.crumbs.length) s.crumbs = s.crumbs.filter((k) => s.n - k[1] < CRUMBLE_BACK);
   for (const role of [0, 1] as const) {
     const b = s.p[role];
@@ -420,8 +429,8 @@ export function fallen(w: World, s: Sim, role: Role): boolean {
 /** Puts a room's boxes, key and doors back as they were. */
 export function resetRoom(w: World, s: Sim, room: number) {
   const r = w.rooms[room];
-  for (const i of r.crates) s.c[i] = newBody((w.crates[i][0] + 0.5) * T, (w.crates[i][1] + 1) * T);
-  if (r.key >= 0) s.keys[r.key] = -1;
-  s.stuck[room] = 0;
+  // What is done stays done: a used key, and a box that holds a door open.
+  for (const i of r.crates) if (!(r.buttons.length && s.open[room] & 1 && s.c[i].y > (w.crates[i][1] + 1) * T + 8)) s.c[i] = newBody((w.crates[i][0] + 0.5) * T, (w.crates[i][1] + 1) * T);
+  if (r.key >= 0 && s.keys[r.key] !== 9) s.keys[r.key] = -1;
   s.crumbs = [];
 }

@@ -54,6 +54,15 @@ class Mind {
     if (s.c.some((c) => Math.abs(c.x - x) < 16 && c.y - T >= me.y - 4)) return true;
     return w.ferries.some((f) => x > ferryX(f, s.n) + 4 && x < ferryX(f, s.n) + f.n * T - 4 && f.y * T >= me.y - 4);
   }
+  /** Over a hole: nothing to land on below. */
+  pit(b: Body): boolean {
+    const tx = Math.floor(b.x / T);
+    for (let y = Math.floor(b.y / T); y * T < this.r.low; y++) {
+      if (tileAt(this.w, tx, y) === '^') return true;
+      if (solidAt(this.w, this.s, tx, y)) return false;
+    }
+    return true;
+  }
   /** In the air: comes down on something. */
   land(to: number, d: number): number {
     const { me } = this;
@@ -239,7 +248,7 @@ const dangle: Policy = (m) => {
   if (key === -1 && held) {
     if (me.x < edge - 1.1 * T && me.g) return m.go(edge - 0.8 * T, false);
     if (holds && !mate.br && me.g) return 0;
-    return m.toward(m.x(kx), 4);
+    return me.g ? R : m.toward(m.x(kx), 4);
   }
   return m.go(edge - 1.1 * T);
 };
@@ -268,8 +277,8 @@ const stairs: Policy = (m) => {
   if (up(me)) return up(mate) && mate.g ? m.on() : m.role ? m.haul(1, m.x(r.x1 + 3)) : m.go(wall + 2 * T, false);
   if (up(mate)) return m.go(m.end, false);
   if (m.role) return ready && mate.x > c.x - 2.5 * T ? m.go(wall + T, false) : m.go(Math.min(c.x - 2.6 * T, mate.x - 1.2 * T));
-  if (me.on >= 2 || !me.g) return m.go(m.end, false);
   if (ready) return m.go(m.end, false);
+  if (me.on >= 2 || (!me.g && me.x > c.x - 20)) return L;
   if (me.x > c.x - 20) return m.go(c.x - 1.4 * T, false);
   return m.far > 5.2 * T && me.x > mate.x ? 0 : R;
 };
@@ -383,6 +392,8 @@ const lanes: Policy = (m) => {
     if (me.y <= (r.floor - 1) * T + 2) return m.hop() | R;
     return Math.abs(me.x - m.x(step)) < 6 ? m.hop() : m.go(m.x(step), true, 5);
   }
+  // Bean is up here too: come along, so Bean can get back down to the tunnel.
+  if (mate.y <= roof + 4 && mate.x < e1) return m.go(m.x(r.x0 + 7), false);
   if (me.x > e1) return m.go(m.end, me.x > (r.x1 - 3) * T);
   if (mate.x > d1 + 8 && (m.open & 2 || mate.x > m.x(lower.x) - 40)) return m.open & 2 ? m.go(m.end, false) : m.go(m.x(upper.x) + 3 * T, false);
   return m.go(m.x(upper.x));
@@ -404,14 +415,15 @@ export function think(w: World, s: Sim, role: Role, room: number): number {
   const m = new Mind(w, s, role, room);
   const mate = s.p[role ? 0 : 1];
   const drop = m.r.kind === 'dangle' && s.keys[m.r.key] !== 9;
-  if (!drop && !mate.out && m.far > ROPE - 0.9 * T) {
-    // A mate over the edge on the rope: walk away to pull them up, or hold on if there is nowhere to go.
-    if (me.g && !mate.g && mate.y > me.y + 24 && mate.vy > -60) {
+  if (!drop && !mate.out) {
+    // A mate over the edge on the rope: walk away to pull them up, or hold on if there is nowhere to go. And hanging: up the wall.
+    const taut = m.far > ROPE - 0.9 * T;
+    if (me.g && !mate.g && ((mate.y > me.y + 24 && (taut || m.pit(mate))) || (mate.y > me.y - 1.3 * T && Math.abs(mate.vx) < 4 && m.pit(mate)))) {
+      if (mate.vy < -60) return me.dir && taut ? (me.dir > 0 ? R : L) : B;
       const d = me.x >= mate.x ? 1 : -1;
-      return m.floorAt(me.x + d * 24) ? (d > 0 ? R : L) : B;
+      return taut && m.floorAt(me.x + d * 24) ? (d > 0 ? R : L) : B;
     }
-    if (me.g && !mate.g && mate.y > me.y + 24 && mate.vy < -60 && !me.dir) return B;
-    if (!me.g && mate.g && me.y > mate.y + 24) return mate.x > me.x ? R : L;
+    if (!me.g && mate.g && ((me.y > mate.y + 24 && (taut || m.pit(me))) || (me.y > mate.y - 1.3 * T && Math.abs(me.vx) < 4 && m.pit(me)))) return mate.x > me.x ? R : L;
   }
   return POLICY[m.r.kind](m);
 }
