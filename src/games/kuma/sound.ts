@@ -1,4 +1,4 @@
-/** Kuma & Tora' sounds, made in the browser (no files), and its music. Everything follows the hub's sound switch. */
+/** Kuma & Tora’s sounds, made in the browser (no files), and its music. Everything follows the hub's sound switch. */
 import { sharedAudio } from '../../lib/audio';
 import type { Heard } from './stage';
 
@@ -24,7 +24,7 @@ function tone(ac: AudioContext, from: number, to: number, secs: number, loud: nu
   o.start(t);
   o.stop(t + secs + 0.02);
 }
-function trek(ac: AudioContext, from: number, to: number, secs: number, loud: number) {
+function hush(ac: AudioContext, from: number, to: number, secs: number, loud: number) {
   const t = ac.currentTime;
   const s = ac.createBufferSource();
   s.buffer = hiss(ac);
@@ -42,27 +42,26 @@ function trek(ac: AudioContext, from: number, to: number, secs: number, loud: nu
 const notes = (a: AudioContext, list: number[], gap: number, loud: number) => list.forEach((f, i) => tone(a, f, f, 0.22, loud, 'triangle', i * gap));
 
 const MAKE: Record<Heard, (ac: AudioContext) => void> = {
-  jump: (a) => tone(a, 280, 620, 0.16, 0.13, 'triangle'),
-  jump2: (a) => tone(a, 420, 900, 0.16, 0.13, 'triangle'),
-  land: (a) => tone(a, 150, 80, 0.09, 0.16),
-  bounce: (a) => tone(a, 180, 760, 0.32, 0.2, 'triangle'),
-  hit: (a) => { tone(a, 220, 60, 0.3, 0.3, 'square'); trek(a, 900, 200, 0.2, 0.25); },
-  launch: (a) => { trek(a, 300, 2600, 0.5, 0.35); tone(a, 110, 420, 0.4, 0.25); },
-  bond: (a) => { tone(a, 200, 520, 0.22, 0.12, 'sawtooth'); tone(a, 800, 1300, 0.2, 0.06); },
-  ring: (a) => tone(a, 880, 880, 0.12, 0.14, 'triangle'),
-  letgo: (a) => tone(a, 620, 330, 0.14, 0.1, 'triangle'),
-  bonded: (a) => notes(a, [660, 990], 0.08, 0.16),
-  gone: (a) => tone(a, 640, 120, 0.5, 0.18, 'triangle'),
-  plate: (a) => { tone(a, 330, 330, 0.07, 0.18, 'square'); tone(a, 494, 494, 0.12, 0.12, 'triangle', 0.06); },
-  open: (a) => { trek(a, 240, 700, 0.4, 0.16); tone(a, 196, 294, 0.35, 0.12); },
-  lamp: (a) => notes(a, [988, 1319, 1568], 0.07, 0.16),
-  battery: (a) => notes(a, [523, 784], 0.08, 0.16),
-  hub: (a) => notes(a, [523, 659, 784], 0.08, 0.16),
-  mate: (a) => notes(a, [392, 494], 0.08, 0.09),
-  pad: (a) => tone(a, 700, 700, 0.16, 0.18, 'triangle'),
-  padbad: (a) => tone(a, 220, 160, 0.25, 0.16, 'square'),
+  jump: (a) => tone(a, 280, 600, 0.15, 0.12, 'triangle'),
+  jump2: (a) => tone(a, 430, 900, 0.15, 0.12, 'triangle'),
+  land: (a) => tone(a, 150, 80, 0.09, 0.15),
+  stomp: (a) => { tone(a, 130, 45, 0.3, 0.34); hush(a, 500, 120, 0.25, 0.3); },
+  dash: (a) => hush(a, 500, 2600, 0.22, 0.24),
+  ride: (a) => notes(a, [523, 784], 0.07, 0.13),
+  launch: (a) => { tone(a, 180, 820, 0.4, 0.2, 'triangle'); hush(a, 300, 2400, 0.4, 0.22); },
+  splash: (a) => hush(a, 1400, 300, 0.4, 0.3),
+  push: () => undefined,
+  gone: (a) => { tone(a, 620, 130, 0.45, 0.16, 'triangle'); hush(a, 1200, 300, 0.35, 0.18); },
+  pad: (a) => { tone(a, 330, 330, 0.07, 0.15, 'square'); tone(a, 494, 494, 0.12, 0.11, 'triangle', 0.06); },
+  lever: (a) => notes(a, [1175, 1568, 1175, 1568], 0.09, 0.13),
+  open: (a) => { hush(a, 240, 700, 0.4, 0.15); tone(a, 147, 220, 0.35, 0.12); },
+  lamp: (a) => notes(a, [784, 988, 1175, 1568], 0.07, 0.15),
+  flag: (a) => notes(a, [523, 659, 784], 0.08, 0.15),
+  mate: (a) => notes(a, [392, 494], 0.08, 0.08),
+  drum: (a) => { tone(a, 210, 95, 0.22, 0.3); tone(a, 420, 300, 0.08, 0.08, 'triangle'); },
+  wrong: (a) => tone(a, 220, 150, 0.28, 0.13, 'square'),
+  crumble: (a) => hush(a, 700, 200, 0.25, 0.1),
   finish: (a) => notes(a, [523, 659, 784, 1047, 784, 1047, 1319], 0.11, 0.2),
-  crumble: (a) => trek(a, 700, 200, 0.3, 0.14),
 };
 
 export function play(name: Heard) {
@@ -70,11 +69,10 @@ export function play(name: Heard) {
   if (ac && ac.state === 'running') MAKE[name](ac);
 }
 
-const TRACK = Object.values(import.meta.glob<string>('./music/theme.mp3', { eager: true, query: '?url', import: 'default' }))[0] ?? null;
+const TRACK = `${import.meta.env.BASE_URL}kuma/music/theme.mp3`;
 let track: HTMLAudioElement | null = null;
 /** The music: on while the game is open and the sound is on, quieter while a question or Bella is there. */
 export function music(on: boolean, quiet = false) {
-  if (!TRACK) return;
   if (!on) {
     track?.pause();
     return;

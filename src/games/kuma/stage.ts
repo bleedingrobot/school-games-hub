@@ -75,6 +75,10 @@ export class Stage {
   private vh = 1;
   private decor: Decor[] = [];
   private bits: Bit[] = [];
+  /** Blocks that carry straight on from, or into, the next one: no edge there. */
+  private joins: [boolean, boolean][] = [];
+  /** The block a bell stands on, by signal. */
+  private under = new Map<number, number>();
   private air: { x: number; y: number; s: number }[] = [];
   private drawn: [Drawn, Drawn];
   private old: { sig: number[]; acts: number[]; k: number; flags: [number, number]; o: string; end: boolean; crumbles: number[] } | null = null;
@@ -138,6 +142,15 @@ export class Stage {
         this.decor.push({ x, y: b.y1, kind, s: 0.8 + rnd() * 0.5, hue: rnd() });
       }
     }
+    const still = (b: Block) => !b.thin && !b.move && !b.slide && b.solid === undefined && b.gone === undefined && b.crumble === undefined && b.crate === undefined;
+    const meets = (b: Block, x: number, end: 'x0' | 'x1') => l.blocks.some((k) => k !== b && still(k) && Math.abs(k[end] - x) < 1 && k.y1 >= b.y1 && k.y0 < b.y1 - 20);
+    this.joins = l.blocks.map((b) => [still(b) && meets(b, b.x0, 'x1'), still(b) && meets(b, b.x1, 'x0')]);
+    this.under.clear();
+    l.signals.forEach((q, i) => {
+      if (q.kind !== 'lever') return;
+      const at = l.blocks.findIndex((b) => b.move && q.x > b.x0 && q.x < b.x1 && Math.abs(b.y1 - q.y) < 2);
+      if (at >= 0) this.under.set(i, at);
+    });
     this.bits = [];
     this.air = Array.from({ length: this.o.calm ? 0 : 34 }, () => ({ x: rnd() * 1400, y: rnd() * 800, s: 0.5 + rnd() }));
     this.old = null;
@@ -270,12 +283,17 @@ export class Stage {
     for (const d of this.decor) if (d.x > x0 - 60 && d.x < x1 + 60) this.grow(d);
     l.flags.forEach((f, i) => { if (f.x > x0 - 200 && f.x < x1 + 200) this.flag(f.x, f.y, i); });
     for (const o of l.orders) if (o.sign[0] > x0 - 200 && o.sign[0] < x1 + 200) this.sign(o, run.v.o?.[l.orders.indexOf(o)] ?? 0);
-    l.blocks.forEach((b, i) => {
-      const r = rectAt(l, run.now, b, run.now.t, this.r);
-      if (r.x1 > x0 && r.x0 < x1) this.block(b, i, r.x0, r.x1, r.y0, r.y1, r.there);
-    });
+    // Pillars and gates sink behind the ground, bells and all.
+    for (const sinks of [true, false]) {
+      l.blocks.forEach((b, i) => {
+        if ((!!b.move && (b.look === 'pillar' || b.look === 'gate' || b.look === 'rock')) !== sinks) return;
+        const r = rectAt(l, run.now, b, run.now.t, this.r);
+        if (r.x1 > x0 && r.x0 < x1) this.block(b, i, r.x0, r.x1, r.y0, r.y1, r.there);
+      });
+      if (sinks) for (const i of this.under.keys()) this.signal(i, x0, x1);
+    }
     for (const t of l.thorns) if (t.x1 > x0 && t.x0 < x1) this.thorns(t);
-    l.signals.forEach((_, i) => this.signal(i, x0, x1));
+    l.signals.forEach((_, i) => { if (!this.under.has(i)) this.signal(i, x0, x1); });
     l.lamps.forEach(([x, y], i) => { if (x > x0 && x < x1) this.lantern(x, y, ((run.v?.k ?? 0) >> i) & 1); });
     for (const d of l.drops) if (d.x > x0 && d.x < x1) this.drop(d);
     for (const o of l.rollers) this.roller(o);
@@ -468,27 +486,22 @@ export class Stage {
     switch (b.look) {
       case 'ground': case 'ice': case 'stone': case 'rock': {
         const stony = b.look === 'rock' || b.look === 'stone';
-        const hung = y0 > -500 && deep < 480 && !stony;
+        const small = deep < 480;
+        const [left, right] = this.joins[i];
         g.fillStyle = (stony ? this.rock : this.soil) ?? w.soil;
         g.beginPath();
-        g.roundRect(x0, top, width, deep, stony && deep < 480 ? 12 : hung ? 8 : 0);
+        g.roundRect(x0 - (left ? 1 : 0), top, width + (left ? 1 : 0) + (right ? 1 : 0), deep, stony && small ? 12 : 0);
         g.fill();
-        if (stony) {
-          g.fillStyle = w.rockLight;
-          g.beginPath();
-          g.roundRect(x0 + 2, top, width - 4, 9, 5);
-          g.fill();
-          if (deep < 480) {
-            g.fillStyle = 'rgba(0,0,0,.18)';
-            g.beginPath();
-            g.roundRect(x0, top + deep - 10, width, 10, [0, 0, 12, 12]);
-            g.fill();
-          }
+        if (b.look === 'stone' || (stony && small && y0 > y1 - 480 && b.look === 'rock')) {
+          box(g, x0 + (left ? 0 : 2), top, width - (left ? 0 : 2) - (right ? 0 : 2), 9, small ? 5 : 0, w.rockLight);
+          if (small) box(g, x0, top + deep - 10, width, 10, [0, 0, 12, 12], 'rgba(0,0,0,.18)');
         } else {
           const c = b.look === 'ice' ? ['#d6f1ff', '#8cc9f2'] : [w.top, w.topDark];
-          box(g, x0 - 3, top - 1, width + 6, 19, 8, c[1]);
-          box(g, x0 - 3, top - 2, width + 6, 13, 7, c[0]);
-          if (b.look === 'ice') for (let x = x0 + 30; x < x1 - 40; x += 90) line(g, [x, top + 4, x + 22, top + 4], 3, '#ffffff');
+          const x = x0 - (left ? 1 : 4);
+          const wide = x1 + (right ? 1 : 4) - x;
+          box(g, x, top - 1, wide, 19, [left ? 0 : 8, right ? 0 : 8, right ? 0 : 8, left ? 0 : 8], c[1]);
+          box(g, x, top - 2, wide, 13, [left ? 0 : 7, right ? 0 : 7, right ? 0 : 7, left ? 0 : 7], c[0]);
+          if (b.look === 'ice') for (let q = x0 + 30; q < x1 - 40; q += 90) line(g, [q, top + 4, q + 22, top + 4], 3, '#ffffff');
         }
         break;
       }
@@ -708,8 +721,11 @@ export class Stage {
       this.badge(x, s.y + 84, KUMA, true);
       return;
     }
-    // Tora's lever: a bell on a post.
+    // Tora's lever: a bell on a post, going down with what it stands on.
     if (s.kind !== 'lever') return;
+    const base = this.under.get(i);
+    const drop = base === undefined ? 0 : l.blocks[base].y1 - rectAt(l, run.now, l.blocks[base], run.now.t, this.r).y1;
+    if (drop > 0) g.translate(0, drop);
     line(g, [x - 20, -s.y, x - 20, -s.y - 60, x + 4, -s.y - 60], 6, this.w.woodDark);
     g.save();
     g.translate(x + 4, -s.y - 58);
@@ -724,6 +740,7 @@ export class Stage {
     dot(g, 0, 36, 4.5, '#5a4636');
     g.restore();
     if (!on) this.badge(x + 4, s.y + 98, TORA);
+    if (drop > 0) g.translate(0, -drop);
   }
 
   /** The tune on its board, seen while Kuma stands by the lamp. */

@@ -208,6 +208,12 @@ export function think(g: Ground, m: Moving, p: Pilot, b: Body, who: Who, c: Ctx,
       next();
       continue;
     }
+    // A long wait for nothing: from the top, in case something was missed.
+    if (s.do === 'stay' && p.ms > 12_000) {
+      p.i = -1;
+      next();
+      return said.mv;
+    }
     if (said.wait) p.idle += THINK_MS;
     else p.idle = 0;
     return said.mv;

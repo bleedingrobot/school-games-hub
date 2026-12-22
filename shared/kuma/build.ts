@@ -112,8 +112,8 @@ export const KINDS: Record<string, Kind> = {
     k.end = 860;
     const high = h > 240;
     k.hint = high
-      ? ['Stand by the pillar and let Tora hop on your head.', 'Hop on Kuma’s head, then double jump up to the lever.']
-      : ['Tora can reach the lever. Get ready!', 'Jump, then jump again in the air to reach the lever.'];
+      ? ['Stand by the pillar and let Tora hop on your head.', 'Hop on Kuma’s head, then double jump up to the bell.']
+      : ['Tora can reach the bell. Get ready!', 'Jump, then jump again in the air to reach the bell.'];
     k.plan(
       [k.go(360, or(open(a), k.mate(600))), k.stay(open(a), 360)],
       high
@@ -180,7 +180,7 @@ export const KINDS: Record<string, Kind> = {
     const a = k.act([[lever]], 1100, { latch: true });
     k.block(300, 300 + w, 62, 400, 'rock', { act: a, move: [0, 70] });
     k.end = 640 + w;
-    k.hint = ['Too low for you! Tora will open the way.', 'Squeeze under and touch the lever.'];
+    k.hint = ['Too low for you! Tora will open the way.', 'Squeeze under and ring the bell.'];
     k.plan([k.go(240, open(a)), k.stay(open(a), 240)], [k.go(420 + w, on(lever), 14), k.stay(open(a))]);
     k.ledge(300 + w + 40, 300 + w + 130, 200);
     k.lamp(TORA, 1, [300 + w + 85, 234], [k.jump(300 + w + 85, 200)]);
@@ -225,7 +225,7 @@ export const KINDS: Record<string, Kind> = {
     k.block(240, 240 + w, -14, 0, 'bridge', { solid: a });
     k.block(320, 160 + w, 330, 370, 'rock');
     k.end = 540 + w;
-    const holder = [k.go(130, or(on(right), k.me(240 + w)), 16), k.stay(or(on(right), k.mate(470 + w)), 130), { ...k.go(330 + w), if: open(a) }];
+    const holder = [k.go(130, or(on(right), k.me(240 + w)), 16), k.stay(or(on(right), k.mate(470 + w)), 130), { ...k.go(330 + w), if: or(open(a), k.me(245 + w)) }];
     const crosser = [k.go(195, k.me(240 + w)), k.stay(or(open(a), k.me(240 + w))), k.go(330 + w, k.mate(260 + w), 16), k.stay(k.mate(260 + w), 330 + w)];
     const wordsA = 'Hold the pad so your friend can cross. Then they hold one for you!';
     const wordsB = 'Cross when the bridge is there, then hold the pad for your friend.';
@@ -245,7 +245,7 @@ export const KINDS: Record<string, Kind> = {
     k.l.thorns.push({ x0: k.X + 250, x1: k.X + 250 + w, y: k.Y, off: a });
     k.block(230, 270 + w, 104, 400, 'rock');
     k.end = 560 + w;
-    const holder = [k.go(130, or(on(right), k.me(240 + w)), 16), k.stay(or(on(right), k.mate(470 + w)), 130), { ...k.go(330 + w), if: open(a) }];
+    const holder = [k.go(130, or(on(right), k.me(240 + w)), 16), k.stay(or(on(right), k.mate(470 + w)), 130), { ...k.go(330 + w), if: or(open(a), k.me(245 + w)) }];
     const crosser = [k.go(195, k.me(240 + w)), k.stay(or(open(a), k.me(240 + w))), k.go(330 + w, k.mate(280 + w), 16), k.stay(k.mate(280 + w), 330 + w)];
     const wordsA = 'Your pad holds the thorns down. Wait until your friend is over!';
     const wordsB = 'Run through while the thorns are down, then hold them for your friend.';
@@ -270,7 +270,7 @@ export const KINDS: Record<string, Kind> = {
     const a = k.act([[lever]], 700, { latch: true });
     k.block(220, 220 + w, -14, 0, 'bridge', { solid: a });
     k.end = 600 + w;
-    k.hint = ['Too far for you! Tora will put a bridge down.', 'Jump, jump again, then Dash over. Touch the lever for Kuma.'];
+    k.hint = ['Too far for you! Tora will put a bridge down.', 'Jump, jump again, then Dash over. Ring the bell for Kuma.'];
     k.plan([k.go(140, open(a)), k.stay(open(a), 140)], [k.go(380 + w, on(lever), 14)]);
     k.ledge(220 + w + 70, 220 + w + 160, 204);
     k.lamp(TORA, 1, [220 + w + 115, 238], [k.jump(220 + w + 115, 204)]);
@@ -331,7 +331,7 @@ export const KINDS: Record<string, Kind> = {
     k.ledge(50, 140, 206);
     k.lamp(TORA, 0, [95, 240], [k.jump(95, 206)]);
   },
-  /** Kuma's stomp on one end of the see-saw throws Tora up to the lever. */
+  /** Kuma's stomp on one end of the see-saw throws Tora up to the bell. */
   seesaw(k, h = 410) {
     k.ground(0, 900);
     k.block(250, 510, 0, 12, 'saw', { thin: true });
@@ -362,7 +362,7 @@ export const KINDS: Record<string, Kind> = {
     const a = k.act([[lever]], 1500, { latch: true });
     k.block(440, 600, 0, h, 'pillar', { act: a, move: [0, -h] });
     k.end = 860;
-    k.hint = ['Your weight on the pan lifts Tora up. Stay there!', 'Stand on the other pan. Kuma’s weight lifts you to the lever.'];
+    k.hint = ['Your weight on the pan lifts Tora up. Stay there!', 'Stand on the other pan. Kuma’s weight lifts you to the bell.'];
     k.plan(
       [k.go(200, open(a), 20), k.stay(open(a), 200)],
       [k.go(380, on(lever), 16), k.stay(or(on(lever), (c) => c.me.block === pan && c.act(up) > 0.97), 380), k.go(520, on(lever), 14), k.stay(open(a))],
@@ -380,7 +380,7 @@ export const KINDS: Record<string, Kind> = {
     const a = k.act([[lever]], 1600, { latch: true });
     k.block(440, 600, 0, h, 'pillar', { act: a, move: [0, -h] });
     k.end = 860;
-    k.hint = ['Stand on the bellows to blow Tora up.', 'Stand on the grate. Kuma’s bellows blow you up to the lever.'];
+    k.hint = ['Stand on the bellows to blow Tora up.', 'Stand on the grate. Kuma’s bellows blow you up to the bell.'];
     k.plan(
       [k.go(180, open(a), 20), k.stay(open(a), 180)],
       [k.go(382, or(on(lever), (c) => c.me.y > k.Y + 40), 14), k.stay(or(on(lever), (c) => c.me.y > k.Y + h + 14), 382), k.jump(520, h, on(lever)), k.go(520, on(lever), 14), k.stay(open(a))],
@@ -524,10 +524,10 @@ export const KINDS: Record<string, Kind> = {
     k.hint = ['Go along the bottom. Each pad opens the next gate up top!', 'Double jump up and go along the top. Your pads open Kuma’s gates!'];
     k.plan(
       [k.go(330, open(gates[0]), 16), k.stay(open(gates[1]), 400), k.go(720, open(gates[2]), 16), k.stay(open(last), 780)],
-      [k.jump(270, 156, or(open(last), (c) => c.me.y > k.Y + 150)), k.stay(open(gates[0]), 370), k.go(560, open(gates[1]), 16), k.stay(open(gates[2])), k.go(905, open(last), 16)],
+      [k.jump(270, 156, or(open(last), (c) => c.me.y > k.Y + 150)), k.stay(open(gates[0]), 370), k.go(560, open(gates[1]), 16), k.again(or(on(t1), (c) => c.act(gates[1]) > 0.02)), k.stay(open(gates[2])), k.go(905, open(last), 16)],
     );
     k.ledge(690, 780, 340);
-    k.lamp(TORA, 3, [735, 374], [k.jump(735, 340)]);
+    k.lamp(TORA, 4, [735, 374], [k.jump(735, 340)]);
   },
 };
 

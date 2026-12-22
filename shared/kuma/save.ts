@@ -4,16 +4,17 @@
  */
 import { HATS_N } from './duo';
 import { LEVELS } from './levels';
+import type { Who } from './types';
 
 /** Levels open on the first day, and how many more open each day once those are finished. */
 export const OPEN_AT_START = 3;
 export const NEW_LEVELS_A_DAY = 2;
 export const LAMPS = 3;
 
-/** Hats by number (0 is none): the stars each one takes. Drawn by src/games/kuma/robot.ts in the same order. */
+/** Hats by number (0 is none): the stars each one takes. Drawn by src/games/kuma/animals.ts in the same order. */
 export const HATS: readonly { name: string; stars: number }[] = [
-  { name: 'No hat', stars: 0 }, { name: 'Party hat', stars: 3 }, { name: 'Cap', stars: 8 }, { name: 'Flower', stars: 14 }, { name: 'Propeller', stars: 20 }, { name: 'Woolly hat', stars: 28 },
-  { name: 'Chef hat', stars: 36 }, { name: 'Pirate hat', stars: 46 }, { name: 'Traffic cone', stars: 58 }, { name: 'Wizard hat', stars: 70 }, { name: 'Golden crown', stars: 84 },
+  { name: 'No hat', stars: 0 }, { name: 'Leaf', stars: 3 }, { name: 'Flower', stars: 8 }, { name: 'Party hat', stars: 14 }, { name: 'Cap', stars: 20 }, { name: 'Woolly hat', stars: 28 },
+  { name: 'Straw hat', stars: 36 }, { name: 'Top hat', stars: 46 }, { name: 'Chef hat', stars: 58 }, { name: 'Wizard hat', stars: 70 }, { name: 'Golden crown', stars: 84 },
 ].slice(0, HATS_N);
 
 export interface KumaSave {
@@ -25,6 +26,8 @@ export interface KumaSave {
   open: number;
   openDay: string;
   hat: number;
+  /** The animal they like to be: 0 Kuma, 1 Tora. */
+  who: Who;
   /** Has been through the guide. */
   guided: boolean;
   /** What the leaderboard reads. Keep these names. */
@@ -38,7 +41,7 @@ const count = (stars: readonly number[], lamps: readonly number[]) => ({
 export const starsOf = (mark: number): [boolean, boolean, boolean] => [!!(mark & 1), !!(mark & 2), !!(mark & 4)];
 
 export const newSave = (): KumaSave => ({
-  stars: LEVELS.map(() => 0), lamps: LEVELS.map(() => 0), open: OPEN_AT_START, openDay: '', hat: 0, guided: false, board: { levels: 0, stars: 0, lamps: 0, trek: 0 },
+  stars: LEVELS.map(() => 0), lamps: LEVELS.map(() => 0), open: OPEN_AT_START, openDay: '', hat: 0, who: 0, guided: false, board: { levels: 0, stars: 0, lamps: 0, trek: 0 },
 });
 
 const whole = (v: unknown, lo: number, hi: number, or: number) => (Number.isInteger(v) ? Math.max(lo, Math.min(hi, v as number)) : or);
@@ -52,6 +55,7 @@ export function readSave(raw: unknown): KumaSave {
   s.lamps = list(r.lamps, LAMPS);
   s.open = whole(r.open, OPEN_AT_START, LEVELS.length, OPEN_AT_START);
   if (typeof r.openDay === 'string') s.openDay = r.openDay.slice(0, 10);
+  s.who = r.who === 1 ? 1 : 0;
   s.guided = r.guided === true;
   s.board = { ...count(s.stars, s.lamps), trek: whole((r.board as { trek?: unknown } | undefined)?.trek, 0, 36, 0) };
   const hat = whole(r.hat, 0, HATS.length - 1, 0);

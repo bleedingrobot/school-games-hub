@@ -1,14 +1,14 @@
 /**
- * Kuma & Tora (docs/KUMA-PLAN.md): two magnet robots, two devices, one team. This page is the menu: the five worlds' levels,
+ * Kuma & Tora (docs/KUMA-PLAN.md): a big bear and a small tiger, two devices, one team. This page is the menu: the five worlds' levels,
  * Lantern Trek, a friend's invitation, hats and goals. A go is KumaMatch.tsx. The shared `duo` server function asks and marks
  * the maths, keeps the save and counts finished goes.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useInRouterContext, useLocation, useNavigate } from 'react-router';
-import type { Seat } from '../../../shared/duo/types';
 import { SET_QUESTIONS, type LoadReply } from '../../../shared/duo/server';
 import { LEVELS, TREK, TREK_STAGES, WORLDS } from '../../../shared/kuma/levels';
 import { afterLevel, afterTrek, canPlay, HATS, mergeSaves, newSave, nextLevel, openLevels, readSave, starsOf, type KumaSave } from '../../../shared/kuma/save';
+import { KUMA, TORA, type Who } from '../../../shared/kuma/types';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { TurnPhoneCard } from '../../components/PhoneKit';
 import { DuoError, type DuoBackend } from '../../duo/backend';
@@ -18,14 +18,14 @@ import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { Goals } from './Goals';
-import { levelName, KumaMatch, mmss, type Finish, type Solo } from './KumaMatch';
-import { closePortraits, portrait } from './portrait';
+import { Animals, KumaMatch, levelName, mmss, NAMES, type Finish, type Solo } from './KumaMatch';
+import { portrait } from './animals';
 import { CALLS, GUIDE, GUIDE_DONE, OPENING, VOICE_FOLDER } from './words';
 import './kuma.css';
 
 const COVER = Object.values(import.meta.glob<string>('../../assets/home/kuma.webp', { eager: true, query: '?url', import: 'default' }))[0] ?? null;
 const BANNERS = import.meta.glob<string>('./art/worlds/*-800.webp', { eager: true, query: '?url', import: 'default' });
-const WORLD_IDS = ['meadow', 'harbour', 'frost', 'foundry', 'moon'];
+const WORLD_IDS = ['hill', 'forest', 'cliffs', 'frost', 'river'];
 const banner = (world: number) => BANNERS[`./art/worlds/${WORLD_IDS[world]}-800.webp`];
 
 type Status = { kind: 'loading' } | { kind: 'off' } | { kind: 'failed'; why: string } | { kind: 'ready'; data: LoadReply };
@@ -50,10 +50,7 @@ function Stars({ mark, big = false }: { mark: number; big?: boolean }) {
     </span>
   );
 }
-const Bot = ({ seat, hat, size }: { seat: Seat; hat: number; size: number }) => {
-  const url = portrait(seat, hat);
-  return url ? <img className="km-bot" src={url} width={size} height={size} alt="" /> : <span className={`km-bot km-seat--${seat}`} style={{ width: size, height: size }} />;
-};
+const Pal = ({ who, hat, size }: { who: Who; hat: number; size: number }) => <img className="km-pal" src={portrait(who, hat)} width={size} height={size} alt="" />;
 
 /** `trial`: the preview's own pretend server, so nothing is asked of the real one. */
 export function KumaGame({ backend, trial = false }: { backend: DuoBackend; trial?: boolean }) {
@@ -115,10 +112,7 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
     }
   }, [backend, keep]);
   useEffect(() => void load(), [load]);
-  useEffect(() => () => {
-    stopSpeaking();
-    closePortraits();
-  }, []);
+  useEffect(() => stopSpeaking, []);
 
   const loadTallies = useCallback(async () => (await backend.load()).tallies, [backend]);
   const ready = status.kind === 'ready';
@@ -134,6 +128,7 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
     setGuide(null);
     if (!saveRef.current.guided) keep({ ...saveRef.current, guided: true });
   };
+  const be = (who: Who) => keep({ ...saveRef.current, who });
   const start = (lv: number) => {
     stopSpeaking();
     setPanel(null);
@@ -220,7 +215,7 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
         )}
         {won.hats.map((h) => (
           <div key={h} className="km-gift">
-            <Bot seat={f.seat} hat={h} size={96} />
+            <Pal who={save.who} hat={h} size={96} />
             <div>
               <b>New hat: {HATS[h].name}!</b>
               <button type="button" className="km-btn" disabled={save.hat === h} onClick={() => keep({ ...saveRef.current, hat: h })}>{save.hat === h ? 'Wearing it' : 'Wear it'}</button>
@@ -243,7 +238,7 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
     <div className="km-window">
       {inMatch ? (
         <KumaMatch
-          key={address.match ?? 'solo'} backend={backend} friend={address.match} solo={address.match === null ? solo : null} hat={save.hat} tip={save.board.levels < 2}
+          key={address.match ?? 'solo'} backend={backend} friend={address.match} solo={address.match === null ? solo : null} hat={save.hat} who={save.who} onWho={be} tip={save.board.levels < 2}
           next={after} onEnd={ended} onCounted={counted} onLeave={home} card={card}
         />
       ) : (
@@ -257,7 +252,8 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
           </header>
           <div className="km-main">
             <section className="km-you" aria-label="Play">
-              <div className="km-pair"><Bot seat={0} hat={save.hat} size={150} /><Bot seat={1} hat={0} size={110} /></div>
+              {COVER && <img className="km-you__picture" src={COVER} alt="" />}
+              <Animals who={save.who} hat={save.hat} onWho={be} />
               {next > 0
                 ? <button type="button" className="km-btn km-btn--main km-btn--big" onClick={() => start(next)}>Play level {next}</button>
                 : <p className="km-you__done">{save.board.levels === LEVELS.length ? 'You finished every level! Go for all the stars.' : 'New levels open tomorrow. Win more stars today!'}</p>}
@@ -267,7 +263,7 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
             </section>
             <section className="km-map" aria-label="Levels">
               <button type="button" className="km-trek" onClick={() => setPanel({ level: TREK })}>
-                <b>Lantern Trek</b><span>How far can you two get before the clock runs out?</span><em>{save.board.trek ? `Best: ${save.board.trek} of ${TREK_STAGES}` : 'Try it!'}</em>
+                <b>🏮 Lantern Trek</b><span>How far can you two walk before the clock runs out?</span><em>{save.board.trek ? `Best: ${save.board.trek} of ${TREK_STAGES}` : 'Try it!'}</em>
               </button>
               {WORLDS.map((name, w) => (
                 <div key={name} className={`km-world km-world--${w}`} style={banner(w) ? { backgroundImage: `linear-gradient(90deg, rgb(20 24 40 / 58%), rgb(20 24 40 / 10%)), url(${banner(w)})` } : undefined}>
@@ -302,14 +298,14 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
               <>
                 <Stars mark={save.stars[chosen - 1]} big />
                 <ul className="km-end__list">
-                  {['Finish the level', `Get all 3 lanterns (best ${save.lamps[chosen - 1]})`, `Finish inside ${mmss(LEVELS[chosen - 1].par)}`].map((t, i) => <li key={t} className={starsOf(save.stars[chosen - 1])[i] ? 'km-end__got' : undefined}>{t}</li>)}
+                  {['Finish the level', `Light all 3 lanterns (best ${save.lamps[chosen - 1]})`, `Finish inside ${mmss(LEVELS[chosen - 1].par)}`].map((t, i) => <li key={t} className={starsOf(save.stars[chosen - 1])[i] ? 'km-end__got' : undefined}>{t}</li>)}
                 </ul>
               </>
             )}
             <div className="km-row">
               <button type="button" className="km-btn" onClick={() => setPanel(null)}>Back</button>
               <button type="button" className="km-btn km-btn--friend" disabled={!friendsOn} onClick={() => setPanel({ friends: chosen })}>With a friend</button>
-              <button type="button" className="km-btn km-btn--main" autoFocus onClick={() => start(chosen)}>With robot Zap</button>
+              <button type="button" className="km-btn km-btn--main" autoFocus onClick={() => start(chosen)}>With {NAMES[save.who === KUMA ? TORA : KUMA]}</button>
             </div>
           </div>
         </div>
@@ -327,7 +323,7 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
                 const mine = h.stars <= save.board.stars;
                 return (
                   <button key={h.name} type="button" className={save.hat === i ? 'km-hat km-hat--on' : 'km-hat'} disabled={!mine} aria-pressed={save.hat === i} onClick={() => keep({ ...saveRef.current, hat: i })}>
-                    <Bot seat={0} hat={i} size={78} />
+                    <Pal who={save.who} hat={i} size={78} />
                     <span>{h.name}</span>
                     {!mine && <em>⭐ {h.stars}</em>}
                   </button>
@@ -345,7 +341,7 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
           <div className="km-card km-guide" role="dialog" aria-modal="true" aria-labelledby="km-guide-title">
             <p>{guide + 1} of {GUIDE.length}</p>
             <h2 id="km-guide-title">{GUIDE[guide].title}</h2>
-            <div className="km-pair"><Bot seat={0} hat={0} size={110} /><Bot seat={1} hat={0} size={110} /></div>
+            <div className="km-pair"><Pal who={KUMA} hat={0} size={120} /><Pal who={TORA} hat={0} size={96} /></div>
             <p>{GUIDE[guide].say}</p>
             <div className="km-row">
               <button type="button" className="km-btn" onClick={() => speak(GUIDE[guide].say, VOICE_FOLDER)}>Hear it</button>
@@ -353,8 +349,9 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
               <button type="button" className="km-btn km-btn--main" autoFocus onClick={() => {
                 if (guide < GUIDE.length - 1) return setGuide(guide + 1);
                 endGuide();
-                if (next > 0) start(next);
                 say(GUIDE_DONE);
+                // Here to play a friend: their list is already open underneath.
+                if (next > 0 && !address.friends) start(next);
               }}>{guide >= GUIDE.length - 1 ? GUIDE_DONE : 'Next'}</button>
             </div>
           </div>

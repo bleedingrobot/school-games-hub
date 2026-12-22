@@ -1,4 +1,4 @@
-/** Kuma & Tora' teacher switch (its questions, saves and matches go through the shared src/data/duo.ts). */
+/** Kuma & Tora’s teacher switch (its questions, saves and matches go through the shared src/data/duo.ts). */
 import { supabase } from '../lib/supabase';
 import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';

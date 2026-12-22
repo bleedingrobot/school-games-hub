@@ -294,7 +294,7 @@ export function portrait(who: Who, hatN: number): string {
   const g = el.getContext('2d');
   let url = '';
   if (g) {
-    const s = who === KUMA ? 2.15 : 2.9;
+    const s = (who === KUMA ? 2.15 : 2.9) * (hatN ? 1.02 : 1.32);
     g.translate(150, 288);
     g.scale(s, s);
     animal(g, who, { face: who === KUMA ? 1 : -1, ground: true, vx: 0, vy: 0, step: 0, t: 1 }, hatN);

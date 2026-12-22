@@ -90,9 +90,19 @@ export class Runner {
     } else this.ahead = Math.max(slip, this.ahead - (at - this.lost) * 0.01);
     this.lost = at;
 
+    // What I stand on may have set off a moment ago, before this device heard of it: go along to where it is by now.
+    const on = !fresh && this.body.ground ? this.body.block : -1;
+    const was = on >= 0 ? (this.g as Ground).rect(m, on) : null;
     this.sig = unpack(v.g, l.signals.length);
     m.acts = unpack(v.a, l.acts.length).map((on) => [on, CLEAR, 0]);
     for (const [i, since, from] of v.m ?? []) m.acts[i] = [m.acts[i][0], since, from];
+    if (was) {
+      const is = (this.g as Ground).rect(m, on);
+      if (is.there) {
+        this.body.x += is.x0 - was.x0;
+        this.body.y += is.y1 - was.y1;
+      }
+    }
     const falling = new Map(v.c ?? []);
     m.crumbles = m.crumbles.map((was, i) => falling.get(i) ?? (was >= 0 && m.t - was < 900 ? was : -1));
     this.crates = l.crates.map(([x, y]) => [x, y]);

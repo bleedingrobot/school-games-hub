@@ -1,5 +1,5 @@
 /**
- * Kuma & Tora' Goals: every achievement and the trophy, with how far along the pupil is, and how to play. Progress comes from the
+ * Kuma & Tora’s Goals: every achievement and the trophy, with how far along the pupil is, and how to play. Progress comes from the
  * server's tallies (the same numbers the achievements are counted from).
  */
 import { useEffect, useState } from 'react';
@@ -12,17 +12,17 @@ const focusStill = (el: HTMLButtonElement | null) => el?.focus({ preventScroll: 
 
 /** The same goals as the migration (…_kuma.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; of: (t: Tallies) => number; goal: number }[] = [
-  { emoji: '🎉', name: 'First Click', how: 'Finish your first level or trek.', of: (t) => t.finishes, goal: 1 },
-  { emoji: '🤝', name: 'Magnet Pals', how: 'Finish a level or trek with a friend.', of: (t) => t.friends, goal: 1 },
-  { emoji: '🫧', name: 'Charm Blower', how: 'Get 30 charm questions right.', of: (t) => t.right, goal: 30 },
-  { emoji: '🔩', name: 'Bolt Hunters', how: 'Get 15 lanterns with a friend.', of: (t) => t.sums.lamps ?? 0, goal: 15 },
-  { emoji: '⭐', name: 'Team Stars', how: 'Win 20 stars with a friend.', of: (t) => t.sums.stars ?? 0, goal: 20 },
-  { emoji: '🏃', name: 'Trek Crew', how: 'Finish 5 Lantern Trekes with a friend.', of: (t) => t.sums.trekes ?? 0, goal: 5 },
-  { emoji: '🤖', name: 'Robot Regular', how: 'Finish 25 levels or trekes.', of: (t) => t.finishes, goal: 25 },
-  { emoji: '🏰', name: 'Grand Finish', how: 'Finish 2 world finales with a friend.', of: (t) => t.sums.big ?? 0, goal: 2 },
-  { emoji: '📅', name: 'Mate Days', how: 'Play to the finish on 10 different days.', of: (t) => t.finishDays, goal: 10 },
-  { emoji: '👑', name: 'Magnet Legend', how: 'Finish 80 levels or trekes.', of: (t) => t.finishes, goal: 80 },
-  { emoji: '🏆', name: 'Golden Magnet Trophy', how: 'Play to the finish on 20 different days.', of: (t) => t.finishDays, goal: 20 },
+  { emoji: '🎉', name: 'First Steps', how: 'Finish your first level or trek.', of: (t) => t.finishes, goal: 1 },
+  { emoji: '🤝', name: 'Furry Friends', how: 'Finish a level or trek with a friend.', of: (t) => t.friends, goal: 1 },
+  { emoji: '🍀', name: 'Lucky Thinker', how: 'Get 30 campfire questions right.', of: (t) => t.right, goal: 30 },
+  { emoji: '🏮', name: 'Lantern Lighters', how: 'Light 15 lanterns with a friend.', of: (t) => t.sums.lamps ?? 0, goal: 15 },
+  { emoji: '⭐', name: 'Star Walkers', how: 'Win 20 stars with a friend.', of: (t) => t.sums.stars ?? 0, goal: 20 },
+  { emoji: '🥾', name: 'Trek Team', how: 'Finish 5 Lantern Treks with a friend.', of: (t) => t.sums.treks ?? 0, goal: 5 },
+  { emoji: '🐾', name: 'Both Paws', how: 'With friends, finish 3 levels as Kuma and 3 as Tora.', of: (t) => Math.min(3, t.sums.kuma ?? 0) + Math.min(3, t.sums.tora ?? 0), goal: 6 },
+  { emoji: '🐻', name: 'Trail Regular', how: 'Finish 25 levels or treks.', of: (t) => t.finishes, goal: 25 },
+  { emoji: '📅', name: 'Paw Days', how: 'Play to the finish on 10 different days.', of: (t) => t.finishDays, goal: 10 },
+  { emoji: '👑', name: 'Homeward Legend', how: 'Finish 80 levels or treks.', of: (t) => t.finishes, goal: 80 },
+  { emoji: '🏆', name: 'Golden Paw Trophy', how: 'Play to the finish on 20 different days.', of: (t) => t.finishDays, goal: 20 },
 ];
 
 export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies>; onClose: () => void; onGuide: () => void }) {

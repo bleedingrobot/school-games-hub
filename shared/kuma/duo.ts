@@ -467,7 +467,7 @@ const rules: DuoRules<KumaState> = {
     const stages = Math.min(s.seats[0].flag, s.seats[1].flag);
     if (s.lv === TREK) return { winner: null, add: [{ treks: 1 }, { treks: 1 }], best: [{ trek: stages }, { trek: stages }] };
     const lamps = s.lamps.reduce((n, c) => n + c, 0);
-    const add = { levels: 1, lamps, stars: starsFor(s.lv, lamps, s.m.t), ...(s.lv % 6 === 0 ? { big: 1 } : {}) };
+    const add = { levels: 1, lamps, stars: starsFor(s.lv, lamps, s.m.t) };
     const as = (p: Seated): DuoNumbers => (p.who === KUMA ? { kuma: 1 } : { tora: 1 });
     return { winner: null, add: [{ ...add, ...as(s.seats[0]) }, { ...add, ...as(s.seats[1]) }], best: [{ level: s.lv }, { level: s.lv }] };
   },
