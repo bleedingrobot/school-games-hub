@@ -226,6 +226,7 @@ h1, h2, p { margin: 0; }
 }
 @media (max-width: 560px) {
   #big { right: 16px; }
-  #run { width: 62vw; bottom: 250px; }
+  #hint { bottom: 258px; }
+  #run { width: 62vw; bottom: 345px; }
   #tilt { height: 34vh; }
 }
