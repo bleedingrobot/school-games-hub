@@ -29,6 +29,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   squirm: { voice: true }, // the garden (public/squirm) and the voice clips
   skyway: { voice: true }, // the monster truck game (public/skyway) and the voice clips
   overdrive: { voice: true }, // the race (public/overdrive) and the voice clips
+  tornado: { voice: true }, // the storm (public/tornado) and the voice clips
   pulsegrid: { voice: true }, // the rhythm game itself (public/pulsegrid) and the voice clips
   thrill: { voice: true }, // the theme park itself (public/thrill) and the voice clips
   merry: { voice: true }, // the game itself (public/merry) and the voice clips
