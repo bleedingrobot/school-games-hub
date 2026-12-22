@@ -22,7 +22,7 @@ James approved all ten of list 18 on 22 Dec 2026 (`docs/handover/open-source-gam
 
 ## Places
 
-Hedge Garden (plain), Sandcastle Bay (levers and doors), Crystal Caves (swirls that pop you out elsewhere), Firefly Forest (dark: you see what is near you), Moonlight Manor (ghosts that make you dizzy, and doors), Star Station (all of it).
+Hedge Garden (plain), Sandcastle Bay (levers and doors), Crystal Caves (swirls that pop you out elsewhere), Firefly Forest (dark: you see what is near you), Giggle Manor (ghosts that make you dizzy, and doors), Star Station (all of it).
 
 ## Beatable
 

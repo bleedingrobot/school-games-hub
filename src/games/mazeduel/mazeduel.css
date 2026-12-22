@@ -90,7 +90,7 @@
 .mzd-arrow--up { grid-area: up; } .mzd-arrow--left { grid-area: left; } .mzd-arrow--right { grid-area: right; } .mzd-arrow--down { grid-area: down; }
 .mzd-bag { grid-area: bag; display: grid; grid-template-columns: repeat(2, minmax(0, 76px)); gap: 8px; align-self: end; justify-self: center; }
 .mzd-item { display: grid; place-items: center; align-content: center; width: 76px; height: 70px; padding: 0; border: 3px solid #ffc629; border-radius: 18px; background: #fff; color: #1f2547; font: inherit; line-height: 1.1; touch-action: none !important; cursor: pointer; }
-.mzd-item span { font-size: 1.75rem; line-height: 1.15; } .mzd-item b { font-size: .88rem; }
+.mzd-item span { font-size: 1.75rem; line-height: 1.15; } .mzd-item b { font-size: .86rem; white-space: nowrap; }
 .mzd-item:active { background: #ffe27a; }
 .mzd-item--none { border-color: rgb(255 255 255 / 45%); border-style: dashed; background: rgb(255 255 255 / 14%); }
 .mzd-item--lever { border-color: #2fae63; } .mzd-item--lever:disabled { opacity: .5; }
@@ -104,7 +104,7 @@
 }
 @media (orientation: landscape) and (max-height: 460px) {
   .mzd-who canvas { width: 40px !important; height: 40px !important; }
-  .mzd-arrow { width: 56px; height: 48px; } .mzd-item { width: 70px; height: 58px; } .mzd-item span { font-size: 1.4rem; }
+  .mzd-arrow { width: 56px; height: 48px; } .mzd-item { width: 70px; height: 58px; } .mzd-item span { font-size: 1.4rem; } .mzd-item b { font-size: .8rem; }
 }
 @media (orientation: portrait) {
   .mzd-match { grid-template: 'me them' auto 'board board' 1fr 'pad bag' auto / 1fr 1fr; }

@@ -3,7 +3,7 @@ import type { HubGame } from '../hubGame';
 const hub: HubGame = {
   id: 'mazeduel',
   name: 'Maze Duel',
-  newFrom: '2026-12-23',
+  newFrom: '2026-12-22',
   pulseUnit: 'maths sets',
   dailyLimit: 'new rivals',
   maths: 'easy',
@@ -14,8 +14,8 @@ const hub: HubGame = {
   ],
   news: [
     {
-      id: 'mazeduel-new-game-2026-12-23',
-      date: '2026-12-23',
+      id: 'mazeduel-new-game-2026-12-22',
+      date: '2026-12-22',
       emoji: '🗝️',
       title: 'New game: Maze Duel',
       text: 'Race a friend for the keys and the gate! Right answers fill your bag.',
