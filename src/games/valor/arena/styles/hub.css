@@ -90,6 +90,7 @@ body,
 .boss-line { margin: 0; font-size: 20px; font-weight: 700; }
 .move-list { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
 .move-line { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.move-line .cast-act-pill { animation: none; opacity: 1; box-shadow: none; }
 .team-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; }
 .team-row .portrait { width: 62px; height: 62px; }
 .team-member { width: 62px; }
@@ -163,6 +164,9 @@ body,
   .party-body .roster-grid { grid-row: auto; }
   .party-body .party-side { max-height: 42vh; }
   .battle.is-3d .b-skills { gap: 8px; }
+  .battle.is-3d .b-cast { width: min(560px, calc(100% - 16px)); }
+  .b-gold { top: 164px; }
+  .map-3d-stage { flex: 0 0 auto; aspect-ratio: 16 / 8; }
 }
 
 /* ---- phones on their side ---- */
@@ -188,7 +192,6 @@ body,
   .boss-info .info-main > .start-btn { min-height: 46px; }
   .team-row .portrait, .team-member { width: 44px; height: 44px; }
   .team-member { height: auto; }
-  .party-3d-stage { display: none; }
   .roster-card .portrait { width: 46px; height: 46px; }
   .result-card { gap: 4px; padding: 6px 12px; }
   .result-title { font-size: 28px; }
@@ -200,6 +203,28 @@ body,
   .gold-btn span { font-size: 14px; }
   .gold-box .portrait { display: none; }
   .rush-count { font-size: 24px; }
-  .b-gold { top: 118px; width: 170px; gap: 6px; }
+  .b-gold { top: 94px; width: auto; flex-direction: row-reverse; gap: 6px; }
+  .b-gold .gold-btn { width: 170px; }
   .b-gold .gold-btn { min-height: 46px; font-size: 16px; }
+}
+
+/* ---- laptops: the heroes on the little stage would be specks, so the list gets the room ---- */
+@media (max-height: 760px) {
+  .party-3d-stage { display: none; }
+}
+
+/* Tags sit under a skill's name, never over it. */
+.battle.is-3d .skill-btn { flex-direction: column; }
+.battle .skill-btn .sk-badges { position: static; order: 1; flex-wrap: wrap; justify-content: center; }
+.battle .skill-btn .sk-note { order: 2; }
+.row-group::before { display: none; }
+.party-body .roster-grid { grid-auto-rows: max-content; }
+
+/* The hint stands beside the red bar, at the top, clear of the heroes' cards. */
+@media (min-height: 521px) {
+  .sk-badge { font-size: 13px; }
+  .battle.is-3d .coach-text { top: 88px; bottom: auto; left: calc(max(40%, var(--cast-min-width)) + 10px); right: 248px; width: auto; height: 62px; max-height: none; font-size: 19px; }
+}
+@media (orientation: portrait) and (min-height: 521px) {
+  .battle.is-3d .coach-text { top: 162px; left: 8px; right: 248px; }
 }

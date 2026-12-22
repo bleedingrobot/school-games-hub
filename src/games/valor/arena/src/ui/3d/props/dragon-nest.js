@@ -30,16 +30,11 @@ function goldParts(c) {
   return [hill, ...coins, ...goblet(1.9, 0.95, 0.4), ...goblet(-0.3, 1.6, -0.2), ...crown];
 }
 
-// Great ribs that bend over the hoard from behind, a skull with horns, and long bones thrown about.
+// Great curved claws of stone that bend over the hoard from behind, and the dragon's eggs.
 function boneParts(c) {
-  const ribs = RIBS.map((x) => ({ geo: limb([[x * 1.25, -0.1, -1.7], [x * 1.45, 1.7, -2.0], [x * 1.25, 3.2, -1.5], [x * 0.95, 3.9, -0.5]], [0.2, 0.24, 0.17, 0.03], { segs: 6, steps: 2 }), gradient: [c.boneDark, c.bone] }));
-  const skull = [
-    { geo: new SphereGeometry(0.62, 11, 8), x: 2.9, y: 0.6, z: 1.35, sy: 0.85, color: c.bone }, { geo: new SphereGeometry(0.42, 9, 6), x: 2.75, y: 0.38, z: 1.95, sy: 0.65, sz: 1.2, color: c.bone },
-    ...[-1, 1].flatMap((side) => [{ geo: new SphereGeometry(0.18, 8, 6), x: 2.86 + side * 0.27, y: 0.7, z: 1.82, color: c.deep }, { geo: limb([[2.95 + side * 0.4, 0.95, 1.2], [2.95 + side * 0.75, 1.3, 1.0], [2.95 + side * 0.8, 1.75, 0.9]], [0.15, 0.12, 0.02], { segs: 6, steps: 2, side: [0, 0, 1] }), color: c.boneDark }]),
-  ];
-  const long = [[-2.9, 1.5, 0.5], [0.9, 2.25, -0.4]].flatMap(([x, z, turn]) => [{ geo: new CylinderGeometry(0.1, 0.1, 1.2, 7).rotateZ(Math.PI / 2), x, y: 0.14, z, ry: turn, color: c.bone }, ...[-1, 1].map((end) => ({ geo: new SphereGeometry(0.18, 7, 5), x: x + Math.cos(turn) * end * 0.62, y: 0.15, z: z - Math.sin(turn) * end * 0.62, color: c.bone }))]);
+  const claws = RIBS.map((x) => ({ geo: limb([[x * 1.25, -0.1, -1.7], [x * 1.45, 1.7, -2.0], [x * 1.25, 3.2, -1.5], [x * 0.95, 3.9, -0.5]], [0.2, 0.24, 0.17, 0.03], { segs: 6, steps: 2 }), gradient: [c.boneDark, c.bone] }));
   const eggs = EGGS.map(([x, y, z, size, lean]) => ({ geo: sculpt(new SphereGeometry(size, 12, 9), (v) => { v.set(v.x, v.y * (v.y > 0 ? 1.45 : 1.05), v.z); }), x, y, z, rz: lean, paint: (p) => (Math.sin(p.x * 9 + p.y * 3) * Math.sin(p.y * 8 - p.x * 2) > 0.45 ? c.gemDark : c.gem) }));
-  return [...ribs, ...skull, ...long, ...eggs];
+  return [...claws, ...eggs];
 }
 
 function stoneParts(c) {

@@ -34,7 +34,6 @@ export const lichProps = () => [
 
 export const wyrmProps = () => [
   landmark('iceNest', [4.8, -12.8, 0.85, -0.2, -0.3]),
-  { kind: 'bones', spots: [[12.6, -5.4, 1.4, 0.6, 'ribs'], [-13.2, 2.2, 1.2, 0.5, 'skull']], lift: 0.1 },
   pines([[10.6, -15.4, 1.3], [-3.6, -16.2, 1.4], [12.6, -13.0, 1.1]], 0.7),
   icicles([[-6.2, -11.8, 1.1], [13.4, 1.6, 0.9]]),
 ];

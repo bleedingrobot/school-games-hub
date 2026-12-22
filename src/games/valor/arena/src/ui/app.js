@@ -84,7 +84,7 @@ export function createApp(root, { audio, music, now = Date.now }) {
   function toast(text) {
     currentToast?.remove();
     clearTimeout(toastTimer);
-    const el = h('div', { class: state.screen === 'battle' ? 'toast toast-top' : 'toast', text, attrs: { role: 'status' } });
+    const el = h('div', { class: 'toast toast-top', text, attrs: { role: 'status' } });
     currentToast = el;
     overlays.append(el);
     toastTimer = setTimeout(() => el.remove(), TOAST_MS);

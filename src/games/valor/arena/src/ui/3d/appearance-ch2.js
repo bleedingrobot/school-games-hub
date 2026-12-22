@@ -31,7 +31,6 @@ export const shamanProps = () => [
 
 export const dragonProps = () => [
   landmark('dragonNest', [5.0, -11.9, 0.84, -0.25, -0.2]),
-  { kind: 'bones', spots: [[8.7, 1.0, 0.8, 0.5, 'skull'], [-8.7, -0.6, 0.8, 1.9, 'long'], [-3.6, -8.6, 0.8, 0.6, 'long']] },
   stalagmites([[-8.4, -2.6, 0.55], [8.5, -1.6, 0.5]]),
   { kind: 'braziers', spots: [[-6.6, -4.4], [6.6, -4.4], [7.4, 3.0], [-7.4, 3.0]] },
 ];

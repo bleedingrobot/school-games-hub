@@ -1,4 +1,4 @@
-// Goblin throne (1-3): a chair of logs and great bones with a horned skull on top, on a platform of planks, a palisade of
+// Goblin throne (1-3): a chair of logs and great tusks with a round shield on top, on a platform of planks, a palisade of
 // sharpened stakes behind it, and a cauldron of green stew that bubbles over a camp fire.
 import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { jitter } from '../model-kit.js';
@@ -42,13 +42,13 @@ function boneParts(c) {
     { geo: new CylinderGeometry(0.12, 0.12, 1.05, 7).rotateX(Math.PI / 2), x: x + side * 0.72, y: floor + 1.15, z: z + 0.05, color: c.bone }, ...[-0.55, 0.62].map((dz) => ({ geo: new SphereGeometry(0.2, 8, 6), x: x + side * 0.72, y: floor + 1.15, z: z + dz, color: c.bone })),
   ]);
   const top = floor + 2.75;
-  const skull = [
-    { geo: new SphereGeometry(0.46, 13, 9), x, y: top, z: z - 0.42, sy: 0.9, color: c.bone }, box(0.5, 0.3, 0.36, x, top - 0.4, z - 0.24, { color: c.bone }), ...[-1, 1].flatMap((side) => [
-      { geo: new SphereGeometry(0.14, 8, 6), x: x + side * 0.18, y: top + 0.02, z: z - 0.03, color: c.dark }, { geo: limb([[x + side * 0.36, top + 0.16, z - 0.45], [x + side * 0.85, top + 0.3, z - 0.45], [x + side * 1.0, top + 0.85, z - 0.4]], [0.14, 0.11, 0.015], { segs: 7, steps: 3, side: [0, 0, 1] }), color: c.boneDark },
-    ]),
+  // A round gold shield with a big gem on top of the chair.
+  const crest = [
+    { geo: new CylinderGeometry(0.5, 0.5, 0.14, 18).rotateX(Math.PI / 2), x, y: top, z: z - 0.42, color: c.rope },
+    { geo: new TorusGeometry(0.5, 0.08, 6, 20), x, y: top, z: z - 0.38, color: c.woodDark },
+    { geo: new SphereGeometry(0.22, 8, 5), x, y: top, z: z - 0.32, sz: 0.6, color: c.cloth },
   ];
-  const heap = [[-2.9, 1.5, 0.4], [-2.4, 2.0, -0.6]].flatMap(([hx, hz, turn]) => [{ geo: new CylinderGeometry(0.09, 0.09, 1.0, 6).rotateZ(Math.PI / 2), x: hx, y: 0.12, z: hz, ry: turn, color: c.bone }, ...[-1, 1].map((end) => ({ geo: new SphereGeometry(0.16, 7, 5), x: hx + Math.cos(turn) * end * 0.52, y: 0.13, z: hz - Math.sin(turn) * end * 0.52, color: c.bone }))]);
-  return [...tusks, ...skull, ...heap];
+  return [...tusks, ...crest];
 }
 
 function potParts(c) {

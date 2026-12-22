@@ -9,7 +9,7 @@ cf2b47f218967e79 src/data/bosses.js
 a9099f37c951ff44 src/data/chapters.js
 7101a57d85400635 src/data/combos.js
 aa0cd78bc00ae122 src/data/formations.js
-9eb8804f74df17f1 src/data/hard.js
+40513159c5b8c930 src/data/hard.js
 9d015d3156c55654 src/data/heroes.js
 2b213e2559f213f9 src/data/progression.js
 0185b9c9adba24bc src/data/vocab.js
@@ -36,11 +36,11 @@ eb3339b96cc57816 src/engine/valor.js
 0eb4011944ae9394 src/game/assist.js
 82ee6701a703eef6 src/game/coach.js
 3616bcdcfafbea09 src/game/daily.js
-31c931da3555b01c src/game/difficulty.js
+0aca389ff6057d6d src/game/difficulty.js
 e4079295bca96805 src/game/levels.js
 afd3d26df6bf6714 src/game/party.js
 167d8cb32b022fba src/game/progression.js
-a1fec909b05fff24 src/game/rush.js
+3c507c7063056e0e src/game/rush.js
 f0446f696bfb0855 src/game/stars.js
 f5d00ecf7f831ef4 src/game/suggest.js
 1c7d29cc0c162bd1 src/hub.js
@@ -58,9 +58,9 @@ d9f3a97b0b844e3c src/i18n/en/world.js
 1338dfe905b1f514 src/main.js
 5008234e5ecc9b13 src/save/schema.js
 04f69e866f54a047 src/save/storage.js
-b162638dbdfc4112 src/ui/3d/appearance-ch1.js
-aa68a857d602b906 src/ui/3d/appearance-ch2.js
-d78bd5a791bef34f src/ui/3d/appearance-ch3.js
+13ee4a7a7d88ff25 src/ui/3d/appearance-ch1.js
+dc358b8c752eaeff src/ui/3d/appearance-ch2.js
+74a97c89cd3a5a61 src/ui/3d/appearance-ch3.js
 8a503b8adcf17aa0 src/ui/3d/appearance-ch4.js
 4f2f8623f3976266 src/ui/3d/appearance-ch5.js
 a621503e9f8c377e src/ui/3d/appearance-ch6.js
@@ -95,7 +95,7 @@ ee5f7a4732403d57 src/ui/3d/bosses/frost-wyrm-parts.js
 719e62f8b436ee98 src/ui/3d/bosses/frost-wyrm.js
 48cf933ff3c57cbb src/ui/3d/bosses/frost-yeti-parts.js
 7d6bc47b75cbf6f4 src/ui/3d/bosses/frost-yeti.js
-cf6e6eb0c07c1ba5 src/ui/3d/bosses/goblin-chief-parts.js
+cc4d732c6f6fe1d1 src/ui/3d/bosses/goblin-chief-parts.js
 c8c282b23db224c4 src/ui/3d/bosses/goblin-chief.js
 d5ed170fa79209e1 src/ui/3d/bosses/ice-lich-parts.js
 71ff0f55bffd92b2 src/ui/3d/bosses/ice-lich.js
@@ -142,12 +142,12 @@ ce5693c03db6967d src/ui/3d/palette.js
 0e0b7cfdd7d3fcd6 src/ui/3d/props/camp.js
 1e25af7d91b1c661 src/ui/3d/props/cave.js
 39d3da74e0813b1c src/ui/3d/props/cocoon-tree.js
-4b079fc678a63c80 src/ui/3d/props/dragon-nest.js
+8ca4e0099c5b9ec7 src/ui/3d/props/dragon-nest.js
 848a18b961e07996 src/ui/3d/props/forge.js
 a6f9f54d61de1da2 src/ui/3d/props/frost.js
 de32f725fa899c9d src/ui/3d/props/frozen-throne.js
 d07ea559cb4de73b src/ui/3d/props/geometry-cache.js
-714088d0d1e0ef1a src/ui/3d/props/goblin-throne.js
+0a9202a32ae4c7f3 src/ui/3d/props/goblin-throne.js
 74f6d57174f1d7a4 src/ui/3d/props/gothic-tower.js
 d390520e5c68efe8 src/ui/3d/props/hawk-nest.js
 afd87f99d881bf72 src/ui/3d/props/hollow-log.js
@@ -219,7 +219,7 @@ f539e05da86bded7 src/ui/3d/textures/surface.js
 db545e093360efd7 src/ui/3d/textures/title-floor.js
 c3e3cff0077aa102 src/ui/3d/unit-step.js
 46dae16edf96f951 src/ui/3d/vfx.js
-d8379654808aa166 src/ui/app.js
+5e486cf10abf0d94 src/ui/app.js
 3cb033578893f3b3 src/ui/audio/channels.js
 73efa0ac773923a1 src/ui/audio/engine.js
 d5dd83a8107ed59e src/ui/audio/graph.js
@@ -280,7 +280,7 @@ bf3e764984f97669 src/ui/screens/settings.js
 e8197fa9e08e6b5b styles/battle.css
 658104c78475dab4 styles/formation.css
 80b936c155009e90 styles/hard.css
-ac51804a96f69ccc styles/hub.css
+ed515899d9c95baa styles/hub.css
 46caa5c4f11accd2 styles/nuke.css
 f9393aa6e866f555 styles/phone.css
 4f01d046b028ae76 styles/plague.css

@@ -69,12 +69,12 @@ export function furParts() {
 }
 
 export function armourParts() {
-  const ribs = [1.42, 1.24].flatMap((y, i) => [-1, 1].map((side) => ({ geo: limb([[side * 0.06, y - 0.02, 0.98 - i * -0.02], [side * 0.42, y + 0.05, 0.9], [side * 0.74, y - 0.02, 0.62]], [0.075, 0.07, 0.03], { segs: 7, steps: 3, side: [0, 1, 0] }), color: C.bone })));
-  const spine = { geo: limb([[0, 1.5, 0.92], [0, 1.18, 1.04]], [0.08, 0.055], { segs: 7, steps: 1 }), color: C.boneDark };
-  // The trophy belt: small skulls and fangs that hang from it.
-  const skulls = [-0.62, 0.62].flatMap((x) => [{ geo: new SphereGeometry(0.15, 10, 7), x, y: 0.7, z: 0.86, color: C.bone }, { geo: new BoxGeometry(0.15, 0.09, 0.1), x, y: 0.58, z: 0.92, color: C.bone }, ...[-1, 1].map((e) => ({ geo: new SphereGeometry(0.042, 6, 4), x: x + e * 0.06, y: 0.71, z: 0.995, color: C.dark }))]);
+  const ribs = [1.42, 1.24].flatMap((y, i) => [-1, 1].map((side) => ({ geo: limb([[side * 0.06, y - 0.02, 0.98 - i * -0.02], [side * 0.42, y + 0.05, 0.9], [side * 0.74, y - 0.02, 0.62]], [0.075, 0.07, 0.03], { segs: 7, steps: 3, side: [0, 1, 0] }), color: C.leather })));
+  const spine = { geo: limb([[0, 1.5, 0.92], [0, 1.18, 1.04]], [0.08, 0.055], { segs: 7, steps: 1 }), color: C.leatherDark };
+  // The belt: two little gold bells, and beads that hang from it.
+  const bells = [-0.62, 0.62].flatMap((x) => [{ geo: new SphereGeometry(0.15, 10, 7), x, y: 0.68, z: 0.86, color: C.gold }, { geo: new TorusGeometry(0.13, 0.03, 6, 14).rotateX(Math.PI / 2), x, y: 0.6, z: 0.88, color: C.gold }, { geo: new SphereGeometry(0.05, 6, 4), x, y: 0.52, z: 0.9, color: C.dark }]);
   const fangs = [-0.36, 0.36, -0.92, 0.92].map((x) => ({ geo: limb([[x, 0.74, 1.0 - Math.abs(x) * 0.42], [x, 0.52, 1.03 - Math.abs(x) * 0.42]], [0.06, 0.01], { segs: 6, steps: 1 }), color: C.bone }));
-  return [...ribs, spine, ...skulls, ...fangs];
+  return [...ribs, spine, ...bells, ...fangs];
 }
 
 export function leatherParts() {
