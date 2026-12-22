@@ -106,8 +106,8 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
 
 -- Class quests: the shared watcher already adds `kitchen_finishes` for every round. Our rows only.
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('kitchen-daily', 'kitchen_enabled', 1010, 'days', 'kitchen_finishes', 2),
-  ('kitchen-total', 'kitchen_enabled', 1011, 'total', 'kitchen_finishes', 10);
+  ('kitchen-daily', 'kitchen_enabled', 1015, 'days', 'kitchen_finishes', 2),
+  ('kitchen-total', 'kitchen_enabled', 1016, 'total', 'kitchen_finishes', 10);
 
 -- The trophy, given by a watcher on this game's rows only.
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values

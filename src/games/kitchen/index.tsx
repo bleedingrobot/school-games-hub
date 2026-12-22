@@ -34,7 +34,7 @@ function KitchenIcon({ size = 64 }: { size?: number }) {
  * the start and halfway. On the shared two-player rooms (docs/game-guide/12-two-player-live.md).
  */
 export const kitchen: GameDefinition = {
-  order: 1010,
+  order: 1015,
   on: kitchenOn,
   id: 'kitchen',
   name: 'Kitchen Sync',
