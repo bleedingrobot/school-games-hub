@@ -41,7 +41,7 @@ A set is five moments: 2 points and 1 for each right answer.
 
 ## Leaderboard, achievements, trophy
 
-- **Leaderboard** (`game_measures`, read from the save key `bumper.save`: keep the names `bestBash`, `longest`, `splashes`, `times.4`): most splashes in a Bash-a-thon, longest Bash-a-thon, cars splashed, fastest Duchess Quack.
+- **Leaderboard** (`game_measures`, read from the save key `bumper.save`: keep the names `bestBash`, `longest`, `splashes`, `times.4`): best Bash-a-thon (splashes), longest Bash-a-thon, cars splashed, fastest Duchess Quack.
 - **Achievements:** 10, and the Golden Bumper Trophy for all 32 battles.
 
 ## Class quests

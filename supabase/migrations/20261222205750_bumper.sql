@@ -335,7 +335,7 @@ values ('bumper', 'bumper_enabled', 'public.bumper_counts(uuid)', 'public.bumper
 insert into public.game_measures
   (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, about)
 values
-  ('bumper', 'bash', 1, 'Most splashes in a Bash-a-thon', '💥', 'splashes', 1, 0, false, 'bumper_saves', 'stash', array['text', 'bumper.save', 'bestBash'], 'max', 1, 2000,
+  ('bumper', 'bash', 1, 'Best Bash-a-thon', '💥', 'splashes', 1, 0, false, 'bumper_saves', 'stash', array['text', 'bumper.save', 'bestBash'], 'max', 1, 2000,
    'The most cars you have splashed in one Bash-a-thon.'),
   ('bumper', 'longest', 2, 'Longest Bash-a-thon', '🛟', 'time', 1, 0, false, 'bumper_saves', 'stash', array['text', 'bumper.save', 'longest'], 'max', 5, 7200,
    'The longest you have stayed on the rink in one Bash-a-thon.'),
