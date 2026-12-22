@@ -243,6 +243,11 @@ export const TROPHY_ART: Record<string, string> = {
   'citty-lantern-trophy': 'citty-lantern-trophy',
   // Harvest Hollow (docs/hollow-trophies-art/config.json).
   'hollow-farm': 'harvest-hollow',
+  'hollow-valley': 'hollow-valley-hero',
+  'hollow-master': 'hollow-farm-master',
+  'hollow-friends': 'hollow-best-friend',
+  'hollow-golden': 'hollow-golden-harvest',
+  'hollow-fair': 'hollow-harvest-fair',
   // Christmas Spirit (docs/xmas-art/config.json).
   'xmas-spirit': 'christmas-spirit',
   // Holiday quests (docs/holiday-art/config.json).

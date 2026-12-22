@@ -54,6 +54,216 @@
       "file": "harvest-hollow-gold",
       "max": 512,
       "small": 160
+    },
+    {
+      "name": "hollow-valley-hero-bronze",
+      "prompt": "Close-up of a trophy: a tiny village on a green hill with a windmill, a clock tower and an arched bridge, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-valley-hero-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-valley-hero-silver",
+      "prompt": "Close-up of a trophy: a tiny village on a green hill with a windmill, a clock tower and an arched bridge, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-valley-hero-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-valley-hero-gold",
+      "prompt": "Close-up of a trophy: a tiny village on a green hill with a windmill, a clock tower and an arched bridge, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-valley-hero-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-farm-master-bronze",
+      "prompt": "Close-up of a trophy: a grand farmhouse barn with a big shining star above its roof and a ring of wheat around it, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-farm-master-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-farm-master-silver",
+      "prompt": "Close-up of a trophy: a grand farmhouse barn with a big shining star above its roof and a ring of wheat around it, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-farm-master-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-farm-master-gold",
+      "prompt": "Close-up of a trophy: a grand farmhouse barn with a big shining star above its roof and a ring of wheat around it, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-farm-master-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-best-friend-bronze",
+      "prompt": "Close-up of a trophy: two garden gloves holding a big glowing heart made of flowers, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-best-friend-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-best-friend-silver",
+      "prompt": "Close-up of a trophy: two garden gloves holding a big glowing heart made of flowers, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-best-friend-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-best-friend-gold",
+      "prompt": "Close-up of a trophy: two garden gloves holding a big glowing heart made of flowers, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-best-friend-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-golden-harvest-bronze",
+      "prompt": "Close-up of a trophy: a giant glittering jewelled pumpkin with a crown of corn cobs and sparkling grapes, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-golden-harvest-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-golden-harvest-silver",
+      "prompt": "Close-up of a trophy: a giant glittering jewelled pumpkin with a crown of corn cobs and sparkling grapes, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-golden-harvest-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-golden-harvest-gold",
+      "prompt": "Close-up of a trophy: a giant glittering jewelled pumpkin with a crown of corn cobs and sparkling grapes, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-golden-harvest-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-harvest-fair-bronze",
+      "prompt": "Close-up of a trophy: a big prize rosette ribbon with a round pleated flower shape and a plain smooth blank centre, crossed ears of wheat behind it, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-harvest-fair-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-harvest-fair-silver",
+      "prompt": "Close-up of a trophy: a big prize rosette ribbon with a round pleated flower shape and a plain smooth blank centre, crossed ears of wheat behind it, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-harvest-fair-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hollow-harvest-fair-gold",
+      "prompt": "Close-up of a trophy: a big prize rosette ribbon with a round pleated flower shape and a plain smooth blank centre, crossed ears of wheat behind it, sitting on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hollow-harvest-fair-gold",
+      "max": 512,
+      "small": 160
     }
   ]
 }
