@@ -418,7 +418,7 @@ const beachStyle = (n: number): React.CSSProperties => {
 
 function Tour({ save, today, onPlay }: { save: VolleySave; today: Today; onPlay: (n: number) => void }) {
   const next = useRef<HTMLButtonElement>(null);
-  useEffect(() => next.current?.scrollIntoView({ block: 'center' }), []);
+  useEffect(() => { next.current?.scrollIntoView({ block: 'center' }); }, []);
   const first = RIVALS.findIndex((_, n) => rivalState(save, n, today) === 'open');
   return (
     <main className="vol-sheet">
