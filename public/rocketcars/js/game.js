@@ -2827,16 +2827,16 @@ function completeLap(c) {
 
 // ============================================================ pilot test
 // Not a race: a timed run of precision tasks in a test hangar, one after another.
-const TEST_LIMIT = 240;               // seconds for the whole test
+const TEST_LIMIT = 300;               // seconds for the whole test
 export const TEST_MEDALS = [75, 110];         // gold under, silver under (bronze = passed)
 const TEST_START = [300, 1110];
 const TEST_TASKS = [
   { type: 'hover', name: 'Take-off', desc: 'Lift off and hover for 3 s in the green zone', x: 380, y: 760, w: 240, h: 170, hold: 3, spawn: [300, 1110] },
   { type: 'land', name: 'Landing', desc: 'Land on the yellow pad and stay there', x0: 670, x1: 890, y: 960, hold: 1.2, spawn: [300, 1110] },
   { type: 'candles', name: 'Candles', desc: 'Light all 5 candles on the cake with your flame', spawn: [780, 940] },
-  { type: 'push', name: 'Push', desc: 'Push the barrel onto the marked pad – with your jets or by ramming it', spawn: [1000, 1110],
+  { type: 'push', name: 'Push', desc: 'Push the barrel onto the marked pad. Bump it, or blow it with your rockets', spawn: [1000, 1110],
     x0: 1930, x1: 2220, floor: 1140, hold: 0.8 }, // the barrel itself is a decor entry in buildTest
-  { type: 'hover', name: 'Precision', desc: 'Hover for 3 s in the small zone above the ledge', x: 1840, y: 465, w: 130, h: 80, hold: 3, spawn: [1600, 1110] },
+  { type: 'hover', name: 'Precision', desc: 'Hover for 2 s in the small zone above the ledge', x: 1840, y: 462, w: 180, h: 130, hold: 2, spawn: [1600, 1110] },
   { type: 'land', name: 'Ledge', desc: 'Land on the narrow ledge', x0: 1720, x1: 1960, y: 560, hold: 1.2, spawn: [1600, 1110] },
   { type: 'gates', name: 'Tunnel', desc: 'Fly through the low tunnel under the slab', spawn: [2300, 1110],
     gates: [[2560, 1020, 2560, 1140], [3170, 1020, 3170, 1140]] },
@@ -2989,16 +2989,16 @@ function updateTest(dt) {
 
 // The flame lights a wick it touches for a moment; a lit candle stays lit (draft 58: the user removed blowing them out).
 function candleFlames(c, dt) {
-  if (!c.alive || c.fl < 0.3) return;
+  if (!c.alive || c.fl < (help ? 0.12 : 0.3)) return;
   const ex = -Math.cos(c.thrustDir), ey = -Math.sin(c.thrustDir), cs = Math.cos(c.a), sn = Math.sin(c.a);
   const reach = 50 * c.fl; // world px of visible flame past the nozzle
   for (const [px0, py] of PODS) {
     const lx = px0 * c.face, nx = c.x + lx * cs - py * sn, ny = c.y + lx * sn + py * cs;
     for (const k of test.candles) {
       const dx = k.bx - nx, dy = k.by - ny, s = dx * ex + dy * ey, lat = Math.abs(dx * ey - dy * ex);
-      if (!k.lit && c.thrusting && s > 4 && s < reach + 6 && lat < 12) {
+      if (!k.lit && c.thrusting && s > 4 && s < reach + (help ? 34 : 6) && lat < (help ? 20 : 12)) {
         k.heat += dt;
-        if (k.heat > 0.3) { k.lit = true; SND.light(); sparks(k.bx, k.by - 4, 0, -1, 6, 120); }
+        if (k.heat > (help ? 0.1 : 0.3)) { k.lit = true; SND.light(); sparks(k.bx, k.by - 4, 0, -1, 6, 120); }
       }
     }
   }
@@ -3208,7 +3208,7 @@ function aiControl(c, dt) {
   // slower at the mouth of the shortcut it has chosen, so as to make the turn in
   const mouth = T.alts.some(al => c.cIdx >= al.a - 40 && c.cIdx < al.a + 25 && altPlan(c, al).want);
   // Games Hub: rivals wait a little when far in front of the pupil and hurry a little when far behind; the bosses' tricks
-  const gap = c === player ? 0 : (c.dist - player.dist) / T.N, band = gap > 0 ? 1 - Math.min(0.24, gap * 0.9) : 1 + Math.min(0.1, -gap * 0.35);
+  const gap = c === player ? 0 : (c.dist - player.dist) / T.N, band = gap > 0 ? 1 - Math.min(0.24, gap * 0.9) : 1 + Math.min(0.35, -gap * 1.2);
   const trick = s.trick || '', quick = trick === 'start' || trick === 'all' ? raceSteps * STEP < 5 ? 1.35 : 1 : 1;
   const v = s.v * band * quick * (push ? 1.3 : 1) * Math.min(1, 0.45 + pw / 380) * (mouth ? 0.62 : 1), gain = s.gain * (push ? 1.4 : 1);
   const vAim = route && c.flow > 0 ? Math.max(v, FLOW_V * 1.05) : v; // inside the draft, do not fight it
@@ -4672,10 +4672,10 @@ function drawHUD(now) {
     const w = 66 + cars.length * 34;
     panel(14, 14, w, 86);
     ctx.font = `400 39px ${FONT}`;
-    shadowText(`${standings.indexOf(p) + 1}.`, 26, 20, '#ffd2a6');
+    shadowText(placeEn(standings.indexOf(p) + 1), 26, 20, '#ffd2a6');
     standings.forEach((c, i) => drawFace(c, 76 + i * 34, 22, 30, now));
     ctx.font = `400 18px ${FONT}`; ctx.fillStyle = '#8b91a5';
-    ctx.fillText(p.lap === 0 ? 'ON THE GRID' : `${'LAP'} ${Math.min(p.lap, LAPS)}/${LAPS}`, 26, 68);
+    ctx.fillText(`LAP ${Math.max(1, Math.min(p.lap, LAPS))}/${LAPS}`, 26, 68);
     ctx.font = `400 21px ${FONT}`; ctx.textAlign = 'right';
     shadowText(fmt(p.finished ? p.finishTime : raceSteps * STEP), 14 + w - 12, 66, '#f2ece4');
     ctx.textAlign = 'left';
@@ -4786,7 +4786,7 @@ function frameBody(now) {
       addParticle({ x: c.x + (Math.random() - 0.5) * 40, y: c.y - 10, vx: (Math.random() - 0.5) * 30, vy: -70 - Math.random() * 50,
         life: 1 + Math.random() * 0.6, max: 1.6, size: 8 + Math.random() * 8, kind: 'smoke' });
     // exhaust and overheat smoke
-    for (const c of cars) {
+    if (!window.__blind) for (const c of cars) {
       if (!c.alive || !nearCam(c.x, c.y, 150)) continue;
       const cs = Math.cos(c.a), sn = Math.sin(c.a);
       const ed = c.thrustDir + Math.PI, ex = Math.cos(ed), ey = Math.sin(ed);
@@ -4815,6 +4815,7 @@ function frameBody(now) {
     }
   }
 
+  if (window.__blind) { if (running) updateFlame(player, dt); return; } // (scripts/rocketcars-play.mjs plays without drawing)
   if (state !== 'pause') {
     if (dt > 0) { if (running) adaptFx(dt); updateAir(dt); if (running) burnFx(dt); updateParticles(dt); updateMushrooms(dt); updateHaze(dt); }
     // the jets rumble through the car: more when spooled up, near the ground or in someone's blast

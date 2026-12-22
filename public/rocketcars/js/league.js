@@ -26,15 +26,15 @@ export const CUPS = [
 const race = (name, track, o = {}) => ({ name, track, ...o });
 /** pace: how fast the rivals fly (1 is the original game's speed). rev: the track the other way round. */
 export const RACES = [
-  race('Lift Off', 'outdoor', { laps: 2, pace: 0.5 }), race('Crystal Dash', 'cave', { laps: 2, pace: 0.53 }), race('Windmill Whizz', 'outdoor', { laps: 3, rev: true, pace: 0.57 }), race('Beat Turbo', 'cave', { rev: true, pace: 0.6, boss: 'turbo' }),
-  race('Snow Problem', 'ice', { pace: 0.6 }), race('Moon Hop', 'outdoor', { twist: 'moon', pace: 0.62 }), race('Glow in the Dark', 'cave', { twist: 'night', pace: 0.64 }), race('Beat Meteor', 'ice', { rev: true, pace: 0.66, boss: 'meteor' }),
-  race('Hot Stuff', 'volcano', { pace: 0.66 }), race('Penguin Bounce', 'ice', { twist: 'moon', pace: 0.68 }), race('Lava Leap', 'volcano', { rev: true, pace: 0.7 }), race('Beat Zap', 'volcano', { twist: 'turbo', pace: 0.7, boss: 'zap' }),
-  race('Gold Rush', 'mine', { pace: 0.72 }), race('Turbo Tunnel', 'cave', { twist: 'turbo', rev: true, pace: 0.74 }), race('Lamps Out', 'mine', { twist: 'night', rev: true, pace: 0.76 }), race('Beat Comet', 'mine', { pace: 0.78, boss: 'comet' }),
-  race('Canyon Run', 'desert', { laps: 2, pace: 0.8 }), race('Floating Fire', 'volcano', { twist: 'moon', rev: true, pace: 0.82 }), race('Sand Storm', 'desert', { laps: 2, twist: 'turbo', rev: true, pace: 0.84 }), race('Beat Captain Nova', 'desert', { pace: 0.86, boss: 'nova' }),
+  race('Lift Off', 'outdoor', { laps: 2, pace: 0.34 }), race('Crystal Dash', 'cave', { laps: 2, pace: 0.37 }), race('Windmill Whizz', 'outdoor', { laps: 3, rev: true, pace: 0.41 }), race('Beat Turbo', 'cave', { rev: true, pace: 0.44, boss: 'turbo' }),
+  race('Snow Problem', 'ice', { pace: 0.45 }), race('Moon Hop', 'outdoor', { twist: 'moon', pace: 0.47 }), race('Glow in the Dark', 'cave', { twist: 'night', pace: 0.49 }), race('Beat Meteor', 'ice', { rev: true, pace: 0.51, boss: 'meteor' }),
+  race('Hot Stuff', 'volcano', { pace: 0.52 }), race('Penguin Bounce', 'ice', { twist: 'moon', pace: 0.54 }), race('Lava Leap', 'volcano', { rev: true, pace: 0.55 }), race('Beat Zap', 'volcano', { twist: 'turbo', pace: 0.57, boss: 'zap' }),
+  race('Gold Rush', 'mine', { pace: 0.58 }), race('Turbo Tunnel', 'cave', { twist: 'turbo', rev: true, pace: 0.59 }), race('Lamps Out', 'mine', { twist: 'night', rev: true, pace: 0.61 }), race('Beat Comet', 'mine', { pace: 0.61, boss: 'comet' }),
+  race('Canyon Run', 'desert', { laps: 2, pace: 0.64 }), race('Floating Fire', 'volcano', { twist: 'moon', rev: true, pace: 0.66 }), race('Sand Storm', 'desert', { laps: 2, twist: 'turbo', rev: true, pace: 0.68 }), race('Beat Captain Nova', 'desert', { pace: 0.65, boss: 'nova' }),
 ].map((r, i) => ({ laps: 3, rev: false, twist: null, boss: null, ...r, i, cup: Math.floor(i / 4) }));
 
-/** Each loss slows the rivals a little for the next try. */
-export const easeFor = (losses) => Math.max(0.6, 1 - 0.06 * losses);
+/** Each loss slows the rivals for the next try, and `form` (a run of losses or wins over the whole cup) moves them a little in every race. */
+export const easeFor = (s, i) => Math.max(0.42, 1 - 0.14 * (s.losses[i] ?? 0)) * (1 + s.form);
 
 // ---------------------------------------------------------------- the garage
 
@@ -71,7 +71,7 @@ export const coinsFor = (place, cup, how, help) => Math.round(([260, 200, 150, 9
 /** The first few races are ready at once; after that the hub says how many new ones a day (NEW_RACES_A_DAY). */
 export const FREE_RACES = 3;
 
-export const fresh = () => ({ stars: {}, coins: 0, earned: 0, quickUp: 0, up: noUpgrades(), cars: ['rocket'], flames: ['orange'], smokes: ['white'], car: 'rocket', flame: 'orange', smoke: 'white', losses: {}, won: 0, laps: {}, school: 0, schoolBest: 0, day: '', used: 0, help: true, music: true });
+export const fresh = () => ({ stars: {}, coins: 0, earned: 0, quickUp: 0, up: noUpgrades(), cars: ['rocket'], flames: ['orange'], smokes: ['white'], car: 'rocket', flame: 'orange', smoke: 'white', losses: {}, form: 0, won: 0, laps: {}, school: 0, schoolBest: 0, day: '', used: 0, help: true, music: true });
 
 export function readSave(text) {
   const s = fresh();
@@ -106,6 +106,7 @@ export const isPass = (r, place, beatBoss) => (r.boss ? beatBoss : place <= 3);
 
 /** A race is over: stars, losses (they slow the rivals a little) and one of today's new races if it's the first pass. */
 export function finishRace(s, i, pass, won, today) {
+  s.form = Math.max(-0.4, Math.min(0.1, s.form + (!pass ? -0.08 : won ? 0.02 : 0)));
   if (!pass) { s.losses[i] = (s.losses[i] ?? 0) + 1; return { pass: false, first: false }; }
   const first = !passed(s, i), st = [...starsOn(s, i)];
   st[0] = 1;

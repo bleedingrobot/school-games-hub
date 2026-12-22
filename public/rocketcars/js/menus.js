@@ -91,11 +91,11 @@ function draw() {
   tap(m, '.goals', () => sendHub({ type: 'goals' }));
   tap(m, '.snd', () => { setSound(!soundOn); sendHub({ type: 'sound', on: soundOn }); });
   tap(m, '.mus', () => { S.music = !S.music; keepSave(); Song.setMusic(S.music); draw(); });
-  if (was === screen) mid.scrollTop = top; else mid.querySelector('.next')?.scrollIntoView({ block: 'center' });
+  if (was === screen) mid.scrollTop = top; else L.nextRace(S)?.i > 3 && mid.querySelector('.next')?.scrollIntoView({ block: 'center' });
 }
 function setSound(v) { soundOn = v; game.sound.setOn(v); Song.setSound(v); if (!now) draw(); }
 
-const helpBox = () => `<button type="button" class="btn help" aria-pressed="${S.help}">🛟 Flying help: <b>${S.help ? 'ON' : 'OFF'}</b><small>${S.help ? 'Float down gently, no breakdowns' : 'Real gravity. 25% more coins!'}</small></button>`;
+const helpBox = () => `<button type="button" class="btn help" aria-pressed="${S.help}">🪂 Flying help: <b>${S.help ? 'ON' : 'OFF'}</b><small>${S.help ? 'Float down gently, no breakdowns' : 'Real gravity. 25% more coins!'}</small></button>`;
 function helpTap(box, after) { tap(box, '.help', () => { S.help = !S.help; keepSave(); game.help(S.help); after(); }); }
 
 function cup(mid) {
@@ -199,7 +199,7 @@ function start(r, kind) {
   applyLook();
   const car = L.carFor(S.up);
   if (kind === 'school') game.school({ car, help: S.help });
-  else game.start(r, { car, help: S.help, pace: r.pace * (kind === 'cup' ? L.easeFor(S.losses[r.i] ?? 0) : 1) });
+  else game.start(r, { car, help: S.help, pace: r.pace * (kind === 'cup' ? L.easeFor(S, r.i) : 1) });
   sendHub({ type: 'phase', playing: true });
   Song.play('race');
   if (r?.twist) game.say(`${L.TWISTS[r.twist].emoji} ${L.TWISTS[r.twist].name}`, 2.6);
@@ -282,7 +282,7 @@ on.finish = (res) => {
       ${cupRace ? starRow(r.i) : ''}<p class="won">${coin(double ? coins * 2 : coins)}${res.best ? ` · best lap ${fmt(res.best)}` : ''}${best ? ' <b class="new">NEW BEST!</b>' : ''}</p>
       ${pass && !double && !at.asked ? `<button type="button" class="gold dbl">✨ DOUBLE IT! ✨<small>${cupRace && !L.starsOn(S, r.i)[2] ? 'Double coins and the gold star' : 'Double your coins'}</small></button>` : ''}
       ${!pass ? `<p>${cupRace && r.boss ? `Finish in front of ${L.RIVALS[r.boss].name} to pass.` : 'Finish in the top 3 to pass.'} The rivals will go a bit slower next time.</p>` : next && !nextOpen ? '<p>The next new race opens tomorrow.</p>' : ''}
-      <div class="btns"><button type="button" class="btn out">Menu</button><button type="button" class="btn again ${pass ? '' : 'btn--main'}">${pass ? 'Race again' : 'Try again'}</button>${nextOpen ? '<button type="button" class="btn btn--main nxt">Next race</button>' : ''}</div>`, 'result');
+      <div class="btns"><button type="button" class="btn out">Menu</button><button type="button" class="btn again ${pass ? '' : 'btn--main'}">${pass ? 'Race again' : 'Try again'}</button>${nextOpen ? `<button type="button" class="btn ${double || at.asked ? 'btn--main' : ''} nxt">Next race</button>` : ''}</div>`, 'result');
     tap(box, '.dbl', async () => {
       if (at.asked) return;
       at.asked = true;
