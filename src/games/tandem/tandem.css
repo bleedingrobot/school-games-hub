@@ -164,8 +164,9 @@
   .tnd-way { left: 32%; width: 20vw; }
 }
 @media (max-width: 640px) {
-  .tnd-main { grid-template-columns: 1fr; overflow: auto; }
-  .tnd-you, .tnd-map { overflow: visible; min-height: max-content; }
+  .tnd-main { display: block; overflow: auto; }
+  .tnd-you { margin-bottom: 10px; }
+  .tnd-you, .tnd-map { overflow: visible; }
   .tnd-top { flex-wrap: wrap; }
   .tnd-visit, .tnd-way { display: none; }
 }
