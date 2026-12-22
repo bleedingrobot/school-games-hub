@@ -42,7 +42,7 @@ describe('game registry', () => {
     for (const id of ids) expect(id).toMatch(/^[a-z0-9][a-z0-9-]*$/);
 
     // Every maths game notes the questions it shows (src/maths/questionLog.ts), so the teacher's Students tab ("Today: games
-    // (questions)") and the skips page include it (James, 29 Nov 2026). The shared question box (QuestionModal, PracticalAsk)
+    // (questions)") and the skips page include it (James, 29 Nov 2026). The shared question box (QuestionModal, DuoQuestion, PracticalAsk)
     // notes by itself; a game with its own question screens calls noteQuestion once per question answered.
     const NO_MATHS = ['card101', 'checkers', 'chess', 'power-clash'];
     const source = (dir: string): string =>
@@ -55,7 +55,7 @@ describe('game registry', () => {
         .join('');
     const silent = readdirSync(__dirname)
       .filter((n) => statSync(join(__dirname, n)).isDirectory() && !NO_MATHS.includes(n))
-      .filter((n) => !/noteQuestion|QuestionModal|PracticalAsk|questionOpened/.test(source(join(__dirname, n))));
+      .filter((n) => !/noteQuestion|QuestionModal|DuoQuestion|PracticalAsk|questionOpened/.test(source(join(__dirname, n))));
     expect(silent).toEqual([]);
 
     // Every new game ranks its own best scores, not only achievements (James, 21 Dec 2026): rows in public.game_measures, added

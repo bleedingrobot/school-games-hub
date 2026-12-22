@@ -1,0 +1,3 @@
+# Valor Party: what is stored
+
+Built December 2026. The game's own save (stars on each boss, heroes won and picked, team experience, skill points, Hard wins, best Boss Rush, today's count of new bosses, settings), tallies of full power, team heals, getting back up, new heroes and golden chests won with maths answers, maths sets, battles finished and days played, and each maths set (its seed, the five questions the server made and whether each was right). Pupils type no name, and nothing goes anywhere but the hub's own server. Teachers see battles finished on the Progress tab. Longest Boss Rush, bosses beaten, stars won and fastest Mossback Golem are on the game's leaderboard. Closed sets over 60 days old are deleted; the tallies stay until the pupil is removed.

@@ -1,0 +1,184 @@
+:root {
+  /* Hub palette (title, saves, heroes, settings, co-op): arcane indigo. Chapter screens override these in themes.css. */
+  --color-bg: #14142e;
+  --color-surface: #1f2046;
+  --color-surface-raised: #2c2e62;
+  --color-border: #474b8c;
+  --color-text: #eef1fb;
+  --color-text-dim: #b3b7de;
+  --color-skill: #dba6ff;
+  --theme-accent: #a9b4ff;
+  --theme-accent-hi: #c3caff;
+  --theme-accent-lo: #7f8cf0;
+  --theme-ink: #10112e;
+  --theme-rgb: 150, 160, 255;
+  --well-rgb: 13, 13, 34;
+  --card-a: rgba(40, 42, 92, 0.92);
+  --card-b: rgba(22, 22, 52, 0.96);
+  --page-top: #2b2a6b;
+  --page-mid: #17173a;
+  --page-bottom: #0a0a1f;
+  --color-accent: #ffb23e;
+  --color-accent-text: #1b1300;
+  --color-danger: #ff6b6b;
+  --color-good: #5fd48a;
+
+  --font-body: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-size-sm: 14px;
+  --font-size-md: 18px;
+  --font-size-lg: 24px;
+  --font-size-xl: 36px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+
+  --radius: 8px;
+  --touch-min: 56px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: radial-gradient(circle at 50% 0%, var(--page-top) 0%, var(--page-mid) 52%, var(--page-bottom) 100%);
+  background-attachment: fixed;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+
+#app {
+  min-height: 100%;
+  padding: var(--space-3);
+}
+
+h1, h2, h3 {
+  margin: 0 0 var(--space-3);
+  font-style: normal;
+}
+
+button {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.32);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.btn:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 18px rgba(0, 0, 0, 0.42);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #ffca5c, #f09c1a);
+  border-color: #ffd980;
+  color: var(--color-accent-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 16px rgba(255, 178, 62, 0.35);
+}
+
+.btn-danger {
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #2b0505;
+}
+
+.dim { color: var(--color-text-dim); margin: 0 0 var(--space-3); }
+.warn { color: var(--color-danger); font-weight: 700; margin: 0 0 var(--space-3); }
+
+/* Role colours (also used for portrait placeholders) */
+:root {
+  --role-tank: #3b82f6;
+  --role-fighter: #ef4444;
+  --role-assassin: #a855f7;
+  --role-mage: #06b6d4;
+  --role-marksman: #22c55e;
+  --role-support: #f59e0b;
+  --role-enemy: #7c3aed;
+  --role-text: #0b1020;
+  --portrait-size: 88px;
+  --portrait-size-lg: 160px;
+}
+
+.role-tank { background-color: var(--role-tank); }
+.role-fighter { background-color: var(--role-fighter); }
+.role-assassin { background-color: var(--role-assassin); }
+.role-mage { background-color: var(--role-mage); }
+.role-marksman { background-color: var(--role-marksman); }
+.role-support { background-color: var(--role-support); }
+.role-enemy { background-color: var(--role-enemy); }
+
+.portrait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+  border: 3px solid var(--color-text);
+  border-radius: var(--radius);
+  color: var(--role-text);
+  font-size: 44px;
+  font-weight: 900;
+}
+
+.portrait-enemy { color: var(--color-text); }
+
+/* Vector art portraits: the SVG fills the frame and carries its own background. */
+.portrait-art { overflow: hidden; background: var(--color-surface, #1a2140); padding: 0; }
+.portrait-art svg { display: block; width: 100%; height: 100%; }
+
+/* Compact phone landscape auto-fit (does not affect tablets or laptops) */
+@media (max-height: 520px) {
+  :root {
+    --font-size-sm: 12px;
+    --font-size-md: 14px;
+    --font-size-lg: 18px;
+    --font-size-xl: 24px;
+    --space-1: 2px;
+    --space-2: 4px;
+    --space-3: 8px;
+    --space-4: 12px;
+    --space-5: 16px;
+    --touch-min: 44px;
+    --portrait-size: 52px;
+    --portrait-size-lg: 104px;
+  }
+
+  #app {
+    padding: 4px max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left));
+  }
+
+  button {
+    padding: 4px 10px;
+  }
+}
