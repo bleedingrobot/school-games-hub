@@ -198,6 +198,8 @@ const BEFORE_HUB_FILES: QuestKindInfo[] = [
   k('hyperforge-total', 'Hyper Week', 'hyperforge', 'Hyperforge', 'easy', 'total', 12, 'Finish 12 races (any place)', 'race', 'races', '➰'),
   k('pelico-daily', 'Pelican Day', 'pelico', 'Pelico Mania', 'easy', 'days', 2, 'Finish 2 goes (any result)', 'go', 'goes', '🚲'),
   k('pelico-total', 'Pelican Week', 'pelico', 'Pelico Mania', 'easy', 'total', 12, 'Finish 12 goes (any result)', 'go', 'goes', '🐟'),
+  k('waveriders-daily', 'Wave Rider Day', 'waveriders', 'Wave Riders', 'easy', 'days', 2, 'Finish 2 races (any place)', 'race', 'races', '🚤'),
+  k('waveriders-total', 'Wave Rider Week', 'waveriders', 'Wave Riders', 'easy', 'total', 12, 'Finish 12 races (any place)', 'race', 'races', '🌊'),
   k('overdrive-daily', 'Riot Day', 'overdrive', 'Overdrive Riot', 'easy', 'days', 2, 'Finish 2 races (any place)', 'race', 'races', '🏁'),
   k('overdrive-total', 'Riot Week', 'overdrive', 'Overdrive Riot', 'easy', 'total', 12, 'Finish 12 races (any place)', 'race', 'races', '🚀'),
   k('pizza-daily', 'Pizza Day', 'pizza', 'Block City Pizza Dash', 'easy', 'days', 2, 'Finish 2 drives (win or lose)', 'drive', 'drives', '🍕'),

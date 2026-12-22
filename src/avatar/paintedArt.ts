@@ -241,6 +241,8 @@ export const TROPHY_ART: Record<string, string> = {
   'hyperforge-trophy': 'hyperforge-trophy',
   // Pelico Mania (docs/pelico-trophies-art/config.json).
   'pelico-trophy': 'pelico-trophy',
+  // Wave Riders (docs/waveriders-trophies-art/config.json).
+  'waveriders-trophy': 'waveriders-trophy',
   // Overdrive Riot (docs/overdrive-trophies-art/config.json).
   'overdrive-trophy': 'overdrive-trophy',
   // Block City Pizza Dash (docs/pizza-trophies-art/config.json).

@@ -28,6 +28,14 @@ export interface NewsItem {
 /** Lines about the site itself and about games from before hub files. A game with a hub file keeps its lines there. */
 const OTHER_NEWS: NewsItem[] = [
   {
+    id: 'waveriders-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🚤',
+    title: 'New game: Wave Riders',
+    text: 'Race boats over huge waves, off ramps and under the sea. Maths calls the dolphins!',
+    game: 'waveriders',
+  },
+  {
     id: 'blob-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🗡️',

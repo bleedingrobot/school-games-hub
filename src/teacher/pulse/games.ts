@@ -95,6 +95,7 @@ const UNITS: Record<string, string> = {
   blob: 'maths sets',
   hyperforge: 'maths sets',
   pelico: 'maths sets',
+  waveriders: 'maths sets',
   overdrive: 'maths sets',
   pizza: 'maths sets',
   roadster: 'maths sets',

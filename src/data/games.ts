@@ -100,6 +100,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   blob: 'blob_enabled',
   hyperforge: 'hyperforge_enabled',
   pelico: 'pelico_enabled',
+  waveriders: 'waveriders_enabled',
   overdrive: 'overdrive_enabled',
   pizza: 'pizza_enabled',
   roadster: 'roadster_enabled',

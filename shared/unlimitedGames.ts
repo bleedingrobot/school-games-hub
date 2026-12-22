@@ -70,6 +70,7 @@ const BEFORE_HUB_FILES: { id: UnlimitedGame; name: string; lifts: string }[] = [
   { id: 'blob', name: 'Blob Knight', lifts: 'new floors' },
   { id: 'hyperforge', name: 'Hyperforge', lifts: 'new cup races' },
   { id: 'pelico', name: 'Pelico Mania', lifts: 'new stages' },
+  { id: 'waveriders', name: 'Wave Riders', lifts: 'new races' },
   { id: 'overdrive', name: 'Overdrive Riot', lifts: 'new league races' },
   { id: 'pizza', name: 'Block City Pizza Dash', lifts: 'new shifts' },
 ];

@@ -2158,6 +2158,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-blob-total"
+    },
+    {
+      "name": "quest-waveriders-daily",
+      "prompt": "A wide cartoon picture of a shiny red and white speedboat jumping off a pink and white striped ramp over sparkling turquoise sea, white spray flying, a green arch gate standing in the water behind, a small palm island, bright sun, empty boat, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-waveriders-daily"
+    },
+    {
+      "name": "quest-waveriders-total",
+      "prompt": "A wide cartoon picture of a blue tugboat, a yellow jet ski and a red speedboat racing side by side over a big rolling blue wave, two dolphins leaping in front, golden shells sparkling in the water, a warm orange sunset sky, empty boats, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-waveriders-total"
     }
   ]
 }
