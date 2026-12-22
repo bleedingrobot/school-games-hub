@@ -1,4 +1,4 @@
--- Saucer Snatch (migration 20261222200624_saucer.sql, id saucer): saves, maths sets, finishes, the switch and the hub hooks.
+-- Saucer Snatch (migration 20261222203858_saucer.sql, id saucer): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh saucer, then scripts/scratch-test.sh saucer supabase/tests/database/saucer.test.sql
 begin;

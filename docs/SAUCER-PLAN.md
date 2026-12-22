@@ -52,7 +52,7 @@ Everything waits while a question or card is up.
 
 ## Server, data and cost
 
-Migration `20261222200624_saucer.sql` (copied from Bite's): `saucer_saves`, `saucer_visits`, `saucer_enabled`, `teacher_set_saucer`, hub hooks, 9 achievements, the trophy (sort 790). Function `supabase/functions/saucer/` (rules `shared/saucer/server.ts`).
+Migration `20261222203858_saucer.sql` (copied from Bite's): `saucer_saves`, `saucer_visits`, `saucer_enabled`, `teacher_set_saucer`, hub hooks, 9 achievements, the trophy (sort 790). Function `supabase/functions/saucer/` (rules `shared/saucer/server.ts`).
 
 ## Stages
 
