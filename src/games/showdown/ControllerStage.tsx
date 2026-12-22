@@ -61,7 +61,7 @@ export function noticesFor(view: RoomView, t: number, team: TeamId | null, me: s
     for (const role of rolesNeeded(view.roles?.[team && view.mode !== 'class' ? team : 'all'])) {
       if (myRole === role) continue;
       const name = W.roles[role].name;
-      out.push({ key: `need-${role}`, text: `${W.roles[role].emoji} ${who} ${role === 'guard' ? `more ${name}s` : `a ${name}`}!${canSwap ? ` Tap your role to be one.` : ''}`, tone: 'alarm' });
+      out.push({ key: `need-${role}`, text: `${W.roles[role].emoji} ${who} ${role === 'guard' ? `more ${name.endsWith('man') ? `${name.slice(0, -3)}men` : `${name}s`}` : `a ${name}`}!${canSwap ? ` Tap your role to be one.` : ''}`, tone: 'alarm' });
     }
   }
   if (view.state === 'lobby') {
@@ -116,7 +116,8 @@ export function ControllerStage({ view, t, hit, act = null, team, me, role = nul
   const auc = view.arena === 'auction';
   const back = gr ? art('back', 'gold-rush') : sky ? art('back', 'sky-climb') : isle ? art('back', 'shrinking-island') : hill ? art('back', 'king-hill') : auc ? art('back', 'auction-house') : art('back', boss.backdrop);
   const bossImg = gr || sky || isle || hill || auc ? null : art('bosses', `${view.bossId}-${view.boss.phase}`);
-  const left = Math.max(0, Math.min(100, (view.boss.hp / Math.max(1, view.boss.max)) * 100));
+  // Before Start there is no health yet: show the bar as no progress, not as a full one.
+  const left = view.state === 'lobby' ? 100 : Math.max(0, Math.min(100, (view.boss.hp / Math.max(1, view.boss.max)) * 100));
   const pct = W.fills ? 100 - left : left;
   const name = W.goal ?? boss.name;
   const notices = noticesFor(view, t, team, me, role);

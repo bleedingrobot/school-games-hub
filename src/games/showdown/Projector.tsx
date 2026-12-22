@@ -1534,7 +1534,9 @@ function Recap({ ps, stage, onAgain }: { ps: ProjectorState; stage: 0 | 1; onAga
   const auc = ps.view?.arena === 'auction';
   const W = arenaWords(ps.view?.arena);
   const scene = gr ? art('back', 'gold-rush') : sky ? art('back', 'sky-climb') : isle ? art('back', 'shrinking-island') : hill ? art('back', 'king-hill') : auc ? art('back', 'auction-house') : art('back', beaten ? 'victory' : 'so-close');
-  const words = { ...AWARD_WORDS, ...W.awards };
+  const words: Record<string, string> = { ...AWARD_WORDS, ...W.awards };
+  // Nobody got to the top on a loss.
+  if (sky && !beaten) words.last_hit = 'Last step up';
   const mountain = ps.view?.boss;
   const dugPct = mountain ? Math.round(Math.max(0, Math.min(1, 1 - mountain.hp / Math.max(1, mountain.max))) * 100) : 0;
   const bestTeam = Math.max(1, ...(rc?.teams ?? []).map((t) => t.damage));
