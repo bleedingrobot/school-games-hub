@@ -231,6 +231,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 $('btn-retry').addEventListener('click', () => game.replayHole());
+$('btn-next').addEventListener('click', () => game.pickUp());
 $('btn-view').addEventListener('click', () => toggleOverview());
 
 function toggleOverview() {
@@ -405,6 +406,7 @@ function drawFrame(dt) {
   $('btn-line').disabled = game.phase !== 'aim' || game.lineOn;
   $('btn-line').textContent = game.lineOn ? 'Line on' : 'Putt line';
   $('btn-mull').disabled = !game.canMulligan();
+  $('btn-next').hidden = !game.canPickUp();
   $('btn-ball').disabled = game.phase !== 'aim';
 
   const showPower = game.phase === 'aim';

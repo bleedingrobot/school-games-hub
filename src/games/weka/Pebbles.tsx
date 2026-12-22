@@ -209,8 +209,8 @@ export function Pebbles({ go, guided = false, sound, last, say, onFirstWrong, on
         </Frame>
       </div>
       <div className="wk-pebbles__end">
-        <p className={`wk-pebbles__said${result ? '' : ' wk-pebbles__said--empty'}`} aria-live="polite">
-          {done ? `${go.big} + ${go.toTen} = 10, 10 + ${go.rest} = ${go.total}` : result || '.'}
+        <p className="wk-pebbles__said" aria-live="polite">
+          {done ? `${go.big} + ${go.toTen} = 10, 10 + ${go.rest} = ${go.total}` : result || WORDS.pebbleHow}
         </p>
         {done ? (
           <button type="button" className="wk-button wk-next" data-key="enter" onClick={onNext}>

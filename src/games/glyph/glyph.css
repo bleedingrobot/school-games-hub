@@ -164,7 +164,7 @@
 /* ---------- painted pictures (the drawn look above stays as the fallback) */
 .gg-map__land--painted { background: #1d4a2a var(--gg-bg) center / cover no-repeat; }
 .gg-wall--painted {
-  position: relative; margin: -14px; padding: 14px; border-radius: 24px;
+  position: relative; margin: 0 -14px -14px; padding: 14px; border-radius: 24px;
   background: linear-gradient(rgba(6, 22, 12, 0.35), rgba(6, 22, 12, 0.55)), #123a22 var(--gg-bg) center / cover no-repeat;
 }
 .gg-wall--painted .gg-stone { background: rgba(6, 22, 12, 0.7); }
@@ -190,7 +190,7 @@
 @media (max-width: 760px) {
   /* The tall phone map can't show all six painted temples, so the painting is a dimmed backdrop and the buttons zigzag over it. */
   .gg-map__land--painted { background-image: linear-gradient(rgba(6, 22, 12, 0.35), rgba(6, 22, 12, 0.35)), var(--gg-bg-s); }
-  .gg-wall--painted { margin: -10px; padding: 10px; border-radius: 16px; background-image: linear-gradient(rgba(6, 22, 12, 0.35), rgba(6, 22, 12, 0.55)), var(--gg-bg-s); }
+  .gg-wall--painted { margin: 0 -10px -10px; padding: 10px; border-radius: 16px; background-image: linear-gradient(rgba(6, 22, 12, 0.35), rgba(6, 22, 12, 0.55)), var(--gg-bg-s); }
   .gg-monkey--painted { width: 72px; }
 }
 
