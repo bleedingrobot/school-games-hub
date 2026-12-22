@@ -353,7 +353,8 @@ export function MatesGame({ backend, trial = false }: { backend: DuoBackend; tri
               <button type="button" className="mam-btn mam-btn--main" autoFocus onClick={() => {
                 if (guide < GUIDE.length - 1) return setGuide(guide + 1);
                 endGuide();
-                if (next > 0) start(next);
+                // A pupil who came from the Lobby to play a friend goes on to the friend picker, which is open underneath.
+                if (next > 0 && !(panel && typeof panel === 'object' && 'friends' in panel)) start(next);
                 say(GUIDE_DONE);
               }}>{guide >= GUIDE.length - 1 ? GUIDE_DONE : 'Next'}</button>
             </div>

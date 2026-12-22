@@ -1,6 +1,6 @@
 # Maze Duel (id `mazeduel`): plan
 
-**Status (22 Dec 2026 NZ):** built and switched on for every class, on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Home card and quest pictures are drawn stand-ins until the paintings arrive (docs/MAZEDUEL-ART-PLAN.md); no theme music yet. Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (22 Dec 2026 NZ):** live and switched on for every class (PR #1690), on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Painted home card, places, quests and trophies, and its theme music (`src/games/classlive/music/game-mazeduel.mp3`, about 150 beats a minute, chosen by measuring, not by ear). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 James approved all ten of list 18 on 22 Dec 2026 (`docs/handover/open-source-games.md`, "List 18"). Each child plays on their own device with their own ladder questions.
 
