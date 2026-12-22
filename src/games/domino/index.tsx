@@ -32,7 +32,7 @@ function DominoIcon({ size = 64 }: { size?: number }) {
  * focus. On the dashboard while `dominoOn()` is true and the teacher has the game on for the pupil's class (it starts on).
  */
 export const domino: GameDefinition = {
-  order: 668,
+  order: 786,
   on: dominoOn,
   id: 'domino',
   name: 'Domino Topple',

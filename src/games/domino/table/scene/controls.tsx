@@ -572,13 +572,15 @@ export function CameraRig({
 
   useFrame((_, dt) => {
     const dtClamped = Math.min(dt, 0.1)
-    if ((mode === 'run' || mode === 'result') && !reducedMotion && !followSuspended.current) {
-      const activeSim = sim.current
-      const focus = activeSim ? activeSim.activityFocus() : null
-      if (focus) {
-        const a = 1 - Math.exp(-dtClamped / 1.2)
-        goal.current.target[0] += (focus[0] - goal.current.target[0]) * a
-        goal.current.target[2] += (focus[2] - goal.current.target[2]) * a
+    // During a run the camera leans a little toward the falling dominoes, never so far that the goal leaves the screen, and
+    // settles back for the result.
+    if ((mode === 'run' || mode === 'result') && !reducedMotion && !followSuspended.current && preRunTarget.current) {
+      const focus = mode === 'run' ? sim.current?.activityFocus() : null
+      const home = preRunTarget.current
+      const a = 1 - Math.exp(-dtClamped / 0.8)
+      for (const i of [0, 2] as const) {
+        const to = focus ? home[i] + (focus[i] - home[i]) * 0.16 : home[i]
+        goal.current.target[i] += (to - goal.current.target[i]) * a
       }
     }
     // Outside top view, zooming in lifts a lowered (overview) camera back toward the framing
