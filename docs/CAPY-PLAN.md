@@ -26,7 +26,7 @@ Clover Meadow (plain), Slippy Ice (slides, pushes go further), Muddy Puddles (mu
 
 ## Two devices on slow wifi
 
-Two real browsers (computer size and phone size) with 250 ms of delay, 200 ms of wobble and a phone that lost its wifi for 5 seconds played a whole match, 3 rounds to 1: the computer stepped in, the phone got its seat straight back, both ended on the same score, and the two screens stayed about a fifth of a second apart. How to repeat it: `preview/capy/main.tsx`.
+Two real browsers (computer size and phone size) with 250 ms of delay, 200 ms of wobble and a phone that lost its wifi for 5 seconds played a whole match, 3 rounds to 1: the computer stepped in, the phone got its seat straight back, both ended on the same score, and the two screens stayed about a fifth of a second apart. Later the same day, with 350 to 450 ms each way, both screens still got about 13 pictures a second. How to repeat it: `preview/capy/main.tsx`.
 
 ## Achievements, trophy, quests, boards
 

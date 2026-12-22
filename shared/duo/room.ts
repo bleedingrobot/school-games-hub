@@ -50,6 +50,8 @@ interface Chair {
   computerMs: number;
   /** The questions already counted (the newest 60). */
   used: string[];
+  /** The number of the newest picture sent to this seat (its own count, so a friend's pictures never use up this seat's HOLD), and the newest it says it has. */
+  k: number;
   acked: number;
   sentAt: number;
   last: string;
@@ -79,7 +81,6 @@ export class DuoRoom {
   private at = 0;
   private playMs = 0;
   private startAt: number | null = null;
-  private k = 0;
   private changed = true;
   private didAt = 0;
   private chairs: [Chair, Chair];
@@ -88,7 +89,7 @@ export class DuoRoom {
   constructor(private rules: DuoRules, readonly about: DuoTicket, private send: (seat: Seat, text: string) => void, now: number, saved?: RoomSaved | null) {
     const chair = (seat: Seat): Chair => ({
       name: about.names[seat], person: !(about.solo && seat === 1), here: false, heard: now, closedAt: now, gone: false, ready: false, again: false,
-      pick: rules.readPick(null, seat, about.setup), computer: about.solo && seat === 1, computerMs: 0, used: [], acked: 0, sentAt: 0, last: '', second: 0, count: 0, cheerAt: 0,
+      pick: rules.readPick(null, seat, about.setup), computer: about.solo && seat === 1, computerMs: 0, used: [], k: 0, acked: 0, sentAt: 0, last: '', second: 0, count: 0, cheerAt: 0,
     });
     this.chairs = [chair(0), chair(1)];
     this.at = this.didAt = now;
@@ -117,7 +118,7 @@ export class DuoRoom {
     c.here = true;
     c.gone = false;
     c.heard = now;
-    c.acked = this.k;
+    c.acked = c.k;
     c.last = '';
     this.didAt = now;
     this.giveBack(seat);
@@ -150,7 +151,7 @@ export class DuoRoom {
     if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
     c.heard = now;
     c.here = true;
-    if (typeof m.a === 'number' && m.a > c.acked && m.a <= this.k) c.acked = m.a;
+    if (typeof m.a === 'number' && m.a > c.acked && m.a <= c.k) c.acked = m.a;
     this.giveBack(seat);
     if (typeof m.p === 'number') this.send(seat, JSON.stringify({ p: m.p }));
     if ('i' in m) {
@@ -305,11 +306,11 @@ export class DuoRoom {
   private picture(seat: Seat, now: number) {
     const c = this.chairs[seat];
     if (!c.here || this.state === null) return;
-    if (this.k - c.acked >= HOLD && now - c.sentAt < HOLD_MS) return;
+    if (c.k - c.acked >= HOLD && now - c.sentAt < HOLD_MS) return;
     const text = JSON.stringify(this.rules.view(this.state, seat));
     if (text === c.last) return;
     c.last = text;
     c.sentAt = now;
-    this.send(seat, `{"g":${text},"k":${++this.k}}`);
+    this.send(seat, `{"g":${text},"k":${++c.k}}`);
   }
 }
