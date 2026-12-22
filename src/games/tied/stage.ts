@@ -34,6 +34,7 @@ function star(g: G, x: number, y: number, r: number, turn = 0) {
 }
 
 export class Stage {
+  /** By seat. */
   names: [string, string] = ['', ''];
   private g: G;
   private key = '';
@@ -878,7 +879,7 @@ export class Stage {
         g.stroke();
         continue;
       }
-      const words = mine ? 'You' : this.names[r];
+      const words = mine ? 'You' : this.names[seat(r)];
       if (!words) continue;
       const size = Math.max(11, 13 / this.scale);
       g.font = `700 ${size}px "Baloo 2", system-ui, sans-serif`;

@@ -200,7 +200,7 @@ const rules: DuoRules<TiedState> = {
   readPick(raw, _seat, setup): Pick {
     const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
     const from = (setup && typeof setup === 'object' ? setup : {}) as Record<string, unknown>;
-    return { lv: whole(r.lv ?? from.lv, 0, LEVELS.length, 1), who: r.who === 1 ? 1 : 0, rope: whole(r.rope, 0, ROPES_N - 1), say: r.say === true };
+    return { lv: whole(r.lv ?? from.lv, 0, LEVELS.length, 1), who: (r.who ?? from.who) === 1 ? 1 : 0, rope: whole(r.rope, 0, ROPES_N - 1), say: r.say === true };
   },
   start({ seed, picks, bots }) {
     const [a, b] = picks as [Pick, Pick];

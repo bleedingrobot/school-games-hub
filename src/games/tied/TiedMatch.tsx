@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import rulesOf, { countBits, MAX_BALLOONS, roleOf, type Pick, type TiedView } from '../../../shared/tied/duo';
 import { LEVELS, RUSH, RUSH_ROOMS, worldFor } from '../../../shared/tied/levels';
 import { STEP_MS } from '../../../shared/tied/physics';
+import { think } from '../../../shared/tied/pilot';
 import { KEY, type Role } from '../../../shared/tied/types';
 import type { DuoEnd, DuoRules } from '../../../shared/duo/types';
 import type { DuoBackend } from '../../duo/backend';
@@ -66,6 +67,7 @@ export function TiedMatch({ backend, friend, solo, rope, tip, next, onEnd, onCou
   const [touch, setTouch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
   const [asked, setAsked] = useState({ key: '', n: 0 });
   const [extra, setExtra] = useState(0);
+  const [going, setGoing] = useState(0);
   const [won, setWon] = useState(false);
   const [broken, setBroken] = useState(false);
   const { soundOn } = useSound();
@@ -133,7 +135,7 @@ export function TiedMatch({ backend, friend, solo, rope, tip, next, onEnd, onCou
     };
     frame = requestAnimationFrame(loop);
     const w = window as unknown as { __tied?: unknown };
-    if (new URLSearchParams(window.location.search).has('debug')) w.__tied = { run, stage: stage.current, controls: c, duo: () => duoRef.current, autopilot };
+    if (new URLSearchParams(window.location.search).has('debug')) w.__tied = { run, stage: stage.current, controls: c, duo: () => duoRef.current, autopilot, think };
     return () => {
       cancelAnimationFrame(frame);
       c.close();
@@ -160,7 +162,9 @@ export function TiedMatch({ backend, friend, solo, rope, tip, next, onEnd, onCou
   const asking = gate && Math.max(mine, board?.answered ?? 0) < 2;
   const chosen = extra > 0 && !gate && phase === 'play' && !board?.end;
   useEffect(() => {
-    if (asking || chosen) controls.current?.drop();
+    if (!asking && !chosen) return;
+    controls.current?.drop();
+    setGoing(0);
   }, [asking, chosen]);
   // The next questions are fetched while play goes on.
   useEffect(() => {
@@ -223,7 +227,7 @@ export function TiedMatch({ backend, friend, solo, rope, tip, next, onEnd, onCou
   }, [phase]);
   // Before the first go, the one who was asked along can see what the other one chose.
   const setup = info ? (info.seats[0].pick as Partial<Pick> | null) : null;
-  const theirs = info ? (info.seats[0].pick as Partial<Pick> | null) : null;
+  const theirs = setup;
 
   const leave = () => {
     duo.leave();
@@ -249,8 +253,8 @@ export function TiedMatch({ backend, friend, solo, rope, tip, next, onEnd, onCou
       steer(e);
     },
     onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => e.buttons > 0 && steer(e),
-    onPointerUp: () => { controls.current?.press(KEY.left | KEY.right, false); setWay(0); },
-    onPointerCancel: () => { controls.current?.press(KEY.left | KEY.right, false); setWay(0); },
+    onPointerUp: () => { controls.current?.press(KEY.left | KEY.right, false); setGoing(0); },
+    onPointerCancel: () => { controls.current?.press(KEY.left | KEY.right, false); setGoing(0); },
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
   };
   const steer = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -258,9 +262,10 @@ export function TiedMatch({ backend, friend, solo, rope, tip, next, onEnd, onCou
     const right = e.clientX > box.left + box.width / 2;
     controls.current?.press(right ? KEY.left : KEY.right, false);
     controls.current?.press(right ? KEY.right : KEY.left, true);
-    setWay(right ? 1 : -1);
+    setGoing(right ? 1 : -1);
   };
-  const roleHint = (role: Role) => (role ? 'You are Bean: small and springy!' : 'You are Noodle: tall and strong!');
+  /** Who I will be in the first go. */
+  const myRole = roleOf(setup?.who === 1 ? 1 : 0, me);
 
   return (
     <div className="tie-match">
@@ -301,8 +306,8 @@ export function TiedMatch({ backend, friend, solo, rope, tip, next, onEnd, onCou
       {touch && playing && !board.gate && !board.end && !chosen && (
         <>
           <div className="tie-pad" {...pad} role="group" aria-label="Walk">
-            <span className={way2 < 0 ? 'tie-pad__on' : undefined} aria-hidden="true">◀</span>
-            <span className={way2 > 0 ? 'tie-pad__on' : undefined} aria-hidden="true">▶</span>
+            <span className={going < 0 ? 'tie-pad__on' : undefined} aria-hidden="true">◀</span>
+            <span className={going > 0 ? 'tie-pad__on' : undefined} aria-hidden="true">▶</span>
           </div>
           <div className="tie-touch">
             <button type="button" className="tie-touch__grip" {...press(KEY.brace)}>Grip</button>
@@ -352,8 +357,16 @@ export function TiedMatch({ backend, friend, solo, rope, tip, next, onEnd, onCou
       {friend !== null && (
         <>
           <DuoCheers duo={duo} />
-          <DuoWait duo={duo} pick={{ lv: board?.lv, who: board ? (me ? (board.role ? 0 : 1) : board.role) : 0, rope }} title={board ? levelName(board.lv) : 'Tied Together'} onLeave={leave}>
-            <WaitCard me={me} mate={mate} setup={setup} role={roleHint} />
+          <DuoWait duo={duo} pick={{ lv: setup?.lv, who: setup?.who, rope }} title={setup?.lv === undefined ? 'Tied Together' : levelName(setup.lv)} onLeave={leave}>
+            <p>{myRole ? 'You are Bean: small and springy!' : 'You are Noodle: tall and strong!'} {me === 0 && 'Or swap:'}</p>
+            {me === 0
+              ? (
+                <div className="tie-ways" role="radiogroup" aria-label="Who will you be?">
+                  {([0, 1] as const).map((q) => <button key={q} type="button" role="radio" aria-checked={q === myRole} className={q === myRole ? 'tie-pick tie-pick--on' : 'tie-pick'} onClick={() => duo.pick({ lv: setup?.lv, who: q, rope })}><img src={portrait(q)} width={42} height={49} alt="" /> {WHO_NAME[q]}</button>)}
+                </div>
+              )
+              : <img className="tie-who" src={portrait(myRole)} width={72} height={84} alt="" />}
+            <p>{touch ? 'Use the arrows to walk, Jump to jump and Grip to hold on.' : 'Arrow keys to walk, Space to jump, down arrow to grip.'}</p>
           </DuoWait>
         </>
       )}
