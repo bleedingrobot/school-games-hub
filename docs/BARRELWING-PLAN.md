@@ -1,6 +1,6 @@
 # Barrelwing (id `barrelwing`): plan
 
-**Status (22 Dec 2026 NZ):** built; going live switched on for every class. Not yet played live by a signed-in pupil, nor on a real iPad or Chromebook.
+**Status (22 Dec 2026 NZ):** live and switched on for every class (PR #1674), with all its paintings and Bella's clips. Not yet played live by a signed-in pupil, nor on a real iPad or Chromebook.
 
 James, 22 Dec 2026 NZ, approved it from games list 17 (`docs/handover/open-source-games.md`, "List 17" and "Art and sound licence check"). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 
