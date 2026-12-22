@@ -88,7 +88,7 @@ export function GameCanvas(props: SceneProps) {
     <div className="dmt-scene">
       <Canvas
         shadows="percentage"
-        camera={{ fov: 35, near: 1, far: 3000 }}
+        camera={{ fov: 35, near: 12, far: 3000 }}
         dpr={[1, dprCap]}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         style={{ width: '100%', height: '100%', touchAction: 'none' }}

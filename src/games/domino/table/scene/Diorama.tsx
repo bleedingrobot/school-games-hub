@@ -113,7 +113,7 @@ function Table({ width, depth, theme, chapter }: { width: number; depth: number;
 
   return (
     <group>
-      <mesh geometry={slabGeometry} position={[0, -TABLE_THICKNESS / 2, 0]} receiveShadow castShadow>
+      <mesh geometry={slabGeometry} position={[0, -TABLE_THICKNESS / 2 - 0.2, 0]} receiveShadow castShadow>
         {theme.table.kind === 'metalBench' ? (
           <meshStandardMaterial color={theme.tableEdge} metalness={theme.table.metalness} roughness={0.4} />
         ) : wood ? (
