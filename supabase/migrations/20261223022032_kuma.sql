@@ -107,8 +107,8 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
 
 -- Class quests: the shared watcher already adds `kuma_finishes` for every round. Our rows only.
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('kuma-daily', 'kuma_enabled', 1060, 'days', 'kuma_finishes', 2),
-  ('kuma-total', 'kuma_enabled', 1061, 'total', 'kuma_finishes', 10);
+  ('kuma-daily', 'kuma_enabled', 1070, 'days', 'kuma_finishes', 2),
+  ('kuma-total', 'kuma_enabled', 1071, 'total', 'kuma_finishes', 10);
 
 -- The trophy, given by a watcher on this game's rows only.
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values

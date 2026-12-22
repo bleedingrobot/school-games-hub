@@ -1,4 +1,4 @@
--- Kuma & Tora (migration 20261223015255_kuma.sql, id kuma): its place in the hub. Its matches, questions and saves are the shared
+-- Kuma & Tora (migration 20261223022032_kuma.sql, id kuma): its place in the hub. Its matches, questions and saves are the shared
 -- ones, tested in duo.test.sql. Run: scripts/plain-db.sh test supabase/tests/database/kuma.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;

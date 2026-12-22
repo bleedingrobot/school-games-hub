@@ -36,7 +36,7 @@ function KumaIcon({ size = 64 }: { size?: number }) {
  * questions each at the campfires. On the shared two-player rooms (docs/game-guide/12-two-player-live.md).
  */
 export const kuma: GameDefinition = {
-  order: 1060,
+  order: 1070,
   on: kumaOn,
   id: 'kuma',
   name: 'Kuma & Tora',
