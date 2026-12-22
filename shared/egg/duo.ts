@@ -15,7 +15,8 @@ import { bite, clamp, giveBubble, hatOf, judge, megaRoar, newWorld, next, say, s
 
 /** break: the questions. set: both closing their last one. count: get ready. play. done: hooray (or a cuddle), then the end. */
 export type Phase = 'break' | 'set' | 'count' | 'play' | 'done';
-export interface EggPick { rex: RexId; hat: string }
+/** `say`: this pupil picks the nest (the next one, after a round with a friend). */
+export interface EggPick { rex: RexId; hat: string; nest: number; soft: number; say: boolean }
 export interface EggState {
   w: World;
   phase: Phase;
@@ -97,13 +98,15 @@ export const egg: DuoRules<EggState> = {
   id: 'egg',
   tickMs: 50,
   maxMessage: 200,
-  readPick(raw): EggPick {
-    const p = raw as Partial<EggPick> | null;
-    return { rex: rexOf(p?.rex).id, hat: hatOf(p?.hat) };
+  readPick(raw, _seat, setup): EggPick {
+    const p = (raw && typeof raw === 'object' ? raw : {}) as Partial<EggPick>;
+    const say = p.say === true;
+    return { rex: rexOf(p.rex).id, hat: hatOf(p.hat), ...readSetup(say ? p : setup), say };
   },
-  start({ seed, bots, setup, picks }) {
-    const { nest, soft } = readSetup(setup);
+  start({ seed, bots, picks }) {
     const [a, b] = picks as [EggPick, EggPick];
+    // The first seat says which nest, or the other one if the first has gone.
+    const { nest, soft } = b.say && (!a.say || bots[0]) ? b : a;
     const s: EggState = { w: newWorld(nest, soft, seed, [a.rex, b.rex], [...bots]), phase: 'break', ms: 0, round: 0, pause: null, ready: [false, false], computer: [...bots], bossNext: false, left: 0, won: false, over: false };
     // Against nobody it is only a warm-up partner: it takes a type the pupil isn't using.
     if (bots[1] && !bots[0]) {

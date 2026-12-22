@@ -1,0 +1,38 @@
+{
+  "_from": "docs/mates-quests-art/config.json. Egg Attack's two class quest paintings (shared/egg/hub.ts).",
+  "game": "egg-quests",
+  "filename_prefix": "egg-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/egg-quests",
+  "picks": "docs/egg-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-egg-daily",
+      "prompt": "A wide cartoon picture of two friendly cartoon T-rex dinosaurs, one GREEN and one ORANGE, chunky and cute with big eyes and happy smiles, carrying a big slice of melon to a tiny baby dinosaur in a nest, sunny fern meadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-egg-daily"
+    },
+    {
+      "name": "quest-egg-total",
+      "prompt": "A wide cartoon picture of two friendly cartoon T-rex dinosaurs, one GREEN and one ORANGE, chunky and cute with big eyes and happy smiles, roaring side by side in front of a nest with a speckled egg at sunset, small cheeky dinosaurs running away in the distance. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-egg-total"
+    }
+  ]
+}
