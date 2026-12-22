@@ -25,4 +25,4 @@ c9ece3b14b7508e7 js/save.js
 24f57c148c7590a2 js/stage.js
 475b841af52fe664 music/MAKING.json
 cf4ee5f74fca606f music/theme.mp3
-74d98e36bc51d5a1 style.css
+5b4617d1ad6838a7 style.css
