@@ -1916,6 +1916,28 @@
       "file": "quest-pingpong-total"
     },
     {
+      "name": "quest-hyperforge-daily",
+      "prompt": "A wide picture seen from behind and slightly above: a bright orange pointed arrowhead-shaped hover racer with swept wings and no wheels, and a green one beside it, zooming along a wide silver racetrack with glowing blue edges, cyan jet flames, floating green islands with waterfalls, blue sky and puffy clouds. Exciting and bright cartoon. Plain machines, closed dark cockpit glass, nobody inside, blank smooth bodywork with no markings, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hyperforge-daily"
+    },
+    {
+      "name": "quest-hyperforge-total",
+      "prompt": "A wide picture: a glowing silver racetrack ribbon with golden edges flying through a giant loop-the-loop and golden machine rings in deep space, a bright orange pointed arrowhead-shaped hover racer with swept wings racing up the loop, a swirling gold and violet galaxy behind. Exciting and bright cartoon. Plain machines, closed dark cockpit glass, nobody inside, blank smooth bodywork with no markings, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hyperforge-total"
+    },
+    {
       "name": "quest-overdrive-daily",
       "prompt": "A wide picture seen from behind and to the side: a boxy bright blue off-road dune buggy with an open roll cage of steel tubes, huge knobbly wheels and a tall rear wing and a boxy yellow off-road racing truck racing side by side away from us along a curving desert racing track with red and white barriers, dust clouds behind the wheels, tall striped rock towers and an orange sunset, exciting and bright. Plain metal machines, empty, nobody inside, blank smooth bodywork with no markings, no text, no letters, no numbers, no logos.",
       "size": [
