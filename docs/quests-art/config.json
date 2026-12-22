@@ -1872,28 +1872,6 @@
       "file": "quest-bashers-total"
     },
     {
-      "name": "quest-domino-daily",
-      "prompt": "A wide cartoon picture of a row of big glossy rainbow dominoes on a sunny wooden table, the first few already falling over, a brass toy hammer on a swing just after hitting the first one, colourful marbles and toy blocks around, bright and cheerful, no people, no hands, no faces, no words, no letters, no numbers.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-domino-daily"
-    },
-    {
-      "name": "quest-domino-total",
-      "prompt": "A wide cartoon picture of a huge spiral of hundreds of rainbow dominoes laid out on a playroom floor, winding round toy castles, wooden ramps and bridges to a big golden bell in the middle, golden light, confetti floating, exciting and bright, no people, no hands, no faces, no words, no letters, no numbers.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-domino-total"
-    },
-    {
       "name": "quest-pelico-daily",
       "prompt": "A wide cartoon picture of a bright orange trials motorbike with big coil springs parked on a sunny wooden pier, a shiny blue helmet and a red scarf hanging on the handlebars, seven golden fish leaping in an arc out of the sparkling blue sea beside it, green headlands behind, no people, no hands, fun and cheerful, no words, no letters, no numbers.",
       "size": [
@@ -1980,6 +1958,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-pingpong-total"
+    },
+    {
+      "name": "quest-hyperforge-daily",
+      "prompt": "A wide picture, side view: a little arrowhead-shaped racing spaceship, slim and pointed like a paper dart, with swept-back wings and two small upright tail fins, bright orange, racing from left to right, flying high in the air well above the track, with a wide gap of empty air and its soft shadow on the track far below it, a long cyan flame streaming from the back of its tail. Behind it on the left a second spaceship of the same shape, bright green, also flying with a cyan flame, a clear gap between them. Below them a wide silver racetrack with glowing blue edges, floating green islands with waterfalls, blue sky and puffy clouds. Exciting and bright cartoon. Smooth sleek spaceships with flat smooth bellies, closed dark cockpit glass, nobody inside, blank bodywork with no markings, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hyperforge-daily"
+    },
+    {
+      "name": "quest-hyperforge-total",
+      "prompt": "A wide picture, side view: a little arrowhead-shaped racing spaceship, slim and pointed like a paper dart, with swept-back wings and two small upright tail fins, bright orange, soaring upwards from left to right through a giant golden machine ring, flying high in the air well above the track, with a wide gap of empty air and its soft shadow on the track far below it, a long cyan flame streaming from the back of its tail. A glowing silver racetrack ribbon with golden edges curls into a giant loop-the-loop in deep space, a swirling gold and violet galaxy behind. Exciting and bright cartoon. Smooth sleek spaceships with flat smooth bellies, closed dark cockpit glass, nobody inside, blank bodywork with no markings, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hyperforge-total"
     },
     {
       "name": "quest-overdrive-daily",
@@ -2158,6 +2158,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-mist-total"
+    },
+    {
+      "name": "quest-blob-daily",
+      "prompt": "A wide cartoon picture of a cute round sky-blue jelly blob with big shining eyes, wearing a silver knight helmet with a red plume and a little red cape, holding a shiny sword, hopping down glowing stone cave stairs, a tiny green hedgehog creature smiling inside a big floating bubble, mushrooms and lanterns, cosy and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-blob-daily"
+    },
+    {
+      "name": "quest-blob-total",
+      "prompt": "A wide cartoon picture of three cute round jelly blob knights side by side, a sky-blue one with a silver helmet, a green one with a feathered archer hat and a purple one with a starry wizard hat, standing on a rock and facing a huge grumpy fluffy dark storm cloud creature in a big cavern, happy little creatures floating up in shiny bubbles all around, golden light, heroic and bright, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-blob-total"
     }
   ]
 }

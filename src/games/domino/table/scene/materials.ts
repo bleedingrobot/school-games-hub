@@ -256,7 +256,7 @@ function buildMaterials(theme: ChapterTheme, set: DominoSet): Record<MaterialKey
     metal: new THREE.MeshStandardMaterial({ color: '#9aa0a6', roughness: 0.35, metalness: 0.9 }),
     rubber: new THREE.MeshStandardMaterial({ color: '#2b2f3a', roughness: 0.45, metalness: 0.3 }),
     marble,
-    brass: new THREE.MeshStandardMaterial({ color: '#c9a24a', roughness: 0.3, metalness: 1 }),
+    brass: new THREE.MeshStandardMaterial({ color: '#ffc53d', roughness: 0.32, metalness: 0.45 }),
     cloth: new THREE.MeshStandardMaterial({ color: theme.table.insetColor, roughness: 0.95, metalness: 0 }),
     plastic: new THREE.MeshPhysicalMaterial({ color: theme.accent, clearcoat: 1, clearcoatRoughness: 0.15, roughness: 0.3, metalness: 0 }),
     spring: new THREE.MeshStandardMaterial({ color: '#c0392b', roughness: 0.75, metalness: 0 }),

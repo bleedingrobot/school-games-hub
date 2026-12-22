@@ -1,8 +1,7 @@
 import { expect, it } from 'vitest';
-import { World } from '../../src/games/domino/bike/phys';
-import { Pilot, ride, SKILLS } from '../../src/games/domino/bike/pilot';
-import { endGo, fresh, nextStage, readSave, stageState } from '../../src/games/domino/bike/save';
-import { STAGES } from '../../src/games/domino/bike/stages';
+import { getLevel, LEVEL_COUNT } from '../../src/games/domino/table/game/levels';
+import { initPhysics, runToEnd } from '../../src/games/domino/table/game/sim';
+import { endGo, levelState, newSave, nextLevel, packTable, readSave, unpackTable, winGold } from '../../src/games/domino/table/save';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/domino/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
@@ -11,18 +10,24 @@ import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleDomino, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
 // Domino Topple's one test (the suite's test budget, docs/TESTING.md): questions, visits, saves, the switch and the request checks.
-it('makes markable visits for every ladder skill, marks in order and once, counts finishes with a gap, saves by version, obeys the switch and checks requests; the stages last about 18 days and can be ridden', async () => {
+it('makes markable visits for every ladder skill, marks in order and once, counts finishes with a gap, saves by version, obeys the switch and checks requests; the levels last about 18 days and can be won', async () => {
   {
-    // Three new levels a day after the first four, a save that reads back, and a practice rider who finishes a stage in each world.
-    let s = fresh(), days = 0;
-    while (nextStage(s) && days < 60) {
+    // Two new levels a day after the first four, a save that reads back (the party table too), and levels their own answer wins.
+    let s = newSave(), days = 0;
+    while (nextLevel(s) && days < 60) {
       const today = `day ${++days}`;
-      for (let h = nextStage(s); h && stageState(s, h.i, today, NEW_LEVELS_A_DAY) === 'open'; h = nextStage(s)) endGo(s, h.i, true, false, 60, '1 '.repeat(1500), today);
+      for (let n = nextLevel(s); n && levelState(s, n, today, NEW_LEVELS_A_DAY) === 'open'; n = nextLevel(s)) s = winGold(endGo(s, n, { won: true, star: true, toppled: 20 }, today), n);
       s = readSave(JSON.stringify(s));
     }
-    expect([STAGES.length, days]).toEqual([56, 18]);
-    expect(JSON.stringify(s).length).toBeLessThan(32_000);
-    for (const i of [0, 9, 23, 30, 39, 46]) expect(ride(new World(STAGES[i]), new Pilot(SKILLS.star, 4 + i)).status, STAGES[i].name).toBe('won');
+    expect([LEVEL_COUNT, days, s.sum, s.fallen]).toEqual([40, 18, 120, 800]);
+    const laid = getLevel(20).solution;
+    expect(unpackTable(packTable(laid)).map((p) => p.kind)).toEqual(laid.map((p) => p.kind));
+    await initPhysics();
+    for (const n of [1, 12, 20, 29, 40]) {
+      const run = runToEnd(getLevel(n), getLevel(n).solution);
+      expect([run.outcome, run.starCollected], getLevel(n).name).toEqual(['success', true]);
+    }
+    expect(runToEnd(getLevel(1), []).outcome).not.toBe('success');
   }
   {
     for (const skill of LADDER) {
@@ -39,7 +44,7 @@ it('makes markable visits for every ladder skill, marks in order and once, count
 
     const first = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
     expect([first.enabled, first.visit, first.version]).toEqual([true, null, 0]);
-    expect([first.newLevels, first.today]).toEqual([NEW_LEVELS_A_DAY, '2026-12-01']); // three new levels a NZ day
+    expect([first.newLevels, first.today]).toEqual([NEW_LEVELS_A_DAY, '2026-12-01']); // two new levels a NZ day
 
     const visit = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(visit.questions).toHaveLength(VISIT_QUESTIONS);

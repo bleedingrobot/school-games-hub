@@ -434,9 +434,9 @@ function GhostPieces({ ghost, materials }: { ghost: Ghost; materials: Record<Mat
 
 /** The Magic hand: a glowing shape for every piece still to build. */
 function Hints({ hints }: { hints: PlacedPiece[] }) {
-  const material = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.55, depthWrite: false }), [])
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffb300', transparent: true, opacity: 0.75, depthWrite: false }), [])
   useEffect(() => () => material.dispose(), [material])
-  useFrame(({ clock }) => { material.opacity = 0.5 + 0.2 * Math.sin(clock.elapsedTime * 4) })
+  useFrame(({ clock }) => { material.opacity = 0.68 + 0.17 * Math.sin(clock.elapsedTime * 4) })
   return (
     <>
       {hints.map((h) => {

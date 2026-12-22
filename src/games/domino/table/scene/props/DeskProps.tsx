@@ -429,11 +429,11 @@ function Rug({ width, depth }: { width: number; depth: number }) {
     <group>
       <mesh receiveShadow position={[0, FLOOR_Y + 0.31, 0]}>
         <cylinderGeometry args={[radius, radius, 0.6, 48]} />
-        <meshStandardMaterial color="#3a2220" roughness={0.95} />
+        <meshStandardMaterial color="#b5533c" roughness={0.95} />
       </mesh>
       <mesh receiveShadow position={[0, FLOOR_Y + 0.32, 0]}>
         <cylinderGeometry args={[innerRadius, innerRadius, 0.62, 48]} />
-        <meshStandardMaterial color="#4a2c26" roughness={0.95} />
+        <meshStandardMaterial color="#e08a4e" roughness={0.95} />
       </mesh>
     </group>
   )

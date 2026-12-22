@@ -1,6 +1,6 @@
 /** The menu: five rooms of levels, the Topple Party, and the pupil's domino sets. */
-import { useEffect, useRef, type ReactNode } from 'react'
-import { CHAPTERS, LEVEL_COUNT, PER_ROOM, levelName, roomOf } from '../game/levels'
+import type { ReactNode } from 'react'
+import { CHAPTERS, LEVEL_COUNT, PER_ROOM, levelName } from '../game/levels'
 import { isDone, levelState, nextLevel, type Save } from '../save'
 import { SETS, type DominoSet } from '../sets'
 import { StarPic } from './icons'
@@ -14,18 +14,15 @@ export function Rooms({ save, today, perDay, soundOn, onSound, onLevel, onParty,
   onLevel: (n: number) => void; onParty: () => void; onSets: () => void; onGoals: () => void; maths: ReactNode; fullScreen: ReactNode
 }) {
   const next = nextLevel(save), state = next ? levelState(save, next, today, perDay) : null
-  const here = useRef<HTMLElement>(null)
-  const at = next ? roomOf(next) : save.room
-  useEffect(() => { if (at > 0) here.current?.scrollIntoView?.({ block: 'center' }) }, [at])
   const canWin = SETS.some((s) => !save.sets.includes(s.id) && save.sum >= s.stars)
   return (
     <div className="dmt-rooms">
       <header className="dmt-head">
         <a className="dmt-hbtn" href="#/"><span aria-hidden="true">⌂</span> Hub</a>
         <h1 className="dmt-logo">Domino Topple</h1>
+        {maths}
         <div className="dmt-head__right">
           <span className="dmt-visit" aria-label={`${save.sum} of ${LEVEL_COUNT * 3} stars`}><StarPic on size={20} /> {save.sum}</span>
-          {maths}
           {fullScreen}
           <button type="button" className="dmt-hbtn dmt-hbtn--round" onClick={() => onSound(!soundOn)} aria-label={soundOn ? 'Sound off' : 'Sound on'} aria-pressed={soundOn}>{soundOn ? '🔊' : '🔇'}</button>
         </div>
@@ -42,7 +39,7 @@ export function Rooms({ save, today, perDay, soundOn, onSound, onLevel, onParty,
         {CHAPTERS.map((room, r) => {
           const first = r * PER_ROOM + 1, open = r === 0 || isDone(save, first - 1)
           return (
-            <section key={room.id} ref={r === at ? here : undefined} className={`dmt-room dmt-room--${room.id}${open ? '' : ' dmt-room--shut'}`} style={back(room.id)}>
+            <section key={room.id} className={`dmt-room dmt-room--${room.id}${open ? '' : ' dmt-room--shut'}`} style={back(room.id)}>
               <h2>{room.name}</h2>
               <p>{open ? room.tagline : `Finish ${CHAPTERS[r - 1].name.replace(/^The /, 'the ')} to open this room.`}</p>
               <div className="dmt-levels">

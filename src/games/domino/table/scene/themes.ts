@@ -30,17 +30,17 @@ export interface ChapterTheme {
 
 export const THEMES: Record<ChapterId, ChapterTheme> = {
   desk: {
-    fog: { color: '#7d5638', near: 1400, far: 3200 },
+    fog: { color: '#e0b27c', near: 1400, far: 3200 },
     table: {
-      color: '#4b2c1a',
+      color: '#9a5f36',
       roughness: 0.3,
       metalness: 0.05,
       kind: 'feltInset',
-      insetColor: '#2f8a63',
+      insetColor: '#37b57c',
       insetRoughness: 0.95,
     },
-    tableEdge: '#3b2114',
-    room: { wall: '#c99a6b', wallBottom: '#7d5638', floor: '#6a4527', trim: '#f0dcc0' },
+    tableEdge: '#7a4524',
+    room: { wall: '#ffe0ab', wallBottom: '#f0b878', floor: '#c98d56', trim: '#fff3dc' },
     accent: '#e8590c',
     ambient: '#ffe9cf',
     hemisphere: { sky: '#fff0d8', ground: '#8a6644' },
@@ -49,15 +49,15 @@ export const THEMES: Record<ChapterId, ChapterTheme> = {
   workshop: {
     fog: { color: '#4c6a86', near: 1400, far: 3200 },
     table: {
-      color: '#6f767c',
+      color: '#e8b04a',
       roughness: 0.55,
-      metalness: 0.55,
+      metalness: 0.05,
       kind: 'metalBench',
       insetColor: '#b58e5f',
       insetRoughness: 0.85,
     },
-    tableEdge: '#4c5157',
-    room: { wall: '#8fb6d6', wallBottom: '#54789a', floor: '#6d7681', trim: '#f2c14e' },
+    tableEdge: '#b87f2a',
+    room: { wall: '#bfe0f7', wallBottom: '#86bde6', floor: '#a9b8c6', trim: '#f2c14e' },
     accent: '#e8590c',
     ambient: '#eaf4ff',
     hemisphere: { sky: '#e6f2ff', ground: '#6b7783' },

@@ -1,4 +1,4 @@
--- A third hand-given special title: 👸 Sky Isle Queen for Zappy Bear 22 (Madeleine G).
+-- A third hand-given special title: 👸 Sky Isle Queen for Zappy Bear 22.
 
 -- Mirrors SPECIAL_TITLES in shared/quests/titles.ts (shared/quests/titles.test.ts checks they match).
 create or replace function public.special_title_ids()
