@@ -5,12 +5,15 @@ c84100bb0eb5d728 art/faces/khepri.webp
 bd8cc121f5124d06 art/faces/kobalt.webp
 9ef6cd4cc8078e13 art/faces/lyra.webp
 2d71ab082ce926a0 art/faces/nova9.webp
+09a074975bf6a49f art/faces/orin.webp
 53f9b3ae7e2e18d9 art/faces/silex.webp
 ecf34008b357f524 art/faces/vex.webp
+e1d36512bd98f599 art/faces/zyra.webp
 b00e96027c8063b1 art/worlds/cloud.webp
 0469e103234f635c art/worlds/ember.webp
 8c078a2de8ef3883 art/worlds/frost.webp
 fee5a4b668acf6fb art/worlds/neon.webp
+bb64e6beff2bc4a0 art/worlds/star.webp
 ed2852e660069df8 fonts/OFL.txt
 a5888696e9eb1b4b fonts/chakra-petch-latin-600-normal.woff2
 ce5095dc1cb200aa fonts/chakra-petch-latin-700-normal.woff2
