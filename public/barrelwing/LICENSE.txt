@@ -79,29 +79,6 @@ kenney-platformer.txt:
 	• Instagram:	 instagram.com/kenney_nl
 
 ----
-sideview-fantasy.txt:
-Artwork created by Luis Zuno (@ansimuz)
-
-License for Patreon supporters:
-
-You can copy, modify, distribute and perform the work, even for commercial purposes, as long as you are or had been in the past a Patreon Supporter. Credit is not required but appreciated.
-
-Thank you for your support at https://www.patreon.com/ansimuz
-
-----
-sideview-release.txt:
-Sideview Fantasy Patreon Collection
-Author: Ansimuz / Luis Zuno
-
-The collection is distributed by its author under CC0 on OpenGameArt:
-https://opengameart.org/content/sideview-fantasy-patreon-collection
-https://creativecommons.org/publicdomain/zero/1.0/
-
-The source archive also contains an earlier Patreon-supporter notice,
-preserved in sideview-fantasy.txt. The redistributed art in this project
-uses the author's CC0 release of the collection at the source above.
-
-----
 silkscreen-OFL.txt:
 Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/silkscreen)
 

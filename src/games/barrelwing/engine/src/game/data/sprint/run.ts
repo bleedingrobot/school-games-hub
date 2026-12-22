@@ -9,6 +9,7 @@ const TICK = Math.floor(FIXED / 60);
 const round = (raw: number) => Math.floor((raw + FIXED / 2) / FIXED);
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 const RUNWAY = 580;
+const STORM = { slowest: 1500, quickest: 260, easing: 90 };
 export const SPRINT_COURIER_X = 112;
 
 export interface RunGate extends CourseGate {
@@ -30,6 +31,8 @@ export class SprintRun {
   hearts: number;
   protectionMs = 0;
   lastFlapMs = -1000;
+  /** How close the storm behind is, 0 to 1: it creeps up while a gate holds you back, and zaps at 1. */
+  storm = 0;
   readonly gates: RunGate[] = [];
   private readonly course: SprintCourse;
 
@@ -52,12 +55,12 @@ export class SprintRun {
   private spawn(): void {
     while (this.course.nextGateX * FIXED - this.rawDistance <= RUNWAY * FIXED) {
       const gate = this.course.next(this.speed, this.elapsedMs);
-      this.gates.push({ ...gate, passed: false, spikes: gate.index % 3 === 1, spikeHit: false });
+      this.gates.push({ ...gate, passed: false, spikes: gate.index % (this.elapsedMs > 60000 ? 2 : 3) === 1, spikeHit: false });
     }
   }
 
-  step(flap: boolean, held = false): { flapped: boolean; hit: boolean; acorns: number } {
-    const event = { flapped: false, hit: false, acorns: 0 };
+  step(flap: boolean, held = false): { flapped: boolean; hit: boolean; zapped: boolean; acorns: number } {
+    const event = { flapped: false, hit: false, zapped: false, acorns: 0 };
     if (this.hearts === 0) return event;
     const speed = this.category === 'classic'
       ? Math.min(this.speed, 62 + Math.floor(this.elapsedMs / 150)) : this.speed;
@@ -78,7 +81,7 @@ export class SprintRun {
     if (this.rawY !== clamped) { this.rawY = clamped; this.rawVelocity = 0; }
     this.protectionMs = Math.max(0, this.protectionMs - (elapsed - previousMs));
     this.blocked = undefined;
-    // Solid terrain stops travel but never deals damage.
+    // Gates stop travel and never hurt by themselves, but the storm is right behind.
     for (const gate of this.gates) {
       const x = gate.x * FIXED - this.rawDistance;
       if (x <= 88 * FIXED || x - travel >= 136 * FIXED) continue;
@@ -97,6 +100,16 @@ export class SprintRun {
       break;
     }
     this.rawDistance += travel;
+    // It waits a second and a half at first, and less the longer the flight goes on.
+    const patience = Math.max(STORM.quickest, STORM.slowest - elapsed / STORM.easing);
+    this.storm = Math.max(0, this.storm + (this.blocked && !this.protectionMs ? 1000 / 60 / patience : -0.02));
+    if (this.storm >= 1) {
+      this.storm = 0;
+      this.hearts--;
+      this.protectionMs = PHYSICS.hurtIFramesMs;
+      event.hit = true;
+      event.zapped = true;
+    }
     // A separate 32 x 20 spike bed in open space. Pip is 14 units wide.
     for (const gate of this.gates) {
       if (!gate.spikes || gate.spikeHit || this.rawY <= 219 * FIXED) continue;

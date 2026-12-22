@@ -129,18 +129,22 @@ export class Shell {
     try { return await askHub(kind); } finally { this.asking = false; }
   }
 
+  /** Scenes start and stop between frames: straight away would pull a scene from under its own step. */
+  private static queue(op: 'start' | 'stop', key: string, data?: object): void {
+    (this.game.scene as unknown as { queueOp(op: string, key: string, data?: object): void }).queueOp(op, key, data);
+  }
   private static stopPlaying(): void {
-    for (const key of PLAYABLE) if (this.game.scene.isActive(key) || this.game.scene.isPaused(key)) this.game.scene.stop(key);
+    for (const key of PLAYABLE) if (this.game.scene.isActive(key) || this.game.scene.isPaused(key)) this.queue('stop', key);
   }
   private static play(key: Playable, data: object): void {
     this.stopPlaying();
-    this.game.scene.stop('Title');
+    this.queue('stop', 'Title');
     this.clear();
-    this.game.scene.start(key, data);
+    this.queue('start', key, data);
   }
   private static backdrop(): void {
     this.stopPlaying();
-    if (!this.game.scene.isActive('Title')) this.game.scene.start('Title');
+    if (!this.game.scene.isActive('Title')) this.queue('start', 'Title');
     AudioManager.playMusic('title', { fade: 400 });
   }
 
@@ -359,7 +363,7 @@ export class Shell {
     sendHub({ type: 'finish' });
     const best = SaveManager.recordSprint(sprintClass, score, metres);
     if (best) say(CALLS.best);
-    const bonus = Math.min(4, 1 + Math.floor(metres / 1500));
+    const bonus = Math.min(4, 1 + Math.floor(metres / 500));
     this.offerDouble(best ? 'New best flight!' : 'What a flight!', `<p class="score">${num(score)}<small>${num(metres)} metres</small></p>`, 0, bonus, got => {
       const s = SaveManager.get().sprint;
       this.show('card', `<div class="card" role="dialog" aria-labelledby="t"><h2 id="t">${num(score)} points</h2>

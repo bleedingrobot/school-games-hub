@@ -189,6 +189,8 @@ body:not(.touch) #touch-controls :is(#joystick, button:not([data-action='pause']
 .touch .left-handed.brawling button[data-action='dash'] { left: calc(var(--side) + 20px); }
 
 @media (max-width: 640px) {
+  /* The touch buttons take the whole foot of a phone held upright: the gold button goes under the hearts instead. */
+  body.touch #power { bottom: auto; top: calc(74px + env(safe-area-inset-top)); white-space: nowrap; }
   .btn { font-size: 17px; padding-inline: 15px; }
   .btn--go { font-size: 21px; }
   .top .btn { font-size: 15px; padding-inline: 11px; }
