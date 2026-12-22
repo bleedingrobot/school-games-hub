@@ -1,0 +1,260 @@
+/* Snowball Siege (docs/SIEGE-PLAN.md): the hub's layer around the building site. The game runs in .sge-frame (public/siege/, built from ./fort). */
+.sge-window {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #2a1610;
+  color: #3a2118;
+  font-family: var(--display, system-ui, sans-serif);
+}
+.sge-frame {
+  border: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.sge-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: radial-gradient(ellipse at 50% 20%, #6b3a28 0%, #3d2117 55%, #2a1610 100%);
+}
+.sge-cover--painted {
+  background-size: cover;
+  background-position: center;
+}
+.sge-cover--soft {
+  z-index: 70;
+  background: rgba(30, 15, 10, 0.62);
+}
+.sge-card {
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: #fff1dc;
+  border: 3px solid #ff9db9;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  color: #3a2118;
+  line-height: 1.45;
+  font-size: 17px;
+}
+.sge-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.4em;
+  color: #b8275a;
+}
+.sge-card ul {
+  padding-left: 1.2em;
+  margin: 0 0 12px;
+}
+.sge-card li + li {
+  margin-top: 6px;
+}
+.sge-logo {
+  margin: 0 0 8px;
+  font-size: clamp(30px, 6vw, 46px);
+  letter-spacing: 0.04em;
+  color: #ff5d8f;
+  text-shadow: 0 3px 0 #3a0d1c;
+}
+.sge-wait {
+  opacity: 0.8;
+}
+.sge-card__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+.sge-guide__count {
+  margin: 0 0 4px;
+  font-size: 14px;
+  opacity: 0.75;
+}
+.sge-top {
+  position: absolute;
+  /* (bottom right: the menu's own buttons fill the top and bottom left) */
+  bottom: max(10px, env(safe-area-inset-bottom));
+  right: max(10px, env(safe-area-inset-right));
+  pointer-events: none;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 20px);
+}
+.sge-hubbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sge-hbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #d9a679;
+  background: #fff1dc;
+  color: #3a2118;
+  font: 600 15px/1 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sge-hbtn:hover {
+  background: #ffe0c2;
+}
+.sge-hbtn:focus-visible,
+.sge-say:focus-visible {
+  outline: 3px solid #b8275a;
+  outline-offset: 2px;
+}
+.sge-hbtn--main {
+  background: #ff5d8f;
+  border-color: #d63a6c;
+  color: #3a0d1c;
+}
+.sge-hbtn--main:hover {
+  background: #ff80a8;
+}
+.sge-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.sge-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff1dc;
+  border: 1px solid #d9a679;
+  font: 600 14px/1 system-ui, sans-serif;
+}
+.sge-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.sge-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #b8275a;
+}
+.sge-dot--on {
+  background: #ff5d8f;
+  border-color: #b8275a;
+}
+.sge-toast {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 65;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #ff5d8f;
+  color: #3a0d1c;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  max-width: calc(100% - 24px);
+  text-align: center;
+}
+.sge-earn {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 55;
+  width: min(520px, calc(100% - 24px));
+}
+.sge-goals__sub {
+  opacity: 0.85;
+}
+.sge-goals__list {
+  list-style: none;
+  padding: 0 !important;
+}
+.sge-goal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(58, 33, 24, 0.16);
+}
+.sge-goal--done {
+  opacity: 0.75;
+}
+.sge-goal--trophy .sge-goal__words b {
+  color: #b8275a;
+}
+.sge-goal__emoji {
+  font-size: 22px;
+}
+.sge-goal__words {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sge-goal__bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(58, 33, 24, 0.14);
+  overflow: hidden;
+}
+.sge-goal__bar > span {
+  display: block;
+  height: 100%;
+  background: #ff5d8f;
+}
+.sge-goal__count {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.sge-say {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .sge-hbtn__word {
+    display: none;
+  }
+  .sge-card {
+    font-size: 16px;
+    padding: 18px;
+  }
+}
+
+/* An upright phone: the menu's buttons need the whole bottom row. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .sge-top {
+    display: none;
+  }
+}
