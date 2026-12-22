@@ -1,0 +1,51 @@
+{
+  "_from": "docs/blob-art/config.json. Valor Party: Boss Rush (docs/VALOR-ART-PLAN.md). One try each; card first.",
+  "game": "valor",
+  "filename_prefix": "valor/img",
+  "comfy": "http://127.0.0.1:8188",
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, gore, blood, skull, cross, halo, existing game characters, copyrighted characters",
+  "seed_by": "name",
+  "style": "scene",
+  "styles": {
+    "scene": "Bright glossy 3D cartoon key art for a children's fantasy adventure game, chunky toy-like characters with big heads and little bodies, smooth rounded shapes, rich cheerful colours, warm magical light, storybook feeling, friendly and heroic, not scary, no text. "
+  },
+  "inbox": "~/dragon-art-inbox/valor-art",
+  "picks": "docs/valor-art/picks.json",
+  "art_dir": "src/games/valor/engine/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "card",
+      "prompt": "Wide picture. In the middle a huge chubby cartoon red dragon with big round teal eyes, a cheeky grin, cream striped tummy and little orange wings, sitting in a round stone arena on a green hilltop. In front of it, small, five tiny chibi toy heroes seen from behind standing side by side, a knight in royal blue armour with a big round golden shield, a wizard in a tall pointed navy blue hat with a glowing star staff, an archer in a leaf green hooded cloak with a wooden bow, a fighter in bright red armour, and a healer in cream robes with a glowing sun staff, ready for the challenge. Glowing blue crystal lamps around the arena, calm pink and gold sunset sky at the top. No letters, no signs, no words, no numbers.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "card",
+      "folder": "",
+      "file": "valor"
+    },
+    {
+      "name": "title",
+      "prompt": "Very wide picture. A big round stone arena floating among golden sunset clouds, a giant grumpy chubby red cartoon dragon with big teal eyes and small wings peeking over the far edge, glowing blue crystal lamps, five tiny chibi toy heroes seen from behind standing side by side, a knight in royal blue armour with a big round golden shield, a wizard in a tall pointed navy blue hat with a glowing star staff, an archer in a leaf green hooded cloak with a wooden bow, a fighter in bright red armour, and a healer in cream robes with a glowing sun staff, small and near the bottom. Lots of calm open sky at the top. No letters, no signs, no words, no numbers.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "title"
+    },
+    {
+      "name": "rush",
+      "prompt": "Very wide picture. A long winding golden bridge floating in a purple starry sky, with a queue of silly grumpy cartoon creatures waiting on it: a mossy round stone golem, a red spotted mushroom king with a crown, a fluffy white yeti with blue horns, a red crab and a blue sea monster, all chubby and cute with big eyes. Glowing stars and swirling magic. No people. No letters, no signs, no words, no numbers.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "rush"
+    }
+  ]
+}
