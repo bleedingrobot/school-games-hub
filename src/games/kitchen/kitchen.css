@@ -102,9 +102,9 @@
 .ks-ticket__meal { grid-area: meal; width: 76px; height: 76px; margin: 0 -6px 0 0; }
 .ks-ticket__name { grid-area: name; padding: 5px 5px 0 0; font-size: .95rem; font-weight: 700; }
 .ks-ticket__steps { grid-area: steps; display: flex; align-items: flex-start; gap: 1px; padding-bottom: 2px; }
-.ks-ticket__steps span { display: grid; justify-items: center; }
-.ks-ticket__steps img { width: 29px; height: 29px; }
-.ks-ticket__steps .ks-ticket__do { width: 24px; height: 24px; }
+.ks-ticket__steps span { display: grid; flex: 0 1 29px; min-width: 0; justify-items: center; }
+.ks-ticket__steps img { width: 100%; aspect-ratio: 1; }
+.ks-ticket__steps .ks-ticket__do { width: 82%; }
 .ks-ticket__bar { grid-area: bar; align-self: stretch; background: #e4d6bd; }
 .ks-ticket__bar i { display: block; height: 100%; transition: width 1s linear; }
 .ks-over { position: absolute; top: 45%; left: 50%; z-index: 6; width: max-content; max-width: calc(100% - 24px); padding: 14px 28px; border-radius: 20px; background: #33241c; font-size: 1.8rem; font-weight: 700; text-align: center; transform: translate(-50%, -50%); }
@@ -168,8 +168,9 @@
   .ks-ticket__meal { width: 50px; height: 50px; }
   .ks-ticket__name { padding-top: 2px; font-size: .85rem; }
   .ks-ticket__steps { padding: 0; }
-  .ks-ticket__steps img { width: 21px; height: 21px; }
-  .ks-ticket__steps .ks-ticket__do { width: 16px; height: 16px; }
+  .ks-ticket__steps span { flex-basis: 21px; }
+  .ks-ticket__steps img { width: 100%; }
+  .ks-ticket__steps .ks-ticket__do { width: 78%; }
 }
 @media (max-width: 700px) {
   .ks-main { grid-template-columns: 1fr; overflow: auto; }

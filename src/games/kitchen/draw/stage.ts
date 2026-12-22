@@ -98,7 +98,7 @@ export class Stage {
     c.save();
     c.translate(this.left, this.top);
     c.scale(this.size, this.size);
-    if (f.tide) this.drawTide(f);
+    if (f.tide) this.drawTide(f, look);
     this.drawTarget(f);
     const on = new Map(v.i.map((x) => [x[0], x]));
     const pots = new Map(v.k.map((x) => [x[0], x]));
@@ -157,9 +157,9 @@ export class Stage {
         c.fillStyle = look.floor[(x + y) % 2];
         c.fillRect(x, y, 1.01, 1.01);
         if (f.at[cell] === '~') {
-          c.fillStyle = '#efcf83';
+          c.fillStyle = look.sand[0];
           c.fillRect(x, y, 1.01, 1.01);
-          for (const [a, b] of [[0.2, 0.3], [0.6, 0.2], [0.75, 0.65], [0.35, 0.75]]) blob(c, x + a, y + b, 0.05, 0.03, '#d9b05c', 0, null);
+          for (const [a, b] of [[0.2, 0.3], [0.6, 0.2], [0.75, 0.65], [0.35, 0.75]]) blob(c, x + a, y + b, 0.05, 0.03, look.sand[1], 0, null);
         }
       }
       // Shade under the back benches.
@@ -169,7 +169,7 @@ export class Stage {
     this.c.drawImage(this.back, 0, 0, this.wide, this.high);
   }
 
-  private drawTide(f: Floor) {
+  private drawTide(f: Floor, look: Look) {
     const at = (this.run.t * 1000) % TIDE_MS;
     // Comes up in the second before it blocks the way, and goes out in the second after.
     const deep = at < 1000 ? 1 - at / 1000 : at > TIDE_IN_MS - 1000 ? Math.min(1, (at - TIDE_IN_MS + 1000) / 1000) : 0;
@@ -179,12 +179,14 @@ export class Stage {
       const x = cell % COLS;
       const y = Math.floor(cell / COLS);
       if (soon) {
-        c.fillStyle = 'rgba(40,150,220,.28)';
+        c.globalAlpha = 0.28;
+        c.fillStyle = look.tide;
         c.fillRect(x, y, 1, 1);
+        c.globalAlpha = 1;
       }
       if (!deep) continue;
       c.globalAlpha = deep;
-      c.fillStyle = '#2f9fe0';
+      c.fillStyle = look.tide;
       c.fillRect(x - 0.005, y, 1.01, 1);
       for (const row of [0.3, 0.7]) {
         c.beginPath();

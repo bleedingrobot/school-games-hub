@@ -33,7 +33,7 @@ export const HINTS: Readonly<Record<Why, string>> = {
 /** Why the kitchen said no. */
 export const NO: Readonly<Record<string, string>> = {
   hands: 'Your hands are full!', plates: 'No clean plates!', empty: 'Nothing here yet!', match: 'Those don’t go together!', window: 'Only full plates go here!', order: 'Nobody ordered that!',
-  sink: 'No dirty plates!', needplate: 'You need a plate!', cooking: 'Still cooking!', chopfirst: 'Chop it first!', board: 'That doesn’t need chopping!', full: 'That’s full!', tide: 'Wait for the tide!',
+  sink: 'No dirty plates!', needplate: 'You need a plate!', cooking: 'Still cooking!', chopfirst: 'Chop it first!', board: 'That doesn’t need chopping!', full: 'That’s full!', tide: 'Wait till it drains away!',
 };
 
 export const HOW_TO_PLAY: readonly string[] = [
