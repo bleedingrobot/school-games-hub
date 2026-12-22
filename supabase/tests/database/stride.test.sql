@@ -1,4 +1,4 @@
--- Iron Stride (migration 20261222211445_stride.sql, id stride): saves, maths sets, finishes, the switch and the hub hooks.
+-- Iron Stride (migration 20261222213941_stride.sql, id stride): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh stride, then scripts/scratch-test.sh stride supabase/tests/database/stride.test.sql
 begin;

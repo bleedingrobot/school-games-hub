@@ -54,7 +54,7 @@ Everything waits while a question or card is up.
 
 ## Server, data and cost
 
-Migration `20261222211445_stride.sql` (copied from Saucer Snatch's): `stride_saves`, `stride_visits`, `stride_enabled`, `teacher_set_stride`, hub hooks, 9 achievements, the trophy (sort 812). Function `supabase/functions/stride/` (rules `shared/stride/server.ts`).
+Migration `20261222213941_stride.sql` (copied from Saucer Snatch's): `stride_saves`, `stride_visits`, `stride_enabled`, `teacher_set_stride`, hub hooks, 9 achievements, the trophy (sort 812). Function `supabase/functions/stride/` (rules `shared/stride/server.ts`).
 
 ## Stages
 
