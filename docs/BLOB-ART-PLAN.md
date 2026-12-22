@@ -28,3 +28,8 @@ continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game
 - `deep.mp3`: "mysterious underground dive theme, pulsing synth bass, echoing kalimba, soft choir pads, steady electronic
   drums, magical and cool, 124 bpm"
 Check each finished file with `silencedetect n=-40dB:d=0.08`: no silence anywhere.
+
+## How it was finished (22 Dec 2026)
+The heroes, foes, items and blocks were cut out along their dark outlines by a small script, not by `game_art.py tidy`, so
+don't run `tidy --force` on `blob`: it would bring back halos and floor shadows. `item-bow` try 5 is a repaired painting,
+`item-crossbow` try 5 is drawn by hand, and the spear is mirrored. The bronze and gold trophies are the silver one recoloured.
