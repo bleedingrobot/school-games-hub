@@ -15,7 +15,7 @@ import { Face } from './Face';
 import type { Places } from './layout';
 import { nearest, squareName, turnBoat } from './place';
 import { SeaScene, type FleetLook } from './scene';
-import { playCue, type Cue } from './sound';
+import { music, playCue, type Cue } from './sound';
 
 const rules = seaBattle as DuoRules;
 const QUESTIONS = 2;
@@ -294,6 +294,15 @@ export function Battle({ backend, match, setup, rival, look, onEnd, onLeave, end
   const theirAll = view ? view.them.left.length + (view.p === 'over' ? view.them.b.length - view.them.left.length : view.them.b.length) : 0;
   // While a volley flies, the lists of boats wait for it to land.
   const flying = view?.p === 'fire';
+
+  const mood = !soundOn ? null : asking ? 'quiet' : 'on';
+  useEffect(() => {
+    const set = () => music(mood !== null && !document.hidden, mood === 'quiet');
+    set();
+    document.addEventListener('visibilitychange', set);
+    return () => document.removeEventListener('visibilitychange', set);
+  }, [mood]);
+  useEffect(() => () => music(false), []);
 
   return (
     <div className="seab-battle" ref={box}>

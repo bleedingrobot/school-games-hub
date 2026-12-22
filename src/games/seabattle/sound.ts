@@ -64,3 +64,17 @@ export function playCue(name: Cue) {
     }
   }
 }
+
+const TRACK = Object.values(import.meta.glob<string>('./music/theme.mp3', { eager: true, query: '?url', import: 'default' }))[0] ?? null;
+let track: HTMLAudioElement | null = null;
+/** The music: on during a battle while the sound is on and the page is showing, quieter while a question is up. */
+export function music(on: boolean, quiet = false) {
+  if (!TRACK) return;
+  if (!on) {
+    track?.pause();
+    return;
+  }
+  track ??= Object.assign(new Audio(TRACK), { loop: true });
+  track.volume = quiet ? 0.07 : 0.2;
+  if (track.paused) void track.play().catch(() => undefined);
+}
