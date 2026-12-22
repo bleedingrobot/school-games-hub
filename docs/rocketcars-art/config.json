@@ -6,7 +6,7 @@
   "style": "b",
   "seed_by": "name+style",
   "styles": {
-    "b": "Bright bold digital painting for a children's comedy racing game, clean shapes, rich cheerful colours, soft shiny highlights, exciting and fun, cartoon, friendly, not scary, no text. "
+    "b": "Bright bold digital painting for a children's adventure game, clean shapes, rich cheerful colours, soft shiny highlights, exciting and fun, cartoon, friendly, not scary, no text. "
   },
   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, person, human, hands, face, eyes on cars, wheels, tyres, guns, flags",
   "inbox": "~/dragon-art-inbox/rocketcars-art",
@@ -16,7 +16,7 @@
   "pictures": [
     {
       "name": "home-rocketcars",
-      "prompt": "An exciting race inside a giant glowing volcano cave. In front, a chunky red and silver race car with NO wheels at all, floating in the air on two big silver rocket engines under its body that blast bright blue and orange flames downwards, flying fast from left to right just above a bubbling orange lava pool, seen from the side. Behind it two more wheel-less rocket cars chase it, one bright blue and one yellow, leaving long curly trails of white smoke. Dark purple rocks, glowing crystals, sparks, a little burst of orange fire. Side view, wide landscape picture for a game title picture. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "prompt": "A side view of three hovering rocket speeders racing through a giant glowing volcano cave, flying high in the air from left to right. The big one in front is a chunky low hovercraft shaped like a sleek red and silver bobsled with a dark tinted black glass bubble canopy and a rear wing; its belly is smooth, flat and bare, and two big silver cylinder jet engines are bolted underneath, blasting bright blue and orange flames straight down at a bubbling orange lava pool far below. Behind it fly two more hovering rocket speeders of the same shape, one bright blue and one yellow, each on two flaming silver jet engines, leaving long curly trails of white smoke. Dark purple rocks, glowing crystals, sparks, a burst of orange fire. They are plain machines with smooth blank noses. Wide landscape picture for a game title picture, no text, no letters.",
       "size": [
         1536,
         864
@@ -27,7 +27,7 @@
     },
     {
       "name": "rocketcars-cave",
-      "prompt": "A wide side view of a big winding underground cave tunnel: smooth grey and blue rocks, giant glowing green and blue mushrooms, purple crystals, a small camp fire with a tent, hanging vines, a warm light far down the tunnel. Exciting cartoon game scene, empty. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "prompt": "A wide side view of a big winding underground cave tunnel: smooth grey and blue rocks, giant glowing green and blue mushrooms, purple crystals, a small camp fire with a tent, hanging vines, a warm light far down the tunnel. A quiet empty landscape, only nature and rocks. No text, no letters.",
       "size": [
         1344,
         768
@@ -40,7 +40,7 @@
     },
     {
       "name": "rocketcars-outdoor",
-      "prompt": "A wide side view of a floating green island high in a bright blue sky: grass and round trees on top, brown rock hanging underneath, a red windmill, rolling farm fields and far mountains below, white puffy clouds. Exciting cartoon game scene, empty. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "prompt": "A wide side view of a floating green island high in a bright blue sky: grass and round trees on top, brown rock hanging underneath, a red windmill, rolling farm fields and far mountains below, white puffy clouds. A quiet empty landscape, only nature and rocks. No text, no letters.",
       "size": [
         1344,
         768
@@ -66,7 +66,7 @@
     },
     {
       "name": "rocketcars-ice",
-      "prompt": "A wide side view inside a sparkling ice cave: blue shiny ice walls, long icicles hanging down, a small round igloo, three happy little cartoon penguins far away, snow on the floor, pale blue light. Exciting cartoon game scene. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "prompt": "A wide side view inside a sparkling ice cave: blue shiny ice walls, long icicles hanging down, a small round igloo, three happy little cartoon penguins far away, snow on the floor, pale blue light. A quiet landscape. No text, no letters.",
       "size": [
         1344,
         768
@@ -92,7 +92,7 @@
     },
     {
       "name": "rocketcars-desert",
-      "prompt": "A wide side view of a huge orange desert canyon: tall flat-topped red rocks, floating slabs of rock in the air, cactus, golden sand, a warm yellow and pink sunset sky. Exciting cartoon game scene, empty. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "prompt": "A wide side view of a huge orange desert canyon: tall flat-topped red rocks, floating slabs of rock in the air, cactus, golden sand, a warm yellow and pink sunset sky. A quiet empty landscape, only nature and rocks. No text, no letters.",
       "size": [
         1344,
         768

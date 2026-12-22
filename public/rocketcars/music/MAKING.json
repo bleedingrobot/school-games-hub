@@ -1,0 +1,13 @@
+[
+  {
+    "name": "race",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "fast retro arcade racing theme, driving electronic drums, chunky synth bass, bright chiptune lead melody, heroic and exciting, 140 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 71001,
+    "bpm": 98,
+    "seconds": 72.1,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "2 takes made (seeds 71001, 71002, 88 s each). silencedetect n=-40dB d=0.08: no gaps inside either take, only at the very end. Kept 71001, cut to the loop 8.70 to 80.85 s with a 50 ms crossfade at the join (0 ms step in the beat across it), one gain change to about -18 LUFS (measured -18.3), 128 kbps mp3. A softer part from about 25 to 31 s, not silent. Asked for 140 bpm; the beat tracker hears about 98 (double time 196). Final file: no silence anywhere."
+  }
+]
