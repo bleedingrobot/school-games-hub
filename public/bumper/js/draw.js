@@ -4,6 +4,7 @@
  * in until they load.
  */
 import { CONFETTI, DEBRIS, DROP, PUFF, SPARK } from './fx.js';
+import { FACES } from './data.js';
 import { TAU, clamp, radius, wrap } from './sim.js';
 
 const DARK = '#1b1f3b', AIR = 0.5, SINK = 0.45;
@@ -17,6 +18,8 @@ export function createStage(canvas, art, fx) {
   const disc = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); };
   const line = (w, col) => { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); };
   const pic = (key, x, y, w, h = w) => { const im = art[key]; if (!im) return false; const k = Math.min(w / im.naturalWidth, h / im.naturalHeight); ctx.drawImage(im, x - (im.naturalWidth * k) / 2, y - (im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k); return true; };
+  /** A face from the keyboard's little pictures, until the painted one is there. */
+  const face = (who, x, y, size) => { ctx.save(); ctx.translate(x, y); ctx.scale(size / 100, size / 100); ctx.font = '78px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = DARK; ctx.fillText(FACES[who], 0, 6); ctx.restore(); };
   function star(x, y, r, n = 5, k = 0.46, rot = -Math.PI / 2) { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const q = i & 1 ? r * k : r, a = rot + (i * Math.PI) / n; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); }
   function words(t, x, y, size, fill = '#fff', alpha = 1) { if (alpha <= 0) return; ctx.save(); ctx.globalAlpha *= alpha; ctx.font = `${Math.round(size)}px Bungee, Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, size * 0.24); ctx.strokeStyle = DARK; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y); ctx.restore(); }
 
@@ -96,7 +99,7 @@ export function createStage(canvas, art, fx) {
     ctx.restore(); ctx.lineCap = 'butt';
     // the driver, always the right way up, looking the way the car goes
     const left = Math.cos(c.a) < -0.15, size = c.boss ? 1.75 : 1.5, y = -0.2 + Math.sin(t * 5 + c.x) * 0.03;
-    ctx.save(); if (c.dizzy > 0) ctx.rotate(Math.sin(t * 9) * 0.2); if (left) ctx.scale(-1, 1); if (!pic(`head-${c.head}`, 0, y, size)) { disc(0, y, 0.45); ctx.fillStyle = '#ffe2bd'; ctx.fill(); line(px(2.4), DARK); for (const s of [-1, 1]) { disc(s * 0.15 + 0.06, y - 0.03, 0.06); ctx.fillStyle = DARK; ctx.fill(); } } ctx.restore();
+    ctx.save(); if (c.dizzy > 0) ctx.rotate(Math.sin(t * 9) * 0.2); if (left) ctx.scale(-1, 1); if (!pic(`head-${c.head}`, 0, y, size)) face(c.head, 0, y, size); ctx.restore();
     if (c.crown) crown(0, -1.05, 1);
     if (c.ring) { disc(0, 0, 0.98); line(0.2, '#fff'); for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(0, 0, 0.98, i * 1.571 + t, i * 1.571 + t + 0.75); line(0.2, '#ff5a47'); } }
     if (ice) { disc(0, 0, 1); ctx.fillStyle = 'rgba(150,225,255,0.6)'; ctx.fill(); line(px(3), '#fff'); }
@@ -106,7 +109,7 @@ export function createStage(canvas, art, fx) {
   }
   function swimmer(c, t, R) { // bumped out for good: bobbing in a rubber ring, watching
     const a = Math.atan2(c.y, c.x) + Math.sin(t * 0.2 + c.r) * 0.05, r = Math.max(R + 1.5, Math.hypot(c.x, c.y)), x = Math.cos(a) * r, y = Math.sin(a) * r + Math.sin(t * 2.6 + a) * 0.08;
-    disc(x, y, 0.6); line(0.32 + px(4), DARK); for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x, y, 0.6, i * 1.571, i * 1.571 + 1.58); line(0.32, i & 1 ? '#fff' : c.colour); } if (!pic(`head-${c.head}`, x, y - 0.12, 1.15)) { disc(x, y, 0.36); ctx.fillStyle = '#ffe2bd'; ctx.fill(); line(px(2.2), DARK); }
+    disc(x, y, 0.6); line(0.32 + px(4), DARK); for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x, y, 0.6, i * 1.571, i * 1.571 + 1.58); line(0.32, i & 1 ? '#fff' : c.colour); } if (!pic(`head-${c.head}`, x, y - 0.12, 1.15)) face(c.head, x, y - 0.12, 1.15);
   }
   function cars(B, t) {
     const list = B.cars.slice().sort((a, b) => a.y - b.y);

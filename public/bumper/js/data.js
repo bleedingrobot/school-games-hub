@@ -131,3 +131,6 @@ export const KIND_LINE = {
 };
 
 export const RIVAL_NAMES = ['Pip', 'Ziggy', 'Bubbles', 'Noodle', 'Pickles', 'Mochi', 'Sprout', 'Bean', 'Waffles', 'Taco', 'Peanut', 'Jelly', 'Nugget', 'Tater'];
+
+/** Shown for a face until its painting has loaded. */
+export const FACES = { pup: '🐶', kitten: '🐱', frog: '🐸', penguin: '🐧', panda: '🐼', fox: '🦊', dino: '🦖', robot: '🤖', unicorn: '🦄', alien: '👽', 'boss-1': '🦆', 'boss-2': '⛄', 'boss-3': '🐙', 'boss-4': '🍮', 'boss-5': '🌋', 'boss-6': '🦏', 'boss-7': '🦢', 'boss-8': '🦁' };

@@ -68,6 +68,7 @@ h1, h2, h3, .bungee { font-family: Bungee, Fredoka, sans-serif; font-weight: 400
 .chest-row { display: flex; align-items: center; justify-content: center; gap: 12px; } .chest { width: 66px; height: 58px; background: url(art/items/chest.webp) center / contain no-repeat; }
 .vs { display: flex; align-items: center; justify-content: center; gap: 14px; } .vs img { height: min(120px, 22vh); max-width: 42%; object-fit: contain; } .vs b { font: 400 30px Bungee, sans-serif; color: var(--red); }
 .lucky { display: flex; gap: 12px; } .lucky img { width: 66px; height: 66px; object-fit: contain; }
+.face { font-size: 60px; line-height: 1.1; } .dish .face { font-size: 24cqh; } .big .face { font-size: 34px; } .hooray .face, .vs .face { display: inline-block; font-size: min(100px, 18vh); }
 
 /* The rink */
 #canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }

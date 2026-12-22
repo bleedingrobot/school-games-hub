@@ -3,7 +3,7 @@
  * Rules are in engine.js, battles and prices in data.js, drawing in draw.js. The hub page says which battles are done (HUB progress);
  * stars, coins and drivers are in the pupil's own save, the localStorage key `bumper.save`.
  */
-import { BATTLES, BOSSES, COLOURS, DRIVERS, ENDLESS_FROM, KIND_LINE, LAST, POWERS, UPGRADES, WORLDS, upgradeMod } from './data.js';
+import { BATTLES, BOSSES, COLOURS, DRIVERS, ENDLESS_FROM, FACES, KIND_LINE, LAST, POWERS, UPGRADES, WORLDS, upgradeMod } from './data.js';
 import { createStage } from './draw.js';
 import { Battle } from './engine.js';
 import { createFx } from './fx.js';
@@ -29,7 +29,8 @@ fx.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const where = (key) => { const cut = key.indexOf('-'), kind = key.slice(0, cut), id = key.slice(cut + 1); return kind === 'floor' || kind === 'around' ? `art/rinks/${key}.webp` : `art/${kind}s/${id}.webp`; };
 const loading = {};
 const want = (key) => (loading[key] ||= new Promise((done) => { const im = new Image(); im.onload = () => { art[key] = im; done(true); }; im.onerror = () => done(false); im.src = where(key); }));
-const pic = (key, cls = '') => `<img class="${cls}" src="${where(key)}" alt="" onerror="this.style.visibility='hidden'" />`;
+/** An <img>; a missing face becomes a little keyboard picture, anything else just isn't shown. */
+const pic = (key, cls = '') => key.startsWith('head-') ? `<img class="${cls}" src="${where(key)}" alt="" onerror="this.outerHTML='<i class=\\'face ${cls}\\'>${FACES[key.slice(5)]}</i>'" />` : `<img class="${cls}" src="${where(key)}" alt="" onerror="this.style.visibility='hidden'" />`;
 const picturesFor = (B) => Promise.all([`floor-${B.world + 1}`, `around-${B.world + 1}`, ...Object.keys(DRIVERS).map((h) => `head-${h}`), ...(B.boss ? [`head-${B.boss.head}`] : []), ...['glove', 'star', 'crown', 'post', 'rock'].map((k) => `item-${k}`)].map(want));
 
 // ---------------------------------------------------------------- screens and cards
