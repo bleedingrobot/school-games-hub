@@ -1,4 +1,4 @@
--- Blobby Beach Volley (migration 20261222215702_volley.sql, id volley): its place in the hub. Its matches, questions and saves are the shared
+-- Blobby Beach Volley (migration 20261222223540_volley.sql, id volley): its place in the hub. Its matches, questions and saves are the shared
 -- ones, tested in duo.test.sql. Run: scripts/plain-db.sh test supabase/tests/database/volley.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;

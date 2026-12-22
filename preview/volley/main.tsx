@@ -5,6 +5,7 @@
  * scripts/slow-wifi.mjs; &beach=0 to 3). ?restart forgets the save; ?all beats every rival and fills the purse.
  */
 import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router';
 import { RIVALS } from '../../shared/volley/config';
 import { freshSave } from '../../shared/volley/save';
 import { trialDuo } from '../../src/duo/trial';
@@ -26,9 +27,9 @@ async function open() {
     await trial.backend.save(had.version, { ...freshSave(), guided: true, shells: 5000, stars: RIVALS.map(() => 1) });
   }
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <SoundProvider>
+    <MemoryRouter><SoundProvider>
       <VolleyGame backend={trial.backend} match={match} trial onLeaveMatch={() => location.assign('?')} />
-    </SoundProvider>,
+    </SoundProvider></MemoryRouter>,
   );
 }
 void open();
