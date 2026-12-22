@@ -18,7 +18,7 @@ const hub: HubGame = {
       date: '2026-12-23',
       emoji: '⚓',
       title: 'New game: Sea Battle',
-      text: 'Hide your boats, then find your friend’s, live! Maths wins pearls for dolphins and big splashes.',
+      text: 'Hide your boats, then find your friend’s, live! Maths wins pearls to spend on powers.',
     },
   ],
 };

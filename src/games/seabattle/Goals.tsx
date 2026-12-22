@@ -19,6 +19,9 @@ export const GOALS: { emoji: string; name: string; how: string; have: (t: Tallie
   { emoji: '🏆', name: 'Golden Anchor Trophy', how: 'Finish a battle on 20 different days.', have: (t) => t.finishDays, goal: 20 },
 ];
 
+/** The button the keyboard starts on, without scrolling a long card down to it. */
+export const calmFocus = (b: HTMLButtonElement | null) => b?.focus({ preventScroll: true });
+
 export function Goals({ tallies, onClose, onGuide }: { tallies: Tallies; onClose: () => void; onGuide: () => void }) {
   return (
     <div className="seab-cover" onClick={onClose}>
@@ -45,7 +48,7 @@ export function Goals({ tallies, onClose, onGuide }: { tallies: Tallies; onClose
         <ul className="seab-how">{HOW_TO_PLAY.map((line) => <li key={line}>{line}</li>)}</ul>
         <div className="seab-row">
           <button type="button" className="seab-btn" onClick={onGuide}>Replay the guide</button>
-          <button type="button" className="seab-btn seab-btn--main" onClick={onClose} autoFocus>Close</button>
+          <button type="button" className="seab-btn seab-btn--main" onClick={onClose} ref={calmFocus}>Close</button>
         </div>
       </section>
     </div>

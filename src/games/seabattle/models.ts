@@ -174,9 +174,9 @@ export function rock(sea: Sea['id'], n: number): THREE.Group {
     }
   } else {
     const dark = sea === 'deep';
-    const a = mesh(new THREE.DodecahedronGeometry(0.38), dark ? '#5a5688' : '#a08d78', -0.06, 0.12);
+    const a = mesh(new THREE.DodecahedronGeometry(0.38), dark ? '#9a95c8' : '#a08d78', -0.06, 0.12);
     a.rotation.set(turn, turn * 2, 0);
-    const b = mesh(new THREE.DodecahedronGeometry(0.22), dark ? '#7a74b0' : '#bba890', 0.22, 0.08, 0.14);
+    const b = mesh(new THREE.DodecahedronGeometry(0.22), dark ? '#c0bbe6' : '#bba890', 0.22, 0.08, 0.14);
     b.rotation.set(0, turn, turn);
     g.add(a, b);
   }

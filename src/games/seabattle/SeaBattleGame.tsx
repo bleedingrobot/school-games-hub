@@ -16,7 +16,7 @@ import { speak } from '../../speech';
 import { UNLIMITED_LABEL } from '../../../shared/unlimited';
 import { Battle, fleetLook, type BattleEnd, type Rival } from './Battle';
 import { Face } from './Face';
-import { Goals } from './Goals';
+import { calmFocus, Goals } from './Goals';
 import { Keeper, newToday, nextCaptain, openCaptain, owns, prizeOf, readSave, type SeaSave, type Today } from './save';
 import { playCue } from './sound';
 import { FRIEND_ABOUT, GUIDE, GUIDE_DONE, OPENING, VOICE_FOLDER, VOYAGE_ABOUT } from './words';
@@ -308,7 +308,7 @@ function Looks({ save, onPick, onClose }: { save: SeaSave; onPick: (l: SeaSave['
         ))}
         {row('Crew', 'crew', CREWS, (i) => <span className="seab-look__emoji" aria-hidden="true">{fleetLook({ paint: 0, crew: i, ball: 0 }).crew}</span>)}
         {row('Splash ball', 'ball', BALLS, (i) => <span className="seab-look__ball" aria-hidden="true" style={{ background: `radial-gradient(circle at 34% 30%, ${BALLS[i].spot} 0 18%, ${BALLS[i].colour} 20%)` }} />)}
-        <div className="seab-row"><button type="button" className="seab-btn seab-btn--main" onClick={onClose} autoFocus>Done</button></div>
+        <div className="seab-row"><button type="button" className="seab-btn seab-btn--main" onClick={onClose} ref={calmFocus}>Done</button></div>
       </section>
     </div>
   );

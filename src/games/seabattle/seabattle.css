@@ -142,8 +142,10 @@
 .seab-dots i.on { background: #d63f18; }
 @media (max-width: 560px) {
   .seab-top--friends .seab-top__title { font-size: .95rem; }
-  .seab-top--friends .seab-top__title span { display: none; }
-  .seab-menu__top .seab-chip { padding: 4px 9px; }
+  .seab-top__title span { display: none; }
+  .seab-menu__top .seab-chip { padding: 4px 8px; font-size: .84rem; white-space: nowrap; flex: none; }
+  .seab-menu__top { gap: 5px; }
+  .seab-menu__top h1 { font-size: 1.2rem; }
   .seab-hero__go { gap: 12px; padding: 14px 12px; }
   .seab-hero__go b { font-size: 1.5rem; }
   .seab-hero__go strong { padding: 10px 14px; font-size: 1.1rem; }
@@ -153,6 +155,8 @@
   .seab-panel { gap: 3px; padding-top: 4px; }
   .seab-panel--side .seab-status { font-size: .92rem; }
   .seab-panel--side .seab-power { min-height: 44px; }
+  .seab-panel--side .seab-power b { font-size: .66rem; }
+  .seab-panel--side .seab-powers { gap: 3px; }
   .seab-panel--side .seab-btn { min-height: 44px; padding: 4px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .seab-throw--go, .seab-gold { animation: none; } }
