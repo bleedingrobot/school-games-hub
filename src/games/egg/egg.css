@@ -1,0 +1,170 @@
+/* Egg Attack: warm nest-coloured cards over the pixel valley. The canvas fills the window. */
+.egg-window { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #5a8fa8; color: #33261a; font-family: var(--display); touch-action: manipulation; --duo-card: #fffaf0; --duo-ink: #33261a; --duo-main: #a8480c; --duo-line: #cdb99a; }
+.egg-window *, .egg-window *::before { box-sizing: border-box; }
+:where(.egg-window) :is(h1, h2, h3, p) { margin: 0; color: inherit; }
+.egg-logo { font-size: clamp(1.4rem, 3.4vw, 2.2rem); line-height: 1; }
+.egg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 8px 18px; border: 2px solid #c9b08a; border-radius: 999px; background: #fff; color: #33261a; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.egg-btn--main { border-color: #6b2c06; background: #a8480c; color: #fff; }
+.egg-btn--friend { border-color: #1c4f3a; background: #2b6b4e; color: #fff; }
+.egg-btn--big { width: 100%; min-height: 56px; font-size: 1.15rem; }
+.egg-btn:disabled { opacity: .6; cursor: default; }
+.egg-window button:focus-visible, .egg-window a:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; box-shadow: 0 0 0 6px #33261a; }
+.egg-say { min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 1.2rem; cursor: pointer; }
+.egg-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+
+/* cards */
+.egg-cover { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); overflow: auto; background: linear-gradient(#e8a24a, #f9e3b0) center / cover; }
+.egg-cover--soft { background: rgb(24 16 10 / 55%); }
+.egg-card { width: min(620px, 100%); max-height: 100%; overflow: auto; padding: 20px; border-radius: 24px; background: #fffaf0; box-shadow: 0 14px 40px rgb(0 0 0 / 35%); font-size: 1.05rem; line-height: 1.4; text-align: center; }
+.egg-card h2 { margin-bottom: 8px; font-size: 1.6rem; line-height: 1.15; }
+.egg-cover--painted .egg-card { display: grid; justify-items: center; gap: 14px; width: min(400px, 100%); }
+
+/* home */
+.egg-home { display: flex; flex-direction: column; height: 100%; background: linear-gradient(#f6d9a0, #fbeed2); }
+.egg-top { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left)); }
+.egg-top .egg-logo { flex: 1; }
+.egg-visit { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+.egg-dot { width: 13px; height: 13px; border: 2px solid #2b6b4e; border-radius: 50%; background: #fff; }
+.egg-dot--on { background: #ff8a1f; }
+.egg-main { display: grid; flex: 1; grid-template-columns: minmax(220px, 280px) 1fr; gap: 14px; min-height: 0; padding: 0 calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+.egg-you { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; overflow: auto; padding: 12px; border-radius: 22px; background: #fffaf0; text-align: center; }
+.egg-you__done { font-weight: 700; }
+.egg-map { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.egg-stars { display: inline-flex; gap: 1px; font-size: 1.05rem; line-height: 1; }
+.egg-stars--big { display: flex; justify-content: center; font-size: 2.8rem; }
+.egg-star { color: #b8a888; font-style: normal; }
+.egg-star--on { color: #f59a00; text-shadow: 0 1px 0 #6b2c06; }
+
+/* a go */
+.egg-match { position: absolute; inset: 0; }
+.egg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.egg-exit { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); z-index: 5; min-height: 44px; padding: 6px 14px; }
+.egg-tip { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; z-index: 4; width: max-content; max-width: calc(100% - 24px); padding: 8px 16px; border-radius: 16px; background: rgb(38 26 16 / 88%); font-weight: 700; text-align: center; transform: translateX(-50%); pointer-events: none; }
+.egg-window .egg-tip { color: #fff; }
+.egg-tip kbd { display: inline-block; min-width: 1.6em; margin: 0 2px 0 6px; padding: 0 6px; border-radius: 6px; background: #fffaf0; color: #33261a; font: inherit; }
+
+.egg-pic { display: block; flex: none; image-rendering: pixelated; }
+.egg-pic--flip { transform: scaleX(-1); }
+.egg-pair { display: flex; align-items: flex-end; justify-content: center; gap: 6px; }
+.egg-row--tight { gap: 8px; margin-top: 0; }
+.egg-cover--guide { z-index: 32; }
+.egg-guide .egg-pair { min-height: 118px; margin: 6px 0; }
+.egg-mark { color: #d23a12; font-size: 3rem; line-height: 1.6; }
+.egg-watch { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; width: 100%; margin-bottom: 10px; padding: 12px 16px; border: 0; border-radius: 20px; background: linear-gradient(90deg, #2c2466, #7a3a26); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.egg-watch:disabled { background: #5d5348; cursor: default; }
+.egg-watch b { font-size: 1.25rem; }
+.egg-watch span { grid-column: 1; }
+.egg-watch em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; font-weight: 700; }
+.egg-land { margin-bottom: 10px; padding: 10px 12px 12px; border-radius: 20px; background: #3e3222 center 70% / cover; color: #fff; image-rendering: pixelated; }
+.egg-land h2 { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; font-size: 1.3rem; text-shadow: 0 1px 4px rgb(0 0 0 / 80%); }
+.egg-land small { font-size: 1rem; }
+.egg-land ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.egg-nest { display: grid; align-content: center; justify-items: center; gap: 2px; width: 100%; height: 100%; min-height: 104px; padding: 6px 4px; border: 3px solid transparent; border-radius: 16px; background: rgb(255 250 240 / 95%); color: #33261a; font: inherit; line-height: 1.15; cursor: pointer; }
+.egg-nest > b { font-size: 1.5rem; }
+.egg-nest:disabled { background: rgb(222 209 186 / 88%); cursor: default; }
+.egg-nest--next { border-color: #ff9a2e; box-shadow: 0 0 0 3px #6b2c06; }
+.egg-rexes { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 10px; }
+.egg-rexes--small { display: flex; flex-wrap: wrap; justify-content: center; }
+.egg-rex { display: grid; align-content: start; justify-items: center; gap: 2px; padding: 6px; border: 3px solid #dccdb0; border-radius: 14px; background: #fff; color: inherit; font: inherit; font-size: .95rem; line-height: 1.15; cursor: pointer; }
+.egg-rexes--small .egg-rex { min-width: 74px; padding: 4px; }
+.egg-rex--on { border-color: #a8480c; background: #ffeccb; }
+.egg-rex:disabled { background: #ece1cb; cursor: default; }
+.egg-rex:disabled .egg-pic { filter: brightness(.25) opacity(.5); }
+.egg-end__did { margin-top: 8px; }
+.egg-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.egg-end .duo-again { position: sticky; bottom: -20px; margin-bottom: -20px; padding-bottom: 16px; background: #fffaf0; }
+.egg-end > .egg-pic { margin: 4px auto; }
+
+/* the baby, the meals and the boss */
+.egg-hud { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: 50%; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; width: min(640px, calc(100% - 230px)); transform: translateX(-50%); pointer-events: none; }
+.egg-happy, .egg-boss, .egg-chip { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 4px 12px; border-radius: 999px; background: rgb(24 18 30 / 82%); color: #fff; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.egg-happy span { font-size: 1.4rem; line-height: 1; }
+.egg-happy i, .egg-boss i { display: block; width: clamp(90px, 18vw, 190px); height: 14px; overflow: hidden; border-radius: 7px; background: #4a3f58; }
+.egg-happy b, .egg-boss b { display: block; height: 100%; border-radius: 7px; background: #ff7aa8; transition: width .2s; }
+.egg-happy .egg-low { background: #ffb02e; }
+.egg-boss b { background: #ff9a4a; }
+.egg-pip { width: 16px; height: 16px; border: 2px solid #cbb8e4; border-radius: 50%; }
+.egg-pip--on { border-color: #ffe08a; background: #ffb02e; }
+.egg-coming { position: absolute; top: 34%; z-index: 4; margin: 0; padding: 8px 16px; border-radius: 16px; background: #b8380e; font-weight: 800; pointer-events: none; }
+.egg-window .egg-coming, .egg-window .egg-big { color: #fff; }
+.egg-coming--left { left: calc(12px + env(safe-area-inset-left)); }
+.egg-coming--right { right: calc(64px + env(safe-area-inset-right)); }
+.egg-big { position: absolute; top: 24%; left: 50%; z-index: 4; display: grid; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 10px 26px; border-radius: 20px; background: rgb(24 18 30 / 80%); text-align: center; transform: translateX(-50%); pointer-events: none; }
+.egg-big strong { font-size: clamp(1.5rem, 4vw, 2.4rem); line-height: 1.15; }
+.egg-big span { font-weight: 700; }
+.egg-tip small { display: block; margin-top: 4px; font-size: 1rem; }
+
+/* touch */
+.egg-pad { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom)); left: calc(16px + env(safe-area-inset-left)); z-index: 5; display: flex; width: 208px; height: 98px; overflow: hidden; border: 4px solid #fffaf0; border-radius: 28px; background: rgb(24 18 30 / 45%); color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.egg-pad i { display: grid; flex: 1; place-items: center; font-size: 2.2rem; font-style: normal; }
+.egg-pad i + i { border-left: 3px solid rgb(255 250 240 / 60%); }
+.egg-pad--on { background: rgb(255 250 240 / 40%); }
+.egg-touch { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: flex-end; gap: 12px; }
+.egg-touch button { border: 4px solid #fffaf0; border-radius: 50%; color: #fff; font: inherit; font-weight: 800; box-shadow: 0 5px 14px rgb(0 0 0 / 30%); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.egg-touch .egg-touch__chomp { width: 108px; height: 108px; background: #a8480c; font-size: 1.25rem; }
+.egg-touch .egg-touch__jump { width: 98px; height: 98px; background: #2b6b4e; font-size: 1.25rem; }
+.egg-touch button:active { transform: scale(.94); filter: brightness(1.15); }
+.egg-roar { border: 4px solid #fff3c4; background: linear-gradient(#ffd94a, #f2a51a); font: inherit; font-weight: 800; cursor: pointer; animation: egg-glow 1.1s ease-in-out infinite alternate; }
+.egg-touch .egg-roar { width: 98px; height: 98px; color: #4a2604; font-size: 1.1rem; line-height: 1.05; }
+.egg-roar--desk { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 5; min-height: 56px; padding: 6px 22px; border-radius: 999px; color: #4a2604; font-size: 1.2rem; }
+.egg-roar kbd { padding: 0 8px; border-radius: 6px; background: #fffaf0; font: inherit; }
+@keyframes egg-glow { from { box-shadow: 0 0 6px 2px rgb(255 200 40 / 60%); } to { box-shadow: 0 0 22px 9px rgb(255 214 74 / 95%); } }
+@media (prefers-reduced-motion: reduce) { .egg-roar { animation: none; } }
+
+/* the end of a go */
+.egg-end__list { display: inline-grid; gap: 2px; margin: 8px auto 0; padding: 0; list-style: none; text-align: left; }
+.egg-end__list li::before { content: '☆ '; color: #7a6548; }
+.egg-end__list .egg-end__got { font-weight: 700; }
+.egg-end__list .egg-end__got::before { content: '★ '; color: #d98200; }
+.egg-gift { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; padding: 8px 12px; border: 3px solid #e0a100; border-radius: 18px; background: #fff0bf; text-align: left; }
+.egg-gift b { display: block; margin-bottom: 6px; font-size: 1.15rem; }
+.egg-pick { min-height: 44px; padding: 6px 16px; border: 3px solid #dccdb0; border-radius: 14px; background: #fff; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.egg-pick--on { border-color: #2b6b4e; background: #d9efdf; }
+.egg-earn { position: absolute; right: 0; bottom: 0; left: 0; z-index: 35; display: grid; justify-items: center; padding: 8px; pointer-events: none; }
+.egg-earn > * { pointer-events: auto; }
+
+/* goals */
+.egg-goals { text-align: left; }
+.egg-goals h2 { margin-top: 6px; text-align: center; }
+.egg-goals__list, .egg-how { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.egg-how { padding-left: 20px; list-style: disc; }
+.egg-goal { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 14px; background: #f5ead4; }
+.egg-goal--done { background: #dff2d2; }
+.egg-goal__emoji { font-size: 1.6rem; }
+.egg-goal__words { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.egg-goal__bar { height: 8px; margin-top: 4px; overflow: hidden; border-radius: 4px; background: #dccdb0; }
+.egg-goal__bar i { display: block; height: 100%; background: #a8480c; }
+.egg-goal__count { font-weight: 700; }
+
+/* phones on their side */
+@media (max-height: 480px) {
+  .egg-top { gap: 6px; padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px; }
+  .egg-btn { min-height: 44px; padding: 6px 14px; }
+  .egg-btn--big { min-height: 46px; font-size: 1.05rem; }
+  .egg-you { gap: 6px; padding: 8px; }
+  .egg-you .egg-pair { height: 74px; overflow: hidden; }
+  .egg-you .egg-pic { max-height: 74px; width: auto; }
+  .egg-guide .egg-pair { min-height: 0; height: 74px; }
+  .egg-guide .egg-pic { max-height: 74px; width: auto; }
+  .egg-card { padding: 12px 16px; font-size: 1rem; }
+  .egg-card h2 { font-size: 1.3rem; }
+  .egg-row { margin-top: 10px; }
+  .egg-row--tight { margin-top: 0; }
+  .egg-stars--big { font-size: 2rem; }
+  .egg-end__did { display: none; }
+  .egg-gift { margin-top: 6px; padding: 4px 10px; }
+  .egg-gift .egg-pic { width: 60px; height: 60px; }
+  .egg-big { top: 26%; padding: 6px 18px; }
+  .egg-happy, .egg-boss, .egg-chip { min-height: 34px; padding: 2px 10px; }
+  .egg-pad { width: 184px; height: 82px; }
+  .egg-touch .egg-touch__chomp { width: 94px; height: 94px; font-size: 1.1rem; }
+  .egg-touch .egg-touch__jump, .egg-touch .egg-roar { width: 84px; height: 84px; font-size: 1rem; }
+}
+@media (max-width: 640px) {
+  .egg-main { grid-template-columns: 1fr; overflow: auto; }
+  .egg-you, .egg-map { overflow: visible; }
+  .egg-top { flex-wrap: wrap; }
+  .egg-visit { display: none; }
+}
+/* On touch screens the tips sit at the top, clear of the buttons and the T-rexes. */
+@media (pointer: coarse) { .egg-tip { top: calc(58px + env(safe-area-inset-top)); bottom: auto; } }

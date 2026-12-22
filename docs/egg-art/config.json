@@ -1,0 +1,29 @@
+{
+  "_from": "docs/mates-art/config.json. Egg Attack (docs/EGG-ART-PLAN.md): the home card. One try.",
+  "game": "egg",
+  "filename_prefix": "egg/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy toy-like 3D render for a children's game, clean rounded shapes, bold candy colours, soft shiny highlights, funny and friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, weapon, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/egg-art",
+  "picks": "docs/egg-art/picks.json",
+  "art_dir": "src/games/egg/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-egg",
+      "prompt": "Two friendly cartoon T-rex dinosaurs, one GREEN and one ORANGE, chunky and cute with big eyes and happy smiles, standing on both sides of a nest with one big speckled egg, guarding it together, a smoking volcano and palm trees behind, golden sunset sky. Wide title picture, exactly two dinosaurs and one egg. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "egg"
+    }
+  ]
+}

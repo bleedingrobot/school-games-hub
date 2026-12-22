@@ -1,0 +1,38 @@
+{
+  "_from": "docs/mates-quests-art/config.json. Tied Together's two class quest paintings (shared/tied/hub.ts).",
+  "game": "tied-quests",
+  "filename_prefix": "tied-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/tied-quests",
+  "picks": "docs/tied-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-tied-daily",
+      "prompt": "A wide cartoon picture. Two cartoon friends tied together at the waist by one long YELLOW rope: one TALL slim rounded BLUE creature shaped like a tall capsule with two big friendly eyes, a small smile and little feet, and one SMALL round RED creature shaped like a bean with two big friendly eyes, a small smile, little feet and one green leaf on top, toy 3D look, the small red one standing on the tall blue one's head, reaching up to a grassy ledge. Exactly two creatures. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tied-daily"
+    },
+    {
+      "name": "quest-tied-total",
+      "prompt": "A wide cartoon picture. Two cartoon friends tied together at the waist by one long YELLOW rope: one TALL slim rounded BLUE creature shaped like a tall capsule with two big friendly eyes, a small smile and little feet, and one SMALL round RED creature shaped like a bean with two big friendly eyes, a small smile, little feet and one green leaf on top, toy 3D look, swinging together across a wide gap between grassy cliffs at sunset. Exactly two creatures. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tied-total"
+    }
+  ]
+}
