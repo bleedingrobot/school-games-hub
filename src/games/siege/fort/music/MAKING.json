@@ -1,6 +1,11 @@
 {
   "what": "Snowball Siege's theme, made with ACE-Step on JamesGaming",
   "file": "src/games/siege/fort/music/theme.mp3",
-  "seconds": 75,
-  "tags": "playful winter orchestra game music, instrumental, bouncy pizzicato strings, sleigh bells, glockenspiel, tuba, snare drum march, cheeky, bright, energetic, 128 bpm, major key, seamless loop, no vocals"
+  "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+  "prompt": "playful winter orchestra game music, instrumental, bouncy pizzicato strings, sleigh bells, glockenspiel, tuba, snare drum march, cheeky, bright, energetic, 128 bpm, major key, seamless loop, no vocals, steady unbroken groove, continuous beat, no stops, no breaks, video game soundtrack, kids game music, high quality, loopable, steady tempo",
+  "seed": 71002,
+  "bpm": 96,
+  "seconds": 74.98,
+  "lufs_target": -18,
+  "note": "3 takes made (seeds 71001, 71002, 71003, 90 s each). 71002 kept: the clear steadiest beat of the three, and silencedetect n=-40dB d=0.08 finds nothing before its tail at 88.8 s. 71001 and 71003 have no steady measurable tempo. Measured 96.02 bpm (asked for 128). Its first seconds are quieter, so the loop is cut from 7.55 s to 82.53 s: 30 whole bars, 12 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.4), 128 kbps mp3. It still builds a little, about 3 to 4 dB from start to end. Final file: silencedetect finds no silence. Chosen by measurement, not by ear."
 }
