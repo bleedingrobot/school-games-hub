@@ -205,8 +205,8 @@ function crowd(c: Ctx, w: number, f: Frame, s: SceneState, now: number, joy: num
       c.fillStyle = top;
       c.beginPath();
       c.ellipse(x, py + 30 * size, 17 * size, 20 * size, 0, Math.PI, 0);
-      c.lineTo(x + 17 * size, py + 46 * size);
-      c.lineTo(x - 17 * size, py + 46 * size);
+      c.lineTo(x + 17 * size, 0);
+      c.lineTo(x - 17 * size, 0);
       c.closePath();
       c.fill();
       c.stroke();

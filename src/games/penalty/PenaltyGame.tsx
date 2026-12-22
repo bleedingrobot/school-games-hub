@@ -468,7 +468,7 @@ export function PenaltyGame({ backend, friends, trial = false }: {
               </p>
               <div className="pen-pick__places">
                 {(power && !kicking ? TWO_PLACES : PLACES).map((words, i) => (
-                  <button key={words} type="button" className={`pen-place${view.me?.at === i ? ' pen-place--mine' : ''}`} disabled={!mayPick} onClick={() => choose(i as Spot)} onPointerEnter={() => { hover.current = i as Spot; }} onPointerLeave={() => { hover.current = null; }}>
+                  <button key={words} type="button" className={`pen-place${view.me?.at === i ? ' pen-place--mine' : ''}`} disabled={!mayPick} onClick={() => choose(i as Spot)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') hover.current = i as Spot; }} onPointerLeave={() => { hover.current = null; }}>
                     <PlaceIcon n={i} two={power && !kicking} /> {words}
                   </button>
                 ))}

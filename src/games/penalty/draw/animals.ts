@@ -118,6 +118,7 @@ export function drawHead(c: Ctx, animal: number, o: { back?: boolean; look?: num
   if (a.extra === 'spikes' && back) blob(c, 0, -2, 44, 40, a.shade);
   if (a.extra === 'wool') for (const [x, y, r] of [[-30, -28, 16], [-12, -40, 18], [12, -40, 18], [30, -28, 16], [0, -30, 17], ...(back ? [[-26, 0, 20], [26, 0, 20], [0, 0, 24], [-14, 22, 18], [14, 22, 18]] : [])]) blob(c, x, y, r, r, '#fdf8ef', 3.5);
   if (a.extra === 'dragon') for (const [x, y, h] of [[-1, -40, 18]]) shape(c, [x - 9, y, x - 2, y - h, x + 1, y - h - 4, x + 6, y - 8, x + 10, y], a.shade);
+  if (a.ears === 'flop') both(c, () => blob(c, 43, 2, 12, 25, a.shade, 4, -0.22));
   if (back) return;
 
   // The face.
@@ -204,7 +205,7 @@ export function drawPlayer(c: Ctx, animal: number, shirt: number, p: Pose, scale
   c.translate(p.x, p.y);
   c.rotate(p.rot ?? 0);
   c.scale(scale, scale * (p.tall ?? 1));
-  const fur = a.extra === 'wool' ? a.fur : a.fur;
+  const { fur } = a;
   const [flx, fly] = p.fl ?? [-17, 0];
   const [frx, fry] = p.fr ?? [17, 0];
   const limb = (x0: number, y0: number, x1: number, y1: number, w: number, colour: string, bend = 0) => {
