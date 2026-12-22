@@ -1,0 +1,59 @@
+{
+  "_from": "docs/saucer-trophies-art/config.json. Iron Stride's Golden Stride Trophy in bronze, silver and gold (--style epic).",
+  "game": "stride-trophies",
+  "filename_prefix": "stride-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no human, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/stride-trophies",
+  "picks": "docs/stride-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "stride-trophy-bronze",
+      "prompt": "Close-up of a trophy: one giant heavy square robot foot and lower leg, a chunky mechanical robot boot with big bolts and cogs, stepping forward on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, all cast from the same metal, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "stride-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "stride-trophy-silver",
+      "prompt": "Close-up of a trophy: one giant heavy square robot foot and lower leg, a chunky mechanical robot boot with big bolts and cogs, stepping forward on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, all cast from the same metal, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "stride-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "stride-trophy-gold",
+      "prompt": "Close-up of a trophy: one giant heavy square robot foot and lower leg, a chunky mechanical robot boot with big bolts and cogs, stepping forward on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, all cast from the same metal, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "stride-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}
