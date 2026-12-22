@@ -39,16 +39,17 @@ it('makes markable visits for every ladder skill, marks in order and once, saves
     expect((await call('amy', { type: 'answer', seed: visit.seed, slot: 0, value: right(0), ms: 900, activity: 'sail' })).status).toBe(400);
 
     const a0 = (await call('amy', { type: 'answer', seed: visit.seed, slot: 0, value: right(0), ms: 900, activity: 'chest' })).body as unknown as AnswerReply;
-    expect([a0.correct, a0.finished]).toEqual([true, false]);
+    expect([a0.correct, a0.finished, a0.quick]).toEqual([true, false, true]); // 900 ms: quick (a level-up gives 4 cards)
     const twice = (await call('amy', { type: 'answer', seed: visit.seed, slot: 0, value: -1, ms: 900, activity: 'chest' })).body as unknown as AnswerReply;
     expect([twice.correct, twice.again]).toEqual([true, true]);
     const wrong = (await call('amy', { type: 'answer', seed: visit.seed, slot: 1, value: right(1) + 1, ms: 900, activity: 'revive' })).body as unknown as AnswerReply;
-    expect([wrong.correct, wrong.answer]).toEqual([false, right(1)]);
+    expect([wrong.correct, wrong.answer, wrong.quick]).toEqual([false, right(1), undefined]);
 
     let last: AnswerReply | null = null;
     for (let n = 2; n < VISIT_QUESTIONS; n++) {
-      last = (await call('amy', { type: 'answer', seed: visit.seed, slot: n, value: right(n), ms: 900, activity: 'crate' })).body as unknown as AnswerReply;
+      last = (await call('amy', { type: 'answer', seed: visit.seed, slot: n, value: right(n), ms: 60_000, activity: 'crate' })).body as unknown as AnswerReply;
     }
+    expect(last?.quick).toBeUndefined(); // right but slow: 3 cards
     expect([last?.finished, last?.points]).toEqual([true, VISIT_POINTS + VISIT_QUESTIONS - 1]);
     expect(log.points).toEqual([{ player: 'amy', points: VISIT_POINTS + VISIT_QUESTIONS - 1, once: `blocky:${visit.seed}` }]);
     expect(log.answers).toHaveLength(VISIT_QUESTIONS);

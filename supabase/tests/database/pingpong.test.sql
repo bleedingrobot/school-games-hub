@@ -1,4 +1,4 @@
--- Hyper Ping Pong (migration 20261222113452_pingpong.sql, id pingpong): saves, maths sets, finishes, the switch and the hub hooks.
+-- Hyper Ping Pong (migration 20261222142908_pingpong.sql, id pingpong): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh pingpong, then scripts/scratch-test.sh pingpong supabase/tests/database/pingpong.test.sql
 begin;

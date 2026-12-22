@@ -1784,6 +1784,50 @@
       "file": "quest-skybreak-total"
     },
     {
+      "name": "quest-clay-daily",
+      "prompt": "A wide cartoon picture of one chubby little green clay toy soldier with a big round helmet covering its eyes, marching up a sandy clay road towards a glowing plain blue clay arch, a round red clay toy soldier tumbling over in a puff of cotton wool smoke, clay trees at the sides, handmade plasticine stop-motion look, fun and cheerful, no words, no numbers, no signs, no insignia.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-clay-daily"
+    },
+    {
+      "name": "quest-clay-total",
+      "prompt": "A wide picture of a handmade plasticine diorama: a big parade of chubby green clay toy soldiers with big round helmets marching along a sandy clay road towards a red brick clay toy castle. Behind them roll a plain green clay toy tank with a smooth blank round turret and a small open green clay jeep, seen from the side and a little from behind, and a plain green clay toy helicopter with a dark empty glass window hovers above. The vehicles are machines, not characters, smooth and blank. Confetti of clay crumbs in the air, exciting and bright, not scary, no words, no numbers, no signs, no insignia.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-clay-total"
+    },
+    {
+      "name": "quest-bashers-daily",
+      "prompt": "A wide cartoon picture of a round fluffy brown New Zealand kiwi bird with a small head, tiny eyes, a very long thin curved pale beak like a drinking straw, a smooth round egg-shaped body, two sturdy legs and a red cape giving a friendly bump to a plain round white woolly lamb like a fluffy cloud ball, with a small smooth black face, little black ears at the sides, thin black legs and a yellow cape, on a floating grassy platform in a bright blue sky, the lamb bouncing up with a surprised funny look, little stars and a puff of cloud, playful, nobody hurt, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-bashers-daily"
+    },
+    {
+      "name": "quest-bashers-total",
+      "prompt": "A wide cartoon picture of a team of four little animal superheroes standing proudly side by side on a floating island arena in a sunny sky: a round fluffy brown New Zealand kiwi bird with a small head, tiny eyes, one very long slender pointed beak that curves gently downwards, just like a real kiwi, a smooth round egg-shaped body, two sturdy legs and a red cape, a plain round white woolly lamb like a fluffy cloud ball, with a small smooth black face, little black ears at the sides, thin black legs and a yellow cape, a green spiky-backed tuatara lizard in a blue cape, and a small blue penguin in a green cape. Plain capes tied with a simple knot, golden sparkles and confetti all around, cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-bashers-total"
+    },
+    {
       "name": "quest-pingpong-daily",
       "prompt": "A wide cartoon picture of a red table tennis paddle and a blue table tennis paddle crossed over a shiny blue ping pong table with a white net, one plain white ball bouncing between them with a bright curved trail, sunny green backyard behind, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
       "size": [
@@ -1894,6 +1938,50 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-derby-total"
+    },
+    {
+      "name": "quest-hivebound-daily",
+      "prompt": "A wide cartoon picture of a chubby round little honey bee carrying a tiny bulging pouch of golden nectar flying home over soft green hexagon tiles towards a big round golden beehive with a little door, morning sun rising, dewy flowers, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hivebound-daily"
+    },
+    {
+      "name": "quest-hivebound-total",
+      "prompt": "A wide cartoon picture of a busy happy beehive inside, golden honeycomb walls glowing warm, many little friendly bees in different colours carrying nectar and pollen and stacking full honey cells, a kind queen bee with a little crown watching, bright and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hivebound-total"
+    },
+    {
+      "name": "quest-mist-daily",
+      "prompt": "A wide cartoon picture of three shiny glossy metal balls, chrome silver, ruby red and gold, rolling side by side down a floating track of cream and turquoise checker tiles towards a black and white checkered finish line, a bright blue sky with fluffy white clouds, soft mist below, cheerful and exciting. Every ball is a plain smooth shiny ball with no face, no eyes, no mouth and no markings, no people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-mist-daily"
+    },
+    {
+      "name": "quest-mist-total",
+      "prompt": "A wide cartoon picture of a giant floating marble run at sunset, a long spiral track of purple and orange checker tiles winding down through soft golden mist, seven shiny glossy metal balls in rainbow colours racing down it, round red and white bumpers and glowing boost arrow pads, exciting and bright. Every ball is a plain smooth shiny ball with no face, no eyes, no mouth and no markings, no people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-mist-total"
     }
   ]
 }

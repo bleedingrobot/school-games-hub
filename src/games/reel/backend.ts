@@ -7,9 +7,9 @@
 import { askGameFunction } from '../../lib/gameFunction';
 import type { Progress } from '../../../shared/reel/collection';
 import type { FishId } from '../../../shared/reel/fish';
-import type { AnswerReply, FinishReply, GuideReply, LoadReply, Reply, ShopReply, StartReply } from '../../../shared/reel/server';
+import type { AnswerReply, CrabReply, FinishReply, GuideReply, LoadReply, Reply, ShopReply, StartReply } from '../../../shared/reel/server';
 
-export type { AnswerReply, FinishReply, GuideReply, LoadReply, ShopReply, StartReply };
+export type { AnswerReply, CrabReply, FinishReply, GuideReply, LoadReply, ShopReply, StartReply };
 
 /** The progress as the browser sees it (the kept tackle shed question never leaves the server). */
 export type PublicProgress = Omit<Progress, 'ask'>;
@@ -29,8 +29,12 @@ export interface ReelBackend {
   shopAnswer(value: number, ms: number): Promise<ShopReply>;
   /** The guided first go is done (or skipped): it isn't offered again on any device. */
   guideDone(): Promise<PublicProgress>;
-  /** A crab race: a question first (maths on; answer it with shopAnswer, whose reply has `race`), or the race straight away. */
-  raceAsk(crab: string): Promise<ShopReply>;
+  /** Training, a hat or a race for the crab team (team.ts parseItem): a question first (answer it with shopAnswer), or done straight away with maths off. */
+  crabAsk(item: string): Promise<ShopReply>;
+  /** A crab's name, hat or snack. No question. */
+  crabDo(what: { do: 'hat'; crab: string; hat: string } | { do: 'name'; crab: string; name: number } | { do: 'feed'; crab: string }): Promise<PublicProgress>;
+  /** The taps of the race just run: the server plays it again and pays out. */
+  crabRace(taps: string): Promise<CrabReply>;
   /** Pull up the crab pot (set on an earlier day): its crabs go in the catch book. */
   pullPot(): Promise<PotReply>;
   /** The home aquarium: up to 6 kinds from the catch book and the decorations owned. */
@@ -80,7 +84,9 @@ export function fromServer(send: Send): ReelBackend {
     shopAsk: async (item) => (await ask({ type: 'shop', ask: item })) as unknown as ShopReply,
     shopAnswer: async (value, ms) => (await ask({ type: 'shop', answer: value, ms })) as unknown as ShopReply,
     guideDone: async () => (await ask({ type: 'guide' })).progress as PublicProgress,
-    raceAsk: async (crab) => (await ask({ type: 'shop', race: crab })) as unknown as ShopReply,
+    crabAsk: async (item) => (await ask({ type: 'shop', crab: item })) as unknown as ShopReply,
+    crabDo: async (what) => (await ask({ type: 'crab', ...what })).progress as PublicProgress,
+    crabRace: async (taps) => (await ask({ type: 'crab', do: 'race', taps })) as unknown as CrabReply,
     pullPot: async () => (await ask({ type: 'pot' })) as unknown as PotReply,
     setTank: async (fish, deco) => (await ask({ type: 'tank', fish, deco })).progress as PublicProgress,
     setLook: async (look) => (await ask({ type: 'look', look })).progress as PublicProgress,

@@ -1,0 +1,141 @@
+[
+  {
+    "file": "menu.mp3",
+    "seconds": 75,
+    "bpm": 100,
+    "seeds": [
+      61001,
+      61002
+    ],
+    "prompt": "cosy toy shop theme for a kids game, plucky pizzicato strings, glockenspiel, soft tuba, light snare, cheeky and warm, steady unbroken groove, continuous beat, no stops, no breaks, 100 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo",
+    "seed_kept": 61002,
+    "length": 73.4,
+    "model": "ACE-Step v1 3.5B (ComfyUI, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "checks": {
+      "lufs": -18.4,
+      "silences_in_final": [],
+      "takes": [
+        {
+          "seed": 61001,
+          "mid_gaps": [],
+          "beat_average": 0.451,
+          "beat_weakest": 0.29
+        },
+        {
+          "seed": 61002,
+          "mid_gaps": [],
+          "beat_average": 0.721,
+          "beat_weakest": 0.639
+        }
+      ]
+    }
+  },
+  {
+    "file": "march.mp3",
+    "seconds": 90,
+    "bpm": 120,
+    "seeds": [
+      61011,
+      61012
+    ],
+    "prompt": "bouncy toy soldier march for a kids game, snare drum roll, piccolo, bright brass, tuba oom-pah, heroic and funny, steady unbroken groove, continuous driving beat, no stops, no breaks, 120 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo",
+    "seed_kept": 61011,
+    "length": 88.7,
+    "model": "ACE-Step v1 3.5B (ComfyUI, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "checks": {
+      "lufs": -18.3,
+      "silences_in_final": [],
+      "takes": [
+        {
+          "seed": 61011,
+          "mid_gaps": [],
+          "beat_average": 0.347,
+          "beat_weakest": 0.146
+        },
+        {
+          "seed": 61012,
+          "mid_gaps": [
+            [
+              87.23,
+              87.42
+            ]
+          ],
+          "beat_average": 0.299,
+          "beat_weakest": 0.144
+        }
+      ]
+    }
+  },
+  {
+    "file": "clockwork.mp3",
+    "seconds": 90,
+    "bpm": 126,
+    "seeds": [
+      61021,
+      61022
+    ],
+    "prompt": "clockwork wind-up toy march for a kids game, ticking percussion, xylophone, bassoon, playful brass, sneaky and energetic, steady unbroken groove, continuous driving beat, no stops, no breaks, 126 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo",
+    "seed_kept": 61021,
+    "length": 88.7,
+    "model": "ACE-Step v1 3.5B (ComfyUI, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "checks": {
+      "lufs": -18.3,
+      "silences_in_final": [],
+      "takes": [
+        {
+          "seed": 61021,
+          "mid_gaps": [],
+          "beat_average": 0.695,
+          "beat_weakest": 0.523
+        },
+        {
+          "seed": 61022,
+          "mid_gaps": [
+            [
+              48.29,
+              48.37
+            ]
+          ],
+          "beat_average": 0.291,
+          "beat_weakest": 0.08
+        }
+      ]
+    }
+  },
+  {
+    "file": "boss.mp3",
+    "seconds": 90,
+    "bpm": 140,
+    "seeds": [
+      61031,
+      61032
+    ],
+    "prompt": "exciting toy boss battle theme for a kids game, pounding toy drums, big low brass, fast strings, dramatic but playful, steady unbroken groove, continuous driving beat, no stops, no breaks, 140 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo",
+    "seed_kept": 61031,
+    "length": 88.3,
+    "model": "ACE-Step v1 3.5B (ComfyUI, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "checks": {
+      "lufs": -18.3,
+      "silences_in_final": [
+        [
+          0.0,
+          0.11
+        ]
+      ],
+      "takes": [
+        {
+          "seed": 61031,
+          "mid_gaps": [],
+          "beat_average": 0.433,
+          "beat_weakest": 0.214
+        },
+        {
+          "seed": 61032,
+          "mid_gaps": [],
+          "beat_average": 0.182,
+          "beat_weakest": 0.022
+        }
+      ]
+    }
+  }
+]

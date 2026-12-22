@@ -55,7 +55,7 @@ describe('Reel Bay trip', () => {
         tide: tideAt(0), weather: { morning: 'sun', day: 'sun', evening: 'sun', night: 'sun' }, cleanBay: null, boost: false,
         moana: { id: 'fish5', text: 'Catch 5 fish.', n: 5 }, potReady: false, now: 0,
       };
-      render(<Dock loaded={loaded} onGo={() => undefined} onShed={() => undefined} onLog={() => undefined} onHowTo={() => undefined} busy={false} error={null} />);
+      render(<Dock loaded={loaded} onGo={() => undefined} onShed={() => undefined} onLog={() => undefined} onHowTo={() => undefined} onCrabs={() => undefined} busy={false} error={null} />);
       expect(screen.getByRole('button', { name: /^The Wharf/ })).toBeEnabled();
       expect(screen.getByRole('button', { name: /The Harbour.*Locked: Buy the Dinghy to open/ })).toBeDisabled();
       expect(screen.getByRole('button', { name: /The Deep.*Locked: Buy the Launch to open/ })).toBeDisabled();
@@ -63,12 +63,5 @@ describe('Reel Bay trip', () => {
       expect(screen.getByRole('button', { name: /Go fishing: The Wharf, Morning/ })).toBeEnabled();
       expect(screen.getByText('Try the Rocks: different fish live there')).toBeInTheDocument();
     }
-  });
-});
-
-describe('whereToFish', () => {
-  it('sends crabs to the Rock Pools', async () => {
-    const { whereToFish } = await import('./FishLog');
-    expect(whereToFish('redcrab')).toBe('Scoop it up in the Rock Pools');
   });
 });

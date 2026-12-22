@@ -1,0 +1,59 @@
+{
+  "_from": "docs/skybreak-trophies-art/config.json. Sky Bashers' Golden Basher Trophy (docs/BASHERS-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+  "game": "bashers-trophies",
+  "filename_prefix": "bashers-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/bashers-trophies",
+  "picks": "docs/bashers-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "bashers-trophy-bronze",
+      "prompt": "A whole small trophy shown in full from top to bottom with space around it: a big chunky round cartoon boxing glove with a small star on it, punching straight up out of a ring of puffy cloud on top of a round stepped trophy stand with a plain smooth base, no writing. The glove, the star, the cloud and the stand are one single statue, all cast from the same warm brown polished bronze metal, the glove is solid shiny brown bronze like an old statue, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "bashers-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "bashers-trophy-silver",
+      "prompt": "A whole small trophy shown in full from top to bottom with space around it: a big chunky round cartoon boxing glove with a small star on it, punching straight up out of a ring of puffy cloud on top of a round stepped trophy stand with a plain smooth base, no writing. The glove, the star, the cloud and the stand are one single statue, all cast from the same gleaming bright silver metal, the glove is solid shiny silver, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "bashers-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "bashers-trophy-gold",
+      "prompt": "Close-up of a trophy: a big chunky round cartoon boxing glove with a small star on it, punching straight up out of a swirl of cloud on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "bashers-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

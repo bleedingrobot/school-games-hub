@@ -58,7 +58,7 @@ select is(public.skybreak_open_visit(pg_temp.id('0a')), null, '... and closes it
 select is(public.skybreak_load(pg_temp.id('0a')) -> 'tallies', '{"power": 1, "heal": 0, "plane": 0, "bonus": 0, "visits": 1, "days": 1}'::jsonb, 'right answers and the visit are tallied');
 select ok(public.skybreak_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), 'the stash saves from its version');
 select ok(not public.skybreak_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), '... but not from an old one');
-select ok(public.skybreak_save(pg_temp.id('0b'), 0, '{"text": "{}"}'), 'a first stash save lands');
+select ok(public.skybreak_save(pg_temp.id('0b'), 0, jsonb_build_object('text', repeat('x', 59000))), 'a first stash save lands, even a big one (12 saved planes)');
 select pg_temp.reset();
 
 -- ---- In the hub ----

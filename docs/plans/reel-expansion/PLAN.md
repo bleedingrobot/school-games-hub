@@ -33,7 +33,7 @@ the server from the trip seed (shared/reel), the browser only plays it.
 - E3 Specials: mermaid Marina (pearl), bottles + notes book + map pieces + treasure chest, sea serpent sightings, funny junk,
   trash recycled for coins + class Clean Bay meter (table reel_clean_bay; full = more rare bites for the class that NZ day).
 - E4 Legends (5) with clue noticeboard and special fight moves; baits and lures picked before a trip.
-- E5 Weather + scene effects, seasonal events, Aunty Moana's daily request, boat looks, home aquarium, trophy wall, crab races.
+- E5 Weather + scene effects, seasonal events, Aunty Moana's daily request, boat looks, home aquarium, trophy wall, crab races (replaced 22 Dec 2026, docs/plans/reel-crab-team/PLAN.md).
 - E6 About 12 new achievements + trophies Rock Pool Ranger, Legend of the Bay, Shiny Collector, Guardian of the Bay;
   Bella fish facts; rock pool music + sounds; guide/docs.
 - E7 Paintings for every new catch, place, person and trophy (JamesGaming, one try each, repaint weak ones).

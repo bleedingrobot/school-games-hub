@@ -55,6 +55,8 @@ export interface City {
   flush(): void;
   /** Throws this map's town away for a fresh island of the same kind, and saves it at once (every brick comes back). */
   startOver(): void;
+  /** Turns the view an eighth of the way round: the island goes clockwise (1) or anticlockwise (-1). */
+  turn(way: 1 | -1): void;
   /** Turns Little City's own sound and music up or down with the hub's sound switch. */
   dispose(): void;
 }
@@ -368,6 +370,9 @@ export function startCity(opts: CityOptions): City {
       if (disposed) return;
       open(freshIsland(freshSeed(), NEW_ISLAND_GEN));
       save();
+    },
+    turn(way) {
+      ui?.turnView(way * 45);
     },
     dispose() {
       if (disposed) return;

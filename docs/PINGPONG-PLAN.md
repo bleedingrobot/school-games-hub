@@ -69,7 +69,7 @@ About 3½ weeks of school days, then the leftover stars.
 
 ## Server, data and cost
 
-Migration `20261222113452_pingpong.sql` (copied from Crayon Contraptions'): `pingpong_saves` (`stash` = `{ text }`, at most 20 KB; tallies power/rescue/star/bat/visits/days/finishes/finish_days), `pingpong_visits` (closed over 60 days deleted), `pingpong_enabled`, `teacher_set_pingpong`, hub hooks, 9 achievements, the trophy (sort 670), Progress tab block, class quests (sort 524/525), the Unlimited today and Bonus Turns Day lists. Function `supabase/functions/pingpong/` (rules `shared/pingpong/server.ts`). A finish counts at most once every 20 seconds. The stash saves at most every 20 s while it changes, after each match and on leaving.
+Migration `20261222142908_pingpong.sql` (copied from Crayon Contraptions'): `pingpong_saves` (`stash` = `{ text }`, at most 20 KB; tallies power/rescue/star/bat/visits/days/finishes/finish_days), `pingpong_visits` (closed over 60 days deleted), `pingpong_enabled`, `teacher_set_pingpong`, hub hooks, 9 achievements, the trophy (sort 744), Progress tab block, class quests (sort 524/525), the Unlimited today and Bonus Turns Day lists. Function `supabase/functions/pingpong/` (rules `shared/pingpong/server.ts`). A finish counts at most once every 20 seconds. The stash saves at most every 20 s while it changes, after each match and on leaving.
 
 ## Stages
 

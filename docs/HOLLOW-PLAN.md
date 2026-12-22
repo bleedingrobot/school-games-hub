@@ -2,6 +2,7 @@
 
 **Status (18 Dec 2026 NZ): LIVE (PR #1371) and on for pupils (switch-on PR after it), with its painted home card, quest pictures and trophy.
 Painted 18 Dec 2026 on JamesGaming (docs/HOLLOW-ART-PLAN.md).**
+**Making it longer (James, 22 Dec 2026 NZ: "Everything, built in stages"): section 7.**
 Id `hollow`, CSS prefix `.hh-`, function `hollow`, migration `20261218041340_hollow.sql`, group easy-maths (Years 3 to 6).
 
 ## 1. Where it comes from
@@ -52,3 +53,26 @@ right answers today), Progress tab "farm level" column, Pulse counts days played
 1. Engine, server, migration, screens, voice, tests: PR "Harvest Hollow" (this one).
 2. Switch on for pupils (HOLLOW_ON = true) once live checks pass.
 3. Paint home card, quest pictures, trophy (docs/HOLLOW-ART-PLAN.md).
+
+## 7. Making it longer (22 Dec 2026)
+
+James's own farm reached level 20 within 5 days (about 80 questions a day), so he asked for more and picked every idea.
+All four stages went out together in PR #1631, with their paintings.
+Everything is in the one saved farm (`shared/hollow/engine.ts`) and worked out on the server like the rest.
+
+| Stage | What | Roughly adds (keen pupil) |
+|---|---|---|
+| 1 | **Levels 21 to 40**: 8 crops, beehives, sheep pen, weaving shed, pig pen, sweet shop. From level 20 a level also needs 8 (10 from level 30) filled orders, `levelOrders`, so harvesting alone can't race through | 5 weeks |
+| 1 | **Fix the Valley**: 8 run-down places (`PLACES`) from level 6 to 35, rebuilt with coins and deliveries a bit at a time; each gives a perk for good (`perks`). 5 points each | 5 weeks |
+| 2 | **Townsfolk friends**: hearts for filling a person's orders, a story and a gift each heart | 4 weeks |
+| 3 | **Golden crops book**: a small chance of a golden crop in each harvest, one page per crop | 2 weeks |
+| 4 | **Weekly Harvest Fair**: three stalls a week, ribbons | never ends |
+
+Numbers were set with a robot farmer playing the shared rules (25 right answers a day, 5 days a week, ordering well): level 20
+to 40 with every place fixed took it about 12 school weeks; a real pupil is slower. Things with no 3D model (new buildings,
+valley places, new animals) are paintings that stand up (`paintedPlace` in `ground.ts`), with a plain hut until painted.
+Migrations: stage 1 `20261222121551_hollow_valley.sql`; stages 2 to 4 `20261222122208_hollow_town.sql`.
+
+Stages 2 to 4 live behind the 🏘️ Valley button's tabs (`TownPanels.tsx`). Friends: `HEARTS_AT`, stories in `stories.ts`. Golden
+crops: `goldenChance` (slow crops find more), decided by the farm's seed and `picks`, so the server and browser agree. The fair:
+`makeFair` picks each week's stalls from what the farm can grow and make; the week starts on Monday, NZ time.

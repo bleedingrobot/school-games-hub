@@ -1,0 +1,138 @@
+{
+  "_from": "docs/skybreak-art/config.json. Sky Bashers (docs/BASHERS-ART-PLAN.md): the home card and a backdrop for each of the ten worlds. One try each.",
+  "game": "bashers",
+  "filename_prefix": "bashers/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright storybook digital painting for a children's game, clean rounded shapes, bold friendly colours, soft light, fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, existing game characters, copyrighted characters, people, person, blood, gore, weapons",
+  "inbox": "~/dragon-art-inbox/bashers-art",
+  "picks": "docs/bashers-art/picks.json",
+  "art_dir": "src/games/bashers/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "world-meadow",
+      "prompt": "A dreamy bright blue sky high above the clouds, floating grassy islands with little waterfalls and flowers far away at the left and right edges, fluffy white clouds along the bottom, a warm sun. Empty background scenery for a children's game: nothing standing in the middle, the centre calm and soft and slightly hazy so characters placed on top stand out, no characters, no animals, no people. Wide landscape, no text, no letters, no signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "worlds",
+      "file": "meadow"
+    },
+    {
+      "name": "world-beach",
+      "prompt": "A bright tropical bay seen from high up, turquoise sea sparkling far below, small sandy islands with palm trees at the left and right edges, puffy clouds, a sunny sky. Empty background scenery for a children's game: nothing standing in the middle, the centre calm and soft and slightly hazy so characters placed on top stand out, no characters, no animals, no people. Wide landscape, no text, no letters, no signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "worlds",
+      "file": "beach"
+    },
+    {
+      "name": "world-candy",
+      "prompt": "A pastel candy land in the sky, giant lollipops, swirly ice cream hills and candy canes at the left and right edges, pink cotton candy clouds along the bottom, a soft peach and lilac sky. Empty background scenery for a children's game: nothing standing in the middle, the centre calm and soft and slightly hazy so characters placed on top stand out, no characters, no animals, no people. Wide landscape, no text, no letters, no signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "worlds",
+      "file": "candy"
+    },
+    {
+      "name": "world-ice",
+      "prompt": "A vast empty frozen landscape painting, tall pale blue ice peaks and crystal spires at the left and right edges, green and violet northern lights glowing across a deep blue evening sky, smooth empty snow and low drifting mist along the bottom, quiet and completely deserted, only ice, snow and sky. Wide landscape, no text, no letters, no signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "worlds",
+      "file": "ice"
+    },
+    {
+      "name": "world-jungle",
+      "prompt": "Ancient overgrown jungle ruins, mossy stone arches, hanging vines and huge green leaves at the left and right edges, golden sunbeams through misty air, a waterfall far away. Empty background scenery for a children's game: nothing standing in the middle, the centre calm and soft and slightly hazy so characters placed on top stand out, no characters, no animals, no people. Wide landscape, no text, no letters, no signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "worlds",
+      "file": "jungle"
+    },
+    {
+      "name": "world-volcano",
+      "prompt": "A cartoon volcano land at sunset, dark purple rock towers at the left and right edges, glowing orange lava rivers far below, a big round volcano far away puffing pink smoke, a warm orange and purple sky, exciting but not scary. Empty background scenery for a children's game: nothing standing in the middle, the centre calm and soft and slightly hazy so characters placed on top stand out, no characters, no animals, no people. Wide landscape, no text, no letters, no signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "worlds",
+      "file": "volcano"
+    },
+    {
+      "name": "world-toys",
+      "prompt": "A giant playroom seen from a toy's eye view, huge colourful wooden building blocks, a toy castle and stacked rings at the left and right edges, soft warm window light, a pale blue wall with painted clouds. Empty background scenery for a children's game: nothing standing in the middle, the centre calm and soft and slightly hazy so characters placed on top stand out, no characters, no animals, no people. Wide landscape, no text, no letters, no signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "worlds",
+      "file": "toys"
+    },
+    {
+      "name": "world-storm",
+      "prompt": "A storm castle in the sky, tall dark blue towers with glowing yellow windows at the left and right edges, swirling purple thunder clouds, soft distant lightning, a big pale moon behind clouds, adventurous but not scary. Empty background scenery for a children's game: nothing standing in the middle, the centre calm and soft and slightly hazy so characters placed on top stand out, no characters, no animals, no people. Wide landscape, no text, no letters, no signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "worlds",
+      "file": "storm"
+    },
+    {
+      "name": "world-crystal",
+      "prompt": "Inside an enormous sparkling crystal cave, giant glowing teal, pink and violet crystals at the left and right edges, soft light beams, shiny mist along the bottom, a dark blue cavern far behind. Empty background scenery for a children's game: nothing standing in the middle, the centre calm and soft and slightly hazy so characters placed on top stand out, no characters, no animals, no people. Wide landscape, no text, no letters, no signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "worlds",
+      "file": "crystal"
+    },
+    {
+      "name": "world-space",
+      "prompt": "A wide deep space landscape painting, dark indigo and violet starry sky across the whole picture, a soft dim teal and purple nebula drifting behind, small distant stars in the middle, a big plain orange and pink striped planet with colourful rings low in the left corner, two round lilac cratered moons at the right edge, bright cartoon colours, bold clean shapes, everything empty and quiet. The middle of the picture is just dark starry sky. Planets are plain smooth balls of rock and cloud. Wide landscape, no text, no letters, no signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "worlds",
+      "file": "space"
+    },
+    {
+      "name": "home-bashers",
+      "prompt": "A cheerful cartoon superhero game on a floating grassy arena high in a bright blue sky: on the left a round fluffy brown New Zealand kiwi bird with a small head, tiny eyes, one very long slender pointed beak that curves gently downwards, just like a real kiwi, a smooth round egg-shaped body, two sturdy legs and a red cape, giving a playful bump to a plain round white woolly lamb like a fluffy cloud ball, with a small smooth black face, little black ears at the sides, thin black legs and a yellow cape, who tumbles through the air with a surprised look and little stars around. On the far right a green spiky-backed tuatara lizard in a blue cape runs along the grass towards them. Floating islands and fluffy clouds far away. Playful and funny, nobody hurt. Wide landscape picture for a game title picture, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "bashers"
+    }
+  ]
+}

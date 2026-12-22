@@ -615,9 +615,18 @@ In the game's own migration, 20261222062809_skybreak.sql (tested in supabase/tes
 | Skybreak Protocol | **Sky Patrol Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `skybreak_visits` closed with a finish time |
 | Skybreak Protocol | **Sky Patrol Week** | total | Finish **5 maths sets** this week | same |
 
+## Marble Mist (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222125252_mist.sql (tested in supabase/tests/database/mist.test.sql). A race counts when the pupil steers to the finish, in any place, at most one every 15 seconds; races only bet on never count.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Marble Mist | **Marble Day** | days | Finish **3 races** (any place), 5 of 7 days | `mist_saves.finishes` going up |
+| Marble Mist | **Marble Week** | total | Finish **12 races** this week | same |
+
 ## Hyper Ping Pong (22 Dec 2026 NZ)
 
-In the game's own migration, 20261222113452_pingpong.sql (tested in supabase/tests/database/pingpong.test.sql). A match counts when the server counts its finish (won or lost, Quick match and Hyper Rally too; at most one every 20 seconds).
+In the game's own migration, 20261222142908_pingpong.sql (tested in supabase/tests/database/pingpong.test.sql). A match counts when the server counts its finish (won or lost, Quick match and Hyper Rally too; at most one every 20 seconds).
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|
@@ -641,3 +650,30 @@ In the game's own migration, 20261222062413_derby.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Demolition Derby | **Derby Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `derby_visits` closed with a finish time |
 | Demolition Derby | **Derby Week** | total | Finish **5 maths sets** this week | same |
+
+## Sky Bashers (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222140713_bashers.sql (tested in supabase/tests/database/bashers.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Sky Bashers | **Bash Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `bashers_visits` closed with a finish time |
+| Sky Bashers | **Bash Week** | total | Finish **5 maths sets** this week | same |
+
+## Clay Brigade (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222133603_clay.sql (tested in supabase/tests/database/clay.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Clay Brigade | **Clay March Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `clay_visits` closed with a finish time |
+| Clay Brigade | **Clay March Week** | total | Finish **5 maths sets** this week | same |
+
+## Hivebound (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222112544_hivebound.sql (tested in supabase/tests/database/hivebound.test.sql). A pouch counts when it is flown home with something in it; the server counts at most one every 20 seconds.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Hivebound | **Hive Day** | days | Fly a pouch home **5 times**, 5 of 7 days | `hivebound_saves.finishes` going up (hivebound_finish) |
+| Hivebound | **Hive Week** | total | Fly a pouch home **20 times** this week | same |

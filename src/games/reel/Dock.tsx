@@ -8,7 +8,7 @@ import { chances } from '../../../shared/reel/bites';
 import { SPOTS, TIMES, type SpotId, type Time } from '../../../shared/reel/config';
 import { FISH, FISH_IDS } from '../../../shared/reel/fish';
 import { spotOpen, speciesCount, timeOpen } from '../../../shared/reel/collection';
-import { CRAB_SPEED, MOANA_REWARD, WEATHERS } from '../../../shared/reel/extras';
+import { MOANA_REWARD, WEATHERS } from '../../../shared/reel/extras';
 import { isPoolSpot } from '../../../shared/reel/config';
 import { GEAR, LOOK_IDS, type GearId } from '../../../shared/reel/gear';
 import type { BaitId } from '../../../shared/reel/fish';
@@ -17,30 +17,30 @@ import type { LoadReply, PublicProgress, ReelBackend } from './api';
 import { artUrl, preload } from './art';
 import { BaitPicker, rememberBait, savedBait } from './BaitPicker';
 import { ClueBoard } from './ClueBoard';
-import { CrabRace } from './CrabRace';
 import { GusFace } from './Gus';
 import { HubButtons } from './HubButtons';
 import { BAY_POS, drawBay } from './renderer';
-import { playSlice } from './sounds';
-import { useSound } from '../../sound';
+import { useAmbience } from './ambience';
 import { SPOT_BLURB, SPOT_LOCK, TIDE_NAME, TIME_ICON, TIME_NAME, WEATHER_ICON, nzClock } from './words';
 import './dock.css';
 
 type Pub = PublicProgress;
 
-export function Dock({ loaded, onGo, onShed, onLog, onHowTo, busy, error, voice, talk, guideLine, backend, onProgress }: {
+export function Dock({ loaded, onGo, onShed, onLog, onHowTo, onCrabs, busy, error, voice, talk, guideLine, backend, onProgress }: {
   loaded: LoadReply;
   onGo: (spot: SpotId, time: Time, bait: BaitId) => void;
   onShed: () => void;
   onLog: () => void;
   onHowTo: () => void;
+  /** The crab team and its races. */
+  onCrabs: () => void;
   busy: boolean;
   error: string | null;
   voice?: { on: boolean; setOn: (on: boolean) => void; available: boolean };
   talk?: (text: string) => void;
   /** Gus's line for a first visit (said once, shown under the next-step line). */
   guideLine?: string | null;
-  /** For the crab pot, crab races and the boat look (left out, those buttons are hidden). */
+  /** For the crab pot and the boat look (left out, those buttons are hidden). */
   backend?: ReelBackend;
   /** The new progress after a pot, a race or a look change. */
   onProgress?: (p: PublicProgress) => void;
@@ -51,7 +51,7 @@ export function Dock({ loaded, onGo, onShed, onLog, onHowTo, busy, error, voice,
   const [time, setTime] = useState<Time>(() => (timeOpen(p as never, p.lastTime) ? p.lastTime : 'morning'));
   const [bait, setBait] = useState<BaitId>(() => savedBait(p.gear));
   const [panel, setPanel] = useState(false);
-  const [overlay, setOverlay] = useState<'clues' | 'race' | null>(null);
+  const [overlay, setOverlay] = useState<'clues' | null>(null);
   const [potDone, setPotDone] = useState<string | null>(null);
   const [potBusy, setPotBusy] = useState(false);
   const [panelMsg, setPanelMsg] = useState<string | null>(null);
@@ -61,7 +61,6 @@ export function Dock({ loaded, onGo, onShed, onLog, onHowTo, busy, error, voice,
   const spotRef = useRef(spot);
   timeRef.current = first ? 'morning' : time;
   spotRef.current = first ? 'wharf' : spot;
-  const { soundOn } = useSound();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   useEffect(() => talk?.(loaded.nextStep), [loaded.nextStep, talk]);
@@ -100,13 +99,6 @@ export function Dock({ loaded, onGo, onShed, onLog, onHowTo, busy, error, voice,
       ro?.disconnect();
     };
   }, []);
-  // A gull calls now and then on the dock.
-  useEffect(() => {
-    if (!soundOn) return;
-    const id = setInterval(() => { if (Math.random() < 0.4 && !document.hidden) playSlice('gull', { vol: 0.25 }); }, 14000);
-    return () => clearInterval(id);
-  }, [soundOn]);
-
   const chosenSpot: SpotId = first ? 'wharf' : spot;
   const chosenTime: Time = first ? 'morning' : time;
   const logged = speciesCount(p as never);
@@ -114,11 +106,11 @@ export function Dock({ loaded, onGo, onShed, onLog, onHowTo, busy, error, voice,
   const chosenBait: BaitId = bait === 'plain' || p.gear[bait as GearId] > 0 ? bait : 'plain';
   const list = p.gear.finder > 0 ? chances(chosenSpot, chosenTime, { day: loaded.today, bait: chosenSpot === 'pools' ? 'plain' : chosenBait, boost: loaded.boost }).filter((c) => FISH[c.fish].kind !== 'legend').slice(0, 6) : [];
   const weather = loaded.weather?.[chosenTime];
+  useAmbience('wharf', chosenTime, weather ?? 'sun');
   const tide = loaded.tide;
   const moana = loaded.moana;
   const moanaN = p.moana && p.moana.day === loaded.today ? p.moana.n : 0;
   const moanaDone = !!p.moana && p.moana.day === loaded.today && p.moana.done;
-  const hasCrab = (Object.keys(CRAB_SPEED) as string[]).some((id) => p.log[id as keyof typeof p.log] !== undefined);
   const ownedLooks = LOOK_IDS.filter((id) => p.gear[id] > 0);
   const potReady = loaded.potReady && !potDone;
   const todayHas = !first;
@@ -144,6 +136,7 @@ export function Dock({ loaded, onGo, onShed, onLog, onHowTo, busy, error, voice,
               Today in the bay{(potReady || (!moanaDone && moana)) && <span className="rb-dot" aria-label=" (news)" />}
             </button>
           )}
+          {!first && <button type="button" className="rb-btn rb-btn--play" data-key="c" onClick={onCrabs}><span aria-hidden="true">🦀</span> Crab races</button>}
           <button type="button" className="rb-btn" data-key="s" onClick={onShed}>Tackle shed</button>
           <button type="button" className="rb-btn" data-key="l" onClick={onLog}>Catch book {logged}/{FISH_IDS.length}</button>
           <button type="button" className="rb-btn rb-btn--ghost" data-key="i" onClick={onHowTo} aria-label="How to play"><span className="rb-hide-phone">How to play</span><span className="rb-show-phone" aria-hidden="true">?</span></button>
@@ -184,7 +177,6 @@ export function Dock({ loaded, onGo, onShed, onLog, onHowTo, busy, error, voice,
           {!loaded.cleanBay && loaded.boost && <p className="rb-today__row"><span aria-hidden="true">♻️</span> Rare fish bite more today!</p>}
           <div className="rb-today__btns">
             <button type="button" className="rb-btn rb-btn--small" onClick={() => setOverlay('clues')}>Clue board</button>
-            {backend && hasCrab && <button type="button" className="rb-btn rb-btn--small" onClick={() => setOverlay('race')}>Crab races</button>}
             {backend && potReady && (
               <button
                 type="button" className="rb-btn rb-btn--small rb-btn--play" disabled={potBusy}
@@ -227,7 +219,6 @@ export function Dock({ loaded, onGo, onShed, onLog, onHowTo, busy, error, voice,
         </aside>
       )}
       {overlay === 'clues' && <ClueBoard progress={p} onClose={() => setOverlay(null)} />}
-      {overlay === 'race' && backend && <CrabRace progress={p} backend={backend} today={loaded.today} onProgress={(np) => onProgress?.(np)} onClose={() => setOverlay(null)} />}
 
       <ul className="rb-signs" aria-label="Fishing spots">
         {SPOTS.map((s, i) => {

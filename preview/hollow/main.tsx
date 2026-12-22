@@ -24,7 +24,8 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           <details className="hhp-tools">
             <summary>Preview tools</summary>
             <p>Only in this preview. Nothing is saved to the school.</p>
-            <button type="button" onClick={() => { trial.tools.addCoins(1000); reload(); }}>+1,000 coins</button>
+            <button type="button" onClick={() => { trial.tools.addCoins(50000); reload(); }}>+50,000 coins</button>
+            <button type="button" onClick={() => { trial.tools.fillBarn(); reload(); }}>Fill the barn</button>
             <button type="button" onClick={() => { trial.tools.levelUp(); reload(); }}>Level up</button>
             <button type="button" onClick={() => { trial.tools.restart(); reload(); }}>Start again as a new pupil</button>
           </details>

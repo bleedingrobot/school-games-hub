@@ -665,6 +665,756 @@
       "file": "rose-3",
       "max": 384,
       "biggest_only": true
+    },
+    {
+      "name": "crop-lavender-1",
+      "prompt": "A young lavender plant, a small tuft of thin grey-green leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "lavender-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-lavender-2",
+      "prompt": "A bushy lavender plant with thin grey-green leaves and tight pale green flower spikes.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "lavender-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-lavender-3",
+      "prompt": "A bushy lavender plant covered in tall bright purple lavender flower spikes.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "lavender-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-pineapple-1",
+      "prompt": "A young pineapple plant, a small rosette of stiff pointed green leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "pineapple-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-pineapple-2",
+      "prompt": "A pineapple plant, a big rosette of long stiff pointed green leaves with a tiny green pineapple in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "pineapple-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-pineapple-3",
+      "prompt": "A pineapple plant, a big rosette of long stiff pointed green leaves with one large ripe golden pineapple standing in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "pineapple-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-grape-1",
+      "prompt": "A young grape vine with a few lobed green leaves tied to a short wooden stake.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "grape-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-grape-2",
+      "prompt": "A grape vine with many lobed green leaves climbing a wooden stake, small bunches of tiny green grapes.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "grape-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-grape-3",
+      "prompt": "A grape vine with lobed green leaves climbing a wooden stake, heavy with big bunches of ripe purple grapes.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "grape-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-kumara-1",
+      "prompt": "A young sweet potato plant with a few small heart-shaped green leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "kumara-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-kumara-2",
+      "prompt": "A bushy low sweet potato vine with many heart-shaped green leaves and one pale purple flower.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "kumara-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-kumara-3",
+      "prompt": "A low sweet potato vine with heart-shaped green leaves and a pile of plump reddish purple sweet potatoes at its foot.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "kumara-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-kiwifruit-1",
+      "prompt": "A young kiwifruit vine with a few round fuzzy green leaves tied to a short wooden stake.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "kiwifruit-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-kiwifruit-2",
+      "prompt": "A kiwifruit vine with many big round green leaves climbing a wooden stake, creamy white flowers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "kiwifruit-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-kiwifruit-3",
+      "prompt": "A kiwifruit vine with big round green leaves climbing a wooden stake, heavy with many fuzzy brown oval kiwifruit hanging down.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "kiwifruit-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-cocoa-1",
+      "prompt": "A young cocoa tree seedling with a few long drooping glossy leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "cocoa-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-cocoa-2",
+      "prompt": "A small cocoa tree with long glossy drooping leaves and small green pods on its thin trunk.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "cocoa-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-cocoa-3",
+      "prompt": "A small cocoa tree with long glossy drooping leaves and big ripe orange and red-brown ridged cocoa pods hanging from its trunk.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "cocoa-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-vanilla-1",
+      "prompt": "A young vanilla orchid vine with a few thick oval green leaves on a short wooden stake.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "vanilla-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-vanilla-2",
+      "prompt": "A vanilla orchid vine climbing a wooden stake with thick oval green leaves and pale yellow orchid flowers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "vanilla-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-vanilla-3",
+      "prompt": "A vanilla orchid vine climbing a wooden stake with thick oval green leaves, creamy yellow orchid flowers and many long thin dark vanilla pods hanging down.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "vanilla-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-starfruit-1",
+      "prompt": "A young star fruit tree seedling with small oval green leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "starfruit-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-starfruit-2",
+      "prompt": "A small star fruit tree with oval green leaves, tiny pink flowers and small green fruit.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "starfruit-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-starfruit-3",
+      "prompt": "A small star fruit tree with oval green leaves, heavy with many glossy bright yellow ridged star fruit.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "starfruit-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "building-hives",
+      "prompt": "Three cosy straw and wooden beehives standing together on a low wooden bench, with purple and yellow flowers growing round the legs and a few tiny bees. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "buildings",
+      "file": "hives",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "building-sheepfold",
+      "prompt": "A small round wooden sheep shelter with a thatched roof and soft straw inside, a low wooden fence joined to it. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "buildings",
+      "file": "sheepfold",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "building-loom",
+      "prompt": "A cosy little weaving cottage with a bright blue roof, colourful balls of wool in a basket by the door and striped cloth hanging on a line at the front. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "buildings",
+      "file": "loom",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "building-pigsty",
+      "prompt": "A small pink and brown wooden pig house with a rounded roof, a low wooden fence joined to it and a feeding trough at the front. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "buildings",
+      "file": "pigsty",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "building-sweetshop",
+      "prompt": "A charming little sweet shop cottage with a pink and white striped awning, a big window full of colourful jars of sweets and a giant lollipop beside the door. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "buildings",
+      "file": "sweetshop",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-bridge-before",
+      "prompt": "A small broken wooden footbridge, planks missing and snapped in the middle, mossy old posts. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "bridge-before",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-bridge-after",
+      "prompt": "A pretty little arched wooden footbridge, freshly mended, with flower boxes and lanterns on its rails. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "bridge-after",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-pond-before",
+      "prompt": "A small dried-up muddy pond choked with brown weeds and reeds, an old broken wooden duck house, seen from slightly above. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "pond-before",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-pond-after",
+      "prompt": "A small round sparkling blue pond edged with stones, water lilies and reeds, a neat little wooden duck house and three happy white ducks, seen from slightly above. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "pond-after",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-windmill-before",
+      "prompt": "A tumbledown old stone windmill with torn broken sails, holes in its roof and ivy growing up the walls. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "windmill-before",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-windmill-after",
+      "prompt": "A beautiful tall white stone windmill with a red cap roof and four bright cream cloth sails, flowers at its foot. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "windmill-after",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-orchard-before",
+      "prompt": "Three bare tangled old fruit trees lost under thorny brown brambles with a broken fence. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "orchard-before",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-orchard-after",
+      "prompt": "A group of three neat round fruit trees full of red apples and golden pears, baskets of fruit in front and a tidy white fence. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "orchard-after",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-greenhouse-before",
+      "prompt": "An old rusty glasshouse with smashed panes of glass, bent frame and weeds growing out. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "greenhouse-before",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-greenhouse-after",
+      "prompt": "A gleaming victorian glasshouse with a white frame and shining clean glass, full of bright flowers and green plants. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "greenhouse-after",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-school-before",
+      "prompt": "A run-down little wooden village school house with holes in the roof, boarded windows and an empty bell tower. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "school-before",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-school-after",
+      "prompt": "A cheerful little red and white village school house with a shiny golden bell in its bell tower, bright windows and flower beds. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "school-after",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-hall-before",
+      "prompt": "An empty old open market hall with a sagging roof, cracked wooden pillars and cobwebs, dusty and grey. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "hall-before",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-hall-after",
+      "prompt": "A grand lively open market hall with a green tiled roof, strong wooden pillars, colourful bunting and stalls full of fruit and flowers. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "hall-after",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-clock-before",
+      "prompt": "A crumbling old stone clock tower with a cracked blank clock face, no hands, ivy and missing stones. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "clock-before",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "valley-clock-after",
+      "prompt": "A tall handsome stone clock tower with a bright blue pointed roof, a glowing golden round clock face and flower baskets. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "valley",
+      "file": "clock-after",
+      "max": 640,
+      "biggest_only": true
+    },
+    {
+      "name": "animal-sheep",
+      "prompt": "One fluffy round white sheep with a friendly dark face, standing, seen from the side. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "animals",
+      "file": "sheep",
+      "max": 256,
+      "biggest_only": true
+    },
+    {
+      "name": "animal-pig",
+      "prompt": "One plump happy pink pig with a curly tail, standing, seen from the side. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "animals",
+      "file": "pig",
+      "max": 256,
+      "biggest_only": true
+    },
+    {
+      "name": "animal-bee",
+      "prompt": "One cute round fuzzy yellow and black striped honey bee with small see-through wings, flying, seen from the side. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "animals",
+      "file": "bee",
+      "max": 256,
+      "biggest_only": true
+    },
+    {
+      "name": "golden-basket",
+      "prompt": "A woven basket overflowing with shining solid gold vegetables and fruit: a golden pumpkin, golden carrots, golden corn, sparkling. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "extras",
+      "file": "golden-basket",
+      "max": 512,
+      "biggest_only": true
+    },
+    {
+      "name": "ribbon-blue",
+      "prompt": "One bright blue satin prize rosette ribbon with a round pleated flower shape, a plain smooth blank gold button in the middle and two ribbon tails, no writing. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "extras",
+      "file": "ribbon-blue",
+      "max": 256,
+      "biggest_only": true
+    },
+    {
+      "name": "ribbon-red",
+      "prompt": "One bright red satin prize rosette ribbon with a round pleated flower shape, a plain smooth blank gold button in the middle and two ribbon tails, no writing. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "extras",
+      "file": "ribbon-red",
+      "max": 256,
+      "biggest_only": true
+    },
+    {
+      "name": "ribbon-yellow",
+      "prompt": "One golden yellow satin prize rosette ribbon with a round pleated flower shape, a plain smooth blank gold button in the middle and two ribbon tails, no writing. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text, no letters, no signs.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "extras",
+      "file": "ribbon-yellow",
+      "max": 256,
+      "biggest_only": true
+    },
+    {
+      "name": "fair-scene",
+      "prompt": "A lively country harvest fair on a sunny green field: striped red and white tents, long wooden tables piled with giant pumpkins, corn and flowers, strings of coloured bunting, a small ferris wheel far away, warm golden light, storybook landscape, no people, no text, no letters, no signs.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "extras",
+      "file": "fair"
+    },
+    {
+      "name": "valley-scene",
+      "prompt": "A wide green valley with a little farm village: a windmill, a school with a bell, a clock tower, a glasshouse, an orchard, a pond and an arched bridge over a stream, warm evening light, storybook landscape, no people, no text, no letters, no signs.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "extras",
+      "file": "valley"
     }
   ]
 }
