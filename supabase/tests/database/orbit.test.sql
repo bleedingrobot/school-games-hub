@@ -1,4 +1,4 @@
--- Spellbound Orbit (migration 20261222201159_orbit.sql, id orbit): saves, maths sets, the switch and the hub hooks.
+-- Spellbound Orbit (migration 20261222203745_orbit.sql, id orbit): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh orbit, then scripts/scratch-test.sh orbit supabase/tests/database/orbit.test.sql
 begin;

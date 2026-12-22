@@ -12,7 +12,7 @@ export type GoalTallies = Tallies & { nights: number };
 
 type Measure = keyof GoalTallies;
 
-/** The same goals as the migration (20261222201159_orbit.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222203745_orbit.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🌙', name: 'First Night', how: 'Win your first night.', measure: 'nights', goal: 1 },
   { emoji: '🌟', name: 'Starlight', how: 'Win Starlight 5 times.', measure: 'power', goal: 5 },

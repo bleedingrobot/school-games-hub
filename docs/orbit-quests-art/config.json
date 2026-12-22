@@ -1,6 +1,6 @@
 {
   "_from": "docs/orbit-quests-art/config.json. The two class quest pictures.",
-  "game": "quests",
+  "game": "orbit-quests",
   "filename_prefix": "quests/img",
   "comfy": "http://127.0.0.1:8188",
   "style": "scene",
