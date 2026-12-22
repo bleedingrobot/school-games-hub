@@ -1,6 +1,6 @@
 # Pom Patrol (id `pom`): plan
 
-**Status (22 Dec 2026 NZ):** built, tested and going live in one PR, with stand-in pictures made from the game's own 3D models (home card, boss and Captain Biscuit faces) and no songs yet. Next: the painted art and three songs (docs/POM-ART-PLAN.md), in a second PR.
+**Status (22 Dec 2026 NZ):** LIVE since 22 Dec 2026 ~10pm NZ (PR #1675), on for every class. Painted home card, faces, places and three songs are in; the painted trophies, two quest pictures and two repainted faces follow (docs/POM-ART-PLAN.md).
 
 James, 22 Dec 2026 NZ, approved this game from games list 17 (`docs/handover/open-source-games.md`). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 

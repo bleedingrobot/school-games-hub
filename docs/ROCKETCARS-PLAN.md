@@ -1,6 +1,6 @@
 # Rocket Cars (id `rocketcars`): plan
 
-**Status (22 Dec 2026 NZ):** built, tested and going live in one PR. Some paintings (trophies, quests, places) may follow in a second.
+**Status (22 Dec 2026 NZ):** LIVE, switched on for every class (PR #1676). All paintings and both songs followed in a second PR.
 
 James, 22 Dec 2026 NZ, approved games list 17 (`docs/handover/open-source-games.md`, "List 17"). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 
@@ -64,6 +64,6 @@ Migration `20261222215017_rocketcars.sql` (copied from Saucer Snatch's): `rocket
 
 ## Stages
 
-1. The whole game (one PR). 2. Any paintings still in the queue.
+1. The whole game (one PR). 2. The rest of the paintings and the menu music (second PR).
 
 Preview: `PREVIEW=rocketcars npx vite --config vite.game-preview.config.ts`.
