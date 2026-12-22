@@ -11,6 +11,8 @@ const GOES = 900;
 /** Wobbly Desk: how far (radians) and how fast it rocks. */
 const TILT = 0.16;
 const ROCK_MS = 2600;
+/** The rocking page is a bit smaller, so its corners stay on the desk. */
+const ROCK_SIZE = 0.86;
 
 /** Draws ink in a square of `size`, in one colour or several along the line. `alpha` gives each point's strength. */
 export function drawInk(g: CanvasRenderingContext2D, strokes: readonly Stroke[], size: number, colours: readonly string[], width: number, alpha?: (stroke: number, point: number) => number) {
@@ -77,6 +79,7 @@ export class Pad {
   private dirty = true;
   private frame = 0;
   private angle = 0;
+  private small = false;
   private gone = false;
 
   constructor(private canvas: HTMLCanvasElement, private onStart: () => void) {
@@ -146,6 +149,7 @@ export class Pad {
     const size = this.canvas.clientWidth;
     let x = e.clientX - (r.left + r.width / 2);
     let y = e.clientY - (r.top + r.height / 2);
+    if (this.small) [x, y] = [x / ROCK_SIZE, y / ROCK_SIZE];
     if (this.angle) [x, y] = [x * Math.cos(-this.angle) - y * Math.sin(-this.angle), x * Math.sin(-this.angle) + y * Math.cos(-this.angle)];
     if (this.twist === 'mirror') x = -x;
     const on = (v: number) => Math.max(0, Math.min(PAGE - 1, Math.round((v / size + 0.5) * PAGE)));
@@ -198,10 +202,12 @@ export class Pad {
   private loop = (now: number) => {
     if (this.gone) return;
     this.frame = requestAnimationFrame(this.loop);
-    const angle = this.twist === 'rock' && this.open ? Math.sin((now / ROCK_MS) * Math.PI * 2) * (this.calm ? TILT / 3 : TILT) : 0;
-    if (angle !== this.angle) {
+    const small = this.twist === 'rock';
+    const angle = small && this.open ? Math.sin((now / ROCK_MS) * Math.PI * 2) * (this.calm ? TILT / 3 : TILT) : 0;
+    if (angle !== this.angle || small !== this.small) {
       this.angle = angle;
-      this.canvas.style.transform = angle ? `rotate(${angle}rad)` : '';
+      this.small = small;
+      this.canvas.style.transform = small ? `rotate(${angle}rad) scale(${ROCK_SIZE})` : '';
     }
     const fades = this.twist === 'fade' && this.open;
     const box = this.canvas.clientWidth;

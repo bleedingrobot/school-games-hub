@@ -310,7 +310,7 @@ export function DashMatch({ backend, friend, solo, look, tip, onWord, onSoloEnd,
       <header className="dda-bar">
         <button type="button" className="dda-btn" onClick={leave}>Leave</button>
         {v && info && phase !== 'wait' && (marathon ? (
-          <div className="dda-score"><span><strong>{v.pts[0]}</strong> words</span><span role="img" aria-label={`${v.h} of ${MARATHON.hearts} hearts left`}>{'❤️'.repeat(v.h ?? 0)}{'🖤'.repeat(MARATHON.hearts - (v.h ?? 0))}</span></div>
+          <div className="dda-score"><span><strong>{v.pts[0]}</strong> {v.pts[0] === 1 ? 'word' : 'words'}</span><span role="img" aria-label={`${v.h} of ${MARATHON.hearts} hearts left`}>{'❤️'.repeat(v.h ?? 0)}{'🖤'.repeat(MARATHON.hearts - (v.h ?? 0))}</span></div>
         ) : (
           <div className="dda-score">
             <span className="dda-score__side">You <strong>{v.pts[me]}</strong></span>
