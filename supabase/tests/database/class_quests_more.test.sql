@@ -42,7 +42,7 @@ $$;
 -- No total to keep by hand: every game with quests has exactly two (shared/quests/kinds.test.ts checks each one against the site's list).
 select is_empty($$ select switch_column, count(*) from public.quest_kinds
                       where switch_column not in ('clans_enabled', 'clan_raids_enabled') group by switch_column having count(*) <> 2 $$,
-  'every game with its own switch has its two quests (Clan Quest''s two have a switch each; games always on have none)');
+  'every game with its own switch has its two quests (Clan Quest''s two have a switch each)');
 select cmp_ok((select count(*)::integer from public.quest_kinds), '>=', 182, '... and none from before 23 Dec 2026 has gone');
 
 -- ---- Nothing is kept without a quest ----
