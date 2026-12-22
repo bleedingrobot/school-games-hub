@@ -38,7 +38,7 @@ While developing, `window.__domino.spot(x, y, z)` says where a spot on the table
 | Screens | `DominoGame.tsx` (everything that counts), `table/ui/Table.tsx` (one table), `table/ui/Rooms.tsx` (menu, sets) |
 | The save | `table/save.ts` (the leaderboard reads `party`, `sum`, `fallen`: keep the names) |
 | Words | `words.ts` |
-| Server | `shared/domino/`, `supabase/functions/domino/`, migration `20261222201123_domino.sql` |
+| Server | `shared/domino/`, `supabase/functions/domino/`, migration `20261222204632_domino.sql` |
 | Art | docs/DOMINO-ART-PLAN.md |
 
 Three.js, React Three Fiber and Rapier load only when a table opens.

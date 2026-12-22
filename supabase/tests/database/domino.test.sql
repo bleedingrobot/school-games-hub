@@ -1,4 +1,4 @@
--- Domino Topple (migration 20261222201123_domino.sql, id domino): saves, maths sets, finishes, the switch and the hub hooks.
+-- Domino Topple (migration 20261222204632_domino.sql, id domino): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh domino, then scripts/scratch-test.sh domino supabase/tests/database/domino.test.sql
 begin;
