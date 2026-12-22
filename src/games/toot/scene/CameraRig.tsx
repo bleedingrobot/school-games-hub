@@ -25,7 +25,9 @@ export function CameraRig({ course }: { course: BakedCourse }) {
     const trackY = pointAt(course, r.s).y
     const focusY = r.st === RAFT_STATE.falling ? Math.max(r.y, trackY - 3) : r.y
 
-    if (!s.init || s.cut !== frame.cameraCuts) {
+    // Far behind (a stalled device, a big jump): straight there.
+    const lost = r.st === RAFT_STATE.float && Math.hypot(r.x - s.focus.x, r.z - s.focus.z) > 9
+    if (!s.init || lost || s.cut !== frame.cameraCuts) {
       s.yaw = targetYaw
       s.focus.set(r.x, focusY, r.z)
       s.init = true
