@@ -1,0 +1,180 @@
+/* Malina: warm garden cards over the 3D battles. The canvas fills the window. */
+.mal-window { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #7cc25a; color: #2b2536; font-family: var(--display); touch-action: manipulation; --duo-card: #fffdf6; --duo-ink: #2b2536; --duo-main: #b51f4a; --duo-line: #b9c6de; }
+.mal-window *, .mal-window *::before { box-sizing: border-box; }
+:where(.mal-window) :is(h1, h2, h3, p) { margin: 0; color: inherit; }
+.mal-logo { font-size: clamp(1.4rem, 3.4vw, 2.2rem); line-height: 1; }
+.mal-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 8px 18px; border: 2px solid #9fb0cf; border-radius: 999px; background: #fff; color: #2b2536; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.mal-btn--main { border-color: #6d0f2a; background: #b51f4a; color: #fff; }
+.mal-btn--friend { border-color: #0f4364; background: #1a6796; color: #fff; }
+.mal-btn--big { width: 100%; min-height: 56px; font-size: 1.15rem; }
+.mal-btn:disabled { opacity: .6; cursor: default; }
+.mal-window button:focus-visible, .mal-window a:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; box-shadow: 0 0 0 6px #2b2536; }
+.mal-say { min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 1.2rem; cursor: pointer; }
+.mal-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+.mal-hero { display: block; flex: none; }
+.mal-seat--0, .mal-where--0 { background-color: #b51f4a; }
+.mal-seat--1, .mal-where--1 { background-color: #1a6796; }
+
+/* cards */
+.mal-cover { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); overflow: auto; background: linear-gradient(#6fbf5a, #e3f4c8) center / cover; }
+.mal-cover--soft { background: rgb(16 22 44 / 50%); }
+.mal-card { width: min(620px, 100%); max-height: 100%; overflow: auto; padding: 20px; border-radius: 24px; background: #fffdf6; box-shadow: 0 14px 40px rgb(0 0 0 / 35%); font-size: 1.05rem; line-height: 1.4; text-align: center; }
+.mal-card h2 { margin-bottom: 8px; font-size: 1.6rem; line-height: 1.15; }
+.mal-cover--painted .mal-card { display: grid; justify-items: center; gap: 14px; width: min(400px, 100%); }
+
+/* home */
+.mal-home { display: flex; flex-direction: column; height: 100%; background: linear-gradient(#a9dd86, #f2f9df); }
+.mal-top { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left)); }
+.mal-top .mal-logo { flex: 1; }
+.mal-visit { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+.mal-dot { width: 13px; height: 13px; border: 2px solid #1a6796; border-radius: 50%; background: #fff; }
+.mal-dot--on { background: #e2305f; }
+.mal-main { display: grid; flex: 1; grid-template-columns: minmax(220px, 280px) 1fr; gap: 14px; min-height: 0; padding: 0 calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+.mal-you { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; overflow: auto; padding: 12px; border-radius: 22px; background: #fffdf6; text-align: center; }
+.mal-you__done { font-weight: 700; }
+.mal-pair { display: flex; align-items: flex-end; justify-content: center; }
+.mal-map { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.mal-rush { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; width: 100%; margin-bottom: 10px; padding: 12px 16px; border: 0; border-radius: 20px; background: linear-gradient(90deg, #1f2a5e, #4c2f7c); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.mal-rush b { font-size: 1.25rem; }
+.mal-rush span { grid-column: 1; }
+.mal-rush em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; font-weight: 700; }
+.mal-world { margin-bottom: 10px; padding: 10px 12px 12px; border-radius: 20px; color: #fff; background: center / cover; }
+.mal-world--0 { background-color: #3a7d2f; }
+.mal-world--1 { background-color: #5a4bb0; }
+.mal-world--2 { background-color: #9a5a1f; }
+.mal-world--3 { background-color: #8f2f22; }
+.mal-world--4 { background-color: #2f5568; }
+.mal-world h2 { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; font-size: 1.3rem; text-shadow: 0 1px 4px rgb(0 0 0 / 70%); }
+.mal-world small { font-size: 1rem; }
+.mal-world ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mal-level { display: grid; align-content: center; justify-items: center; gap: 1px; width: 100%; height: 100%; min-height: 92px; padding: 6px 4px; border: 3px solid transparent; border-radius: 16px; background: rgb(255 253 246 / 95%); color: #2b2536; font: inherit; line-height: 1.15; cursor: pointer; }
+.mal-level b { font-size: 1.5rem; }
+.mal-level:disabled { background: rgb(206 214 230 / 88%); cursor: default; }
+.mal-level--next { border-color: #e2305f; box-shadow: 0 0 0 3px #6d0f2a; }
+.mal-stars { display: inline-flex; gap: 1px; font-size: 1.05rem; line-height: 1; }
+.mal-stars--big { display: flex; justify-content: center; font-size: 2.8rem; }
+.mal-star { color: #a9b3c8; font-style: normal; }
+.mal-star--on { color: #f59a00; text-shadow: 0 1px 0 #6d0f2a; }
+.mal-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; margin-top: 10px; }
+.mal-tool { display: grid; justify-items: center; padding: 6px; border: 3px solid #cfd8ea; border-radius: 14px; background: #fff; color: inherit; font: inherit; font-size: .95rem; line-height: 1.15; cursor: pointer; }
+.mal-tool--on { border-color: #b51f4a; background: #ffeccb; }
+.mal-tool:disabled { background: #dfe5f0; cursor: default; }
+.mal-tool:disabled .mal-hero { filter: brightness(.25) opacity(.5); }
+.mal-tool em { font-style: normal; font-weight: 700; }
+
+/* a go */
+.mal-match { position: absolute; inset: 0; }
+.mal-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.mal-exit { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); z-index: 5; min-height: 44px; padding: 6px 14px; }
+.mal-hud { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); z-index: 5; display: flex; gap: 8px; }
+.mal-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 4px 14px; border: 0; border-radius: 999px; background: #fffdf6; color: #2b2536; font: inherit; font-weight: 700; box-shadow: 0 3px 10px rgb(0 0 0 / 25%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mal-chip small { margin-left: 4px; font-size: .85em; }
+.mal-chip--won { background: #ffe58a; }
+.mal-tip { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; z-index: 4; width: max-content; max-width: calc(100% - 24px); padding: 8px 16px; border-radius: 16px; background: rgb(31 42 68 / 88%); font-weight: 700; text-align: center; transform: translateX(-50%); pointer-events: none; }
+.mal-window .mal-tip { color: #fff; }
+.mal-tip kbd { display: inline-block; min-width: 1.6em; margin: 0 2px 0 6px; padding: 0 6px; border-radius: 6px; background: #fffdf6; color: #2b2536; font: inherit; }
+.mal-where { position: absolute; z-index: 3; max-width: 130px; overflow: hidden; padding: 3px 12px; border: 2px solid #fff; border-radius: 999px; color: #fff; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; transform: translate(-50%, -50%); pointer-events: none; }
+.mal-stick { position: fixed; z-index: 4; width: 112px; height: 112px; margin: -56px 0 0 -56px; border: 3px solid rgb(255 255 255 / 75%); border-radius: 50%; background: rgb(20 30 60 / 25%); pointer-events: none; }
+.mal-stick--rest { bottom: calc(26px + env(safe-area-inset-bottom)); left: calc(84px + env(safe-area-inset-left)); opacity: .7; }
+.mal-stick i { position: absolute; top: 28px; left: 28px; width: 50px; height: 50px; border-radius: 50%; background: rgb(255 253 246 / 90%); }
+.mal-touch { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: flex-end; gap: 14px; }
+.mal-touch button { border: 4px solid #fffdf6; border-radius: 50%; color: #fff; font: inherit; font-weight: 800; box-shadow: 0 5px 14px rgb(0 0 0 / 30%); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.mal-touch button:active { transform: scale(.94); filter: brightness(1.15); }
+
+.mal-hud { right: 50%; transform: translateX(50%); }
+.mal-mine { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); z-index: 5; display: flex; gap: 8px; }
+.mal-chip--berries { background: #b51f4a; color: #fff; font-size: 1.15rem; }
+.mal-chip--burst { cursor: pointer; }
+.mal-chip--burst b { color: #b51f4a; font-size: 1.3em; line-height: 1; }
+.mal-chip--burst:disabled { cursor: default; }
+.mal-berry { display: inline-block; flex: none; width: 15px; height: 17px; border-radius: 50% 50% 55% 55%; background: radial-gradient(circle at 35% 30%, #ffb3c6, #e2305f 45%); box-shadow: 0 0 0 1px #6d0f2a; }
+.mal-heart { color: #c9c2cf; font-size: 1.3rem; font-style: normal; line-height: 1; }
+.mal-heart--on { color: #d92f5d; }
+.mal-gold { width: 18px; height: 20px; border: 2px dashed #a08a50; border-radius: 50%; background: none; }
+.mal-gold--on { border: 2px solid #8a5a00; background: radial-gradient(circle at 35% 30%, #fff3b0, #f5a800 60%); }
+.mal-bush { position: relative; display: grid; place-items: center; width: min(22vw, 230px); min-height: 44px; overflow: hidden; border: 3px solid #fffdf6; border-radius: 999px; background: #4a3a40; box-shadow: 0 3px 10px rgb(0 0 0 / 25%); color: #fff; }
+.mal-bush i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#4f9a3a, #2f6f28); transition: width .25s; }
+.mal-bush b { position: relative; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+.mal-bush--low i { background: linear-gradient(#d0402a, #a02414); }
+.mal-ready { position: absolute; top: calc(62px + env(safe-area-inset-top)); left: 50%; z-index: 6; transform: translateX(-50%); box-shadow: 0 4px 14px rgb(0 0 0 / 30%); white-space: nowrap; }
+.mal-ready:disabled { opacity: .9; }
+.mal-ready small { min-width: 1.6em; font-size: 1em; opacity: .9; font-variant-numeric: tabular-nums; }
+.mal-call { position: absolute; top: calc(118px + env(safe-area-inset-top)); left: 50%; z-index: 5; width: max-content; max-width: min(600px, calc(100% - 24px)); padding: 8px 18px; border-radius: 16px; background: rgb(43 37 54 / 88%); font-size: 1.1rem; font-weight: 700; line-height: 1.25; text-align: center; transform: translateX(-50%); pointer-events: none; animation: mal-in .2s ease-out; }
+.mal-window .mal-call { color: #fff; }
+@keyframes mal-in { from { opacity: 0; transform: translate(-50%, -10px); } }
+.mal-build { position: absolute; bottom: calc(12px + env(safe-area-inset-bottom)); left: 50%; z-index: 6; display: flex; gap: 8px; align-items: stretch; transform: translateX(-50%); }
+.mal-build__say { align-self: center; padding: 10px 18px; border-radius: 16px; background: #fffdf6; font-weight: 700; }
+.mal-tower { position: relative; display: grid; justify-items: center; align-content: end; gap: 1px; width: 104px; min-height: 118px; padding: 6px 4px; border: 3px solid #3a7d2f; border-radius: 16px; background: #fffdf6; color: #2b2536; font: inherit; font-size: .95rem; font-weight: 700; line-height: 1.1; cursor: pointer; box-shadow: 0 4px 12px rgb(0 0 0 / 25%); touch-action: manipulation; }
+.mal-tower em { display: inline-flex; align-items: center; gap: 5px; font-size: 1.1rem; font-style: normal; }
+.mal-tower:hover { background: #f1fbe2; }
+.mal-tower:disabled { border-color: #9b93a3; background: #ddd8de; cursor: default; }
+.mal-tower:disabled img { filter: grayscale(.8) opacity(.6); }
+.mal-tower kbd { position: absolute; top: 4px; left: 6px; padding: 0 6px; border-radius: 6px; background: #2b2536; color: #fff; font: inherit; font-size: .9rem; }
+.mal-tower--wide { width: 130px; }
+.mal-tower--sell { align-content: center; width: 84px; min-height: 0; border-color: #9b7a3a; }
+.mal-tower--sure { background: #ffdf8f; }
+.mal-touch__swat { width: 108px; height: 108px; font-size: 1.35rem; }
+.mal-touch__burst { width: 88px; height: 88px; background: #55505f; font-size: 1.05rem; }
+.mal-touch .mal-touch__burst--on { background: #c4260a; box-shadow: 0 0 0 5px #ffd23f, 0 5px 14px rgb(0 0 0 / 30%); }
+
+/* the end of a go */
+.mal-end__list { display: inline-grid; gap: 2px; margin: 8px auto 0; padding: 0; list-style: none; text-align: left; }
+.mal-end__list li::before { content: '☆ '; color: #5f6d8c; }
+.mal-end__list .mal-end__got { font-weight: 700; }
+.mal-end__list .mal-end__got::before { content: '★ '; color: #d98200; }
+.mal-gift { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; padding: 8px 12px; border: 3px solid #e0a100; border-radius: 18px; background: #fff0bf; text-align: left; }
+.mal-gift b { display: block; margin-bottom: 6px; font-size: 1.15rem; }
+.mal-pick { min-height: 44px; padding: 6px 16px; border: 3px solid #cfd8ea; border-radius: 14px; background: #fff; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.mal-pick--on { border-color: #1a6796; background: #dcebff; }
+.mal-earn { position: absolute; right: 0; bottom: 0; left: 0; z-index: 35; display: grid; justify-items: center; padding: 8px; pointer-events: none; }
+.mal-earn > * { pointer-events: auto; }
+
+/* goals */
+.mal-goals { text-align: left; }
+.mal-goals h2 { margin-top: 6px; text-align: center; }
+.mal-goals__list, .mal-how { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mal-how { padding-left: 20px; list-style: disc; }
+.mal-goal { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 14px; background: #eef3fb; }
+.mal-goal--done { background: #dff2d2; }
+.mal-goal__emoji { font-size: 1.6rem; }
+.mal-goal__words { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.mal-goal__bar { height: 8px; margin-top: 4px; overflow: hidden; border-radius: 4px; background: #cfd8ea; }
+.mal-goal__bar i { display: block; height: 100%; background: #b51f4a; }
+.mal-goal__count { font-weight: 700; }
+
+/* phones on their side */
+@media (max-height: 480px) {
+  .mal-top { gap: 6px; padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px; }
+  .mal-btn { min-height: 44px; padding: 6px 14px; }
+  .mal-btn--big { min-height: 46px; font-size: 1.05rem; }
+  .mal-you { gap: 6px; padding: 8px; }
+  .mal-you .mal-hero, .mal-guide .mal-hero { width: 74px; height: 74px; }
+  .mal-card { padding: 12px 16px; font-size: 1rem; }
+  .mal-card h2 { font-size: 1.3rem; }
+  .mal-gift .mal-hero { width: 64px; height: 64px; }
+  .mal-row { margin-top: 10px; }
+  .mal-stars--big { font-size: 2rem; }
+}
+@media (max-height: 480px) {
+  .mal-ready { top: calc(56px + env(safe-area-inset-top)); }
+  .mal-call { top: calc(106px + env(safe-area-inset-top)); padding: 5px 14px; font-size: 1rem; }
+  .mal-tower { width: 78px; min-height: 84px; padding: 3px 2px; font-size: .88rem; }
+  .mal-tower img { width: 40px; height: 40px; }
+  .mal-tower--wide { width: 104px; }
+  .mal-tower--sell { width: 64px; min-height: 0; }
+  .mal-touch__swat { width: 92px; height: 92px; }
+  .mal-touch__burst { width: 78px; height: 78px; font-size: 1rem; }
+  .mal-hud, .mal-mine { gap: 5px; }
+  .mal-chip { padding: 4px 10px; }
+  .mal-bush { width: 15vw; }
+}
+@media (max-width: 1160px) {
+  .mal-bush { width: 16vw; }
+  .mal-hud { right: auto; left: calc(96px + env(safe-area-inset-left)); transform: none; }
+}
+@media (max-width: 640px) {
+  .mal-main { grid-template-columns: 1fr; overflow: auto; }
+  .mal-you, .mal-map { overflow: visible; }
+  .mal-top { flex-wrap: wrap; }
+  .mal-visit { display: none; }
+}
