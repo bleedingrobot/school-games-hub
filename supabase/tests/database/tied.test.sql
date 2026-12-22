@@ -51,7 +51,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000e', 'eve@douglaspark.s
 select is((public.teacher_tied_student(pg_temp.id('0a')) ->> 'finishes')::int, 80, 'a teacher sees how a pupil is going');
 -- The boards read the save.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
-select is(public.game_bests_board('tied', 'first', 'school') #> '{rows,0,value}', '215'::jsonb, 'the fastest level board reads the save');
+select is(public.game_bests_board('tied', 'first', 'school') #> '{rows,0,value}', '21.5'::jsonb, 'the fastest level board reads the save');
 select is(public.game_bests_board('tied', 'stars', 'school') #> '{rows,0,value}', '28'::jsonb, 'the stars board reads the save');
 select is(public.game_bests_board('tied', 'rush', 'school') #> '{rows,0,value}', '9'::jsonb, 'the rush board reads the save');
 select is(public.game_bests_board('tied', 'beads', 'school') #> '{rows,0,value}', '17'::jsonb, 'the beads board reads the save');

@@ -16,7 +16,7 @@ interface Hands { bot: boolean; held: number; queue: [number, number][] }
 
 const RATE = 60 / 1000;
 /** The most steps run ahead of the room. */
-const FURTHEST = 42;
+const FURTHEST = 56;
 
 export class Runner {
   v: TiedView | null = null;
