@@ -28,8 +28,8 @@ Check the table and column names in the game's migration first. A teacher who on
 
 One small PR:
 - `const <ID>_ON = false` in `src/games/<id>/switch.ts`.
-- Take the id out of `NEW_GAMES` (`src/data/newGames.ts`) and any What's new line that invites pupils to it (`src/news/hubNews.ts`).
-- Fix the lists in `src/games/registry.test.ts` that the test then shows.
+- A game with a hub file (`shared/<id>/hub.ts`): keep the file while its data stays. Take its `news` lines that invite pupils to it out (the hub file needs one line, so set its `until` to yesterday). For an older game, take the id out of `NEW_GAMES` (`src/data/newGames.ts`) and any What's new line that invites pupils to it (`src/news/hubNews.ts`).
+- Add its id to the switched-off list (`['kingdom']`) in `src/games/registry.test.ts`.
 - Plan's Status line: "Hidden <date> (PR #n), code and data kept."
 
 The server function and tables stay, so a pupil with the address gets "not switched on" if the function checks the teacher switch (it should: [5-server-and-saving.md](5-server-and-saving.md)).
@@ -46,7 +46,7 @@ The server function and tables stay, so a pupil with the address gets "not switc
 3. **Undo its lines in shared files** (each was a one-line add, so take the line out):
    - `src/data/games.ts` (switch column), `src/games/registry.test.ts` (every list), `src/data/newGames.ts`, `src/data/unlimitedTurns.ts`
    - `src/news/hubNews.ts` (its What's new lines), `src/teacher/pulse/games.ts` (`UNITS`), `src/avatar/paintedArt.ts`
-   - `shared/quests/kinds.ts` and the count in `shared/quests/kinds.test.ts`; its rows in `docs/quests-art/config.json` and `picks.json`; its rows in `docs/CLASS-QUESTS-PLAN.md`
+   - A game with a hub file is in none of these lists (deleting `shared/<id>/` takes it out of all of them); also delete `docs/privacy/<id>.md` and `docs/<id>-quests-art/`. For an older game: `shared/quests/kinds.ts`; its rows in `docs/quests-art/config.json` and `picks.json`; its rows in `docs/CLASS-QUESTS-PLAN.md`
    - `vite.game-preview.config.ts`, `package.json` scripts, `.gitignore` (built engine folders), `shared/README.md`, `docs/PRIVACY-SUMMARY.md`
    - Class Live game: its `LIVE_GAMES` entry and any room code under `cloudflare/classlive-edge/`.
 4. **Never touch a migration that has already run on live** (the game's own migration and any later one that mentions it). Level 2 leaves the database alone, so shared functions that read the game's tables keep working.
@@ -61,7 +61,7 @@ Do level 2, plus a drop migration in the same PR. Copy [templates/drop-migration
 - **Order:** rows in shared tables first, children before parents: `quest_days`, `quest_wins`, `quest_rewards`, `class_quests`, `quest_kinds`; `trophies`, `trophy_types`; `achievement_types` (earned `achievements` go with it, by cascade), `achievement_measures`; `game_points`, `scored_games`; `hub_games`. Then take the game's block out of shared functions, then drop its functions, then its tables (their triggers and indexes go with them), then trigger functions, then `alter table public.app_settings drop column <id>_enabled`.
 - **Shared functions with a block for the game** (`teacher_progress_other_games`, `pulse_plays`, `teacher_junior_classes`, `teacher_foundational_class` and any other the game's migration edited): edit the **live** body with the `pg_temp.edit_function` exact-match helper in the template, never by pasting an old copy over it (other games' blocks were added since). Find them with `git grep -l "<id>" supabase/migrations/` and check live with `select pg_get_functiondef('public.<fn>(<args>)'::regprocedure) like '%<id>%';`.
 - **Destructive marker:** the file needs `-- live-ok: destructive`, added only after the card ([8-going-live.md](8-going-live.md) step 1).
-- **Shared database tests** count functions, quest kinds and Progress blocks: fix `class_quests_more.test.sql`, `progress_access.test.sql`, `security.test.sql` (its function names) and any other the database checks show.
+- **Shared database tests** keep a lowest-allowed total of quests and achievements so none vanish by accident: lower it in `class_quests_more.test.sql` and `progress_access.test.sql`, and fix `security.test.sql` (its function names) and any other the database checks show.
 - **Test on a scratch copy** built from `main`'s migrations plus yours ([7-testing.md](7-testing.md)), never on live. Don't run the drop by hand on live, through the Supabase connector or otherwise: the merge applies it.
 
 ## 5. Merge and check

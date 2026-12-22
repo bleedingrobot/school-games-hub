@@ -18,7 +18,8 @@ Several threads build games at once. These rules stop them clashing or breaking 
 ## Yours (create and change freely)
 
 ```
-shared/<id>/                        rules, config (every tuning number), memoryServices, server, tests
+shared/<id>/                        rules, config (every tuning number), memoryServices, server, tests, README.md
+shared/<id>/hub.ts                  the game's line in every shared list ("The hub file" below)
 src/games/<id>/                     screens, index.tsx (the GameDefinition), switch.ts, teacher.ts, <id>.css, art/, voiceLines.ts, words.ts
 src/data/<id>.ts or src/games/<id>/backend.ts    calls to your server function
 src/pages/Teacher<Game>.tsx         your teacher panel (older game, only if you need settings)
@@ -28,21 +29,42 @@ supabase/migrations/<number>_<id>.sql      new files only
 supabase/tests/database/<id>.test.sql
 preview/<id>/ (built by vite.game-preview.config.ts with PREVIEW=<id>; nothing to add)
 scripts/<id>-sim.mjs
-docs/<ID>-PLAN.md, docs/<ID>-ART-PLAN.md, docs/<id>-art/, docs/prompts/<id>-*.md
+docs/<ID>-PLAN.md, docs/<ID>-ART-PLAN.md, docs/<id>-art/, docs/<id>-trophies-art/, docs/<id>-quests-art/, docs/prompts/<id>-*.md
+docs/privacy/<id>.md                what the game stores and who sees it (part of docs/PRIVACY-SUMMARY.md)
 public/voice/<id>/
 ```
 
-## Shared: one small edit each, at the end, after merging `main`
+## The hub file: no shared lists to edit
 
-- `src/games/registry.ts`: **don't edit it.** It finds every `src/games/<id>/index.tsx` by itself. Your `index.tsx` ends with `export default myGame;`, and the definition has `order` (10 more than the highest now; a Foundational game picks a number between the two games its maths sits between, see the comment above `GAMES`) and `on: myGameOn` (your code switch). A Foundational game also goes in `GAME_IDS` (`src/data/foundational.ts`).
-- `src/games/registry.test.ts` lists every game's id and group: the PR that turns your code switch on adds your id.
-- Your home card picture: two files dropped into `src/assets/home/`, found by name, no code ([6-art-voice-cards.md](6-art-voice-cards.md)).
-- `scripts/build-functions.mjs`: nothing to add; `FUNCTIONS` is every `supabase/functions/<name>/` with an `entry.ts`. Never commit a built `index.ts` (it is in .gitignore).
-- `package.json`: your scripts at the end of `scripts`. No new dependencies without James (check the licence, pin the version).
-- `src/App.tsx`: only for a second page; every game already gets `/#/<id>`.
-- `shared/README.md`, `docs/PRIVACY-SUMMARY.md`, `docs/PLAN.md` (migration note), `.gitignore` (`dist-preview-<id>/`): your lines at the end of the right section.
-- Add to the lists in `UNLIMITED_GAMES` and `teacher_set_unlimited_today()` if turns are limited ([1-design.md](1-design.md) question 3).
-- A junior game: its id in `JuniorGame` (`src/data/juniorClasses.ts`) and its block in `teacher_junior_classes` ("Junior teacher parts" below).
+Since 23 Dec 2026 a new game **adds files and edits none**, so games built side by side don't clash. `shared/<id>/hub.ts` (copy [templates/hub.ts](templates/hub.ts); live example `shared/bite/hub.ts`) says the few facts the shared lists need, and `shared/hubGames.ts` finds every one by folder. Worked out from it:
+
+| Field | Fills in |
+|---|---|
+| `id` | the teacher's switch column `<id>_enabled` (`GAME_SWITCH_COLUMNS`), 5 more tests in the suite's cap |
+| `newFrom` | the "New" tag (`NEW_GAMES`) |
+| `pulseUnit` | the Pulse tab's word for a go |
+| `dailyLimit` | Unlimited today and Century Chests (`UNLIMITED_GAMES`) |
+| `quests`, `maths` | the two class quests (`QUEST_KINDS`) |
+| `news` | What's new: the launch line, and later ones about this game, newest first |
+
+Found by name or folder, nothing to add: the game's card (`src/games/<id>/index.tsx`, `export default myGame;`), its home picture (`src/assets/home/`), its trophies (`src/avatar/art/trophies/<trophy id>-gold.webp` and the other metals), its quest pictures, its server function (`entry.ts`), its preview, `.gitignore`.
+
+- **`order`** in `index.tsx`: 10 more than the highest now. Two games with the same number are fine (then by id). A Foundational game picks a number between the two games its maths sits between (the comment above `GAMES` in `registry.ts`).
+- **No totals to keep.** The tests compare the site with the migrations by id (`scripts/migrationRows.ts`) and check each game on its own (`scripts/hub-files.test.ts`, which says what is missing). Never type a new total or add your id to a shared test. Your own `supabase/tests/database/<id>.test.sql` counts your achievements: `select is((select count(*)::int from public.achievement_types where game = '<id>'), 9, …)`.
+- **Teacher functions** named `teacher_set_<id>` and `teacher_<id>_student` are allowed by `security.test.sql` by themselves, as long as each calls `require_teacher()` or `require_teacher_of()`. Any other function granted to signed-in users still needs its name in that list.
+- **Database lists** (`century_turns_games()`, `teacher_set_unlimited_today()`, `teacher_progress_other_games()`): add your game from your own migration with `pg_temp.edit_function` and the same edits as `20261222184811_bite.sql`. Each edit adds to whatever is there, so order doesn't matter. Never `create or replace` them with a copied body.
+- **Server functions can't use hub files:** never import `shared/hubGames.ts`, `shared/unlimitedGames.ts` or `shared/quests/kinds.ts` from `supabase/functions/` (the build refuses). `turnDay` and `turnsLeft` are in `shared/unlimited.ts`, which is fine.
+- Games from before 23 Dec 2026 stay in the old lists. Don't add to those lists; to change an old game, edit its line there.
+
+**Still shared, so one PR at a time** (rare): `package.json` (no new dependencies without James: check the licence, pin the version), `src/App.tsx` (only for a second page; every game already gets `/#/<id>`), and a **junior game's** `GAME_IDS` (`src/data/foundational.ts`), `JuniorGame` (`src/data/juniorClasses.ts`) and its blocks in `teacher_foundational_class` and `teacher_junior_classes`, which copy a whole function body. A game that counts its goes in its own table also edits `pulse_plays` that way.
+
+## What still goes one at a time
+
+- **Building, PRs, checks and merging: side by side.** A PR that only adds a game's own files doesn't wait for a turn and doesn't need updating from `main` first. Merge it when its checks are green, unless the newest "Test and publish" on `main` is red: then nothing merges until that is fixed.
+- **Publishing** queues by itself: one "Test and publish" runs at a time, and the next one takes everything merged since. Three games merged together go live in one or two runs. Your game is live when a run that includes your merge is green.
+- **Live migrations** go in by number inside that run, one after another. Nobody takes turns, as long as the shared functions are changed only by the edits above.
+- **Changes to shared code** (types, `src/maths/`, shared components, `shared/` outside a game's folder, a whole shared database function): one at a time, updated from `main` right before merging.
+- **Painting:** James's PC paints one job at a time.
 
 ## Never change from a game branch
 
@@ -73,9 +95,9 @@ Don't edit the Dashboard or Teacher page. Your `GameDefinition` (`src/games/type
 A game with an on/off switch for teachers adds exactly these. Nothing else needs editing by hand: the Games tab count and section buttons, game sets, the school's New class settings and the "Changed by" lines all read them.
 - Column `<id>_enabled boolean not null default true` in the migration (new games start on for every class, James 11 Nov 2026; `school_defaults.test.sql` checks the default). Name it `<id with - as _>_enabled` so the change log finds it.
 - `hub_games.switch_column = '<id>_enabled'` in the game's `hub_games` row ([5-server-and-saving.md](5-server-and-saving.md)). `teacher_set_games`, `admin_set_school_default` and game sets accept only these columns.
-- One line in `GAME_SWITCH_COLUMNS` in `src/data/games.ts` (`Games.test.tsx` fails without it).
+- The hub file (`GAME_SWITCH_COLUMNS` follows it).
 - `teacher.switch` in the GameDefinition with an `about` line, and the server check in the edge function (`settings_of`): refuse while it's off.
-- Limited turns a day: also `UNLIMITED_GAMES` in `shared/unlimited.ts` and `teacher_set_unlimited_today()` (the Games tab's Unlimited today column follows `UNLIMITED_GAMES`); the server reads the day with `turnDay`. The teacher's Reset my turns follows `hub_games` (plus `turns_reset_fn` for a count kept in the save): don't edit `teacher_reset_my_turns()` for a new game.
+- Limited turns a day: `dailyLimit` in the hub file, and the two database edits ("The hub file"); the server reads the day with `turnDay`. The teacher's Reset my turns follows `hub_games` (plus `turns_reset_fn` for a count kept in the save): don't edit `teacher_reset_my_turns()` for a new game.
 - A shop that could have a cheaper day: `DISCOUNT_GAMES` in `shared/discountDay.ts` and the list in `teacher_set_discount_today()`; the server reads `discount_days` from `settings_of` and sets the price itself (Archery: `onDiscount` in `shared/archery/shop.ts`). The Today page's Discount day panel follows `DISCOUNT_GAMES`.
 
 ## Reuse, don't copy
