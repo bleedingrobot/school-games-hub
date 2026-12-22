@@ -78,7 +78,7 @@ function buildTutorialSteps(options = {}) {
         'Watch both: running out of moves or time ends the level!',
       highlight: 'moves-timer',
       announcement: 'Watch the moves and timer',
-      keyBindings: ['Tab to reach Swap Highlighted Tiles, then press Enter or Space to activate it']
+      keyBindings: ['Tab to move between controls, Esc to close']
     };
 
   return [
@@ -139,6 +139,7 @@ function insertTutorialStyles() {
       border-radius: 16px;
       max-width: 500px;
       width: 90%;
+      box-sizing: border-box;
       max-height: 80vh;
       overflow-y: auto;
       position: relative;
@@ -167,20 +168,25 @@ function insertTutorialStyles() {
     }
 
     .tutorial-step-skip {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: none;
+      display: block;
+      min-width: 120px;
+      min-height: 44px;
+      margin: 12px 0 0 auto;
+      background: #2d1b69;
       border: none;
-      color: #666;
-      font-size: 0.85rem;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
       cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 4px;
+      padding: 8px 20px;
+      border-radius: 999px;
     }
 
-    .tutorial-step-skip:hover {
-      background: #f0f0f0;
+    /* A phone or tablet has no keyboard to talk about. */
+    @media (pointer: coarse) {
+      .tutorial-step-keys {
+        display: none;
+      }
     }
 
     .tutorial-hint {
@@ -334,11 +340,11 @@ function showTutorialStep(stepIndex, onComplete, steps) {
     <p id="tutorial-step-desc-${stepIndex}" class="tutorial-step-desc">${step.description}</p>
     <p class="tutorial-step-keys">Keyboard: ${keysHtml}</p>
     ${actionHtml}
-    <button type="button" class="tutorial-step-skip">Skip</button>
+    <button type="button" class="tutorial-step-skip">${stepIndex < activeSteps.length - 1 ? 'Next' : 'Got it'}</button>
   `;
 
   overlay.appendChild(stepContent);
-  overlay.appendChild(closeBtn);
+  stepContent.appendChild(closeBtn);
   document.body.appendChild(overlay);
   markBackgroundInert(overlay);
 
