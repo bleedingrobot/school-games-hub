@@ -87,6 +87,7 @@ const UNITS: Record<string, string> = {
   clay: 'maths sets',
   skybreak: 'maths sets',
   mist: 'races finished',
+  pingpong: 'maths sets',
   roadster: 'maths sets',
   wobble: 'maths sets',
   tanks: 'maths sets',

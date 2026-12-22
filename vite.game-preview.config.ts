@@ -52,6 +52,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   clay: { voice: true }, // the toy army march (public/clay) and the voice clips
   skybreak: { voice: true }, // the plane game (public/skybreak) and the voice clips
   mist: { voice: true }, // the marble game (public/mist) and the voice clips
+  pingpong: { voice: true }, // the table (public/pingpong) and the voice clips
   kaiju: { voice: true }, // the monster game (public/kaiju) and the voice clips
   magicstar: { voice: true }, // the star platformer (public/magicstar) and the voice clips
   fluff: { voice: true }, // the toy rescue (public/fluff) and the voice clips

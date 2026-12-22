@@ -1,0 +1,89 @@
+{
+  "_from": "docs/skybreak-art/config.json. Hyper Ping Pong (docs/PINGPONG-ART-PLAN.md): the home card and the five cup backdrops behind the table. One try each.",
+  "game": "pingpong",
+  "filename_prefix": "pingpong/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, a big blue sky with fluffy white clouds, exciting and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, existing game characters, copyrighted characters, people, person, player, crowd, hands, face on ball, flags",
+  "inbox": "~/dragon-art-inbox/pingpong-art",
+  "picks": "docs/pingpong-art/picks.json",
+  "art_dir": "src/games/pingpong/table/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-pingpong",
+      "prompt": "A big cartoon ping pong table in a glowing arena, a glossy red table tennis paddle in front hitting a plain white ball that leaves a blazing golden trail over the net, a cheerful round toy robot with glowing friendly eyes behind the far end of the table holding a blue paddle, sparkles and coloured lights, exciting and fun. Wide landscape picture for a game title picture, plain ball, no people, no person, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "pingpong"
+    },
+    {
+      "name": "pingpong-backyard",
+      "prompt": "A wide background picture for a cartoon game arena. A sunny Kiwi backyard in summer: a green lawn, a wooden fence, a lemon tree full of fruit, colourful washing on a line, bunting, hills far behind and a big blue sky with fluffy clouds. Open and empty in the middle, the horizon halfway up, calm simple ground at the bottom. No people, no person, no table, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "backyard"
+    },
+    {
+      "name": "pingpong-beach",
+      "prompt": "A wide background picture for a cartoon game arena. A bright golden beach in summer: turquoise sea with small waves, red-flowered pohutukawa trees leaning in from both sides, beach umbrellas far off, an island on the horizon, blue sky. Open and empty in the middle, the horizon halfway up, calm simple ground at the bottom. No people, no person, no table, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "beach"
+    },
+    {
+      "name": "pingpong-neon",
+      "prompt": "A wide background picture for a cartoon game arena. A glowing neon city at night: tall rounded cartoon towers in purple, pink and cyan lights, light beams in a deep violet sky, glowing plain billboards with only colours on them, shiny street reflections. Open and empty in the middle, the horizon halfway up, calm simple ground at the bottom. No people, no person, no table, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "neon"
+    },
+    {
+      "name": "pingpong-snow",
+      "prompt": "A wide background picture for a cartoon game arena. A snowy mountain village at dusk: cosy wooden ski huts with warm glowing windows, snow-covered pine trees with fairy lights, big blue mountains, a green and pink aurora in the sky, gently falling snow. Open and empty in the middle, the horizon halfway up, calm simple ground at the bottom. No people, no person, no table, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "snow"
+    },
+    {
+      "name": "pingpong-space",
+      "prompt": "A wide background picture for a cartoon game arena. The huge round window of a space station: a giant ringed planet, a swirling purple and teal nebula and bright stars outside, smooth white and blue space station walls with glowing light strips at both sides. Open and empty in the middle, the horizon halfway up, calm simple ground at the bottom. No people, no person, no table, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "space"
+    }
+  ]
+}

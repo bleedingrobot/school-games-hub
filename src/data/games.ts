@@ -92,6 +92,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   clay: 'clay_enabled',
   skybreak: 'skybreak_enabled',
   mist: 'mist_enabled',
+  pingpong: 'pingpong_enabled',
   roadster: 'roadster_enabled',
   wobble: 'wobble_enabled',
   tanks: 'tanks_enabled',

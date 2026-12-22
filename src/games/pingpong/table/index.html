@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Hyper Ping Pong</title>
+<!-- Based on Hyper Ping Pong by Danji Tosaka (github.com/danjitosaka/hyper-ping-pong), MIT licence: see LICENSE.txt -->
+<link rel="stylesheet" href="./table.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud" hidden>
+  <button type="button" id="pauseBtn" class="round" aria-label="Pause">⏸</button>
+  <div id="score" aria-live="off"></div>
+  <div id="goal"></div>
+  <div id="call" role="status"></div>
+  <div id="hint"></div>
+  <button type="button" id="powerBtn" class="gold"></button>
+</div>
+<div id="menu" hidden></div>
+<div id="card" hidden></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
