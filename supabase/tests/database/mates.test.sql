@@ -1,4 +1,4 @@
--- Magnet Mates (migration 20261222222633_mates.sql, id mates): its place in the hub. Its matches, questions and saves are the shared
+-- Magnet Mates (migration 20261222224317_mates.sql, id mates): its place in the hub. Its matches, questions and saves are the shared
 -- ones, tested in duo.test.sql. Run: scripts/plain-db.sh test supabase/tests/database/mates.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
