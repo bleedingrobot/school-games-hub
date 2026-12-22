@@ -228,3 +228,10 @@ body,
 @media (orientation: portrait) and (min-height: 521px) {
   .battle.is-3d .coach-text { top: 162px; left: 8px; right: 248px; }
 }
+/* In a battle a toast sits under the red bar and the hint, not over them. */
+@media (min-height: 521px) {
+  .toast-battle { top: 164px; }
+}
+@media (orientation: portrait) and (min-height: 521px) {
+  .toast-battle { top: 236px; }
+}

@@ -6,7 +6,7 @@
 import { flashRig, clearFlash, applyDeathLook, restoreDeathLook } from './model-parts.js';
 
 // Peak emissive intensity of the white hit flash, scaled by the recoil curve.
-const HIT_FLASH_GAIN = 0.85;
+const HIT_FLASH_GAIN = 0.3; // a soft glow, not a white blink (heroes hit several times a second)
 const SPAWN_RATE = 3.5;
 const SPAWN_START_SCALE = 0.7;
 const DEATH_RATE = 2.5;
