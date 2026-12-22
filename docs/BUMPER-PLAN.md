@@ -46,7 +46,7 @@ A set is five moments: 2 points and 1 for each right answer.
 
 ## Class quests
 
-In the game's own migration, 20261222204547_bumper.sql (tested in supabase/tests/database/bumper.test.sql). A win counts when the server counts it (replays too; at most one every 10 seconds).
+In the game's own migration, 20261222205750_bumper.sql (tested in supabase/tests/database/bumper.test.sql). A win counts when the server counts it (replays too; at most one every 10 seconds).
 
 | Quest | Rule | Amount | Counted from |
 |---|---|---|---|

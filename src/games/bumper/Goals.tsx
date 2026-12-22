@@ -12,7 +12,7 @@ export type GoalTallies = Tallies & { battles: number };
 
 type Measure = keyof GoalTallies;
 
-/** The same goals as the migration (20261222204547_bumper.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222205750_bumper.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🚗', name: 'First Splash', how: 'Win your first battle.', measure: 'battles', goal: 1 },
   { emoji: '💥', name: 'Super Bumper', how: 'Win Super Bumper 5 times.', measure: 'super', goal: 5 },

@@ -1,4 +1,4 @@
--- Bumper Car Battle (migration 20261222204547_bumper.sql, id bumper): saves, maths sets, the switch and the hub hooks.
+-- Bumper Car Battle (migration 20261222205750_bumper.sql, id bumper): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh bumper, then scripts/scratch-test.sh bumper supabase/tests/database/bumper.test.sql
 begin;
