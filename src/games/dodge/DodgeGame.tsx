@@ -367,7 +367,8 @@ export function DodgeGame({ backend, trial = false }: { backend: DuoBackend; tri
                 if (guide < GUIDE.length - 1) return setGuide(guide + 1);
                 endGuide();
                 say(GUIDE_DONE);
-                if (next !== -1) setPanel({ rival: next });
+                // Here to play a friend? Their choice of court is waiting underneath.
+                if (next !== -1 && !panel) setPanel({ rival: next });
               }}>{guide >= GUIDE.length - 1 ? GUIDE_DONE : 'Next'}</button>
             </div>
           </div>

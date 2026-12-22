@@ -1,6 +1,8 @@
 {
+  "home-heist": 3,
   "heist-garden": 9,
   "heist-windmill": 9,
   "heist-farm": 1,
-  "heist-woods": 1
+  "heist-woods": 1,
+  "heist-market": 2
 }
