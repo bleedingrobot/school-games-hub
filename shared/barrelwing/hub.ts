@@ -17,7 +17,7 @@ const hub: HubGame = {
       date: '2026-12-22',
       emoji: '🐿️',
       title: 'New game: Barrelwing',
-      text: 'Run, flap and smash barrels to catch the Storm Baron! Maths wins you big boosts and new friends.',
+      text: 'Run, flap and smash barrels! Maths wins you boosts and new friends.',
     },
   ],
 };
