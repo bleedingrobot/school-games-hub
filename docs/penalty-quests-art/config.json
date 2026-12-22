@@ -1,0 +1,38 @@
+{
+  "_from": "Penalty Shootout's two class quest paintings (shared/penalty/hub.ts).",
+  "game": "penalty-quests",
+  "filename_prefix": "penalty-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/penalty-quests",
+  "picks": "docs/penalty-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-penalty-daily",
+      "prompt": "A wide cartoon picture of a happy brown puppy in a red football shirt kicking a black and white football towards a white goal net on sunny striped green grass, grass flying up, cheerful, no people, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-penalty-daily"
+    },
+    {
+      "name": "quest-penalty-total",
+      "prompt": "A wide cartoon picture of a round orange cat goalkeeper in a green shirt and huge yellow gloves diving through the air to catch a black and white football in front of a white goal net, a stadium with bright floodlights behind, confetti in the air, no people, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-penalty-total"
+    }
+  ]
+}
