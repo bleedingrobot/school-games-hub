@@ -455,3 +455,6 @@
 .mt-earnbox p { font-size: clamp(18px, 4vh, 44px); font-weight: 800; margin: 0; }
 .mt-earnbox p:first-child { color: #fde68a; }
 .mt-earnbox__n { font-size: 22vh; font-weight: 900; line-height: 1; color: #fef3c7; }
+/* Phones: the power-up header clears the Hub button. */
+.mt-earn__top span { white-space: nowrap; }
+@media (max-width: 520px) { .mt-earn__top { padding-top: 40px; } }

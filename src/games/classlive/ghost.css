@@ -231,3 +231,6 @@
 .gt-board--wide .fc-dot { width: calc(3% / 1.6); }
 .gt-scene--wide .gt-counts span { padding: 0.6vh 0.6vw; white-space: nowrap; }
 @media (orientation: landscape) and (min-width: 640px) { .gt-pad--wide .fc-pad__top { padding-inline: 96px 8px; } }
+/* Phones: the round and counts stay on one line each; the power-up header clears the Hub button. */
+.gt-pad .fc-pad__top > span, .gt-earn__top span { white-space: nowrap; }
+@media (max-width: 520px) { .gt-earn__top { padding-top: 40px; } }

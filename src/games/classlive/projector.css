@@ -510,7 +510,8 @@
 .sp-coilp__zzz b { font-size: clamp(1rem, 3vh, 2rem); animation: sp-zzz 3s ease-in-out infinite; }
 .sp-coilp__zzz b:nth-child(2) { font-size: clamp(0.8rem, 2.4vh, 1.6rem); animation-delay: 0.6s; transform: translateY(-40%); }
 .sp-coilp__zzz b:nth-child(3) { font-size: clamp(0.6rem, 1.8vh, 1.2rem); animation-delay: 1.2s; }
-@media (max-height: 700px) { .cl-lobby--serpent .sp-coilp { height: min(22vh, 44vw); } }
+/* A 1366x768 laptop too: a smaller coil leaves room for the second row of names. */
+@media (max-height: 800px) { .cl-lobby--serpent .sp-coilp { height: min(19vh, 44vw); } }
 
 .sp-hud__bar { height: 22px; border: 2px solid rgba(255, 225, 120, 0.7); box-shadow: 0 0 18px rgba(63, 224, 160, 0.5), inset 0 2px 6px rgba(0, 0, 0, 0.6); background: rgba(2, 24, 18, 0.7); }
 .sp-hud__fill::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(110deg, rgba(255, 255, 255, 0.35) 0 8px, transparent 8px 22px); animation: sp-barflow 1.2s linear infinite; }

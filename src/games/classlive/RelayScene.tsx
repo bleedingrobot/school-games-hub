@@ -328,7 +328,11 @@ function RelayFinish({ screen, game, onAgain }: { screen: ScreenView; game: Rela
           {wins.map((x) => <span key={x.c} style={{ background: TEAM_WORDS[x.c].colour }}><b>{TEAM_WORDS[x.c].name}</b> won {plural(x.w, 'race')}</span>)}
         </div>
       )}
-      {screen.showNames && top.length > 0 && (
+      {/* One winning step only (everyone won as many races): list the names, not a podium with two empty steps. */}
+      {screen.showNames && top.length > 0 && top.every((x) => x.place === 1) && (
+        <p className="fc-facts">🏆 {top.map((x) => byId(x.player)?.name).filter(Boolean).join(', ')}</p>
+      )}
+      {screen.showNames && top.some((x) => x.place !== 1) && (
         <div className="fc-podium">
           {([2, 1, 3] as const).map((place) => (
             <div key={place} className={`fc-podium__step fc-podium__step--${place}`}>

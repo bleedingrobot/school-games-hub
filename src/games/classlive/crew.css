@@ -277,3 +277,5 @@
   .sc-pad--wide .fc-stick { opacity: 0.8; }
 }
 .sc-board--wide .fc-dot { width: calc(3% / 1.6); }
+/* Phones: the map is small, so other robots are dots only (fellow Glitches keep their names; yours is on your robot). */
+@media (max-width: 520px) { .sc-pad .sc-dot__name { display: none; } .sc-pad .sc-dot--2 .sc-dot__name { display: block; } }

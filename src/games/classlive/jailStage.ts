@@ -1053,21 +1053,23 @@ export function mountJailStage(host, opts) {
     if (!backBusy) nextBack();
   }
   function nextBack() {
-    const name = backQueue.shift();
+    // Everyone waiting shares the next card, so many comebacks don't keep it over the countdown and dice.
+    const names = backQueue.splice(0, 6);
     const box = $('backin');
-    if (name === undefined) { backBusy = false; box.innerHTML = ''; return; }
+    if (!names.length) { backBusy = false; box.innerHTML = ''; return; }
     backBusy = true;
     box.innerHTML = '';
     const card = document.createElement('div');
     card.className = 'card flashing';
-    const who = document.createElement('span'); who.className = 'who'; who.textContent = name || 'Someone';
-    const says = document.createElement('span'); says.className = 'says'; says.textContent = 'is back in! 🏃';
+    const who = document.createElement('span'); who.className = 'who'; who.textContent = names.map((n) => n || 'Someone').join(', ');
+    if (names.length > 1) { who.style.fontSize = 'clamp(30px, 4.5vw, 90px)'; who.style.whiteSpace = 'normal'; }
+    const says = document.createElement('span'); says.className = 'says'; says.textContent = names.length > 1 ? 'are back in! 🏃' : 'is back in! 🏃';
     card.append(who, says);
     box.appendChild(card);
     SFX.sparkle(); flash();
     [0, 1, 2, 3].forEach((c) => burst(c, '#4ade80'));
     say(opts.backLine(), 300);
-    // A queue: two at once show one after the other (2.6 s each when busy, else the full 4.2 s).
+    // A queue: a card shows for 2.6 s when others are waiting, else the full 4.2 s.
     later(nextBack, backQueue.length ? 2600 : 4200);
   }
   function setCode(code, word) {

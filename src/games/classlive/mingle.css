@@ -36,10 +36,10 @@
 .mg-jail ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .mg-jail li button { width: 100%; text-align: left; font: inherit; font-size: 1.15rem; background: rgba(255, 255, 255, 0.14); color: #fff; border: 0; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
 .mg-jail__none, .mg-jail small { opacity: 0.7; margin: 0; }
-.mg-flash { position: absolute; left: 0; right: 0; bottom: 0; min-height: 18vh; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 2vw; padding: 3vh 2vw; background: rgba(47, 154, 87, 0.94); z-index: 5; animation: mg-up 0.35s ease-out; pointer-events: none; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35); }
+.mg-flash { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 2vw; padding: 1vh 2vw; background: rgba(47, 154, 87, 0.94); z-index: 5; animation: mg-up 0.35s ease-out; pointer-events: none; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35); }
 @keyframes mg-up { from { transform: translateY(100%); } to { transform: none; } }
-.mg-flash b { position: relative; font-size: clamp(2.6rem, min(8vw, 14vh), 8rem); line-height: 1; }
-.mg-flash span { position: relative; font-size: clamp(1.6rem, min(4vw, 7vh), 3.5rem); font-weight: 700; }
+.mg-flash b { position: relative; font-size: clamp(2rem, min(5vw, 8vh), 5rem); line-height: 1; }
+.mg-flash span { position: relative; font-size: clamp(1.3rem, min(3vw, 5vh), 2.6rem); font-weight: 700; }
 .mg-confetti { position: absolute; inset: 0; overflow: hidden; }
 .mg-confetti i { position: absolute; top: -20px; width: 14px; height: 22px; border-radius: 3px; animation: mg-fall 2.6s linear forwards; }
 @keyframes mg-fall { to { transform: translateY(40vh) rotate(720deg); } }

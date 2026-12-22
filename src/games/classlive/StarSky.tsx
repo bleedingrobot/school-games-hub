@@ -104,7 +104,8 @@ function shapeOf(w: number, h: number, stars: Star[]): Shape {
   const maxArm = Math.max(1, ...ARMS.map((a) => stars.filter((s) => s.arm === a).length));
   const density = clamp(1.15 - maxArm / 45, 0.55, 1);
   const base = clamp(small * 0.0105, 5, 11) * density;
-  const textFs = clamp(small * 0.02, 9, 15) * density;
+  // Big enough to read from the back of the room.
+  const textFs = clamp(small * 0.024, 10, 26) * density;
   const arms = ARMS.map((arm, i): ArmShape => {
     const angle = -Math.PI / 2 + (i * 2 * Math.PI) / ARMS.length;
     const mine = stars.filter((s) => s.arm === arm).sort((a, b) => a.id - b.id);
@@ -270,7 +271,7 @@ export function StarSky({ game, fresh, arriving, pulsing, drawing, swim, over, n
                     {shape.showText && (
                       <text className="cl-star__text" x={left ? -rr - 5 : rr + 5} y={shape.textFs * 0.35} textAnchor={left ? 'end' : 'start'} fontSize={shape.textFs} fill={ARM_COLOURS[a.arm]}>{s.star.text}</text>
                     )}
-                    {fresh[s.star.id] && <text className="cl-star__who" x={0} y={rr * 2.4 + shape.textFs * 1.1} textAnchor="middle" fontSize={shape.textFs * 1.35}>{fresh[s.star.id]}</text>}
+                    {fresh[s.star.id] && <text className="cl-star__who" x={0} y={rr * 2.4 + shape.textFs * 0.9} textAnchor="middle" fontSize={shape.textFs}>{fresh[s.star.id]}</text>}
                   </g>
                 </g>
               );
