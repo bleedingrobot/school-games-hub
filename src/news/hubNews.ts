@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'skijump',
   },
   {
+    id: 'pizza-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🍕',
+    title: 'New game: Block City Pizza Dash',
+    text: 'Drift, jump and deliver hot pizzas by kart. Maths wins you turbos and new karts!',
+    game: 'pizza',
+  },
+  {
     id: 'pingpong-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🏓',

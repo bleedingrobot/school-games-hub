@@ -1,4 +1,4 @@
--- Extreme Ski Jumping (migration 20261222161148_skijump.sql, id skijump): saves, maths sets, finishes, the switch and the hub hooks.
+-- Extreme Ski Jumping (migration 20261222162858_skijump.sql, id skijump): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh skijump, then scripts/scratch-test.sh skijump supabase/tests/database/skijump.test.sql
 begin;

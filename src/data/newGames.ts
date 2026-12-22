@@ -20,6 +20,7 @@ export const NEW_GAMES: Record<string, string> = {
   mist: '2026-12-22',
   pingpong: '2026-12-22',
   skijump: '2026-12-22',
+  pizza: '2026-12-22',
   wobble: '2026-12-21',
   discdogs: '2026-12-21',
   plane: '2026-12-21',

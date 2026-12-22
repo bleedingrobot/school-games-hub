@@ -94,6 +94,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   mist: 'mist_enabled',
   pingpong: 'pingpong_enabled',
   skijump: 'skijump_enabled',
+  pizza: 'pizza_enabled',
   roadster: 'roadster_enabled',
   wobble: 'wobble_enabled',
   tanks: 'tanks_enabled',
