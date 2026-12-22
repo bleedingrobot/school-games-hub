@@ -128,5 +128,22 @@
   "boat-lookStripes": 1,
   "boat-lookShark": 2,
   "boat-lookRainbow": 1,
-  "boat-lookGold": 2
+  "boat-lookGold": 2,
+  "hat-sunhat": 1,
+  "hat-flower": 1,
+  "hat-feather": 1,
+  "hat-captain": 1,
+  "hat-crown": 2,
+  "hat-party": 1,
+  "hat-beanie": 1,
+  "hat-cap": 1,
+  "hat-pirate": 1,
+  "hat-wizard": 1,
+  "race-snack": 1,
+  "race-splash": 2,
+  "race-weights": 1,
+  "race-drum": 1,
+  "race-shoes": 2,
+  "race-beach": 1,
+  "race-team": 2
 }

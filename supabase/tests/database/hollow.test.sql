@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh hollow, then scripts/scratch-test.sh hollow supabase/tests/database/hollow.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -30,7 +30,7 @@ create function pg_temp.row(best integer, orders integer, harvested integer, rig
 $$;
 
 select is((select bool_and(hollow_enabled) from public.app_settings), true, 'the game is on everywhere (the code switch keeps it from pupils)');
-select is((select count(*)::int from public.achievement_types where game = 'hollow'), 8, 'Harvest Hollow has 8 achievements');
+select is((select count(*)::int from public.achievement_types where game = 'hollow'), 22, 'Harvest Hollow has 22 achievements');
 
 -- ---- Pupils can't reach anything directly ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
@@ -50,12 +50,27 @@ select is(public.hollow_load(pg_temp.id('0a')) -> 'version', '2'::jsonb, 'the ve
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'hollow-farm'), 1, 'farm level 5 wins the Harvest Hollow Trophy');
 select throws_ok($$ select public.hollow_save(pg_temp.id('0a'), 2, '{"nope": 1}') $$, '22023', null, 'a row with no farm is refused');
 select pg_temp.reset();
-select is(public.hollow_counts(pg_temp.id('0a')), '{"hollow_level": 5, "hollow_orders": 1, "hollow_harvest": 30}'::jsonb, 'the achievements count the best level, orders filled and crops harvested');
+select is(public.hollow_counts(pg_temp.id('0a')), '{"hollow_level": 5, "hollow_orders": 1, "hollow_harvest": 30, "hollow_places": 0, "hollow_hearts": 0, "hollow_golden": 0, "hollow_ribbons": 0}'::jsonb, 'the achievements count the best level, orders filled and crops harvested');
+
+-- ---- Fix the Valley and the big farm ----
+select pg_temp.act_as_server();
+select ok(public.hollow_save(pg_temp.id('0a'), 2, jsonb_set(pg_temp.row(25, 1, 30, 1), '{farm,fixed}', '3')), 'a save with 3 places fixed at farm level 25');
+select pg_temp.reset();
+select is((select array_agg(trophy order by trophy) from public.trophies where player = pg_temp.id('0a') and trophy in ('hollow-valley', 'hollow-master')),
+  array['hollow-master', 'hollow-valley'], '... wins the Valley Hero and Farm Master trophies');
+select is(public.hollow_counts(pg_temp.id('0a')) -> 'hollow_places', '3'::jsonb, '... and counts the places');
+
+select pg_temp.act_as_server();
+select public.hollow_save(pg_temp.id('0a'), 3, jsonb_set(pg_temp.row(25, 1, 30, 1), '{farm}',
+  pg_temp.row(25, 1, 30, 1) -> 'farm' || '{"fixed": 3, "hearts": 10, "goldenKinds": 6, "blue": 3}'));
+select pg_temp.reset();
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy in ('hollow-friends', 'hollow-golden', 'hollow-fair')), 3,
+  'hearts, golden crops and blue ribbons win their trophies');
 
 -- ---- The teacher ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e', 'eve@douglaspark.school.nz');
 select is(public.teacher_hollow_class(current_setting('test.cls')::uuid) - 'players',
-  '{"level": 5, "orders": 1, "rightToday": 7}'::jsonb, 'the teacher sees the best level, orders filled and right answers today');
+  '{"level": 25, "orders": 1, "rightToday": 7}'::jsonb, 'the teacher sees the best level, orders filled and right answers today');
 select lives_ok($$ select public.teacher_set_hollow(false, current_setting('test.cls')::uuid) $$, 'a teacher can switch it off');
 
 select * from finish();

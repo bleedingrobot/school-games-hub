@@ -9,13 +9,10 @@ import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
 import type { FinishReply, ReelBackend, StartReply } from './api';
+import { useAmbience } from './ambience';
 import { artUrl, fishArt } from './art';
 import { FishPic } from './FishPic';
 import { playSlice } from './sounds';
-import { trackUrl, useMusic } from '../classlive/music';
-
-/** The Rock Pools' own music (made on James's PC); until it exists the game's own track keeps playing. */
-const POOL_TRACK = trackUrl('game-reel-pools') ? ('game-reel-pools' as const) : null;
 import './pools.css';
 
 type RockState = 'idle' | 'peek' | 'caught' | 'gone';
@@ -42,13 +39,13 @@ export function PoolTrip({ backend, start, talk, onFinished, onLeave }: {
   onLeave: () => void;
 }) {
   const { soundOn } = useSound();
-  useMusic(POOL_TRACK, true);
   const count = start.bites.length;
   const [rocks, setRocks] = useState<RockState[]>(() => Array.from({ length: count }, () => 'idle'));
   const [active, setActive] = useState<number | null>(null);
   const [asking, setAsking] = useState<number | null>(null);
   const [msg, setMsg] = useState<{ text: string; good: boolean } | null>(null);
   const [saving, setSaving] = useState<'saving' | 'failed' | null>(null);
+  useAmbience('pools', start.time, start.weather ?? 'sun', asking !== null);
   const timers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const finishing = useRef(false);
   const sendRef = useRef<() => void>(() => undefined);
@@ -62,7 +59,7 @@ export function PoolTrip({ backend, start, talk, onFinished, onLeave }: {
     // Said once.
   }, []);
   const snd = (name: Parameters<typeof playSlice>[0]) => {
-    if (soundOn) playSlice(name, { vol: 0.6 });
+    if (soundOn) playSlice(name, name === 'kalimba' ? { vol: 0.35, which: 0 } : { vol: 0.6 });
   };
 
   const backdrop = artUrl('spot-pools');
@@ -101,6 +98,7 @@ export function PoolTrip({ backend, start, talk, onFinished, onLeave }: {
     setActive(i);
     setMsg(null);
     setRocks((r) => r.map((s, k) => (k === i ? 'peek' : s)));
+    snd('rock-lift');
     snd('plop');
     if (!start.maths || !start.questions[i]) {
       later(() => settle(i, true), reduced() ? 0 : 700);
@@ -113,7 +111,7 @@ export function PoolTrip({ backend, start, talk, onFinished, onLeave }: {
     setAsking(null);
     setRocks((r) => r.map((s, k) => (k === i ? (right ? 'caught' : 'gone') : s)));
     setMsg(right ? { text: 'Scooped!', good: true } : { text: 'It scuttled away!', good: false });
-    snd(right ? 'coins' : 'fish-splash');
+    snd(right ? 'kalimba' : 'fish-splash');
     talk?.(right ? `Scooped! ${FISH[id].name}.` : 'It scuttled away!');
     later(() => {
       setActive(null);

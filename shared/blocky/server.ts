@@ -18,6 +18,8 @@
  * Exports (keep stable): handleBlocky, BlockyServices, Settings, MathsContext, KeptVisit, Tallies, Claimed, Reply, LoadReply,
  * VisitReply, AnswerReply, SaveReply, makeVisitQuestions, emptyTallies.
  */
+import { quickMsForPack } from '../maths/config';
+import { packIdOfKey } from '../maths/ladder';
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
 import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
@@ -130,6 +132,8 @@ export interface AnswerReply {
   /** This answer finished the visit (with the points given). */
   finished: boolean;
   points: number;
+  /** Right inside the question's quick time (a level-up then offers one more card). */
+  quick?: boolean;
   /** Already marked before (sent twice): the first mark. */
   again?: true;
 }
@@ -250,7 +254,8 @@ export async function handleBlocky(services: BlockyServices, player: string, bod
       await services.awardPoints(player, points, `blocky:${seed}`);
     }
     if (right || claimed.finished) await services.progressChanged(player);
-    const reply: AnswerReply = { correct: right, answer: marked.answer, finished: claimed.finished, points };
+    const quick = right && time <= quickMsForPack(packIdOfKey(marked.key));
+    const reply: AnswerReply = { correct: right, answer: marked.answer, finished: claimed.finished, points, ...(quick ? { quick } : {}) };
     return ok(reply);
   }
 

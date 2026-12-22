@@ -22,6 +22,7 @@ import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../math
 import { FirstTimeTip } from '../../kit';
 import { useSound } from '../../sound';
 import type { PublicProgress, ReelBackend, FinishReply, StartReply } from './api';
+import { useAmbience, useSpotMusic } from './ambience';
 import { preload, spotArt } from './art';
 import { Fx } from './effects';
 import { FishPic } from './FishPic';
@@ -497,6 +498,7 @@ function LineTrip({ backend, start, log, guide = false, talk = () => undefined, 
       g.best[b.fish] = Math.max(g.best[b.fish] ?? 0, b.grams);
       g.paused = 'card';
       setCard({ fish: b.fish, grams: b.grams, coins: fishCoins(b.fish, b.grams), isNew, isRecord, medal: sizeMedal(b.fish, b.grams), v: b.v });
+      if (soundRef.current) playSlice('kalimba', { vol: 0.35, which: isNew ? 1 : isRecord ? 2 : 0 });
       talkRef.current(GUS.caught);
       if (guidingRef.current && g.guideStep !== 'done') {
         g.guideStep = casts > 1 ? 'cast' : 'done';
@@ -510,6 +512,7 @@ function LineTrip({ backend, start, log, guide = false, talk = () => undefined, 
       g.hold = g.key = g.btn = false;
       setSaving('saving');
       showBanner(SHORT.tripDone, 'plain', undefined, 1600);
+      if (soundRef.current) playSlice('kalimba', { vol: 0.35, which: 3 });
       const send = () =>
         backend.finish(start.seed, g.fights).then(
           (r) => {
@@ -591,8 +594,6 @@ function LineTrip({ backend, start, log, guide = false, talk = () => undefined, 
           default:
             break;
         }
-        // Gulls call now and then.
-        if (!g.finishing && g.phase === 'wait' && Math.random() < real * 0.05) snd('gull', 0.25);
       }
       v.time = g.t;
       v.reeling = g.phase === 'fight' && g.started && (press || g.btn || (autopilot && g.guideStep === 'done'));
@@ -613,8 +614,6 @@ function LineTrip({ backend, start, log, guide = false, talk = () => undefined, 
       if (now - g.lastLoop > 90) {
         g.lastLoop = now;
         const on = soundRef.current && !g.paused;
-        if (on && (g.phase === 'wait' || g.phase === 'ready' || g.phase === 'charging' || g.phase === 'casting' || g.phase === 'bite')) setLoop('pier-lap', 0.22);
-        else setLoop('pier-lap', on ? 0.1 : 0);
         if (g.phase === 'fight' && f && on && g.started) {
           setLoop('reel-wind', v.reeling ? 0.4 : 0, 0.8 + (f.reelSpeed ?? 1) * 0.25);
           setLoop('reel-drag', !v.reeling && f.surge > 0.25 ? Math.min(0.5, f.surge * 0.6) : 0);
@@ -736,6 +735,8 @@ function LineTrip({ backend, start, log, guide = false, talk = () => undefined, 
     g.paused = null;
     setMenu(false);
   };
+
+  useAmbience(start.spot, start.time, start.weather ?? 'sun', question !== null || card !== null || menu);
 
   const q = question?.q;
   const fighting = hud.phase === 'fight';
@@ -885,6 +886,7 @@ type TripProps = Parameters<typeof LineTrip>[0];
 
 /** A trip: the Rock Pools are lifted rock by rock (PoolTrip.tsx); every other spot is the canvas and the fight. */
 export function FishingScreen(props: TripProps) {
+  useSpotMusic(props.start.spot);
   if (isPoolSpot(props.start.spot)) return <PoolTrip backend={props.backend} start={props.start} talk={props.talk} onFinished={props.onFinished} onLeave={props.onLeave} />;
   return <LineTrip {...props} />;
 }

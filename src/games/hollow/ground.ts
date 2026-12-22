@@ -6,7 +6,10 @@
 import * as THREE from 'three';
 
 const PAINT = import.meta.glob('./art/paint/**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const paintUrl = (name: string): string | undefined => PAINT[`./art/paint/${name}.webp`];
+export const paintUrl = (name: string): string | undefined => PAINT[`./art/paint/${name}.webp`];
+
+/** A crop's ripe painting, for the golden book. */
+export const cropPainting = (id: string): string | undefined => paintUrl(`crops/${id}-3`);
 
 const loader = new THREE.TextureLoader();
 
@@ -150,7 +153,7 @@ export function paintedTree(name: string, height: number): THREE.Object3D | null
 }
 
 /** One painted cut-out (e.g. 'trees/oak', 'crops/corn-3') standing at its foot, `height` units tall; null until painted. */
-function paintedSprite(name: string, height: number): THREE.Sprite | null {
+export function paintedSprite(name: string, height: number): THREE.Sprite | null {
   const u = paintUrl(name);
   if (!u) return null;
   let mat = spriteMats.get(name);
@@ -173,11 +176,55 @@ function paintedSprite(name: string, height: number): THREE.Sprite | null {
   return s;
 }
 
+/** Things with no 3D model stand as paintings: a plain little hut in `colour` stands in until the painting exists. */
+export function paintedPlace(name: string, height: number, colour: string, ghost = false): THREE.Group {
+  const g = new THREE.Group();
+  const s = paintedSprite(name, height);
+  if (s) {
+    if (ghost) {
+      s.material = s.material.clone();
+      s.material.transparent = true;
+      s.material.opacity = 0.4;
+      s.material.alphaTest = 0.05;
+      s.material.depthWrite = false;
+    }
+    g.add(s);
+    if (shadowTex === undefined) shadowTex = softMask(true, 0.9);
+    if (shadowTex) {
+      const sh = flat(height * 1.1, height * 0.6, new THREE.MeshBasicMaterial({ color: '#203a10', alphaMap: shadowTex, transparent: true, opacity: 0.3, depthWrite: false }), 0.2, 0.02, 0.1);
+      sh.raycast = () => {};
+      g.add(sh);
+    }
+  } else {
+    const mat = (c: string) => new THREE.MeshLambertMaterial({ color: c, transparent: ghost, opacity: ghost ? 0.4 : 1 });
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(height * 0.6, height * 0.5, height * 0.5), mat('#f3e2bd'));
+    wall.position.y = height * 0.25;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(height * 0.52, height * 0.45, 4), mat(colour));
+    roof.position.y = height * 0.72;
+    roof.rotation.y = Math.PI / 4;
+    g.add(wall, roof);
+  }
+  // A clear box takes the taps (a painting is flat and turns to face the camera).
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(height * 0.8, height * 0.85, height * 0.4), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  hit.position.y = height * 0.42;
+  g.add(hit);
+  return g;
+}
+
+/** A soft-edged patch of water lying on the grass (the stream under the bridge). */
+export function water(w: number, h: number, x: number, z: number): THREE.Mesh {
+  const mask = softMask(false);
+  const m = flat(w, h, new THREE.MeshLambertMaterial({ color: '#58b4de', ...(mask ? { alphaMap: mask, transparent: true } : {}), depthWrite: false }), x, 0.02, z);
+  m.raycast = () => {};
+  return m;
+}
+
 /** How tall each crop stands when ripe (units; a plot is about 2 wide), and how many plants fill a plot. */
 const CROP_LOOK: Record<string, { h: number; n: number }> = {
   wheat: { h: 1.3, n: 3 }, carrot: { h: 0.85, n: 3 }, corn: { h: 2.3, n: 3 }, tomato: { h: 1.5, n: 2 }, strawberry: { h: 0.7, n: 3 },
   potato: { h: 1.0, n: 2 }, sunflower: { h: 2.6, n: 2 }, pumpkin: { h: 1.0, n: 1 }, blueberry: { h: 1.3, n: 2 }, cabbage: { h: 0.9, n: 2 },
-  watermelon: { h: 0.9, n: 1 }, rose: { h: 1.4, n: 2 },
+  watermelon: { h: 0.9, n: 1 }, rose: { h: 1.4, n: 2 }, lavender: { h: 1.2, n: 3 }, pineapple: { h: 1.4, n: 2 }, grape: { h: 1.9, n: 2 },
+  kumara: { h: 0.9, n: 2 }, kiwifruit: { h: 1.9, n: 2 }, cocoa: { h: 2.1, n: 2 }, vanilla: { h: 1.9, n: 2 }, starfruit: { h: 2.1, n: 2 },
 };
 const STAGE_H = [0.3, 0.45, 0.75, 1];
 const SPOTS: Record<number, [number, number][]> = {

@@ -149,7 +149,8 @@ export class OfferPanel {
       this.checkKeyBack,
       this.checkKey,
     ];
-    for (let i = 0; i < OFFER_SIZE; i++) {
+    // Games Hub: one more card object, for a quick right answer at a level-up (4 cards).
+    for (let i = 0; i < OFFER_SIZE + 1; i++) {
       const frame = VISUALS['card.fusionFrame'];
       const card: CardObjects = {
         back: scene.add.rectangle(0, 0, 1, 1, UI_COLORS.card).setOrigin(0, 0),
