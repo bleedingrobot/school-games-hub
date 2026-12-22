@@ -194,7 +194,7 @@ export const LEVEL_6: LevelDef = {
     T(30, 17, 10, 2, 'metal'),
     T(72, 17, 20, 5, 'metal'),
     T(96, 20, 14, 6, 'metal'),
-    T(140, 18, 18, 8, 'metal'),
+    T(140, 18, 20, 8, 'metal'),
     T(164, 16, 20, 10, 'metal'),
     T(20, 15, 6, 1, 'metal'),
     T(44, 20, 6, 1, 'metal'),

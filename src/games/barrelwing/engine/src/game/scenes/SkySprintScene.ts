@@ -87,6 +87,7 @@ export class SkySprintScene extends Phaser.Scene {
     this.player.body.enable = false;
     this.inputMgr = new InputManager(this);
     this.fx = new Effects(this);
+    this.storm = Array.from({ length: 8 }, (_, i) => this.add.image(-99, 0, 'fx_puff').setTint(i % 2 ? 0x3b3470 : 0x272250).setAlpha(0.95).setDepth(21).setVisible(false));
     this.events.on(Phaser.Scenes.Events.RESUME, this.onResume);
     this.game.events.on(Phaser.Core.Events.BLUR, this.appPause);
     this.game.events.on(Phaser.Core.Events.HIDDEN, this.appPause);
@@ -149,10 +150,11 @@ export class SkySprintScene extends Phaser.Scene {
   }
 
   private updateHud(): void {
-    this.hud.update(this.run?.hearts ?? this.rules.hearts, this.rules.hearts, this.score, this.distance, this.best);
+    this.hud.update(this.run?.hearts ?? this.rules.hearts, this.rules.hearts, this.score, this.distance / 10, this.best);
   }
 
   private blockedShown = false;
+  private storm: Phaser.GameObjects.Image[] = [];
 
   private startSprint(flap = false): void {
     if (this.state !== 'ready') return;
@@ -198,6 +200,7 @@ export class SkySprintScene extends Phaser.Scene {
         this.player.play(this.player.animation('jump'), true);
         AudioManager.sfx('flap', { volume: 0.45 });
       }
+      if (event.zapped) { this.fx.flash(0xfff4b0, 160, 0.4); toast('Zap! Keep ahead of the storm!', '#ffe08a', 1100); }
       if (event.hit) {
         this.fx.shake(0.007, 160);
         this.fx.hit(this.player.x, this.player.y - 12, 0xff9a9a);
@@ -213,6 +216,7 @@ export class SkySprintScene extends Phaser.Scene {
     this.player.hearts = this.run.hearts;
     this.player.setAlpha(this.run.protectionMs && Math.floor(this.run.tick / 4) % 2 === 0 ? 0.38 : 1);
     this.drawCourse();
+    this.drawStorm();
     this.updateHud();
     if (this.run.blocked && !this.blockedShown) { this.blockedShown = true; toast(this.run.blocked === 'rise' ? 'Hold to go up' : 'Let go to drop', '#9ff5ff', 900); }
     else if (!this.run.blocked) this.blockedShown = false;
@@ -280,6 +284,16 @@ export class SkySprintScene extends Phaser.Scene {
     }
   }
 
+  /** The dark cloud behind: it slides in while a gate holds you back. */
+  private drawStorm(): void {
+    const near = this.run?.storm ?? 0, scale = this.courseScale;
+    const edge = this.courseLeft + (SPRINT_COURIER_X - 26) * scale * near;
+    this.storm.forEach((puff, i) => {
+      const wobble = Math.sin(playTime(this) / 260 + i * 1.9) * 3 * scale;
+      puff.setVisible(near > 0.02).setScale((i % 2 ? 5.4 : 6.6) * scale).setPosition(edge - (i % 3) * 13 * scale + wobble, this.courseTop + (70 + i * 26) * scale);
+    });
+  }
+
   private drawGate(spec: RunGate): Gate {
     const top = this.add.tileSprite(0, 0, 34, 1, 'storm_fill').setOrigin(0.5, 0).setDepth(6);
     const bottom = this.add.tileSprite(0, 0, 34, 1, 'storm_fill').setOrigin(0.5, 0).setDepth(6);
@@ -321,6 +335,6 @@ export class SkySprintScene extends Phaser.Scene {
     this.inputMgr.reset();
     AudioManager.stopMusic(500);
     AudioManager.sfx('defeat', { volume: 0.5, rate: 0.7 });
-    this.time.delayedCall(600, () => Shell.sprintDone(this.sprintClass, this.score, Math.floor(this.distance)));
+    this.time.delayedCall(600, () => Shell.sprintDone(this.sprintClass, this.score, Math.floor(this.distance / 10)));
   }
 }

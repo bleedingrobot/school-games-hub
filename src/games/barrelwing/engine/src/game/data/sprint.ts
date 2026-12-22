@@ -1,6 +1,6 @@
 export const SPRINT_CLASSES = {
-  classic: { label: 'Sky Sprint', hearts: 3, speed: 110, topSpeed: 195, gap: [96, 112] },
-  gale: { label: 'Gale Sprint', hearts: 1, speed: 145, topSpeed: 215, gap: [72, 86] },
+  classic: { label: 'Sky Sprint', hearts: 3, speed: 110, topSpeed: 290, gap: [96, 112] },
+  gale: { label: 'Gale Sprint', hearts: 1, speed: 145, topSpeed: 265, gap: [72, 86] },
 } as const;
 
 export type SprintClass = keyof typeof SPRINT_CLASSES;
