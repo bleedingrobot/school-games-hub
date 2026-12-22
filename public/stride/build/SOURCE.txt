@@ -1,4 +1,8 @@
 f806c02088246c48 LICENSE
+6002a8a5bf717a65 art/faces/cog.webp
+2b7f85a150c8ed79 art/faces/fizz.webp
+f2dc1efda43c3a2b art/faces/frost.webp
+09e9a533cc8aefee art/places/ember.webp
 026d16a150d69d0b fonts/OFL.txt
 57313a9d969a4448 fonts/grandstander-latin-700-normal.woff2
 541b4812016f709e fonts/grandstander-latin-900-normal.woff2
