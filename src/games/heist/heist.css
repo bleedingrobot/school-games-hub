@@ -1,0 +1,159 @@
+/* Carrot Heist: sunny garden cards over the drawn gardens. The canvas fills the window. */
+.hei-window { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #6cc3f5; color: #2c2a1c; font-family: var(--display); touch-action: manipulation; --duo-card: #fffdf6; --duo-ink: #2c2a1c; --duo-main: #c24e08; --duo-line: #c9c1a0; }
+.hei-window *, .hei-window *::before { box-sizing: border-box; }
+:where(.hei-window) :is(h1, h2, h3, p) { margin: 0; color: inherit; }
+.hei-logo { font-size: clamp(1.4rem, 3.4vw, 2.2rem); line-height: 1; }
+.hei-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 8px 18px; border: 2px solid #c9c1a0; border-radius: 999px; background: #fff; color: #2c2a1c; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.hei-btn--main { border-color: #7d3404; background: #c24e08; color: #fff; }
+.hei-btn--friend { border-color: #14502a; background: #23723f; color: #fff; }
+.hei-btn--big { width: 100%; min-height: 56px; font-size: 1.15rem; }
+.hei-btn:disabled { opacity: .6; cursor: default; }
+.hei-window button:focus-visible, .hei-window a:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; box-shadow: 0 0 0 6px #2c2a1c; }
+.hei-say { min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 1.2rem; cursor: pointer; }
+.hei-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+.hei-bunny { display: block; flex: none; }
+
+/* cards */
+.hei-cover { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); overflow: auto; background: linear-gradient(#58b8f0, #cdeffb 60%, #7cc84f 60%) center / cover; }
+.hei-cover--soft { background: rgb(30 34 20 / 50%); }
+.hei-card { width: min(620px, 100%); max-height: 100%; overflow: auto; padding: 20px; border-radius: 24px; background: #fffdf6; box-shadow: 0 14px 40px rgb(0 0 0 / 35%); font-size: 1.05rem; line-height: 1.4; text-align: center; }
+.hei-card h2 { margin-bottom: 8px; font-size: 1.6rem; line-height: 1.15; }
+.hei-cover--painted .hei-card { display: grid; justify-items: center; gap: 14px; width: min(400px, 100%); }
+
+/* home */
+.hei-home { display: flex; flex-direction: column; height: 100%; background: linear-gradient(#8fd6ff, #eafbe0); }
+.hei-top { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left)); }
+.hei-top .hei-logo { flex: 1; }
+.hei-visit { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+.hei-dot { width: 13px; height: 13px; border: 2px solid #23723f; border-radius: 50%; background: #fff; }
+.hei-dot--on { background: #ff8a1f; }
+.hei-main { display: grid; flex: 1; grid-template-columns: minmax(220px, 280px) 1fr; gap: 14px; min-height: 0; padding: 0 calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+.hei-you { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; overflow: auto; padding: 12px; border-radius: 22px; background: #fffdf6; text-align: center; }
+.hei-you__done { font-weight: 700; }
+.hei-pair { display: flex; align-items: flex-end; justify-content: center; }
+.hei-map { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.hei-rush { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; width: 100%; margin-bottom: 10px; padding: 12px 16px; border: 0; border-radius: 20px; background: linear-gradient(90deg, #26308a, #6a3aa8); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.hei-rush b { font-size: 1.25rem; }
+.hei-rush span { grid-column: 1; }
+.hei-rush em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; font-weight: 700; }
+.hei-world { margin-bottom: 10px; padding: 10px 12px 12px; border-radius: 20px; color: #fff; background: center / cover; }
+.hei-world--0 { background-color: #3b7d2c; }
+.hei-world--1 { background-color: #2c7a8c; }
+.hei-world--2 { background-color: #9a5a14; }
+.hei-world--3 { background-color: #2a6650; }
+.hei-world--4 { background-color: #34307c; }
+.hei-world h2 { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; font-size: 1.3rem; text-shadow: 0 1px 4px rgb(0 0 0 / 70%); }
+.hei-world small { font-size: 1rem; }
+.hei-world ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hei-level { display: grid; align-content: center; justify-items: center; gap: 1px; width: 100%; height: 100%; min-height: 92px; padding: 6px 4px; border: 3px solid transparent; border-radius: 16px; background: rgb(255 253 246 / 95%); color: #2c2a1c; font: inherit; line-height: 1.15; cursor: pointer; }
+.hei-level b { font-size: 1.5rem; }
+.hei-level:disabled { background: rgb(206 214 230 / 88%); cursor: default; }
+.hei-level--next { border-color: #ff8a1f; box-shadow: 0 0 0 3px #7d3404; }
+.hei-stars { display: inline-flex; gap: 1px; font-size: 1.05rem; line-height: 1; }
+.hei-stars--big { display: flex; justify-content: center; font-size: 2.8rem; }
+.hei-star { color: #b9b296; font-style: normal; }
+.hei-star--on { color: #f59a00; text-shadow: 0 1px 0 #7d3404; }
+.hei-hats { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; margin-top: 10px; }
+.hei-hat { display: grid; justify-items: center; padding: 6px; border: 3px solid #ddd6bb; border-radius: 14px; background: #fff; color: inherit; font: inherit; font-size: .95rem; line-height: 1.15; cursor: pointer; }
+.hei-hat--on { border-color: #c24e08; background: #ffeccb; }
+.hei-hat:disabled { background: #e6e0cb; cursor: default; }
+.hei-hat:disabled .hei-bunny { filter: brightness(.25) opacity(.5); }
+.hei-hat em { font-style: normal; font-weight: 700; }
+
+/* a go */
+.hei-match { position: absolute; inset: 0; }
+.hei-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.hei-exit { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); z-index: 5; min-height: 44px; padding: 6px 14px; }
+.hei-hud { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); z-index: 5; display: flex; gap: 8px; }
+.hei-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 4px 14px; border: 0; border-radius: 999px; background: #fffdf6; color: #2c2a1c; font: inherit; font-weight: 700; box-shadow: 0 3px 10px rgb(0 0 0 / 25%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hei-chip--big { font-size: 1.4rem; }
+.hei-chip--low { background: #c4260a; color: #fff; animation: hei-beat .5s infinite alternate; }
+@keyframes hei-beat { to { transform: scale(1.08); } }
+.hei-hamper { justify-content: center; width: min(26vw, 260px); min-width: 120px; overflow: hidden; border: 3px solid #fffdf6; background: #efe6c6; }
+.hei-hamper i { position: absolute; top: 0; bottom: 0; left: 0; background: #ffab52; transition: width .35s; }
+.hei-hamper b { position: relative; font-size: 1.15rem; }
+.hei-hamper--full i { background: #8fdc6c; }
+.hei-juice { gap: 3px; border: 3px solid #23723f; cursor: pointer; }
+.hei-juice b { margin-left: 4px; color: #23723f; font-size: 1.5em; line-height: 1; }
+.hei-juice--none { background: #ffe58a; }
+.hei-juice:disabled { cursor: default; }
+.hei-drop { width: 11px; height: 24px; border: 2px solid #6b8a6f; border-radius: 4px 4px 6px 6px; background: #fff; }
+.hei-drop--on { border-color: #14502a; background: #4fc46f; }
+.hei-hint { position: absolute; top: calc(60px + env(safe-area-inset-top)); left: 50%; z-index: 4; width: max-content; max-width: min(620px, calc(100% - 24px)); margin: 0; padding: 7px 16px; border: 0; border-radius: 16px; background: rgb(40 36 22 / 86%); font: inherit; font-weight: 700; line-height: 1.25; text-align: center; transform: translateX(-50%); }
+.hei-window .hei-hint { color: #fff; }
+.hei-hint--small { left: calc(28px + env(safe-area-inset-left)); min-width: 44px; min-height: 44px; border-radius: 50%; cursor: pointer; }
+.hei-tip { position: absolute; bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; z-index: 4; width: max-content; max-width: calc(100% - 24px); padding: 6px 16px; border-radius: 16px; background: rgb(40 36 22 / 88%); font-weight: 700; text-align: center; transform: translateX(-50%); pointer-events: none; }
+.hei-window .hei-tip { color: #fff; }
+.hei-tip kbd { display: inline-block; min-width: 1.6em; margin: 0 2px 0 8px; padding: 0 6px; border-radius: 6px; background: #fffdf6; color: #2c2a1c; font: inherit; }
+.hei-stop { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; z-index: 6; transform: translateX(-50%); box-shadow: 0 5px 16px rgb(0 0 0 / 35%); }
+.hei-stick { position: fixed; z-index: 4; width: 100px; height: 100px; margin: -50px 0 0 -50px; border: 3px solid rgb(255 255 255 / 75%); border-radius: 50%; background: rgb(40 30 10 / 25%); pointer-events: none; }
+.hei-stick--rest { bottom: calc(6px + env(safe-area-inset-bottom)); left: calc(70px + env(safe-area-inset-left)); opacity: .7; }
+.hei-stick i { position: absolute; top: 25px; left: 25px; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 253 246 / 90%); }
+.hei-touch { position: absolute; right: calc(10px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: flex-end; gap: 10px; }
+.hei-touch button { width: 78px; height: 78px; border: 4px solid #fffdf6; border-radius: 50%; color: #fff; font: inherit; font-weight: 800; box-shadow: 0 5px 14px rgb(0 0 0 / 30%); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hei-touch__jump { background: #2b7a34; font-size: 1.15rem; }
+.hei-touch__toss { background: #c24e08; }
+.hei-touch__zoom { background: #1f6f9e; }
+.hei-touch button:disabled { background: #7c8288; }
+.hei-touch button:active { transform: scale(.94); filter: brightness(1.15); }
+@media (min-width: 900px) and (min-height: 600px) {
+  .hei-touch { right: calc(18px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); gap: 14px; }
+  .hei-touch button { width: 92px; height: 92px; }
+  .hei-touch .hei-touch__jump { width: 108px; height: 108px; font-size: 1.35rem; }
+}
+
+/* the end of a go */
+.hei-end__list { display: inline-grid; gap: 2px; margin: 8px auto 0; padding: 0; list-style: none; text-align: left; }
+.hei-end__list li::before { content: '☆ '; color: #6b654c; }
+.hei-end__list .hei-end__got { font-weight: 700; }
+.hei-end__list .hei-end__got::before { content: '★ '; color: #d98200; }
+.hei-team { margin-top: 8px; font-weight: 700; }
+.hei-gift { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; padding: 8px 12px; border: 3px solid #e0a100; border-radius: 18px; background: #fff0bf; text-align: left; }
+.hei-gift b { display: block; margin-bottom: 6px; font-size: 1.15rem; }
+.hei-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.hei-pick { min-height: 44px; padding: 6px 16px; border: 3px solid #ddd6bb; border-radius: 14px; background: #fff; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.hei-pick--on { border-color: #23723f; background: #dcf3dd; }
+.hei-earn { position: absolute; right: 0; bottom: 0; left: 0; z-index: 35; display: grid; justify-items: center; padding: 8px; pointer-events: none; }
+.hei-earn > * { pointer-events: auto; }
+
+/* goals */
+.hei-goals { text-align: left; }
+.hei-goals h2 { margin-top: 6px; text-align: center; }
+.hei-goals__list, .hei-how { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hei-how { padding-left: 20px; list-style: disc; }
+.hei-goal { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 14px; background: #f6f1dd; }
+.hei-goal--done { background: #dff2d2; }
+.hei-goal__emoji { font-size: 1.6rem; }
+.hei-goal__words { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.hei-goal__bar { height: 8px; margin-top: 4px; overflow: hidden; border-radius: 4px; background: #ddd6bb; }
+.hei-goal__bar i { display: block; height: 100%; background: #c24e08; }
+.hei-goal__count { font-weight: 700; }
+
+/* phones on their side */
+@media (max-height: 480px) {
+  .hei-top { gap: 6px; padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px; }
+  .hei-btn { min-height: 44px; padding: 6px 14px; }
+  .hei-btn--big { min-height: 46px; font-size: 1.05rem; }
+  .hei-you { gap: 6px; padding: 8px; }
+  .hei-you .hei-bunny, .hei-guide .hei-bunny { width: 74px; height: 74px; }
+  .hei-card { padding: 12px 16px; font-size: 1rem; }
+  .hei-card h2 { font-size: 1.3rem; }
+  .hei-gift .hei-bunny { width: 64px; height: 64px; }
+  .hei-row { margin-top: 10px; }
+  .hei-stars--big { font-size: 2rem; }
+  .hei-hint { top: calc(56px + env(safe-area-inset-top)); padding: 4px 14px; font-size: .95rem; }
+}
+@media (max-width: 640px) {
+  .hei-main { grid-template-columns: 1fr; overflow: auto; }
+  .hei-you, .hei-map { overflow: visible; }
+  .hei-top { flex-wrap: wrap; }
+  .hei-visit { display: none; }
+  .hei-hud { gap: 5px; }
+  .hei-chip { padding: 4px 9px; }
+  .hei-hamper { min-width: 92px; }
+  .hei-drop { width: 6px; border-width: 1px; }
+}
+@media (prefers-reduced-motion: reduce) { .hei-chip--low { animation: none; } }
+/* Six gardens a place: one row, or two of three. */
+.hei-world ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 960px) { .hei-world ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
