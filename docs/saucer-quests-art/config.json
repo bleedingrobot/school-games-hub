@@ -1,0 +1,38 @@
+{
+  "_from": "docs/quests-art/config.json. Saucer Snatch's two class quest paintings (shared/saucer/hub.ts).",
+  "game": "saucer-quests",
+  "filename_prefix": "saucer-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/saucer-quests",
+  "picks": "docs/saucer-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-saucer-daily",
+      "prompt": "A wide cartoon picture of a shiny silver flying saucer with a yellow duck in its glass dome hovering low over a green farm, its glowing mint green beam lifting a surprised black and white cow and three orange pumpkins, sunny blue sky, funny and bright. No people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-saucer-daily"
+    },
+    {
+      "name": "quest-saucer-total",
+      "prompt": "A wide cartoon picture of a giant round friendly mother spaceship glowing gold and purple in a starry night sky over a farm, a small silver flying saucer flying up to it with a long line of floating things behind it: a cow, a sheep, a red tractor, an ice cream cart, a snowman and a palm tree, exciting and funny. No people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-saucer-total"
+    }
+  ]
+}
