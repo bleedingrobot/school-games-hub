@@ -1,4 +1,4 @@
--- Valor Party (migration 20261222204114_valor.sql, id valor): saves, maths sets, finishes, the switch and the hub hooks.
+-- Valor Party (migration 20261222210826_valor.sql, id valor): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh valor, then scripts/scratch-test.sh valor supabase/tests/database/valor.test.sql
 begin;

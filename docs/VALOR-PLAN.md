@@ -2,7 +2,7 @@
 
 **Status (22 Dec 2026 NZ):** being built.
 
-James, December 2026, approved games list (`docs/handover/open-source-games.md`). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
+James, December 2026, approved games list 16 (`docs/handover/open-source-games.md`). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 
 ## Where it comes from (licence)
 
@@ -33,7 +33,16 @@ Everything waits while a question or card is up.
 
 ## Beatable
 
-TODO (main thread): simulated pupils and numbers.
+`node scripts/valor-play.mjs [careers] [hard] [rush]` plays every boss in order with four pretend pupils: **still** never presses a skill, **new** presses late and misses some, **steady** follows the hints, **quick** is fast and right. It fails if a boss is too hard.
+
+| Pupil | Goes a boss (normal) | Boss Rush |
+| --- | --- | --- |
+| still | 1.2 to 2.3 | 1 to 3 bosses |
+| new | 1.0 to 1.7 | 5 to 7 bosses, 4 to 5 minutes |
+| steady | 1.0 to 1.2 | 10 to 11 bosses, 8 to 9 minutes |
+| quick | 1.0 | 14 to 18 bosses, 13 to 17 minutes |
+
+A win takes 60 to 116 seconds. Hard was far too hard for everyone as it came, so it is softened (`arena/src/game/difficulty.js`, `HARD_SHARE`, and three bosses in `data/hard.js`): quick needs 1.0 to 1.3 goes, new up to about 4.
 
 ## Design answers (docs/game-guide/1-design.md)
 
@@ -57,7 +66,7 @@ TODO (main thread): simulated pupils and numbers.
 
 ## Server, data and cost
 
-Migration `20261222204114_valor.sql` (copied from Wave Riders'): `valor_saves`, `valor_visits` (closed over 60 days deleted), `valor_enabled`, `teacher_set_valor`, hub hooks, 10 achievements, the trophy (sort 806). Function `supabase/functions/valor/` (rules `shared/valor/server.ts`). The stash saves at most every 20 s while it changes, after each battle and on leaving.
+Migration `20261222210826_valor.sql` (copied from Wave Riders'): `valor_saves`, `valor_visits` (closed over 60 days deleted), `valor_enabled`, `teacher_set_valor`, hub hooks, 10 achievements, the trophy (sort 806). Function `supabase/functions/valor/` (rules `shared/valor/server.ts`). The stash saves at most every 20 s while it changes, after each battle and on leaving.
 
 ## Stages
 

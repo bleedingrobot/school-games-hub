@@ -1,6 +1,6 @@
 eca4d951631f38fd LICENSE
-74545fbc22600918 art/rush.webp
-74545fbc22600918 art/title.webp
+0ec419442abaef7d art/rush.webp
+61a34b82d22331ff art/title.webp
 458fd0badfe56e9e index.html
 13cbeef7d25f87f6 src/data/art/enemies.js
 e55606102cc46f44 src/data/art/heroes.js
@@ -43,7 +43,7 @@ afd3d26df6bf6714 src/game/party.js
 3c507c7063056e0e src/game/rush.js
 f0446f696bfb0855 src/game/stars.js
 f5d00ecf7f831ef4 src/game/suggest.js
-1c7d29cc0c162bd1 src/hub.js
+fa100f7c7cc690dc src/hub.js
 7916dff391c9fb02 src/i18n/boss-text.js
 50829284b3326e25 src/i18n/data-text.js
 7e3e5bb90f13d73c src/i18n/en/battle.js
@@ -219,7 +219,7 @@ f539e05da86bded7 src/ui/3d/textures/surface.js
 db545e093360efd7 src/ui/3d/textures/title-floor.js
 c3e3cff0077aa102 src/ui/3d/unit-step.js
 46dae16edf96f951 src/ui/3d/vfx.js
-5e486cf10abf0d94 src/ui/app.js
+ceefe332a9a90a85 src/ui/app.js
 3cb033578893f3b3 src/ui/audio/channels.js
 73efa0ac773923a1 src/ui/audio/engine.js
 d5dd83a8107ed59e src/ui/audio/graph.js

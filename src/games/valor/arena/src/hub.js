@@ -5,7 +5,7 @@
  *
  *   game -> hub  { valor: 1, type: 'ready' }              the game is up
  *                { type: 'dirty' }                        its save (localStorage valor.*) changed
- *                { type: 'phase', playing }               a battle is on (true) or a menu is up (false)
+ *                { type: 'phase', playing }               the hub's maths count stays out of the way (true) or shows (false)
  *                { type: 'ask', id, kind }                a maths moment (power, heal, revive, hero, bonus)
  *                { type: 'finish' }                       a battle ended
  *                { type: 'home' } / { type: 'goals' }     the Hub and Goals buttons

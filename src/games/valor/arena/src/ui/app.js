@@ -49,7 +49,7 @@ export function createApp(root, { audio, music, now = Date.now }) {
     state.screen = screen;
     state.params = params;
     if (!OWN_MUSIC_SCREENS.includes(screen)) music.enterMenu();
-    setPlaying(screen === 'battle');
+    setPlaying(screen !== 'menu' && screen !== 'rush'); // (the hub's maths count only has room on these two)
     view = SCREENS[screen].render(app, params);
     host.append(view.el);
   }

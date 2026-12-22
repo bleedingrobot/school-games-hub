@@ -19,7 +19,7 @@ export const CALL_LINES = ALL_LINES as readonly string[];
 
 /** The welcome guide, one card at a time (first go, and again from Goals). */
 export const GUIDE: readonly { title: string; say: string }[] = [
-  { title: 'Welcome to Valor Party!', say: `Welcome to Valor Party! Lead five heroes against ${BOSSES} giant bosses. Tire each one out and it goes off for a nap.` },
+  { title: 'Welcome to Valor Party!', say: `Lead five heroes against ${BOSSES} giant bosses. Tire each one out and it goes off for a nap.` },
   { title: 'Your team fights by itself', say: 'Your heroes attack on their own. You press their skills at just the right moment.' },
   { title: 'Watch the red bar', say: 'A red bar means the boss is about to do something big. Press the skill that glows to shield, stop it or heal.' },
   { title: 'Maths moments', say: 'Full power, a team heal, getting back up, golden chests and new heroes each need a maths answer. A wrong answer is fine. You see the right one and carry on.' },
