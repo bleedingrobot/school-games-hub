@@ -252,17 +252,24 @@ export function MalinaMatch({ backend, friend, solo, tool, tip, next, onEnd, onC
     setSelling(false);
     if (stage.current) stage.current.peek = null;
   }, [near?.pad, near?.k, near?.l]);
+  // On slow wifi the tower takes a moment to show: a second press must not buy twice.
+  const bought = useRef({ what: '', at: 0 });
+  const buy = (move: unknown) => {
+    const what = `${near?.pad}:${near?.k}:${near?.l}`;
+    if (bought.current.what === what && performance.now() - bought.current.at < 2000) return;
+    bought.current = { what, at: performance.now() };
+    duo.input(move);
+  };
   const buildIt = (k: TowerKind) => {
-    if (!free || !near || near.k || board.berries < TOWERS[k].cost) return;
-    duo.input({ b: [near.pad, TOWER_KINDS.indexOf(k)] });
+    if (free && near && !near.k && board.berries >= TOWERS[k].cost) buy({ b: [near.pad, TOWER_KINDS.indexOf(k)] });
   };
   const better = () => {
-    if (free && near?.k && up && !near.broken && board.berries >= up) duo.input({ u: near.pad });
+    if (free && near?.k && up && !near.broken && board.berries >= up) buy({ u: near.pad });
   };
   const sell = () => {
     if (!free || !near?.k) return;
     // Pressed twice, so a slip doesn't cost a tower.
-    if (selling) duo.input({ s: near.pad });
+    if (selling) buy({ s: near.pad });
     setSelling(!selling);
   };
   const burst = () => {

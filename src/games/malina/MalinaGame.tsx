@@ -51,6 +51,8 @@ function Stars({ mark, big = false }: { mark: number; big?: boolean }) {
     </span>
   );
 }
+/** Ready for Enter, but the list still opens at its top. */
+const focusStill = (el: HTMLButtonElement | null) => el?.focus({ preventScroll: true });
 const Hero = ({ seat, tool, size }: { seat: Seat; tool: number; size: number }) => {
   const url = portrait(seat, tool);
   return url ? <img className="mal-hero" src={url} width={size} height={size} alt="" /> : <span className={`mal-hero mal-seat--${seat}`} style={{ width: size, height: size }} />;
@@ -342,7 +344,7 @@ export function MalinaGame({ backend, trial = false }: { backend: DuoBackend; tr
                 );
               })}
             </div>
-            <div className="mal-row"><button type="button" className="mal-btn mal-btn--main" onClick={() => setPanel(null)} autoFocus>Done</button></div>
+            <div className="mal-row"><button type="button" className="mal-btn mal-btn--main" onClick={() => setPanel(null)} ref={focusStill}>Done</button></div>
           </div>
         </div>
       )}

@@ -32,7 +32,7 @@ export function join(parts: G[]): G {
   return g;
 }
 const ball = (r: number, at: V, c: string, s: V = [1, 1, 1], detail = 1): G => solid(new THREE.IcosahedronGeometry(r, detail).scale(...s).translate(...at), c);
-const smooth = (r: number, at: V, c: string, s: V = [1, 1, 1], w = 14, h = 10): G => solid(new THREE.SphereGeometry(r, w, h).scale(...s).translate(...at), c);
+const smooth = (r: number, at: V, c: string, s: V = [1, 1, 1], w = 12, h = 8): G => solid(new THREE.SphereGeometry(r, w, h).scale(...s).translate(...at), c);
 const tube = (top: number, low: number, h: number, at: V, c: string, n = 10): G => solid(new THREE.CylinderGeometry(top, low, h, n).translate(...at), c);
 const cone = (r: number, h: number, at: V, c: string, n = 8, tip: V = [0, 0, 0]): G => solid(new THREE.ConeGeometry(r, h, n).rotateX(tip[0]).rotateY(tip[1]).rotateZ(tip[2]).translate(...at), c);
 const box = (s: V, at: V, c: string, turn: V = [0, 0, 0]): G => solid(new THREE.BoxGeometry(...s).rotateX(turn[0]).rotateY(turn[1]).rotateZ(turn[2]).translate(...at), c);
@@ -200,7 +200,9 @@ export function bushShape(eaten: number): G {
   const at: V[] = [[0, 1.35, 0], [0.8, 1.05, 0.2], [-0.8, 1.05, 0.15], [0.1, 1.05, 0.85], [0, 1.05, -0.8], [0.55, 1.75, 0.2], [-0.5, 1.8, 0.1], [0, 2.1, -0.1]];
   at.slice(0, 8 - eaten).forEach((v, i) => p.push(ball(0.72 - (i > 4 ? 0.14 : 0), v, i % 2 ? leaf : new THREE.Color(leaf).offsetHSL(0, 0, 0.05).getStyle(), [1, 0.85, 1], 2)));
   const berry = (x: number, y: number, z: number, r: number) => {
-    for (let i = 0; i < 6; i++) p.push(ball(r * 0.52, [x + Math.cos(i * 1.05) * r * 0.45, y + (i % 2 ? 0.15 : -0.15) * r, z + Math.sin(i * 1.05) * r * 0.45], '#e2305f'));
+    // The little ones are far off: fewer beads.
+    const beads = r > 0.4 ? 6 : 3;
+    for (let i = 0; i < beads; i++) p.push(ball(r * (r > 0.4 ? 0.52 : 0.62), [x + Math.cos((i / beads) * 6.28) * r * 0.45, y + (i % 2 ? 0.15 : -0.15) * r, z + Math.sin((i / beads) * 6.28) * r * 0.45], '#e2305f'));
     p.push(ball(r * 0.5, [x, y + r * 0.45, z], '#ff5f88'), ball(r * 0.45, [x, y - r * 0.5, z], '#c41f4c'), cone(r * 0.55, r * 0.4, [x, y + r * 0.9, z], '#8ee06a', 5));
   };
   const spots: V[] = [[0.75, 1.2, 0.85], [-0.8, 1.25, 0.8], [0.05, 1.5, 1], [1.2, 1.35, -0.1], [-1.2, 1.3, -0.1], [0.55, 2, 0.6], [-0.55, 1.95, 0.6], [0.3, 1.05, 1.4], [-0.4, 0.95, 1.35]];

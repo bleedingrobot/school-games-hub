@@ -2,7 +2,7 @@
  * Draws Malina with three.js (docs/MALINA-PLAN.md): one land with its paths, the bush, towers, nibblers, both heroes and
  * every pop and splash. It reads the runner (run.ts) and never changes the play.
  *
- * Made for school iPads and Chromebooks: at most 70 drawings and 70,000 triangles a picture, no shadow maps (soft spots
+ * Made for school iPads and Chromebooks: at most 60 drawings and 70,000 triangles a picture, no shadow maps (soft spots
  * instead), the ground one painted picture, and a slow device gets fewer dots by itself. `counts()` says what it used.
  */
 import * as THREE from 'three';
@@ -806,7 +806,7 @@ export class Stage {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
-  /** What the last picture took: the speed target is 70 drawings and 70,000 triangles. */
+  /** What the last picture took: the speed target is 60 drawings and 70,000 triangles. */
   counts() {
     const r = this.renderer.info.render;
     return { drawings: r.calls, triangles: r.triangles, quality: this.quality };
