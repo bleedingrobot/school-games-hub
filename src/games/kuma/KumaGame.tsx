@@ -322,7 +322,7 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
               {HATS.map((h, i) => {
                 const mine = h.stars <= save.board.stars;
                 return (
-                  <button key={h.name} type="button" className={save.hat === i ? 'km-hat km-hat--on' : 'km-hat'} disabled={!mine} aria-pressed={save.hat === i} onClick={() => keep({ ...saveRef.current, hat: i })}>
+                  <button key={h.name} type="button" className={save.hat === i ? 'km-hat km-hat--on' : 'km-hat'} disabled={!mine} aria-pressed={save.hat === i} autoFocus={save.hat === i} onClick={() => keep({ ...saveRef.current, hat: i })}>
                     <Pal who={save.who} hat={i} size={78} />
                     <span>{h.name}</span>
                     {!mine && <em>⭐ {h.stars}</em>}
@@ -330,7 +330,7 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
                 );
               })}
             </div>
-            <div className="km-row"><button type="button" className="km-btn km-btn--main" onClick={() => setPanel(null)} autoFocus>Done</button></div>
+            <div className="km-row"><button type="button" className="km-btn km-btn--main" onClick={() => setPanel(null)}>Done</button></div>
           </div>
         </div>
       )}
@@ -351,7 +351,7 @@ export function KumaGame({ backend, trial = false }: { backend: DuoBackend; tria
                 endGuide();
                 say(GUIDE_DONE);
                 // Here to play a friend: their list is already open underneath.
-                if (next > 0 && !address.friends) start(next);
+                if (next > 0 && !(panel && typeof panel === 'object' && 'friends' in panel)) start(next);
               }}>{guide >= GUIDE.length - 1 ? GUIDE_DONE : 'Next'}</button>
             </div>
           </div>

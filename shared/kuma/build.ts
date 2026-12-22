@@ -412,7 +412,7 @@ export const KINDS: Record<string, Kind> = {
     const a = k.act([[s]], 900, { latch: true });
     k.gate(w + 40, a);
     k.end = w + 260;
-    k.hint = ['Stand by the lamp so the sign lights up for Tora.', 'Hop on the drums in the order the sign shows.'];
+    k.hint = ['Stay on the pad to light the sign up for Tora.', 'Hop on the drums in the order the sign shows.'];
     const hop: Step[] = [k.stay(or(on(lamp), on(s)), 230)];
     for (let i = 0; i < n; i++) {
       const at = 330 + order[i] * 120;

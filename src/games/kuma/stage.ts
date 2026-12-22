@@ -1064,7 +1064,7 @@ export class Stage {
   private tag(mate: Place | null, scale: number, cw: number, ch: number) {
     const el = this.o.where;
     if (!el) return;
-    if (!mate) {
+    if (!mate || this.o.run.body.ride) {
       el.hidden = true;
       return;
     }
