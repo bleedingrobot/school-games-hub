@@ -3,6 +3,7 @@ import {
   RUN_MAX_DAMAGE,
   START_CREDITS,
 } from './config';
+import { emptyPlan, runPlan } from './plan';
 import { bankSize, junkRun, settleRun } from './flight';
 import { gateOptions } from './questions';
 import { makeGalaxy } from './galaxy';
@@ -24,10 +25,22 @@ describe('trading', () => {
   it('buys and sells with the right money, a sharp-trader discount helps, and what you paid keeps in step with the hold', () => {
     const line = start.market.find((m) => m.buy > 0 && m.stock > 2)!;
     const plain = buy(start, line.good, 2);
-    const sharp = buy(start, line.good, 2, -200);
+    const sharp = buy(start, line.good, 2, 200);
     if (!plain.ok || !sharp.ok) throw new Error('should buy');
     expect(plain.state.credits).toBe(START_CREDITS - line.buy * 2);
-    expect(sharp.state.credits).toBeGreaterThanOrEqual(plain.state.credits);
+    // A right answer must leave MORE money: 2% of the cost, rounded up.
+    expect(sharp.state.credits).toBe(START_CREDITS - line.buy * 2 + Math.ceil((line.buy * 2 * 200) / 10_000));
+    expect(sharp.state.credits).toBeGreaterThan(plain.state.credits);
+    // The whole plan, both ways, as the server runs it.
+    const rich: Trader = { ...start, credits: 100_000, market: start.market.map((m) => (m.good === line.good ? { ...m, buy: 100, sell: 90, stock: 50 } : m)) };
+    const order = emptyPlan();
+    order[line.good] = 10;
+    const bought = runPlan(rich, order, 200);
+    if (!bought.ok) throw new Error(bought.reason);
+    expect([bought.out.spent, bought.out.state.credits]).toEqual([980, 99_020]);
+    order[line.good] = -10;
+    const soldPlan = runPlan(bought.out.state, order, 100);
+    expect(soldPlan.ok && soldPlan.out.earned).toBe(909);
     expect(plain.state.market[line.good].stock).toBe(line.stock - 2);
     expect(plain.state.cargo[line.good]).toBe(2);
     expect(start.credits).toBe(START_CREDITS);

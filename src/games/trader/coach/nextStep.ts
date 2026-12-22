@@ -6,7 +6,7 @@
 import { GOODS, MOON_PRICE, SHIPS } from '../../../../shared/trader/config';
 import { coordText, type Galaxy } from '../../../../shared/trader/galaxy';
 import type { Pushes } from '../../../../shared/trader/schoolMarket';
-import { fuelCost, fuelNeeded, hasShipyard, holdsOf, tankOf, usedHolds, type Trader } from '../../../../shared/trader/state';
+import { fuelCost, fuelNeeded, hasShipyard, holdsOf, paidEach, tankOf, usedHolds, type Trader } from '../../../../shared/trader/state';
 import { jobIndex, openQuestView, type QuestState } from '../../../../shared/trader/quests';
 import { nextStop, raceFuel, stepWords, trailName, type Shown } from '../questGuide';
 import { allPrices, bannedCargo, cargoPlan, nearestPlanet, nearestShipyard, nextUpgrade, stopOnTheWay, tradeIdeas } from './advice';
@@ -113,11 +113,13 @@ export function nextStep(v: CoachView): NextStep {
   // Cargo in the hold: sell it here, or fly it somewhere that pays more.
   if (plan) {
     const name = GOODS[plan.good];
+    const paid = paidEach(t, plan.good);
+    const loss = paid !== null && plan.here < paid;
     if (plan.sellHere) {
       const why = plan.best && plan.best.sell > plan.here ? `It's ${plan.here} each here, nearly as good as anywhere nearby` : `This is the best price nearby (${plan.here} each)`;
       return { say: `Sell your ${plan.qty} ${name} here. ${why}.`, target: tabTarget('trade', tab, `sell-all-${plan.good}`), tab: 'trade' };
     }
-    if (plan.best) {
+    if (plan.best && !(loss && plan.best.sell <= plan.here)) {
       const dest = galaxy.planets[plan.best.planet];
       const pays = `It pays ${plan.best.sell} each${plan.here > 0 ? `; here pays ${plan.here}` : ''}.`;
       if (plan.best.fuel > t.fuel) {
@@ -127,6 +129,7 @@ export function nextStep(v: CoachView): NextStep {
       if (tab === 'trade') return { say: `Fly your ${name} to ${dest.name} at ${coordText(dest)}. ${pays} Tap your ${name} in the hold to find the way.`, target: `hold-${plan.good}`, tab: 'trade' };
       return { say: `Fly your ${name} to ${dest.name} at ${coordText(dest)}. ${pays}`, target: tab === 'map' ? `planet-${dest.id}` : 'tab-map', tab: 'map' };
     }
+    if (loss) return { say: `Keep your ${name} for now: you paid ${paid} each and nowhere near pays that today. Open the Star chart and try further away.`, target: 'tab-map', tab: 'map' };
     return { say: `Nobody near here buys ${name} today. Try a planet further away, or keep it for another day.`, target: 'tab-map', tab: 'map' };
   }
 
