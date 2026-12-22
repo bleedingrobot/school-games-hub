@@ -1,6 +1,6 @@
 # Bumper Car Battle (id `bumper`)
 
-**Status:** building, 22 Dec 2026 NZ. From list 16 (James approved it). Based on [Bumper Car Battle](https://github.com/onceworlds-games/bumper-car-battle) by OnceWorlds, MIT (licence in `public/bumper/LICENSE.txt`).
+**Status:** live since 22 Dec 2026 NZ (PR 1664), switched on for every class. From list 16 (James approved it). Based on [Bumper Car Battle](https://github.com/onceworlds-games/bumper-car-battle) by OnceWorlds, MIT (licence in `public/bumper/LICENSE.txt`).
 
 - **Kept:** how the cars drive, boost and bonk, the rubber rim, the shrinking rink, the rivals' thinking, the sparks, BONK stars and splashes, most of the sounds.
 - **Ours:** the 8 rinks and their surprises, 6 kinds of battle, 8 bosses, power-ups, garage, drivers, the Bash-a-thon, painted art, music, Bella's voice, the maths. Taken out: online play, the OnceWorlds page hooks and avatars, web fonts (Bungee and Fredoka are kept here, OFL).
