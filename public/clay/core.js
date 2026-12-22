@@ -1,0 +1,1880 @@
+// ===== Clay Brigade core: canvas, matte clay UI, input, menus, audio + BGM, meta, upgrades, test hook =====
+// By storybook808 (MIT, LICENSE.txt), changed for School Games Hub (docs/CLAY-PLAN.md): the hub bridge is hub.js.
+'use strict';
+const E = (() => {
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const W = 540;
+  let H = 900, scale = 1, ox = 0, oy = 0, dpr = 1, safeTop = 0, safeBot = 0;
+  const DEBUG = /[?&]debug\b/.test(location.search);
+  const E = { W, get H() { return H; }, ctx, cv, t: 0, tick: 0, game: null, menu: null, scene: 'launch',
+    perf: { avg: 0, max: 0, last: 0, samples: [] },
+    settings: { stick: 'floating', stickSize: 1, side: 'right', sfx: 0.7, bgm: 0.3, track: 'auto', speed: 1 } };
+  try { Object.assign(E.settings, JSON.parse(localStorage.getItem('claybrigade.settings') || '{}')); } catch (e) {}
+  if (typeof E.settings.bgm !== 'number') E.settings.bgm = 0.3;
+  E.settings.track = 'auto';
+  E.settings.speed = E.settings.speed === 2 ? 2 : 1;
+  E.testMode = false;
+  E.saveSettings = () => { if (E.testMode) return; try { localStorage.setItem('claybrigade.settings', JSON.stringify(E.settings)); } catch (e) {} };
+  E.toggleSpeed = () => {
+    E.settings.speed = E.settings.speed === 2 ? 1 : 2;
+    E.saveSettings();
+    E.sfx('flip');
+    if (E.scene === 'play') E.pop(W / 2, H * 0.36, E.settings.speed === 2 ? 'FAST! ▸▸' : 'NORMAL SPEED', E.settings.speed === 2 ? '#ffe875' : '#e8e0cc', 24);
+  };
+
+  // ---------- persistent meta progression (Toy Box, Difficulty Tiers & Field Guide) ----------
+  const META_DEF = () => ({
+    bank: 0, bestStage: 0, clears: 0, bestArmy: 0, bestTime: 0, bestEndless: 0, bestCoins: 0, bestDps: 0, bestWave: 0,
+    stars: [0, 0, 0, 0],
+    up: { dmg: 0, ally: 0, gate: 0, magnet: 0, hp: 0, rate: 0, strike: 0, medic: 0, supply: 0 },
+    kit: 'infantry', // infantry | pyro | scout | general
+    strike: 'mortar', // mortar | airstrike | battleship | gunship
+    strikes: ['mortar'],
+    diff: 'recruit', // recruit | veteran | commander | general
+    diffClears: { recruit: 0, veteran: 0, commander: 0, general: 0 },
+    seen: [],
+    kills: {},     // enemy kind -> defeated count (Field Guide)
+    bossSeen: [],  // boss kinds 0-3 met at least once (Field Guide)
+    endlessUnlocked: false, mode: 'campaign',
+    beta: false,          // false = the March, true = Army Builder (opens on maths day 2)
+    cmdr: 'infantry',     // armor | infantry | recon | air
+    armory: { rifle: 0, rocket: 0, tank: 0, bike: 0, jeep: 0, heli: 0, jet: 0 },
+    stats: { kills: 0, gates: 0, evos: 0, bosses: 0, runs: 0 }, // lifetime totals (Missions)
+    missions: [0, 0, 0], // current step in each mission track
+  });
+  E.meta = META_DEF();
+  try {
+    const raw = JSON.parse(localStorage.getItem('claybrigade.meta') || 'null');
+    if (raw) {
+      Object.assign(E.meta, raw);
+      E.meta.up = Object.assign({ dmg: 0, ally: 0, gate: 0, magnet: 0, hp: 0, rate: 0, strike: 0, medic: 0, supply: 0 }, raw.up || {});
+      E.meta.armory = Object.assign({ rifle: 0, rocket: 0, tank: 0, bike: 0, jeep: 0, heli: 0, jet: 0 }, raw.armory || {});
+      if (typeof E.meta.beta !== 'boolean') E.meta.beta = false;
+      if (!['armor', 'infantry', 'recon', 'air'].includes(E.meta.cmdr)) E.meta.cmdr = 'infantry';
+      E.meta.diffClears = Object.assign({ recruit: 0, veteran: 0, commander: 0, general: 0 }, raw.diffClears || {});
+      if (!Array.isArray(E.meta.seen)) E.meta.seen = [];
+      if (!E.meta.kills || typeof E.meta.kills !== 'object' || Array.isArray(E.meta.kills)) E.meta.kills = {};
+      if (!Array.isArray(E.meta.bossSeen)) E.meta.bossSeen = [];
+      if (!Array.isArray(E.meta.strikes) || !E.meta.strikes.length) E.meta.strikes = ['mortar'];
+      if (!E.meta.strikes.includes(E.meta.strike)) E.meta.strike = 'mortar';
+      if (!Array.isArray(E.meta.stars) || E.meta.stars.length < 4) E.meta.stars = [0, 0, 0, 0];
+      E.meta.stats = Object.assign({ kills: 0, gates: 0, evos: 0, bosses: 0, runs: 0 }, raw.stats || {});
+      if (!Array.isArray(E.meta.missions) || E.meta.missions.length !== 3) E.meta.missions = [0, 0, 0];
+    }
+  } catch (e) {}
+  E.saveMeta = () => { if (E.testMode) return; try { localStorage.setItem('claybrigade.meta', JSON.stringify(E.meta)); } catch (e) {} };
+  E.DIFFS = [
+    { k: 'recruit',   name: 'Recruit',     badge: '★',   col: '#6b8c42', hp: 1.0,  take: 0.65, wave: 1.0,  coins: 1.0, angry: 0.50, gate: 1.0,  desc: 'The place to start', req: () => true, reqTxt: '' },
+    { k: 'veteran',   name: 'Veteran',     badge: '★★',  col: '#3d8ed9', hp: 1.38, take: 0.8, wave: 0.88, coins: 1.4, angry: 0.60, gate: 1.18, desc: 'Tougher toys, new foes · 1.4× coins', req: () => E.meta.bestStage >= 2 || E.meta.clears >= 1, reqTxt: 'Beat Stage 2 or win on Recruit' },
+    { k: 'commander', name: 'Commander',   badge: '★★★', col: '#d98828', hp: 2.00, take: 0.9, wave: 0.78, coins: 1.8, angry: 0.65, gate: 1.38, desc: 'Shield lines and turbo carts · 1.8× coins', req: () => (E.meta.diffClears.veteran || 0) >= 1, reqTxt: 'Win on Veteran to unlock' },
+    { k: 'general',   name: 'Toy General', badge: '♛',   col: '#c84238', hp: 2.75, armyHp: 2.1, take: 1, wave: 0.70, coins: 2.5, angry: 0.70, gate: 1.60, desc: 'The hardest march of all · 2.5× coins', req: () => (E.meta.diffClears.commander || 0) >= 1, reqTxt: 'Win on Commander to unlock' },
+  ];
+  E.diffObj = () => {
+    const d = E.DIFFS.find(x => x.k === E.meta.diff);
+    return (d && d.req()) ? d : E.DIFFS[0];
+  };
+  E.FOES = [
+    { k: 'grunt', name: 'Red Grunt', tier: 'Stage 1', col: '#d84540', tip: 'The red army’s everyday soldier. He just walks at you.', beat: 'Any blaster works. Keep shooting up the road.' },
+    { k: 'runner', name: 'Clay Runner', tier: 'Stage 1', col: '#e87838', tip: 'Orange headband, fast feet. He follows your lane.', beat: 'Easy to pop but very fast. More shots or teammates catch him.' },
+    { k: 'brute', name: 'Big Bruiser', tier: 'Stage 1', col: '#a32c35', tip: 'Big, tough, and lobs clay balls at you.', beat: 'Step sideways when he throws. Fire and pierce help a lot.' },
+    { k: 'fuel', name: 'Fizz Carrier', tier: 'Stage 1', col: '#e85d38', tip: 'Carries a fizzy orange drum. Pop it and it goes BOOM!', beat: 'Shoot him when other foes are close. The boom gets them all.' },
+    { k: 'heli', name: 'Red Helicopter', tier: 'Stage 2', col: '#b8363a', tip: 'Flies over and drops clay bombs in red circles.', beat: 'Step out of the red circles. Turrets and Tesla can reach it.' },
+    { k: 'bombcart', name: 'Wind-Up Bomb Cart', tier: 'Stage 2', col: '#d99828', tip: 'A clockwork cart with a ticking bomb on it.', beat: 'Pop it while it is far away. Don’t let it reach you!' },
+    { k: 'mortar', name: 'Mortar Team', tier: 'Stage 3', col: '#c04434', tip: 'Hides behind sandbags and lobs shells at you.', beat: 'It never moves, so aim at it. Keep moving so the shells miss.' },
+    { k: 'apc', name: 'Troop Truck', tier: 'Stage 3', col: '#962832', tip: 'A big truck with 3 grunts hiding inside.', beat: 'Pop it fast, and get ready for the 3 grunts.' },
+    { k: 'shield', name: 'Shield Bearer', tier: 'Stage 3', col: '#7a8a5e', tip: 'His shield stops most shots from the front.', beat: 'Pierce, Tesla and Flak get past the shield.' },
+    { k: 'para', name: 'Parachute Trooper', tier: 'Stage 4 / Veteran', col: '#d6a45c', tip: 'Floats down on a stripy clay parachute.', beat: 'Shoot him in the air. It counts extra!' },
+    { k: 'sniper', name: 'Laser Spotter', tier: 'Veteran / Endless', col: '#e03c52', tip: 'Points a red laser line, then zaps along it.', beat: 'See the red line? Step out of it before he zaps.' },
+    { k: 'medic', name: 'Repair Jeep', tier: 'Veteran / Endless', col: '#5aa864', tip: 'Drives about fixing the other red toys.', beat: 'Pop it first, or it keeps fixing its friends.' },
+    { k: 'commando', name: 'Zigzag Trooper', tier: 'Toy General / Endless', col: '#8c2230', tip: 'Zigzags across the road while he shoots.', beat: 'Wide shots and homing rockets pin him down.' },
+    { k: 'sapper', name: 'Wall Builder', tier: 'Toy General / Endless', col: '#a87d48', tip: 'Stops and builds a sandbag wall in your way.', beat: 'Pop him before he plants the wall in your lane.' },
+  ];
+  E.BOSSES = [
+    { name: 'Bunker',        stage: 'Stage 1 · Outskirts', col: '#8d8a80', tip: 'The march stops at its walls. Pop the two side towers first, then pound the bunker.' },
+    { name: 'Big Chopper',   stage: 'Stage 2 · Pine Road', col: '#b8363a', tip: 'It flies about and drops bombs. Watch the red circles and keep moving.' },
+    { name: 'Mega Tank',     stage: 'Stage 3 · Badlands',  col: '#962832', tip: 'Very tough, and its cannons follow you. Keep moving, and save your strike for it.' },
+    { name: 'Fortress Gate', stage: 'Stage 4 · Fortress',  col: '#a8503a', tip: 'Shoot the RALLY crate to call your army, pop the towers, then storm the gate.' },
+  ];
+  E.FOE_ICON = { grunt: 'grunt_0', brute: 'brute_0', apc: 'apc_0', heli: 'eheli_body', commando: 'rmini', sniper: 'rplasma', runner: 'runner_0', fuel: 'fuel_0', bombcart: 'cart_0', shield: 'shield_0', para: 'para_chute' };
+  E.BOSS_ICON = ['bunker_0', 'gunship_0', 'htank_0', 'fort_0'];
+  let newThreat = null;
+  E.discoverFoe = kind => {
+    const f = E.FOES.find(x => x.k === kind);
+    if (!f) return;
+    if (!E.meta.seen.includes(kind)) {
+      E.meta.seen.push(kind);
+      E.saveMeta();
+      // Show exciting NEW THREAT callout for special / newly revealed foes (skip basic starting grunt)
+      if (kind !== 'grunt') {
+        newThreat = { name: f.name, tip: f.tip, col: f.col, t: 0, life: 4.2 };
+        E.sfx('gateFlip');
+      }
+    }
+  };
+  E.KITS = {
+    infantry: { name: 'Foot Soldier', desc: 'A steady start with 15 more HP', req: () => true },
+    pyro:     { name: 'Fire Starter', desc: 'Start with Fire shots', req: () => true },
+    scout:    { name: 'Bike Rider', desc: 'Start on the Clay Bike', req: () => true },
+    general:  { name: 'Toy General', desc: 'Start in a Jeep with better shots', req: () => (E.meta.diffClears.commander || 0) >= 1 || (E.meta.diffClears.general || 0) >= 1 },
+  };
+  E.STRIKES = [
+    { k: 'mortar',     name: 'Mortar Salvo',       btn: 'MORTAR',    cost: 0,   col: '#d99838', icon: 'mortar_34',   desc: '4 clay shells, then you shoot faster' },
+    { k: 'howitzer',   name: 'Big Cannon',         btn: 'CANNON',    cost: 135,  col: '#7e8f48', icon: 'howitzer_34', desc: '5 big blasts straight up the road' },
+    { k: 'mlrs',       name: 'Rocket Battery',     btn: 'ROCKETS',   cost: 210,  col: '#c96b38', icon: 'mlrs_34',     desc: '10 rockets that chase the red toys' },
+    { k: 'airstrike',  name: 'Bomber Plane',       btn: 'BOMBER', cost: 285,  col: '#3d8ed9', icon: 'bomber_34',   desc: 'A clay bomber drops 7 bombs' },
+    { k: 'battleship', name: 'Bath Battleship',    btn: 'BATTLESHIP', cost: 375, col: '#c84b3a', icon: 'ship_34',     desc: '3 giant blasts, great on bosses' },
+    { k: 'gunship',    name: 'Friendly Chopper',   btn: 'CHOPPER',   cost: 465, col: '#6b8c42', icon: 'heli_s',      desc: 'A friendly chopper joins in' },
+  ];
+  /** Maths days a strike needs before it can be won (hub.js). The Mortar Salvo is free. */
+  E.strikeDays = k => Hub.needs[E.STRIKES.findIndex(s => s.k === k) - 1] || 0;
+  E.strikeObj = () => E.STRIKES.find(s => s.k === E.meta.strike) || E.STRIKES[0];
+  const UI_SPR = {};
+  E.uiSpr = k => {
+    if (!k || typeof SPRITE_DATA === 'undefined' || !SPRITE_DATA[k]) return null;
+    if (!UI_SPR[k]) { const im = new Image(); im.src = SPRITE_DATA[k]; UI_SPR[k] = im; }
+    const im = UI_SPR[k];
+    return (im.complete && im.naturalWidth > 0) ? im : null;
+  };
+  // Permanent Toy Box / Character upgrades. costs[i] = price of rank i+1 (rebalanced Dec 19: a full Recruit win banks ~300).
+  E.META_UPS = [
+    { k: 'dmg',    name: 'Boot Camp',     icon: 'mini_0',    col: '#c95c3c', desc: 'Your shots hit harder',        stat: lv => '+' + (lv * 10) + '% damage',   costs: [40, 70, 110, 170, 250] },
+    { k: 'hp',     name: 'Thick Clay',    icon: 'shield_0',  col: '#6b8540', desc: 'Start with more HP',      stat: lv => '+' + (lv * 12) + ' max HP',      costs: [35, 60, 95, 150, 220] },
+    { k: 'rate',   name: 'Drill Yard',    icon: 'plasma_0',  col: '#d99828', desc: 'Shoot faster',   stat: lv => '+' + (lv * 5) + '% fire rate',    costs: [40, 70, 110, 170, 250] },
+    { k: 'gate',   name: 'Clay Wax',      icon: 'gate_blue', col: '#3d8ed9', desc: 'Gates turn blue faster',         stat: lv => '+' + (lv * 10) + '% gate speed', costs: [30, 55, 90, 140, 210] },
+    { k: 'magnet', name: 'Magnet Boots',  icon: 'coin',      col: '#e5b43c', desc: 'Pull in loot, earn more coins',     stat: lv => '+' + (lv * 20) + '% pull · +' + (lv * 6) + '% coins', costs: [30, 55, 90, 140, 210] },
+    { k: 'strike', name: 'Signal Flare',  icon: 'mortar_34', col: '#c84b3a', desc: 'Your strike fills up faster',          stat: lv => '+' + (lv * 8) + '% faster',costs: [45, 80, 125, 190, 280] },
+    { k: 'ally',   name: 'Recruit Tent',  icon: 'smg_0',     col: '#7a9a4a', desc: 'More teammates',      stat: lv => '+' + lv + ' teammate' + (lv === 1 ? '' : 's'),           costs: [120, 260] },
+    { k: 'medic',  name: 'Field Medic',   icon: 'jeep_n',    col: '#5aa864', desc: 'Heal between stages',      stat: lv => (lv * 15) + '% stage heal',        costs: [60, 120, 200] },
+    { k: 'supply', name: 'Supply Line',   icon: 'crate_evo', col: '#8a5cc4', desc: 'Buy more at each stop',         stat: lv => '+' + lv + ' buy' + (lv === 1 ? '' : 's'), costs: [150, 320] },
+  ];
+  E.META_UPS.forEach(u => { u.max = u.costs.length; });
+
+  // ---------- Beta Mode: Doctrine & Roster (Commanders, 7 Unit Archetypes, 10-Rank Armory Investments) ----------
+  E.ARCHETYPES = {
+    rifle:  { k: 'rifle',  name: 'Rifle Squad',    short: 'RIFLE',  icon: 'smg_0',      col: '#7a9a4a', slot: 1,   hp: 64,  dmg: 11,  rate: 3.0, pierce: 1, costs: [30, 50, 80, 120, 170, 230, 300, 380, 480, 600],  desc: 'Steady shots that go through foes' },
+    rocket: { k: 'rocket', name: 'Rocket Squad',   short: 'ROCKET', icon: 'rocket_0',   col: '#c95c3c', slot: 1,   hp: 52,  dmg: 30,  rate: 0.95,pierce: 0, costs: [35, 60, 95, 140, 195, 260, 340, 430, 540, 670],  desc: 'Big splashy rockets' },
+    tank:   { k: 'tank',   name: 'Clay Tank',      short: 'TANK',   icon: 'tank_n',     col: '#6b8540', slot: 2,   hp: 235, dmg: 40,  rate: 0.85,pierce: 2, costs: [45, 75, 115, 165, 225, 300, 390, 490, 610, 750], desc: 'Heavy shells, and it shields you' },
+    bike:   { k: 'bike',   name: 'Scout Bike',     short: 'BIKE',   icon: 'bike_n',     col: '#d99828', slot: 1,   hp: 58,  dmg: 15,  rate: 2.8, pierce: 0, costs: [35, 55, 85, 125, 175, 235, 310, 395, 500, 620],  desc: 'Chases tricky foes and loot' },
+    jeep:   { k: 'jeep',   name: 'Repair Jeep',    short: 'JEEP',   icon: 'jeep_n',     col: '#5aa864', slot: 1.5, hp: 145, dmg: 17,  rate: 2.3, pierce: 1, costs: [40, 65, 100, 145, 200, 270, 350, 445, 560, 700], desc: 'Shoots and fixes your troops' },
+    heli:   { k: 'heli',   name: 'Helicopter',     short: 'HELI',   icon: 'heli_s',     col: '#3d8ed9', slot: 2,   hp: 165, dmg: 22,  rate: 3.2, pierce: 1, costs: [50, 85, 130, 185, 250, 330, 425, 535, 665, 820], desc: 'Flies ahead with guns and rockets' },
+    jet:    { k: 'jet',    name: 'Strike Jet',     short: 'JET',    icon: 'bomber_34',  col: '#8a5cc4', slot: 0,   hp: 999, dmg: 56,  rate: 1.0, pierce: 0, costs: [60, 95, 145, 205, 280, 370, 475, 595, 740, 900], desc: 'Swoops in now and then' },
+  };
+  E.ARCH_ORDER = ['rifle', 'rocket', 'tank', 'bike', 'jeep', 'heli', 'jet'];
+  E.ARCH_ORDER.forEach(k => { E.ARCHETYPES[k].max = E.ARCHETYPES[k].costs.length; });
+  E.archBonus = (k, lv) => {
+    lv = lv || 0;
+    const A = E.ARCHETYPES[k] || E.ARCHETYPES.rifle;
+    let pierce = A.pierce || 0, bounce = 0, splash = 0, cluster = 0, twinHomers = 0, extraJets = 0, repairMul = 1;
+    if (k === 'rifle')  { pierce = lv >= 7 ? 3 : lv >= 3 ? 2 : 1; }
+    if (k === 'bike')   { bounce = lv >= 6 ? 2 : lv >= 2 ? 1 : 0; }
+    if (k === 'jeep')   { pierce = lv >= 8 ? 2 : 1; bounce = lv >= 4 ? 1 : 0; repairMul = lv >= 7 ? 1.45 : 1; }
+    if (k === 'rocket') { splash = lv >= 3 ? 86 : 68; cluster = lv >= 6 ? 2 : 0; }
+    if (k === 'tank')   { pierce = 2; splash = lv >= 8 ? 1.4 : lv >= 4 ? 1.24 : 1; }
+    if (k === 'heli')   { pierce = lv >= 3 ? 2 : 1; twinHomers = lv >= 7 ? 1 : 0; }
+    if (k === 'jet')    { extraJets = lv >= 5 ? 1 : 0; }
+    return { pierce, bounce, splash, cluster, twinHomers, extraJets, repairMul };
+  };
+
+  E.COMMANDERS = {
+    armor: {
+      k: 'armor', name: 'Tank Captain', short: 'ARMOR', icon: 'tank_n', col: '#6b8540',
+      biasTxt: 'Finds more tanks, rockets and jeeps', biasShort: 'Tanks & Rockets',
+      rule: 'Room for 5. Starts with 2 tanks that hit hard, and you take less damage.',
+      trade: 'But you move a bit slower.',
+      startVeh: 2, startSquad: ['tank', 'tank'],
+      slotCap: 5, moveMul: 0.84, takeMul: 0.75, hpMul: 1.15, gateMul: 1.0, rallyMul: 1.0,
+      huntMul: 1.0, magMul: 1.0, coinMul: 1.0, cannonMul: 1.2, fuelMul: 1.0, refuelMul: 1.0, jetBaseCd: 0,
+      tankSlot: 1,
+      bias: { rifle: 1.5, rocket: 3.0, tank: 5.5, bike: 1.0, jeep: 2.2, heli: 1.0 },
+      aff: { rifle: 0.95, rocket: 1.0, tank: 1.35, bike: 0.9, jeep: 1.1, heli: 0.95, jet: 1.0 },
+      favBranch: ['flak', 'mortar'], favTypes: ['fire', 'rifle'],
+    },
+    infantry: {
+      k: 'infantry', name: 'Squad Captain', short: 'INFANTRY', icon: 'rocket_0', col: '#c95c3c',
+      biasTxt: 'Finds more rifles and rockets', biasShort: 'Rifles & Rockets',
+      rule: 'Room for 7. Gates turn blue faster, and rifles and rockets hit harder.',
+      trade: 'But your own cannon is weaker.',
+      startVeh: 0, startSquad: ['rifle', 'rifle', 'rocket'],
+      slotCap: 7, moveMul: 1.04, takeMul: 1.0, hpMul: 1.0, gateMul: 1.35, rallyMul: 1.4,
+      huntMul: 1.0, magMul: 1.05, coinMul: 1.0, cannonMul: 0.8, fuelMul: 1.0, refuelMul: 1.0, jetBaseCd: 0,
+      tankSlot: 1,
+      bias: { rifle: 5.5, rocket: 4.5, tank: 1.0, bike: 1.5, jeep: 1.8, heli: 1.0 },
+      aff: { rifle: 1.32, rocket: 1.32, tank: 0.85, bike: 1.0, jeep: 1.05, heli: 0.9, jet: 0.95 },
+      favBranch: ['flak', 'cluster'], favTypes: ['tesla', 'fire'],
+    },
+    recon: {
+      k: 'recon', name: 'Scout Captain', short: 'RECON', icon: 'bike_n', col: '#d99828',
+      biasTxt: 'Finds more bikes and jeeps', biasShort: 'Bikes & Jeeps',
+      rule: 'Room for 6. Starts with 2 bikes and a jeep that chase far. More coins!',
+      trade: 'But you have less HP.',
+      startVeh: 1, startSquad: ['bike', 'bike', 'jeep'],
+      slotCap: 6, moveMul: 1.08, takeMul: 1.0, hpMul: 0.8, gateMul: 1.05, rallyMul: 1.05,
+      huntMul: 1.55, magMul: 1.45, coinMul: 1.2, cannonMul: 1.0, fuelMul: 1.0, refuelMul: 1.0, jetBaseCd: 0,
+      tankSlot: 1,
+      bias: { rifle: 1.8, rocket: 1.2, tank: 1.0, bike: 5.5, jeep: 4.5, heli: 1.4 },
+      aff: { rifle: 0.9, rocket: 0.95, tank: 0.85, bike: 1.38, jeep: 1.32, heli: 1.05, jet: 1.05 },
+      favBranch: ['rail', 'cluster'], favTypes: ['ice', 'tesla'],
+    },
+    air: {
+      k: 'air', name: 'Sky Captain', short: 'AIR WING', icon: 'heli_s', col: '#3d8ed9',
+      biasTxt: 'Finds more helicopters and rockets', biasShort: 'Helis & Jets',
+      rule: 'Room for 5. Starts with 2 helicopters, and jets swoop in to help.',
+      trade: 'But you have a little less HP.',
+      startVeh: 0, startSquad: ['heli', 'heli'],
+      slotCap: 5, moveMul: 1.05, takeMul: 1.0, hpMul: 0.88, gateMul: 1.0, rallyMul: 1.1,
+      huntMul: 1.1, magMul: 1.1, coinMul: 1.05, cannonMul: 1.0, fuelMul: 1.35, refuelMul: 1.45, jetBaseCd: 9.0,
+      tankSlot: 1,
+      bias: { rifle: 1.5, rocket: 2.5, tank: 1.0, bike: 1.8, jeep: 1.8, heli: 5.5 },
+      aff: { rifle: 0.88, rocket: 1.0, tank: 0.85, bike: 0.95, jeep: 0.95, heli: 1.4, jet: 1.45 },
+      favBranch: ['rail', 'cluster'], favTypes: ['tesla', 'ice'],
+    },
+  };
+  E.CMDR_ORDER = ['armor', 'infantry', 'recon', 'air'];
+  /** Maths days each captain needs: Army Builder itself opens with the first (hub.js). */
+  E.CMDR_ORDER.sort((a, b) => ['infantry', 'armor', 'recon', 'air'].indexOf(a) - ['infantry', 'armor', 'recon', 'air'].indexOf(b));
+  E.cmdrDays = k => Hub.builder[E.CMDR_ORDER.indexOf(k)] || 0;
+  E.builderOpen = () => Hub.days >= (Hub.builder[0] || 0);
+  E.cmdrObj = () => { const c = E.COMMANDERS[E.meta.cmdr]; return c && Hub.days >= E.cmdrDays(c.k) ? c : E.COMMANDERS.infantry; };
+
+  // ---------- seeded RNG ----------
+  let seed = 12345;
+  E.seed = s => { seed = s >>> 0; };
+  E.rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  E.rr = (a, b) => a + (b - a) * E.rnd();
+  E.ri = (a, b) => Math.floor(E.rr(a, b + 1));
+  E.pick = a => a[Math.floor(E.rnd() * a.length)];
+
+  // ---------- layout ----------
+  const probe = document.getElementById('safe');
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const iw = innerWidth, ih = innerHeight;
+    cv.width = Math.round(iw * dpr); cv.height = Math.round(ih * dpr);
+    const cs = getComputedStyle(probe);
+    safeTop = parseFloat(cs.paddingTop) || 0; safeBot = parseFloat(cs.paddingBottom) || 0;
+    const portrait = ih >= iw;
+    H = portrait ? Math.max(760, Math.min(1170, W * ih / iw)) 
+      : 760; // short and wide (a Chromebook): fewer, bigger things, so words stay readable
+    scale = Math.min(iw / W, ih / H);
+    ox = (iw - W * scale) / 2; oy = (ih - H * scale) / 2;
+    E.safeTop = Math.max(0, (safeTop - oy) / scale); E.safeBot = Math.max(0, (safeBot - oy) / scale);
+    if (E.game && E.game.resize) E.game.resize();
+  }
+  addEventListener('resize', resize);
+  E.toLogical = (cx, cy) => [(cx - ox) / scale, (cy - oy) / scale];
+
+  // ---------- audio (SFX + Multi-Track Crossfading Web Audio BGM) ----------
+  let ac = null, master = null, budget = 0; const lastPlay = {};
+  const sfxVol = () => Hub.quiet ? 0 : E.settings.sfx;
+  let bgmGain = null, bgmFilter = null, bgmCur = null, bgmNode = null, bgmNodeGain = null;
+  const BGM_TRACKS = {
+    menu:      { url: './music/menu.mp3',      raw: null, buf: null, bounds: null, fetching: false },
+    main:      { url: './music/march.mp3',     raw: null, buf: null, bounds: null, fetching: false },
+    clockwork: { url: './music/clockwork.mp3', raw: null, buf: null, bounds: null, fetching: false },
+    boss:      { url: './music/boss.mp3',      raw: null, buf: null, bounds: null, fetching: false },
+  };
+
+  function prefetchTrack(k) {
+    const tr = BGM_TRACKS[k];
+    if (!tr || tr.fetching || tr.raw || tr.buf || location.protocol === 'file:') return;
+    tr.fetching = true;
+    fetch(tr.url).then(r => r.ok ? r.arrayBuffer() : null).then(ab => {
+      if (!ab) return;
+      tr.raw = ab;
+      if (ac) decodeTrack(k);
+    }).catch(() => {});
+  }
+  function prefetchBgm() { prefetchTrack('menu'); prefetchTrack('main'); prefetchTrack('clockwork'); prefetchTrack('boss'); }
+  function trimBounds(buf) {
+    const ch = buf.getChannelData(0), sr = buf.sampleRate, th = 0.002;
+    let s = 0, e = ch.length - 1;
+    while (s < e && Math.abs(ch[s]) < th) s++;
+    while (e > s && Math.abs(ch[e]) < th) e--;
+    const t0 = s / sr, t1 = (e + 1) / sr;
+    return t1 - t0 > 4 ? [t0, t1] : [0, buf.duration];
+  }
+  function decodeTrack(k) {
+    const tr = BGM_TRACKS[k];
+    if (!ac || !tr || !tr.raw || tr.buf) return;
+    const copy = tr.raw.slice(0); tr.raw = null;
+    ac.decodeAudioData(copy).then(buf => {
+      tr.buf = buf; tr.bounds = trimBounds(buf);
+      if (desiredTrack() === k && bgmCur !== k) startBgm(k);
+    }).catch(() => {});
+  }
+  function desiredTrack() {
+    if (E.scene === 'splash') return null;
+    if (E.scene === 'play') {
+      const st = E.game && E.game.stageIndex ? E.game.stageIndex() : 0;
+      if (E.game && E.game.isBoss && E.game.isBoss()) return 'boss';
+      return (st % 2 === 1) ? 'clockwork' : 'main'; // S1/S3 Clay Battalion, S2/S4 Clockwork March
+    }
+    if (E.scene === 'launch') return 'menu';
+    return null;
+  }
+  function startBgm(k) {
+    const tr = k && BGM_TRACKS[k];
+    if (!ac || !tr || !tr.buf) return;
+    if (bgmCur === k && bgmNode) { updateBgm(); return; }
+    try {
+      const now = ac.currentTime;
+      // Smoothly crossfade out the previous track if one is playing
+      if (bgmNode && bgmNodeGain) {
+        const oldNode = bgmNode, oldGain = bgmNodeGain;
+        oldGain.gain.cancelScheduledValues(now);
+        oldGain.gain.setValueAtTime(Math.max(0.0001, oldGain.gain.value), now);
+        oldGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+        setTimeout(() => { try { oldNode.stop(); oldNode.disconnect(); oldGain.disconnect(); } catch (_) {} }, 420);
+      }
+      const src = ac.createBufferSource();
+      const ng = ac.createGain();
+      const [t0, t1] = tr.bounds || [0, tr.buf.duration];
+      src.buffer = tr.buf; src.loop = true; src.loopStart = t0; src.loopEnd = t1;
+      ng.gain.setValueAtTime(0.0001, now);
+      ng.gain.exponentialRampToValueAtTime(1.0, now + 0.35);
+      src.connect(ng); ng.connect(bgmFilter);
+      src.start(0, t0);
+      bgmNode = src; bgmNodeGain = ng; bgmCur = k;
+      updateBgm(true);
+    } catch (_) {}
+  }
+  function updateBgm(snap) {
+    if (!ac || !bgmGain || !bgmFilter) return;
+    const want = desiredTrack();
+    if (want && want !== bgmCur) {
+      if (BGM_TRACKS[want].buf) startBgm(want);
+      else if (BGM_TRACKS[want].raw) decodeTrack(want);
+    }
+    const now = ac.currentTime, tau = snap ? 0.02 : 0.09;
+    const base = Hub.quiet ? 0 : E.settings.bgm * 0.72; // gentle headroom underneath gameplay SFX
+    let targetG = base, targetF = 20000;
+    if (E.scene === 'splash' || E.scene === 'over') { targetG = 0.0001; targetF = 900; }
+    else if (E.scene === 'play' && E.game && E.game.isWon && E.game.isWon()) { targetG = 0.0001; targetF = 1000; }
+    else if (E.scene === 'launch') {
+      const inSubmenu = E.menu && !E.menu.noDim;
+      targetG = inSubmenu ? base * 0.55 : base;
+      targetF = inSubmenu ? 1200 : 20000;
+    } else if (E.menu) { targetG = base * 0.35; targetF = 700; }
+    else if (E.game && E.game.isBoss && E.game.isBoss()) { targetG = Math.min(1, base * 1.1); targetF = 20000; }
+    if (targetG <= 0.001) targetG = 0.0001;
+    bgmGain.gain.setTargetAtTime(targetG, now, tau);
+    bgmFilter.frequency.setTargetAtTime(targetF, now, tau);
+  }
+  E.updateBgm = updateBgm;
+  E.bgmState = () => ({ track: bgmCur, menuLoaded: !!BGM_TRACKS.menu.buf, mainLoaded: !!BGM_TRACKS.main.buf, clockworkLoaded: !!BGM_TRACKS.clockwork.buf, bossLoaded: !!BGM_TRACKS.boss.buf, vol: E.settings.bgm, mode: E.settings.track });
+
+  function unlockAudio() {
+    if (document.hidden) return; // never wake audio while the app is going away
+    if (!ac) {
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        master = ac.createGain(); master.connect(ac.destination);
+        bgmFilter = ac.createBiquadFilter(); bgmFilter.type = 'lowpass'; bgmFilter.frequency.value = 20000;
+        bgmGain = ac.createGain(); bgmGain.gain.value = 0.0001;
+        bgmFilter.connect(bgmGain); bgmGain.connect(ac.destination);
+      } catch (e) { return; }
+    }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    prefetchBgm();
+    for (const k in BGM_TRACKS) if (BGM_TRACKS[k].raw && !BGM_TRACKS[k].buf) decodeTrack(k);
+    const want = desiredTrack();
+    if (want && BGM_TRACKS[want].buf && bgmCur !== want) startBgm(want);
+  }
+  E.audioState = () => ac ? ac.state : 'none';
+  function tone(f, d, type, v, f2, delay) {
+    const t0 = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'square'; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + d + 0.02);
+  }
+  function noise(d, ff, v, q) {
+    const n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0);
+    for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = 'bandpass'; f.frequency.value = ff; f.Q.value = q || 1; g.gain.value = v;
+    s.buffer = b; s.connect(f); f.connect(g); g.connect(master); s.start();
+  }
+  const SFX = {
+    gateGood: () => { tone(523, .12, 'triangle', .18, 1046); tone(784, .12, 'triangle', .11, 1568, .06); },
+    gateFlip: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, .09, 'triangle', .14, f * 1.06, i * .035)); },
+    gateBad: () => tone(293, .22, 'sawtooth', .16, 98),
+    shoot: () => tone(880, .038, 'square', .035, 480),
+    hit: () => noise(.045, 1750, .18, 2),
+    kill: () => { noise(.08, 880, .24); tone(220, .06, 'triangle', .1, 110); },
+    gem: () => tone(1046 + Math.random() * 280, .05, 'sine', .08),
+    level: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .12, 'triangle', .14, 0, i * .07)),
+    pick: () => tone(659, .08, 'triangle', .14, 988),
+    move: () => tone(440, .03, 'triangle', .06),
+    fuse: () => { [392, 523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .18, 'triangle', .14, 0, i * .05)); noise(.45, 600, .14, .5); },
+    barrage: () => { tone(261, .28, 'sawtooth', .16, 523); tone(392, .25, 'triangle', .16, 784, .08); noise(.35, 320, .26, .6); },
+    hurt: () => { tone(165, .2, 'sawtooth', .19, 65); noise(.15, 400, .18); },
+    boom: () => { noise(.55, 210, .46, .7); tone(92, .45, 'sine', .28, 32); },
+    flip: () => tone(196, .05, 'triangle', .12, 130),
+    bump: () => tone(698, .06, 'triangle', .13, 349),
+    win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .25, 'triangle', .15, 0, i * .1)),
+    lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, .3, 'sawtooth', .12, 0, i * .15)),
+  };
+  // pitched blip for combo ladders: n = semitones above A4
+  E.blip = (n, type) => {
+    if (!ac || ac.state !== 'running' || budget <= 0 || document.hidden) return; budget--; master.gain.value = sfxVol();
+    const f = 440 * Math.pow(2, Math.min(36, n) / 12); try { tone(f, .09, type || 'triangle', .15, f * 1.4); } catch (e) {}
+  };
+  E.sfx = name => {
+    if (!ac || ac.state !== 'running' || budget <= 0 || document.hidden) return;
+    const now = performance.now(); if (lastPlay[name] && now - lastPlay[name] < 45) return;
+    lastPlay[name] = now; budget--; master.gain.value = sfxVol();
+    try { SFX[name] && SFX[name](); } catch (e) {}
+  };
+
+  // ---------- hitstop ----------
+  let hitstop = 0;
+  E.triggerHitstop = sec => { hitstop = Math.max(hitstop, Math.min(0.06, sec || 0.03)); };
+
+  // ---------- input ----------
+  const keys = {}; const pressed = {};
+  E.input = { ax: 0, ay: 0, mode: 'touch', stick: null, pad: null, padType: 'xbox' };
+  const setMode = m => { if (E.input.mode !== m) { E.input.mode = m; } };
+  const PREVENT = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter', 'Tab'];
+  addEventListener('keydown', e => {
+    if (PREVENT.includes(e.code)) e.preventDefault();
+    setMode('keyboard');
+    if (E.scene === 'splash') { enterMainMenu(); return; }
+    if (!keys[e.code]) pressed[e.code] = true;
+    keys[e.code] = true;
+  });
+  addEventListener('keyup', e => { keys[e.code] = false; unlockAudio(); });
+  E.key = c => !!keys[c];
+  E.keyPressed = c => { if (pressed[c]) { pressed[c] = false; return true; } return false; };
+
+  const ptrs = new Map();
+  E.buttons = [];
+  E.held = {};
+  function hitBtn(x, y) { for (const b of E.buttons) { const pad = b.pad != null ? b.pad : 10; if (x > b.x - pad && x < b.x + b.w + pad && y > b.y - pad && y < b.y + b.h + pad) return b; } return null; }
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    window.focus(); cv.focus();
+    setMode(e.pointerType === 'mouse' ? 'mouse' : 'touch');
+    const [x, y] = E.toLogical(e.clientX, e.clientY);
+    const p = { x, y, sx: x, sy: y, t: performance.now(), moved: false, isStick: false, btn: null, dragScroll: false };
+    ptrs.set(e.pointerId, p);
+    if (E.menu) {
+      const m = E.menu;
+      if (m.scrollable && y >= m.viewTop && y <= m.viewBot) {
+        p.dragScroll = true; p.lastY = y; p.lastT = performance.now(); p.vy = 0;
+        m.scrollVel = 0;
+      }
+      return;
+    }
+    const b = hitBtn(x, y);
+    if (b) { p.btn = b; E.held[b.id] = true; b.onDown && b.onDown(); return; }
+    if (E.scene === 'play' && E.game.wantsStick && E.settings.stick !== 'off' && !E.input.stick) {
+      const fixed = E.settings.stick !== 'floating';
+      const sr = 70 * E.settings.stickSize;
+      const cx = fixed ? (E.settings.stick === 'fixed-left' ? 110 : W - 110) : x;
+      const cy = fixed ? H - 140 - E.safeBot : y;
+      if (fixed && Math.hypot(x - cx, y - cy) > sr * 1.8) { E.game.onPointer && E.game.onPointer('down', x, y, p); return; }
+      p.isStick = true; E.input.stick = { id: e.pointerId, cx, cy, x, y, r: sr };
+    } else if (E.game && E.game.onPointer) E.game.onPointer('down', x, y, p);
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId); if (!p) return;
+    const [x, y] = E.toLogical(e.clientX, e.clientY);
+    p.x = x; p.y = y;
+    if (p.dragScroll && E.menu && E.menu.scrollable) {
+      const m = E.menu, now = performance.now();
+      const dy = y - p.lastY, dtMs = Math.max(4, now - (p.lastT || now));
+      p.lastY = y; p.lastT = now;
+      if (m.maxScroll > 0 && Math.abs(y - p.sy) > 8) p.moved = true;
+      else if (Math.hypot(x - p.sx, y - p.sy) > 12) p.moved = true;
+      if (p.moved && m.maxScroll > 0) {
+        m.scrollY = Math.max(0, Math.min(m.maxScroll, (m.scrollY || 0) - dy));
+        p.vy = (p.vy || 0) * 0.35 + (-dy / dtMs * 1000) * 0.65;
+      }
+      return;
+    }
+    if (Math.hypot(x - p.sx, y - p.sy) > 12) p.moved = true;
+    if (p.isStick && E.input.stick) { E.input.stick.x = x; E.input.stick.y = y; }
+    else if (!E.menu && E.game && E.game.onPointer && !p.btn) E.game.onPointer('move', x, y, p);
+  });
+  function up(e) {
+    const p = ptrs.get(e.pointerId); if (!p) return; ptrs.delete(e.pointerId);
+    // A cancelled touch (iOS home/app-switcher swipe, system gesture) is not a tap: clean up silently.
+    // It used to count as a tap and play the 'pick' blip right as the app closed.
+    if (e.type === 'pointercancel' || document.hidden) {
+      if (p.isStick) E.input.stick = null;
+      if (p.btn) E.held[p.btn.id] = false;
+      return;
+    }
+    unlockAudio();
+    if (p.isStick) { E.input.stick = null; return; }
+    if (E.scene === 'splash') { enterMainMenu(); return; }
+    if (p.btn) { E.held[p.btn.id] = false; p.btn.onUp && p.btn.onUp(); return; }
+    if (E.menu) {
+      if (p.dragScroll && p.moved) {
+        if (E.menu.scrollable && E.menu.maxScroll > 0) E.menu.scrollVel = Math.max(-1400, Math.min(1400, p.vy || 0));
+        return;
+      }
+      if (!p.moved) menuTap(p.x, p.y);
+      return;
+    }
+    if (E.game && E.game.onPointer) E.game.onPointer('up', p.x, p.y, p);
+  }
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  addEventListener('click', unlockAudio); addEventListener('touchend', e => { if (!document.hidden) unlockAudio(); });
+  cv.addEventListener('wheel', e => {
+    if (E.menu) {
+      e.preventDefault();
+      if (E.menu.scrollable && E.menu.maxScroll > 0) {
+        E.menu.scrollY = Math.max(0, Math.min(E.menu.maxScroll, (E.menu.scrollY || 0) + e.deltaY * 0.8));
+        E.menu.scrollVel = 0;
+      }
+    }
+  }, { passive: false });
+
+  const padPrev = [];
+  function pollPad() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    let gp = null; for (const g of pads) if (g && g.connected) { gp = g; break; }
+    E.input.pad = gp; if (!gp) return { x: 0, y: 0 };
+    const id = gp.id.toLowerCase();
+    E.input.padType = /054c|playstation|dualsense|dualshock/.test(id) ? 'ps' : /057e|switch|nintendo/.test(id) ? 'switch' : 'xbox';
+    let x = gp.axes[0] || 0, y = gp.axes[1] || 0;
+    if (Math.hypot(x, y) < 0.2) { x = 0; y = 0; }
+    const b = i => gp.buttons[i] && gp.buttons[i].pressed;
+    if (b(14)) x = -1; if (b(15)) x = 1; if (b(12)) y = -1; if (b(13)) y = 1;
+    let any = x !== 0 || y !== 0;
+    for (let i = 0; i < gp.buttons.length; i++) { const now = b(i); if (now && !padPrev[i]) { pressed['Pad' + i] = true; any = true; } padPrev[i] = now; E.held['Pad' + i] = now; }
+    if (any) setMode('pad');
+    const dir = y < -.5 ? 'U' : y > .5 ? 'D' : x < -.5 ? 'L' : x > .5 ? 'R' : '';
+    if (dir && dir !== padPrev.dir) pressed['PadDir' + dir] = true; padPrev.dir = dir;
+    return { x, y };
+  }
+
+  function readAxis() {
+    const pad = pollPad();
+    let x = 0, y = 0;
+    if (keys.KeyA || keys.ArrowLeft) x -= 1; if (keys.KeyD || keys.ArrowRight) x += 1;
+    if (keys.KeyW || keys.ArrowUp) y -= 1; if (keys.KeyS || keys.ArrowDown) y += 1;
+    if (x || y) { const m = Math.hypot(x, y); x /= m; y /= m; }
+    if (pad.x || pad.y) { x = pad.x; y = pad.y; }
+    const s = E.input.stick;
+    if (s) {
+      let dx = s.x - s.cx, dy = s.y - s.cy; const m = Math.hypot(dx, dy);
+      if (m > s.r && E.settings.stick === 'floating') { s.cx = s.x - dx / m * s.r; s.cy = s.y - dy / m * s.r; dx = s.x - s.cx; dy = s.y - s.cy; }
+      x = dx / s.r; y = dy / s.r; const mm = Math.hypot(x, y); if (mm > 1) { x /= mm; y /= mm; }
+    }
+    E.input.ax = x; E.input.ay = y;
+  }
+
+  // ---------- drawing helpers (matte clay tablet aesthetic) ----------
+  E.roundRect = (x, y, w, h, r) => {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  };
+  E.clayRect = (x, y, w, h, r, fill, lip, hi, shadow) => {
+    if (shadow !== false) {
+      ctx.fillStyle = 'rgba(42,27,12,.26)';
+      E.roundRect(x + 3, y + 6, w, h, r); ctx.fill();
+    }
+    if (lip) {
+      ctx.fillStyle = lip;
+      E.roundRect(x, y + 4, w, h, r); ctx.fill();
+    }
+    ctx.fillStyle = fill;
+    E.roundRect(x, y, w, h, r); ctx.fill();
+    if (hi) {
+      ctx.save();
+      E.roundRect(x, y, w, h, r); ctx.clip();
+      ctx.fillStyle = hi;
+      ctx.fillRect(x, y, w, Math.min(6, h * 0.22));
+      ctx.restore();
+    }
+  };
+  E.text = (s, x, y, size, col, align, weight, maxW) => { size = Math.max(12, size); ctx.font = (weight || 800) + ' ' + size + 'px system-ui,-apple-system,Segoe UI,sans-serif'; ctx.fillStyle = col || '#fff'; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; if (maxW) ctx.fillText(s, x, y, maxW); else ctx.fillText(s, x, y); };
+  E.wrapLines = (s, maxW, size) => {
+    ctx.font = '700 ' + size + 'px system-ui,-apple-system,Segoe UI,sans-serif'; const lines = [];
+    for (const para of s.split('\n')) { let cur = ''; for (const w of para.split(' ')) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur); }
+    return lines;
+  };
+  E.wrap = (s, x, y, maxW, lh, size, col) => {
+    const lines = E.wrapLines(s, maxW, size);
+    lines.forEach((l, i) => E.text(l, x, y + i * lh, size, col, 'center', 700)); return lines.length;
+  };
+  E.textOutline = (s, x, y, size, col, out) => { ctx.font = '900 ' + size + 'px system-ui,-apple-system,Segoe UI,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = Math.max(3, size / 7); ctx.strokeStyle = out || '#352618'; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); ctx.fillStyle = col || '#fff'; ctx.fillText(s, x, y); };
+
+  // ---------- menus ----------
+  const coverImg = new Image();
+  coverImg.src = './cover.webp';
+  function launchMetrics() {
+    const m = E.meta, hasRec = m.bestStage > 0 || m.clears > 0;
+    const topPad = E.safeTop + Math.max(16, H * 0.028);
+    const ty = topPad + 26;
+    const cardY = ty + (hasRec ? 106 : 74);
+    const cardW = W - 56;
+    const cardH = Math.round(Math.min(198, Math.max(150, H * 0.205)));
+    // The how-to card only shows until the first finished run, so the bigger menu fits on short screens.
+    const lines = E.game && !hasRec ? E.wrapLines(E.game.howto, W - 92, 13) : [];
+    const lh = 19;
+    const infoY = cardY + cardH + 10;
+    const infoH = lines.length ? Math.max(48, lines.length * lh + 18) : 0;
+    const btnTop = infoY + infoH + (lines.length ? 12 : 4);
+    return { ty, hasRec, cardY, cardW, cardH, lines, lh, infoY, infoH, btnTop };
+  }
+  E.openMenu = m => {
+    m.sel = m.sel || 0;
+    if (m.items[m.sel] && m.items[m.sel].info) { const k = m.items.findIndex(it => !it.info && !it.disabled); if (k >= 0) m.sel = k; }
+    m.openedAt = m.noDelay ? 0 : performance.now();
+    m.armed = -1;
+    m.scrollY = m.scrollY || 0;
+    m.scrollVel = 0;
+    E.menu = m; layoutMenu(m); updateBgm();
+  };
+  E.closeMenu = () => { E.menu = null; updateBgm(); };
+  function ensureMenuVisible(m) {
+    if (!m || !m.scrollable || !m.rects || !m.rects[m.sel]) return;
+    const r = m.rects[m.sel];
+    const topVis = m.viewTop + 8, botVis = m.viewBot - 8;
+    const ry = r.y - (m.scrollY || 0);
+    if (ry < topVis) m.scrollY = Math.max(0, r.y - topVis);
+    else if (ry + r.h > botVis) m.scrollY = Math.min(m.maxScroll, r.y + r.h - botVis);
+  }
+  function layoutMenu(m) {
+    const gap = m.gap || 12, ih = m.itemH || 84, w = W - 56;
+    const hs = m.items.map(it => it.h || ih);
+    if (m.scrollable) {
+      const hintH = E.input.mode === 'touch' ? 0 : 44;
+      const footerH = m.footer ? (m.footer.h || 50) + 18 : 12;
+      m.titleY = E.safeTop + 36;
+      m.subY = E.safeTop + 74;
+      const subLines = m.sub ? E.wrapLines(m.sub, W - 44, 15.5).length : 0;
+      const afterSub = m.title ? (m.sub ? m.subY + (subLines - 1) * 19 + 18 : m.titleY + 32) : E.safeTop + 24;
+      if (m.tabs && m.tabs.length) {
+        m.tabY = afterSub + 4;
+        m.tabH = 54;
+        m.viewTop = m.tabY + m.tabH + 12;
+      } else {
+        m.tabY = 0; m.tabH = 0;
+        m.viewTop = afterSub + 6;
+      }
+      m.viewBot = H - E.safeBot - hintH - footerH;
+      m.footerY = m.viewBot + 10;
+      let y = m.viewTop + 6;
+      const hg = 10, hw = (w - hg) / 2;
+      m.rects = [];
+      for (let i = 0; i < m.items.length; i++) {
+        const it = m.items[i], nx = m.items[i + 1];
+        if (it.half && nx && nx.half) {
+          const rh = Math.max(hs[i], hs[i + 1]);
+          m.rects.push({ x: 28, y, w: hw, h: rh }, { x: 28 + hw + hg, y, w: hw, h: rh });
+          y += rh + gap; i++; continue;
+        }
+        m.rects.push({ x: 28, y, w, h: hs[i] }); y += hs[i] + gap;
+      }
+      const contentH = Math.max(0, y - (m.viewTop + 6) - (m.items.length ? gap : 0) + 14);
+      m.maxScroll = Math.max(0, contentH - Math.max(100, m.viewBot - m.viewTop));
+      m.scrollY = Math.max(0, Math.min(m.maxScroll, m.scrollY || 0));
+      return;
+    }
+    let total = 0, rows = 0;
+    for (let i = 0; i < hs.length; i++) { const pair = m.items[i].half && m.items[i + 1] && m.items[i + 1].half; total += pair ? Math.max(hs[i], hs[i + 1]) : hs[i]; rows++; if (pair) i++; }
+    total += Math.max(0, rows - 1) * gap;
+    const minTop = E.safeTop + (m.title ? (m.sub ? 136 : 96) : 40);
+    const baseTop = typeof m.top === 'function' ? m.top() : m.top;
+    const top = baseTop != null ? baseTop : Math.max(minTop, Math.min(H * 0.26, H - E.safeBot - 64 - total));
+    let y = top;
+    const hg = 10, hw = (w - hg) / 2;
+    m.rects = [];
+    for (let i = 0; i < m.items.length; i++) {
+      const it = m.items[i], nx = m.items[i + 1];
+      if (it.half && nx && nx.half) {  // two half-width buttons share one row
+        const rh = Math.max(hs[i], hs[i + 1]);
+        m.rects.push({ x: 28, y, w: hw, h: rh }, { x: 28 + hw + hg, y, w: hw, h: rh });
+        y += rh + gap; i++; continue;
+      }
+      m.rects.push({ x: 28, y, w, h: hs[i] }); y += hs[i] + gap;
+    }
+  }
+  function menuActivate(i, viaTouch) {
+    const m = E.menu; if (!m) return; const it = m.items[i]; if (!it || it.disabled || it.info) return;
+    if (performance.now() - m.openedAt < 300) return;
+    if ((m.confirmAll || (viaTouch && m.confirmTouch)) && m.armed !== i) { m.armed = i; m.sel = i; E.sfx('move'); return; }
+    E.sfx('pick'); const act = it.act; E.closeMenu(); act && act();
+  }
+  function menuTap(x, y) {
+    const m = E.menu; if (!m) return;
+    const b = hitBtn(x, y);
+    if (b) { E.sfx('pick'); b.onUp && b.onUp(); return; }
+    if (m.scrollable && (y < m.viewTop || y > m.viewBot)) return;
+    const sy = m.scrollable ? (m.scrollY || 0) : 0;
+    for (let i = 0; i < m.rects.length; i++) {
+      const r = m.rects[i], ry = r.y - sy;
+      if (x > r.x - 3 && x < r.x + r.w + 3 && y > ry - 3 && y < ry + r.h + 3) {
+        m.sel = i; menuActivate(i, E.input.mode === 'touch'); return;
+      }
+    }
+  }
+  function menuKeys() {
+    const m = E.menu; if (!m) return;
+    const n = m.items.length;
+    if (m.tabs && m.tabs.length >= 2) {
+      const curT = Math.max(0, m.tabs.findIndex(t => t.active));
+      if (E.keyPressed('ArrowLeft') | E.keyPressed('PadDirL') | E.keyPressed('KeyQ')) {
+        const nt = m.tabs[(curT + m.tabs.length - 1) % m.tabs.length];
+        if (nt && !nt.active && nt.act) { nt.act(); return; }
+      }
+      if (E.keyPressed('ArrowRight') | E.keyPressed('PadDirR') | E.keyPressed('KeyE') | E.keyPressed('Tab') | E.keyPressed('KeyG')) {
+        const nt = m.tabs[(curT + 1) % m.tabs.length];
+        if (nt && !nt.active && nt.act) { nt.act(); return; }
+      }
+    }
+    if (n) {
+      const mv = d => { m.sel = (m.sel + d + n) % n; m.armed = -1; ensureMenuVisible(m); E.sfx('move'); };
+      if (E.keyPressed('ArrowUp') | E.keyPressed('KeyW') | E.keyPressed('PadDirU') | (!m.tabs && (E.keyPressed('ArrowLeft') | E.keyPressed('PadDirL')))) mv(-1);
+      if (E.keyPressed('ArrowDown') | E.keyPressed('KeyS') | E.keyPressed('PadDirD') | (!m.tabs && (E.keyPressed('ArrowRight') | E.keyPressed('PadDirR')))) mv(1);
+      if (E.keyPressed('Enter') | E.keyPressed('Space') | E.keyPressed('Pad0')) menuActivate(m.sel, false);
+      for (let i = 0; i < Math.min(9, n); i++) if (E.keyPressed('Digit' + (i + 1))) menuActivate(i, false);
+      for (let i = 0; i < n; i++) { const k = m.items[i].key; if (k && E.keyPressed('Key' + k)) menuActivate(i, false); }
+    }
+    if (m.footer && m.footer.key && E.keyPressed('Key' + m.footer.key)) { const f = m.footer.act; E.sfx('pick'); E.closeMenu(); f && f(); return; }
+    if (E.scene === 'launch' && m.noDim && E.keyPressed('KeyB') && E.builderOpen()) { switchMode(); return; }
+    if (m.back && (E.keyPressed('Escape') | E.keyPressed('KeyX') | E.keyPressed('Pad1') | E.keyPressed('Pad9'))) { const b = m.back; E.closeMenu(); b(); }
+  }
+  function drawMenuItem(m, it, i, r) {
+    const sel = (i === m.sel && E.input.mode !== 'touch') || m.armed === i;
+    if (it.heroBtn || (m.big && i === 0)) {
+      if (it.offer) { // a maths offer (Get back up, Double coins): big, gold and glowing
+        const g = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+        ctx.save(); ctx.shadowColor = '#ffd84d'; ctx.shadowBlur = 26 + 26 * g; ctx.fillStyle = '#ffd84d'; E.roundRect(r.x, r.y, r.w, r.h, 20); ctx.fill(); ctx.restore();
+      }
+      E.clayRect(r.x, r.y, r.w, r.h, 20, '#e8b938', '#a87d14', 'rgba(255,250,225,.42)');
+      if (sel) { ctx.lineWidth = 5; ctx.strokeStyle = '#fff9e6'; E.roundRect(r.x, r.y, r.w, r.h, 20); ctx.stroke(); }
+      E.textOutline(it.label, r.x + r.w / 2, r.y + r.h / 2 - (it.sub ? 10 : 0), it.offer ? 34 : 38, '#fffdf4', '#6b4a0a');
+      if (it.sub) E.text(it.sub, r.x + r.w / 2, r.y + r.h / 2 + 22, 14, '#593d08', 'center', 800);
+      return;
+    }
+    const fill = it.tone === 'sage' ? '#e7f0dc' : it.disabled ? '#d3c8b2' : it.tone === 'olive' ? '#6b8540' : it.tone === 'rust' ? '#c84f3c' : '#f4e8ce';
+    const lip = it.tone === 'sage' ? '#b6c9a0' : it.disabled ? '#ab9f86' : it.tone === 'olive' ? '#495d29' : it.tone === 'rust' ? '#8c3224' : '#c9b58e';
+    const hi = it.disabled ? 'rgba(255,255,255,.15)' : 'rgba(255,252,240,.52)';
+    const lightTxt = it.tone === 'olive' || it.tone === 'rust';
+    E.clayRect(r.x, r.y, r.w, r.h, 16, fill, lip, hi);
+    if (sel) {
+      ctx.lineWidth = 4; ctx.strokeStyle = '#e69d20';
+      E.roundRect(r.x, r.y, r.w, r.h, 16); ctx.stroke();
+    }
+    // Optional faint clay diorama watermark on the right side of showcase unlock cards
+    const bgIm = it.bgIcon ? E.uiSpr(it.bgIcon) : null;
+    if (bgIm) {
+      ctx.save();
+      E.roundRect(r.x, r.y, r.w, r.h, 16); ctx.clip();
+      const bh = r.h * 1.15, bw = bh * bgIm.naturalWidth / bgIm.naturalHeight;
+      ctx.globalAlpha = it.disabled ? 0.14 : 0.22;
+      ctx.drawImage(bgIm, r.x + r.w - bw * 0.88, r.y + (r.h - bh) / 2, bw, bh);
+      ctx.restore();
+    }
+    let tx = r.x + 22;
+    const icIm = it.icon ? E.uiSpr(it.icon) : null;
+    if (icIm) {
+      const box = Math.min(76, r.h - 14);
+      const bx = r.x + 10, by = r.y + (r.h - box) / 2;
+      E.clayRect(bx, by, box, box, 12, it.col || '#d8c8a4', 'rgba(0,0,0,.22)', 'rgba(255,252,240,.35)', false);
+      const pad = 5, sc = Math.min((box - pad * 2) / icIm.naturalWidth, (box - pad * 2) / icIm.naturalHeight);
+      const dw = icIm.naturalWidth * sc, dh = icIm.naturalHeight * sc;
+      ctx.save(); if (it.disabled && it.tone !== 'sage') ctx.globalAlpha = 0.72;
+      ctx.drawImage(icIm, bx + (box - dw) / 2, by + (box - dh) / 2, dw, dh);
+      ctx.restore();
+      tx = bx + box + 14;
+    } else if (it.col) {
+      E.clayRect(r.x + 12, r.y + 12, 20, r.h - 24, 7, it.col, 'rgba(0,0,0,.22)', 'rgba(255,255,255,.35)', false);
+      tx = r.x + 48;
+    }
+    if (m.armed === i) {
+      const cTxt = it.confirmLabel || m.confirmLabel || 'TAP AGAIN TO PICK';
+      E.textOutline(cTxt, r.x + r.w / 2, r.y + r.h / 2, cTxt.length > 22 ? 19 : 22, '#ffe896', '#5a3b08');
+      return;
+    }
+    // Optional right-side price/status pill (for mobile-friendly Armory & Doctrine line items)
+    let rightPad = E.input.mode === 'keyboard' ? 32 : 16;
+    if (it.badge) {
+      const bw = it.badgeW || 92, bh = it.badgeTop ? 30 : 40;
+      const bx = r.x + r.w - bw - 12;
+      const by = it.badgeTop ? r.y + 10 : r.y + (r.h - bh) / 2;
+      const bt = it.badgeTone || 'gold';
+      const bf = bt === 'olive' ? '#6b8540' : bt === 'gold' ? '#e8b938' : bt === 'warm' ? '#e2d2b2' : '#c4b89f';
+      const bl = bt === 'olive' ? '#495d29' : bt === 'gold' ? '#a87d14' : bt === 'warm' ? '#b8a47e' : '#9c9078';
+      const bc = bt === 'olive' ? '#fffdf4' : bt === 'gold' ? '#3b2504' : bt === 'warm' ? '#4a3824' : '#6e6452';
+      E.clayRect(bx, by, bw, bh, 11, bf, bl, 'rgba(255,252,240,.38)', false);
+      E.text(it.badge, bx + bw / 2, by + bh / 2 + 1, it.badgeTop ? 12.5 : 14.5, bc, 'center', 900, bw - 10);
+      if (!it.badgeTop) rightPad = bw + 22;
+    }
+    const maxTW = r.x + r.w - tx - rightPad;
+    const titleMaxW = it.badge && it.badgeTop ? (r.x + r.w - (it.badgeW || 92) - 22 - tx) : maxTW;
+    const small = r.w < W * 0.6, ls = small ? 17 : 19, ss = small ? 12.5 : 13;
+    const lc = (it.disabled && it.tone !== 'sage') ? '#746a58' : lightTxt ? '#fff9eb' : '#2f2418';
+    const sc = (it.disabled && it.tone !== 'sage') ? '#827765' : lightTxt ? '#efe6cf' : '#5e4c36';
+    if (it.wrapSub && it.sub) {  // tall info / doctrine card: title, optional colored tag line, wrapped body
+      E.text(it.label, tx, r.y + 23, ls, lc, 'left', 900, titleMaxW);
+      let bodyY = r.y + 46;
+      if (it.tag) {
+        E.text(it.tag, tx, r.y + 44, 13, it.tagCol || '#495d29', 'left', 900, maxTW);
+        bodyY = r.y + 64;
+      }
+      const lines = E.wrapLines(it.sub, maxTW, ss);
+      lines.forEach((l, j) => E.text(l, tx, bodyY + j * 18, ss, sc, 'left', 700, maxTW));
+    } else if (it.tag) { // 3-row upgrade line item: Title, Stat delta tag, Description
+      const tall = r.h >= 80;
+      E.text(it.label, tx, r.y + (tall ? 21 : 20), ls, lc, 'left', 900, titleMaxW);
+      E.text(it.tag, tx, r.y + (tall ? 44 : 41), 12.5, it.tagCol || '#6b5324', 'left', 800, maxTW);
+      if (it.sub) E.text(it.sub, tx, r.y + (tall ? 65 : 60), 12, sc, 'left', 700, maxTW);
+    } else {
+      E.text(it.label, tx, r.y + (it.sub ? r.h * 0.36 : r.h / 2), ls, lc, 'left', 900, titleMaxW);
+      if (it.sub) E.text(it.sub, tx, r.y + r.h * 0.72, ss, sc, 'left', 700, maxTW);
+    }
+    if (E.input.mode === 'keyboard' && !it.badge && i < 9) E.text(String(i + 1), r.x + r.w - 20, r.y + 20, 14, lightTxt ? 'rgba(255,255,255,.7)' : '#8d7a5e');
+  }
+  function drawMenu() {
+    const m = E.menu; if (!m) return; layoutMenu(m);
+    if (!m.noDim) {
+      ctx.fillStyle = E.scene === 'launch' ? 'rgba(42,30,18,.9)' : 'rgba(42,30,18,.74)';  // launch art is busy: dim harder
+      ctx.fillRect(-ox / scale, -oy / scale, innerWidth / scale, innerHeight / scale);
+    }
+    if (m.scrollable) {
+      if (m.title) E.textOutline(m.title, W / 2, m.titleY, 36, m.titleCol || '#fff6de', '#3b2816');
+      if (m.sub) E.wrap(m.sub, W / 2, m.subY, W - 44, 19, 15.5, '#f3e5c8');
+      // Optional top switching icon tabs (e.g., Army <-> Character in Beta Armory)
+      if (m.tabs && m.tabs.length) {
+        const gap = 14, totalW = W - 56, tw = (totalW - gap * (m.tabs.length - 1)) / m.tabs.length;
+        m.tabs.forEach((tb, ti) => {
+          const tx = 28 + ti * (tw + gap), ty = m.tabY, th = m.tabH;
+          const act = !!tb.active;
+          E.buttons.push({ id: 'tab_' + ti, x: tx, y: ty, w: tw, h: th, pad: 3, onUp: () => { if (!act && tb.act) tb.act(); } });
+          E.clayRect(tx, ty, tw, th, 15, act ? '#6b8540' : '#e4d6b8', act ? '#495d29' : '#b7a47e', act ? 'rgba(255,252,240,.42)' : 'rgba(255,252,240,.3)');
+          if (act) { ctx.lineWidth = 3; ctx.strokeStyle = '#ffe896'; E.roundRect(tx, ty, tw, th, 15); ctx.stroke(); }
+          let lx = tx + 16;
+          const ic = tb.icon ? E.uiSpr(tb.icon) : null;
+          if (ic) {
+            const bx = tx + 8, by = ty + 7, bs = th - 14;
+            E.clayRect(bx, by, bs, bs, 10, act ? '#556e30' : '#cfc09e', 'rgba(0,0,0,.2)', 'rgba(255,255,245,.3)', false);
+            const sc = Math.min((bs - 8) / ic.naturalWidth, (bs - 8) / ic.naturalHeight);
+            const dw = ic.naturalWidth * sc, dh = ic.naturalHeight * sc;
+            ctx.drawImage(ic, bx + (bs - dw) / 2, by + (bs - dh) / 2, dw, dh);
+            lx = bx + bs + 12;
+          }
+          const badgeW = tb.count > 0 ? 34 : 0;
+          E.text(tb.label, lx, ty + (tb.sub ? th * 0.37 : th / 2 + 1), 16.5, act ? '#fffdf4' : '#4a3824', 'left', 900, tx + tw - lx - badgeW - 10);
+          if (tb.sub) E.text(tb.sub, lx, ty + th * 0.72, 11.5, act ? '#e8f0d0' : '#745f42', 'left', 700, tx + tw - lx - badgeW - 10);
+          if (tb.count > 0) {
+            const px = tx + tw - 34, py = ty + (th - 24) / 2;
+            E.clayRect(px, py, 26, 24, 9, '#e8b938', '#a87d14', null, false);
+            E.text(String(tb.count), px + 13, py + 13, 12.5, '#3b2504', 'center', 900);
+          }
+        });
+        // Center swap glyph pill sitting cleanly between the two tabs
+        if (m.tabs.length === 2) {
+          const mx = W / 2, my = m.tabY + m.tabH / 2;
+          E.clayRect(mx - 14, my - 14, 28, 28, 14, '#f4e8ce', '#b59f76', 'rgba(255,255,245,.5)', false);
+          E.text('⇄', mx, my + 1, 15, '#4a3824', 'center', 900);
+        }
+      }
+      // Scrollable list viewport
+      const sy = m.scrollY || 0;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, m.viewTop, W, Math.max(1, m.viewBot - m.viewTop)); ctx.clip();
+      m.items.forEach((it, i) => {
+        const base = m.rects[i];
+        const r = { x: base.x, y: base.y - sy, w: base.w, h: base.h };
+        if (r.y + r.h < m.viewTop - 16 || r.y > m.viewBot + 16) return;
+        drawMenuItem(m, it, i, r);
+      });
+      // Subtle top/bottom fade lips when more content is scrolled out of sight
+      if (m.maxScroll > 2) {
+        if (sy > 2) {
+          const tg = ctx.createLinearGradient(0, m.viewTop, 0, m.viewTop + 22);
+          tg.addColorStop(0, 'rgba(42,30,18,.58)'); tg.addColorStop(1, 'rgba(42,30,18,0)');
+          ctx.fillStyle = tg; ctx.fillRect(0, m.viewTop, W, 22);
+        }
+        if (sy < m.maxScroll - 2) {
+          const bg = ctx.createLinearGradient(0, m.viewBot - 24, 0, m.viewBot);
+          bg.addColorStop(0, 'rgba(42,30,18,0)'); bg.addColorStop(1, 'rgba(42,30,18,.62)');
+          ctx.fillStyle = bg; ctx.fillRect(0, m.viewBot - 24, W, 24);
+        }
+      }
+      ctx.restore();
+      // Sleek matte-clay scrollbar indicator along the right edge
+      if (m.maxScroll > 2) {
+        const trackX = W - 14, trackY = m.viewTop + 8, trackH = Math.max(40, m.viewBot - m.viewTop - 16);
+        const viewH = m.viewBot - m.viewTop;
+        const thumbH = Math.max(36, trackH * (viewH / (viewH + m.maxScroll)));
+        const thumbY = trackY + (trackH - thumbH) * (sy / m.maxScroll);
+        ctx.fillStyle = 'rgba(244,232,206,.18)'; E.roundRect(trackX, trackY, 6, trackH, 3); ctx.fill();
+        ctx.fillStyle = 'rgba(244,232,206,.78)'; E.roundRect(trackX, thumbY, 6, thumbH, 3); ctx.fill();
+      }
+      // Pinned footer button (e.g., Back)
+      if (m.footer) {
+        const ft = m.footer, fr = { x: 28, y: m.footerY, w: W - 56, h: ft.h || 50 };
+        E.buttons.push({ id: 'menuFooter', ...fr, pad: 3, onUp: () => { const fn = ft.act; E.closeMenu(); fn && fn(); } });
+        const fFill = ft.tone === 'olive' ? '#6b8540' : ft.tone === 'rust' ? '#c84f3c' : '#f4e8ce';
+        const fLip = ft.tone === 'olive' ? '#495d29' : ft.tone === 'rust' ? '#8c3224' : '#c9b58e';
+        const fTxt = (ft.tone === 'olive' || ft.tone === 'rust') ? '#fff9eb' : '#2f2418';
+        E.clayRect(fr.x, fr.y, fr.w, fr.h, 15, fFill, fLip, 'rgba(255,252,240,.45)');
+        E.text(ft.label, fr.x + fr.w / 2, fr.y + fr.h / 2 + 1, 19, fTxt, 'center', 900);
+      }
+      drawHintBar();
+      return;
+    }
+    const topY = m.rects.length ? m.rects[0].y : H * 0.46;
+    const lift = m.subLift || 0; // menus with a long, multi-line sub raise title + sub to keep it above the buttons
+    if (m.title) E.textOutline(m.title, W / 2, topY - (m.sub ? 86 : 48) - lift, 38, m.titleCol || '#fff6de', '#3b2816');
+    if (m.sub) E.wrap(m.sub, W / 2, topY - 38 - lift, W - 44, 21, 17, '#f3e5c8');
+    m.items.forEach((it, i) => drawMenuItem(m, it, i, m.rects[i]));
+    drawHintBar();
+  }
+  function drawHintBar() {
+    const mode = E.input.mode; if (mode === 'touch') return;
+    const y = H - 28 - E.safeBot;
+    ctx.fillStyle = 'rgba(42,30,18,.68)'; ctx.fillRect(0, y - 20, W, 40);
+    let hints;
+    if (mode === 'pad') { const g = { xbox: ['A', 'B'], ps: ['✕', '○'], switch: ['B', 'A'] }[E.input.padType]; hints = [['✥', 'move'], [g[0], 'select'], [g[1], 'back']]; }
+    else hints = [['↑↓', 'move'], ['Space', 'select'], ['1-9', 'pick'], ['Esc', 'back']];
+    let x = 20;
+    for (const [k, l] of hints) {
+      ctx.font = '800 15px system-ui'; const kw = ctx.measureText(k).width + 14;
+      E.roundRect(x, y - 12, kw, 24, 6); ctx.fillStyle = '#f3e7cc'; ctx.fill(); E.text(k, x + kw / 2, y, 14, '#2f2418', 'center');
+      x += kw + 6; ctx.font = '700 15px system-ui'; const lw = ctx.measureText(l).width; E.text(l, x, y, 14, '#f3e7cc', 'left', 700); x += lw + 16;
+    }
+  }
+
+  // ---------- upgrades (shared model + Tesla element & fusions) ----------
+  E.TYPES = {
+    rifle: { name: 'Rifle', col: '#4a86d8', desc: 'Your blaster hits harder' },
+    fire: { name: 'Fire', col: '#e87838', desc: 'Shots set clay toys sizzling' },
+    ice: { name: 'Ice', col: '#69c9e8', desc: 'Shots chill and slow them down' },
+    tesla: { name: 'Tesla', col: '#f2c94c', desc: 'Zaps jump to foes nearby' },
+    steam: { name: 'Steam', col: '#dcd8e8', desc: 'MIX: a hot cloud that burns and slows', fusion: ['fire', 'ice'] },
+    flak: { name: 'Flak', col: '#e8a832', desc: 'MIX: shells that burst', fusion: ['rifle', 'fire'] },
+    rail: { name: 'Rail', col: '#9b6ee8', desc: 'MIX: icy shots that go right through', fusion: ['rifle', 'ice'] },
+    storm: { name: 'Storm', col: '#78d8ff', desc: 'MIX: freezing lightning', fusion: ['tesla', 'ice'] },
+    arc: { name: 'Plasma Arc', col: '#ff9642', desc: 'MIX: lightning that bursts', fusion: ['tesla', 'fire'] },
+  };
+  E.PASSIVES = {
+    rate:      { name: 'Drill Sergeant',   col: '#d99828', desc: 'Shoot 20% faster' },
+    magnet:    { name: 'Magnet',           col: '#e5b43c', desc: 'Pulls in gems and coins from further away' },
+    gates:     { name: 'Lucky Gates',      col: '#3d8ed9', desc: 'Gates turn blue 25% faster' },
+    armor:     { name: 'Clay Shields',     col: '#6b8540', desc: 'You take 25% less damage' },
+    ricochet:  { name: 'Bouncy Shots',     col: '#58b4e8', desc: 'Shots bounce on to 1 more foe', w: 3 },
+    shrapnel:  { name: 'Splat Burst',      col: '#e87838', desc: 'Popped foes burst and hit others', w: 3 },
+    shockwave: { name: 'Shockwave',        col: '#d9a438', desc: 'Now and then a blast knocks foes back', w: 3 },
+  };
+  E.fusionOf = (a, b) => { for (const k in E.TYPES) { const f = E.TYPES[k].fusion; if (f && ((f[0] === a && f[1] === b) || (f[0] === b && f[1] === a))) return k; } return null; };
+  E.offers = (build, opts) => {
+    opts = opts || {};
+    const pool = [];
+    const fav = opts.favTypes || [];
+    const ownedBase = Object.keys(build.types);
+    if (ownedBase.length < (build.maxTypes || 4)) for (const k of ['rifle', 'fire', 'ice', 'tesla']) if (!build.types[k]) pool.push({ kind: 'new', k, w: fav.includes(k) ? 6 : 3 });
+    for (const k of ownedBase) if (build.types[k] < 3) pool.push({ kind: 'up', k, w: fav.includes(k) ? 7 : 4 });
+    if (!opts.noPassives) for (const k in E.PASSIVES) if ((build.passives[k] || 0) < 3) pool.push({ kind: 'pas', k, w: E.PASSIVES[k].w || 2 });
+    if (opts.extra) for (const x of opts.extra) pool.push(x);
+    const fus = [];
+    if (opts.fusionCards) {
+      for (let i = 0; i < ownedBase.length; i++) for (let j = i + 1; j < ownedBase.length; j++) {
+        const a = ownedBase[i], b = ownedBase[j]; const f = E.fusionOf(a, b);
+        if (f && build.types[a] >= 3 && build.types[b] >= 3) fus.push({ kind: 'fuse', k: f, a, b });
+      }
+    }
+    const out = fus.slice(0, 1);
+    while (out.length < 3 && pool.length) {
+      let tot = pool.reduce((s, p) => s + p.w, 0), r = E.rnd() * tot, i = 0;
+      for (; i < pool.length; i++) { r -= pool[i].w; if (r <= 0) break; }
+      out.push(pool.splice(Math.min(i, pool.length - 1), 1)[0]);
+    }
+    if (!out.length) out.push({ kind: 'heal' });
+    return out;
+  };
+  E.offerItem = (o, build) => {
+    if (o.kind === 'new') return { label: 'NEW: ' + E.TYPES[o.k].name, sub: E.TYPES[o.k].desc, col: E.TYPES[o.k].col };
+    if (o.kind === 'up') return { label: E.TYPES[o.k].name + ' → Lv ' + (build.types[o.k] + 1) + (build.types[o.k] + 1 === 3 ? ' (MAX, can mix)' : ''), sub: 'Stronger hits and effects', col: E.TYPES[o.k].col };
+    if (o.kind === 'pas') return { label: E.PASSIVES[o.k].name + ' ' + ((build.passives[o.k] || 0) + 1) + '/3', sub: E.PASSIVES[o.k].desc, col: E.PASSIVES[o.k].col || '#8e846c' };
+    if (o.kind === 'custom') return { label: o.label, sub: o.sub, col: o.col };
+    if (o.kind === 'fuse') return { label: 'MIX: ' + E.TYPES[o.a].name + ' + ' + E.TYPES[o.b].name + ' → ' + E.TYPES[o.k].name, sub: E.TYPES[o.k].desc, col: E.TYPES[o.k].col };
+    return { label: '+30 HP', sub: 'Everything is maxed', col: '#699944' };
+  };
+  E.applyOffer = (o, build) => {
+    if (o.kind === 'new') build.types[o.k] = 1;
+    else if (o.kind === 'up') build.types[o.k]++;
+    else if (o.kind === 'pas') build.passives[o.k] = (build.passives[o.k] || 0) + 1;
+    else if (o.kind === 'custom') o.apply();
+    else if (o.kind === 'fuse') { delete build.types[o.a]; delete build.types[o.b]; build.types[o.k] = 3; }
+  };
+  E.levelUp = (build, onPicked, opts) => {
+    const offers = E.offers(build, opts);
+    E.sfx('level');
+    if (E.test.autopick) { const pr = { fuse: 0, up: 1, new: 2, custom: 3, pas: 3, heal: 4 }; const o = offers.slice().sort((a, b) => pr[a.kind] - pr[b.kind])[0]; E.applyOffer(o, build); onPicked(o); return; }
+    E.openMenu({ title: 'LEVEL UP', sub: 'Choose a clay upgrade', confirmTouch: true, items: offers.map(o => Object.assign(E.offerItem(o, build), { act: () => { E.applyOffer(o, build); onPicked(o); } })) });
+  };
+
+  // ---------- floating text, matte clay crumbs, cotton puffs & tumbling toy pieces ----------
+  E.fx = [];
+  E.pop = (x, y, s, col, size) => E.fx.push({ x, y, s, col, size: size || 26, t: 0, life: 0.9, kind: 'text' });
+  E.burst = (x, y, col, n) => {
+    for (let i = 0; i < n; i++) {
+      const a = E.rr(0, 6.28), sp = E.rr(55, 190);
+      E.fx.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, z: E.rr(4, 14), vz: E.rr(80, 175), r: E.rr(3.2, 6.2), col, t: 0, life: E.rr(.35, .62), kind: 'crumb' });
+    }
+  };
+  E.puff = (x, y, r, col, n) => {
+    n = n || 4; col = col || '#ebe1cc';
+    for (let i = 0; i < n; i++) {
+      const a = E.rr(0, 6.28), sp = E.rr(10, 46);
+      E.fx.push({ x: x + E.rr(-r * .3, r * .3), y: y + E.rr(-r * .3, r * .3), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 12, r: r * E.rr(.65, 1.15), col, t: 0, life: E.rr(.35, .6), kind: 'puff' });
+    }
+  };
+  E.popPiece = (x, y, shape, col) => {
+    const a = E.rr(0, 6.28), sp = E.rr(45, 120);
+    E.fx.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, z: 12, vz: E.rr(125, 185), rot: E.rr(0, 6.28), vr: E.rr(-10, 10), shape: shape || 'helmet', col: col || '#c9453c', t: 0, life: 0.85, kind: 'piece' });
+  };
+  function updFx(dt) {
+    for (let i = E.fx.length - 1; i >= 0; i--) {
+      const f = E.fx[i]; f.t += dt;
+      if (f.kind === 'crumb' || f.kind === 'piece') {
+        f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.96; f.vy *= 0.96;
+        f.vz -= 520 * dt; f.z += f.vz * dt;
+        if (f.z < 0) { f.z = 0; f.vz = -f.vz * 0.45; f.vx *= 0.72; f.vy *= 0.72; }
+        if (f.rot !== undefined) f.rot += f.vr * dt;
+      } else if (f.kind === 'puff') {
+        f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.92; f.vy *= 0.92;
+      } else {
+        f.y -= 42 * dt;
+      }
+      if (f.t > f.life) E.fx.splice(i, 1);
+    }
+    if (E.fx.length > 420) E.fx.splice(0, E.fx.length - 420);
+  }
+  function drawFx() {
+    for (const f of E.fx) {
+      const p = f.t / f.life, a = Math.max(0, 1 - p);
+      if (f.kind === 'puff') {
+        const sc = 0.7 + Math.sin(Math.min(1, p * 1.4) * Math.PI * 0.5) * 0.65;
+        const rr = f.r * sc;
+        ctx.globalAlpha = a * 0.78;
+        ctx.fillStyle = 'rgba(65,48,28,.16)';
+        ctx.beginPath(); ctx.arc(f.x + 3, f.y + 4, rr, 0, 7); ctx.fill();
+        ctx.fillStyle = f.col;
+        ctx.beginPath(); ctx.arc(f.x, f.y, rr, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,252,240,.35)';
+        ctx.beginPath(); ctx.arc(f.x - rr * .24, f.y - rr * .24, rr * .45, 0, 7); ctx.fill();
+      } else if (f.kind === 'crumb') {
+        const r = f.r * (1 - p * 0.45);
+        ctx.globalAlpha = Math.min(1, a * 1.6);
+        ctx.fillStyle = 'rgba(42,27,12,.22)';
+        ctx.beginPath(); ctx.ellipse(f.x + 2, f.y + 3, r * 1.05, r * 0.6, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = f.col;
+        ctx.beginPath(); ctx.arc(f.x, f.y - f.z, r, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,250,235,.38)';
+        ctx.beginPath(); ctx.arc(f.x - r * .28, f.y - f.z - r * .28, r * .4, 0, 7); ctx.fill();
+      } else if (f.kind === 'piece') {
+        ctx.globalAlpha = Math.min(1, a * 2);
+        ctx.fillStyle = 'rgba(42,27,12,.24)';
+        ctx.beginPath(); ctx.ellipse(f.x + 3, f.y + 4, 8, 4.5, 0, 0, 7); ctx.fill();
+        ctx.save(); ctx.translate(f.x, f.y - f.z); ctx.rotate(f.rot);
+        if (f.shape === 'helmet') {
+          ctx.fillStyle = f.col; ctx.beginPath(); ctx.arc(0, 0, 6.5, Math.PI, 0); ctx.lineTo(7.5, 2.5); ctx.lineTo(-7.5, 2.5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,248,230,.32)'; ctx.beginPath(); ctx.arc(-2, -2.5, 2.5, 0, 7); ctx.fill();
+        } else if (f.shape === 'brick') {
+          ctx.fillStyle = f.col; E.roundRect(-6, -4, 12, 8, 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,245,220,.28)'; ctx.fillRect(-5, -3, 10, 2);
+        } else if (f.shape === 'shard') {
+          ctx.fillStyle = f.col; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(5, 2); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillStyle = f.col; E.roundRect(-7, -4, 14, 8, 4); ctx.fill();
+        }
+        ctx.restore();
+      } else {
+        ctx.globalAlpha = a;
+        E.textOutline(f.s, f.x, f.y, f.size, f.col, '#352514');
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- scenes, Settings, Update & Toy Box ----------
+  E.pauseBtnRect = () => ({ x: E.settings.side === 'right' ? W - 68 : 12, y: E.safeTop + 10, w: 56, h: 56 });
+
+  function openSettings(backFn) {
+    const stickLabels = { floating: 'Floating', 'fixed-left': 'Fixed left', 'fixed-right': 'Fixed right', off: 'Off' };
+    const order = ['floating', 'fixed-left', 'fixed-right', 'off'];
+    E.openMenu({
+      title: 'SETTINGS',
+      sub: 'Based on Clay Brigade by storybook808 (MIT licence)',
+      back: backFn,
+      items: [
+        { label: 'Stick: ' + stickLabels[E.settings.stick], sub: 'Tap to change how you move', key: 'S', act: () => { E.settings.stick = order[(order.indexOf(E.settings.stick) + 1) % 4]; E.saveSettings(); openSettings(backFn); } },
+        { label: 'Stick size: ' + Math.round(E.settings.stickSize * 100) + '%', key: 'Z', act: () => { E.settings.stickSize = E.settings.stickSize >= 1.3 ? 0.7 : +(E.settings.stickSize + 0.15).toFixed(2); E.saveSettings(); openSettings(backFn); } },
+        { label: 'Button side: ' + (E.settings.side === 'right' ? 'Right' : 'Left'), key: 'B', act: () => { E.settings.side = E.settings.side === 'right' ? 'left' : 'right'; E.saveSettings(); openSettings(backFn); } },
+        { label: 'Sounds: ' + Math.round(E.settings.sfx * 100) + '%', key: 'V', act: () => { E.settings.sfx = E.settings.sfx >= 1 ? 0 : +(E.settings.sfx + 0.25).toFixed(2); E.saveSettings(); openSettings(backFn); } },
+        { label: 'Music: ' + Math.round(E.settings.bgm * 100) + '%', key: 'M', act: () => { E.settings.bgm = E.settings.bgm >= 1 ? 0 : +(E.settings.bgm + 0.25).toFixed(2); E.saveSettings(); updateBgm(); openSettings(backFn); } },
+        { label: 'Reset progress', sub: 'Start over from nothing', key: 'R', tone: 'rust', act: () => confirmReset(backFn) },
+        { label: 'Back', key: 'X', tone: 'olive', act: backFn },
+      ],
+      itemH: 56, gap: 8, top: Math.max(E.safeTop + 140, H * 0.19),
+    });
+  }
+  E.openSettings = openSettings;
+  function confirmReset(backFn) {
+    E.openMenu({ title: 'Reset all progress?', sub: 'Your coins, upgrades, strikes and medals all go. You can’t get them back.', top: Math.max(E.safeTop + 230, H * 0.32), back: () => openSettings(backFn), items: [
+      { label: 'Keep my progress', key: 'K', tone: 'olive', act: () => openSettings(backFn) },
+      { label: 'Yes, reset everything', key: 'Y', tone: 'rust', act: () => { const { beta, bestTime, bestEndless, bestCoins, stats } = E.meta; E.meta = META_DEF(); Object.assign(E.meta, { beta, bestTime, bestEndless, bestCoins }); E.meta.stats.kills = stats.kills; /* the leaderboard records stay */ E.saveMeta(); E.sfx('lose'); showLaunch(); } },
+    ] });
+  }
+
+  function openPause() {
+    if (E.scene !== 'play' || E.menu) return;
+    E.openMenu({ title: 'PAUSED', sub: 'The march waits for you.', back: () => {}, items: [
+      { label: 'Resume', key: 'R', tone: 'olive', act: () => {} },
+      { label: 'Sounds: ' + Math.round(E.settings.sfx * 100) + '%', key: 'V', act: () => { E.settings.sfx = E.settings.sfx >= 1 ? 0 : +(E.settings.sfx + 0.25).toFixed(2); E.saveSettings(); openPause(); } },
+      { label: 'Music: ' + Math.round(E.settings.bgm * 100) + '%', key: 'M', act: () => { E.settings.bgm = E.settings.bgm >= 1 ? 0 : +(E.settings.bgm + 0.25).toFixed(2); E.saveSettings(); updateBgm(); openPause(); } },
+      { label: 'Settings', sub: 'Stick and buttons', key: 'S', col: '#3d8ed9', act: () => openSettings(openPause) },
+      { label: 'Stop this run', sub: 'You keep some of your coins', key: 'Q', tone: 'rust', act: () => confirmQuit() },
+    ], itemH: 66, gap: 10, top: Math.max(E.safeTop + 142, H * 0.20) });
+  }
+  function confirmQuit() {
+    E.openMenu({ title: 'Stop this run?', sub: 'You keep some of the coins you earned.', back: openPause, items: [
+      { label: 'Keep playing', key: 'K', tone: 'olive', act: () => {} },
+      { label: 'Stop this run', key: 'Q', tone: 'rust', act: () => endRun(false, 'You marched home') },
+    ] });
+  }
+  E.openPause = openPause;
+
+  // ---------- Field Guide: enemies & bosses, each with a detail page ----------
+  const dots = (v, steps) => { let n = 1; for (const t of steps) if (v > t) n++; return '●'.repeat(n) + '○'.repeat(steps.length + 1 - n); };
+  function openFieldGuide() {
+    const m = E.meta, bossKnown = E.BOSSES.filter((b, i) => m.bossSeen.includes(i)).length;
+    const killTotal = Object.values(m.kills).reduce((a, b) => a + b, 0);
+    E.openMenu({
+      title: 'FIELD GUIDE',
+      sub: 'All the red toys you have met',
+      back: showLaunch,
+      items: [
+        { label: 'Enemies  (' + m.seen.length + '/' + E.FOES.length + ')', sub: 'How to beat them · ' + killTotal + ' knocked out', key: 'E', col: '#c84238', icon: 'grunt_0', h: 72, act: () => openFoeList(0) },
+        { label: 'Bosses  (' + bossKnown + '/' + E.BOSSES.length + ')', sub: 'The four big bosses and how to beat them', key: 'O', col: '#a8503a', h: 72, act: () => openBossList() },
+        { label: 'Back', key: 'B', tone: 'olive', act: showLaunch },
+      ],
+      itemH: 60, gap: 10, top: Math.max(E.safeTop + 150, H * 0.22),
+    });
+  }
+  E.openFieldGuide = openFieldGuide;
+  function openFoeList(page) {
+    const perPage = 6, totalPages = Math.ceil(E.FOES.length / perPage);
+    page = Math.max(0, Math.min(totalPages - 1, page || 0));
+    const items = E.FOES.slice(page * perPage, page * perPage + perPage).map(f => {
+      const known = E.meta.seen.includes(f.k), kills = E.meta.kills[f.k] || 0;
+      return {
+        label: known ? f.name : '???',
+        sub: known ? f.tier + ' · ' + kills + ' knocked out' : f.tier + ' · not met yet',
+        col: known ? f.col : '#9c927d', icon: known ? E.FOE_ICON[f.k] : null,
+        disabled: !known, act: () => openFoe(f.k, page),
+      };
+    });
+    if (totalPages > 1) items.push({ label: 'Next page  (' + (page + 1) + '/' + totalPages + ')', key: 'N', col: '#3d8ed9', h: 48, act: () => openFoeList((page + 1) % totalPages) });
+    items.push({ label: 'Back', key: 'B', tone: 'olive', h: 48, act: openFieldGuide });
+    E.openMenu({
+      title: 'ENEMIES',
+      sub: 'Met so far: ' + E.meta.seen.length + '/' + E.FOES.length,
+      back: openFieldGuide,
+      items, itemH: 58, gap: 8, top: Math.max(E.safeTop + 124, H * 0.17),
+    });
+  }
+  function openFoe(k, page) {
+    const f = E.FOES.find(x => x.k === k), st = (E.FOE_STATS || {})[k];
+    if (!f) return openFoeList(page);
+    const speed = !st ? '?' : k === 'heli' ? 'Flies' : st.sp === 0 ? 'Stays put' : dots(st.sp, [25, 40, 60, 130]);
+    const hit = !st ? '?' : k === 'heli' ? 'Bombs' : dots(st.dmg, [14, 17, 22, 30]);
+    E.openMenu({
+      title: f.name.toUpperCase(), titleCol: '#ffe0c8',
+      sub: f.tier + ' · ' + (E.meta.kills[k] || 0) + ' knocked out',
+      back: () => openFoeList(page),
+      items: [
+        { info: true, label: 'What it does', sub: f.tip, wrapSub: true, col: f.col, icon: E.FOE_ICON[k], h: 92 },
+        { info: true, label: 'Toughness  ' + (st ? dots(st.hp, [20, 40, 80, 150]) : '?'), sub: 'Speed  ' + speed + '     Hits  ' + hit, col: f.col, h: 64 },
+        { info: true, label: 'How to beat it', sub: f.beat || 'Keep shooting!', wrapSub: true, col: '#6b8c42', h: 92 },
+        { label: 'Back', key: 'B', tone: 'olive', h: 52, act: () => openFoeList(page) },
+      ],
+      itemH: 60, gap: 9, top: Math.max(E.safeTop + 150, H * 0.2),
+    });
+  }
+  E.openBossList = () => openBossList();
+  function openBossList() {
+    const m = E.meta;
+    const items = E.BOSSES.map((b, i) => {
+      const known = m.bossSeen.includes(i), beaten = m.bestStage > i;
+      return {
+        label: known ? b.name + (beaten ? '  ✓' : '') : '???',
+        sub: known ? b.stage + (beaten ? ' · beaten' : ' · not beaten yet') : b.stage + ' · not met yet',
+        col: known ? b.col : '#9c927d', icon: known ? E.BOSS_ICON[i] : null, disabled: !known, act: () => openBoss(i),
+      };
+    });
+    items.push({ label: 'Back', key: 'B', tone: 'olive', h: 50, act: openFieldGuide });
+    E.openMenu({ title: 'BOSSES', sub: 'Stage bosses met: ' + E.BOSSES.filter((b, i) => m.bossSeen.includes(i)).length + '/4', back: openFieldGuide, items, itemH: 62, gap: 9, top: Math.max(E.safeTop + 140, H * 0.2) });
+  }
+  function openBoss(i) {
+    const b = E.BOSSES[i], beaten = E.meta.bestStage > i;
+    E.openMenu({
+      title: b.name.toUpperCase(), titleCol: '#ffe0c8',
+      sub: b.stage + (beaten ? ' · beaten' : ' · not beaten yet'),
+      back: openBossList,
+      items: [
+        { info: true, label: 'How to beat it', sub: b.tip, wrapSub: true, col: b.col, icon: E.BOSS_ICON[i], h: 110 },
+        { label: 'Back', key: 'B', tone: 'olive', h: 52, act: openBossList },
+      ],
+      itemH: 60, gap: 10, top: Math.max(E.safeTop + 150, H * 0.22),
+    });
+  }
+
+  // ---------- Command Strikes shop (buy & equip) ----------
+  function openStrikes(note) {
+    const m = E.meta;
+    const items = E.STRIKES.map(s => {
+      const owned = m.strikes.includes(s.k), eq = m.strike === s.k, need = E.strikeDays(s.k), shut = !owned && Hub.days < need, poor = !owned && m.bank < s.cost;
+      return {
+        label: s.name + (eq ? '  ✓ READY' : owned || shut ? '' : '   ● ' + s.cost),
+        sub: shut ? '🔒 Opens on maths day ' + need + ' (you have ' + Hub.days + ')' : s.desc + (eq ? '' : owned ? ' · tap to use' : poor ? ' · ' + (s.cost - m.bank) + ' more coins' : ''),
+        col: eq ? '#6b8c42' : owned ? s.col : !shut && !poor ? '#e5b43c' : '#b8ad96',
+        icon: s.icon, bgIcon: s.icon,
+        disabled: shut || poor,
+        act: () => {
+          if (owned) { E.sfx('pick'); m.strike = s.k; E.saveMeta(); openStrikes(); return; }
+          Hub.ask('strike', right => { // a new strike: its coins and a right answer (hub.js)
+            if (right) { m.bank -= s.cost; m.strikes.push(s.k); m.strike = s.k; E.saveMeta(); E.sfx('fuse'); }
+            openStrikes(right ? s.name + ' is yours!' : 'Not this time. Your coins are safe, try again!');
+          });
+        },
+      };
+    });
+    items.push({ label: 'Back', key: 'B', tone: 'olive', h: 48, act: showLaunch });
+    E.openMenu({
+      title: 'STRIKES',
+      sub: typeof note === 'string' ? note : 'Coins: ● ' + m.bank + ' · win one with a maths question',
+      back: showLaunch,
+      items, itemH: 60, gap: 8, top: Math.max(E.safeTop + 116, H * 0.155),
+    });
+  }
+  E.openStrikes = openStrikes;
+
+  // ---------- Upgrades (permanent Toy Box perks) ----------
+  function openToyBox(backFn) {
+    const back = typeof backFn === 'function' ? backFn : showLaunch;
+    const m = E.meta;
+    const items = E.META_UPS.map(u => {
+      const lv = Math.min(u.max, m.up[u.k] || 0), maxed = lv >= u.max, cost = maxed ? 0 : u.costs[lv];
+      return {
+        half: true,
+        label: u.name + (maxed ? '  MAX' : '  ● ' + cost),
+        sub: '★'.repeat(lv) + '☆'.repeat(u.max - lv) + '  ' + u.desc,
+        col: maxed ? '#6b8c42' : m.bank >= cost ? '#e5b43c' : '#9c927d',
+        disabled: maxed || m.bank < cost, h: 62,
+        act: () => { m.bank -= cost; m.up[u.k] = lv + 1; E.saveMeta(); E.sfx('gateGood'); openToyBox(back); },
+      };
+    });
+    items.push({ label: 'Back', key: 'B', tone: 'olive', h: 50, act: back });
+    const stars = m.stars.reduce((a, b) => a + b, 0);
+    E.openMenu({
+      title: 'UPGRADES',
+      sub: 'Coins: ● ' + m.bank + ' · Medals: ' + stars + '/12 · Wins: ' + m.clears,
+      back,
+      items, itemH: 62, gap: 8, top: Math.max(E.safeTop + 128, H * 0.17),
+    });
+  }
+  E.openToyBox = openToyBox;
+
+  // ---------- run setup pickers ----------
+  function openDifficulty() {
+    const m = E.meta, cur = E.diffObj();
+    const items = E.DIFFS.map(d => {
+      const ok = d.req();
+      return {
+        label: d.badge + '  ' + d.name + (d.k === cur.k ? '  ✓' : ''),
+        sub: ok ? d.desc : '🔒 ' + d.reqTxt,
+        col: ok ? d.col : '#9c927d', disabled: !ok,
+        act: () => { m.diff = d.k; E.saveMeta(); showLaunch(); },
+      };
+    });
+    if (m.endlessUnlocked) {
+      items.push({
+        label: 'Mode: ' + (m.mode === 'endless' ? 'Endless March' : '4 stages'),
+        sub: m.mode === 'endless' ? 'See how far you get · tap to switch' : 'All the way to the Fortress · tap to switch',
+        key: 'E', col: '#6b8c42', act: () => { m.mode = m.mode === 'endless' ? 'campaign' : 'endless'; E.saveMeta(); openDifficulty(); },
+      });
+    }
+    items.push({ label: 'Back', key: 'B', tone: 'olive', h: 50, act: showLaunch });
+    E.openMenu({ title: 'HOW HARD?', sub: 'Harder ones pay more coins and bring new foes', back: showLaunch, items, itemH: 62, gap: 9, top: Math.max(E.safeTop + 140, H * 0.2) });
+  }
+  const KIT_LOCK = { general: 'Win on Commander to unlock' };
+  function openKits() {
+    const m = E.meta;
+    const items = Object.keys(E.KITS).map(k => {
+      const kit = E.KITS[k], ok = kit.req();
+      return {
+        label: kit.name + (m.kit === k ? '  ✓' : ''),
+        sub: ok ? kit.desc : '🔒 ' + (KIT_LOCK[k] || 'Locked'),
+        col: ok ? '#c95c3c' : '#9c927d', disabled: !ok,
+        act: () => { m.kit = k; E.saveMeta(); showLaunch(); },
+      };
+    });
+    items.push({ label: 'Back', key: 'B', tone: 'olive', h: 50, act: showLaunch });
+    E.openMenu({ title: 'START AS', sub: 'What you start each run with', back: showLaunch, items, itemH: 62, gap: 9, top: Math.max(E.safeTop + 140, H * 0.2) });
+  }
+
+  // ---------- Beta Mode: Commander Doctrine & Mobile-Friendly Armory / Character Upgrades ----------
+  function openCommanders() {
+    const m = E.meta;
+    const items = E.CMDR_ORDER.map(k => {
+      const c = E.COMMANDERS[k], need = E.cmdrDays(k), shut = Hub.days < need, eq = E.cmdrObj().k === k;
+      return {
+        label: c.name,
+        tag: c.biasTxt,
+        tagCol: eq ? '#495d29' : c.col,
+        sub: c.rule + '\n' + c.trade,
+        wrapSub: true, h: 126, col: eq ? '#6b8c42' : c.col, icon: c.icon,
+        tone: eq ? 'sage' : null,
+        disabled: shut,
+        badge: eq ? '✓ YOURS' : shut ? '🔒 DAY ' + need : 'PICK', badgeTop: true, badgeW: 86, badgeTone: eq ? 'olive' : 'warm',
+        act: () => { m.cmdr = k; E.saveMeta(); E.sfx('gateGood'); showLaunch(); },
+      };
+    });
+    E.openMenu({
+      title: 'CAPTAINS',
+      sub: 'Get 3 the same and they join into a ★ troop. New captains open on more maths days.',
+      scrollable: true, back: showLaunch, items, itemH: 126, gap: 10,
+      footer: { label: 'Back', key: 'B', tone: 'olive', h: 50, act: showLaunch },
+    });
+  }
+  E.openCommanders = openCommanders;
+
+  let armoryTab = 'army'; // 'army' | 'hero'
+  function openArmory(backFn, tab, scrollY, noDelay) {
+    const back = typeof backFn === 'function' ? backFn : showLaunch;
+    if (tab === 'army' || tab === 'hero') armoryTab = tab;
+    const m = E.meta, cmdr = E.cmdrObj();
+    const armLeft = E.ARCH_ORDER.filter(k => (m.armory[k] || 0) < E.ARCHETYPES[k].max && m.bank >= E.ARCHETYPES[k].costs[m.armory[k] || 0]).length;
+    const upsLeft = E.META_UPS.filter(u => (m.up[u.k] || 0) < u.max && m.bank >= u.costs[m.up[u.k] || 0]).length;
+    const isHero = armoryTab === 'hero';
+    const menuRef = {};
+    const items = isHero ? E.META_UPS.map(u => {
+      const lv = Math.min(u.max, m.up[u.k] || 0), maxed = lv >= u.max, cost = maxed ? 0 : u.costs[lv];
+      const stars = '★'.repeat(lv) + '☆'.repeat(u.max - lv);
+      const prog = maxed ? 'MAX · ' + u.stat(lv) : (lv > 0 ? u.stat(lv) + ' → ' + u.stat(lv + 1) : 'Next: ' + u.stat(1));
+      return {
+        label: u.name + '  ' + stars,
+        tag: prog,
+        tagCol: maxed ? '#495d29' : '#3b6e28',
+        sub: u.desc,
+        icon: u.icon, col: maxed ? '#6b8c42' : (u.col || '#e5b43c'),
+        tone: maxed ? 'sage' : null,
+        badge: maxed ? 'MAX ✓' : '● ' + cost,
+        badgeTone: maxed ? 'olive' : m.bank >= cost ? 'gold' : 'muted',
+        disabled: maxed || m.bank < cost, h: 82,
+        act: () => { m.bank -= cost; m.up[u.k] = lv + 1; E.saveMeta(); E.sfx('gateGood'); openArmory(back, 'hero', menuRef.scrollY || 0, true); },
+      };
+    }) : E.ARCH_ORDER.map(k => {
+      const u = E.ARCHETYPES[k];
+      const lv = Math.min(u.max, m.armory[k] || 0), maxed = lv >= u.max, cost = maxed ? 0 : u.costs[lv];
+      const aff = (cmdr.aff && cmdr.aff[k]) || 1;
+      const dNow = Math.round(u.dmg * (1 + 0.26 * lv) * aff);
+      const dNxt = Math.round(u.dmg * (1 + 0.26 * (lv + 1)) * aff);
+      const bNow = E.archBonus(k, lv), bNxt = E.archBonus(k, Math.min(u.max, lv + 1));
+      const mile = bNxt.pierce > bNow.pierce ? ' · goes through more!' : bNxt.bounce > bNow.bounce ? ' · bounces!' : bNxt.cluster > bNow.cluster ? ' · extra rockets!'
+        : bNxt.twinHomers > bNow.twinHomers ? ' · twin rockets!' : bNxt.extraJets > bNow.extraJets ? ' · 2 jets!' : bNxt.repairMul > bNow.repairMul ? ' · better fixing!' : bNxt.splash > bNow.splash ? ' · bigger blast!' : '';
+      const syn = aff >= 1.15 ? ' (+' + Math.round((aff - 1) * 100) + '%)' : '';
+      const lvTag = 'Lv ' + lv + '/' + u.max;
+      const statLine = maxed ? 'MAX · Damage ' + dNow : 'Damage ' + dNow + ' → ' + dNxt + ' · ' + (k === 'jet' ? 'comes' : 'shoots') + ' faster' + mile;
+      return {
+        label: u.name + '  ' + lvTag + syn,
+        tag: statLine,
+        tagCol: maxed ? '#495d29' : aff >= 1.15 ? '#2d6e28' : '#7a5210',
+        sub: u.desc,
+        icon: u.icon, col: maxed ? '#6b8c42' : u.col,
+        tone: maxed ? 'sage' : null,
+        badge: maxed ? 'MAX ✓' : '● ' + cost,
+        badgeTone: maxed ? 'olive' : m.bank >= cost ? 'gold' : 'muted',
+        disabled: maxed || m.bank < cost, h: 82,
+        act: () => { m.bank -= cost; m.armory[k] = lv + 1; E.saveMeta(); E.sfx('gateGood'); openArmory(back, 'army', menuRef.scrollY || 0, true); },
+      };
+    });
+    Object.assign(menuRef, {
+      title: isHero ? 'MY UPGRADES' : 'MY ARMY',
+      sub: 'Coins: ● ' + m.bank + (isHero ? ' · make yourself stronger' : ' · make your troops stronger'),
+      scrollable: true, scrollY: scrollY || 0, noDelay: !!noDelay,
+      back, items, itemH: 82, gap: 9,
+      tabs: [
+        { icon: 'tank_34', label: 'ARMY', sub: 'Your troops', count: armLeft, active: !isHero, act: () => { E.sfx('flip'); openArmory(back, 'army', 0, true); } },
+        { icon: 'smg_0', label: 'ME', sub: 'Your own powers', count: upsLeft, active: isHero, act: () => { E.sfx('flip'); openArmory(back, 'hero', 0, true); } },
+      ],
+      footer: { label: 'Back', key: 'B', tone: 'olive', h: 50, act: back },
+    });
+    E.openMenu(menuRef);
+  }
+  E.openArmory = openArmory;
+
+  // ---------- Missions: 3 tracks of goals that pay coins into the bank ----------
+  // Progress counts lifetime totals, so every run (won or lost) moves them forward.
+  const S = () => E.meta.stats, DC = k => E.meta.diffClears[k] || 0;
+  E.MISSIONS = [
+    { name: 'Combat', col: '#c95c3c', steps: [
+      [80, 'Knock out 80 foes', 20], [250, 'Knock out 250 foes', 30], [600, 'Knock out 600 foes', 45], [1200, 'Knock out 1,200 foes', 60],
+      [2500, 'Knock out 2,500 foes', 85], [5000, 'Knock out 5,000 foes', 120], [10000, 'Knock out 10,000 foes', 170]].map(([n, t, r]) => ({ t, r, n, v: () => S().kills })) },
+    { name: 'Field', col: '#3d8ed9', steps: [
+      { t: 'Go through 6 gates', n: 6, r: 20, v: () => S().gates },
+      { t: 'Beat a boss', n: 1, r: 35, v: () => S().bosses },
+      { t: 'Evolve 8 times', n: 8, r: 45, v: () => S().evos },
+      { t: 'Go through 60 gates', n: 60, r: 55, v: () => S().gates },
+      { t: 'Beat 5 bosses', n: 5, r: 80, v: () => S().bosses },
+      { t: 'Evolve 40 times', n: 40, r: 110, v: () => S().evos },
+      { t: 'Beat 15 bosses', n: 15, r: 160, v: () => S().bosses }] },
+    { name: 'Campaign', col: '#6b8c42', steps: [
+      { t: 'Reach the first boss', n: 1, r: 25, v: () => E.meta.bossSeen.length },
+      { t: 'Reach Stage 2', n: 1, r: 40, v: () => E.meta.bestStage },
+      { t: 'Reach Stage 3', n: 2, r: 55, v: () => E.meta.bestStage },
+      { t: 'Win on Recruit', n: 1, r: 90, v: () => DC('recruit') },
+      { t: 'Win on Veteran', n: 1, r: 150, v: () => DC('veteran') },
+      { t: 'Win on Commander', n: 1, r: 220, v: () => DC('commander') },
+      { t: 'Win on Toy General', n: 1, r: 300, v: () => DC('general') }] },
+  ];
+  E.missionNow = i => E.MISSIONS[i].steps[E.meta.missions[i]] || null;
+  function checkMissions() {
+    const m = E.meta, done = [];
+    E.MISSIONS.forEach((tr, i) => {
+      let st;
+      while ((st = tr.steps[m.missions[i]]) && st.v() >= st.n) { m.bank += st.r; m.missions[i]++; done.push(st); }
+    });
+    if (done.length) E.saveMeta();
+    return done;
+  }
+  E.checkMissions = checkMissions;
+  function openMissions(backFn) {
+    const back = typeof backFn === 'function' ? backFn : showLaunch;
+    const m = E.meta;
+    const items = E.MISSIONS.map((tr, i) => {
+      const st = E.missionNow(i), step = m.missions[i], of = tr.steps.length;
+      if (!st) return { info: true, label: tr.name + ' · all done ✓', sub: 'Every ' + tr.name.toLowerCase() + ' mission complete', col: '#6b8c42', h: 70 };
+      const v = Math.min(st.n, st.v());
+      return { info: true, label: st.t + '   ● ' + st.r, sub: tr.name + ' ' + (step + 1) + '/' + of + ' · progress ' + v.toLocaleString() + ' / ' + st.n.toLocaleString(), col: tr.col, h: 70 };
+    });
+    items.push({ label: 'Back', key: 'B', tone: 'olive', h: 50, act: back });
+    const total = E.MISSIONS.reduce((a, tr) => a + tr.steps.length, 0), got = m.missions.reduce((a, b) => a + b, 0);
+    E.openMenu({ title: 'MISSIONS', sub: 'Each one pays coins · ' + got + '/' + total + ' done', back, items, itemH: 70, gap: 10, top: Math.max(E.safeTop + 140, H * 0.2) });
+  }
+
+  function endRun(win, reason) {
+    E.scene = 'over'; Hub.send({ type: 'phase', playing: false }); E.sfx(win ? 'win' : 'lose');
+    const bankGain = E.game && E.game.onRunEnd ? E.game.onRunEnd(win) : 0;
+    updateBgm();
+    const st = E.game.summary ? E.game.summary() : '';
+    const done = checkMissions();
+    const misTxt = done.map(d => '\n✓ ' + d.t + ' +' + d.r).join('');
+    const sub = (reason ? reason + '\n' : '') + st + (done.length ? '\nMission' + (done.length > 1 ? 's' : '') + ' done:' + misTxt : '');
+    showEnd(win, sub, bankGain, bankGain > 0 && Hub.inside);
+  }
+  /** The end-of-run card. `offer`: the coins can still be doubled with a maths question. */
+  function showEnd(win, sub, gain, offer) {
+    const text = sub + (gain > 0 ? '\n+' + gain + ' coins!' : '');
+    const lines = E.wrapLines(text, W - 44, 17).length;
+    const items = [], more = Math.max(15, gain); // a very short run still wins something worth having
+    if (offer) items.push({ label: 'DOUBLE COINS!', sub: 'Answer a maths question: +' + more + ' coins', key: 'D', heroBtn: true, offer: true, h: 104, act: () => Hub.ask('bonus', right => {
+      if (right) { E.meta.bank += more; E.saveMeta(); E.sfx('fuse'); }
+      showEnd(win, sub, right ? gain + more : gain, false);
+    }) });
+    const small = offer ? { half: true, h: 50 } : {};
+    const again = marchBtn('March again');
+    items.push({ label: resting() ? 'That’s all for today!' : 'March again', sub: offer ? '' : again.sub, key: 'R', tone: offer ? null : 'olive', act: () => startRun(), ...small },
+      E.meta.beta
+        ? { label: 'My army  ● ' + E.meta.bank, key: 'U', col: offer ? null : '#e5b43c', act: () => openArmory(), ...small }
+        : { label: 'Upgrades  ● ' + E.meta.bank, key: 'U', col: offer ? null : '#e5b43c', act: () => openToyBox(), ...small },
+      { label: 'Title screen', key: 'T', h: offer ? 50 : 62, act: () => { E.scene = 'launch'; showLaunch(); } });
+    E.openMenu({
+      top: Math.min(H - E.safeBot - 300, Math.max(H * 0.28, E.safeTop + 150 + (lines - 1) * 21)), subLift: Math.max(0, lines - 1) * 21,
+      title: win ? 'YOU WIN!' : 'GOOD TRY!',
+      titleCol: win ? '#ffe875' : '#ffd9a8',
+      sub: text, items, itemH: 62,
+    });
+  }
+  E.endRun = endRun;
+  /** No marches left today: the March buttons say so and stay put. */
+  const resting = () => Hub.left !== null && Hub.left <= 0;
+  const marchBtn = label => resting()
+    ? { label: 'ALL DONE TODAY!', sub: Hub.allowed + ' marches done · ' + Hub.allowed + ' more tomorrow' }
+    : { label, sub: Hub.left === null ? '' : Hub.left + (Hub.left === 1 ? ' march' : ' marches') + ' left today' };
+  function startRun() {
+    if (resting()) { E.sfx('lose'); return; }
+    if (Hub.left !== null) Hub.left--;
+    Hub.send({ type: 'march' });
+    E.fx.length = 0; E.closeMenu(); E.seed(E.test.seed || Date.now()); E.tick = 0; E.t = 0; hitstop = 0;
+    E.perf.max = 0; E.perf.samples.length = 0;
+    E.game.init(); E.scene = 'play'; Hub.send({ type: 'phase', playing: true });
+    unlockAudio();
+    updateBgm();
+  }
+  E.startRun = startRun; E.showLaunch = () => showLaunch();
+  function showSplash() {
+    E.scene = 'splash';
+    E.closeMenu();
+    updateBgm();
+  }
+  function enterMainMenu() {
+    if (E.scene !== 'splash') return;
+    unlockAudio();
+    window.focus(); cv.focus();
+    E.sfx('pick');
+    showLaunch();
+  }
+  function showLaunch() {
+    E.scene = 'launch'; Hub.send({ type: 'phase', playing: false });
+    updateBgm();
+    if (E.meta.beta && !E.builderOpen()) E.meta.beta = false;
+    const m = E.meta, df = E.diffObj(), beta = !!m.beta;
+    const march = marchBtn(m.mode === 'endless' ? 'MARCH ON!' : 'MARCH!');
+    const kit = E.KITS[m.kit] && E.KITS[m.kit].req() ? E.KITS[m.kit] : E.KITS.infantry;
+    const cmdr = E.cmdrObj();
+    const st = E.strikeObj(), bossKnown = E.BOSSES.filter((b, i) => m.bossSeen.includes(i)).length;
+    const upsLeft = E.META_UPS.filter(u => (m.up[u.k] || 0) < u.max && m.bank >= u.costs[m.up[u.k] || 0]).length;
+    const armLeft = E.ARCH_ORDER.filter(k => (m.armory[k] || 0) < E.ARCHETYPES[k].max && m.bank >= E.ARCHETYPES[k].costs[m.armory[k] || 0]).length;
+    const betaReady = armLeft + upsLeft;
+    const misAct = [0, 1, 2].map(E.missionNow).filter(Boolean), misLeft = misAct.length, misCoins = misAct.reduce((a, x) => a + x.r, 0);
+    const strikeBuy = E.STRIKES.filter(s => !m.strikes.includes(s.k) && m.bank >= s.cost && Hub.days >= E.strikeDays(s.k)).length;
+    const items = beta ? [
+      { label: march.label, sub: march.sub || df.badge + ' ' + df.name + ' · ' + cmdr.name + ' · ' + st.name, key: 'L', heroBtn: true, h: 74, act: () => { unlockAudio(); window.focus(); cv.focus(); startRun(); } },
+      { half: true, label: df.badge + ' ' + df.name, sub: m.mode === 'endless' ? 'How hard · Endless' : 'How hard', key: 'D', col: df.col, h: 58, act: openDifficulty },
+      { half: true, label: cmdr.name, sub: 'Your captain', key: 'K', col: cmdr.col, icon: cmdr.icon, h: 58, act: openCommanders },
+      { half: true, label: 'My army  ● ' + m.bank, sub: betaReady ? betaReady + ' ready to buy' : 'Make it stronger', key: 'U', col: '#e5b43c', h: 58, act: () => openArmory() },
+      { half: true, label: 'Strikes', sub: st.name + (strikeBuy ? ' · ' + strikeBuy + ' new!' : ''), key: 'C', col: st.col, icon: st.icon, h: 58, act: openStrikes },
+      { half: true, label: 'Field Guide', sub: 'Foes met ' + m.seen.length + '/' + E.FOES.length, key: 'F', col: '#3d8ed9', h: 58, act: openFieldGuide },
+      { half: true, label: 'Missions', sub: misLeft ? misLeft + ' to do · ● ' + misCoins : 'All done ✓', key: 'M', col: '#8a5cc4', h: 58, act: () => openMissions() },
+    ] : [
+      { label: march.label, sub: march.sub || df.badge + ' ' + df.name + ' · ' + kit.name + ' · ' + st.name, key: 'L', heroBtn: true, h: 74, act: () => { unlockAudio(); window.focus(); cv.focus(); startRun(); } },
+      { half: true, label: df.badge + ' ' + df.name, sub: m.mode === 'endless' ? 'How hard · Endless' : 'How hard', key: 'D', col: df.col, h: 58, act: openDifficulty },
+      { half: true, label: kit.name, sub: 'Start as', key: 'K', col: '#c95c3c', h: 58, act: openKits },
+      { half: true, label: 'Strikes', sub: st.name + (strikeBuy ? ' · ' + strikeBuy + ' new!' : ''), key: 'C', col: st.col, icon: st.icon, h: 58, act: openStrikes },
+      { half: true, label: 'Field Guide', sub: 'Foes met ' + m.seen.length + '/' + E.FOES.length, key: 'F', col: '#3d8ed9', h: 58, act: openFieldGuide },
+      { half: true, label: 'Upgrades  ● ' + m.bank, sub: upsLeft ? upsLeft + ' ready to buy' : 'Get stronger', key: 'U', col: '#e5b43c', h: 58, act: () => openToyBox() },
+      { half: true, label: 'Missions', sub: misLeft ? misLeft + ' to do · ● ' + misCoins : 'All done ✓', key: 'M', col: '#8a5cc4', h: 58, act: () => openMissions() },
+    ];
+    if (Hub.inside) items.push(
+      { half: true, label: 'Goals', sub: 'Trophy and quests', key: 'G', col: '#e5b43c', h: 58, act: () => { showLaunch(); Hub.send({ type: 'goals' }); } },
+      { half: true, label: 'Hub', sub: 'Back to all games', key: 'H', col: '#6b8c42', h: 58, act: () => { showLaunch(); Hub.send({ type: 'home' }); } });
+    E.openMenu({ title: '', noDim: true, big: true, items, top: () => launchMetrics().btnTop, itemH: 60, gap: 10 });
+  }
+
+  function switchMode() { E.meta.beta = !E.meta.beta; E.saveMeta(); E.sfx('flip'); showLaunch(); }
+
+  // ---------- main loop ----------
+  const DT = 1 / 60; let acc = 0, lastT = 0;
+  function stepSim() {
+    if (hitstop > 0) { hitstop -= DT; updFx(DT * 0.35); return; }
+    const t0 = performance.now();
+    E.game.update(DT); updFx(DT); E.tick++; E.t += DT;
+    const ms = performance.now() - t0;
+    const s = E.perf.samples; s.push(ms); if (s.length > 120) s.shift();
+    E.perf.last = ms; E.perf.avg = s.reduce((a, b) => a + b, 0) / s.length; if (E.tick > 30) E.perf.max = Math.max(E.perf.max, ms);
+    if ((E.tick & 15) === 0) updateBgm();
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden) { lastT = now; return; }
+    budget = 4;
+    const el = Math.min(0.1, (now - lastT) / 1000 || 0); lastT = now;
+    readAxis();
+    if (Hub.paused || Hub.asking) { // a question or a card is up over the game: everything waits
+      for (const k in pressed) pressed[k] = false;
+      draw(); return;
+    }
+    if (E.scene === 'splash') {
+      if (E.keyPressed('Pad0') || E.keyPressed('Pad9')) enterMainMenu();
+    } else if (E.menu) {
+      menuKeys();
+      if (E.menu && E.menu.scrollable && E.menu.scrollVel) {
+        const m = E.menu;
+        m.scrollY = Math.max(0, Math.min(m.maxScroll, (m.scrollY || 0) + m.scrollVel * el));
+        m.scrollVel *= Math.pow(0.05, el);
+        if (Math.abs(m.scrollVel) < 12 || m.scrollY <= 0 || m.scrollY >= m.maxScroll) m.scrollVel = 0;
+      }
+    }
+    else if (E.scene === 'play') {
+      if (E.keyPressed('Escape') | E.keyPressed('Pad9') | E.keyPressed('KeyP')) openPause();
+      else if (E.keyPressed('KeyX') | E.keyPressed('Backquote')) E.toggleSpeed();
+      else {
+        const spd = E.settings.speed === 2 ? 2 : 1;
+        const maxSteps = spd === 2 ? 9 : 5;
+        acc += el * spd;
+        let n = 0;
+        while (acc >= DT && n < maxSteps) { if (E.menu || E.scene !== 'play') { acc = 0; break; } stepSim(); acc -= DT; n++; }
+        if (n >= maxSteps) acc = 0;
+      }
+    }
+    if (newThreat) { newThreat.t += el; if (newThreat.t >= newThreat.life) newThreat = null; }
+    for (const k in pressed) if (k.startsWith('Pad')) pressed[k] = false;
+    const d0 = performance.now(); draw(); const dm = performance.now() - d0; E.perf.draw = (E.perf.draw || dm) * 0.95 + dm * 0.05;
+  }
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#2b241c'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, ox * dpr, oy * dpr);
+    if (ox > 1) drawSides();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+    E.buttons = [];
+    if (E.scene === 'splash') drawSplash();
+    else if (E.scene === 'launch') drawLaunch();
+    else { E.game.draw(ctx); drawFx(); if (E.scene === 'play') drawHUDCommon(); }
+    ctx.restore();
+    drawMenu();
+    // First-sighting banner (non-blocking clay ribbon!)
+    if (newThreat && E.scene === 'play' && !E.menu) {
+      const nt = newThreat;
+      const a = nt.t < 0.25 ? nt.t / 0.25 : nt.t > nt.life - 0.5 ? Math.max(0, (nt.life - nt.t) / 0.5) : 1;
+      const ny = E.safeTop + 244;
+      ctx.save();
+      ctx.globalAlpha = a * 0.96;
+      E.clayRect(36, ny, W - 72, 54, 15, 'rgba(246,236,214,.96)', '#bfa678', 'rgba(255,253,245,.55)');
+      E.clayRect(44, ny + 10, 12, 34, 5, nt.col, 'rgba(0,0,0,.22)', null, false);
+      E.text('NEW FOE: ' + nt.name.toUpperCase(), 66, ny + 19, 13, '#9a2c22', 'left', 900);
+      E.text(nt.tip, 66, ny + 38, 11.5, '#473623', 'left', 700);
+      ctx.restore();
+    }
+    const s = E.input.stick;
+    if (E.scene === 'play' && !E.menu && E.game.wantsStick && E.settings.stick !== 'off') {
+      const fixed = E.settings.stick !== 'floating', r = 70 * E.settings.stickSize;
+      const cx = s ? s.cx : fixed ? (E.settings.stick === 'fixed-left' ? 110 : W - 110) : null, cy = s ? s.cy : H - 140 - E.safeBot;
+      if (cx !== null) {
+        ctx.globalAlpha = s ? .52 : .26; ctx.strokeStyle = '#fff6dc'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+        ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(s ? cx + E.input.ax * r : cx, s ? cy + E.input.ay * r : cy, r * .4, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      }
+    }
+  }
+  /** A wide screen: the clay fields carry on past both sides of the road. */
+  function drawSides() {
+    const side = ox / scale, playing = E.scene === 'play' || E.scene === 'over';
+    if (!playing || !E.game.drawSides || !E.game.drawSides(ctx, side)) {
+      for (const x of [-side, W]) { ctx.save(); ctx.beginPath(); ctx.rect(x, 0, side + 1, H); ctx.clip(); ctx.translate(x < 0 ? -side : W, 0); ctx.scale(Math.max(1, side / W), 1); drawDioramaBg(); ctx.restore(); }
+    }
+    for (const [x, d] of [[0, -1], [W, 1]]) { const g = ctx.createLinearGradient(x, 0, x + d * 26, 0); g.addColorStop(0, 'rgba(42,27,12,.45)'); g.addColorStop(1, 'rgba(42,27,12,0)'); ctx.fillStyle = g; ctx.fillRect(d < 0 ? -26 : W, 0, 26, H); }
+  }
+  function drawDioramaBg() {
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#a8d3e4'); sky.addColorStop(0.36, '#d9e9e2');
+    sky.addColorStop(0.46, '#87a855'); sky.addColorStop(1, '#c8a774');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#759648';
+    ctx.beginPath(); ctx.moveTo(0, H * 0.42); ctx.quadraticCurveTo(W * 0.25, H * 0.34, W * 0.55, H * 0.41); ctx.quadraticCurveTo(W * 0.82, H * 0.36, W, H * 0.42); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#9a7a52';
+    ctx.beginPath(); ctx.moveTo(0, H * 0.465); ctx.quadraticCurveTo(W * 0.5, H * 0.43, W, H * 0.465); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d8bc8b';
+    ctx.beginPath(); ctx.moveTo(0, H * 0.48); ctx.quadraticCurveTo(W * 0.5, H * 0.445, W, H * 0.48); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    const sun = ctx.createRadialGradient(W * 0.15, H * 0.08, 10, W * 0.15, H * 0.08, W * 0.9);
+    sun.addColorStop(0, 'rgba(255,250,230,.36)'); sun.addColorStop(1, 'rgba(255,250,230,0)');
+    ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H);
+  }
+  function drawCoverCard(cx, cy, cw, ch) {
+    const pad = 7;
+    E.clayRect(cx, cy, cw, ch, 20, '#f5ebd4', '#bda77e', 'rgba(255,253,245,.55)');
+    ctx.save();
+    E.roundRect(cx + pad, cy + pad, cw - pad * 2, ch - pad * 2, 14);
+    ctx.clip();
+    if (coverImg.complete && coverImg.naturalWidth > 0) {
+      const iw = coverImg.naturalWidth, ih = coverImg.naturalHeight;
+      const bw = cw - pad * 2, bh = ch - pad * 2;
+      const sc = Math.max(bw / iw, bh / ih);
+      const dw = iw * sc, dh = ih * sc;
+      ctx.drawImage(coverImg, cx + pad + (bw - dw) / 2, cy + pad + (bh - dh) / 2, dw, dh);
+      const sh = ctx.createLinearGradient(0, cy + pad, 0, cy + pad + 42);
+      sh.addColorStop(0, 'rgba(255,252,240,.22)'); sh.addColorStop(1, 'rgba(255,252,240,0)');
+      ctx.fillStyle = sh; ctx.fillRect(cx + pad, cy + pad, bw, 42);
+    } else if (E.game && E.game.drawLaunchHero) {
+      ctx.fillStyle = '#d8bc8b'; ctx.fillRect(cx + pad, cy + pad, cw - pad * 2, ch - pad * 2);
+      E.game.drawLaunchHero(ctx, W / 2, cy + ch * 0.52);
+    }
+    ctx.restore();
+  }
+  function drawSplash() {
+    drawDioramaBg();
+    const ty = E.safeTop + H * 0.13;
+    E.textOutline('CLAY BRIGADE', W / 2 + 2, ty + 6, 58, '#7a4d12', '#4a2e0b');
+    E.textOutline('CLAY BRIGADE', W / 2, ty, 58, '#ffd84d', '#5a3a10');
+    E.clayRect(W / 2 - 148, ty + 40, 296, 30, 14, '#6b8540', '#495d29', 'rgba(255,255,240,.3)');
+    E.text(E.game.title.toUpperCase(), W / 2, ty + 55, 14, '#fff9e6', 'center', 900);
+
+    const cw = W - 48, ch = Math.round(Math.min(242, Math.max(190, H * 0.26)));
+    const cy = ty + 94;
+    drawCoverCard(24, cy, cw, ch);
+
+    // Gently pulsing TAP TO START matte-clay prompt (captures first gesture for Web Audio!)
+    E.t += 1 / 60;
+    const pulse = 1 + Math.sin(E.t * 4.2) * 0.035;
+    const py = Math.min(H - 120 - E.safeBot, cy + ch + 74);
+    ctx.save(); ctx.translate(W / 2, py); ctx.scale(pulse, pulse);
+    E.clayRect(-182, -36, 364, 72, 22, '#e8b938', '#a87d14', 'rgba(255,250,225,.48)');
+    E.textOutline('TAP TO START', 0, -5, 30, '#fffdf4', '#6b4a0a');
+    E.text('Tap, click or press any key', 0, 20, 12, '#593d08', 'center', 800);
+    ctx.restore();
+
+  }
+  function drawLaunch() {
+    drawDioramaBg();
+    const L = launchMetrics(), ty = L.ty;
+    E.textOutline('CLAY BRIGADE', W / 2 - 18, ty + 6, 48, '#7a4d12', '#4a2e0b');
+    E.textOutline('CLAY BRIGADE', W / 2 - 20, ty, 48, '#ffd84d', '#5a3a10');
+    const m = E.meta, beta = !!m.beta, stars = m.stars.reduce((a, b) => a + b, 0);
+    // The switch right below the title: the March <-> Army Builder (opens on maths day 2)
+    const mr = { x: W / 2 - 178, y: ty + 35, w: 356, h: 32 }, open = E.builderOpen();
+    if (open && E.menu && E.menu.noDim) E.buttons.push({ id: 'modeToggle', ...mr, onUp: switchMode });
+    E.clayRect(mr.x, mr.y, mr.w, mr.h, 15, beta ? '#2f73b0' : open ? '#6b8540' : '#8d8064', beta ? '#1c4a75' : open ? '#495d29' : '#665b45', 'rgba(255,255,245,.34)');
+    E.text(beta ? '★ ARMY BUILDER   ⇄ THE MARCH' : open ? 'THE MARCH   ⇄ TRY ARMY BUILDER!' : '🔒 ARMY BUILDER: maths day ' + Hub.builder[0] + ' (you have ' + Hub.days + ')', W / 2, mr.y + 17, 14, '#fffdf4', 'center', 900);
+
+    if (L.hasRec) {
+      const rec = 'STAGES BEATEN ' + m.bestStage + '/4  ·  ★ ' + stars + '/12' + (m.bestArmy ? '  ·  ARMY ' + m.bestArmy : '');
+      E.clayRect(W / 2 - 172, ty + 74, 344, 26, 12, 'rgba(244,232,206,.94)', '#c9b58e', null, false);
+      E.text(rec, W / 2, ty + 88, 13, '#4a3824', 'center', 800);
+    }
+
+    drawCoverCard(28, L.cardY, L.cardW, L.cardH);
+    E.t += 1 / 60;
+
+    // Auto-sized matte-clay instructions card (never clips!)
+    if (L.infoH) E.clayRect(28, L.infoY, W - 56, L.infoH, 14, 'rgba(244,232,206,.92)', '#c7b28a', 'rgba(255,255,245,.45)', false);
+    const firstLineY = L.infoY + (L.infoH - (L.lines.length - 1) * L.lh) / 2;
+    L.lines.forEach((l, i) => E.text(l, W / 2, firstLineY + i * L.lh, 13.5, '#473623', 'center', 700));
+
+    // Top-right Settings gear button on Launch screen (only when on main launch menu)
+    if (E.menu && E.menu.noDim) {
+      const gr = { x: W - 62, y: E.safeTop + 12, w: 48, h: 48 };
+      E.buttons.push({ id: 'settings', ...gr, onUp: () => openSettings(showLaunch) });
+      E.clayRect(gr.x, gr.y, gr.w, gr.h, 13, '#f2e5c9', '#bfa982', 'rgba(255,252,240,.6)');
+      E.text('⚙', gr.x + gr.w / 2, gr.y + gr.h / 2 + 1, 24, '#3d2e1e', 'center', 800);
+    }
+  }
+  function drawHUDCommon() {
+    const r = E.pauseBtnRect();
+    E.buttons.push({ id: 'pause', ...r, onUp: openPause });
+    E.clayRect(r.x, r.y, r.w, r.h, 14, '#f2e5c9', '#bfa982', 'rgba(255,252,240,.6)');
+    ctx.fillStyle = '#3d2e1e'; ctx.fillRect(r.x + 18, r.y + 15, 7, 26); ctx.fillRect(r.x + 31, r.y + 15, 7, 26);
+    // Compact 1x / 2x Speed Toggle button tucked cleanly right below Pause (aligned with the 4 stat chips!)
+    const sr = { x: r.x, y: r.y + 64, w: 56, h: 34 };
+    const fast = E.settings.speed === 2;
+    E.buttons.push({ id: 'speed', ...sr, pad: 4, onUp: E.toggleSpeed });
+    E.clayRect(sr.x, sr.y, sr.w, sr.h, 10, fast ? '#e8b938' : 'rgba(244,232,206,.92)', fast ? '#a87d14' : '#c2ad86', fast ? 'rgba(255,252,240,.48)' : null, false);
+    E.text(fast ? '▸▸ 2×' : '▸ 1×', sr.x + sr.w / 2, sr.y + sr.h / 2 + 1, fast ? 13 : 14, fast ? '#3b2404' : '#4a3824', 'center', 900);
+    if (DEBUG) E.text('sim ' + E.perf.avg.toFixed(2) + ' ms (max ' + E.perf.max.toFixed(1) + ') · draw ' + (E.perf.draw || 0).toFixed(1) + ' ms', 10, H - 12 - E.safeBot, 12, 'rgba(255,248,230,.8)', 'left', 700);
+  }
+
+  // ---------- hidden test hook & URL scenario loader (for Claude / Gemini & dev playtesting) ----------
+  function parsePairs(str) {
+    const out = {};
+    for (const part of String(str).split(',')) {
+      const p = part.trim(); if (!p) continue;
+      const [k, v] = p.split(':');
+      if (k) out[k.trim()] = v != null ? Number(v) : 1;
+    }
+    return out;
+  }
+  function parseUrlScenario() {
+    try {
+      const sp = new URLSearchParams(location.search);
+      if (sp.has('scenario')) {
+        const raw = sp.get('scenario');
+        return JSON.parse(raw.trim().startsWith('{') ? raw : atob(raw));
+      }
+      if (!sp.has('stage') && !sp.has('squad') && !sp.has('boss') && !sp.has('shop')) return null;
+      const cfg = {};
+      if (sp.has('beta')) cfg.beta = sp.get('beta') !== '0' && sp.get('beta') !== 'false';
+      if (sp.has('cmdr')) cfg.cmdr = sp.get('cmdr');
+      if (sp.has('diff')) cfg.diff = sp.get('diff');
+      if (sp.has('strike')) cfg.strike = sp.get('strike');
+      for (const nk of ['stage', 'sT', 'speed', 'gun', 'veh', 'dmg', 'rate', 'shots', 'pierce', 'bounce', 'coins', 'bank', 'charge', 'slots', 'seed']) {
+        if (sp.has(nk)) cfg[nk] = Number(sp.get(nk));
+      }
+      if (sp.has('boss')) cfg.boss = sp.get('boss') !== '0' && sp.get('boss') !== 'false';
+      if (sp.has('shop')) cfg.shop = sp.get('shop') !== '0' && sp.get('shop') !== 'false';
+      if (sp.has('autopick')) cfg.autopick = sp.get('autopick') !== '0' && sp.get('autopick') !== 'false';
+      if (sp.has('armory')) { const v = sp.get('armory'); cfg.armory = /^\d+$/.test(v) ? Number(v) : parsePairs(v); }
+      if (sp.has('up')) { const v = sp.get('up'); cfg.up = /^\d+$/.test(v) ? Number(v) : parsePairs(v); }
+      if (sp.has('squad')) cfg.squad = sp.get('squad').split(',').map(s => s.trim()).filter(Boolean);
+      if (sp.has('types')) cfg.types = parsePairs(sp.get('types'));
+      if (sp.has('passives')) cfg.passives = parsePairs(sp.get('passives'));
+      if (sp.has('relics')) cfg.relics = sp.get('relics').split(',').map(s => s.trim()).filter(Boolean);
+      if (sp.has('branches')) cfg.branches = sp.get('branches').split(',').map(s => s.trim()).filter(Boolean);
+      return cfg;
+    } catch (e) { console.warn('Scenario parse error:', e); return null; }
+  }
+  function loadScenario(cfg) {
+    if (!cfg || typeof cfg !== 'object') return;
+    E.testMode = true; // isolate test scenario so player's localStorage save is never overwritten
+    const m = E.meta;
+    if (cfg.beta !== undefined) m.beta = !!cfg.beta;
+    else if (cfg.cmdr || cfg.armory || cfg.squad || cfg.branches) m.beta = true;
+    if (cfg.cmdr && E.COMMANDERS[cfg.cmdr]) m.cmdr = cfg.cmdr;
+    if (cfg.diff && E.DIFFS.some(d => d.k === cfg.diff)) { m.diff = cfg.diff; m.diffClears = { recruit: 1, veteran: 1, commander: 1, general: 1 }; }
+    if (cfg.strike && E.STRIKES.some(s => s.k === cfg.strike)) { m.strike = cfg.strike; if (!m.strikes.includes(cfg.strike)) m.strikes.push(cfg.strike); }
+    if (typeof cfg.bank === 'number') m.bank = cfg.bank;
+    if (typeof cfg.armory === 'number') E.ARCH_ORDER.forEach(k => { m.armory[k] = Math.max(0, Math.min(E.ARCHETYPES[k].max, cfg.armory)); });
+    else if (cfg.armory && typeof cfg.armory === 'object') for (const k in cfg.armory) if (E.ARCHETYPES[k]) m.armory[k] = Math.max(0, Math.min(E.ARCHETYPES[k].max, cfg.armory[k]));
+    if (typeof cfg.up === 'number') E.META_UPS.forEach(u => { m.up[u.k] = Math.max(0, Math.min(u.max, cfg.up)); });
+    else if (cfg.up && typeof cfg.up === 'object') for (const u of E.META_UPS) if (cfg.up[u.k] !== undefined) m.up[u.k] = Math.max(0, Math.min(u.max, cfg.up[u.k]));
+    if (cfg.speed === 1 || cfg.speed === 2) E.settings.speed = cfg.speed;
+    if (cfg.autopick !== undefined) E.test.autopick = !!cfg.autopick;
+    if (cfg.seed) E.test.seed = cfg.seed;
+    startRun();
+    if (E.game && E.game.applyScenario) E.game.applyScenario(cfg);
+    return E.test.state();
+  }
+  E.test = { autopick: false, seed: 0,
+    start(seed) { E.test.seed = seed || 1; startRun(); },
+    loadScenario,
+    speed(s) { E.settings.speed = s === 2 ? 2 : 1; return E.settings.speed; },
+    step(n) { const t0 = performance.now(); for (let i = 0; i < n && E.scene === 'play' && !E.menu; i++) { readAxisScripted(); stepSim(); } return performance.now() - t0; },
+    perf: () => ({ avg: +E.perf.avg.toFixed(3), max: +E.perf.max.toFixed(3) }),
+    drawMs(n) { const t0 = performance.now(); for (let i = 0; i < n; i++) draw(); return +((performance.now() - t0) / n).toFixed(3); },
+    tickMs(n) { const t0 = performance.now(); let k = 0; for (; k < n && E.scene === 'play' && !E.menu; k++) { readAxisScripted(); stepSim(); } return +((performance.now() - t0) / Math.max(1, k)).toFixed(3); },
+    state: () => E.game.summaryObj ? E.game.summaryObj() : {}, scene: () => E.scene, menu: () => E.menu && E.menu.title,
+    script: null,
+  };
+  function readAxisScripted() { if (E.test.script) { const a = E.test.script === 'bot' ? E.game.bot() : E.test.script(E.tick); E.input.ax = a.x; E.input.ay = a.y; } }
+  if (DEBUG) window.__cg = E.test;
+
+  // The hub's sound switch and maths days (hub.js).
+  Hub.on.sound = () => { if (master) master.gain.value = sfxVol(); updateBgm(true); };
+  Hub.on.days = () => { if (E.scene === 'launch' && E.menu && E.menu.noDim) showLaunch(); };
+
+  E.boot = game => {
+    E.game = game; resize();
+    cv.tabIndex = 0;
+    prefetchBgm();
+    const urlCfg = DEBUG ? parseUrlScenario() : null;
+    if (urlCfg) loadScenario(urlCfg);
+    else showSplash();
+    requestAnimationFrame(frame);
+    Hub.send({ type: 'ready' });
+    // Going to the background: mute at once, stop the music node, then suspend.
+    // Suspending a context mid-buffer could leave iOS/WebKit squealing a stuck buffer.
+    const goQuiet = () => {
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        for (const gn of [master, bgmGain]) if (gn) { gn.gain.cancelScheduledValues(now); gn.gain.setValueAtTime(0, now); }
+        if (bgmNode) { try { bgmNode.stop(); bgmNode.disconnect(); } catch (_) {} }
+        if (bgmNodeGain) { try { bgmNodeGain.disconnect(); } catch (_) {} }
+        bgmNode = null; bgmNodeGain = null; bgmCur = null;
+      } catch (_) {}
+      setTimeout(() => { if (document.hidden && ac.state === 'running') ac.suspend().catch(() => {}); }, 60);
+    };
+    E.audioQuiet = goQuiet;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        openPause();
+        goQuiet();
+      } else if (ac) {
+        const wake = () => { master.gain.value = sfxVol(); updateBgm(); };
+        if (ac.state !== 'running') ac.resume().then(wake).catch(() => {}); else wake();
+      }
+    });
+    addEventListener('pagehide', goQuiet);
+    document.addEventListener('freeze', goQuiet);
+  };
+  return E;
+})();

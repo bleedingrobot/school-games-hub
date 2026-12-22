@@ -3,12 +3,13 @@
  * the pretend pupil kept in localStorage. Used by the preview (preview/hollow/) so the game can be tried with no sign-in.
  */
 import { handleHollow } from '../../../shared/hollow/handle';
+import { ITEM_IDS, MAX_LEVEL } from '../../../shared/hollow/config';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/hollow/memoryServices';
 import { fromServer, type HollowBackend } from './backend';
 
 const PLAYER = 'trial-pupil';
 
-export function trialBackend(o: { storageKey: string }): { backend: HollowBackend; tools: { restart(): void; addCoins(n: number): void; levelUp(): void } } {
+export function trialBackend(o: { storageKey: string }): { backend: HollowBackend; tools: { restart(): void; addCoins(n: number): void; levelUp(): void; fillBarn(): void } } {
   let data: MemoryData = emptyData();
   try {
     const kept = localStorage.getItem(o.storageKey);
@@ -39,11 +40,18 @@ export function trialBackend(o: { storageKey: string }): { backend: HollowBacken
         f.coins += n;
         keep(services.data);
       },
+      /** Preview only: 50 of everything. */
+      fillBarn() {
+        const f = farm();
+        if (!f) return;
+        for (const id of ITEM_IDS) f.barn[id] = (f.barn[id] ?? 0) + 50;
+        keep(services.data);
+      },
       /** Preview only: one level up. */
       levelUp() {
         const f = farm();
         if (!f) return;
-        f.level = Math.min(20, f.level + 1);
+        f.level = Math.min(MAX_LEVEL, f.level + 1);
         f.best = Math.max(f.best, f.level);
         keep(services.data);
       },

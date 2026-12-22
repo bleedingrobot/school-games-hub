@@ -1,4 +1,4 @@
--- Fists of Fluff (migration 20261222130158_fluff.sql, id fluff): saves, maths sets, the switch and the hub hooks.
+-- Fists of Fluff (migration 20261222143652_fluff.sql, id fluff): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh fluff, then scripts/scratch-test.sh fluff supabase/tests/database/fluff.test.sql
 begin;

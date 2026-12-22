@@ -49,7 +49,9 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   hotair: { voice: true }, // the balloon game (public/hotair) and the voice clips
   parkour: { voice: true }, // the parkour game (public/parkour) and the voice clips
   derby: { voice: true }, // the car game (public/derby) and the voice clips
+  clay: { voice: true }, // the toy army march (public/clay) and the voice clips
   skybreak: { voice: true }, // the plane game (public/skybreak) and the voice clips
+  mist: { voice: true }, // the marble game (public/mist) and the voice clips
   kaiju: { voice: true }, // the monster game (public/kaiju) and the voice clips
   magicstar: { voice: true }, // the star platformer (public/magicstar) and the voice clips
   fluff: { voice: true }, // the toy rescue (public/fluff) and the voice clips
@@ -57,6 +59,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   wobble: { voice: true }, // the obstacle course (public/wobble) and the voice clips
   tanks: { voice: true }, // the tank game (public/tanks) and the voice clips
   wand: { voice: true }, // the duel game (public/wand) and the voice clips
+  bashers: { voice: true }, // the voice clips
   doodle: { voice: true }, // the game (public/doodle) and the voice clips
   hivebound: { voice: true }, // the game (public/hivebound) and the voice clips
   plane: { voice: true }, // the game (public/plane) and the voice clips

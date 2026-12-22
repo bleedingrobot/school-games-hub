@@ -16,3 +16,7 @@ Painted for Games Hub on JamesGaming (ComfyUI, Remote Control), **one try per pi
 - **Music:** `src/games/classlive/music/game-hollow.mp3` ("Champ de tournesol", Komiku, CC0).
 
 How: `python3 scripts/game_art.py <config> paint OUT --tries 1`, pick, then the config's install step writes the webp files.
+
+**Making it longer (22 Dec 2026):** 54 pictures in the same config (crops, animals, buildings, valley before and after, ribbons, fair
+and valley scenes) and 15 trophies in the trophies config, painted on JamesGaming, picks in `picks.json`. After `tidy`, white left in the gaps
+between leaves and rails was cleared by hand; running `tidy` again on those files brings it back, so look at them on a green background.

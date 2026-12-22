@@ -47,6 +47,7 @@ export const UNLIMITED_GAMES = [
   { id: 'citty', name: 'Citty', lifts: 'adventures' },
   { id: 'golf', name: 'Mini Golf', lifts: 'rounds' },
   { id: 'blocky', name: 'Blocky Survivors', lifts: 'runs' },
+  { id: 'clay', name: 'Clay Brigade', lifts: 'marches' },
   { id: 'halfpipe', name: 'Skateboard Halfpipe', lifts: 'sessions' },
   { id: 'hotair', name: 'Hot Air', lifts: 'flights' },
   { id: 'kaiju', name: 'Kaiju Dokan', lifts: 'rampages' },
@@ -59,6 +60,7 @@ export const UNLIMITED_GAMES = [
   { id: 'salvage', name: 'Deep Salvage', lifts: 'dives' },
   { id: 'hearthlight', name: 'Hearthlight', lifts: 'new days' },
   { id: 'hivebound', name: 'Hivebound', lifts: 'new story requests' },
+  { id: 'mist', name: 'Marble Mist', lifts: 'new courses' },
   { id: 'fluff', name: 'Fists of Fluff', lifts: 'new levels' },
 ] as const;
 

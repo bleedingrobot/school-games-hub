@@ -35,7 +35,7 @@ function FluffIcon({ size = 64 }: { size?: number }) {
  * on for the pupil's class (it starts on).
  */
 export const fluff: GameDefinition = {
-  order: 683,
+  order: 752,
   on: fluffOn,
   id: 'fluff',
   name: 'Fists of Fluff',

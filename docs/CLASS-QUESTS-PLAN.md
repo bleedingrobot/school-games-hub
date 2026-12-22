@@ -615,6 +615,15 @@ In the game's own migration, 20261222062809_skybreak.sql (tested in supabase/tes
 | Skybreak Protocol | **Sky Patrol Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `skybreak_visits` closed with a finish time |
 | Skybreak Protocol | **Sky Patrol Week** | total | Finish **5 maths sets** this week | same |
 
+## Marble Mist (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222125252_mist.sql (tested in supabase/tests/database/mist.test.sql). A race counts when the pupil steers to the finish, in any place, at most one every 15 seconds; races only bet on never count.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Marble Mist | **Marble Day** | days | Finish **3 races** (any place), 5 of 7 days | `mist_saves.finishes` going up |
+| Marble Mist | **Marble Week** | total | Finish **12 races** this week | same |
+
 ## Magic Star Adventure (22 Dec 2026 NZ)
 
 In the game's own migration, 20261222062313_magicstar.sql (tested in supabase/tests/database/magicstar.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
@@ -626,7 +635,7 @@ In the game's own migration, 20261222062313_magicstar.sql (tested in supabase/te
 
 ## Fists of Fluff (22 Dec 2026 NZ)
 
-In the game's own migration, 20261222130158_fluff.sql (tested in supabase/tests/database/fluff.test.sql). A level counts when the server counts its finish; replays count.
+In the game's own migration, 20261222143652_fluff.sql (tested in supabase/tests/database/fluff.test.sql). A level counts when the server counts its finish; replays count.
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|
@@ -641,6 +650,24 @@ In the game's own migration, 20261222062413_derby.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Demolition Derby | **Derby Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `derby_visits` closed with a finish time |
 | Demolition Derby | **Derby Week** | total | Finish **5 maths sets** this week | same |
+
+## Sky Bashers (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222140713_bashers.sql (tested in supabase/tests/database/bashers.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Sky Bashers | **Bash Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `bashers_visits` closed with a finish time |
+| Sky Bashers | **Bash Week** | total | Finish **5 maths sets** this week | same |
+
+## Clay Brigade (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222133603_clay.sql (tested in supabase/tests/database/clay.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Clay Brigade | **Clay March Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `clay_visits` closed with a finish time |
+| Clay Brigade | **Clay March Week** | total | Finish **5 maths sets** this week | same |
 
 ## Hivebound (22 Dec 2026 NZ)
 

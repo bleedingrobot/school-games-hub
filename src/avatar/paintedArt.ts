@@ -212,14 +212,20 @@ export const TROPHY_ART: Record<string, string> = {
   'skyway-trophy': 'skyway-trophy',
   // Magic Star Adventure (docs/magicstar-trophies-art/config.json; none shows until the file exists).
   'magicstar-trophy': 'magicstar-trophy',
+  // Sky Bashers (docs/bashers-trophies-art/config.json).
+  'bashers-trophy': 'bashers-trophy',
   // Reel Bay's crab races (docs/reel-trophies-art/config.json).
   'reel-golden-claw': 'reel-claw',
   // Fists of Fluff (docs/fluff-trophies-art/config.json; none shows until the file exists).
   'fluff-trophy': 'fluff-trophy',
   // Demolition Derby (docs/derby-trophies-art/config.json; none shows until the file exists).
   'derby-trophy': 'derby-trophy',
+  // Clay Brigade (docs/clay-trophies-art/config.json; none shows until the file exists).
+  'clay-trophy': 'clay-trophy',
   // Skybreak Protocol (docs/skybreak-trophies-art/config.json; none shows until the file exists).
   'skybreak-trophy': 'skybreak-trophy',
+  // Marble Mist (docs/mist-trophies-art/config.json; none shows until the file exists).
+  'mist-trophy': 'mist-trophy',
   // Roadster Flip (docs/roadster-trophies-art/config.json; none shows until the file exists).
   'roadster-trophy': 'roadster-trophy',
   // Wobble Rush (docs/wobble-trophies-art/config.json; none shows until the file exists).
@@ -243,6 +249,11 @@ export const TROPHY_ART: Record<string, string> = {
   'citty-lantern-trophy': 'citty-lantern-trophy',
   // Harvest Hollow (docs/hollow-trophies-art/config.json).
   'hollow-farm': 'harvest-hollow',
+  'hollow-valley': 'hollow-valley-hero',
+  'hollow-master': 'hollow-farm-master',
+  'hollow-friends': 'hollow-best-friend',
+  'hollow-golden': 'hollow-golden-harvest',
+  'hollow-fair': 'hollow-harvest-fair',
   // Christmas Spirit (docs/xmas-art/config.json).
   'xmas-spirit': 'christmas-spirit',
   // Holiday quests (docs/holiday-art/config.json).

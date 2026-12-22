@@ -7,9 +7,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
-import { BUILDINGS, CROPS, MAX_PLOTS, SLOW_SPEED } from '../../../shared/hollow/config';
-import { cropOf, isRipe, recipeOf, type Farm } from '../../../shared/hollow/engine';
-import { buildGround, paintedCrop, paintedTree } from './ground';
+import { BUILDINGS, CROPS, MAX_PLOTS, PLACES } from '../../../shared/hollow/config';
+import { cropOf, isRipe, perks, placeDone, recipeOf, type Farm } from '../../../shared/hollow/engine';
+import { buildGround, paintedCrop, paintedPlace, paintedSprite, paintedTree, water } from './ground';
 
 const MODEL_URLS = import.meta.glob('./models/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const url = (name: string) => MODEL_URLS[`./models/${name}.glb`];
@@ -17,6 +17,7 @@ const url = (name: string) => MODEL_URLS[`./models/${name}.glb`];
 export type Pick =
   | { kind: 'plot'; i: number }
   | { kind: 'building'; id: string }
+  | { kind: 'place'; id: string }
   | { kind: 'market' }
   | { kind: 'orders' }
   | { kind: 'barn' }
@@ -44,6 +45,29 @@ const SPOTS: Record<string, [number, number, number]> = {
   cowshed: [16.5, 0, -0.9],
   bakery: [4, -11, 0],
   kitchen: [17, 9.5, -0.7],
+  hives: [-15, 14.5, 0],
+  sheepfold: [-7, 16, 0],
+  loom: [1, 17, 0],
+  pigsty: [9, 16, 0],
+  sweetshop: [17.5, 17, 0],
+  // Fix the Valley: along the back and out to the sides.
+  bridge: [29, 7, 0],
+  pond: [-28, 9, 0],
+  windmill: [-26, -13, 0],
+  orchard: [-29, -2, 0],
+  greenhouse: [27, -13, 0],
+  school: [-13, -21, 0],
+  hall: [14, -21, 0],
+  clock: [1, -21, 0],
+};
+
+/** Animals and workshops with no 3D model stand as paintings (or a stand-in hut): how tall, and the stand-in's roof. */
+const PAINTED: Record<string, [number, string]> = {
+  hives: [3.6, '#e8b84a'], sheepfold: [4.6, '#d9c08f'], loom: [6, '#3a8ee0'], pigsty: [4.2, '#f2a0b0'], sweetshop: [6.2, '#f06a9b'],
+};
+const PLACE_LOOK: Record<string, [number, string]> = {
+  bridge: [4.6, '#a5713f'], pond: [4.6, '#58b4de'], windmill: [10, '#c8322a'], orchard: [6, '#5fb35a'], greenhouse: [7, '#bfe6ee'],
+  school: [8, '#c8322a'], hall: [8, '#3f9a6b'], clock: [11, '#3a5ec8'],
 };
 
 const STAGES = [0, 0.1, 0.4, 1];
@@ -69,7 +93,8 @@ export class FarmScene {
   private plots: THREE.Group[] = [];
   private plotKeys: string[] = [];
   private buildings = new Map<string, { group: THREE.Group; owned: boolean | null }>();
-  private animals: { obj: THREE.Object3D; home: THREE.Vector3; phase: number; speed: number }[] = [];
+  private animals: { obj: THREE.Object3D; home: THREE.Vector3; phase: number; speed: number; fly?: boolean }[] = [];
+  private places = new Map<string, { group: THREE.Group; done: boolean }>();
   private animalsFor = new Set<string>();
   private rain: THREE.LineSegments;
   private rainOn = 0;
@@ -175,8 +200,8 @@ export class FarmScene {
     this.controls.maxAzimuthAngle = 0.7;
     this.controls.addEventListener('change', () => {
       const t = this.controls.target;
-      t.x = Math.max(-18, Math.min(18, t.x));
-      t.z = Math.max(-12, Math.min(12, t.z));
+      t.x = Math.max(-28, Math.min(28, t.x));
+      t.z = Math.max(-20, Math.min(16, t.z));
       t.y = 0;
     });
 
@@ -276,7 +301,13 @@ export class FarmScene {
     ];
     // Painted trees where the paintings exist (James, 18 Dec 2026 NZ: "trees could be painted"); the 3D ones until then.
     const painted: Record<string, [string, number]> = { apple_tree: ['apple', 5], cherry_tree: ['cherry', 5], pine: ['pine', 6.5] };
+    this.scene.add(water(4.5, 17, SPOTS.bridge[0], SPOTS.bridge[1]));
+    // Trees and bushes keep clear of the buildings and the valley's places.
+    // (nothing tall just in front of one either: the camera looks from the front).
+    const clear = (x: number, z: number, r: number) =>
+      Object.values(SPOTS).every(([sx, sz]) => Math.hypot(sx - x, sz - z) > r && !(Math.abs(sx - x) < r && z > sz && z - sz < 11));
     for (const [m, n, x, z] of trees) {
+      if (!clear(x, z, 3)) continue;
       const [pn, h] = painted[m];
       const p = paintedTree(pn, h);
       if (p) this.place(p, x, z);
@@ -289,6 +320,7 @@ export class FarmScene {
       const size = 1.2 + (i % 2) * 0.3;
       const x = Math.cos(a) * r;
       const z = Math.sin(a) * r * 0.8 - 2;
+      if (!clear(x, z, 6)) continue;
       const p = paintedTree(i % 5 >= 3 ? 'pine' : 'oak', (i % 5 >= 3 ? 8 : 7) * size);
       if (p) this.place(p, x, z);
       else this.place(this.part('props', clumps[i % clumps.length]), x, z, a, size);
@@ -297,6 +329,7 @@ export class FarmScene {
       const a = (i / 14) * Math.PI * 2 + 0.2;
       const x = Math.cos(a) * 25;
       const z = Math.sin(a) * 18;
+      if (!clear(x, z, 5)) continue;
       const bush = i % 2 ? paintedTree('bush', 1.8) : null;
       if (bush) this.place(bush, x, z);
       else this.place(this.part('props', i % 2 ? 'prop-bush_1' : 'prop-rock_1'), x, z, a);
@@ -356,14 +389,15 @@ export class FarmScene {
       if (have) this.scene.remove(have.group);
       const model = b.id === 'cowshed' ? 'cowshed' : b.id;
       const name = b.id === 'coop' ? 'home-coop' : b.id === 'cowshed' ? 'home-cow_barn' : `building-${b.id}`;
-      const obj = this.part(model, name);
+      const look = PAINTED[b.id];
+      const obj = look ? paintedPlace(`buildings/${b.id}`, look[0], look[1], !owned) : this.part(model, name);
       if (!obj) continue;
       const group = new THREE.Group();
       group.add(obj);
       const [x, z, turn] = SPOTS[b.id];
       group.position.set(x, 0, z);
       group.rotation.y = turn;
-      if (!owned) {
+      if (!owned && !look) {
         obj.traverse((o) => {
           const m = o as THREE.Mesh;
           if (m.isMesh) {
@@ -379,7 +413,7 @@ export class FarmScene {
           }
         });
       }
-      sitOnGround(obj);
+      if (!look) sitOnGround(obj);
       group.userData.pick = { kind: 'building', id: b.id } satisfies Pick;
       this.scene.add(group);
       this.buildings.set(b.id, { group, owned });
@@ -397,6 +431,33 @@ export class FarmScene {
         this.scene.add(a);
         this.animals.push({ obj: a, home: spot, phase: k * 2.1, speed: model === 'cow' ? 0.25 : 0.7 });
       }
+    }
+    for (const [home, name, h, count] of [['sheepfold', 'sheep', 1.7, 3], ['pigsty', 'pig', 1.4, 2], ['hives', 'bee', 0.7, 4]] as const) {
+      if (!farm.buildings[home] || this.animalsFor.has(home)) continue;
+      this.animalsFor.add(home);
+      const [hx, hz] = SPOTS[home];
+      for (let k = 0; k < count; k++) {
+        const a = paintedSprite(`animals/${name}`, h);
+        if (!a) continue;
+        const spot = new THREE.Vector3(hx + (k - 1) * 1.8, 0, hz + 2.2 + (k % 2) * 0.9);
+        a.position.copy(spot);
+        this.scene.add(a);
+        this.animals.push({ obj: a, home: spot, phase: k * 2.1, speed: name === 'bee' ? 1.4 : 0.3, fly: name === 'bee' });
+      }
+    }
+    // Fix the Valley: each place run down, or rebuilt.
+    for (const p of PLACES) {
+      const done = placeDone(farm, p.id);
+      const have = this.places.get(p.id);
+      if (have && have.done === done) continue;
+      if (have) this.scene.remove(have.group);
+      const [h, colour] = PLACE_LOOK[p.id];
+      const group = paintedPlace(`valley/${p.id}-${done ? 'after' : 'before'}`, done ? h : h * 0.85, done ? colour : '#8d8576');
+      group.position.set(SPOTS[p.id][0], 0, SPOTS[p.id][1]);
+      group.userData.pick = { kind: 'place', id: p.id } satisfies Pick;
+      if (have) group.userData.pop = performance.now();
+      this.scene.add(group);
+      this.places.set(p.id, { group, done });
     }
     this.rainOn = farm.rainUntil > now ? 1 : 0;
     this.updateLabels(farm);
@@ -428,13 +489,14 @@ export class FarmScene {
     want.set('well', { text: '💧 Rain well', at: v(SPOTS.well[0], 4, SPOTS.well[1]), cls: 'place' });
     // Every plot says what it's doing: empty, growing (time left at today's speed) or ready.
     const raining = farm.rainUntil > this.now;
+    const { slowSpeed } = perks(farm);
     farm.plots.forEach((pl, i) => {
       const at = plotSpot(i);
       const c = cropOf(pl.crop);
       if (!c) want.set(`plot${i}`, { text: '＋ plant', at: v(at.x, 0.6, at.z), cls: 'empty' });
       else if (isRipe(pl)) want.set(`plot${i}`, { text: '✨ ready', at: v(at.x, 1.6, at.z), cls: 'ripe' });
       else {
-        const left = Math.ceil((c.grow - pl.grown) / (raining ? 1 : SLOW_SPEED));
+        const left = Math.ceil((c.grow - pl.grown) / (raining ? 1 : slowSpeed));
         const time = left >= 3600 ? `${Math.floor(left / 3600)} h ${Math.ceil((left % 3600) / 60)} min` : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
         want.set(`plot${i}`, { text: `${raining ? '🌧️' : '🌱'} ${time}`, at: v(at.x, 1.2, at.z), cls: raining ? 'wet' : 'grow' });
       }
@@ -454,6 +516,13 @@ export class FarmScene {
       if (ready) want.set(b.id, { text: `${b.emoji} ${ready} ready!`, at: v(x, 4.8, z), cls: 'ready' });
       else if (jobs.length) want.set(b.id, { text: `${b.emoji} working…`, at: v(x, 4.8, z), cls: 'small' });
       else want.set(b.id, { text: `${b.emoji} ${b.name}`, at: v(x, 4.8, z), cls: 'small' });
+    }
+    for (const p of PLACES) {
+      const [x, z] = SPOTS[p.id];
+      const top = PLACE_LOOK[p.id][0];
+      if (placeDone(farm, p.id)) want.set(p.id, { text: `${p.emoji} ${p.name}`, at: v(x, top + 0.4, z), cls: 'small' });
+      else if (farm.level < p.level) want.set(p.id, { text: `🔒 ${p.name}: level ${p.level}`, at: v(x, top, z), cls: 'locked' });
+      else want.set(p.id, { text: `🔨 Fix the ${p.name.toLowerCase()}`, at: v(x, top, z), cls: 'buy' });
     }
     for (const [k, l] of this.labels) {
       if (!want.has(k)) {
@@ -484,7 +553,7 @@ export class FarmScene {
     else if (p.kind === 'orders') at = new THREE.Vector3(SPOTS.orders[0], 2, SPOTS.orders[1]);
     else if (p.kind === 'barn') at = new THREE.Vector3(SPOTS.barn[0], 3, SPOTS.barn[1]);
     else if (p.kind === 'well') at = new THREE.Vector3(SPOTS.well[0], 1.5, SPOTS.well[1]);
-    else if (p.kind === 'building') at = new THREE.Vector3(SPOTS[p.id][0], 2, SPOTS[p.id][1]);
+    else if (p.kind === 'building' || p.kind === 'place') at = new THREE.Vector3(SPOTS[p.id][0], 2, SPOTS[p.id][1]);
     if (!at) return null;
     const s = at.project(this.camera);
     if (s.z > 1 || Math.abs(s.x) > 1.05 || Math.abs(s.y) > 1.05) return null;
@@ -496,6 +565,15 @@ export class FarmScene {
   home() {
     this.controls.target.set(0, 0, 0);
     this.fitCamera();
+  }
+
+  /** Looks at one place (the valley list's "Show me"). */
+  lookAt(id: string) {
+    const s = SPOTS[id];
+    if (!s) return;
+    const from = this.camera.position.clone().sub(this.controls.target);
+    this.controls.target.set(Math.max(-28, Math.min(28, s[0])), 0, Math.max(-20, Math.min(16, s[1])));
+    this.camera.position.copy(this.controls.target).add(from);
   }
 
   private fitCamera() {
@@ -600,8 +678,13 @@ export class FarmScene {
     // Hens peck and potter; cows wander slowly.
     for (const a of this.animals) {
       const k = t * a.speed + a.phase;
-      a.obj.position.set(a.home.x + Math.sin(k) * 1.2, 0, a.home.z + Math.sin(k * 0.7) * 0.8);
+      a.obj.position.set(a.home.x + Math.sin(k) * 1.2, a.fly ? 1.4 + Math.sin(k * 3) * 0.3 : 0, a.home.z + Math.sin(k * 0.7) * 0.8);
       a.obj.rotation.y = Math.atan2(Math.cos(k) * 1.2, Math.cos(k * 0.7) * 0.56);
+    }
+    // A place just rebuilt bounces up.
+    for (const { group } of this.places.values()) {
+      const since = typeof group.userData.pop === 'number' ? (nowMs - group.userData.pop) / 1000 : 9;
+      group.scale.setScalar(since < 1.2 ? 1 + Math.sin((since / 1.2) * Math.PI * 3) * 0.18 * (1 - since / 1.2) : 1);
     }
     this.forSale.rotation.y = Math.sin(t) * 0.05;
 

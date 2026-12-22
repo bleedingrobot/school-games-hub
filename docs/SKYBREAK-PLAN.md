@@ -55,7 +55,7 @@ So a pupil who plays every school day has something new for about 4 weeks. The m
 
 ## Server, data and cost
 
-Migration `20261222062809_skybreak.sql` (copied from Kaiju Dokan's): `skybreak_saves` (`stash` = `{ text }`: the game's `skybreak.*` key, at most 60 KB; + tallies power/heal/plane/bonus/visits/days), `skybreak_visits` (closed over 60 days deleted), `skybreak_enabled`, `teacher_set_skybreak`, hub hooks, 9 achievements, the trophy (sort 655), Progress tab block, class quests (sort 508/509). Function `supabase/functions/skybreak/` (rules `shared/skybreak/server.ts`). The stash saves at most every 20 s while it changes and on leaving.
+Migration `20261222062809_skybreak.sql` (copied from Kaiju Dokan's): `skybreak_saves` (`stash` = `{ text }`: the game's `skybreak.*` key, at most 60 KB; + tallies power/heal/plane/bonus/visits/days), `skybreak_visits` (closed over 60 days deleted), `skybreak_enabled`, `teacher_set_skybreak`, hub hooks, 9 achievements, the trophy (sort 655), Progress tab block, class quests (sort 508/509). `20261222140947_skybreak_save_limit.sql` lifts the database's own save limit to the same 60 KB (it was 20,000). Function `supabase/functions/skybreak/` (rules `shared/skybreak/server.ts`). The stash saves at most every 20 s while it changes and on leaving.
 
 ## Stages
 
