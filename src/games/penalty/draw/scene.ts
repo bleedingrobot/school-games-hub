@@ -35,7 +35,7 @@ function painted(ground: string): HTMLImageElement | null {
   return img?.complete && img.naturalWidth ? img : null;
 }
 /** How far down each painting its grass starts. */
-const HORIZON: Record<string, number> = { field: 0.5, beach: 0.5, snow: 0.5, final: 0.5 };
+const HORIZON: Record<string, number> = { field: 0.48, beach: 0.45, snow: 0.49, final: 0.49 };
 
 export interface Frame { k: number; x: number; y: number }
 /** Where the scene sits in a window: `low` is the room the buttons need at the bottom. */
