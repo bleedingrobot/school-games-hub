@@ -1,0 +1,89 @@
+{
+  "_from": "docs/pingpong-art/config.json. Block City Pizza Dash (docs/PIZZA-ART-PLAN.md): the home card and one picture of each of the five areas for the menu. One try each.",
+  "game": "pizza",
+  "filename_prefix": "pizza/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, a toy world built from chunky square blocks, clean shapes, bold friendly colours, exciting and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, signs, blurry, low quality, deformed, photo, realistic, scary, existing game characters, copyrighted characters, creeper, crowd, hands, flags, weapons",
+  "inbox": "~/dragon-art-inbox/pizza-art",
+  "picks": "docs/pizza-art/picks.json",
+  "art_dir": "src/games/pizza/city/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-pizza",
+      "prompt": "A red toy go-kart built from chunky blocks racing round a corner towards us with one open pizza box on the back, a big round pepperoni pizza with stretchy cheese glowing and steaming in it, sparks from the back wheels, a sunny city of colourful block towers and block trees behind, blue sky with square clouds. Exciting and fun. Wide landscape picture for a game title picture, nobody in the kart, no people, no person, no face, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "pizza"
+    },
+    {
+      "name": "pizza-town",
+      "prompt": "A sunny city built from colourful chunky blocks: red, yellow and blue block towers with rows of square windows, block trees, a small pizza shop with a red and white striped awning and a giant pizza slice on its roof, square white clouds. Open sky at the top, a wide plain road in front. Wide landscape picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "town",
+      "folder": "areas"
+    },
+    {
+      "name": "pizza-beach",
+      "prompt": "A beach town built from chunky blocks: pastel block houses, block palm trees, golden sand, a turquoise block sea with a little sailing boat, striped beach umbrellas, a bright summer sky with square clouds. Open sky at the top, a wide plain road in front. Wide landscape picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "beach",
+      "folder": "areas"
+    },
+    {
+      "name": "pizza-snow",
+      "prompt": "A snowy mountain village built from chunky blocks at dusk: cosy block cabins with warm glowing windows and thick snow on the roofs, block pine trees with fairy lights, a block snowman, blue mountains, a green and pink aurora. Open sky at the top, a wide plain road in front. Wide landscape picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "snow",
+      "folder": "areas"
+    },
+    {
+      "name": "pizza-dino",
+      "prompt": "A jungle valley built from chunky blocks: a big friendly smiling green block dinosaur with a long neck looking over giant block ferns, round block huts, a volcano with a small puff of smoke far behind, warm orange sky. Open sky at the top, a wide plain road in front. Wide landscape picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "dino",
+      "folder": "areas"
+    },
+    {
+      "name": "pizza-moon",
+      "prompt": "A moon base built from chunky blocks: shiny white and blue block domes with glowing windows, a block rocket on a launch pad, round craters, grey moon ground, a big blue planet and bright stars in a deep purple sky. Open sky at the top, a wide plain road in front. Wide landscape picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "moon",
+      "folder": "areas"
+    }
+  ]
+}
