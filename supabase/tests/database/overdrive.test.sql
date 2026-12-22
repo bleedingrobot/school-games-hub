@@ -1,4 +1,4 @@
--- Overdrive Riot (migration 20261222160414_overdrive.sql, id overdrive): saves, maths sets, finishes, the switch and the hub hooks.
+-- Overdrive Riot (migration 20261222162644_overdrive.sql, id overdrive): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh overdrive, then scripts/scratch-test.sh overdrive supabase/tests/database/overdrive.test.sql
 begin;

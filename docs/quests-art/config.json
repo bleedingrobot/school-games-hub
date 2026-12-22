@@ -1894,6 +1894,28 @@
       "file": "quest-overdrive-total"
     },
     {
+      "name": "quest-pizza-daily",
+      "prompt": "A wide cartoon picture of a red toy go-kart built from chunky blocks driving along a sunny street of colourful block houses with one big steaming pepperoni pizza in an open box on the back, square white clouds, nobody in the kart, no people, no faces, cheerful and bright, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pizza-daily"
+    },
+    {
+      "name": "quest-pizza-total",
+      "prompt": "A wide cartoon picture of a tall wobbly tower of plain pizza boxes tied on the back of a yellow toy go-kart built from chunky blocks, flying through the air off a wooden ramp with all its wheels off the ground, high over a street at sunset, smooth shiny blank golden discs and golden stars flying around it, colourful block towers behind, nobody in the kart, no people, no faces, exciting and bright, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pizza-total"
+    },
+    {
       "name": "quest-parkour-daily",
       "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
       "size": [

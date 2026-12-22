@@ -349,78 +349,12 @@ select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[
   || E'        from public.overdrive_saves pb join students s on s.id = pb.player\n'
 ]]);
 
--- One new league race a day: Unlimited today (the teacher's list) and the Century Chest Bonus Turns Day list
--- (the newest body, 20261222150504_pingpong.sql, plus overdrive, made whole).
+-- One new league race a day: Unlimited today (the teacher's list) and the Century Chest Bonus Turns Day list.
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
   E'(''dragon-maths'', ',
   E'(''dragon-maths'', ''overdrive'', '
 ]]);
-create or replace function public.century_turns_games()
-returns text[]
-language sql
-immutable
-set search_path = ''
-as $$
-  select array[
-    'dragon-maths',
-    'clan-quest',
-    'monsters',
-    'diamond',
-    'trader',
-    'isles',
-    'goblinstorm',
-    'toonflap',
-    'marble',
-    'circuit',
-    'bonkers',
-    'neonjump',
-    'iron',
-    'falcon',
-    'boostball',
-    'brawl',
-    'deepglow',
-    'tinytown',
-    'cinderwatch',
-    'snack',
-    'spout',
-    'thrill',
-    'fruit',
-    'match',
-    'doodle',
-    'crayon',
-    'tanks',
-    'parkour',
-    'hockey',
-    'moon',
-    'wand',
-    'whisker',
-    'cranky',
-    'attic',
-    'safari',
-    'discdogs',
-    'citty',
-    'golf',
-    'blocky',
-    'clay',
-    'halfpipe',
-    'hotair',
-    'kaiju',
-    'menagerie',
-    'pulsegrid',
-    'quimble',
-    'roadster',
-    'rugby',
-    'wobble',
-    'salvage',
-    'hearthlight',
-    'fluff',
-    'hivebound',
-    'mist',
-    'pingpong',
-    'overdrive'
-  ]::text[]
-$$;
-revoke execute on function public.century_turns_games() from public, anon, authenticated;
+select pg_temp.edit_function('public.century_turns_games()', array[array[E'''dragon-maths''', E'''dragon-maths'', ''overdrive''']]);
 
 -- ---------------------------------------------------------------------------
 -- The teacher's read of one pupil: tallies and when they last played; null if they haven't played.

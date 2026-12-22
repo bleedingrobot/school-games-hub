@@ -52,7 +52,7 @@ Everything waits while a question or card is up, and the race eases back in afte
 
 ## Server, data and cost
 
-Migration `20261222160414_overdrive.sql` (copied from Hyper Ping Pong's): `overdrive_saves`, `overdrive_visits` (closed over 60 days deleted), `overdrive_enabled`, `teacher_set_overdrive`, hub hooks, 9 achievements, the trophy (sort 746). Function `supabase/functions/overdrive/` (rules `shared/overdrive/server.ts`). A finish counts at most once every 40 seconds. The stash saves at most every 20 s while it changes, after each race and on leaving. The picture steps down through four quality levels by itself on slow devices.
+Migration `20261222162644_overdrive.sql` (copied from Hyper Ping Pong's): `overdrive_saves`, `overdrive_visits` (closed over 60 days deleted), `overdrive_enabled`, `teacher_set_overdrive`, hub hooks, 9 achievements, the trophy (sort 746). Function `supabase/functions/overdrive/` (rules `shared/overdrive/server.ts`). A finish counts at most once every 40 seconds. The stash saves at most every 20 s while it changes, after each race and on leaving. The picture steps down through four quality levels by itself on slow devices.
 
 ## Stages
 
