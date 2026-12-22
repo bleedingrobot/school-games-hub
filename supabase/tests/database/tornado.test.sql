@@ -1,9 +1,9 @@
--- Tornado Simulator (migration 20261222195115_tornado.sql, id tornado): saves, maths sets, finishes, the switch and the hub hooks.
+-- Tornado Simulator (migration 20261222203147_tornado.sql, id tornado): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh tornado, then scripts/scratch-test.sh tornado supabase/tests/database/tornado.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(42);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -66,6 +66,7 @@ select ok(public.tornado_finish(pg_temp.id('0a'), 0), '... unless the gap has pa
 select pg_temp.reset();
 
 -- ---- In the hub ----
+select is((select count(*)::int from public.achievement_types where game = 'tornado'), 9, 'its nine achievements are there');
 select ok(exists (select 1 from public.hub_games where id = 'tornado' and switch_column = 'tornado_enabled' and counts_fn is not null
   and season_fn is null and keep_achievements), 'Tornado Simulator is registered with its hooks');
 select is(public.tornado_counts(pg_temp.id('0a')) -> 'tornado_visits', '1'::jsonb, 'its counts give the visits');
