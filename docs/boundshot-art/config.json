@@ -1,0 +1,29 @@
+{
+  "_from": "docs/bite-art/config.json. Boundshot (docs/BOUNDSHOT-ART-PLAN.md): the home card. One try.",
+  "game": "boundshot",
+  "filename_prefix": "boundshot/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, hands, arms, legs",
+  "inbox": "~/dragon-art-inbox/boundshot-art",
+  "picks": "docs/boundshot-art/picks.json",
+  "art_dir": "src/games/boundshot/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-boundshot",
+      "prompt": "Two chunky round toy tanks on opposite green grassy hills firing at each other across a wide valley on a sunny day: a shiny blue toy tank on the left hill and a bright orange toy tank on the right hill, short fat stubby barrels pointing up, two glowing yellow bouncy balls crossing high in the middle of the sky with sparkling dotted trails, a big puffy cartoon dirt splash and a round scoop missing from the hill in the middle, fluffy clouds, playful and silly toys. Wide landscape picture for a game title picture, toy tanks only, no people, no faces, no soldiers, no flags, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "boundshot"
+    }
+  ]
+}
