@@ -36,8 +36,9 @@ export const allStars = () => BATTLES.reduce((n, j) => n + starsOf(j.id), 0);
 /** 'done', 'open', 'tomorrow' (it's next, but today's new battle is used up) or 'locked'. */
 export function lockOf(id) {
   if (save.battles[id]?.done) return 'done';
-  if (id > 1 && !save.battles[id - 1]?.done) return 'locked';
-  if (id <= FREE_BATTLES || save.newBattles === null || save.days.cleared < save.newBattles) return 'open';
+  if (id <= FREE_BATTLES) return 'open';
+  if (!save.battles[id - 1]?.done) return 'locked';
+  if (save.newBattles === null || save.days.cleared < save.newBattles) return 'open';
   return 'tomorrow';
 }
 export const nextBattle = () => BATTLES.find((j) => lockOf(j.id) === 'open') ?? null;

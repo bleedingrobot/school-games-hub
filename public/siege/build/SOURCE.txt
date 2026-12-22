@@ -15,8 +15,8 @@ d94112f66743c0d2 js/core/arc.js
 f656d8c2648b4112 js/looks.js
 46271c9c79e1965b js/main.js
 671f4209528951fb js/rules.js
-473d12b7b0306efe js/save.js
+c9ece3b14b7508e7 js/save.js
 206b5eb8be56da74 js/sound.js
-f1dfb447c3b696c3 js/stage.js
+24f57c148c7590a2 js/stage.js
 147993320a92a268 music/MAKING.json
-b6aa2455021e295b style.css
+100ae885194faa02 style.css

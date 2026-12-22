@@ -51,7 +51,8 @@ export class Stage {
     this.wide = w; this.high = h; this.dpr = dpr;
     this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
     // A little of the arena's empty edge may go off the window; the bar over a go keeps the top.
-    const bar = h < 480 ? 34 : 56, scale = Math.min(w / (W - 24), (h - bar) / (H - 18));
+    // A wide window has room beside the arena for the buttons (style.css has the same 3:2); a squarer one has it above.
+    const bar = w / h > 1.5 ? 26 : 56, scale = Math.min(w / (W - 24), (h - bar) / (H - 18));
     this.scale = scale;
     this.left = (w - W * scale) / 2;
     this.top = bar + (h - bar - H * scale) / 2;
@@ -244,7 +245,7 @@ export class Stage {
   /** The thumb stick and throw button, shown where the thumbs are (or should go). */
   pads(c, run) {
     const y = this.high - Math.min(104, this.high * 0.25), two = run.humans === 2, w = this.wide;
-    const spots = two ? [[0, 78, 0.36 * w], [1, w - 78, 0.64 * w]] : [[0, 92, w - 92]];
+    const spots = two ? [[0, 78, 0.36 * w], [1, w - 78, 0.64 * w]] : [[0, w / this.high > 1.8 ? 72 : 92, w - (w / this.high > 1.8 ? 60 : 92)]];
     for (const [seat, sx, tx] of spots) {
       const p = run.players[seat], held = [...this.fingers.values()].filter((f) => f.seat === seat), st = held.find((f) => f.stick), th = held.find((f) => !f.stick);
       const bx = st ? st.x0 : sx, by = st ? st.y0 : y;

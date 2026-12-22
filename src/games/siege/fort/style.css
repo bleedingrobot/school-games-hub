@@ -126,12 +126,25 @@ h1, h2, h3, p, ul { margin: 0; padding: 0; }
 .word { position: fixed; z-index: 4; transform: translate(-50%, -50%); pointer-events: none; font-weight: 700; font-size: 25px; color: #fff; -webkit-text-stroke: 5px #1f4f94; paint-order: stroke fill; animation: rise 1.5s ease-out forwards; text-align: center; }
 .word.bad { -webkit-text-stroke-color: #a02420; }
 .word.gold { color: #ffe88f; -webkit-text-stroke-color: #6b4700; font-size: 31px; }
-.word.mid { left: 50%; top: 27%; width: min(520px, 92vw); }
+.word.mid { left: 50%; top: 27%; width: min(680px, 92vw); }
 .word.how { font-size: 23px; animation-duration: 3.4s; -webkit-text-stroke-color: #1c2b52; }
 
 @keyframes glow { 50% { box-shadow: 0 0 26px 7px #ffcf3dcc; transform: scale(1.025); } }
 @keyframes nod { 50% { transform: scale(1.05); } }
 @keyframes rise { 0% { opacity: 0; scale: 0.6; } 12% { opacity: 1; scale: 1.08; } 20% { scale: 1; } 80% { opacity: 1; translate: 0 -14px; } 100% { opacity: 0; translate: 0 -28px; } }
+/* A wide window: the bar sits between the two top forts and the buttons go down the right-hand edge, clear of the arena. */
+@media (min-aspect-ratio: 3/2) {
+  .hudtop { display: contents; }
+  .hudtop > * { position: absolute; }
+  .goal, .hudtop > .score { top: 8px; left: 50%; transform: translateX(-50%); margin: 0; }
+  .goal { width: min(30vw, 340px); }
+  .clock { top: 8px; left: calc(50% + min(15vw, 170px) + 8px); }
+  .hudtop > .round { top: 8px; right: max(8px, env(safe-area-inset-right)); }
+  .hudtop .boost { top: 43%; transform: translateY(-50%); right: max(6px, env(safe-area-inset-right)); grid-template-columns: auto; justify-items: center; text-align: center; padding: 6px 7px; width: 78px; }
+  .hudtop .boost span { grid-row: auto; }
+  .hudtop .boost b { font-size: 16px; }
+  .hudtop .boost small { font-size: 12px; margin-top: 3px; }
+}
 @media (max-height: 480px) {
   #screen.on { padding: 8px; }
   .menu { gap: 9px; grid-template-columns: 1fr 1.25fr; width: min(780px, 100%); align-items: center; }
