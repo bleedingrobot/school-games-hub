@@ -1,0 +1,38 @@
+{
+  "_from": "docs/capy-quests-art/config.json. Magnet Mates' two class quest paintings (shared/mates/hub.ts).",
+  "game": "mates-quests",
+  "filename_prefix": "mates-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/mates-quests",
+  "picks": "docs/mates-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-mates-daily",
+      "prompt": "A wide cartoon picture of two robot friends, one chunky rounded ORANGE robot and one chunky rounded BLUE robot, each with a friendly face on a dark screen and a red horseshoe magnet on its head, toy 3D look, giving each other a high five on a floating grassy platform. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-mates-daily"
+    },
+    {
+      "name": "quest-mates-total",
+      "prompt": "A wide cartoon picture of two robot friends, one chunky rounded ORANGE robot and one chunky rounded BLUE robot, each with a friendly face on a dark screen and a red horseshoe magnet on its head, toy 3D look, swinging together from glowing rings over floating platforms at sunset. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-mates-total"
+    }
+  ]
+}
