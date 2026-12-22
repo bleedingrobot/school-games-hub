@@ -182,7 +182,7 @@ const lapsOf = (n) => `${n} ${n === 1 ? 'big lap' : 'laps'}`;
 function raceCard(e) {
   const state = raceState(save, e.i, today, allowed);
   if (state === 'locked') {
-    const box = card(`<h2>Locked</h2><p class="say">${RACES[e.i - 1].boss ? `Beat ${RIVALS[RACES[e.i - 1].boss].name}` : 'Finish in the top 3 of the race before'} to open this one.</p><button type="button" class="btn btn--main ok">OK</button>`);
+    const box = card(`<h2>Locked</h2><p class="say">${RACES[e.i - 1].boss ? `Beat ${RIVALS[RACES[e.i - 1].boss].name}` : `Come in the top 3 in race ${e.i}`} to open this one.</p><button type="button" class="btn btn--main ok">OK</button>`);
     on(box, '.ok', shut);
     return;
   }
