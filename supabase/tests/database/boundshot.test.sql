@@ -1,4 +1,4 @@
--- Boundshot (migration 20261222215809_boundshot.sql, id boundshot): its place in the hub. Its matches, questions and saves are the
+-- Boundshot (migration 20261222222551_boundshot.sql, id boundshot): its place in the hub. Its matches, questions and saves are the
 -- shared ones, tested in duo.test.sql. Run: scripts/plain-db.sh test supabase/tests/database/boundshot.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
