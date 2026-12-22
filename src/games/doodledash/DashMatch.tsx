@@ -14,6 +14,7 @@ import type { DuoEnd, DuoRules, Seat } from '../../../shared/duo/types';
 import type { DuoBackend } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
@@ -58,7 +59,6 @@ export function DashMatch({ backend, friend, solo, look, tip, onWord, onSoloEnd,
   children?: (end: DuoEnd, gallery: React.ReactNode, again: () => void) => React.ReactNode;
 }) {
   const [v, setView] = useState<DashView | null>(null);
-  const [asked, setAsked] = useState({ key: '', n: 0 });
   const [thought, setThought] = useState<{ words: string; face: Face }>({ words: '', face: 'idle' });
   const [claimed, setClaimed] = useState('');
   const [ghost, setGhost] = useState(false);
@@ -95,8 +95,7 @@ export function DashMatch({ backend, friend, solo, look, tip, onWord, onSoloEnd,
   const playing = phase === 'play';
   const part = playing ? v?.p : undefined;
   const mineDone = v?.done[me] ?? null;
-  const mine = asked.key === key ? asked.n : 0;
-  const asking = part === 'break' && Math.max(mine, v?.q?.a[me] ?? 0) < 2;
+  const { asking, n: mine, next: nextQuestion } = useBreakQuestions(part === 'break', key, v?.q?.a[me] ?? 0);
   const scribble = part === 'break' && !asking;
   const drawing = part === 'draw' && mineDone === null && claimed !== key;
   const colours = PEN_COLOURS[look.pen];
@@ -398,7 +397,7 @@ export function DashMatch({ backend, friend, solo, look, tip, onWord, onSoloEnd,
           reward={mine ? 'Another ink pot!' : 'Two ink pots!'} secondsLeft={friend === null ? null : Math.max(0, 45 - (v?.q?.s ?? 0))}
           onDone={(r) => {
             if (!r) duo.input('pass');
-            setAsked({ key, n: mine + 1 });
+            nextQuestion();
           }}
         />
       )}

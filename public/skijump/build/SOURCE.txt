@@ -37,6 +37,6 @@ d61d266a65c7ae81 phys/tuning.ts
 2f416b0479bd157c skier.ts
 e1a7eb12af26f26a skis.ts
 dfa0d38c26d15aae sound.ts
-a41707d8aa576810 stage.ts
+a42db56fab6934d4 stage.ts
 bf60d5ca2c14ad6f tour.ts
-39e94a7220977297 world.ts
+a7f8bf9a139d0120 world.ts

@@ -44,7 +44,10 @@ describe('Kitchen Sync', () => {
     const s = start(1, [false, false]);
     answer(s, 0);
     answer(s, 1);
+    // It stays long enough to read how the last answer went.
     kitchen.tick(s, 100);
+    expect(s.q).toBeTruthy();
+    for (let i = 0; i < 12; i++) kitchen.tick(s, 100);
     expect(s.q).toBeNull();
     expect(look(s).s[0][5]).toBe(3);
     const n = look(s).s[0][7];

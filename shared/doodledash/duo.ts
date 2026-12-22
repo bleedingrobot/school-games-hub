@@ -4,7 +4,7 @@
  * takes the most points. A device says "Nib got it" with its drawing, and the room asks its own copy of Nib before believing it.
  * The Marathon is the same rules with nobody in the other seat.
  */
-import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, type QuestionBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK, type QuestionBreak } from '../duo/break';
 import type { DuoNumbers, DuoRules, Seat } from '../duo/types';
 import { gotIt, guesses, look } from './brain';
 import {
@@ -281,7 +281,7 @@ export const doodledash: DuoRules<DashState> = {
     finished(s, seat, Math.max(s.ms - TIME.lag, Math.min(s.ms, said)));
   },
   boost(s, seat, b) {
-    if (s.pause) breakBoost(s.pause, seat, b);
+    if (s.pause) breakBoost(s.pause, seat, b, READ_BREAK);
   },
   computer(s, seat, on) {
     s.computer[seat] = on;

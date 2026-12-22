@@ -10,7 +10,7 @@ const start = (lv: number, bots: [boolean, boolean], seed = 5): MalinaState => m
 const look = (s: MalinaState, seat: Seat = 0) => malina.view(s, seat) as MalinaView;
 const answer = (s: MalinaState, right = true) => {
   for (const seat of [0, 1] as const) for (const id of ['a', 'b']) malina.boost(s, seat, { id, right, quick: false });
-  malina.tick(s, 100);
+  while (s.q) malina.tick(s, 100);
 };
 const run = (s: MalinaState, secs: number) => {
   for (let i = 0; i < secs * 10 && !malina.over(s); i++) malina.tick(s, 100);

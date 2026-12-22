@@ -250,7 +250,8 @@
 <div id="rotate">
   <div class="phone"></div>
   <h2>Rotate your phone</h2>
-  <p>Parkour Universe plays in landscape. Turn your device sideways to continue.</p>
+  <p>Parkour Universe plays sideways. Turn your phone to carry on.</p>
+  <button type="button" id="rhub">&#8962; Hub</button>
 </div>
 
 <div id="menu">
@@ -612,7 +613,7 @@ const DEFAULTS = {
   controls: "auto",            // auto | on | off  (touch controls)
   lefty: false, uiScale: 1, btnOpacity: 0.85, stickMode: "float", autoSprint: false, haptics: true,
   quality: "auto",             // auto | high | med | low
-  autoFullscreen: true
+  autoFullscreen: false
 };
 const S = Object.assign({}, DEFAULTS);
 let touchMode = false, touchSeen = false, rotateBlocked = false;
@@ -1824,7 +1825,7 @@ function closeMenu(lock) {
   PKHub.send({ type: "phase", playing: true });
   menuOpen = false; menuEl.style.display = "none"; document.body.classList.remove("menu-open");
   if (touchMode) {
-    if (S.autoFullscreen && !autoFsDone && !isFullscreen() && canFullscreen()) { autoFsDone = true; enterFullscreen(); }
+    // School Games Hub: never full screen by itself. The hub's maths questions sit on the page around the game, so a full screen game hides them.
     keepAwake(); updateTouchUI(); maybeShowTouchHelp();
   } else if (lock) lockPointer();
   updateOverlay();
@@ -2019,7 +2020,6 @@ function renderSettings(root) {
   const fb = el("button", "btn", isFullscreen() ? "Exit full screen" : "Full screen");
   fb.onclick = () => { toggleFullscreen(); setTimeout(() => renderMenu(undefined, true), 400); };
   gd.appendChild(setRow("Full screen", canFullscreen() ? "" : "iPhone: Share > Add to Home Screen", fb));
-  if (touchMode) gd.appendChild(setRow("Auto full screen", "Enter full screen when you press Resume", sw(S.autoFullscreen, v => { S.autoFullscreen = v; persistSettings(); })));
   root.appendChild(gd);
 
   const gx = group("Data");
@@ -2084,9 +2084,9 @@ PKHub.on({ init: () => { if (menuOpen) renderMenu(undefined, true); }, pause: (o
   updateOverlay();
 } });
 if (PKHub.inHub) {
-  $("mhub").onclick = () => PKHub.send({ type: "home" });
+  $("mhub").onclick = $("rhub").onclick = () => PKHub.send({ type: "home" });
   $("mgoals").onclick = () => PKHub.send({ type: "goals" });
-} else $("hubRow").style.display = "none";
+} else $("hubRow").style.display = $("rhub").style.display = "none";
 
 // =====================================================================
 //  MAIN LOOP

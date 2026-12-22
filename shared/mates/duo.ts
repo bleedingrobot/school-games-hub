@@ -3,7 +3,7 @@
  * (physics.ts) and says where it is; the room works out everything the two share from that: plates, doors, batteries, coins,
  * how far each has got, falls and where they come back. A seat the computer plays has its body run here, by pilot.ts.
  */
-import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, type QuestionBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK, type QuestionBreak } from '../duo/break';
 import type { DuoBoost, DuoRules, Seat } from '../duo/types';
 import { LEVELS, levelFor, RUSH, starsFor } from './levels';
 import { actAt, Ground, launch, newBody, STEP_MS, type Body, type Mate } from './physics';
@@ -385,7 +385,7 @@ const rules: DuoRules<MatesState> = {
     touch(s, l, seat, was);
   },
   boost(s, seat, b: DuoBoost) {
-    if (s.q && !s.seats[seat].body) breakBoost(s.q, seat, b);
+    if (s.q && !s.seats[seat].body) breakBoost(s.q, seat, b, READ_BREAK);
     else if (b.right) s.seats[seat].bubbles = Math.min(MAX_BUBBLES, s.seats[seat].bubbles + 2);
   },
   computer(s, seat, on) {

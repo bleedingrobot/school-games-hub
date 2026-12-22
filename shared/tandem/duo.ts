@@ -4,7 +4,7 @@
  * A device sends what it is holding, numbered, and the room says which it used last, so the device can run the car a moment
  * ahead and its own half answers at once (src/games/tandem/drive.ts).
  */
-import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, type QuestionBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK, type QuestionBreak } from '../duo/break';
 import type { DuoBoost, DuoRules, Seat } from '../duo/types';
 import { FALL, newCar, NOTHING, step, STEP_MS, type Car, type Controls } from './car';
 import { locate, spot, type Course } from './course';
@@ -251,7 +251,7 @@ const rules: DuoRules<TandemState> = {
     }
   },
   boost(s, seat, b: DuoBoost) {
-    if (s.q && !isBot(s, seat)) breakBoost(s.q, seat, b);
+    if (s.q && !isBot(s, seat)) breakBoost(s.q, seat, b, READ_BREAK);
     else if (b.right) s.turbos = Math.min(MAX_TURBOS, s.turbos + 1);
   },
   computer(s, seat, on) {

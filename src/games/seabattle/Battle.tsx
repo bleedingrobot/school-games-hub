@@ -8,6 +8,7 @@ import { randomFleet, seaBattle, type Boat, type SeaView, type Setup } from '../
 import type { DuoRules } from '../../../shared/duo/types';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import type { DuoBackend } from '../../duo/backend';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
@@ -53,7 +54,6 @@ export function Battle({ backend, match, setup, rival, look, onEnd, onLeave, end
   const [tap, setTap] = useState<'aim' | 'big' | 'dolphin'>('aim');
   const [fired, setFired] = useState(false);
   const [boats, setBoats] = useState<Boat[] | null>(null);
-  const [asked, setAsked] = useState(0);
   const [cursor, setCursor] = useState(-1);
   const [say, setSay] = useState('');
   const [no3d, setNo3d] = useState(false);
@@ -238,8 +238,8 @@ export function Battle({ backend, match, setup, rival, look, onEnd, onLeave, end
   }, []);
 
   // ---- The question break ----
-  const mine = view?.q?.mine ?? 0;
-  const asking = playing && view?.p === 'break' && mine < QUESTIONS;
+  const breakKey = `${duo.info?.n}:${view?.v}`;
+  const { asking, n: mine, next: nextQuestion } = useBreakQuestions(playing && view?.p === 'break', breakKey, view?.q?.mine ?? 0, QUESTIONS);
   const warm = duo.warm;
   useEffect(() => { if (view?.p === 'place' || view?.p === 'fire') warm(); }, [view?.p, warm]);
 
@@ -360,9 +360,9 @@ export function Battle({ backend, match, setup, rival, look, onEnd, onLeave, end
       <DuoNotice duo={duo} />
       {asking && (
         <DuoQuestion
-          key={`${duo.info?.n}:${view?.v}:${asked}`} duo={duo} game="seabattle" activity="pearls" title="Win pearls!"
+          key={`${breakKey}:${mine}`} duo={duo} game="seabattle" activity="pearls" title="Win pearls!"
           note={`Question ${mine + 1} of ${QUESTIONS}`} reward={mine === 0 ? '2 pearls!' : 'Pearls!'}
-          onDone={(r) => { if (!r) input({ skip: 1 }); setAsked((n) => n + 1); }}
+          onDone={(r) => { if (!r) input({ skip: 1 }); nextQuestion(); }}
         />
       )}
       {duo.friends && <DuoCheers duo={duo} />}

@@ -274,7 +274,7 @@ eb3c5a33cfbe68f0 src/ui/puzzles/spotDiff.js
 c2350480f96fbacf src/ui/seasonCard.js
 e07e55624a59e487 src/ui/skills.css
 326b4c96a8d73e19 src/ui/stylePicker.js
-d1a96a6e01c49384 src/ui/styles.css
+22d3de290efdd854 src/ui/styles.css
 baec26094dd0e787 src/ui/title.js
 cf3f357406222bcd src/ui/touchControls.js
 9f76bc952cdb6277 src/ui/walkCard.js

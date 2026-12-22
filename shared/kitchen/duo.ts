@@ -3,7 +3,7 @@
  * it is; everything in the kitchen (food, pans, plates, orders, points) is decided here. A seat the computer plays is walked here,
  * by chef.ts.
  */
-import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK } from '../duo/break';
 import type { DuoRules, Seat } from '../duo/types';
 import { think } from './chef';
 import { BURNT, chopped, fits, isPlate, RECIPES, type RecipeId } from './food';
@@ -230,7 +230,7 @@ const rules: DuoRules<KitchenState> = {
   boost(s, seat, b) {
     if (s.done) return;
     if (s.q) {
-      breakBoost(s.q, seat, b);
+      breakBoost(s.q, seat, b, READ_BREAK);
       return;
     }
     // Asked for while the kitchen is going.

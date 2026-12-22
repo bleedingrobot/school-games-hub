@@ -10,7 +10,7 @@ const look = (s: KumaState, seat: Seat = 0) => kuma.view(s, seat) as KumaView;
 /** Both answer the campfire's two questions right. */
 const answer = (s: KumaState) => {
   for (const seat of [0, 1] as const) for (const id of ['a', 'b']) kuma.boost(s, seat, { id, right: true, quick: false });
-  kuma.tick(s, 50);
+  while (s.q) kuma.tick(s, 50);
 };
 
 describe('Kuma & Tora', () => {

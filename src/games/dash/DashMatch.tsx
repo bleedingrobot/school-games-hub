@@ -10,6 +10,7 @@ import type { DuoEnd, DuoRules } from '../../../shared/duo/types';
 import type { DuoBackend } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
@@ -77,7 +78,6 @@ export function DashMatch({ backend, friend, rival, look, picker, tip, onRivalEn
   const [ready, setReady] = useState(false);
   const [touch, setTouch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
   const [thumb, setThumb] = useState<Thumb | null>(null);
-  const [asked, setAsked] = useState({ key: '', n: 0 });
   const { soundOn } = useSound();
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
@@ -135,9 +135,8 @@ export function DashMatch({ backend, friend, rival, look, picker, tip, onRivalEn
 
   // ---- the fuel stop
   const breakKey = `${info?.n}:${board?.l}`;
-  const mine = asked.key === breakKey ? asked.n : 0;
   const snack = phase === 'play' && board?.p === 'snack';
-  const asking = snack && Math.max(mine, board.answered) < 2;
+  const { asking, n: mine, next: nextQuestion } = useBreakQuestions(snack, breakKey, board?.answered ?? 0);
   driving.current = phase === 'play' && !!board && board.p !== 'snack';
   const onRoad = driving.current;
   useEffect(() => {
@@ -226,14 +225,14 @@ export function DashMatch({ backend, friend, rival, look, picker, tip, onRivalEn
         </>
       )}
 
-      {asking && (
+      {asking && board && (
         <DuoQuestion
           key={`${breakKey}:${mine}`} duo={duo} game="dash" activity="fuel" title={CALLS.snack}
           note={mine ? 'One more! Both right makes three turbo cells.' : `Next: ${KINDS[board.k].name}. A right answer fills turbo cells!`}
           reward={mine ? 'One more turbo cell!' : 'Two turbo cells!'} secondsLeft={friend === null ? null : Math.max(0, 45 - board.secs)}
           onDone={(r) => {
             if (!r) duo.input('pass');
-            setAsked({ key: breakKey, n: mine + 1 });
+            nextQuestion();
           }}
         />
       )}

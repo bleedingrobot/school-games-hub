@@ -87,6 +87,8 @@ export class World {
   private readonly lineMat: THREE.MeshBasicMaterial;
   private readonly spinners: THREE.Object3D[] = [];
   private bestLine: THREE.Object3D | null = null;
+  /** The start hut. The camera behind the skier sits inside it, so it is hidden on the ramp (stage.ts). */
+  hut: THREE.Object3D | null = null;
   private cheerUntil = 0;
   private t = 0;
 
@@ -238,6 +240,7 @@ export class World {
     deck.position.set(-3.3, -0.25, 0);
     hut.add(wall, door, roof, deck);
     hut.position.set(top.x, top.y, 0);
+    this.hut = hut;
     g.add(hut);
     return g;
   }

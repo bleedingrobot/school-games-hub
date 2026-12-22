@@ -94,6 +94,8 @@ export function ready(start) {
       const r = HUB.asks.get(d.id);
       HUB.asks.delete(d.id);
       if (r) r(d.ok === true);
+    } else if (d.ma === 'hold') {
+      HUB.held = !!d.on; // A hub card is over the game: its clock waits.
     } else if (d.ma === 'mute') {
       HUB.muted = !!d.on;
       if (HUB.onMute) HUB.onMute(HUB.muted);

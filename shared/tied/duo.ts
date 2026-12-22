@@ -4,7 +4,7 @@
  * runs the same steps ahead of the room (src/games/tied/run.ts), so its own player still answers at once. Falls, flags,
  * balloons and questions are decided only here. A seat the computer plays is pressed for by pilot.ts.
  */
-import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, type QuestionBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK, type QuestionBreak } from '../duo/break';
 import type { DuoRules, Seat } from '../duo/types';
 import { BEADS, gatesOf, LEVELS, RUSH, worldFor } from './levels';
 import { boxFree, fallen, flagSpots, newBody, newSim, resetRoom, ROPE, STEP_MS, step, T, tileAt, WHO } from './physics';
@@ -236,7 +236,7 @@ const rules: DuoRules<TiedState> = {
     p.queue.push([Math.max(after, whole(m.k, 0, s.sim.n + AHEAD)), whole(m.b, 0, 15)]);
   },
   boost(s, seat, b) {
-    if (s.q && !s.seats[seat].bot) breakBoost(s.q, seat, b);
+    if (s.q && !s.seats[seat].bot) breakBoost(s.q, seat, b, READ_BREAK);
     else if (b.right) s.balloons = Math.min(MAX_BALLOONS, s.balloons + 1);
   },
   computer(s, seat, on) {

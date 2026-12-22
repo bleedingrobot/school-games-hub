@@ -11,6 +11,7 @@ import type { DuoEnd, DuoRules } from '../../../shared/duo/types';
 import type { DuoBackend } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
@@ -64,7 +65,6 @@ export function MalinaMatch({ backend, friend, solo, tool, tip, next, onEnd, onC
   const [near, setNear] = useState<Near | null>(null);
   const [touch, setTouch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
   const [stick, setStick] = useState<Stick | null>(null);
-  const [asked, setAsked] = useState({ key: '', n: 0 });
   const [extra, setExtra] = useState(0);
   const [won, setWon] = useState(false);
   const [broken, setBroken] = useState(false);
@@ -218,9 +218,8 @@ export function MalinaMatch({ backend, friend, solo, tool, tip, next, onEnd, onC
 
   // ---- questions
   const stopKey = `${info?.n}:${solo?.go ?? 0}:${board?.lv}:${board?.wave}:${board?.why}`;
-  const mine = asked.key === stopKey ? asked.n : 0;
   const stop = phase === 'play' && !!board && board.why >= 0;
-  const asking = stop && Math.max(mine, board.answered) < 2;
+  const { asking, n: mine, next: nextQuestion } = useBreakQuestions(stop, stopKey, board?.answered ?? 0);
   const chosen = extra > 0 && !stop && phase === 'play' && !board?.end;
   useEffect(() => {
     if (asking || chosen) controls.current?.drop();
@@ -422,12 +421,12 @@ export function MalinaMatch({ backend, friend, solo, tool, tip, next, onEnd, onC
         </>
       )}
 
-      {asking && (
+      {asking && board && (
         <DuoQuestion
           key={`${stopKey}:${mine}`} duo={duo} game="malina" activity={board.why === 2 ? 'save' : 'garden'} title={board.why === 2 ? CALLS.save : CALLS.stop}
           note={board.why === 2 ? 'One right answer from either of you brings the bush back!' : mine ? 'One more! Both right makes 75 berries.' : 'Right answers give you berries for towers.'}
           reward={board.why === 2 ? 'The bush is growing back!' : mine ? 'More berries!' : '50 berries!'} secondsLeft={friend === null ? null : Math.max(0, 45 - board.secs)}
-          onDone={() => setAsked({ key: stopKey, n: mine + 1 })}
+          onDone={() => nextQuestion()}
         />
       )}
       {stop && !asking && <p className="mal-tip" role="status">{CALLS.wait}</p>}

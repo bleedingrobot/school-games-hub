@@ -167,6 +167,13 @@ export function AtticGame({ backend, trial = false }: { backend: AtticBackend; t
     post({ ma: 'mute', on: !soundOn });
   }, [soundOn, post]);
 
+  // The room's clock waits while the guide, How to play or Goals is open.
+  const covered = useRef(false);
+  useEffect(() => {
+    covered.current = guide !== null || help || goals;
+    post({ ma: 'hold', on: covered.current });
+  }, [guide, help, goals, post]);
+
   const ask = useCallback(
     async (activity: Activity, name: string | null, id: number) => {
       let v = visit.current;
@@ -202,6 +209,7 @@ export function AtticGame({ backend, trial = false }: { backend: AtticBackend; t
       if (d.ma === 'hello') {
         const loaded = status.kind === 'ready' ? status.data : null;
         post({ ma: 'init', data: save.current, mute: !soundOn, newRooms: loaded?.newRooms ?? null, today: loaded?.today ?? null, config: {} });
+        post({ ma: 'hold', on: covered.current });
       } else if (d.ma === 'save' && d.data && typeof d.data === 'object') {
         keep(readSave({ text: JSON.stringify(d.data) }), d.now === true);
       } else if (d.ma === 'ask' && typeof d.id === 'number') {

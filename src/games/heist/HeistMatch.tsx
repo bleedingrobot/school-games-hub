@@ -10,6 +10,7 @@ import type { DuoEnd, DuoRules } from '../../../shared/duo/types';
 import type { DuoBackend } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
@@ -62,7 +63,6 @@ export function HeistMatch({ backend, friend, solo, hat, tip, next, onEnd, onCou
   const touchRef = useRef(touch);
   touchRef.current = touch;
   const [stick, setStick] = useState<Stick | null>(null);
-  const [asked, setAsked] = useState({ key: '', n: 0 });
   const [extra, setExtra] = useState(0);
   const { soundOn } = useSound();
   const soundRef = useRef(soundOn);
@@ -143,9 +143,8 @@ export function HeistMatch({ backend, friend, solo, hat, tip, next, onEnd, onCou
 
   // ---- questions
   const pauseKey = `${info?.n}:${solo?.go ?? 0}:${board?.lv}:${board?.pause}`;
-  const mine = asked.key === pauseKey ? asked.n : 0;
   const pause = phase === 'play' && !!board?.pause;
-  const asking = pause && Math.max(mine, board?.answered ?? 0) < 2;
+  const { asking, n: mine, next: nextQuestion } = useBreakQuestions(pause, pauseKey, board?.answered ?? 0);
   const chosen = extra > 0 && !pause && phase === 'play' && !board?.end;
   const raid = board?.lv === RAID;
   useEffect(() => {
@@ -271,12 +270,12 @@ export function HeistMatch({ backend, friend, solo, hat, tip, next, onEnd, onCou
         </>
       )}
 
-      {asking && (
+      {asking && board && (
         <DuoQuestion
           key={`${pauseKey}:${mine}`} duo={duo} game="heist" activity="juice" title={board.pause === 1 ? CALLS.start : raid ? CALLS.raid : CALLS.half}
           note={mine ? 'One more! Both right makes three juices.' : raid && board.pause > 1 ? 'Right answers give you juice and more time!' : 'Right answers fill your zoom juice. Zoom past possums and splats!'}
           reward={mine ? 'One more juice!' : 'Two zoom juices!'} secondsLeft={friend === null ? null : Math.max(0, 45 - board.secs)}
-          onDone={() => setAsked({ key: pauseKey, n: mine + 1 })}
+          onDone={() => nextQuestion()}
         />
       )}
       {pause && !asking && <p className="hei-tip" role="status">{CALLS.wait}</p>}

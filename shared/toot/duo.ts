@@ -13,6 +13,8 @@ import { emit, EV, type Ev, type Hippo, newHippo, newRaft, placeRaft, RAFT, rand
 
 /** Two questions each: one right is a bubble, both right two. */
 export const TOOT_BREAK: BreakRules = { ...BREAK, worth: [0, 1, 2] }
+/** With the computer the break's clock runs five times slower, so the time to read an answer is five times shorter on it. */
+const ALONE_BREAK: BreakRules = { ...TOOT_BREAK, settle: { right: 200, wrong: 460 } }
 export const MAX_SHIELDS = 6
 /** After this many pops between two checkpoints the pupils may float past. */
 export const POPS_TO_FLOAT = 3
@@ -198,7 +200,7 @@ const rules: DuoRules<TootState> = {
   boost(s, seat, b: DuoBoost) {
     if (s.done) return
     if (s.q) {
-      if (!s.seats[seat].bot) breakBoost(s.q, seat, b, TOOT_BREAK)
+      if (!s.seats[seat].bot) breakBoost(s.q, seat, b, s.seats[0].bot || s.seats[1].bot ? ALONE_BREAK : TOOT_BREAK)
     } else if (b.right && s.shields < MAX_SHIELDS) {
       s.shields++
       emit(s, EV.more, seat)

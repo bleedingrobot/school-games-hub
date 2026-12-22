@@ -10,6 +10,7 @@ import rulesOf, { MAX_TURBOS, type Job, type TandemView } from '../../../shared/
 import type { DuoBackend } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
@@ -82,7 +83,6 @@ export function TandemMatch({ backend, friend, solo, car, job, tip, next, onEnd,
   const jobRef = useRef<Job>(0);
   const [board, setBoard] = useState<Board | null>(null);
   const [touch, setTouch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
-  const [asked, setAsked] = useState({ key: '', n: 0 });
   const [extra, setExtra] = useState(0);
   const [thinking, setThinking] = useState(false);
   const [won, setWon] = useState(false);
@@ -174,8 +174,7 @@ export function TandemMatch({ backend, friend, solo, car, job, tip, next, onEnd,
   // ---- questions
   const gate = phase === 'play' && !!board?.gate;
   const gateKey = `${info?.n}:${solo?.go ?? 0}:${board?.go}:${board?.part}`;
-  const mine = asked.key === gateKey ? asked.n : 0;
-  const asking = gate && Math.max(mine, board?.answered ?? 0) < 2;
+  const { asking, n: mine, next: nextQuestion } = useBreakQuestions(gate, gateKey, board?.answered ?? 0);
   // A turbo question of my own choosing. The computer has my half meanwhile. A pit stop or the end closes it.
   const chosen = thinking && !gate && phase === 'play' && !board?.end;
   const think = (on: boolean) => {
@@ -379,7 +378,7 @@ export function TandemMatch({ backend, friend, solo, car, job, tip, next, onEnd,
           key={`${gateKey}:${mine}`} duo={duo} game="tandem" activity="pit" title={CALLS.pit}
           note={board?.left != null && board.part > 0 ? 'Right answers give your car turbos and more time!' : 'Right answers give your car turbos!'}
           reward="Turbo power!" secondsLeft={friend === null ? null : Math.max(0, 45 - (board?.secs ?? 0))}
-          onDone={() => setAsked({ key: gateKey, n: mine + 1 })}
+          onDone={() => nextQuestion()}
         />
       )}
       {gate && !asking && <p className="tnd-tip" role="status">{CALLS.wait}</p>}

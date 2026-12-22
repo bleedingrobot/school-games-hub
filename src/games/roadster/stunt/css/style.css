@@ -513,6 +513,10 @@ body.held .touch, body.held .moment { visibility: hidden; }
   .title h1 { font-size: clamp(38px, 11vw, 56px); }
   .presets button { font-size: 12px; }
 }
+/* Upright phones: the gold button goes under the speed and height panel, not over it. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .moment { top: calc(env(safe-area-inset-top) + 186px); }
+}
 /* Readable over a bright sky: the readouts sit on panels. */
 .telemetry, .status { padding: 10px 16px; border-radius: 16px; background: var(--panel); backdrop-filter: blur(8px); }
 .metric .label { color: var(--muted); }

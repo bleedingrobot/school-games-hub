@@ -10,7 +10,7 @@ const look = (s: MatesState, seat: Seat = 0) => mates.view(s, seat) as MatesView
 /** Both answer the gate's two questions right. */
 const answer = (s: MatesState) => {
   for (const seat of [0, 1] as const) for (const id of ['a', 'b']) mates.boost(s, seat, { id, right: true, quick: false });
-  mates.tick(s, 50);
+  while (s.q) mates.tick(s, 50);
 };
 
 describe('Magnet Mates', () => {

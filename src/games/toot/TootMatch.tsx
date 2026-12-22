@@ -11,6 +11,7 @@ import type { Ev } from '../../../shared/toot/raft';
 import type { DuoBackend } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
@@ -63,7 +64,6 @@ export function TootMatch({ backend, friend, solo, hat, tip, next, onEnd, onCoun
   const [board, setBoard] = useState<Board | null>(null);
   const [touch, setTouch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
   const [stick, setStick] = useState<Stick | null>(null);
-  const [asked, setAsked] = useState({ key: '', n: 0 });
   const [extra, setExtra] = useState(0);
   const [toast, setToast] = useState<(Toast & { key: number }) | null>(null);
   const [broken] = useState(() => {
@@ -179,9 +179,8 @@ export function TootMatch({ backend, friend, solo, hat, tip, next, onEnd, onCoun
 
   // ---- questions
   const gateKey = `${info?.n}:${solo?.go ?? 0}:${board?.lv}:${board?.breaks}`;
-  const mine = asked.key === gateKey ? asked.n : 0;
   const gate = phase === 'play' && !!board?.gate;
-  const asking = gate && Math.max(mine, board?.answered ?? 0) < 2;
+  const { asking, n: mine, next: nextQuestion } = useBreakQuestions(gate, gateKey, board?.answered ?? 0);
   const chosen = extra > 0 && !gate && phase === 'play' && !board?.end;
   useEffect(() => {
     if (asking || chosen) controls.current?.drop();
@@ -316,7 +315,7 @@ export function TootMatch({ backend, friend, solo, hat, tip, next, onEnd, onCoun
           key={`${gateKey}:${mine}`} duo={duo} game="toot" activity="stop" title={CALLS.stop}
           note={mine ? 'One more! Another right answer is another bubble.' : board?.left != null ? 'Right answers give you bubbles and more time!' : 'Right answers give the raft bubbles. Each one saves you from a pop!'}
           reward="A bubble!" secondsLeft={friend === null ? null : Math.max(0, 45 - (board?.secs ?? 0))}
-          onDone={() => setAsked({ key: gateKey, n: mine + 1 })}
+          onDone={() => nextQuestion()}
         />
       )}
       {gate && !asking && <p className="tog-tip" role="status">{CALLS.wait}</p>}

@@ -4,7 +4,7 @@
  * comes first and after every three volleys, and is the only way to win ⚡ power for Trick Shots, Haymakers and patches.
  * Against the computer it is one of the Boom Road's battles, or Hill King: rivals one after another.
  */
-import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, type QuestionBreak } from '../duo/break';
+import { BREAK, breakBoost, breakComputer, breakTick, breakWon, newBreak, READ_BREAK, type QuestionBreak } from '../duo/break';
 import type { DuoRules, Seat } from '../duo/types';
 import {
   AIM_MS, BATTLES, BIGGER_FROM, COST, EASE, EASE_MOST, FIELD_W, HILL_HEAL, HILL_NAMES, HURRY_MS, KO_MS, LAST_VOLLEY, MAX_CHARGE, PAINTS, PATCH_COST,
@@ -269,7 +269,7 @@ export const bound: DuoRules<BoundState> = {
     g.ready = { power, slot: (g.charge >= COST[slot] ? slot : 0) as 0 | 1 | 2 };
   },
   boost(s, seat, b) {
-    if (s.ask) breakBoost(s.ask, seat, b);
+    if (s.ask) breakBoost(s.ask, seat, b, READ_BREAK);
   },
   computer(s, seat, on) {
     const g = s.guns[seat];

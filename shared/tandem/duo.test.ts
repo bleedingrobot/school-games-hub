@@ -10,7 +10,7 @@ const look = (s: TandemState, seat: Seat = 0) => tandem.view(s, seat) as TandemV
 /** Both answer the pit stop's two questions right. */
 const answer = (s: TandemState) => {
   for (const seat of [0, 1] as const) for (const id of ['a', 'b']) tandem.boost(s, seat, { id, right: true, quick: false });
-  tandem.tick(s, 50);
+  while (s.q) tandem.tick(s, 50);
 };
 const run = (s: TandemState, ms: number) => {
   for (let i = 0; i < ms && !tandem.over(s); i += 50) tandem.tick(s, 50);

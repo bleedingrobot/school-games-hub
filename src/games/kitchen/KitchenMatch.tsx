@@ -12,6 +12,7 @@ import type { DuoEnd, DuoRules } from '../../../shared/duo/types';
 import type { DuoBackend } from '../../duo/backend';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
+import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
@@ -88,7 +89,6 @@ export function KitchenMatch({ backend, friend, solo, hat, tool, tip: first, nex
   const heard = useRef({ lv: -1, n: 0, t: 0 });
   const [board, setBoard] = useState<Board | null>(null);
   const [no, setNo] = useState('');
-  const [asked, setAsked] = useState({ key: '', n: 0 });
   const [extra, setExtra] = useState(0);
   const [won, setWon] = useState(false);
   const { soundOn } = useSound();
@@ -226,9 +226,8 @@ export function KitchenMatch({ backend, friend, solo, hat, tool, tip: first, nex
 
   // ---- questions
   const gateKey = `${info?.n}:${solo?.go ?? 0}:${board?.lv}:${board?.gate}`;
-  const mine = asked.key === gateKey ? asked.n : 0;
   const gate = phase === 'play' && !!board?.asking;
-  const asking = gate && Math.max(mine, board?.answered ?? 0) < 2;
+  const { asking, n: mine, next: nextQuestion } = useBreakQuestions(gate, gateKey, board?.answered ?? 0);
   const chosen = extra > 0 && !gate && phase === 'play' && !board?.end;
   useEffect(() => {
     if (asking || chosen) controls.current?.drop();
@@ -344,7 +343,7 @@ export function KitchenMatch({ backend, friend, solo, hat, tool, tip: first, nex
           key={`${gateKey}:${mine}`} duo={duo} game="kitchen" activity="gate" title={CALLS.gate}
           note={mine ? 'One more! Both right makes three zest.' : lv === RUSH && board?.gate ? 'Right answers give you zest and more time!' : 'Right answers give you zest. Zest makes you zoom!'}
           reward={mine ? 'One more zest!' : 'Two zest!'} secondsLeft={friend === null ? null : Math.max(0, 45 - (board?.secs ?? 0))}
-          onDone={() => setAsked({ key: gateKey, n: mine + 1 })}
+          onDone={() => nextQuestion()}
         />
       )}
       {gate && !asking && <p className="ks-over ks-over--wait" role="status">{CALLS.wait}</p>}

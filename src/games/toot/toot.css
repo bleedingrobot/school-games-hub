@@ -172,4 +172,6 @@
   .tog-you, .tog-map { overflow: visible; }
   .tog-top { flex-wrap: wrap; }
   .tog-visit, .tog-way { display: none; }
+  /* Leave has the top row; the counters sit under it. */
+  .tog-hud { top: calc(60px + env(safe-area-inset-top)); }
 }

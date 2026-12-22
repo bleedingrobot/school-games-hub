@@ -14,7 +14,7 @@ const run = (s: HeistState, ms: number) => {
 /** Both answer the break's two questions right. */
 const answer = (s: HeistState) => {
   for (const seat of [0, 1] as const) for (const id of ['a', 'b']) heist.boost(s, seat, { id, right: true, quick: false });
-  heist.tick(s, 50);
+  while (s.q) heist.tick(s, 50);
 };
 
 describe('Carrot Heist', () => {

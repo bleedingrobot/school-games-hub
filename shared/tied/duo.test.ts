@@ -12,7 +12,7 @@ const look = (s: TiedState, seat: Seat = 0) => tied.view(s, seat) as TiedView;
 /** Both answer the gate's two questions right. */
 const answer = (s: TiedState) => {
   for (const seat of [0, 1] as const) for (const id of ['a', 'b']) tied.boost(s, seat, { id, right: true, quick: false });
-  tied.tick(s, 50);
+  while (s.q) tied.tick(s, 50);
 };
 
 describe('Tied Together', () => {
