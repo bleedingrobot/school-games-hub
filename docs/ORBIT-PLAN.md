@@ -1,6 +1,6 @@
 # Spellbound Orbit (id `orbit`): plan
 
-**Status:** live since 22 Dec 2026 NZ (PR 1661), switched on for every class with a 3-week New tag. Quest pictures and music follow when the gaming PC has painted them.
+**Status:** live since 22 Dec 2026 NZ (PR 1661), switched on for every class with a 3-week New tag.
 
 James approved it on 22 Dec 2026 NZ (games list 15, PR 1607, `docs/handover/open-source-games.md`). Maths is ladder questions on top, never designed into the play.
 
