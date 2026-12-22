@@ -27,13 +27,15 @@ export function createControls(el: HTMLElement, o: {
 }): Controls {
   const keys = new Set<string>();
   let held = false;
+  /** Pressed since last asked, so a tap quicker than one picture still counts. */
+  let tapped = false;
   let thumb: Stick | null = null;
   let since = 0;
   const stop = new AbortController();
   const on = <K extends keyof WindowEventMap>(name: K, fn: (e: WindowEventMap[K]) => void) => window.addEventListener(name, fn, { signal: stop.signal });
   const drop = () => {
     keys.clear();
-    held = false;
+    held = tapped = false;
     thumb = null;
     o.onStick(null);
   };
@@ -47,6 +49,7 @@ export function createControls(el: HTMLElement, o: {
     e.preventDefault();
     if (e.repeat) return;
     keys.add(e.code);
+    if (e.code === SWAT) tapped = true;
     if (BURST.includes(e.code)) o.onBurst();
     if (card) o.onCard(Number(card[1]) - 1);
   });
@@ -102,9 +105,14 @@ export function createControls(el: HTMLElement, o: {
         x = thumb.dx;
         z = thumb.dy;
       }
-      return { x, z, swat: held || keys.has(SWAT) };
+      const swat = held || tapped || keys.has(SWAT);
+      tapped = false;
+      return { x, z, swat };
     },
-    press: (down) => void (held = down),
+    press(down) {
+      held = down;
+      if (down) tapped = true;
+    },
     drop,
     close: () => stop.abort(),
   };
