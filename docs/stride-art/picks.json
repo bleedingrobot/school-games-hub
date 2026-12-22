@@ -1,7 +1,14 @@
 {
   "home-stride": 4,
   "stride-cog": 1,
+  "stride-clanker": 3,
+  "stride-dune": 2,
   "stride-frost": 3,
   "stride-fizz": 3,
+  "stride-warlord": 2,
+  "stride-valley": 2,
+  "stride-canyon": 2,
+  "stride-snow": 2,
+  "stride-city": 2,
   "stride-ember": 1
 }

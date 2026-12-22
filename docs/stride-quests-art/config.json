@@ -14,25 +14,30 @@
   "pictures": [
     {
       "name": "quest-stride-daily",
-      "prompt": "A wide cartoon picture of one giant friendly robot striding along a dirt road through a sunny green valley, one big boot lifted in mid step, the whole robot inside the picture. The robot has a wide teal armoured barrel chest made of thick bolted metal plates with grey seams and round rivets, and its head is a low smooth round teal half dome like an upside-down bowl sitting straight on the chest, completely smooth on top, with one single long narrow curved glowing mint green window band wrapped around the dome. It has big round blue armoured shoulders with a round mint green lamp in one shoulder, thick blue arms, thick blue armoured legs with grey piston joints and giant wide round blue metal boots. Small pine trees only reach its knees, big round robot footprints in the grass behind it, a tall radar tower with a round dish on a hill far away, blue sky, bright and heroic. No people, no letters, no numbers, no words.",
+      "prompt": "A wide cartoon picture of one giant friendly blue and teal robot, with a teal armoured barrel chest with round rivets, a separate low smooth round teal half dome head with one single glowing mint green window band, round blue shoulders with a mint green lamp, thick blue arms and giant round blue metal boots, striding through a sunny green valley beside a dirt road and a winding blue river. Small pine trees only reach its knees, a steel radar tower with a round dish, green hills, snowy mountains, blue sky, bright and heroic. No people, no letters, no numbers, no words.",
       "size": [
         1536,
         640
       ],
       "kind": "scene",
       "folder": "quests/art",
-      "file": "quest-stride-daily"
+      "file": "quest-stride-daily",
+      "init": "docs/stride-quests-art/init-daily.jpg",
+      "denoise": 0.52
     },
     {
       "name": "quest-stride-total",
-      "prompt": "A wide cartoon picture at sunset of two giant robots, both whole robots inside the picture. On the left a friendly blue and teal robot. The robot has a wide teal armoured barrel chest made of thick bolted metal plates with grey seams and round rivets, and its head is a low smooth round teal half dome like an upside-down bowl sitting straight on the chest, completely smooth on top, with one single long narrow curved glowing mint green window band wrapped around the dome. It has big round blue armoured shoulders with a round mint green lamp in one shoulder, thick blue arms, thick blue armoured legs with grey piston joints and giant wide round blue metal boots. A bright mint green light beam shines from its shoulder lamp towards the right. On the right an even bigger round dark crimson robot king with a wide barrel body and a spiky golden crown staggers back, with loose bolts, cogs and springs flying off it and white smoke puffs. Rocky orange canyon behind, dramatic glowing sky, exciting and funny. No people, no letters, no numbers, no words.",
+      "prompt": "A wide cartoon picture in a rocky orange canyon at sunset. On the left a giant friendly blue and teal robot, with a teal armoured barrel chest with round rivets, a separate low smooth round teal half dome head with one single glowing mint green window band, round blue shoulders with a mint green lamp, thick blue arms and giant round blue metal boots, shines a bright mint green light beam from its shoulder lamp to the right. On the right a big round crimson red robot king with a golden crown, orange eyes, black eyebrows and a huge open iron jaw leans back in surprise, with bolts, cogs and springs flying off him and white smoke puffs. Dramatic glowing sky, exciting and funny. No people, no letters, no numbers, no words.",
       "size": [
         1536,
         640
       ],
       "kind": "scene",
       "folder": "quests/art",
-      "file": "quest-stride-total"
+      "file": "quest-stride-total",
+      "init": "docs/stride-quests-art/init-total.jpg",
+      "denoise": 0.52
     }
-  ]
+  ],
+  "_fixes": "Painted from the collages init-daily.jpg and init-total.jpg (the home card's hero, the Warlord face and the place paintings), so the robots match. Daily try 3 is try 2 with two tiny people on the road patched out."
 }
