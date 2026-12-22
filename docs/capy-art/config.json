@@ -1,0 +1,89 @@
+{
+  "_from": "docs/bite-art/config.json. Capy Duel (docs/CAPY-ART-PLAN.md): the home card and a banner for each of the five islands on the Hot Spring Road. One try each.",
+  "game": "capy",
+  "filename_prefix": "capy/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, sword, blade, metal weapon, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/capy-art",
+  "picks": "docs/capy-art/picks.json",
+  "art_dir": "src/games/capy/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-capy",
+      "prompt": "Two chubby funny cartoon capybaras having a silly pillow fight on a tiny round grassy island in a bright blue hot spring: the capybara on the left wears a little blue scarf and swings a long blue foam pool noodle, the capybara on the right wears a fluffy red headband and swings a big soft white pillow, feathers flying everywhere, each capybara balances one round bright orange on top of its head, big water splash behind them, steam and lily pads, sunny sky. Wide landscape picture for a game title picture, exactly two capybaras. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "capy"
+    },
+    {
+      "name": "capy-meadow",
+      "prompt": "A small round grassy island in the middle of a calm bright blue pond seen from the side, daisies, lily pads with pink flowers, cattails, soft green hills behind, sunny morning. Calm and empty in the middle. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "islands",
+      "file": "meadow"
+    },
+    {
+      "name": "capy-ice",
+      "prompt": "A small round island of smooth pale blue ice in the middle of a cold teal lake seen from the side, little snowy pine trees, icicles, pink and mint northern lights in a dusk sky. Calm and empty in the middle. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "islands",
+      "file": "ice"
+    },
+    {
+      "name": "capy-mud",
+      "prompt": "A small round island with shiny chocolate brown mud puddles in the middle of a jungle river seen from the side, giant green leaves, vines, orange tropical flowers, warm steamy light. Calm and empty in the middle. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "islands",
+      "file": "mud"
+    },
+    {
+      "name": "capy-tide",
+      "prompt": "A small round golden sand island in the middle of a turquoise lagoon seen from the side, gentle foamy waves creeping up the sand, seashells, one palm tree, big peach sunset sky. Calm and empty in the middle. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "islands",
+      "file": "tide"
+    },
+    {
+      "name": "capy-spring",
+      "prompt": "A small round island of smooth stones in the middle of a glowing golden hot spring at night seen from the side, thick white steam, paper lanterns glowing orange, floating round yellow yuzu fruits in the water, cherry blossom trees, purple starry sky. Calm and empty in the middle. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "islands",
+      "file": "spring"
+    }
+  ]
+}
