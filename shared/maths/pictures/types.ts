@@ -40,7 +40,7 @@ export type Picture =
   | { kind: 'mirror'; shape: string; flip?: boolean }
   /** An open number line with jumps (225 + 98: +100 then −2 back to ?), not to scale. Same as the Help me `jumps` material. */
   | { kind: 'jumps'; points: { at: number; label: string }[]; jumps: { from: number; to: number; label: string }[] }
-  | { kind: 'number-line'; from: number; to: number; step: number; labels: number[]; marks?: { at: number; label: string }[]; words?: { at: number; label: string }[] }
+  | { kind: 'number-line'; from: number; to: number; step: number; labels: number[]; marks?: { at: number; label: string; arrow?: boolean }[]; words?: { at: number; label: string }[] }
   /**
    * A hundred square with the first `shaded` squares shaded (row by row). `quarters` (25 or 75 shaded) draws thick lines
    * after column 5 and row 5 and shades 5 × 5 blocks instead, so the 4 equal parts show.

@@ -742,7 +742,7 @@ export function typedLine(p: readonly string[]): Extract<Picture, { kind: 'numbe
     step /= 10;
   }
   const labels = [from, (from + to) / 2, to].filter((v) => v !== n);
-  return { kind: 'number-line', from, to, step, labels, marks: [{ at: n, label: '?' }] };
+  return { kind: 'number-line', from, to, step, labels, marks: [{ at: n, label: '?', arrow: true }] };
 }
 
 /** "3 + 4 = ?", "? + 15 = 20", "10 − 3 = ?", "10 + 3 = ?": five- or ten-frames, filled with what the question gives. */

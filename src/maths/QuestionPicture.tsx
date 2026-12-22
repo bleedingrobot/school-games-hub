@@ -313,7 +313,7 @@ function NumberLine({ p }: { p: Extract<Picture, { kind: 'number-line' }> }) {
   const X = (v: number) => edge + ((v - from) / span) * L;
   const markLv = levelsFor(marks.map((o) => ({ x: X(o.at), w: textW(o.label) + 6 })));
   const topLv = Math.max(-1, ...markLv) + 1;
-  const lineY = 22 + Math.max(0, topLv - 1) * 17 + (topLv ? 10 : 0);
+  const lineY = 22 + Math.max(0, topLv - 1) * 17 + (topLv ? 10 : 0) + (marks.some((o) => o.arrow) ? 18 : 0);
   const labelled = p.labels.length > 0;
   const wordLv = levelsFor(words.map((o) => ({ x: X(o.at), w: textW(o.label, 9.5) + 6 })));
   const wordsTop = lineY + (labelled ? 44 : 24);
@@ -336,8 +336,12 @@ function NumberLine({ p }: { p: Extract<Picture, { kind: 'number-line' }> }) {
       ))}
       {marks.map((o, i) => (
         <g key={`m${i}`}>
-          <circle cx={X(o.at)} cy={lineY} r={6} className="qp__counter qp__b" />
-          <T x={X(o.at)} y={lineY - 16 - markLv[i] * 17} text={o.label} />
+          {o.arrow ? (
+            <path d={`M${X(o.at)} ${lineY - 1} l-8 -13 h5 v-11 h6 v11 h5 z`} className="qp__counter qp__b" />
+          ) : (
+            <circle cx={X(o.at)} cy={lineY} r={6} className="qp__counter qp__b" />
+          )}
+          <T x={X(o.at)} y={lineY - (o.arrow ? 34 : 16) - markLv[i] * 17} text={o.label} />
         </g>
       ))}
       {words.map((o, i) => (
