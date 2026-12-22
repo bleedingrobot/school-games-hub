@@ -453,7 +453,7 @@ for each row execute function public.orbit_quest_tally();
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('orbit-trophy', 'orbit', 'Sky Guardian Trophy', 'Win all 20 nights in Spellbound Orbit.', 'trophy', 'once', null, 786);
+  ('orbit-trophy', 'orbit', 'Sky Guardian Trophy', 'Win all 20 nights in Spellbound Orbit.', 'trophy', 'once', null, 796);
 
 create function public.orbit_save_trophies()
 returns trigger

@@ -66,7 +66,7 @@ Five moments make a **maths set** (`VISIT_QUESTIONS`): 2 points + 1 per right an
 
 ## Server, data and cost
 
-Migration `20261222203745_orbit.sql`: `orbit_saves` (`stash` = `{ text }`, at most 20 KB; highest night, new nights today, tallies), `orbit_visits` (closed over 60 days deleted), `orbit_enabled`, `teacher_set_orbit`, hub hooks, achievements, trophy, 4 `game_measures`, Progress tab block, class quests. Function `supabase/functions/orbit/` (rules `shared/orbit/server.ts`): it marks the maths and counts nights in order, inside the day's new ones and 15 s apart; the browser's stars, crystals and waves are trusted, and nothing but its own boards reads them. Saves at most every 20 seconds.
+Migration `_orbit.sql`: `orbit_saves` (`stash` = `{ text }`, at most 20 KB; highest night, new nights today, tallies), `orbit_visits` (closed over 60 days deleted), `orbit_enabled`, `teacher_set_orbit`, hub hooks, achievements, trophy, 4 `game_measures`, Progress tab block, class quests. Function `supabase/functions/orbit/` (rules `shared/orbit/server.ts`): it marks the maths and counts nights in order, inside the day's new ones and 15 s apart; the browser's stars, crystals and waves are trusted, and nothing but its own boards reads them. Saves at most every 20 seconds.
 
 ## Stages
 

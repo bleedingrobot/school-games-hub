@@ -28,7 +28,7 @@ function OrbitIcon({ size = 64 }: { size?: number }) {
  * `orbitOn()` is true and the teacher has the game on for the pupil's class (it starts on).
  */
 export const orbit: GameDefinition = {
-  order: 786,
+  order: 796,
   on: orbitOn,
   id: 'orbit',
   name: 'Spellbound Orbit',
