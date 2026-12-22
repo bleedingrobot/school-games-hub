@@ -1,0 +1,107 @@
+{
+  "_from": "docs/saucer-art/config.json. Rocket Cars (docs/ROCKETCARS-ART-PLAN.md): the home card, then six place cards for the race menu. One try each.",
+  "game": "rocketcars",
+  "filename_prefix": "rocketcars/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright bold digital painting for a children's comedy racing game, clean shapes, rich cheerful colours, soft shiny highlights, exciting and fun, cartoon, friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, person, human, hands, face, eyes on cars, wheels, tyres, guns, flags",
+  "inbox": "~/dragon-art-inbox/rocketcars-art",
+  "picks": "docs/rocketcars-art/picks.json",
+  "art_dir": "public/rocketcars/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-rocketcars",
+      "prompt": "An exciting race inside a giant glowing volcano cave. In front, a chunky red and silver race car with NO wheels at all, floating in the air on two big silver rocket engines under its body that blast bright blue and orange flames downwards, flying fast from left to right just above a bubbling orange lava pool, seen from the side. Behind it two more wheel-less rocket cars chase it, one bright blue and one yellow, leaving long curly trails of white smoke. Dark purple rocks, glowing crystals, sparks, a little burst of orange fire. Side view, wide landscape picture for a game title picture. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "rocketcars"
+    },
+    {
+      "name": "rocketcars-cave",
+      "prompt": "A wide side view of a big winding underground cave tunnel: smooth grey and blue rocks, giant glowing green and blue mushrooms, purple crystals, a small camp fire with a tent, hanging vines, a warm light far down the tunnel. Exciting cartoon game scene, empty. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "cave",
+      "max": 900
+    },
+    {
+      "name": "rocketcars-outdoor",
+      "prompt": "A wide side view of a floating green island high in a bright blue sky: grass and round trees on top, brown rock hanging underneath, a red windmill, rolling farm fields and far mountains below, white puffy clouds. Exciting cartoon game scene, empty. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "outdoor",
+      "max": 900
+    },
+    {
+      "name": "rocketcars-volcano",
+      "prompt": "A wide side view inside a volcano: dark red and black rocks, a glowing orange lava pool, red crystals, hot sparks floating up, old giant bones in the rock, smoke. Exciting cartoon game scene, empty. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "volcano",
+      "max": 900
+    },
+    {
+      "name": "rocketcars-ice",
+      "prompt": "A wide side view inside a sparkling ice cave: blue shiny ice walls, long icicles hanging down, a small round igloo, three happy little cartoon penguins far away, snow on the floor, pale blue light. Exciting cartoon game scene. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "ice",
+      "max": 900
+    },
+    {
+      "name": "rocketcars-mine",
+      "prompt": "A wide side view inside an old gold mine: wooden beams, two tunnels crossing each other, a mine cart full of shiny gold on rails, hanging lamps glowing yellow, gold in the brown rock walls. Exciting cartoon game scene, empty. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "mine",
+      "max": 900
+    },
+    {
+      "name": "rocketcars-desert",
+      "prompt": "A wide side view of a huge orange desert canyon: tall flat-topped red rocks, floating slabs of rock in the air, cactus, golden sand, a warm yellow and pink sunset sky. Exciting cartoon game scene, empty. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "desert",
+      "max": 900
+    }
+  ]
+}
