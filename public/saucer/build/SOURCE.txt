@@ -1,10 +1,14 @@
 3c49000d0ddbdc43 LICENSE
 91c7e60fb85e7d74 art/faces/bandit.webp
 3c297493b2442181 art/faces/claws.webp
-7c2fd19a89c87a05 art/faces/flipper.webp
+1536cf0205dad34a art/faces/flipper.webp
 d458eb6656ac8db2 art/faces/honk.webp
 01ac2b409c8a2313 art/faces/quack.webp
-77af51d5d089d619 art/faces/zog.webp
+341af8022c002b40 art/faces/zog.webp
+ee6d6da6c670bb8b art/places/beach.webp
+40cb4c500c45d8ff art/places/farm.webp
+6aa2600aa8a9234e art/places/moon.webp
+a3bcf0376f2982b9 art/places/snow.webp
 2e09dfdc809747a7 art/places/town.webp
 026d16a150d69d0b fonts/OFL.txt
 57313a9d969a4448 fonts/grandstander-latin-700-normal.woff2
