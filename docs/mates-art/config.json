@@ -1,0 +1,89 @@
+{
+  "_from": "docs/capy-art/config.json. Magnet Mates (docs/MATES-ART-PLAN.md): the home card and a banner for each of the five worlds. One try each.",
+  "game": "mates",
+  "filename_prefix": "mates/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy toy-like 3D render for a children's game, clean rounded shapes, bold candy colours, soft shiny highlights, funny and friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, weapon, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/mates-art",
+  "picks": "docs/mates-art/picks.json",
+  "art_dir": "src/games/mates/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-mates",
+      "prompt": "Two robot friends, one chunky rounded ORANGE robot and one chunky rounded BLUE robot, each with a friendly face on a dark screen and a red horseshoe magnet on its head, toy 3D look, helping each other across a gap between floating toy platforms, sunny blue sky. Wide title picture, exactly two robots. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "mates"
+    },
+    {
+      "name": "mates-meadow",
+      "prompt": "A toy meadow of floating grassy blocks, wooden toy bricks, drums and flowers, sunny morning. Calm and empty in the middle. No robots, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "meadow"
+    },
+    {
+      "name": "mates-harbour",
+      "prompt": "A harbour high in the clouds with floating wooden piers, little rafts, balloons and a toy cannon, blue sky. Calm and empty in the middle. No robots, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "harbour"
+    },
+    {
+      "name": "mates-frost",
+      "prompt": "A frozen toy factory with shiny ice platforms, conveyor belts, soft snow and a pale dusk sky. Calm and empty in the middle. No robots, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "frost"
+    },
+    {
+      "name": "mates-foundry",
+      "prompt": "A toy foundry of dark stone platforms above glowing orange lava, pistons and gears, warm light. Calm and empty in the middle. No robots, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "foundry"
+    },
+    {
+      "name": "mates-moon",
+      "prompt": "A toy moon base with grey crater platforms, antennae and glowing lamps, starry purple sky with a blue planet. Calm and empty in the middle. No robots, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "moon"
+    }
+  ]
+}

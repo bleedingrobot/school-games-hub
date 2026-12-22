@@ -137,7 +137,7 @@
   },
   {
    "name": "head-alien",
-   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: a friendly round purple alien with three big eyes and two bouncy antennae, giggling. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: a perfectly round ball-shaped violet space alien with exactly three big round eyes side by side in a row, no nose, no ears, smooth plain skin, two short thin antennae with small yellow balls on the ends, small happy smile. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -197,7 +197,7 @@
   },
   {
    "name": "boss-5",
-   "prompt": "Just the big head and top of one funny cartoon boss character, filling the picture, cheeky grumpy grin, not scary, facing straight at the viewer, symmetrical: a chubby orange lava dragon with dark rock plates on its brow, small horns and warm glowing cheeks. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just the big head and top of one funny cartoon boss character, filling the picture, cheeky grumpy grin, not scary, facing straight at the viewer, symmetrical: a chubby orange cartoon dragon with a wide scaly dragon snout with two round nostrils, two small pointed cream horns, pointed fin ears, a row of small dark rock spikes down the middle of its forehead and warm glowing yellow cheeks. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -246,6 +246,8 @@
   {
    "name": "floor-1",
    "prompt": "Fairground dance floor of large cream and pale tan checkered tiles, slightly shiny. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "init": "docs/bumper-art/init/floor-1.jpg",
+   "denoise": 0.45,
    "size": [
     1024,
     1024
@@ -259,6 +261,8 @@
   {
    "name": "floor-2",
    "prompt": "Smooth pale blue ice skating rink floor with a few soft white skate marks and faint frosty swirls. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "init": "docs/bumper-art/init/floor-2.jpg",
+   "denoise": 0.45,
    "size": [
     1024,
     1024
@@ -272,6 +276,8 @@
   {
    "name": "floor-3",
    "prompt": "Seaside pier floor of warm honey-coloured wooden planks with small soft teal and orange circles painted on it. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "init": "docs/bumper-art/init/floor-3.jpg",
+   "denoise": 0.45,
    "size": [
     1024,
     1024
@@ -285,6 +291,8 @@
   {
    "name": "floor-4",
    "prompt": "Smooth glossy pink and raspberry jelly floor with faint round bubbles inside it. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "init": "docs/bumper-art/init/floor-4.jpg",
+   "denoise": 0.45,
    "size": [
     1024,
     1024
@@ -298,6 +306,8 @@
   {
    "name": "floor-5",
    "prompt": "Smooth dark grey-brown flat volcanic stone slabs with thin faint warm orange cracks between them. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "init": "docs/bumper-art/init/floor-5.jpg",
+   "denoise": 0.45,
    "size": [
     1024,
     1024
@@ -311,6 +321,8 @@
   {
    "name": "floor-6",
    "prompt": "Round carousel floor with wide wedge stripes in pastel purple, mint and cream spreading out from the exact centre like a pinwheel. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "init": "docs/bumper-art/init/floor-6.jpg",
+   "denoise": 0.35,
    "size": [
     1024,
     1024
@@ -324,6 +336,8 @@
   {
    "name": "floor-7",
    "prompt": "Soft white and pale lilac fluffy cloud floor, smooth like cotton wool, faint swirls. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "init": "docs/bumper-art/init/floor-7.jpg",
+   "denoise": 0.6,
    "size": [
     1024,
     1024
@@ -337,6 +351,8 @@
   {
    "name": "floor-8",
    "prompt": "Smooth silver-blue moon base floor of big hexagon metal panels with thin soft glowing cyan lines. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "init": "docs/bumper-art/init/floor-8.jpg",
+   "denoise": 0.45,
    "size": [
     1024,
     1024
@@ -385,7 +401,7 @@
   },
   {
    "name": "around-4",
-   "prompt": "A giant bowl of shiny lemon custard with whipped cream swirls, strawberries, wafer biscuits and sprinkles at the edges. Seen from directly above, looking straight down like a map. The whole middle is plain and empty, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
+   "prompt": "A sea of smooth shiny plain lemon yellow custard filling the whole picture edge to edge, perfectly flat, with puffs of whipped cream, strawberries, wafer biscuits and sprinkles only around the four edges and corners. No bowl, no plate, no table, no grass. Seen from directly above, looking straight down like a map. The whole middle is plain and empty, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
    "size": [
     1344,
     768
@@ -421,7 +437,7 @@
   },
   {
    "name": "around-7",
-   "prompt": "Bright blue sky far below with fluffy white clouds, rainbows and little kites at the edges. Seen from directly above, looking straight down like a map. The whole middle is plain and empty, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
+   "prompt": "Nothing but bright clear blue sky filling the whole picture, with fluffy white clouds, small rainbows and little colourful kites only around the four edges and corners, a frame of clouds. No land, no ground, no grass, no island, no trees. The whole middle is plain empty blue sky, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
    "size": [
     1344,
     768
@@ -445,7 +461,7 @@
   },
   {
    "name": "item-big",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a big round red mushroom-like toy balloon with white stripes and a large plain golden arrow pointing up on it. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a big perfectly round shiny red toy ball with one large plain golden arrow pointing straight up in the middle of it, no face. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -510,7 +526,7 @@
   },
   {
    "name": "item-freeze",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a large glossy light blue snowflake. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a large glossy light blue ice crystal snowflake, six straight thick arms meeting in the middle, each arm with two short pointed side branches like a tiny fir tree, spiky and icy, symmetrical. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -550,6 +566,8 @@
   {
    "name": "item-post",
    "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round pinball bumper seen from directly above, red and white rings with a shiny yellow round centre. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "init": "docs/bumper-art/init/post.jpg",
+   "denoise": 0.45,
    "size": [
     1024,
     1024
@@ -588,7 +606,7 @@
   },
   {
    "name": "item-engine",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a shiny toy car engine with orange pipes. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a chunky shiny silver metal toy car engine block, with a row of four fat orange exhaust pipes curving out of its side and a round black fan wheel on its front. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -601,7 +619,9 @@
   },
   {
    "name": "item-bumper",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a fat red rubber car bumper bar with silver bolts. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: the front bumper of a toy car seen straight from the front, one wide thick smooth red rubber bar curving gently down at both ends, with two chunky square silver metal brackets holding it and a shiny silver stripe along its middle. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "init": "docs/bumper-art/init/bumper.jpg",
+   "denoise": 0.55,
    "size": [
     1024,
     1024
@@ -614,7 +634,7 @@
   },
   {
    "name": "item-weight",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round black iron dumbbell weight with a wide handle on top. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: one classic black iron kettlebell, a single round heavy ball with one wide loop handle on top. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -653,7 +673,7 @@
   },
   {
    "name": "scene-map",
-   "prompt": "A wide cartoon picture of a sparkling blue lake seen from high up, with a winding line of eight little round islands, each a different tiny fairground world: checkered rink, ice, wooden pier, pink jelly, warm volcano, purple carousel, white cloud, silver moon base, joined by rope bridges, sunny and inviting, no characters, no people, no text, no letters, no signs.",
+   "prompt": "A wide cartoon picture of a sparkling blue lake seen from high up, with eight little round islands in two rows, four islands along the top and four islands along the bottom, each a different tiny fairground world: checkered rink, ice, wooden pier, pink jelly, warm volcano, purple carousel, white cloud, silver moon base, joined by rope bridges, sunny and inviting, no characters, no people, no text, no letters, no signs.",
    "size": [
     1536,
     864
