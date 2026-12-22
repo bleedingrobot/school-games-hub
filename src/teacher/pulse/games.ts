@@ -91,6 +91,7 @@ const UNITS: Record<string, string> = {
   pingpong: 'maths sets',
   skijump: 'maths sets',
   blob: 'maths sets',
+  pelico: 'maths sets',
   overdrive: 'maths sets',
   pizza: 'maths sets',
   roadster: 'maths sets',
