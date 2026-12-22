@@ -1,6 +1,6 @@
 # Iron Stride (id `stride`): plan
 
-**Status (22 Dec 2026 NZ):** built, going live switched on for every class.
+**Status (22 Dec 2026 NZ):** live and switched on for every class (PR #1673, merged as 1d6d68d3, publish green; last mission opened on gameshub.nz, tables, function and leaderboard rows checked in Supabase). The rest of its paintings and the four songs follow in a second PR. The songs were checked by measuring, not by ear. Not yet played live by a signed-in pupil, nor on a real iPad or Chromebook.
 
 James, 22 Dec 2026 NZ, approved games list 17 (`docs/handover/open-source-games.md`, "List 17"). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 
