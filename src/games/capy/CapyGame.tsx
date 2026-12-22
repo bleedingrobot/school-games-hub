@@ -362,7 +362,8 @@ export function CapyGame({ backend, trial = false }: { backend: DuoBackend; tria
                 if (guide < GUIDE.length - 1) return setGuide(guide + 1);
                 endGuide();
                 say(GUIDE_DONE);
-                if (next !== -1) setPanel({ rival: next });
+                // Someone who came to play a friend carries on choosing the island.
+                if (next !== -1 && panel === null) setPanel({ rival: next });
               }}>{guide >= GUIDE.length - 1 ? GUIDE_DONE : 'Next'}</button>
             </div>
           </div>

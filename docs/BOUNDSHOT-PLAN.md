@@ -1,6 +1,6 @@
 # Boundshot (id `boundshot`): plan
 
-**Status (22 Dec 2026 NZ):** built in one PR, switched on for pupils when it merges, with a 3-week New tag. Order 833, quest sorts 833 and 834.
+**Status (22 Dec 2026 NZ):** live and switched on for every class (PR 1686), with a 3-week New tag. Order 833, quest sorts 833 and 834.
 
 James, 22 Dec 2026 NZ, approved games list 18 (`docs/handover/open-source-games.md`, "List 18"): live games for two, each on their own device so each answers their own ladder questions. Maths is ladder questions on top, never designed into the play.
 
