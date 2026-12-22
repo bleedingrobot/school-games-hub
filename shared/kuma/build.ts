@@ -65,6 +65,8 @@ class Kit {
   onto = (block: number, skip?: Test): Step => ({ do: 'jump', to: block, skip });
   stay = (until: Test, x?: number): Step => ({ do: 'stay', until, x: x === undefined ? undefined : this.X + x });
   stomp = (x: number, until: Test): Step => ({ do: 'stomp', x: this.X + x, until });
+  /** Back to the first step, unless that is so. */
+  again = (skip: Test): Step => ({ do: 'again', skip });
   ride = (skip?: Test): Step => ({ do: 'ride', skip });
 
   /** Is that side past this x (or on to a later flag)? */
@@ -340,8 +342,8 @@ export const KINDS: Record<string, Kind> = {
     k.end = 900;
     k.hint = ['When Tora is on the far end, jump and Stomp on this end!', 'Stand on the far end of the see-saw. Hold right when you fly!'];
     k.plan(
-      [k.go(295, on(lever), 20), k.stay(or(on(lever), (c) => c.mate.ground && c.mate.x > k.X + 420 && c.mate.x < k.X + 510), 295), k.stomp(295, or(on(lever), (c) => c.mate.y > k.Y + 60)), k.stay(open(a), 295)],
-      [k.go(465, on(lever), 14), k.stay(or(on(lever), (c) => c.me.y > k.Y + 40), 465), k.jump(640, h, on(lever)), k.go(640, on(lever), 14), k.stay(open(a))],
+      [k.go(295, on(lever), 20), k.stay(or(on(lever), (c) => c.mate.ground && c.mate.x > k.X + 420 && c.mate.x < k.X + 510), 295), k.stomp(295, or(on(lever), (c) => c.mate.y > k.Y + 60)), k.stay(or(open(a), (c) => !on(lever)(c) && c.mate.ground && c.mate.y < k.Y + 40), 295), k.again(on(lever))],
+      [k.go(465, on(lever), 14), k.stay(or(on(lever), (c) => c.me.y > k.Y + 40), 465), k.jump(640, h, on(lever)), k.go(640, on(lever), 14), k.again(on(lever)), k.stay(open(a))],
     );
     k.ledge(90, 180, 206);
     k.lamp(TORA, 0, [135, 240], [k.jump(135, 206)]);
@@ -352,8 +354,10 @@ export const KINDS: Record<string, Kind> = {
     k.ground(330, 430, -30);
     k.ground(430, 860);
     const kuma = k.pad(KUMA, 200, 0, undefined, 96);
-    const up = k.act([[kuma]], 1700);
+    const up = k.l.acts.length;
     const pan = k.block(332, 428, -20, 0, 'pan', { act: up, move: [0, h], thin: true });
+    // Only with Tora aboard, so it is down again for another go.
+    k.act([[kuma, k.sig({ kind: 'on', who: TORA, block: pan })]], 1700);
     const lever = k.lever(520, h);
     const a = k.act([[lever]], 1500, { latch: true });
     k.block(440, 600, 0, h, 'pillar', { act: a, move: [0, -h] });
@@ -409,7 +413,7 @@ export const KINDS: Record<string, Kind> = {
     k.gate(w + 40, a);
     k.end = w + 260;
     k.hint = ['Stand by the lamp so the sign lights up for Tora.', 'Hop on the drums in the order the sign shows.'];
-    const hop: Step[] = [k.stay(or(on(see), on(s)), 230)];
+    const hop: Step[] = [k.stay(or(on(lamp), on(s)), 230)];
     for (let i = 0; i < n; i++) {
       const at = 330 + order[i] * 120;
       const done: Test = (c) => c.order(o) !== i;
@@ -519,7 +523,7 @@ export const KINDS: Record<string, Kind> = {
     k.end = 1160;
     k.hint = ['Go along the bottom. Each pad opens the next gate up top!', 'Double jump up and go along the top. Your pads open Kuma’s gates!'];
     k.plan(
-      [k.go(330, on(gates[0]), 16), k.stay(open(gates[1]), 400), k.go(720, open(gates[2]), 16), k.stay(open(last), 780)],
+      [k.go(330, open(gates[0]), 16), k.stay(open(gates[1]), 400), k.go(720, open(gates[2]), 16), k.stay(open(last), 780)],
       [k.jump(270, 156, or(open(last), (c) => c.me.y > k.Y + 150)), k.stay(open(gates[0]), 370), k.go(560, open(gates[1]), 16), k.stay(open(gates[2])), k.go(905, open(last), 16)],
     );
     k.ledge(690, 780, 340);
@@ -555,7 +559,7 @@ function ride(k: Kit, far: number, high: number, first: Who) {
   ];
   const holder = [
     k.go(120, or(over, aboard, mateOver), 16), k.stay(or(over, aboard, mateOver), 120), k.go(a0 - 50, or(over, aboard)), k.stay(or(over, aboard, shut(act)), a0 - 50),
-    k.go(mid, or(over, there), 20), k.stay(or(over, there)), k.go(x + 200),
+    k.go(mid, or(over, there), 20), k.stay(or(over, there, (c) => !mateOver(c) && !c.mate.out)), k.again(or(over, there)), k.go(x + 200),
   ];
   const thing = high ? 'lift' : 'raft';
   const wordsA = `Stand on the pad to send your friend over. Then the ${thing} comes back for you!`;

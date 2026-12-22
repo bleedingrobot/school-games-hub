@@ -94,6 +94,8 @@ export type Step = { skip?: Test; if?: Test; lamp?: number } & (
   | { do: 'ride' }
   /** Jump and stomp at a spot until something is so. */
   | { do: 'stomp'; x: number; until: Test }
+  /** From the top again. */
+  | { do: 'again' }
   | { do: 'push'; crate: number; to: number });
 
 export interface Stage {

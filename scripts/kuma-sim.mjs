@@ -24,7 +24,7 @@ const trace = args.includes('trace');
 function clumsy(s, lv, seed, seat, random) {
   const g = groundOf(lv, seed);
   const d = { b: null, sp: -1, fx: 0, pilot: newPilot(0), flag: 0, daze: 0, sober: 4000, mv: 0, jump: 0 };
-  return () => {
+  const go = () => {
     const p = s.seats[seat];
     const mate = s.seats[1 - seat];
     if (s.q) {
@@ -32,20 +32,20 @@ function clumsy(s, lv, seed, seat, random) {
       return;
     }
     if (p.out > 0 || s.done) return;
-    if (d.sp !== p.sp) Object.assign(d, { sp: p.sp, b: newBody(p.at[0], p.at[1], p.hits), pilot: newPilot(p.flag) });
+    if (d.sp !== p.sp) Object.assign(d, { sp: p.sp, b: newBody(p.at[0], p.at[1], p.hits), pilot: newPilot(p.flag, true) });
     if (d.fx !== p.fx) {
       d.fx = p.fx;
       launch(d.b, p.fv);
       d.pilot.script = null;
     }
-    if (p.flag !== d.flag) Object.assign(d, { flag: p.flag, pilot: newPilot(p.flag) });
+    if (p.flag !== d.flag) Object.assign(d, { flag: p.flag, pilot: newPilot(p.flag, true) });
     if (mayFloat(s, seat) && random() < 0.01) return rules.input(s, seat, { k: 'float' });
     d.sober -= 50;
     if (d.sober < 0) {
       d.daze = 500 + random() * 5000;
       d.mv = Math.floor(random() * 4) - 1;
       d.sober = d.daze + 1500 + random() * 6000;
-      d.pilot.script = null;
+      d.pilot = newPilot(p.flag, true);
     }
     d.daze -= 50;
     const c = ctxFor(s, g, seat);
@@ -67,6 +67,8 @@ function clumsy(s, lv, seed, seat, random) {
     const f = (b.ground ? F.ground : 0) | (b.ride ? F.ride : 0) | (b.gone ? F.gone : 0) | (b.ground && firm(g.l, b.x, b.block) ? F.safe : 0);
     rules.input(s, seat, { n: p.sp, p: [Math.round(b.x * 10), Math.round(b.y * 10)], w: b.face, b: b.block, f, h: b.hits });
   };
+  go.d = d;
+  return go;
 }
 
 function play(lv, seed, lamps, most = 480, bad = false) {
@@ -93,6 +95,16 @@ function play(lv, seed, lamps, most = 480, bad = false) {
     });
     const both = Math.min(s.seats[0].flag, s.seats[1].flag);
     if (both > at.length) at.push(s.m.t / 1000);
+    // Nothing for two minutes: say how it is, and leave it.
+    if (s.m.t / 1000 - (at.at(-1) ?? 0) > 120) {
+      const l = groundOf(lv, seed).l;
+      s.seats.forEach((p, i) => {
+        const x0 = l.flags[both].x + 130;
+        const pilot = p.pilot ?? human.d.pilot;
+        console.log('   stuck in', l.stages[both].kind, p.who ? 'Tora' : 'Kuma', i || !bad ? '(computer)' : '(clumsy)', 'flag', p.flag, 'at', Math.round(p.x - x0), Math.round(p.y - l.flags[both].y), 'f', p.f, 'step', pilot.i, l.stages[pilot.k]?.plan[p.who][pilot.i]?.do, 'sig', s.sig.join(''));
+      });
+      break;
+    }
   }
   return { over: rules.over(s), secs: s.m.t / 1000, at, where, lamps: s.lamps, s };
 }

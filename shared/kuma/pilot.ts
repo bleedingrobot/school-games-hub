@@ -198,6 +198,11 @@ export function think(g: Ground, m: Moving, p: Pilot, b: Body, who: Who, c: Ctx,
       p.idle += THINK_MS;
       return none;
     }
+    if (s.do === 'again') {
+      p.i = -1;
+      next();
+      return none;
+    }
     const said = act(s);
     if (said === 'done') {
       next();
@@ -322,6 +327,8 @@ export function think(g: Ground, m: Moving, p: Pilot, b: Body, who: Who, c: Ctx,
         if (Math.abs(s.x - b.x) > 12) return walkTo(s.x);
         return { mv: { ...none, jump: p.ms > 250 }, wait: false };
       }
+      case 'again':
+        return 'done';
       case 'push': {
         const at = c.crate(s.crate);
         if (at >= s.to) return 'done';
