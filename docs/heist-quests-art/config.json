@@ -1,0 +1,38 @@
+{
+  "_from": "docs/mates-quests-art/config.json. Carrot Heist's two class quest paintings (shared/heist/hub.ts).",
+  "game": "heist-quests",
+  "filename_prefix": "heist-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/heist-quests",
+  "picks": "docs/heist-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-heist-daily",
+      "prompt": "A wide cartoon picture of two cute rabbit friends, one fluffy CREAM-WHITE rabbit wearing an orange scarf and one soft GREY rabbit wearing a green scarf, tossing a basket of orange carrots to each other over a garden fence in the sunshine. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-heist-daily"
+    },
+    {
+      "name": "quest-heist-total",
+      "prompt": "A wide cartoon picture of two cute rabbit friends, one fluffy CREAM-WHITE rabbit wearing an orange scarf and one soft GREY rabbit wearing a green scarf, pulling up one enormous glowing GOLDEN carrot together out of the ground at sunset. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-heist-total"
+    }
+  ]
+}
