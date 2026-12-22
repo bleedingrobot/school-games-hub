@@ -105,8 +105,8 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
 
 -- Class quests: the shared watcher already adds `doodledash_finishes` for every round. Your rows only.
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('doodledash-daily', 'doodledash_enabled', 890, 'days', 'doodledash_finishes', 2),
-  ('doodledash-total', 'doodledash_enabled', 891, 'total', 'doodledash_finishes', 12);
+  ('doodledash-daily', 'doodledash_enabled', 990, 'days', 'doodledash_finishes', 2),
+  ('doodledash-total', 'doodledash_enabled', 991, 'total', 'doodledash_finishes', 12);
 
 -- The trophy, given by a watcher on this game's rows only.
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values

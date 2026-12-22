@@ -29,7 +29,7 @@ function DashIcon({ size = 64 }: { size?: number }) {
  * (docs/game-guide/12-two-player-live.md).
  */
 export const doodledash: GameDefinition = {
-  order: 890,
+  order: 990,
   on: doodledashOn,
   id: 'doodledash',
   name: 'Doodle Dash',
