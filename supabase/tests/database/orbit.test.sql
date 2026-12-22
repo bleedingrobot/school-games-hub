@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh orbit, then scripts/scratch-test.sh orbit supabase/tests/database/orbit.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(50);
+select plan(51);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -96,6 +96,7 @@ update public.orbit_saves set level = 20 where player = pg_temp.id('0a');
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'orbit-trophy'), 1, '... and the trophy at 20');
 
 -- ---- Class quests: a counted finish counts ----
+select is((select count(*)::int from public.achievement_types where game = 'orbit'), 10, 'Spellbound Orbit has its ten achievements');
 select is((select count(*)::int from public.quest_kinds where id like 'orbit-%'), 2, 'Spellbound Orbit has its two class quests');
 insert into public.class_quests (class_id, kind, starts_on, ends_on)
   values (current_setting('test.cls')::uuid, 'orbit-total', public.nz_day(now()), public.nz_day(now()) + 6);

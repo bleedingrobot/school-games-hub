@@ -5,7 +5,7 @@
   z-index: 40;
   overflow: hidden;
   overscroll-behavior: contain;
-  background: #1b2647;
+  background: #120e2a;
   color: #eef3ff;
   font-family: var(--display, system-ui, sans-serif);
 }
@@ -24,7 +24,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: linear-gradient(180deg, #5b7fd6 0%, #2f3f8f 55%, #1b2150 100%);
+  background: linear-gradient(180deg, #6a4fd0 0%, #2f2670 55%, #15102f 100%);
 }
 .orb-cover--painted {
   background-size: cover;
@@ -64,7 +64,7 @@
   font-size: clamp(30px, 6vw, 46px);
   letter-spacing: 0.04em;
   color: #ffd23f;
-  text-shadow: 0 3px 0 #141b45;
+  text-shadow: 0 3px 0 #1c1640;
 }
 .orb-wait {
   opacity: 0.8;
@@ -188,7 +188,7 @@
 .orb-goal__bar > span {
   display: block;
   height: 100%;
-  background: #8fc4ff;
+  background: #c9b8ff;
 }
 .orb-goal__count {
   font-variant-numeric: tabular-nums;
