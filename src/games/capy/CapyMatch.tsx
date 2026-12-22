@@ -89,7 +89,8 @@ export function CapyMatch({ backend, friend, rival, look, picker, tip, onRivalEn
 
   useEffect(() => {
     const el = canvas.current as HTMLCanvasElement;
-    const open = () => document.querySelector('[role="dialog"]') === null;
+    // No card or question on the screen. The phone kit's "turn your phone" card is always there, only hidden, so look for one that shows.
+    const open = () => ![...document.querySelectorAll('[role="dialog"]')].some((d) => d.getClientRects().length > 0);
     const c = createControls(el, { open, onStick: (s) => setStick(s && { ...s }), onTouch: () => setTouch(true) });
     controls.current = c;
     stage.current = new Stage({
@@ -183,7 +184,7 @@ export function CapyMatch({ backend, friend, rival, look, picker, tip, onRivalEn
       <button type="button" className="cap-btn cap-exit" onClick={leave}>Leave</button>
       <DuoNotice duo={duo} />
 
-      {tip && board?.p === 'fight' && phase === 'play' && (
+      {tip && board?.b === 1 && board.p === 'fight' && phase === 'play' && (
         <p className={touch ? 'cap-tip cap-tip--touch' : 'cap-tip'}>{touch ? 'Slide your left thumb to get close, then tap Whack!' : <>Get close with <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>, then press <kbd>Space</kbd> to whack!</>}</p>
       )}
       {touch && phase === 'play' && (board?.p === 'fight' || board?.p === 'rest') && (
