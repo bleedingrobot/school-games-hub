@@ -42,4 +42,4 @@ export function house(w, d, h, look, place, r) {
   out.push(box('#5a9a3e', (r() - 0.5) * w * 0.5, h - l, s * (d / 2 + 0.2), 2.4, l + 0.5, 0.4), box('#74b44a', (r() - 0.5) * w * 0.5, h - l * 0.6, s * (d / 2 + 0.25), 1.6, l * 0.6 + 0.5, 0.45));
   return out;
 }
-export const wall = (w, d, h, place) => { const c = { valley: '#8a8f86', canyon: '#b07a50', snow: '#c0ccd8', city: '#8c8f92', ember: '#4c444c' }[place.id], n = Math.max(w, d), out = [box(c, 0, -3, 0, w, h + 3, d)]; for (let i = -n / 2 + 1.5; i < n / 2; i += 5) out.push(box(place.snow ? '#fff' : '#d8a03a', w > d ? i : 0, h, w > d ? 0 : i, w > d ? 1.8 : d + 1, 0.7, w > d ? w > 0 ? d + 0.5 : 1 : 1.8)); return out; };
+export const wall = (w, d, h, place) => { const c = { valley: '#8a8f86', canyon: '#b07a50', snow: '#c0ccd8', city: '#8c8f92', ember: '#4c444c' }[place.id], n = Math.max(w, d), out = [box(c, 0, -3, 0, w, h + 3, d)]; for (let i = -n / 2 + 1.5; i < n / 2; i += 5) out.push(box(place.id === 'snow' ? '#fff' : '#d8a03a', w > d ? i : 0, h, w > d ? 0 : i, w > d ? 1.8 : d + 1, 0.7, w > d ? w > 0 ? d + 0.5 : 1 : 1.8)); return out; };

@@ -240,7 +240,7 @@ export class Battle {
     this.on('down');
   }
   /** A right answer: back on its feet. */
-  repair() { const { you } = this; you.down = false; you.armor = you.max * REPAIR; you.low = 0; you.heat = 0; you.jam = 0; you.safe = 4; you.rockets = Math.max(you.rockets, 12); this.repaired = true; this.phase = 'play'; for (const e of this.foes) if (!e.big && far(e, you) < 40) { const p = this.land.stand(e.home.x, e.home.z, 20); if (far(p, you) > 40) { e.x = p.x; e.z = p.z; } } this.shots = []; }
+  repair() { const { you } = this; you.down = false; you.armor = you.max * REPAIR; you.low = 0; you.heat = 0; you.jam = 0; you.safe = 4; you.blink = true; you.rockets = Math.max(you.rockets, 12); this.repaired = true; this.phase = 'play'; for (const e of this.foes) if (!e.big && far(e, you) < 40) { const p = this.land.stand(e.home.x, e.home.z, 20); if (far(p, you) > 40) { e.x = p.x; e.z = p.z; } } this.shots = []; }
   finish(pass) { if (this.phase === 'over') return; this.phase = 'over'; this.on('over', this.result(pass)); }
   result(pass = this.phase === 'win') { const { you } = this; return { pass, star: pass && !this.repaired && you.armor >= you.max / 2, t: this.t, beaten: this.beaten, kills: this.kills, cogs: this.cogs, score: this.score, wave: this.wave, golden: this.gotCogs }; }
 
