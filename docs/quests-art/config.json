@@ -1894,6 +1894,28 @@
       "file": "quest-pingpong-total"
     },
     {
+      "name": "quest-overdrive-daily",
+      "prompt": "A wide picture seen from behind and to the side: a boxy bright blue off-road dune buggy with an open roll cage of steel tubes, huge knobbly wheels and a tall rear wing and a boxy yellow off-road racing truck racing side by side away from us along a curving desert racing track with red and white barriers, dust clouds behind the wheels, tall striped rock towers and an orange sunset, exciting and bright. Plain metal machines, empty, nobody inside, blank smooth bodywork with no markings, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-overdrive-daily"
+    },
+    {
+      "name": "quest-overdrive-total",
+      "prompt": "A wide picture seen from behind and to the side: a boxy bright blue off-road dune buggy with an open roll cage of steel tubes, huge knobbly wheels and a tall rear wing, blue exhaust flames, leaping from a ramp over a glowing lava gap, a big shiny golden cup waiting on the far side, small volcanoes and a purple starry sky with a ringed planet, exciting and bright. Plain metal machines, empty, nobody inside, blank smooth bodywork with no markings, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-overdrive-total"
+    },
+    {
       "name": "quest-pizza-daily",
       "prompt": "A wide cartoon picture of a red toy go-kart built from chunky blocks driving along a sunny street of colourful block houses with one big steaming pepperoni pizza in an open box on the back, square white clouds, nobody in the kart, no people, no faces, cheerful and bright, no words, no letters, no numbers.",
       "size": [
