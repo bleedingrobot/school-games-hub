@@ -190,6 +190,9 @@ h1, h2, p { margin: 0; }
   .pane { padding: 8px 18px; gap: 6px; }
   .pane h2, .pane .more { display: none; }
   .pane .btn { min-height: 44px; }
+  .chip { width: 39px; height: 39px; }
+  #kit { gap: 4px; }
+  #kit .btn { min-width: 92px; padding: 4px 8px; }
   #hud:not([data-kind='city']) #hint { bottom: 12px; }
   #hint { max-width: calc(100vw - 480px); font-size: 15px; padding: 6px 16px; }
   #hint b { font-size: 19px; }

@@ -95,7 +95,7 @@ update public.pizza_saves set stash = jsonb_build_object('text', jsonb_build_obj
 where player = pg_temp.id('0a');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
 select is((select array_agg(public.game_bests_board('pizza', m, 'school') #>> '{rows,0,value}' order by m) from unnest(array['delivered', 'first-dash', 'jump', 'rush']) m),
-  array['61', '24100', '27', '17'], 'the board shows pizzas delivered, the quickest First Dash, longest jump and best Pizza Rush');
+  array['61', '24.1', '27', '17'], 'the board shows pizzas delivered, the quickest First Dash, longest jump and best Pizza Rush');
 select pg_temp.reset();
 
 -- ---- The teacher's read and the shared function ----

@@ -2,7 +2,7 @@
  * What a pupil has done, in one JSON text the hub keeps for them: stars on each shift, karts won, toppers bought, tips, the blocks
  * in My City, losses (they make a shift a little easier), bests, and today's count of new shifts. The hub's leaderboard
  * reads bestRush, longJump, delivered and firstDash (public.game_measures), so keep their names. The rules of what is open
- * live here too, with no page, so shared/pizza/pizza.test.ts can check them.
+ * live here too.
  */
 import { SHIFTS } from './shifts.js';
 import { keep, kept } from './hub.js';

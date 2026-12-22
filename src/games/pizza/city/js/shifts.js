@@ -27,7 +27,7 @@ const list = [
   { name: 'Spaghetti Yeti', emoji: '🍝', orders: 5, carry: 2, rival: { speed: 10.5 }, goal: ['lead', 2], say: 'Yeti make spaghetti. Yeti slide very fast. You eat snow!' },
   // ---- Dino Valley
   { name: 'Dino Dinner', emoji: '🦕', orders: 5, carry: 2, time: 95, goal: ['coins', 35], say: 'Mind the big fellow on the road. He is friendly, but he is slow!' },
-  { name: 'Egg Hunt Picnic', emoji: '🥚', orders: 6, carry: 3, time: 85, goal: ['drift', 6], say: 'Slide round the corners to charge up a drift boost. Three hungry families are waiting!' },
+  { name: 'Egg Hunt Picnic', emoji: '🥚', orders: 6, carry: 3, time: 85, goal: ['drift', 6], say: 'Slide round the corners to charge up a drift boost. Six hungry families are waiting!' },
   { name: 'Volcano Special', emoji: '🌋', orders: 6, carry: 2, time: 110, goal: ['jump', 22], say: 'The volcano is only a little bit rumbly. The pizzas are extra toasty!' },
   { name: 'Taco Rex', emoji: '🦖', orders: 6, carry: 3, rival: { speed: 12 }, goal: ['lead', 2], say: 'Rrroar! Tiny arms, giant tacos. You will never catch me!' },
   // ---- Moon Base

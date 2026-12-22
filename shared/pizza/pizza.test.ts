@@ -2,7 +2,11 @@ import { expect, it } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/pizza/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { MIN_FINISH_MS, NEW_SHIFTS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from './config';
+// @ts-expect-error the game's own plain scripts, with no types
+import { Blocks, MAX_BLOCKS, starter } from '../../src/games/pizza/city/js/blocks.js';
+import { KARTS_TO_WIN, MAX_STASH_BYTES, MIN_FINISH_MS, NEW_SHIFTS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from './config';
+// @ts-expect-error the game's own plain scripts, with no types
+import { KARTS } from '../../src/games/pizza/city/js/karts.js';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handlePizza, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
@@ -105,5 +109,14 @@ it('makes markable visits for every ladder skill, marks in order and once, count
     expect((await post('pupil-a', '{"type":"start"}')).status).toBe(200);
     for (let i = 0; i < MAX_REQUESTS_PER_MINUTE; i++) await post('pupil-b', '{"type":"load"}');
     expect((await post('pupil-b', '{"type":"load"}')).status).toBe(429);
+  }
+  {
+    // My City comes back from its text as it was built, and a full one fits the save.
+    expect(new Blocks(starter()).text()).toBe(starter());
+    const full = new Blocks();
+    for (let n = 0; n < 900; n++) full.add({ x: (n % 30) - 15, y: Math.floor(n / 30), z: 3, what: n % 9 });
+    expect(full.pieces.size).toBe(MAX_BLOCKS);
+    expect(full.text().length).toBeLessThan(MAX_STASH_BYTES / 2);
+    expect(KARTS).toHaveLength(KARTS_TO_WIN + 1);
   }
 });

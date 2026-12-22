@@ -131,7 +131,7 @@ function shifts(mid) {
   on(mid, '[data-shift]', (b) => shiftCard(SHIFTS[Number(b.dataset.shift)]));
 }
 
-const winText = (s) => (s.boss ? `Deliver ${s.orders} pizzas before ${s.name}` : `Deliver ${s.orders} pizzas in time`);
+const winText = (s) => (s.boss ? `Deliver ${s.orders} pizzas before ${s.name}` : `Deliver ${s.orders} pizzas in time`) + (s.carry > 1 ? ` (carry ${s.carry} at once)` : '');
 const starList = (s, st) => `<ul class="stars3">${[winText(s), GOAL_TEXT[s.goal[0]](s.goal[1]), 'Gold star: answer right after a win']
   .map((t, k) => `<li><span class="${st[k] ? 'got' : ''}">⭐</span>${t}</li>`).join('')}</ul>`;
 
@@ -145,7 +145,6 @@ function shiftCard(s) {
   const a = AREAS[s.area], art = ART[a.id];
   const box = card(`<div class="top" ${art ? `style="background-image:url(${art})"` : ''}><div class="face">${face(s)}</div></div>
     <h2>${s.name}</h2><p class="say">“${s.say}”</p>${starList(s, starsOn(save, s.i))}
-    ${s.carry > 1 ? `<p class="tip">You can carry ${s.carry} pizzas at once.</p>` : ''}
     ${state === 'tomorrow' ? '<p class="note">You can play this shift tomorrow.</p>' : ''}
     <div class="row"><button type="button" class="btn back">Back</button><button type="button" class="btn hear" aria-label="Hear it">🔈</button>${state === 'open' ? '<button type="button" class="btn btn--main go">Drive!</button>' : ''}</div>`);
   sendHub({ type: 'say', text: s.say });
@@ -310,6 +309,7 @@ function hear(type, d) {
   } else if (type === 'splash') { sound.splash(); call(AREAS[shift.area].id === 'dino' ? 'Muddy!' : 'Splash!'); } else if (type === 'pickup') {
     sound.pickup();
     call(d.n > 1 ? `${d.n} pizzas on board!` : 'Pizza on board!', 'good');
+    if (kind === 'shift' && shift.i === 0 && !beaten(save, 0)) hint(go.delivered ? null : ['Follow the arrows to the house', 'Drive into its glowing ring!'], 5);
   } else if (type === 'deliver') {
     sound.deliver();
     call(kind === 'rush' ? `+${d.plus} seconds!` : go.toGo() ? (d.hot ? 'Hot and yummy!' : 'Delivered!') : 'All delivered!', 'good');
