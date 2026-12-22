@@ -1,4 +1,15 @@
 2152a7d001f21ee5 LICENSE
+1b04578a50d6b8e7 art/courses/deep.webp
+317ef06e3c824349 art/courses/giant.webp
+4d7a6f7b2d9595ba art/courses/ice.webp
+1ea48ed0e794484d art/courses/lagoon.webp
+d17e18a20c2e391c art/courses/light.webp
+081eb63df964cf1f art/courses/ramps.webp
+8913910d50843be2 art/courses/storm.webp
+b75bf799c635074a art/courses/sunset.webp
+4d9f724ab7b68eb6 art/courses/swell.webp
+f4c8d2ce0b5d89f6 art/courses/tempest.webp
+5e7e933725a8252b art/courses/volcano.webp
 c5906f750f00e443 art/faces/barnacle.webp
 3c9be8a6deb08387 art/faces/bubbles.webp
 8f10a2ce6e6810e8 art/faces/claw.webp
@@ -76,4 +87,4 @@ b9af271c14a29205 models/boat-speed-i.glb
 02bae14474daa601 models/boat-tug-a.glb
 cc9d64359eb1d3a6 models/boat-tug-b.glb
 6e124b82c3426c6d models/boat-tug-c.glb
-d338eca24b5c93a1 sea.css
+6f7c95f87883c4a1 sea.css
