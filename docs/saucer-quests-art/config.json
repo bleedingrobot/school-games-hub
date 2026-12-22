@@ -1,0 +1,38 @@
+{
+  "_from": "docs/quests-art/config.json. Saucer Snatch's two class quest paintings (shared/saucer/hub.ts).",
+  "game": "saucer-quests",
+  "filename_prefix": "saucer-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/saucer-quests",
+  "picks": "docs/saucer-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-saucer-daily",
+      "prompt": "A wide cartoon picture of a shiny silver flying saucer high in the middle of the sky above a green farm, a happy yellow duck inside its glass dome. One wide cone of glowing mint green light shines straight down from the flat bottom of the saucer to the grass. A surprised black and white cow and three plain orange pumpkins float in the air inside the cone of green light, under the saucer. Sunny blue sky, a red barn far away, funny and bright. No people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-saucer-daily"
+    },
+    {
+      "name": "quest-saucer-total",
+      "prompt": "A wide cartoon picture high up in a starry purple night sky, far above tiny green farm fields. On the right, an enormous smooth glossy purple flying saucer with a shiny gold rim, a gold dome and round glowing yellow lights floats high in the sky. On the left a small silver flying saucer with a glass dome flies towards it. Floating in the starry sky in a long curving line between them: a black and white cow, a fluffy white sheep, a red tractor, a snowman and a palm tree, all drifting weightless in the air. Exciting, funny and colourful. No people, no faces on the saucers, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-saucer-total"
+    }
+  ]
+}
