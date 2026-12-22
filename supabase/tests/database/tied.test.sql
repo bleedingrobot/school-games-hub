@@ -1,4 +1,4 @@
--- Tied Together (migration 20261222232126_tied.sql, id tied): its place in the hub. Its matches, questions and saves are the shared
+-- Tied Together (migration 20261223020300_tied.sql, id tied): its place in the hub. Its matches, questions and saves are the shared
 -- ones, tested in duo.test.sql. Run: scripts/plain-db.sh test supabase/tests/database/tied.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
