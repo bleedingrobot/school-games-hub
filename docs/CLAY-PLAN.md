@@ -57,4 +57,4 @@ Preview: `PREVIEW=clay npx vite --config vite.game-preview.config.ts`.
 ## Status
 
 - [x] Art, music, toys, hub side
-- [ ] Live
+- [x] Live 22 Dec 2026 (PR #1627)
