@@ -1,0 +1,3 @@
+# Rocket Cars: what is stored
+
+Live since 22 December 2026. The game's own save (race stars, coins, upgrades, cars, flames and smokes won, best laps, best Pilot School time, races won, today's count of new races, sound settings), tallies of Rocket Boosts, tows, gold stars and looks won with maths answers, maths sets, races finished and days played, and each maths set (its seed, the five questions the server made and whether each was right). Pupils type no name, and nothing goes anywhere but the hub's own server. Teachers see races finished on the Progress tab. Fastest Crystal Cave lap, fastest Pilot School, races won and coins earned are on the game's leaderboard. Closed sets over 60 days old are deleted; the tallies stay until the pupil is removed.
