@@ -8,7 +8,7 @@ School Games Hub runs it inside Class Live (docs/HEARTH-PLAN.md) and as a single
 - `src/hub/hub.js` (new): the lobby card, boons from Class Live (`applyBoon`), and the game's state for the big screen.
 - `src/party/net.js`: the relay address may already have a `?`.
 - `src/party/party.js`, `host.js`: no QR code, invite, language, chat or saves options in hub mode.
-- `src/pad/pad.js`: the hub gives the pad its id and party code; joins straight away under the crew's name; no chat or host menu buttons; a crewmate taking over mid-game goes straight to the controls.
+- `src/pad/pad.js`: the hub gives the pad its id and party code; joins straight away under the crew's name; no chat or host menu buttons; a crewmate taking over mid-game goes straight to the controls; on a sideways pad the lobby line sits under the Talents and Gear buttons.
 - `src/game.js`, `src/main.js`: straight into Party mode, and the hub link.
 - `src/i18n.js`: English only.
 
