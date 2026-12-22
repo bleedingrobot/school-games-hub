@@ -116,3 +116,8 @@ kbd { font: 600 14px Fredoka, sans-serif; background: #fff; border: 2px solid #3
   .squad { grid-template-columns: repeat(2, minmax(0, 1fr)); } #map footer { gap: 6px; } .big { padding: 3px 9px 3px 5px; font-size: 14px; } .ico { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
+.squad .stat { margin-bottom: 5px; }
+@media (max-height: 480px) {
+  .squad img { height: 19vh !important; } #card { padding: 8px 14px; gap: 4px; }
+  #toys { padding-bottom: 34px; } .toy .face { width: min(9vw, 19vh) !important; } .toy:nth-child(n) { transform: none; } #today { bottom: 4px !important; font-size: 13px; padding: 3px 12px; }
+}
