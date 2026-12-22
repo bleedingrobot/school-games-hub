@@ -1873,7 +1873,7 @@
     },
     {
       "name": "quest-overdrive-daily",
-      "prompt": "A wide cartoon picture of a chunky blue buggy racing car and a yellow racing truck side by side on a curving desert racing track with red and white barriers, dust clouds behind the wheels, tall striped rock towers and an orange sunset, plain cars with dark empty windows, no people, no faces, exciting and bright, no words, no letters, no numbers.",
+      "prompt": "A wide picture seen from behind and to the side: a boxy bright blue off-road dune buggy with an open roll cage of steel tubes, huge knobbly wheels and a tall rear wing and a boxy yellow off-road racing truck racing side by side away from us along a curving desert racing track with red and white barriers, dust clouds behind the wheels, tall striped rock towers and an orange sunset, exciting and bright. Plain metal machines, empty, nobody inside, blank smooth bodywork with no markings, no text, no letters, no numbers, no logos.",
       "size": [
         1536,
         640
@@ -1884,7 +1884,7 @@
     },
     {
       "name": "quest-overdrive-total",
-      "prompt": "A wide cartoon picture of a chunky blue buggy racing car with blue exhaust flames leaping over a glowing lava gap from a ramp, a big shiny golden cup waiting on the other side, small volcanoes and a purple starry sky with a ringed planet, plain car with dark empty windows, no people, no faces, exciting and bright, no words, no letters, no numbers.",
+      "prompt": "A wide picture seen from behind and to the side: a boxy bright blue off-road dune buggy with an open roll cage of steel tubes, huge knobbly wheels and a tall rear wing, blue exhaust flames, leaping from a ramp over a glowing lava gap, a big shiny golden cup waiting on the far side, small volcanoes and a purple starry sky with a ringed planet, exciting and bright. Plain metal machines, empty, nobody inside, blank smooth bodywork with no markings, no text, no letters, no numbers, no logos.",
       "size": [
         1536,
         640
