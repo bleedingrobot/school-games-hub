@@ -430,7 +430,7 @@ function askRescue(title: string, say: string, offer: string, no: () => void, ye
 function out(): void {
   const g = go!, left = g.stage.fish.length - g.w.caught;
   if (!g.rescue) return result(false);
-  askRescue('Out of helmets!', left ? `Only ${left} more fish to go.` : 'You have every fish. The nest is waiting!', `${HELMET}${HELMET} Two more helmets!`, () => result(false), () => { g.w.revive(); scene.before(); });
+  askRescue('Out of helmets!', left ? `${left} more fish to go.` : 'You have every fish. The nest is waiting!', `${HELMET}${HELMET} Two more helmets!`, () => result(false), () => { g.w.revive(); scene.before(); });
 }
 function timeUp(): void {
   const g = go!;
