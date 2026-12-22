@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Rocket Cars: based on Tryskoauta by Jiří Rajský (MIT), changed for School Games Hub. See LICENSE.txt. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rocket Cars</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="touchUi" hidden>
+  <button type="button" data-k="p" aria-label="Pause">II</button>
+  <button type="button" data-k="r" aria-label="Back onto the track">↺</button>
+</div>
+<div id="stick" hidden><div class="base"><div class="knob"></div></div></div>
+<div id="extras" hidden>
+  <button type="button" id="boost" class="gold">🚀 ROCKET BOOST <kbd>Q</kbd></button>
+  <button type="button" id="tow" class="gold" hidden>🔗 GET A TOW <kbd>E</kbd></button>
+  <div id="boosting" hidden><i></i></div>
+</div>
+<p id="coach" role="status" hidden></p>
+
+<main id="menu" hidden></main>
+<div id="card" hidden></div>
+<p id="loading">Fuelling up the rockets…</p>
+
+<!-- The pixel art (made with PixelLab), as data URIs: window.ASSETS -->
+<script src="assets.js"></script>
+<script type="module" src="js/menus.js"></script>
+</body>
+</html>
