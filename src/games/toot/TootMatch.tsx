@@ -139,6 +139,7 @@ export function TootMatch({ backend, friend, solo, hat, tip, next, onEnd, onCoun
     frame.calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let sent = '';
     let at = 0;
+    // gated: moves on the match's open socket (Cloudflare, not the database), only when the keys change or every half second while held.
     const timer = setInterval(() => {
       const now = performance.now();
       const m = open() ? c.read() : { go: null, toot: false, burst: false };
