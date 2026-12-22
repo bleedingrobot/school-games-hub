@@ -1,0 +1,101 @@
+{
+  "_from": "docs/skijump-art/config.json. Pelico Mania (docs/PELICO-ART-PLAN.md): the home card and the far view in each of the six worlds. One try each.",
+  "game": "pelico",
+  "filename_prefix": "pelico/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, a big blue sky with fluffy white clouds, exciting and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, existing game characters, copyrighted characters, crowd, extra limbs, extra wheels",
+  "inbox": "~/dragon-art-inbox/pelico-art",
+  "picks": "docs/pelico-art/picks.json",
+  "art_dir": "src/games/pelico/bike/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-pelico",
+      "prompt": "A cheerful cartoon white pelican with a huge orange beak, wearing a shiny blue motorbike helmet, goggles and a streaming red scarf, riding a bright orange off-road trials motorbike with chunky black wheels and big coil springs, leaping high off a wooden pier over sparkling blue sea, wings spread wide, small golden fish jumping around it, green headlands and blue sky with fluffy clouds behind, exciting and fun. Wide landscape picture for a game title picture, one pelican only, one motorbike, two wheels, no people, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "pelico"
+    },
+    {
+      "name": "pelico-bay",
+      "prompt": "A wide background picture for a cartoon side-view bike game. A sunny New Zealand seaside bay: turquoise sea, green rounded headlands with pohutukawa trees, soft misty blue mountains far behind, a little white lighthouse far away, clear blue sky with fluffy white clouds. The horizon halfway up, calm plain hazy hills or water at the bottom, big open sky at the top. Left and right edges plain and similar. No people, no person, no animals, no birds, no boats, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "bay"
+    },
+    {
+      "name": "pelico-canyon",
+      "prompt": "A wide background picture for a cartoon side-view bike game. A red rock canyon by the sea at sunset: tall orange and red striped cliffs and flat topped mesas, a few round cactuses far away, a glowing orange, pink and purple sky, a big low sun. The horizon halfway up, calm plain hazy hills or water at the bottom, big open sky at the top. Left and right edges plain and similar. No people, no person, no animals, no birds, no boats, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "canyon"
+    },
+    {
+      "name": "pelico-reef",
+      "prompt": "A wide background picture for a cartoon side-view bike game. A magical crystal reef coast: tall glowing teal and turquoise crystal spires rising from calm shining water, giant pastel coral shapes, deep teal sky with soft light beams and sparkles. The horizon halfway up, calm plain hazy hills or water at the bottom, big open sky at the top. Left and right edges plain and similar. No people, no person, no animals, no birds, no boats, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "reef"
+    },
+    {
+      "name": "pelico-fjord",
+      "prompt": "A wide background picture for a cartoon side-view bike game. A deep mountain fjord on a crisp clear morning: steep green and grey mountains with snowy tops, thin waterfalls, dark blue still water, pine forest, pale blue sky with fluffy clouds. The horizon halfway up, calm plain hazy hills or water at the bottom, big open sky at the top. Left and right edges plain and similar. No people, no person, no animals, no birds, no boats, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "fjord"
+    },
+    {
+      "name": "pelico-atoll",
+      "prompt": "A wide background picture for a cartoon side-view bike game. A golden tropical atoll: ring shaped sandy islands with palm trees, bright aqua lagoon, golden warm light, tall puffy white and peach clouds, bright blue sky. The horizon halfway up, calm plain hazy hills or water at the bottom, big open sky at the top. Left and right edges plain and similar. No people, no person, no animals, no birds, no boats, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "atoll"
+    },
+    {
+      "name": "pelico-volcano",
+      "prompt": "A wide background picture for a cartoon side-view bike game. A twilight volcano island: a big friendly cartoon volcano glowing pink at the top with soft purple smoke, dark violet hills with thin glowing pink lava streams, purple and magenta starry sky with a crescent moon, fun, not scary. The horizon halfway up, calm plain hazy hills or water at the bottom, big open sky at the top. Left and right edges plain and similar. No people, no person, no animals, no birds, no boats, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "backdrops",
+      "file": "volcano"
+    }
+  ]
+}
