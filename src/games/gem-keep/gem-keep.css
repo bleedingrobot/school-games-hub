@@ -1260,6 +1260,32 @@
   .gk-window > .gk .gk-title__tale { font-size: 0.75rem; padding: 2px 8px; }
   .gk-window > .gk .gk-hud { padding: 4px 8px; gap: 4px; }
   .gk-window > .gk .gk-controls { gap: 4px; }
+  /* Gems and the Forge fit beside the board without scrolling: slim rows, three Forge buttons across. */
+  .gk-window > .gk { grid-template-columns: minmax(0, 1fr) minmax(280px, 40%); }
+  /* The Tale challenge is on the level's card on the map; here the room goes to the gems. */
+  .gk-window > .gk > .gk-title .gk-title__tale { display: none; }
+  .gk-window > .gk .gk-map-button { min-height: 36px; padding: 2px 10px; }
+  .gk-window > .gk > .gk-hud { gap: 4px 10px; padding: 4px 8px; }
+  .gk-window > .gk .gk-bar { width: 56px; }
+  .gk-window > .gk > .gk-hud .gk-stat:nth-child(2) { order: 1; flex-basis: 100%; }
+  .gk-window > .gk > .gk-hud .gk-controls { order: 2; }
+  .gk-window > .gk .gk-well { min-height: 36px; }
+  .gk-window > .gk .gk-stat__value { font-size: 1rem; }
+  .gk-window > .gk .gk-start { min-height: 40px; }
+  .gk-window > .gk .gk-controls { gap: 6px; flex-basis: 100%; }
+  .gk-window > .gk .gk-speed__button { min-height: 40px; min-width: 36px; }
+  .gk-window > .gk .gk-panel { gap: 4px; }
+  .gk-window > .gk .gk-section { padding: 4px 6px; }
+  .gk-window > .gk .gk-section__title { margin: 0 0 2px; font-size: 0.8rem; }
+  .gk-window > .gk .gk-message { margin: 0; font-size: 0.75rem; }
+  .gk-window > .gk .gk-message:empty { display: none; }
+  .gk-window > .gk .gk-bag { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+  .gk-window > .gk .gk-slot { min-height: 34px; padding: 0; }
+  .gk-window > .gk .gk-slot svg, .gk-window > .gk .gk-slot img { width: 100%; height: auto; }
+  .gk-window > .gk .gk-forge { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+  .gk-window > .gk .gk-forge__button { flex-direction: column; justify-content: center; min-height: 48px; gap: 0; padding: 2px; font-size: 0.75rem; }
+  .gk-window > .gk .gk-forge__button svg, .gk-window > .gk .gk-forge__button img { width: 24px; height: 24px; }
+  .gk-window > .gk .gk-forge__button small { display: none; }
 }
 
 /* World 1 / World 2 switch (docs/plans/gem-keep-world2/PLAN.md, W.5). */
@@ -1300,3 +1326,9 @@
 .gk-trail .gk-heroic { position: absolute; right: 6px; bottom: 6px; font-size: 0.8rem; padding: 2px 8px; }
 .gk-endless { margin: 0 auto; max-width: 640px; text-align: center; padding: 12px 16px; border-radius: 16px; background: linear-gradient(160deg, #3a1f5c, #14101f); color: #f2e9ff; }
 .gk-endless p { margin: 4px 0 10px; }
+
+/* Upright phones: the level's name and the Tale challenge each get a line (they squashed into round blobs). */
+@media (max-width: 600px) and (orientation: portrait) {
+  .gk-window > .gk > .gk-title { flex-wrap: wrap; gap: 8px; }
+  .gk-title__tale { flex-basis: 100%; border-radius: 12px; }
+}
