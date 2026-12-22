@@ -1,0 +1,38 @@
+{
+  "_from": "Blobby Beach Volley's two class quest paintings (shared/volley/hub.ts).",
+  "game": "volley-quests",
+  "filename_prefix": "volley-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/volley-quests",
+  "picks": "docs/volley-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-volley-daily",
+      "prompt": "A wide cartoon picture of a round squishy orange jelly blob creature with big happy eyes and no arms or legs, leaping over golden sand to bump a plain colourful beach ball high into a sunny blue sky, turquoise sea behind, cheerful, no people, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-volley-daily"
+    },
+    {
+      "name": "quest-volley-total",
+      "prompt": "A wide cartoon picture of four round squishy jelly blob creatures in orange, blue, green and pink with big happy eyes and no arms or legs, cheering beside a beach volleyball net at sunset, a big golden beach ball on the sand in front of them, confetti in the air, no people, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-volley-total"
+    }
+  ]
+}

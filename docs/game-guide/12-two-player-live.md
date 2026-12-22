@@ -86,3 +86,16 @@ If friends can't connect: Admin → Site health shows `duo` errors; the rooms' o
 - **When two browsers play, check that the players really moved and the match ended with a winner.** Two screens showing the same still picture look perfectly in step.
 - **Your page's text rule goes in `:where(.your-window) p`**, or it recolours the shared notices.
 - **Against a computer player, bring its break answers forward** once the pupil has finished (`shared/capy/duo.ts`, `tick`), so nobody waits.
+
+## Co-op games: found while building Magnet Mates
+
+- **The device owns its own body; the room owns everything shared.** Running and jumping happen at once in the page (`src/games/mates/run.ts`) and the place is sent to the room. Doors, buttons, moving platforms, pickups and the finish are decided only by the rules. With 400 ms of lag it still feels instant.
+- **Moving things come from the clock, not from messages.** A platform's place is a sum of the level's time, and the page keeps its clock in step with the room's, so both pupils stand on the same platform.
+- **Split jobs by colour and shape, so each pupil is needed.** Zip's things are orange with a triangle, Zap's blue with a circle. Swap who goes first from stage to stage.
+- **Nobody may be locked out.** A stage that both have passed stays open, a friend who falls or drops out comes back at the newest flag, and a bubble floats a stuck pupil over. Ask of every stage: "what if one of them walks on, or leaves, right here?"
+- **Give each stage a plan, and drive three things from it:** the computer helper, the simulator and the browser autopilot (`shared/mates/pilot.ts`). A level the helper can't finish in *both* seats isn't finished being built.
+- **Test the helper with a clumsy partner too:** one that waits, falls and wanders (`scripts/mates-sim.mjs`). A perfect pair hides the stages where the helper stands waiting for ever.
+- **While my own wifi is away my robot must stop**, because the computer has it. Otherwise the pupil plays on alone and is pulled back on return. `duo.state === 'back'` says so.
+- **Friends' next level:** the first pupil picks it, or the other one if the first has gone. Say on both cards what comes next.
+- **Two browsers on one cloud machine run slowly:** allow about 1.2 times the level's time before calling a level stuck, and look at whether both are still moving.
+- **`npx vitest` says a game that was just merged is missing?** That is an old copy in this computer's test cache: delete `node_modules/.vitest-cache` and run it again.
