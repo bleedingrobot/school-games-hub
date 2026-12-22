@@ -1,0 +1,29 @@
+{
+  "_from": "docs/siege-art/config.json. Dodgeball Duel (docs/DODGE-ART-PLAN.md): the home card. One try.",
+  "game": "dodge",
+  "filename_prefix": "dodge/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly toy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, weapons, copyrighted characters, real people",
+  "inbox": "~/dragon-art-inbox/dodge-art",
+  "picks": "docs/dodge-art/picks.json",
+  "art_dir": "src/games/dodge/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-dodge",
+      "prompt": "A funny dodgeball match between two teams of chubby cartoon animals in a bright school gym with a shiny wooden floor and a thick white line across the middle: on the left an orange tabby cat in a plain red T-shirt leaps and hurls a big red rubber ball, a brown kiwi bird in a plain red T-shirt beside it; on the right a yellow duck in a plain blue T-shirt dives out of the way with a surprised face while a pink pig in a plain blue T-shirt catches a red ball with both arms. Motion lines behind the flying ball, big smiles, sunny windows. Wide landscape picture for a game title picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "dodge"
+    }
+  ]
+}
