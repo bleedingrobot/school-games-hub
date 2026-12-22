@@ -2136,6 +2136,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-mist-total"
+    },
+    {
+      "name": "quest-tornado-daily",
+      "prompt": "A wide picture of a friendly swirling silver-white tornado skipping across a toy model farm, golden round hay bales, wooden planks and a red toy tractor whirling around it in big rings, patchwork green and gold fields, a red barn, sunshine under purple storm clouds, exciting and bright. No people, no animals, no text, no letters, no numbers, no logos, blank signs.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tornado-daily"
+    },
+    {
+      "name": "quest-tornado-total",
+      "prompt": "A wide picture of a gigantic glowing silver and gold tornado spinning over a toy model fun fair, a colourful Ferris wheel, stripy tents, toy cars and stars whirling high around it in big glowing rings, purple and teal storm clouds with golden light, exciting and bright. No people, no animals, no text, no letters, no numbers, no logos, blank signs.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tornado-total"
     }
   ]
 }
