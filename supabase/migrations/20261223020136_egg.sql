@@ -106,8 +106,8 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
 
 -- Class quests: the shared watcher already adds `egg_finishes` for every round. Our rows only.
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('egg-daily', 'egg_enabled', 1030, 'days', 'egg_finishes', 2),
-  ('egg-total', 'egg_enabled', 1031, 'total', 'egg_finishes', 12);
+  ('egg-daily', 'egg_enabled', 1035, 'days', 'egg_finishes', 2),
+  ('egg-total', 'egg_enabled', 1036, 'total', 'egg_finishes', 12);
 
 -- The trophy, given by a watcher on this game's rows only.
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values

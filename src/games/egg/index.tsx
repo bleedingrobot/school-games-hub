@@ -35,7 +35,7 @@ function EggIcon({ size = 64 }: { size?: number }) {
  * (docs/game-guide/12-two-player-live.md).
  */
 export const egg: GameDefinition = {
-  order: 1030,
+  order: 1035,
   on: eggOn,
   id: 'egg',
   name: 'Egg Attack',
