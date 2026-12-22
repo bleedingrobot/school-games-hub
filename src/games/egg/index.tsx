@@ -38,7 +38,7 @@ export const egg: GameDefinition = {
   order: 1030,
   on: eggOn,
   id: 'egg',
-  name: 'Magnet Egg',
+  name: 'Egg Attack',
   tagline: 'Two T-rexes, one egg: guard it, feed it and shoo the dinosaurs together',
   colours: ['#b4560e', '#2f7d4a'],
   Icon: EggIcon,

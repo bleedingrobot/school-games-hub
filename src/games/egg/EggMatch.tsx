@@ -173,7 +173,7 @@ export function EggMatch({ backend, friend, solo, mine, tip, picker, next, onEnd
   const playing = phase === 'play' && !!board;
   const live = playing && board.p === 'play';
   const boss = !!board && board.boss > -2 && board.nest >= 0;
-  const hint = !live || !tip || board.down ? '' : boss ? HINTS.boss : board.raiders || board.raid ? HINTS.raid : board.carry ? HINTS.carry : board.nest >= 0 && !NESTS[board.nest].guard ? HINTS.fetch : HINTS.guard;
+  const hint = !live || !tip || board.down || (boss && board.boss === -1) ? '' : boss ? HINTS.boss : board.raiders || board.raid ? HINTS.raid : board.carry ? HINTS.carry : board.nest >= 0 && !NESTS[board.nest].guard ? HINTS.fetch : HINTS.guard;
   useEffect(() => {
     if (!hint || spoken.has(hint)) return;
     spoken.add(hint);

@@ -18,7 +18,7 @@ const hub: HubGame = {
       date: '2026-12-23',
       emoji: '🥚',
       title: 'New game: Egg Attack',
-      text: 'Two T-rexes, one egg! Guard it, feed the baby and beat the bosses, with a friend or on your own.',
+      text: 'Two T-rexes, one egg! Guard it and feed the baby, with a friend or on your own.',
     },
   ],
 };
