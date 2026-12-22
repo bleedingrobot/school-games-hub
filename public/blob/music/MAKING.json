@@ -1,0 +1,35 @@
+[
+  {
+    "name": "adventure",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "bouncy fantasy dungeon adventure theme, plucky marimba, pizzicato strings, warm synth bass, light drums, flute melody, curious and brave, 116 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 64003,
+    "bpm": 90,
+    "seconds": 64.0,
+    "take_kept": 3,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 64001, 64002, 64003, 88 s each). 64002 is the most even take but its beat wanders; 64003 has the steadiest beat and joins best. Kept 64003, cut to the loop 17.64 to 81.64 s with a 50 ms crossfade (0 ms step in the beat at the join), one gain change to about -18 LUFS (measured -18.3), 128 kbps mp3. Asked for 116 bpm; the measured pulse is 180, so about 90. silencedetect n=-40dB d=0.08 on the final file: no silence."
+  },
+  {
+    "name": "boss",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "heroic comic boss battle theme, driving drums, brass stabs, fast strings, bouncy bass, glockenspiel sparkles, exciting not scary, 144 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 64002,
+    "bpm": 87,
+    "seconds": 63.4,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 64001, 64002, 64003, 88 s each). 64001 has a quieter dip from 43 to 55 s; 64002 is even all through. Kept 64002, cut to the loop 11.98 to 75.43 s with a 50 ms crossfade (7 ms step in the beat at the join), one gain change to about -18 LUFS (measured -18.4), 128 kbps mp3. Asked for 144 bpm; the measured pulse is 174, so about 87. silencedetect n=-40dB d=0.08 on the final file: no silence."
+  },
+  {
+    "name": "deep",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "mysterious underground dive theme, pulsing synth bass, echoing kalimba, soft choir pads, steady electronic drums, magical and cool, 124 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 64002,
+    "bpm": 87,
+    "seconds": 66.2,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 64001, 64002, 64003, 88 s each). 64001 has big level jumps; 64002 joined better than 64003. Two short soft moments (about 7 s and 49 s in), neither silent. Kept 64002, cut to the loop 14.68 to 80.89 s with a 50 ms crossfade (9 ms step in the beat at the join), one gain change to about -18 LUFS (measured -18.3), 128 kbps mp3. Asked for 124 bpm; the measured pulse is 174, so about 87. silencedetect n=-40dB d=0.08 on the final file: no silence."
+  }
+]

@@ -115,6 +115,7 @@ $$, array[
   'teacher_set_clay', 'teacher_clay_student',
   'teacher_set_mist', 'teacher_mist_student',
   'teacher_set_pingpong', 'teacher_pingpong_student',
+  'teacher_set_blob', 'teacher_blob_student',
   'teacher_set_skijump', 'teacher_skijump_student',
   'teacher_set_hyperforge', 'teacher_hyperforge_student',
   'teacher_set_pelico', 'teacher_pelico_student',

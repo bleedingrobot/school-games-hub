@@ -28,6 +28,14 @@ export interface NewsItem {
 /** Lines about the site itself and about games from before hub files. A game with a hub file keeps its lines there. */
 const OTHER_NEWS: NewsItem[] = [
   {
+    id: 'blob-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🗡️',
+    title: 'New game: Blob Knight',
+    text: 'Bop the gloom out of 16 worlds and make friends with every boss. How deep can you dive?',
+    game: 'blob',
+  },
+  {
     id: 'hyperforge-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '➰',

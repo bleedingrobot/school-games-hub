@@ -749,3 +749,12 @@ In the game's own migration, 20261222112544_hivebound.sql (tested in supabase/te
 |---|---|---|---|---|
 | Hivebound | **Hive Day** | days | Fly a pouch home **5 times**, 5 of 7 days | `hivebound_saves.finishes` going up (hivebound_finish) |
 | Hivebound | **Hive Week** | total | Fly a pouch home **20 times** this week | same |
+
+## Blob Knight (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222194829_blob.sql (tested in supabase/tests/database/blob.test.sql). A floor counts when the server counts its finish (replays too; at most one every 15 seconds; Deep Dive floors don't count).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Blob Knight | **Down We Go** | days | Finish **1 floor**, 5 of 7 days | `blob_saves.finishes` going up |
+| Blob Knight | **Gloom Busters** | total | Finish **10 floors** this week | same |
