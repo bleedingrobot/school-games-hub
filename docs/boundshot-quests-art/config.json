@@ -1,0 +1,38 @@
+{
+  "_from": "docs/bite-quests-art/config.json. Boundshot's two class quest paintings (shared/boundshot/hub.ts).",
+  "game": "boundshot-quests",
+  "filename_prefix": "boundshot-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/boundshot-quests",
+  "picks": "docs/boundshot-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-boundshot-daily",
+      "prompt": "A wide cartoon picture of one chunky round shiny blue toy tank on top of a green grassy hill, its short fat barrel lobbing a glowing yellow ball in a high curve across a sunny sky, a sparkling dotted trail behind the ball, fluffy clouds, rolling hills, cheerful, no people, no faces, no soldiers, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-boundshot-daily"
+    },
+    {
+      "name": "quest-boundshot-total",
+      "prompt": "A wide cartoon picture of six chunky round toy tanks in six bright colours, blue, green, red, orange, purple and teal, lined up along the top of a long green hill at sunset, all lobbing glowing yellow balls up into the sky together like fireworks, colourful sparkles, cheerful party, no people, no faces, no soldiers, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-boundshot-total"
+    }
+  ]
+}
