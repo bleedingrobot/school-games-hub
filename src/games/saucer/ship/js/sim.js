@@ -31,13 +31,14 @@ const UP = new THREE.Vector3(0, 1, 0), v1 = new THREE.Vector3(), q1 = new THREE.
 const saucer = (stats, x, z, o = {}) => ({ pos: new THREE.Vector3(x, HEIGHT, z), vel: new THREE.Vector3(), lean: { x: 0, y: 0 }, in: { x: 0, y: 0 }, speed: 0, stats, on: false, beam: 0, ready: false, jam: 0, safe: 0, seen: 0, score: 0, chain: 0, chainT: 0, haul: 0, most: 0, grabs: 0, drops: 0, got: {}, hop: 0, ...o });
 
 export class Flight {
-  /** `goal`: { type: 'score' | 'list' | 'rival' | 'rush' | 'show', … } (missions.js). `rival`: { key, trick, stats }. `on(type, data)`: what happened. */
-  constructor({ place, seed = 1, stats, goal, seconds = 60, torches = 0, rival = null, on = () => {} }) {
-    Object.assign(this, { n: place, goal, on, t: 0, rt: 0, left: goal.type === 'rush' ? RUSH_START : seconds, mega: 0, shake: 0, phase: 'ready', readyT: 3, count: 4, rescued: false, met: false, endT: 0, lastQuip: -9, quipRank: 0, best: null, bestPts: 0 });
+  /** `goal`: { type: 'score' | 'list' | 'rival' | 'rush' | 'show', … } (missions.js). `rival`: { key, trick, stats }. `auto`: it flies itself (behind the menu). `on(type, data)`: what happened. */
+  constructor({ place, seed = 1, stats, goal, seconds = 60, torches = 0, rival = null, auto = false, on = () => {} }) {
+    Object.assign(this, { n: place, goal, on, t: 0, rt: 0, left: goal.type === 'rush' ? RUSH_START : seconds, mega: 0, shake: 0, phase: 'ready', readyT: 3, count: 4, rescued: false, met: false, endT: 0, lastQuip: -9, quipRank: 0, best: null, bestPts: 0, auto });
     const lay = layOut(place, seed);
     Object.assign(this, { place: lay.place, road: lay.road, regions: lay.regions, inside: lay.inside });
     this.you = saucer(stats, 0, 30);
     this.saucers = [this.you];
+    if (auto) { Object.assign(this.you, { skill: 0.9, plan: null, dwell: 0 }); this.phase = 'play'; }
     if (rival) { this.rival = saucer(rival.stats, 18, -10, { key: rival.key, trick: rival.trick, skill: rival.skill, plan: null, thinkT: 0, dwell: 0 }); this.saucers.push(this.rival); }
     this.props = lay.items.map((it) => this.prop(it));
     this.solids = this.props.filter((p) => !p.def.scenery);
@@ -66,7 +67,7 @@ export class Flight {
   floor(x, z) { return floorAt(this.place, x, z); }
   /** The beam's reach now. */
   reach(s = this.you) { return s.stats.beam * (s === this.you && this.mega > 0 ? 1.6 : 1); }
-  get playing() { return this.phase === 'play' || this.phase === 'show'; }
+  get playing() { return this.phase === 'play'; }
   mult(s = this.you) { return Math.min(COMBO_MAX, 1 + Math.floor(s.chain / 2)); }
 
   // -------------------------------------------------------------- the clock and the goal
@@ -83,7 +84,7 @@ export class Flight {
     if (input) { you.in.x = input.x; you.in.y = input.y; } else { you.in.x = 0; you.in.y = 0; }
     if (this.mega > 0) this.mega = Math.max(0, this.mega - dt);
     for (const s of this.saucers) {
-      if (s !== you) this.think(s, dt);
+      if (s !== you || this.auto) this.think(s, dt);
       this.fly(s, dt);
       this.beam(s, dt);
       if (s.chainT > 0 && (s.chainT -= dt) <= 0) s.chain = 0;
@@ -94,7 +95,7 @@ export class Flight {
     this.walk(dt);
     this.traffic(dt);
     for (const p of this.solids) if (p.sq > 0) { p.sq = Math.max(0, p.sq - dt); p.dirty = true; }
-    if (this.goal.type === 'rush') this.grow(dt);
+    if (this.goal.type === 'rush' || this.auto) this.grow(dt);
     this.shake = Math.max(0, this.shake - dt * 1.4);
   }
   clock(dt) {
@@ -151,7 +152,7 @@ export class Flight {
   beam(s, dt) {
     const mega = s === this.you && this.mega > 0, can = this.playing || this.phase === 'met';
     const was = s.ready;
-    s.on = can && s.jam <= 0 && (mega || s.speed < (s.on ? OFF : ON)) && (s === this.you || s.dwell > 0);
+    s.on = can && s.jam <= 0 && (mega || s.speed < (s.on ? OFF : ON)) && ((s === this.you && !this.auto) || s.dwell > 0);
     s.beam = clamp(s.beam + (s.on ? dt / WARM : -dt / 0.12), 0, 1);
     s.ready = s.on && s.beam >= 1;
     if (s.ready && !was) s.haul = 0;
