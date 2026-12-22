@@ -169,4 +169,11 @@
   .tnd-you, .tnd-map { overflow: visible; }
   .tnd-top { flex-wrap: wrap; }
   .tnd-visit, .tnd-way { display: none; }
+  .tnd-hud { gap: 4px; }
+  .tnd-chip { padding: 4px 9px; font-size: .95rem; }
+  .tnd-chip small { display: none; }
+  .tnd-hint, .tnd-match .duo-notice ~ .tnd-hint { top: calc(166px + env(safe-area-inset-top)); }
+  .tnd-touch--l { flex-direction: column-reverse; align-items: flex-start; }
+  .tnd-touch--r { flex-direction: column; }
+  .tnd-touch span { display: flex; flex-direction: row-reverse; }
 }
