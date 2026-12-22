@@ -1872,6 +1872,28 @@
       "file": "quest-bashers-total"
     },
     {
+      "name": "quest-skijump-daily",
+      "prompt": "A wide cartoon picture of a red wooden ski jump ramp on a sunny snowy hill, a pair of shiny red and white skis standing crossed in the snow at the front, a glowing gold line painted across the landing slope, fluffy sheep watching from behind a wooden fence, pine trees, bright blue sky, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-skijump-daily"
+    },
+    {
+      "name": "quest-skijump-total",
+      "prompt": "A wide cartoon picture of a giant snowy ski jump at night under green and pink northern lights, the ramp glowing with coloured lights, five shiny golden cups in a row in the snow at the front, a cheerful penguin in a scarf standing beside them, fireworks sparkling, no people, no hands, exciting and bright, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-skijump-total"
+    },
+    {
       "name": "quest-pingpong-daily",
       "prompt": "A wide cartoon picture of a red table tennis paddle and a blue table tennis paddle crossed over a shiny blue ping pong table with a white net, one plain white ball bouncing between them with a bright curved trail, sunny green backyard behind, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
       "size": [

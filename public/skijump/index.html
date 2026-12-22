@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Extreme Ski Jumping</title>
+<!-- Based on Extreme Ski Jumping by djancz (github.com/djancz/extreme-ski-jumping), MIT licence: see LICENSE.txt -->
+  <script type="module" crossorigin src="./build/game.js"></script>
+  <link rel="stylesheet" crossorigin href="./build/index.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud" hidden>
+  <button type="button" id="pauseBtn" class="round" aria-label="Pause">⏸</button>
+  <div id="top"><div class="far"><span id="metres"></span><span id="metresOf"></span></div><div id="dots"></div></div>
+  <div id="goal"></div>
+  <div id="call" role="status"></div>
+  <div id="tilt" hidden aria-hidden="true"><div id="zone"></div><div id="needle"></div></div>
+  <div id="run" hidden aria-hidden="true"><div id="runDot"></div></div>
+  <div id="hint"></div>
+  <button type="button" id="waxBtn" class="gold">🚀 Rocket wax!<small>1 maths question</small></button>
+  <div id="waxOn" hidden>🚀 Rocket wax on</div>
+  <div id="big"><div id="ring" hidden></div><button type="button" id="bigBtn" class="big-btn"><span>HOLD</span></button></div>
+</div>
+<button type="button" id="film" hidden><span>Tap to skip</span></button>
+<div id="menu" hidden></div>
+<div id="card" hidden></div>
+</body>
+</html>

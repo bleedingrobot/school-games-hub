@@ -64,6 +64,7 @@ export const UNLIMITED_GAMES = [
   { id: 'fluff', name: 'Fists of Fluff', lifts: 'new levels' },
   { id: 'slime', name: 'Slime Tamer', lifts: 'new floors' },
   { id: 'pingpong', name: 'Hyper Ping Pong', lifts: 'new players' },
+  { id: 'skijump', name: 'Extreme Ski Jumping', lifts: 'new hills' },
   { id: 'overdrive', name: 'Overdrive Riot', lifts: 'new league races' },
   { id: 'pizza', name: 'Block City Pizza Dash', lifts: 'new shifts' },
 ] as const;

@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'skijump-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '⛷️',
+    title: 'New game: Extreme Ski Jumping',
+    text: 'Fly from a tiny bump to a 5 km leap in space. Maths wins you rocket wax and new skis!',
+    game: 'skijump',
+  },
+  {
     id: 'overdrive-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🏎️',
