@@ -4,6 +4,7 @@ import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
 import { MIN_FINISH_MS, NEW_STORMS_A_DAY, VISIT_POINTS, VISIT_QUESTIONS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
+import { STORMS, countNames } from '../../src/games/tornado/storm/sim/headless';
 import { handleTornado, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
 // Tornado Simulator's server tests (the suite's test budget, docs/TESTING.md): questions and visits; finishes, saves, the switch and the request checks.
@@ -108,5 +109,18 @@ it('counts finishes with a gap, saves by version, obeys the switch and checks re
     expect((await post('pupil-a', '{"type":"start"}')).status).toBe(200);
     for (let i = 0; i < MAX_REQUESTS_PER_MINUTE; i++) await post('pupil-b', '{"type":"load"}');
     expect((await post('pupil-b', '{"type":"load"}')).status).toBe(429);
+  }
+});
+
+it('has 24 storms whose jobs can all be done with what stands in their place', () => {
+  expect(STORMS).toHaveLength(24);
+  for (const storm of STORMS) {
+    const { structures, pieces } = countNames(storm.i);
+    for (const goal of [storm.goal, storm.bonus]) {
+      if (goal.k === 'down' || goal.k === 'spare') {
+        const have = structures.filter((x) => goal.what.includes(x.name)).length;
+        expect(have, `${storm.name}: ${goal.one}`).toBeGreaterThanOrEqual(goal.k === 'down' ? goal.n : 1);
+      } else if (goal.k === 'juggle') expect(pieces, storm.name).toBeGreaterThan(goal.n * 2);
+    }
   }
 });

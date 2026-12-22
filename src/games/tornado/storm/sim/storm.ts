@@ -86,6 +86,8 @@ export class StormSim {
     this.guide.reset();
     const mods = modsOf(lab ?? { reach: 0, speed: 0, start: 0, surge: 0, charge: 0, time: 0 });
     mods.grow = (storm?.grow ?? 1) * Math.pow(0.88, Math.min(6, losses));
+    // Every loss also starts the next go bigger, so nobody stays stuck as a thin rope.
+    mods.start = Math.max(mods.start, Math.min(6, losses) * 0.07);
     this.tornado.mods = mods;
     this.tornado.sandbox = null;
     this.tornado.silhouette = "auto";

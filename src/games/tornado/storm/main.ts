@@ -209,6 +209,8 @@ async function main() {
 
   function begin(p: PlaceId, s: Storm | null, sandbox = false) {
     storm = s;
+    held = false;
+    ui.offer(null);
     rebuild.active = false;
     show(p, s);
     const start = sim.begin(p, s, s ? save.up : null, s ? (save.losses[s.i] ?? 0) : 0);

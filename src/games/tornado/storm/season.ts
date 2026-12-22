@@ -61,7 +61,7 @@ const LIST: Omit<Storm, "i">[] = [
   { place: "fair", name: "Coaster Buster", say: "Unzip the roller coaster, piece by piece.", goal: down(24, "roller coaster piece", "🎢", ["Roller coaster"]), bonus: juggle(220), time: 125, grow: 0.65, start: { x: 230, z: -60, yaw: -0.4 } },
   { place: "fair", name: "The Giant Duck", say: "Quack! The giant duck wants a ride in the sky.", goal: down(1, "Giant duck", "🦆"), bonus: down(4, "Bus", "🚌", ["Bus"], "Buses"), time: 155, grow: 0.52, start: { x: 60, z: -220, yaw: 0 }, boss: true },
 
-  { place: "city", name: "Rush Hour", say: "Beep beep! Clear the buses off the roads.", goal: down(9, "Bus", "🚌", ["Bus"], "Buses"), bonus: down(40, "Car", "🚗"), time: 130, grow: 0.5 },
+  { place: "city", name: "Rush Hour", say: "Beep beep! Clear the buses off the roads.", goal: down(8, "Bus", "🚌", ["Bus"], "Buses"), bonus: down(40, "Car", "🚗"), time: 135, grow: 0.58 },
   { place: "city", name: "Gold Rush", say: "Five golden utes are racing round the city. Catch them all!", goal: golden(5), bonus: ef(4), time: 120, grow: 0.5, start: { x: -160, z: -262, yaw: 0.4 }, route: [[-105, -105], [105, -105], [105, 105], [-105, 105]] },
   { place: "city", name: "Skyline", say: "Grow to full size and lift the skyscrapers.", goal: down(4, "Skyscraper", "🏙️"), bonus: spare("Ice cream kiosk", "🍦"), time: 155, grow: 0.7 },
   { place: "city", name: "The Sky Tower", say: "The last and tallest one. Save your Surge for the Sky Tower!", goal: down(1, "Sky Tower", "🗼"), bonus: down(10, "Office block", "🏢"), time: 170, grow: 0.7, boss: true },
