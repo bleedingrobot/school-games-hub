@@ -132,7 +132,7 @@ kbd { font: 600 14px Fredoka, sans-serif; background: #fff; border: 2px solid #1
   #map header { flex-wrap: wrap; justify-content: center; } #map h1 { order: -1; flex-basis: 100%; text-align: center; font-size: 30px; }
   .depth { height: max(48%, 235px); } .floor { width: 40vw; }
   #hud { grid-template-columns: 1fr auto; } .aim { grid-column: 1 / -1; grid-row: 2; }
-  .perks { gap: 6px; } .perks small { font-size: 13px; } #map footer { gap: 6px; } .big { padding: 3px 9px 3px 5px; font-size: 14px; } .ico { font-size: 22px; }
+  .perks { gap: 6px; } .perks small { font-size: 13px; } #map footer { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #map footer .big { width: 100%; min-width: 0; } .perks img { max-width: 100%; object-fit: contain; } .big { padding: 3px 9px 3px 5px; font-size: 14px; } .ico { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
 .squad .stat { margin-bottom: 5px; }
