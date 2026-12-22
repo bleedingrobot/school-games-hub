@@ -127,9 +127,9 @@ export interface LoadReply {
   version: number;
   tallies: Tallies;
   visit: VisitReply | null;
-  /** New Siege Road jobs the pupil may clear today (NEW_BATTLES_A_DAY, doubled on a Double Turns Day), null when unlimited. */
+  /** New Siege Road battles the pupil may clear today (NEW_BATTLES_A_DAY, doubled on a Double Turns Day), null when unlimited. */
   newBattles?: number | null;
-  /** Today's NZ date, which the game's own count of new jobs is kept against. */
+  /** Today's NZ date, which the game's own count of new battles is kept against. */
   today?: string;
 }
 

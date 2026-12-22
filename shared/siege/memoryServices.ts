@@ -1,5 +1,5 @@
 /**
- * Snowball Siege's database jobs kept in memory, doing what the migration's functions do (the stash saved only if its
+ * Snowball Siege's database work kept in memory, doing what the migration's functions do (the stash saved only if its
  * version still goes, version 0 meaning no save yet; a seed used once; an answer marked once; a visit closed after its
  * last answer, with the tallies). The preview's trial backend keeps this in the browser; the tests use it in place of the
  * database.

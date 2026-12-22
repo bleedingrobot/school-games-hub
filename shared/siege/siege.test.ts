@@ -23,7 +23,7 @@ it('makes markable visits for every ladder skill, marks in order and once, count
 
     const first = (await call('amy', { type: 'load' })).body as unknown as LoadReply;
     expect([first.enabled, first.visit, first.version]).toEqual([true, null, 0]);
-    expect([first.newBattles, first.today]).toEqual([NEW_BATTLES_A_DAY, '2026-12-01']); // one new job a NZ day
+    expect([first.newBattles, first.today]).toEqual([NEW_BATTLES_A_DAY, '2026-12-01']); // one new battle a NZ day
 
     const visit = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(visit.questions).toHaveLength(VISIT_QUESTIONS);

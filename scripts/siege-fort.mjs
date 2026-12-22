@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds Snowball Siege (src/games/siege/fort/, MIT, from github.com/BeniaminDan/siege-crew) into public/siege/build/
+ * Builds Snowball Siege (src/games/siege/fort/, MIT, from github.com/grummpy/SnowballSiege) into public/siege/build/
  * and public/siege/index.html, the page the game opens in a full-window frame. The theme (music/theme.mp3) is our own ACE-Step track. Run `node scripts/siege-fort.mjs` after
  * changing anything in fort/; the test scripts/siege-fort.test.ts fails while public/siege/build/SOURCE.txt doesn't match
  * the game source as it is now.
@@ -28,7 +28,10 @@ export function sourceList() {
 }
 
 export function licence() {
-  return `Crew, also called Snowball Siege (Beniamin Dan):\n${readFileSync(join(ENGINE, 'LICENSE'), 'utf8')}
+  return `Snowball Siege (grummpy, github.com/grummpy/SnowballSiege):\n${readFileSync(join(ENGINE, 'LICENSE'), 'utf8')}
+----
+The two sound makers in js/core/synth.js, from Crew (Beniamin Dan, github.com/BeniaminDan/toybox-crew):
+${readFileSync(join(ENGINE, 'LICENSE-synth'), 'utf8')}
 ----
 Fredoka (the font):
 ${readFileSync(join(ENGINE, 'fonts/OFL.txt'), 'utf8')}`;

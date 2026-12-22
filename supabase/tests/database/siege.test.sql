@@ -72,11 +72,11 @@ select is((select count(*)::int from public.achievement_types where game = 'sieg
 select is(public.siege_counts(pg_temp.id('0a')) -> 'siege_visits', '1'::jsonb, 'its counts give the visits');
 select is(public.siege_counts(pg_temp.id('0a')) -> 'siege_finishes', '2'::jsonb, '... and the finishes');
 select public.game_progress_changed(pg_temp.id('0a'), 'siege');
-select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'siege-first'), '... and First Day with it');
+select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'siege-first'), '... and First Snowball with it');
 
--- ---- The Golden Hard Hat Trophy: finishes on 20 different days ----
+-- ---- The Golden Snowball Trophy: finishes on 20 different days ----
 update public.siege_saves set finish_days = 19 where player = pg_temp.id('0a');
-select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'siege-trophy'), 0, 'no Golden Hard Hat Trophy at 19 days');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'siege-trophy'), 0, 'no Golden Snowball Trophy at 19 days');
 update public.siege_saves set finish_days = 20 where player = pg_temp.id('0a');
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'siege-trophy'), 1, '... and the trophy on the 20th day');
 
@@ -91,14 +91,14 @@ select pg_temp.reset();
 select is((select coalesce(sum(n), 0)::int from public.quest_tallies where player = pg_temp.id('0a') and measure = 'siege_finishes'), 1, 'only the counted finish counts for the class quest');
 
 -- ---- The board: each best is found in a save as the game writes it (0 means none yet) ----
-update public.siege_saves set stash = jsonb_build_object('text', jsonb_build_object('siege.board', '{"high":34,"castle":52,"laid":210}')::text)
+update public.siege_saves set stash = jsonb_build_object('text', jsonb_build_object('siege.board', '{"wave":34,"great":52,"walls":210}')::text)
 where player = pg_temp.id('0a');
-update public.siege_saves set stash = jsonb_build_object('text', jsonb_build_object('siege.board', '{"high":0,"castle":null,"laid":0}')::text)
+update public.siege_saves set stash = jsonb_build_object('text', jsonb_build_object('siege.board', '{"wave":0,"great":null,"walls":0}')::text)
 where player = pg_temp.id('0b');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
-select is((select array_agg(public.game_bests_board('siege', m, 'school') #>> '{rows,0,value}' order by m) from unnest(array['castle', 'high', 'laid']) m),
-  array['52', '34', '210'], 'the board shows the fastest Castle, tallest tower and blocks placed');
-select is((select sum(jsonb_array_length(public.game_bests_board('siege', m, 'school') -> 'rows'))::int from unnest(array['castle', 'high', 'laid']) m),
+select is((select array_agg(public.game_bests_board('siege', m, 'school') #>> '{rows,0,value}' order by m) from unnest(array['great', 'walls', 'wave']) m),
+  array['52', '210', '34'], 'the board shows the fastest Great Siege, walls smashed and longest Blizzard');
+select is((select sum(jsonb_array_length(public.game_bests_board('siege', m, 'school') -> 'rows'))::int from unnest(array['great', 'walls', 'wave']) m),
   3, '... and a pupil with only zeros is on none of them');
 select pg_temp.reset();
 

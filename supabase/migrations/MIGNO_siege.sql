@@ -1,5 +1,5 @@
--- Snowball Siege (a toy building site with a 24-job Siege Road; from Beniamin Dan's MIT Crew, id siege): the server side and
--- the hub. Copied from Bite (20261222184811_bite.sql).
+-- Snowball Siege (penguins in snow forts with a 24-battle Siege Road; from grummpy's MIT Snowball Siege, id siege): the server side and
+-- the hub. Copied from Toybox Crew (its migration came just before).
 --
 -- 1. siege_saves: one row a pupil. The game's own save ({ text }: stars, fish, looks, bests: decides nothing that counts)
 --    with its version, the tallies the server keeps as it marks answers (super snows, second chances, gold stars, looks and
@@ -10,8 +10,8 @@
 --    days old go (the tallies stay in siege_saves).
 -- 3. The switch (per class): app_settings.siege_enabled (on to start).
 -- 4. The hub: hub_games hooks, achievements, points from the function (add_game_points, one row a finished set), the
---    Progress tab's "Other games" block, a class quest pair (goes finished), the Golden Hard Hat Trophy. Not a season game.
--- 5. One new Siege Road job a NZ day after the first three: the count lives in the game's own save, the server sends
+--    Progress tab's "Other games" block, a class quest pair (goes finished), the Golden Snowball Trophy. Not a season game.
+-- 5. One new Siege Road battle a NZ day after the first three: the count lives in the game's own save, the server sends
 --    today's allowance from settings_of (2 on a Double Turns Day, none on an Unlimited today day), so the game joins the
 --    teacher's Unlimited today list and the Century Chest Bonus Turns Day list (mirrors UNLIMITED_GAMES in
 --    shared/unlimited.ts).
@@ -58,7 +58,7 @@ alter table public.siege_visits enable row level security;
 revoke all on public.siege_saves, public.siege_visits from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- The server function's jobs (service role only)
+-- What the server function calls (service role only)
 -- ---------------------------------------------------------------------------
 
 -- { stash, version, tallies } or null if they've never played.
@@ -297,27 +297,27 @@ values ('siege', 'siege_enabled', 'public.siege_counts(uuid)', 'public.siege_poi
 insert into public.game_measures
   (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, about)
 values
-  ('siege', 'high', 1, 'Tallest tower', '🏙️', 'slabs', 1, 0, false, 'siege_saves', 'stash', array['text', 'siege.board', 'high'], 'max', 1, 1000,
-   'The most slabs you have stacked in Sky High.'),
-  ('siege', 'castle', 2, 'Fastest Castle', '🏰', 'seconds', 1, 0, true, 'siege_saves', 'stash', array['text', 'siege.board', 'castle'], 'min', 10, 600,
-   'Your quickest time to finish The Castle on the Siege Road.'),
-  ('siege', 'laid', 3, 'Helping hand', '🧱', 'blocks', 1, 0, false, 'siege_saves', 'stash', array['text', 'siege.board', 'laid'], 'max', 1, 1000000,
-   'All the things you have placed, sorted and shooed for the crew.');
+  ('siege', 'wave', 1, 'Longest Blizzard', '🌨️', 'waves', 1, 0, false, 'siege_saves', 'stash', array['text', 'siege.board', 'wave'], 'max', 1, 1000,
+   'The most waves you have lasted in the Blizzard.'),
+  ('siege', 'great', 2, 'Fastest Great Siege', '🏰', 'seconds', 1, 0, true, 'siege_saves', 'stash', array['text', 'siege.board', 'great'], 'min', 5, 600,
+   'Your quickest win in The Great Siege on Siege Road.'),
+  ('siege', 'walls', 3, 'Wall smasher', '🧱', 'walls', 1, 0, false, 'siege_saves', 'stash', array['text', 'siege.board', 'walls'], 'max', 1, 1000000,
+   'All the rival walls you have knocked down.');
 
 insert into public.achievement_measures (measure)
 values ('siege_boost_maths_right'), ('siege_rescue_maths_right'), ('siege_star_maths_right'), ('siege_look_maths_right'),
        ('siege_double_maths_right'), ('siege_visits'), ('siege_finishes'), ('siege_finish_days');
 
 insert into public.achievement_types (id, game, name, emoji, measure, goal, sort, how, tier) values
-  ('siege-first', 'siege', 'First Day', '🧱', 'siege_finishes', 1, 1, 'Finish your first go.', 1),
-  ('siege-star3', 'siege', 'Golden Bricks', '⭐', 'siege_star_maths_right', 3, 2, 'Win 3 gold stars.', 1),
-  ('siege-boost5', 'siege', 'Tea Maker', '☕', 'siege_boost_maths_right', 5, 3, 'Win super snow 5 times.', 1),
+  ('siege-first', 'siege', 'First Snowball', '⚪', 'siege_finishes', 1, 1, 'Finish your first go.', 1),
+  ('siege-star3', 'siege', 'Starry Snow', '⭐', 'siege_star_maths_right', 3, 2, 'Win 3 gold stars.', 1),
+  ('siege-boost5', 'siege', 'Super Snow Star', '❄️', 'siege_boost_maths_right', 5, 3, 'Win super snow 5 times.', 1),
   ('siege-rescue1', 'siege', 'Never Give Up', '🛟', 'siege_rescue_maths_right', 1, 4, 'Win another chance with a right answer.', 1),
-  ('siege-look3', 'siege', 'Smart Crew', '🎩', 'siege_look_maths_right', 3, 5, 'Win 3 new looks.', 2),
-  ('siege-finishes25', 'siege', 'Busy Builder', '🏗️', 'siege_finishes', 25, 6, 'Finish 25 goes.', 2),
-  ('siege-days10', 'siege', 'On Site Again', '📅', 'siege_finish_days', 10, 7, 'Finish a go on 10 different days.', 2),
-  ('siege-star24', 'siege', 'Master Builder', '🌟', 'siege_star_maths_right', 24, 8, 'Win all 24 gold stars.', 3),
-  ('siege-look24', 'siege', 'Best Dressed Crew', '👑', 'siege_look_maths_right', 24, 9, 'Win all 24 looks.', 3);
+  ('siege-look3', 'siege', 'Snappy Dresser', '🎩', 'siege_look_maths_right', 3, 5, 'Win 3 new looks.', 2),
+  ('siege-finishes25', 'siege', 'Busy Flippers', '🐧', 'siege_finishes', 25, 6, 'Finish 25 goes.', 2),
+  ('siege-days10', 'siege', 'Back to the Fort', '📅', 'siege_finish_days', 10, 7, 'Finish a go on 10 different days.', 2),
+  ('siege-star24', 'siege', 'Siege Master', '🌟', 'siege_star_maths_right', 24, 8, 'Win all 24 gold stars.', 3),
+  ('siege-look24', 'siege', 'Best Dressed Penguin', '👑', 'siege_look_maths_right', 24, 9, 'Win all 24 looks.', 3);
 
 -- ---------------------------------------------------------------------------
 -- Shared function: one more block, by exact edit of the newest body (nothing another game added is undone; if the
@@ -351,7 +351,7 @@ select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[
   || E'        from public.siege_saves bt join students s on s.id = bt.player\n'
 ]]);
 
--- One new job a day: Unlimited today (the teacher's list) and the Century Chest Bonus Turns Day list
+-- One new battle a day: Unlimited today (the teacher's list) and the Century Chest Bonus Turns Day list
 -- (both by exact edit, so games going live the same week don't undo each other).
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
   E'(''dragon-maths'', ',
@@ -388,8 +388,8 @@ $$;
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('siege-daily', 'siege_enabled', 670, 'days', 'siege_finishes', 2),
-  ('siege-total', 'siege_enabled', 671, 'total', 'siege_finishes', 12);
+  ('siege-daily', 'siege_enabled', 800, 'days', 'siege_finishes', 2),
+  ('siege-total', 'siege_enabled', 801, 'total', 'siege_finishes', 12);
 
 create function public.siege_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -407,11 +407,11 @@ create trigger quest_tally_when_saved after update of finishes on public.siege_s
 for each row execute function public.siege_quest_tally();
 
 -- ---------------------------------------------------------------------------
--- The trophy: the Golden Hard Hat Trophy, for finishing a go on 20 different NZ days.
+-- The trophy: the Golden Snowball Trophy, for finishing a go on 20 different NZ days.
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('siege-trophy', 'siege', 'Golden Hard Hat Trophy', 'Finish a go on 20 different days.', 'trophy', 'once', null, 790);
+  ('siege-trophy', 'siege', 'Golden Snowball Trophy', 'Finish a go on 20 different days.', 'trophy', 'once', null, 800);
 
 create function public.siege_save_trophies()
 returns trigger

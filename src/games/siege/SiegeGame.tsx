@@ -1,12 +1,12 @@
 /**
- * Snowball Siege (docs/SIEGE-PLAN.md): the whole game screen. The building site (Beniamin Dan's MIT Crew with the hub's Siege Road round it,
+ * Snowball Siege (docs/SIEGE-PLAN.md): the whole game screen. The battlefield (grummpy's MIT Snowball Siege with the hub's Siege Road round it,
  * built from ./fort into public/siege/ by scripts/siege-fort.mjs) runs in a full-window frame on the same site. This page owns
  * everything that counts: the maths questions (the server makes them from the pupil's own focus and marks them, way A), the
  * count of finished goes and the pupil's save. The frame and this page talk by postMessage (fort/js/hub.js):
  *
- * - Super snow (`boost`): a gold button, once a go; right gives a burst of help that suits the job.
- * - Keep going (`rescue`): a go ended too soon, once a go; right gives more time or chances.
- * - Gold star (`star`): after finishing a Siege Road job; right gives the gold star.
+ * - Super snow (`boost`): a gold button, once a go; right gives a shield and quick, heavy triple snowballs.
+ * - Keep going (`rescue`): a battle was lost, once a go; right builds the fort again and gives more time.
+ * - Gold star (`star`): after winning a Siege Road battle; right gives the gold star.
  * - New look (`look`): each new look (it costs fish too); right wins it.
  * - Double fish (`double`): on the end card; right doubles the fish from that go.
  *
@@ -18,6 +18,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MOMENT_LINE, MOMENT_TITLE, REWARD, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/siege/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
@@ -303,7 +304,7 @@ export function SiegeGame({ backend, trial = false }: { backend: SiegeBackend; t
     if (gameUp) post({ type: 'sound', on: soundOn });
   }, [gameUp, soundOn, post]);
 
-  // How many new jobs can be finished today (null: no limit).
+  // How many new battles can be finished today (null: no limit).
   useEffect(() => {
     if (gameUp && status.kind === 'ready') post({ type: 'today', today: status.data.today ?? '', newBattles: status.data.newBattles ?? null });
   }, [gameUp, status, post]);
@@ -377,6 +378,7 @@ export function SiegeGame({ backend, trial = false }: { backend: SiegeBackend; t
           </div>
         </div>
       )}
+      <TurnPhoneCard want="landscape" game="siege" />
       {goals && <Goals load={loadTallies} onClose={() => setGoals(false)} onGuide={() => { setGoals(false); setGuide(0); }} />}
     </div>
   );

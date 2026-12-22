@@ -11,16 +11,16 @@ type Measure = keyof Tallies;
 
 /** The same goals as the migration (20261222194552_siege.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
-  { emoji: '🧱', name: 'First Day', how: 'Finish your first go.', measure: 'finishes', goal: 1 },
-  { emoji: '⭐', name: 'Golden Bricks', how: 'Win 3 gold stars.', measure: 'star', goal: 3 },
-  { emoji: '☕', name: 'Tea Maker', how: 'Win super snow 5 times.', measure: 'boost', goal: 5 },
+  { emoji: '⚪', name: 'First Snowball', how: 'Finish your first go.', measure: 'finishes', goal: 1 },
+  { emoji: '⭐', name: 'Starry Snow', how: 'Win 3 gold stars.', measure: 'star', goal: 3 },
+  { emoji: '❄️', name: 'Super Snow Star', how: 'Win super snow 5 times.', measure: 'boost', goal: 5 },
   { emoji: '🛟', name: 'Never Give Up', how: 'Win another chance with a right answer.', measure: 'rescue', goal: 1 },
-  { emoji: '🎩', name: 'Smart Crew', how: 'Win 3 new looks.', measure: 'look', goal: 3 },
-  { emoji: '🏗️', name: 'Busy Builder', how: 'Finish 25 goes.', measure: 'finishes', goal: 25 },
-  { emoji: '📅', name: 'On Site Again', how: 'Finish a go on 10 different days.', measure: 'finishDays', goal: 10 },
-  { emoji: '🌟', name: 'Master Builder', how: 'Win all 24 gold stars.', measure: 'star', goal: 24 },
-  { emoji: '👑', name: 'Best Dressed Crew', how: 'Win all 24 looks.', measure: 'look', goal: 24 },
-  { emoji: '🏆', name: 'Golden Hard Hat Trophy', how: 'Finish a go on 20 different days.', measure: 'finishDays', goal: 20, trophy: true },
+  { emoji: '🎩', name: 'Snappy Dresser', how: 'Win 3 new looks.', measure: 'look', goal: 3 },
+  { emoji: '🐧', name: 'Busy Flippers', how: 'Finish 25 goes.', measure: 'finishes', goal: 25 },
+  { emoji: '📅', name: 'Back to the Fort', how: 'Finish a go on 10 different days.', measure: 'finishDays', goal: 10 },
+  { emoji: '🌟', name: 'Siege Master', how: 'Win all 24 gold stars.', measure: 'star', goal: 24 },
+  { emoji: '👑', name: 'Best Dressed Penguin', how: 'Win all 24 looks.', measure: 'look', goal: 24 },
+  { emoji: '🏆', name: 'Golden Snowball Trophy', how: 'Finish a go on 20 different days.', measure: 'finishDays', goal: 20, trophy: true },
 ];
 
 export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies | null>; onClose: () => void; onGuide: () => void }) {
