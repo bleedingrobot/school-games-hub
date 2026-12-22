@@ -730,6 +730,6 @@ button.route-chip { text-align: left; cursor: pointer; font-family: inherit; min
 /* Games Hub: a phone on its side. The race style buttons fit above the race buttons instead of under them. */
 @media (max-height: 460px) and (orientation: landscape) {
   .menu-eyebrow, .menu-description { display: none; }
-  .menu-copy { top: 74px; transform: none; width: 60vw; }
+  .menu-copy { top: 86px; transform: none; width: 60vw; }
   h1 { font-size: 32px; margin-bottom: 10px; }
 }

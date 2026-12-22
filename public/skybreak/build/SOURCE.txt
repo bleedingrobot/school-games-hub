@@ -1,5 +1,5 @@
 0fce1846cd4020cc LICENSE
-c4a33f0b0c5a7c44 index.html
+ba495000f0eeddc8 index.html
 14d6368e3f3e4c62 js/aiprompt.js
 12050094ed308113 js/autopilot.js
 d87a1656039ec498 js/blueprint.js

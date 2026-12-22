@@ -14,6 +14,8 @@ import type { RunnerSim, RunnerState } from "../shared/types"
 import { createNameLabel, type NameLabel } from "./name-label"
 import { createVinyl } from "./scene-kit"
 
+let labelsMade = 0
+
 /** Egg silhouette: widest at 40% height, tapering into the dome. Units are metres. */
 const BODY_PROFILE: readonly (readonly [number, number])[] = [
   [0.0, 0.0],
@@ -183,7 +185,8 @@ export class RunnerView {
     this.group.add(this.body)
     this.label = label === undefined ? null : createNameLabel(label)
     if (this.label !== null) {
-      this.label.sprite.position.y = 2.25
+      // (two heights in turn, so tags side by side on the start line don't sit on top of each other)
+      this.label.sprite.position.y = labelsMade++ % 2 === 0 ? 2.25 : 2.85
       this.group.add(this.label.sprite)
     }
   }
