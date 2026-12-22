@@ -1,0 +1,338 @@
+[
+ {
+  "slug": "starting-the-engine-one-car-two-drivers",
+  "text": "Starting the engine. One car, two drivers!"
+ },
+ {
+  "slug": "one-of-you-steers-the-other-one-does-the-pedals-you-have-to-work-together-to-stay-on-the-road",
+  "text": "One of you steers. The other one does the pedals. You have to work together to stay on the road!"
+ },
+ {
+  "slug": "steer-with-the-left-and-right-arrows-or-the-two-arrow-buttons-you-have-the-horn-too-it-scares-sheep",
+  "text": "Steer with the left and right arrows, or the two arrow buttons. You have the horn too. It scares sheep!"
+ },
+ {
+  "slug": "up-is-gas-and-down-is-brake-hold-space-or-the-drift-button-to-slide-round-a-corner-a-long-slide-gives-a-boost",
+  "text": "Up is gas and down is brake. Hold Space, or the Drift button, to slide round a corner. A long slide gives a boost!"
+ },
+ {
+  "slug": "at-a-pit-stop-you-both-answer-two-maths-questions-every-right-answer-gives-your-car-a-turbo-either-of-you-can-use-it",
+  "text": "At a pit stop you both answer two maths questions. Every right answer gives your car a turbo. Either of you can use it!"
+ },
+ {
+  "slug": "purple-gates-swap-your-jobs-golden-wheels-win-stars-and-stars-win-silly-cars",
+  "text": "Purple gates swap your jobs. Golden wheels win stars, and stars win silly cars!"
+ },
+ {
+  "slug": "let-s-drive",
+  "text": "Let’s drive!"
+ },
+ {
+  "slug": "pit-stop",
+  "text": "Pit stop!"
+ },
+ {
+  "slug": "nearly-there-the-car-goes-when-your-partner-is-done",
+  "text": "Nearly there! The car goes when your partner is done."
+ },
+ {
+  "slug": "you-made-it-great-driving-team",
+  "text": "You made it! Great driving, team!"
+ },
+ {
+  "slug": "out-of-time-what-a-road-trip",
+  "text": "Out of time! What a road trip!"
+ },
+ {
+  "slug": "you-won-a-new-car",
+  "text": "You won a new car!"
+ },
+ {
+  "slug": "you-finished-the-whole-world",
+  "text": "You finished the whole world!"
+ },
+ {
+  "slug": "tricky-bit-call-the-tow-truck",
+  "text": "Tricky bit? Call the tow truck."
+ },
+ {
+  "slug": "one-more-turbo",
+  "text": "One more turbo!"
+ },
+ {
+  "slug": "wrong-way-turn-around",
+  "text": "Wrong way! Turn around."
+ },
+ {
+  "slug": "follow-the-road",
+  "text": "Follow the road!"
+ },
+ {
+  "slug": "hold-the-gas",
+  "text": "Hold the gas!"
+ },
+ {
+  "slug": "sharp-corners-turn-early",
+  "text": "Sharp corners! Turn early."
+ },
+ {
+  "slug": "sharp-corners-slow-down-a-little",
+  "text": "Sharp corners! Slow down a little."
+ },
+ {
+  "slug": "tight-turn-keep-turning",
+  "text": "Tight turn! Keep turning."
+ },
+ {
+  "slug": "tight-turn-brake-first-then-drift",
+  "text": "Tight turn! Brake first, then drift."
+ },
+ {
+  "slug": "long-bend-hold-it-steady",
+  "text": "Long bend! Hold it steady."
+ },
+ {
+  "slug": "long-bend-drift-for-a-boost",
+  "text": "Long bend! Drift for a boost."
+ },
+ {
+  "slug": "weave-in-and-out",
+  "text": "Weave in and out!"
+ },
+ {
+  "slug": "things-on-the-road-not-too-fast",
+  "text": "Things on the road! Not too fast."
+ },
+ {
+  "slug": "up-and-over-stay-in-the-middle",
+  "text": "Up and over! Stay in the middle."
+ },
+ {
+  "slug": "uphill-give-it-gas",
+  "text": "Uphill! Give it gas."
+ },
+ {
+  "slug": "jump-line-up-straight",
+  "text": "Jump! Line up straight."
+ },
+ {
+  "slug": "jump-go-fast",
+  "text": "Jump! Go fast!"
+ },
+ {
+  "slug": "narrow-bridge-stay-in-the-middle",
+  "text": "Narrow bridge! Stay in the middle."
+ },
+ {
+  "slug": "narrow-bridge-go-gently",
+  "text": "Narrow bridge! Go gently."
+ },
+ {
+  "slug": "sheep-press-the-horn",
+  "text": "Sheep! Press the horn."
+ },
+ {
+  "slug": "sheep-slow-down",
+  "text": "Sheep! Slow down."
+ },
+ {
+  "slug": "gate-ahead-get-straight",
+  "text": "Gate ahead! Get straight."
+ },
+ {
+  "slug": "gate-ahead-stop-if-it-is-shut",
+  "text": "Gate ahead! Stop if it is shut."
+ },
+ {
+  "slug": "ice-small-turns-only",
+  "text": "Ice! Small turns only."
+ },
+ {
+  "slug": "ice-go-gently",
+  "text": "Ice! Go gently."
+ },
+ {
+  "slug": "mud-steer-around-it",
+  "text": "Mud! Steer around it."
+ },
+ {
+  "slug": "mud-slows-you-down-give-it-gas",
+  "text": "Mud slows you down. Give it gas."
+ },
+ {
+  "slug": "rolling-balls-dodge-them",
+  "text": "Rolling balls! Dodge them."
+ },
+ {
+  "slug": "rolling-balls-wait-for-a-gap",
+  "text": "Rolling balls! Wait for a gap."
+ },
+ {
+  "slug": "boost-pads-drive-over-them",
+  "text": "Boost pads! Drive over them."
+ },
+ {
+  "slug": "boost-pads-hold-the-gas",
+  "text": "Boost pads! Hold the gas."
+ },
+ {
+  "slug": "swinging-lanterns-dodge-them",
+  "text": "Swinging lanterns! Dodge them."
+ },
+ {
+  "slug": "swinging-lanterns-pick-your-moment",
+  "text": "Swinging lanterns! Pick your moment."
+ },
+ {
+  "slug": "bouncy-pads-land-straight",
+  "text": "Bouncy pads! Land straight."
+ },
+ {
+  "slug": "bouncy-pads-keep-going",
+  "text": "Bouncy pads! Keep going."
+ },
+ {
+  "slug": "wind-steer-against-it",
+  "text": "Wind! Steer against it."
+ },
+ {
+  "slug": "wind-keep-it-steady",
+  "text": "Wind! Keep it steady."
+ },
+ {
+  "slug": "pick-a-side",
+  "text": "Pick a side!"
+ },
+ {
+  "slug": "islands-ahead-not-too-fast",
+  "text": "Islands ahead! Not too fast."
+ },
+ {
+  "slug": "tunnel-stay-in-the-middle",
+  "text": "Tunnel! Stay in the middle."
+ },
+ {
+  "slug": "tunnel-keep-it-steady",
+  "text": "Tunnel! Keep it steady."
+ },
+ {
+  "slug": "swap-gate-you-will-get-the-pedals",
+  "text": "Swap gate! You will get the pedals."
+ },
+ {
+  "slug": "swap-gate-you-will-get-the-wheel",
+  "text": "Swap gate! You will get the wheel."
+ },
+ {
+  "slug": "you-have-the-steering-wheel",
+  "text": "You have the steering wheel!"
+ },
+ {
+  "slug": "you-have-the-pedals",
+  "text": "You have the pedals!"
+ },
+ {
+  "slug": "one-of-you-has-the-steering-wheel-and-the-other-has-the-pedals-you-need-each-other",
+  "text": "One of you has the steering wheel and the other has the pedals. You need each other!"
+ },
+ {
+  "slug": "wheel-left-and-right-arrows-or-a-and-d-press-h-or-space-for-the-horn",
+  "text": "Wheel: left and right arrows, or A and D. Press H or Space for the horn."
+ },
+ {
+  "slug": "pedals-up-is-gas-down-is-brake-and-hold-space-to-drift-let-go-after-a-long-slide-for-a-boost",
+  "text": "Pedals: up is gas, down is brake, and hold Space to drift. Let go after a long slide for a boost."
+ },
+ {
+  "slug": "on-a-tablet-use-the-big-buttons",
+  "text": "On a tablet, use the big buttons."
+ },
+ {
+  "slug": "turbo-either-of-you-can-press-e-or-the-turbo-button",
+  "text": "Turbo: either of you can press E or the Turbo button."
+ },
+ {
+  "slug": "at-a-pit-stop-you-both-answer-two-maths-questions-each-right-answer-gives-your-car-a-turbo",
+  "text": "At a pit stop you both answer two maths questions. Each right answer gives your car a turbo."
+ },
+ {
+  "slug": "want-more-turbos-tap-the-turbos-at-the-top-and-answer-a-question-the-computer-drives-your-half-while-you-think",
+  "text": "Want more turbos? Tap the turbos at the top and answer a question. The computer drives your half while you think."
+ },
+ {
+  "slug": "purple-gates-swap-your-jobs-you-can-also-both-press-swap",
+  "text": "Purple gates swap your jobs. You can also both press Swap."
+ },
+ {
+  "slug": "if-you-fall-in-the-car-comes-back-to-the-last-flag-after-three-falls-you-can-call-the-tow-truck",
+  "text": "If you fall in, the car comes back to the last flag. After three falls you can call the tow truck."
+ },
+ {
+  "slug": "there-are-30-tracks-in-five-worlds-the-first-3-are-open-after-that-2-new-tracks-open-each-day-you-can-drive-the-others-again-any-time",
+  "text": "There are 30 tracks in five worlds. The first 3 are open. After that, 2 new tracks open each day. You can drive the others again any time."
+ },
+ {
+  "slug": "each-track-has-three-stars-finish-it-get-all-three-golden-wheels-and-finish-inside-the-time-stars-win-cars",
+  "text": "Each track has three stars: finish it, get all three golden wheels, and finish inside the time. Stars win cars."
+ },
+ {
+  "slug": "on-the-long-road-the-clock-is-ticking-every-bit-of-road-and-every-right-answer-gives-more-time",
+  "text": "On the Long Road the clock is ticking. Every bit of road and every right answer gives more time."
+ },
+ {
+  "slug": "if-a-friend-s-wifi-drops-the-computer-drives-for-them-until-they-are-back",
+  "text": "If a friend’s wifi drops, the computer drives for them until they are back."
+ },
+ {
+  "slug": "a-maths-set-is-5-questions-finish-one-for-2-points-plus-1-for-each-right-answer",
+  "text": "A maths set is 5 questions. Finish one for 2 points, plus 1 for each right answer."
+ },
+ {
+  "slug": "based-on-the-open-source-game-tandem-drift-by-deekshant-mit-licence",
+  "text": "Based on the open source game Tandem Drift by Deekshant, MIT licence."
+ },
+ {
+  "slug": "learner-plates-finish-your-first-drive",
+  "text": "Learner Plates. Finish your first drive."
+ },
+ {
+  "slug": "car-buddies-finish-a-drive-with-a-friend",
+  "text": "Car Buddies. Finish a drive with a friend."
+ },
+ {
+  "slug": "turbo-brains-get-30-turbo-questions-right",
+  "text": "Turbo Brains. Get 30 turbo questions right."
+ },
+ {
+  "slug": "wheel-hunters-get-15-golden-wheels-with-a-friend",
+  "text": "Wheel Hunters. Get 15 golden wheels with a friend."
+ },
+ {
+  "slug": "star-drivers-win-20-stars-with-a-friend",
+  "text": "Star Drivers. Win 20 stars with a friend."
+ },
+ {
+  "slug": "seat-swappers-swap-jobs-15-times-with-a-friend",
+  "text": "Seat Swappers. Swap jobs 15 times with a friend."
+ },
+ {
+  "slug": "road-trippers-finish-5-long-roads-with-a-friend",
+  "text": "Road Trippers. Finish 5 Long Roads with a friend."
+ },
+ {
+  "slug": "rally-winners-finish-2-world-finales-with-a-friend",
+  "text": "Rally Winners. Finish 2 world finales with a friend."
+ },
+ {
+  "slug": "driving-days-finish-a-drive-on-10-different-days",
+  "text": "Driving Days. Finish a drive on 10 different days."
+ },
+ {
+  "slug": "tandem-legend-finish-80-drives",
+  "text": "Tandem Legend. Finish 80 drives."
+ },
+ {
+  "slug": "golden-steering-wheel-finish-a-drive-on-20-different-days",
+  "text": "Golden Steering Wheel. Finish a drive on 20 different days."
+ }
+]

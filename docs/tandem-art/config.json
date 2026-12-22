@@ -1,0 +1,29 @@
+{
+  "_from": "docs/mates-art/config.json. Tandem Drift (docs/TANDEM-ART-PLAN.md): the home card. One try.",
+  "game": "tandem",
+  "filename_prefix": "tandem/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy toy-like 3D render for a children's game, clean rounded shapes, bold candy colours, soft shiny highlights, funny and friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, weapon, existing game characters, copyrighted characters, people, human, two cars",
+  "inbox": "~/dragon-art-inbox/tandem-art",
+  "picks": "docs/tandem-art/picks.json",
+  "art_dir": "src/games/tandem/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-tandem",
+      "prompt": "One car with two drivers: a happy ORANGE FOX and a happy BLUE PENGUIN sitting side by side in one small open RED beach buggy with yellow trim, toy 3D look, the fox holding the steering wheel, both laughing, sliding round a bend on a bright country road with green hills, a windmill and blue sky, dust puffs behind the wheels. Wide title picture, exactly one car and two animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "tandem"
+    }
+  ]
+}
