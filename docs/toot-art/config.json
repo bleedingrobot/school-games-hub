@@ -1,0 +1,29 @@
+{
+  "_from": "docs/mates-art/config.json. Toot Together (docs/TOOT-ART-PLAN.md): the home card. One try.",
+  "game": "toot",
+  "filename_prefix": "toot/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy toy-like 3D render for a children's game, clean rounded shapes, bold candy colours, soft shiny highlights, funny and friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, weapon, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/toot-art",
+  "picks": "docs/toot-art/picks.json",
+  "art_dir": "src/games/toot/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-toot",
+      "prompt": "Two happy cartoon hippos, one BLUE hippo and one ORANGE hippo, sitting together on a round inflatable rubber raft with a green floor and a yellow and red ring, glossy toy 3D look, zooming down a bright blue winding river, splashing water, a puffy white cloud of air shooting out behind the raft, green river banks with round trees and a wooden finish arch, sunny sky. Wide title picture, exactly two hippos and one raft. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "toot"
+    }
+  ]
+}
