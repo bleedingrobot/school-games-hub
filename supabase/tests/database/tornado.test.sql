@@ -1,4 +1,4 @@
--- Tornado Simulator (migration 20261222203147_tornado.sql, id tornado): saves, maths sets, finishes, the switch and the hub hooks.
+-- Tornado Simulator (migration 20261222204831_tornado.sql, id tornado): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh tornado, then scripts/scratch-test.sh tornado supabase/tests/database/tornado.test.sql
 begin;
