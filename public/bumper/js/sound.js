@@ -1,4 +1,6 @@
 /** Bumper Car Battle: sounds made in the browser (many from OnceWorlds' own, MIT), the three music loops and Bella's calls. */
+/** The loops came out slower than a bumper car wants, so they play a little faster (and brighter). */
+const SPEED = { menu: 1.08, battle: 1.2, boss: 1.15 };
 export class Soundtrack {
   constructor() { this.on = true; this.ctx = null; this.tune = null; this.want = null; this.players = {}; }
   unlock() {
@@ -20,7 +22,7 @@ export class Soundtrack {
     this.want = name;
     for (const [k, p] of Object.entries(this.players)) if (k !== name) p.pause();
     if (!name || !this.on) return;
-    const p = (this.players[name] ||= Object.assign(new Audio(`music/${name}.mp3`), { loop: true, volume: 0.34 }));
+    const p = (this.players[name] ||= Object.assign(new Audio(`music/${name}.mp3`), { loop: true, volume: 0.34, preservesPitch: false, defaultPlaybackRate: SPEED[name], playbackRate: SPEED[name] }));
     if (p.paused) p.play().catch(() => {});
   }
   say(words) {
