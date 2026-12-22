@@ -1,0 +1,35 @@
+[
+  {
+    "name": "base",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "warm hopeful adventure theme for a rescue base, acoustic guitar, soft brass, light hand drums, whistled melody, sunny and calm, 100 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 67003,
+    "bpm": 86,
+    "seconds": 71.8,
+    "take_kept": 3,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 67001, 67002, 67003, 88 s each). silencedetect n=-40dB d=0.08: no gaps inside any take, only at the very start or ending. 67002 thins out near its end; 67003 has the closest-matching loop points. Kept 67003, cut to the loop 5.92 to 77.72 s with a 50 ms crossfade at the join (beat step across it no bigger than elsewhere in the tune), one gain change to about -18 LUFS (measured -18.3), 128 kbps mp3. Asked for 100 bpm; the beat tracker hears about 86 (double time 173). Final file: no silence anywhere."
+  },
+  {
+    "name": "fly",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "uplifting heroic flying adventure theme, bright brass and strings melody, bouncy bass, driving drums, soaring and fun, 126 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 67003,
+    "bpm": 95,
+    "seconds": 63.2,
+    "take_kept": 3,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 67001, 67002, 67003, 88 s each). silencedetect n=-40dB d=0.08: no gaps inside any take, only at the very start or ending. 67003 is even, with much the cleanest join. Kept 67003, cut to the loop 5.62 to 68.77 s with a 50 ms crossfade at the join (beat step across it no bigger than elsewhere in the tune), one gain change to about -18 LUFS (measured -18.4), 128 kbps mp3. Asked for 126 bpm; the beat tracker hears about 95 (double time 190). Final file: no silence anywhere."
+  },
+  {
+    "name": "danger",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "exciting rescue chase theme, fast driving drums, urgent strings, bold brass, electric bass, heroic and fun, not scary, 146 bpm, steady unbroken groove, continuous driving beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 67001,
+    "bpm": 120,
+    "seconds": 72.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 67001, 67002, 67003, 88 s each). silencedetect n=-40dB d=0.08: no gaps inside any take, only at the very start or ending. 67001 is the most even all through; 67002 swings between loud and soft. Kept 67001, cut to the loop 6.95 to 78.95 s with a 50 ms crossfade at the join (beat step across it no bigger than elsewhere in the tune), one gain change to about -18 LUFS (measured -18.4), 128 kbps mp3. Asked for 146 bpm; the model made about 120. Final file: no silence anywhere."
+  }
+]
