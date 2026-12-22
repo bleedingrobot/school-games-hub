@@ -50,6 +50,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   parkour: { voice: true }, // the parkour game (public/parkour) and the voice clips
   derby: { voice: true }, // the car game (public/derby) and the voice clips
   skybreak: { voice: true }, // the plane game (public/skybreak) and the voice clips
+  mist: { voice: true }, // the marble game (public/mist) and the voice clips
   kaiju: { voice: true }, // the monster game (public/kaiju) and the voice clips
   magicstar: { voice: true }, // the star platformer (public/magicstar) and the voice clips
   roadster: { voice: true }, // the stunt game (public/roadster) and the voice clips

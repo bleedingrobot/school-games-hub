@@ -615,6 +615,15 @@ In the game's own migration, 20261222062809_skybreak.sql (tested in supabase/tes
 | Skybreak Protocol | **Sky Patrol Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `skybreak_visits` closed with a finish time |
 | Skybreak Protocol | **Sky Patrol Week** | total | Finish **5 maths sets** this week | same |
 
+## Marble Mist (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222125252_mist.sql (tested in supabase/tests/database/mist.test.sql). A race counts when the pupil steers to the finish, in any place, at most one every 15 seconds; races only bet on never count.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Marble Mist | **Marble Day** | days | Finish **3 races** (any place), 5 of 7 days | `mist_saves.finishes` going up |
+| Marble Mist | **Marble Week** | total | Finish **12 races** this week | same |
+
 ## Magic Star Adventure (22 Dec 2026 NZ)
 
 In the game's own migration, 20261222062313_magicstar.sql (tested in supabase/tests/database/magicstar.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
