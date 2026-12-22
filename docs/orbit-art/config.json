@@ -41,7 +41,7 @@
   },
   {
    "name": "sky-moon",
-   "prompt": "Wide empty outer space background: dark slate blue and silver space with pale grey moon dust drifting, soft blue nebula, a small blue and green planet Earth far away in the top right corner. The middle of the picture is calm, dark and empty with nothing in it. No planet in the middle, no spaceships, no characters, no people, no text, no letters, no signs.",
+   "prompt": "A nearly empty dark slate blue night sky, smooth and plain, a soft gradient from dark navy in the middle to dusty silver-blue mist along the bottom edge and the side edges, scattered tiny stars, a small cartoon blue and green planet Earth far away in the top right corner. The whole middle of the picture is plain, dark and empty. No galaxy, no spiral, no spaceships, no characters, no people, no text, no letters, no signs.",
    "size": [
     1344,
     768
@@ -53,7 +53,7 @@
   },
   {
    "name": "sky-mars",
-   "prompt": "Wide empty outer space background: dark crimson and burnt orange space with swirling warm red dust clouds and two tiny potato-shaped moons far away in the top left corner. The middle of the picture is calm, dark and empty with nothing in it. No planet in the middle, no spaceships, no characters, no people, no text, no letters, no signs.",
+   "prompt": "A nearly empty dark crimson night sky, smooth and plain, a soft gradient from very dark maroon in the middle to warm burnt orange dust clouds along the bottom edge and in the bottom corners, scattered tiny stars, two tiny potato-shaped moons far away in the top left corner. The whole middle of the picture is plain, dark and empty. No nebula swirls, no galaxy, no planet, no spaceships, no characters, no people, no text, no letters, no signs.",
    "size": [
     1344,
     768
@@ -65,7 +65,7 @@
   },
   {
    "name": "sky-frost",
-   "prompt": "Wide empty outer space background: dark teal and icy blue space with bright green and turquoise northern lights ribbons and tiny drifting ice crystals. The middle of the picture is calm, dark and empty with nothing in it. No planet in the middle, no spaceships, no characters, no people, no text, no letters, no signs.",
+   "prompt": "A nearly empty dark teal night sky, smooth and plain, a soft gradient from very dark blue-green in the middle to icy pale blue mist along the bottom edge and in the bottom corners, a thin ribbon of green and turquoise northern lights along the very top edge only, scattered tiny stars and tiny ice crystals near the side edges. The whole middle of the picture is plain, dark and empty. No galaxy, no planet, no spaceships, no characters, no people, no text, no letters, no signs.",
    "size": [
     1344,
     768
@@ -102,7 +102,7 @@
   },
   {
    "name": "wiz-cryo",
-   "prompt": "One cute chunky cartoon child wizard character: an ice witch girl with brown skin, a pale blue pointy hat and frosty blue robes, holding a staff with a big sparkling snowflake on top. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "One cute chunky cartoon child wizard character: a human ice witch girl with warm brown skin, long wavy black hair down to her shoulders, a small brown button nose and rosy cheeks, wearing a pale icy blue pointy hat and frosty pale blue robes with white fur trim, holding a silver staff with a big sparkling snowflake on top. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -115,7 +115,7 @@
   },
   {
    "name": "wiz-storm",
-   "prompt": "One cute chunky cartoon child wizard character: a thunder wizard boy with dark skin, a bright yellow pointy hat and purple robes, holding a staff with a crackling yellow spark on top. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "One cute chunky cartoon child wizard character: a human thunder wizard boy with dark brown skin, short curly black hair, a small brown button nose and rosy cheeks, wearing a bright yellow pointy hat and purple robes, holding one single wooden staff in one hand with a big yellow zigzag lightning bolt on top, his other hand is empty and waving. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -141,7 +141,7 @@
   },
   {
    "name": "wiz-sage",
-   "prompt": "One cute chunky cartoon child wizard character: a star sage boy with glasses, a midnight blue pointy hat with golden stars and dark blue robes, holding a staff with a glowing pink star on top. Big round head and small body, big friendly eyes, brave happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "One cute chunky cartoon child wizard character: a human boy wizard with light brown skin, messy dark brown hair, a small button nose, rosy cheeks and round blue glasses on his round human face, wearing a midnight blue pointy hat with small golden stars and dark blue robes, holding a wooden staff with a glowing pink star on top. Big round head and small body, big friendly eyes, clever happy smile, full body from hat to shoes, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
