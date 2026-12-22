@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'clay-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🪖',
+    title: 'New game: Clay Brigade',
+    text: 'March your clay toy army to the red fortress. Maths wins supply drops and big strikes!',
+    game: 'clay',
+  },
+  {
     id: 'hollow-fair-2026-12-22',
     date: '2026-12-22',
     emoji: '🎪',
