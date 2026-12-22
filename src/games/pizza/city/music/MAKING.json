@@ -1,0 +1,13 @@
+[
+  {
+    "name": "pizza-theme",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "upbeat funky go-kart racing theme for a kids pizza delivery game, bouncy slap bass, bright brass stabs, happy organ, claps and crisp drums, cheeky and exciting, steady unbroken groove, continuous driving beat, no stops, no breaks, 128 bpm, instrumental, no vocals, video game soundtrack, kids game music, friendly, high quality, loopable, steady tempo",
+    "seed": 62001,
+    "bpm": 130,
+    "seconds": 86.6,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 62001, 62002, 62003, 90 s each). silencedetect n=-40dB d=0.08: only the tail in 62001 (88.3 s) and 62002 (88.9 s); 62003 also has 0.18 s of silence at the start. By loudness over time 62002 and 62003 drop into quiet breaks, 62001 keeps its groove, so 62001 was kept. Measured tempo 130.25 bpm; trimmed to 47 bars (86.6 s), 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.5), 128 kbps mp3. Final file: silencedetect finds no silence."
+  }
+]
