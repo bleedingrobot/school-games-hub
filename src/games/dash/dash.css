@@ -1,0 +1,156 @@
+/* Delivery Dash: a bright city at midday. The 3D road fills the window; cards never cover the score. */
+.dd-window { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #1d5fae; color: #16233a; font-family: var(--display); touch-action: manipulation; --duo-card: #ffffff; --duo-main: #c2410c; }
+.dd-window *, .dd-window *::before { box-sizing: border-box; }
+:where(.dd-window) :is(h1, h2, h3, p) { margin: 0; color: inherit; }
+.dd-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dd-logo { font-size: clamp(1.4rem, 3.4vw, 2.2rem); line-height: 1; letter-spacing: .01em; }
+.dd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 8px 18px; border: 2px solid #8fa3bf; border-radius: 999px; background: #ffffff; color: #16233a; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.dd-btn--main { border-color: #7c2d06; background: #c2410c; color: #fff; }
+.dd-btn--friend { border-color: #0c3a78; background: #1558b0; color: #fff; }
+.dd-btn--big { width: 100%; min-height: 56px; font-size: 1.15rem; }
+.dd-btn:disabled { opacity: .6; cursor: default; }
+.dd-window button:focus-visible, .dd-window a:focus-visible { outline: 3px solid #1b4fd1; outline-offset: 2px; }
+.dd-say { min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 1.2rem; cursor: pointer; }
+.dd-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+.dd-pic { position: relative; display: inline-block; flex: none; }
+.dd-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.dd-pic--dark img { filter: brightness(0) opacity(.45); }
+
+/* cards */
+.dd-cover { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); overflow: auto; background: #1d5fae center / cover; }
+.dd-cover--soft { background: rgb(10 20 38 / 55%); }
+.dd-card { width: min(620px, 100%); max-height: 100%; overflow: auto; padding: 20px; border-radius: 24px; background: #ffffff; box-shadow: 0 14px 40px rgb(0 0 0 / 35%); font-size: 1.05rem; line-height: 1.4; text-align: center; }
+.dd-card h2 { margin-bottom: 8px; font-size: 1.6rem; line-height: 1.15; }
+.dd-card h3 { margin: 14px 0 6px; font-size: 1.1rem; }
+.dd-card > .dd-pic { margin: 4px auto; }
+.dd-cover--painted .dd-card { display: grid; justify-items: center; gap: 14px; width: min(400px, 100%); }
+
+/* home */
+.dd-home { display: flex; flex-direction: column; height: 100%; background: linear-gradient(#a7cff4, #f6e6c8); }
+.dd-top { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left)); }
+.dd-top .dd-logo { flex: 1; }
+.dd-visit { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+.dd-dot { width: 13px; height: 13px; border: 2px solid #7c2d06; border-radius: 50%; background: #ffffff; }
+.dd-dot--on { background: #ffc21a; }
+.dd-main { display: grid; flex: 1; grid-template-columns: minmax(210px, 270px) 1fr; gap: 14px; min-height: 0; padding: 0 calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+.dd-you { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; overflow: auto; padding: 12px; border-radius: 22px; background: #ffffff; text-align: center; }
+.dd-you__done { font-weight: 700; }
+.dd-road { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.dd-road h2 { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; font-size: 1.35rem; }
+.dd-road small { font-size: 1rem; }
+.dd-isle { margin-bottom: 10px; padding: 10px 12px 12px; border-radius: 20px; background: #1d5fae; color: #fff; }
+.dd-isle p { margin-bottom: 8px; text-shadow: 0 1px 4px rgb(0 0 0 / 80%); }
+.dd-isle p b { margin-right: 6px; font-size: 1.15rem; }
+.dd-isle ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dd-rival { display: grid; justify-items: center; gap: 2px; width: 100%; padding: 6px 4px 8px; border: 3px solid transparent; border-radius: 16px; background: rgb(255 255 255 / 94%); color: #16233a; font: inherit; cursor: pointer; }
+.dd-rival:disabled { background: rgb(214 224 238 / 88%); cursor: default; }
+.dd-rival--next { border-color: #ffc21a; box-shadow: 0 0 0 3px #7c2d06; }
+.dd-stars { display: inline-flex; gap: 1px; font-size: 1.05rem; line-height: 1; }
+.dd-stars--big { font-size: 2.6rem; }
+.dd-star { color: #b7a78c; font-style: normal; }
+.dd-star--on { color: #ef8a00; text-shadow: 0 1px 0 #7c2d06; }
+
+/* choosing */
+.dd-meet { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left; }
+.dd-says { font-style: italic; }
+.dd-isles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.dd-isles button { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-height: 104px; padding: 10px; border: 0; border-radius: 16px; background: #1d5fae; color: #fff; font: inherit; font-size: .95rem; line-height: 1.2; text-align: left; text-shadow: 0 1px 4px rgb(0 0 0 / 90%); cursor: pointer; }
+.dd-isles b { font-size: 1.1rem; }
+.dd-swatches { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.dd-swatch { width: 44px; height: 44px; border: 3px solid #ffffff; border-radius: 50%; box-shadow: 0 0 0 2px #8fa3bf; cursor: pointer; }
+.dd-swatch--on { box-shadow: 0 0 0 4px #16233a; }
+.dd-swatch:disabled { cursor: default; opacity: .5; }
+.dd-hats { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.dd-hat { display: grid; justify-items: center; padding: 4px; border: 3px solid #c4d0e0; border-radius: 14px; background: #ffffff; color: inherit; font: inherit; font-size: .9rem; line-height: 1.1; cursor: pointer; }
+.dd-hat--on { border-color: #c2410c; background: #fff1cc; }
+.dd-hat:disabled { cursor: default; background: #dde4ee; }
+
+/* the match */
+.dd-match { position: absolute; inset: 0; background: #a7cff4; }
+.dd-road3d { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dd-building { position: absolute; top: 45%; left: 50%; padding: 10px 24px; border-radius: 999px; background: #fff; font-size: 1.3rem; font-weight: 800; transform: translateX(-50%); }
+.dd-score { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: 50%; z-index: 4; display: flex; gap: 8px; transform: translateX(-50%); pointer-events: none; }
+.dd-score__side { display: flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: #fff; box-shadow: 0 3px 10px rgb(0 0 0 / 25%); white-space: nowrap; }
+.dd-score__side strong { max-width: 20vw; overflow: hidden; text-overflow: ellipsis; }
+.dd-score__side span { display: inline-flex; gap: 4px; }
+.dd-pip { width: 14px; height: 14px; border: 2px solid #7c2d06; border-radius: 50%; }
+.dd-pip--on { background: #ffc21a; }
+.dd-exit { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); z-index: 5; min-height: 44px; padding: 6px 14px; }
+.dd-tip { position: absolute; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%; width: max-content; max-width: clamp(200px, calc(100% - 340px), 620px); padding: 8px 16px; border-radius: 16px; background: rgb(16 28 48 / 88%); color: #fff; font-weight: 700; text-align: center; transform: translateX(-50%); pointer-events: none; }
+.dd-tip kbd { display: inline-block; min-width: 1.6em; margin: 0 2px; padding: 0 6px; border-radius: 6px; background: #fff; color: #16233a; font: inherit; }
+.dd-tip--touch { top: calc(94px + env(safe-area-inset-top)); bottom: auto; max-width: calc(100% - 330px); }
+.dd-leg { position: absolute; top: 24%; left: 50%; display: grid; gap: 2px; width: max-content; max-width: 90%; padding: 12px 26px; border-radius: 22px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 30%); text-align: center; transform: translateX(-50%); }
+.dd-leg strong { font-size: 1.6rem; }
+
+/* the driver's view */
+.dd-hud { position: absolute; inset: 0; pointer-events: none; }
+.dd-task { position: absolute; top: calc(52px + env(safe-area-inset-top)); left: 50%; display: flex; gap: 12px; max-width: calc(100% - 340px); padding: 4px 16px; border-radius: 999px; background: rgb(16 28 48 / 82%); color: #fff; white-space: nowrap; transform: translateX(-50%); }
+.dd-task b { overflow: hidden; text-overflow: ellipsis; }
+.dd-task time { font-variant-numeric: tabular-nums; font-weight: 800; color: #ffd84d; }
+.dd-map { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: 150px; height: 150px; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 4px 14px rgb(0 0 0 / 35%); }
+.dd-place { position: absolute; top: calc(62px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); color: #fff; font-size: 1.7rem; font-weight: 900; line-height: 1; text-shadow: 0 2px 0 #16233a, 0 0 6px #16233a; }
+.dd-place--first { color: #ffd84d; }
+.dd-tank { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; background: rgb(16 28 48 / 82%); color: #fff; transform: translateX(-50%); }
+.dd-speed { min-width: 5.4em; white-space: nowrap; font-size: .95rem; }
+.dd-speed b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.dd-tank__bar { width: min(210px, 26vw); height: 16px; overflow: hidden; border: 2px solid #fff; border-radius: 9px; background: #33415c; }
+.dd-tank__bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff8a1f, #ffd84d); transform-origin: left; }
+.dd-tank__on { filter: brightness(1.35); }
+.dd-tank__cells { min-width: 3.6em; font-size: 1.15rem; letter-spacing: 1px; }
+.dd-shout { position: absolute; top: 25%; left: 50%; width: max-content; max-width: 80%; color: #ffd84d; font-size: clamp(1.4rem, 4vw, 2.4rem); font-weight: 900; text-align: center; text-shadow: 0 3px 0 #16233a, 0 0 8px #16233a; transform: translateX(-50%) rotate(-2deg); }
+.dd-big { position: absolute; top: 30%; left: 50%; color: #fff; font-size: clamp(2.6rem, 11vw, 6.5rem); font-weight: 900; line-height: 1; white-space: nowrap; text-shadow: 0 5px 0 #16233a, 0 0 14px #16233a; transform: translateX(-50%); }
+.dd-shout[hidden], .dd-big[hidden] { display: none; }
+.dd-wheel { position: fixed; z-index: 4; width: 150px; height: 64px; margin: -32px 0 0 -75px; border: 3px solid rgb(255 255 255 / 80%); border-radius: 40px; background: rgb(16 28 48 / 30%); pointer-events: none; }
+.dd-wheel::before { content: '◀      ▶'; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 1.1rem; white-space: pre; letter-spacing: 12px; }
+.dd-wheel--rest { bottom: calc(40px + env(safe-area-inset-bottom)); left: calc(110px + env(safe-area-inset-left)); opacity: .75; }
+.dd-wheel i { position: absolute; top: 5px; left: 48px; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 255 255 / 92%); }
+.dd-touch { position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; display: grid; grid-template: "hop hop" auto "drift turbo" auto / auto auto; justify-items: center; gap: 8px; }
+.dd-touch button { width: 84px; height: 84px; border: 4px solid #fff; border-radius: 50%; color: #fff; font: inherit; font-weight: 800; box-shadow: 0 5px 14px rgb(0 0 0 / 30%); touch-action: none; user-select: none; -webkit-user-select: none; }
+.dd-touch__hop { grid-area: hop; background: #1558b0; }
+.dd-touch__drift { grid-area: drift; background: #5b3bb5; }
+.dd-touch__turbo { grid-area: turbo; background: #c2410c; }
+.dd-touch button:active { transform: scale(.94); }
+.dd-end__score { font-size: 2.2rem; font-weight: 800; }
+.dd-gift { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; padding: 8px 12px; border: 3px solid #e0a100; border-radius: 18px; background: #fff0bf; text-align: left; }
+.dd-gift b { display: block; margin-bottom: 8px; font-size: 1.15rem; }
+.dd-earn { position: absolute; right: 0; bottom: 0; left: 0; z-index: 35; display: grid; justify-items: center; padding: 8px; pointer-events: none; }
+.dd-earn > * { pointer-events: auto; }
+
+/* goals */
+.dd-goals { text-align: left; }
+.dd-goals h2 { margin-top: 6px; text-align: center; }
+.dd-goals__list, .dd-how { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dd-how { padding-left: 20px; list-style: disc; }
+.dd-goal { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 14px; background: #fff; }
+.dd-goal--done { background: #dff2d2; }
+.dd-goal__emoji { font-size: 1.6rem; }
+.dd-goal__words { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.dd-goal__bar { height: 8px; margin-top: 4px; overflow: hidden; border-radius: 4px; background: #d5dfec; }
+.dd-goal__bar i { display: block; height: 100%; background: #c2410c; }
+.dd-goal__count { font-weight: 700; }
+
+/* phones on their side */
+@media (max-height: 480px) {
+  .dd-top { gap: 6px; padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px; }
+  .dd-btn { min-height: 44px; padding: 6px 14px; }
+  .dd-btn--big { min-height: 46px; font-size: 1.05rem; }
+  .dd-you { gap: 6px; padding: 8px; }
+  .dd-you > .dd-pic { width: 120px !important; height: 90px !important; }
+  .dd-map { width: 108px; height: 108px; }
+  .dd-touch button { width: 70px; height: 70px; font-size: .95rem; }
+  .dd-tip { bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .dd-tip--touch { bottom: auto; }
+  .dd-tank { padding: 4px 10px; }
+  .dd-card { padding: 12px 16px; font-size: 1rem; }
+  .dd-card h2 { font-size: 1.3rem; }
+  .dd-meet .dd-pic, .dd-gift .dd-pic, .dd-guide > .dd-pic { width: 104px !important; height: 78px !important; }
+  .dd-row { margin-top: 10px; }
+  .dd-stars--big { font-size: 1.8rem; }
+}
+@media (max-width: 640px) {
+  .dd-main { grid-template-columns: 1fr; overflow: auto; }
+  .dd-main { grid-auto-rows: max-content; }
+  .dd-you, .dd-road { min-height: auto; overflow: visible; }
+  .dd-top { flex-wrap: wrap; }
+  .dd-visit { display: none; }
+}

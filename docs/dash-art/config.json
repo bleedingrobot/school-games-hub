@@ -1,0 +1,29 @@
+{
+  "_from": "docs/bite-art/config.json. Delivery Dash (docs/DASH-ART-PLAN.md): the home card. One try.",
+  "game": "dash",
+  "filename_prefix": "dash/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly colours, soft shiny highlights, sunny and fun, cartoon, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, crash, eyes on cars, faces on cars, people, hands",
+  "inbox": "~/dragon-art-inbox/dash-art",
+  "picks": "docs/dash-art/picks.json",
+  "art_dir": "src/games/dash/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-dash",
+      "prompt": "Two little toy-like taxis racing side by side round a bend on a sunny seaside road: a bright yellow taxi in front leaping off a small ramp with both front wheels in the air, a cherry red taxi just behind it, each with brown cardboard parcels strapped on its roof rack, white tyre smoke swirling behind. Pink and cream seaside houses, palm trees, a sparkling turquoise bay with a white lighthouse, big blue sky. Ordinary cars with plain windscreens and round headlights, no faces, no eyes. Wide landscape picture for a game title picture, no people, no text, no letters, no numbers, no signs, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "dash"
+    }
+  ]
+}
