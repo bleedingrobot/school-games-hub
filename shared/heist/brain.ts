@@ -112,7 +112,8 @@ export function choose(s: HeistState, f: Field, seat: Seat, seg: number, b: Body
   }
   if (me.gold) return home();
   const gold = s.loose.find((c) => c.g && c.wait <= 0);
-  if (gold && near(mate, gold) > 150) return at(gold.x, gold.y);
+  // The mate may have it if they are right there, unless they leave it lying.
+  if (gold && (near(mate, gold) > 150 || gold.life < 1e9 - 4000)) return at(gold.x, gold.y);
   // The giant carrot takes two: go when the mate is there (or it is the only thing left to do).
   const giant = s.giant.st === 1 ? at(l.giant[0] + (seat ? 24 : -24), l.giant[1], true) : null;
   if (giant && me.bag < 7 && (s.reached !== null || mate.body || near(mate, { x: l.giant[0], y: l.giant[1] }) < 120)) return giant;

@@ -243,12 +243,14 @@ export class Stage {
       const [gx, gy] = l.giant;
       const held = v.g[1];
       giantCarrot(c, gx, gy, held / 10, now, held);
+      // On the top ledge the words go underneath, clear of the clock.
+      const wy = gy < 220 ? gy + 48 : gy - 136;
       if (held) {
-        box(c, gx - 40, gy - 126, 80, 13, 6.5, 'rgb(30 24 40 / 80%)');
-        box(c, gx - 37, gy - 123, 74 * (held / 10), 7, 3.5, '#ffd23f');
+        box(c, gx - 40, wy + 10, 80, 13, 6.5, 'rgb(30 24 40 / 80%)');
+        box(c, gx - 37, wy + 13, 74 * (held / 10), 7, 3.5, '#ffd23f');
       }
       const here = Math.abs(run.body.x - gx) < 74 && Math.abs(run.body.y - gy) < 8;
-      this.write(held ? 'Pull!' : here ? 'Wait for your mate!' : 'Both together!', gx, gy - 136, 19 * big, '#ffe26b');
+      this.write(held ? 'Pull!' : here ? 'Wait for your mate!' : 'Both together!', gx, wy, 19 * big, '#ffe26b');
     }
     for (const [id, k, x, y, at] of v.u) {
       if (run.has(`u${id}`)) continue;
@@ -301,7 +303,7 @@ export class Stage {
     trail(m, run.zooming());
     rabbit(c, mine, pose(mine, m, { bag, gold, faded: me[10] > 0 && !run.zooming(), hide: run.hiding }));
     if (!run.hiding && !v.end) {
-      const y = b.y - 76 - (me[11] ? 18 : 0);
+      const y = Math.max(68, b.y - 76 - (me[11] ? 18 : 0));
       if (bag >= FULL) this.write('Full! Take them home', Math.max(110, Math.min(W - 110, b.x)), y, 16 * big, '#ffe26b');
       else if (bag) this.write(`${bag}/${FULL}`, b.x, y, 16 * big, '#fff');
       else {

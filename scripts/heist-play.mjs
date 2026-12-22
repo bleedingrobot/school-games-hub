@@ -24,12 +24,17 @@ const autopilot = async (page) => page.evaluate(async (root) => {
   const load = (p) => import(/* @vite-ignore */ `${root}${p}`);
   const { choose, drive, newPilot } = await load('/shared/heist/brain.ts');
   const { segOf } = await load('/shared/heist/field.ts');
-  const { LEVELS } = await load('/shared/heist/levels.ts');
   const { run, controls } = window.__heist;
   let p = newPilot();
   let key = '';
   let last = performance.now();
   let hot = 0;
+  // Bounced: on to where it was going, not down on the toadstool again (duo.ts does the same for the computer).
+  const heard = run.o.happened;
+  run.o.happened = (h) => {
+    if (h === 'spring') { p.aim = p.spring || run.body.x + ((p.goal?.x ?? 560) < run.body.x ? -80 : 80); p.spring = 0; }
+    heard(h);
+  };
   controls.read = () => {
     const now = performance.now();
     const ms = Math.min(100, now - last);
@@ -56,7 +61,6 @@ const autopilot = async (page) => page.evaluate(async (root) => {
     if (zoom) hot = 4000;
     return { ...none, ...mv, zoom };
   };
-  void LEVELS;
 }, `/@fs${process.cwd()}`);
 
 /** Answers the question on the screen (right four times in five). */
