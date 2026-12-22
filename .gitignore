@@ -89,6 +89,7 @@ dist-preview-derby/
 dist-preview-skybreak/
 dist-preview-clay/
 scripts/clay-sprites/out/
+dist-preview-mist/
 dist-preview-roadster/
 dist-preview-wobble/
 dist-preview-tanks/
@@ -96,6 +97,7 @@ dist-preview-wand/
 dist-preview-menagerie/
 dist-preview-claw/
 dist-preview-doodle/
+dist-preview-hivebound/
 dist-preview-plane/
 dist-preview-crayon/
 dist-preview-thrill/

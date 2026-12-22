@@ -1,0 +1,29 @@
+{
+  "_from": "docs/skybreak-art/config.json. Marble Mist (docs/MIST-ART-PLAN.md): the home card. One try each.",
+  "game": "mist",
+  "filename_prefix": "mist/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, a big blue sky with fluffy white clouds, exciting and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, scary, existing game characters, copyrighted characters, people, person, animal, face, eyes, mouth, smile, emoji, crowd",
+  "inbox": "~/dragon-art-inbox/mist-art",
+  "picks": "docs/mist-art/picks.json",
+  "art_dir": "src/games/mist/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-mist",
+      "prompt": "Shiny glossy metal balls racing down a floating marble run high in a bright sky, a chrome silver ball in front, then a ruby red ball, a golden ball, a teal ball and a purple ball rolling behind it, a wide track of cream and turquoise checker tiles with red edges curving down in steps, a red and white round bumper, an orange boost arrow pad, soft white mist and fluffy clouds far below. Every ball is a plain smooth shiny ball with no face, no eyes and no markings. Wide landscape picture for a game title picture, no people, no text, no letters, no numbers.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "mist"
+    }
+  ]
+}

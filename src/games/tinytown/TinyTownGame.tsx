@@ -299,6 +299,12 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
         <button type="button" className="tt-btn tt-btn--small" aria-pressed={voice.on} onClick={() => voice.setOn(!voice.on)} title="Pip’s voice">{voice.on ? '🗣️' : '🔇'}</button>
         <PhoneFullScreenButton className="tt-btn tt-btn--small" />
       </div>
+      {cityReady && (
+        <div className="tt-turn" role="group" aria-label="Turn the island">
+          <button type="button" className="tt-btn tt-turn__btn" onClick={() => cityRef.current?.turn(-1)} aria-label="Turn the island left" title="Turn left"><TurnArrow /></button>
+          <button type="button" className="tt-btn tt-turn__btn" onClick={() => cityRef.current?.turn(1)} aria-label="Turn the island right" title="Turn right"><TurnArrow right /></button>
+        </div>
+      )}
       <div className={`tt-pip${say?.tone ? ` tt-pip--${say.tone}` : ''}`}>
         <PipFace />
         <p>{finished ? `+${finished.bricks} bricks! ${say?.text ?? ''}` : (say?.text ?? step)}</p>
@@ -419,6 +425,16 @@ function Sheet({ children, onClose, label }: { children: ReactNode; onClose: () 
         <button type="button" className="tt-btn tt-btn--go" autoFocus onClick={onClose}>{label}</button>
       </div>
     </div>
+  );
+}
+
+/** A round arrow for the turn buttons: anticlockwise (left), or clockwise (right). */
+function TurnArrow({ right = false }: { right?: boolean }) {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={right ? { transform: 'scaleX(-1)' } : undefined}>
+      <path d="M4 4v6h6" />
+      <path d="M4.6 10a8 8 0 1 1-.4 4.6" />
+    </svg>
   );
 }
 

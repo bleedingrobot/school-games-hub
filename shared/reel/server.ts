@@ -17,6 +17,8 @@
  *                            maths off it buys straight away: { bought: true, item, progress }.
  *           {answer: value, ms} -> { correct, answer, bought, item, progress }   right buys the asked item (price checked again),
  *                            wrong clears the ask. Records the answer (once = `${ask.at}:${item}`).
+ *           {crab: item} -> the same for the crab team: training, a hat from the hat stand, or a race (team.ts parseItem)
+ *   crab    {do: 'hat'|'name'|'feed', crab, ...} -> { progress };  {do: 'race', taps} -> { progress, race }   the taps are played again
  *   guide   -> { progress }   the guided first go is done (progress.guideDone = true)
  *
  * Nothing that counts comes from the browser: not the fish, sizes, outcomes or coins; only the fight inputs, which the server replays.
@@ -38,13 +40,15 @@ import {
 } from './collection';
 import { FIRST_TRIP, isPoolSpot, MAX_FIGHT_STEPS, spotById, STEPS_PER_SECOND, TIMES, type SpotId, type Time } from './config';
 import {
-  BAIT_IDS, CRAB_SPEED, RACE_COINS, RACES_A_DAY, raceOrder, serpentSeen, tideAt, weatherFor, type MoanaAsk, type TideNow,
+  BAIT_IDS, serpentSeen, tideAt, weatherFor, type MoanaAsk, type TideNow,
   type Variant, type Weather,
 } from './extras';
 import { decodeInputs, replayFight, type FightStats } from './fight';
 import { FISH, FISH_IDS, fishCoins, isPoolCatch, kindOf, type BaitId, type FishId } from './fish';
 import { DECO_IDS, LOOK_IDS, fightStats, gearById, gearStats, pearlsOf, type GearId } from './gear';
 import { makeRng } from './rng';
+import { decodeTaps } from './beat';
+import { buyHat, feed, finishRace, openRace, parseItem, rename, teamRefusal, train, wear, type RaceResult, type TeamItem } from './team';
 import { castRightFrom, slotPlan } from './maths';
 
 export interface Saved {
@@ -222,8 +226,12 @@ export interface ShopReply {
   correct?: boolean;
   answer?: number;
   bought?: boolean;
-  /** A crab race (asked like a purchase: `shop {race: crab}`): where you came (0 = first), the finishing order, coins won. */
-  race?: { crab: FishId; place: number; order: string[]; times: number[]; coins: number; boosted: boolean };
+}
+
+/** A crab race marked. */
+export interface CrabReply {
+  progress: Omit<Progress, 'ask'>;
+  race?: RaceResult;
 }
 
 export interface GuideReply {
@@ -241,7 +249,11 @@ const REFUSALS: Record<string, string> = {
   maxed: 'You have the best of that already.',
   coins: 'Not enough coins yet.',
   pearls: 'Not enough pearls yet.',
-  crab: 'Race a crab from your catch book.',
+  crab: 'Pick a crab from your catch book.',
+  cup: 'Come 1st or 2nd in the cup before this one to open it.',
+  'cup-hat': 'Win its cup to get that hat.',
+  tired: 'This crab is tired. Give it a snack, or train it again tomorrow.',
+  trained: 'This skill is as good as it gets!',
 };
 
 /** Catches with no fight: scooped from a rock pool, or Marina (a right answer and she gives a pearl). */
@@ -448,20 +460,43 @@ export async function handleReel(services: ReelServices, player: string, body: R
     return ok(reply);
   }
 
+  if (action === 'crab') return crabTeam(services, player, body);
   if (action === 'pot' || action === 'tank' || action === 'look') return home(services, player, body, action);
 
   return bad();
 }
 
-/** Runs a crab race: the day's first RACES_A_DAY races pay coins for the place. */
-function runRace(p: Progress, crab: FishId, seed: string, boosted: boolean, day: string): { progress: Progress; race: NonNullable<ShopReply['race']> } {
-  const { place, order, times } = raceOrder(seed, crab, boosted);
-  const n = p.races.day === day ? p.races.n : 0;
-  const coins = n < RACES_A_DAY ? RACE_COINS[place] : 0;
-  const progress: Progress = {
-    ...p, coins: p.coins + coins, coinsTotal: p.coinsTotal + coins, races: { day, n: n + 1, wins: p.races.wins + (place === 0 ? 1 : 0) },
-  };
-  return { progress, race: { crab, place, order, times, coins, boosted } };
+/** The crab team: a crab's name, hat and snack (no question), and a race's taps to mark. */
+async function crabTeam(services: ReelServices, player: string, body: Record<string, unknown>): Promise<Reply> {
+  const saved = await loadSaved(services, player);
+  if (saved === 'busy') return busy();
+  const p = saved.progress;
+  let next: Progress | null;
+  let race: RaceResult | undefined;
+  if (body.do === 'race') {
+    const taps = decodeTaps(body.taps);
+    if (!taps) return bad();
+    const done = finishRace(p, taps, today(services), services.now());
+    if (!done) return { status: 409, body: { error: 'That race couldn’t be checked. Run it again.', code: 'no-race' } };
+    next = done.progress;
+    race = done.result;
+  } else if (body.do === 'hat') next = wear(p, body.crab, body.hat);
+  else if (body.do === 'name') next = rename(p, body.crab, body.name);
+  else if (body.do === 'feed') next = feed(p, body.crab, today(services));
+  else return bad();
+  if (!next) return bad('That can’t be done now.');
+  const done = await services.saveProgress(player, saved.version, next);
+  if (done === 'busy') return busy();
+  if (!done) return again();
+  if (race) await services.progressChanged(player);
+  return ok({ progress: publicProgress(next), ...(race ? { race } : {}) });
+}
+
+/** Does what a crab question was for. A race runs either way (a right answer gives a treat to throw); the rest needs a right one. */
+function crabDo(services: ReelServices, p: Progress, item: TeamItem, right: boolean, gentle: boolean): Progress {
+  if (item.kind === 'race') return openRace(p, item.crab, item.cup, { seed: `${Math.floor(services.random() * 4294967296).toString(36)}`, boosted: right, gentle, at: services.now() });
+  if (!right) return p;
+  return item.kind === 'train' ? train(p, item.crab, item.skill, today(services)) : buyHat(p, item.hat);
 }
 
 /** The crab pot (pull it up), the aquarium (which catches and decorations) and the boat look. No questions: nothing is bought. */
@@ -517,17 +552,19 @@ async function shop(services: ReelServices, player: string, body: Record<string,
   };
   const refuse = (code: string): Reply => ({ status: 409, body: { error: REFUSALS[code] ?? 'That didn’t work.', code } });
 
-  if (typeof body.race === 'string') {
-    const crab = body.race as FishId;
-    if (CRAB_SPEED[crab] === undefined || p.log[crab] === undefined) return refuse('crab');
+  if (typeof body.crab === 'string') {
+    const item = parseItem(body.crab);
+    if (!item) return bad();
+    const why = teamRefusal(p, item, today(services));
+    if (why) return refuse(why);
     if (!settings.maths) {
-      const { progress, race } = runRace(p, crab, `${services.now()}`, true, today(services));
-      return save(progress, { race });
+      const { ask: _ask, ...clean } = p;
+      return save(crabDo(services, clean, item, true, settings.gentle === true), { item: `crab:${body.crab}`, bought: true });
     }
     const context = await services.maths(player);
     if (context === 'busy') return busy();
     const question = makeAskQuestion(context, services.random);
-    return save({ ...p, ask: { item: `race:${crab}`, question, at: services.now() } }, { item: `race:${crab}`, ask: publicQuestion(question, 0) });
+    return save({ ...p, ask: { item: `crab:${body.crab}`, question, at: services.now() } }, { item: `crab:${body.crab}`, ask: publicQuestion(question, 0) });
   }
 
   if (typeof body.ask === 'string') {
@@ -559,16 +596,11 @@ async function shop(services: ReelServices, player: string, body: Record<string,
     const right = sameAnswer(value as number, marked.answer);
     const { ask: _ask, ...rest } = p;
     let next: Progress = rest;
-    if (ask.item.startsWith('race:')) {
-      // A race runs either way: a right answer gives your crab a burst of speed.
-      const { progress, race } = runRace(rest, ask.item.slice(5) as FishId, `${ask.at}`, right, today(services));
-      const reply = await save(progress, { correct: right, answer: marked.answer, item: ask.item, race });
-      if (reply.status !== 200) return reply;
-      const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
-      await services.recordAnswers(player, `${ask.at}:${ask.item}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value as number }) }]);
-      return reply;
-    }
-    if (right) {
+    if (ask.item.startsWith('crab:')) {
+      const item = parseItem(ask.item.slice(5));
+      // Midnight or a spend in between can refuse it now: the question is used up and nothing else happens.
+      next = item && !teamRefusal(rest, item, today(services)) ? crabDo(services, rest, item, right, settings.gentle === true) : rest;
+    } else if (right) {
       const bought = buyItem(rest, ask.item);
       if ('refused' in bought) {
         // The coins were spent in the meantime: the question is used up, nothing is bought.
@@ -579,7 +611,7 @@ async function shop(services: ReelServices, player: string, body: Record<string,
       next = bought;
     }
     // Save first (this clears the ask), so the same question can't be answered twice; then record the answer.
-    const reply = await save(next, { correct: right, answer: marked.answer, bought: right, item: ask.item });
+    const reply = await save(next, { correct: right, answer: marked.answer, bought: right && next !== rest, item: ask.item });
     if (reply.status !== 200) return reply;
     const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
     await services.recordAnswers(player, `${ask.at}:${ask.item}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value as number }) }]);

@@ -4,12 +4,13 @@
  */
 import { FISH, FISH_IDS } from '../../../shared/reel/fish';
 import { LEGEND_CLUES, MOANA_ASKS, NOTES, WEATHERS } from '../../../shared/reel/extras';
-import { GUS, howToPlay, nextStepLines, SHORT, SPOT_BLURB, SPOT_LOCK, STAND } from './words';
+import { CRAB_HELP, GUS, howToPlay, nextStepLines, SHORT, SPOT_BLURB, SPOT_LOCK, STAND } from './words';
 
 export function allVoiceLines(): string[] {
   const lines = [
     ...Object.values(GUS),
     ...Object.values(SHORT),
+    ...Object.values(CRAB_HELP),
     ...Object.values(STAND),
     ...Object.values(SPOT_BLURB),
     ...Object.values(SPOT_LOCK).filter(Boolean),

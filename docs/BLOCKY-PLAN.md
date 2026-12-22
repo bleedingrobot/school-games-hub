@@ -4,6 +4,8 @@
 
 James, 20 Dec 2026 NZ: "build them all" (list 4 in docs/handover/open-source-games.md, genres the hub is missing). Picked for fun; maths only from the pupil's ladder, added on top.
 
+**Save points (James, 20 Dec 2026, picked "One run with save points"):** a solo run saves every 3 minutes of play (once no boss is left), in engine/src/hub/bridge.ts. The save holds the robot, its build and the clock with a clear field and full health, kept as the localStorage key `blocky-survivors.hub-level` so it rides in the pupil's server save (under 1 KB). A fall the Second wind doesn't save shows "Your robot fell" with Try again (back to the last save point) or Stop here (the results screen, which keeps the best time; the save point stays); the next visit offers "Carry on from N minutes?" or New run.
+
 ## Where it comes from (licence)
 
 Blocky Survivors by Eduardo Sotero, https://github.com/dudusotero/blocky-survivors (commit 9d71c8b, v0.29.1), **MIT licence**, copy in `src/games/blocky/engine/LICENSE` and `public/blocky/LICENSE.txt`, credited in How to play. Sprites and icons are PixelLab art and the title theme is ACE-Step music, both made for that game and released with it (its `CREDITS.md`, kept in `engine/`). Phaser 4 (MIT) comes from the hub's dev dependencies.
@@ -19,9 +21,8 @@ Older-pupil route, **way A** (copied from Merry's Big Escape): the `blocky` func
 
 | Moment | When | Right answer | Wrong answer |
 |---|---|---|---|
-| **Power crate** (`crate`) | fills over 90 s of play (a run going, no pause, card or question up); tap it | a bonus level-up card (`offersOwed + 1`) | the crate starts filling again |
-| **Second wind** (`revive`) | the robot falls (solo, once a run); the run waits | back up at full health, nearby blocks pushed away | the run ends, as in the original |
-| **Double chest!** (`chest`) | a boss chest is picked up; an offer shows for 9 s | one more chest card (`chestsOwed + 1`) | play on |
+| **Level up!** (`crate` in code and database; was the Power crate) and **Boss chest!** (`chest`; was the optional Double chest! offer) | EVERY level-up and boss chest of a solo run holds for one question before the cards (James, 20 Dec 2026: "the maths power up should not be optional, and happen for each upgrade"; card counts as in Goblin Storm) | 3 cards; quick and right (server `quick`, the pack's quick time) 4 | 2 cards; the right answer shows |
+| **Second wind** (`revive`) | the robot falls (solo, once between save points); the run waits | back up at full health, nearby blocks pushed away | Try again from the last save point |
 
 A **power set** (`VISIT_QUESTIONS` = 5 maths moments) gives 2 points + 1 per right answer (inside 40 a day). Every number is in `shared/blocky/config.ts`. While a question or a hub card is up, the run holds still.
 
@@ -32,8 +33,8 @@ The game keeps its best times and settings in localStorage under `blocky-survivo
 ## Design answers (docs/game-guide/1-design.md)
 
 1. **Big goal:** the game's own (survive longer, best times per robot, beat the three bosses) plus the achievements and the Golden Block Trophy.
-2. **Season game?** No. 3. **Play a day:** no limit (points stop at 40). 4. **Progress:** five dots (this set) and the Power crate bar at the top.
-5. **Achievements:** First Power Set, Crate Cracker, Second Wind, Double Chest, Crate Collector (10), Never Give Up (10 second winds), Block Buster (25 sets), Daily Survivor (10 days). Trophy: **Golden Block Trophy**, a set on 20 different days.
+2. **Season game?** No. 3. **Play a day:** 10 runs (points stop at 40). 4. **Progress:** five dots (this set) at the top.
+5. **Achievements:** First Power Set, Power Up (right at a level-up; was Crate Cracker), Second Wind, Double Chest, Power Surge (10; was Crate Collector, renamed in migration 20261222120251), Never Give Up (10 second winds), Block Buster (25 sets), Daily Survivor (10 days). Trophy: **Golden Block Trophy**, a set on 20 different days.
 6. **Home card:** three little cube robots back to back against a swarm of blocks (`docs/blocky-art/config.json`).
 7. **Guide:** 4-card welcome (Bella), Skip, "Replay the guide" in How to play.
 8. **Learning design:** maths at pauses (the run holds), never mid-dodge; Help me and Hear it from the shared pop-up; nothing ranks by maths.
@@ -51,4 +52,4 @@ Preview: `PREVIEW=blocky npx vite --config vite.game-preview.config.ts`.
 
 ## Daily limit
 
-Runs a day: 10 (James, 21 Dec 2026, "a few weeks out of each game"), counted when one starts; twice on a Double Turns Day, none on Unlimited today. The game says each new one starts (`run` message from the frame); the game page keeps today's count in the pupil's own save (`<prefix>runs` = `YYYY-MM-DD:count`, src/games/runsToday.ts) and, once used up, replaces the game with a come-back-tomorrow note. The server sends the allowance (`runs`) and today's NZ date in the load reply.
+Runs a day: 10 (James, 21 Dec 2026, "a few weeks out of each game"), counted when one starts (carrying on from a save point counts as one; Try again after a fall is free); twice on a Double Turns Day, none on Unlimited today. The game says each new one starts (`run` message from the frame); the game page keeps today's count in the pupil's own save (`<prefix>runs` = `YYYY-MM-DD:count`, src/games/runsToday.ts) and, once used up, replaces the game with a come-back-tomorrow note. The server sends the allowance (`runs`) and today's NZ date in the load reply.

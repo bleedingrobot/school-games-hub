@@ -9,6 +9,7 @@ import { speak, stopSpeaking, useReadAloud } from '../../speech';
 import type { SpotId, Time } from '../../../shared/reel/config';
 import type { BaitId } from '../../../shared/reel/fish';
 import { type FinishReply, type LoadReply, type PublicProgress, type ReelBackend, type StartReply } from './api';
+import { CrabTeam } from './CrabTeam';
 import { Dock } from './Dock';
 import { FishingScreen } from './FishingScreen';
 import { FishLog } from './FishLog';
@@ -22,7 +23,7 @@ import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import './reel.css';
 
-type Screen = 'dock' | 'shed' | 'log' | 'howto' | 'fish' | 'stand';
+type Screen = 'dock' | 'shed' | 'log' | 'howto' | 'fish' | 'stand' | 'crabs';
 
 /** Which first-time tips a pupil has had, from what they have done (the server keeps no separate list for Reel Bay). */
 const seenFrom = (p: PublicProgress): string[] => [
@@ -50,6 +51,8 @@ export function ReelGame({ backend, extra, onServer = false, autopilot = false }
   const [run, setRun] = useState<StartReply | null>(null);
   const [guide, setGuide] = useState(false);
   const [reply, setReply] = useState<{ reply: FinishReply | null } | null>(null);
+  /** The last crab race marked (trophies and achievements are looked for after it). */
+  const [raced, setRaced] = useState<object | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const voice = useReadAloud({ defaultOn: true });
@@ -79,6 +82,7 @@ export function ReelGame({ backend, extra, onServer = false, autopilot = false }
       setGuide(replayGuide || (r.firstTrip && !!p && !p.guideDone));
       setRun(r);
       setReply(null);
+      setRaced(null);
       setScreen('fish');
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : 'Couldn’t start that trip. Please try again.');
@@ -132,11 +136,14 @@ export function ReelGame({ backend, extra, onServer = false, autopilot = false }
           <>
             <Dock
               loaded={loaded} onGo={(s, t, b) => void begin(s, t, false, b)} backend={backend} onProgress={setProgress} busy={busy} error={error} voice={voice} talk={talk}
-              onShed={() => setScreen('shed')} onLog={() => setScreen('log')} onHowTo={() => setScreen('howto')}
+              onShed={() => setScreen('shed')} onLog={() => setScreen('log')} onHowTo={() => setScreen('howto')} onCrabs={() => setScreen('crabs')}
               guideLine={progress.trips === 0 && !tips.has('dock') ? GUS.dock : null}
             />
             {extra?.({ reload })}
           </>
+        )}
+        {screen === 'crabs' && (
+          <CrabTeam progress={progress} backend={backend} today={loaded.today} mathsOn={loaded.maths} talk={talk} watch={autopilot} onProgress={setProgress} onRaced={setRaced} onBack={toDock} />
         )}
         {screen === 'shed' && (
           <TackleShed
@@ -172,8 +179,8 @@ export function ReelGame({ backend, extra, onServer = false, autopilot = false }
         {screen === 'stand' && reply && run && (
           <ResultsScreen reply={reply.reply} talk={talk} onAgain={() => void begin(run.spot, run.time, false, run.bait)} onDock={toDock} onShed={() => setScreen('shed')} />
         )}
-        <TrophyWonLine games={['reel']} watch={reply?.reply ?? null} off={!onServer} />
-        <AchievementPop games={['reel']} watch={reply?.reply ?? null} off={!onServer} />
+        <TrophyWonLine games={['reel']} watch={raced ?? reply?.reply ?? null} off={!onServer} />
+        <AchievementPop games={['reel']} watch={raced ?? reply?.reply ?? null} off={!onServer} />
       </div>
     </Window>
   );

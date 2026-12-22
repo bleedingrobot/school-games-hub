@@ -1894,6 +1894,50 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-derby-total"
+    },
+    {
+      "name": "quest-hivebound-daily",
+      "prompt": "A wide cartoon picture of a chubby round little honey bee carrying a tiny bulging pouch of golden nectar flying home over soft green hexagon tiles towards a big round golden beehive with a little door, morning sun rising, dewy flowers, cosy and cheerful, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hivebound-daily"
+    },
+    {
+      "name": "quest-hivebound-total",
+      "prompt": "A wide cartoon picture of a busy happy beehive inside, golden honeycomb walls glowing warm, many little friendly bees in different colours carrying nectar and pollen and stacking full honey cells, a kind queen bee with a little crown watching, bright and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hivebound-total"
+    },
+    {
+      "name": "quest-mist-daily",
+      "prompt": "A wide cartoon picture of three shiny glossy metal balls, chrome silver, ruby red and gold, rolling side by side down a floating track of cream and turquoise checker tiles towards a black and white checkered finish line, a bright blue sky with fluffy white clouds, soft mist below, cheerful and exciting. Every ball is a plain smooth shiny ball with no face, no eyes, no mouth and no markings, no people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-mist-daily"
+    },
+    {
+      "name": "quest-mist-total",
+      "prompt": "A wide cartoon picture of a giant floating marble run at sunset, a long spiral track of purple and orange checker tiles winding down through soft golden mist, seven shiny glossy metal balls in rainbow colours racing down it, round red and white bumpers and glowing boost arrow pads, exciting and bright. Every ball is a plain smooth shiny ball with no face, no eyes, no mouth and no markings, no people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-mist-total"
     }
   ]
 }

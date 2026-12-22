@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CROPS, ORDERS_PER_DAY, RAIN_MAX, RAIN_PER_RIGHT, SLOW_CAP, SLOW_SPEED } from './config';
-import { act, advance, ordersLeftToday, applyActions, growthBetween, makeOrder, newFarm, parseActions, parseFarm, rightAnswer, type Farm } from './engine';
+import { BUILDINGS, CROPS, FAIR_LEVEL, FAIR_STALLS, HEARTS_AT, ORDERS_PER_DAY, PLACES, RAIN_MAX, RAIN_PER_RIGHT, SLOW_CAP, SLOW_SPEED, levelOrders } from './config';
+import { act, advance, ordersLeftToday, applyActions, growthBetween, makeOrder, newFarm, orderCoins, orderPool, parseActions, parseFarm, perks, placeDone, rightAnswer, sellPrice, type Farm } from './engine';
 import { handleHollow } from './handle';
 import { memoryServices } from './memoryServices';
 import type { MathsFocus } from '../maths/focus';
@@ -56,6 +56,78 @@ describe('Harvest Hollow rules', () => {
     expect(parseFarm(null, T0, 's').plots).toHaveLength(6);
     expect(parseFarm(JSON.parse(JSON.stringify(filled)), T0, 's')).toEqual(filled);
     }
+  });
+});
+
+describe('Fix the Valley and the big farm', () => {
+  it('takes deliveries up to what a place needs, turns its perk on for good, and asks for orders as well as XP from level 20', () => {
+    const bridge = PLACES.find((p) => p.id === 'bridge')!;
+    let f: Farm = { ...newFarm(T0, 's'), level: 6, best: 6, coins: 1000, barn: { wheat: 70, corn: 40, egg: 12 } };
+    expect(act({ ...f, level: 5 }, { t: 'give', place: 'bridge', item: 'wheat', n: 1 })).toBeNull();
+    expect(act(f, { t: 'give', place: 'bridge', item: 'wheat', n: bridge.needs.wheat + 1 })).toBeNull();
+    expect(act(f, { t: 'give', place: 'bridge', item: 'rose', n: 1 })).toBeNull();
+    for (const [item, n] of Object.entries(bridge.needs)) f = act(f, { t: 'give', place: 'bridge', item, n }) as Farm;
+    expect(placeDone(f, 'bridge')).toBe(true);
+    expect(f.coins).toBe(1000 - bridge.needs.coins);
+    expect(f.barn.wheat).toBe(70 - bridge.needs.wheat);
+    expect(sellPrice(f, 'rose')).toBe(121);
+    expect(parseFarm(JSON.parse(JSON.stringify(f)), T0, 's')).toEqual(f);
+    // Every place can be finished: its things can be grown or made by the time it opens, and every perk does something.
+    for (const p of PLACES) {
+      const pool = orderPool({ ...f, level: p.level, buildings: Object.fromEntries(BUILDINGS.map((b) => [b.id, []])) });
+      for (const item of Object.keys(p.needs)) if (item !== 'coins') expect(pool, `${p.id} needs ${item}`).toContain(item);
+      expect(perks({ valley: { [p.id]: { ...p.needs } } })).not.toEqual(perks({ valley: {} }));
+    }
+    // Level 20 waits for its orders, then the kept XP counts.
+    const ripe = { crop: 'rose', grown: 1500 };
+    let big: Farm = { ...newFarm(T0, 's'), level: 20, best: 20, xp: 1299, plots: [ripe] };
+    big = act(big, { t: 'harvest', plot: 0 }) as Farm;
+    expect(big.level).toBe(20);
+    expect((act({ ...big, lvOrders: levelOrders(20), plots: [ripe] }, { t: 'harvest', plot: 0 }) as Farm).level).toBe(21);
+    // A save from before levels 21 to 40 carries on.
+    expect(parseFarm({ ...big, lvOrders: undefined, valley: undefined }, T0, 's')).toMatchObject({ level: 20, lvOrders: 0, valley: {} });
+  });
+});
+
+describe('Friends, golden crops and the fair', () => {
+  it('gives hearts for orders, finds golden crops the same way every time, and pays each ribbon once in its own week', () => {
+    // The second order for someone is their first heart, with a gift.
+    const f = newFarm(T0, 's');
+    const o = f.orders[0]!;
+    const ready: Farm = { ...f, barn: { ...o.items }, friends: { [o.who]: HEARTS_AT[0] - 1 } };
+    const loved = act(ready, { t: 'fill', slot: 0 }) as Farm;
+    expect(loved.hearts).toBe(1);
+    expect(loved.coins).toBeGreaterThan(f.coins + o.coins);
+    expect(orderCoins({ ...f, friends: { [o.who]: 20 } }, o)).toBeGreaterThan(o.coins);
+    // About one rose plot in 25 hides a golden one.
+    const pickMany = () => {
+      let g: Farm = { ...newFarm(T0, 'gold'), level: 16, best: 16 };
+      for (let i = 0; i < 1000; i++) g = act({ ...g, plots: [{ crop: 'rose', grown: 1500 }] }, { t: 'harvest', plot: 0 }) as Farm;
+      return g;
+    };
+    const g = pickMany();
+    expect(g.golden).toEqual(pickMany().golden);
+    expect(g.golden.rose).toBeGreaterThan(20);
+    expect(g.golden.rose).toBeLessThan(65);
+    // The fair opens at its level, keeps its stalls all week, and starts again on Monday.
+    const wed = Date.UTC(2027, 1, 10, 0, 0, 0);
+    let v = advance({ ...newFarm(wed - 1000, 'fair'), level: FAIR_LEVEL, best: FAIR_LEVEL }, wed);
+    const week = v.fair!.week;
+    expect(week).toBe('2027-02-08');
+    expect(new Set(v.fair!.stalls.map((s) => s.item)).size).toBe(FAIR_STALLS);
+    expect(advance(v, wed + 3 * 86_400_000).fair).toEqual(v.fair);
+    const { item, goals } = v.fair!.stalls[0];
+    v = { ...v, barn: { [item]: 500 } };
+    expect(act(v, { t: 'show', week: '2027-02-01', stall: 0, n: 1 })).toBeNull();
+    const some = act(v, { t: 'show', week, stall: 0, n: goals[0] }) as Farm;
+    expect(some.coins).toBeGreaterThan(v.coins);
+    const more = act(some, { t: 'show', week, stall: 0, n: 1 }) as Farm;
+    expect(more.coins).toBe(some.coins);
+    const blue = act(more, { t: 'show', week, stall: 0, n: goals[2] - goals[0] - 1 }) as Farm;
+    expect(blue.blue).toBe(1);
+    expect(act(blue, { t: 'show', week, stall: 0, n: 1 })).toBeNull();
+    expect(parseFarm(JSON.parse(JSON.stringify(blue)), wed, 'fair')).toEqual(blue);
+    expect(advance(blue, wed + 5 * 86_400_000).fair!.week).toBe('2027-02-15');
   });
 });
 
