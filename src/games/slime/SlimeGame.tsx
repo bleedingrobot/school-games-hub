@@ -20,7 +20,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MOMENT_LINE, MOMENT_TITLE, REWARD, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/slime/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
-import { TurnPhoneCard } from '../../components/PhoneKit';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
@@ -368,7 +367,6 @@ export function SlimeGame({ backend, trial = false }: { backend: SlimeBackend; t
   return (
     <div className="slt-window">
       {ready && <iframe ref={frame} className="slt-frame" title="Slime Tamer" src={GAME_URL} allow="autoplay; fullscreen" />}
-      {ready && <TurnPhoneCard want="landscape" game="slime" />}
       {(!ready || !gameUp) && (
         <div className="slt-cover slt-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="slt-card" role="status">

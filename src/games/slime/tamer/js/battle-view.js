@@ -69,6 +69,7 @@ export class BattleView {
     this.buildUI();
     this.game.setScreen(scene, this.camera, (dt, tt) => this.update(dt, tt));
     this.refresh();
+    this.fit();
     const foes = b.enemies;
     this.say(cfg.boss ? t('bossAppear', this.name(foes.find((u) => u.boss) || foes[0])) : foes.length > 1 ? t('appearMany') : t('appear', this.name(foes[0])));
     this.menu();
@@ -88,11 +89,25 @@ export class BattleView {
     place(this.b.allies, 'A'); place(this.b.enemies, 'E');
     if (narrow) { this.camera.position.set(0, 11, 15.5); this.camera.lookAt(0, -1.6, 2.6); this.camera.fov = 46; }
     else { this.camera.position.set(0, 4.8, 11.6); this.camera.lookAt(0, 0.6, -0.3); this.camera.fov = 38; }
-    this.camera.updateProjectionMatrix();
+    this.fit();
+  }
+  /** Moves the picture so the slimes stand in the clear part of the screen, not behind the buttons (short, wide screens). */
+  fit() {
+    const w = W.canvas.clientWidth || 1, h = W.canvas.clientHeight || 1, cam = this.camera;
+    this.size = w + 'x' + h;
+    cam.clearViewOffset(); cam.zoom = 1;
+    if (!this.narrow && this.allyBar) {
+      const top = 56, bottom = this.msg.getBoundingClientRect().top || h * 0.7;
+      const right = h < 520 ? this.cmd.getBoundingClientRect().left || w : w;
+      cam.zoom = Math.max(0.7, Math.min(1, (bottom - top) / (h * 0.42)));
+      cam.setViewOffset(w, h, Math.max(0, w * 0.47 - right / 2), Math.max(0, h * 0.55 - (top + bottom) / 2), w, h);
+    }
+    cam.updateProjectionMatrix();
   }
   update(dt, time) {
     const narrow = (W.canvas.clientWidth / Math.max(1, W.canvas.clientHeight)) < 0.95;
     if (narrow !== this.narrow) this.layout();
+    else if (this.size !== W.canvas.clientWidth + 'x' + W.canvas.clientHeight) this.fit();
     for (const tw of [...this.tweens]) {
       tw.t += dt; const k = Math.min(1, tw.t / tw.d); tw.f(k);
       if (k >= 1) { this.tweens.splice(this.tweens.indexOf(tw), 1); tw.done(); }

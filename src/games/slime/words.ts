@@ -16,7 +16,7 @@ export const OPENING = 'Everything in Jellyvale wobbles, and the slimes are wait
 export const GUIDE: readonly { title: string; say: string }[] = [
   { title: 'Welcome to Slime Tamer!', say: 'Go down into the Wobble Gates, make friends with slimes and bring them home to your ranch.' },
   { title: 'Getting around', say: 'Tap the ground to walk there, or use the arrow keys. Bump into a slime to start a battle. The swirly stairs go down.' },
-  { title: 'Making friends', say: 'Your slimes battle by themselves. Tap Make friends, and a slime that likes you will come home with you.' },
+  { title: 'Making friends', say: 'Your slimes battle by themselves. Tap Befriend, and a slime that likes you will come home with you.' },
   { title: 'Maths moments', say: 'The big gold buttons each need a maths answer. A wrong answer is fine. You see the right one and carry on.' },
 ];
 
@@ -29,7 +29,7 @@ export const visitDone = (points: number) => `Maths set done! +${points} points`
 export const HOW_TO_PLAY: readonly string[] = [
   `There are ${LEVELS} floors in ${GATES} gates. Find the stairs on each floor. A guardian waits at the bottom of each gate.`,
   'Tap the ground to walk there, or use the arrow keys. Bump into a slime to start a battle.',
-  'Your 4 slimes battle by themselves. Tap Make friends to ask a slime to come home with you.',
+  'Your 3 slimes battle by themselves. Tap Befriend to ask a slime to come home with you.',
   `You can finish ${NEW_LEVELS_A_DAY} new floors a day. Visiting an old floor again is free, and so is making friends.`,
   `There are ${SLIMES} slimes to find for your Slime Book. Some only come from fusing two slimes together.`,
   'Two slimes at level 10 or more can fuse into a new one. Your new slime starts small and grows up stronger.',

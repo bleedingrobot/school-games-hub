@@ -1,9 +1,9 @@
 65ecd8c770735d1c LICENSE
-b52554a88855f2bb css/style.css
+8f7f90ae60778e41 css/style.css
 71429d999c1e47ba index.html
 9f4fd1834c97d4a1 js/audio.js
 dcaa378b7320b86f js/battle-core.js
-7ae9794ffe95da69 js/battle-view.js
+e11e3e96274308f1 js/battle-view.js
 610a56c5d121634f js/dom.js
 6842d8375d2bee5e js/dungeon.js
 45e15d3afe5f8249 js/floorgen.js
@@ -15,6 +15,7 @@ a2dc69178a3d077b js/road.js
 0279c9476ab8c827 js/scenery.js
 4df33219e4bd69c1 js/slimes3d.js
 a3ba574cf5b8eac1 js/state.js
+a88de43565bc171b js/story.d.ts
 be72d75d162db383 js/story.js
 1f5449acc098015b js/town.js
 c2aa61d99f60e439 js/ui.js
