@@ -71,6 +71,8 @@
 .egg-rex:disabled { background: #ece1cb; cursor: default; }
 .egg-rex:disabled .egg-pic { filter: brightness(.25) opacity(.5); }
 .egg-end__did { margin-top: 8px; }
+.egg-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.egg-end .duo-again { position: sticky; bottom: -20px; margin-bottom: -20px; padding-bottom: 16px; background: #fffaf0; }
 .egg-end > .egg-pic { margin: 4px auto; }
 
 /* the baby, the meals and the boss */
@@ -149,7 +151,10 @@
   .egg-row { margin-top: 10px; }
   .egg-row--tight { margin-top: 0; }
   .egg-stars--big { font-size: 2rem; }
-  .egg-big { top: 20%; padding: 6px 18px; }
+  .egg-end__did { display: none; }
+  .egg-gift { margin-top: 6px; padding: 4px 10px; }
+  .egg-gift .egg-pic { width: 60px; height: 60px; }
+  .egg-big { top: 26%; padding: 6px 18px; }
   .egg-happy, .egg-boss, .egg-chip { min-height: 34px; padding: 2px 10px; }
   .egg-pad { width: 184px; height: 82px; }
   .egg-touch .egg-touch__chomp { width: 94px; height: 94px; font-size: 1.1rem; }
@@ -161,5 +166,5 @@
   .egg-top { flex-wrap: wrap; }
   .egg-visit { display: none; }
 }
-/* On touch screens the tips sit above the buttons. */
-@media (pointer: coarse) { .egg-tip { bottom: calc(132px + env(safe-area-inset-bottom)); } }
+/* On touch screens the tips sit at the top, clear of the buttons and the T-rexes. */
+@media (pointer: coarse) { .egg-tip { top: calc(58px + env(safe-area-inset-top)); bottom: auto; } }

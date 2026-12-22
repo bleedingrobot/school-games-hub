@@ -67,10 +67,19 @@ function outline(cv: HTMLCanvasElement) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) c.fillRect(x, y, 1, 1);
 }
 
+/** The same T-rex in other colours, so two pupils who picked the same one can tell who is who. */
+function twinOf(p: Palette): Palette {
+  return Object.fromEntries(Object.entries(p).map(([k, v]) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16));
+    // Teeth and eyes stay as they are; the skin's colours change places.
+    return [k, k === 'w' || k === 'k' ? v : `#${[b, r, g].map((n) => n.toString(16).padStart(2, '0')).join('')}`];
+  }));
+}
+
 const made = new Map<string, Frame[]>();
 /** The poses of one creature, T-rex (with its hat), nest or baby. */
-function poses(name: string, anim: Anim, hat = 'none'): Frame[] {
-  const key = `${name}/${anim}/${hat}`;
+function poses(name: string, anim: Anim, hat = 'none', twin = false): Frame[] {
+  const key = `${name}/${anim}/${hat}/${twin}`;
   const old = made.get(key);
   if (old) return old;
   const rexId = name.startsWith('rex_') ? (name.slice(4) as RexId) : null;
@@ -82,7 +91,8 @@ function poses(name: string, anim: Anim, hat = 'none'): Frame[] {
     for (const p of rig.parts) {
       const [dx, dy] = pose[p.id] ?? [0, 0];
       const part = SHEET.parts[p.part];
-      paint(c, part, PAD + p.x + dx, TOP + p.y + dy, colours ? { ...part.palette, ...colours } : part.palette);
+      const own = colours ? { ...part.palette, ...colours } : part.palette;
+      paint(c, part, PAD + p.x + dx, TOP + p.y + dy, twin ? twinOf(own) : own);
       const art = rexId && p.id === 'head' ? HAT_ART[hat] : undefined;
       if (art) paint(c, art, PAD + p.x + dx + art.x, TOP + p.y + dy - art.up);
     }
@@ -107,8 +117,8 @@ export function foodFrame(tier: number): Frame {
 }
 
 /** Which picture: an attack passes its pose (0 wind-up, 1 strike, 2 end, 3 rest); the others go round with the clock. */
-export function frameOf(name: string, anim: Anim, tick: number, pose = -1, hat = 'none'): Frame {
-  const list = poses(name, anim, hat);
+export function frameOf(name: string, anim: Anim, tick: number, pose = -1, hat = 'none', twin = false): Frame {
+  const list = poses(name, anim, hat, twin);
   if (pose >= 0) return list[Math.min(list.length - 1, pose)];
   return list[Math.floor(tick / (anim === 'move' ? 6 : anim === 'attack' ? 5 : 18)) % list.length];
 }

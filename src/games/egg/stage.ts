@@ -511,6 +511,10 @@ export class Stage {
       this.rect(x + Math.cos(a) * 11 - 1, y + Math.sin(a) * 3, 3, 3, i ? '#ffe858' : '#ffffff');
     }
   }
+  /** My team-mate has picked the same T-rex: theirs is shown in other colours. */
+  private twin(s: 0 | 1) {
+    return s !== this.seat && !!this.picks && this.picks[0].rex === this.picks[1].rex;
+  }
   private rex(s: 0 | 1, at: { x: number; y: number }, from: EggView, own: boolean, now: EggView) {
     const r = from.r[s];
     const bits = r[3];
@@ -527,7 +531,7 @@ export class Stage {
       c.translate(at.x, G);
       c.rotate(left ? -Math.PI / 2 : Math.PI / 2);
       c.globalAlpha = 0.8;
-      draw(c, frameOf(name, 'hurt', 0, 0, hat), left ? 12 : -12, 8, left);
+      draw(c, frameOf(name, 'hurt', 0, 0, hat, this.twin(s)), left ? 12 : -12, 8, left);
       c.restore();
       this.dizzy(at.x, G - 24);
       return this.tag(s, at.x, G - 34, now);
@@ -538,7 +542,7 @@ export class Stage {
     const pose = biting > 0 ? (biting > 11 ? 0 : biting > 7 ? 1 : biting > 3 ? 2 : 3) : -1;
     const roaring = !!(bits & REX_BITS.roar);
     const anim: Anim = roaring || pose >= 0 ? 'attack' : bits & REX_BITS.stun ? 'hurt' : speed > 0.3 && now.p === 'play' ? 'move' : 'idle';
-    draw(c, frameOf(name, anim, this.tick, roaring ? 1 : pose, hat), at.x, y, left, !!(bits & REX_BITS.safe) && this.tick % 8 < 2);
+    draw(c, frameOf(name, anim, this.tick, roaring ? 1 : pose, hat, this.twin(s)), at.x, y, left, !!(bits & REX_BITS.safe) && this.tick % 8 < 2);
     if (r[5] >= 0) draw(c, foodFrame(r[5]), at.x + (left ? -20 : 20), y - 15);
     if (bits & REX_BITS.stun) this.dizzy(at.x, y - 42);
     if (bits & REX_BITS.slow) for (let i = 0; i < 3; i++) this.rect(at.x - 10 + i * 9, y - 8 + ((this.tick + i * 9) % 24) / 3, 2, 3, '#7fe04a');
@@ -574,7 +578,7 @@ export class Stage {
       c.lineWidth = 2;
       c.stroke();
       c.fill();
-    } else this.text(this.names[s].slice(0, 14), x, y, 9, '#ffffff');
+    } else this.text(this.names[s].slice(0, 14), x, y - (Math.abs(x - this.body.x) < 44 ? 14 : 0), 9, '#bfe6ff');
   }
   private drawEffects() {
     const c = this.c;
@@ -640,6 +644,6 @@ export class Stage {
     if (nest) spot(nest, 1, v.h < 50 ? '#ff7a4a' : '#ffe858', () => { this.c.scale(0.8, 0.8); draw(this.c, frameOf(`baby${this.stageOf(v)}`, 'idle', this.tick), 0, 9, false, v.h < 50 && this.tick % 20 < 10); });
     const m = sideOf(mate.x);
     const pick = this.picks?.[this.seat ? 0 : 1];
-    if (m) spot(m, 2, '#9fdcff', () => { this.c.scale(0.55, 0.55); draw(this.c, frameOf(`rex_${(pick?.rex ?? 'rex') as RexId}`, 'idle', this.tick, -1, pick?.hat), 0, 18, m < 0); });
+    if (m) spot(m, 2, '#9fdcff', () => { this.c.scale(0.55, 0.55); draw(this.c, frameOf(`rex_${(pick?.rex ?? 'rex') as RexId}`, 'idle', this.tick, -1, pick?.hat, this.twin(this.seat ? 0 : 1)), 0, 18, m < 0); });
   }
 }
