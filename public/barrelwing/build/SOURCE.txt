@@ -150,7 +150,7 @@ de2b8f3680fcffff src/game/hub/bridge.ts
 f7f39f53e3412223 src/game/hub/device.ts
 9d75b2f878b274ba src/game/hub/hud.ts
 7cd8cdf7202f2f00 src/game/hub/menuPad.ts
-87d933dc72a4601b src/game/hub/shell.css
+181ada4d69aebd44 src/game/hub/shell.css
 4d3997d73b014ac2 src/game/hub/shell.ts
 22ba367d45a319cf src/game/player/Player.ts
 bd98ae174ef38fb3 src/game/scenes/BootScene.ts
