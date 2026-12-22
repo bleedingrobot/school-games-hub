@@ -105,8 +105,8 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
 
 -- Class quests: the shared watcher already adds `mazeduel_finishes` for every round. This game's rows only.
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('mazeduel-daily', 'mazeduel_enabled', 930, 'days', 'mazeduel_finishes', 2),
-  ('mazeduel-total', 'mazeduel_enabled', 931, 'total', 'mazeduel_finishes', 12);
+  ('mazeduel-daily', 'mazeduel_enabled', 960, 'days', 'mazeduel_finishes', 2),
+  ('mazeduel-total', 'mazeduel_enabled', 961, 'total', 'mazeduel_finishes', 12);
 
 -- The trophy, given by a watcher on this game's rows only.
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values

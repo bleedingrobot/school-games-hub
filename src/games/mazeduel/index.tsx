@@ -27,7 +27,7 @@ function MazeDuelIcon({ size = 64 }: { size?: number }) {
  * (docs/game-guide/12-two-player-live.md).
  */
 export const mazeduel: GameDefinition = {
-  order: 930,
+  order: 960,
   on: mazeDuelOn,
   id: 'mazeduel',
   name: 'Maze Duel',
