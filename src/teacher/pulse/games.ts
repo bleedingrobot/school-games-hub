@@ -92,6 +92,7 @@ const UNITS: Record<string, string> = {
   mist: 'races finished',
   pingpong: 'maths sets',
   skijump: 'maths sets',
+  hyperforge: 'maths sets',
   pelico: 'maths sets',
   overdrive: 'maths sets',
   pizza: 'maths sets',

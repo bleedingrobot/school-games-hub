@@ -41,7 +41,7 @@ $$;
 
 -- No total to keep by hand: every game with quests has exactly two (shared/quests/kinds.test.ts checks each one against the site's list).
 select is_empty($$ select switch_column, count(*) from public.quest_kinds group by switch_column having count(*) <> 2 $$, 'every game has its two quests');
-select cmp_ok((select count(*)::integer from public.quest_kinds), '>=', 178, '... and none from before 23 Dec 2026 has gone');
+select cmp_ok((select count(*)::integer from public.quest_kinds), '>=', 180, '... and none from before 23 Dec 2026 has gone');
 
 -- ---- Nothing is kept without a quest ----
 select public.quest_add(pg_temp.id('a'), 'marble_runs', 3);

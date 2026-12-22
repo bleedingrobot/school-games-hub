@@ -67,6 +67,7 @@ const BEFORE_HUB_FILES: { id: UnlimitedGame; name: string; lifts: string }[] = [
   { id: 'slime', name: 'Slime Tamer', lifts: 'new floors' },
   { id: 'pingpong', name: 'Hyper Ping Pong', lifts: 'new players' },
   { id: 'skijump', name: 'Extreme Ski Jumping', lifts: 'new hills' },
+  { id: 'hyperforge', name: 'Hyperforge', lifts: 'new cup races' },
   { id: 'pelico', name: 'Pelico Mania', lifts: 'new stages' },
   { id: 'overdrive', name: 'Overdrive Riot', lifts: 'new league races' },
   { id: 'pizza', name: 'Block City Pizza Dash', lifts: 'new shifts' },

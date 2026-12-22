@@ -87,7 +87,7 @@ select throws_ok($$ select public.award_achievements(auth.uid(), 'chess', now())
 select throws_ok($$ update public.bot_games set result = 'won' $$, '42501', null, 'a student can''t change a saved game');
 -- No total to keep by hand: a student sees every row there is, and each game's own test counts its own achievements.
 select is((select count(*)::int from public.achievement_types), (select n from t_all), 'students can read the achievement list');
-select cmp_ok((select n from t_all), '>=', 1221, '... and none from before 23 Dec 2026 has gone (lower this only when a game is deleted)');
+select cmp_ok((select n from t_all), '>=', 1230, '... and none from before 23 Dec 2026 has gone (lower this only when a game is deleted)');
 select is((select count(*)::int from public.achievement_types where how is null), 0,
   'every achievement says how to earn it (achievement_types.how, docs/game-guide/5-server-and-saving.md)');
 
@@ -146,7 +146,7 @@ select is(public.my_progress() #>> '{games,0,rank,next}', 'gold', 'and the next 
 select ok(public.my_progress()::text !~ '"rating"', 'no raw rating numbers are sent to the page');
 select is(jsonb_array_length(public.my_progress() -> 'achievements'), (select shown from t_all),
   'every achievement of the games that are switched on, with my progress on each (Maths Monsters'' are hidden while it is switched off)');
-select cmp_ok((select shown from t_all), '>=', 1015, '... and none that showed before 23 Dec 2026 has gone (lower this only when a game is deleted)');
+select cmp_ok((select shown from t_all), '>=', 1024, '... and none that showed before 23 Dec 2026 has gone (lower this only when a game is deleted)');
 select is((public.progress_rules() ->> 'botDailyCap')::int, 40, 'the rules page reads the real daily cap');
 
 -- ---- Teacher functions refuse students ----

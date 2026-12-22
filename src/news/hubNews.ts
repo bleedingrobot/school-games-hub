@@ -28,6 +28,14 @@ export interface NewsItem {
 /** Lines about the site itself and about games from before hub files. A game with a hub file keeps its lines there. */
 const OTHER_NEWS: NewsItem[] = [
   {
+    id: 'hyperforge-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '➰',
+    title: 'New game: Hyperforge',
+    text: 'Draw a line and it turns into a 3D racetrack. Add loops and jumps, then race on it!',
+    game: 'hyperforge',
+  },
+  {
     id: 'pelico-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🚲',
