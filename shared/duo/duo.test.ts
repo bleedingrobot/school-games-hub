@@ -152,6 +152,34 @@ describe('the match room', () => {
   });
 });
 
+describe('the match room on slow wifi', () => {
+  it('keeps pictures coming to a pupil whose messages take 0.45 seconds each way', () => {
+    // Its own small world: the rules change every tick, and seat 1 hears and answers late.
+    const rules = { ...tug, view: (s: unknown, seat: Seat) => ({ ...(tug.view(s as never, seat) as object), now }) };
+    let now = 1_000_000;
+    let sent = 0;
+    const late: { at: number; k: number }[] = [];
+    const room = new DuoRoom(rules, about(), (seat, text) => {
+      const k = (JSON.parse(text) as { k?: number }).k;
+      if (!k) return;
+      if (seat === 0) room.message(0, JSON.stringify({ a: k }), now);
+      else late.push({ at: now + 900, k });
+      if (seat === 1) sent++;
+    }, now);
+    for (const s of [0, 1] as const) {
+      room.join(s, now);
+      room.message(s, '{"rd":1}', now);
+    }
+    for (let i = 0; i < 200; i++) {
+      now += 50;
+      while (late.length && late[0].at <= now) room.message(1, JSON.stringify({ a: late.shift()?.k }), now);
+      room.tick(now);
+    }
+    // Ten seconds: about 13 a second, where a count shared by both seats gave 1.
+    expect(sent).toBeGreaterThan(90);
+  });
+});
+
 describe('the duo server function', () => {
   it('makes, marks and counts everything itself, whatever a device says', async () => {
     let now = Date.UTC(2026, 11, 22, 1);
