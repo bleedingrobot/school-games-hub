@@ -82,6 +82,7 @@ const UNITS: Record<string, string> = {
   skyway: 'maths sets',
   magicstar: 'maths sets',
   fluff: 'maths sets',
+  slime: 'maths sets',
   bashers: 'maths sets',
   derby: 'maths sets',
   clay: 'maths sets',

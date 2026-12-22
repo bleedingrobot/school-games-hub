@@ -1784,6 +1784,28 @@
       "file": "quest-fluff-total"
     },
     {
+      "name": "quest-slime-daily",
+      "prompt": "A wide cartoon picture of one cute round green jelly creature with a leaf sprout on its head hopping happily towards a glowing swirly purple stone gateway in a flowery meadow, shiny see-through wobbly body, big happy eyes, sparkles, bright and gentle, no people, no words, no letters, no signs.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-slime-daily"
+    },
+    {
+      "name": "quest-slime-total",
+      "prompt": "A wide cartoon picture of a big happy group of cute round wobbly jelly creatures of many colours, pink, yellow, blue and mint, one with a tiny crown, one with bunny ears, bouncing around a fountain with a big glowing pink jelly heart in a pastel village square, confetti, warm and joyful, no people, no words, no letters, no signs.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-slime-total"
+    },
+    {
       "name": "quest-skybreak-daily",
       "prompt": "A wide cartoon picture of one chunky toy-like block plane, red and white with blue wings, flying through a golden ring in a bright blue sky full of fluffy white clouds, a little round dark robot drone with a glowing red light tumbling away in a puff of smoke, green hills below, no people, no pilot, fun and cheerful, no words. The planes are machines, not characters: no eyes, no faces, no mouths, a propeller on the nose, cockpit glass dark and empty.",
       "size": [

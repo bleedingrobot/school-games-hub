@@ -87,6 +87,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   skyway: 'skyway_enabled',
   magicstar: 'magicstar_enabled',
   fluff: 'fluff_enabled',
+  slime: 'slime_enabled',
   bashers: 'bashers_enabled',
   derby: 'derby_enabled',
   clay: 'clay_enabled',

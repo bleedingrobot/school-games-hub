@@ -1,0 +1,163 @@
+{
+  "_from": "docs/pingpong-art/config.json. Slime Tamer (docs/SLIME-ART-PLAN.md): the home card, the ten gate pictures and the story town. One try each.",
+  "game": "slime",
+  "filename_prefix": "slime/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, a big blue sky with fluffy white clouds, exciting and fun, cartoon, not scary, no text. ",
+    "n": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly glowing colours, exciting and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, gore, existing game characters, copyrighted characters, blue teardrop slime, people, person, hands",
+  "inbox": "~/dragon-art-inbox/slime-art",
+  "picks": "docs/slime-art/picks.json",
+  "art_dir": "src/games/slime/tamer/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-slime",
+      "prompt": "Three cute round wobbly jelly creatures hopping out of a glowing swirly purple stone gateway into a sunny meadow: a pink strawberry jelly with freckle seeds, a green jelly with a little leaf sprout on its head, and a pudding jelly with a glossy caramel cap, big happy eyes, shiny see-through jelly bodies, sparkles, a tiny pastel village on the hill behind, joyful and exciting. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "slime"
+    },
+    {
+      "name": "slime-town",
+      "prompt": "A wide background picture for a cartoon game. A tiny pastel village square with a round stone fountain holding one big glowing pink jelly heart, wobbly jelly-shaped rooftops, bunting, flower beds, soft green hills. Bright, friendly and inviting, no creatures. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1280,
+        720
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "town"
+    },
+    {
+      "name": "slime-g1",
+      "prompt": "A wide background picture for a cartoon game. A dewy green meadow full of wildflowers in the morning, giant sparkling dewdrops on tall grass, a glowing swirly purple gateway in the middle. Bright, friendly and inviting, no creatures. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1280,
+        720
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "g1"
+    },
+    {
+      "name": "slime-g2",
+      "prompt": "A wide background picture for a cartoon game. A forest made of cakes and sweets, cupcake bushes, lollipop trees, pink icing dripping from biscuit cliffs, a glowing swirly purple gateway in the middle. Bright, friendly and inviting, no creatures. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1280,
+        720
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "g2"
+    },
+    {
+      "name": "slime-g3",
+      "prompt": "A wide background picture for a cartoon game. A golden beach with turquoise sea, giant shiny soap bubbles floating, spiral shells and striped rocks, a glowing swirly purple gateway in the middle. Bright, friendly and inviting, no creatures. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1280,
+        720
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "g3"
+    },
+    {
+      "name": "slime-g4",
+      "prompt": "A wide background picture for a cartoon game. A magical garden at night, the whole sky dark violet and full of stars, glowing crystal flowers, star-shaped lanterns hanging from curly trees, sparkling purple sand, a glowing swirly gateway in the middle. Friendly and inviting, no creatures. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1280,
+        720
+      ],
+      "kind": "scene",
+      "style": "n",
+      "folder": "places",
+      "file": "g4"
+    },
+    {
+      "name": "slime-g5",
+      "prompt": "A wide background picture for a cartoon game. A cosy swamp at dusk filled with soft green mist, dark green twisty trees all around, giant spotted mushrooms, mossy logs, a still green pond with lily pads, golden fireflies, a glowing swirly purple gateway in the middle. Friendly and inviting, no creatures. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1280,
+        720
+      ],
+      "kind": "scene",
+      "style": "n",
+      "folder": "places",
+      "file": "g5"
+    },
+    {
+      "name": "slime-g6",
+      "prompt": "A wide background picture for a cartoon game. A soft landscape made of sewing things: rolling hills that are patchwork quilts with neat stitches, tall wooden cotton reels wound with coloured thread standing like towers, a few huge round four-hole buttons, a pink ribbon path leading to a glowing swirly purple gateway in the middle, warm peach-coloured sky. Friendly and inviting, no creatures. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1280,
+        720
+      ],
+      "kind": "scene",
+      "style": "n",
+      "folder": "places",
+      "file": "g6"
+    },
+    {
+      "name": "slime-g7",
+      "prompt": "A wide background picture for a cartoon game. Inside a big friendly underground cave, rock walls and a rock ceiling all around, a smooth spiral ammonite fossil and a long-necked dinosaur skeleton fossil in the wall, silver bells hanging from the ceiling, blue glowing crystals and warm lanterns, a glowing swirly purple gateway in the middle. Friendly and inviting, no creatures. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1280,
+        720
+      ],
+      "kind": "scene",
+      "style": "n",
+      "folder": "places",
+      "file": "g7"
+    },
+    {
+      "name": "slime-g8",
+      "prompt": "A wide background picture for a cartoon game. A storybook castle at night, the whole sky dark indigo and full of stars with two big round moons, one pink and one blue, candle-lit yellow windows, plain purple flags, a path leading up to a glowing swirly gateway in the middle. Friendly and inviting, no creatures. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1280,
+        720
+      ],
+      "kind": "scene",
+      "style": "n",
+      "folder": "places",
+      "file": "g8"
+    },
+    {
+      "name": "slime-g9",
+      "prompt": "A wide background picture for a cartoon game. A silent frozen valley of smooth pale blue ice and grey crystal pillars with one warm pink light glowing in the far centre, snowflakes standing still in the air, a glowing swirly gateway in the middle. Bright, friendly and inviting, no creatures. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1280,
+        720
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "g9"
+    },
+    {
+      "name": "slime-g10",
+      "prompt": "A wide background picture for a cartoon game. Inside a deep underground wonderland cavern with a dark violet rock ceiling, tall glowing pink and violet jelly pillars, bubbling lagoons, floating glowing bubbles, neon crystals, a glowing swirly gateway in the middle. Friendly and inviting, no creatures. Wide landscape picture, no people, no person, no text, no letters, no signs, no numbers, no logos.",
+      "size": [
+        1280,
+        720
+      ],
+      "kind": "scene",
+      "style": "n",
+      "folder": "places",
+      "file": "g10"
+    }
+  ],
+  "_repaints": "Try 1 used style b for all; its blue sky made the night and cave places daytime, so slime-g4, g5, g6, g7, g8 and g10 were repainted with style n and the words above, and their tries copied into the b inbox under the next try number (see picks.json)."
+}
