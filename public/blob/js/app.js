@@ -269,7 +269,7 @@ async function won() {
   sound.music(null); sound.fx('win'); sound.say(n === BK.LAST && first ? 'The gloom is gone!' : 'Hooray! Let’s go deeper!');
   const counted = HUB.finish(n);
   if (HUB.alone) state.level = Math.max(state.level, n);
-  const top = `<div class="hooray">${pic(boss ? `boss-${boss.id}` : `hero-${save.hero}`)}</div>`;
+  const top = `<div class="hooray${boss ? ' happy' : ''}">${pic(boss ? `boss-${boss.id}` : `hero-${save.hero}`)}</div>`;
   const show = (opened) => {
     const next = async (go) => { await Promise.race([counted, new Promise((q) => setTimeout(q, 4000))]); uncard(); go(); };
     const end = BK.after[n] && !save.told[`a${n}`];
