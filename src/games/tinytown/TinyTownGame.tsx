@@ -356,7 +356,7 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
                   <span className="tt-map__text">
                     <b>{m.name}</b>
                     <span>{open ? m.blurb : goalText(m.id)}</span>
-                    {open && <span className="tt-map__count">{state?.used ? `${state.used} pieces` : 'Not built yet'}</span>}
+                    {open && <span className="tt-map__count">{state?.used ? `${state.used} ${state.used === 1 ? 'piece' : 'pieces'}` : 'Not built yet'}</span>}
                     {!open && before?.open && (
                       <span className="tt-map__bar" role="progressbar" aria-valuemin={0} aria-valuemax={m.goal} aria-valuenow={toGo} aria-label={`${toGo} of ${m.goal} pieces`}>
                         <span style={{ width: `${(100 * toGo) / m.goal}%` }} /><em>{toGo} / {m.goal}</em>
