@@ -12,7 +12,7 @@ export type GoalTallies = Tallies & { floors: number };
 
 type Measure = keyof GoalTallies;
 
-/** The same goals as the migration (20261222181615_blob.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222190942_blob.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🪜', name: 'First Floor', how: 'Finish your first floor.', measure: 'floors', goal: 1 },
   { emoji: '💪', name: 'Mega Blob', how: 'Turn into Mega Blob 5 times.', measure: 'power', goal: 5 },

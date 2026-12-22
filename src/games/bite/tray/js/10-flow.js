@@ -1,0 +1,703 @@
+// ---------- game flow ----------
+function biggest() {
+  let t = null;
+  for (const b of blobs) if (b.alive && (!t || b.mass > t.mass)) t = b;
+  return t;
+}
+function addFeed(html, ms) {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  feedEl.prepend(d);
+  // a newcomer's first seconds keep to two plaques, so the field in front of the player stays clear
+  const cap = tutor || (run && run.dayNote) ? 2 : 4;
+  while (feedEl.children.length > cap) feedEl.lastElementChild.remove();
+  setTimeout(() => {
+    d.style.opacity = '0';
+    setTimeout(() => d.remove(), 500);
+  }, ms || 3600);
+}
+function feedKill(A, B) {
+  if (A.isPlayer) addFeed(t('feed.youAte', `<b>${esc(B.name)}</b>`));
+  else if (
+    !tutor && // the first run's lesson is not pushed out by other candies' meals
+    !B.isPlayer &&
+    state === 'play' &&
+    player &&
+    player.alive &&
+    (hyp(A.x - player.x, A.y - player.y) < (Math.max(W, H) / cam.z) * 0.6 || A === biggest())
+  )
+    addFeed(t('feed.ate', `<b>${esc(A.isPlayer ? A.name : A.name)}</b>`, `<b>${esc(B.name)}</b>`));
+}
+const MTYPES = [
+  // [key, wording, first target]; only real actions in a clean run count
+  ['bites', t('mis.bites'), 10],
+  ['food', t('mis.food'), 60],
+  ['kills', t('mis.kills'), 3],
+  ['mass', t('mis.mass'), 150],
+  ['wound', t('mis.wound'), 4],
+  ['tongue', t('mis.tongue'), 5],
+  ['time', t('mis.time'), 60],
+  ['pickup', t('mis.pickup'), 3],
+  ['piranha', t('mis.piranha'), 4],
+  ['hedge', t('mis.hedge'), 2],
+  ['cake', t('mis.cake'), 3],
+  ['combo', t('mis.combo'), 3],
+  ['top', t('mis.top'), 10],
+];
+const skinOpen = (id) => owns('skin', id);
+function saveM() {
+  save.set('bite.m', M);
+}
+function rollMissions() {
+  // finished missions make way for new ones, each a little bigger than the last of its kind
+  M.act = M.act.filter((m) => m && m.got < m.need && MTYPES.some((t) => t[0] === m.type));
+  for (const m of M.act) {
+    const cap = MIS_CAP[m.type]; // a target saved before the caps is cut back
+    if (cap && m.need > cap) {
+      m.need = cap;
+      m.got = Math.min(m.got, cap - 1);
+    }
+  }
+  for (let guard = 0; M.act.length < 3 && guard < 40; guard++) {
+    const i = M.seq++,
+      t = MTYPES[i % MTYPES.length];
+    if (M.act.some((m) => m.type === t[0])) continue;
+    const c = Math.floor(i / MTYPES.length);
+    M.act.push({ type: t[0], need: Math.min(MIS_CAP[t[0]] || Infinity, Math.round(t[2] * (1 + c * 0.6))), got: 0, c, at: 0, idle: 0 });
+  }
+}
+function mission(type, n, absolute) {
+  if (!runActive || !player) return;
+  roadCount(type, n, absolute);
+  if (!absolute && SUGAR[type]) earn(n * SUGAR[type] * (type === 'bites' ? Math.min(player.combo || 1, 5) : 1)); // a streak sweetens every bite
+  for (const m of M.act) {
+    if (m.type !== type || m.got >= m.need) continue;
+    m.got = absolute ? Math.max(m.got, Math.min(m.need, Math.floor(n))) : Math.min(m.need, m.got + n);
+    if (m.got >= m.need) {
+      // done: the prize is sugar, more for a later circle of missions
+      m.paid = misReward(m);
+      earn(m.paid);
+      ledgerOwe(m.paid);
+      if (run.mis) run.mis.push(m.c | 0);
+      addFeed(t('mis.doneSugar', m.paid));
+      Sfx.power();
+      saveM();
+    }
+  }
+}
+const missionRows = () =>
+  M.act
+    .map((m) => {
+      const mt = MTYPES.find((x) => x[0] === m.type),
+        done = m.got >= m.need;
+      return `<div class="mi${done ? ' ok' : ''}"><span class="mt">${mt[1]}${done ? (m.paid ? t('mis.paid', m.paid) : t('mis.ok')) : ''}</span><span class="mv">${Math.floor(m.got)} / ${m.need}</span><div class="mb"><i style="width:${Math.round((100 * m.got) / m.need)}%"></i></div></div>`;
+    })
+    .join('');
+// ---------- sugar ----------
+const sugarEl = $('sugar');
+function earn(n) {
+  ledgerPot(n);
+  sugarSync(); // flying cubes hold their share back until they land
+}
+function countUp(el, n) {
+  if (calm || n < 2) {
+    el.textContent = '+' + n;
+    return;
+  }
+  let ticks = 0;
+  const t0 = performance.now(),
+    tick = () => {
+      const k = Math.min(1, (performance.now() - t0) / 800);
+      el.textContent = '+' + Math.round(n * (1 - (1 - k) * (1 - k)));
+      // the count ticks like coins into a jar, a semitone higher each time: eight ticks over the 0.8 s
+      if (k * 8 >= ticks + 1 && ticks < 8) Sfx.tick(ticks++);
+      if (k < 1) requestAnimationFrame(tick);
+    };
+  tick();
+}
+function nearText(m, score) {
+  // the "so close" line: the nearest thing just out of reach
+  const out = [],
+    t3 = m === 't3';
+  {
+    if (m === 'daily' && score < run.dayPrev) out.push(t('near.day', run.dayPrev - score));
+    if (t3 && score < best3) out.push(t('near.t3', best3 - score));
+    if (m === 'free' && score < best) out.push(t('near.rec', best - score));
+  }
+  const al = albumNear();
+  if (al) out.splice(1, 0, al); // a row one or two stickers short comes right after the record
+  const c = cheapestUnowned();
+  if (c && !al) {
+    const name = itemName(c.slot, c.id);
+    out.push(sugar >= c.price ? t('near.can', name) : t('near.need', name, c.price - sugar));
+  }
+  return out.slice(0, 2).join('. ');
+}
+function renderSweet(m, score) {
+  const got = run.got || 0;
+  $('sweet').classList.toggle('hidden', !got);
+  $('near').textContent = onRoad() ? '' : nearText(m, score);
+  if (!got) return;
+  countUp($('sweetN'), got);
+  $('sweetBank').textContent = t('sweet.bank', sugar);
+  $('dblNote').textContent = '';
+  // double sugar and the gold star are both a maths question: the card offers one at a time, the star first
+  const star = run.road && run.road.clear && !roadStars(road, run.road.i)[2];
+  $('double').textContent = t('dbl.btn', got);
+  $('double').classList.toggle('hidden', !!star || run.doubled);
+}
+let asking = false; // one question at a time on the end card
+$('double').addEventListener('click', () => {
+  if (run.doubled || asking) return;
+  asking = true;
+  hubAsk('double').then((right) => {
+    asking = false;
+    run.doubled = true;
+    $('double').classList.add('hidden');
+    $('dblNote').textContent = right ? t('dbl.got', run.got) : t('dbl.no');
+    if (!right) return;
+    ledgerAdd(run.got);
+    countUp($('sweetN'), run.got * 2);
+    $('sweetBank').textContent = t('sweet.bank', sugar);
+    if (!onRoad()) $('near').textContent = nearText(mode, Math.round(run.max));
+    Sfx.power();
+    haptic(25);
+  });
+});
+$('gold').addEventListener('click', () => {
+  const r = run.road;
+  if (!r || asking) return;
+  asking = true;
+  hubAsk('star').then((right) => {
+    asking = false;
+    $('gold').classList.add('hidden');
+    $('goldNote').textContent = t(right ? 'gold.got' : 'gold.no');
+    $('double').classList.toggle('hidden', !run.got || run.doubled); // the next offer
+    if (!right) return;
+    roadStars(road, r.i)[2] = 1;
+    roadSave();
+    renderStars(r, true);
+    Sfx.ding(6);
+    Sfx.power();
+    haptic(30);
+  });
+});
+function renderMissions() {
+  $('misList').innerHTML = missionRows();
+}
+const timed = () => mode !== 'free';
+let diffPick = null; // the pupil's own difficulty while a Candy of the Day or a Sweet Road tray sets its own
+function fixDiff() {
+  if (mode === 'daily' || onRoad()) {
+    if (!diffPick) diffPick = diff;
+    diff = 'normal'; // roadStart puts the tray's own in its place
+  } else if (diffPick) {
+    diff = diffPick;
+    diffPick = null;
+  }
+}
+function startGame() {
+  trophyStop(); // the win card's glaze
+  if (asking) return;
+  if (state === 'won' && mode === 'free') return secondShift(); // the win screen's main button carries on
+  if (state === 'play' || (state === 'dead' && overEl.classList.contains('hidden'))) return;
+  if (onRoad() && roadStateOf(trayNo) !== 'open') return toMenu();
+  if (state === 'won' && player) player.alive = false; // a cleared tray's candy leaves before the next one starts
+  Sfx.init();
+  lookSave();
+  save.set('bite.diff', diffPick || diff);
+  fixDiff();
+  clearAsk();
+  runStart();
+  hubSend({ type: 'phase', playing: true });
+  document.body.classList.add('playing');
+  closePanels();
+  menuEl.classList.add('hidden');
+  overEl.classList.add('hidden');
+  hudEl.classList.remove('hidden');
+  rushEl.classList.add('hidden');
+  feedEl.innerHTML = '';
+  hudT = 0;
+  if (run.road) addFeed(`<b>${esc(t('goal.' + run.road.tray.goal[0], run.road.tray.goal[1]))}</b>`, 6500);
+  if (touchMode) {
+    addFeed(SET.lefty ? t('tip.touchL') : t('tip.touchR'));
+    if (!tutor) addFeed(t('tip.colorsT')); // the first run tells this after the first bite
+  } else if (tutor) addFeed(t('tip.mouse'));
+  else if (!run.road || run.road.i < 5) addFeed(t('tip.colorsM'));
+  if (run.rule) {
+    if (tutor)
+      run.dayNote = true; // a newcomer learns to steer and bite first, the twist is told after that
+    else dayFeed();
+  }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+// ---------- sugar rush: a gold button once a go; a right answer makes you fast, shielded and magnetic ----------
+const rushEl = $('rush'),
+  RUSH = { from: 6, speed: 12, shield: 9, magnet: 14 }; // seconds: when the button shows, how long each part lasts
+function rushTick() {
+  const show = runActive && state === 'play' && player && player.alive && !run.rushed && !tutor && time - run.t0 > RUSH.from && !(run.road && run.road.clear);
+  if (rushEl.classList.contains('hidden') === !!show) rushEl.classList.toggle('hidden', !show);
+}
+function rushAsk() {
+  if (rushEl.classList.contains('hidden') || run.rushed) return;
+  run.rushed = true;
+  rushEl.classList.add('hidden');
+  const r = run;
+  hubAsk('boost').then((right) => {
+    if (run !== r || !runActive || !player || !player.alive) return;
+    if (right) rushOn();
+    else addFeed(t('rush.no'));
+  });
+}
+function rushOn() {
+  player.pSpeed = RUSH.speed;
+  player.pShield = RUSH.shield;
+  player.pMagnet = RUSH.magnet;
+  lastFx = '';
+  addFeed(t('rush.on'), 4200);
+  floatText(player.x, player.y - player.Rs - 60 / cam.z, t('rush.word'), '#ffd23f', 34);
+  Sfx.power();
+  haptic(30);
+  hudT = 0;
+}
+rushEl.addEventListener('click', rushAsk);
+function dayFeed() {
+  run.dayNote = false;
+  addFeed(`<b>${run.rule.name}</b>: ${run.rule.note.charAt(0).toLowerCase() + run.rule.note.slice(1)}`, 6500);
+}
+function tally() {
+  const st = player.stats;
+  run.bites += st.bites;
+  run.kills += st.kills;
+  run.max = Math.max(run.max, st.maxMass);
+}
+function toMenu() {
+  if (asking) return;
+  clearAsk();
+  annReset();
+  runLeave();
+  stageStop();
+  trophyStop();
+  state = 'menu';
+  paused = false;
+  runActive = false;
+  day = null;
+  roadRestore();
+  if (diffPick) {
+    diff = diffPick;
+    diffPick = null;
+  }
+  hubSend({ type: 'phase', playing: false });
+  document.body.classList.remove('playing');
+  overEl.classList.add('hidden');
+  $('pause').classList.add('hidden');
+  hudEl.classList.add('hidden');
+  menuEl.classList.remove('hidden');
+  renderMenu();
+  menuSwitchT = 0;
+}
+function renderStars(r, pop) {
+  // the three stars of a tray: cleared, its bonus goal, gold
+  const have = roadStars(road, r.i),
+    lines = [t('road.s1'), goalText(r.tray.bonus), t('road.s3')];
+  $('stars').innerHTML = lines
+    .map((s, j) => `<span class="st3${have[j] ? ' on' : ''}${j === 2 ? ' gd' : ''}${pop && j === 2 ? ' pop' : ''}"><i>${have[j] ? '★' : '☆'}</i>${esc(s)}</span>`)
+    .join('');
+}
+function overButtons() {
+  // the end card's main button: on, again, or the next tray
+  const r = run.road;
+  let main = t('over.again');
+  if (run.won) main = run.won.lap ? t('shift', run.won.lap + 2) : t('shift2');
+  else if (r && !r.clear) main = t('road.again');
+  else if (r && r.i + 1 < ROAD.length && roadStateOf(r.i + 1) === 'open' && !roadCleared(road, r.i + 1)) {
+    main = t('road.nextBtn');
+    trayNo = r.i + 1;
+  }
+  $('again').textContent = main;
+  $('toMenu').textContent = t(r ? 'road.t' : 'over.menu');
+}
+function showOver() {
+  const r = run.road,
+    daily = mode === 'daily' && run.rule,
+    t3 = timed(),
+    secs = Math.max(0, Math.round(time - run.t0)),
+    score = Math.round(run.max),
+    won = run.won,
+    shift = run.lap ? t('shift', run.lap + 1) + '. ' : '',
+    card = overEl.querySelector('.card');
+  hubSend({ type: 'phase', playing: false });
+  rushEl.classList.add('hidden');
+  card.classList.toggle('trophy', !!won); // the trophy look and its record pill belong to a win only
+  card.classList.toggle('rec', !!(won && won.rec));
+  card.classList.toggle('road', !!r);
+  $('overWrap').classList.toggle('trophy', !!won);
+  $('overT').textContent = t(won ? 'over.won' : r ? (r.clear ? 'road.over' : 'road.miss') : t3 ? 'over.time' : 'over.t');
+  const rec = $('trRec'),
+    tiles = $('trTiles').querySelectorAll('b');
+  rec.textContent = won && won.rec ? (won.prev ? t('tr.rec', mmss(won.prev)) : t('tr.first')) : '';
+  rec.classList.toggle('hidden', !rec.textContent);
+  if (won) {
+    tiles[0].textContent = score;
+    tiles[1].textContent = run.bites;
+    tiles[2].textContent = run.got;
+  }
+  whoEl.innerHTML = won
+    ? t('tr.who', won.lap ? t('shift', won.lap + 1) : t('shift1'), `<b>${mmss(won.secs)}</b>`)
+    : r
+      ? r.clear
+        ? `<b>${esc(t('road.next', r.i + 1, r.tray.name))}</b>`
+        : `${esc(t('road.missWho', goalText(r.tray.goal)))}. ${t('road.easier')}`
+      : esc(shift) +
+        (daily
+          ? t('who.daily', esc(run.rule.name))
+          : t3
+            ? t('who.t3')
+            : killer
+              ? t('who.killer', `<b>${esc(killer.name)}</b>`)
+              : t('who.torn'));
+  $('stars').classList.toggle('hidden', !r);
+  if (r) renderStars(r, false);
+  $('goldNote').textContent = '';
+  $('gold').classList.toggle('hidden', !(r && r.clear && !roadStars(road, r.i)[2]));
+  $('sMax').textContent = score;
+  $('sBites').textContent = run.bites;
+  $('sKills').textContent = run.kills;
+  $('sTime').textContent = t3 ? run.deaths : mmss(secs);
+  $('sTimeL').textContent = t(t3 ? 'st.deaths' : 'st.time');
+  $('overMis').innerHTML = missionRows();
+  renderSweet(mode, score);
+  lvlShow(run.lvl);
+  renderAlbumLine();
+  const streak = daily ? dailyStreak(run.day) : 0;
+  bestEl.textContent = r
+    ? ''
+    : daily
+      ? t(score > run.dayPrev && run.dayPrev ? 'best.dayNew' : 'best.day', dailyBest(run.day)) +
+        (streak > 1 ? t('best.streak', streak, daysWord(streak)) : t('best.streak1')) +
+        (dailyRec.top > streak ? t('best.streakTop', dailyRec.top) : '') +
+        (run.froze ? t('best.freeze') : '')
+      : t3
+        ? best3 > prevBest3
+          ? t('best.t3New', best3)
+          : t('best.t3', best3)
+        : best > prevBest
+          ? t('best.recNew', best)
+          : t('rec', best);
+  // a new record of free play or of 3 Minutes is a gold pill
+  if (!r && !daily && !won && (t3 ? best3 > prevBest3 : best > prevBest)) {
+    const pill = document.createElement('span'); // an inline pill: it colours the line without making it taller
+    pill.textContent = bestEl.textContent;
+    bestEl.textContent = '';
+    bestEl.appendChild(pill);
+    bestEl.classList.add('new');
+  } else bestEl.classList.remove('new');
+  if (won) bestEl.textContent = won.lap ? t('best.lap', mmss(clearRec.best)) : t(won.rec ? 'best.clearNew' : 'best.clear', mmss(clearRec.best), clearRec.wins);
+  overButtons();
+  card.scrollTop = 0;
+  overEl.classList.remove('hidden');
+  hudEl.classList.add('hidden');
+  // the glaze frame goes on after the card is shown: it is measured on the card
+  if (won) trophyStart(card);
+  else trophyStop();
+  setTimeout(() => $('again').focus({ preventScroll: true }), 50);
+}
+
+function pickMenuTarget() {
+  let pick = null,
+    ps = -1;
+  for (const b of blobs) {
+    if (!b.alive) continue;
+    let near = 0;
+    for (const o of blobs) if (o !== b && o.alive && hyp(o.x - b.x, o.y - b.y) < 700) near++;
+    const s = near * 2 + Math.min(b.mass, 400) / 80 + rand();
+    if (s > ps) {
+      ps = s;
+      pick = b;
+    }
+  }
+  return pick;
+}
+function focusOffset() {
+  return state !== 'menu' || debugCam ? [0, 0] : W >= 760 ? [W * 0.2, 0] : [0, -H * 0.16];
+}
+function updateCamera(dt) {
+  if (debugCam) {
+    cam.x = debugCam.x;
+    cam.y = debugCam.y;
+    cam.z = cam.zb = debugCam.z;
+    cam.shake = cam.kx = cam.ky = cam.kvx = cam.kvy = cam.zk = cam.zv = 0;
+    return;
+  }
+  const vf = clamp(Math.sqrt(W * H) / 850, 0.72, 1.4); // small screens see a little wider
+  let fx = cam.x,
+    fy = cam.y,
+    tz = cam.z,
+    follow = 5;
+  if ((state === 'play' || state === 'won') && player && player.alive) {
+    fx = player.x;
+    fy = player.y;
+    tz = 1.05 * Math.pow(32 / player.Rs, 0.42) * vf;
+    follow = 9;
+  } else if (state === 'dead') {
+    if (killer && killer.alive) {
+      fx = killer.x;
+      fy = killer.y;
+    }
+    follow = 3;
+  } else {
+    menuSwitchT -= dt;
+    if (!menuTarget || !menuTarget.alive || menuSwitchT <= 0) {
+      menuTarget = pickMenuTarget();
+      menuSwitchT = 14;
+    }
+    if (menuTarget) {
+      fx = menuTarget.x;
+      fy = menuTarget.y;
+      tz = 0.8 * vf * Math.pow(45 / menuTarget.Rs, 0.3);
+    }
+    follow = 2.5;
+  }
+  tz = clamp(tz, 0.22, 1.7);
+  const k = 1 - Math.exp(-dt * follow);
+  cam.x += (fx - cam.x) * k;
+  cam.y += (fy - cam.y) * k;
+  cam.zb += (tz - cam.zb) * (1 - Math.exp(-dt * 2.2));
+  if (cam.shake > 0 && !calm) {
+    const a = cam.sa === null ? rand(TAU) : cam.sa,
+      v = Math.min(cam.shake, 14) * 26;
+    cam.kvx += Math.cos(a) * v;
+    cam.kvy += Math.sin(a) * v;
+  } // one push, then the spring carries it: a thump, not a rattle
+  cam.shake = 0;
+  cam.sa = null;
+  for (let n = dt > 0.02 ? 2 : 1, h = dt / n, i = 0; i < n; i++) {
+    cam.kvx += (-cam.kx * 420 - cam.kvx * 24) * h;
+    cam.kx += cam.kvx * h;
+    cam.kvy += (-cam.ky * 420 - cam.kvy * 24) * h;
+    cam.ky += cam.kvy * h;
+    cam.zv += (-cam.zk * 260 - cam.zv * 22) * h;
+    cam.zk = clamp(cam.zk + cam.zv * h, -0.06, 0.1);
+  }
+  if (calm) cam.kx = cam.ky = cam.zk = cam.kvx = cam.kvy = cam.zv = 0;
+  cam.z = cam.zb * (1 + cam.zk);
+  if (calm) flashT = 0;
+}
+
+let hudT = 0,
+  lastDashPct = -1,
+  lastDodgePct = -1,
+  lastLb = '',
+  shownMass = 0,
+  shownInt = -1;
+function bumpMass() {
+  if (!player || state !== 'play') return;
+  if (!calm && massEl.animate)
+    massEl.animate([{ transform: 'scale(1.24)', color: '#ffd23f' }, { transform: 'scale(1)' }], {
+      duration: 240,
+      easing: 'cubic-bezier(.2,1.5,.4,1)',
+    });
+}
+function lbRow(n, b) {
+  return `<li class="${b.isPlayer ? 'me' : ''}"><span class="n">${n}</span><i style="background:${b.pal.base}"></i><span class="nm">${esc(b.isPlayer ? b.name : b.name)}</span><span class="m">${Math.round(b.mass)}</span></li>`;
+}
+function setText(el, s) {
+  if (el.textContent !== s) el.textContent = s; // the same text written again still costs a layout
+}
+let hudBoxKey = ''; // what the table and the buttons were last measured for: their boxes move only when this changes
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => (hudBoxKey = '')); // the real typeface changes the table's height
+function updateHUD(dt) {
+  const pct = player && player.alive ? clamp(1 - player.dashCd / 1.5, 0, 1) : 1;
+  if (Math.abs(pct - lastDashPct) > 0.04 || (pct === 1 && lastDashPct !== 1)) {
+    dashEl.style.setProperty('--p', pct.toFixed(3));
+    dashEl.classList.toggle('ready', pct >= 1);
+    lastDashPct = pct;
+  }
+  const dp = player && player.alive ? (player.tongue ? 0 : clamp(1 - player.dodgeCd / (2.6 + player.Rs / 60), 0, 1)) : 1;
+  if (Math.abs(dp - lastDodgePct) > 0.04 || (dp === 1 && lastDodgePct !== 1)) {
+    dodgeEl.style.setProperty('--p', dp.toFixed(3));
+    dodgeEl.classList.toggle('ready', dp >= 1);
+    lastDodgePct = dp;
+  }
+  if (player && player.alive && state === 'play') {
+    // the number rolls up to the new mass instead of jumping
+    shownMass += (player.mass - shownMass) * (1 - Math.exp(-dt * 9));
+    if (Math.abs(player.mass - shownMass) > 400) shownMass = player.mass;
+    const v = Math.round(shownMass);
+    if (v !== shownInt) {
+      shownInt = v;
+      massEl.textContent = v;
+    }
+  }
+  hudT -= dt;
+  if (hudT > 0) return;
+  hudT = 0.25;
+  if (player && player.alive && state === 'play') {
+    mission('mass', player.mass, true);
+    annRecord();
+    mission('time', time - player.stats.t0, true);
+  }
+  const tl = Math.ceil(timeLeft);
+  setText($('timer'), runActive && timed() ? t('hud.left', `${Math.floor(tl / 60)}:${String(tl % 60).padStart(2, '0')}`) : '');
+  setText(
+    $('goal'),
+    !runActive ? '' : run.road ? t('road.next', run.road.i + 1, run.road.tray.name) : day ? t('hud.daily', run.rule.name) : '',
+  );
+  rushTick();
+  renderStage();
+  renderFx();
+  const list = blobs.filter((b) => b.alive && !b.kind).sort((a, b) => b.mass - a.mass),
+    top = list.slice(0, H < 520 ? 3 : W < 600 ? 5 : 8);
+  const was = leader;
+  leader = list.length > 1 ? list[0] : null;
+  if (player && player.alive && state === 'play') {
+    if (leader === player) {
+      mission('top', 0.25);
+      if (was !== player) {
+        addFeed(t('feed.leader'), 5200);
+        Sfx.ding(6); // the top of the table: the bell's highest note and a tap in the hand
+        haptic(15);
+      }
+    }
+    const view = (Math.max(W, H) / cam.z) * 0.5; // explain each new thing the first time it comes into view
+    const hint = (key, html) => {
+      if (seen[key]) return;
+      seen[key] = 1;
+      addFeed(html, 6500);
+      save.set('bite.seen', seen);
+    };
+    if (tutor) {
+      // the first run: say how to bite once the snack is really within reach, then let it be an ordinary candy
+      const q = tutor.prey;
+      if (player.stats.bites > 0 || !q.alive || time - run.t0 > 30) {
+        q.tame = false;
+        tutor = null;
+        if (player.stats.bites > 0) addFeed(touchMode ? t('tip.colorsT') : t('tip.colorsM'), 5200);
+      } else if (hyp(q.x - player.x, q.y - player.y) - q.Rs - player.Rs < 50)
+        hint('bite', touchMode ? t('tip.biteT') : t('tip.biteM'));
+    }
+    if (run.dayNote && !tutor) {
+      let live = 0;
+      for (const d of feedEl.children) if (d.style.opacity !== '0') live++;
+      if (live < 2) dayFeed();
+    }
+    if (!tutor)
+      // the first run's lesson goes first, these wait until it is over
+      for (const b of blobs) {
+        if (!b.kind || !b.alive || seen[b.kind] || Math.abs(b.x - player.x) > view + b.Rs || Math.abs(b.y - player.y) > view + b.Rs) continue;
+        if (b.kind === 'hedgehog') hint('hedgehog', t('tip.hedgehog'));
+        else if (b.kind === 'cake') hint('cake', t('tip.cake'));
+        else hint('piranha', t('tip.piranha'));
+      }
+    if (!seen.pickup && !tutor)
+      for (const q of pickups)
+        if (Math.abs(q.x - player.x) < view && Math.abs(q.y - player.y) < view) {
+          hint('pickup', t('tip.pickup'));
+          break;
+        }
+  }
+  const gap = player && player.alive && !top.includes(player);
+  let html = top.map((b, i) => lbRow(i + 1, b)).join('');
+  if (gap) html += '<li class="gap">…</li>' + lbRow(list.indexOf(player) + 1, player);
+  if (html !== lastLb) {
+    lbEl.innerHTML = html;
+    lastLb = html;
+  }
+  // the rows have a fixed height, so the table moves only with their count; the buttons with the screen, its insets and their size
+  const boxKey = [W, H, safe.t, safe.r, safe.b, safe.l, state, touchMode, SET.lefty, SET.bs, $('board').className, top.length + (gap ? 2 : 0)].join(
+    '|',
+  );
+  if (boxKey !== hudBoxKey) {
+    // reading a box right after the writes above forces a layout: only when the table or the buttons can have moved
+    hudBoxKey = boxKey;
+    const br = $('board').getBoundingClientRect();
+    boardBottom = br.bottom;
+    boardLeft = br.left;
+    btnTop = touchMode && state === 'play' ? dodgeEl.getBoundingClientRect().top : H;
+  }
+}
+
+function update(dt) {
+  time += dt;
+  sugarTick(dt);
+  flashT = Math.max(0, flashT - dt);
+  if (player && player.alive && state === 'play' && player.ai) botSteer(player, dt);
+  else if (player && player.alive && state === 'play') {
+    if (touchMode) {
+      // the joystick: direction and how hard it is pushed
+      const reach = stick.mag > 0 ? (player.Rs * 1.1 + 40) * (0.25 + 1.35 * stick.mag) : 0;
+      player.tx = player.x + stick.vx * reach;
+      player.ty = player.y + stick.vy * reach;
+      if (input.dashHeld && player.dashCd <= 0) input.dash = true;
+    } else if (kb.on) {
+      // WASD or the arrows: eight ways at full stick, none held stops the candy
+      const kx = kb.r - kb.l,
+        ky = kb.d - kb.u,
+        km = Math.sqrt(kx * kx + ky * ky),
+        reach = km ? ((player.Rs * 1.1 + 40) * 1.6) / km : 0;
+      player.tx = player.x + kx * reach;
+      player.ty = player.y + ky * reach;
+    } else {
+      player.tx = player.x + (input.sx - W / 2) / cam.z;
+      player.ty = player.y + (input.sy - H / 2) / cam.z;
+    }
+    if (input.dash) dash(player);
+    if (input.dodge) fireTongue(player);
+  }
+  input.dash = false;
+  input.dodge = false;
+  for (const b of blobs) if (b.alive && b.ai) botSteer(b, dt);
+  for (const b of blobs) if (b.alive) updateBlob(b, dt);
+  if (player && player.alive) emitTrail(player, dt);
+  collideAll(dt);
+  for (const b of blobs) {
+    const m = b.Rs * 0.85; // the same rim as in updateBlob: past it, next frame's wall would snap the body back in one jump
+    b.x = clamp(b.x, m, WORLD - m);
+    b.y = clamp(b.y, m, WORLD - m);
+  } // a shove never carries anyone off the tray
+  for (const b of blobs) if (b.alive && !b.safe) checkBites(b, dt);
+  updateFood(dt);
+  updatePickups(dt);
+  for (const b of blobs) b.pulls.length = 0;
+  for (const c of chunks) c.update(dt);
+  for (const s of strands) s.update(dt);
+  for (const g of gulps) g.update(dt);
+  for (const b of blobs) if (b.alive && b.tongue) updateTongue(b, dt);
+  if (chunks.some((c) => c.dead)) chunks = chunks.filter((c) => !c.dead);
+  if (strands.some((s) => s.dead)) strands = strands.filter((s) => !s.dead);
+  if (gulps.some((g) => g.dead)) gulps = gulps.filter((g) => !g.dead);
+  const sub = Math.min(4, Math.max(1, Math.ceil(dt / (lod ? 0.0175 : 0.0088)))),
+    h = dt / sub; // the jelly is stepped in equal small slices, so it wobbles the same at 30 frames a second as at 120
+  const vw = (Math.max(W, H) / cam.z) * 0.75 + 400;
+  for (const b of blobs) {
+    if (!b.alive) continue;
+    const far = Math.abs(b.x - cam.x) > vw + b.Rs || Math.abs(b.y - cam.y) > vw + b.Rs;
+    if (far) {
+      // off-screen: carry the shape along instead of simulating it
+      const lx = b.lx ?? b.x,
+        ly = b.ly ?? b.y,
+        k = b.Rs / (b.lR || b.Rs); // and keep it the right size: a body bitten small out of sight must not arrive with its old outline
+      for (const q of b.pts) {
+        q.x = b.x + (q.x - lx) * k;
+        q.y = b.y + (q.y - ly) * k;
+        q.vx = b.vx;
+        q.vy = b.vy;
+      }
+    } else {
+      computeTargets(b);
+      for (let i = 0; i < sub; i++) stepPoints(b, h);
+    }
+    b.lx = b.x;
+    b.ly = b.y;
+    b.lR = b.Rs;
+  }
+  for (const b of blobs) capMass(b); // mass added by bites and food after updateBlob must not outlive the frame
+  updateParts(dt);
+  if (blobs.some((b) => !b.alive)) blobs = blobs.filter((b) => b.alive);
+  population();
+  stageUpdate(dt);
+  runTick(dt);
+  streakTick(dt);
+  updateCamera(dt);
+  updateHUD(dt);
+}

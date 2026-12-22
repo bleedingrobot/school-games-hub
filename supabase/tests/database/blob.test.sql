@@ -1,4 +1,4 @@
--- Blob Knight (migration 20261222181615_blob.sql, id blob): saves, maths sets, the switch and the hub hooks.
+-- Blob Knight (migration 20261222190942_blob.sql, id blob): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh blob, then scripts/scratch-test.sh blob supabase/tests/database/blob.test.sql
 begin;
