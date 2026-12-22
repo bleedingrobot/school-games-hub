@@ -1,0 +1,31 @@
+/* Hard mode accents on the boss info and party screens, keyed off data-difficulty on the screen. */
+.difficulty-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.difficulty-locked { margin: 0; }
+
+.difficulty-badge {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  color: var(--color-danger);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.screen[data-difficulty="hard"] .info-block h2,
+.screen[data-difficulty="hard"] .party-side h2 { color: var(--color-danger); }
+.screen[data-difficulty="hard"] .difficulty-toggle .choice.active {
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #2b0505;
+}
+
+/* Map: the second star row under a node's Normal stars. */
+.node-stars-hard .star.on { color: var(--color-danger); }
+.node-stars-hard { color: var(--color-text-dim); }

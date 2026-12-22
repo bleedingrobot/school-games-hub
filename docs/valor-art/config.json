@@ -11,7 +11,7 @@
   },
   "inbox": "~/dragon-art-inbox/valor-art",
   "picks": "docs/valor-art/picks.json",
-  "art_dir": "src/games/valor/engine/art",
+  "art_dir": "src/games/valor/arena/art",
   "home_dir": "src/assets/home",
   "pictures": [
     {
