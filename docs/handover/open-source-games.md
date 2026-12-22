@@ -408,6 +408,8 @@ Pictures: project files `games-list-19/`. Tied Together and Kitchen Sync have no
 
 **Runners-up:** Singularity (`anantamlab/singularity`, share one wobbly body, needs 3 or 5 players), Rift Pair (`cesar-pz/rift-pair`, portals, six levels), MushiCapsi (`neelima2899/mushicapsi`, five chapters, one keyboard), js_thrustvector (`pemmyz`, two rockets carry one bomb), Hotdog-Geist (`karma-works`, ghost catching with a computer partner), Pothole Patrol (`edwinjboycott-cmyk`, repair trucks with a computer partner), Precarious (carry a sofa, one level), Cogfab (factory building), LAN TD (tower defence for 16), Orbit Relay, Cheese Toast.
 
+**James (22 Dec 2026 NZ): build all eight**, after list 18: Toot Together, Egg Attack, Kitchen Sync, Kuma & Tora, Tandem Drift, Carrot Heist, Tied Together, then Malina. They reuse list 18's shared match room.
+
 **Ruled out:** Meltdown and Bomb Squad (only work by talking out loud), Storm Hunters (same idea as Tornado Simulator), picopark-online (Pico Park copy), Merry Sling (one device, Christmas only), Harvest Hollow (already in the hub), and the horror, shooter and Decentraland-only ones.
 
 ## Art and sound licence check (22 Dec 2026 NZ), queued games in lists 13-17

@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh bite, then scripts/scratch-test.sh bite supabase/tests/database/bite.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(43);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -68,6 +68,7 @@ select pg_temp.reset();
 -- ---- In the hub ----
 select ok(exists (select 1 from public.hub_games where id = 'bite' and switch_column = 'bite_enabled' and counts_fn is not null
   and season_fn is null and keep_achievements), 'Bite is registered with its hooks');
+select is((select count(*)::int from public.achievement_types where game = 'bite'), 9, 'it has its 9 achievements');
 select is(public.bite_counts(pg_temp.id('0a')) -> 'bite_visits', '1'::jsonb, 'its counts give the visits');
 select is(public.bite_counts(pg_temp.id('0a')) -> 'bite_finishes', '2'::jsonb, '... and the finishes');
 select public.game_progress_changed(pg_temp.id('0a'), 'bite');

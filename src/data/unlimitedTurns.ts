@@ -4,7 +4,8 @@
  * extra turns earn no hub points (shared/unlimited.ts).
  */
 import { supabase } from '../lib/supabase';
-import { isUnlimitedFor, UNLIMITED_GAMES, type UnlimitedGame } from '../../shared/unlimited';
+import { isUnlimitedFor } from '../../shared/unlimited';
+import { UNLIMITED_GAMES, type UnlimitedGame } from '../../shared/unlimitedGames';
 import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
