@@ -18,7 +18,7 @@ const hub: HubGame = {
       date: '2026-12-23',
       emoji: '🐻',
       title: 'New game: Kuma & Tora',
-      text: 'A big bear and a small tiger are walking home. Help each other, with a friend or with the computer!',
+      text: 'Help a big bear and a small tiger get home, with a friend or the computer!',
     },
   ],
 };
