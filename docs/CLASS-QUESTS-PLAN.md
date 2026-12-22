@@ -729,3 +729,12 @@ In the game's own migration, 20261222112544_hivebound.sql (tested in supabase/te
 |---|---|---|---|---|
 | Hivebound | **Hive Day** | days | Fly a pouch home **5 times**, 5 of 7 days | `hivebound_saves.finishes` going up (hivebound_finish) |
 | Hivebound | **Hive Week** | total | Fly a pouch home **20 times** this week | same |
+
+## Wave Riders (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222182010_waveriders.sql (tested in supabase/tests/database/waveriders.test.sql). A race counts when the server counts its finish (any place, time trials too; at most one every 40 seconds).
+
+| Game | Quest | Rule | What to do | Counted from |
+|---|---|---|---|---|
+| Wave Riders | **Wave Rider Day** | days | Finish **2 races** (any place), 5 of 7 days | `waveriders_saves.finishes` going up |
+| Wave Riders | **Wave Rider Week** | total | Finish **12 races** this week | same |
