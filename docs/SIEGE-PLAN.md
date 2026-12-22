@@ -25,7 +25,7 @@ Snowball Siege by grummpy, https://github.com/grummpy/SnowballSiege, commit `94e
 
 ## Class quests
 
-In the game's own migration, 20261222204620_siege.sql (tested in supabase/tests/database/siege.test.sql). A go is one battle, one Blizzard or one Snow Party; it counts when the server counts its finish (won or not; at most one every 30 seconds).
+In the game's own migration, 20261222205854_siege.sql (tested in supabase/tests/database/siege.test.sql). A go is one battle, one Blizzard or one Snow Party; it counts when the server counts its finish (won or not; at most one every 30 seconds).
 
 | Quest | Rule | Amount | Counted from |
 |---|---|---|---|
