@@ -356,6 +356,37 @@ Runners-up: Powder Line (jeiel85, 3D snowboard tricks with easy mode; Korean tex
 
 Ruled out (list 17): Dyno Theft Auto (car stealing, police and a famous-game name), Bomb the House (sub machine gun and police), Hamster City (heists, crypto, Supabase), Yakar Gol (separate TRADEMARKS.md, online server), Leafy Ninja (portfolio site, live online players), Paleodig (server, slow).
 
+## List 18 (22 Dec 2026 NZ), ten live two-player games
+
+James: "find 10 more games. I would like these to be 2 player ones, not on same device (or we recode them so they aren't)... I want kids to always use their ladder questions." Code, READMEs and licences were read; **none was played**.
+
+**How every one works here (same design for all ten)**
+
+- **Two devices, our own rooms.** Challenges come from the Lobby's "Play a friend" (`docs/plans/play-anyone/PLAN.md`). Fast games run in a Cloudflare Durable Object room in `cloudflare/classlive-edge`, like Iron Thunder's `IronRace`. No outside servers, accounts or public matchmaking.
+- **Own ladder.** Each player gets questions from their own maths ladder, so a Year 2 and a Year 6 are even. Questions are added on top, never designed into the game.
+- **Nobody waits.** Both players answer at the same moment (between rounds, in a short shared break), or the answer fills only that player's own power and the match carries on.
+- **Slow wifi.** The room keeps the score; small messages; a player who drops can come back, and a computer player takes over meanwhile. With no friend online, the computer player is there from the start.
+- **No typed chat.** Preset cheers and pictures only. Take out name boxes and room-code sharing.
+
+| # | Game | Repo | Type | A match | Why a rematch | Two-device job | Art, sound, watch out |
+|---|---|---|---|---|---|---|---|
+| 1 | Capy Duel | `benjaminys04/capyduel` | Battle | Two capybaras spar on a small island: knock the other out or into the water. Quick best-of rounds | Very short rounds, splashy knock-outs, two fighter types | **Small.** Already online on Cloudflare Durable Objects with touch. Needs a proper computer player (only a training dummy now) | All drawn in code. Swap weapons for soft ones (check at build) |
+| 2 | Delivery Dash | `aranlucas/delivery-dash` | Racing | Taxis race through a 3D seaside city: three pick-ups and drop-offs, or eight gates. Drift, boost, hop, flip | Stunts, shortcuts and four modes | **Medium.** Already online on Durable Objects for up to 8. Needs touch controls and a computer driver | Models are built by the repo's own recipes. Repaint `public/rush.webp` and the cover. Shares the delivery idea with Block City Pizza Dash, so lead with races and stunts. 12 MB, check school iPads |
+| 3 | Maze Duel | `buihuynhhung/maze-duel` | Chase race | Both race through a fresh maze for three keys, then the gate, with traps and items | New maze every time, last-second gate dashes | **Medium.** Already online with computer players (3 levels) and reconnect, but on Socket.IO: move to our rooms | Text is Vietnamese: translate. Repaint the one cover picture |
+| 4 | Boundshot | `jgarrison929/boundshot-public` | Aim and blast | Little tanks lob shots over hills in the wind; the ground gets blown away | Six tanks, new hills, near misses | **Small to medium.** Already online 1v1 with computer player, rematch and touch. Move to our rooms | Drawn in code. Strip the Postgres analytics. Both should aim at once, so nobody waits for a turn (rule change) |
+| 5 | Blobby Beach Volley | `ctbot000/blobby-beach-volley` | Sport | Two blobs, one beach ball: bump, set, smash | Anyone can play in ten seconds; long silly rallies | **Medium.** One keyboard now. Small code with its own physics; has computer players (3 levels) and a touch pad | Drawn in code |
+| 6 | Dodgeball Duel | `multiplayeragent/dodgeball-duel` | Team sport | Each child leads a team, computer team-mates fill the seats: throw, dodge, catch | Fast knock-outs and comebacks | **Medium.** Already online, but through the author's own service: strip that SDK and use our rooms | One HTML file, plain art: paint proper players and a court |
+| 7 | Penalty Shootout | `oxkryn23-art/arcade-games` | Mind game | Both secretly pick left, centre or right, then the kick plays out. Swap ends | Pure bluffing: "I knew you'd go left!" | **Small to medium.** Already online with a computer player. Best of the ten on bad wifi: one tap a round | Take the penalty game only (drop the gun "Shootout"). Repaint stadium, fans and players (AI-made there). Sounds CC0 |
+| 8 | Two-player escape (needs a name) | `YangLiu68/it-takes-two` | Teaming up | Two friends run a 3D obstacle world: hold the plate, fire the cannon, pull each other across. 30 levels, 10 escape rooms, a prank park | Harder levels, and only teamwork gets you through | **Large.** Already two devices with touch, own small Node server to move. A computer helper is the hard part, as levels need both players | MUST rename (a famous game has this name). Drop the Horror nights. Quaternius CC0 characters, OFL font |
+| 9 | Sea battle (NavalGame) | `Isma-L154/NavalGame` | Hunt and guess | Hide your fleet, then hunt the other one on 3D tables | A new hiding place each time; big sinking moments | **Small to medium.** Already Cloudflare Durable Objects (server in Python: rewrite in ours), computer player, two-minute reconnect, rematch | Drawn in code. Both fire at once each round, so nobody waits (rule change). Keep our own name, not the board game's |
+| 10 | Doodle Dash | `chillshreyansh-netizen/doodle-dash` | Drawing race | Both draw the same word at once; first one the robot recognises wins the round | Terrible drawings and robot guesses are funny | **Small.** Take turns on one device now: only words, times and finished pictures need sending. Computer player: a timed rival | Guessing runs on the device. 36 words, so add variety. Credit Google Quick, Draw! (CC BY 4.0). Drawings are only shown to the friend and never saved. Name is near Doodle Drive |
+
+All ten repos have an MIT licence. Pictures: project files `games-list-18/`. Capy Duel and Blobby Beach Volley have no pictures in their repos.
+
+**Runners-up:** Pitch Duel (`Matdata-eu/game-football-duel`, 1v1 football with powers; near Boost Ball, one device), Signal Foundry (`LucasLee1234/Multi-Player-Game-with-AI`, two robots power each other's gates; only six rooms, no computer partner), Wyrfl (`schmarante/wyrfl`, cube-building race), Arena Maze (`mrpia/arena-maze`, monster maze for two, one keyboard), Golf Racer (`narbrgh/golfracer`, near Mini Golf, no README), CraterClub (`MrPerryAI/CraterClub`, artillery like Boundshot), Smash Rally (`rajinsyed`, badminton, near Hyper Ping Pong), city-pool-2d (`Refineder`).
+
+**Ruled out:** Crown Clash and trying-a-game (Clash Royale copies), Squaretris (Tetris copy), Sky07 (pictures not under MIT), LumaRush (Porsche model), Qup RTS (art not included), and the shooters, horror and gore ones.
+
 ## Art and sound licence check (22 Dec 2026 NZ), queued games in lists 13-17
 
 Why: Avatars Battleverse (list 12) had an MIT LICENSE file but its README keeps all rights to the heroes, arenas, music and voices, and list 12 missed it. An MIT file is not enough: read the README's licence section, any CREDITS/ASSETS/NOTICE file, and look for media files and base64 pictures inside the code. The 22 queued games below were checked that way on their current code. None keeps its art or sound back the way Avatars does.
