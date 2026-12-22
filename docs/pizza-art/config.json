@@ -16,7 +16,7 @@
   "pictures": [
     {
       "name": "home-pizza",
-      "prompt": "A red toy go-kart built from chunky blocks racing round a corner towards us with one open pizza box on the back, a big round pepperoni pizza with stretchy cheese glowing and steaming in it, sparks from the back wheels, a sunny city of colourful block towers and block trees behind, blue sky with square clouds. Exciting and fun. Wide landscape picture for a game title picture, nobody in the kart, no people, no person, no face, no text, no letters, no signs, no numbers, no logos.",
+      "prompt": "A red toy go-kart built from chunky blocks racing round a corner towards us. Fixed on the back of the kart is one big open cardboard pizza box, and lying inside the box is a big round pepperoni pizza with melted cheese, glowing and steaming, the pizza sits in its box. Sparks fly from the back wheels, a sunny city of colourful block towers and block trees behind, blue sky with square clouds. Exciting and fun. Wide landscape picture for a game title picture, nobody in the kart, no people, no person, no face, no text, no letters, no signs, no numbers, no logos.",
       "size": [
         1536,
         864
@@ -63,7 +63,7 @@
     },
     {
       "name": "pizza-dino",
-      "prompt": "A jungle valley built from chunky blocks: a big friendly smiling green block dinosaur with a long neck looking over giant block ferns, round block huts, a volcano with a small puff of smoke far behind, warm orange sky. Open sky at the top, a wide plain road in front. Wide landscape picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "prompt": "A jungle valley built from chunky blocks: a big friendly green block dinosaur with a long neck seen from the side, one big round shiny eye, rosy cheek and a wide happy smile, looking over giant block ferns, round block huts, a volcano with a small puff of smoke far behind, warm orange sky. Open sky at the top, a wide plain road in front. Wide landscape picture. No people, no letters, no signs, no text, no numbers, no logos.",
       "size": [
         1536,
         864
@@ -75,7 +75,7 @@
     },
     {
       "name": "pizza-moon",
-      "prompt": "A moon base built from chunky blocks: shiny white and blue block domes with glowing windows, a block rocket on a launch pad, round craters, grey moon ground, a big blue planet and bright stars in a deep purple sky. Open sky at the top, a wide plain road in front. Wide landscape picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "prompt": "A moon base built from chunky blocks: shiny white and blue block domes, each with one long row of small square glowing windows all the way round, a block rocket on a launch pad, round craters, grey moon ground, a big blue planet and bright stars in a deep purple sky. Open sky at the top, a wide plain road in front. Wide landscape picture. No people, no letters, no signs, no text, no numbers, no logos.",
       "size": [
         1536,
         864
