@@ -1,4 +1,15 @@
 d632042ce394bef7 LICENSE
+8a17cf0aebc55c32 art/faces/biscuit.webp
+6151a87540cb09e3 art/faces/duchess.webp
+d9504544f8501e51 art/faces/frostpaw.webp
+468778a564aadd46 art/faces/midnight.webp
+e3cd4cc5ef617db9 art/faces/roarsworth.webp
+1c2bec88d279d17f art/faces/swipe.webp
+dfba684a87925bab art/places/autumn.webp
+d5c2fb2c85a3a49c art/places/blossom.webp
+559e8f1ae7fd28d8 art/places/jungle.webp
+4ee9707a69bd303f art/places/moon.webp
+e5cf435bebb0252c art/places/snow.webp
 50c063af5bb395f9 field.css
 f0e3d41da5167d9e fonts/OFL.txt
 d2575d4fa3632580 fonts/lilita-one-latin-400-normal.woff2
@@ -20,3 +31,6 @@ a9886b06a19e9d5e js/shop.js
 09f7a8df6f9e6671 js/sim.js
 b4608917da7aa8ea js/stage.js
 32c7ee934a4126d5 js/world.js
+04c2785af5daa12c music/pom-boss.mp3
+06c7bbee011ddc22 music/pom-day.mp3
+2a0a365e8081f84f music/pom-menu.mp3

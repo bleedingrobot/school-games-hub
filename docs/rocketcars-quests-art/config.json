@@ -15,7 +15,7 @@
   "pictures": [
     {
       "name": "quest-rocketcars-daily",
-      "prompt": "A wide cartoon picture seen from the side: a chunky red and silver race car with NO wheels at all, floating in the air on two big silver rocket engines under its body that blast bright blue and orange flames downwards, zooming low through a sparkling blue ice cave, icicles above, snow blowing up behind it, long white smoke trail. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "prompt": "A wide cartoon picture seen from the side: one hovering rocket speeder, a chunky low hovercraft shaped like a sleek red and silver bobsled with a dark tinted black glass bubble canopy and a rear wing, flying high in the air from left to right. Its belly is smooth, flat and bare, and two big silver cylinder jet engines are bolted underneath, blasting bright blue and orange flames straight down. It zooms through a sparkling blue ice cave, icicles above, snow blowing up from the icy floor far below, a long white smoke trail behind. A plain machine with a smooth blank nose, no text, no letters.",
       "size": [
         1536,
         640
@@ -26,7 +26,7 @@
     },
     {
       "name": "quest-rocketcars-total",
-      "prompt": "A wide cartoon picture seen from the side: five wheel-less rocket race cars, one red, one blue, one green, one yellow and one purple, each floating on two flaming rocket engines, racing side by side through a bright orange desert canyon at sunset, past tall flat-topped rocks, long curly smoke trails behind them. No people, no human, no faces on the cars, no text, no letters, no numbers, no logos.",
+      "prompt": "A wide cartoon picture seen from the side: five hovering rocket speeders flying side by side in the air from left to right, one red, one blue, one green, one yellow and one purple. Each is a chunky low hovercraft shaped like a sleek bobsled with a dark tinted black glass bubble canopy and a rear wing, its belly smooth, flat and bare, with two silver cylinder jet engines bolted underneath blasting orange flames. They race through a bright orange desert canyon at sunset, past tall flat-topped rocks, long curly white smoke trails behind them. Plain machines with smooth blank noses, no text, no letters.",
       "size": [
         1536,
         640
