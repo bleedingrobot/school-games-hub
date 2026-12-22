@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Bumper Car Battle</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="game">
+      <section id="map" hidden aria-label="Choose a battle">
+        <header>
+          <button class="chip" id="home"><span aria-hidden="true">⌂</span> Hub</button>
+          <h1>Bumper Car <span>Battle</span></h1>
+          <div class="chips"><span class="chip chip--flat" id="purse"></span><button class="chip" id="goals">Goals</button><button class="chip" id="sound" aria-label="Sound"></button></div>
+        </header>
+        <div id="fair"></div>
+        <p id="today"></p>
+        <footer><button class="big" id="drivers"></button><button class="big" id="garage"></button><button class="big big--bash" id="bash"></button></footer>
+      </section>
+      <section id="arena" hidden aria-label="The rink">
+        <canvas id="canvas" aria-label="Bumper Car Battle"></canvas>
+        <div id="hud">
+          <div class="left"><b id="lives"></b><b id="power"></b></div>
+          <div class="mid"><b id="score"></b><span id="aim"></span><div id="boss" hidden></div></div>
+          <button id="pause" aria-label="Pause">❚❚</button>
+        </div>
+        <div id="notice" role="status"></div>
+        <button class="maths" id="super" hidden><b>★ Super Bumper!</b><span>Maths</span><kbd>1</kbd></button>
+        <div id="touch"><div id="stick"><i></i></div><button id="boost"><i></i><b>Boost!</b></button></div>
+        <div id="count"></div>
+      </section>
+      <div id="cover" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+      <p id="loading">Pumping up the tyres…</p>
+    </main>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

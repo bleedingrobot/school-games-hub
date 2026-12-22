@@ -1,6 +1,6 @@
 # Toybox Crew (id `toybox`): plan
 
-**Status (22 Dec 2026 NZ):** built in one PR, switched on for pupils when it merges (James, 21 Dec 2026: new games on by default, with a 3-week New tag).
+**Status:** live since 22 Dec 2026 NZ (PR #1658), switched on for every class with a 3-week New tag. Not yet tried on a real iPad or Chromebook, nor by a signed-in pupil.
 
 James approved it from games list 15 (`docs/handover/open-source-games.md`, "List 15"). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 
