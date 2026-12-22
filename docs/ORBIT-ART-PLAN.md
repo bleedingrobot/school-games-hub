@@ -6,7 +6,7 @@ The game itself is pixel art made in code (wizards, foes, planets, spells), as i
 |---|---|---|
 | `docs/orbit-art/config.json` | home card, 5 skies (shown as pixels behind the play), 8 wizards (picking and spellbook screens) | set on each picture |
 | `docs/orbit-trophies-art/config.json` | the Sky Guardian Trophy in bronze, silver and gold | `epic` |
-| `quest-orbit-*` in `docs/quests-art/config.json` | 2 class quest pictures | the file's own |
+| `docs/orbit-quests-art/config.json` | 2 class quest pictures | `scene` |
 
 Without a painting the game uses its own pixel sky and pixel wizard, so nothing breaks.
 

@@ -1,5 +1,5 @@
 {
-  "_from": "The two class quest pictures; moved into docs/quests-art/config.json when the game is registered.",
+  "_from": "docs/orbit-quests-art/config.json. The two class quest pictures.",
   "game": "quests",
   "filename_prefix": "quests/img",
   "comfy": "http://127.0.0.1:8188",
@@ -12,7 +12,7 @@
     "road": "Bright flat storybook digital painting, clean simple shapes, warm friendly colours, sunny blue sky with soft white clouds, joyful, no text. Cars are drawn like smooth die-cast toy models: plain machines with no face, no eyes, no mouth, only headlights and dark tinted windows. "
   },
   "inbox": "~/dragon-art-inbox/quests",
-  "picks": "docs/orbit-art/quests-picks.json",
+  "picks": "docs/orbit-quests-art/picks.json",
   "art_dir": "src",
   "pictures": [
     {

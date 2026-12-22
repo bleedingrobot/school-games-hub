@@ -83,7 +83,7 @@ h1 span { color: var(--gold); }
 .slot .cd { position: absolute; inset: auto 0 0; background: #000a; } .slot .cdn { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; text-shadow: 0 2px 3px #000; }
 .slot.rdy { border-color: var(--c); box-shadow: 0 0 14px var(--c); } .slot.aim { background: var(--c); border-color: #fff; }
 #ultbtn { position: relative; width: 148px; height: 60px; border-radius: 14px; border: 3px solid var(--line); background: #1c1838; overflow: hidden; }
-#ultfill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #6a3fd6, #ff6ac1); } #ulttxt { position: relative; font-size: 10px; } #ultbtn.full { border-color: #fff; animation: glow .6s infinite alternate; }
+#ultfill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #6a3fd6, #ff6ac1); } #ulttxt { position: relative; font-size: 10px; white-space: nowrap; } #ultbtn.full { border-color: #fff; animation: glow .6s infinite alternate; }
 #startbtn { min-height: 60px; padding: 0 22px; border: 0; border-radius: 14px; font-weight: 900; font-size: 19px; color: #06270f; background: linear-gradient(#6ee787, #2faa5c); box-shadow: 0 4px 0 #1b7340; } #startbtn.red { background: linear-gradient(#ff9a8a, #e0453e); color: #2e0503; box-shadow: 0 4px 0 #8f2420; }
 
 /* ---- the team panel ---- */
@@ -112,14 +112,14 @@ h1 span { color: var(--gold); }
   #map header { flex-wrap: wrap; } h1 { order: -1; width: 100%; } #planets { flex-direction: column; overflow: hidden auto; min-height: 0; flex-basis: auto; } .planet { flex: none; } .gap { flex: 0 1 8vh; }
   #doors { gap: 6px; } .door { padding: 6px 4px; } .door b { font-size: 15px; } .door small { font-size: 12px; }
   #topbar { flex-wrap: wrap; gap: 6px; } #health { flex: 1; width: auto; } #btns { width: 100%; justify-content: flex-end; }
-  #bossbar { top: calc(118px + var(--safe-t)); } .dockrow { flex-wrap: wrap; gap: 8px; } #spellbar { width: 100%; justify-content: center; gap: 5px; } .slot { width: 56px; height: 56px; }
+  #bossbar { top: calc(172px + var(--safe-t)); } #banner { top: 27%; } .dockrow { flex-wrap: wrap; gap: 8px; } #spellbar { width: 100%; justify-content: center; gap: 5px; } .slot { width: 56px; height: 56px; }
   #shop { top: auto; left: 0; height: 56vh; border-radius: 18px 18px 0 0; bottom: 0; padding-bottom: calc(10px + var(--safe-b)); }
   #gold { top: auto; bottom: calc(240px + var(--safe-b)); left: 10px; display: flex; justify-content: center; } .maths { min-height: 56px; }
   .album { grid-template-columns: repeat(2, 1fr); } .relicpick { grid-template-columns: 1fr; gap: 8px; } .relic { display: grid; grid-template-columns: 48px 1fr; text-align: left; gap: 0 8px; padding: 8px; justify-items: start; } .relic i { grid-row: 1 / 4; } .bigstars { gap: 6px; }
 }
 @media (max-height: 460px) {
   #map { gap: 6px; } .planet { padding: 6px 8px; } .planet h2 { margin: 0 0 4px; font-size: 11px; } .planet h2 canvas { width: 26px; height: 26px; } .night { min-height: 48px; } #today { font-size: 15px; padding: 4px 14px; } .door { min-height: 48px; } .door b { font-size: 15px; } .door small { font-size: 12px; }
-  .slot { width: 52px; height: 52px; } #ultbtn, #startbtn { height: 52px; min-height: 52px; } #ultbtn { width: 128px; } #tip { font-size: 14px; padding: 3px 12px; } #casttxt { bottom: 130px; } #pickmsg { bottom: 106px; } #gold { top: 26%; }
+  .slot { width: 52px; height: 52px; } #ultbtn, #startbtn { height: 52px; min-height: 52px; } #ultbtn { width: 128px; } #ulttxt { font-size: 9px; } #bossbar { top: calc(50px + var(--safe-t)); } #banner { top: 24%; } #banner b { font-size: 24px; } #tip { font-size: 14px; padding: 3px 12px; } #casttxt { bottom: 130px; } #pickmsg { bottom: 106px; } #gold { top: 26%; }
   .stars { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 16px; } .wizpick .face { width: 42px; height: 42px; } #card p, .stars li { font-size: 15px; margin: 3px 0; } #card h3 { margin: 2px 0; }
   #shop { bottom: 0; top: 0; } #card { padding: 12px; } .acts { bottom: -12px; margin-top: 4px; } .relic { padding: 6px; } .relic i { font-size: 28px; } .golden { min-height: 52px; margin: 8px 0 2px; } .album .face--big { width: 72px; height: 72px; }
 }
