@@ -69,6 +69,7 @@ export const UNLIMITED_GAMES = [
   { id: 'hyperforge', name: 'Hyperforge', lifts: 'new cup races' },
   { id: 'pelico', name: 'Pelico Mania', lifts: 'new stages' },
   { id: 'bite', name: 'Bite', lifts: 'new trays' },
+  { id: 'waveriders', name: 'Wave Riders', lifts: 'new races' },
   { id: 'overdrive', name: 'Overdrive Riot', lifts: 'new league races' },
   { id: 'pizza', name: 'Block City Pizza Dash', lifts: 'new shifts' },
 ] as const;

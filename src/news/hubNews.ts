@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'waveriders-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🚤',
+    title: 'New game: Wave Riders',
+    text: 'Race boats over huge waves, off ramps and under the sea. Maths calls the dolphins!',
+    game: 'waveriders',
+  },
+  {
     id: 'blob-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🗡️',

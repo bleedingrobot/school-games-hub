@@ -765,3 +765,11 @@ In the game's own migration, 20261222194829_blob.sql (tested in supabase/tests/d
 |---|---|---|---|---|
 | Blob Knight | **Down We Go** | days | Finish **1 floor**, 5 of 7 days | `blob_saves.finishes` going up |
 | Blob Knight | **Gloom Busters** | total | Finish **10 floors** this week | same |
+## Wave Riders (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222200640_waveriders.sql (tested in supabase/tests/database/waveriders.test.sql). A race counts when the server counts its finish (any place, time trials too; at most one every 40 seconds).
+
+| Game | Quest | Rule | What to do | Counted from |
+|---|---|---|---|---|
+| Wave Riders | **Wave Rider Day** | days | Finish **2 races** (any place), 5 of 7 days | `waveriders_saves.finishes` going up |
+| Wave Riders | **Wave Rider Week** | total | Finish **12 races** this week | same |
