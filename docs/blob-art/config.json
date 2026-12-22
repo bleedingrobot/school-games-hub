@@ -606,7 +606,7 @@
   },
   {
    "name": "boss-8",
-   "prompt": "One big chunky cartoon game boss creature: a giant bright teal octopus, a very big smooth round dome head that is also its whole body, no nose, eight long thick curly tentacles spread out below, small round golden glasses over two round eyes, a small square black graduation cap on top, one closed plain red book held in a tentacle, a grumpy cross little frown, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "One big chunky cartoon game boss creature: a giant round shiny turquoise jelly ball monster shaped like a fat jellyfish, one huge smooth ball body, big wide-open round eyes behind thick round golden glasses, no nose, a small flat grumpy mouth, a frill of short stubby wavy jelly legs under the ball, a small square black graduation cap on top, two closed books floating beside it, funny and impressive, not scary, full body from top to bottom, front view facing the viewer. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -804,7 +804,7 @@
   },
   {
    "name": "item-saber",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a slim curved purple sabre with a swirly golden hand guard, standing perfectly upright, pointing straight up, the handle at the bottom. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a pirate cutlass sword with a wide curved shiny purple metal blade that ends in a sharp point, a dark handle inside a big round golden hand guard, standing perfectly upright, pointing straight up, the handle at the bottom. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -830,7 +830,7 @@
   },
   {
    "name": "item-crossbow",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a small wooden toy crossbow with golden metal parts. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a simple toy crossbow shaped like a letter T, one thick straight brown wooden body standing upright, one wide golden bow curved like a rainbow fixed across the top end of the body, one straight white string from tip to tip of the bow, one fat arrow with a blue tip lying on the body and pointing straight up. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -856,7 +856,7 @@
   },
   {
    "name": "item-spear",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a long wooden spear with a blue rounded leaf-shaped tip, lying diagonally. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a knight's spear, one long straight plain wooden pole with one big shiny blue leaf-shaped blade at the top end only, the bottom end is plain round wood, lying diagonally. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -882,7 +882,7 @@
   },
   {
    "name": "item-boomerang",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a wooden boomerang with bright red and yellow stripes. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a flat wooden throwing boomerang shaped like a wide letter V with two long thin flat arms and rounded tips, light brown wood with bright red and yellow painted stripes near the tips, seen from straight above. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
@@ -960,7 +960,7 @@
   },
   {
    "name": "item-orbs",
-   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: three small glowing blue balls circling in a ring of light. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "prompt": "Just three lone objects floating in empty white space, chunky and shiny with a bold clear shape: three separate round shiny blue water balls of the same size, set out in a triangle and nearly touching, each one with a thick dark outline and a white shine, no plate, no ring, no dish. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
    "size": [
     1024,
     1024
