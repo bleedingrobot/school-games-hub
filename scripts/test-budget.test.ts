@@ -105,6 +105,6 @@ it('every game and part of the site is within its test budget (docs/TESTING.md)'
     .map(([area, n]) => `${area}: ${n} tests, budget ${BUDGET[area] ?? 8}`);
   expect(over, 'Over budget: delete weaker tests to make room (docs/TESTING.md)').toEqual([]);
   // The whole suite stays small too: 650, plus 5 for each new game James agreed on 18 Dec 2026 NZ
-  // (Reel Bay, Deepglow, Bolt Brawlers, Cinderwatch, Tiny Town, Boost Ball, Harvest Hollow, Cozy Island, Citty, Hearthlight solo, Menagerie, Cranky Coop, Musical Match Saga, Snowdrift Valley, Snap Safari, Magic Star Adventure, Demolition Derby, Skybreak Protocol, Clay Brigade, Sky Bashers, Fists of Fluff, Hyper Ping Pong, Overdrive Riot, Block City Pizza Dash, Slime Tamer, Extreme Ski Jumping, Pelico Mania, Wave Riders).
-  expect([...counts.values()].reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(790);
+  // (Reel Bay, Deepglow, Bolt Brawlers, Cinderwatch, Tiny Town, Boost Ball, Harvest Hollow, Cozy Island, Citty, Hearthlight solo, Menagerie, Cranky Coop, Musical Match Saga, Snowdrift Valley, Snap Safari, Magic Star Adventure, Demolition Derby, Skybreak Protocol, Clay Brigade, Sky Bashers, Fists of Fluff, Hyper Ping Pong, Overdrive Riot, Block City Pizza Dash, Slime Tamer, Extreme Ski Jumping, Pelico Mania, Bite, Wave Riders).
+  expect([...counts.values()].reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(795);
 });

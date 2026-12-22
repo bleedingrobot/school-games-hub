@@ -191,6 +191,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('skijump-total', 'Ski Jump Week', 'skijump', 'Extreme Ski Jumping', 'easy', 'total', 12, 'Finish 12 goes (cleared or not)', 'go', 'goes', '🏔️'),
   k('pelico-daily', 'Pelican Day', 'pelico', 'Pelico Mania', 'easy', 'days', 2, 'Finish 2 goes (any result)', 'go', 'goes', '🚲'),
   k('pelico-total', 'Pelican Week', 'pelico', 'Pelico Mania', 'easy', 'total', 12, 'Finish 12 goes (any result)', 'go', 'goes', '🐟'),
+  k('bite-daily', 'Bite Day', 'bite', 'Bite', 'easy', 'days', 2, 'Finish 2 goes (won or not)', 'go', 'goes', '🍬'),
+  k('bite-total', 'Bite Week', 'bite', 'Bite', 'easy', 'total', 12, 'Finish 12 goes (won or not)', 'go', 'goes', '🎂'),
   k('waveriders-daily', 'Wave Rider Day', 'waveriders', 'Wave Riders', 'easy', 'days', 2, 'Finish 2 races (any place)', 'race', 'races', '🚤'),
   k('waveriders-total', 'Wave Rider Week', 'waveriders', 'Wave Riders', 'easy', 'total', 12, 'Finish 12 races (any place)', 'race', 'races', '🌊'),
   k('overdrive-daily', 'Riot Day', 'overdrive', 'Overdrive Riot', 'easy', 'days', 2, 'Finish 2 races (any place)', 'race', 'races', '🏁'),

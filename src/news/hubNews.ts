@@ -40,6 +40,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'pelico',
   },
   {
+    id: 'bite-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🍬',
+    title: 'New game: Bite',
+    text: 'Munch the sweets and grow! Maths wins you sugar rushes and new looks.',
+    game: 'bite',
+  },
+  {
     id: 'skijump-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '⛷️',

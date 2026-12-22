@@ -108,6 +108,7 @@ $$, array[
   'teacher_set_pingpong', 'teacher_pingpong_student',
   'teacher_set_skijump', 'teacher_skijump_student',
   'teacher_set_pelico', 'teacher_pelico_student',
+  'teacher_set_bite', 'teacher_bite_student',
   'teacher_set_waveriders', 'teacher_waveriders_student',
   'teacher_set_overdrive', 'teacher_overdrive_student',
   'teacher_set_pizza', 'teacher_pizza_student',

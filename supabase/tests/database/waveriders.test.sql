@@ -1,4 +1,4 @@
--- Wave Riders (migration 20261222182010_waveriders.sql, id waveriders): saves, maths sets, finishes, the switch and the hub hooks.
+-- Wave Riders (migration 20261222190900_waveriders.sql, id waveriders): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh waveriders, then scripts/scratch-test.sh waveriders supabase/tests/database/waveriders.test.sql
 begin;
