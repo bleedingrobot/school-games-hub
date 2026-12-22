@@ -172,6 +172,7 @@ $('gold').addEventListener('click', () => {
     asking = false;
     $('gold').classList.add('hidden');
     $('goldNote').textContent = t(right ? 'gold.got' : 'gold.no');
+    $('double').classList.toggle('hidden', !run.got || run.doubled); // the next offer
     if (!right) return;
     roadStars(road, r.i)[2] = 1;
     roadSave();

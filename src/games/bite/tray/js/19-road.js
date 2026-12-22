@@ -10,7 +10,7 @@ const ROAD = [
   { name: 'Sprinkle Sweep', goal: ['food', 240], bonus: ['kills', 2], time: 100, start: 55, hunt: 0.3, cap: 100 },
   { name: 'Little Snacks', goal: ['kills', 6], bonus: ['combo', 6], time: 120, start: 55, hunt: 0.35, cap: 120, twist: 'small' },
   { name: 'Grow Up', goal: ['mass', 700], bonus: ['bites', 25], time: 130, start: 50, hunt: 0.4, cap: 130 },
-  { name: 'Cupcake Boss', goal: ['boss', 1], bonus: ['safe', 1], time: 150, start: 120, hunt: 0.35, cap: 110, boss: 450 },
+  { name: 'Cupcake Boss', goal: ['boss', 1], bonus: ['safe', 1], time: 150, start: 120, hunt: 0.35, cap: 110, boss: 560 },
   // Strawberry trays: the tongue, bonuses and hedgehogs
   { name: 'Sticky Tongue', goal: ['tongue', 6], bonus: ['kills', 5], time: 120, start: 50, hunt: 0.45, cap: 140 },
   { name: 'Magnet Mess', goal: ['pickup', 5], bonus: ['mass', 380], time: 130, start: 50, hunt: 0.5, cap: 150, twist: 'magnet' },
@@ -19,8 +19,8 @@ const ROAD = [
   { name: 'Berry Cake Boss', goal: ['boss', 1], bonus: ['kills', 3], time: 170, start: 150, hunt: 0.5, cap: 150, boss: 700 },
   // Mint trays: quick teeth and piranhas
   { name: 'Double Sprinkles', goal: ['mass', 1800], bonus: ['kills', 5], time: 130, start: 50, hunt: 0.6, cap: 200, twist: 'double' },
-  { name: 'Fishy Feast', goal: ['piranha', 8], bonus: ['mass', 450], time: 140, start: 90, hunt: 0.6, cap: 180, twist: 'piranha' },
-  { name: 'Quick Teeth', goal: ['combo', 7], bonus: ['bites', 30], time: 130, start: 55, hunt: 0.65, cap: 200, twist: 'quick' },
+  { name: 'Fishy Feast', goal: ['piranha', 4], bonus: ['mass', 450], time: 150, start: 110, hunt: 0.5, cap: 120, twist: 'piranha' },
+  { name: 'Quick Teeth', goal: ['combo', 7], bonus: ['bites', 22], time: 130, start: 55, hunt: 0.65, cap: 200, twist: 'quick' },
   { name: 'Stay Alive', goal: ['time', 60], bonus: ['kills', 6], time: 140, start: 45, hunt: 0.9, cap: 260 },
   { name: 'Mint Slice Boss', goal: ['boss', 1], bonus: ['safe', 1], time: 190, start: 190, hunt: 0.6, cap: 200, boss: 1050 },
   // Gold trays: everything at once

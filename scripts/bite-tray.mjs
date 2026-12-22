@@ -54,8 +54,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(1);
   }
   const build = join(OUT, 'build');
-  rmSync(build, { recursive: true, force: true });
   mkdirSync(build, { recursive: true });
+  const keep = /^(game\.(js|css)|SOURCE\.txt|.*\.(woff2|webp))$/;
+  for (const f of readdirSync(build)) if (!keep.test(f)) rmSync(join(build, f));
   writeFileSync(join(build, 'game.js'), small.code);
   writeFileSync(join(build, 'game.css'), css());
   for (const f of ['nunito', 'rubik-bubbles']) cpSync(join(ENGINE, `fonts/${f}.woff2`), join(build, `${f}.woff2`));

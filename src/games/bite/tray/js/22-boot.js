@@ -210,7 +210,7 @@ if (DEBUG)
     ledgerAdd,
     renderMenu,
     setTouch,
-    foods: () => food,
+    pickups: () => pickups,
     lick: () => fireTongue(player),
     rush: () => {
       run.rushed = true;

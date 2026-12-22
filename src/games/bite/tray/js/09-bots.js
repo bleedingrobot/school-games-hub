@@ -72,6 +72,7 @@ function botThink(b) {
     }
     if (o.spawnT > 0 || o.kind === 'hedgehog' || o.pShield > 0 || o.safe || o.tame) continue; // nobody hunts spines, shields or the newcomer's snack
     if (o.boss && !b.isPlayer) continue; // the big cake is the player's to beat
+    if (o.ai && o.ai.raid && runActive && run.road && !b.isPlayer) continue; // the piranhas are the pupil's to catch
     if (b.kind === 'piranha' && (o.kind === 'piranha' || (o.isPlayer && o.mass < 90))) continue;
     const gain = lethalFor(o.mass, myBite) ? o.mass * 0.9 : myBite * 0.84;
     const risk = bigger ? clamp(facing + 0.2, 0, 1) * (lethal ? 1.6 : 0.6) : 0;
@@ -750,6 +751,7 @@ function spawnSpecial(kind, n) {
       b.ai.aggro = 1.6;
       b.ai.fear = 0.5;
       b.ai.lead = lead;
+      if (runActive && run.road) b.ai.raid = true; // on Sweet Road the pack comes for the pupil, whose goal it is
       if (!lead) lead = b;
       made.push(b);
     }
@@ -777,7 +779,7 @@ function population() {
     else {
       if (cake) cakeAt = time + (day === 'cake' ? 8 : 35);
       else if (time > cakeAt) spawnSpecial('cake');
-      if (pir) pirAt = time + (day === 'piranha' ? 20 : 40);
+      if (pir > (run.road ? 2 : 0)) pirAt = time + (run.road ? 6 : day === 'piranha' ? 20 : 40);
       else if (time > pirAt && (day === 'piranha' || state !== 'play' || !player || !player.alive || player.mass > 90)) spawnSpecial('piranha');
     }
   }

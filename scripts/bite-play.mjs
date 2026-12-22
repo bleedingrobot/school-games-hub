@@ -64,7 +64,7 @@ function go({ tray, who, misses }) {
           const d = Math.hypot(o.x - p.x, o.y - p.y) - bonus;
           if (d < best) { best = d; aim = o; }
         };
-        if (want === 'pickup') for (const f of B.foods()) if (f.kind) near(f);
+        if (want === 'pickup') for (const f of B.pickups()) near(f);
         if (['hedge', 'piranha', 'cake'].includes(want)) {
           const kind = want === 'hedge' ? 'hedgehog' : want;
           for (const o of B.blobs()) if (o.alive && o.kind === kind) near(o);
