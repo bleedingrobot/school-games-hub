@@ -1,6 +1,6 @@
 # Fists of Fluff (id `fluff`): plan
 
-**Status (22 Dec 2026 NZ):** built with paintings, music and Bella's clips, every level played through, and switched on for pupils in one PR (new games on by default, with a 3-week New tag).
+**Status:** LIVE since 22 Dec 2026 NZ (PR #1634), switched on for every class with a 3-week New tag. Not yet played live by a signed-in pupil.
 
 James approved it on 22 Dec 2026 NZ (games list 12, `docs/handover/open-source-games.md`), with the story rewritten as a toy rescue. Maths is ladder questions on top, never designed into the bopping.
 
