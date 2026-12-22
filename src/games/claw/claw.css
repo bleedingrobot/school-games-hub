@@ -327,3 +327,5 @@
 .clw-hud-right .clg-book-btn { background: linear-gradient(#ffe48a, #ffc23c); border-color: #fff3c4; color: #3a2400; font-weight: 800; white-space: nowrap; width: auto; min-width: max-content; padding-inline: 10px; }
 .clw-hud-right .clg-book-btn .clw-btn-label { opacity: 1; color: #3a2400; }
 .clg-goals__book { flex: none; background: #ffe9a8; border-color: #e0b13a; color: #3a2400; font-weight: 700; }
+/* The claw card is dark: the plain "No thanks" must be light to read. */
+.clg-offer .double-skip { color: #f4ecff; opacity: 1; }
