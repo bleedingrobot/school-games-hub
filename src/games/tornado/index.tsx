@@ -34,7 +34,7 @@ function TornadoIcon({ size = 64 }: { size?: number }) {
  * starts on).
  */
 export const tornado: GameDefinition = {
-  order: 768,
+  order: 795,
   on: tornadoOn,
   id: 'tornado',
   name: 'Tornado Simulator',

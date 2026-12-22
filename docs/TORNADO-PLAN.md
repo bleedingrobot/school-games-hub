@@ -49,11 +49,11 @@ Everything waits while a question or card is up.
 
 **Leaderboard:** best Big Storm, fastest to EF5, things brought down and coins earned, read from the save (`game_measures`: keep `big`, `fast`, `broken`, `earned` in `tornado.save`), besides achievements.
 
-**Teacher:** on/off switch (starts on), Maths column line, Progress tab "storms" column, Site Pulse, Unlimited today ("new storms"). **Class quests:** two (sort 640/641).
+**Teacher:** on/off switch (starts on), Maths column line, Progress tab "storms" column, Site Pulse, Unlimited today ("new storms"). **Class quests:** two (sort 680/681).
 
 ## Server, data and cost
 
-Migration `*_tornado.sql` (copied from Overdrive Riot's): `tornado_saves`, `tornado_visits` (closed over 60 days deleted), `tornado_enabled`, `teacher_set_tornado`, hub hooks, 9 achievements, the trophy (sort 790). Function `supabase/functions/tornado/` (rules `shared/tornado/server.ts`). A finish counts at most once every 40 seconds. The picture steps down through four quality levels by itself on slow devices; WebGL 2 only.
+Migration `*_tornado.sql` (copied from Overdrive Riot's): `tornado_saves`, `tornado_visits` (closed over 60 days deleted), `tornado_enabled`, `teacher_set_tornado`, hub hooks, 9 achievements, the trophy (sort 795). Function `supabase/functions/tornado/` (rules `shared/tornado/server.ts`). A finish counts at most once every 40 seconds. The picture steps down through four quality levels by itself on slow devices; WebGL 2 only.
 
 ## Stages
 

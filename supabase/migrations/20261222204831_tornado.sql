@@ -385,8 +385,8 @@ $$;
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('tornado-daily', 'tornado_enabled', 640, 'days', 'tornado_finishes', 2),
-  ('tornado-total', 'tornado_enabled', 641, 'total', 'tornado_finishes', 12);
+  ('tornado-daily', 'tornado_enabled', 680, 'days', 'tornado_finishes', 2),
+  ('tornado-total', 'tornado_enabled', 681, 'total', 'tornado_finishes', 12);
 
 create function public.tornado_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -408,7 +408,7 @@ for each row execute function public.tornado_quest_tally();
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('tornado-trophy', 'tornado', 'Storm Season Trophy', 'Finish a storm on 20 different days.', 'trophy', 'once', null, 790);
+  ('tornado-trophy', 'tornado', 'Storm Season Trophy', 'Finish a storm on 20 different days.', 'trophy', 'once', null, 795);
 
 create function public.tornado_save_trophies()
 returns trigger
