@@ -1,0 +1,39 @@
+{
+  "_from": "docs/quests-art/config.json. Rocket Cars' two class quest paintings (shared/rocketcars/hub.ts).",
+  "game": "rocketcars-quests",
+  "filename_prefix": "rocketcars-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, person, human, hands, face, eyes on cars, wheels, tyres, guns, flags",
+  "inbox": "~/dragon-art-inbox/rocketcars-quests",
+  "picks": "docs/rocketcars-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-rocketcars-daily",
+      "prompt": "A wide cartoon picture seen from the side: one hovering rocket speeder, a chunky low hovercraft shaped like a sleek red and silver bobsled with a dark tinted black glass bubble canopy and a rear wing, flying high in the air from left to right. Its belly is smooth, flat and bare, and two big silver cylinder jet engines are bolted underneath, blasting bright blue and orange flames straight down. It zooms through a sparkling blue ice cave, icicles above, snow blowing up from the icy floor far below, a long white smoke trail behind. A plain machine with a smooth blank nose, no text, no letters.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rocketcars-daily"
+    },
+    {
+      "name": "quest-rocketcars-total",
+      "prompt": "A wide cartoon picture seen from the side: five hovering rocket speeders flying side by side in the air from left to right, one red, one blue, one green, one yellow and one purple. Each is a chunky low hovercraft shaped like a sleek bobsled with a dark tinted black glass bubble canopy and a rear wing, its belly smooth, flat and bare, with two silver cylinder jet engines bolted underneath blasting orange flames. They race through a bright orange desert canyon at sunset, past tall flat-topped rocks, long curly white smoke trails behind them. Plain machines with smooth blank noses, no text, no letters.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-rocketcars-total"
+    }
+  ]
+}
