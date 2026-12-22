@@ -76,6 +76,8 @@ export const frame = {
   deathCause: undefined as KillCause | undefined,
   /** When a bubble last took a hit (seconds of play), for its wobble. */
   hitAt: -9,
+  /** Times my hippo has run out of puff this go. */
+  tired: 0,
 };
 
 export function snapshotOf(v: TootView): Snapshot {
@@ -180,6 +182,8 @@ export class River {
     this.seen = 0;
     this.mine = null;
     frame.cameraCuts++;
+    frame.tired = 0;
+    frame.hitAt = -9;
     frame.deathCause = undefined;
   }
 

@@ -92,7 +92,8 @@ export function happen([, , what, a, b]: Ev, course: Course): Toast | null {
       return { text: `Golden duck! ${b} of 3`, good: true };
     case EV.tired:
       audio.sputter(a);
-      return a === frame.me ? { text: 'Out of puff!', sub: 'Let go for a moment to fill up' } : null;
+      // Said twice a go: after that the puff bar is enough.
+      return a === frame.me && frame.tired++ < 2 ? { text: 'Out of puff!', sub: 'Let go for a moment to fill up' } : null;
     case EV.finish: {
       audio.finish();
       const g = pointAt(course, Math.min(r.s, course.finishS));
