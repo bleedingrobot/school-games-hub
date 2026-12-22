@@ -1961,7 +1961,7 @@
     },
     {
       "name": "quest-hyperforge-daily",
-      "prompt": "A wide picture seen from behind and slightly above: a bright orange pointed arrowhead-shaped hover racer with swept wings and no wheels, and a green one beside it, zooming along a wide silver racetrack with glowing blue edges, cyan jet flames, floating green islands with waterfalls, blue sky and puffy clouds. Exciting and bright cartoon. Plain machines, closed dark cockpit glass, nobody inside, blank smooth bodywork with no markings, no text, no letters, no numbers, no logos.",
+      "prompt": "A wide picture, side view: a little arrowhead-shaped racing spaceship, slim and pointed like a paper dart, with swept-back wings and two small upright tail fins, bright orange, racing from left to right, flying high in the air well above the track, with a wide gap of empty air and its soft shadow on the track far below it, a long cyan flame streaming from the back of its tail. Behind it on the left a second spaceship of the same shape, bright green, also flying with a cyan flame, a clear gap between them. Below them a wide silver racetrack with glowing blue edges, floating green islands with waterfalls, blue sky and puffy clouds. Exciting and bright cartoon. Smooth sleek spaceships with flat smooth bellies, closed dark cockpit glass, nobody inside, blank bodywork with no markings, no text, no letters, no numbers, no logos.",
       "size": [
         1536,
         640
@@ -1972,7 +1972,7 @@
     },
     {
       "name": "quest-hyperforge-total",
-      "prompt": "A wide picture: a glowing silver racetrack ribbon with golden edges flying through a giant loop-the-loop and golden machine rings in deep space, a bright orange pointed arrowhead-shaped hover racer with swept wings racing up the loop, a swirling gold and violet galaxy behind. Exciting and bright cartoon. Plain machines, closed dark cockpit glass, nobody inside, blank smooth bodywork with no markings, no text, no letters, no numbers, no logos.",
+      "prompt": "A wide picture, side view: a little arrowhead-shaped racing spaceship, slim and pointed like a paper dart, with swept-back wings and two small upright tail fins, bright orange, soaring upwards from left to right through a giant golden machine ring, flying high in the air well above the track, with a wide gap of empty air and its soft shadow on the track far below it, a long cyan flame streaming from the back of its tail. A glowing silver racetrack ribbon with golden edges curls into a giant loop-the-loop in deep space, a swirling gold and violet galaxy behind. Exciting and bright cartoon. Smooth sleek spaceships with flat smooth bellies, closed dark cockpit glass, nobody inside, blank bodywork with no markings, no text, no letters, no numbers, no logos.",
       "size": [
         1536,
         640
