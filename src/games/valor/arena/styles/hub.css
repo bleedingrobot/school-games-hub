@@ -1,0 +1,237 @@
+/* School Games Hub: our own screens and buttons, on top of the original's styles. Every screen fits the window; one box in it scrolls. */
+
+html,
+body,
+#app { height: 100dvh; overflow: hidden; }
+#app { min-height: 0; padding: var(--space-2) max(var(--space-2), env(safe-area-inset-right)) var(--space-2) max(var(--space-2), env(safe-area-inset-left)); }
+.screen-host { height: 100%; }
+.screen { height: 100%; min-height: 0; }
+.screen:is(.map, .heroes, .settings, .boss-info, .party, .result, .rush) { display: flex; flex-direction: column; }
+.screen-head { flex: none; margin-bottom: var(--space-2); justify-content: flex-start; flex-wrap: wrap; }
+.screen-head h1 { flex: 1 1 200px; font-size: clamp(20px, 3.2vw, 34px); line-height: 1.1; }
+
+/* ---- the big gold button for everything a maths question wins, and the small way out ---- */
+.gold-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 20px;
+  border: 3px solid #fff6c2;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffe066, #ffb627 55%, #f08c00);
+  color: #4a2600;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.15;
+  box-shadow: 0 0 18px rgba(255, 200, 60, 0.75), 0 6px 0 #a35b00;
+  animation: gold-pulse 1.4s ease-in-out infinite;
+}
+.gold-btn span { font-size: 16px; font-weight: 700; }
+.gold-btn.is-off { display: none; }
+@keyframes gold-pulse {
+  50% { transform: scale(1.03); box-shadow: 0 0 34px rgba(255, 214, 90, 1), 0 6px 0 #a35b00; }
+}
+.skip-btn {
+  min-height: 44px;
+  margin: 2px auto 0;
+  padding: 4px 14px;
+  border: 0;
+  background: none;
+  color: var(--color-text-dim);
+  font-size: 15px;
+  text-decoration: underline;
+}
+.gold-box { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 460px; margin: 0 auto; }
+.gold-box:empty { display: none; }
+.has-news { border-color: #ffd980; box-shadow: 0 0 14px rgba(255, 200, 60, 0.7); }
+
+/* ---- title ---- */
+.home-screen { max-width: none; padding: var(--space-3); }
+.home-corner { position: absolute; top: 0; left: 0; z-index: 3; display: flex; gap: var(--space-2); }
+.home-top-banner { padding-top: 56px; }
+.home-title { display: flex; flex-direction: column; align-items: center; font-size: clamp(38px, 7vw, 84px); line-height: 1; letter-spacing: 0.01em; }
+.home-badge { margin-top: 10px; padding: 4px 22px; font-size: clamp(18px, 2.6vw, 30px); letter-spacing: 0.04em; text-shadow: none; }
+.home-bottom-dock { width: auto; }
+.home-play-btn { min-width: min(260px, 80vw); min-height: 64px; font-size: clamp(20px, 2.4vw, 28px); letter-spacing: 0; }
+.home-rush-btn { border-color: #ff9d7a; background: linear-gradient(180deg, #ff7a4d, #c92f3f); color: #fff; }
+.home-actions .home-rush-btn { min-height: 64px; padding-inline: 26px; border-radius: 14px; font-size: clamp(18px, 2.1vw, 24px); }
+.home-save-hint { font-size: 16px; }
+
+/* ---- map ---- */
+.map-bar { flex: none; margin-bottom: var(--space-2); padding: var(--space-2); gap: var(--space-2); flex-wrap: wrap; }
+.map-bar .stat-chip { min-width: 72px; }
+.map-bar .stat-chip strong { font-size: 26px; line-height: 1; }
+.xp-block { flex: 1 1 100px; }
+.bar-actions { flex-wrap: wrap; }
+.chapter-tabs { flex: none; gap: var(--space-2); margin-bottom: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+.chapter-tab { flex: 1 0 auto; padding: 4px 14px; font-size: 17px; white-space: nowrap; }
+.map-3d-stage { flex: 1 1 auto; height: auto; min-height: 0; margin-bottom: var(--space-2); }
+.node-row { flex: none; gap: var(--space-2); margin-bottom: 0; }
+.node-card { padding: var(--space-2); gap: 2px; }
+.node-card .portrait { width: 72px; height: 72px; }
+.node-name { font-size: 19px; line-height: 1.15; }
+.node-stars { line-height: 1.1; }
+.node-tomorrow { border-style: dashed; }
+.status-tomorrow { color: var(--theme-accent-hi); font-weight: 700; }
+.today-line { flex: none; margin: 6px 0 0; text-align: center; font-size: 16px; font-weight: 700; }
+
+/* ---- before a battle ---- */
+.boss-info .info-grid { flex: 1; min-height: 0; grid-template-columns: minmax(180px, 38%) 1fr; }
+.boss-info .info-side { min-height: 0; }
+.boss-info .turntable-3d-box.turntable-boss { width: 100%; height: 100%; }
+.boss-info .info-main { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; gap: var(--space-2); }
+.boss-info .info-main > * { flex: none; }
+.boss-info .info-main > .start-btn { position: sticky; bottom: 0; margin-top: auto; min-height: 62px; }
+.boss-info .info-block { padding: 8px 14px; }
+.boss-info .info-block h2 { margin-bottom: 4px; }
+.boss-line { margin: 0; font-size: 20px; font-weight: 700; }
+.move-list { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+.move-line { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.move-line .cast-act-pill { animation: none; opacity: 1; box-shadow: none; }
+.team-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; }
+.team-row .portrait { width: 62px; height: 62px; }
+.team-member { width: 62px; }
+.team-member .xp-bar { height: 12px; margin-top: 4px; }
+
+/* ---- choosing a team ---- */
+.party-3d-stage { flex: none; height: clamp(72px, 20vh, 200px); margin-bottom: var(--space-2); }
+.party-body { flex: 1; min-height: 0; grid-template-columns: 1fr minmax(280px, 36%); grid-template-rows: 1fr auto; gap: var(--space-2); align-items: stretch; }
+.party-body .roster-grid { grid-row: 1 / 3; min-height: 0; overflow-y: auto; align-content: start; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.party-body .party-side { min-height: 0; overflow-y: auto; padding: 10px; }
+.roster-card { min-height: 0; padding: 6px; }
+.roster-card strong { font-size: 15px; line-height: 1.1; }
+.roster-card .portrait { width: 64px; height: 64px; }
+.party-slots { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.party-slot { min-width: 0; min-height: 60px; justify-content: center; }
+.pick-for-me { width: 100%; margin-bottom: 8px; border-color: #ffe28a; }
+
+/* ---- heroes, settings ---- */
+.heroes-grid { flex: 1; min-height: 0; align-items: stretch; }
+.hero-list { max-height: none; min-height: 0; }
+.hero-tab { flex: none; min-height: 48px; padding: 4px 10px; font-size: 16px; line-height: 1.1; }
+.hero-tab.has-rec { border-color: #ffd980; background: #6b4a10; }
+.hero-detail { min-height: 0; overflow-y: auto; }
+.hero-detail > .gold-btn { width: min(460px, 100%); margin: 0 auto var(--space-3); }
+.hero-meta p { margin: 4px 0; }
+.settings .panel-grid { flex: 1; min-height: 0; overflow-y: auto; }
+.settings .panel { padding: 12px 16px; }
+.settings .panel h2 { margin-bottom: 6px; font-size: 20px; }
+.settings .panel p, .settings .row { margin-bottom: 6px; }
+
+/* ---- after a battle, and Boss Rush ---- */
+.result, .rush { position: relative; padding-top: 0; justify-content: center; }
+.result-card { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px; width: min(820px, 100%); max-width: none; max-height: 100%; overflow-y: auto; padding: 14px 20px; background: linear-gradient(165deg, var(--card-a), var(--card-b)); }
+.result-card > * { flex: none; margin-block: 0; }
+.result-title { font-size: clamp(30px, 5vw, 52px); line-height: 1.05; }
+.result-stars { gap: 10px; }
+.result-star { width: auto; flex: 1 1 0; }
+.star-glyph { font-size: clamp(34px, 6vw, 58px); }
+.star-cond { min-height: 0; font-size: 16px; line-height: 1.2; }
+.result-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; font-weight: 700; }
+.result-rewards { flex-flow: row wrap; justify-content: center; gap: 2px 22px; }
+.reward-line { font-size: 19px; line-height: 1.3; }
+.advice { padding: 8px 14px; font-size: 19px; line-height: 1.35; }
+.chapter-clear { font-size: 20px; }
+.result-actions .btn { min-width: 130px; font-size: 19px; }
+.gold-box .portrait { width: 76px; height: 76px; }
+.rush { max-width: none; }
+.rush-art { position: absolute; inset: 0; border-radius: 16px; background: var(--color-bg) url("../art/rush.webp") center / cover no-repeat; }
+.rush .result-card { align-self: center; align-items: center; }
+.rush .result-actions, .rush .team-row { justify-content: center; }
+.rush-best { color: #ffe28a; font-size: 20px; font-weight: 800; }
+.rush-count { font-size: 30px; font-weight: 900; }
+.rush-next { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 22px; }
+
+/* ---- in a battle ---- */
+.battle-screen { max-width: none; }
+.b-gold { position: absolute; right: 8px; top: 86px; z-index: 40; display: flex; flex-direction: column; gap: 10px; width: 230px; pointer-events: auto; }
+.b-gold .gold-btn { min-height: 62px; font-size: 21px; }
+.ctl-btn { min-width: 52px; }
+.tutorial-card .gold-btn { margin-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-btn { animation: none; }
+}
+
+/* ---- tall screens (an iPad held upright): the side columns go underneath ---- */
+@media (orientation: portrait) {
+  .boss-info .info-grid { grid-template-columns: 1fr; grid-template-rows: 34% 1fr; }
+  .boss-info .info-side { height: 100%; }
+  .party-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto auto; }
+  .party-body .roster-grid { grid-row: auto; }
+  .party-body .party-side { max-height: 42vh; }
+  .battle.is-3d .b-skills { gap: 8px; }
+  .battle.is-3d .b-cast { width: min(560px, calc(100% - 16px)); }
+  .b-gold { top: 164px; }
+  .map-3d-stage { flex: 0 0 auto; aspect-ratio: 16 / 8; }
+}
+
+/* ---- phones on their side ---- */
+@media (max-height: 520px) {
+  .home-top-banner { padding-top: 0; }
+  .home-title { font-size: clamp(30px, 11vh, 48px); }
+  .home-badge { margin-top: 4px; padding: 1px 16px; font-size: 16px; }
+  .home-play-btn, .home-actions .home-rush-btn { min-height: 48px; font-size: 18px; }
+  .home-save-hint { font-size: 14px; }
+  .map-bar { margin-bottom: 4px; padding: 4px; flex-wrap: nowrap; }
+  .map-bar .stat-chip { min-width: 56px; }
+  .map-bar .stat-chip strong { font-size: 18px; }
+  .chapter-tabs { margin-bottom: 4px; }
+  .chapter-tab { min-height: 44px; font-size: 14px; }
+  .map-3d-stage { min-height: 40px; margin-bottom: 4px; }
+  .map .node-card { grid-template-columns: auto 1fr; grid-template-areas: "pic name" "pic stars" "pic status"; }
+  .map .node-stars { justify-self: start; }
+  .map .node-stars-hard { grid-area: stars; justify-self: end; }
+  .node-card .portrait { width: 48px; height: 48px; }
+  .node-name { font-size: 15px; }
+  .today-line { margin-top: 2px; font-size: 14px; line-height: 1.2; }
+  .boss-line { font-size: 16px; }
+  .boss-info .info-main > .start-btn { min-height: 46px; }
+  .team-row .portrait, .team-member { width: 44px; height: 44px; }
+  .team-member { height: auto; }
+  .roster-card .portrait { width: 46px; height: 46px; }
+  .result-card { gap: 4px; padding: 6px 12px; }
+  .result-title { font-size: 28px; }
+  .star-glyph { font-size: 28px; }
+  .star-cond { font-size: 14px; }
+  .reward-line, .advice, .chapter-clear, .result-facts { font-size: 15px; }
+  .result-actions .btn { min-width: 100px; font-size: 16px; }
+  .gold-btn { min-height: 54px; font-size: 20px; padding-block: 4px; }
+  .gold-btn span { font-size: 14px; }
+  .gold-box .portrait { display: none; }
+  .rush-count { font-size: 24px; }
+  .b-gold { top: 94px; width: auto; flex-direction: row-reverse; gap: 6px; }
+  .b-gold .gold-btn { width: 170px; }
+  .b-gold .gold-btn { min-height: 46px; font-size: 16px; }
+}
+
+/* ---- laptops: the heroes on the little stage would be specks, so the list gets the room ---- */
+@media (max-height: 760px) {
+  .party-3d-stage { display: none; }
+}
+
+/* Tags sit under a skill's name, never over it. */
+.battle.is-3d .skill-btn { flex-direction: column; }
+.battle .skill-btn .sk-badges { position: static; order: 1; flex-wrap: wrap; justify-content: center; }
+.battle .skill-btn .sk-note { order: 2; }
+.row-group::before { display: none; }
+.party-body .roster-grid { grid-auto-rows: max-content; }
+
+/* The hint stands beside the red bar, at the top, clear of the heroes' cards. */
+@media (min-height: 521px) {
+  .sk-badge { font-size: 13px; }
+  .battle.is-3d .coach-text { top: 88px; bottom: auto; left: calc(max(40%, var(--cast-min-width)) + 10px); right: 248px; width: auto; height: 62px; max-height: none; font-size: 19px; }
+}
+@media (orientation: portrait) and (min-height: 521px) {
+  .battle.is-3d .coach-text { top: 162px; left: 8px; right: 248px; }
+}
+/* In a battle a toast sits under the red bar and the hint, not over them. */
+@media (min-height: 521px) {
+  .toast-battle { top: 164px; }
+}
+@media (orientation: portrait) and (min-height: 521px) {
+  .toast-battle { top: 236px; }
+}

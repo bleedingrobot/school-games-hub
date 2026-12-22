@@ -17,3 +17,6 @@ scripts/clay-sprites/out/
 supabase/functions/*/index.ts
 ladder-sheet.md
 ladder-shots/
+# Written by scripts/duo-games.mjs before the two-player rooms are built.
+cloudflare/duo-rooms/src/games.gen.mjs
+.wrangler/

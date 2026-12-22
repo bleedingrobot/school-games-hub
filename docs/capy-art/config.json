@@ -1,0 +1,89 @@
+{
+  "_from": "docs/bite-art/config.json. Capy Duel (docs/CAPY-ART-PLAN.md): the home card and a banner for each of the five islands on the Hot Spring Road. One try each.",
+  "game": "capy",
+  "filename_prefix": "capy/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, sword, blade, metal weapon, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/capy-art",
+  "picks": "docs/capy-art/picks.json",
+  "art_dir": "src/games/capy/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-capy",
+      "prompt": "Two chubby funny cartoon capybaras having a silly pillow fight on a tiny round grassy island in a bright blue hot spring: the capybara on the left wears a little blue scarf and swings a long blue foam pool noodle, the capybara on the right wears a fluffy red headband and swings a big soft white pillow, feathers flying everywhere, each capybara balances one round bright orange on top of its head, big water splash behind them, steam and lily pads, sunny sky. Wide landscape picture for a game title picture, exactly two capybaras. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "capy"
+    },
+    {
+      "name": "capy-meadow",
+      "prompt": "A small round grassy island in the middle of a calm bright blue pond seen from the side, daisies, lily pads with pink flowers, cattails, soft green hills behind, sunny morning. Calm and empty in the middle. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "islands",
+      "file": "meadow"
+    },
+    {
+      "name": "capy-ice",
+      "prompt": "A wide low flat sheet of smooth pale blue ice, a frozen round island like an empty skating rink, in the middle of a cold teal lake seen from the side. The top of the ice is flat, bare and shiny. Little snowy pine trees at its far left and far right edges, icicles hanging from its rim, pink and mint northern lights in a dusk sky. Calm and empty in the middle. Plain scenery only, no faces on anything, no eyes, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "islands",
+      "file": "ice"
+    },
+    {
+      "name": "capy-mud",
+      "prompt": "A small round island with shiny chocolate brown mud puddles in the middle of a jungle river seen from the side, giant green leaves, vines, orange tropical flowers, warm steamy light. Calm and empty in the middle. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "islands",
+      "file": "mud"
+    },
+    {
+      "name": "capy-tide",
+      "prompt": "A small low flat round island of smooth golden sand in the middle of a turquoise lagoon seen from the side, water all the way round it, gentle foamy waves creeping up the sand, a few seashells, one palm tree at the right edge, big peach sunset sky. The sand is flat and bare. Calm and empty in the middle. Plain scenery only, no faces on anything, no eyes, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "islands",
+      "file": "tide"
+    },
+    {
+      "name": "capy-spring",
+      "prompt": "A small low flat round island paved with smooth grey stones, standing in the middle of a wide glowing golden hot spring pool at night seen from the side, golden water all the way round the island, thick white steam, paper lanterns glowing orange, a few plain yellow yuzu citrus fruits floating in the water, cherry blossom trees on the far bank, purple starry sky. The top of the island is flat and bare. Calm and empty in the middle. Plain scenery only, no faces on anything, no eyes, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "islands",
+      "file": "spring"
+    }
+  ]
+}

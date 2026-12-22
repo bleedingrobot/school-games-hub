@@ -10,11 +10,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
-import { isClassGame, isInviteGame, serverHubAskLink, type HubAsk, type HubAskLink } from '../data/hubAsks';
+import { isClassGame, isByInvite, serverHubAskLink, type HubAsk, type HubAskLink } from '../data/hubAsks';
 import { ALL_GAMES } from '../games/registry';
 import { useHubAsks } from '../multiplayer/useHubAsks';
 import { readSaved, speak } from '../speech';
-import { askLine, GAME_NAMES, SPOKEN, VOICE_FOLDER } from './challengeWords';
+import { askLine, nameOfAsk, spokenAsk, VOICE_FOLDER } from './challengeWords';
 import './challengeBanner.css';
 
 /** Pages that are a game being played (the hub's own pages aren't). */
@@ -43,7 +43,7 @@ export function ChallengeBanner({ link, me, page, inGame }: { link: HubAskLink; 
   /** An invite's Yes is on its way, or why it couldn't be. */
   const [taking, setTaking] = useState<{ key: string; problem: string | null } | null>(null);
 
-  const shown = asks.find((a) => (isInviteGame(a.game) || a.game !== page) && !hidden.has(keyOf(a)) && Date.parse(a.deadline) > serverNow());
+  const shown = asks.find((a) => (isByInvite(a.game) || a.game !== page) && !hidden.has(keyOf(a)) && Date.parse(a.deadline) > serverNow());
   const shownKey = shown ? keyOf(shown) : null;
 
   // Seconds left, each second while one shows.
@@ -59,8 +59,8 @@ export function ChallengeBanner({ link, me, page, inGame }: { link: HubAskLink; 
     setOpen(false);
     if (!shown || said.current === shownKey) return;
     said.current = shownKey;
-    const words = SPOKEN[shown.game];
-    if (words && readSaved()) speak(words, VOICE_FOLDER);
+    const words = spokenAsk(shown.game);
+    if (readSaved()) speak(words, VOICE_FOLDER);
     // Only when a different challenge shows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownKey]);
@@ -80,7 +80,7 @@ export function ChallengeBanner({ link, me, page, inGame }: { link: HubAskLink; 
   if (!shown) return null;
   const left = Math.max(0, Math.ceil((Date.parse(shown.deadline) - serverNow()) / 1000));
   const line = askLine(shown.game, shown.from);
-  const invite = isInviteGame(shown.game);
+  const invite = isByInvite(shown.game);
   const classGame = isClassGame(shown.game);
   const busy = taking?.key === shownKey && !taking.problem;
 
@@ -122,7 +122,7 @@ export function ChallengeBanner({ link, me, page, inGame }: { link: HubAskLink; 
         <p className="hub-ask__line">
           <span aria-hidden="true">{invite ? '🎲 ' : '⚔️ '}</span>
           {line}
-          <small>{GAME_NAMES[shown.game]} · {classGame ? 'join any time' : `${left}s to answer`}</small>
+          <small>{nameOfAsk(shown.game)} · {classGame ? 'join any time' : `${left}s to answer`}</small>
         </p>
         <div className="hub-ask__buttons">
           <button type="button" className="hub-ask__yes" onClick={yes} disabled={busy}>{busy ? 'Opening…' : 'Yes!'}</button>
