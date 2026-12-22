@@ -4,7 +4,7 @@
  * What it touches shows at once here; the room has the last word. Nothing is drawn here: stage.ts reads it.
  */
 import type { Seat } from '../../../shared/duo/types';
-import { BOOTS, EV, hasBit, touching, ZOOM, ZOOM_MS, type Around, type HeistView, type Shown, type Touch } from '../../../shared/heist/duo';
+import { BOOTS, hasBit, touching, ZOOM, ZOOM_MS, type Around, type HeistView, type Shown, type Touch } from '../../../shared/heist/duo';
 import { fieldOf, FULL, newBody, step, STEP_MS, type Body, type Bumped, type Field } from '../../../shared/heist/field';
 
 export interface Buttons { x: number; jump: boolean; hold: boolean; down: boolean; zoom: boolean; toss: boolean }
@@ -222,4 +222,3 @@ export class Runner {
   /** Is my rabbit standing somewhere (for a question)? */
   safe = () => this.body.on !== -2;
 }
-export { EV };

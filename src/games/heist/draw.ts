@@ -1,5 +1,5 @@
 /** Carrot Heist's pictures, all drawn here: rabbits, possums, carrots, ledges and the five places. Sizes are the garden's own (1120 by 520). */
-import { GROUND, H, SHED_H, W, type Level } from '../../../shared/heist/levels';
+import { GROUND, H, SHED_H, type Level } from '../../../shared/heist/levels';
 import type { Seat } from '../../../shared/duo/types';
 
 export type Ctx = CanvasRenderingContext2D;
@@ -318,7 +318,6 @@ export function star(c: Ctx, x: number, y: number, r: number, fill: string) {
   shape(c, fill, pts);
 }
 
-export const HAZ_FROM = [[1012, 214], [0, 0]] as const;
 /** A tomato (0) or a water balloon (1): the ring where it will land, then the thing, then the splat. `left`: ms till it lands (below 0: since). */
 export function splat(c: Ctx, kind: number, x: number, y: number, left: number, t: number, from: { x: number; y: number }) {
   const red = kind === 0;
@@ -523,7 +522,6 @@ export function scenery(c: Ctx, l: Level, a: { x0: number; y0: number; x1: numbe
     for (let x = m1 + 14; x < m2 - 10; x += 34) oval(c, x + speck(x) * 10, GROUND + 3, 9, 2.5, 'rgb(200 160 120 / 45%)');
   }
   for (const p of l.ledges) if (!p.solid) ledge(c, p.x, p.y, p.w, l.world);
-  for (const [x, y] of l.springs) toadstool(c, x, y, 0);
   l.burrows.forEach((x) => burrow(c, x, k.soil2));
   for (const x of l.dens) {
     oval(c, x, GROUND + 5, 30, 8, '#1d1418');
@@ -537,8 +535,8 @@ function turf(c: Ctx, x: number, y: number, w: number, k: Look, deep: number) {
   box(c, x - 2, y - 5, w + 4, 8 * deep, 4, k.grass);
   c.fillStyle = k.grass;
   c.beginPath();
-  for (let i = 0; i < w / 9; i++) {
-    const g = x + i * 9 + speck(i + x) * 6;
+  for (let i = 0; i < (w - 10) / 9; i++) {
+    const g = x + i * 9 + speck(i + x) * 4;
     c.moveTo(g, y - 3);
     c.lineTo(g + 2.5, y - 9 - speck(i) * 5);
     c.lineTo(g + 5, y - 3);
@@ -568,7 +566,6 @@ export function ledge(c: Ctx, x: number, y: number, w: number, world: number) {
 /** A sail that carries rabbits. */
 export function sail(c: Ctx, x: number, y: number, w: number, t: number) {
   c.save();
-  c.translate(0, 0);
   line(c, 'rgb(120 90 60 / 90%)', 3, () => { c.moveTo(x + 10, y + 4); c.lineTo(x + w / 2, y - 62); c.lineTo(x + w - 10, y + 4); });
   c.globalAlpha = 0.9;
   c.fillStyle = '#ff6f61';
