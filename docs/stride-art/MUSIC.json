@@ -7,7 +7,29 @@
       72001,
       72002
     ],
-    "prompt": "warm heroic hangar theme for a kids giant robot game, french horns, soft synth pulse, light snare, metal clinks, hopeful and proud, steady unbroken groove, continuous driving beat, no stops, no breaks, 100 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo"
+    "prompt": "warm heroic hangar theme for a kids giant robot game, french horns, soft synth pulse, light snare, metal clinks, hopeful and proud, steady unbroken groove, continuous driving beat, no stops, no breaks, 100 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo",
+    "seed_kept": 72001,
+    "bpm_measured": 90.0,
+    "length": 74.7,
+    "model": "ACE-Step v1 3.5B (ComfyUI, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "checks": {
+      "lufs": -18.3,
+      "silences_in_final": [],
+      "takes": [
+        {
+          "seed": 72001,
+          "mid_gaps": [],
+          "beat_average": 0.461,
+          "beat_weakest": 0.065
+        },
+        {
+          "seed": 72002,
+          "mid_gaps": [],
+          "beat_average": 0.41,
+          "beat_weakest": 0.137
+        }
+      ]
+    }
   },
   {
     "file": "stride-day.mp3",
@@ -17,7 +39,29 @@
       72011,
       72012
     ],
-    "prompt": "big stomping adventure theme for a kids giant robot game, heavy drum on every beat, bold brass melody, bouncy synth bass, bright and brave, steady unbroken groove, continuous driving beat, no stops, no breaks, 112 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo"
+    "prompt": "big stomping adventure theme for a kids giant robot game, heavy drum on every beat, bold brass melody, bouncy synth bass, bright and brave, steady unbroken groove, continuous driving beat, no stops, no breaks, 112 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo",
+    "seed_kept": 72011,
+    "bpm_measured": 95.0,
+    "length": 50.5,
+    "model": "ACE-Step v1 3.5B (ComfyUI, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "checks": {
+      "lufs": -18.3,
+      "silences_in_final": [],
+      "takes": [
+        {
+          "seed": 72011,
+          "mid_gaps": [],
+          "beat_average": 0.443,
+          "beat_weakest": 0.172
+        },
+        {
+          "seed": 72012,
+          "mid_gaps": [],
+          "beat_average": 0.138,
+          "beat_weakest": -0.003
+        }
+      ]
+    }
   },
   {
     "file": "stride-night.mp3",
@@ -27,7 +71,29 @@
       72021,
       72022
     ],
-    "prompt": "mysterious robot adventure theme for a kids game, pulsing synth bass, chiming bells, low drums, curious and exciting, not scary, steady unbroken groove, continuous driving beat, no stops, no breaks, 104 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo"
+    "prompt": "mysterious robot adventure theme for a kids game, pulsing synth bass, chiming bells, low drums, curious and exciting, not scary, steady unbroken groove, continuous driving beat, no stops, no breaks, 104 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo",
+    "seed_kept": 72021,
+    "bpm_measured": 90.0,
+    "length": 74.7,
+    "model": "ACE-Step v1 3.5B (ComfyUI, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "checks": {
+      "lufs": -18.3,
+      "silences_in_final": [],
+      "takes": [
+        {
+          "seed": 72021,
+          "mid_gaps": [],
+          "beat_average": 0.762,
+          "beat_weakest": 0.604
+        },
+        {
+          "seed": 72022,
+          "mid_gaps": [],
+          "beat_average": 0.762,
+          "beat_weakest": 0.569
+        }
+      ]
+    }
   },
   {
     "file": "stride-boss.mp3",
@@ -37,6 +103,28 @@
       72031,
       72032
     ],
-    "prompt": "giant robot boss battle for a kids game, big drums, funky synth bass, fast strings, triumphant brass, exciting and funny, not scary, steady unbroken groove, continuous driving beat, no stops, no breaks, 136 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo"
+    "prompt": "giant robot boss battle for a kids game, big drums, funky synth bass, fast strings, triumphant brass, exciting and funny, not scary, steady unbroken groove, continuous driving beat, no stops, no breaks, 136 bpm, instrumental, no vocals, video game soundtrack, friendly, high quality, loopable, steady tempo",
+    "seed_kept": 72032,
+    "bpm_measured": 110.0,
+    "length": 69.8,
+    "model": "ACE-Step v1 3.5B (ComfyUI, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "checks": {
+      "lufs": -18.4,
+      "silences_in_final": [],
+      "takes": [
+        {
+          "seed": 72031,
+          "mid_gaps": [],
+          "beat_average": 0.687,
+          "beat_weakest": 0.559
+        },
+        {
+          "seed": 72032,
+          "mid_gaps": [],
+          "beat_average": 0.834,
+          "beat_weakest": 0.746
+        }
+      ]
+    }
   }
 ]
