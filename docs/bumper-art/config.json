@@ -1,0 +1,667 @@
+{
+ "_from": "docs/blob-art/config.json. Bumper Car Battle (docs/BUMPER-ART-PLAN.md). One try each.",
+ "game": "bumper",
+ "filename_prefix": "bumper/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "toon",
+ "seed_by": "name",
+ "styles": {
+  "toon": "Bright glossy cartoon mobile-game character art for a children's game, chunky rounded shapes, thick soft dark outline, cheerful saturated colours, soft shading, clean edges. ",
+  "scene": "Bright storybook digital painting for a children's game, rich friendly colours, soft magical light, cartoon, not scary, no text. ",
+  "prop": "Bright glossy cartoon drawing of a single object for a children's game, chunky rounded shapes, thick soft dark outline, cheerful saturated colours, soft shading, clean edges. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, gore, blood, existing game characters, copyrighted characters, people, person",
+ "inbox": "~/dragon-art-inbox/bumper-art",
+ "picks": "docs/bumper-art/picks.json",
+ "art_dir": "public/bumper/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-bumper",
+   "prompt": "A big round bumper car rink floating on bright blue water, seen from a little above, cream and tan checkered floor with a fat red and white striped rubber ring all round the edge. In the middle a happy brown puppy driving a shiny round red bumper car crashes into a round blue bumper car driven by a surprised green frog, a big yellow star burst where they hit; a round yellow bumper car with a kitten tips off the edge with a huge splash. A few yellow rubber ducks bob in the water, sunny blue sky at the top, streamers. Lots of energy, funny, wide landscape picture for a game title picture, animals only, no people, no text, no letters, no logos, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "file": "bumper",
+   "style": "scene"
+  },
+  {
+   "name": "head-pup",
+   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: a brown and cream puppy with floppy ears and a happy open smile, tongue out, wearing small red racing goggles pushed up on its forehead. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "pup",
+   "max": 300
+  },
+  {
+   "name": "head-kitten",
+   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: an orange striped kitten with pointy ears and a cheeky smile, wearing a small yellow racing helmet. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "kitten",
+   "max": 300
+  },
+  {
+   "name": "head-frog",
+   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: a bright green frog with big round eyes on top and a very wide smile. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "frog",
+   "max": 300
+  },
+  {
+   "name": "head-panda",
+   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: a round black and white panda with a sweet smile, wearing a small teal racing helmet. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "panda",
+   "max": 300
+  },
+  {
+   "name": "head-fox",
+   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: a red fox with a white muzzle, pointy ears and a clever smile, wearing a purple bandana on its forehead. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "fox",
+   "max": 300
+  },
+  {
+   "name": "head-penguin",
+   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: a round navy blue penguin with a white face and orange beak, wearing a fluffy red winter hat with a pompom. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "penguin",
+   "max": 300
+  },
+  {
+   "name": "head-dino",
+   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: a chunky green baby dinosaur with small orange spikes along the top of its head and a big toothy friendly grin. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "dino",
+   "max": 300
+  },
+  {
+   "name": "head-unicorn",
+   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: a white unicorn with a golden horn, a rainbow mane and rosy cheeks, brave smile. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "unicorn",
+   "max": 300
+  },
+  {
+   "name": "head-robot",
+   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: a round silver toy robot head with big glowing blue eyes, a small smiling mouth and one red antenna ball on top. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "robot",
+   "max": 300
+  },
+  {
+   "name": "head-alien",
+   "prompt": "Just the head of one cute cartoon animal character, big round head filling the picture, big friendly shining eyes, facing straight at the viewer, symmetrical, no body, no neck, no shoulders: a friendly round purple alien with three big eyes and two bouncy antennae, giggling. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "alien",
+   "max": 300
+  },
+  {
+   "name": "boss-1",
+   "prompt": "Just the big head and top of one funny cartoon boss character, filling the picture, cheeky grumpy grin, not scary, facing straight at the viewer, symmetrical: a giant shiny yellow rubber duck with an orange beak, raised eyebrows and a small golden crown. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "boss-1",
+   "max": 440
+  },
+  {
+   "name": "boss-2",
+   "prompt": "Just the big head and top of one funny cartoon boss character, filling the picture, cheeky grumpy grin, not scary, facing straight at the viewer, symmetrical: a huge fluffy pale blue polar bear with frosty eyebrows and a thick red knitted scarf. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "boss-2",
+   "max": 440
+  },
+  {
+   "name": "boss-3",
+   "prompt": "Just the big head and top of one funny cartoon boss character, filling the picture, cheeky grumpy grin, not scary, facing straight at the viewer, symmetrical: a round bright red octopus with a navy blue sailor captain hat, curly tentacles tucked in close around its chin. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "boss-3",
+   "max": 440
+  },
+  {
+   "name": "boss-4",
+   "prompt": "Just the big head and top of one funny cartoon boss character, filling the picture, cheeky grumpy grin, not scary, facing straight at the viewer, symmetrical: a wobbly shiny lime green jelly monster, dome shaped, with one big tooth and a cherry on top. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "boss-4",
+   "max": 440
+  },
+  {
+   "name": "boss-5",
+   "prompt": "Just the big head and top of one funny cartoon boss character, filling the picture, cheeky grumpy grin, not scary, facing straight at the viewer, symmetrical: a chubby orange lava dragon with dark rock plates on its brow, small horns and warm glowing cheeks. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "boss-5",
+   "max": 440
+  },
+  {
+   "name": "boss-6",
+   "prompt": "Just the big head and top of one funny cartoon boss character, filling the picture, cheeky grumpy grin, not scary, facing straight at the viewer, symmetrical: a big purple rhinoceros with a striped pink and gold fairground horn and colourful ribbons. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "boss-6",
+   "max": 440
+  },
+  {
+   "name": "boss-7",
+   "prompt": "Just the big head and top of one funny cartoon boss character, filling the picture, cheeky grumpy grin, not scary, facing straight at the viewer, symmetrical: a big fluffy dark grey storm cloud goose with an orange beak, tiny yellow lightning bolts for eyebrows. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "boss-7",
+   "max": 440
+  },
+  {
+   "name": "boss-8",
+   "prompt": "Just the big head and top of one funny cartoon boss character, filling the picture, cheeky grumpy grin, not scary, facing straight at the viewer, symmetrical: a huge round shiny violet and gold robot king with glowing green eyes, a big square metal grin and a tall golden crown. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heads",
+   "file": "boss-8",
+   "max": 440
+  },
+  {
+   "name": "floor-1",
+   "prompt": "Fairground dance floor of large cream and pale tan checkered tiles, slightly shiny. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "rinks",
+   "file": "floor-1",
+   "max": 900,
+   "style": "scene"
+  },
+  {
+   "name": "floor-2",
+   "prompt": "Smooth pale blue ice skating rink floor with a few soft white skate marks and faint frosty swirls. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "rinks",
+   "file": "floor-2",
+   "max": 900,
+   "style": "scene"
+  },
+  {
+   "name": "floor-3",
+   "prompt": "Seaside pier floor of warm honey-coloured wooden planks with small soft teal and orange circles painted on it. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "rinks",
+   "file": "floor-3",
+   "max": 900,
+   "style": "scene"
+  },
+  {
+   "name": "floor-4",
+   "prompt": "Smooth glossy pink and raspberry jelly floor with faint round bubbles inside it. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "rinks",
+   "file": "floor-4",
+   "max": 900,
+   "style": "scene"
+  },
+  {
+   "name": "floor-5",
+   "prompt": "Smooth dark grey-brown flat volcanic stone slabs with thin faint warm orange cracks between them. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "rinks",
+   "file": "floor-5",
+   "max": 900,
+   "style": "scene"
+  },
+  {
+   "name": "floor-6",
+   "prompt": "Round carousel floor with wide wedge stripes in pastel purple, mint and cream spreading out from the exact centre like a pinwheel. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "rinks",
+   "file": "floor-6",
+   "max": 900,
+   "style": "scene"
+  },
+  {
+   "name": "floor-7",
+   "prompt": "Soft white and pale lilac fluffy cloud floor, smooth like cotton wool, faint swirls. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "rinks",
+   "file": "floor-7",
+   "max": 900,
+   "style": "scene"
+  },
+  {
+   "name": "floor-8",
+   "prompt": "Smooth silver-blue moon base floor of big hexagon metal panels with thin soft glowing cyan lines. Seen from directly above, looking straight down, flat even floor filling the whole picture edge to edge, simple and uncluttered, soft low-contrast pattern, no objects, no characters, no people, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "rinks",
+   "file": "floor-8",
+   "max": 900,
+   "style": "scene"
+  },
+  {
+   "name": "around-1",
+   "prompt": "Bright turquoise swimming lake water with soft ripples, yellow rubber ducks, lily pads and striped beach towels on the grassy banks at the edges. Seen from directly above, looking straight down like a map. The whole middle is plain and empty, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "rinks",
+   "file": "around-1",
+   "style": "scene"
+  },
+  {
+   "name": "around-2",
+   "prompt": "Dark blue icy sea water with small white ice floes, snowy banks with little pine trees and lanterns at the edges. Seen from directly above, looking straight down like a map. The whole middle is plain and empty, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "rinks",
+   "file": "around-2",
+   "style": "scene"
+  },
+  {
+   "name": "around-3",
+   "prompt": "Sunny green-blue sea water with gentle waves, wooden pier posts, colourful fairground umbrellas and seashells at the edges. Seen from directly above, looking straight down like a map. The whole middle is plain and empty, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "rinks",
+   "file": "around-3",
+   "style": "scene"
+  },
+  {
+   "name": "around-4",
+   "prompt": "A giant bowl of shiny lemon custard with whipped cream swirls, strawberries, wafer biscuits and sprinkles at the edges. Seen from directly above, looking straight down like a map. The whole middle is plain and empty, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "rinks",
+   "file": "around-4",
+   "style": "scene"
+  },
+  {
+   "name": "around-5",
+   "prompt": "Glowing warm orange lava, smooth and gentle, with rounded dark rocks and small tropical ferns at the edges. Seen from directly above, looking straight down like a map. The whole middle is plain and empty, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "rinks",
+   "file": "around-5",
+   "style": "scene"
+  },
+  {
+   "name": "around-6",
+   "prompt": "Deep purple evening fairground pond water with strings of warm fairy lights, striped tents, toffee apples and balloons at the edges. Seen from directly above, looking straight down like a map. The whole middle is plain and empty, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "rinks",
+   "file": "around-6",
+   "style": "scene"
+  },
+  {
+   "name": "around-7",
+   "prompt": "Bright blue sky far below with fluffy white clouds, rainbows and little kites at the edges. Seen from directly above, looking straight down like a map. The whole middle is plain and empty, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "rinks",
+   "file": "around-7",
+   "style": "scene"
+  },
+  {
+   "name": "around-8",
+   "prompt": "Deep navy space with stars, small friendly colourful planets, comets and swirls of violet nebula at the edges. Seen from directly above, looking straight down like a map. The whole middle is plain and empty, details only near the outer edges. No characters, no people, no boats in the middle, no text, no letters, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "rinks",
+   "file": "around-8",
+   "style": "scene"
+  },
+  {
+   "name": "item-big",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a big round red mushroom-like toy balloon with white stripes and a large plain golden arrow pointing up on it. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "big",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-glove",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a red boxing glove on a coiled silver spring. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "glove",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-soap",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a pink bar of soap with foamy white bubbles around it. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "soap",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-bubble",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a yellow and white striped swimming pool rubber ring. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "bubble",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-rocket",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a small red and white toy rocket with orange flame, pointing up. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "rocket",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-freeze",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a large glossy light blue snowflake. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "freeze",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-star",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a fat golden star with rounded points. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "star",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-crown",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a chunky golden crown with red round jewels. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "crown",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-post",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round pinball bumper seen from directly above, red and white rings with a shiny yellow round centre. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "post",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-rock",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round chunky dark grey rock with warm orange cracks. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "rock",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-coin",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a thick shiny gold coin with a plain star pressed into it. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "coin",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-engine",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a shiny toy car engine with orange pipes. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "engine",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-bumper",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a fat red rubber car bumper bar with silver bolts. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "bumper",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-weight",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round black iron dumbbell weight with a wide handle on top. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "weight",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-grip",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: one chunky black car tyre with a blue wheel in the middle. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "grip",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "item-chest",
+   "prompt": "Just one lone object floating in empty white space, chunky and shiny with a bold clear shape: a round-lidded red and gold treasure chest, closed, with golden light glowing from the gap. Plain pure white background, nothing else in the picture, no text, no letters, no numbers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "items",
+   "file": "chest",
+   "max": 200,
+   "style": "prop"
+  },
+  {
+   "name": "scene-map",
+   "prompt": "A wide cartoon picture of a sparkling blue lake seen from high up, with a winding line of eight little round islands, each a different tiny fairground world: checkered rink, ice, wooden pier, pink jelly, warm volcano, purple carousel, white cloud, silver moon base, joined by rope bridges, sunny and inviting, no characters, no people, no text, no letters, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "rinks",
+   "file": "map",
+   "style": "scene"
+  }
+ ]
+}
