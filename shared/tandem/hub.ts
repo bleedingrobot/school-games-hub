@@ -3,7 +3,7 @@ import type { HubGame } from '../hubGame';
 const hub: HubGame = {
   id: 'tandem',
   name: 'Tandem Drift',
-  newFrom: '2026-12-22',
+  newFrom: '2026-12-23',
   pulseUnit: 'maths sets',
   dailyLimit: 'new tracks',
   maths: 'easy',
@@ -14,8 +14,8 @@ const hub: HubGame = {
   ],
   news: [
     {
-      id: 'tandem-new-game-2026-12-22',
-      date: '2026-12-22',
+      id: 'tandem-new-game-2026-12-23',
+      date: '2026-12-23',
       emoji: '🚗',
       title: 'New game: Tandem Drift',
       text: 'One car, two drivers! You steer, your friend does the pedals. Or drive with the computer.',

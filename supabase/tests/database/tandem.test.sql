@@ -1,4 +1,4 @@
--- Tandem Drift (migration 20261222231259_tandem.sql, id tandem): its place in the hub. Its matches, questions and saves are the shared
+-- Tandem Drift (migration 20261223015455_tandem.sql, id tandem): its place in the hub. Its matches, questions and saves are the shared
 -- ones, tested in duo.test.sql. Run: scripts/plain-db.sh test supabase/tests/database/tandem.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;

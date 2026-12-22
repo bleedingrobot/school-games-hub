@@ -1,6 +1,6 @@
 # Tandem Drift (id `tandem`): plan
 
-**Status (22 Dec 2026 NZ):** live with its go-live pull request, switched on for every class. List 19, chosen by James on a card (22 Dec 2026). A co-op game on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (23 Dec 2026 NZ):** live with its go-live pull request, switched on for every class. List 19, chosen by James on a card (22 Dec 2026). A co-op game on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 ## Where it comes from (licence)
 
