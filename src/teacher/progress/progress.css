@@ -1,5 +1,6 @@
 /* The Progress tab. Colours are always paired with a mark or words, never colour alone. */
-.progress {
+.progress,
+.pupil-steps {
   --pg-moving: #3b82f6;
   --pg-nearly: #10b981;
   --pg-stuck: #e11d48;
@@ -150,6 +151,13 @@
 .progress__cell[data-state='stuck'] .progress__box--on { background: var(--pg-stuck); }
 .progress__cell[data-state='top'] .progress__box--on { background: var(--pg-top); }
 .progress__cell[data-state='quiet'] .progress__box--on { background: var(--pg-quiet); }
+.progress__fill { display: inline-block; width: 96px; height: 16px; border-radius: 3px; background: var(--pg-rest); overflow: hidden; }
+.progress__fill > span { display: block; height: 100%; }
+.progress__cell[data-state='moving'] .progress__fill > span { background: var(--pg-moving); }
+.progress__cell[data-state='nearly'] .progress__fill > span { background: var(--pg-nearly); }
+.progress__cell[data-state='stuck'] .progress__fill > span { background: var(--pg-stuck); }
+.progress__cell[data-state='top'] .progress__fill > span { background: var(--pg-top); }
+.progress__cell[data-state='quiet'] .progress__fill > span { background: var(--pg-quiet); }
 .progress__n {
   font-weight: 800;
   min-width: 1ch;
@@ -205,6 +213,7 @@
 
 /* View switch */
 .progress__views { display: inline-flex; gap: 6px; margin-bottom: 12px; }
+.progress__every { justify-self: start; align-self: start; width: auto; margin: 0 0 12px 12px; }
 
 /* One game: the ladder board. Columns on a wide screen, rungs under 900px. */
 .progress {
@@ -324,7 +333,7 @@
 .pupil-steps__where { grid-area: where; font-weight: 600; }
 .pupil-steps__days { grid-area: days; color: var(--ink-soft); font-size: max(12.5px, 0.85rem); }
 .pupil-steps__days:empty { display: none; }
-.pupil-steps__first-try { grid-area: first; min-width: 4.5rem; max-width: 13rem; font-size: max(12.5px, 0.85rem); text-align: right; color: var(--ink-soft); }
+.pupil-steps__first-try { grid-area: first; min-width: 4.5rem; max-width: 16rem; font-size: max(12.5px, 0.85rem); text-align: right; color: var(--ink-soft); }
 .pupil-steps__first-try:empty { display: block; }
 .pupil-steps__timeline { margin: 0; padding: 0 10px 6px 10px; font-size: max(12.5px, 0.85rem); color: var(--ink-soft); }
 .pupil-steps__box {
@@ -346,6 +355,7 @@
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas: 'name name' 'track where' '. days' '. first';
   }
+  .pupil-steps__first-try { max-width: none; text-align: left; }
   .pupil-steps__first-try:empty { display: none; }
 }
 /* 'Who needs a look' pills above the table. */

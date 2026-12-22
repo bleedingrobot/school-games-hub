@@ -61,7 +61,7 @@ export function cellWords(col: ProgressColumn, cell: CellState): string {
   const s = cell.step;
   if (col.note) return `${col.name}: ${s.n}${s.of > 0 ? ` of ${s.of}` : ''} ${col.note}${cell.state === 'quiet' ? `, ${STATE_WORDS.quiet}` : ''}`;
   const where = col.id === QUICK_LOOKS_ID ? `${s.n} of ${s.of} stages finished` : `Step ${s.n} of ${s.of}${s.name ? `: ${s.name}` : ''}`;
-  const days = cell.daysOnStep > 0 ? `, ${cell.daysOnStep} day${cell.daysOnStep === 1 ? '' : 's'} on this step` : '';
+  const days = cell.daysOnStep > 0 ? `, ${cell.daysOnStep} day${cell.daysOnStep === 1 ? '' : 's'} played on this step` : '';
   return `${col.name}: ${where}${days}, ${STATE_WORDS[cell.state]}`;
 }
 
@@ -73,6 +73,9 @@ function Tag({ cell }: { cell: CellState }) {
   return null;
 }
 
+/** The most steps drawn as a box each. */
+const MAX_BOXES = 10;
+
 function Cell({ col, cell, pupil, classId }: { col: ProgressColumn; cell: CellState; pupil: ProgressRow; classId: string }) {
   if (cell.state === 'none') return <span className="progress__not-yet">not yet</span>;
   // Played, but the saved step isn't one this page knows: say so rather than "not yet".
@@ -81,7 +84,13 @@ function Cell({ col, cell, pupil, classId }: { col: ProgressColumn; cell: CellSt
   const words = [`${pupil.name}, ${cellWords(col, cell)}`, firstTryWords(cell.firstTry)].filter(Boolean).join(', ');
   return (
     <Link className="progress__cell" data-state={cell.state} to={`/teacher/${classId}/students/${pupil.id}?game=${col.id}`} title={words} aria-label={words}>
-      {col.steps > 0 && (
+      {col.steps > MAX_BOXES && (
+        // Too many steps for a box each (it ran off a phone): one bar, filled as far as they are.
+        <span className="progress__fill" aria-hidden="true">
+          <span style={{ width: `${Math.min(100, (n / col.steps) * 100)}%` }} />
+        </span>
+      )}
+      {col.steps > 0 && col.steps <= MAX_BOXES && (
         <span className="progress__bar" aria-hidden="true">
           {Array.from({ length: col.steps }, (_, i) => (
             <span key={i} className={i < n ? 'progress__box progress__box--on' : 'progress__box'} />
@@ -137,7 +146,7 @@ export function ProgressTable({ classId, columns, rows, century }: { classId: st
         <ul className="progress__legend" aria-label="What the colours and marks mean">
           <li><span className="progress__key progress__key--moving" aria-hidden="true" /> Moving up</li>
           <li><span className="progress__key progress__key--nearly" aria-hidden="true" /> <b>↑</b> nearly ready for the next step</li>
-          <li><span className="progress__key progress__key--stuck" aria-hidden="true" /> <b>7d</b> same step 5 or more days</li>
+          <li><span className="progress__key progress__key--stuck" aria-hidden="true" /> <b>7d</b> played 5 or more days on the same step</li>
           <li><span className="progress__key progress__key--top" aria-hidden="true" /> <b>★</b> top step done</li>
           <li><span className="progress__key progress__key--quiet" aria-hidden="true" /> <b>zz</b> not played for 10 school days</li>
           <li><span className="progress__key progress__key--rest" aria-hidden="true" /> step still to come</li>

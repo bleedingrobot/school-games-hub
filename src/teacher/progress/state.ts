@@ -112,19 +112,14 @@ function isNearly(game: FoundationalGameId, progress: GameProgress, facts: reado
   return strong / keys.length >= NEARLY_SHARE;
 }
 
-/** Calendar days from `since` to `today`, counting both (started today is 1). */
-function daysSince(since: string, today: string): number {
-  const ms = Date.parse(`${today}T00:00:00Z`) - Date.parse(`${since}T00:00:00Z`);
-  return Math.max(1, Math.round(ms / 86_400_000) + 1);
-}
-
 /** One game for one pupil. `today` is the NZ day, YYYY-MM-DD. `facts` are the pupil's facts, used for the mastery games' 'nearly'. */
 export function cellState(game: FoundationalGameId, progress: GameProgress | undefined, today: string, facts?: readonly FactStats[]): CellState {
   if (!progress || (progress.daysDone === 0 && progress.level === null && !progress.lastDay)) return none;
   const step = stepOf(game, progress.level);
   // A game that saved no step the table knows has nothing to draw.
   if (!step) return none;
-  const daysOnStep = progress.level === null ? 0 : progress.since ? daysSince(progress.since, today) : daysAtLevel(progress.recent, progress.level);
+  // Days played on this step, the same count as Today's flags: days away don't make a pupil look stuck.
+  const daysOnStep = progress.level === null ? 0 : daysAtLevel(progress.recent, progress.level);
   const firstTry = firstTryOf(progress.recent);
   const quiet = progress.lastDay !== null && schoolDaysSince(progress.lastDay, today) >= FLAG_RULES.quietSchoolDays;
   if (quiet) return { state: 'quiet', step, daysOnStep, firstTry };

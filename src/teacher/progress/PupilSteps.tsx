@@ -72,7 +72,7 @@ function Track({ row }: { row: PupilStepRow }) {
 
 function RowBody({ row }: { row: PupilStepRow }) {
   const { cell } = row;
-  const days = cell.daysOnStep > 0 ? `${cell.daysOnStep} day${cell.daysOnStep === 1 ? '' : 's'} on this step` : '';
+  const days = cell.daysOnStep > 0 ? `${cell.daysOnStep} day${cell.daysOnStep === 1 ? '' : 's'} played on this step` : '';
   const note = STATE_WORDS[cell.state];
   // From the step history: "up to step 4 on 6 Nov" ("about" when worked out from old rounds); empty before any move is kept.
   const last = row.id === QUICK_LOOKS_ID ? null : lastMoveWords(row.id as FoundationalGameId, row.moves);

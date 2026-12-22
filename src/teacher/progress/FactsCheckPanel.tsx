@@ -96,8 +96,9 @@ export function FactsCheckPanel({ classId, load = fetchClassFactsChecks }: { cla
         {s && <span className="panel__count">{s.done} done</span>}
       </h2>
       <p className="qs-teacher__switch-note">
-        The same {n} times-table and division facts every {CHECK_CONFIG.everyDays / 7} weeks, at the start of Training (Year{' '}
-        {CHECK_CONFIG.fromYear} and up). Quick means right with under {CHECK_CONFIG.quickMs / 1000} seconds of thinking (typing time taken
+        The same {n} times-table and division facts each time (Year {CHECK_CONFIG.fromYear} and up). A pupil gets it at the start of
+        Training every {CHECK_CONFIG.everyDays / 7} weeks, and you can also run it for the whole class with a code (Maths, then
+        Facts check). Quick means right with under {CHECK_CONFIG.quickMs / 1000} seconds of thinking (typing time taken
         off). Pupils see how many they got right, never the seconds.
       </p>
       {failed ? (
