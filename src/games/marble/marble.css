@@ -793,6 +793,8 @@
 
 /* Key badges (docs/plans/game-keys/PLAN.md): the number badge sits in the button's corner. */
 .marble-course .marble-course__buttons .button--play { position: relative; }
+/* A long course name must not run under the number badge. */
+.marble-course .marble-course__buttons .button--play:has(.kit-key) { padding-inline: 30px; }
 
 /* Phones (James, 30 Nov 2026): Marble Rush plays sideways (a wide track). Touch screens see "Drag to start rolling"
    instead of the keyboard words; on a sideways phone the Ready box sits below the top bar and is more compact. */
@@ -803,4 +805,9 @@ html.is-touch .touch-hint { display: inline; }
   .marble-overlay--light { padding-top: 3.2rem; gap: 0.3rem; }
   .marble-overlay p.marble-overlay__big { font-size: 1.6rem; margin: 0; }
   .marble-overlay p { margin: 0; font-size: 0.9rem; }
+}
+
+/* Upright phones: the buttons wrap to three rows, so the "Right!" message goes under the time instead. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .mr-window .marble-toast { top: 104px; bottom: auto; width: max-content; max-width: calc(100% - 24px); text-align: center; }
 }
