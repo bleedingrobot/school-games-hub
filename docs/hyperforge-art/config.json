@@ -1,0 +1,224 @@
+{
+  "_from": "docs/overdrive-art/config.json. Hyperforge (docs/HYPERFORGE-ART-PLAN.md): the home card, ten hover pilots (our own designs; the original's portraits are not used) and the five worlds. One try each.",
+  "game": "hyperforge",
+  "filename_prefix": "hyperforge/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright bold digital painting for a children's racing game, clean shapes, rich glowing colours, exciting and fun, cartoon, friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, person, human, hands, face on car, eyes on car, guns, flags",
+  "inbox": "~/dragon-art-inbox/hyperforge-art",
+  "picks": "docs/hyperforge-art/picks.json",
+  "art_dir": "src/games/hyperforge/engine/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-hyperforge",
+      "prompt": "Side view: a little arrowhead-shaped racing spaceship, slim and pointed like a paper dart, with swept-back wings and two small upright tail fins, vivid orange with white stripes, large in the middle, racing from left to right, flying high in the air well above the track, with a wide gap of empty air and its soft shadow on the track far below it, a long cyan flame streaming from the back of its tail. Behind it on the left a smaller green spaceship of the same shape, also flying with a cyan flame. Below them a wide smooth silver racetrack with glowing blue edges that sweeps up on the right into a giant upright loop-the-loop, floating islands with waterfalls, bright blue sky, puffy clouds and a big pale ringed planet, speed lines, exciting and fun. Wide landscape picture for a game title picture. Smooth sleek spaceships with flat smooth bellies, closed dark cockpit glass, nobody inside, blank bodywork with no markings, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "hyperforge"
+    },
+    {
+      "name": "hyperforge-brakk",
+      "prompt": "Close-up portrait of a big friendly shaggy blue-grey yak alien with two thick curved cream horns and a small orange headband, wearing a shiny white and blue flying suit, sitting in a small round white bowl-shaped flying saucer hovering high in the sky, a soft blue glow under its smooth round bottom, only empty blue sky below, head very large and filling most of the picture, whole head inside the picture, big friendly smile, looking at the viewer, smooth softly shaded glossy 3D cartoon game character, plain light blue background, saucer plain and blank all over. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "brakk",
+      "max": 320
+    },
+    {
+      "name": "hyperforge-vex",
+      "prompt": "Close-up portrait of a cute pink axolotl alien with three short feathery coral pink gill branches on each side of its wide head and small round black eyes, wearing a shiny white and blue flying suit, sitting in a small round white bowl-shaped flying saucer hovering high in the sky, a soft blue glow under its smooth round bottom, only empty blue sky below, head very large and filling most of the picture, whole head inside the picture, big friendly smile, looking at the viewer, smooth softly shaded glossy 3D cartoon game character, plain light blue background, saucer plain and blank all over. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "vex",
+      "max": 320
+    },
+    {
+      "name": "hyperforge-lyra",
+      "prompt": "Close-up portrait of a cheerful bright green tree frog alien with huge round golden eyes on top of its head and white headphones, wearing a shiny white and blue flying suit, sitting in an open round hovercraft cockpit, head very large and filling most of the picture, whole head inside the picture, big friendly smile, looking at the viewer, smooth softly shaded glossy 3D cartoon game character with no black outlines, plain light blue background, cockpit plain and blank. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "lyra",
+      "max": 320
+    },
+    {
+      "name": "hyperforge-kobalt",
+      "prompt": "Close-up portrait of a cute robot with a wide boxy white head with rounded corners and a thick cobalt blue stripe over the top, a dark face screen showing two happy curved orange light eyes and a curved orange light smile, one short springy antenna with a yellow ball on top, wearing a shiny white and blue flying suit, sitting in a small round white hover pod shaped like a smooth egg, the pod floats in the air with a soft blue glow under its smooth rounded belly, head very large and filling most of the picture, whole head inside the picture, big friendly smile, looking at the viewer, smooth softly shaded glossy cartoon game character, plain light blue background, pod plain and blank all over. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "kobalt",
+      "max": 320
+    },
+    {
+      "name": "hyperforge-orin",
+      "prompt": "Close-up portrait of a friendly round golem made of chunky golden sandstone blocks with small glowing amber crystals growing on its head, wearing a shiny white and blue flying suit, sitting in an open round hovercraft cockpit, head very large and filling most of the picture, whole head inside the picture, big friendly smile, looking at the viewer, smooth softly shaded glossy 3D cartoon game character with no black outlines, plain light blue background, cockpit plain and blank. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "orin",
+      "max": 320
+    },
+    {
+      "name": "hyperforge-silex",
+      "prompt": "Close-up portrait of a cute glowing magenta jellyfish creature, its head is one smooth round see-through jelly bell with sparkling lights floating inside, two big gentle dark eyes and a small smile right on the jelly, frilly bell edge and wavy jelly tentacles hanging below, magenta jelly all over, no hair, no skin, wearing a shiny white and blue flying suit, sitting in a small round white hover pod shaped like a smooth egg, the pod floats in the air with a soft blue glow under its smooth rounded belly, head very large and filling most of the picture, whole head inside the picture, big friendly smile, looking at the viewer, smooth softly shaded glossy cartoon game character, plain light blue background, pod plain and blank all over. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "silex",
+      "max": 320
+    },
+    {
+      "name": "hyperforge-khepri",
+      "prompt": "Close-up portrait of a cute shiny purple scarab beetle, an insect with a glossy purple beetle face, big round golden eyes, a small smiling beetle mouth, two curly feelers and a shiny gold and purple wing shell on its back, purple all over its face, wearing a shiny white and blue flying suit, sitting in a small round white hover pod shaped like a smooth egg, the pod floats in the air with a soft blue glow under its smooth rounded belly, head very large and filling most of the picture, whole head inside the picture, big friendly smile, looking at the viewer, smooth softly shaded glossy cartoon game character, plain light blue background, pod plain and blank all over. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "khepri",
+      "max": 320
+    },
+    {
+      "name": "hyperforge-aster",
+      "prompt": "Close-up portrait of a cute royal blue shark alien with a tall fin on top of its head, a pale belly, big round eyes and a wide friendly smile with small rounded white teeth, wearing a shiny white and blue flying suit, sitting in a small round white hover pod shaped like a smooth egg, the pod floats in the air with a soft blue glow under its smooth rounded belly, head very large and filling most of the picture, whole head inside the picture, big friendly smile, looking at the viewer, smooth softly shaded glossy cartoon game character, plain light blue background, pod plain and blank all over. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "aster",
+      "max": 320
+    },
+    {
+      "name": "hyperforge-nova9",
+      "prompt": "Close-up portrait of a cute round cyan ball-shaped robot with one single big glowing friendly eye and a little spinning propeller antenna on top, wearing a shiny white and blue flying suit, sitting in a small round white hover pod shaped like a smooth egg, the pod floats in the air with a soft blue glow under its smooth rounded belly, head very large and filling most of the picture, whole head inside the picture, big friendly smile, looking at the viewer, smooth softly shaded glossy cartoon game character, plain light blue background, pod plain and blank all over. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "nova9",
+      "max": 320
+    },
+    {
+      "name": "hyperforge-zyra",
+      "prompt": "Close-up portrait of a cute red gecko lizard with yellow spots, big round yellow eyes and a short rounded snout, flying goggles pushed up on its forehead, wearing a shiny white and blue flying suit, sitting in a small round white bowl-shaped flying saucer hovering high in the sky, a soft blue glow under its smooth round bottom, only empty blue sky below, head very large and filling most of the picture, whole head inside the picture, big friendly smile, looking at the viewer, smooth softly shaded glossy 3D cartoon game character, plain light blue background, saucer plain and blank all over. No people, no human, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "zyra",
+      "max": 320
+    },
+    {
+      "name": "hyperforge-cloud",
+      "prompt": "A wide picture of floating green islands with waterfalls high above the clouds, bright blue sky, a silver racetrack with glowing blue edges curving between them into a tall loop. The track is empty. Exciting and fun cartoon game scene, no cars, no people, no person, no signs, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "worlds",
+      "file": "cloud",
+      "max": 900
+    },
+    {
+      "name": "hyperforge-frost",
+      "prompt": "A wide picture of an ice planet with giant pale blue ice crystals and snowy mountains under green and violet northern lights, a white racetrack with glowing blue edges sweeping past. The track is empty. Exciting and fun cartoon game scene, no cars, no people, no person, no signs, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "worlds",
+      "file": "frost",
+      "max": 900
+    },
+    {
+      "name": "hyperforge-neon",
+      "prompt": "A wide picture of a night city of tall purple and blue towers with coloured lit windows, a dark racetrack with glowing pink edges high up between the towers, twisting like a ribbon. The track is empty. Exciting and fun cartoon game scene, no cars, no people, no person, no signs, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "worlds",
+      "file": "neon",
+      "max": 900
+    },
+    {
+      "name": "hyperforge-ember",
+      "prompt": "A wide picture of a red lava planet with black rock spires, glowing orange lava rivers and a huge orange moon, a dark racetrack with glowing orange edges crossing over the lava. The track is empty. Exciting and fun cartoon game scene, no cars, no people, no person, no signs, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "worlds",
+      "file": "ember",
+      "max": 900
+    },
+    {
+      "name": "hyperforge-star",
+      "prompt": "A wide picture of deep space with a swirling gold and violet galaxy, two giant golden machine rings and drifting asteroids, one single shining racetrack with glowing golden edges flying through the middle of the rings and away towards the stars. The track is completely empty. Exciting and fun cartoon game scene, only track, rings, rocks and stars, no people, no signs, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "worlds",
+      "file": "star",
+      "max": 900
+    }
+  ]
+}
