@@ -1,4 +1,4 @@
--- Rocket Cars (migration 20261222210605_rocketcars.sql, id rocketcars): saves, maths sets, finishes, the switch and the hub hooks.
+-- Rocket Cars (migration 20261222213511_rocketcars.sql, id rocketcars): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh rocketcars, then scripts/scratch-test.sh rocketcars supabase/tests/database/rocketcars.test.sql
 begin;
