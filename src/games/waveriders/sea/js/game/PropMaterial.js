@@ -141,7 +141,8 @@ void main(){
   vec3 skyAmb = skyIrradiance(uEnvMap, uEnvMaxLod);
   // Hulls near the water pick up a little bounce from the sea below.
   float below = clamp(1.0 - N.y, 0.0, 1.0);
-  vec3 ambient = skyAmb * mix(1.0, 0.55, below);
+  // Twice the sky's own fill: a pupil must be able to see their boat's colours on its shaded side.
+  vec3 ambient = skyAmb * mix(2.0, 0.9, below);
 
   // Wrap the diffuse a touch so the shadow side of a toy boat is never black.
   float wrap = (dot(N, L) + 0.25) / 1.25;

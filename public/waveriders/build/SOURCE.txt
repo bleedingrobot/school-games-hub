@@ -15,11 +15,11 @@ c90b26cf8affab62 js/dock.js
 a13bc84fffb3b682 js/game/Boats.js
 593396f7d0203640 js/game/FollowCamera.js
 367b30e3d245f535 js/game/Islands.js
-608e34ac75a4254e js/game/PropMaterial.js
+b27e1ee1079844e8 js/game/PropMaterial.js
 d0026c566312a056 js/game/ShoreFoam.js
 86c6bc12add9298d js/game/Submarine.js
 4d180ef2df7e8832 js/game/SubmarineWorld.js
-1b94dab1aef4190f js/game/Wake.js
+42fd02b7620e5f67 js/game/Wake.js
 c9f991cb40f2866a js/game/WaveField.js
 e976af62dba422c4 js/gfx/FullScreenPass.js
 58e6bb20090bbd82 js/gfx/NoiseGLSL.js
@@ -28,7 +28,7 @@ acbfec996220826c js/gfx/ShadingGLSL.js
 70e78fd3124b17fb js/hub.js
 f0f50991a9f0c892 js/league.js
 6c5b5f3b68baa9e7 js/lines.js
-2054ec1a429d46a6 js/main.js
+d25063ec56b4e9c2 js/main.js
 368829feecf9eac5 js/ocean/OceanCouplingGLSL.js
 f9d44106eece57aa js/ocean/OceanFFT.js
 8e785682a65f11fe js/ocean/OceanMesh.js
@@ -67,4 +67,4 @@ b9af271c14a29205 models/boat-speed-i.glb
 02bae14474daa601 models/boat-tug-a.glb
 cc9d64359eb1d3a6 models/boat-tug-b.glb
 6e124b82c3426c6d models/boat-tug-c.glb
-657cb8841f7911a5 sea.css
+d631db5f9ef1e6d8 sea.css

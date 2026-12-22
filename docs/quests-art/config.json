@@ -1872,6 +1872,28 @@
       "file": "quest-bashers-total"
     },
     {
+      "name": "quest-pelico-daily",
+      "prompt": "A wide cartoon picture of a bright orange trials motorbike with big coil springs parked on a sunny wooden pier, a shiny blue helmet and a red scarf hanging on the handlebars, seven golden fish leaping in an arc out of the sparkling blue sea beside it, green headlands behind, no people, no hands, fun and cheerful, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pelico-daily"
+    },
+    {
+      "name": "quest-pelico-total",
+      "prompt": "A wide cartoon picture of a giant cosy bird nest on top of a tall green sea cliff at golden sunset, the nest full of shiny golden fish, a wooden ramp curving up to it, a cheerful white pelican with a huge orange beak and a blue helmet standing proudly beside it, sea sparkling far below, no people, no hands, exciting and bright, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pelico-total"
+    },
+    {
       "name": "quest-skijump-daily",
       "prompt": "A wide cartoon picture of a red wooden ski jump ramp on a sunny snowy hill, a pair of shiny red and white skis standing crossed in the snow at the front, a glowing gold line painted across the landing slope, fluffy sheep watching from behind a wooden fence, pine trees, bright blue sky, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
       "size": [
@@ -1894,26 +1916,26 @@
       "file": "quest-skijump-total"
     },
     {
-      "name": "quest-waveriders-daily",
-      "prompt": "A wide cartoon picture of a shiny red and white speedboat jumping off a pink and white striped ramp over sparkling turquoise sea, white spray flying, a green arch gate standing in the water behind, a small palm island, bright sun, empty boat, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
+      "name": "quest-bite-daily",
+      "prompt": "A wide cartoon picture of a round shiny strawberry pink jelly candy with big happy eyes and a wide toothy grin sitting on a giant chocolate bar, a bite-shaped chunk missing from the corner of the chocolate, rainbow sugar sprinkles falling all around, sunny and cheerful, no people, no hands, no arms, no legs, no words, no letters, no numbers.",
       "size": [
         1536,
         640
       ],
       "kind": "scene",
       "folder": "quests/art",
-      "file": "quest-waveriders-daily"
+      "file": "quest-bite-daily"
     },
     {
-      "name": "quest-waveriders-total",
-      "prompt": "A wide cartoon picture of a blue tugboat, a yellow jet ski and a red speedboat racing side by side over a big rolling blue wave, two dolphins leaping in front, golden shells sparkling in the water, a warm orange sunset sky, empty boats, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
+      "name": "quest-bite-total",
+      "prompt": "A wide cartoon picture of a huge layered birthday cake with pink icing, a giant shiny cherry on top and one big bite taken out of its side, five small round colourful jelly candies with big eyes cheering in a row in front of it, sprinkles and party streamers in the air, no people, no hands, no arms, no legs, no words, no letters, no numbers.",
       "size": [
         1536,
         640
       ],
       "kind": "scene",
       "folder": "quests/art",
-      "file": "quest-waveriders-total"
+      "file": "quest-bite-total"
     },
     {
       "name": "quest-pingpong-daily",
@@ -2114,6 +2136,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-mist-total"
+    },
+    {
+      "name": "quest-waveriders-daily",
+      "prompt": "A wide cartoon picture of a shiny red and white speedboat jumping off a pink and white striped ramp over sparkling turquoise sea, white spray flying, a green arch gate standing in the water behind, a small palm island, bright sun, empty boat, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-waveriders-daily"
+    },
+    {
+      "name": "quest-waveriders-total",
+      "prompt": "A wide cartoon picture of a blue tugboat, a yellow jet ski and a red speedboat racing side by side over a big rolling blue wave, two dolphins leaping in front, golden shells sparkling in the water, a warm orange sunset sky, empty boats, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-waveriders-total"
     }
   ]
 }

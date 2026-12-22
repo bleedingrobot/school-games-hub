@@ -26,7 +26,7 @@ const KELVIN = Math.tan(19.47 * Math.PI / 180);
 const SPRAY_MAX = 360;                 // pooled sprites per boat
 const G = 9.81;
 const ROOSTER_KMH = 40;
-const SURF_LIFT = 0.10;                // ribbon sits this far above the sampled sea
+const SURF_LIFT = 0.12;                // ribbon sits this far above the sampled sea, +0.16 m per metre of Hs (or waves cut hard edges in it)
 const SKIRT_SEG = 24;                  // outline samples around the hull
 const SKIRT_RINGS = 3;                 // under the hull, on the outline, outer edge
 const SKIRT_LIFT = 0.10;               // skirt sits this far above the sampled sea at Hs 0 (+0.09 m per metre of Hs)
@@ -146,7 +146,7 @@ void main(){
   float noise = smoothstep(0.22, 0.80, dissolve * 0.5 + clusters * 0.5);
   float carved = density * (0.25 + noise * 1.15);
   float onset = 0.26 + age * 0.40;
-  float foam = smoothstep(onset, onset + 0.30, carved);
+  float foam = smoothstep(onset, onset + 0.55, carved);
   // bubble rafts: the fine texture breaks the churn into froth instead of paint
   foam *= mix(0.35, 1.0, bubbles);
   if (foam < 0.004) discard;
@@ -156,7 +156,7 @@ void main(){
   vec3 col = vWhite * (1.0 + 0.3 * churn * ageFade + 0.25 * bubbles);
   col = applyHaze(col, vSkyAmb, dist);
 
-  oColor = vec4(col, clamp(foam, 0.0, 1.0) * 0.96);
+  oColor = vec4(col, clamp(foam, 0.0, 1.0) * 0.8);
   vec2 cur = vClipNJ.xy / max(vClipNJ.w, 1e-6);
   vec2 prv = vPrevClipNJ.xy / max(vPrevClipNJ.w, 1e-6);
   oVelocity = vec4((cur - prv) * 0.5, dist, 1.0);
@@ -488,7 +488,7 @@ class BoatWake {
     // ---- rebuild ribbon vertices: stored rows oldest -> newest, then the live stern
     const P = this.rPos.array, D = this.rData.array;
     let v = 0;
-    const sea = this.sea;
+    const sea = this.sea, lay = Math.min(0.55, SURF_LIFT + 0.16 * (this.hs || 0));
     for (let k = 0; k < this.count; k++) {
       const i = (this.head + k) % ROWS;
       const age = (this.time - this.rtime[i]) / LIFE;
@@ -498,7 +498,7 @@ class BoatWake {
       const cx = this.rx[i], cz = this.rz[i], ex = this.rrx[i] * half, ez = this.rrz[i] * half;
       for (let side = -1; side <= 1; side++) {
         const x = cx + ex * side, z = cz + ez * side;
-        P[v * 3] = x; P[v * 3 + 1] = sea.heightAt(x, z) + SURF_LIFT; P[v * 3 + 2] = z;
+        P[v * 3] = x; P[v * 3 + 1] = sea.heightAt(x, z) + lay; P[v * 3 + 2] = z;
         D[v * 4] = side; D[v * 4 + 1] = age; D[v * 4 + 2] = this.rstr[i]; D[v * 4 + 3] = core; v++;
       }
     }
@@ -507,7 +507,7 @@ class BoatWake {
       // hull is airborne the ribbon ends at the last row it laid in the water
       for (let side = -1; side <= 1; side++) {
         const x = _s.x + _r.x * this.w0 * side, z = _s.z + _r.z * this.w0 * side;
-        P[v * 3] = x; P[v * 3 + 1] = sea.heightAt(x, z) + SURF_LIFT; P[v * 3 + 2] = z;
+        P[v * 3] = x; P[v * 3 + 1] = sea.heightAt(x, z) + lay; P[v * 3 + 2] = z;
         D[v * 4] = side; D[v * 4 + 1] = 0; D[v * 4 + 2] = strength; D[v * 4 + 3] = 1; v++;
       }
     }

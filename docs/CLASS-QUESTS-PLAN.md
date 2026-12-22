@@ -640,6 +640,15 @@ In the game's own migration, 20261222150504_pingpong.sql (tested in supabase/tes
 | Hyper Ping Pong | **Ping Pong Day** | days | Finish **2 matches** (any result), 5 of 7 days | `pingpong_saves.finishes` going up |
 | Hyper Ping Pong | **Ping Pong Week** | total | Finish **12 matches** this week | same |
 
+## Pelico Mania (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222181430_pelico.sql (tested in supabase/tests/database/pelico.test.sql). A go is one ride on a stage, or a Fish Rush; it counts when the server counts its finish (finished or not; at most one every 20 seconds).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Pelico Mania | **Pelican Day** | days | Finish **2 goes** (any result), 5 of 7 days | `pelico_saves.finishes` going up |
+| Pelico Mania | **Pelican Week** | total | Finish **12 goes** this week | same |
+
 ## Extreme Ski Jumping (22 Dec 2026 NZ)
 
 In the game's own migration, 20261222172359_skijump.sql (tested in supabase/tests/database/skijump.test.sql). A go is up to three jumps on one hill, or an Endless Hills run; it counts when the server counts its finish (cleared or not; at most one every 20 seconds).
@@ -648,6 +657,15 @@ In the game's own migration, 20261222172359_skijump.sql (tested in supabase/test
 |---|---|---|---|---|
 | Extreme Ski Jumping | **Ski Jump Day** | days | Finish **2 goes** (cleared or not), 5 of 7 days | `skijump_saves.finishes` going up |
 | Extreme Ski Jumping | **Ski Jump Week** | total | Finish **12 goes** this week | same |
+
+## Bite (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222184811_bite.sql (tested in supabase/tests/database/bite.test.sql). A go is one Sweet Road tray, a Free Play, a 3 Minutes game or a Candy of the Day; it counts when the server counts its finish (won or not; at most one every 30 seconds).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Bite | **Bite Day** | days | Finish **2 goes** (won or not), 5 of 7 days | `bite_saves.finishes` going up |
+| Bite | **Bite Week** | total | Finish **12 goes** this week | same |
 
 ## Overdrive Riot (22 Dec 2026 NZ)
 
@@ -732,7 +750,7 @@ In the game's own migration, 20261222112544_hivebound.sql (tested in supabase/te
 
 ## Wave Riders (22 Dec 2026 NZ)
 
-In the game's own migration, 20261222182010_waveriders.sql (tested in supabase/tests/database/waveriders.test.sql). A race counts when the server counts its finish (any place, time trials too; at most one every 40 seconds).
+In the game's own migration, 20261222190900_waveriders.sql (tested in supabase/tests/database/waveriders.test.sql). A race counts when the server counts its finish (any place, time trials too; at most one every 40 seconds).
 
 | Game | Quest | Rule | What to do | Counted from |
 |---|---|---|---|---|
