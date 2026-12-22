@@ -1,4 +1,4 @@
--- Penalty Shootout (migration 20261222220140_penalty.sql, id penalty): its place in the hub. Its matches, questions and saves are the shared
+-- Penalty Shootout (migration 20261222223329_penalty.sql, id penalty): its place in the hub. Its matches, questions and saves are the shared
 -- ones, tested in duo.test.sql. Run: scripts/plain-db.sh test supabase/tests/database/penalty.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
