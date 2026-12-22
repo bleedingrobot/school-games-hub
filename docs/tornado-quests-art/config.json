@@ -1,0 +1,41 @@
+{
+  "_from": "docs/quests-art/config.json: Tornado Simulator's two class quest pictures (docs/TORNADO-ART-PLAN.md).",
+  "game": "quests",
+  "filename_prefix": "quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "plain": "Bright friendly fantasy game reward frame for children, painted with rich detail and glowing colour, crisp clean edges. ",
+    "road": "Bright flat storybook digital painting, clean simple shapes, warm friendly colours, sunny blue sky with soft white clouds, joyful, no text. Cars are drawn like smooth die-cast toy models: plain machines with no face, no eyes, no mouth, only headlights and dark tinted windows. "
+  },
+  "inbox": "~/dragon-art-inbox/quests",
+  "picks": "docs/tornado-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-tornado-daily",
+      "prompt": "A wide picture of a friendly swirling silver-white tornado skipping across a toy model farm, golden round hay bales, wooden planks and a red toy tractor whirling around it in big rings, patchwork green and gold fields, a red barn, sunshine under purple storm clouds, exciting and bright. No people, no animals, no text, no letters, no numbers, no logos, blank signs.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tornado-daily"
+    },
+    {
+      "name": "quest-tornado-total",
+      "prompt": "A wide picture of a gigantic glowing silver and gold tornado spinning over a toy model fun fair, a colourful Ferris wheel, stripy tents, toy cars and stars whirling high around it in big glowing rings, purple and teal storm clouds with golden light, exciting and bright. No people, no animals, no text, no letters, no numbers, no logos, blank signs.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tornado-total"
+    }
+  ]
+}
