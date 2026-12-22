@@ -1,0 +1,89 @@
+{
+  "_from": "docs/capy-art/config.json. Kitchen Sync (docs/KITCHEN-ART-PLAN.md): the home card first, then a banner for each of the five places. One try each.",
+  "game": "kitchen",
+  "filename_prefix": "kitchen/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, sharp knife, fire, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/kitchen-art",
+  "picks": "docs/kitchen-art/picks.json",
+  "art_dir": "src/games/kitchen/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-kitchen",
+      "prompt": "Exactly two friendly cartoon kitchen shaker characters, on the LEFT a round white and sky-blue SALT shaker and on the RIGHT a round deep red PEPPER shaker with a dark lid, each with a simple happy face with two dot eyes, little arms and little legs, cooking together in a bright cosy cafe kitchen, the salt shaker tosses a colourful salad in a big bowl while the pepper shaker proudly holds up a plate with a tall burger, tomatoes and lettuce leaves flying through the air, steaming pot on the stove behind them, warm sunny light. Wide landscape picture for a game title picture, exactly two characters. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "kitchen"
+    },
+    {
+      "name": "kitchen-cafe",
+      "prompt": "A bright corner cafe kitchen seen from the front, checked floor, wooden shelves with red tomatoes and green lettuce, yellow awning, morning sun. Calm and empty in the middle. No characters, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "cafe"
+    },
+    {
+      "name": "kitchen-lodge",
+      "prompt": "A cosy wooden snow lodge kitchen, copper pots, steaming mugs of hot chocolate, big window with snowy mountains and pine trees. Calm and empty in the middle. No characters, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "lodge"
+    },
+    {
+      "name": "kitchen-beach",
+      "prompt": "A little open beach shack kitchen on golden sand, turquoise sea, pineapples, bananas and strawberries on a wooden bench, blue sky. Calm and empty in the middle. No characters, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "beach"
+    },
+    {
+      "name": "kitchen-market",
+      "prompt": "A night market food street with glowing paper lanterns, noodle and pizza stalls, warm orange lights, deep blue evening sky. Calm and empty in the middle. No characters, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "market"
+    },
+    {
+      "name": "kitchen-palace",
+      "prompt": "A pink and gold palace bakery with tall cakes, cream swirls, strawberries and shiny marble benches, soft sparkles. Calm and empty in the middle. No characters, no animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "places",
+      "file": "palace"
+    }
+  ]
+}
