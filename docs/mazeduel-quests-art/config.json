@@ -1,0 +1,38 @@
+{
+  "_from": "docs/capy-quests-art/config.json. Maze Duel's two class quest paintings (shared/mazeduel/hub.ts).",
+  "game": "mazeduel-quests",
+  "filename_prefix": "mazeduel-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/mazeduel-quests",
+  "picks": "docs/mazeduel-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-mazeduel-daily",
+      "prompt": "A wide cartoon picture of one cute happy orange fox explorer with a bright blue scarf running along a sandy path between tall green flowery hedges, reaching for one big shiny golden key floating in the air. Sunny, sparkles. No people, no hands, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-mazeduel-daily"
+    },
+    {
+      "name": "quest-mazeduel-total",
+      "prompt": "A wide cartoon picture of a big golden arched gate glowing in the middle of a huge green hedge maze seen from above, a small orange fox with a blue scarf and a small panda with an orange scarf running to it from opposite sides. No people, no hands, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-mazeduel-total"
+    }
+  ]
+}

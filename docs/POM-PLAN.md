@@ -1,6 +1,6 @@
 # Pom Patrol (id `pom`): plan
 
-**Status (22 Dec 2026 NZ):** LIVE since 22 Dec 2026 ~10pm NZ (PR #1675), on for every class. Painted home card, faces, places and three songs are in; the painted trophies, two quest pictures and two repainted faces follow (docs/POM-ART-PLAN.md).
+**Status (22 Dec 2026 NZ):** LIVE since 22 Dec 2026 ~10pm NZ (PR #1675), on for every class. All its painted art (home card, faces, places, trophies, quest pictures) and three songs are in. The songs were checked by measuring, not by ear.
 
 James, 22 Dec 2026 NZ, approved this game from games list 17 (`docs/handover/open-source-games.md`). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 

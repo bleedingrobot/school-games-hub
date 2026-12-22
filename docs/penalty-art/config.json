@@ -1,0 +1,77 @@
+{
+  "_from": "docs/siege-art/config.json. Penalty Shootout (docs/PENALTY-ART-PLAN.md): the home card and four football grounds. The goal, the lines and the players are drawn by the game. One try each.",
+  "game": "penalty",
+  "filename_prefix": "penalty/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly toy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, weapons, copyrighted characters, real people",
+  "inbox": "~/dragon-art-inbox/penalty-art",
+  "picks": "docs/penalty-art/picks.json",
+  "art_dir": "src/games/penalty/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-penalty",
+      "prompt": "A funny football penalty kick between two cartoon animals: in front, seen from behind and to one side, a small brown puppy in a red football shirt has just kicked a black and white football hard; behind, in a big white goal with a net, a round orange cat goalkeeper in a green shirt and huge yellow gloves leaps sideways at full stretch with a surprised face, the ball just past its gloves. Bright striped green grass, a cheering blurry crowd of tiny animals, blue sky with two soft clouds. Wide landscape picture for a game title picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "penalty"
+    },
+    {
+      "name": "penalty-field",
+      "prompt": "A wide empty football field seen from the penalty spot looking straight ahead, eye level, horizontal and symmetrical. The lower half of the picture is only flat bright green mown grass with soft stripes, completely empty. Across the middle of the picture behind the grass: a low wooden fence, a friendly school with a red roof, big round leafy trees and green rolling hills under a sunny blue morning sky. No goal, no goalposts, no net, no ball, no painted white lines, no players, nothing standing on the grass. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "field",
+      "folder": "grounds"
+    },
+    {
+      "name": "penalty-beach",
+      "prompt": "A wide empty football field seen from the penalty spot looking straight ahead, eye level, horizontal and symmetrical. The lower half of the picture is only flat bright green mown grass with soft stripes, completely empty. Across the middle of the picture behind the grass: golden sand dunes with tufts of long grass, a sparkling turquoise sea, red flowering coastal trees on both sides and a warm bright summer sky with fluffy clouds. No goal, no goalposts, no net, no ball, no painted white lines, no players, nothing standing on the grass. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "beach",
+      "folder": "grounds"
+    },
+    {
+      "name": "penalty-snow",
+      "prompt": "A wide empty football field seen from the penalty spot looking straight ahead, eye level, horizontal and symmetrical. The lower half of the picture is only flat bright green mown grass with soft stripes, completely empty. Across the middle of the picture behind the grass: a row of snowy fir trees, cosy wooden chalets with glowing windows and huge white and lilac mountains under a pink and gold sunset sky, a thin line of snow at the back edge of the grass. No goal, no goalposts, no net, no ball, no painted white lines, no players, nothing standing on the grass. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "snow",
+      "folder": "grounds"
+    },
+    {
+      "name": "penalty-final",
+      "prompt": "A wide empty football field seen from the penalty spot looking straight ahead, eye level, horizontal and symmetrical. The lower half of the picture is only flat bright green mown grass with soft stripes, completely empty. Across the middle of the picture behind the grass: a giant curved football stadium at night with two tall levels of stands full of tiny blurry dots of colour, four tall bright floodlights, soft light beams and a deep violet starry sky. No goal, no goalposts, no net, no ball, no painted white lines, no players, nothing standing on the grass. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "final",
+      "folder": "grounds"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "_from": "docs/capy-trophies-art/config.json. Maze Duel's Golden Key Trophy (docs/MAZEDUEL-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+  "game": "mazeduel-trophies",
+  "filename_prefix": "mazeduel-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/mazeduel-trophies",
+  "picks": "docs/mazeduel-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "mazeduel-trophy-bronze",
+      "prompt": "Close-up of a trophy: one big old-fashioned key standing upright, its round handle at the top shaped like a small round maze, on a round stepped trophy stand with a plain smooth base, no writing, key and stand made of warm polished reddish brown bronze metal, all cast from the same metal, smooth plain polished surfaces. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "mazeduel-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "mazeduel-trophy-silver",
+      "prompt": "Close-up of a trophy: one big old-fashioned key standing upright, its round handle at the top shaped like a small round maze, on a round stepped trophy stand with a plain smooth base, no writing, key and stand made of gleaming bright silver metal, a cool silvery shimmer, all cast from the same metal, smooth plain polished surfaces. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "mazeduel-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "mazeduel-trophy-gold",
+      "prompt": "Close-up of a trophy: one big old-fashioned key standing upright, its round handle at the top shaped like a small round maze, on a round stepped trophy stand with a plain smooth base, no writing, key and stand made of brilliant shining gold metal, rich golden glow, all cast from the same metal, smooth plain polished surfaces. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "mazeduel-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

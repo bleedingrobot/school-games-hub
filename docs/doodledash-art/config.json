@@ -1,0 +1,29 @@
+{
+  "_from": "docs/capy-art/config.json. Doodle Dash (docs/DOODLEDASH-ART-PLAN.md): the home card. One try.",
+  "game": "doodledash",
+  "filename_prefix": "doodledash/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, sword, blade, metal weapon, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/doodledash-art",
+  "picks": "docs/doodledash-art/picks.json",
+  "art_dir": "src/games/doodledash/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-doodledash",
+      "prompt": "One cute round little sky blue robot with a big happy smiling dark screen face, two glowing yellow eyes and a small red ball on its antenna, holding a giant orange crayon and drawing a wobbly childish crayon picture of a purple cat on a huge sheet of white paper, splashes of bright coloured ink and flying crayons, pencils and stars all around, warm sunny art room, colourful scribbles in the air. Exactly one robot. Wide landscape picture for a game title picture. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "doodledash"
+    }
+  ]
+}
