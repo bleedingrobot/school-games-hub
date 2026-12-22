@@ -1,6 +1,6 @@
 # Valor Party (id `valor`): plan
 
-**Status (22 Dec 2026 NZ):** live and on for every class (PR #1671). Three pictures are being repainted (title, both quests).
+**Status (22 Dec 2026 NZ):** live and on for every class (PR #1671).
 
 James, December 2026, approved games list 16 (`docs/handover/open-source-games.md`). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 
