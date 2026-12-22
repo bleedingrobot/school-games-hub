@@ -1,0 +1,172 @@
+{
+  "_from": "docs/overdrive-art/config.json. Saucer Snatch (docs/SAUCER-ART-PLAN.md): the home card, the duck captain, five rival captains and the five places. One try each.",
+  "game": "saucer",
+  "filename_prefix": "saucer/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright bold digital painting for a children's comedy space game, clean shapes, rich cheerful colours, soft shiny highlights, funny and fun, cartoon, friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, person, human, hands, guns, flags",
+  "inbox": "~/dragon-art-inbox/saucer-art",
+  "picks": "docs/saucer-art/picks.json",
+  "art_dir": "src/games/saucer/ship/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-saucer",
+      "prompt": "A shiny round silver and mint green flying saucer with a clear glass dome hovers over a sunny green farm, a cheeky yellow cartoon duck wearing a tiny silver space helmet sits in the glass dome, a wide glowing mint green tractor beam shines straight down from under the saucer and lifts a very surprised black and white cartoon cow, an orange pumpkin, a woolly sheep and a small red tractor up into the air, a red barn and rolling hills behind, bright blue sky, funny and exciting. Wide landscape picture for a game title picture, saucer in the middle. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "saucer"
+    },
+    {
+      "name": "saucer-quack",
+      "prompt": "Close-up portrait of a cute cheeky bright yellow cartoon duck captain with a round orange bill, wearing a silver space suit with a mint green collar and a clear round space helmet pushed back, sitting in the cockpit of a flying saucer, head very large and filling most of the picture, whole head inside the picture, big friendly cheeky smile, looking at the viewer, smooth softly shaded glossy 3D cartoon game character with no black outlines, plain bright glowing background. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "quack",
+      "max": 320
+    },
+    {
+      "name": "saucer-honk",
+      "prompt": "Close-up portrait of a grumpy but funny white cartoon goose with a long neck and big orange bill, one raised eyebrow, wearing a red baron flying cap with goggles pushed up on top and a red scarf, sitting in the cockpit of a flying saucer, head very large and filling most of the picture, whole head inside the picture, big friendly cheeky smile, looking at the viewer, smooth softly shaded glossy 3D cartoon game character with no black outlines, plain bright glowing background. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "honk",
+      "max": 320
+    },
+    {
+      "name": "saucer-bandit",
+      "prompt": "Close-up portrait of a cheeky grey cartoon raccoon with a black eye mask pattern and a stripy tail, wearing a purple space suit and holding a shiny golden teapot, sitting in the cockpit of a flying saucer, head very large and filling most of the picture, whole head inside the picture, big friendly cheeky smile, looking at the viewer, smooth softly shaded glossy 3D cartoon game character with no black outlines, plain bright glowing background. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "bandit",
+      "max": 320
+    },
+    {
+      "name": "saucer-claws",
+      "prompt": "Close-up portrait of a jolly round red-orange cartoon crab with two huge raised claws and eyes on stalks, wearing a small blue captain's hat with a plain gold anchor-free badge, sitting in the cockpit of a flying saucer, head very large and filling most of the picture, whole head inside the picture, big friendly cheeky smile, looking at the viewer, smooth softly shaded glossy 3D cartoon game character with no black outlines, plain bright glowing background. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "claws",
+      "max": 320
+    },
+    {
+      "name": "saucer-flipper",
+      "prompt": "Close-up portrait of a clever cartoon penguin with big round silver glasses, a wild tuft of white hair and a white lab coat, holding a bubbling green glass flask, sitting in the cockpit of a flying saucer, head very large and filling most of the picture, whole head inside the picture, big friendly cheeky smile, looking at the viewer, smooth softly shaded glossy 3D cartoon game character with no black outlines, plain bright glowing background. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "flipper",
+      "max": 320
+    },
+    {
+      "name": "saucer-zog",
+      "prompt": "Close-up portrait of a funny purple cartoon octopus alien emperor with three big round eyes, a golden crown and a starry blue cape, wavy tentacles, sitting in the cockpit of a flying saucer, head very large and filling most of the picture, whole head inside the picture, big friendly cheeky smile, looking at the viewer, smooth softly shaded glossy 3D cartoon game character with no black outlines, plain bright glowing background. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "faces",
+      "file": "zog",
+      "max": 320
+    },
+    {
+      "name": "saucer-farm",
+      "prompt": "A wide picture of a sunny green farm from high in the air: a big red barn, a silver grain silo, golden wheat fields, orange pumpkin patches, wooden fences, white fluffy sheep and black and white cows as small dots, a winding road, blue sky. Exciting and fun cartoon game scene, empty of people, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "farm",
+      "max": 900
+    },
+    {
+      "name": "saucer-town",
+      "prompt": "A wide picture of a cosy small cartoon town from high in the air at sunset: houses with orange and blue roofs, round trees, a little park with a pond, street lamps glowing, toy-like cars on a winding road, pink and orange sky. Exciting and fun cartoon game scene, empty of people, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "town",
+      "max": 900
+    },
+    {
+      "name": "saucer-beach",
+      "prompt": "A wide picture of a bright sandy cartoon beach from high in the air: turquoise sea, palm trees, stripy sun umbrellas, sandcastles, surfboards, little wooden boats, white clouds. Exciting and fun cartoon game scene, empty of people, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "beach",
+      "max": 900
+    },
+    {
+      "name": "saucer-snow",
+      "prompt": "A wide picture of a snowy cartoon mountain village from high in the air: white hills, snow-covered pine trees, wooden cabins with glowing windows, an igloo, snowmen, a frozen blue pond, soft purple evening sky. Exciting and fun cartoon game scene, empty of people, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "snow",
+      "max": 900
+    },
+    {
+      "name": "saucer-moon",
+      "prompt": "A wide picture of a cartoon moon base: grey craters, white round dome houses with glowing windows, a silver rocket, a big satellite dish, glowing purple crystals, a moon buggy, starry black sky with a big ringed planet. Exciting and fun cartoon game scene, empty of people, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "places",
+      "file": "moon",
+      "max": 900
+    }
+  ]
+}

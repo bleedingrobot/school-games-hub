@@ -1,0 +1,41 @@
+{
+  "_from": "Saucer Snatch's two quest pictures only, so the shared quests list is not touched while painting.",
+  "game": "quests",
+  "filename_prefix": "quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "plain": "Bright friendly fantasy game reward frame for children, painted with rich detail and glowing colour, crisp clean edges. ",
+    "road": "Bright flat storybook digital painting, clean simple shapes, warm friendly colours, sunny blue sky with soft white clouds, joyful, no text. Cars are drawn like smooth die-cast toy models: plain machines with no face, no eyes, no mouth, only headlights and dark tinted windows. "
+  },
+  "inbox": "~/dragon-art-inbox/quests",
+  "picks": "docs/saucer-art/quest-picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-saucer-daily",
+      "prompt": "A wide cartoon picture of a shiny silver flying saucer with a yellow duck in its glass dome hovering low over a green farm, its glowing mint green beam lifting a surprised black and white cow and three orange pumpkins, sunny blue sky, funny and bright. No people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-saucer-daily"
+    },
+    {
+      "name": "quest-saucer-total",
+      "prompt": "A wide cartoon picture of a giant round friendly mother spaceship glowing gold and purple in a starry night sky over a farm, a small silver flying saucer flying up to it with a long line of floating things behind it: a cow, a sheep, a red tractor, an ice cream cart, a snowman and a palm tree, exciting and funny. No people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-saucer-total"
+    }
+  ]
+}
