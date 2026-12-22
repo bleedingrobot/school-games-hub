@@ -17,7 +17,7 @@ cf1e24e777667342 js/lines.js
 f5d6456606e69659 js/race.js
 8347df7812877638 js/save.js
 95decf6aa13561d3 js/setup.js
-646ae21b7b144eef js/stage.js
-42dec10a70295147 js/track.js
+e23bb0e3a87c3ae5 js/stage.js
+1629ef607dd22b8b js/track.js
 58266ebbc86991a3 js/tracks.js
-92e6b222ee15889d riot.css
+918321fafd80f1ed riot.css

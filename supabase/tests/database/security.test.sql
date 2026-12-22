@@ -106,6 +106,7 @@ $$, array[
   'teacher_set_clay', 'teacher_clay_student',
   'teacher_set_mist', 'teacher_mist_student',
   'teacher_set_pingpong', 'teacher_pingpong_student',
+  'teacher_set_overdrive', 'teacher_overdrive_student',
   'teacher_set_iron', 'my_iron', 'teacher_set_boostball',
   'teacher_set_century', 'teacher_century_week', 'my_century', 'my_century_days',
   'teacher_monster_aliens', 'monster_alien_board', 'teacher_set_monsters_alien',

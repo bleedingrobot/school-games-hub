@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'overdrive-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🏎️',
+    title: 'New game: Overdrive Riot',
+    text: 'Race on alien planets, jump the lava and beat five bosses. Maths wins you new cars!',
+    game: 'overdrive',
+  },
+  {
     id: 'pingpong-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🏓',

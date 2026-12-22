@@ -633,6 +633,15 @@ In the game's own migration, 20261222150504_pingpong.sql (tested in supabase/tes
 | Hyper Ping Pong | **Ping Pong Day** | days | Finish **2 matches** (any result), 5 of 7 days | `pingpong_saves.finishes` going up |
 | Hyper Ping Pong | **Ping Pong Week** | total | Finish **12 matches** this week | same |
 
+## Overdrive Riot (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222160414_overdrive.sql (tested in supabase/tests/database/overdrive.test.sql). A race counts when the server counts its finish (any place, Quick race and Time trial too; at most one every 40 seconds).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Overdrive Riot | **Riot Day** | days | Finish **2 races** (any place), 5 of 7 days | `overdrive_saves.finishes` going up |
+| Overdrive Riot | **Riot Week** | total | Finish **12 races** this week | same |
+
 ## Magic Star Adventure (22 Dec 2026 NZ)
 
 In the game's own migration, 20261222062313_magicstar.sql (tested in supabase/tests/database/magicstar.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
