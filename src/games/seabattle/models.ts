@@ -207,7 +207,7 @@ function lighthouse(): THREE.Group {
   const g = new THREE.Group();
   g.add(mesh(new THREE.DodecahedronGeometry(1), '#9c8f86', 0, -0.2));
   for (let i = 0; i < 4; i++) g.add(mesh(new THREE.CylinderGeometry(0.42 - i * 0.05, 0.47 - i * 0.05, 0.5, 16), i % 2 ? '#e8402f' : '#ffffff', 0, 0.85 + i * 0.5));
-  g.add(mesh(tube(0.22, 0.3), '#ffe66b', 0, 2.95), mesh(new THREE.ConeGeometry(0.34, 0.35, 16), '#e8402f', 0, 3.25));
+  g.add(mesh(tube(0.22, 0.3), '#ffe66b', 0, 2.74), mesh(new THREE.ConeGeometry(0.34, 0.35, 16), '#e8402f', 0, 3.05));
   return g;
 }
 function iceberg(big: number): THREE.Group {

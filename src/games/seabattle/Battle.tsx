@@ -299,7 +299,7 @@ export function Battle({ backend, match, setup, rival, look, onEnd, onLeave, end
     <div className="seab-battle" ref={box}>
       <canvas ref={canvas} className="seab-canvas" aria-label={view ? `${SEAS[view.sea].name}. ${status}` : 'Sea Battle'} />
       {no3d && <p className="seab-no3d" role="alert">This device can’t draw the sea. Try another one, or close some tabs and open the game again.</p>}
-      <header className="seab-top">
+      <header className={`seab-top${duo.friends ? ' seab-top--friends' : ''}`}>
         <button type="button" className="seab-chip" onClick={leave}>← Leave</button>
         <strong className="seab-top__title">{view ? SEAS[view.sea].name : 'Sea Battle'}{volley > 0 && <span> · throw {volley}</span>}</strong>
         {view?.s !== null && view?.s !== undefined && playing && <span className={`seab-chip seab-clock${view.s <= 5 ? ' seab-clock--soon' : ''}`} aria-label={`${view.s} seconds left`}>⏱ {view.s}</span>}

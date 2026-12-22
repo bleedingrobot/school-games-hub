@@ -81,6 +81,10 @@
 .seab-top { position: absolute; inset: 0 0 auto; z-index: 6; box-sizing: border-box; display: flex; align-items: center; gap: 8px; height: 54px; padding: 4px 8px; background: rgb(6 40 78 / 99%); }
 .seab-top__title { flex: 1; min-width: 0; text-align: center; font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seab-top__title span { font-weight: 600; }
+/* Friends' cheers sit in the bar, never over a square. */
+.seab-top--friends { padding-right: 62px; }
+.seab-battle .duo-cheers { top: 5px; right: calc(8px + env(safe-area-inset-right)); }
+.seab-battle .duo-cheers__tab { order: -1; opacity: 1; }
 .seab-clock { cursor: default; font-variant-numeric: tabular-nums; }
 .seab-clock--soon { background: #d63f18; }
 .seab-tag { position: absolute; z-index: 4; pointer-events: none; }
@@ -137,6 +141,8 @@
 .seab-dots i { display: inline-block; width: 10px; height: 10px; margin: 0 4px; border-radius: 50%; background: #c5dbe7; }
 .seab-dots i.on { background: #d63f18; }
 @media (max-width: 560px) {
+  .seab-top--friends .seab-top__title { font-size: .95rem; }
+  .seab-top--friends .seab-top__title span { display: none; }
   .seab-menu__top .seab-chip { padding: 4px 9px; }
   .seab-hero__go { gap: 12px; padding: 14px 12px; }
   .seab-hero__go b { font-size: 1.5rem; }

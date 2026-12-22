@@ -23,7 +23,7 @@ const trial = trialDuo('seabattle', {
   storageKey: `seabattle-preview-${seat}`, seat, match: match ?? undefined, setup: { kind: 'friend', sea: Number(params.get('sea')) || 0 },
   ...(match ? { rooms: params.get('rooms') ?? 'http://localhost:8787' } : {}),
 });
-if (params.has('restart')) trial.restart();
+if (params.has('restart') && !match) trial.restart();
 const beaten = Number(params.get('captains')) || 0;
 if (beaten) {
   const now = await trial.backend.load();
