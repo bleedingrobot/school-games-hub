@@ -111,6 +111,7 @@ $$, array[
   'teacher_set_hyperforge', 'teacher_hyperforge_student',
   'teacher_set_pelico', 'teacher_pelico_student',
   'teacher_set_bite', 'teacher_bite_student',
+  'teacher_set_waveriders', 'teacher_waveriders_student',
   'teacher_set_overdrive', 'teacher_overdrive_student',
   'teacher_set_pizza', 'teacher_pizza_student',
   'teacher_set_iron', 'my_iron', 'teacher_set_boostball',

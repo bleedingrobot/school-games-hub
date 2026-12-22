@@ -1,0 +1,236 @@
+export const PRESETS = {
+  potato: {
+    label: 'POTATO', renderScale: 0.6, maxPixelRatio: 1.0,
+    oceanGridX: 128, oceanGridY: 84, fftSize: 128,
+    cloudScale: 0.32, cloudSteps: 34, cloudLightSteps: 4, cloudEnabled: true,
+    sprayCount: 6000, rainCount: 9000, dof: false, motionBlur: false, taa: true,
+    envSize: 128, envCloudSteps: 12, spoutSteps: 32,
+  },
+  low: {
+    label: 'LOW', renderScale: 0.72, maxPixelRatio: 1.0,
+    oceanGridX: 176, oceanGridY: 110, fftSize: 128,
+    cloudScale: 0.36, cloudSteps: 48, cloudLightSteps: 5, cloudEnabled: true,
+    sprayCount: 16000, rainCount: 22000, dof: true, motionBlur: true, taa: true,
+    envSize: 128, envCloudSteps: 14, spoutSteps: 44,
+  },
+  medium: {
+    label: 'MEDIUM', renderScale: 0.85, maxPixelRatio: 1.25,
+    oceanGridX: 240, oceanGridY: 150, fftSize: 256,
+    cloudScale: 0.45, cloudSteps: 66, cloudLightSteps: 6, cloudEnabled: true,
+    sprayCount: 40000, rainCount: 48000, dof: true, motionBlur: true, taa: true,
+    envSize: 256, envCloudSteps: 16, spoutSteps: 56,
+  },
+  high: {
+    label: 'HIGH', renderScale: 1.0, maxPixelRatio: 1.5,
+    oceanGridX: 340, oceanGridY: 210, fftSize: 256,
+    cloudScale: 0.5, cloudSteps: 96, cloudLightSteps: 7, cloudEnabled: true,
+    sprayCount: 80000, rainCount: 96000, dof: true, motionBlur: true, taa: true,
+    envSize: 256, envCloudSteps: 20, spoutSteps: 72,
+  },
+  ultra: {
+    label: 'ULTRA', renderScale: 1.0, maxPixelRatio: 2.0,
+    oceanGridX: 480, oceanGridY: 300, fftSize: 256,
+    cloudScale: 0.62, cloudSteps: 148, cloudLightSteps: 8, cloudEnabled: true,
+    sprayCount: 150000, rainCount: 180000, dof: true, motionBlur: true, taa: true,
+    envSize: 512, envCloudSteps: 26, spoutSteps: 96,
+  },
+  // Boat game profile: the sea and sky at full quality, the expensive extras
+  // (volumetric cloud steps, DoF, motion blur, particle counts) trimmed hard so
+  // an integrated GPU holds 60 fps. Adaptive scaling still applies below it.
+  // oceanRings / oceanAngles size the game's radial sea mesh (OceanMesh
+  // buildRadialGrid); oceanGridX/Y only matter on the ?radial=0 fallback.
+  game: {
+    label: 'GAME', renderScale: 0.9, maxPixelRatio: 1.0,
+    oceanGridX: 160, oceanGridY: 100, oceanRings: 176, oceanAngles: 192, fftSize: 128,
+    cloudScale: 0.3, cloudRowScale: 0.52, cloudSteps: 20, cloudLightSteps: 3, cloudEnabled: true,
+    sprayCount: 6000, rainCount: 14000, dof: false, motionBlur: false, taa: true,
+    envSize: 128, envCloudSteps: 8, spoutSteps: 24,
+  },
+  gamelow: {
+    label: 'GAME LOW', renderScale: 1.0, maxPixelRatio: 1.0,
+    oceanGridX: 128, oceanGridY: 84, oceanRings: 136, oceanAngles: 160, fftSize: 128,
+    cloudScale: 0.25, cloudRowScale: 0.52, cloudSteps: 16, cloudLightSteps: 2, cloudEnabled: true,
+    sprayCount: 3000, rainCount: 9000, dof: false, motionBlur: false, taa: true,
+    envSize: 128, envCloudSteps: 6, spoutSteps: 16,
+  },
+  // The hub's own bottom step, for school Chromebooks and old tablets: no clouds, a coarser sea and few drops.
+  gametiny: {
+    label: 'GAME TINY', renderScale: 0.85, maxPixelRatio: 1.0,
+    oceanGridX: 96, oceanGridY: 64, oceanRings: 100, oceanAngles: 120, fftSize: 128,
+    cloudScale: 0.2, cloudRowScale: 0.52, cloudSteps: 8, cloudLightSteps: 1, cloudEnabled: false,
+    sprayCount: 1000, rainCount: 4000, dof: false, motionBlur: false, taa: true,
+    envSize: 128, envCloudSteps: 4, spoutSteps: 10,
+  },
+};
+
+export const TIERS = ['ultra', 'high', 'medium', 'low', 'potato'];
+export const GAME_TIERS = ['game', 'gamelow', 'gametiny'];
+
+// Enough frames that one slow one does not decide policy...
+const SAMPLE_FRAMES = 24;
+// ...but never wait longer than this for them. At 60 fps the frame count is
+// reached first (24 frames is about 400 ms) so this changes nothing; below
+// that it closes the window early, which is the entire point of having it.
+const SAMPLE_MS = 400;
+// Still take a handful, so a single shader compile cannot pass as a sample.
+const MIN_FRAMES = 4;
+
+const MIN_SCALE = 0.5;
+// Over budget by this much and the incremental path cannot arrive in time.
+const PANIC = 4.0;
+
+export class Quality {
+  constructor(name = 'high') {
+    this.setPreset(name);
+    this.adaptive = true;
+    this.targetMs = 17.5;
+    this.dynamicScale = 1.0;
+    this._acc = 0;
+    this._count = 0;
+    this._cooldown = 0;
+    this._window = new Float32Array(SAMPLE_FRAMES);
+    this._scratch = new Float32Array(SAMPLE_FRAMES);
+    this.history = new Float32Array(90);
+    this.historyIndex = 0;
+    this.onDowngrade = null;
+    // Lowest dynamic resolution scale the loop may choose. The game raises it:
+    // a quarter-resolution sea reads as mud, so it sheds cloud/particle tiers first.
+    this.minScale = MIN_SCALE;
+    // Allow climbing back to a richer tier when there is headroom (the game turns this on).
+    this.canUpgrade = false;
+  }
+
+  setPreset(name, scale = 1.0) {
+    this.presetName = PRESETS[name] ? name : 'high';
+    Object.assign(this, PRESETS[this.presetName]);
+    this.dynamicScale = scale;
+    this._cooldown = 2.0;
+  }
+
+  get effectiveScale() { return this.renderScale * this.dynamicScale; }
+
+  /** Name of the next richer preset in the same ladder, or null at the top. */
+  tierAbove() {
+    const tiers = GAME_TIERS.includes(this.presetName) ? GAME_TIERS : TIERS;
+    const i = tiers.indexOf(this.presetName);
+    return i > 0 ? tiers[i - 1] : null;
+  }
+
+  /** Name of the preset n tiers cheaper, clamped to the bottom. Null if there. */
+  tierBelow(n) {
+    const tiers = GAME_TIERS.includes(this.presetName) ? GAME_TIERS : TIERS;
+    const i = tiers.indexOf(this.presetName);
+    if (i < 0) return null;
+    const j = Math.min(i + n, tiers.length - 1);
+    return j > i ? tiers[j] : null;
+  }
+
+  /** Middle frame time of the closed window; unlike the mean, outlier-proof. */
+  _median(n) {
+    const s = this._scratch.subarray(0, n);
+    s.set(this._window.subarray(0, n));
+    s.sort();
+    return (n & 1) ? s[(n - 1) >> 1] : (s[n / 2 - 1] + s[n / 2]) * 0.5;
+  }
+
+  /**
+   * Shed load in one move instead of in 9% increments. The incremental path
+   * assumes there are frames to spare for the next measurement, but at four
+   * times over budget each measurement costs another half second of locked
+   * tab, so nibbling never arrives in time to be the thing that rescued
+   * anyone. Take the resolution to the floor and skip as many tiers as the
+   * overshoot implies.
+   */
+  _shed(ms) {
+    // A tier is worth roughly a halving of cost, so the overshoot measured in
+    // octaves is the number of tiers worth skipping.
+    const tier = this.tierBelow(Math.max(1, Math.round(Math.log2(ms / this.targetMs))));
+    if (tier && this.onDowngrade) {
+      // Hand the floor scale down with it, so the rebuild allocates the small
+      // targets directly rather than building full-size ones and discarding
+      // them on the very next line.
+      this.onDowngrade(tier, this.minScale);
+      this._cooldown = 3.0;
+      return true;
+    }
+
+    // Already on the bottom tier; resolution is the only knob left.
+    const prev = this.dynamicScale;
+    this.dynamicScale = this.minScale;
+    this._cooldown = 2.0;
+    return Math.abs(prev - this.dynamicScale) > 1e-4;
+  }
+
+  /**
+   * Closed loop on frame time. Resolution moves first; if we bottom out and
+   * are still slow, drop a whole preset tier.
+   */
+  tick(dtMs) {
+    this.history[this.historyIndex % this.history.length] = dtMs;
+    this.historyIndex++;
+    if (!this.adaptive) return false;
+
+    if (this._count < SAMPLE_FRAMES) this._window[this._count] = dtMs;
+    this._acc += dtMs;
+    this._count++;
+    this._cooldown -= dtMs / 1000;
+
+    // Close the window on frames or on wall time, whichever comes first.
+    // Waiting on a fixed frame count is harmless at 60 fps and ruinous at 2:
+    // the same twenty-four frames are 400 ms in one case and twelve seconds in
+    // the other, and twelve seconds of frozen tab is the exact situation this
+    // loop exists to escape.
+    if (this._count < MIN_FRAMES) return false;
+    if (this._count < SAMPLE_FRAMES && this._acc < SAMPLE_MS) return false;
+
+    const n = this._count;
+    const avg = this._acc / n;
+    const med = this._median(n);
+    this._acc = 0;
+    this._count = 0;
+    if (this._cooldown > 0) return false;
+
+    // Panic decides on the median. A single two-second shader compile drags
+    // the mean past any threshold, and discarding three quality tiers over one
+    // hitch is worse than the hitch was.
+    if (med > this.targetMs * PANIC) return this._shed(med);
+
+    const prev = this.dynamicScale;
+    if (avg > this.targetMs * 1.25) {
+      const tier = this.tierBelow(1);
+      if (this.dynamicScale <= this.minScale + 0.06 && tier && this.onDowngrade) {
+        this.onDowngrade(tier, 1.0);
+        this._cooldown = 4.0;
+        return true;
+      }
+      this.dynamicScale = Math.max(this.minScale, this.dynamicScale - 0.09);
+      this._cooldown = 0.9;
+    } else if (avg < this.targetMs * 0.68) {
+      if (this.dynamicScale >= 0.999 && this.canUpgrade) {
+        // Comfortably under budget at full scale: climb a tier, but land on a
+        // reduced scale so a wrong guess costs a step down, not a stall.
+        const tier = this.tierAbove();
+        if (tier && this.onDowngrade) { this.onDowngrade(tier, 0.8); this._cooldown = 5.0; return true; }
+      }
+      this.dynamicScale = Math.min(1.0, this.dynamicScale + 0.045);
+      this._cooldown = 1.5;
+    }
+    return Math.abs(prev - this.dynamicScale) > 1e-4;
+  }
+
+  get averageMs() {
+    const n = Math.min(this.historyIndex, this.history.length);
+    if (!n) return 0;
+    let s = 0;
+    for (let i = 0; i < n; i++) s += this.history[i];
+    return s / n;
+  }
+}
+
+/** Where to start, from the graphics card's name; the loop above moves it up or down from there. */
+export function autoDetectPreset(renderer = '') {
+  const r = String(renderer).toLowerCase(), has = (...k) => k.some((x) => r.includes(x));
+  if (has('swiftshader', 'llvmpipe', 'software', 'hd graphics', 'uhd graphics 6', 'mali-g5', 'mali-g7', 'mali-t', 'adreno (tm) 5', 'adreno (tm) 6', 'powervr')) return 'gametiny';
+  if (has('geforce', 'radeon rx', 'rtx', 'apple m') && !/iPhone|iPad|Mobile/i.test(navigator.userAgent)) return 'game';
+  return 'gamelow';
+}
