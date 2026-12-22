@@ -51,3 +51,16 @@ it('opens fights and worlds in order, plays the same fight the same way to an en
     .toEqual({ ...fresh(), stars: { 'meadow-1': 3 }, heroes: ['kiwi', 'woolly', 'dragon'], colours: { kiwi: [1] } });
   expect(readProgress('null')).toEqual(fresh());
 });
+
+it('cannot be won by doing nothing: the first rival stays on the island, and time running out is not a win', () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const fight = new Fight(setupFor(LEVELS[0], 'kiwi', 0, 0, seed));
+    const bots = fight.fighters.map((f) => (f.human >= 0 ? null : new Bot(fight, f.id, f.skill, seeded(seed * 31 + f.id))));
+    while (!fight.result) {
+      fight.fighters.forEach((f, i) => { if (bots[i]) f.input = bots[i].next(STEP); });
+      fight.step();
+      fight.events.length = 0;
+    }
+    expect([fight.result.win, fight.fighters[1].falls], `seed ${seed}`).toEqual([false, 0]);
+  }
+}, 30_000);

@@ -33,6 +33,16 @@ describe('Carrot Heist', () => {
     });
   }, 60_000);
 
+  it('the computer waits for a pupil who is not playing, so no garden is won while they do nothing', () => {
+    LEVELS.forEach((l, i) => {
+      const s = start(i + 1, [false, true]);
+      answer(s);
+      run(s, 5 * 60_000);
+      expect(heist.over(s)?.add?.[0], l.name).not.toMatchObject({ levels: 1 });
+      expect(s.reached, l.name).toBeNull();
+    });
+  }, 60_000);
+
   it('lets a rabbit with a full basket get from every carrot to every other, and home', () => {
     LEVELS.forEach((l, i) => {
       const f = fieldOf(i + 1);

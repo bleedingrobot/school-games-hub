@@ -14,13 +14,31 @@ export class Bot {
   private wander = 0;
   private rest = 0;
 
+  /** A one-life rival (only the very first fight) minds the edges, so the pupil has to be the one who knocks it off. */
+  private readonly careful: boolean;
+
   constructor(private readonly fight: Fight, private readonly id: number, private readonly skill: number, private readonly rng: () => number) {
+    const me = fight.fighters[id];
+    this.careful = me.human < 0 && me.lives === 1;
     this.look = 0.4 + rng() * 0.8;
   }
 
   next(dt: number): Input {
     const f = this.fight.fighters[this.id];
     if (f.out || f.away > 0) return NO_INPUT;
+    return this.careful ? this.offTheEdge(f, this.steer(f, dt)) : this.steer(f, dt);
+  }
+
+  /** Never walks off the end of the island by itself, or uses a special (which can carry it off). */
+  private offTheEdge(f: Fighter, asked: Input): Input {
+    const plan = { ...asked, power: false };
+    const out = Math.sign(f.x);
+    const home = this.fight.platforms.filter((p) => p.main).sort((a, b) => Math.abs(a.px - f.x) - Math.abs(b.px - f.x))[0];
+    if (!home || Math.sign(plan.x) !== out || (f.x - home.px) * out < home.w / 2 - 2) return plan;
+    return { ...plan, x: -out * 0.5, power: false };
+  }
+
+  private steer(f: Fighter, dt: number): Input {
     this.look -= dt;
     this.retarget -= dt;
     this.hold -= dt;
@@ -47,7 +65,7 @@ export class Bot {
     let jump = false;
     if (f.stun <= 0 && f.vy < 2 && (f.y < 1.2 || Math.abs(f.x) > g.edge + 3)) {
       // Presses again only after letting go; a less skilful bot is slower to press, and now and then too late.
-      jump = !f.prev.jump && this.rng() < 0.12 + 0.6 * this.skill;
+      jump = !f.prev.jump && (this.careful || this.rng() < 0.12 + 0.6 * this.skill);
     }
     return { x, y: f.y < 0 ? 0.3 : 0, jump, bash: false, power: false, shield: false };
   }
