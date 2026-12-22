@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { TUNE } from '../config.js';
 import { FT, HALF } from '../world.js';
-import { SOLID, ball, box, glass, hoop, light, tube } from './build.js';
+import { SOLID, ball, glass, hoop, light, tube } from './build.js';
 import { Land, ground } from './land.js';
 import * as M from './models.js';
 import { HELIS } from '../config.js';
@@ -92,7 +92,7 @@ export class Scene {
   spark(x, y, z, color, o = {}) {
     const b = this.bit[this.bitAt = (this.bitAt + 1) % MAX_BITS];
     const sp = o.speed ?? 8;
-    Object.assign(b, { x, y, z, vx: (Math.random() - 0.5) * sp * 2 + (o.vx || 0), vy: (Math.random() - 0.3) * sp + (o.up || 0), vz: (Math.random() - 0.5) * sp * 2 + (o.vz || 0), life: o.life || 1, full: o.life || 1, size: o.size || 0.6, grow: o.grow || 0, fall: o.fall ?? 14, color });
+    Object.assign(b, { x, y, z, vx: (Math.random() - 0.5) * sp * 2 + (o.vx || 0), vy: (Math.random() - 0.3) * sp + (o.up || 0), vz: (Math.random() - 0.5) * sp * 2 + (o.vz || 0), life: o.life || 1, full: o.life || 1, size: o.size || 0.6, grow: o.grow || 0, fall: o.fall ?? 14, long: o.long || 1, color });
   }
   burst(x, y, z, color, n, o) { for (let i = 0; i < n; i++) this.spark(x, y, z, Array.isArray(color) ? color[i % color.length] : color, o); }
 
@@ -310,7 +310,7 @@ export class Scene {
     if (f.land === 2 && Math.random() < dt * 60) this.spark(X + (Math.random() - 0.5) * 90, Y + 25, Z - 30 - Math.random() * 90, 0xffffff, { speed: 3, vx: f.gust * 30, life: 2.2, size: 0.3, fall: 7 });
     if (f.land === 3 && Math.random() < dt * 70) this.spark(X + (Math.random() - 0.5) * 80, Y + 28, Z - 20 - Math.random() * 80, 0xa8d8ea, { speed: 1, vx: f.gust * 30, life: 1.1, size: 0.17, fall: 60 });
     if (f.land === 4 && Math.random() < dt * 32) this.spark(X + (Math.random() - 0.5) * 100, 4 + Math.random() * 30, Z - 30 - Math.random() * 110, 0xff9a3d, { speed: 3, up: 7, life: 2, size: 0.3, fall: -3 });
-    if (Math.abs(f.gust) > 0.18 && Math.random() < dt * 40) this.spark(X - Math.sign(f.gust) * 26, Y + (Math.random() - 0.5) * 24, Z - 14 - Math.random() * 30, 0xffffff, { speed: 1, vx: Math.sign(f.gust) * 75, life: 0.6, size: 0.24, fall: 0 });
+    if (Math.abs(f.gust) > 0.26 && Math.random() < dt * 26) this.spark(X - Math.sign(f.gust) * 26, Y + (Math.random() - 0.5) * 24, Z - 14 - Math.random() * 30, 0xffffff, { speed: 1, vx: Math.sign(f.gust) * 75, life: 0.6, size: 0.13, long: 14, fall: 0 });
     if (f.chase !== null && f.chase < 90) { this.shake = Math.max(this.shake, (90 - f.chase) / 500); if (Math.random() < dt * (100 - f.chase)) this.spark(X + (Math.random() > 0.5 ? 1 : -1) * (12 + Math.random() * 22), Y - 6 + Math.random() * 10, Z + 14, 0xffffff, { speed: 4, vz: -f.speed * 1.25, life: 0.9, size: 2.4, grow: 2, fall: 3 }); }
 
     let n = 0;
@@ -319,7 +319,7 @@ export class Scene {
       b.life -= dt;
       b.vy -= b.fall * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.size += b.grow * dt;
       const k = Math.max(0, b.life / b.full);
-      this.m.compose(this.v.set(b.x, b.y, b.z), this.q.identity(), this.s.setScalar(b.size * Math.min(1, k * 2.4)));
+      this.m.compose(this.v.set(b.x, b.y, b.z), this.q.identity(), this.s.setScalar(b.size * Math.min(1, k * 2.4)).setX(b.size * b.long * Math.min(1, k * 2.4)));
       this.bits.setMatrixAt(n, this.m);
       this.bits.setColorAt(n, this.c.set(b.color));
       n++;
@@ -340,11 +340,14 @@ export class Scene {
     const k = this.camHover;
     this.camX += (X * 0.86 - this.camX) * Math.min(1, dt * 5);
     this.camY += (Y - this.camY) * Math.min(1, dt * 5);
+    // Dropping something: look down a bit, to see where it would land.
+    const drops = f.job && ['fire', 'blaze', 'drop'].includes(f.job.kind) ? 1 : 0;
+    this.camDown = (this.camDown || 0) + (drops - (this.camDown || 0)) * Math.min(1, dt * 2);
     const fast = Math.max(0, f.speed - 60) / 40;
     this.shake = Math.max(0, this.shake - dt * 2);
     const j = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : this.shake * 1.6;
-    this.cam.position.set(this.camX + k * 9 + (Math.random() - 0.5) * j, this.camY + 8.5 + k * 9 + (Math.random() - 0.5) * j, Z + 23 + k * 5 + fast * 3);
-    this.look.set(this.camX * 0.94 + X * 0.06 - k * 1, this.camY - 3.4 - k * 9, Z - 34 + k * 30);
+    this.cam.position.set(this.camX + k * 9 + (Math.random() - 0.5) * j, this.camY + 8.5 + k * 9 + this.camDown * 2.5 + (Math.random() - 0.5) * j, Z + 23 + k * 5 + fast * 3);
+    this.look.set(this.camX * 0.94 + X * 0.06 - k * 1, this.camY - 3.4 - k * 9 - this.camDown * 4, Z - 34 + k * 30);
     this.cam.lookAt(this.look);
   }
 
@@ -361,4 +364,3 @@ export class Scene {
     if (this.slow > 30 && this.ratio > 0.8) { this.ratio = Math.max(0.75, this.ratio * 0.8); this.slow = 18; this.size(); }
   }
 }
-void box;

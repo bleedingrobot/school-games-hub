@@ -1,14 +1,14 @@
 /** The five lands: ground made in strips that move ahead of you, water, trees, houses, sky and far mountains. */
 import * as THREE from 'three';
 import { HALF, riverX, seeded } from '../world.js';
-import { GLOW, SOLID, ball, box, cone, light, model, part, tube } from './build.js';
+import { SOLID, ball, cone, light, model, part, tube } from './build.js';
 import { houseGeo, rockGeo, treeGeo } from './models.js';
 
 export const LOOKS = [
   { top: 0x3b2a78, mid: 0xc4527a, low: 0xffa45c, fog: 0xe88a62, sun: 0xffe0a0, sunAt: [140, 95], hemi: [0xffd0b0, 0x7a4a5a, 1.5], dir: [0xffd9a0, 2.1], floor: [0x6f8a48, 0x86994c], wall: [0x9a4d32, 0xc96d40, 0xe08a52, 0x7f3a2a], water: 0x2fa6bd, glint: 0xc9fbff, trees: 5, houses: 2 },
   { top: 0x2f8fe0, mid: 0x86cdf5, low: 0xe6f8ff, fog: 0xc4e8f2, sun: 0xfffbe0, sunAt: [-170, 200], hemi: [0xe6f6ff, 0x5a7a48, 1.7], dir: [0xfff2cc, 2.0], floor: [0x5fae52, 0x76c05c], wall: [0x3f8a4e, 0x57a357, 0x7f8f78, 0x96a58c], water: 0x2f9fd8, glint: 0xe0fbff, trees: 13, houses: 1 },
   { top: 0x5a86cf, mid: 0xa9c9ee, low: 0xf3e6f5, fog: 0xd9e6f5, sun: 0xffffff, sunAt: [150, 150], hemi: [0xf0f6ff, 0x8aa4c4, 1.7], dir: [0xfff0e6, 1.7], floor: [0xf1f7ff, 0xe1ecfa], wall: [0xffffff, 0xd8e8f8, 0x8fb4d4, 0x7599bd], water: 0x6fd0e0, glint: 0xffffff, trees: 6, houses: 1 },
-  { top: 0x1f3352, mid: 0x4f7690, low: 0xd8c48a, fog: 0x7f9aa6, sun: 0xfff0b8, sunAt: [110, 60], hemi: [0xc8dcea, 0x2f5060, 1.5], dir: [0xffe6b0, 1.6], floor: [0x6e7f68, 0x7f8f70], wall: [0x4b5a6b, 0x61748a, 0x3c4958, 0x76966a], water: 0x1f7f8f, glint: 0xdffcff, trees: 0, houses: 0 },
+  { top: 0x1f3352, mid: 0x4f7690, low: 0xd8c48a, fog: 0x7f9aa6, sun: 0xfff0b8, sunAt: [110, 60], hemi: [0xc8dcea, 0x2f5060, 1.5], dir: [0xffe6b0, 1.6], floor: [0x6e7f68, 0x7f8f70], wall: [0x4b5a6b, 0x61748a, 0x3c4958, 0x76966a], water: 0x2796a6, glint: 0xdffcff, trees: 0, houses: 0 },
   { top: 0x180f34, mid: 0x4a1f4f, low: 0xd9502a, fog: 0x6a2a42, sun: 0xffb060, sunAt: [0, -80], hemi: [0xd8a8d8, 0x6a2a30, 1.45], dir: [0xffa878, 1.5], floor: [0x4f4058, 0x5d4a62], wall: [0x3b2c48, 0x54405f, 0x2c2136, 0x6a4a5f], water: 0x2f7fc0, glint: 0xcfeaff, trees: 4, houses: 1 },
 ];
 
@@ -138,7 +138,18 @@ export class Land {
     }
     if (land === 4) {
       const body = model([part(tube(46, 330, 330, 14), 0x2b1b38, [0, 145, 0]), ...[0.4, 1.5, 2.3, 3.4, 4.4, 5.4].map((a) => part(cone(60, 120, 5), 0x35223f, [Math.sin(a) * 260, 40, Math.cos(a) * 200]))], new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
-      const lava = model([part(tube(47, 47, 6, 14), 0xffc24a, [0, 309, 0]), ...[[-60, 0.32, 230], [15, 0.05, 270], [85, -0.4, 180]].map(([X, turn, h]) => part(box(16, h, 8), 0xff6a1e, [X, 300 - h / 2, 115 + h * 0.25], [-0.72, 0, turn]))], new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+      // the lava runs down the side of the cone
+      const run = [];
+      for (const [turn, wide, down] of [[-0.5, 0.16, 60], [0.12, 0.2, 20], [0.75, 0.13, 120]]) {
+        const at = (y, w) => { const q = 50 + (310 - y) * 0.86, k = turn + Math.sin(y * 0.03) * 0.07 + w; return [Math.sin(k) * q, y, Math.cos(k) * q]; };
+        for (let y = 312; y > down; y -= 24) {
+          const w = wide * (0.5 + 0.5 * (y - down) / 312), w2 = wide * (0.5 + 0.5 * (y - 24 - down) / 312);
+          run.push(...at(y, -w), ...at(y - 24, -w2), ...at(y - 24, w2), ...at(y, -w), ...at(y - 24, w2), ...at(y, w));
+        }
+      }
+      const lava = new THREE.Group();
+      lava.add(new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(run, 3)), new THREE.MeshBasicMaterial({ color: 0xff6a1e, fog: false, side: THREE.DoubleSide })), new THREE.Mesh(tube(47, 47, 6, 14), new THREE.MeshBasicMaterial({ color: 0xffc24a, fog: false })));
+      lava.children[1].position.y = 309;
       const halo = new THREE.Mesh(new THREE.CircleGeometry(230, 32), light(0xff5a1e, 0.35));
       halo.position.set(0, 330, 10);
       const v = new THREE.Group();
@@ -172,7 +183,7 @@ export class Land {
     const z0 = at * LONG;
     const pos = s.mesh.geometry.attributes.position.array, col = s.mesh.geometry.attributes.color.array;
     const H = [];
-    for (let r = 0; r <= ROWS; r++) H.push(ACROSS.map((X) => ground(land, X + (r % 2 ? 1.6 : -1.6), z0 + (r / ROWS) * LONG)));
+    for (let r = 0; r <= ROWS; r++) H.push(ACROSS.map((X) => ground(land, X + ((at * ROWS + r) % 2 ? 1.6 : -1.6), z0 + (r / ROWS) * LONG)));
     this.cols ??= {};
     const C = this.cols[land] ??= { floor: L.floor.map((h) => new THREE.Color(h)), wall: L.wall.map((h) => new THREE.Color(h)), sand: new THREE.Color([0xd9a86a, 0xc9bd80, 0xcfe4f4, 0x4a5866, 0x7a5a5f][land]), lava: new THREE.Color(0xff7a24) };
     let o = 0;
@@ -245,4 +256,3 @@ export class Land {
     if (beam) beam.rotation.y = t * 0.7;
   }
 }
-void GLOW;
