@@ -1,0 +1,189 @@
+import {
+  BoxGeometry,
+  CylinderGeometry,
+  OctahedronGeometry,
+  TorusGeometry,
+} from 'three';
+import { glowSprite, lathe } from '../model-kit.js';
+import { crystalHues, mixHex, stoneTint } from '../palette.js';
+import { BLACK, TAU, WHITE } from '../constants.js';
+import { createSurfaceTexture } from '../textures.js';
+import { cachedBuild, keyOf } from './geometry-cache.js';
+import { mergedMesh, mergeParts, propRand, settle, vary } from '../merge.js';
+
+// ---------------------------------------------------------------- ruins
+
+const BASE_HEIGHT = 0.28;
+const ARCH_PILLAR = 1.9;
+const ARCH_SPAN = 1.15;
+const ARCH_ARC = 2.2;
+const BREAK_DEPTH = 0.38;
+
+// Lowers the top ring by an amount that depends only on position, so seam copies stay together.
+function snapTop(geo, height) {
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i += 1) {
+    if (pos.getY(i) < height / 2 - 1e-4) continue;
+    const wave = 0.5 + 0.5 * Math.sin(pos.getX(i) * 9.1 + pos.getZ(i) * 5.3);
+    pos.setY(i, pos.getY(i) - wave * BREAK_DEPTH);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function pillarPieces(rand, scale, height, stone, band) {
+  const shaft = snapTop(new CylinderGeometry(0.34 * scale, 0.4 * scale, height * scale, 8, 3), height * scale);
+  const stones = [
+    { geo: new BoxGeometry(1.15 * scale, BASE_HEIGHT * scale, 1.15 * scale), y: BASE_HEIGHT * scale / 2, ry: vary(rand, 0.2), color: mixHex(stone, BLACK, 0.12) },
+    { geo: shaft, y: (BASE_HEIGHT + height / 2) * scale, color: stone },
+    { geo: new BoxGeometry(0.7 * scale, 0.32 * scale, 0.5 * scale), x: 0.85 * scale, y: 0.16 * scale, z: 0.5 * scale, ry: rand() * TAU, color: mixHex(stone, BLACK, 0.2) },
+  ];
+  const trim = [{ geo: new TorusGeometry(0.375 * scale, 0.026 * scale, 4, 12), y: (BASE_HEIGHT + height * 0.35) * scale, rx: Math.PI / 2, color: band }];
+  return { stones, trim };
+}
+
+function archPieces(rand, scale, stone, band) {
+  const left = pillarPieces(rand, scale, ARCH_PILLAR * 0.55, stone, band);
+  const right = pillarPieces(rand, scale, ARCH_PILLAR, stone, band);
+  const shift = (list, dx) => list.map((p) => ({ ...p, x: (p.x ?? 0) + dx * scale }));
+  const arch = { geo: new TorusGeometry(ARCH_SPAN * scale, 0.27 * scale, 6, 14, ARCH_ARC), y: (BASE_HEIGHT + ARCH_PILLAR) * scale, color: mixHex(stone, WHITE, 0.08) };
+  return {
+    stones: [...shift(left.stones, -ARCH_SPAN), ...shift(right.stones, ARCH_SPAN), arch],
+    trim: [...shift(left.trim, -ARCH_SPAN), ...shift(right.trim, ARCH_SPAN)],
+  };
+}
+
+const PILLAR_MIN = 1.5;
+const PILLAR_SPREAD = 1.4;
+
+export function addRuins(root, params, _anim, recipe) {
+  const { stones, trim } = cachedBuild(recipe, keyOf('ruins', params), () => {
+    const rand = propRand('ruins', params);
+    const stone = stoneTint(recipe);
+    const built = params.spots.map(([x, z, scale, rotation = 0, kind = 'pillar']) => {
+      const pieces = kind === 'arch'
+        ? archPieces(rand, scale, stone, recipe.secondaryB)
+        : pillarPieces(rand, scale, PILLAR_MIN + rand() * PILLAR_SPREAD, stone, recipe.secondaryB);
+      return {
+        stones: pieces.stones.map((p) => settle(p, x, z, rotation)),
+        trim: pieces.trim.map((p) => settle(p, x, z, rotation)),
+      };
+    });
+    return { stones: mergeParts(built.flatMap((b) => b.stones)), trim: mergeParts(built.flatMap((b) => b.trim)) };
+  });
+  root.add(mergedMesh(stones, { cast: true, map: createSurfaceTexture('stone'), roughness: 0.82 }));
+  root.add(mergedMesh(trim, { emissive: recipe.secondaryB, emissiveIntensity: 1.1, roughness: 0.4 }));
+}
+
+// ---------------------------------------------------------------- crystals
+
+const CRYSTAL_PROFILE = [[0.001, 0], [0.22, 0.06], [0.22, 0.68], [0.001, 1]];
+const CRYSTAL_SIDES = 6;
+const GLOW_OPACITY = 0.5;
+const GLOW_SIZE = 2.6;
+const CRYSTAL_ARMS = 4;
+
+function crystalPart(rand, hue, [x, z], radius, height, lean, heading) {
+  return {
+    geo: lathe(CRYSTAL_PROFILE, CRYSTAL_SIDES),
+    x, z, sx: radius, sy: height, sz: radius,
+    rx: lean, ry: heading,
+    color: mixHex(hue, WHITE, rand() * 0.3),
+  };
+}
+
+function clusterParts(rand, [x, z, scale], hues, index) {
+  const parts = [{ hue: index % hues.length, part: crystalPart(rand, hues[index % hues.length], [x, z], 0.34 * scale, 1.6 * scale, 0.06, rand() * TAU) }];
+  for (let i = 0; i < CRYSTAL_ARMS; i += 1) {
+    const heading = (i / CRYSTAL_ARMS) * TAU + vary(rand, 0.4);
+    const reach = (0.3 + rand() * 0.15) * scale;
+    const hue = (index + 1 + (i % 2)) % hues.length;
+    const at = [x + Math.sin(heading) * reach, z + Math.cos(heading) * reach];
+    parts.push({ hue, part: crystalPart(rand, hues[hue], at, 0.22 * scale, (0.6 + rand() * 0.5) * scale, 0.3 + rand() * 0.25, heading) });
+  }
+  return parts;
+}
+
+export function addCrystals(root, params, _anim, recipe) {
+  const hues = crystalHues(recipe);
+  const groups = cachedBuild(recipe, keyOf('crystals', params), () => {
+    const rand = propRand('crystals', params);
+    const all = params.spots.flatMap((spot, i) => clusterParts(rand, spot, hues, i));
+    return hues.map((_hue, i) => {
+      const parts = all.filter((p) => p.hue === i).map((p) => p.part);
+      return parts.length ? mergeParts(parts) : null;
+    });
+  });
+  groups.forEach((geometry, i) => {
+    if (!geometry) return;
+    root.add(mergedMesh(geometry, { roughness: 0.25, metalness: 0.1, emissive: hues[i], emissiveIntensity: 0.55 }));
+  });
+  params.spots.forEach(([x, z, scale], i) => {
+    const halo = glowSprite(hues[i % hues.length], GLOW_SIZE * scale);
+    halo.material.opacity = GLOW_OPACITY;
+    halo.position.set(x, 0.8 * scale, z);
+    root.add(halo);
+  });
+}
+
+// ---------------------------------------------------------------- floating shards
+
+const SHARD_HEIGHT = 2.6;
+const SHARD_BOB = 0.2;
+
+// A shard row's `style` (absent means glowing crystal shards). 'obsidian' is dark volcanic glass: the scene's dominant
+// colour darkened but still violet, glossy, with a faint rim glow of the same dominant. (Glowing from the warm
+// secondaryB and fully metallic, it mirrored the warm key light and read brown-orange against the void.)
+const OBSIDIAN_DARKEN = 0.6;
+const OBSIDIAN_RIM_GLOW = 0.18;
+const CRYSTAL_SHARD_GLOW = 0.4;
+// 'marble' is a pale stone fragment adrift in the sky temple: the scene's dominant, matte, with a warm gold glow.
+const MARBLE_GLOW = 0.18;
+export const SHARD_STYLES = Object.freeze({
+  obsidian: Object.freeze({
+    hues: (recipe) => [mixHex(recipe.dominant, BLACK, OBSIDIAN_DARKEN)],
+    tint: 0.08,
+    roughness: 0.2,
+    metalness: 0.15,
+    glow: (recipe) => ({ emissive: recipe.dominant, emissiveIntensity: OBSIDIAN_RIM_GLOW }),
+  }),
+  marble: Object.freeze({
+    hues: (recipe) => [recipe.dominant, mixHex(recipe.dominant, recipe.secondaryB, 0.25)],
+    tint: 0.05,
+    roughness: 0.7,
+    metalness: 0.05,
+    glow: (recipe) => ({ emissive: recipe.secondaryB, emissiveIntensity: MARBLE_GLOW }),
+  }),
+});
+const CRYSTAL_SHARDS = Object.freeze({
+  hues: crystalHues,
+  tint: 0.25,
+  roughness: 0.3,
+  metalness: 0.1,
+  glow: (recipe) => ({ emissive: mixHex(recipe.dominant, WHITE, 0.25), emissiveIntensity: CRYSTAL_SHARD_GLOW }),
+});
+
+function shardStyleOf(name) {
+  if (name === undefined) return CRYSTAL_SHARDS;
+  const style = SHARD_STYLES[name];
+  if (!style) throw new Error(`missing appearance: shard style ${name}`);
+  return style;
+}
+
+export function addShards(root, params, anim, recipe) {
+  const style = shardStyleOf(params.style);
+  const hues = style.hues(recipe);
+  const { geometry, phase } = cachedBuild(recipe, keyOf('shards', params), () => {
+    const rand = propRand('shards', params);
+    const parts = params.spots.map(([x, z, scale, height = SHARD_HEIGHT], i) => ({
+      geo: new OctahedronGeometry(1, 0),
+      x, y: height, z, sx: 0.3 * scale, sy: scale, sz: 0.3 * scale,
+      rx: vary(rand, 0.5), ry: rand() * TAU, rz: vary(rand, 0.5),
+      color: mixHex(hues[i % hues.length], WHITE, rand() * style.tint),
+    }));
+    return { geometry: mergeParts(parts), phase: rand() * TAU };
+  });
+  const shards = mergedMesh(geometry, { roughness: style.roughness, metalness: style.metalness, ...style.glow(recipe) });
+  root.add(shards);
+  anim.floaters.push({ object: shards, baseY: 0, phase, bob: SHARD_BOB });
+}
