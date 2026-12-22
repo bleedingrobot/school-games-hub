@@ -189,6 +189,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('pingpong-total', 'Ping Pong Week', 'pingpong', 'Hyper Ping Pong', 'easy', 'total', 12, 'Finish 12 matches (win or lose)', 'match', 'matches', '🏆'),
   k('skijump-daily', 'Ski Jump Day', 'skijump', 'Extreme Ski Jumping', 'easy', 'days', 2, 'Finish 2 goes (cleared or not)', 'go', 'goes', '⛷️'),
   k('skijump-total', 'Ski Jump Week', 'skijump', 'Extreme Ski Jumping', 'easy', 'total', 12, 'Finish 12 goes (cleared or not)', 'go', 'goes', '🏔️'),
+  k('bite-daily', 'Bite Day', 'bite', 'Bite', 'easy', 'days', 2, 'Finish 2 goes (won or not)', 'go', 'goes', '🍬'),
+  k('bite-total', 'Bite Week', 'bite', 'Bite', 'easy', 'total', 12, 'Finish 12 goes (won or not)', 'go', 'goes', '🎂'),
   k('overdrive-daily', 'Riot Day', 'overdrive', 'Overdrive Riot', 'easy', 'days', 2, 'Finish 2 races (any place)', 'race', 'races', '🏁'),
   k('overdrive-total', 'Riot Week', 'overdrive', 'Overdrive Riot', 'easy', 'total', 12, 'Finish 12 races (any place)', 'race', 'races', '🚀'),
   k('pizza-daily', 'Pizza Day', 'pizza', 'Block City Pizza Dash', 'easy', 'days', 2, 'Finish 2 drives (win or lose)', 'drive', 'drives', '🍕'),
