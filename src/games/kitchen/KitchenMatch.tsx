@@ -336,7 +336,7 @@ export function KitchenMatch({ backend, friend, solo, hat, tool, tip: first, nex
         {playing && board.orders.map((o) => <TicketCard key={o[0]} r={o[1]} left={o[2]} all={o[3]} vip={!!o[4]} />)}
       </ul>
       <div ref={room} className="ks-room" aria-hidden="true" />
-      <DuoNotice duo={duo} />
+      <div className={duo.state === 'back' ? undefined : 'ks-mate'}><DuoNotice duo={duo} /></div>
       {playing && board.end && !finish && <p className="ks-over" role="status">{lv === RUSH ? CALLS.rush : CALLS.over}</p>}
 
       {asking && (

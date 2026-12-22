@@ -59,7 +59,7 @@ function WorldPicker({ title, onPick, onClose }: { title: string; onPick: (world
         <h2 id="mzd-pick">{title}</h2>
         <div className="mzd-worlds">
           {WORLDS.map((w, i) => (
-            <button key={w.id} type="button" className={`mzd-worldbtn mzd-world--${w.id}`} style={paintedWorld(w.id) ? { backgroundImage: `linear-gradient(rgb(10 14 40 / 25%), rgb(10 14 40 / 72%)), url(${paintedWorld(w.id)})` } : undefined} onClick={() => onPick(i)}>
+            <button key={w.id} type="button" className={`mzd-worldbtn mzd-world--${w.id}`} style={paintedWorld(w.id) ? { backgroundImage: `linear-gradient(rgb(10 14 40 / 50%), rgb(10 14 40 / 72%)), url(${paintedWorld(w.id)})` } : undefined} onClick={() => onPick(i)}>
               <b><span aria-hidden="true">{w.emoji}</span> {w.name}</b><small>{w.about}</small>
             </button>
           ))}
@@ -273,7 +273,7 @@ export function MazeGame({ backend, trial = false }: { backend: DuoBackend; tria
           <section className="mzd-road" aria-labelledby="mzd-road">
             <h2 id="mzd-road">Maze Road <small>★ {stars} of {LEVELS.length * STARS_EACH}{nextLook ? ` · ${nextLook.name} at ${nextLook.stars}` : ''}{fresh !== null && next >= 3 ? ` · ${fresh} new today` : ''}</small></h2>
             {WORLDS.map((w, wi) => (
-              <div key={w.id} className={`mzd-place mzd-world--${w.id}`} style={paintedWorld(w.id) ? { backgroundImage: `linear-gradient(90deg, rgb(10 14 40 / 72%), rgb(10 14 40 / 30%)), url(${paintedWorld(w.id)})` } : undefined}>
+              <div key={w.id} className={`mzd-place mzd-world--${w.id}`} style={paintedWorld(w.id) ? { backgroundImage: `linear-gradient(rgb(10 14 40 / 74%), rgb(10 14 40 / 68%) 48px, rgb(10 14 40 / 15%)), url(${paintedWorld(w.id)})` } : undefined}>
                 <p><b><span aria-hidden="true">{w.emoji}</span> {w.name}</b> {w.about}</p>
                 <ul>
                   {LEVELS.slice(wi * PER_WORLD, (wi + 1) * PER_WORLD).map((l, i) => {
