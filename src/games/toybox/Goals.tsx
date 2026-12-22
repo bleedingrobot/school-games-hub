@@ -9,7 +9,7 @@ import { HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
-/** The same goals as the migration (20261222194552_toybox.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222203628_toybox.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🧱', name: 'First Day', how: 'Finish your first go.', measure: 'finishes', goal: 1 },
   { emoji: '⭐', name: 'Golden Bricks', how: 'Win 3 gold stars.', measure: 'star', goal: 3 },

@@ -1,4 +1,4 @@
--- Toybox Crew (migration 20261222194552_toybox.sql, id toybox): saves, maths sets, finishes, the switch and the hub hooks.
+-- Toybox Crew (migration 20261222203628_toybox.sql, id toybox): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh toybox, then scripts/scratch-test.sh toybox supabase/tests/database/toybox.test.sql
 begin;
