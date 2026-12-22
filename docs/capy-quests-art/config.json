@@ -14,7 +14,7 @@
   "pictures": [
     {
       "name": "quest-capy-daily",
-      "prompt": "A wide cartoon picture of one chubby happy capybara sitting in a steaming blue hot spring with three round bright oranges stacked on top of its head, lily pads, white steam, sunny green hills. No people, no hands, no words, no letters, no numbers.",
+      "prompt": "A wide cartoon picture of one chubby happy smiling capybara sitting in a steaming blue hot spring. On its head is a tall tower of exactly three small round bright oranges: a first orange on the head, a second orange on top of it, and a third orange at the very top. The whole tower fits in the picture with sky above it. Lily pads, white steam, sunny green hills. No people, no hands, no words, no letters, no numbers.",
       "size": [
         1536,
         640
@@ -25,7 +25,7 @@
     },
     {
       "name": "quest-capy-total",
-      "prompt": "A wide cartoon picture of two chubby friendly capybaras laughing in the middle of a pillow fight, one with a soft white pillow and one with a long blue foam pool noodle, a cloud of white feathers and a big splash of water around them, golden sunset over a pond. No people, no hands, no words, no letters, no numbers.",
+      "prompt": "A wide cartoon picture of exactly two chubby friendly capybaras laughing in the middle of a pillow fight, each capybara balances one round bright orange on top of its head. The left one holds a soft white pillow and the right one holds a long blue foam pool noodle, a cloud of white feathers and a big splash of water around them, golden sunset over a pond. No tails. No people, no hands, no words, no letters, no numbers.",
       "size": [
         1536,
         640
