@@ -1,4 +1,11 @@
 3c49000d0ddbdc43 LICENSE
+91c7e60fb85e7d74 art/faces/bandit.webp
+3c297493b2442181 art/faces/claws.webp
+7c2fd19a89c87a05 art/faces/flipper.webp
+d458eb6656ac8db2 art/faces/honk.webp
+01ac2b409c8a2313 art/faces/quack.webp
+77af51d5d089d619 art/faces/zog.webp
+2e09dfdc809747a7 art/places/town.webp
 026d16a150d69d0b fonts/OFL.txt
 57313a9d969a4448 fonts/grandstander-latin-700-normal.woff2
 541b4812016f709e fonts/grandstander-latin-900-normal.woff2
@@ -20,4 +27,8 @@ d198cf2c0e7ecfab js/stage.js
 d337f05a3ed8fdb1 js/toys.js
 183b98fa3039a935 models/models.bin
 f3fa56d6437a8fd2 models/models.json
+815a9178179502a4 music/saucer-boss.mp3
+efe5e89fec61ceaf music/saucer-day.mp3
+630c507f183f361b music/saucer-menu.mp3
+445e92f2a532df3b music/saucer-night.mp3
 0a760567c5aa4f26 ship.css
