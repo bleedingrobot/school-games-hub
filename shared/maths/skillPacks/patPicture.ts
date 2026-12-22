@@ -484,7 +484,7 @@ const twice = oneKey(
     if (!isInt(place, 0, PLACES.length - 1) || !isInt(t, 0, TWICE_TURNS.length - 1) || !goodPick(slot, salt)) return null;
     const p = PLACES[place];
     const [text, net] = TWICE_TURNS[t];
-    const at = `at the ${p}`;
+    const at = `towards the ${p}`;
     const away = `away from the ${p}`;
     const rightSide = 'sideways, to the right';
     const leftSide = 'sideways, to the left';
@@ -561,8 +561,8 @@ const mirror = oneKey(
     if (!isInt(i, 0, MIRRORS.length - 1) || !goodPick(slot, salt)) return null;
     const [shape, mirrored, turnA, turnB] = MIRRORS[i];
     const named: Record<string, string> = { 'said it does not change': shape, 'turned it a quarter turn': turnA, 'turned it the other quarter turn': turnB };
-    const made = pick({ parts: [shape, 'in a mirror is', '?'], spoken: `Which is ${MIRROR_WORDS[shape] ?? 'the picture'} in a mirror? The mirror flips left and right.`, fact: `${shape} in a mirror is ${mirrored}` }, mirrored, named, { slot, salt });
-    return made ? { ...made, prompt: `Which is ${shape} in a mirror?` } : null;
+    const made = pick({ parts: [shape, 'in a mirror is', '?'], spoken: `The mirror flips left and right. What does ${MIRROR_WORDS[shape] ?? 'the picture'} look like in a mirror?`, fact: `${shape} in a mirror is ${mirrored}` }, mirrored, named, { slot, salt });
+    return made ? { ...made, prompt: `What does ${shape} look like in a mirror?` } : null;
   },
 );
 

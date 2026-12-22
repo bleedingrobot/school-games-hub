@@ -9,6 +9,7 @@ OpenCoaster is big (about 170,000 lines, and it renders its own sprites before b
 - `hub.patch`: the hub's changes to OpenCoaster's source.
 - `build.sh`: clones the pinned commit, applies the patch, renders and packs the art, builds, and writes the game to
   `public/thrill/` (committed, like `public/cinderwatch/`). Run it after changing the patch or moving to a newer commit.
+- `hub-phone.css`: the hub's extra phone styles; `build.sh` puts them at the end of the page's head.
 - `tools/`: the hub's art steps (`half.mjs` 1x sprites, `pack1x.ts` packing, `towebp.mjs` WebP pages under 400 KB).
 
 ## The hub's changes (hub.patch)

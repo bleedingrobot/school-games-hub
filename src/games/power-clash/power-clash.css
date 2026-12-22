@@ -273,3 +273,8 @@
   .pc__power--on .pc__power-blurb { display: block; }
   .pc__mode { min-height: 44px; }
 }
+
+/* With keyboard badges showing, the choice pills keep room for them so no letter is covered. */
+@media (hover: hover), (pointer: fine) { .pc__mode:has(.kit-key) { padding-left: 2.6rem; } }
+/* The sticky Start button is a slim bar, so it hides as little of the power list as it can. */
+.pc .pc__start { min-height: 52px; padding: 8px 22px; font-size: 1.25rem; white-space: nowrap; }

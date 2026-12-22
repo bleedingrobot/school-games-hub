@@ -280,7 +280,7 @@ bf3e764984f97669 src/ui/screens/settings.js
 e8197fa9e08e6b5b styles/battle.css
 658104c78475dab4 styles/formation.css
 80b936c155009e90 styles/hard.css
-2329470e928836b5 styles/hub.css
+eb9879b03ac66cdd styles/hub.css
 46caa5c4f11accd2 styles/nuke.css
 f9393aa6e866f555 styles/phone.css
 4f01d046b028ae76 styles/plague.css

@@ -340,20 +340,27 @@ function Body({ f }: { f: FigureSpec }) {
       // The side from the bottom-right corner carried on, to show one exterior angle.
       const [p, q] = [pts[n - 1], pts[0]];
       const ex = { x: q.x + (q.x - p.x) * 0.9, y: q.y + (q.y - p.y) * 0.9 };
-      // No label: an angle-sum question, so show the triangles from one corner instead of the exterior angle.
+      // No label: an angle-sum question, the plain shape. `cut` (its Help me card) adds the triangles from one corner.
       if (!f.label) {
         return (
           <>
             <polygon points={pts.map((o) => `${o.x},${o.y}`).join(' ')} className="fig__shape" />
-            {pts.slice(2, n - 1).map((o, i) => <line key={i} x1={q.x} y1={q.y} x2={o.x} y2={o.y} className="fig__line" />)}
+            {f.cut && pts.slice(2, n - 1).map((o, i) => <line key={i} x1={q.x} y1={q.y} x2={o.x} y2={o.y} className="fig__line" />)}
           </>
         );
       }
+      // The exterior angle is between the carried-on side and the next side: an arc there, and the label inside it.
+      const unit = (x: number, y: number) => ({ x: x / Math.hypot(x, y), y: y / Math.hypot(x, y) });
+      const on = unit(q.x - p.x, q.y - p.y);
+      const next = unit(pts[1].x - q.x, pts[1].y - q.y);
+      const mid = unit(on.x + next.x, on.y + next.y);
+      const reach = n > 6 ? 34 : 28;
       return (
         <>
           <polygon points={pts.map((o) => `${o.x},${o.y}`).join(' ')} className="fig__shape" />
           <line x1={q.x} y1={q.y} x2={ex.x} y2={ex.y} className="fig__dash" />
-          <Label x={q.x + 26} y={q.y - 4} text={f.label ?? ''} anchor="start" />
+          <path d={`M ${q.x + on.x * 18} ${q.y + on.y * 18} A 18 18 0 0 1 ${q.x + next.x * 18} ${q.y + next.y * 18}`} className="fig__line" fill="none" />
+          <Label x={q.x + mid.x * reach} y={q.y + mid.y * reach + 3} text={f.label} anchor="start" />
         </>
       );
     }

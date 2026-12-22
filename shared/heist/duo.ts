@@ -62,6 +62,8 @@ export interface Seated {
   caught: number;
   body: Body | null;
   pilot: Pilot | null;
+  /** A pupil's own rabbit: ms of play since it last moved or did anything. */
+  idle: number;
 }
 export interface Possum { x: number; y: number; stun: number; loot: number; cool: number; body: Body; pilot: Pilot; mode: number }
 export interface Loose { id: number; x: number; y: number; g: number; wait: number; life: number }
@@ -337,6 +339,20 @@ function zoom(s: HeistState, seat: Seat) {
   p.zoom = ZOOM_MS;
 }
 
+/** After this long with the pupil's rabbit not stirring, the computer's rabbit waits for them. */
+export const WAIT_FOR_MS = 12_000;
+
+/**
+ * The computer never wins a garden for a pupil who isn't playing. Standing on the shed's plate or at the giant carrot is
+ * playing: that is the pupil's half of a two rabbit job.
+ */
+function waiting(s: HeistState, f: Field, seat: Seat): boolean {
+  const mate = s.seats[other(seat)];
+  if (mate.body || mate.idle < WAIT_FOR_MS) return false;
+  const by = (x: number, y: number) => Math.hypot(mate.x - x, mate.y - y) < 60;
+  return !(f.l.shed && by(...f.l.shed.plate)) && !(s.giant.st === 1 && by(...f.l.giant));
+}
+
 /** The computer's rabbit, one step. */
 function rabbit(s: HeistState, f: Field, seat: Seat, ms: number) {
   const p = s.seats[seat];
@@ -344,7 +360,8 @@ function rabbit(s: HeistState, f: Field, seat: Seat, ms: number) {
   const pilot = p.pilot as Pilot;
   pilot.think -= ms;
   const seg = segOf(f, b);
-  if (pilot.think <= 0 && seg >= 0) {
+  if (waiting(s, f, seat)) [pilot.goal, pilot.think] = [null, 0];
+  else if (pilot.think <= 0 && seg >= 0) {
     pilot.goal = choose(s, f, seat, seg, b, () => rnd(s));
     pilot.think = 320;
     const homeward = p.bag >= 8 && p.juice > 0 && b.on === -1 && pilot.goal && Math.abs(pilot.goal.x - b.x) > 260;
@@ -446,6 +463,7 @@ function tickPlay(s: HeistState, ms: number) {
   }
   s.loose = s.loose.filter((c) => c.life > 0);
   for (const p of s.seats) {
+    p.idle = p.body ? 0 : p.idle + ms;
     p.zoom = Math.max(0, p.zoom - ms);
     p.boots = Math.max(0, p.boots - ms);
     p.twice = Math.max(0, p.twice - ms);
@@ -551,7 +569,7 @@ export const rules: DuoRules<HeistState> = {
     const [p0, p1] = picks as [Pick, Pick];
     const lv = p0?.lv ?? p1?.lv ?? setup.lv;
     const seat = (i: Seat): Seated => ({
-      x: 0, y: GROUND, d: 1, g: 1, sp: 0, bag: 0, gold: 0, juice: START_JUICE, zoom: 0, boots: 0, twice: 0, safe: 0, hide: 0, hat: (picks[i] as Pick)?.hat ?? 0, banked: 0, caught: 0,
+      x: 0, y: GROUND, d: 1, g: 1, sp: 0, bag: 0, gold: 0, juice: START_JUICE, zoom: 0, boots: 0, twice: 0, safe: 0, hide: 0, idle: 0, hat: (picks[i] as Pick)?.hat ?? 0, banked: 0, caught: 0,
       body: bots[i] ? newBody(0, 0) : null, pilot: bots[i] ? newPilot() : null,
     });
     const l = lv === RAID ? null : LEVELS[lv - 1];
@@ -571,7 +589,9 @@ export const rules: DuoRules<HeistState> = {
     if (m.stop === 1 && s.reached !== null) s.stop[seat] = true;
     if (p.body || s.q || s.done || m.n !== p.sp) return;
     if (!Array.isArray(m.p) || !isWhole(m.p[0], 0, W) || !isWhole(m.p[1], -400, H_LOW)) return;
-    [p.x, p.y] = m.p as [number, number];
+    const [x, y] = m.p as [number, number];
+    if (Math.abs(x - p.x) > 2 || Math.abs(y - p.y) > 2 || m.z === 1 || m.to === 1) p.idle = 0;
+    [p.x, p.y] = [x, y];
     p.d = m.d === -1 ? -1 : 1;
     p.g = m.g === 1 ? 1 : 0;
     p.hide = m.h === 1 ? 1 : 0;
@@ -598,6 +618,7 @@ export const rules: DuoRules<HeistState> = {
       sit(s, seat);
     } else {
       p.body = p.pilot = null;
+      p.idle = 0;
       // The device starts again from where the computer left its rabbit.
       p.sp++;
     }

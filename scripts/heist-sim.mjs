@@ -36,6 +36,8 @@ function play(lv, seed, { asleep = false, pupil = null, e = 0 } = {}) {
       nap -= 50;
       if (nap > 0 && me.pilot && me.body.on !== -2) { me.pilot.goal = null; me.pilot.think = 60; }
     }
+    // "alone" measures whether one rabbit can carry a garden, so the computer is told the sleeper is there.
+    if (asleep && !process.env.ASLEEP) s.seats[0].idle = 0;
     rules.tick(s, 50);
     if (loud && s.t >= said) {
       said += 1000;

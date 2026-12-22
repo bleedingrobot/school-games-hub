@@ -7,6 +7,7 @@
  * Returns null where the topic card already reads the picture (track patterns, clocks, towers, chance) or there is no
  * picture.
  */
+import { spokenFraction } from '../banded';
 import type { Picture } from '../pictures/types';
 import { parseLin } from './algebra';
 import { ringCard } from './measure';
@@ -92,6 +93,12 @@ function slideLine(lead: { digit: number; e: number }, shift: number): string | 
   return `The ${lead.digit} ${from} ${lead.digit === 1 ? 'becomes' : 'become'} ${lead.digit} ${to}.`;
 }
 
+/** "sevenths", "1 third": a fraction's parts in words, never "3ths". */
+function partsName(d: number, n = 2): string {
+  const said = spokenFraction(`${n}/${d}`);
+  return said.includes(' over ') ? `parts of ${d}` : said.slice(said.indexOf(' ') + 1);
+}
+
 function frac(t: string | undefined): { n: number; d: number } | null {
   const m = /^(\d+)\/(\d+)$/.exec(t ?? '');
   return m && Number(m[2]) > 0 ? { n: Number(m[1]), d: Number(m[2]) } : null;
@@ -144,7 +151,7 @@ function array(q: HelpQuestion, p: Extract<Picture, { kind: 'array' }>): HelpCar
     if (p.rows === k) {
       if (k === 1 && s.b === null) {
         // "12 ÷ ? = 1": one dot in each group, so count the groups (not "1 row").
-        return done(card('array-divide', 'Use the array', `The ${s.a} dots are in a row.`, 'Each group gets 1 dot.', 'How many groups can you make? ?'), ans(q, value), line);
+        return done(card('array-divide', 'Use the array', `The ${s.a} dots make 1 ring.`, `${s.a} ÷ ? = 1 means all the dots are in that 1 group.`, 'How many dots are in the ring? ?'), ans(q, value), line);
       }
       if (k === 1) {
         const intro = s.b === 1 ? `Share the ${s.a} dots into 1 group: they all go in 1 row.` : `All ${s.a} dots make just 1 group: 1 row.`;
@@ -245,7 +252,7 @@ function frames(q: HelpQuestion, p: Extract<Picture, { kind: 'frames' }>): HelpC
       return done(card('frames', 'Fill the second frame', 'One frame is full: 10 counters.', `Fill the second frame until the total is ${s.c}.`, 'How many counters do you add? ?'),
         ans(q, value), `${s.c} − 10 = ${show(value)}.`);
     }
-    return done(card('frames', 'Count the empty spaces', `${counters(known)} in.`, `Count the empty spaces up to ${s.c}.`,
+    return done(card('frames', 'Count the marked squares', `${counters(known)} in.`, `The empty squares up to ${s.c} are marked. Count the marked empty squares.`,
       `How many counters do you add to make ${s.c}? ?`), ans(q, value), `${known} and ${show(value)} more make ${s.c}.`);
   }
   if (s.op === '−' && s.a !== null) {
@@ -324,7 +331,15 @@ function numberLine(q: HelpQuestion, p: Extract<Picture, { kind: 'number-line' }
     const c = card('line', 'Count the tenths on the line', cut, `Count the jumps from ${show(p.from)} to the mark.`, last);
     if (fromFrac) return done(c, ans(q, tenths / 10), `The mark is ${show(tenths)} ${tenths === 1 ? 'jump' : 'jumps'} along, so ${show(tenths)} tenths = ${show(tenths / 10)}.`);
     if (parts[2] === '?/10') return done(c, ans(q, tenths), `The mark is ${show(tenths)} ${tenths === 1 ? 'jump' : 'jumps'} along, so ${show(mark.at)} = ${show(tenths)}/10.`);
-    return done(c, ans(q, tenths / 10, /\/10$/), `The mark is ${show(tenths)} ${tenths === 1 ? 'jump' : 'jumps'} along, so ${show(mark.at)} = ${show(tenths)}/10.`);
+    const offered = ans(q, tenths / 10, /\/10$/);
+    const low = typeof offered === 'string' ? frac(offered) : null;
+    if (low && low.d < 10) {
+      const by = 10 / low.d;
+      c.steps.splice(c.steps.length, 0, `Then divide the top and the bottom by ${by}: ?`);
+      c.steps[c.steps.length - 2] = 'Write that many tenths as a fraction.';
+      return done(c, offered, `The mark is ${show(tenths)} jumps along, so ${show(mark.at)} = ${show(tenths)}/10.`, `Divide the top and the bottom by ${by}: ${offered}.`);
+    }
+    return done(c, offered, `The mark is ${show(tenths)} ${tenths === 1 ? 'jump' : 'jumps'} along, so ${show(mark.at)} = ${show(tenths)}/10.`);
   }
   const s = sum(q);
   if (!s || !mark) return null;
@@ -524,8 +539,9 @@ function bars(q: HelpQuestion, p: Extract<Picture, { kind: 'bars' }>): HelpCard 
       const whole = (v * bar.parts) / bar.shaded;
       const lines: string[] = [];
       if (bar.shaded === 1) {
-        steps.push(`All ${bar.parts} parts are the same size.`, `${bar.parts} × ${show(v)} = ?`);
-        lines.push(`All ${bar.parts} parts are the same size: ${bar.parts} × ${show(v)} = ${show(whole)}.`);
+        const same = bar.parts === 2 ? 'Both parts are the same size' : `All ${bar.parts} parts are the same size`;
+        steps.push(`${same}.`, `${bar.parts} × ${show(v)} = ?`);
+        lines.push(`${same}: ${bar.parts} × ${show(v)} = ${show(whole)}.`);
       } else {
         const one = v / bar.shaded;
         steps.push(`One part is ${show(v)} ÷ ${bar.shaded}${isInt(one) ? ' = ?' : '.'}`, `The whole is ${bar.parts} parts. ${bar.parts} × (one part) = ?`);
@@ -586,8 +602,8 @@ function bars(q: HelpQuestion, p: Extract<Picture, { kind: 'bars' }>): HelpCard 
       const top = add ? a.shaded + b.shaded : a.shaded - b.shaded;
       return done(card('bars', 'Use the bars', `Both bars are cut into ${a.parts} parts.`,
         add ? `Put the shaded parts together: ${a.shaded} and ${b.shaded}.` : `Take ${b.shaded} parts away from the ${a.shaded}.`,
-        `How many ${a.parts}ths? ?/${a.parts}`),
-      ans(q, top / a.parts), `${a.shaded} ${opw} ${b.shaded} = ${top}, so ${top} ${a.parts}ths.`, `That is ${top}/${a.parts}.`);
+        `How many ${partsName(a.parts)}? ?/${a.parts}`),
+      ans(q, top / a.parts), `${a.shaded} ${opw} ${b.shaded} = ${top}, so ${top} ${partsName(a.parts, top)}.`, `That is ${top}/${a.parts}.`);
     }
     const l = (a.parts * b.parts) / gcd(a.parts, b.parts);
     const x = (a.shaded * l) / a.parts;
@@ -639,9 +655,12 @@ function bars(q: HelpQuestion, p: Extract<Picture, { kind: 'bars' }>): HelpCard 
     const same = [`${g.n} out of ${g.d} is the same as ${t} out of how many? ${how} the top: ${g.n} ÷ ${grp} = ${t}.`.replace(`${how} the top`, grp === 2 ? 'Halve the top' : `Divide the top by ${grp}`), `${grp === 2 ? 'Halve the bottom too' : `Divide the bottom by ${grp} too`}: ${g.d} ÷ ${grp} = ?`];
     if (p.bars[1]?.fill) {
       // The 25/30 bar in groups, and the 5/? bar under it with its 5 parts as long as the 25.
-      return done(card('bars', 'Use the bars', `The top bar is cut into ${g.d} parts, with ${g.n} shaded.`,
-        `The bottom bar shades the same amount with just ${t} part${t === 1 ? '' : 's'}, so the ${g.n} parts make ${t === 1 ? '1 group' : `${t} equal groups`}. How many parts in ${t === 1 ? 'that' : 'each'} group?`,
-        `How many groups that size make all ${g.d} parts? ${g.d} ÷ (parts in a group) = ?`), ans(q, value), ...lines);
+      const how = t === 1
+        ? [`1 shaded part on the bottom bar is the same as ${grp} parts on the top bar.`, `How many groups of ${grp} parts fit in all ${g.d} parts? ?`]
+        : [`The bottom bar shades the same amount with just ${t} parts, so the ${g.n} parts make ${t} equal groups. How many parts in each group?`, `How many groups that size make all ${g.d} parts? ${g.d} ÷ (parts in a group) = ?`];
+      const made = done(card('bars', 'Use the bars', `The top bar is cut into ${g.d} parts, with ${g.n} shaded.`, ...how), ans(q, value), ...lines);
+      made.material = { kind: 'picture', picture: { ...p, bars: p.bars.map(({ helpOnly: _, ...bar }) => bar) } };
+      return made;
     }
     return done(card('bars', 'Use the bar', `The bar is cut into ${g.d} parts, with ${g.n} shaded.`, ...same), ans(q, value), ...lines);
   }
@@ -715,7 +734,7 @@ function place(q: HelpQuestion): HelpCard | null {
     const name = placeName(e, Number(digit) === 1);
     if (!name || dec === undefined) return c;
     const value = Number(digit) * 10 ** e;
-    return done(c, ans(q, value), `The ${digit} is in the ${placeName(e, true)} column of ${parts[1]!.replace(/,$/, '')}.`, `${digit} ${name} is ${show(r6(value))}.`);
+    return done(c, ans(q, value), `The ${digit} is in the ${placeName(e)} column of ${parts[1]!.replace(/,$/, '')}.`, `${digit} ${name} is ${show(r6(value))}.`);
   }
   if (parts[1] === '×' && parts.includes('?') && parts[3] === '=' && parts[4] !== '?') {
     // "9.4 × ? = 940": slide the digits left, count the columns.
@@ -845,7 +864,7 @@ function unitLadder(q: HelpQuestion, p: Extract<Picture, { kind: 'unit-ladder' }
   const digits = lead && fromName && toName ? [`${amountText} has ${lead.digit} ${fromName}${also.has}. ${op} ${factor} turns ${lead.digit} ${fromName} into ${lead.digit} ${toName}${also.turns}.`] : [];
   // The real digits are only for Show me. The card asks where they go, so it never says the answer.
   const asks = lead && fromName && toName
-    ? [next && nextFrom && nextTo ? `Which places do the ${lead.digit} and the ${next.digit} move to?` : `Which place does the ${lead.digit} move to?`]
+    ? [next && nextFrom && nextTo ? (next.digit === lead.digit ? `Which places do the two ${lead.digit}s move to?` : `Which places do the ${lead.digit} and the ${next.digit} move to?`) : `Which place does the ${lead.digit} move to?`]
     : [];
   const main = card('ladder', 'Use the unit ladder', `Going down the ladder is ×, going up is ÷. ${from} to ${to} is ${op} ${factor}.`,
     `${op} ${factor} moves each digit ${places} place${places === 1 ? '' : 's'} to the ${down ? 'left' : 'right'}.${short}`, ...asks, `${q.parts[0]} ${op} ${factor} = ?`);

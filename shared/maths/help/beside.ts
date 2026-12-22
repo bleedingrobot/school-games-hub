@@ -4,6 +4,7 @@
  * typed when a teacher picks the skill, and they had no Help me (found 9 Dec 2026 NZ). Same rules as every card: the
  * picture first, steps that never give the answer, a Show me that ends on it, short plain words for Years 1-3.
  */
+import { typedLine } from "../pictures/rules";
 import { answerLine, evaluate } from "./showMe";
 import type { Picture } from "../pictures/types";
 import type { HelpCard, Helper } from "./types";
@@ -149,7 +150,7 @@ const arrays: Helper = (q) => {
         "Turning does not change it",
         `Turn ${rowsWord(r)} of ${c} round: now it is ${rowsWord(c)} of ${r}.`,
         "Turning it round does not change how many shoots there are.",
-        `Count in ${Math.max(r, c)}s, whichever way is easier. How many shoots? ?`,
+        `Count in ${Math.max(r, c)}s: that is the quicker way. How many shoots? ?`,
       ),
       `${countUp(Math.max(r, c), Math.min(r, c))}.`,
       answerLine(r * c),
@@ -315,7 +316,7 @@ const oddEven: Helper = (q) => {
   const pairs = Math.floor(n / 2);
   return {
     ...withShow(
-      card("odd-even", "Make pairs", ...steps),
+      card("odd-even", n <= 10 ? "Make pairs" : "Look at the last digit", ...steps),
       n <= 10
         ? `${n} makes ${pairs} pairs${odd ? " and 1 left over" : " with none left over"}.`
         : `${n} ends in ${n % 10}.`,
@@ -403,57 +404,25 @@ const counting: Helper = (q) => {
 
 // ---------------------------------------------------------------- number lines to 100 and 1000
 
-/** "Place 63 on the 100 line", "Read 980 on the 1000 line", "Zoom 40-50 at 41": find the marks either side, count on. */
+/** "Place 63 on the 100 line", "Read 980 on the 1000 line", "Zoom 40-50 at 41": shown as an arrow on a line, so count to it. */
 const numberLine: Helper = (q) => {
-  const p = q.parts;
-  let n: number | null = null;
-  let from = 0;
-  let to = 0;
-  if (
-    (p[0] === "Place" || p[0] === "Read") &&
-    p.length === 6 &&
-    p[2] === "on" &&
-    p[3] === "the" &&
-    p[5] === "line"
-  ) {
-    n = whole(p[1]);
-    to = whole(p[4]) ?? 0;
-  } else if (p[0] === "Zoom" && p.length === 4 && p[2] === "at") {
-    const m = /^(\d+)-(\d+)$/.exec(p[1]);
-    if (!m) return null;
-    [from, to] = [Number(m[1]), Number(m[2])];
-    n = whole(p[3]);
-  } else return null;
-  if (n === null || to <= from || n < from || n > to) return null;
-  const step = (to - from) / 10;
-  const lo = from + Math.floor((n - from) / step) * step;
-  const hi = Math.min(to, lo + step);
-  const labels = Array.from({ length: 11 }, (_, i) => from + i * step);
-  const steps =
-    n === lo
-      ? [
-          `The line goes from ${from} to ${to}, with a mark every ${step}.`,
-          `Count along the marks: ${from}, ${from + step}, ${from + 2 * step}, ...`,
-          `Which mark is ${n}? ?`,
-        ]
-      : [
-          `The line goes from ${from} to ${to}, with a mark every ${step}.`,
-          `${n} is between the marks ${lo} and ${hi}.`,
-          `Count on from ${lo}. Where is ${n}? ?`,
-        ];
+  const line = typedLine(q.parts);
+  if (!line) return null;
+  const n = line.marks![0].at;
+  const { from, to, step } = line;
   return drawn(
     withShow(
-      card("number-line", "Find the marks either side", ...steps),
-      n === lo ? `${n} is on a mark.` : `${n} is between ${lo} and ${hi}.`,
+      card(
+        "number-line",
+        "Count the marks",
+        `The line goes from ${from} to ${to}, with a mark every ${step}.`,
+        `Start at ${from} and count on, one mark at a time: ${from}, ${from + step}, ...`,
+        "Stop at the arrow. Which number is it on? ?",
+      ),
+      `Counting on in ${step}s from ${from}, the arrow is on ${n}.`,
       answerLine(n),
     ),
-    {
-      kind: "number-line",
-      from,
-      to,
-      step,
-      labels: [labels[0], labels[5], labels[10]],
-    },
+    line,
   );
 };
 

@@ -290,6 +290,8 @@ export function DerbyGame({ backend, trial = false }: { backend: DerbyBackend; t
   const covered = guide !== null || goals;
   useEffect(() => {
     if (gameUp && !asking) post({ type: 'pause', on: covered });
+    // Closing a card hands the keys back to the game, so Enter starts straight away.
+    if (gameUp && !asking && !covered) frame.current?.focus();
   }, [covered, gameUp, asking, post]);
 
   // The hub's sound switch is the game's too.

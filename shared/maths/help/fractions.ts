@@ -60,6 +60,15 @@ const NAMES: Record<number, string> = {
 const nameOf = (b: number) => NAMES[b] ?? `parts of ${b}`;
 const PLACES: Record<number, string> = { 1: 'tenths', 2: 'hundredths', 3: 'thousandths' };
 
+/** 2 and 0.9: "Write 2 before the point and the 9 tenths after the point." */
+function wholeAndTenths(whole: number, rest: number): string {
+  const ones = Math.floor(rest);
+  const after = r9(rest - ones);
+  const bits = show(after).replace(/^0\./, '');
+  const what = bits.length === 1 ? `the ${bits} ${bits === '1' ? 'tenth' : 'tenths'}` : `the digits ${bits}`;
+  return `${ones ? `Add the whole numbers: ${show(whole)} + ${show(ones)} = ${show(whole + ones)}. Write that` : `Write ${show(whole)}`} before the point and ${what} after the point: ?`;
+}
+
 function frac(t: string | undefined): [number, number] | null {
   const m = /^(\d+)\/(\d+)$/.exec(t ?? '');
   return m && Number(m[2]) > 0 ? [Number(m[1]), Number(m[2])] : null;
@@ -153,7 +162,7 @@ const percentOf: Helper = (q) => {
   if (p[4] === '?' && num(p[2]) !== null) {
     const { how, calc } = pctParts(P, num(p[2])!);
     const last = `${calc[0].toUpperCase()}${calc.slice(1)} = ?`, res = r9((P * num(p[2])!) / 100);
-    return withShow(card('percent-of', P === 10 ? '10% is divide by 10' : P === 1 ? '1% is divide by 100' : P === 50 ? '50% is half' : P === 25 ? '25% is a quarter' : 'Find 10% (or a quarter), then build', how, last),
+    return withShow(card('percent-of', P === 10 ? '10% is divide by 10' : P === 1 ? '1% is divide by 100' : P === 50 ? '50% is half' : P === 25 ? '25% is a quarter' : P === 75 ? 'Find a quarter, then build' : P % 5 === 0 ? 'Find 10%, then build' : 'Use a fraction', how, last),
       finish(last, res, ansNum(q, res)).slice(0, 1), ansNum(q, res));
   }
   if (p[2] === '?' && num(p[4]) !== null && P > 0) {
@@ -387,7 +396,7 @@ const shift: Helper = (q) => {
     const lo = parts[parts.length - 1], hi = parts[0];
     const landing = (d: Part) => placeName(d.exp + (left ? k : -k)).many;
     let move: string;
-    if (k === 1 && parts.length > 1) move = `${rule} The ${say(lo)} ${verb(lo)} into the ${landing(lo)} place. Where does the ${say(hi)} go?`;
+    if (k === 1 && parts.length > 1) move = `${rule} The ${say(lo)} ${verb(lo)} into the ${landing(lo)} place. Where ${verb(hi) === 'moves' ? 'does' : 'do'} the ${say(hi)} go?`;
     else move = `${rule} Each digit moves ${pl(k)} ${dir}. Which place ${lo.digit === 1 ? 'does' : 'do'} the ${say(lo)} move into?`;
     return withShow(card(kind, title, `${x} is ${parts.map(say).join(parts.length > 2 ? ', ' : ' and ')}.`, move, 'Write the new number: ?'), lines, ans);
   }
@@ -428,7 +437,7 @@ const decimalOrder: Helper = (q) => {
   const best = values.indexOf(small ? Math.min(...values) : Math.max(...values));
   return withShow(card('decimal-order', 'Make them the same length', `Give every number the same number of places by adding zeros on the end: ${padded.join(', ')}.`,
     `Now they compare like whole numbers: ${digits.join(', ')}.`, `Which is ${/^(bigger|larger|smaller)$/.test(word) ? '' : 'the '}${word}? ?`),
-    [`As whole numbers, ${digits[best]} is the ${small ? 'smallest' : 'biggest'}.`, `That is ${ch[best]}.`], ansIdx(q, best));
+    [`As whole numbers, ${digits[best]} is ${digits.length === 2 ? (small ? 'smaller' : 'bigger') : `the ${small ? 'smallest' : 'biggest'}`}.`, `That is ${ch[best]}.`], ansIdx(q, best));
 };
 
 // ---------------------------------------------------------------- adding and taking away decimals
@@ -487,7 +496,7 @@ const decimalAddSub: Helper = (q) => {
         return withShow(card('make-whole', 'Tenths that make a whole', `${at} tenths + ${bt} tenths = 10 tenths, which is 1 whole.`, `So add 1 to the ones: ${ao} + ${bo} + 1 = ?`),
           [`${ao} + ${bo} + 1 = ${ao + bo + 1}.`], ans);
       }
-      if (Number.isInteger(a) || Number.isInteger(b)) return withShow(card('decimal-add', 'Ones before the point, tenths after', 'The whole number goes before the point and the tenths go after it.', `Put ${Number.isInteger(a) ? show(a) : show(b)} and ${Number.isInteger(a) ? show(b) : show(a)} together without adding anything: ?`),
+      if (Number.isInteger(a) || Number.isInteger(b)) return withShow(card('decimal-add', 'Ones before the point, tenths after', 'The whole number goes before the point and the tenths go after it.', wholeAndTenths(Number.isInteger(a) ? a : b, Number.isInteger(a) ? b : a)),
         [`${show(a)} + ${show(b)}: the whole number goes before the point and the tenths after it, ${show(res)}.`], ans);
       return withShow(card('decimal-add', 'Add the ones, then the tenths', `Add the ones: ${ao} + ${bo} = ${ao + bo}.`, `Add the tenths: ${at} + ${bt} = ? tenths.`, 'Put the ones and the tenths together: ?'),
         [`${at} + ${bt} = ${at + bt} tenths.`, `${ao + bo} and ${at + bt} tenths is ${show(res)}.`], ans);
@@ -870,7 +879,7 @@ const compareFractions: Helper = (q) => {
     const bestTop = big ? Math.max(...tops) : Math.min(...tops), at = tops.indexOf(bestTop);
     return withShow(card('fraction-compare', 'Same size pieces: count the pieces',
       `All of these are ${nameOf(bottoms[0])}, so the pieces are the same size.`,
-      `The more pieces you have, the more you have. The tops are ${tops.join(', ')}: ${bestTop} is the ${big ? 'most' : 'fewest'} pieces.`,
+      `The pieces are the same size, so more pieces means a bigger fraction. The tops are ${tops.join(', ')}: ${bestTop} is the ${big ? 'most' : 'fewest'} pieces.`,
       'Which fraction is that?'),
       [`${bestTop} is the ${big ? 'biggest' : 'smallest'} top number.`, `So ${ch[at]} is the ${big ? 'biggest' : 'smallest'} fraction.`], ansIdx(q, at));
   }
@@ -940,7 +949,7 @@ const wholeDollars: Helper = (q) => {
     const coin = /^(\d+)c$/.exec(p[2]), total = dollarsOf(p[4]);
     if (!coin || total === null) return null;
     const c = Number(coin[1]);
-    return withShow(card('money-coins', `Count in ${c}s up to ${total * 100}c`, `${total === 1 ? '$1 is' : `$${total} is`} ${total * 100}c.`, `Count up in ${c}s: ${c}, ${c * 2}, ${c * 3}, and keep going to ${total * 100}.`, `How many ${c}c coins did you count? ?`),
+    return withShow(card('money-coins', `Count in ${c}s up to ${total * 100}c`, `${total === 1 ? '$1 is' : `$${total} is`} ${total * 100}c.`, c * 3 >= total * 100 ? `Count up in ${c}s until you get to ${total * 100}.` : `Count up in ${c}s: ${c}, ${c * 2}, ${c * 3}, and keep going to ${total * 100}.`, `How many ${c}c coins did you count? ?`),
       [`${total * 100} ÷ ${c} = ${r9((total * 100) / c)}, so it takes ${r9((total * 100) / c)} coins of ${c}c.`], ansNum(q, (total * 100) / c));
   }
   return null;

@@ -542,7 +542,7 @@ const equivalent: PictureRule = (q) => {
   const fewer = /^(\d+)\/\?$/.exec(right);
   const t = fewer ? Number(fewer[1]) : 0;
   if (t >= 1 && t < f.n && f.n % t === 0 && f.n < f.d) {
-    return { kind: 'bars', bars: [{ parts: f.d, shaded: f.n, group: f.n / t, label: `${f.n} of ${f.d} parts` }, { parts: t, shaded: t, fill: f.n / f.d, label: `the same in ${t} part${t === 1 ? '' : 's'}` }] };
+    return { kind: 'bars', bars: [{ parts: f.d, shaded: f.n, group: f.n / t, label: `${f.n} of ${f.d} parts` }, { parts: t, shaded: t, fill: f.n / f.d, label: `the same in ${t} part${t === 1 ? '' : 's'}`, helpOnly: true }] };
   }
   const bars: { parts: number; shaded: number }[] = [{ parts: f.d, shaded: f.n }];
   const other = /^\?\/(\d+)$/.exec(right);
@@ -570,7 +570,8 @@ const ratio: PictureRule = (q) => {
   if (to) {
     const a = Number(to[1]);
     const b = Number(to[2]);
-    return a + b <= 20 ? { kind: 'bars', bars: [{ parts: a + b, shaded: a, label: '1 group' }] } : null;
+    const redBlue = /^\d+ red to \d+ blue\./i.test(p);
+    return a + b <= 20 ? { kind: 'bars', bars: [{ parts: a + b, shaded: a, label: '1 group', ...(redBlue ? { redBlue } : {}) }] } : null;
   }
   return null;
 };
@@ -703,6 +704,47 @@ const splitBox: PictureRule = (q) => {
   return { kind: 'split-box', tens: big - (big % 10), ones: big % 10, by: small };
 };
 
+/**
+ * A game's picture question asked typed (a teacher's or a pupil's own focus): the berries to count, or the line with an
+ * arrow at the number. The shown line leaves the number out (friendlyParts), so it is read from the picture.
+ */
+const typedPicture: PictureRule = (q) => {
+  const p = q.parts;
+  const tail = p.slice(-3).join(' ');
+  if (p[0] === 'Plate' && p[1] === 'of' && tail === 'more: how many?') return { kind: 'berries', count: 1, plate: Number(p[2]) };
+  if (p[0] === 'Count' && tail === 'berries: how many?') {
+    const n = whole(p[1] === 'out' ? p[2] : p[1]);
+    return n !== null && n >= 1 && n <= 20 ? { kind: 'berries', count: n } : null;
+  }
+  return typedLine(p);
+};
+
+/** "Place 63 on the 100 line", "Read 980 on the 1000 line", "Zoom 40-50 at 41" as an arrow on a line. */
+export function typedLine(p: readonly string[]): Extract<Picture, { kind: 'number-line' }> | null {
+  let n: number | null;
+  let from = 0;
+  let to: number;
+  if ((p[0] === 'Place' || p[0] === 'Read') && p.length === 6 && p[2] === 'on' && p[5] === 'line') {
+    n = whole(p[1]);
+    to = whole(p[4]) ?? 0;
+  } else if (p[0] === 'Zoom' && p.length === 4 && p[2] === 'at') {
+    const m = /^(\d+)-(\d+)$/.exec(p[1]);
+    if (!m) return null;
+    [from, to] = [Number(m[1]), Number(m[2])];
+    n = whole(p[3]);
+  } else return null;
+  if (n === null || to <= from || n < from || n > to) return null;
+  let step = (to - from) / 10;
+  // Between two marks: draw just that stretch, cut in ten, so the number can be counted.
+  if ((n - from) % step) {
+    from += Math.floor((n - from) / step) * step;
+    to = from + step;
+    step /= 10;
+  }
+  const labels = [from, (from + to) / 2, to].filter((v) => v !== n);
+  return { kind: 'number-line', from, to, step, labels, marks: [{ at: n, label: '?', arrow: true }] };
+}
+
 /** "3 + 4 = ?", "? + 15 = 20", "10 − 3 = ?", "10 + 3 = ?": five- or ten-frames, filled with what the question gives. */
 const frames: PictureRule = (q) => {
   const s = sum(q);
@@ -726,8 +768,10 @@ const frames: PictureRule = (q) => {
   if (total > 20) return null;
   const size = Math.max(...given) <= 5 ? 5 : 10;
   // "4 + ? = 11": draw the room up to the total, so a second empty frame shows.
-  if (s.op === '+' && s.c !== null && s.c > size) return { kind: 'frames', size, counts, frames: Math.ceil(s.c / size) };
-  return { kind: 'frames', size, counts };
+  const missing = s.op === '+' && s.c !== null && (s.a === null || s.b === null);
+  const mark = missing ? { upTo: s.c! } : {};
+  if (s.op === '+' && s.c !== null && s.c > size) return { kind: 'frames', size, counts, frames: Math.ceil(s.c / size), ...mark };
+  return { kind: 'frames', size, counts, ...mark };
 };
 
 /**
@@ -992,6 +1036,7 @@ const between: PictureRule = (q) => {
 };
 
 export const PICTURE_RULES: PictureRule[] = [
+  typedPicture,
   between,
   facing,
   stackLayers,

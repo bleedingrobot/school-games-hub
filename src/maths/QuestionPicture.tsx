@@ -148,7 +148,7 @@ function wedge(cx: number, cy: number, r: number, a: number, b: number) {
   return `M ${cx} ${cy} L ${p(a)} A ${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${p(b)} Z`;
 }
 
-function Frames({ size, counts, frames = 1 }: { size: 5 | 10; counts: number[]; frames?: number }) {
+function Frames({ size, counts, frames = 1, upTo = 0 }: { size: 5 | 10; counts: number[]; frames?: number; upTo?: number }) {
   const cell = 28;
   const rows = size === 10 ? 2 : 1;
   const fw = 5 * cell;
@@ -161,7 +161,7 @@ function Frames({ size, counts, frames = 1 }: { size: 5 | 10; counts: number[]; 
   const pad = 3;
   const w = perRow * fw + (perRow - 1) * gap + pad * 2;
   const h = lines * fh + (lines - 1) * gap + pad * 2;
-  const label = `${size === 10 ? 'Ten' : 'Five'}-${n > 1 ? 'frames' : 'frame'} with ${list(counts)} counters`;
+  const label = `${size === 10 ? 'Ten' : 'Five'}-${n > 1 ? 'frames' : 'frame'} with ${list(counts)} counters${upTo > seq.length ? `, the empty squares up to ${upTo} marked` : ''}`;
   return (
     <Frame w={w} h={h} label={label} max={perRow === 1 ? 220 : 320}>
       {Array.from({ length: n }, (_, f) => {
@@ -176,6 +176,7 @@ function Frames({ size, counts, frames = 1 }: { size: 5 | 10; counts: number[]; 
               return (
                 <g key={k}>
                   <rect x={x} y={y} width={cell} height={cell} className="qp__cell" />
+                  {!s && f * size + k < upTo && <rect x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={4} className="qp__mark" />}
                   {s && <circle cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.36} className={`qp__counter ${shadeClass(s)}`} />}
                 </g>
               );
@@ -249,6 +250,36 @@ function Track({ cells, arcs }: { cells: string[]; arcs?: '+' | '−' | '×' }) 
   );
 }
 
+/** Berries to count, in rows of 10 with the fives apart; or a covered plate with its number, and one berry beside it. */
+function Berries({ count, plate }: { count: number; plate?: number }) {
+  const s = 30;
+  const berry = (key: number, x: number, y: number) => (
+    <g key={key}>
+      <circle cx={x} cy={y + 2} r={11} fill="#c2185b" stroke="#7a0f3a" strokeWidth={1.5} />
+      <path d={`M${x} ${y - 8}q6 -7 11 -3q-4 7 -11 3z`} fill="#2e7d32" />
+      <circle cx={x - 4} cy={y - 2} r={2.5} fill="#f8bbd0" />
+    </g>
+  );
+  if (plate !== undefined) {
+    return (
+      <Frame w={190} h={90} label={`A covered plate with ${plate} berries on it, and ${count} more berry beside it`} max={260}>
+        <ellipse cx={70} cy={72} rx={62} ry={12} fill="#e5e7eb" stroke="#6b7280" strokeWidth={2} />
+        <path d="M20 72Q24 14 70 14Q116 14 120 72Z" fill="#bfdbfe" stroke="#1e3a8a" strokeWidth={2} />
+        <text x={70} y={50} textAnchor="middle" dominantBaseline="central" fontSize={30} fontWeight={900} fill="#1e3a8a">{plate}</text>
+        {Array.from({ length: count }, (_, i) => berry(i, 162 + i * s, 66))}
+      </Frame>
+    );
+  }
+  const n = Math.max(1, Math.round(count));
+  const lines = Math.ceil(n / 10);
+  const w = Math.min(n, 10) * s + (n > 5 ? 12 : 0) + 8;
+  return (
+    <Frame w={w} h={lines * s + 8} label={`${n} ${n === 1 ? 'berry' : 'berries'} to count`}>
+      {Array.from({ length: n }, (_, i) => berry(i, 4 + s / 2 + (i % 10) * s + (i % 10 >= 5 ? 12 : 0), 4 + s / 2 + Math.floor(i / 10) * s))}
+    </Frame>
+  );
+}
+
 /** You from above in the middle, an arrow the way you face, and the places round you (left/right turn questions). */
 function Facing({ points, start }: { points: string[]; start: number }) {
   const W = 300, H = 230, cx = 150, cy = 115;
@@ -261,7 +292,8 @@ function Facing({ points, start }: { points: string[]; start: number }) {
       <path d={`M${cx} ${cy}L${tip.x} ${tip.y}`} stroke="#2563eb" strokeWidth={6} strokeLinecap="round" />
       <path d={`M${tip.x + nx * 10} ${tip.y + ny * 10}L${tip.x - ny * 9} ${tip.y + nx * 9}L${tip.x + ny * 9} ${tip.y - nx * 9}z`} fill="#2563eb" />
       <text x={cx} y={cy + 2} fontSize={34} textAnchor="middle" dominantBaseline="central">🧒</text>
-      <T x={cx} y={cy + 34} text="you" />
+      {/* Facing south the arrow goes down, so the word sits over the head. */}
+      <T x={cx} y={start === 2 ? cy - 34 : cy + 34} text="you" />
       {points.map((pt, i) => {
         const p = at(i, 100);
         return <T key={i} x={p.x} y={p.y + 5} text={pt} cls={i === start ? 'qp__facing-on' : 'qp__word'} />;
@@ -281,7 +313,7 @@ function NumberLine({ p }: { p: Extract<Picture, { kind: 'number-line' }> }) {
   const X = (v: number) => edge + ((v - from) / span) * L;
   const markLv = levelsFor(marks.map((o) => ({ x: X(o.at), w: textW(o.label) + 6 })));
   const topLv = Math.max(-1, ...markLv) + 1;
-  const lineY = 22 + Math.max(0, topLv - 1) * 17 + (topLv ? 10 : 0);
+  const lineY = 22 + Math.max(0, topLv - 1) * 17 + (topLv ? 10 : 0) + (marks.some((o) => o.arrow) ? 18 : 0);
   const labelled = p.labels.length > 0;
   const wordLv = levelsFor(words.map((o) => ({ x: X(o.at), w: textW(o.label, 9.5) + 6 })));
   const wordsTop = lineY + (labelled ? 44 : 24);
@@ -304,8 +336,12 @@ function NumberLine({ p }: { p: Extract<Picture, { kind: 'number-line' }> }) {
       ))}
       {marks.map((o, i) => (
         <g key={`m${i}`}>
-          <circle cx={X(o.at)} cy={lineY} r={6} className="qp__counter qp__b" />
-          <T x={X(o.at)} y={lineY - 16 - markLv[i] * 17} text={o.label} />
+          {o.arrow ? (
+            <path d={`M${X(o.at)} ${lineY - 1} l-8 -13 h5 v-11 h6 v11 h5 z`} className="qp__counter qp__b" />
+          ) : (
+            <circle cx={X(o.at)} cy={lineY} r={6} className="qp__counter qp__b" />
+          )}
+          <T x={X(o.at)} y={lineY - (o.arrow ? 34 : 16) - markLv[i] * 17} text={o.label} />
         </g>
       ))}
       {words.map((o, i) => (
@@ -385,9 +421,18 @@ function Bars({ bars }: { bars: Extract<Picture, { kind: 'bars' }>['bars'] }) {
         return (
           <g key={i}>
             <T x={pad + bw / 2} y={top - 11} text={b.label ?? ''} />
-            {Array.from({ length: parts }, (_, k) => (
-              <rect key={k} x={pad + k * pw} y={top} width={pw} height={bh} className={k >= start && k < start + b.shaded ? `qp__cell qp__cell--${b.shade ?? 'a'}` : 'qp__cell'} />
-            ))}
+            {Array.from({ length: parts }, (_, k) => {
+              const on = k >= start && k < start + b.shaded;
+              const cls = b.redBlue ? `qp__cell qp__cell--${on ? 'red' : 'blue'}` : on ? `qp__cell qp__cell--${b.shade ?? 'a'}` : 'qp__cell';
+              const mid = pad + k * pw + pw / 2;
+              const r = Math.min(6, pw / 3);
+              return (
+                <g key={k}>
+                  <rect x={pad + k * pw} y={top} width={pw} height={bh} className={cls} />
+                  {b.redBlue && (on ? <circle cx={mid} cy={top + bh / 2} r={r} className="qp__dot-red" /> : <rect x={mid - r} y={top + bh / 2 - r} width={2 * r} height={2 * r} className="qp__dot-blue" />)}
+                </g>
+              );
+            })}
             {fill < 1 && (
               <g>
                 <rect x={pad + bw * fill} y={top} width={bw * (1 - fill)} height={bh} className="qp__cell" />
@@ -1079,6 +1124,8 @@ function ThingPic({ thing, label }: { thing: Thing; label: string }) {
 
 export function QuestionPicture({ picture }: { picture: Picture }) {
   switch (picture.kind) {
+    case 'berries':
+      return <Berries count={picture.count} plate={picture.plate} />;
     case 'frames':
       return <Frames size={picture.size} counts={picture.counts} frames={picture.frames} />;
     case 'dot-rows':

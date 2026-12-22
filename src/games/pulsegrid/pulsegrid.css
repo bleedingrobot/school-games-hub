@@ -229,3 +229,9 @@
 .pg-visit { box-shadow: none; background: #ffffff; border: 1px solid #bae6fd; }
 .pg-card h2 { font-family: "Baloo 2", "Trebuchet MS", Verdana, sans-serif; color: #ec4899; }
 .pg-toast { bottom: 96px; }
+
+/* Upright phones: the Keep going question has an extra Not now row, so it sits a little tighter and Scribble stays on screen. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .pg-window .question { gap: 6px; padding-top: 10px; padding-bottom: 10px; }
+  .pg-window .question .numpad__key { min-height: 48px; }
+}

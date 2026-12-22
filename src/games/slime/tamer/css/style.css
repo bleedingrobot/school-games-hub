@@ -263,7 +263,7 @@ button:focus-visible { outline: 3px solid #1a6ad8; outline-offset: 2px; }
   .bbottom { grid-template-columns: 1fr; grid-template-areas: "msg" "cmd" "allies"; }
   .cmd { max-height: 38vh; }
   .acard .pic { display: none; }
-  .fcard { flex-basis: 30%; padding: 3px 6px 5px; }
+  .fcard { flex: 0 1 auto; min-width: 30%; max-width: 200px; padding: 3px 6px 5px; }
   .fcard .nm { font-size: 13px; }
   .minimap { width: 96px; height: 96px; top: 60px; }
   .pmini { width: 104px; }

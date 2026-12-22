@@ -30,8 +30,8 @@ export type Figure =
   | { kind: 'cuboid'; length: string; width: string; height: string; cube?: boolean }
   | { kind: 'prism'; base: string; height: string; length: string }
   | { kind: 'circle'; radius?: string; diameter?: string }
-  /** A regular polygon with one exterior angle marked. */
-  | { kind: 'polygon'; sides: number; label?: string }
+  /** A regular polygon: with a `label`, one exterior angle marked; without, plain, or `cut` into triangles (Help me). */
+  | { kind: 'polygon'; sides: number; label?: string; cut?: boolean }
   /** Compass points: the turn from `from` to `to`, clockwise. With no `to`, an arrow shows the way you face (`from`). */
   | { kind: 'compass'; from: string; to?: string }
   /** A plain outline of a named shape; `side` labels its lowest side ("10 cm", for a perimeter question). */

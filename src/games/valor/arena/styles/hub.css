@@ -235,3 +235,14 @@ body,
 @media (orientation: portrait) and (min-height: 521px) {
   .toast-battle { top: 236px; }
 }
+
+/* Held upright (Play anyway): ten buttons in one row printed their names over each other, so the heroes take two rows. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .battle { --skills-block: 200px; --skills-block-compact: 200px; }
+  .battle.is-3d .b-skills { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; }
+  .battle.is-3d .skill-pair { gap: 4px; }
+  .battle.is-3d .skill-pair::before { display: none; }
+  .battle.is-3d .skill-btn { min-width: 0; padding: 2px; border-width: 2px; }
+  .battle.is-3d .sk-name { font-size: 12px; hyphens: auto; overflow-wrap: break-word; letter-spacing: -0.2px; }
+  .battle .sk-badge { font-size: 11px; padding: 0 2px; }
+}

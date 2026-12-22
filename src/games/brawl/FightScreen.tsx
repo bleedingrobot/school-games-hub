@@ -587,7 +587,7 @@ export function FightScreen({ backend, start, guide = false, talk = () => undefi
 
         <div className="bb-corner" data-bbplay>
           {start.gentle && <span className="bb-chip" title="Gentle mode" aria-label="Gentle mode">🪶</span>}
-          {guiding && <button type="button" className="bb-btn bb-btn--small bb-btn--ghost" onClick={skipGuide}>Skip guide</button>}
+          {guiding && !bubble && <button type="button" className="bb-btn bb-btn--small bb-btn--ghost" onClick={skipGuide}>Skip guide</button>}
           <button type="button" className="bb-btn bb-btn--small" onClick={openMenu} aria-label="Pause"><span aria-hidden="true">⏸</span> Pause</button>
         </div>
 

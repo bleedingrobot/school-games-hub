@@ -331,6 +331,7 @@ const clockFace: Helper = (q) => {
     : /nearly at|just before/.test(t) ? `The short hand is nearly at ${hour}, so it is not ${hour} o'clock yet: the time is before ${hour}.`
     : mark === 9 && isWords ? `For quarter to, the hour is the NEXT one after ${hour}.`
     : /between/.test(t) ? `The short hand is between ${short[1]} and ${short[2]}. It has passed ${short[1]}, so the hour is ${short[1]}.`
+    : /just (past|after)/.test(t) ? `The short hand tells the hour: it has just passed ${hour}.`
     : `The short hand tells the hour: it is on ${hour}.`;
   if (isWords) {
     const word = mins === 0 ? `${passed} o'clock` : mins === 15 ? `quarter past ${passed}` : mins === 30 ? `half past ${passed}` : mins === 45 ? `quarter to ${wrap12(passed + 1)}` : null;
@@ -518,8 +519,9 @@ const polygons: Helper = (q) => {
   if (!m) return null;
   const n = Number(m[1]);
   if (q.parts[0] === 'Exterior angle') return S(card('polygon', 'Outside angles make a full turn', 'The outside (exterior) angles of any polygon add up to 360°.', `A regular shape has ${n} equal ones.`, `360 ÷ ${n} = ?`), `360 ÷ ${n} = ${sh(360 / n)}.`, answerLine(360 / n));
-  if (q.parts[0] === 'Angle sum') return S(card('polygon', 'Cut into triangles', 'Split the shape into triangles from one corner.',
-    `${n === 8 || n === 11 ? 'An' : 'A'} ${n}-sided shape makes ${n} − 2 = ${n - 2} triangles.`, `Each triangle has 180°: ${n - 2} × 180 = ?`), `${n - 2} × 180 = ${(n - 2) * 180}.`, answerLine((n - 2) * 180));
+  // The question shows the plain shape; the card draws it cut up.
+  if (q.parts[0] === 'Angle sum') return { ...S(card('polygon', 'Cut into triangles', 'Split the shape into triangles from one corner.',
+    `${n === 8 || n === 11 ? 'An' : 'A'} ${n}-sided shape makes ${n} − 2 = ${n - 2} triangles.`, `Each triangle has 180°: ${n - 2} × 180 = ?`), `${n - 2} × 180 = ${(n - 2) * 180}.`, answerLine((n - 2) * 180)), material: { kind: 'picture', picture: { kind: 'figure', figure: { kind: 'polygon', sides: n, cut: true } } } };
   return null;
 };
 
@@ -655,7 +657,7 @@ const averages: Helper = (q) => {
     const mid = sorted.length >> 1;
     const median = v.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
     return v.length % 2
-      ? S(card('median', 'The middle number', `Put ${v.map(show).join(', ')} in order, smallest to biggest.`, 'Cross off the biggest and the smallest. Do it again.', 'Which number is left in the middle? ?'),
+      ? S(card('median', 'The middle number', `Put ${v.map(show).join(', ')} in order, smallest to biggest.`, v.length === 3 ? 'Cross off the biggest and the smallest.' : 'Cross off the biggest and the smallest. Do it again.', 'Which number is left in the middle? ?'),
         `In order: ${sorted.map(show).join(', ')}.`, `The middle number is ${show(median)}.`, answerLine(median))
       : S(card('median', 'Halfway between the middle two', 'Write the numbers in order, smallest to biggest.', 'Cross off the biggest and smallest until two are left in the middle.', 'Add those two, then halve: ?'),
         `In order: ${sorted.map(show).join(', ')}.`, `The middle two are ${show(sorted[mid - 1])} and ${show(sorted[mid])}. ${show(sorted[mid - 1])} + ${show(sorted[mid])} = ${sh(sorted[mid - 1] + sorted[mid])}, and half of that is ${sh(median)}.`, answerLine(median));
@@ -886,7 +888,7 @@ const NAME_CLUE: Record<string, [string, string]> = {
   pentagon: ['Pentagon starts with penta, like the pentathlon sport.', 'Penta means the same number as the fingers on one hand. How many fingers? ?'],
   hexagon: ['Hexagon starts with hexa, like hexapod, which means an insect.', 'How many legs has an insect? ?'],
   heptagon: ['The shapes go in order: hexagon has 6 sides, heptagon comes next, then octagon has 8 sides.', 'Which number is between 6 and 8? ?'],
-  octagon: ['Octagon starts with octo, like octopus.', 'How many arms has an octopus? ?'],
+  octagon: ['Octagon starts with oct, like octopus.', 'How many arms has an octopus? ?'],
   nonagon: ['The shapes go in order: octagon has 8 sides, nonagon comes next, then decagon has 10 sides.', 'Which number is between 8 and 10? ?'],
   decagon: ['Decagon starts with deca, like decade.', 'How many years in a decade? ?'],
   dodecagon: ['Dodecagon starts with dodeca, like dozen.', 'How many eggs in a dozen? ?'],
@@ -907,10 +909,10 @@ const polyName: Helper = (q) => {
   const m = /^A shape with (\d+) sides$/.exec(q.parts[0] ?? '');
   if (!m || q.parts[1] !== 'is a' || q.parts[2] !== '?') return null;
   const name = Object.keys(SIDE_COUNT).find((k) => k !== 'square' && SIDE_COUNT[k] === Number(m[1]));
-  const clue = { triangle: 'tri', quadrilateral: 'quad', pentagon: 'penta', hexagon: 'hexa', heptagon: 'hepta', octagon: 'octo', nonagon: 'nona', decagon: 'deca', dodecagon: 'dodeca' }[name ?? ''];
+  const clue = { triangle: 'tri', quadrilateral: 'quad', pentagon: 'penta', hexagon: 'hexa', heptagon: 'hepta', octagon: 'oct', nonagon: 'nona', decagon: 'deca', dodecagon: 'dodeca' }[name ?? ''];
   const made = card('polygon-name', 'Name clues',
     "The start of a shape's name is a number clue.",
-    'tri 3 (tricycle), quad 4 (quad bike), penta 5, hexa 6, hepta 7, octo 8 (octopus), nona 9, deca 10 (decade), dodeca 12 (dozen).',
+    'tri 3 (tricycle), quad 4 (quad bike), penta 5, hexa 6, hepta 7, oct 8 (octopus), nona 9, deca 10 (decade), dodeca 12 (dozen).',
     `Which name starts with the clue for ${m[1]}? ?`);
   return name ? S(made, `The clue for ${m[1]} is ${clue}, so the name starts with ${clue}.`, answerLine(name)) : made;
 };

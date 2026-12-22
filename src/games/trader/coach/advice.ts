@@ -10,7 +10,7 @@ import { distance, type Galaxy, type Planet } from '../../../../shared/trader/ga
 import { isBanned, type MarketLine } from '../../../../shared/trader/market';
 import { bestSales, pricesAt, type BestSale } from '../../../../shared/trader/priceGuide';
 import type { Pushes } from '../../../../shared/trader/schoolMarket';
-import { freeHolds, hasShipyard, holdsOf, tankOf, tradeInValue, usedHolds, type Trader } from '../../../../shared/trader/state';
+import { freeHolds, hasShipyard, holdsOf, paidEach, tankOf, tradeInValue, usedHolds, type Trader } from '../../../../shared/trader/state';
 
 /** A trip: buy a good here, sell it on another planet. */
 export interface Trip {
@@ -95,7 +95,9 @@ export function cargoPlan(galaxy: Galaxy, t: Trader, pushes?: Pushes): CargoPlan
     if (value <= worth) return;
     worth = value;
     const better = elsewhere !== null && elsewhere.sell * 100 >= Math.max(here, 1) * (100 + WORTH_A_JUMP_PCT);
-    pick = { good, qty, here, best: elsewhere, sellHere: here > 0 && (!better || t.jumpsLeft < 1) };
+    // Never "sell here" at a loss (they may have only just bought it) while there is a jump left to do better.
+    const paid = paidEach(t, good);
+    pick = { good, qty, here, best: elsewhere, sellHere: here > 0 && (t.jumpsLeft < 1 || (!better && !(paid !== null && here < paid))) };
   });
   return pick;
 }

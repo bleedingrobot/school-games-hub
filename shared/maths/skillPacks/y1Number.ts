@@ -44,7 +44,7 @@ const baFamilies = [
       {
         parts: [`${a},`, `${a + 1},`, '?,', plain(a + 3)],
         prompt: 'What number is missing?',
-        spoken: `${a}, ${a + 1}, what, ${a + 3}. What number is missing?`,
+        spoken: `${a}, ${a + 1}, blank, ${a + 3}. What number is missing?`,
         answer: a + 2,
         fact: seq.join(', '),
       },

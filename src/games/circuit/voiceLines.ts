@@ -18,6 +18,17 @@ export const GUIDE: Record<GuideStep, string> = {
   go: 'You’ve got it! Jump every gap and dive into the big port at the end!',
 };
 
+/** The same guided go on a touch screen, which has buttons and no keys. No clips yet: the device's own voice reads these. */
+export const TOUCH_GUIDE: Record<GuideStep, string> = {
+  steer: 'Hi, I’m Volt! Steer with the left and right buttons. Give it a try!',
+  speed: 'Great steering! Now slide the speed bar up to go faster. Slide it down to slow.',
+  jump: 'Zooming! Now press Jump. Glowing bridges cover the gaps until your first jump.',
+  go: GUIDE.go,
+};
+
+/** A touch screen (the on-screen buttons show, see circuit.css). */
+export const onTouch = (): boolean => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
 /** Volt's once-only tips (TIPS in shared/circuit/game.ts), shown the first time and then never again. */
 export const TIP_LINES: Record<Exclude<TipId, 'guide'>, string> = {
   short: 'Watch out! Red tiles short-circuit. Steer round them.',

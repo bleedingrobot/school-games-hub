@@ -207,8 +207,11 @@ const biggestSmallest: Helper = (q) => {
       const place = names[left[0].s.length - 1 - at] ?? 'digits';
       const bestDigit = (big ? Math.max : Math.min)(...left.map((x) => Number(x.s[at])));
       const keep = left.filter((x) => Number(x.s[at]) === bestDigit);
-      const same = from === 0 ? 'the same digits until the' : 'the same digits again until the';
-      showLines.push(`${listOf(left.map((x) => x.l))} have ${same} ${place}.`);
+      showLines.push(
+        from === 0 && at === 0
+          ? `${listOf(left.map((x) => x.l))} all have ${left[0].s.length} digits, so look at the ${place} first.`
+          : `${listOf(left.map((x) => x.l))} have the same digits before the ${place}, so look at the ${place}.`,
+      );
       showLines.push(keep.length === 1 ? `${keep[0].l} has the ${big ? 'most' : 'fewest'} ${place}.` : `${listOf(keep.map((x) => x.l))} tie for the ${big ? 'most' : 'fewest'} ${place}, so look at the next place.`);
       left = keep;
       from = at + 1;

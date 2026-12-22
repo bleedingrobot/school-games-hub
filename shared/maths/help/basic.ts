@@ -61,7 +61,8 @@ function addTo20(s: Sum): HelpCard | null {
       const toTen = a! - 10;
       return shown(card('make-ten', 'Take away to 10 first', `${a} − ${toTen} = 10.`, `${b} is ${toTen} and ${b! - toTen}. Take ${b! - toTen} more.`, `10 − ${b! - toTen} = ?`), ans, `${a} − ${toTen} = 10, and 10 − ${b! - toTen} = ${ans}.`);
     }
-    if (a! - b! <= 3) return shown(card('count-up', 'Count up', `${a} and ${b} are close together.`, `Count up from ${b} to ${a}: ${countOn(b!, a! - b!)}`, `How many did you count? ?`), ans, ans === 0 ? `${a} − ${b} = 0.` : `Count up from ${b} to ${a}: ${run(b! + 1, a!)}. That is ${ans} ${ans === 1 ? 'count' : 'counts'}.`);
+    if (a === b) return shown(card('take-away', 'Take them all away', `You take away all ${a}.`, 'How many are left? ?'), ans, `${a} − ${b} = 0.`);
+    if (a! - b! <= 3) return shown(card('count-up', 'Count up', `${a} and ${b} are close together.`, `Count up from ${b} to ${a}: ${countOn(b!, a! - b!)}`, `How many did you count? ?`), ans, `Count up from ${b} to ${a}: ${run(b! + 1, a!)}. That is ${ans} ${ans === 1 ? 'count' : 'counts'}.`);
     if (a! > 10 && b! < 10) return shown(card('facts', 'Take from the ones', `${a} is 1 ten and ${a! - 10} ones.`, `${a! - 10} − ${b} = ${a! - 10 - b!}. The ten stays.`, `1 ten and ${a! - 10 - b!} ones is ?`), ans, `1 ten and ${a! - 10 - b!} ones is 10 + ${a! - 10 - b!} = ${ans}.`);
     return shown(card('count-back', 'Count back', `Start at ${a}.`, `Count back ${b}: ${countBack(a!, b!)}`), ans, `Start at ${a}. Count back ${b}: ${run(a! - 1, a! - b!)}.`);
   }
@@ -189,7 +190,7 @@ function trick(n: number, t: number): { title: string; steps: string[]; work: st
         ? { title: 'Times 10', steps: ['10 × 10 is 10 tens.', '10 tens make 1 hundred.', 'Write 1 hundred as a number: ?'], work: ['10 tens make 1 hundred, which is 100.'] }
         : { title: 'Times 10', steps: [`${n} × 10 is ${n} tens.`, '10 tens make 1 hundred. How many tens are left over?', 'Write the hundreds and tens as a number: ?'], work: [`${n} tens is 1 hundred and ${n - 10} ${n - 10 === 1 ? 'ten' : 'tens'}, so ${n} × 10 = ${p}.`] };
     case 5: return { title: 'Half of times 10', steps: [`10 × ${n} = ${10 * n}.`, `5 is half of 10, so take half of ${10 * n}.`, `Half of ${10 * n} = ?`], work: [`Half of ${10 * n} is ${p}.`] };
-    case 9: return { title: 'Times 10, take away one lot', steps: [`10 × ${n} = ${10 * n}.`, `9 lots is one lot less.`, `${10 * n} − ${n} = ?`], work: [`${10 * n} − ${n} = ${p}.`] };
+    case 9: return { title: 'Times 10, take away one lot', steps: [`10 × ${n} = ${10 * n}.`, `9 lots is one lot less than 10 lots.`, `${10 * n} − ${n} = ?`], work: [`${10 * n} − ${n} = ${p}.`] };
     case 11: return n <= 9
       ? { title: 'Say the digit twice', steps: [`Write the ${n} twice: ${n} and ${n} side by side.`, `What number is that? ?`], work: [`${n} and ${n} side by side is ${p}.`] }
       : { title: 'Times 10 and one more lot', steps: [`10 × ${n} = ${10 * n}.`, `One more lot of ${n}.`, `${10 * n} + ${n} = ?`], work: [`${10 * n} + ${n} = ${p}.`] };

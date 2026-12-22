@@ -495,6 +495,12 @@ input[type="range"]:focus-visible { outline: 2px solid var(--cyan); outline-offs
   .foot { display: none; }
 }
 
+/* Upright phones: all the songs show at their full height and the menu scrolls as one page. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .songlist { max-height: none; overflow: visible; flex: 0 0 auto; }
+  .songlist-panel, .menu-body { flex: 0 0 auto; min-height: auto; }
+}
+
 @media (max-height: 520px) {
   .logo { font-size: clamp(26px, 6vw, 40px); margin: 0 0 2px; }
   .tagline { display: none; }

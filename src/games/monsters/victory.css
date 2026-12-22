@@ -209,3 +209,13 @@
   .mv-questions { font-size: 0.95rem; }
   .mv-go { min-height: 46px; }
 }
+
+/* Upright phones: the title fits across, and the card and prizes are smaller so the rewards show above Continue. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .mv-title { font-size: clamp(2.2rem, 13vw, 3.4rem); letter-spacing: 0; -webkit-text-stroke-width: 2px; }
+  .mv-card__art { height: 84px; }
+  .mv-card__art .mon-art { width: 84px !important; height: 84px !important; }
+  .mv-gain { font-size: 1.1rem; }
+  .mv-prize { font-size: 1rem; padding: 4px 14px 4px 8px; }
+  .mv-prize__icon { font-size: 1.3rem; }
+}

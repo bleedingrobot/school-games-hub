@@ -212,3 +212,10 @@
 
 /* Key badges (docs/plans/game-keys/PLAN.md). */
 .mn-level__actions .button--play { position: relative; }
+
+/* Upright phones: the clock and the goal go under the shield panel and the Map and Pause buttons. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .mn-hud__top { top: 104px; width: max-content; max-width: 94vw; }
+  .mn-hud__right { gap: 6px; }
+  .mn-rotate { top: 210px; }
+}

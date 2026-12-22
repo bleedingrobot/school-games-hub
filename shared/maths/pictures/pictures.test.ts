@@ -146,7 +146,7 @@ it('gives every question type with a picture idea a picture that does not show t
   {
     const pic = (parts: string, prompt?: string) => pictureFor({ parts: parts.split(' '), prompt });
     // Room up to the total: a second, empty ten-frame.
-    expect(pic('4 + ? = 11')).toEqual({ kind: 'frames', size: 10, counts: [4], frames: 2 });
+    expect(pic('4 + ? = 11')).toEqual({ kind: 'frames', size: 10, counts: [4], frames: 2, upTo: 11 });
     // Back to 0 is a line through zero, not counters.
     expect(pic('13 + ? = 0')?.kind).toBe('number-line');
     // A wide line through zero labels only the 5s.

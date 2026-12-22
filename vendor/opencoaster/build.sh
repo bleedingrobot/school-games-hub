@@ -38,6 +38,11 @@ mkdir -p "$OUT"
 find "$OUT" -mindepth 1 -delete
 cp -r dist/index.html dist/assets dist/sprites dist/title-bg dist/scenario-previews "$OUT/"
 cp LICENSE "$OUT/LICENSE.txt"
+# The hub's phone styles go into the page itself (index.html has no hashed name, so browsers pick up a change).
+node -e "
+const fs = require('fs'), [css, page] = process.argv.slice(1);
+fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace('</head>', () => '<style>\n' + fs.readFileSync(css, 'utf8') + '</style>\n  </head>'));
+" "$HERE/hub-phone.css" "$OUT/index.html"
 # The site's 400 KB picture limit: the busiest title pictures are made again a little smaller.
 node -e "
 const sharp = require('sharp'), fs = require('fs'), dir = process.argv[1];

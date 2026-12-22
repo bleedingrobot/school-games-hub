@@ -450,3 +450,6 @@ body.touch-enabled .hub-gold .kb-key { display: none; }
   to { box-shadow: 0 0 26px 8px rgba(255, 210, 60, 1); transform: scale(1.05); }
 }
 @media (prefers-reduced-motion: reduce) { .hub-gold { animation: none; } }
+
+/* Games Hub: on an upright phone the hub's "Maths: n of 5" badge sits at the top right, so screen headings start under it. */
+@media (orientation: portrait) and (max-width: 600px) { .screen-title { margin-top: 52px; } }

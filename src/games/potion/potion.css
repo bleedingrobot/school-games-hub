@@ -743,3 +743,12 @@ i.pg-cell { cursor: default; }
   .ps-shelf__art img, .ps-shelf__art svg { height: 34px; }
   .ps-shelf__price { font-size: 0.64rem; }
 }
+
+/* Narrow phones: How to play is a question mark, so the whole top bar fits. */
+.ps-btn__q { display: none; }
+@media (max-width: 480px) {
+  .ps-btn__word--howto { display: none; }
+  .ps-btn__q { display: inline; font-size: 1.2rem; }
+  .ps-top .ps-btn { min-width: 40px; padding: 0.4rem 0.45rem; }
+  .ps-top { padding-inline: 0.4rem; gap: 0.25rem; }
+}

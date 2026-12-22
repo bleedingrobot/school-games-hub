@@ -181,3 +181,13 @@
   .mal-top { flex-wrap: wrap; }
   .mal-visit { display: none; }
 }
+
+/* Held upright (Play anyway): wave and bush get their own row under the berries, and the tower cards sit above the
+   joystick, Burst and Swat instead of on top of them. */
+@media (orientation: portrait) and (max-width: 640px) {
+  .mal-hud { top: calc(60px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); right: auto; transform: none; }
+  .mal-bush { width: 36vw; }
+  .mal-ready { top: calc(112px + env(safe-area-inset-top)); }
+  .mal-call { top: calc(166px + env(safe-area-inset-top)); }
+  .mal-build--touch { bottom: calc(150px + env(safe-area-inset-bottom)); }
+}

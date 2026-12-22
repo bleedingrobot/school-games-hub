@@ -222,7 +222,7 @@ const hundredFrame: Helper = (q) => {
       'hundred-frame-tens',
       'Count the tens',
       [`${n} is ${t} tens showing. The whole frame is 10 tens.`, `The covered ones are the tens left over.`, `10 tens − ${t} tens = ? tens`],
-      [`10 − ${t} = ${10 - t} tens.`, `${10 - t} tens is ${100 - n}.`, answerLine(100 - n)],
+      [`10 − ${t} = ${10 - t} ${10 - t === 1 ? 'ten' : 'tens'}.`, `${10 - t} ${10 - t === 1 ? 'ten is' : 'tens is'} ${100 - n}.`, answerLine(100 - n)],
       { kind: 'board', first: 1, rows: 10, marks: Array.from({ length: n }, (_, i) => i + 1) },
     );
   }
