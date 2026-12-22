@@ -52,7 +52,7 @@ Everything waits while a question or card is up.
 
 ## Server, data and cost
 
-Migration `20261222211707_barrelwing.sql` (copied from Saucer Snatch's): `barrelwing_saves`, `barrelwing_visits`, `barrelwing_enabled`, `teacher_set_barrelwing`, hub hooks, 9 achievements, the trophy (sort 814). Function `supabase/functions/barrelwing/` (rules `shared/barrelwing/server.ts`).
+Migration `20261222214011_barrelwing.sql` (copied from Saucer Snatch's): `barrelwing_saves`, `barrelwing_visits`, `barrelwing_enabled`, `teacher_set_barrelwing`, hub hooks, 9 achievements, the trophy (sort 814). Function `supabase/functions/barrelwing/` (rules `shared/barrelwing/server.ts`).
 
 ## Stages
 

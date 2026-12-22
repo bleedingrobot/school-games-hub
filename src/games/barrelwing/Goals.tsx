@@ -9,7 +9,7 @@ import { HOW_TO_PLAY, VOICE_FOLDER } from './words';
 
 type Measure = keyof Tallies;
 
-/** The same goals as the migration (20261222211707_barrelwing.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222214011_barrelwing.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '📦', name: 'First Parcel', how: 'Finish your first run.', measure: 'finishes', goal: 1 },
   { emoji: '⭐', name: 'Gold Seal', how: 'Win the gold offer after a run 3 times.', measure: 'star', goal: 3 },
