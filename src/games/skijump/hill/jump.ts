@@ -83,15 +83,19 @@ export class Jump {
     if (this.state.phase === 'flight' && !this.state.takeoffPending) this.sim.pushCommand(this.sim.tick, { telemark: true });
   }
 
+  /** The giant hills' faster clock eases in after the edge, so there is time to find the green first. */
+  get warpNow(): number { return 1 + (this.hill.warp - 1) * Math.min(1, this.flown / TICKS / 3); }
+
   /** Seconds as played until the skis touch down, if nothing changes (null: still climbing away from the hill). */
   toGround(): number | null {
     const s = this.state;
     if (s.phase !== 'flight' || s.takeoffPending) return null;
     const poly = this.built.poly;
     const maxX = poly.xs[poly.pointCount - 1] - 0.01;
-    for (let t = 0; t < 2 * this.hill.warp; t += 0.05 * this.hill.warp) {
+    const warp = this.warpNow;
+    for (let t = 0; t < 2 * warp; t += 0.05 * warp) {
       const x = Math.min(maxX, s.x + s.vx * t);
-      if (s.y + s.vy * t + 0.5 * this.fall * t * t <= poly.atX(x).y) return t / this.hill.warp;
+      if (s.y + s.vy * t + 0.5 * this.fall * t * t <= poly.atX(x).y) return t / warp;
     }
     return null;
   }
@@ -102,7 +106,7 @@ export class Jump {
     if (this.done) return [];
     this.playedS += dt;
     const flying = this.state.phase === 'flight' && !this.state.takeoffPending;
-    this.left += dt * TICKS * (flying ? this.hill.warp : this.state.phase === 'outrun' ? Math.sqrt(this.hill.warp) : 1);
+    this.left += dt * TICKS * (flying ? this.warpNow : this.state.phase === 'outrun' ? Math.sqrt(this.hill.warp) : 1);
     const out: SimEvent[] = [];
     while (this.left >= 1) {
       this.left -= 1;

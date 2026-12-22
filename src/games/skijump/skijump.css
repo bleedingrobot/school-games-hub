@@ -1,4 +1,4 @@
-/* Extreme Ski Jumping (docs/SKIJUMP-PLAN.md): the hub's layer around the table. The table runs in .esj-frame (public/skijump/, built from ./hill). */
+/* Extreme Ski Jumping (docs/SKIJUMP-PLAN.md): the hub's layer around the hill. The hill runs in .esj-frame (public/skijump/, built from ./hill). */
 .esj-window {
   position: fixed;
   inset: 0;
