@@ -32,8 +32,6 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'pelico',
   },
   {
-  },
-  {
     id: 'bite-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🍬',
