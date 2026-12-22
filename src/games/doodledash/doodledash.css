@@ -205,3 +205,6 @@
 @media (prefers-reduced-motion: reduce) {
   .dda-clock--low, .dda-splat, .dda-ready { animation: none; }
 }
+
+/* Narrow phones: the whole rival name fits in the score bar. */
+@media (max-width: 430px) { .dda-score { gap: 5px; padding: 4px 8px; font-size: .9rem; } .dda-score strong { font-size: 1.2rem; } .dda-score__side { flex: none; gap: 5px; } .dda-score__n { padding: 2px 6px; font-size: .75rem; } }

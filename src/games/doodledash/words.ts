@@ -21,6 +21,8 @@ export const GUIDE: readonly { title: string; say: string }[] = [
 ];
 export const GUIDE_DONE = 'Let’s draw!';
 
+/** "So close!" is only said when the scores were: within a few points. */
+export const soClose = (mine: number, theirs: number) => theirs - mine <= 4;
 export const CALLS = {
   ink: 'Fill your ink pots!', wait: 'All done! Scribble something while they finish.', won: 'You did it!', lost: 'So close! Have another go.', draw: 'It’s a draw! What a pair of artists.',
   gift: 'You won something new!', golden: 'Last word! Double points!', marathon: 'What a Marathon!',
