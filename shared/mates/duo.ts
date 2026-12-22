@@ -345,7 +345,8 @@ const rules: DuoRules<MatesState> = {
   },
   start({ seed, picks, bots }) {
     const [a, b] = picks as [Pick, Pick];
-    const lv = b.say && !a.say ? b.lv : a.lv;
+    // The first seat says which level, or the other one if the first has gone.
+    const lv = b.say && (!a.say || bots[0]) ? b.lv : a.lv;
     const l = groundOf(lv, seed).l;
     const s: MatesState = {
       lv, seed, t: 0, q: null, gates: 0, sig: l.signals.map(() => 0), until: l.signals.map(() => 0), was: l.signals.map(() => 0),

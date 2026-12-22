@@ -451,9 +451,9 @@ export const KINDS: Record<Kind, Kindly> = {
         b.add(s, { do: 'ring', ring });
       }
       b.add(s, { do: 'land', to: [x, y, z0 + len + 2] });
-      b.say(s, `Hold MAGNET to fly to a ${COLOUR[s]} ring. Let go to swing on!`);
+      b.say(s, `Hold MAGNET to fly to your ${COLOUR[s]} ring. Let go to swing on!`);
     }
-    b.coin(lane(0), y + 3.4, z0 + 8.7);
+    b.coin(lane(0), y + 4.8, z0 + 8.7);
     b.z = z0 + len;
   },
   cannon: (b, o) => {
@@ -737,7 +737,7 @@ export const KINDS: Record<Kind, Kindly> = {
     b.add(a, { do: 'stay', x: lane(a), z: z0 + len + 3, magnet: true, until: (q) => q.mate.hub > k || (q.mate.ground && q.mate.z > z0 + len) });
     b.go(c, lane(c), z0 - 1);
     b.add(c, { do: 'stay', x: lane(c), z: z0 - 1, until: (q) => q.mate.z > z0 + len && q.mate.magnet }, { do: 'pull' }, { do: 'land', to: [lane(c), y, z0 + len + 2.4] });
-    b.coin(lane(a), y + 3.4, z0 + 8);
+    b.coin(lane(a), y + 4.8, z0 + 8);
     b.say(a, 'Swing over on your rings. Then stand still and hold MAGNET to pull your mate across!');
     b.say(c, 'Your mate goes first. When they hold their magnet, hold yours to fly over!');
     b.z = z0 + len + 4.8;
