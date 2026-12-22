@@ -1762,6 +1762,28 @@
       "file": "quest-magicstar-total"
     },
     {
+      "name": "quest-fluff-daily",
+      "prompt": "A wide cartoon picture of a cute brown teddy bear with a red scarf and boxing gloves happily hugging a rescued toy bunny, in a cosy toy town with little wooden houses, warm evening light, bright and gentle, no people, no words, no letters, no signs.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-fluff-daily"
+    },
+    {
+      "name": "quest-fluff-total",
+      "prompt": "A wide cartoon picture of a big pile of happy rescued toys cheering in an open wooden toy box, a cute brown teddy bear with a red scarf and boxing gloves waving beside it, ribbons and buttons sparkling, warm and joyful, no people, no words, no letters, no signs.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-fluff-total"
+    },
+    {
       "name": "quest-skybreak-daily",
       "prompt": "A wide cartoon picture of one chunky toy-like block plane, red and white with blue wings, flying through a golden ring in a bright blue sky full of fluffy white clouds, a little round dark robot drone with a glowing red light tumbling away in a puff of smoke, green hills below, no people, no pilot, fun and cheerful, no words. The planes are machines, not characters: no eyes, no faces, no mouths, a propeller on the nose, cockpit glass dark and empty.",
       "size": [

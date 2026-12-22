@@ -626,7 +626,7 @@ In the game's own migration, 20261222125252_mist.sql (tested in supabase/tests/d
 
 ## Hyper Ping Pong (22 Dec 2026 NZ)
 
-In the game's own migration, 20261222142908_pingpong.sql (tested in supabase/tests/database/pingpong.test.sql). A match counts when the server counts its finish (won or lost, Quick match and Hyper Rally too; at most one every 20 seconds).
+In the game's own migration, 20261222150504_pingpong.sql (tested in supabase/tests/database/pingpong.test.sql). A match counts when the server counts its finish (won or lost, Quick match and Hyper Rally too; at most one every 20 seconds).
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|
@@ -641,6 +641,15 @@ In the game's own migration, 20261222062313_magicstar.sql (tested in supabase/te
 |---|---|---|---|---|
 | Magic Star Adventure | **Star Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `magicstar_visits` closed with a finish time |
 | Magic Star Adventure | **Star Week** | total | Finish **5 maths sets** this week | same |
+
+## Fists of Fluff (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222143652_fluff.sql (tested in supabase/tests/database/fluff.test.sql). A level counts when the server counts its finish; replays count.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Fists of Fluff | **Rescue Day** | days | Finish **1 level**, 5 of 7 days | `fluff_saves.finishes` |
+| Fists of Fluff | **Rescue Week** | total | Finish **10 levels** this week | same |
 
 ## Demolition Derby (22 Dec 2026 NZ)
 

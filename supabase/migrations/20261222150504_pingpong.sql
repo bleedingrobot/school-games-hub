@@ -348,7 +348,7 @@ select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[
 ]]);
 
 -- One new tour player a day: Unlimited today (the teacher's list) and the Century Chest Bonus Turns Day list
--- (the newest body, 20261222133603_clay.sql, plus pingpong, made whole).
+-- (the newest body, 20261222143652_fluff.sql, plus pingpong, made whole).
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
   E'(''dragon-maths'', ',
   E'(''dragon-maths'', ''pingpong'', '
@@ -411,6 +411,7 @@ as $$
     'wobble',
     'salvage',
     'hearthlight',
+    'fluff',
     'hivebound',
     'mist',
     'pingpong'

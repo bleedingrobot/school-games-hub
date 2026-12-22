@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'pingpong',
   },
   {
+    id: 'fluff-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🧸',
+    title: 'New game: Fists of Fluff',
+    text: 'Be a teddy bear and rescue 36 lost toys. Maths wins gold ribbons and new heroes!',
+    game: 'fluff',
+  },
+  {
     id: 'bashers-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🥊',

@@ -1,0 +1,1589 @@
+{
+ "_from": "docs/magicstar-art/config.json. Fists of Fluff (docs/FLUFF-ART-PLAN.md). One try each. Poses start from the original game's MIT pictures (init).",
+ "game": "fluff",
+ "filename_prefix": "fluff/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "toy",
+ "seed_by": "name",
+ "styles": {
+  "toy": "Cute 3D render of a soft handmade felt and plush toy for a children's game, visible stitching, bright cheerful colours, soft studio light, clean edges, friendly cartoon. ",
+  "scene": "Bright storybook digital painting for a children's game, cosy toy world, soft plush and painted wood textures, warm friendly colours, magical and cheerful, not scary, no text. "
+ },
+ "inbox": "~/dragon-art-inbox/fluff-art",
+ "picks": "docs/fluff-art/picks.json",
+ "art_dir": "public/fluff/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "bear-idle",
+   "prompt": "a cute golden-brown teddy bear hero with round ears, a bright red scarf, a small blue waistcoat and big red boxing gloves, smooth bare furry feet, brave friendly face, standing in a ready pose with both fists up, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "bear-idle",
+   "max": 460,
+   "init": "docs/fluff-art/init/idle.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "bear-walk",
+   "prompt": "a cute golden-brown teddy bear hero with round ears, a bright red scarf, a small blue waistcoat and big red boxing gloves, smooth bare furry feet, brave friendly face, walking forward, mid step, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "bear-walk",
+   "max": 460,
+   "init": "docs/fluff-art/init/walk.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "bear-punch",
+   "prompt": "a cute golden-brown teddy bear hero with round ears, a bright red scarf, a small blue waistcoat and big red boxing gloves, smooth bare furry feet, brave friendly face, punching forward with one arm stretched out straight, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "bear-punch",
+   "max": 460,
+   "init": "docs/fluff-art/init/punch.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "bear-kick",
+   "prompt": "a cute golden-brown teddy bear hero with round ears, a bright red scarf, a small blue waistcoat and big red boxing gloves, smooth bare furry feet, brave friendly face, doing a high kick with one leg stretched out, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "bear-kick",
+   "max": 460,
+   "init": "docs/fluff-art/init/kick.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "bear-grab",
+   "prompt": "a cute golden-brown teddy bear hero with round ears, a bright red scarf, a small blue waistcoat and big red boxing gloves, smooth bare furry feet, brave friendly face, reaching forward with both arms to grab, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "bear-grab",
+   "max": 460,
+   "init": "docs/fluff-art/init/grab.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "bear-throw",
+   "prompt": "a cute golden-brown teddy bear hero with round ears, a bright red scarf, a small blue waistcoat and big red boxing gloves, smooth bare furry feet, brave friendly face, throwing with both arms up high, leaning back, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "bear-throw",
+   "max": 460,
+   "init": "docs/fluff-art/init/throw.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "bear-hurt",
+   "prompt": "a cute golden-brown teddy bear hero with round ears, a bright red scarf, a small blue waistcoat and big red boxing gloves, smooth bare furry feet, brave friendly face, falling backwards off balance, dizzy, eyes squeezed shut, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "bear-hurt",
+   "max": 460,
+   "init": "docs/fluff-art/init/hurt.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "bear-repair",
+   "prompt": "a cute golden-brown teddy bear hero with round ears, a bright red scarf, a small blue waistcoat and big red boxing gloves, smooth bare furry feet, brave friendly face, kneeling on one knee, sewing its own tummy with a needle and thread, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "bear-repair",
+   "max": 460,
+   "init": "docs/fluff-art/init/repair.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "fox-idle",
+   "prompt": "a cute orange plush fox girl hero with a white muzzle, big pointy ears, a bushy tail with a white tip, a purple cape scarf, a small teal top and big purple boxing gloves, brave cheeky smile, standing in a ready pose with both fists up, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "fox-idle",
+   "max": 460,
+   "init": "docs/fluff-art/init/idle.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "fox-walk",
+   "prompt": "a cute orange plush fox girl hero with a white muzzle, big pointy ears, a bushy tail with a white tip, a purple cape scarf, a small teal top and big purple boxing gloves, brave cheeky smile, walking forward, mid step, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "fox-walk",
+   "max": 460,
+   "init": "docs/fluff-art/init/walk.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "fox-punch",
+   "prompt": "a cute orange plush fox girl hero with a white muzzle, big pointy ears, a bushy tail with a white tip, a purple cape scarf, a small teal top and big purple boxing gloves, brave cheeky smile, punching forward with one arm stretched out straight, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "fox-punch",
+   "max": 460,
+   "init": "docs/fluff-art/init/punch.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "fox-kick",
+   "prompt": "a cute orange plush fox girl hero with a white muzzle, big pointy ears, a bushy tail with a white tip, a purple cape scarf, a small teal top and big purple boxing gloves, brave cheeky smile, doing a high kick with one leg stretched out, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "fox-kick",
+   "max": 460,
+   "init": "docs/fluff-art/init/kick.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "fox-grab",
+   "prompt": "a cute orange plush fox girl hero with a white muzzle, big pointy ears, a bushy tail with a white tip, a purple cape scarf, a small teal top and big purple boxing gloves, brave cheeky smile, reaching forward with both arms to grab, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "fox-grab",
+   "max": 460,
+   "init": "docs/fluff-art/init/grab.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "fox-throw",
+   "prompt": "a cute orange plush fox girl hero with a white muzzle, big pointy ears, a bushy tail with a white tip, a purple cape scarf, a small teal top and big purple boxing gloves, brave cheeky smile, throwing with both arms up high, leaning back, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "fox-throw",
+   "max": 460,
+   "init": "docs/fluff-art/init/throw.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "fox-hurt",
+   "prompt": "a cute orange plush fox girl hero with a white muzzle, big pointy ears, a bushy tail with a white tip, a purple cape scarf, a small teal top and big purple boxing gloves, brave cheeky smile, falling backwards off balance, dizzy, eyes squeezed shut, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "fox-hurt",
+   "max": 460,
+   "init": "docs/fluff-art/init/hurt.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "fox-repair",
+   "prompt": "a cute orange plush fox girl hero with a white muzzle, big pointy ears, a bushy tail with a white tip, a purple cape scarf, a small teal top and big purple boxing gloves, brave cheeky smile, kneeling on one knee, sewing its own tummy with a needle and thread, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "fox-repair",
+   "max": 460,
+   "init": "docs/fluff-art/init/repair.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "panda-idle",
+   "prompt": "a big round cuddly black and white plush panda hero with a green headband, green shorts and big green boxing gloves, brave happy face, standing in a ready pose with both fists up, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "panda-idle",
+   "max": 460,
+   "init": "docs/fluff-art/init/idle.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "panda-walk",
+   "prompt": "a big round cuddly black and white plush panda hero with a green headband, green shorts and big green boxing gloves, brave happy face, walking forward, mid step, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "panda-walk",
+   "max": 460,
+   "init": "docs/fluff-art/init/walk.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "panda-punch",
+   "prompt": "a big round cuddly black and white plush panda hero with a green headband, green shorts and big green boxing gloves, brave happy face, punching forward with one arm stretched out straight, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "panda-punch",
+   "max": 460,
+   "init": "docs/fluff-art/init/punch.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "panda-kick",
+   "prompt": "a big round cuddly black and white plush panda hero with a green headband, green shorts and big green boxing gloves, brave happy face, doing a high kick with one leg stretched out, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "panda-kick",
+   "max": 460,
+   "init": "docs/fluff-art/init/kick.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "panda-grab",
+   "prompt": "a big round cuddly black and white plush panda hero with a green headband, green shorts and big green boxing gloves, brave happy face, reaching forward with both arms to grab, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "panda-grab",
+   "max": 460,
+   "init": "docs/fluff-art/init/grab.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "panda-throw",
+   "prompt": "a big round cuddly black and white plush panda hero with a green headband, green shorts and big green boxing gloves, brave happy face, throwing with both arms up high, leaning back, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "panda-throw",
+   "max": 460,
+   "init": "docs/fluff-art/init/throw.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "panda-hurt",
+   "prompt": "a big round cuddly black and white plush panda hero with a green headband, green shorts and big green boxing gloves, brave happy face, falling backwards off balance, dizzy, eyes squeezed shut, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "panda-hurt",
+   "max": 460,
+   "init": "docs/fluff-art/init/hurt.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "panda-repair",
+   "prompt": "a big round cuddly black and white plush panda hero with a green headband, green shorts and big green boxing gloves, brave happy face, kneeling on one knee, sewing its own tummy with a needle and thread, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "panda-repair",
+   "max": 460,
+   "init": "docs/fluff-art/init/repair.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "dino-idle",
+   "prompt": "a cute bright green plush dinosaur hero with a yellow tummy, soft orange spikes along its head and tail, a sky-blue scarf and big orange boxing gloves, brave smiling face, standing in a ready pose with both fists up, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "dino-idle",
+   "max": 460,
+   "init": "docs/fluff-art/init/idle.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "dino-walk",
+   "prompt": "a cute bright green plush dinosaur hero with a yellow tummy, soft orange spikes along its head and tail, a sky-blue scarf and big orange boxing gloves, brave smiling face, walking forward, mid step, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "dino-walk",
+   "max": 460,
+   "init": "docs/fluff-art/init/walk.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "dino-punch",
+   "prompt": "a cute bright green plush dinosaur hero with a yellow tummy, soft orange spikes along its head and tail, a sky-blue scarf and big orange boxing gloves, brave smiling face, punching forward with one arm stretched out straight, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "dino-punch",
+   "max": 460,
+   "init": "docs/fluff-art/init/punch.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "dino-kick",
+   "prompt": "a cute bright green plush dinosaur hero with a yellow tummy, soft orange spikes along its head and tail, a sky-blue scarf and big orange boxing gloves, brave smiling face, doing a high kick with one leg stretched out, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "dino-kick",
+   "max": 460,
+   "init": "docs/fluff-art/init/kick.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "dino-grab",
+   "prompt": "a cute bright green plush dinosaur hero with a yellow tummy, soft orange spikes along its head and tail, a sky-blue scarf and big orange boxing gloves, brave smiling face, reaching forward with both arms to grab, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "dino-grab",
+   "max": 460,
+   "init": "docs/fluff-art/init/grab.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "dino-throw",
+   "prompt": "a cute bright green plush dinosaur hero with a yellow tummy, soft orange spikes along its head and tail, a sky-blue scarf and big orange boxing gloves, brave smiling face, throwing with both arms up high, leaning back, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "dino-throw",
+   "max": 460,
+   "init": "docs/fluff-art/init/throw.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "dino-hurt",
+   "prompt": "a cute bright green plush dinosaur hero with a yellow tummy, soft orange spikes along its head and tail, a sky-blue scarf and big orange boxing gloves, brave smiling face, falling backwards off balance, dizzy, eyes squeezed shut, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "dino-hurt",
+   "max": 460,
+   "init": "docs/fluff-art/init/hurt.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "dino-repair",
+   "prompt": "a cute bright green plush dinosaur hero with a yellow tummy, soft orange spikes along its head and tail, a sky-blue scarf and big orange boxing gloves, brave smiling face, kneeling on one knee, sewing its own tummy with a needle and thread, side view facing right, nothing in its mouth, no coat, no tie, no hat, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "heroes",
+   "file": "dino-repair",
+   "max": 460,
+   "init": "docs/fluff-art/init/repair.jpg",
+   "denoise": 0.9,
+   "scale": 0.3
+  },
+  {
+   "name": "rat",
+   "prompt": "a scruffy grey plush toy rat with big pink ears, a yellow striped jumper and a blue cap, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "rat",
+   "max": 460,
+   "init": "docs/fluff-art/init/rat.jpg",
+   "denoise": 0.75
+  },
+  {
+   "name": "rat-strike",
+   "prompt": "a scruffy grey plush toy rat with big pink ears, a yellow striped jumper and a blue cap, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, swinging one arm forward in a punch, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "rat-strike",
+   "max": 460,
+   "init": "docs/fluff-art/init/rat-strike.jpg",
+   "denoise": 0.75
+  },
+  {
+   "name": "bulldog",
+   "prompt": "a chunky tan plush toy bulldog with a wide jaw, a green striped jersey and blue shorts, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "bulldog",
+   "max": 460,
+   "init": "docs/fluff-art/init/bulldog.jpg",
+   "denoise": 0.75
+  },
+  {
+   "name": "bulldog-strike",
+   "prompt": "a chunky tan plush toy bulldog with a wide jaw, a green striped jersey and blue shorts, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, swinging one arm forward in a punch, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "bulldog-strike",
+   "max": 460,
+   "init": "docs/fluff-art/init/bulldog-strike.jpg",
+   "denoise": 0.75
+  },
+  {
+   "name": "monkey",
+   "prompt": "an orange-brown plush toy monkey with a long curly tail, a red waistcoat and yellow shorts, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "monkey",
+   "max": 460,
+   "init": "docs/fluff-art/init/monkey.jpg",
+   "denoise": 0.75
+  },
+  {
+   "name": "monkey-strike",
+   "prompt": "an orange-brown plush toy monkey with a long curly tail, a red waistcoat and yellow shorts, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, swinging one arm forward in a punch, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "monkey-strike",
+   "max": 460,
+   "init": "docs/fluff-art/init/monkey-strike.jpg",
+   "denoise": 0.75
+  },
+  {
+   "name": "rabbit",
+   "prompt": "a grey plush toy rabbit with long floppy ears in a green karate suit with a white belt, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "rabbit",
+   "max": 460,
+   "init": "docs/fluff-art/init/rabbit.jpg",
+   "denoise": 0.72
+  },
+  {
+   "name": "rabbit-strike",
+   "prompt": "a grey plush toy rabbit with long floppy ears in a green karate suit with a white belt, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, doing a flying side kick with one leg stretched out, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "rabbit-strike",
+   "max": 460,
+   "init": "docs/fluff-art/init/rabbit-strike.jpg",
+   "denoise": 0.72
+  },
+  {
+   "name": "clown",
+   "prompt": "a rag doll clown with red woolly hair, a red round nose and a baggy yellow and orange striped suit, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "clown",
+   "max": 460,
+   "init": "docs/fluff-art/init/clown.jpg",
+   "denoise": 0.72
+  },
+  {
+   "name": "clown-strike",
+   "prompt": "a rag doll clown with red woolly hair, a red round nose and a baggy yellow and orange striped suit, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, swinging one arm forward in a punch, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "clown-strike",
+   "max": 460,
+   "init": "docs/fluff-art/init/clown-strike.jpg",
+   "denoise": 0.72
+  },
+  {
+   "name": "worker",
+   "prompt": "a rag doll workman with a blue cap, blue dungarees and orange gloves, holding nothing, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "worker",
+   "max": 460,
+   "init": "docs/fluff-art/init/worker.jpg",
+   "denoise": 0.8
+  },
+  {
+   "name": "worker-strike",
+   "prompt": "a rag doll workman with a blue cap, blue dungarees and orange gloves, holding nothing, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, swinging one arm forward in a punch, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "worker-strike",
+   "max": 460,
+   "init": "docs/fluff-art/init/worker-strike.jpg",
+   "denoise": 0.8
+  },
+  {
+   "name": "patchy",
+   "prompt": "a mixed-up patchwork toy dog sewn from odd pieces of blue spotty, red checked and yellow knitted cloth, two different button eyes, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "patchy",
+   "max": 460,
+   "init": "docs/fluff-art/init/composite.jpg",
+   "denoise": 0.66
+  },
+  {
+   "name": "patchy-strike",
+   "prompt": "a mixed-up patchwork toy dog sewn from odd pieces of blue spotty, red checked and yellow knitted cloth, two different button eyes, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, swinging one arm forward in a punch, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "patchy-strike",
+   "max": 460,
+   "init": "docs/fluff-art/init/composite-strike.jpg",
+   "denoise": 0.66
+  },
+  {
+   "name": "robot",
+   "prompt": "a square wind-up tin toy robot, silver and turquoise metal, round light-bulb eyes, a big wind-up key on its back, chunky tin arms, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "robot",
+   "max": 460,
+   "init": "docs/fluff-art/init/worker.jpg",
+   "denoise": 0.88
+  },
+  {
+   "name": "robot-strike",
+   "prompt": "a square wind-up tin toy robot, silver and turquoise metal, round light-bulb eyes, a big wind-up key on its back, chunky tin arms, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, swinging one arm forward in a punch, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "robot-strike",
+   "max": 460,
+   "init": "docs/fluff-art/init/worker-strike.jpg",
+   "denoise": 0.88
+  },
+  {
+   "name": "penguin",
+   "prompt": "a round black and white plush toy penguin with an orange beak, orange feet, a stripy blue bobble hat, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "penguin",
+   "max": 460,
+   "init": "docs/fluff-art/init/clown.jpg",
+   "denoise": 0.86
+  },
+  {
+   "name": "penguin-strike",
+   "prompt": "a round black and white plush toy penguin with an orange beak, orange feet, a stripy blue bobble hat, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, throwing a white snowball forward with one flipper, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "penguin-strike",
+   "max": 460,
+   "init": "docs/fluff-art/init/clown-strike.jpg",
+   "denoise": 0.86
+  },
+  {
+   "name": "kingrat",
+   "prompt": "a very big fat plush toy rat king with big pink ears, a golden paper crown, a purple velvet cape with white fluff trim and golden boxing gloves, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "kingrat",
+   "max": 560,
+   "init": "docs/fluff-art/init/bulldog.jpg",
+   "denoise": 0.84
+  },
+  {
+   "name": "kingrat-strike",
+   "prompt": "a very big fat plush toy rat king with big pink ears, a golden paper crown, a purple velvet cape with white fluff trim and golden boxing gloves, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, swinging one arm forward in a punch, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "kingrat-strike",
+   "max": 560,
+   "init": "docs/fluff-art/init/bulldog-strike.jpg",
+   "denoise": 0.84
+  },
+  {
+   "name": "jester",
+   "prompt": "a giant toy jack-in-the-box jester with a purple and yellow three-pointed hat with bells, a ruffled collar, a stripy suit and huge white gloves, big grin, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "jester",
+   "max": 560,
+   "init": "docs/fluff-art/init/clown.jpg",
+   "denoise": 0.8
+  },
+  {
+   "name": "jester-strike",
+   "prompt": "a giant toy jack-in-the-box jester with a purple and yellow three-pointed hat with bells, a ruffled collar, a stripy suit and huge white gloves, big grin, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, slamming one huge white glove forward, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "jester-strike",
+   "max": 560,
+   "init": "docs/fluff-art/init/clown-strike.jpg",
+   "denoise": 0.8
+  },
+  {
+   "name": "bunny",
+   "prompt": "a very big tough grey plush toy rabbit boxer with long floppy ears, a shiny red boxing robe with gold trim, red shorts and huge red boxing gloves, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "bunny",
+   "max": 560,
+   "init": "docs/fluff-art/init/bunny.jpg",
+   "denoise": 0.74
+  },
+  {
+   "name": "bunny-strike",
+   "prompt": "a very big tough grey plush toy rabbit boxer with long floppy ears, a shiny red boxing robe with gold trim, red shorts and huge red boxing gloves, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, swinging one arm forward in a punch, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "bunny-strike",
+   "max": 560,
+   "init": "docs/fluff-art/init/bunny-strike.jpg",
+   "denoise": 0.74
+  },
+  {
+   "name": "lion",
+   "prompt": "a very big plush toy lion ringmaster with a huge fluffy orange mane, a red circus coat with gold buttons and a black top hat, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "lion",
+   "max": 560,
+   "init": "docs/fluff-art/init/cotton.jpg",
+   "denoise": 0.86
+  },
+  {
+   "name": "lion-strike",
+   "prompt": "a very big plush toy lion ringmaster with a huge fluffy orange mane, a red circus coat with gold buttons and a black top hat, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, roaring with both arms spread wide, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "lion-strike",
+   "max": 560,
+   "init": "docs/fluff-art/init/cotton-strike.jpg",
+   "denoise": 0.86
+  },
+  {
+   "name": "gizmo",
+   "prompt": "a giant bulky wind-up tin toy robot, red and gold metal, glowing yellow round eyes, a dial on its tummy, big claw hands, a large wind-up key on its back, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "gizmo",
+   "max": 560,
+   "init": "docs/fluff-art/init/bulldog.jpg",
+   "denoise": 0.88
+  },
+  {
+   "name": "gizmo-strike",
+   "prompt": "a giant bulky wind-up tin toy robot, red and gold metal, glowing yellow round eyes, a dial on its tummy, big claw hands, a large wind-up key on its back, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, swinging one arm forward in a punch, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "gizmo-strike",
+   "max": 560,
+   "init": "docs/fluff-art/init/bulldog-strike.jpg",
+   "denoise": 0.88
+  },
+  {
+   "name": "cotton",
+   "prompt": "a very big plump white polar teddy bear factory boss with a gold round eyeglass, a cream suit jacket, a gold waistcoat and a black bow tie, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, standing with fists up ready to box, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "cotton",
+   "max": 560,
+   "init": "docs/fluff-art/init/cotton.jpg",
+   "denoise": 0.6
+  },
+  {
+   "name": "cotton-strike",
+   "prompt": "a very big plump white polar teddy bear factory boss with a gold round eyeglass, a cream suit jacket, a gold waistcoat and a black bow tie, a big shiny red button pinned on its chest, grumpy frowning face, funny not scary, roaring with both arms spread wide, white fluff puffing out of his jacket, side view facing right, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "foes",
+   "file": "cotton-strike",
+   "max": 560,
+   "init": "docs/fluff-art/init/cotton-strike.jpg",
+   "denoise": 0.6
+  },
+  {
+   "name": "box-shut",
+   "prompt": "a big wooden toy box chest with a curved lid, painted red and yellow with a large golden padlock on the front, tightly shut, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "box-shut",
+   "max": 360
+  },
+  {
+   "name": "box-open",
+   "prompt": "a big wooden toy box chest painted red and yellow with its lid wide open, golden light and stars shining out of it, empty, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "box-open",
+   "max": 360
+  },
+  {
+   "name": "crate",
+   "prompt": "a small wooden crate with a blue ribbon bow round it, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "crate",
+   "max": 360
+  },
+  {
+   "name": "chair",
+   "prompt": "a small wooden toy armchair with a red cushion, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "chair",
+   "max": 360
+  },
+  {
+   "name": "drum",
+   "prompt": "a red and white toy drum with gold string, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "drum",
+   "max": 360
+  },
+  {
+   "name": "stall",
+   "prompt": "a little wooden market stall with a red and white striped roof and shelves of coloured balls, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "stall",
+   "max": 420
+  },
+  {
+   "name": "blocks",
+   "prompt": "a stack of three plain coloured wooden toy building blocks, red blue and yellow, plain sides, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "blocks",
+   "max": 360
+  },
+  {
+   "name": "washer",
+   "prompt": "a chunky toy washing machine, mint green, with a big round glass door full of bubbles, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "washer",
+   "max": 360
+  },
+  {
+   "name": "machine",
+   "prompt": "a big funny toy factory machine with a huge funnel on top, brass pipes, big dials and a stripy hose, turquoise and gold, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "machine",
+   "max": 520
+  },
+  {
+   "name": "train",
+   "prompt": "a chunky wooden toy steam train engine, red and blue, side view facing left, rolling along, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1280,
+    768
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "train",
+   "max": 620
+  },
+  {
+   "name": "ball",
+   "prompt": "a round beach ball with red, yellow, blue and white stripes, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "ball",
+   "max": 160
+  },
+  {
+   "name": "cage",
+   "prompt": "a big cardboard box with round air holes and a cute small sad plush puppy peeking out of a window hole, tied with rope and a golden padlock, bright toy-shop colours, front view, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "props",
+   "file": "cage",
+   "max": 360
+  },
+  {
+   "name": "pal-duck",
+   "prompt": "a cute old cuddly toy, a yellow rubber duck, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-duck",
+   "max": 240
+  },
+  {
+   "name": "pal-bunnylop",
+   "prompt": "a cute old cuddly toy, a tiny pink plush bunny, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-bunnylop",
+   "max": 240
+  },
+  {
+   "name": "pal-yoyo",
+   "prompt": "a cute old cuddly toy, a blue yo-yo with a smiling face, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-yoyo",
+   "max": 240
+  },
+  {
+   "name": "pal-soldier",
+   "prompt": "a cute old cuddly toy, a wooden drummer toy with a tall blue hat and a drum, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-soldier",
+   "max": 240
+  },
+  {
+   "name": "pal-kitten",
+   "prompt": "a cute old cuddly toy, a small stripy ginger plush kitten, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-kitten",
+   "max": 240
+  },
+  {
+   "name": "pal-mouse",
+   "prompt": "a cute old cuddly toy, a small wind-up grey felt mouse, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-mouse",
+   "max": 240
+  },
+  {
+   "name": "pal-rockhorse",
+   "prompt": "a cute old cuddly toy, a small white rocking horse with a blue saddle, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-rockhorse",
+   "max": 240
+  },
+  {
+   "name": "pal-dolly",
+   "prompt": "a cute old cuddly toy, a rag doll girl with yellow woolly plaits and a green dress, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-dolly",
+   "max": 240
+  },
+  {
+   "name": "pal-lamb",
+   "prompt": "a cute old cuddly toy, a fluffy white plush lamb, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-lamb",
+   "max": 240
+  },
+  {
+   "name": "pal-stacker",
+   "prompt": "a cute old cuddly toy, a stacking ring toy with rainbow rings and a smiling face, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-stacker",
+   "max": 240
+  },
+  {
+   "name": "pal-owl",
+   "prompt": "a cute old cuddly toy, a round purple plush owl, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-owl",
+   "max": 240
+  },
+  {
+   "name": "pal-elephant",
+   "prompt": "a cute old cuddly toy, a small blue plush elephant, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-elephant",
+   "max": 240
+  },
+  {
+   "name": "pal-train",
+   "prompt": "a cute old cuddly toy, a tiny green toy train engine with a smiling face, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-train",
+   "max": 240
+  },
+  {
+   "name": "pal-conductor",
+   "prompt": "a cute old cuddly toy, a plush badger with a train guard cap, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-conductor",
+   "max": 240
+  },
+  {
+   "name": "pal-kiwi",
+   "prompt": "a cute old cuddly toy, a round brown plush kiwi bird with a long beak, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-kiwi",
+   "max": 240
+  },
+  {
+   "name": "pal-truck",
+   "prompt": "a cute old cuddly toy, a small yellow toy dump truck with a smiling face, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-truck",
+   "max": 240
+  },
+  {
+   "name": "pal-hedgehog",
+   "prompt": "a cute old cuddly toy, a small plush hedgehog with soft brown spikes, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-hedgehog",
+   "max": 240
+  },
+  {
+   "name": "pal-puppy",
+   "prompt": "a cute old cuddly toy, a small brown plush puppy with floppy ears, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-puppy",
+   "max": 240
+  },
+  {
+   "name": "pal-seal",
+   "prompt": "a cute old cuddly toy, a grey plush seal balancing a red ball on its nose, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-seal",
+   "max": 240
+  },
+  {
+   "name": "pal-balloon",
+   "prompt": "a cute old cuddly toy, a balloon dog made from a pink balloon, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-balloon",
+   "max": 240
+  },
+  {
+   "name": "pal-unicorn",
+   "prompt": "a cute old cuddly toy, a small white plush unicorn with a rainbow mane, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-unicorn",
+   "max": 240
+  },
+  {
+   "name": "pal-parrot",
+   "prompt": "a cute old cuddly toy, a red and green plush parrot, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-parrot",
+   "max": 240
+  },
+  {
+   "name": "pal-octopus",
+   "prompt": "a cute old cuddly toy, a small orange plush octopus with a happy face, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-octopus",
+   "max": 240
+  },
+  {
+   "name": "pal-pony",
+   "prompt": "a cute old cuddly toy, a merry-go-round pony with a golden pole, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-pony",
+   "max": 240
+  },
+  {
+   "name": "pal-tinbot",
+   "prompt": "a cute old cuddly toy, a tiny silver tin robot with a happy face, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-tinbot",
+   "max": 240
+  },
+  {
+   "name": "pal-turtle",
+   "prompt": "a cute old cuddly toy, a green plush turtle with a patchwork shell, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-turtle",
+   "max": 240
+  },
+  {
+   "name": "pal-ladybug",
+   "prompt": "a cute old cuddly toy, a round red plush ladybird, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-ladybug",
+   "max": 240
+  },
+  {
+   "name": "pal-spinner",
+   "prompt": "a cute old cuddly toy, a colourful spinning top with a smiling face, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-spinner",
+   "max": 240
+  },
+  {
+   "name": "pal-frog",
+   "prompt": "a cute old cuddly toy, a green beanbag frog, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-frog",
+   "max": 240
+  },
+  {
+   "name": "pal-pig",
+   "prompt": "a cute old cuddly toy, a small pink plush pig, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-pig",
+   "max": 240
+  },
+  {
+   "name": "pal-dragon",
+   "prompt": "a cute old cuddly toy, a tiny red plush dragon with little wings, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-dragon",
+   "max": 240
+  },
+  {
+   "name": "pal-penguinchick",
+   "prompt": "a cute old cuddly toy, a small fluffy grey penguin chick plush, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-penguinchick",
+   "max": 240
+  },
+  {
+   "name": "pal-star",
+   "prompt": "a cute old cuddly toy, a yellow plush star with a sleepy smile, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-star",
+   "max": 240
+  },
+  {
+   "name": "pal-moon",
+   "prompt": "a cute old cuddly toy, a pale blue plush crescent moon wearing a nightcap, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-moon",
+   "max": 240
+  },
+  {
+   "name": "pal-snowman",
+   "prompt": "a cute old cuddly toy, a small plush snowman with a stripy scarf, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-snowman",
+   "max": 240
+  },
+  {
+   "name": "pal-button",
+   "prompt": "a cute old cuddly toy, a very small light-brown baby teddy bear with a blue four-hole button sewn on its tummy, big shiny friendly eyes, happy, sitting facing the viewer, on a plain pure white background, full body, one toy only, no text, no letters.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "cut",
+   "folder": "pals",
+   "file": "pal-button",
+   "max": 240
+  },
+  {
+   "name": "bg-town",
+   "prompt": "a cosy toy town street in the evening: a row of colourful wooden toy shops with striped awnings, warm glowing windows, lanterns and bunting, sky-blue and pink sunset sky; the ground is a wide clean cobbled street. Straight-on side view for a side-scrolling game, the empty flat ground fills the bottom third of the picture from edge to edge, no characters, no animals, no people, no text, no letters, no signs with writing.",
+   "size": [
+    1536,
+    768
+   ],
+   "kind": "scene",
+   "folder": "scenes",
+   "file": "town",
+   "style": "scene",
+   "init": "docs/fluff-art/init/bg-town.jpg",
+   "denoise": 0.9
+  },
+  {
+   "name": "bg-nursery",
+   "prompt": "a giant child's playroom seen from toy height: huge bookshelves, a tall doll's house, a rocking horse, big wooden blocks, a bright window with curtains; the ground is a wide soft blue and cream rug on wooden boards. Straight-on side view for a side-scrolling game, the empty flat ground fills the bottom third of the picture from edge to edge, no characters, no animals, no people, no text, no letters, no signs with writing.",
+   "size": [
+    1536,
+    768
+   ],
+   "kind": "scene",
+   "folder": "scenes",
+   "file": "nursery",
+   "style": "scene",
+   "init": "docs/fluff-art/init/bg-nursery.jpg",
+   "denoise": 0.9
+  },
+  {
+   "name": "bg-railway",
+   "prompt": "a toy railway station yard: a wooden station house with a clock, signals, green hills and toy wagons behind, bright morning sky with fluffy clouds; the ground is a wide clean sandy platform. Straight-on side view for a side-scrolling game, the empty flat ground fills the bottom third of the picture from edge to edge, no characters, no animals, no people, no text, no letters, no signs with writing.",
+   "size": [
+    1536,
+    768
+   ],
+   "kind": "scene",
+   "folder": "scenes",
+   "file": "railway",
+   "style": "scene",
+   "init": "docs/fluff-art/init/bg-railway.jpg",
+   "denoise": 0.9
+  },
+  {
+   "name": "bg-fair",
+   "prompt": "a toy funfair at dusk: a glowing merry-go-round, a big wheel, stripy tents, strings of coloured lamps, purple sky with stars; the ground is a wide clean paved fairground path. Straight-on side view for a side-scrolling game, the empty flat ground fills the bottom third of the picture from edge to edge, no characters, no animals, no people, no text, no letters, no signs with writing.",
+   "size": [
+    1536,
+    768
+   ],
+   "kind": "scene",
+   "folder": "scenes",
+   "file": "fair",
+   "style": "scene",
+   "init": "docs/fluff-art/init/bg-fair.jpg",
+   "denoise": 0.9
+  },
+  {
+   "name": "bg-factory",
+   "prompt": "inside a huge toy stuffing factory: brass pipes, giant tubs of white fluff, big cogs, conveyor belts with cotton balls, warm lamps, teal walls; the ground is a wide clean teal tiled floor. Straight-on side view for a side-scrolling game, the empty flat ground fills the bottom third of the picture from edge to edge, no characters, no animals, no people, no text, no letters, no signs with writing.",
+   "size": [
+    1536,
+    768
+   ],
+   "kind": "scene",
+   "folder": "scenes",
+   "file": "factory",
+   "style": "scene",
+   "init": "docs/fluff-art/init/bg-factory.jpg",
+   "denoise": 0.9
+  },
+  {
+   "name": "bg-tower",
+   "prompt": "the rooftop garden of a tall fancy white and gold tower above fluffy clouds at golden sunset, banners, stone balustrade, giant spools of thread, tiny toy town far below; the ground is a wide clean pale marble terrace. Straight-on side view for a side-scrolling game, the empty flat ground fills the bottom third of the picture from edge to edge, no characters, no animals, no people, no text, no letters, no signs with writing.",
+   "size": [
+    1536,
+    768
+   ],
+   "kind": "scene",
+   "folder": "scenes",
+   "file": "tower",
+   "style": "scene",
+   "init": "docs/fluff-art/init/bg-tower.jpg",
+   "denoise": 0.9
+  },
+  {
+   "name": "home-fluff",
+   "prompt": "A brave cute golden-brown teddy bear with a bright red scarf, a blue waistcoat and big red boxing gloves leaping forward with one glove out in the middle of a cosy toy town street, a cheeky orange plush fox with a purple scarf and a round green plush dinosaur running beside him, a tiny baby teddy, a rubber duck and a pink bunny cheering from an open red toy box, white fluff puffs and golden buttons flying about, calm pink and blue sunset sky at the top. Wide landscape picture for a game title picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "scene",
+   "file": "fluff"
+  }
+ ]
+}
