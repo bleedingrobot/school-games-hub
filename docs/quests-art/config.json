@@ -1872,28 +1872,6 @@
       "file": "quest-bashers-total"
     },
     {
-      "name": "quest-domino-daily",
-      "prompt": "A wide cartoon picture of a row of big glossy rainbow dominoes on a sunny wooden table, the first few already falling over, a brass toy hammer on a swing just after hitting the first one, colourful marbles and toy blocks around, bright and cheerful, no people, no hands, no faces, no words, no letters, no numbers.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-domino-daily"
-    },
-    {
-      "name": "quest-domino-total",
-      "prompt": "A wide cartoon picture of a huge spiral of hundreds of rainbow dominoes laid out on a playroom floor, winding round toy castles, wooden ramps and bridges to a big golden bell in the middle, golden light, confetti floating, exciting and bright, no people, no hands, no faces, no words, no letters, no numbers.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-domino-total"
-    },
-    {
       "name": "quest-pelico-daily",
       "prompt": "A wide cartoon picture of a bright orange trials motorbike with big coil springs parked on a sunny wooden pier, a shiny blue helmet and a red scarf hanging on the handlebars, seven golden fish leaping in an arc out of the sparkling blue sea beside it, green headlands behind, no people, no hands, fun and cheerful, no words, no letters, no numbers.",
       "size": [
