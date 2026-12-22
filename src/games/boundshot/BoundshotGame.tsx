@@ -122,8 +122,10 @@ export function BoundshotGame({ backend, trial = false, match: given }: { backen
     if (n === null) stopSpeaking();
   };
   useEffect(() => {
-    if (guide !== null && soundOn) speak(GUIDE[guide].say, VOICE_FOLDER);
-  }, [guide, soundOn]);
+    // It waits for the menu: a pupil whose first go is a friend's challenge plays first.
+    if (guide !== null && !modeNow && soundOn) speak(GUIDE[guide].say, VOICE_FOLDER);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guide, !modeNow, soundOn]);
 
   const buttons = (
     <>
