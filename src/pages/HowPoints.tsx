@@ -387,6 +387,11 @@ export function HowPoints() {
           </li>
         </ul>
       </section>
+      <p>
+        <a href={`${import.meta.env.BASE_URL}licences.txt`} target="_blank" rel="noreferrer">
+          Thank you to the people whose open source games we use
+        </a>
+      </p>
     </div>
   );
 }

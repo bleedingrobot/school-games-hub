@@ -17,6 +17,8 @@ export { emailsIn, exportUrlFor };
 export interface Services {
   now(): number;
   userIdFor(token: string): Promise<string | null>;
+  /** Is this a teacher's account? */
+  isTeacher(who: string): Promise<boolean | 'busy'>;
   /** Of these emails, the ones this teacher may make new pupil accounts for. Empty if they aren't a teacher. */
   mayCreate(teacher: string, emails: string[]): Promise<string[] | 'busy'>;
   /** Makes one pupil account (email checked, no password, nothing emailed). 'exists' if it was made a moment ago. */
@@ -48,6 +50,9 @@ export function makeHandler(services: Services) {
     const raw = (await readJsonBody(request)) as { emails?: unknown; link?: unknown } | null;
 
     if (typeof raw?.link === 'string') {
+      const allowed = await services.isTeacher(teacher);
+      if (allowed === 'busy') return reply(503, { error: 'The server is busy. Try again in a minute.' });
+      if (!allowed) return reply(403, { error: 'Only teachers can do that.' });
       const url = exportUrlFor(raw.link);
       if (!url) return reply(400, { error: 'That isn’t a Google Doc or Sheet link.' });
       const text = await services.fetchText(url);

@@ -514,14 +514,19 @@ const HTML = `<div class="wrap">
 <div class="over" id="over" hidden><div class="start-card"><h1>Game over!</h1><p id="overSay"></p><ol id="overList"></ol><button class="go" id="again" style="padding-inline:40px">Back to Class Live</button></div></div>
 </div>`;
 
-const FONTS = 'https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap';
+/** The stage's two fonts, from this site (no outside fonts: docs/PRIVACY-SUMMARY.md). */
+const FONTS_ID = 'jail-stage-fonts';
+const face = (family, weight, file) =>
+  `@font-face{font-family:'${family}';font-weight:${weight};font-display:swap;src:url(${import.meta.env.BASE_URL}fonts/${file}) format('woff2')}`;
 
 export function mountJailStage(host, opts) {
-  if (!document.querySelector(`link[href="${FONTS}"]`)) {
-    const l = document.createElement('link');
-    l.rel = 'stylesheet';
-    l.href = FONTS;
-    document.head.appendChild(l);
+  if (!document.getElementById(FONTS_ID)) {
+    const s = document.createElement('style');
+    s.id = FONTS_ID;
+    s.textContent =
+      face('Lilita One', 400, 'lilita-one-latin-400-normal.woff2') +
+      [600, 800, 900].map((w) => face('Nunito', w, `nunito-latin-${w}-normal.woff2`)).join('');
+    document.head.appendChild(s);
   }
   const root = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
   root.innerHTML = `<style>${CSS}</style>${HTML}`;
