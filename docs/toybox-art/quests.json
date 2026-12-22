@@ -1,0 +1,41 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json. Weekly class quest paintings (docs/CLASS-QUESTS-PLAN.md). Scenes: --style scene; trophy: --style epic.",
+  "game": "quests",
+  "filename_prefix": "quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "plain": "Bright friendly fantasy game reward frame for children, painted with rich detail and glowing colour, crisp clean edges. ",
+    "road": "Bright flat storybook digital painting, clean simple shapes, warm friendly colours, sunny blue sky with soft white clouds, joyful, no text. Cars are drawn like smooth die-cast toy models: plain machines with no face, no eyes, no mouth, only headlights and dark tinted windows. "
+  },
+  "inbox": "~/dragon-art-inbox/quests",
+  "picks": "docs/toybox-art/quest-picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-toybox-daily",
+      "prompt": "A wide cartoon picture of two tiny chunky toy builders with round heads, big round hard hats and bright vests carrying one plain orange toy block together towards a small neat tower of blocks on a sunny sandy toy building site, cheerful, no real people, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-toybox-daily"
+    },
+    {
+      "name": "quest-toybox-total",
+      "prompt": "A wide cartoon picture of a grand toy castle with four corner towers made of plain colourful toy blocks, a row of five tiny chunky toy builders with round heads, big round hard hats and bright vests cheering in front of it, confetti in the air, sunny blue sky, no real people, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-toybox-total"
+    }
+  ]
+}
