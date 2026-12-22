@@ -1,6 +1,6 @@
 # Carrot Heist (id `heist`): plan
 
-**Status (23 Dec 2026 NZ):** live with its go-live pull request, switched on for every class. A co-op game on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). The home card, trophies, weekly quest and Midnight Market may follow in a second pull request ([HEIST-ART-PLAN.md](HEIST-ART-PLAN.md)); until then the drawn places show. Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (23 Dec 2026 NZ):** live with its go-live pull request, switched on for every class. A co-op game on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). All paintings and the theme music are in ([HEIST-ART-PLAN.md](HEIST-ART-PLAN.md)). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 ## Where it comes from (licence)
 

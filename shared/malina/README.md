@@ -1,0 +1,1 @@
+Malina's rules, shared by the page and the two-player rooms: `duo.ts` (the match), `garden.ts` (what can happen in it), `pilot.ts` (the computer hero), `levels.ts` (paths, places and waves), `config.ts` (every number), `save.ts` (a pupil's own save) and `hub.ts` (its place in the hub's lists). Plan: [docs/MALINA-PLAN.md](../../docs/MALINA-PLAN.md).

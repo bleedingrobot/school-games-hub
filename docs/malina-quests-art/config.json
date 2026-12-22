@@ -1,0 +1,38 @@
+{
+  "_from": "docs/capy-quests-art/config.json. Malina's two class quest paintings (shared/malina/hub.ts).",
+  "game": "malina-quests",
+  "filename_prefix": "malina-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/malina-quests",
+  "picks": "docs/malina-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-malina-daily",
+      "prompt": "A wide cartoon picture of two animal friends, one round smiling HEDGEHOG with brown spikes in a raspberry red jumper holding a straw broom, and one smiling BADGER with a black and white striped face in a blue jumper and yellow scarf holding a wooden spoon, giving each other a high five beside a raspberry bush full of big red raspberries, sunny morning. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-malina-daily"
+    },
+    {
+      "name": "quest-malina-total",
+      "prompt": "A wide cartoon picture of two animal friends, one round smiling HEDGEHOG with brown spikes in a raspberry red jumper holding a straw broom, and one smiling BADGER with a black and white striped face in a blue jumper and yellow scarf holding a wooden spoon, proudly guarding a giant raspberry bush at sunset with baskets full of raspberries around them. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-malina-total"
+    }
+  ]
+}
