@@ -1,0 +1,77 @@
+{
+  "_from": "docs/siege-art/config.json. Blobby Beach Volley (docs/VOLLEY-ART-PLAN.md): the home card, then a backdrop for each of the four beaches. One try each.",
+  "game": "volley",
+  "filename_prefix": "volley/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly toy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, weapons, copyrighted characters, real people",
+  "inbox": "~/dragon-art-inbox/volley-art",
+  "picks": "docs/volley-art/picks.json",
+  "art_dir": "src/games/volley/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-volley",
+      "prompt": "A silly beach volleyball match between two round squishy jelly blob creatures with big happy eyes: on the left an orange blob in sunglasses leaps high to smash a colourful plain beach ball, on the right a blue blob with a wide open mouth stretches to save it, a beach volleyball net between them, sand flying, sparkling turquoise sea, palm trees and a big bright sky behind. The blobs are smooth jelly shapes with no arms and no legs. Wide landscape picture for a game title picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "volley"
+    },
+    {
+      "name": "beach-bay",
+      "prompt": "A wide calm backdrop picture of a sunny golden bay with turquoise water, two small white sail boats far away and a palm tree leaning in at each far side, fluffy clouds. Seen straight on from the beach. Big open sky filling the top two thirds, the sea a thin band low down, plain empty smooth sand along the bottom. Nothing in the middle, no net, no ball, no animals. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "beaches",
+      "file": "bay"
+    },
+    {
+      "name": "beach-windy",
+      "prompt": "A wide calm backdrop picture of a windy beach at golden sunset, tall grass on sand dunes at each far side bending over in the wind, long streaky orange and pink clouds. Seen straight on from the beach. Big open sky filling the top two thirds, the sea a thin band low down, plain empty smooth sand along the bottom. Nothing in the middle, no net, no ball, no animals. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "beaches",
+      "file": "windy"
+    },
+    {
+      "name": "beach-big",
+      "prompt": "A wide calm backdrop picture of a cheerful tropical cove with striped beach umbrellas and a tall sandcastle at each far side, green jungle hills far away, bright morning sky. Seen straight on from the beach. Big open sky filling the top two thirds, the sea a thin band low down, plain empty smooth sand along the bottom. Nothing in the middle, no net, no ball, no animals. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "beaches",
+      "file": "big"
+    },
+    {
+      "name": "beach-moon",
+      "prompt": "A wide calm backdrop picture of a magical night beach with one huge glowing full moon, purple and deep blue starry sky, softly glowing blue waves, silver sand and glowing mushrooms at each far side. Seen straight on from the beach. Big open sky filling the top two thirds, the sea a thin band low down, plain empty smooth sand along the bottom. Nothing in the middle, no net, no ball, no animals. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "beaches",
+      "file": "moon"
+    }
+  ]
+}

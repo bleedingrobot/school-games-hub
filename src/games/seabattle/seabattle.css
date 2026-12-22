@@ -1,0 +1,165 @@
+/* Sea Battle (docs/SEABATTLE-PLAN.md): a full window over the hub. */
+.seab-window { position: fixed; inset: 0; z-index: 40; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; background: linear-gradient(#0f6fb0, #083d73 70%); color: #fff; font-size: 1rem;
+  --duo-card: #fffdf5; --duo-ink: #123a63; --duo-main: #e2471f; --duo-line: #9cc4de; --ink: #123a63; }
+.seab-window--mid { display: grid; place-items: center; padding: 16px; }
+.seab-window :where(p, h1, h2, h3, small) { margin: 0; color: inherit; }
+.seab-window button, .seab-window a { font-family: inherit; }
+.seab-window :is(button, a):focus-visible { outline: 3px solid #ffe14d; outline-offset: 2px; }
+.seab-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.seab-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 12px; }
+.seab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border: 2px solid #9cc4de; border-radius: 999px; background: #fff; color: #123a63; font-size: 1.05rem; font-weight: 800; text-decoration: none; cursor: pointer; }
+.seab-btn--main { border-color: #a92c0c; background: #d63f18; color: #fff; box-shadow: 0 4px 0 #8f2307; }
+.seab-btn--small { min-height: 44px; padding: 6px 14px; font-size: .95rem; font-weight: 600; }
+.seab-btn:disabled { opacity: .5; cursor: default; }
+.seab-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; justify-content: center; padding: 4px 14px; border: 2px solid rgb(255 255 255 / 55%); border-radius: 999px; background: rgb(6 40 78 / 78%); color: #fff; font-size: 1rem; font-weight: 800; text-decoration: none; cursor: pointer; }
+.seab-chip[aria-pressed='true'] { background: #ffd23f; color: #123a63; border-color: #fff; }
+.seab-top .seab-chip[aria-label='Sound'][aria-pressed='true'], .seab-menu__btns .seab-chip[aria-pressed='true'] { background: rgb(6 40 78 / 78%); }
+.seab-card { box-sizing: border-box; width: min(480px, 100%); max-height: 100%; overflow: auto; padding: 20px; border-radius: 24px; background: #fffdf5; color: #123a63; text-align: center; box-shadow: 0 16px 44px rgb(0 20 50 / 45%); font-size: 1.1rem; }
+.seab-card--wide { width: min(760px, 100%); }
+.seab-card h2 { font-size: 1.6rem; margin: 6px 0; }
+.seab-card h3 { font-size: 1.1rem; margin: 14px 0 6px; text-align: left; }
+.seab-card p { margin: 6px 0; }
+.seab-card__big { font-size: 3.6rem; line-height: 1.1; }
+.seab-cover { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 12px; background: rgb(3 25 55 / 62%); }
+.seab-say { min-width: 44px; min-height: 44px; border: 2px solid #9cc4de; border-radius: 50%; background: #fff; font-size: 1.1rem; cursor: pointer; }
+
+.seab-face { position: relative; display: inline-grid; place-items: center; flex: none; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 3px 8px rgb(0 30 60 / 35%); line-height: 1; }
+.seab-face__who { transform: translateY(12%); }
+.seab-face__hat { position: absolute; top: -17%; left: 9%; width: 82%; transform: rotate(-7deg); }
+.seab-face--boss { border-color: #ffd23f; }
+
+/* The chart */
+.seab-menu { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 14px 40px; }
+.seab-menu__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.seab-menu__top h1 { font-size: clamp(1.4rem, 4.6vw, 2.5rem); font-weight: 900; text-shadow: 0 3px 0 rgb(0 30 70 / 55%); white-space: nowrap; }
+.seab-menu__btns { display: flex; gap: 6px; }
+.seab-hero { display: grid; gap: 12px; margin: 14px 0; }
+.seab-hero__go { display: flex; align-items: center; gap: 18px; width: 100%; padding: 16px 20px; border: 4px solid #fff; border-radius: 28px; background: linear-gradient(120deg, #ffd23f, #ff9f2e); color: #123a63; text-align: left; cursor: pointer; box-shadow: 0 8px 0 #a85b06; }
+.seab-hero__go span:not(.seab-face, .seab-face__who) { display: grid; flex: 1; min-width: 0; }
+.seab-hero__go small { font-size: 1rem; font-weight: 700; }
+.seab-hero__go b { font-size: 1.9rem; line-height: 1.1; }
+.seab-hero__go em { font-size: 1.02rem; }
+.seab-hero__go strong { padding: 12px 22px; border-radius: 999px; background: #d63f18; color: #fff; font-size: 1.3rem; white-space: nowrap; }
+.seab-hero__rest { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 24px; background: rgb(255 255 255 / 15%); font-size: 1.1rem; }
+.seab-hero__rest > span { font-size: 2.6rem; }
+.seab-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.seab-mode { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; padding: 12px 16px; border: 3px solid rgb(255 255 255 / 75%); border-radius: 22px; background: #fffdf5; color: #123a63; text-align: left; cursor: pointer; }
+.seab-mode span { grid-row: 1 / 3; font-size: 2.1rem; }
+.seab-mode b { font-size: 1.15rem; }
+.seab-mode small { font-size: .92rem; }
+.seab-mode--friend { background: #d8f7dc; }
+.seab-today { justify-self: center; padding: 6px 16px; border-radius: 999px; background: rgb(6 40 78 / 70%); font-weight: 800; }
+.seab-seas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.seab-sea { padding: 14px 16px 16px; border-radius: 24px; border: 3px solid rgb(255 255 255 / 70%); background-size: cover; background-position: center; }
+.seab-sea h2 { font-size: 1.35rem; text-shadow: 0 2px 4px rgb(0 20 50 / 70%); }
+.seab-sea > p { text-shadow: 0 1px 4px rgb(0 20 50 / 90%); font-weight: 600; }
+.seab-sea--bay { background-color: #0f6ca8; }
+.seab-sea--coral { background-color: #0b7482; }
+.seab-sea--lagoon { background-color: #16705c; }
+.seab-sea--ice { background-color: #2f6d9c; }
+.seab-sea--deep { background-color: #38327f; }
+.seab-sea__crew { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+.seab-captain { display: grid; justify-items: center; gap: 2px; padding: 12px 2px 6px; border: 0; border-radius: 16px; background: rgb(3 28 60 / 58%); color: #fff; cursor: pointer; min-width: 0; }
+.seab-captain b { font-size: .95rem; line-height: 1.15; }
+.seab-captain small { min-height: 1.3em; font-size: .85rem; }
+.seab-captain:disabled { cursor: default; }
+.seab-captain:disabled .seab-face { filter: grayscale(.85) brightness(.75); }
+.seab-captain--open { background: #ffd23f; color: #123a63; }
+.seab-stars i { color: rgb(255 255 255 / 45%); font-style: normal; font-size: 1.1rem; }
+.seab-captain--open .seab-stars i { color: rgb(18 58 99 / 35%); }
+.seab-stars i.on, .seab-captain--open .seab-stars i.on { color: #ffd23f; text-shadow: 0 1px 2px #6a4300; }
+.seab-stars--big i { color: #c9d6e0; font-size: 2.6rem; }
+.seab-pick { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; gap: 6px; justify-content: safe center; overflow-x: auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: rgb(3 25 55 / 88%); }
+.seab-pick .seab-chip { flex: none; }
+.seab-window > .duo-cover { position: fixed; z-index: 50; padding-bottom: 76px; }
+
+/* A battle */
+.seab-battle { position: absolute; inset: 0; overflow: hidden; background: #0c74b4; user-select: none; -webkit-user-select: none; }
+.seab-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.seab-no3d { position: absolute; inset: 30% 20px auto; padding: 16px; border-radius: 16px; background: #fffdf5; color: #123a63; text-align: center; }
+/* The bars over the sea are 99% solid on purpose: under a fully solid bar some browsers cut a strip off the wrong end of the canvas. */
+.seab-top { position: absolute; inset: 0 0 auto; z-index: 6; box-sizing: border-box; display: flex; align-items: center; gap: 8px; height: 54px; padding: 4px 8px; background: rgb(6 40 78 / 99%); }
+.seab-top__title { flex: 1; min-width: 0; text-align: center; font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seab-top__title span { font-weight: 600; }
+/* Friends' cheers sit in the bar, never over a square. */
+.seab-top--friends { padding-right: 62px; }
+.seab-battle .duo-cheers { top: 5px; right: calc(8px + env(safe-area-inset-right)); }
+.seab-battle .duo-cheers__tab { order: -1; opacity: 1; }
+.seab-clock { cursor: default; font-variant-numeric: tabular-nums; }
+.seab-clock--soon { background: #d63f18; }
+.seab-tag { position: absolute; z-index: 4; pointer-events: none; }
+.seab-tag > span { display: inline-flex; align-items: center; gap: 8px; margin: 6px; padding: 3px 12px 3px 5px; border-radius: 999px; background: rgb(6 40 78 / 78%); font-size: .95rem; }
+.seab-tag--me > span { padding-left: 12px; }
+.seab-tag em { font-style: normal; }
+.seab-fleet { display: inline-flex; gap: 3px; align-items: center; }
+.seab-fleet i { height: 9px; border-radius: 3px 6px 6px 3px; background: #7ff0b0; }
+.seab-fleet .seab-fleet__sunk { width: 9px; height: 9px; border-radius: 50%; background: none; border: 2px solid #ff9d8a; box-sizing: border-box; }
+.seab-panel { position: absolute; z-index: 5; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: rgb(6 40 78 / 99%); text-align: center; }
+.seab-panel .seab-row { margin-top: 2px; }
+.seab-status { min-height: 1.3em; font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
+.seab-tip { font-size: .95rem; }
+.seab-powers { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 5px; align-items: stretch; }
+.seab-pearls { display: inline-flex; align-items: center; gap: 3px; padding: 0 4px; font-size: 1.25rem; font-weight: 900; }
+.seab-power { position: relative; display: grid; justify-items: center; align-content: center; min-width: 0; min-height: 50px; padding: 2px; border: 2px solid #7fc4ea; border-radius: 13px; background: #0f4c86; color: #fff; line-height: 1.1; cursor: pointer; }
+.seab-power span { font-size: 1.15rem; }
+.seab-power b { font-size: .76rem; }
+.seab-power i { font-size: .55rem; letter-spacing: 2px; font-style: normal; }
+.seab-power--on { background: #ffd23f; border-color: #fff; color: #123a63; }
+.seab-power:disabled:not(.seab-power--on) { opacity: .45; cursor: default; }
+.seab-throw { align-self: center; min-width: min(280px, 100%); }
+.seab-throw--go { animation: seab-go .9s ease-in-out infinite alternate; }
+@keyframes seab-go { to { transform: scale(1.05); box-shadow: 0 4px 0 #8f2307, 0 0 22px #ffd23f; } }
+.seab-balls { display: inline-flex; gap: 4px; }
+.seab-balls i { width: 13px; height: 13px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; }
+.seab-balls i.on { background: #ffe14d; }
+.seab-over { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 60px 12px 12px; background: rgb(3 25 55 / 30%); }
+.seab-ticks { display: inline-grid; gap: 4px; margin: 8px 0; padding: 0; list-style: none; text-align: left; }
+.seab-ticks b { color: #a63a08; }
+.seab-prize { display: inline-block; padding: 8px 18px; border-radius: 14px; background: #fff0b8; }
+.seab-boats i { display: inline-block; height: 13px; margin: 0 3px; border-radius: 3px 8px 8px 3px; background: #d63f18; }
+.seab-gold { width: 100%; min-height: 76px; margin: 10px 0 2px; border: 4px solid #fff6c8; border-radius: 22px; background: linear-gradient(120deg, #ffe680, #ffc21a 45%, #ff9d00); color: #4a2a00; font-size: 1.5rem; font-weight: 900; cursor: pointer; animation: seab-glow 1s ease-in-out infinite alternate; }
+@keyframes seab-glow { from { box-shadow: 0 0 8px #ffc21a; } to { box-shadow: 0 0 30px 8px #ffd23f; } }
+.seab-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.seab-look { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 96px; padding: 8px 4px; border: 3px solid #c8dfec; border-radius: 16px; background: #fff; color: #123a63; cursor: pointer; }
+.seab-look[aria-pressed='true'] { border-color: #d63f18; background: #fff3d6; }
+.seab-look:disabled { cursor: default; background: #eef3f6; }
+.seab-look:disabled > :first-child { filter: grayscale(1); opacity: .4; }
+.seab-look b { font-size: .9rem; }
+.seab-look small { font-size: .8rem; }
+.seab-look__emoji { font-size: 2.2rem; line-height: 1.2; }
+.seab-look__ball { width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 1.5px #9cb4c4; }
+.seab-goals { display: grid; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; text-align: left; }
+.seab-goals li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 14px; background: #eaf5fb; }
+.seab-goals__done { background: #dcf6d8 !important; }
+.seab-goals__emoji { font-size: 1.5rem; }
+.seab-goals__words { display: grid; flex: 1; min-width: 0; font-size: 1rem; }
+.seab-goals__count { font-weight: 800; }
+.seab-bar { height: 7px; margin-top: 3px; border-radius: 9px; background: #c5dbe7; overflow: hidden; }
+.seab-bar i { display: block; height: 100%; background: #1c8a4e; }
+.seab-how { padding-left: 22px; text-align: left; font-size: 1rem; }
+.seab-how li { margin: 6px 0; }
+.seab-dots i { display: inline-block; width: 10px; height: 10px; margin: 0 4px; border-radius: 50%; background: #c5dbe7; }
+.seab-dots i.on { background: #d63f18; }
+@media (max-width: 560px) {
+  .seab-top--friends .seab-top__title { font-size: .95rem; }
+  .seab-top__title span { display: none; }
+  .seab-menu__top .seab-chip { padding: 4px 8px; font-size: .84rem; white-space: nowrap; flex: none; }
+  .seab-menu__top { gap: 5px; }
+  .seab-menu__top h1 { font-size: 1.2rem; }
+  .seab-hero__go { gap: 12px; padding: 14px 12px; }
+  .seab-hero__go b { font-size: 1.5rem; }
+  .seab-hero__go strong { padding: 10px 14px; font-size: 1.1rem; }
+  .seab-sea { padding: 12px 10px; }
+}
+@media (max-height: 430px) {
+  .seab-panel { gap: 3px; padding-top: 4px; }
+  .seab-panel--side .seab-status { font-size: .92rem; }
+  .seab-panel--side .seab-power { min-height: 44px; }
+  .seab-panel--side .seab-power b { font-size: .66rem; }
+  .seab-panel--side .seab-powers { gap: 3px; }
+  .seab-panel--side .seab-btn { min-height: 44px; padding: 4px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .seab-throw--go, .seab-gold { animation: none; } }
+.seab-meet { display: grid; justify-items: center; gap: 4px; margin-bottom: 14px; }
+.seab-meet b { font-size: 1.4rem; margin-top: 6px; }
+@media (max-height: 430px) { .seab-meet { display: none; } }

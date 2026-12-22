@@ -1,0 +1,89 @@
+{
+  "_from": "docs/capy-art/config.json. Sea Battle (docs/SEABATTLE-ART-PLAN.md): the home card and a picture for each of the five seas. Home card first. One try each.",
+  "game": "seabattle",
+  "filename_prefix": "seabattle/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, sword, blade, gun, cannon, explosion, fire, smoke, warship, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/seabattle-art",
+  "picks": "docs/seabattle-art/picks.json",
+  "art_dir": "src/games/seabattle/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-seabattle",
+      "prompt": "Two chubby toy wooden boats having a silly water ball fight on a bright turquoise sea: on the left a red and cream toy boat with a happy cartoon bear captain in a white sailor cap, on the right a yellow toy boat with a laughing cartoon hamster captain in a white sailor cap, big stripy beach balls and round blue water balls flying between them, huge splashes, one smiling dolphin leaping in the middle, a tiny palm island far behind, sunny sky. Exactly two boats. Wide landscape picture for a game title picture. No people, no hands, no letters, no signs, no text, no numbers, no flags with marks, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "seabattle"
+    },
+    {
+      "name": "sea-bay",
+      "prompt": "A calm sunny bay of clear bright blue water seen from a little above, a small round island with two palm trees at the far left, a little red and white striped lighthouse on a rock at the far right, soft white clouds. Calm and empty in the middle. No people, no hands, no letters, no signs, no text, no numbers, no flags with marks, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "bay",
+      "folder": "seas"
+    },
+    {
+      "name": "sea-coral",
+      "prompt": "A shallow warm turquoise sea seen from a little above, bright pink, orange and purple coral showing through the clear water along the bottom and the sides, tiny colourful fish, sunshine sparkles. Calm and empty in the middle. No people, no hands, no letters, no signs, no text, no numbers, no flags with marks, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "coral",
+      "folder": "seas"
+    },
+    {
+      "name": "sea-lagoon",
+      "prompt": "A still green lagoon among mangrove trees at golden sunset seen from a little above, fireflies, lily pads at the edges, warm orange light on green water. Calm and empty in the middle. No people, no hands, no letters, no signs, no text, no numbers, no flags with marks, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "lagoon",
+      "folder": "seas"
+    },
+    {
+      "name": "sea-ice",
+      "prompt": "An icy pale blue sea seen from a little above, smooth white icebergs at the far left and far right, small floating ice sheets, pink and mint northern lights in a dusk sky. Plain scenery, no faces on anything. Calm and empty in the middle. No people, no hands, no letters, no signs, no text, no numbers, no flags with marks, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "ice",
+      "folder": "seas"
+    },
+    {
+      "name": "sea-deep",
+      "prompt": "A deep violet and midnight blue sea at night seen from a little above, big full moon, glowing blue jellyfish shining under the water at the edges, silver sparkles, dark rocks at the far sides, friendly and magical. Calm and empty in the middle. No people, no hands, no letters, no signs, no text, no numbers, no flags with marks, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "deep",
+      "folder": "seas"
+    }
+  ]
+}

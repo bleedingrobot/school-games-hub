@@ -1,7 +1,7 @@
 d632042ce394bef7 LICENSE
-8a17cf0aebc55c32 art/faces/biscuit.webp
+9a6f0fd367d767fe art/faces/biscuit.webp
 6151a87540cb09e3 art/faces/duchess.webp
-d9504544f8501e51 art/faces/frostpaw.webp
+f36747146e5dc293 art/faces/frostpaw.webp
 468778a564aadd46 art/faces/midnight.webp
 e3cd4cc5ef617db9 art/faces/roarsworth.webp
 1c2bec88d279d17f art/faces/swipe.webp

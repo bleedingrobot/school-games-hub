@@ -1,8 +1,15 @@
 f806c02088246c48 LICENSE
+2c91267bdc1942d5 art/faces/clanker.webp
 6002a8a5bf717a65 art/faces/cog.webp
+3a5b0f1c423c6ecd art/faces/dune.webp
 2b7f85a150c8ed79 art/faces/fizz.webp
 f2dc1efda43c3a2b art/faces/frost.webp
+e1d7f8b5decf37ca art/faces/warlord.webp
+cac413c79a027244 art/places/canyon.webp
+ead029bb7569cad5 art/places/city.webp
 09e9a533cc8aefee art/places/ember.webp
+18dc88671c132559 art/places/snow.webp
+11166045ea56f7fc art/places/valley.webp
 026d16a150d69d0b fonts/OFL.txt
 57313a9d969a4448 fonts/grandstander-latin-700-normal.woff2
 541b4812016f709e fonts/grandstander-latin-900-normal.woff2
@@ -22,3 +29,7 @@ f229a09b219574f5 js/sim.js
 cd0376ecacf013da js/stage.js
 29dad109cd5c5dc6 js/world.js
 c5ecc45adc0a59a7 mech.css
+d999e144943806d6 music/stride-boss.mp3
+8ec2950b3ffdaf6e music/stride-day.mp3
+e268e68280acfd11 music/stride-menu.mp3
+36a5d612cb6104ed music/stride-night.mp3
