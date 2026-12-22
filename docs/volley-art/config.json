@@ -34,6 +34,7 @@
       ],
       "kind": "scene",
       "style": "b",
+      "folder": "beaches",
       "file": "bay"
     },
     {
@@ -45,6 +46,7 @@
       ],
       "kind": "scene",
       "style": "b",
+      "folder": "beaches",
       "file": "windy"
     },
     {
@@ -56,6 +58,7 @@
       ],
       "kind": "scene",
       "style": "b",
+      "folder": "beaches",
       "file": "big"
     },
     {
@@ -67,6 +70,7 @@
       ],
       "kind": "scene",
       "style": "b",
+      "folder": "beaches",
       "file": "moon"
     }
   ]
