@@ -1,0 +1,77 @@
+{
+  "_from": "docs/skijump-art/config.json. Bite (docs/BITE-ART-PLAN.md): the home card and a banner for each of the four trays on the Sweet Road. One try each.",
+  "game": "bite",
+  "filename_prefix": "bite/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing game characters, copyrighted characters, people, hands, arms, legs",
+  "inbox": "~/dragon-art-inbox/bite-art",
+  "picks": "docs/bite-art/picks.json",
+  "art_dir": "src/games/bite/tray/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-bite",
+      "prompt": "Two round soft jelly candies with big cartoon eyes on a giant chocolate bar tray: a shiny strawberry pink jelly blob with a huge open grin full of square white teeth lunging from the left to chomp a much bigger surprised blueberry blue jelly blob on the right, a gooey blue jelly chunk stretching between them, rainbow sugar sprinkles flying everywhere, dark glossy chocolate squares underneath, playful and silly. Wide landscape picture for a game title picture, two round candies only, no arms, no legs, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "bite"
+    },
+    {
+      "name": "bite-choco",
+      "prompt": "A wide banner picture of a chocolate land seen from the side: rolling hills made of glossy dark chocolate squares, a slow river of melted milk chocolate, wafer trees, colourful sugar sprinkles scattered on the ground, warm golden evening sky. Calm and empty in the middle. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "choco"
+    },
+    {
+      "name": "bite-berry",
+      "prompt": "A wide banner picture of a strawberry candy land seen from the side: rolling pink jelly hills, giant shiny strawberries, a waterfall of pink syrup, fluffy pink candyfloss trees, a peach and rose sky. Calm and empty in the middle. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "berry"
+    },
+    {
+      "name": "bite-mint",
+      "prompt": "A wide banner picture of a mint candy land seen from the side: rolling mint green ice cream hills, tall white and green striped peppermint sticks, a frozen pale green lake, sugar snow falling, cool teal sky. Calm and empty in the middle. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "mint"
+    },
+    {
+      "name": "bite-gold",
+      "prompt": "A wide banner picture of a golden toffee kingdom seen from the side: shining honeycomb toffee hills, a big birthday cake castle with cream towers and a giant cherry on top, golden caramel rivers, sparkling purple night sky with stars. Calm and empty in the middle. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "gold"
+    }
+  ]
+}
