@@ -642,6 +642,15 @@ In the game's own migration, 20261222062413_derby.sql (tested in supabase/tests/
 | Demolition Derby | **Derby Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `derby_visits` closed with a finish time |
 | Demolition Derby | **Derby Week** | total | Finish **5 maths sets** this week | same |
 
+## Sky Bashers (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222140713_bashers.sql (tested in supabase/tests/database/bashers.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Sky Bashers | **Bash Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `bashers_visits` closed with a finish time |
+| Sky Bashers | **Bash Week** | total | Finish **5 maths sets** this week | same |
+
 ## Clay Brigade (22 Dec 2026 NZ)
 
 In the game's own migration, 20261222133603_clay.sql (tested in supabase/tests/database/clay.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.

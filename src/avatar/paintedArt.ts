@@ -212,6 +212,8 @@ export const TROPHY_ART: Record<string, string> = {
   'skyway-trophy': 'skyway-trophy',
   // Magic Star Adventure (docs/magicstar-trophies-art/config.json; none shows until the file exists).
   'magicstar-trophy': 'magicstar-trophy',
+  // Sky Bashers (docs/bashers-trophies-art/config.json).
+  'bashers-trophy': 'bashers-trophy',
   // Reel Bay's crab races (docs/reel-trophies-art/config.json).
   'reel-golden-claw': 'reel-claw',
   // Demolition Derby (docs/derby-trophies-art/config.json; none shows until the file exists).

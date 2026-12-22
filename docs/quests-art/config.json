@@ -1806,6 +1806,28 @@
       "file": "quest-clay-total"
     },
     {
+      "name": "quest-bashers-daily",
+      "prompt": "A wide cartoon picture of a round fluffy brown New Zealand kiwi bird with a small head, tiny eyes, a very long thin curved pale beak like a drinking straw, a smooth round egg-shaped body, two sturdy legs and a red cape giving a friendly bump to a plain round white woolly lamb like a fluffy cloud ball, with a small smooth black face, little black ears at the sides, thin black legs and a yellow cape, on a floating grassy platform in a bright blue sky, the lamb bouncing up with a surprised funny look, little stars and a puff of cloud, playful, nobody hurt, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-bashers-daily"
+    },
+    {
+      "name": "quest-bashers-total",
+      "prompt": "A wide cartoon picture of a team of four little animal superheroes standing proudly side by side on a floating island arena in a sunny sky: a round fluffy brown New Zealand kiwi bird with a small head, tiny eyes, one very long slender pointed beak that curves gently downwards, just like a real kiwi, a smooth round egg-shaped body, two sturdy legs and a red cape, a plain round white woolly lamb like a fluffy cloud ball, with a small smooth black face, little black ears at the sides, thin black legs and a yellow cape, a green spiky-backed tuatara lizard in a blue cape, and a small blue penguin in a green cape. Plain capes tied with a simple knot, golden sparkles and confetti all around, cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-bashers-total"
+    },
+    {
       "name": "quest-parkour-daily",
       "prompt": "A wide cartoon picture of one small space runner in a round helmet with a glowing visor jumping from one bright floating platform to the next, teal, pink and gold blocks hanging in a purple starry nebula sky, a glowing golden beacon on the last platform, cheerful and bright, no words.",
       "size": [
