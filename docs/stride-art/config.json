@@ -130,7 +130,7 @@
       "max": 900
     },
     {
-      "name": "stride-frost",
+      "name": "stride-snow",
       "prompt": "A wide picture of a snowy mountain pass from high in the air: white snow, dark green pine trees covered in snow, a frozen pale blue lake, sharp blue ice crystals, green northern lights glowing in a dark blue evening sky. Exciting and fun cartoon game scene, empty of people, no signs. No people, no human, no hands, no text, no letters, no numbers, no logos.",
       "size": [
         1344,
@@ -139,7 +139,7 @@
       "kind": "icon",
       "style": "b",
       "folder": "places",
-      "file": "frost",
+      "file": "snow",
       "max": 900
     },
     {
