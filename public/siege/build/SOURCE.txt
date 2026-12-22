@@ -19,4 +19,4 @@ c9ece3b14b7508e7 js/save.js
 206b5eb8be56da74 js/sound.js
 24f57c148c7590a2 js/stage.js
 147993320a92a268 music/MAKING.json
-100ae885194faa02 style.css
+74d98e36bc51d5a1 style.css

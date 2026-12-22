@@ -128,6 +128,7 @@ h1, h2, h3, p, ul { margin: 0; padding: 0; }
 .word.gold { color: #ffe88f; -webkit-text-stroke-color: #6b4700; font-size: 31px; }
 .word.mid { left: 50%; top: 27%; width: min(680px, 92vw); }
 .word.how { font-size: 23px; animation-duration: 3.4s; -webkit-text-stroke-color: #1c2b52; }
+.word.mid.how { top: 86%; width: min(560px, 54vw); }
 
 @keyframes glow { 50% { box-shadow: 0 0 26px 7px #ffcf3dcc; transform: scale(1.025); } }
 @keyframes nod { 50% { transform: scale(1.05); } }
@@ -140,7 +141,7 @@ h1, h2, h3, p, ul { margin: 0; padding: 0; }
   .goal { width: min(30vw, 340px); }
   .clock { top: 8px; left: calc(50% + min(15vw, 170px) + 8px); }
   .hudtop > .round { top: 8px; right: max(8px, env(safe-area-inset-right)); }
-  .hudtop .boost { top: 43%; transform: translateY(-50%); right: max(6px, env(safe-area-inset-right)); grid-template-columns: auto; justify-items: center; text-align: center; padding: 6px 7px; width: 78px; }
+  .hudtop .boost { top: calc(43% - 52px); right: max(6px, env(safe-area-inset-right)); grid-template-columns: auto; justify-items: center; text-align: center; padding: 6px 7px; width: 78px; }
   .hudtop .boost span { grid-row: auto; }
   .hudtop .boost b { font-size: 16px; }
   .hudtop .boost small { font-size: 12px; margin-top: 3px; }
