@@ -17,7 +17,7 @@ c5906f750f00e443 art/faces/barnacle.webp
 ad5518ef1c1250ad art/faces/inky.webp
 af6c8ec711cbc66c art/faces/king.webp
 a7908726ba8d44ad art/faces/pearl.webp
-3a81555a483f2e11 art/faces/skip.webp
+2e2e783163598cf7 art/faces/skip.webp
 faf3e567960cda4a art/faces/sting.webp
 273d4bb4d30d7f70 fonts/OFL.txt
 8e7ffc9b993aa8ca fonts/baloo-2-latin-700-normal.woff2
