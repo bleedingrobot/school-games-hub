@@ -32,6 +32,22 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'skijump',
   },
   {
+    id: 'overdrive-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🏎️',
+    title: 'New game: Overdrive Riot',
+    text: 'Race on alien planets, jump the lava and beat five bosses. Maths wins you new cars!',
+    game: 'overdrive',
+  },
+  {
+    id: 'slime-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🟢',
+    title: 'New game: Slime Tamer',
+    text: 'Make friends with 200 wobbly slimes and fuse new ones. Maths wins Wobble Power!',
+    game: 'slime',
+  },
+  {
     id: 'pizza-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🍕',

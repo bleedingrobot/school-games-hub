@@ -86,6 +86,7 @@ dist-preview-kaiju/
 dist-preview-skyway/
 dist-preview-magicstar/
 dist-preview-fluff/
+dist-preview-slime/
 dist-preview-bashers/
 dist-preview-derby/
 dist-preview-skybreak/
@@ -94,6 +95,7 @@ scripts/clay-sprites/out/
 dist-preview-mist/
 dist-preview-pingpong/
 dist-preview-skijump/
+dist-preview-overdrive/
 dist-preview-pizza/
 dist-preview-roadster/
 dist-preview-wobble/

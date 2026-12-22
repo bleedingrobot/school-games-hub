@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Overdrive Riot</title>
+<!-- Based on Overdrive Riot by 0xInsiderhq (github.com/0xInsiderhq/overdrive-riot), MIT licence: see LICENSE.txt -->
+<link rel="stylesheet" href="./riot.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud" hidden>
+  <div id="stick" aria-hidden="true"><div id="sbase"><div id="sknob"></div></div></div>
+  <div id="left">
+    <div class="line"><button type="button" id="pauseBtn" class="round" aria-label="Pause">⏸</button><div id="pos"></div></div>
+    <div id="lap"></div>
+    <div id="armour" role="img" aria-label="Armour"><i></i><span>🛡️</span></div>
+  </div>
+  <div id="right"><canvas id="map" width="160" height="160" aria-hidden="true"></canvas><div id="feed"></div></div>
+  <div id="banner" role="status"></div>
+  <div id="count"></div>
+  <div id="title"></div>
+  <div id="hint"></div>
+  <button type="button" id="powerBtn" class="gold"></button>
+  <div id="weapons">
+    <button type="button" class="tb" data-b="mine" aria-label="Drop a mine"><i>💣</i><b></b><kbd>E</kbd></button>
+    <button type="button" class="tb" data-b="nitro" aria-label="Nitro"><i>🔥</i><b></b><kbd>Shift</kbd></button>
+    <button type="button" class="tb fire" data-b="fire" aria-label="Fire"><i>🚀</i><b></b><kbd>Space</kbd></button>
+  </div>
+  <div id="hurt"></div>
+</div>
+<div id="menu" hidden></div>
+<div id="card" hidden></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

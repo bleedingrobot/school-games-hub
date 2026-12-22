@@ -242,6 +242,7 @@ In the game's own migration (20261218042102_boostball.sql). Any finished match c
 |---|---|---|---|---|
 | Boost Ball | **Daily Kickoff** | days | Finish **2 matches** (any result), 5 of 7 days | `boostball_matches` closed with a finish time |
 | Boost Ball | **Boost Week** | total | Finish **8 matches** this week | same |
+
 ## Bolt Brawlers (18 Dec 2026 NZ)
 
 Migration 20261218001930_brawl.sql (with the game).
@@ -268,6 +269,7 @@ In the game's own migration, 20261218183154_citty.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Citty | **Night Walk** | days | Finish **1 adventure** (any result), 5 of 7 days | `citty_visits` closed with a finish time |
 | Citty | **Lantern Week** | total | Finish **5 adventures** this week | same |
+
 ## Snack Hole (18 Dec 2026 NZ)
 
 In the game's own migration, 20261218181002_snack.sql (tested in supabase/tests/database/snack.test.sql). A snack stack is five maths moments; it counts when its last answer closes it, right or wrong.
@@ -384,6 +386,7 @@ In the game's own migration, 20261221053040_snowdrift.sql (tested in supabase/te
 |---|---|---|---|---|
 | Snowdrift Valley | **Snow Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `snowdrift_visits` closed with a finish time |
 | Snowdrift Valley | **Snow Week** | total | Finish **5 maths sets** this week | same |
+
 ## Musical Match Saga (21 Dec 2026 NZ)
 
 In the game's own migration, 20261221062245_match.sql (tested in supabase/tests/database/match.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
@@ -401,6 +404,7 @@ In the game's own migration, 20261220213925_quimble.sql (tested in supabase/test
 |---|---|---|---|---|
 | Quimbleshaw | **Hat Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `quimble_visits` closed with a finish time |
 | Quimbleshaw | **Hat Week** | total | Finish **5 maths sets** this week | same |
+
 ## Mini Golf (20 Dec 2026 NZ)
 
 In the game's own migration (`*_golf.sql`, tested in supabase/tests/database/golf.test.sql). A round is all nine holes, any score; the server counts at most one every 90 seconds.
@@ -427,6 +431,7 @@ In the game's own migration, 20261220190653_whisker.sql (tested in supabase/test
 |---|---|---|---|---|
 | Whisker Trap | **Cheese Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `whisker_visits` closed with a finish time |
 | Whisker Trap | **Cheese Week** | total | Finish **5 maths sets** this week | same |
+
 ## Blocky Survivors (20 Dec 2026 NZ)
 
 In the game's own migration, 20261220202447_blocky.sql (tested in supabase/tests/database/blocky.test.sql). A power set is five maths moments; it counts when its last answer closes it, right or wrong.
@@ -481,6 +486,7 @@ In the game's own migration, 20261220215254_fruit.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Fruit Slice Party | **Fruit Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `fruit_visits` closed with a finish time |
 | Fruit Slice Party | **Fruit Week** | total | Finish **5 maths sets** this week | same |
+
 ## Doodle Drive (20 Dec 2026 NZ)
 
 In the game's own migration (`*_doodle.sql`, tested in supabase/tests/database/doodle.test.sql). A finish is a doodle reaching the flag, any time; the server counts at most one every 15 seconds.
@@ -570,6 +576,7 @@ In the game's own migration, 20261221205355_roadster.sql (tested in supabase/tes
 |---|---|---|---|---|
 | Roadster Flip | **Stunt Day** | days | Finish **1 maths set** (any result), 5 of 7 days | `roadster_visits` closed with a finish time |
 | Roadster Flip | **Stunt Week** | total | Finish **5 maths sets** this week | same |
+
 ## Battle Tank Arena (21 Dec 2026 NZ)
 
 In the game's own migration, 20261221205204_tanks.sql (tested in supabase/tests/database/tanks.test.sql). A maths set is five maths moments; it counts when its last answer closes it, right or wrong.
@@ -635,12 +642,21 @@ In the game's own migration, 20261222150504_pingpong.sql (tested in supabase/tes
 
 ## Extreme Ski Jumping (22 Dec 2026 NZ)
 
-In the game's own migration, 20261222162858_skijump.sql (tested in supabase/tests/database/skijump.test.sql). A go is up to three jumps on one hill, or an Endless Hills run; it counts when the server counts its finish (cleared or not; at most one every 20 seconds).
+In the game's own migration, 20261222172359_skijump.sql (tested in supabase/tests/database/skijump.test.sql). A go is up to three jumps on one hill, or an Endless Hills run; it counts when the server counts its finish (cleared or not; at most one every 20 seconds).
 
 | Game | Quest | Rule | Amount | Counted from |
 |---|---|---|---|---|
 | Extreme Ski Jumping | **Ski Jump Day** | days | Finish **2 goes** (cleared or not), 5 of 7 days | `skijump_saves.finishes` going up |
 | Extreme Ski Jumping | **Ski Jump Week** | total | Finish **12 goes** this week | same |
+
+## Overdrive Riot (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222162644_overdrive.sql (tested in supabase/tests/database/overdrive.test.sql). A race counts when the server counts its finish (any place, Quick race and Time trial too; at most one every 40 seconds).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Overdrive Riot | **Riot Day** | days | Finish **2 races** (any place), 5 of 7 days | `overdrive_saves.finishes` going up |
+| Overdrive Riot | **Riot Week** | total | Finish **12 races** this week | same |
 
 ## Block City Pizza Dash (22 Dec 2026 NZ)
 
@@ -668,6 +684,15 @@ In the game's own migration, 20261222143652_fluff.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Fists of Fluff | **Rescue Day** | days | Finish **1 level**, 5 of 7 days | `fluff_saves.finishes` |
 | Fists of Fluff | **Rescue Week** | total | Finish **10 levels** this week | same |
+
+## Slime Tamer (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222155937_slime.sql (tested in supabase/tests/database/slime.test.sql). A floor counts when the server counts its finish; old floors count.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Slime Tamer | **Gate Day** | days | Finish **1 gate floor**, 5 of 7 days | `slime_saves.finishes` |
+| Slime Tamer | **Gate Week** | total | Finish **8 gate floors** this week | same |
 
 ## Demolition Derby (22 Dec 2026 NZ)
 

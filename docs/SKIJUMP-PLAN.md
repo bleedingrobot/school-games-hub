@@ -37,5 +37,5 @@ Extreme Ski Jumping by djancz, https://github.com/djancz/extreme-ski-jumping, **
 | Drawing | `hill/stage.ts` (cameras, hands), `world.ts`, `skier.ts`, `skis.ts` |
 | Screens | `hill/main.ts`, `hill.css` |
 | Hub page | `src/games/skijump/SkiJumpGame.tsx`, words in `words.ts` |
-| Server | `shared/skijump/`, `supabase/functions/skijump/`, migration `20261222162858_skijump.sql` |
+| Server | `shared/skijump/`, `supabase/functions/skijump/`, migration `20261222172359_skijump.sql` |
 | Art | docs/SKIJUMP-ART-PLAN.md |

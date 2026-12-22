@@ -218,6 +218,8 @@ export const TROPHY_ART: Record<string, string> = {
   'reel-golden-claw': 'reel-claw',
   // Fists of Fluff (docs/fluff-trophies-art/config.json; none shows until the file exists).
   'fluff-trophy': 'fluff-trophy',
+  // Slime Tamer (docs/slime-trophies-art/config.json; none shows until the file exists).
+  'slime-trophy': 'slime-trophy',
   // Demolition Derby (docs/derby-trophies-art/config.json; none shows until the file exists).
   'derby-trophy': 'derby-trophy',
   // Clay Brigade (docs/clay-trophies-art/config.json; none shows until the file exists).
@@ -230,6 +232,8 @@ export const TROPHY_ART: Record<string, string> = {
   'pingpong-trophy': 'pingpong-trophy',
   // Extreme Ski Jumping (docs/skijump-trophies-art/config.json).
   'skijump-trophy': 'skijump-trophy',
+  // Overdrive Riot (docs/overdrive-trophies-art/config.json).
+  'overdrive-trophy': 'overdrive-trophy',
   // Block City Pizza Dash (docs/pizza-trophies-art/config.json).
   'pizza-trophy': 'pizza-trophy',
   // Roadster Flip (docs/roadster-trophies-art/config.json; none shows until the file exists).

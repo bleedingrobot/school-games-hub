@@ -178,6 +178,10 @@
   "quest-fluff-total": 1,
   "quest-skijump-daily": 1,
   "quest-skijump-total": 1,
+  "quest-overdrive-daily": 2,
+  "quest-overdrive-total": 2,
   "quest-pizza-daily": 1,
-  "quest-pizza-total": 4
+  "quest-pizza-total": 4,
+  "quest-slime-daily": 1,
+  "quest-slime-total": 1
 }
