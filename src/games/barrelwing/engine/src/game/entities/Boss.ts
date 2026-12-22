@@ -236,7 +236,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       this.stateUntil = time + 1100;
       this.play('boss-breath', true);
       this.flame = this.scene.add.sprite(this.x + this.facing * 74, this.y - 26, 'fireball')
-        .setScale(2.2).setFlipX(this.facing > 0).setDepth(27);
+        .setScale(2.2).setFlipX(this.facing < 0).setDepth(27);
       this.flame.play('fireball-fly');
       this.attackBand.setFillStyle(0xff893e, 0.38).setStrokeStyle(2, 0xffbf61, 1);
       this.scene.events.emit('sfx', 'magic', { volume: 0.45, rate: 0.6 });
