@@ -336,3 +336,8 @@
 }
 @keyframes kk-pop { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.8); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -80%); } }
 @media (prefers-reduced-motion: reduce) { .kk-banner { animation: none; } }
+
+/* Upright phones: the maths dots wrap under the buttons, so "Pick a mansion" starts lower. */
+@media (max-width: 600px) {
+  .kk-menu__inner { padding-top: calc(env(safe-area-inset-top, 0px) + 100px); }
+}

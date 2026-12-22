@@ -386,3 +386,8 @@
 @media (max-width: 480px) and (orientation: portrait) {
   .hp-top { padding-top: 56px; }
 }
+
+/* Tall enough screens: the help card sits above the pond, so it doesn't cover the hops and lily pads. */
+@media (min-height: 700px) and (min-width: 700px) {
+  .hp-why:not(.hp-why--try) { top: auto; bottom: 100%; margin-bottom: -36px; }
+}
