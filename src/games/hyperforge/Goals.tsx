@@ -12,7 +12,7 @@ type Measure = keyof Tallies;
 /** Close takes the focus, without scrolling the list down to it. */
 const focusQuietly = (b: HTMLButtonElement | null) => b?.focus({ preventScroll: true });
 
-/** The same goals as the migration (20261222181727_hyperforge.sql: achievements and the trophy). */
+/** The same goals as the migration (20261222191504_hyperforge.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '🏁', name: 'First Flight', how: 'Finish your first race.', measure: 'finishes', goal: 1 },
   { emoji: '⭐', name: 'Star Catcher', how: 'Win 3 gold stars.', measure: 'star', goal: 3 },

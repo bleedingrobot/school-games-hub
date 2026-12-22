@@ -23,6 +23,7 @@ export const NEW_GAMES: Record<string, string> = {
   skijump: '2026-12-22',
   hyperforge: '2026-12-22',
   pelico: '2026-12-22',
+  bite: '2026-12-22',
   overdrive: '2026-12-22',
   pizza: '2026-12-22',
   wobble: '2026-12-21',

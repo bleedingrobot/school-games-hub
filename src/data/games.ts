@@ -97,6 +97,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   skijump: 'skijump_enabled',
   hyperforge: 'hyperforge_enabled',
   pelico: 'pelico_enabled',
+  bite: 'bite_enabled',
   overdrive: 'overdrive_enabled',
   pizza: 'pizza_enabled',
   roadster: 'roadster_enabled',

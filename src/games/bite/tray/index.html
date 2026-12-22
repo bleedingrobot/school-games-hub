@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!-- Bite: Based on BITE.io (KUS.io) by Antropos7, https://github.com/antropos17/kus-io, MIT licence (LICENSE.txt). Built by scripts/bite-tray.mjs from src/games/bite/tray. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bite</title>
+<link rel="stylesheet" href="build/game.css">
+</head>
+<body>
+<canvas id="c" data-ta="a.field"></canvas>
+<div id="vig"></div>
+<div id="announce" aria-hidden="true"><b></b></div>
+<div id="safe"></div>
+
+<div id="hud" class="hidden">
+  <div id="score"><div id="mass">0</div><div class="lbl" data-t="hud.mass"></div><div id="sugar"><span class="sock"><svg viewBox="0 0 24 24"><path d="M12 2.5 21 7.2 12 11.9 3 7.2Z" fill="#fffaf0" stroke="rgba(58,33,24,.28)" stroke-width=".7" stroke-linejoin="round"/><path d="M3 7.2 12 11.9V21.5L3 16.8Z" fill="#efe1c8" stroke="rgba(58,33,24,.28)" stroke-width=".7" stroke-linejoin="round"/><path d="M21 7.2 12 11.9V21.5L21 16.8Z" fill="#d6bd95" stroke="rgba(58,33,24,.28)" stroke-width=".7" stroke-linejoin="round"/><circle cx="9.5" cy="6.6" r=".9" fill="#fff"/><circle cx="14.2" cy="7.6" r=".7" fill="#fff"/><circle cx="6.5" cy="12" r=".6" fill="#fff"/></svg></span><span class="num"></span><span class="mult"></span></div><div id="timer"></div><div id="goal"></div><div id="stage" class="off"><span class="fill"></span><span class="t"></span><b></b></div><div id="fx"></div><div id="streakSum" role="status"></div><div id="feed" aria-live="polite"></div></div>
+  <button id="rush" class="gold hidden" type="button" data-t="rush.btn"></button>
+  <button id="finish" class="btn hidden" type="button" data-t="road.finish"></button>
+  <button id="pauseBtn" type="button" data-ta="pause" data-tt="pause.tip"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+  <button id="dash" type="button" data-ta="a.dash" data-tc="dash.low"><span><b data-t="btn.kus"></b><small data-t="btn.space"></small></span></button>
+  <button id="dodge" type="button" data-ta="a.tongue"><span><b data-t="btn.tongue"></b><small>E</small></span></button>
+</div>
+
+<div id="board"><div class="bt" data-t="board.t"></div><ol id="lb"></ol></div>
+<button id="mute" type="button" data-ta="a.mute" data-tt="mute.tip">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="currentColor"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5m0-5l-5 5"/></svg>
+</button>
+
+<div id="menu" class="ov"><div class="home">
+  <h1 class="logo">Bite</h1>
+  <p class="tag" data-t="menu.tag"></p>
+  <button id="goRoad" class="hm road" type="button" data-p="road"><span class="mi1">🍬</span><span class="mt1"><b data-t="road.t"></b><small id="roadSub"></small></span><em id="roadN"></em></button>
+  <div class="m3">
+    <button class="hm" type="button" data-m="free"><span class="mt1"><b data-t="mode.free"></b><small id="freeSub"></small></span></button>
+    <button class="hm" type="button" data-m="t3"><span class="mt1"><b data-t="mode.t3"></b><small id="t3Sub"></small></span></button>
+    <button class="hm" type="button" data-m="daily"><span class="mt1"><b data-t="mode.daily"></b><small id="daySub"></small></span></button>
+  </div>
+  <div class="m4">
+    <button class="hm sm" type="button" data-p="looks"><span class="ico">🎩</span><b data-t="menu.looks"></b><small class="cb"><svg viewBox="0 0 24 24"><path d="M12 2.5 21 7.2 12 11.9 3 7.2Z" fill="#fffaf0" stroke="rgba(58,33,24,.28)" stroke-width=".7" stroke-linejoin="round"/><path d="M3 7.2 12 11.9V21.5L3 16.8Z" fill="#efe1c8" stroke="rgba(58,33,24,.28)" stroke-width=".7" stroke-linejoin="round"/><path d="M21 7.2 12 11.9V21.5L21 16.8Z" fill="#d6bd95" stroke="rgba(58,33,24,.28)" stroke-width=".7" stroke-linejoin="round"/><circle cx="9.5" cy="6.6" r=".9" fill="#fff"/><circle cx="14.2" cy="7.6" r=".7" fill="#fff"/><circle cx="6.5" cy="12" r=".6" fill="#fff"/></svg><span id="sugarN"></span></small></button>
+    <button class="hm sm" type="button" data-p="album"><span class="ico">📒</span><b data-t="album.t"></b><small id="albumSub2"></small></button>
+    <button class="hm sm" type="button" data-p="jobs"><span id="lvlChip"><b>1</b></span><b data-t="menu.jobs"></b></button>
+    <button class="hm sm" type="button" data-p="opts"><span class="ico">⚙️</span><b data-t="menu.set"></b></button>
+  </div>
+  <div class="m2"><button class="hm hb" type="button" data-h="home"><span aria-hidden="true">⌂</span> <b data-t="menu.hub"></b></button><button class="hm hb" type="button" data-h="goals"><span aria-hidden="true">🏆</span> <b data-t="menu.goals"></b></button></div>
+</div></div>
+
+<div id="road" class="ov center hidden" role="dialog" data-ta="road.t"><div class="wrap wide"><button class="x" id="roadX" type="button" data-ta="a.close" data-tt="a.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="card">
+  <h2 class="dead"><span data-t="road.t"></span> <small id="roadStars"></small></h2>
+  <div id="roadMap"></div>
+  <div id="pick"><div><b id="pickT"></b><p id="pickG"></p></div><button id="pickGo" class="btn" type="button" data-t="road.play"></button></div>
+</div></div></div>
+
+<div id="looks" class="ov center hidden" role="dialog" data-ta="menu.looks"><div class="wrap wide"><button class="x" id="looksX" type="button" data-ta="a.close" data-tt="a.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="card">
+  <h2 class="dead" data-t="menu.looks"></h2>
+  <p id="bank" aria-live="polite"></p>
+  <div class="pk"><span class="pl" data-t="look.flavor"></span><div id="sw" class="pr" role="radiogroup" data-ta="look.flavor"></div></div>
+  <div class="pk"><span class="pl" data-t="look.skin"></span><div id="skins" class="pr" role="radiogroup" data-ta="look.skin"></div></div>
+  <div class="pk"><span class="pl" data-t="look.hat"></span><div id="hats" class="pr" role="radiogroup" data-ta="look.hat"></div></div>
+  <div class="pk"><span class="pl" data-t="look.eyes"></span><div id="eyes" class="pr" role="radiogroup" data-ta="look.eyes"></div></div>
+  <div class="pk"><span class="pl" data-t="look.trail"></span><div id="trail" class="pr" role="radiogroup" data-ta="look.trail"></div></div>
+  <div class="pk"><span class="pl" data-t="look.tray"></span><div id="tray" class="pr" role="radiogroup" data-ta="look.tray"></div></div>
+</div></div></div>
+
+<div id="album" class="ov center hidden" role="dialog" data-ta="album.t"><div class="wrap wide"><button class="x" id="albumX" type="button" data-ta="a.close" data-tt="a.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="card">
+  <h2 class="dead"><span data-t="album.t"></span> <span id="albumN"></span></h2>
+  <p class="tag" id="albumSub"></p>
+  <div id="albumRows"></div>
+  <p class="best" id="albumCap" aria-live="polite"></p>
+</div></div></div>
+
+<div id="jobs" class="ov center hidden" role="dialog" data-ta="menu.jobs"><div class="wrap"><button class="x" id="jobsX" type="button" data-ta="a.close" data-tt="a.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="card">
+  <h2 class="dead" data-t="menu.jobs"></h2>
+  <p class="tag" data-t="mis.head"></p>
+  <div id="misList"></div>
+</div></div></div>
+
+<div id="opts" class="ov center hidden" role="dialog" data-ta="menu.set"><div class="wrap"><button class="x" id="optsX" type="button" data-ta="a.close" data-tt="a.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="card">
+  <h2 class="dead" data-t="menu.set"></h2>
+  <div class="grp" data-t="dif.t"></div>
+  <div class="segN" id="diffSeg" role="group" data-ta="dif.t"><button type="button" data-v="easy" data-t="dif.easy"></button><button type="button" data-v="normal" data-t="dif.normal"></button><button type="button" data-v="hard" data-t="dif.hard"></button><button type="button" data-v="extreme" data-t="dif.extreme"></button></div>
+  <div class="grp" data-t="set.music"></div>
+  <div class="seg2" id="musSeg" role="group" data-ta="set.music"><button type="button" data-v="1" data-t="set.mus1"></button><button type="button" data-v="0" data-t="set.mus0"></button></div>
+  <div class="grp" data-t="set.gfx"></div>
+  <div class="seg3" id="gfxSeg" role="group" data-ta="set.gfx"><button type="button" data-v="auto" data-t="set.auto"></button><button type="button" data-v="low" data-t="set.low"></button><button type="button" data-v="high" data-t="set.high"></button></div>
+  <div class="grp tch" data-t="set.hand"></div>
+  <div class="seg2 tch" id="handSeg" role="group" data-ta="set.hand"><button type="button" data-v="1" data-t="set.left"></button><button type="button" data-v="0" data-t="set.right"></button></div>
+  <div class="grp tch" data-t="set.size"></div>
+  <div class="seg3 tch" id="sizeSeg" role="group" data-ta="set.size"><button type="button" data-v="0.85" data-t="set.s"></button><button type="button" data-v="1" data-t="set.m"></button><button type="button" data-v="1.18" data-t="set.l"></button></div>
+  <div class="grp" data-t="sec.help"></div>
+  <ul class="help">
+    <li class="kb"><span data-th="help.mouse"></span></li><li class="kb"><span data-th="help.space"></span></li><li class="kb"><span data-th="help.shift"></span></li>
+    <li class="tc"><span data-th="help.finger"></span></li><li class="tc"><span data-th="help.kus"></span></li><li class="tc"><span data-th="help.tongue"></span></li>
+    <li><span data-th="help.t1"></span></li><li><span data-th="help.t2"></span></li><li><span data-th="help.t3"></span></li><li><span data-th="help.t4"></span></li><li><span data-th="help.t5"></span></li><li><span data-th="help.t6"></span></li>
+  </ul>
+  <p class="best" data-t="credit"></p>
+</div></div></div>
+
+<div id="cont" class="ov center hidden" role="dialog" data-ta="cont.a">
+  <div class="card"><h2 data-t="cont.t"></h2><div class="cring" aria-hidden="true"><b id="contN">9</b></div><button id="contYes" class="gold" type="button" data-t="cont.yes"></button><button id="contNo" class="skip" type="button" data-t="cont.no"></button></div>
+</div>
+
+<div id="over" class="ov center hidden">
+  <div class="wrap" id="overWrap"><button class="x" id="overX" type="button" data-ta="a.close" data-tt="a.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="card">
+    <svg id="trMedal" viewBox="-40 -40 80 80" aria-hidden="true"><circle r="36" fill="#ffe3ea" stroke="#ffc3d2" stroke-width="3"/><ellipse cy="22" rx="30" ry="6" fill="#f0d3b2"/><rect x="-25" y="-4" width="50" height="26" rx="6" fill="#7a3f26"/><rect x="-25" y="6" width="50" height="5" fill="#ff8fb0"/><g fill="#fff6e8"><rect x="-27" y="-11" width="54" height="12" rx="6"/><path d="M-20.2 1a3.2 3.2 0 006.4 0zM-7.2 1a3.2 3.2 0 006.4 0zM7.8 1a3.2 3.2 0 006.4 0zM16.8 1a3.2 3.2 0 006.4 0z"/><rect x="-20.2" y="-2" width="6.4" height="3"/><rect x="-7.2" y="-2" width="6.4" height="3"/><rect x="7.8" y="-2" width="6.4" height="3"/><rect x="16.8" y="-2" width="6.4" height="3"/></g><g stroke-width="2" stroke-linecap="round"><path stroke="#ff5d8f" d="M-18.3 -7L-13.7 -5"/><path stroke="#ffd23f" d="M-4.5 -10L-7.5 -6"/><path stroke="#7ad7ff" d="M4.6 -7.1L7.4 -2.9"/><path stroke="#9be15d" d="M18.4 -8.8L13.6 -7.2"/><path stroke="#c49bff" d="M-10.9 -5.5L-11.1 -0.5"/><path stroke="#fff6e8" d="M9.5 -2.5L14.5 -1.5"/></g><path d="M0-18Q2-27 8-30" fill="none" stroke="#5a8a2a" stroke-width="2"/><circle cy="-15" r="7.5" fill="#e8274b"/><circle cx="-2.6" cy="-18" r="2.2" fill="#fff" fill-opacity=".75"/></svg>
+    <h2 class="dead" id="overT"></h2>
+    <div id="stars" class="hidden"></div>
+    <p class="tag" id="who"></p>
+    <p id="trRec" class="hidden"></p>
+    <button id="gold" class="gold hidden" type="button"><b data-t="gold.btn"></b><small data-t="gold.why"></small></button>
+    <p class="best" id="goldNote" aria-live="polite"></p>
+    <div id="trTiles"><div><b></b><span data-t="hud.mass"></span></div><div><b></b><span data-t="st.bites"></span></div><div><b></b><span data-t="st.sugar"></span></div></div>
+    <div class="stats">
+      <div><b id="sMax">0</b><span data-t="st.max"></span></div>
+      <div><b id="sBites">0</b><span data-t="st.bites"></span></div>
+      <div><b id="sKills">0</b><span data-t="st.kills"></span></div>
+      <div><b id="sTime">0:00</b><span id="sTimeL" data-t="st.time"></span></div>
+    </div>
+    <div id="lvl" class="hidden"><span class="lvb"><b id="lvlN">1</b></span><div class="lvw"><div class="lvt"><span id="lvlName"></span><span id="lvlXp"></span></div><div class="lvbar"><i id="lvlFill"></i></div></div></div>
+    <div id="sweet" class="hidden">
+      <div class="sw1"><b id="sweetN">+0</b><span data-t="sweet.round"></span><span id="sweetBank"></span></div>
+      <button id="double" class="gold" type="button"></button>
+      <p class="best" id="dblNote" aria-live="polite"></p>
+    </div>
+    <div id="overMis"></div>
+    <div class="row2"><button id="again" class="btn" type="button"></button><button id="toMenu" class="btn2" type="button"></button></div>
+    <p class="best" id="best"></p>
+    <p class="best" id="stk"></p>
+    <p class="best" id="near"></p>
+  </div><canvas id="trophyFx" aria-hidden="true"></canvas></div>
+</div>
+
+<div id="pause" class="ov center hidden" role="dialog" data-ta="pause"><div class="wrap"><button class="x" id="pauseX" type="button" data-ta="a.close" data-tt="a.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="card">
+  <h2 class="dead" data-t="pause"></h2>
+  <button id="resume" class="btn" type="button" data-t="btn.resume"></button>
+  <button id="pMenu" class="btn2" type="button" data-t="pause.menu"></button>
+</div></div></div>
+<script src="build/game.js"></script>
+</body>
+</html>

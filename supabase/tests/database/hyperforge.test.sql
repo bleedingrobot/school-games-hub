@@ -1,4 +1,4 @@
--- Hyperforge (migration 20261222181727_hyperforge.sql, id hyperforge): saves, maths sets, finishes, the switch and the hub hooks.
+-- Hyperforge (migration 20261222191504_hyperforge.sql, id hyperforge): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh hyperforge, then scripts/scratch-test.sh hyperforge supabase/tests/database/hyperforge.test.sql
 begin;
