@@ -1,6 +1,6 @@
 # Ember Rescue (id `ember`): plan
 
-**Status:** built and tested; goes live with its PR (22 Dec 2026 NZ), switched on for every class with a 3-week New tag.
+**Status:** live since 22 Dec 2026 NZ (PR 1665), switched on for every class with a 3-week New tag. Not yet tried on a real iPad or Chromebook, or by a signed-in pupil.
 
 James approved it on 22 Dec 2026 NZ (games list 16, PR 1611, `docs/handover/open-source-games.md`). Maths is ladder questions on top, never designed into the play.
 
