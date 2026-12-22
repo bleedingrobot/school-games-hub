@@ -56,6 +56,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   pingpong: { voice: true }, // the table (public/pingpong) and the voice clips
   hyperforge: { voice: true }, // the race (public/hyperforge) and the voice clips
   skijump: { voice: true }, // the hill (public/skijump) and the voice clips
+  blob: { voice: true }, // the game (public/blob) and the voice clips
   pelico: { voice: true }, // the ride (public/pelico) and the voice clips
   bite: { voice: true }, // the tray (public/bite) and the voice clips
   pizza: { voice: true }, // the city (public/pizza) and the voice clips
