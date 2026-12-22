@@ -1,6 +1,6 @@
 # Saucer Snatch (id `saucer`): plan
 
-**Status (22 Dec 2026 NZ):** built, tested and going live in one PR.
+**Status (22 Dec 2026 NZ):** live and switched on for every class with all its paintings, songs and Bella's clips (PR #1659, merged as cd5ab5b4, publish green; last mission opened on gameshub.nz, tables checked in Supabase). The songs were checked by measuring, not by ear. Not yet played live by a signed-in pupil, nor on a real iPad or Chromebook.
 
 James, 22 Dec 2026 NZ, approved games list 15 (`docs/handover/open-source-games.md`, "List 15") and named it Saucer Snatch. Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 
