@@ -55,7 +55,7 @@ New play lasts 16 school days (a new world each day), with Deep Dive, badges and
 
 ## Server, data and cost
 
-Migration `20261222190942_blob.sql`: `blob_saves` (`stash` = `{ text }`, at most 20 KB; level, new floors today, tallies), `blob_visits` (closed over 60 days deleted), `blob_enabled`, `teacher_set_blob`, hub hooks, achievements, trophy (sort 757), 4 `game_measures`, Progress tab block, class quests (sort 636/637). Function `supabase/functions/blob/` (rules `shared/blob/server.ts`): it marks the maths and counts floors in order, at most 2 new a day and 15 s apart; the browser's stars, coins and dive depth are trusted, and nothing but its own boards reads them. Saves at most every 20 seconds.
+Migration `20261222194829_blob.sql`: `blob_saves` (`stash` = `{ text }`, at most 20 KB; level, new floors today, tallies), `blob_visits` (closed over 60 days deleted), `blob_enabled`, `teacher_set_blob`, hub hooks, achievements, trophy (sort 757), 4 `game_measures`, Progress tab block, class quests (sort 636/637). Function `supabase/functions/blob/` (rules `shared/blob/server.ts`): it marks the maths and counts floors in order, at most 2 new a day and 15 s apart; the browser's stars, coins and dive depth are trusted, and nothing but its own boards reads them. Saves at most every 20 seconds.
 
 ## Stages
 
