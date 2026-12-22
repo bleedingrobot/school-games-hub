@@ -1,0 +1,89 @@
+{
+  "_from": "docs/domino-art/config.json. Domino Topple (docs/DOMINO-ART-PLAN.md): the home card and a picture of each of the five rooms for the level map. One try each.",
+  "game": "domino",
+  "filename_prefix": "domino/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright flat storybook digital painting for a children's game, clean shapes, bold friendly colours, warm light, exciting and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, dark, people, hands, faces, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/domino-art",
+  "picks": "docs/domino-art/picks.json",
+  "art_dir": "src/games/domino/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-domino",
+      "prompt": "A long winding row of big glossy rainbow coloured dominoes toppling over one after another in a sweeping S curve across a wooden table towards the viewer, the front ones caught mid fall, a shiny golden bell at the end of the row, a red and yellow toy brick castle crashing down beside it, colourful confetti bursting in the air, a sunny cosy playroom softly behind. Wide landscape picture for a game title picture, very exciting. No people, no hands, no faces, no animals, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "domino"
+    },
+    {
+      "name": "domino-desk",
+      "prompt": "A cosy study at golden evening light: a big polished wooden desk with a green top, a neat row of ivory dominoes curving across it, a brass lamp, a globe and tall shelves of colourful books behind. No people, no hands, no faces, no animals, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "rooms",
+      "file": "desk"
+    },
+    {
+      "name": "domino-workshop",
+      "prompt": "A tidy cheerful garage workshop: a sturdy workbench with a row of white dominoes running down small wooden steps and over a plank bridge, colourful tools hanging on a pegboard, paint pots, a window with blue sky. No people, no hands, no faces, no animals, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "rooms",
+      "file": "workshop"
+    },
+    {
+      "name": "domino-playroom",
+      "prompt": "A bright happy playroom in pink and sky blue: a checked play table with a row of rainbow dominoes, a red toy car, a marble rolling down a wooden ramp, stacked toy blocks, a big window with fluffy clouds. No people, no hands, no faces, no animals, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "rooms",
+      "file": "playroom"
+    },
+    {
+      "name": "domino-party",
+      "prompt": "A birthday party table: a big layered cake with candles, rows of candy coloured dominoes running between wrapped presents, balloons, paper streamers and bunting hanging above, golden confetti, warm glowing lights. No people, no hands, no faces, no animals, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "rooms",
+      "file": "party"
+    },
+    {
+      "name": "domino-moon",
+      "prompt": "A toy moon base inside a glass dome: a silver table with a row of glowing neon blue and purple dominoes leading to a small red and white toy rocket, grey moon craters outside, a deep blue starry sky with the Earth far away. No people, no hands, no faces, no animals, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "rooms",
+      "file": "moon"
+    }
+  ]
+}
