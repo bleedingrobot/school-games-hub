@@ -83,8 +83,8 @@
 }
 .pmp-top {
   position: absolute;
-  /* (bottom right: the menu's own buttons fill the top and bottom left) */
-  bottom: max(10px, env(safe-area-inset-bottom));
+  /* (under the menu's round buttons; on a wide screen, beside them) */
+  top: calc(max(10px, env(safe-area-inset-top)) + 80px);
   right: max(10px, env(safe-area-inset-right));
   pointer-events: none;
   z-index: 50;
@@ -256,5 +256,12 @@
 @media (orientation: portrait) and (max-width: 600px) {
   .pmp-top {
     display: none;
+  }
+}
+
+@media (min-width: 800px) and (orientation: landscape) {
+  .pmp-top {
+    top: max(12px, env(safe-area-inset-top));
+    right: calc(max(10px, env(safe-area-inset-right)) + 240px);
   }
 }
