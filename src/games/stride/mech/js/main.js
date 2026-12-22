@@ -438,7 +438,7 @@ function drawHud(dt) {
   document.querySelector('.heat').classList.toggle('jam', you.jam > 0); document.querySelector('.heat').classList.toggle('over', you.over > 0);
   const wide = $('goal').lastElementChild; wide.hidden = !boss && !held; wide.classList.toggle('hold', held);
   if (!wide.hidden) wide.firstElementChild.style.width = `${100 * (boss ? Math.max(0, boss.hp / boss.max) : b.held / goal.secs)}%`;
-  teach(b, lesson);
+  teach(b, lesson, dt);
   $('cross').className = you.jam > 0 ? 'jam' : tgt ? 'on' : '';
   $('cross').hidden = b.phase !== 'play';
   const e = lock.foe?.alive ? lock.foe : null, box = $('lock');
@@ -448,10 +448,10 @@ function drawHud(dt) {
   if ((mapT -= dt) <= 0) { mapT = 0.1; drawMap(); }
   pointer();
 }
-function teach(b, lesson) {
+function teach(b, lesson, dt) {
   if (lesson < 0) return;
   const { you } = b;
-  now.walked += you.speed / 60; now.turned += Math.abs(turnTo(now.last ?? you.look, you.look)); now.last = you.look;
+  now.walked += you.speed * dt; now.turned += Math.abs(turnTo(now.last ?? you.look, you.look)); now.last = you.look;
   if (lesson === 0 && now.walked > 22) { now.lesson = 1; now.turned = 0; }
   else if (lesson === 1 && now.turned > 0.7) { now.lesson = 2; now.zaps = 0; }
   else if (lesson === 2 && now.zaps > 5) { now.lesson = 3; now.had = you.rockets; }
@@ -572,12 +572,15 @@ function slides(node, hold) {
   for (const type of ['pointerup', 'pointercancel']) node.addEventListener(type, (ev) => { hold?.delete(ev.pointerId); aim.ids.delete(ev.pointerId); });
 }
 slides(sight); slides($('fireBtn'), held.fire); slides($('rocketBtn'), held.lock);
+let caught = false, caughtAt = 0;
 // With the mouse caught, its buttons and moves come here.
-window.addEventListener('mousemove', (ev) => { if (lockedOn() && !waiting()) slide(ev.movementX, ev.movementY, 0.0024); });
+window.addEventListener('mousemove', (ev) => {
+  if (!lockedOn() || waiting() || performance.now() - caughtAt < 120) return; // Some browsers send one wild jump as the mouse is caught.
+  slide(clamp(ev.movementX, -90, 90), clamp(ev.movementY, -90, 90), 0.0024);
+});
 window.addEventListener('mousedown', (ev) => { if (lockedOn() && !waiting()) (ev.button === 2 ? held.lock : held.fire).add(`m${ev.button}`); });
 window.addEventListener('mouseup', (ev) => { held.fire.delete(`m${ev.button}`); held.lock.delete(`m${ev.button}`); });
-let caught = false;
-document.addEventListener('pointerlockchange', () => { const was = caught; caught = lockedOn(); if (was && !caught && !waiting()) pauseCard(); });
+document.addEventListener('pointerlockchange', () => { const was = caught; caught = lockedOn(); caughtAt = performance.now(); if (was && !caught && !waiting()) pauseCard(); });
 
 function setSound(v) { soundOn = v; A.setMuted(!v); if (!$('menu').hidden) drawMenu(); }
 $('pauseBtn').addEventListener('click', pauseCard);

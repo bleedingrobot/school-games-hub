@@ -303,3 +303,5 @@ body:not(.touch) #rocketBtn { width: 66px; height: 66px; font-size: 30px; pointe
 .keys b { color: var(--sun); }
 .golds span { display: inline-block; margin-left: 10px; white-space: nowrap; }
 @media (max-height: 520px) { .todo { font-size: 16px; padding: 4px 12px 4px 32px; } }
+.side > * { flex: none; }
+@media (max-width: 560px) { #hint { bottom: 236px; } }
