@@ -1,0 +1,101 @@
+{
+  "_from": "docs/capy-art/config.json. Maze Duel (docs/MAZEDUEL-ART-PLAN.md): the home card and a banner for each of Maze Road's six places. One try each.",
+  "game": "mazeduel",
+  "filename_prefix": "mazeduel/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, sword, blade, metal weapon, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/mazeduel-art",
+  "picks": "docs/mazeduel-art/picks.json",
+  "art_dir": "src/games/mazeduel/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-mazeduel",
+      "prompt": "Two cute cartoon animal explorers racing each other through a tall green hedge maze seen from above at an angle: on the left a small orange fox with a bright blue scarf holding up a big shiny blue key, on the right a small black and white panda with a bright orange scarf holding up a big shiny orange key, both running towards a glowing golden arched gate in the middle of the maze, flowers on the hedges, sandy paths, sunny sky, sparkles. Wide landscape picture for a game title picture, exactly two animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "mazeduel"
+    },
+    {
+      "name": "mazeduel-garden",
+      "prompt": "A sunny hedge maze garden from above, tall trimmed green hedges, pink and yellow flowers, sandy paths, a golden arch gate far away. Wide landscape banner, empty scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "garden"
+    },
+    {
+      "name": "mazeduel-beach",
+      "prompt": "A huge sandcastle maze on a sunny beach, golden sand walls, shells and little flags without writing, blue sea behind. Wide landscape banner, empty scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "beach"
+    },
+    {
+      "name": "mazeduel-ice",
+      "prompt": "A maze of sparkling blue ice walls inside a crystal cave, glowing purple swirl portals, shiny crystals. Wide landscape banner, empty scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "ice"
+    },
+    {
+      "name": "mazeduel-night",
+      "prompt": "A dark forest hedge maze at night, hundreds of glowing yellow fireflies, a big moon, deep green and blue. Wide landscape banner, empty scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "night"
+    },
+    {
+      "name": "mazeduel-manor",
+      "prompt": "A funny spooky purple mansion garden maze at dusk, wonky towers, warm yellow windows, two tiny smiling cartoon ghosts far away, friendly not scary. Wide landscape banner, empty scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "manor"
+    },
+    {
+      "name": "mazeduel-space",
+      "prompt": "A space station maze floating among stars, pale blue metal walls with coloured lights, a ringed planet behind. Wide landscape banner, empty scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "space"
+    }
+  ]
+}
