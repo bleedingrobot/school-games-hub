@@ -1,0 +1,89 @@
+{
+  "_from": "docs/mates-art/config.json. Kuma & Tora (docs/KUMA-ART-PLAN.md): the home card and a backdrop for each of the five worlds. One try each.",
+  "game": "kuma",
+  "filename_prefix": "kuma/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "s",
+  "seed_by": "name+style",
+  "styles": {
+    "s": "Bright soft storybook painting for a children's game, clean rounded shapes, warm glowing light, rich cheerful colours, cosy and friendly, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, weapon, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/kuma-art",
+  "picks": "docs/kuma-art/picks.json",
+  "art_dir": "src/games/kuma/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-kuma",
+      "prompt": "Two animal friends, a big round chubby BROWN BEAR wearing a small red scarf and a little round ORANGE TIGER CUB with dark stripes wearing a small blue scarf. The tiger cub sits happily on top of the bear's head as the bear strides along a grassy cliff path, a glowing campfire and paper lanterns ahead, blue sky with soft clouds. Wide title picture, exactly two animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "s",
+      "file": "kuma"
+    },
+    {
+      "name": "kuma-hill",
+      "prompt": "Side view of rolling green hills with a cosy wooden cabin far away, cherry blossom trees and paper lanterns, sunny morning sky. Far away scenery only, soft and pale, calm and empty in the middle. No animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "s",
+      "folder": "worlds",
+      "file": "hill"
+    },
+    {
+      "name": "kuma-forest",
+      "prompt": "Side view of a deep friendly forest at dusk, huge round trees, glowing mushrooms and many tiny golden fireflies, soft blue mist. Far away scenery only, soft and pale, calm and empty in the middle. No animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "s",
+      "folder": "worlds",
+      "file": "forest"
+    },
+    {
+      "name": "kuma-cliffs",
+      "prompt": "Side view of tall sandy orange cliffs and stone arches with little wooden windmills and kites far away, wide windy sky with long clouds. Far away scenery only, soft and pale, calm and empty in the middle. No animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "s",
+      "folder": "worlds",
+      "file": "cliffs"
+    },
+    {
+      "name": "kuma-frost",
+      "prompt": "Side view of a snowy valley with rounded ice mountains, snow covered pine trees and green northern lights, pale blue evening. Far away scenery only, soft and pale, calm and empty in the middle. No animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "s",
+      "folder": "worlds",
+      "file": "frost"
+    },
+    {
+      "name": "kuma-river",
+      "prompt": "Side view of a calm wide river at sunset with giant lotus flowers, round leaves, a far wooden bridge and floating lanterns, pink and gold sky. Far away scenery only, soft and pale, calm and empty in the middle. No animals, no faces. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "s",
+      "folder": "worlds",
+      "file": "river"
+    }
+  ]
+}
