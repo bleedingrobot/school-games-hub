@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router';
-import { AuthProvider } from './auth/AuthContext';
+import { Navigate, Route, Routes } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
 import { CLAN_QUEST_ON, DRAGON_MATHS_ON, GAMES, POWER_CLASH_ON } from './games/registry';
@@ -19,7 +18,6 @@ import { useSkipRuleSync } from './data/questionSkips';
 import { useQuestionFeedbackSync } from './data/questionFeedback';
 import { useLadderWatchSync } from './data/ladderWatchSync';
 import { LadderCheer } from './maths/LadderCheer';
-import { SoundProvider } from './sound';
 import { activitiesOn } from './activities/switch';
 import { trainingOn } from './training/switch';
 import { centuryOn } from './century/switch';
@@ -249,15 +247,12 @@ function SkipRuleSync() {
   return <LadderCheer />;
 }
 
-export function App() {
+/** Everything past sign-in. src/Root.tsx loads this file (and so the whole game list) only when it is needed. */
+export function SignedIn() {
   return (
-    <SoundProvider>
-      <AuthProvider>
-        <HashRouter>
-          <SkipRuleSync />
-          <AppRoutes />
-        </HashRouter>
-      </AuthProvider>
-    </SoundProvider>
+    <>
+      <SkipRuleSync />
+      <AppRoutes />
+    </>
   );
 }
