@@ -1,0 +1,11 @@
+[
+  {
+    "name": "theme",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "prompt": "gentle bouncy happy cosy adventure, ukulele, marimba, soft taiko drums, shakers, warm, playful, 104 bpm, major key",
+    "seed": 73001,
+    "seconds": 82.0,
+    "lufs_target": -18,
+    "note": "One take (90 s), cut at a matching bar (0.55 s to 82.50 s) with a 60 ms crossfade so it loops."
+  }
+]

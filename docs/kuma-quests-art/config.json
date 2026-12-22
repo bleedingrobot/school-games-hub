@@ -1,0 +1,38 @@
+{
+  "_from": "docs/mates-quests-art/config.json. Kuma & Tora's two class quest paintings (shared/kuma/hub.ts).",
+  "game": "kuma-quests",
+  "filename_prefix": "kuma-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/kuma-quests",
+  "picks": "docs/kuma-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-kuma-daily",
+      "prompt": "A wide cartoon picture of a big round chubby BROWN BEAR wearing a small red scarf and a little round ORANGE TIGER CUB with dark stripes wearing a small blue scarf, both smiling happily with big cheerful smiles, warming their paws together at a glowing campfire on a hill at dusk. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-kuma-daily"
+    },
+    {
+      "name": "quest-kuma-total",
+      "prompt": "A wide cartoon picture of a big round chubby BROWN BEAR wearing a small red scarf and a little round ORANGE TIGER CUB with dark stripes wearing a small blue scarf, crossing a long rope bridge between two cliffs together, lanterns glowing, sunrise. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-kuma-total"
+    }
+  ]
+}
