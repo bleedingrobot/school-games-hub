@@ -13,3 +13,5 @@ The penguins, forts, snowmen, hats and snowballs are drawn in code by the game (
 | Music | `src/games/siege/fort/music/MAKING.json` | the game's theme (ACE-Step on JamesGaming) | `src/games/siege/fort/music/theme.mp3` |
 
 Painting: JamesGaming, `python3 scripts/game_art.py siege paint`, then `tidy`; one try each, repaint only weak ones (James, 14 Dec 2026). Music: check for dropouts with `ffmpeg -i theme.mp3 -af silencedetect=n=-40dB:d=0.08 -f null -`.
+
+The yeti and the snow blower had their cut-out edges fixed by hand, and the night ground a squiggle painted over: never run `tidy --force` on them.
