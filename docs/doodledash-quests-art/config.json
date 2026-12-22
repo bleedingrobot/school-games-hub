@@ -1,0 +1,38 @@
+{
+  "_from": "docs/capy-quests-art/config.json. Doodle Dash's two class quest paintings (shared/doodledash/hub.ts).",
+  "game": "doodledash-quests",
+  "filename_prefix": "doodledash-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/doodledash-quests",
+  "picks": "docs/doodledash-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-doodledash-daily",
+      "prompt": "A wide cartoon picture of one cute round sky blue robot with a smiling dark screen face, glowing yellow eyes and a red ball on its antenna, riding a giant flying yellow pencil like a rocket, the pencil leaves a long loopy rainbow crayon trail across a bright sky of white paper clouds. Exactly one robot. No people, no hands, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-doodledash-daily"
+    },
+    {
+      "name": "quest-doodledash-total",
+      "prompt": "A wide cartoon picture of a sunny art room wall covered with many colourful childish crayon drawings of a cat, a house, a fish, a sun, a rocket and a tree in plain frames, and in front one cute round sky blue robot with a smiling dark screen face, glowing yellow eyes and a red ball on its antenna, clapping, pots of bright paint and crayons on the floor, confetti. Exactly one robot. No people, no hands, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-doodledash-total"
+    }
+  ]
+}

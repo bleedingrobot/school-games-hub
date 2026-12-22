@@ -170,5 +170,5 @@
       "max": 900
     }
   ],
-  "_crops": "Faces: the chosen try was cropped square, closer to the head, before tidy (tries 3 and up of the faces are those crops)."
+  "_fixes": "Try numbers in picks.json: frost 3 and fizz 3 are tighter crops of try 1; clanker 3 is try 2 with a letter-like yellow stripe painted out. The home card is try 4."
 }

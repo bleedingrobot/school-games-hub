@@ -1,0 +1,77 @@
+{
+  "_from": "docs/siege-art/config.json. Penalty Shootout (docs/PENALTY-ART-PLAN.md): the home card and four football grounds. The goal, the lines and the players are drawn by the game. One try each.",
+  "game": "penalty",
+  "filename_prefix": "penalty/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly toy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, weapons, copyrighted characters, real people",
+  "inbox": "~/dragon-art-inbox/penalty-art",
+  "picks": "docs/penalty-art/picks.json",
+  "art_dir": "src/games/penalty/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-penalty",
+      "prompt": "A funny football penalty kick between two cartoon animals: in front, seen from behind and to one side, a small brown puppy in a red football shirt has just kicked a black and white football hard; behind, in a big white goal with a net, a round orange cat goalkeeper in a green shirt and huge yellow gloves leaps sideways at full stretch with a surprised face, the ball just past its gloves. Bright striped green grass, a cheering blurry crowd of tiny animals, blue sky with two soft clouds. Wide landscape picture for a game title picture. No people, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "penalty"
+    },
+    {
+      "name": "penalty-field",
+      "prompt": "A peaceful empty landscape, looking straight ahead at eye level, horizontal and symmetrical. The whole lower half of the picture is one plain smooth carpet of short bright green lawn with soft light and dark green mown stripes, bare and unbroken from edge to edge, plain green all over. The lawn ends in a straight level edge half way up the picture. Behind that edge: a low wooden fence, a friendly school with a red roof, big round leafy trees and green rolling hills under a sunny blue morning sky. Plain scenery only, a quiet garden lawn with nothing on it. No people, no letters, no signs, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "field",
+      "folder": "grounds"
+    },
+    {
+      "name": "penalty-beach",
+      "prompt": "A peaceful empty landscape, looking straight ahead at eye level, horizontal and symmetrical. The whole lower half of the picture is one plain smooth carpet of short bright green lawn with soft light and dark green mown stripes, bare and unbroken from edge to edge, plain green all over. The lawn ends in a straight level edge half way up the picture. Behind that edge: golden sand dunes with tufts of long grass, a sparkling turquoise sea, leafy green trees covered in fluffy red blossom on both sides and a bright blue summer sky with fluffy clouds. Plain scenery only, a quiet garden lawn with nothing on it. No people, no letters, no signs, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "beach",
+      "folder": "grounds"
+    },
+    {
+      "name": "penalty-snow",
+      "prompt": "A peaceful empty landscape, looking straight ahead at eye level, horizontal and symmetrical. The whole lower half of the picture is one plain smooth carpet of short bright green lawn with soft light and dark green mown stripes, bare and unbroken from edge to edge, plain green all over. The lawn ends in a straight level edge half way up the picture. Behind that edge: a row of snowy fir trees, cosy wooden chalets with glowing windows and huge white and lilac mountains under a pink and gold sunset sky, a thin line of snow at the back edge of the grass. Plain scenery only, a quiet garden lawn with nothing on it. No people, no letters, no signs, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "snow",
+      "folder": "grounds"
+    },
+    {
+      "name": "penalty-final",
+      "prompt": "A peaceful empty landscape, looking straight ahead at eye level, horizontal and symmetrical. The whole lower half of the picture is one plain smooth carpet of short bright green lawn with soft light and dark green mown stripes, bare and unbroken from edge to edge, plain green all over. The lawn ends in a straight level edge half way up the picture. Behind that edge: a giant curved open-air arena at night, like a concert arena, with two tall levels of seats full of tiny blurry dots of colour, four tall bright floodlights, soft light beams and a deep violet starry sky. Plain scenery only, a quiet garden lawn with nothing on it. No people, no letters, no signs, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "final",
+      "folder": "grounds"
+    }
+  ]
+}
