@@ -42,9 +42,13 @@
  "item-freeze": 2,
  "item-star": 1,
  "item-crown": 1,
+ "item-post": 2,
  "item-rock": 1,
  "item-coin": 1,
+ "item-engine": 2,
+ "item-bumper": 3,
+ "item-weight": 2,
  "item-grip": 1,
  "item-chest": 1,
- "scene-map": 1
+ "scene-map": 2
 }
