@@ -1,6 +1,6 @@
 eca4d951631f38fd LICENSE
 0ec419442abaef7d art/rush.webp
-61a34b82d22331ff art/title.webp
+51f0517abfd36237 art/title.webp
 458fd0badfe56e9e index.html
 13cbeef7d25f87f6 src/data/art/enemies.js
 e55606102cc46f44 src/data/art/heroes.js
