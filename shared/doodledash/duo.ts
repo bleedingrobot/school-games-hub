@@ -228,7 +228,9 @@ function afterShow(s: DashState) {
     if (a.points === b.points && s.of < s.deck.length) s.of++;
     else s.over = { winner: a.points === b.points ? null : a.points > b.points ? 0 : 1 };
   }
-  if (!s.over) newWord(s);
+  // The last word stays on show under the result.
+  if (s.over) s.n--;
+  else newWord(s);
 }
 
 const isLook = (raw: unknown): raw is Look => !!raw && typeof raw === 'object' && PENS.includes((raw as Look).pen) && HATS.includes((raw as Look).hat);

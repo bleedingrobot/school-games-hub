@@ -377,7 +377,7 @@ export function DashGame({ backend, trial = false }: { backend: DuoBackend; tria
             ))}
           </div>
           <p>Beat rivals on Doodle Street to win more.</p>
-          <div className="dda-row"><button type="button" className="dda-btn dda-btn--main" onClick={close} autoFocus>Done</button></div>
+          <div className="dda-row dda-row--stay"><button type="button" className="dda-btn dda-btn--main" onClick={close} autoFocus>Done</button></div>
         </Card>
       )}
       {!inMatch && panel === 'album' && (

@@ -12,6 +12,13 @@ const input = 'virtual:nib';
 const bundle = await rolldown({ input, plugins: [{ name: 'nib', resolveId: (id) => (id === input ? id : null), load: (id) => (id === input ? "export { look } from '/shared/doodledash/brain.ts'; export { inkText, pointCount } from '/shared/doodledash/ink.ts';".replaceAll("'/", `'${process.cwd()}/`) : null) }] });
 const { output } = await bundle.generate({ format: 'esm' });
 const { look, inkText, pointCount } = await import(`data:text/javascript;base64,${Buffer.from(output[0].code).toString('base64')}`);
+// In the middle of the page with a margin, as a pupil would draw it.
+const fit = (ink) => {
+  const [xs, ys] = [0, 1].map((k) => ink.flatMap((s) => s.map((p) => p[k])));
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const k = 390 / Math.max(x1 - x0, y1 - y0, 1);
+  return ink.map((s) => s.map(([x, y]) => [Math.round(256 + (x - (x0 + x1) / 2) * k), Math.round(256 + (y - (y0 + y1) / 2) * k)]));
+};
 const out = {};
 const score = [];
 JSON.parse(readFileSync(wordsFile, 'utf8')).forEach((word, w) => {
@@ -31,7 +38,7 @@ JSON.parse(readFileSync(wordsFile, 'utf8')).forEach((word, w) => {
       seen++;
       if (sure && sure.indexOf(Math.max(...sure)) === w) right++;
     }
-    if (sure && sure[w] > 0.93 && n >= 14 && n <= 80 && ink.length <= 14) good.push(inkText(ink));
+    if (sure && sure[w] > 0.93 && n >= 14 && n <= 80 && ink.length <= 14) good.push(inkText(fit(ink)));
     if (seen >= CHECK && good.length >= WANT) break;
   }
   out[w] = good.slice(0, WANT);

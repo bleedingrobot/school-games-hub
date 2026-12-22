@@ -82,7 +82,7 @@ insert into public.game_measures
 values
   ('doodledash', 'friendwins', 1, 'Wins against friends', '🤝', 'wins', 1, 0, false, 'doodledash_saves', 'friend_wins', '{}', 'max', 1, 100000,
    'Matches you have won against a friend.'),
-  ('doodledash', 'words', 2, 'Words in the album', '📒', 'words', 1, 0, false, 'doodledash_saves', 'stash', array['board','words'], 'max', 1, WORDCOUNT,
+  ('doodledash', 'words', 2, 'Words in the album', '📒', 'words', 1, 0, false, 'doodledash_saves', 'stash', array['board','words'], 'max', 1, 104,
    'How many different words Nib has guessed from your drawings.'),
   ('doodledash', 'marathon', 3, 'Best Marathon', '🏃', 'words', 1, 0, false, 'doodledash_saves', 'stash', array['board','marathon'], 'max', 1, 100,
    'The most words Nib guessed in one Marathon.'),

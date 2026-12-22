@@ -347,6 +347,7 @@ export function DashMatch({ backend, friend, solo, look, tip, onWord, onSoloEnd,
           <div className="dda-mini">
             <InkPicture ink={v.ink} colours={theirColours} label={`${names[1]}’s drawing`} good={theirs !== null} />
             <span>{theirs !== null ? `Nib got ${names[1]}’s!` : names[1]}</span>
+            {rival !== null && <Critter rival={rival} size={64} />}
           </div>
         )}
       </div>

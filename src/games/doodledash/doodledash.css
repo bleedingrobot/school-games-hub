@@ -84,8 +84,8 @@
 .dda-score__side { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .dda-score__name { overflow: hidden; max-width: 24vw; text-overflow: ellipsis; }
 .dda-score__n { padding: 2px 10px; border-radius: 999px; background: #17204a; color: #fff; font-size: .95rem; }
-.dda-word { display: flex; z-index: 2; grid-area: desk; align-self: start; justify-self: center; align-items: center; gap: 12px; margin-top: 8px; color: #17204a; font-size: clamp(1.15rem, 3vw, 1.7rem); pointer-events: none; }
-.dda-word b { padding: 2px 14px; border-radius: 999px; background: rgb(255 255 255 / 86%); }
+.dda-word { display: flex; z-index: 2; flex-wrap: wrap; grid-area: nib; align-self: start; justify-content: center; justify-self: center; align-items: center; gap: 10px; margin-top: 8px; color: #17204a; font-size: clamp(1.15rem, 3vw, 1.7rem); pointer-events: none; }
+.dda-word b { padding: 2px 14px; border-radius: 999px; background: #fffdf4; text-align: center; }
 .dda-clock { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #17204a; color: #fff; font-weight: 800; }
 .dda-clock--low { background: #c81f3a; animation: dda-beat 1s infinite; }
 @keyframes dda-beat { 50% { transform: scale(1.14); } }
@@ -148,8 +148,9 @@
 
 /* tall screens: Nib over the page, tools and tricks under it */
 @media (orientation: portrait) {
-  .dda-match { grid-template: 'bar bar' auto 'nib nib' auto 'desk desk' 1fr 'tricks tricks' auto 'tools tools' auto / 1fr 1fr; }
-  .dda-page { width: min(calc(100vw - 20px), calc(100vh - 340px)); width: min(calc(100vw - 20px), calc(100dvh - 340px)); }
+  .dda-match { grid-template: 'bar bar' auto 'nib nib' auto 'word word' 46px 'desk desk' 1fr 'tricks tricks' auto 'tools tools' auto / 1fr 1fr; }
+  .dda-page { width: min(calc(100vw - 20px), calc(100vh - 392px)); width: min(calc(100vw - 20px), calc(100dvh - 392px)); }
+  .dda-word { flex-wrap: nowrap; grid-area: word; margin: 0; }
   .dda-nibbox { flex-direction: row; justify-content: center; min-height: 82px; }
   .dda-nibbox .dda-nib { width: 74px; height: 80px; }
   .dda-bubble::after { top: calc(50% - 9px); bottom: auto; left: -9px; border: 9px solid transparent; border-right-color: #fffdf4; border-left: 0; }
@@ -164,7 +165,10 @@
 @media (max-width: 640px) {
   .dda-top { flex-wrap: wrap; }
   .dda-visit { display: none; }
-  .dda-trick { padding: 6px 10px; font-size: 1rem; }
+  .dda-tricks { flex-wrap: nowrap; gap: 6px; }
+  .dda-trick { padding: 6px 8px; font-size: .95rem; white-space: nowrap; }
+  .dda-gallery .dda-ink { width: 70px; }
+  .dda-mini .dda-critter { display: none; }
   .dda-score { gap: 8px; padding: 4px 12px; }
   .dda-score__n { padding: 2px 8px; font-size: .85rem; }
   .dda-critter { max-width: 100%; height: auto; }

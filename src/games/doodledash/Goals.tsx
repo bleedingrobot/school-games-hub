@@ -51,7 +51,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies>
         </ul>
         <h2>How to play</h2>
         <ul className="dda-how">{HOW_TO_PLAY.map((line) => <li key={line}>{line}</li>)}</ul>
-        <div className="dda-row">
+        <div className="dda-row dda-row--stay">
           <button type="button" className="dda-btn" onClick={onGuide}>Replay the guide</button>
           <button type="button" className="dda-btn dda-btn--main" onClick={onClose} autoFocus>Close</button>
         </div>
