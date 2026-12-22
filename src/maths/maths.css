@@ -538,6 +538,10 @@
 .qfrac__bottom {
   padding-top: 0.06em;
 }
+.qfrac__bottom .question__blank {
+  display: inline-block; /* an inline box paints its padding over the fraction line (1/?) */
+  margin-top: 0.1em;
+}
 .qfrac .question__blank {
   min-width: 1.2em;
   border-radius: 10px;
@@ -1214,6 +1218,11 @@
 .qp__cover { fill: color-mix(in srgb, currentColor 35%, #fff); stroke: currentColor; stroke-width: 1.5; }
 .qp__cover-text { font: 700 15px system-ui, sans-serif; fill: #fff; paint-order: stroke; stroke: rgba(0, 0, 0, 0.45); stroke-width: 3px; }
 .qp__cell--b { fill: #fdba74; }
+.qp__cell--red { fill: #fca5a5; }
+.qp__cell--blue { fill: #93c5fd; }
+.qp__dot-red { fill: #b91c1c; }
+.qp__dot-blue { fill: #1d4ed8; }
+.qp__mark { fill: #fde68a; stroke: #92400e; stroke-width: 2; stroke-dasharray: 4 3; }
 .qp__cell--ask { fill: color-mix(in srgb, var(--q-wrong) 10%, #fff); stroke: var(--q-wrong); stroke-width: 2.5; stroke-dasharray: 6 4; }
 .qp__ask-shape { stroke: var(--q-wrong); stroke-dasharray: 7 5; }
 .qp__on { stroke-width: 3; }

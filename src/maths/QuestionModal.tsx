@@ -222,12 +222,40 @@ function rowSentences(p: readonly string[]): string[] | null {
 /** A real word in the question line ("Double", "Half of", "less than"), not algebra (3a) or a unit (cm). */
 const SENTENCE_WORD = /^[A-Za-z][a-z]{2,}( [a-z]+)*$/;
 
+const SHAPE_CLUES: Record<string, string> = {
+  'Round, with no corners': 'A round shape with no corners',
+  '3 straight sides': 'A shape with 3 straight sides',
+  '4 sides, all the same': 'A shape with 4 sides, all the same,',
+  '4 sides, 2 long and 2 short': 'A shape with 4 sides, 2 long and 2 short,',
+};
+
+/**
+ * Questions that are a game's picture when played there (counting berries, a number line), asked typed by a teacher's or a
+ * pupil's own focus: the picture above shows the number (pictures/rules.ts), so the line must not print the answer.
+ */
+function typedPictureLine(p: readonly string[]): string[] | null {
+  const tail = p.slice(-3).join(' ');
+  if (p[0] === 'Plate' && p[1] === 'of' && tail === 'more: how many?') return [`${p[2]} berries on a plate and 1 more.`, 'How many berries?', '?'];
+  if (p[0] === 'Count' && tail === 'berries: how many?') return ['Count the berries.', 'How many are there?', '?'];
+  const line = (p.length === 6 && (p[0] === 'Place' || p[0] === 'Read') && p[2] === 'on' && p[5] === 'line') || (p.length === 4 && p[0] === 'Zoom' && p[2] === 'at');
+  return line ? ['What number is at the arrow?', '?'] : null;
+}
+
 /**
  * The question line as shown: a word label "= ?" reads as a sentence ("Odd = ?" is "The odd one is ?", "eighteen = ?" is
  * "eighteen is ?", "Ducks now = ?" is "Ducks now: ?", "Share 12 between 2 = ?" is "Share 12 between 2. Each gets ?"). Only
  * what is drawn changes: marking, Help me and Hear it still use the question's own parts.
  */
 export function friendlyParts(parts: readonly string[]): string[] {
+  const typed = typedPictureLine(parts);
+  if (typed) return typed;
+  // A real minus sign, like everywhere else (the parts keep the hyphen they are saved and marked with).
+  if (parts.includes('see-saw:')) return parts.map((p) => (p === '-' ? '−' : p));
+  // Flat shapes: "3 straight sides is a ?" is "A shape with 3 straight sides is a ?".
+  if (parts.length === 3 && parts[1] === 'is a' && SHAPE_CLUES[parts[0]]) return [SHAPE_CLUES[parts[0]], parts[1], parts[2]];
+  if (parts.length === 4 && parts[0] === 'Simplify' && parts[2] === '=' && parts[3] === '?') return ['Simplest form of', parts[1], 'is', '?'];
+  // A table question: the answer can be 1, so never "? children".
+  if (parts.length === 2 && parts[0] === '?' && /^children /.test(parts[1])) return [`Number of children who ${parts[1].slice('children '.length)}:`, '?'];
   const rows = rowSentences(parts);
   if (rows) return rows;
   const pat = patSentences(parts);
@@ -739,7 +767,11 @@ export function QuestionModal({
   // "Less than 90° is ?": the picture names must not come with the same words as the clue.
   const clueQuestion = /^(Between|Less|More|Exactly)/.test(question.parts[0] ?? '') && /kind of angle/i.test(question.prompt ?? '');
   // A picture of the numbers (ten-frames, a number line, fraction bars...) when the question has no figure of its own (H8).
-  const picture = useMemo(() => pictureFor(question), [question]);
+  const picture = useMemo(() => {
+    const made = pictureFor(question);
+    // Bars kept for Help me (they would show the answer) are not drawn above the question.
+    return made?.kind === 'bars' ? { ...made, bars: made.bars.filter((b) => !b.helpOnly) } : made;
+  }, [question]);
   // The pupil's secure facts, so a card can start from one they know ("You know 6 × 7"). Loaded the first time help opens.
   const [known, setKnown] = useState<Set<string> | null>(null);
   // Every kind of help, best first (James, 26 Nov 2026): the one that matches the picture, then other strategies (a fact
