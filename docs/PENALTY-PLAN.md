@@ -1,6 +1,6 @@
 # Penalty Shootout (id `penalty`): plan
 
-**Status (22 Dec 2026 NZ):** built and tested; going live switched on for every class. Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (22 Dec 2026 NZ):** live since 22 Dec 2026 (PR 1691), switched on for every class, all art painted. Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 James approved all ten of list 18 on 22 Dec 2026 (`docs/handover/open-source-games.md`, "List 18"). Each child plays on their own device with their own ladder questions, in the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)).
 

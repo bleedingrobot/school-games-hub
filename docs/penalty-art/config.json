@@ -27,7 +27,7 @@
     },
     {
       "name": "penalty-field",
-      "prompt": "A wide empty football field seen from the penalty spot looking straight ahead, eye level, horizontal and symmetrical. The lower half of the picture is only flat bright green mown grass with soft stripes, completely empty. Across the middle of the picture behind the grass: a low wooden fence, a friendly school with a red roof, big round leafy trees and green rolling hills under a sunny blue morning sky. No goal, no goalposts, no net, no ball, no painted white lines, no players, nothing standing on the grass. No people, no letters, no signs, no text, no numbers, no logos.",
+      "prompt": "A peaceful empty landscape, looking straight ahead at eye level, horizontal and symmetrical. The whole lower half of the picture is one plain smooth carpet of short bright green lawn with soft light and dark green mown stripes, bare and unbroken from edge to edge, plain green all over. The lawn ends in a straight level edge half way up the picture. Behind that edge: a low wooden fence, a friendly school with a red roof, big round leafy trees and green rolling hills under a sunny blue morning sky. Plain scenery only, a quiet garden lawn with nothing on it. No people, no letters, no signs, no text.",
       "size": [
         1536,
         864
@@ -39,7 +39,7 @@
     },
     {
       "name": "penalty-beach",
-      "prompt": "A wide empty football field seen from the penalty spot looking straight ahead, eye level, horizontal and symmetrical. The lower half of the picture is only flat bright green mown grass with soft stripes, completely empty. Across the middle of the picture behind the grass: golden sand dunes with tufts of long grass, a sparkling turquoise sea, red flowering coastal trees on both sides and a warm bright summer sky with fluffy clouds. No goal, no goalposts, no net, no ball, no painted white lines, no players, nothing standing on the grass. No people, no letters, no signs, no text, no numbers, no logos.",
+      "prompt": "A peaceful empty landscape, looking straight ahead at eye level, horizontal and symmetrical. The whole lower half of the picture is one plain smooth carpet of short bright green lawn with soft light and dark green mown stripes, bare and unbroken from edge to edge, plain green all over. The lawn ends in a straight level edge half way up the picture. Behind that edge: golden sand dunes with tufts of long grass, a sparkling turquoise sea, leafy green trees covered in fluffy red blossom on both sides and a bright blue summer sky with fluffy clouds. Plain scenery only, a quiet garden lawn with nothing on it. No people, no letters, no signs, no text.",
       "size": [
         1536,
         864
@@ -51,7 +51,7 @@
     },
     {
       "name": "penalty-snow",
-      "prompt": "A wide empty football field seen from the penalty spot looking straight ahead, eye level, horizontal and symmetrical. The lower half of the picture is only flat bright green mown grass with soft stripes, completely empty. Across the middle of the picture behind the grass: a row of snowy fir trees, cosy wooden chalets with glowing windows and huge white and lilac mountains under a pink and gold sunset sky, a thin line of snow at the back edge of the grass. No goal, no goalposts, no net, no ball, no painted white lines, no players, nothing standing on the grass. No people, no letters, no signs, no text, no numbers, no logos.",
+      "prompt": "A peaceful empty landscape, looking straight ahead at eye level, horizontal and symmetrical. The whole lower half of the picture is one plain smooth carpet of short bright green lawn with soft light and dark green mown stripes, bare and unbroken from edge to edge, plain green all over. The lawn ends in a straight level edge half way up the picture. Behind that edge: a row of snowy fir trees, cosy wooden chalets with glowing windows and huge white and lilac mountains under a pink and gold sunset sky, a thin line of snow at the back edge of the grass. Plain scenery only, a quiet garden lawn with nothing on it. No people, no letters, no signs, no text.",
       "size": [
         1536,
         864
@@ -63,7 +63,7 @@
     },
     {
       "name": "penalty-final",
-      "prompt": "A wide empty football field seen from the penalty spot looking straight ahead, eye level, horizontal and symmetrical. The lower half of the picture is only flat bright green mown grass with soft stripes, completely empty. Across the middle of the picture behind the grass: a giant curved football stadium at night with two tall levels of stands full of tiny blurry dots of colour, four tall bright floodlights, soft light beams and a deep violet starry sky. No goal, no goalposts, no net, no ball, no painted white lines, no players, nothing standing on the grass. No people, no letters, no signs, no text, no numbers, no logos.",
+      "prompt": "A peaceful empty landscape, looking straight ahead at eye level, horizontal and symmetrical. The whole lower half of the picture is one plain smooth carpet of short bright green lawn with soft light and dark green mown stripes, bare and unbroken from edge to edge, plain green all over. The lawn ends in a straight level edge half way up the picture. Behind that edge: a giant curved open-air arena at night, like a concert arena, with two tall levels of seats full of tiny blurry dots of colour, four tall bright floodlights, soft light beams and a deep violet starry sky. Plain scenery only, a quiet garden lawn with nothing on it. No people, no letters, no signs, no text.",
       "size": [
         1536,
         864
