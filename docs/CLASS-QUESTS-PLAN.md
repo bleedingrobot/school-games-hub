@@ -649,6 +649,15 @@ In the game's own migration, 20261222181727_hyperforge.sql (tested in supabase/t
 | Hyperforge | **Hyper Day** | days | Finish **2 races** (any place), 5 of 7 days | `hyperforge_saves.finishes` going up |
 | Hyperforge | **Hyper Week** | total | Finish **12 races** this week | same |
 
+## Pelico Mania (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222181430_pelico.sql (tested in supabase/tests/database/pelico.test.sql). A go is one ride on a stage, or a Fish Rush; it counts when the server counts its finish (finished or not; at most one every 20 seconds).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Pelico Mania | **Pelican Day** | days | Finish **2 goes** (any result), 5 of 7 days | `pelico_saves.finishes` going up |
+| Pelico Mania | **Pelican Week** | total | Finish **12 goes** this week | same |
+
 ## Extreme Ski Jumping (22 Dec 2026 NZ)
 
 In the game's own migration, 20261222172359_skijump.sql (tested in supabase/tests/database/skijump.test.sql). A go is up to three jumps on one hill, or an Endless Hills run; it counts when the server counts its finish (cleared or not; at most one every 20 seconds).
