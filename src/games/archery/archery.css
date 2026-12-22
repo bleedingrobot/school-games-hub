@@ -110,7 +110,6 @@
   max-width: min(480px, calc(100% - 32px)); padding: 10px 16px; border-radius: 12px; text-align: center;
   background: var(--ar-panel); border: 2px solid var(--ar-panel-line);
 }
-.ar-rotate { display: none; }
 /* Glass shards in you: a loud warning above the bar. */
 .ar-warn {
   position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); margin: 0; z-index: 2;
@@ -188,12 +187,6 @@
   .ar-mid { grid-column: 1 / -1; grid-row: 2; flex-direction: row; justify-content: center; }
   .ar-card { max-width: none; }
   .ar-range { display: none; }
-}
-@media (orientation: portrait) and (max-width: 640px) {
-  .ar-rotate {
-    display: block; position: absolute; left: 50%; top: 42%; transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100% - 32px);
-    padding: 4px 12px; border-radius: 99px; background: var(--ar-panel); color: var(--ar-soft); font-size: 0.85rem; pointer-events: none;
-  }
 }
 
 /* ——— Movement only when the device allows it, and never with Less motion ——— */

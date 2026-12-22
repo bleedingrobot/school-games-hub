@@ -117,7 +117,7 @@ f9c4136c98ccf488 src/ui/chatInput.ts
 e8ac87a580c39fcf src/ui/offerLayout.ts
 849b94d046c46d06 src/ui/openListInput.ts
 4af3324b7466be81 src/ui/openingIdle.ts
-754e38707833801a src/ui/openingLayout.ts
+c01936d1caf196e2 src/ui/openingLayout.ts
 4257ef1fbaf8281b src/ui/optionsLayout.ts
 df9794039866b40c src/ui/pauseLayout.ts
 0520eb78c12cf54c src/ui/resultsLayout.ts

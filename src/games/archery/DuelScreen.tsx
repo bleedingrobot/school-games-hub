@@ -22,6 +22,7 @@ import { copyLand } from '../../../shared/archery/land';
 import { DUEL_POINTS, DUEL_WIN_POINTS } from '../../../shared/archery/points';
 import type { Archer, ArrowId, Shot, ShotRecord } from '../../../shared/archery/types';
 import type { DuelResult } from '../../data/archery';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { ShieldPips } from './FightScreen';
 import { loadPrefs, savePrefs, wantsLessMotion, wearsCenturyBow, type ArcheryPrefs } from './prefs';
 import { useCenturyDays } from '../../century/unlocks';
@@ -523,7 +524,7 @@ export function DuelScreen({ duel, me, serverNow, onShot, onTimesUp, onLeave, on
       <p className="ar-toast" role="status" aria-live="polite">{message}</p>
       {myTurn && showClock && secs <= 10 && secs > 0 && <p className="ar-sr" role="status">{secs <= 5 ? `${secs} seconds left` : '10 seconds left'}</p>}
       {stabbed && myTurn && <p className="ar-warn" role="alert">Glass shards! Hit {them} this turn, or you pop.</p>}
-      <p className="ar-rotate">Turn your phone sideways for a bigger view.</p>
+      <TurnPhoneCard want="landscape" game="archery" />
 
       <div ref={bottom} className="ar-bottom">
         <div className="ar-stats" aria-label="Your fight">

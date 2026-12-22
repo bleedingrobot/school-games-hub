@@ -459,10 +459,12 @@ function logoPlaces(
   // The prompt keeps its place where the footer fits beside it, and stands above the footer
   // otherwise; the same place in the opening, so it never jumps when the title screen shows.
   const { footer, besidePrompt } = footerPlace(width, height, promptSize);
-  const promptBottom =
+  const clearOfFooter =
     (width - promptW) / 2 >= besidePrompt
       ? height * 0.94
       : Math.min(height * 0.94, height - FOOTER_HEIGHT - FOOTER_CLEARANCE);
+  // Games Hub: on an upright phone the hub's buttons sit over the bottom-left corner (blocky.css), so stay above them.
+  const promptBottom = portrait && width <= 560 ? Math.min(clearOfFooter, height - 100) : clearOfFooter;
   const prompt: TextPlace = {
     rect: roundRect({
       x: (width - promptW) / 2,
