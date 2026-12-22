@@ -1,0 +1,13 @@
+[
+  {
+    "name": "toybox-theme",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "bouncy cheerful toy building site theme for a kids game, plucky marimba and xylophone, wood block and toy hammer percussion, playful tuba bass, whistled melody, claps, cheeky and busy, steady unbroken groove, continuous beat, no stops, no breaks, 118 bpm, instrumental, no vocals, video game soundtrack, kids game music, friendly, high quality, loopable, steady tempo",
+    "seed": 73002,
+    "bpm": 125,
+    "seconds": 86.4,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 73001, 73002, 73003, 90 s each). silencedetect n=-40dB d=0.08: 73001 drops out three times near 56 s; 73002 and 73003 are only silent at the very start and end. 73002 has the steadiest beat (125 bpm by measurement, though 118 was asked for); 73003 has no firm beat. So 73002 was kept. Trimmed to 45 bars (86.4 s) starting 0.2 s in, 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.4), 128 kbps mp3. Final file: silencedetect finds no silence."
+  }
+]
