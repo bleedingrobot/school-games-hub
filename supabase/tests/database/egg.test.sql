@@ -1,4 +1,4 @@
--- Egg Attack (migration 20261223020136_egg.sql, id egg): its place in the hub. Its matches, questions and saves are the shared
+-- Egg Attack (migration 20261223021041_egg.sql, id egg): its place in the hub. Its matches, questions and saves are the shared
 -- ones, tested in duo.test.sql. Run: scripts/plain-db.sh test supabase/tests/database/egg.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
