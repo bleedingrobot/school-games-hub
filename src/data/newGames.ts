@@ -1,11 +1,13 @@
+import { HUB_GAMES } from '../../shared/hubGames';
 import { nzDay } from '../factscheck/terms';
 
 /**
  * Brand-new games that wear a "New" tag on the home page, and that searching "new" finds (James, 21 Dec 2026). Each game
- * has the NZ day its tag starts; the tag goes by itself NEW_FOR_DAYS later. To tag a new game, add its id and the day it
- * goes live. A game that is not on the site yet (switched off, or still being built) simply shows no tag until it is.
+ * has the NZ day its tag starts; the tag goes by itself NEW_FOR_DAYS later. A new game's day is
+ * `newFrom` in its hub file (shared/<id>/hub.ts); the ids written here are from before hub files. A game that is not on the site yet (switched off, or still being built) simply shows no tag until it is.
  */
 export const NEW_GAMES: Record<string, string> = {
+  ...Object.fromEntries(HUB_GAMES.map((g) => [g.id, g.newFrom])),
   hivebound: '2026-12-22',
   hotair: '2026-12-21',
   parkour: '2026-12-21',
@@ -24,7 +26,6 @@ export const NEW_GAMES: Record<string, string> = {
   blob: '2026-12-22',
   hyperforge: '2026-12-22',
   pelico: '2026-12-22',
-  bite: '2026-12-22',
   waveriders: '2026-12-22',
   overdrive: '2026-12-22',
   pizza: '2026-12-22',

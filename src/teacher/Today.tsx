@@ -16,7 +16,7 @@ import { fetchTrainingFirst, saveTrainingFirst } from '../data/trainingGate';
 import { fetchNonMathsGames, saveNonMathsGames } from '../data/nonMathsGames';
 import { useChangedLine } from '../data/settingsChanges';
 import { fetchUnlimitedToday, saveUnlimitedToday } from '../data/unlimitedTurns';
-import { UNLIMITED_GAMES } from '../../shared/unlimited';
+import { UNLIMITED_GAMES } from '../../shared/unlimitedGames';
 import { ironOn } from '../games/iron/switch';
 import { fetchDiscountToday, saveDiscountToday } from '../data/discountDay';
 import { DISCOUNT_GAMES } from '../../shared/discountDay';
