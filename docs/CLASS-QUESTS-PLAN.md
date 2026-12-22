@@ -640,6 +640,15 @@ In the game's own migration, 20261222150504_pingpong.sql (tested in supabase/tes
 | Hyper Ping Pong | **Ping Pong Day** | days | Finish **2 matches** (any result), 5 of 7 days | `pingpong_saves.finishes` going up |
 | Hyper Ping Pong | **Ping Pong Week** | total | Finish **12 matches** this week | same |
 
+## Hyperforge (22 Dec 2026 NZ)
+
+In the game's own migration, 20261222191504_hyperforge.sql (tested in supabase/tests/database/hyperforge.test.sql). A race counts when the server counts its finish (any place, own tracks and Time trial too; at most one every 40 seconds).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Hyperforge | **Hyper Day** | days | Finish **2 races** (any place), 5 of 7 days | `hyperforge_saves.finishes` going up |
+| Hyperforge | **Hyper Week** | total | Finish **12 races** this week | same |
+
 ## Pelico Mania (22 Dec 2026 NZ)
 
 In the game's own migration, 20261222181430_pelico.sql (tested in supabase/tests/database/pelico.test.sql). A go is one ride on a stage, or a Fish Rush; it counts when the server counts its finish (finished or not; at most one every 20 seconds).
