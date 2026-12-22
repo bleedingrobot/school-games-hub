@@ -1872,6 +1872,28 @@
       "file": "quest-bashers-total"
     },
     {
+      "name": "quest-pelico-daily",
+      "prompt": "A wide cartoon picture of a bright orange trials motorbike with big coil springs parked on a sunny wooden pier, a shiny blue helmet and a red scarf hanging on the handlebars, seven golden fish leaping in an arc out of the sparkling blue sea beside it, green headlands behind, no people, no hands, fun and cheerful, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pelico-daily"
+    },
+    {
+      "name": "quest-pelico-total",
+      "prompt": "A wide cartoon picture of a giant cosy bird nest on top of a tall green sea cliff at golden sunset, the nest full of shiny golden fish, a wooden ramp curving up to it, a cheerful white pelican with a huge orange beak and a blue helmet standing proudly beside it, sea sparkling far below, no people, no hands, exciting and bright, no words, no letters, no numbers.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-pelico-total"
+    },
+    {
       "name": "quest-skijump-daily",
       "prompt": "A wide cartoon picture of a red wooden ski jump ramp on a sunny snowy hill, a pair of shiny red and white skis standing crossed in the snow at the front, a glowing gold line painted across the landing slope, fluffy sheep watching from behind a wooden fence, pine trees, bright blue sky, no people, no hands, no faces, fun and cheerful, no words, no letters, no numbers.",
       "size": [

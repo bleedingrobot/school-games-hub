@@ -232,6 +232,8 @@ export const TROPHY_ART: Record<string, string> = {
   'pingpong-trophy': 'pingpong-trophy',
   // Extreme Ski Jumping (docs/skijump-trophies-art/config.json).
   'skijump-trophy': 'skijump-trophy',
+  // Pelico Mania (docs/pelico-trophies-art/config.json).
+  'pelico-trophy': 'pelico-trophy',
   // Wave Riders (docs/waveriders-trophies-art/config.json).
   'waveriders-trophy': 'waveriders-trophy',
   // Overdrive Riot (docs/overdrive-trophies-art/config.json).
