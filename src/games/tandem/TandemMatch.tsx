@@ -24,7 +24,7 @@ const rules = rulesOf as DuoRules;
 /** What a picture says that the page draws with React (the rest goes straight to the canvas). */
 interface Board {
   lv: number; go: string; part: number; hint: string; gate: boolean; answered: number; secs: number; wheels: number; turbos: number; clock: number; left: number | null;
-  metres: number; way: number; job: Job; swaps: number; iWant: boolean; theyWant: boolean; tow: boolean; out: boolean; end: boolean; steer: number; feet: number;
+  metres: number; way: number; job: Job; swaps: number; iWant: boolean; theyWant: boolean; tow: boolean; out: boolean; end: boolean; steer: number; feet: number; back: boolean;
 }
 const same = (a: Board | null, b: Board) => !!a && (Object.keys(b) as (keyof Board)[]).every((k) => a[k] === b[k]);
 const spoken = new Set<string>();
@@ -107,6 +107,7 @@ export function TandemMatch({ backend, friend, solo, car, job, tip, next, onEnd,
       lv: v.lv, go: run.key, part: v.p, hint: kind ? HINTS[kind][mine] : '', gate: !!v.q, answered: v.q?.ans[me] ?? 0, secs: Math.floor((v.q?.ms ?? 0) / 1000), wheels: v.k, turbos: v.tb,
       clock: Math.floor(v.t / 1000), left: v.r === undefined ? null : Math.ceil(v.r / 1000), metres: Math.floor(metres / 100) * 100, way: Math.min(100, Math.round((metres / run.c.length) * 100)),
       job: mine, swaps: v.sw, iWant: !!v.ws[me], theyWant: !!v.ws[them], tow: !!v.tow, out: !!v.out, end: !!v.end, steer: Math.sign(Math.round(v.u[them][0] / 60)), feet: v.u[them][1],
+      back: !v.out && !v.q && Math.cos(v.c[6] / 1000 - run.c.road[v.c[13]].h) < -0.35,
     };
     setBoard((old) => (same(old, b) ? old : b));
   }, []);
@@ -227,6 +228,17 @@ export function TandemMatch({ backend, friend, solo, car, job, tip, next, onEnd,
       clearTimeout(talk);
     };
   }, [hint, board?.part, say]);
+  // Facing the wrong way for a while (a quick spin doesn't count).
+  const [lost, setLost] = useState(false);
+  const backwards = driving && !!board?.back;
+  useEffect(() => {
+    if (!backwards) return setLost(false);
+    const t = setTimeout(() => {
+      setLost(true);
+      say(CALLS.back);
+    }, 1400);
+    return () => clearTimeout(t);
+  }, [backwards, say]);
   const tow = driving && !!board?.tow;
   useEffect(() => {
     if (tow) say(CALLS.tow);
@@ -332,14 +344,16 @@ export function TandemMatch({ backend, friend, solo, car, job, tip, next, onEnd,
       {playing && board.lv !== LONG && <div className="tnd-way" aria-hidden="true"><b style={{ left: `${board.way}%` }}>🚗</b><i>🏁</i></div>}
       <DuoNotice duo={duo} />
       {banner && driving && <p className={`tnd-banner tnd-banner--${myJob}`} role="status"><JobIcon job={myJob} size={64} /> {JOBS[myJob].short}</p>}
-      {hint && !banner && !chosen && fresh && <p className="tnd-hint" role="status">{hint}</p>}
-      {tip && driving && !touch && board.part < 2 && (
+      {lost && !chosen
+        ? <p className="tnd-hint tnd-hint--back" role="status">↩ {CALLS.back}</p>
+        : hint && !banner && !chosen && fresh && <p className="tnd-hint" role="status">{hint}</p>}
+      {tip && driving && !touch && !lost && board.part < 2 && (
         <p className="tnd-tip">{myJob === 0 ? <><kbd>←</kbd><kbd>→</kbd> steer <kbd>H</kbd> horn</> : <><kbd>↑</kbd> gas <kbd>↓</kbd> brake <kbd>Space</kbd> drift</>} <kbd>E</kbd> turbo</p>
       )}
-      {driving && !chosen && !board.out && (board.tow || touch) && (
+      {driving && !chosen && !board.out && (board.tow || touch || lost) && (
         <div className="tnd-help">
           {board.tow && <button type="button" className="tnd-btn tnd-btn--main" onClick={() => duo.input({ k: 'tow' })}>🚚 Tow us on</button>}
-          {touch && <button type="button" className="tnd-btn" onClick={() => duo.input({ k: 'back' })} aria-label="Back to the last flag">↩ Flag</button>}
+          {(touch || lost) && <button type="button" className="tnd-btn" onClick={() => duo.input({ k: 'back' })} aria-label="Back to the last flag">↩ Flag{!touch && ' (R)'}</button>}
         </div>
       )}
       {touch && driving && !chosen && (myJob === 0 ? (

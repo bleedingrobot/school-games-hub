@@ -18,7 +18,7 @@ const hub: HubGame = {
       date: '2026-12-22',
       emoji: '🚗',
       title: 'New game: Tandem Drift',
-      text: 'One car, two drivers! One steers and one does the pedals, with a friend or with Dot the penguin.',
+      text: 'One car, two drivers! You steer, your friend does the pedals. Or drive with the computer.',
     },
   ],
 };

@@ -27,7 +27,7 @@ export const GUIDE_DONE = 'Let’s drive!';
 
 export const CALLS = {
   pit: 'Pit stop!', wait: 'Nearly there! The car goes when your partner is done.', won: 'You made it! Great driving, team!', road: 'Out of time! What a road trip!', car: 'You won a new car!',
-  world: 'You finished the whole world!', tow: 'Tricky bit? Call the tow truck.', turbo: 'One more turbo!',
+  world: 'You finished the whole world!', tow: 'Tricky bit? Call the tow truck.', turbo: 'One more turbo!', back: 'Wrong way! Turn around.',
 } as const;
 
 /** What to do on each kind of road: for the wheel, then for the pedals. Said the first time it comes up. */

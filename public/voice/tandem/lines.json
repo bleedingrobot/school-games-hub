@@ -60,6 +60,10 @@
   "text": "One more turbo!"
  },
  {
+  "slug": "wrong-way-turn-around",
+  "text": "Wrong way! Turn around."
+ },
+ {
   "slug": "follow-the-road",
   "text": "Follow the road!"
  },
