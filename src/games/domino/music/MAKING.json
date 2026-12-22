@@ -9,5 +9,16 @@
     "take_kept": 2,
     "lufs_target": -18,
     "note": "3 takes made (seeds 63001, 63002, 63003, 90 s each). silencedetect n=-40dB d=0.08 found the tail in each: 63001 from 88.9 s, 63002 from 89.1 s, 63003 from 89.7 s (63003 also starts with a short silence). 63002 has the tightest beat; 63001 drops to a quiet stretch near 75 s and 63003 has no steady measurable tempo, so 63002 was kept. It has a softer passage from about 66 to 75 s. Measured tempo 86.99 bpm (asked for 104); trimmed to 30 bars (82.77 s), 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.5), 128 kbps mp3. Final file: silencedetect finds no silence. Chosen by measurement, not by ear."
+  },
+  {
+    "name": "domino-party",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "bouncy big fun party theme for a kids domino toppling game, brass stabs, funky bass, xylophone, hand claps, bright drums, exciting build up and joyful, steady unbroken groove, continuous driving beat, no stops, no breaks, 126 bpm, instrumental, no vocals, video game soundtrack, high quality, loopable, steady tempo",
+    "seed": 63002,
+    "bpm": 100,
+    "seconds": 86.4,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 63001, 63002, 63003, 90 s each). silencedetect n=-40dB d=0.08 found the tail in 63001 from 89.0 s and 63002 from 88.6 s, and nothing in 63003. 63001 and 63002 both lock to 100 bpm; 63002 is the steadier by loudness (63001 starts and ends softer) and 63003 has no steady measurable tempo, so 63002 was kept. Measured tempo 100.0 bpm (asked for 126); trimmed to 36 bars (86.4 s), 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.4), 128 kbps mp3. Final file: silencedetect finds no silence. Chosen by measurement, not by ear."
   }
 ]
