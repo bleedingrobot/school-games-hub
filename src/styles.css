@@ -504,6 +504,7 @@ main:focus {
 
 
 .level-picker {
+  min-width: 0;
   border: none;
   margin: 0;
   padding: 0;
@@ -515,7 +516,7 @@ main:focus {
 }
 .level-picker__options {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .level-picker__option {
@@ -1876,6 +1877,8 @@ main:focus {
     order: 3;
     width: 100%;
     flex: none;
+    /* An upright iPad can't fit a teacher's links on one line: they wrap, so none is off the screen. */
+    flex-wrap: wrap;
   }
   .topbar__right {
     margin-left: auto;

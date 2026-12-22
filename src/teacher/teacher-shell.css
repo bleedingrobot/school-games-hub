@@ -336,3 +336,19 @@ html.teacher-ui .class-panel h3 {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* The small "Who ›" and "See ›" links: a 40px tap target, without moving the lines around them. */
+.this-week__line a,
+.teacher-waiting__elsewhere a {
+  display: inline-block;
+  padding: 10px 6px;
+  margin: -10px 0;
+  line-height: 20px;
+}
+
+/* A phone: choices with a line of explanation under them go one below the other; three across ran into each other. */
+@media (max-width: 520px) {
+  .level-picker__options:has(.level-picker__detail) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
