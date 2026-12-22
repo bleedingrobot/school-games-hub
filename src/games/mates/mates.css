@@ -150,3 +150,9 @@
   .mam-top { flex-wrap: wrap; }
   .mam-visit, .mam-way { display: none; }
 }
+
+/* Upright (after "Play anyway"): the chips go under Leave instead of over it. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .mam-hud { top: calc(58px + env(safe-area-inset-top)); }
+  .mam-window .mam-hint { top: calc(112px + env(safe-area-inset-top)); }
+}

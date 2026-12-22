@@ -9,7 +9,7 @@ bd9290e7294bf97a art/areas/snow-800.webp
 3b33299529483204 art/areas/snow.webp
 1e5733a3aea9d628 art/areas/town-800.webp
 fb065b3f3ea160a1 art/areas/town.webp
-40f85b9be08b8908 city.css
+160fba990aa95415 city.css
 acd1de16d24be89d index.html
 f0c016a3c3d2680e js/areas.js
 c2304b92801a446a js/blocks.js
