@@ -1,0 +1,77 @@
+{
+  "_from": "docs/bite-art/config.json. Toybox Crew (docs/TOYBOX-ART-PLAN.md): the home card and a banner for each of the four places on the Job Board. One try each.",
+  "game": "toybox",
+  "filename_prefix": "toybox/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly toy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, blood, existing toy brands, plastic brick studs, copyrighted characters, real people",
+  "inbox": "~/dragon-art-inbox/toybox-art",
+  "picks": "docs/toybox-art/picks.json",
+  "art_dir": "src/games/toybox/site/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-toybox",
+      "prompt": "A wobbly tall tower of plain orange wooden toy blocks leaning over and starting to tumble, three tiny chunky toy builders with round heads, big round hard hats and bright vests around it: one on top waving his arms in surprise, one running away laughing with a block held over his head, one flying through the air cheering, loose blocks bouncing everywhere, a sandy toy building site with little traffic cones and a green hill behind, sunny sky, playful and silly. Wide landscape picture for a game title picture. No real people, no hands reaching in, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "toybox"
+    },
+    {
+      "name": "toybox-site",
+      "prompt": "A wide banner picture of a sunny toy building site seen from the side: warm sandy ground, stacks of plain orange wooden blocks on pallets, a small wooden hut, orange and white traffic cones, a little red toy crane lorry, soft green grass hills behind, pale cream sky. Calm and empty in the middle. No real people, no hands reaching in, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "site"
+    },
+    {
+      "name": "toybox-table",
+      "prompt": "A wide banner picture of a giant wooden table top in a child's bedroom seen from the side: towers of red, yellow, blue and green toy blocks, a giant mug of tea, giant coloured pencils in a pot, a big pink rubber eraser, soft lilac bedroom wall with warm lamp light. Calm and empty in the middle. No real people, no hands reaching in, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "table"
+    },
+    {
+      "name": "toybox-island",
+      "prompt": "A wide banner picture of a small green island floating high in a bright blue sky seen from the side: grey stone blocks stacked into a little castle wall, a round leafy tree, a red and yellow striped hot air balloon carrying a crate, fluffy white clouds below and around. Calm and empty in the middle. No real people, no hands reaching in, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "island"
+    },
+    {
+      "name": "toybox-moon",
+      "prompt": "A wide banner picture of a toy moon base seen from the side: soft lavender grey moon ground with round craters, glowing teal and purple toy blocks stacked in towers, a small round white dome hut, a little red toy rocket, a big blue and green planet and stars in a deep indigo sky. Calm and empty in the middle. No real people, no hands reaching in, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "worlds",
+      "file": "moon"
+    }
+  ]
+}

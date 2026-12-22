@@ -1,0 +1,59 @@
+{
+  "_from": "docs/domino-trophies-art/config.json. Domino Topple's Golden Domino Trophy (docs/DOMINO-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+  "game": "domino-trophies",
+  "filename_prefix": "domino-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/domino-trophies",
+  "picks": "docs/domino-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "domino-trophy-bronze",
+      "prompt": "Close-up of a trophy: three tall smooth metal dominoes with round dots standing in a row and leaning on each other as if they are falling, with a small shiny metal star on the tallest one, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "domino-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "domino-trophy-silver",
+      "prompt": "Close-up of a trophy: three tall smooth metal dominoes with round dots standing in a row and leaning on each other as if they are falling, with a small shiny metal star on the tallest one, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, all cast from the same metal, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "domino-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "domino-trophy-gold",
+      "prompt": "Close-up of a trophy: three tall smooth metal dominoes with round dots standing in a row and leaning on each other as if they are falling, with a small shiny metal star on the tallest one, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "domino-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}
