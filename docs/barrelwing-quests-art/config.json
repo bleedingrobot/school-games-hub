@@ -1,0 +1,38 @@
+{
+  "_from": "docs/saucer-quests-art/config.json. Barrelwing's two class quest paintings (shared/barrelwing/hub.ts).",
+  "game": "barrelwing-quests",
+  "filename_prefix": "barrelwing-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/barrelwing-quests",
+  "picks": "docs/barrelwing-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-barrelwing-daily",
+      "prompt": "A wide cartoon picture of a happy orange squirrel with a big fluffy tail, brown goggles and a red scarf leaping between two giant tree branches high in a sunny green forest, golden acorns floating in a curved line in front of it, wooden barrels rolling down a branch behind it. Bright, funny and exciting. No people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-barrelwing-daily"
+    },
+    {
+      "name": "quest-barrelwing-total",
+      "prompt": "A wide cartoon picture high in a purple stormy sky. On the left a small orange squirrel with a red scarf flies in a round wooden barrel with golden wings. On the right a big round chubby purple and red cartoon dragon with a tiny gold crown looks surprised. Glowing golden acorns and wooden barrels tumble through the air between them, bright clouds with glowing edges. Exciting, funny and colourful. No people, no letters, no numbers, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-barrelwing-total"
+    }
+  ]
+}
