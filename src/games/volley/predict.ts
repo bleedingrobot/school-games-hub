@@ -8,7 +8,7 @@ import { STEP, hold, step, usesBig, type Side, type World } from '../../../share
 import type { VolleyMove, VolleyView } from '../../../shared/volley/duo';
 
 /** The furthest ahead it guesses (seconds): beyond this the wifi is too slow to be worth guessing. */
-const MOST_AHEAD = 0.5;
+const MOST_AHEAD = 1;
 /** How fast a wrong guess is put right (seconds). */
 const SLIDE = 0.09;
 

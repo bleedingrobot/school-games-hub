@@ -87,6 +87,7 @@ export function VolleyGame({ backend, match, openFriends = false, trial = false,
   const [rest, setRest] = useState<{ point: number; asked: number } | null>(null);
   const { soundOn, setSoundOn } = useSound();
   const guess = useRef(new Guess());
+  if (trial) (window as unknown as { __volley?: Guess }).__volley = guess.current;
   const kept = useRef(save);
   const version = useRef(0);
   const saving = useRef<Promise<void>>(Promise.resolve());
@@ -289,13 +290,16 @@ export function VolleyGame({ backend, match, openFriends = false, trial = false,
   if (playing) {
     const seats = info?.seats;
     const them = me === 0 ? 1 : 0;
-    const theirLook = king ? kingLook(hud?.s[0] ?? 0) : rival !== null ? RIVALS[rival].look : readLook(seats?.[them].pick);
+    const myLook = match !== null ? readLook(seats?.[me].pick ?? save.wear) : save.wear;
+    const wears: Look = king ? kingLook(hud?.s[0] ?? 0) : rival !== null ? RIVALS[rival].look : readLook(seats?.[them].pick);
+    // Never two blobs of one colour on my screen: the other one borrows the next colour along.
+    const theirLook = wears.c === myLook.c ? { ...wears, c: wears.c === 1 ? 2 : 1 } : wears;
     const theirName = match !== null ? seats?.[them].name ?? 'Your friend' : rival !== null ? RIVALS[rival].name : 'Challenger';
     const over = info?.phase === 'over' && result;
     body = (
       <>
         <Court
-          guess={guess.current} hud={hud} looks={[match !== null ? readLook(seats?.[me].pick ?? save.wear) : save.wear, theirLook]} names={['You', theirName]}
+          guess={guess.current} hud={hud} looks={[myLook, theirLook]} names={['You', theirName]}
           to={king ? 0 : rival !== null ? RIVALS[rival].points : FRIEND_POINTS} live={playPhase && !askStars} send={input} soundOn={soundOn}
           coach={rival !== null && rival < OPEN_RIVALS && save.stars[rival] === 0} finish={over ? (result.won || king ? 1 : -1) : 0}
         />
