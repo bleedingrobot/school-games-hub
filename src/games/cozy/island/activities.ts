@@ -62,7 +62,7 @@ export function installActivities(Cozy, THREE) {
         tag.style.transform = `translate(${((v.x + 1) / 2) * canvas.clientWidth}px, ${((1 - v.y) / 2) * canvas.clientHeight}px) translate(-50%, -100%)`;
         if (text !== shown) {
           shown = text;
-          tag.textContent = text;
+          ui.setText(tag, text); // says "tap" on phones
         }
       },
     };
