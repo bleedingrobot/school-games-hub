@@ -104,11 +104,11 @@ button:focus-visible { outline: 4px solid #7fe6ff; outline-offset: 2px; }
 @media (max-width: 760px) {
   #missions { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mission { min-height: 112px; }
   #map header { flex-wrap: wrap; } #map h1 { order: -1; flex-basis: 100%; } .chips { margin-left: auto; }
-  #tip { top: 146px; max-width: 92vw; } #chase { margin-top: 50px; } #gold { top: auto; bottom: calc(176px + env(safe-area-inset-bottom)); } #fuel { width: 120px; } #middle { top: 104px; } #hearts i { font-size: 24px; } .door { min-width: 130px; flex: 1; }
+  #tip { top: 146px; max-width: 92vw; } #chase { margin-top: 50px; } #gold { top: 12px; right: calc(82px + env(safe-area-inset-right)); display: flex; gap: 6px; } #gold .maths { min-height: 52px; max-width: 90px; padding: 3px 6px; font-size: 12px; } #fuel { width: 108px; } #middle { top: 104px; } #hearts i { font-size: 24px; } .door { min-width: 130px; flex: 1; }
 }
 @media (max-height: 460px) {
   #map { gap: 6px; } .mission { min-height: 92px; padding: 8px; gap: 0; } #missions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; } .mission .num { font-size: 22px; } .stars i { font-size: 18px; } #map header { flex-wrap: nowrap; } #map h1 { order: 0; flex-basis: auto; font-size: 22px; } .door { min-height: 46px; font-size: 1em; }
   .door small { display: inline; margin-left: 6px; } #card { padding: 12px 18px; } #card h2 { margin: 0; font-size: 24px; } .say { margin: 3px 0; font-size: 1em; } .goals { margin: 4px auto; gap: 0; } .bigstars i { font-size: 40px; } .btns { margin-top: 8px; } .maths.huge { padding: 8px; margin: 6px auto 0; font-size: 1.25em; } .purse { font-size: 1.2em; margin: 2px 0 0; }
-  .touch #stick { width: 128px; height: 128px; } #act { width: 104px; height: 104px; } #turbo { width: 72px; height: 72px; font-size: 12px; } #middle { top: 12px; } #tip { top: 52px; max-width: 50vw; padding: 5px 14px; } #chase { margin-top: 46px; } #pops { top: 34%; } #gold { top: 64px; bottom: auto; } #gold .maths { min-height: 46px; padding: 4px 12px; font-size: 14px; }
+  .touch #stick { width: 128px; height: 128px; } #act { width: 104px; height: 104px; } #turbo { width: 72px; height: 72px; font-size: 12px; } #middle { top: 12px; } #tip { top: 52px; max-width: 50vw; padding: 5px 14px; } #chase { margin-top: 46px; } #pops { top: 34%; } #gold { top: 64px; right: calc(12px + env(safe-area-inset-right)); display: grid; } #gold .maths { max-width: none; } #gold .maths { min-height: 46px; padding: 4px 12px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .pop { animation-duration: 1.5s !important; } }
