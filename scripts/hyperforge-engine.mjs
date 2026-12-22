@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Builds Hyperforge (src/games/hyperforge/riot/, MIT, from github.com/0xInsiderhq/hyperforge-riot) into public/hyperforge/build/
+ * Builds Hyperforge (src/games/hyperforge/engine/, MIT, from github.com/rickey1990/HoverForgeV1) into public/hyperforge/build/
  * and public/hyperforge/index.html, the page the game opens in a full-window frame. three.js comes from the hub's own
- * node_modules; the songs and sounds are made in code (js/audio.js). Run `node scripts/hyperforge-riot.mjs` after
- * changing anything in riot/; the test scripts/hyperforge-riot.test.ts fails while public/hyperforge/build/SOURCE.txt doesn't match
+ * node_modules; the sounds are made in code (js/audio.js). Run `node scripts/hyperforge-engine.mjs` after
+ * changing anything in engine/; the test scripts/hyperforge-engine.test.ts fails while public/hyperforge/build/SOURCE.txt doesn't match
  * the game source as it is now.
  */
 import { createHash } from 'node:crypto';
@@ -12,7 +12,7 @@ import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const ENGINE = join(ROOT, 'src/games/hyperforge/riot');
+export const ENGINE = join(ROOT, 'src/games/hyperforge/engine');
 export const OUT = join(ROOT, 'public/hyperforge');
 
 function files(dir) {
@@ -29,7 +29,7 @@ export function sourceList() {
 }
 
 export function licence() {
-  return `Hyperforge (0xInsiderhq):\n${readFileSync(join(ENGINE, 'LICENSE'), 'utf8')}\n----\nFonts, ${readFileSync(join(ENGINE, 'fonts/OFL.txt'), 'utf8')}\n----\nthree.js:\n${readFileSync(join(ROOT, 'node_modules/three/LICENSE'), 'utf8')}`;
+  return `Hyperforge (rickey1990):\n${readFileSync(join(ENGINE, 'LICENSE'), 'utf8')}\n----\nFonts, ${readFileSync(join(ENGINE, 'fonts/OFL.txt'), 'utf8')}\n----\nthree.js:\n${readFileSync(join(ROOT, 'node_modules/three/LICENSE'), 'utf8')}`;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

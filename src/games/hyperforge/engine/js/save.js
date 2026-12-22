@@ -13,9 +13,10 @@ export const FREE_RACES = 3;
 /** Tracks of their own a pupil can keep. */
 export const MAX_TRACKS = 6;
 
-export const fresh = () => ({ stars: {}, sparks: 0, earned: 0, up: noUpgrades(), craft: 'aurora', crafts: ['aurora', 'bulwark'], paint: 'orange', paints: ['orange', 'aqua', 'lime'], losses: {}, heat: 0, won: 0, loops: 0, trial: {}, tracks: [], made: 0, day: '', used: 0, music: true, seen: [] });
+export const fresh = () => ({ stars: {}, sparks: 0, earned: 0, up: noUpgrades(), craft: 'aurora', crafts: ['aurora', 'bulwark'], paint: 'orange', paints: ['orange', 'aqua', 'lime'], losses: {}, heat: 0, won: 0, loops: 0, trial: {}, tracks: [], drawn: {}, made: 0, day: '', used: 0, music: true, seen: [] });
 
-const okTrack = (t) => t && Array.isArray(t.pts) && t.pts.length >= 30 && t.pts.length <= 240 && t.pts.every((n) => Number.isFinite(n)) && Array.isArray(t.items) && typeof t.name === 'string';
+const okLine = (t) => t && Array.isArray(t.pts) && t.pts.length >= 30 && t.pts.length <= 240 && t.pts.every((n) => Number.isFinite(n)) && Array.isArray(t.items);
+const okItems = (items) => items.filter((i) => i && PIECES.includes(i.k) && Number.isFinite(i.t)).slice(0, MAX_ITEMS).map((i) => ({ k: i.k, t: i.t }));
 export function readSave(text) {
   const s = fresh();
   try {
@@ -24,7 +25,8 @@ export function readSave(text) {
   } catch { /* A new pilot. */ }
   s.up = { ...noUpgrades(), ...s.up };
   for (const k of Object.keys(s.up)) s.up[k] = Math.max(0, Math.min(MAX_LEVEL, Math.floor(Number(s.up[k]) || 0)));
-  s.tracks = s.tracks.filter(okTrack).slice(0, MAX_TRACKS).map((t) => ({ id: Number(t.id) || 1, name: t.name.slice(0, 30), pts: t.pts, items: t.items.filter((i) => i && PIECES.includes(i.k) && Number.isFinite(i.t)).slice(0, MAX_ITEMS), world: t.world in WORLD_INFO ? t.world : 'cloud', best: Number(t.best) || 0 }));
+  s.tracks = s.tracks.filter((t) => okLine(t) && typeof t.name === 'string').slice(0, MAX_TRACKS).map((t) => ({ id: Number(t.id) || 1, name: t.name.slice(0, 30), pts: t.pts, items: okItems(t.items), world: t.world in WORLD_INFO ? t.world : 'cloud', best: Number(t.best) || 0 }));
+  s.drawn = Object.fromEntries(Object.entries(s.drawn).filter(([, t]) => okLine(t)).map(([i, t]) => [i, { pts: t.pts, items: okItems(t.items) }]));
   return s;
 }
 
@@ -37,6 +39,9 @@ export const allStars = (s) => Object.values(s.stars).reduce((n, x) => n + x.red
 export const usedToday = (s, today) => (s.day === today ? s.used : 0);
 export const openPieces = (s) => PIECES.filter((k) => passed(s, PIECE_INFO[k].after));
 export const openWorlds = (s) => Object.keys(WORLD_INFO).filter((k) => passed(s, WORLD_INFO[k].after));
+
+/** The cup tracks a pupil has raced, and the first: time trials are on these. */
+export const openTracks = (s) => RACES.filter((e) => e.track !== null && (e.i === 0 || passed(s, e.i))).map((e) => e.track);
 
 /** 'open', 'locked' (pass the one before) or 'tomorrow' (today's new races are used up). `allowed` null: no limit. */
 export function raceState(s, i, today, allowed) {

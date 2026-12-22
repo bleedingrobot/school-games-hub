@@ -140,8 +140,8 @@ export class Race {
     }
   }
 
-  air(c) {
-    const { T } = this, dt = TICK, j = T.index(c.s), f = (c.s - T.s[j]) / (T.s[j + 1] - T.s[j]), floor = T.floor(j, f), i = c.i;
+  air(c, dt) {
+    const { T } = this, j = T.index(c.s), f = (c.s - T.s[j]) / (T.s[j + 1] - T.s[j]), floor = T.floor(j, f), i = c.i;
     if (c.air) {
       c.vy -= GRAV * dt; c.y += c.vy * dt; c.airT += dt;
       if (floor > -Infinity && c.y <= floor) {
