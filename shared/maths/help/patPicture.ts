@@ -229,7 +229,7 @@ const turnsHelp: Helper = (q) => {
   const t = /^Turn (right|left), then (?:turn )?(right|left)(?: again)?$/.exec(p[1] ?? '');
   if (place && t && p[2] === 'Now you face' && p.length === 4) {
     const away = t[1] === t[2];
-    const right = away ? `away from the ${place[1]}` : `at the ${place[1]}`;
+    const right = away ? `away from the ${place[1]}` : `towards the ${place[1]}`;
     return make(
       'turns',
       'Two quarter turns',

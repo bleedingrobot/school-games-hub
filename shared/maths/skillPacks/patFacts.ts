@@ -172,7 +172,7 @@ const patFamilies = [
         {
           parts,
           prompt: 'Which number is missing from the pattern?',
-          spoken: `${seq.map((n, i) => (i === gap ? 'what' : String(n))).join(', ')}. Which number is missing from the pattern?`,
+          spoken: `${seq.map((n, i) => (i === gap ? 'blank' : String(n))).join(', ')}. Which number is missing from the pattern?`,
           answer: seq[gap],
           fact: seq.join(', '),
         },

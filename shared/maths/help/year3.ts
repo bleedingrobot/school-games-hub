@@ -250,7 +250,7 @@ const TIME_ANSWERS: Record<string, [number, string]> = {
   'Days a leap year': [366, 'A normal year is 365 days. Add 1 more day: 366.'],
   'Years a decade': [10, 'A decagon has 10 sides, and "dec" means ten.'],
   'Years a century': [100, '100 cents make 1 dollar, and "cent" means a hundred.'],
-  'Years a millennium': [1000, '1000 millimetres make 1 metre, and "mille" means a thousand.'],
+  'Years a millennium': [1000, '"Mille" means a thousand, like millimetres in a metre. So a millennium is 1000 years.'],
 };
 
 /** Seconds in a minute = ? */
@@ -265,7 +265,7 @@ const timeFact: Helper = (q) => {
 };
 
 const UNIT_HELP: Record<string, string[]> = {
-  length: ['cm is short: about as wide as your finger. A ruler is 30 cm.', 'm is long: about one big step. A door is about 2 m tall.', 'Is it shorter than a ruler (cm) or as long as big steps (m)? Which unit fits? ?'],
+  length: ['1 cm is about as wide as your finger. A ruler is 30 cm.', '1 m is about one big step. A door is about 2 m tall.', 'Is it shorter than a ruler (cm) or as long as big steps (m)? Which unit fits? ?'],
   mass: ['g is very light: a paper clip weighs about 1 g.', 'kg is heavy: a big 1 L bottle of water weighs about 1 kg.', 'Could you lift it with one finger (g), or does it feel heavy like the bottle (kg)? Which unit fits? ?'],
   capacity: ['mL is tiny: about 20 drops of water make 1 mL.', 'L is big: a big bottle of milk holds 1 L.', 'Does it hold a little (mL) or lots like the milk bottle (L)? Which unit fits? ?'],
 };

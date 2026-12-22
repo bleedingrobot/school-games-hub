@@ -139,7 +139,7 @@ const ORDINAL: Record<number, [string, string]> = {
   100: ['hundredth', 'hundredths'],
 };
 
-/** A fraction part in words: "3/4" → "3 quarters", "?/8" → "what eighths", "2 1/3" → "2 and 1 third". */
+/** A fraction part in words: "3/4" → "3 quarters", "?/8" → "how many eighths", "2 1/3" → "2 and 1 third". */
 export function spokenFraction(part: string): string {
   const mixed = /^(\d+|\?) (\d+|\?)\/(\d+)$/.exec(part);
   if (mixed) return `${mixed[1] === '?' ? 'what' : mixed[1]} and ${spokenFraction(`${mixed[2]}/${mixed[3]}`)}`;
@@ -149,7 +149,7 @@ export function spokenFraction(part: string): string {
   if (bottom === '?') return `${top} over what`;
   const names = ORDINAL[Number(bottom)];
   if (!names) return `${top === '?' ? 'what' : top} over ${bottom}`;
-  if (top === '?') return `what ${names[1]}`;
+  if (top === '?') return `how many ${names[1]}`;
   return `${top} ${top === '1' ? names[0] : names[1]}`;
 }
 

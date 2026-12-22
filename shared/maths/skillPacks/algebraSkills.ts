@@ -470,7 +470,7 @@ const eq2Ineq = oneKey(
   },
 );
 
-/** "2x + 9 = 1": two steps, an answer below zero as often as not. */
+/** "2x + 9 = 1": two steps, an answer below zero (older saved ones may be above it). */
 const eq2Two = oneKey(
   'alg:eq2-two',
   'Two-step equation with a negative answer (2x + 9 = 1)',
@@ -479,9 +479,9 @@ const eq2Two = oneKey(
   (_k, r) => {
     for (;;) {
       const a = int(r, 2, 5);
-      const x = int(r, -6, 5);
+      const x = int(r, -6, -1);
       const b = int(r, 1, 9);
-      if (x !== 0 && a * x + b >= 0) return withPick(r, rollLetter(r), a, x, b);
+      if (a * x + b >= 0) return withPick(r, rollLetter(r), a, x, b);
     }
   },
   (_k, [li, a, x, b, slot, salt]) => {

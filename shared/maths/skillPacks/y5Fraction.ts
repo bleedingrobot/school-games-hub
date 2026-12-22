@@ -10,7 +10,7 @@
  *
  * Decimals are built from whole numbers of hundredths (or tenths) so no float dust gets in, and shown with `show`.
  */
-import { dollars, int, isInt, pickOne, show, speak, tidy, type Family } from '../banded';
+import { dollars, int, isInt, pickOne, show, speak, spokenFraction, tidy, type Family } from '../banded';
 import { oneKey, say, withMistakes, type Named } from './generatedKit';
 import { frac, gcd, goodPick, pick, rollPick, talk } from './pickKit';
 import type { Y6Row } from './y6Row';
@@ -29,8 +29,9 @@ const mixTop = oneKey('mix5:top', 'Mixed number to improper fraction (2 1/3 = ?/
   if (!mixOk(w, d, n)) return null;
   const top = w * d + n;
   const parts = [`${w} ${frac(n, d)}`, '=', `?/${d}`];
+  const howMany = spokenFraction(`?/${d}`);
   return withMistakes(
-    { parts, spoken: speak(parts), answer: top, fact: `${w} ${frac(n, d)} = ${frac(top, d)}` },
+    { parts, spoken: `${howMany[0].toUpperCase()}${howMany.slice(1)} are in ${w} and ${spokenFraction(`${n}/${d}`)}?`, answer: top, fact: `${w} ${frac(n, d)} = ${frac(top, d)}` },
     { 'only did the whole times the bottom': w * d, 'added all three numbers': w + n + d, 'copied the top only': n, 'times the whole by the top': w * n, 'added the whole to the top': w + n, 'one too many': top + 1, 'one too few': top - 1 },
   );
 });
@@ -331,7 +332,7 @@ const patGap = oneKey('pat5:gap', 'The missing number (0.2, 0.4, ?, 0.8)', PAT_T
     {
       parts,
       prompt: 'What number is missing?',
-      spoken: `${t.map((h, i) => (i === gap ? 'what' : say(h / 100))).join(', ')}. What number is missing?`,
+      spoken: `${t.map((h, i) => (i === gap ? 'blank' : say(h / 100))).join(', ')}. What number is missing?`,
       answer: tidy(t[gap] / 100),
       input: 'decimal',
       fact: `The missing number is ${d2(t[gap])}`,

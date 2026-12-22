@@ -535,7 +535,7 @@ const SHARE_SCENES = [
   { make: (n: number, d: number) => `${n} kids sit in ${d} equal rows.`, label: 'In each row', say: 'How many kids are in each row?' },
   { make: (n: number, d: number) => `${n} sweets are shared equally between ${d} friends.`, label: 'Each friend gets', say: 'How many sweets does each friend get?' },
   { make: (n: number, d: number) => `${n} eggs go into ${d} equal boxes.`, label: 'In each box', say: 'How many eggs are in each box?' },
-  { make: (n: number, d: number) => `${n} pencils are put in ${d} equal pots.`, label: 'In each pot', say: 'How many pencils are in each pot?' },
+  { make: (n: number, d: number) => `${n} pencils are shared equally between ${d} pots.`, label: 'In each pot', say: 'How many pencils are in each pot?' },
   { make: (n: number, d: number) => `${n} cards are dealt equally to ${d} players.`, label: 'Each player gets', say: 'How many cards does each player get?' },
 ];
 

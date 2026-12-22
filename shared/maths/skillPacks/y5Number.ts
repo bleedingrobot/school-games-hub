@@ -209,7 +209,7 @@ const cntFamilies = [
     if (!stepOk(n, step, false)) return null;
     const answer = n - step;
     const parts = [show(step), 'less than', show(n), '=', '?'];
-    return withMistakes({ parts, spoken: `${step} less than ${n} equals what?`, answer, fact: `${show(step)} less than ${show(n)} is ${show(answer)}` }, stepNames(n, step, false));
+    return withMistakes({ parts, spoken: `What is ${step} less than ${n}?`, answer, fact: `${show(step)} less than ${show(n)} is ${show(answer)}` }, stepNames(n, step, false));
   }),
   oneKey(
     'cnt5:next',

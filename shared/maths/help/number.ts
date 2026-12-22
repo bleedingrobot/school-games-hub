@@ -59,7 +59,7 @@ const bonds: Helper = (q) => {
     if (tens === 9) return withShow(card('bonds-100', 'Count up to 100', ...(take ? [head[0], `Count on from ${known} to 100: ?`] : [`${known} is only a little way below 100.`, `Count on from ${known} to 100.`, `${known} + ? = 100`])), ans, `${known} + ${ans} = 100.`);
     return withShow(card('bonds-100', 'Tens make 9, ones make 10', ...head,
       `Ones: ${ones} needs ${10 - ones} more to make 10: ${ones} + ${10 - ones} = 10.`,
-      `Tens: ${tn(tens)} needs ${9 - tens} more: ${tn(tens)} + ${tn(9 - tens)} = 9 tens (the 10th ten comes from the ones).`,
+      `Tens: ${tn(tens)} ${tens === 1 ? 'needs' : 'need'} ${9 - tens} more: ${tn(tens)} + ${tn(9 - tens)} = 9 tens (the 10th ten comes from the ones).`,
       `Put the ${tn(9 - tens)} and ${10 - ones} ${10 - ones === 1 ? 'one' : 'ones'} together: ?`),
     ans, `${tn(9 - tens)} and ${10 - ones} ${10 - ones === 1 ? 'one' : 'ones'} is ${ans}.`);
   }
@@ -72,8 +72,8 @@ const bonds: Helper = (q) => {
   if (ones !== 0) return null;
   const h2 = 9 - hundreds, t2 = 10 - tens;
   return withShow(card('bonds-1000', 'Hundreds make 9, tens make 10', ...head,
-    `Tens: ${tn(tens)} needs ${t2} more to make 10 tens: ${tens} + ${t2} = 10.`,
-    hundreds === 9 ? 'Hundreds: 9 hundreds is already 9 hundreds, so 0 more.' : `Hundreds: ${hn(hundreds)} needs ${h2} more: ${hn(hundreds)} + ${hn(h2)} = 9 hundreds (the 10th hundred comes from the tens).`,
+    `Tens: ${tn(tens)} ${tens === 1 ? 'needs' : 'need'} ${t2} more to make 10 tens: ${tens} + ${t2} = 10.`,
+    hundreds === 9 ? 'Hundreds: 9 hundreds is already 9 hundreds, so 0 more.' : `Hundreds: ${hn(hundreds)} ${hundreds === 1 ? 'needs' : 'need'} ${h2} more: ${hn(hundreds)} + ${hn(h2)} = 9 hundreds (the 10th hundred comes from the tens).`,
     hundreds === 9 ? 'Put the hundreds, tens and a 0 together. Leave off any 0 at the front: ?' : `Put the ${hn(h2)}, ${tn(t2)} and a 0 together: ?`),
   ans, `${hn(h2)} and ${tn(t2)} is ${ans}.`);
 };
@@ -513,7 +513,7 @@ const stepOf: Helper = (q) => {
   const items = p[0].split(',').map((x) => num(x.trim()));
   if (items.length < 3 || items.some((x) => x === null)) return null;
   const v = items as number[];
-  return withShow(card('pattern', 'Take neighbours apart', `Pick two numbers side by side: ${show(v[0])} and ${show(v[1])}.`,
+  return withShow(card('pattern', 'Take away two neighbours', `Pick two numbers side by side: ${show(v[0])} and ${show(v[1])}.`,
     `Check with another pair, like ${show(v[v.length - 2])} and ${show(v[v.length - 1])}: the jump is the same.`, `Bigger − smaller: ${show(v[1])} − ${show(v[0])} = ?`),
   v[1] - v[0], `${show(v[1])} − ${show(v[0])} = ${show(v[1] - v[0])}.`);
 };
@@ -946,7 +946,7 @@ const tensOnesHelp: Helper = (q) => {
     const others = [...m[3].matchAll(/(\d+) (hundreds?|tens?|ones?)/g)].reduce((t, x) => t + Number(x[1]) * (x[2].startsWith('h') ? 100 : x[2].startsWith('t') ? 10 : 1), 0);
     const count = (n - others) / size;
     const c = card('place-value', `Count the ${m[2]}`, ...(rest ? [`Take away the rest: ${n} − ${rest} = ${big}.`] : []), `Count in ${m[2]}: ${size}, ${size * 2}, ${size * 3}...`, `How many ${m[2]} make ${big}? ?`);
-    const made = Number.isInteger(count) ? withShow(c, count, `${n} − ${others} = ${n - others}.`, `${n - others} is ${count} ${m[2]}.`) : c;
+    const made = Number.isInteger(count) ? withShow(c, count, ...(others ? [`${n} − ${others} = ${n - others}.`] : []), `${n - others} is ${count} ${m[2]}.`) : c;
     // "480 = ? tens" is also 480 ÷ 10 (James, 5 Dec 2026).
     return !others && n >= 100 && size === 10 && Number.isInteger(count) ? { ...made, also: divideByCard(n, size as 10 | 100, m[2]) } : made;
   }
@@ -957,7 +957,7 @@ const tensOnesHelp: Helper = (q) => {
     const vs = found.map((x) => Number(x[1]) * (x[2].startsWith('h') ? 100 : x[2].startsWith('t') ? 10 : 1));
     const total = vs.reduce((t, x) => t + x, 0);
     return withShow(card('place-value', 'Put the places together', `Each place gets one digit: ${places.join(', ')}.`, 'Write the digits in order, biggest place first. A place with none gets a 0.', 'What number is it? ?'),
-      total, `${places.map((pl, i) => `${pl} is ${vs[i]}`).join(', ')}.`, `${vs.join(' + ')} = ${total}.`);
+      total, `${places.map((pl, i) => `${pl} is ${vs[i]}`).join(', ')}.`, ...(vs.length > 1 ? [`${vs.join(' + ')} = ${total}.`] : []));
   }
   const bundle = /^(\d+) ([+−]) 1 bundle of ten = \?$/.exec(text);
   m = /^(10|100) (more|less) than (\d+) = \?$/.exec(text);

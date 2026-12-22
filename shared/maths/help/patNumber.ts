@@ -73,8 +73,12 @@ export function divideByCard(n: number, size: 10 | 100, things: string): HelpCar
     title: `Divide by ${size}`,
     steps: [
       `Finding how many ${things} make ${things.startsWith('$') ? '$' : ''}${showNumber(n)} is the same as working out ${showNumber(n)} ÷ ${size}.`,
-      `Dividing by ${size} moves every digit ${places} to the right${left ? `. The last ${size === 10 ? 'digit' : 'two digits'} (${left}) can't make another ${size === 10 ? 'ten' : 'hundred'}, so ${left === 1 ? 'it drops' : 'they drop'} off` : ': the zero' + (size === 100 ? 's drop' : ' drops') + ' off'}.`,
-      `${showNumber(n)} ÷ ${size} = ?`,
+      ...(left
+        ? [
+            `The ${left} left over at the end of ${showNumber(n)} cannot make another ${size === 10 ? 'ten' : 'hundred'}, so leave ${left === 1 ? 'it' : 'them'} off.`,
+            `How many whole ${size === 10 ? 'tens' : 'hundreds'} are in ${showNumber(n)}? ?`,
+          ]
+        : [`Dividing by ${size} moves every digit ${places} to the right: the zero${size === 100 ? 's drop' : ' drops'} off.`, `${showNumber(n)} ÷ ${size} = ?`]),
     ],
     show: [`${showNumber(n)} ÷ ${size} = ${answer}${left ? ` with ${left} left over` : ''}.`, answerLine(answer)],
   };
@@ -273,7 +277,7 @@ const stories: Helper = (q) => {
       ...card(
         'story-pair',
         'Look for a pair that makes a ten',
-        [`All three amounts join together: ${a} + ${b} + ${c}.`, `Look for two numbers that make 10 or 20 when you add them. ${x} and ${y} do: ${x} + ${y} = ?`, `Now add the other number: that answer + ${rest} = ?`],
+        [`All three amounts join together: ${a} + ${b} + ${c}.`, `Look for two numbers that add to a tens number (10, 20, 30 …). ${x} and ${y} do: ${x} + ${y} = ?`, `Now add the other number: that answer + ${rest} = ?`],
         [`${x} + ${y} = ${x + y}.`, `${x + y} + ${rest} = ${a + b + c}.`, answerLine(a + b + c)],
       ),
       also: inOrder,

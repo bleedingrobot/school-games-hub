@@ -93,7 +93,7 @@ const turnTwice: Check = (parts, _p, right) => {
   const t = /^Turn (right|left), then (?:turn )?(right|left)/.exec(parts[1]);
   if (!t) return fail(`cannot read ${parts[1]}`);
   const away = t![1] === t![2];
-  if (right !== (away ? `away from the ${m![1]}` : `at the ${m![1]}`)) fail(`${right} is wrong for ${parts[1]}`);
+  if (right !== (away ? `away from the ${m![1]}` : `towards the ${m![1]}`)) fail(`${right} is wrong for ${parts[1]}`);
 };
 
 // ---- symmetry
