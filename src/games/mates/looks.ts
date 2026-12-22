@@ -18,8 +18,8 @@ export interface World {
 
 export const WORLD_LOOKS: readonly World[] = [
   { sky: ['#2f9df4', '#8fd4ff', '#e9f8ff'], fog: '#c4e9ff', sun: '#fff3d6', hemi: ['#dff2ff', '#7fae66'], top: '#74d04c', side: '#b9764a', rock: '#96603c', stone: '#cfc6b8', wood: '#f0b45e', metal: '#a9b9cc', sea: '#4fb6e8', seaLook: 'water' },
-  { sky: ['#2b7de0', '#8ec6ff', '#ffe9cf'], fog: '#dcecff', sun: '#fff0d0', hemi: ['#eaf4ff', '#b7c7e6'], top: '#fdfdff', side: '#8fb7e6', rock: '#7399cc', stone: '#e9dcc3', wood: '#e39a55', metal: '#8fa8c6', sea: '#ffffff', seaLook: 'cloud' },
-  { sky: ['#5a6fd0', '#a9b9f2', '#ffe0ec'], fog: '#cfd8f7', sun: '#ffe6ea', hemi: ['#eef1ff', '#8c9fd0'], top: '#f4fbff', side: '#6fa3d8', rock: '#5a86bd', stone: '#b9c8e2', wood: '#d79a6a', metal: '#7f93b8', sea: '#8fc4ee', seaLook: 'water' },
+  { sky: ['#2b7de0', '#8ec6ff', '#ffe9cf'], fog: '#dcecff', sun: '#fff0d0', hemi: ['#eaf4ff', '#b7c7e6'], top: '#ffe9b0', side: '#c98f5c', rock: '#8a6f9c', stone: '#d9cdb8', wood: '#e39a55', metal: '#8fa8c6', sea: '#9ccaf3', seaLook: 'cloud' },
+  { sky: ['#5a6fd0', '#a9b9f2', '#ffe0ec'], fog: '#cfd8f7', sun: '#ffe6ea', hemi: ['#eef1ff', '#8c9fd0'], top: '#ffffff', side: '#4f86c6', rock: '#5a86bd', stone: '#b9c8e2', wood: '#d79a6a', metal: '#7f93b8', sea: '#8fc4ee', seaLook: 'water' },
   { sky: ['#2c1230', '#8a2f3c', '#ff9a4a'], fog: '#a2433c', sun: '#ffd9a8', hemi: ['#ffd0b0', '#c2502c'], top: '#8d7f96', side: '#54465f', rock: '#41354a', stone: '#a99aa6', wood: '#d9833e', metal: '#8b8fa8', sea: '#ff7a1e', seaLook: 'lava' },
   { sky: ['#070824', '#1f2160', '#6a4aa8'], fog: '#2a2a68', sun: '#f3f0ff', hemi: ['#b9b6ff', '#4a4480'], top: '#dcd8ea', side: '#8a85a8', rock: '#6b6690', stone: '#b7b2cf', wood: '#c58ae0', metal: '#8fa0d8', sea: '#4a457c', seaLook: 'dust' },
 ];
