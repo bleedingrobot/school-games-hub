@@ -1,6 +1,6 @@
 # Domino Topple (id `domino`): plan
 
-**Status (22 Dec 2026 NZ):** built with paintings, two music tracks and Bella's clips, and switched on for pupils in one PR (James, 21 Dec 2026: new games on by default, with a 3-week New tag).
+**Status (22 Dec 2026 NZ):** LIVE and switched on for every class (PR #1660), with paintings, two music tracks, Bella's clips and the 3-week New tag. Not yet played on a real iPad or Chromebook.
 
 James approved games list 15 (`docs/handover/open-source-games.md`, "List 15"). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 
