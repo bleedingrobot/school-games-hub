@@ -1,5 +1,5 @@
 -- Snowball Siege (penguins in snow forts with a 24-battle Siege Road; from grummpy's MIT Snowball Siege, id siege): the server side and
--- the hub. Copied from Toybox Crew (its migration came just before).
+-- the hub. Copied from Toybox Crew (20261222203628_toybox.sql).
 --
 -- 1. siege_saves: one row a pupil. The game's own save ({ text }: stars, fish, looks, bests: decides nothing that counts)
 --    with its version, the tallies the server keeps as it marks answers (super snows, second chances, gold stars, looks and

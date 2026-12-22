@@ -24,7 +24,7 @@ Crew by Beniamin Dan, https://github.com/BeniaminDan/siege-crew, commit `78846dd
 
 ## Class quests
 
-In the game's own migration, 20261222194552_siege.sql (tested in supabase/tests/database/siege.test.sql). A go is one job, one Sky High or a good while in Free Play; it counts when the server counts its finish (won or not; at most one every 30 seconds).
+In the game's own migration, 20261222204620_siege.sql (tested in supabase/tests/database/siege.test.sql). A go is one job, one Sky High or a good while in Free Play; it counts when the server counts its finish (won or not; at most one every 30 seconds).
 
 | Quest | Rule | Amount | Counted from |
 |---|---|---|---|
