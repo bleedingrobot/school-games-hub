@@ -1,0 +1,79 @@
+import { Billboard, RoundedBox, Text } from "./drei";
+import { Suspense } from "react";
+import { CarModel, type CarLod } from "./car-model";
+import type { CarKind } from "./car-geometry";
+import type { Top } from "../../../../shared/dash/config";
+import { Topper } from "./toppers";
+import { BoostFlames, DriftSmoke, RushTrails } from "./car-effects";
+
+// Mount the parcel on the boot, or on the roof where a hatch, wing or cargo bay occupies it.
+type ParcelPosition = [number, number, number];
+
+const parcelPositions: Record<CarKind, ParcelPosition> = {
+  taxi: [0, 0.71, -1.97],
+  sedan: [0, 0.57, -2.1],
+  sports: [0, 1, 0],
+  hatch: [0, 1.34, -0.46],
+  van: [0, 1.49, -0.93],
+};
+
+interface CarVisualProps {
+  color: string;
+  carrying: boolean;
+  name?: string;
+  own?: boolean;
+  kind?: CarKind;
+  lod?: CarLod;
+  top?: Top;
+}
+
+/**
+ * Shared lofted car model plus the delivery-specific topper, cargo, and effects.
+ * The other car drops detail as it gets further away; the player's own always stays full.
+ */
+export const CarVisual = ({
+  color,
+  carrying,
+  name,
+  own = false,
+  kind = "taxi",
+  lod = "full",
+  top = "none",
+}: CarVisualProps) => {
+  return (
+    <group>
+      <CarModel kind={kind} color={color} lod={lod} animateWheels={own} sign={top === "none"} />
+      {lod === "full" && carrying ? (
+        <group position={parcelPositions[kind]}>
+          <RoundedBox castShadow args={[1.35, 0.62, 0.85]} radius={0.055} smoothness={1}>
+            <meshStandardMaterial color="#f6b73c" roughness={0.8} />
+          </RoundedBox>
+          <RoundedBox args={[0.2, 0.64, 0.87]} radius={0.04} smoothness={1}>
+            <meshStandardMaterial color="#fff0ba" roughness={0.55} />
+          </RoundedBox>
+          <mesh position={[-0.35, 0.314, 0.04]} rotation-x={-Math.PI / 2}>
+            <planeGeometry args={[0.38, 0.25]} />
+            <meshStandardMaterial color="#fffbea" />
+          </mesh>
+        </group>
+      ) : null}
+      {lod !== "distant" && <Topper top={top} car={kind} />}
+      {own ? (
+        <>
+          <BoostFlames />
+          <RushTrails />
+          <DriftSmoke />
+        </>
+      ) : null}
+      {name && lod !== "distant" ? (
+        <Suspense fallback={null}>
+          <Billboard position={[0, 3.2, 0]}>
+            <Text fontSize={0.8} color="white" outlineWidth={0.05} outlineColor="#000">
+              {name}
+            </Text>
+          </Billboard>
+        </Suspense>
+      ) : null}
+    </group>
+  );
+};

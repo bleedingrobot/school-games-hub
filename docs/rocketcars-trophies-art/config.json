@@ -1,0 +1,60 @@
+{
+  "_from": "docs/saucer-trophies-art/config.json. Rocket Cars' Golden Rocket Trophy in bronze, silver and gold.",
+  "game": "rocketcars-trophies",
+  "filename_prefix": "rocketcars-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "negative": "text, letters, words, numbers, people, wheels",
+  "inbox": "~/dragon-art-inbox/rocketcars-trophies",
+  "picks": "docs/rocketcars-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "rocketcars-trophy-bronze",
+      "prompt": "Close-up of a trophy: one big solid warm polished bronze metal statue of a hovering rocket speeder, shaped like a sleek pointed bobsled with a smooth rounded canopy and a small rear wing, its belly smooth and bare, nose pointing up to the top right as if blasting off, two fat cylinder jet engines fixed underneath, resting on a swirl of solid sculpted warm polished bronze flames, on top of a round stepped trophy stand with a plain smooth base. The speeder, engines, flames and stand are all cast from the same warm polished bronze metal, one colour all over, a soft warm glow. No writing. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "rocketcars-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "rocketcars-trophy-silver",
+      "prompt": "Close-up of a trophy: one big solid gleaming bright silver metal statue of a hovering rocket speeder, shaped like a sleek pointed bobsled with a smooth rounded canopy and a small rear wing, its belly smooth and bare, nose pointing up to the top right as if blasting off, two fat cylinder jet engines fixed underneath, resting on a swirl of solid sculpted gleaming bright silver flames, on top of a round stepped trophy stand with a plain smooth base. The speeder, engines, flames and stand are all cast from the same gleaming bright silver metal, one colour all over, a cool silvery shimmer. No writing. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "rocketcars-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "rocketcars-trophy-gold",
+      "prompt": "Close-up of a trophy: one big solid shining gold metal statue of a hovering rocket speeder, shaped like a sleek pointed bobsled with a smooth rounded canopy and a small rear wing, its belly smooth and bare, nose pointing up to the top right as if blasting off, two fat cylinder jet engines fixed underneath, resting on a swirl of solid sculpted shining gold flames, on top of a round stepped trophy stand with a plain smooth base. The speeder, engines, flames and stand are all cast from the same shining gold metal, one colour all over, a brilliant golden glow. No writing. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "rocketcars-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

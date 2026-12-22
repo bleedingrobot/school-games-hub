@@ -1,6 +1,6 @@
 # Capy Duel (id `capy`): plan
 
-**Status (22 Dec 2026 NZ):** built and tested; going live switched on for every class. The first game on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (22 Dec 2026 NZ):** merged and switched on for every class (PR #1677), with paintings, Bella's clips and its theme music. The first game on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 James approved all ten of list 18 on 22 Dec 2026 (`docs/handover/open-source-games.md`, "List 18"). Each child plays on their own device with their own ladder questions.
 
