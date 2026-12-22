@@ -1,0 +1,59 @@
+{
+  "_from": "docs/bite-trophies-art/config.json. Capy Duel's Golden Yuzu Trophy (docs/CAPY-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+  "game": "capy-trophies",
+  "filename_prefix": "capy-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/capy-trophies",
+  "picks": "docs/capy-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "capy-trophy-bronze",
+      "prompt": "Close-up of a trophy: a wide shallow trophy bowl with two curled handles holds exactly three big round orange fruits in a small pyramid, two oranges side by side at the bottom and one orange on top with two small green leaves. Only three oranges, the bowl is full with just those. The bowl is on a round stepped trophy stand with a plain smooth base, no writing, bowl and stand made of warm polished reddish brown bronze metal, smooth plain polished surfaces, no markings. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "capy-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "capy-trophy-silver",
+      "prompt": "Close-up of a trophy: a neat stack of three round orange fruits, one on top of the other, the top one with two small leaves, sitting in a wide shallow trophy bowl with two curled handles, on a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, smooth plain polished surfaces, no markings, all cast from the same metal, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "capy-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "capy-trophy-gold",
+      "prompt": "Close-up of a trophy: a wide shallow trophy bowl with two curled handles holds exactly three big round orange fruits in a small pyramid, two oranges side by side at the bottom and one orange on top with two small green leaves. Only three oranges, the bowl is full with just those. The bowl is on a round stepped trophy stand with a plain smooth base, no writing, bowl and stand made of brilliant shining gold metal, rich golden glow, smooth plain polished surfaces, no markings. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "capy-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

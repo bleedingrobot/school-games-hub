@@ -1,4 +1,4 @@
--- Snowball Siege (migration 20261222205854_siege.sql, id siege): saves, maths sets, finishes, the switch and the hub hooks.
+-- Snowball Siege (migration 20261222213020_siege.sql, id siege): saves, maths sets, finishes, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh siege, then scripts/scratch-test.sh siege supabase/tests/database/siege.test.sql
 begin;

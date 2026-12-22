@@ -12,6 +12,7 @@
  */
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { HUB_GAMES } from '../../shared/hubGames';
 import { fetchClockOffset } from './multiplayer';
 
 /** The live games whose challenges can pop up anywhere in the hub, by their page id. */
@@ -25,12 +26,24 @@ export type InviteGame = (typeof INVITE_GAMES)[number];
 export const CLASS_GAMES = ['showdown', 'classlive'] as const;
 export type ClassGame = (typeof CLASS_GAMES)[number];
 export const ASK_GAMES = [...LIVE_GAMES, ...INVITE_GAMES, ...CLASS_GAMES] as const;
-export type AskGame = LiveGame | InviteGame | ClassGame;
+/**
+ * A two-player or co-op game played live on two devices (`duo` in its hub file, docs/game-guide/12-two-player-live.md). Friends
+ * are asked through the same invites as the board games; which games these are is worked out, so no list here names one.
+ */
+export type DuoId = string & { readonly duoGame: true };
+export type AskGame = LiveGame | InviteGame | ClassGame | DuoId;
+
+export const DUO_GAMES = HUB_GAMES.filter((g) => g.duo).map((g) => ({ id: g.id as DuoId, name: g.name, ...(g.duo as { emoji: string; blurb: string }) }));
+export const duoGame = (g: unknown) => DUO_GAMES.find((d) => d.id === g);
+export const isDuoGame = (g: unknown): g is DuoId => !!duoGame(g);
 
 /** The games the Lobby can ask about: everything but the class-wide ones. */
-export type LobbyGame = Exclude<AskGame, ClassGame>;
+export type LobbyGame = LiveGame | InviteGame;
 
 export const isInviteGame = (g: unknown): g is InviteGame => typeof g === 'string' && (INVITE_GAMES as readonly string[]).includes(g);
+
+/** Asked through an invite (`board_invites`): the board games and the two-player games. */
+export const isByInvite = (g: unknown): g is InviteGame | DuoId => isInviteGame(g) || isDuoGame(g);
 
 export const isClassGame = (g: unknown): g is ClassGame => typeof g === 'string' && (CLASS_GAMES as readonly string[]).includes(g);
 
@@ -61,7 +74,7 @@ export interface HubAskLink {
   clockOffset(): Promise<number>;
 }
 
-const isAskGame = (g: unknown): g is AskGame => typeof g === 'string' && (ASK_GAMES as readonly string[]).includes(g);
+const isAskGame = (g: unknown): g is AskGame => typeof g === 'string' && ((ASK_GAMES as readonly string[]).includes(g) || isDuoGame(g));
 
 /** Class Live's activities, for a lobby game's button (ACTIVITY_NAMES in shared/classlive/server.ts). */
 const LIVE_NAMES: Record<string, string> = { stars: 'Star Web', serpent: 'Serpent Chain', mural: 'Mystery Mural', corners: 'Four Corners' };
@@ -90,7 +103,7 @@ export const serverHubAskLink: HubAskLink = {
     }
   },
   async asksIn(game) {
-    if (isInviteGame(game)) {
+    if (isByInvite(game)) {
       // Only invites sent to me can be read (the table's rule).
       const { data, error } = await supabase
         .from('board_invites')
@@ -132,7 +145,7 @@ export const serverHubAskLink: HubAskLink = {
   },
   async decline(ask) {
     if (isClassGame(ask.game)) return; // nothing to tell the server: it just hides
-    if (isInviteGame(ask.game)) {
+    if (isByInvite(ask.game)) {
       await supabase.rpc('board_invite_decline', { invite: ask.id });
     } else if (ask.game === 'archery') {
       const { archeryApi, serverTransport } = await import('./archery');
@@ -146,7 +159,7 @@ export const serverHubAskLink: HubAskLink = {
     }
   },
   async accept(ask) {
-    if (!isInviteGame(ask.game)) return { problem: 'That couldn’t be opened.' };
+    if (!isByInvite(ask.game)) return { problem: 'That couldn’t be opened.' };
     const { acceptInvite } = await import('./boardInvites');
     return acceptInvite(ask.game, ask.id);
   },
@@ -155,7 +168,7 @@ export const serverHubAskLink: HubAskLink = {
     // Board game invites sent to me: one table, the game is in the row.
     channel = channel.on('postgres_changes', { event: '*', schema: 'public', table: 'board_invites', filter: `seat_b=eq.${me}` }, (payload: { new?: unknown }) => {
       const game = (payload.new as { game?: unknown } | undefined)?.game;
-      const heard = isInviteGame(game) ? heardFrom(game, payload.new) : null;
+      const heard = isByInvite(game) ? heardFrom(game, payload.new) : null;
       if (heard) onHeard(heard);
     });
     // Class Showdown and Class Live rooms in my class (the table's rule limits which rows reach me).

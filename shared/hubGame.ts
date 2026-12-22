@@ -20,6 +20,11 @@ export interface HubGame {
   dailyLimit?: string;
   /** Which quest list its quests sit in: the same as the game's group. */
   maths: 'easy' | 'complex';
+  /**
+   * A two-player or co-op game played live on two devices (docs/game-guide/12-two-player-live.md): puts it in the Lobby and
+   * lets friends challenge each other to it from anywhere in the hub. `blurb` is its Lobby tile's line, at most 40 letters.
+   */
+  duo?: { emoji: string; blurb: string };
   /** Its two class quests, matching its quest_kinds rows. */
   quests: [HubQuest, HubQuest];
   /** What's new lines about this game, newest first: the launch, then each later update. */

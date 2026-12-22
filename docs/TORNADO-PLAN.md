@@ -1,6 +1,6 @@
 # Tornado Simulator (id `tornado`): plan
 
-**Status (22 Dec 2026 NZ):** built, in its pull request. Not yet live, nor played by a signed-in pupil or on a real iPad or Chromebook.
+**Status (22 Dec 2026 NZ):** live and switched on for every class with paintings and Bella's clips (PR #1662, merged as 538cea3b, publish green; the last storm opened on gameshub.nz, tables checked in Supabase). Not yet played by a signed-in pupil, nor on a real iPad or Chromebook.
 
 James approved games list 15 (`docs/handover/open-source-games.md`, "List 15"). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 

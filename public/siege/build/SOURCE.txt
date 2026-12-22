@@ -1,6 +1,12 @@
 519b4dee3746b011 LICENSE
 ff7c1d835a664644 LICENSE-synth
 541a73bbcc3cd6b4 art/bosses/dragon.webp
+4e2d9eab5e1f5c8f art/grounds/ground-bay-800.webp
+405de21f4bdda29e art/grounds/ground-bay.webp
+39803e3bf362ab8b art/grounds/ground-cave-800.webp
+b2aea4bfbc223212 art/grounds/ground-cave.webp
+6bc7d72fda37fc5c art/grounds/ground-pines-800.webp
+68d50b06c20f01b9 art/grounds/ground-pines.webp
 12cd6c286a13ba92 art/worlds/cave-800.webp
 8a62bc66dc04b4f7 art/worlds/cave.webp
 32067676f3e783ab art/worlds/pines-800.webp

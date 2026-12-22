@@ -7,7 +7,7 @@
  *   for just the two kids, the inviter in seat 1. It says where the game is, which the inviter hears live.
  */
 import { supabase } from '../lib/supabase';
-import type { InviteGame } from './hubAsks';
+import { isDuoGame, type DuoId, type InviteGame } from './hubAsks';
 import { pollEvery } from '../lib/calls';
 
 /** An invite I sent, as I see it change. */
@@ -21,7 +21,7 @@ const OOPS = 'We couldn’t reach the server. Check the Wi-Fi and try again.';
 
 /** Invites `them` to `game`. The setup is the inviter's choices (Wormholes' board and mode, 101's target). */
 export async function sendInvite(
-  game: InviteGame,
+  game: InviteGame | DuoId,
   them: string,
   setup?: unknown,
 ): Promise<{ ok: true; id: number; deadline: string } | { ok: false; message: string }> {
@@ -42,8 +42,13 @@ export async function cancelInvite(): Promise<void> {
 }
 
 /** Says yes: the game's own server makes the game. Where it is, or why not in the pupil's words. */
-export async function acceptInvite(game: InviteGame, invite: number): Promise<{ path: string } | { problem: string }> {
+export async function acceptInvite(game: InviteGame | DuoId, invite: number): Promise<{ path: string } | { problem: string }> {
   try {
+    if (isDuoGame(game)) {
+      const { askGameFunction } = await import('../lib/gameFunction');
+      const { status, body } = await askGameFunction('duo', { game, type: 'accept', invite }, OOPS);
+      return status === 200 && typeof body.path === 'string' ? { path: body.path } : { problem: typeof body.error === 'string' ? body.error : OOPS };
+    }
     if (game === 'chess' || game === 'checkers') {
       const { ask } = await import('./multiplayer');
       return { path: `/play/${(await ask({ action: 'invite', invite, game })).id}` };
