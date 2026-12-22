@@ -136,6 +136,10 @@
   "text": "count the"
  },
  {
+  "slug": "count-the-berries-how-many-are-there",
+  "text": "count the berries. how many are there?"
+ },
+ {
   "slug": "counting-back-in-fives",
   "text": "counting back in fives"
  },
@@ -236,8 +240,8 @@
   "text": "eighth equals what?"
  },
  {
-  "slug": "eighth-plus-what-eighths-equals",
-  "text": "eighth plus what eighths equals"
+  "slug": "eighth-plus-how-many-eighths-equals",
+  "text": "eighth plus how many eighths equals"
  },
  {
   "slug": "eighth-plus-what-equals",
@@ -248,16 +252,20 @@
   "text": "eighths equals"
  },
  {
-  "slug": "eighths-equals-what-halves",
-  "text": "eighths equals what halves?"
+  "slug": "eighths-equals-how-many-halves",
+  "text": "eighths equals how many halves?"
  },
  {
-  "slug": "eighths-equals-what-quarters",
-  "text": "eighths equals what quarters?"
+  "slug": "eighths-equals-how-many-quarters",
+  "text": "eighths equals how many quarters?"
  },
  {
   "slug": "eighths-equals-what",
   "text": "eighths equals what?"
+ },
+ {
+  "slug": "eighths-in-its-simplest-form",
+  "text": "eighths in its simplest form?"
  },
  {
   "slug": "eighths-of",
@@ -268,8 +276,8 @@
   "text": "eighths of what equals"
  },
  {
-  "slug": "eighths-plus-what-eighths-equals",
-  "text": "eighths plus what eighths equals"
+  "slug": "eighths-plus-how-many-eighths-equals",
+  "text": "eighths plus how many eighths equals"
  },
  {
   "slug": "eighths-plus-what-equals",
@@ -284,36 +292,36 @@
   "text": "equals"
  },
  {
-  "slug": "equals-what-eighths",
-  "text": "equals what eighths?"
+  "slug": "equals-how-many-eighths",
+  "text": "equals how many eighths?"
  },
  {
-  "slug": "equals-what-fifths",
-  "text": "equals what fifths?"
+  "slug": "equals-how-many-fifths",
+  "text": "equals how many fifths?"
  },
  {
-  "slug": "equals-what-halves",
-  "text": "equals what halves?"
+  "slug": "equals-how-many-halves",
+  "text": "equals how many halves?"
+ },
+ {
+  "slug": "equals-how-many-quarters",
+  "text": "equals how many quarters?"
+ },
+ {
+  "slug": "equals-how-many-sixths",
+  "text": "equals how many sixths?"
+ },
+ {
+  "slug": "equals-how-many-tenths",
+  "text": "equals how many tenths?"
+ },
+ {
+  "slug": "equals-how-many-thirds",
+  "text": "equals how many thirds?"
  },
  {
   "slug": "equals-what-percent",
   "text": "equals what percent?"
- },
- {
-  "slug": "equals-what-quarters",
-  "text": "equals what quarters?"
- },
- {
-  "slug": "equals-what-sixths",
-  "text": "equals what sixths?"
- },
- {
-  "slug": "equals-what-tenths",
-  "text": "equals what tenths?"
- },
- {
-  "slug": "equals-what-thirds",
-  "text": "equals what thirds?"
  },
  {
   "slug": "equals-what",
@@ -324,16 +332,16 @@
   "text": "fifth equals"
  },
  {
+  "slug": "fifth-equals-how-many-tenths",
+  "text": "fifth equals how many tenths?"
+ },
+ {
   "slug": "fifth-equals-what-over",
   "text": "fifth equals what over"
  },
  {
   "slug": "fifth-equals-what-percent",
   "text": "fifth equals what percent?"
- },
- {
-  "slug": "fifth-equals-what-tenths",
-  "text": "fifth equals what tenths?"
  },
  {
   "slug": "fifth-equals-what",
@@ -348,16 +356,20 @@
   "text": "fifth of what equals"
  },
  {
+  "slug": "fifth-plus-how-many-fifths-equals",
+  "text": "fifth plus how many fifths equals"
+ },
+ {
   "slug": "fifth-plus-what-equals",
   "text": "fifth plus what equals"
  },
  {
-  "slug": "fifth-plus-what-fifths-equals",
-  "text": "fifth plus what fifths equals"
- },
- {
   "slug": "fifths-equals",
   "text": "fifths equals"
+ },
+ {
+  "slug": "fifths-equals-how-many-tenths",
+  "text": "fifths equals how many tenths?"
  },
  {
   "slug": "fifths-equals-what-over",
@@ -366,10 +378,6 @@
  {
   "slug": "fifths-equals-what-percent",
   "text": "fifths equals what percent?"
- },
- {
-  "slug": "fifths-equals-what-tenths",
-  "text": "fifths equals what tenths?"
  },
  {
   "slug": "fifths-equals-what",
@@ -384,12 +392,12 @@
   "text": "fifths of what equals"
  },
  {
-  "slug": "fifths-plus-what-equals",
-  "text": "fifths plus what equals"
+  "slug": "fifths-plus-how-many-fifths-equals",
+  "text": "fifths plus how many fifths equals"
  },
  {
-  "slug": "fifths-plus-what-fifths-equals",
-  "text": "fifths plus what fifths equals"
+  "slug": "fifths-plus-what-equals",
+  "text": "fifths plus what equals"
  },
  {
   "slug": "go-on-the-line-to",
@@ -400,24 +408,24 @@
   "text": "half equals"
  },
  {
-  "slug": "half-equals-what-eighths",
-  "text": "half equals what eighths?"
+  "slug": "half-equals-how-many-eighths",
+  "text": "half equals how many eighths?"
+ },
+ {
+  "slug": "half-equals-how-many-sixths",
+  "text": "half equals how many sixths?"
+ },
+ {
+  "slug": "half-equals-how-many-tenths",
+  "text": "half equals how many tenths?"
+ },
+ {
+  "slug": "half-equals-how-many-twelfths",
+  "text": "half equals how many twelfths?"
  },
  {
   "slug": "half-equals-what-percent",
   "text": "half equals what percent?"
- },
- {
-  "slug": "half-equals-what-sixths",
-  "text": "half equals what sixths?"
- },
- {
-  "slug": "half-equals-what-tenths",
-  "text": "half equals what tenths?"
- },
- {
-  "slug": "half-equals-what-twelfths",
-  "text": "half equals what twelfths?"
  },
  {
   "slug": "half-equals-what",
@@ -432,12 +440,40 @@
   "text": "half of what equals"
  },
  {
-  "slug": "half-plus-what-halves-equals",
-  "text": "half plus what halves equals"
+  "slug": "half-plus-how-many-halves-equals",
+  "text": "half plus how many halves equals"
+ },
+ {
+  "slug": "how-many-eighths-plus",
+  "text": "how many eighths plus"
+ },
+ {
+  "slug": "how-many-fifths-plus",
+  "text": "how many fifths plus"
+ },
+ {
+  "slug": "how-many-halves-plus",
+  "text": "how many halves plus"
+ },
+ {
+  "slug": "how-many-quarters-plus",
+  "text": "how many quarters plus"
  },
  {
   "slug": "how-many-shoots",
   "text": "how many shoots?"
+ },
+ {
+  "slug": "how-many-sixths-plus",
+  "text": "how many sixths plus"
+ },
+ {
+  "slug": "how-many-tenths-plus",
+  "text": "how many tenths plus"
+ },
+ {
+  "slug": "how-many-thirds-plus",
+  "text": "how many thirds plus"
  },
  {
   "slug": "hundredth-equals-what",
@@ -468,8 +504,8 @@
   "text": "ninths equals"
  },
  {
-  "slug": "ninths-equals-what-thirds",
-  "text": "ninths equals what thirds?"
+  "slug": "ninths-equals-how-many-thirds",
+  "text": "ninths equals how many thirds?"
  },
  {
   "slug": "ninths-equals-what",
@@ -520,6 +556,10 @@
   "text": "plus what equals"
  },
  {
+  "slug": "plus-what-what-number-keeps-the-see-saw-level",
+  "text": "plus what? what number keeps the see-saw level?"
+ },
+ {
   "slug": "point",
   "text": "point"
  },
@@ -528,8 +568,12 @@
   "text": "quarter equals"
  },
  {
-  "slug": "quarter-equals-what-eighths",
-  "text": "quarter equals what eighths?"
+  "slug": "quarter-equals-how-many-eighths",
+  "text": "quarter equals how many eighths?"
+ },
+ {
+  "slug": "quarter-equals-how-many-twelfths",
+  "text": "quarter equals how many twelfths?"
  },
  {
   "slug": "quarter-equals-what-over",
@@ -538,10 +582,6 @@
  {
   "slug": "quarter-equals-what-percent",
   "text": "quarter equals what percent?"
- },
- {
-  "slug": "quarter-equals-what-twelfths",
-  "text": "quarter equals what twelfths?"
  },
  {
   "slug": "quarter-equals-what",
@@ -556,20 +596,24 @@
   "text": "quarter of what equals"
  },
  {
-  "slug": "quarter-plus-what-equals",
-  "text": "quarter plus what equals"
+  "slug": "quarter-plus-how-many-quarters-equals",
+  "text": "quarter plus how many quarters equals"
  },
  {
-  "slug": "quarter-plus-what-quarters-equals",
-  "text": "quarter plus what quarters equals"
+  "slug": "quarter-plus-what-equals",
+  "text": "quarter plus what equals"
  },
  {
   "slug": "quarters-equals",
   "text": "quarters equals"
  },
  {
-  "slug": "quarters-equals-what-eighths",
-  "text": "quarters equals what eighths?"
+  "slug": "quarters-equals-how-many-eighths",
+  "text": "quarters equals how many eighths?"
+ },
+ {
+  "slug": "quarters-equals-how-many-twelfths",
+  "text": "quarters equals how many twelfths?"
  },
  {
   "slug": "quarters-equals-what-over",
@@ -578,10 +622,6 @@
  {
   "slug": "quarters-equals-what-percent",
   "text": "quarters equals what percent?"
- },
- {
-  "slug": "quarters-equals-what-twelfths",
-  "text": "quarters equals what twelfths?"
  },
  {
   "slug": "quarters-equals-what",
@@ -596,12 +636,12 @@
   "text": "quarters of what equals"
  },
  {
-  "slug": "quarters-plus-what-equals",
-  "text": "quarters plus what equals"
+  "slug": "quarters-plus-how-many-quarters-equals",
+  "text": "quarters plus how many quarters equals"
  },
  {
-  "slug": "quarters-plus-what-quarters-equals",
-  "text": "quarters plus what quarters equals"
+  "slug": "quarters-plus-what-equals",
+  "text": "quarters plus what equals"
  },
  {
   "slug": "round",
@@ -624,44 +664,44 @@
   "text": "sixth equals"
  },
  {
-  "slug": "sixth-equals-what-over",
-  "text": "sixth equals what over"
+  "slug": "sixth-equals-how-many-twelfths",
+  "text": "sixth equals how many twelfths?"
  },
  {
-  "slug": "sixth-equals-what-twelfths",
-  "text": "sixth equals what twelfths?"
+  "slug": "sixth-equals-what-over",
+  "text": "sixth equals what over"
  },
  {
   "slug": "sixth-equals-what",
   "text": "sixth equals what?"
  },
  {
-  "slug": "sixth-plus-what-equals",
-  "text": "sixth plus what equals"
+  "slug": "sixth-plus-how-many-sixths-equals",
+  "text": "sixth plus how many sixths equals"
  },
  {
-  "slug": "sixth-plus-what-sixths-equals",
-  "text": "sixth plus what sixths equals"
+  "slug": "sixth-plus-what-equals",
+  "text": "sixth plus what equals"
  },
  {
   "slug": "sixths-equals",
   "text": "sixths equals"
  },
  {
-  "slug": "sixths-equals-what-halves",
-  "text": "sixths equals what halves?"
+  "slug": "sixths-equals-how-many-halves",
+  "text": "sixths equals how many halves?"
+ },
+ {
+  "slug": "sixths-equals-how-many-thirds",
+  "text": "sixths equals how many thirds?"
+ },
+ {
+  "slug": "sixths-equals-how-many-twelfths",
+  "text": "sixths equals how many twelfths?"
  },
  {
   "slug": "sixths-equals-what-over",
   "text": "sixths equals what over"
- },
- {
-  "slug": "sixths-equals-what-thirds",
-  "text": "sixths equals what thirds?"
- },
- {
-  "slug": "sixths-equals-what-twelfths",
-  "text": "sixths equals what twelfths?"
  },
  {
   "slug": "sixths-equals-what",
@@ -676,12 +716,12 @@
   "text": "sixths of what equals"
  },
  {
-  "slug": "sixths-plus-what-equals",
-  "text": "sixths plus what equals"
+  "slug": "sixths-plus-how-many-sixths-equals",
+  "text": "sixths plus how many sixths equals"
  },
  {
-  "slug": "sixths-plus-what-sixths-equals",
-  "text": "sixths plus what sixths equals"
+  "slug": "sixths-plus-what-equals",
+  "text": "sixths plus what equals"
  },
  {
   "slug": "something",
@@ -716,20 +756,20 @@
   "text": "tenth of what equals"
  },
  {
-  "slug": "tenth-plus-what-tenths-equals",
-  "text": "tenth plus what tenths equals"
+  "slug": "tenth-plus-how-many-tenths-equals",
+  "text": "tenth plus how many tenths equals"
  },
  {
   "slug": "tenths-equals",
   "text": "tenths equals"
  },
  {
-  "slug": "tenths-equals-what-fifths",
-  "text": "tenths equals what fifths?"
+  "slug": "tenths-equals-how-many-fifths",
+  "text": "tenths equals how many fifths?"
  },
  {
-  "slug": "tenths-equals-what-halves",
-  "text": "tenths equals what halves?"
+  "slug": "tenths-equals-how-many-halves",
+  "text": "tenths equals how many halves?"
  },
  {
   "slug": "tenths-equals-what-percent",
@@ -748,32 +788,32 @@
   "text": "tenths of what equals"
  },
  {
-  "slug": "tenths-plus-what-equals",
-  "text": "tenths plus what equals"
+  "slug": "tenths-plus-how-many-tenths-equals",
+  "text": "tenths plus how many tenths equals"
  },
  {
-  "slug": "tenths-plus-what-tenths-equals",
-  "text": "tenths plus what tenths equals"
+  "slug": "tenths-plus-what-equals",
+  "text": "tenths plus what equals"
  },
  {
   "slug": "third-equals",
   "text": "third equals"
  },
  {
-  "slug": "third-equals-what-ninths",
-  "text": "third equals what ninths?"
+  "slug": "third-equals-how-many-ninths",
+  "text": "third equals how many ninths?"
+ },
+ {
+  "slug": "third-equals-how-many-sixths",
+  "text": "third equals how many sixths?"
+ },
+ {
+  "slug": "third-equals-how-many-twelfths",
+  "text": "third equals how many twelfths?"
  },
  {
   "slug": "third-equals-what-over",
   "text": "third equals what over"
- },
- {
-  "slug": "third-equals-what-sixths",
-  "text": "third equals what sixths?"
- },
- {
-  "slug": "third-equals-what-twelfths",
-  "text": "third equals what twelfths?"
  },
  {
   "slug": "third-equals-what",
@@ -788,32 +828,32 @@
   "text": "third of what equals"
  },
  {
-  "slug": "third-plus-what-equals",
-  "text": "third plus what equals"
+  "slug": "third-plus-how-many-thirds-equals",
+  "text": "third plus how many thirds equals"
  },
  {
-  "slug": "third-plus-what-thirds-equals",
-  "text": "third plus what thirds equals"
+  "slug": "third-plus-what-equals",
+  "text": "third plus what equals"
  },
  {
   "slug": "thirds-equals",
   "text": "thirds equals"
  },
  {
-  "slug": "thirds-equals-what-ninths",
-  "text": "thirds equals what ninths?"
+  "slug": "thirds-equals-how-many-ninths",
+  "text": "thirds equals how many ninths?"
+ },
+ {
+  "slug": "thirds-equals-how-many-sixths",
+  "text": "thirds equals how many sixths?"
+ },
+ {
+  "slug": "thirds-equals-how-many-twelfths",
+  "text": "thirds equals how many twelfths?"
  },
  {
   "slug": "thirds-equals-what-over",
   "text": "thirds equals what over"
- },
- {
-  "slug": "thirds-equals-what-sixths",
-  "text": "thirds equals what sixths?"
- },
- {
-  "slug": "thirds-equals-what-twelfths",
-  "text": "thirds equals what twelfths?"
  },
  {
   "slug": "thirds-equals-what",
@@ -828,12 +868,12 @@
   "text": "thirds of what equals"
  },
  {
-  "slug": "thirds-plus-what-equals",
-  "text": "thirds plus what equals"
+  "slug": "thirds-plus-how-many-thirds-equals",
+  "text": "thirds plus how many thirds equals"
  },
  {
-  "slug": "thirds-plus-what-thirds-equals",
-  "text": "thirds plus what thirds equals"
+  "slug": "thirds-plus-what-equals",
+  "text": "thirds plus what equals"
  },
  {
   "slug": "tie",
@@ -876,16 +916,16 @@
   "text": "twelfths equals"
  },
  {
-  "slug": "twelfths-equals-what-quarters",
-  "text": "twelfths equals what quarters?"
+  "slug": "twelfths-equals-how-many-quarters",
+  "text": "twelfths equals how many quarters?"
  },
  {
-  "slug": "twelfths-equals-what-sixths",
-  "text": "twelfths equals what sixths?"
+  "slug": "twelfths-equals-how-many-sixths",
+  "text": "twelfths equals how many sixths?"
  },
  {
-  "slug": "twelfths-equals-what-thirds",
-  "text": "twelfths equals what thirds?"
+  "slug": "twelfths-equals-how-many-thirds",
+  "text": "twelfths equals how many thirds?"
  },
  {
   "slug": "twelfths-equals-what",
@@ -898,18 +938,6 @@
  {
   "slug": "what-divided-by",
   "text": "what divided by"
- },
- {
-  "slug": "what-eighths-plus",
-  "text": "what eighths plus"
- },
- {
-  "slug": "what-fifths-plus",
-  "text": "what fifths plus"
- },
- {
-  "slug": "what-halves-plus",
-  "text": "what halves plus"
  },
  {
   "slug": "what-is",
@@ -970,22 +998,6 @@
  {
   "slug": "what-plus",
   "text": "what plus"
- },
- {
-  "slug": "what-quarters-plus",
-  "text": "what quarters plus"
- },
- {
-  "slug": "what-sixths-plus",
-  "text": "what sixths plus"
- },
- {
-  "slug": "what-tenths-plus",
-  "text": "what tenths plus"
- },
- {
-  "slug": "what-thirds-plus",
-  "text": "what thirds plus"
  },
  {
   "slug": "what-times",
