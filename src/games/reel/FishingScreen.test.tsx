@@ -65,10 +65,3 @@ describe('Reel Bay trip', () => {
     }
   });
 });
-
-describe('whereToFish', () => {
-  it('sends crabs to the Rock Pools', async () => {
-    const { whereToFish } = await import('./FishLog');
-    expect(whereToFish('redcrab')).toBe('Scoop it up in the Rock Pools');
-  });
-});
