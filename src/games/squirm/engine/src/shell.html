@@ -799,6 +799,14 @@ nav .enter,.rise{animation:navIn var(--dur-slow) var(--ease-pop) var(--d,0ms) bo
   nav{gap:10px}.disc{width:48px;height:48px}.disc svg{width:22px;height:22px}
   .lbl{display:none}
 }
+/* Games Hub, sideways phones: Play, Daily patch and Meadow come first; the worm and name are below them */
+@media (max-height:520px) and (orientation:landscape){
+  #tabPlay{padding-top:4px}
+  #tabPlay .home-inner{width:min(100%,640px);gap:8px;margin-top:0}
+  #tabPlay .logo{order:9}
+  .play{padding:8px 16px 8px 10px}
+  .tabbar{padding-top:4px;padding-bottom:6px;margin-bottom:6px}
+}
 /* bigger text (Settings > Comfort): the HUD, the home pages and every dialog drawn a little larger */
 body.big-text #app,body.big-text .ov>*,body.big-text #toast{zoom:1.12}
 /* except the HUD's stat row, which has to fit up to five tiles across a phone */

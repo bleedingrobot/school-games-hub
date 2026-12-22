@@ -185,3 +185,15 @@
   .sw-pad { padding-bottom: 0; }
   .sw-keys { position: sticky; bottom: 0; z-index: 3; margin: 0 calc(-1 * clamp(0.8rem, 3vw, 1.2rem)); padding: 6px clamp(0.8rem, 3vw, 1.2rem) 8px; background: rgba(6, 6, 30, 0.96); }
 }
+
+/* Upright phones: the sky starts below the top buttons, so they never cover an arm's name, and the "New star" card
+   comes above the answer box, where the pinned keypad can't cut it off. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .sw-sky__stage { height: 31vh; min-height: 210px; }
+  .sw-sky__stage .cl-sky { top: 60px; }
+  .sw-pad > * { order: 4; }
+  .sw-pad > .sw-known, .sw-pad > .sw-finish, .sw-pad > .sw-arms, .sw-pad > .sw-guide { order: 0; }
+  .sw-pad > .sw-fb { order: 1; min-height: 0; }
+  .sw-pad > .sw-display { order: 2; }
+  .sw-pad > .sw-keys { order: 3; }
+}
