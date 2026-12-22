@@ -31,7 +31,7 @@ export function join(parts: G[]): G {
   for (const p of parts) p.dispose();
   return g;
 }
-const ball = (r: number, at: V, c: string, s: V = [1, 1, 1], detail = 1): G => solid(new THREE.IcosahedronGeometry(r, detail).scale(...s).translate(...at), c);
+const ball = (r: number, at: V, c: string, s: V = [1, 1, 1], detail = r < 0.13 ? 0 : 1): G => solid(new THREE.IcosahedronGeometry(r, detail).scale(...s).translate(...at), c);
 const smooth = (r: number, at: V, c: string, s: V = [1, 1, 1], w = 12, h = 8): G => solid(new THREE.SphereGeometry(r, w, h).scale(...s).translate(...at), c);
 const tube = (top: number, low: number, h: number, at: V, c: string, n = 10): G => solid(new THREE.CylinderGeometry(top, low, h, n).translate(...at), c);
 const cone = (r: number, h: number, at: V, c: string, n = 8, tip: V = [0, 0, 0]): G => solid(new THREE.ConeGeometry(r, h, n).rotateX(tip[0]).rotateY(tip[1]).rotateZ(tip[2]).translate(...at), c);

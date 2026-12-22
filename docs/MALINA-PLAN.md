@@ -42,4 +42,4 @@ Berry Day (finish 2 battles or nights on 5 of 7 days) and Berry Week (10 in the 
 
 ## Speed
 
-Target: at most 60 drawings and 70,000 triangles a picture, 30 pictures a second on a school iPad. Measured over all 30 battles: 53 and 67,000 at the busiest. No shadow maps (soft spots instead), the ground is one painted picture, each kind of nibbler is one drawing however many there are, and a slow device gets fewer dots by itself (`src/games/malina/stage.ts`).
+Target: at most 60 drawings and 70,000 triangles a picture, 30 pictures a second on a school iPad. Measured over all 30 battles: 54 and under 70,000 at the busiest. No shadow maps (soft spots instead), the ground is one painted picture, each kind of nibbler is one drawing however many there are, and a slow device gets fewer dots by itself (`src/games/malina/stage.ts`).

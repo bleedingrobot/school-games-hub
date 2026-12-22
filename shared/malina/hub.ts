@@ -18,7 +18,7 @@ const hub: HubGame = {
       date: '2026-12-23',
       emoji: '🍓',
       title: 'New game: Malina',
-      text: 'Guard the raspberry bush! Build towers and swat the nibblers with a friend, or with Brock the badger.',
+      text: 'Guard the raspberry bush! Build towers with a friend, or with Brock the badger.',
     },
   ],
 };

@@ -256,8 +256,9 @@ export function MalinaMatch({ backend, friend, solo, tool, tip, next, onEnd, onC
   const bought = useRef({ what: '', at: 0 });
   const buy = (move: unknown) => {
     const what = `${near?.pad}:${near?.k}:${near?.l}`;
-    if (bought.current.what === what && performance.now() - bought.current.at < 2000) return;
+    if (bought.current.what === what && performance.now() - bought.current.at < 1200) return;
     bought.current = { what, at: performance.now() };
+    runner.current?.here();
     duo.input(move);
   };
   const buildIt = (k: TowerKind) => {

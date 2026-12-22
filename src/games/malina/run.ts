@@ -151,6 +151,13 @@ export class Runner {
     }
     this.tell(at);
   }
+  /** Before building: the room must know where the hero is now, not a moment ago. */
+  here() {
+    if (this.still) return;
+    this.sentAt = 0;
+    this.sent = '';
+    this.tell(performance.now());
+  }
   private tell(at: number) {
     const m = { p: [Math.round(this.me.x * 100), Math.round(this.me.z * 100), Math.round(this.me.w * 100)], n: this.epoch };
     const text = JSON.stringify(m);
