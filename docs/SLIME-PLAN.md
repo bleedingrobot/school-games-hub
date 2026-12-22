@@ -1,6 +1,6 @@
 # Slime Tamer: plan
 
-**Status: built 22 Dec 2026 NZ, pull request open; not live yet.** Art plan: docs/SLIME-ART-PLAN.md.
+**Status: live for every class since 22 Dec 2026 NZ (PR #1639).** Art plan: docs/SLIME-ART-PLAN.md.
 
 ## The short version
 - Id `slime`. From list 13 of the open source games (James approved it, PR 1598), based on ywchen0711's MIT Slime Tamer (licence in `src/games/slime/tamer/LICENSE`).
