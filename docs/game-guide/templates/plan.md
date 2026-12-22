@@ -42,6 +42,13 @@ What is saved per round and on the progress row; Foundational entry or `progress
 ## Server, data and cost
 Function `<id>`; tables; migration number `<number>`; requests per class per lesson.
 
+## Class quests
+
+| Quest | Rule | Amount | Counted from |
+|---|---|---|---|
+| **<Name> Day** (`<id>-daily`) | days | <n goes>, 5 of 7 days | `<id>_saves.finishes` going up |
+| **<Name> Week** (`<id>-total`) | total | <n goes> this week | same |
+
 ## Stages
 | Stage | What | Live? |
 |---|---|---|

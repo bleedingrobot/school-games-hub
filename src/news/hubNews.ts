@@ -1,10 +1,13 @@
+import { HUB_GAMES } from '../../shared/hubGames';
+
 /**
  * "What's new" on the home page: news for pupils, newest first.
  *
  * Only things a pupil would care about: a new game, new achievements or trophies, new pictures, a game made easier or
  * harder, maths changes they will notice. Never fixes, teacher pages, tests or behind-the-scenes work.
  *
- * Add a line at the top when a change like that goes live (game guide, 8-going-live.md "Write it down"). Keep the words
+ * A game with a hub file (shared/<id>/hub.ts) keeps its lines there, under `news`; anything else goes at the top of OTHER_NEWS
+ * when it goes live (game guide, 8-going-live.md "Write it down"). Keep the words
  * short and friendly, for ages 5 to 11. `id` never changes once it is live (it is how a device remembers what it has seen).
  * `game` is the game's registry id: the line only shows to classes that can see that game's card.
  */
@@ -22,7 +25,16 @@ export interface NewsItem {
   until?: string;
 }
 
-export const HUB_NEWS: NewsItem[] = [
+/** Lines about the site itself and about games from before hub files. A game with a hub file keeps its lines there. */
+const OTHER_NEWS: NewsItem[] = [
+  {
+    id: 'waveriders-new-game-2026-12-22',
+    date: '2026-12-22',
+    emoji: '🚤',
+    title: 'New game: Wave Riders',
+    text: 'Race boats over huge waves, off ramps and under the sea. Maths calls the dolphins!',
+    game: 'waveriders',
+  },
   {
     id: 'blob-new-game-2026-12-22',
     date: '2026-12-22',
@@ -46,14 +58,6 @@ export const HUB_NEWS: NewsItem[] = [
     title: 'New game: Pelico Mania',
     text: 'Flip a bouncy bike and catch golden fish. Maths wins you super wings and bikes!',
     game: 'pelico',
-  },
-  {
-    id: 'bite-new-game-2026-12-22',
-    date: '2026-12-22',
-    emoji: '🍬',
-    title: 'New game: Bite',
-    text: 'Munch the sweets and grow! Maths wins you sugar rushes and new looks.',
-    game: 'bite',
   },
   {
     id: 'skijump-new-game-2026-12-22',
@@ -1802,6 +1806,9 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'clan-quest',
   },
 ];
+
+/** Every line. newsToShow sorts by day; on the same day the newest games come first. */
+export const HUB_NEWS: NewsItem[] = [...[...HUB_GAMES].reverse().flatMap((g) => g.news.map((n) => ({ ...n, game: g.id }))), ...OTHER_NEWS];
 
 /** How long a line stays on the home page after it goes live. */
 export const NEWS_DAYS = 14;

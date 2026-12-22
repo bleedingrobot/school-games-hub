@@ -3,6 +3,7 @@
  * training), grouped like the dashboard, with Activities on their own. The server counts the same ids
  * (pulse_plays, newest in migration 20261129142114_pulse_new_games.sql): a new game must be added there too, or it shows 0 goes.
  */
+import { HUB_GAMES } from '../../../shared/hubGames';
 import { ALL_GAMES, GAMES } from '../../games/registry';
 import type { GameDefinition } from '../../games/types';
 
@@ -31,6 +32,7 @@ export interface PulseRow {
 
 /** What one counted go is, where it isn't "a finished game". */
 const UNITS: Record<string, string> = {
+  ...Object.fromEntries(HUB_GAMES.map((g) => [g.id, g.pulseUnit])),
   trader: 'days played',
   potion: 'days played',
   bonkers: 'adventures',
@@ -93,7 +95,7 @@ const UNITS: Record<string, string> = {
   blob: 'maths sets',
   hyperforge: 'maths sets',
   pelico: 'maths sets',
-  bite: 'maths sets',
+  waveriders: 'maths sets',
   overdrive: 'maths sets',
   pizza: 'maths sets',
   roadster: 'maths sets',

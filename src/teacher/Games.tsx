@@ -16,7 +16,7 @@ import { fetchUnlimitedToday, saveUnlimitedToday } from '../data/unlimitedTurns'
 import { GAMES } from '../games/registry';
 import type { DashboardGroup, GameDefinition } from '../games/types';
 import type { MathsSwitch } from '../../shared/space/mathsSwitch';
-import { UNLIMITED_GAMES, type UnlimitedGame } from '../../shared/unlimited';
+import { UNLIMITED_GAMES, type UnlimitedGame } from '../../shared/unlimitedGames';
 import { PUPILS_SEE_IT, SettingChoice, SettingToggle, settingErrorText, type Choice } from './Settings';
 import { useTeacherClass } from './TeacherClass';
 import { useSetting } from './useSetting';

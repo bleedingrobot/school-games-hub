@@ -26,6 +26,15 @@ KUS.io / BITE.io by Antropos7, https://github.com/antropos17/kus-io, commit `f6f
 
 `node scripts/bite-play.mjs` plays every tray with pretend pupils on the real game; run it after changing `tray/js/19-road.js` (rules), `20-road-run.js` (a go), `21-menu.js` (menu, map), tuning, bites or bots.
 
+## Class quests
+
+In the game's own migration, 20261222184811_bite.sql (tested in supabase/tests/database/bite.test.sql). A go is one Sweet Road tray, a Free Play, a 3 Minutes game or a Candy of the Day; it counts when the server counts its finish (won or not; at most one every 30 seconds).
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| Bite | **Bite Day** | days | Finish **2 goes** (won or not), 5 of 7 days | `bite_saves.finishes` going up |
+| Bite | **Bite Week** | total | Finish **12 goes** this week | same |
+
 ## Files
 
 | What | Where |

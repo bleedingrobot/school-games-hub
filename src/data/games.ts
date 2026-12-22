@@ -7,6 +7,7 @@
  * any column that is not a game switch.
  */
 import { supabase } from '../lib/supabase';
+import { HUB_GAMES, switchColumnFor } from '../../shared/hubGames';
 import { fetchSchoolDefaults, saveSchoolDefaults } from './admin';
 import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
@@ -15,8 +16,9 @@ import { forgetSettings } from './settingsMemory';
 /** The four No maths games (chess, checkers, 101, Power Clash) share this one switch. */
 export const NON_MATHS_COLUMN = 'non_maths_games';
 
-/** Game id -> the class settings column that switches it on or off. Games not listed here are always on, or share a switch. */
+/** Game id -> the class settings column that switches it on or off. Games not listed here are always on, or share a switch. A game with a hub file (shared/<id>/hub.ts) is added by itself. */
 export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(HUB_GAMES.map((g) => [g.id, switchColumnFor(g.id)])),
   'dragon-maths': 'lord_enabled',
   'clan-quest': 'clans_enabled',
   monsters: 'monsters_enabled',
@@ -98,7 +100,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   blob: 'blob_enabled',
   hyperforge: 'hyperforge_enabled',
   pelico: 'pelico_enabled',
-  bite: 'bite_enabled',
+  waveriders: 'waveriders_enabled',
   overdrive: 'overdrive_enabled',
   pizza: 'pizza_enabled',
   roadster: 'roadster_enabled',
