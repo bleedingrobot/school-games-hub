@@ -10,7 +10,7 @@
 - [ ] Older game: maths from `makeFocusPack` and the server's focus (way A). Junior game: rounds from early-facts records, taps replayed. Recorded with `recordMathsAnswers`.
 - [ ] Every new table has RLS, server-only tables have no policy or grant, every new function is locked to the right role, pupils see only their school.
 - [ ] Migration number free across `main` and every branch (`node scripts/migration-numbers.mjs`), after everything it builds on.
-- [ ] Merged with the latest `origin/main`; `typecheck`, `test:changed`, `build` and the database test on a scratch copy pass; PR checks green.
+- [ ] `typecheck`, `test:changed`, `build` and the database test on a scratch copy pass; PR checks green.
 - [ ] No other game's function or `index.ts` changed.
 - [ ] The server refuses requests while the teacher switch is off.
 
@@ -23,11 +23,11 @@
 - [ ] Learning design: guessing doesn't win; a wrong answer shows why; help follows results; clock starts after the voice; scored 3+ on every line of `docs/reviews/maths-review/research-design.md`.
 - [ ] Shows on the teacher's Progress tab (steps, stuck, nearly) or as an "Other games" column.
 - [ ] Leaderboard: 2 to 4 best scores in `game_measures`, each checked against a real save ([11-leaderboards.md](../11-leaderboards.md)).
-- [ ] Turns limited? In `UNLIMITED_GAMES` and `teacher_set_unlimited_today()`; the server reads the day with `turnDay` and counts with `turnsLeft`.
+- [ ] Turns limited? `dailyLimit` in the hub file and the two database edits; the server reads the day with `turnDay` and counts with `turnsLeft`.
 - [ ] Shared plumbing, not copies: `admin`/`rpcCaller` (`_shared/admin.ts`), `settingsReader`, `askGameFunction`, `sharedAudio()`, `pollEvery`; every picture under 400 KB.
 - [ ] Counted on the site Pulse tab and the "Games Hub Pulse" dashboard, and reset by the teachers' "Reset my turns in every game" button (README step 22a).
-- [ ] Maths game: a daily and a weekly class quest (`<id>-daily`, `<id>-total`) with their watcher, counts and two quest paintings (README step 22a).
+- [ ] Maths game: a daily and a weekly class quest (`<id>-daily`, `<id>-total`) with their watcher and two quest paintings (README step 22a).
 - [ ] Bella's clips for every line; voice-lines test passes.
 - [ ] Tests within `docs/TESTING.md` "How many".
-- [ ] `docs/PRIVACY-SUMMARY.md`, `shared/README.md`, the plan's Status line updated; id in `registry.test.ts` if the code switch turns on.
+- [ ] Hub file `shared/<id>/hub.ts`, `docs/privacy/<id>.md`, `shared/<id>/README.md`, the plan's Status line. No shared file changed (`git diff --diff-filter=M --name-only origin/main...` is empty), or the reason why.
 - [ ] The guide fixed in this PR if anything in it turned out wrong.
