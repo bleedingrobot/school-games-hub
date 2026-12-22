@@ -70,6 +70,8 @@ export const softOf = (s: EggSave, nest: number) => (nest < 0 ? 0 : s.lost[nest]
 
 /** After a go at a nest: what it was worth. */
 export function afterNest(s: EggSave, nest: number, r: NestResult): NestWon {
+  // A nest the computer mate saved while the pupil only watched: no stars, and nothing softer next time.
+  if (r.won && r.fed === 0 && r.shooed === 0) return { save: s, mark: 0, newStars: 0, hats: [], rex: null };
   if (!r.won) return { save: { ...s, lost: s.lost.map((n, i) => (i === nest ? Math.min(SOFTEST, n + 1) : n)) }, mark: 0, newStars: 0, hats: [], rex: null };
   const n = NESTS[nest];
   const bonus = { quick: r.secs <= n.goal, fetch: r.fed >= n.goal, steady: r.downs === 0, shoo: r.shooed >= n.goal }[n.bonus];

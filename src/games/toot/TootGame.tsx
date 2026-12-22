@@ -145,6 +145,10 @@ export function TootGame({ backend, trial = false }: { backend: DuoBackend; tria
       return;
     }
     const got = f.end.add?.[f.seat] ?? {};
+    if (got.levels === 0) {
+      setWon({ lv: f.lv, mark: 0, newStars: 0, hats: [], best: false });
+      return;
+    }
     const r = afterLevel(was, f.lv, { ducks: got.ducks ?? 0, stars: got.stars ?? 1 });
     setWon({ lv: f.lv, mark: r.mark, newStars: r.newStars, hats: r.hats, best: false });
     keep(openLevels(r.save, day.current));
@@ -202,6 +206,11 @@ export function TootGame({ backend, trial = false }: { backend: DuoBackend; tria
           <>
             <h2 id="tog-end-title">Wild River: {f.end.best?.[f.seat].wild ?? 0} metres!</h2>
             <p>{won.best ? 'That is your longest ride yet!' : `Your longest ride is ${save.board.wild} metres.`}</p>
+          </>
+        ) : !won.mark ? (
+          <>
+            <h2 id="tog-end-title">You only watched!</h2>
+            <p>Steer, puff or toot yourself to finish the level and win stars.</p>
           </>
         ) : (
           <>
