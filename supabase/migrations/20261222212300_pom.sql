@@ -297,7 +297,7 @@ insert into public.game_measures
 values
   ('pom', 'long', 1, 'Longest Long Patrol', '🌙', 'rounds', 1, 0, false, 'pom_saves', 'stash', array['text', 'pom.save', 'long', 'rounds'], 'max', 1, 1000,
    'The most rounds you have finished in one Long Patrol.'),
-  ('pom', 'most', 2, 'Most cats in a Long Patrol', '🐱', 'cats', 1, 0, false, 'pom_saves', 'stash', array['text', 'pom.save', 'long', 'sent'], 'max', 1, 1000000,
+  ('pom', 'most', 2, 'Most cats in one go', '🐱', 'cats', 1, 0, false, 'pom_saves', 'stash', array['text', 'pom.save', 'long', 'sent'], 'max', 1, 1000000,
    'The most cats you have sent home in one Long Patrol.'),
   ('pom', 'sent', 3, 'Cats sent home', '🏠', 'cats', 1, 0, false, 'pom_saves', 'stash', array['text', 'pom.save', 'sent'], 'max', 1, 100000000,
    'Every cat you have ever sent home for its tea.'),
