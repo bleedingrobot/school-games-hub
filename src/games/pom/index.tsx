@@ -33,7 +33,7 @@ function PomIcon({ size = 64 }: { size?: number }) {
  * focus. On the dashboard while `pomOn()` is true and the teacher has the game on for the pupil's class (it starts on).
  */
 export const pom: GameDefinition = {
-  order: 800,
+  order: 812,
   on: pomOn,
   id: 'pom',
   name: 'Pom Patrol',

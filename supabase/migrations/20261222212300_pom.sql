@@ -409,7 +409,7 @@ for each row execute function public.pom_quest_tally();
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('pom-trophy', 'pom', 'Golden Paw Trophy', 'Finish a patrol on 20 different days.', 'trophy', 'once', null, 800);
+  ('pom-trophy', 'pom', 'Golden Paw Trophy', 'Finish a patrol on 20 different days.', 'trophy', 'once', null, 812);
 
 create function public.pom_save_trophies()
 returns trigger

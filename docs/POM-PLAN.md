@@ -65,7 +65,7 @@ Two (sort 782/783): **Den Watch** (`pom-daily`, 2 patrols a day) and **Guard the
 
 ## Server, data and cost
 
-Migration `20261222212300_pom.sql` (copied from Saucer Snatch's): `pom_saves`, `pom_visits`, `pom_enabled`, `teacher_set_pom`, hub hooks, 10 achievements, the trophy (sort 800). Function `supabase/functions/pom/` (rules `shared/pom/server.ts`).
+Migration `20261222212300_pom.sql` (copied from Saucer Snatch's): `pom_saves`, `pom_visits`, `pom_enabled`, `teacher_set_pom`, hub hooks, 10 achievements, the trophy (sort 812). Function `supabase/functions/pom/` (rules `shared/pom/server.ts`).
 
 ## Stages
 
