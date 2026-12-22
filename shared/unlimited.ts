@@ -63,6 +63,7 @@ export const UNLIMITED_GAMES = [
   { id: 'mist', name: 'Marble Mist', lifts: 'new courses' },
   { id: 'fluff', name: 'Fists of Fluff', lifts: 'new levels' },
   { id: 'pingpong', name: 'Hyper Ping Pong', lifts: 'new players' },
+  { id: 'pizza', name: 'Block City Pizza Dash', lifts: 'new shifts' },
 ] as const;
 
 export type UnlimitedGame = (typeof UNLIMITED_GAMES)[number]['id'];
