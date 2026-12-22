@@ -24,7 +24,7 @@ b93d25914507eb9c client/name-label.ts
 63bd90f2ccbd539a client/race-feedback.ts
 9ba2082e80e8b9c8 client/race-results.ts
 3f5f04099e15e7a6 client/render-cache.ts
-c3d4d8196c42f7e2 client/runner-view.ts
+55be622bee449424 client/runner-view.ts
 6bb484adbfeacbe1 client/scene-kit.ts
 a77ca4b2e45af48f client/styles/base.css
 06fc082414a84b09 client/styles/finish.css

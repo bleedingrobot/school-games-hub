@@ -35,7 +35,9 @@ describe('Kitchen Sync', () => {
         biggest = Math.max(biggest, JSON.stringify(look(s)).length);
         if (ms % 9000 === 0) s = JSON.parse(JSON.stringify(s)) as KitchenState;
       }
-      expect(kitchen.over(s)?.add?.[0].stars, level.name).toBeGreaterThan(0);
+      // The working chef (the second here) wins it; the pupil who only watched gets no stars.
+      expect(kitchen.over(s)?.add?.[1].stars, level.name).toBeGreaterThan(0);
+      expect(kitchen.over(s)?.add?.[0].stars, level.name).toBe(0);
       expect(biggest, level.name).toBeLessThan(600);
     });
   }, 60_000);

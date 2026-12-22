@@ -237,6 +237,12 @@ export function EggGame({ backend, trial = false }: { backend: DuoBackend; trial
             </ul>
             <p className="egg-end__did">Your part: {f.end.add?.[f.seat].shooed ?? 0} shooed, {f.end.add?.[f.seat].fed ?? 0} meals. Time {mmss(f.end.least?.[f.seat].secs ?? 0)}.</p>
           </>
+        ) : (f.end.add?.[f.seat].won ?? 0) > 0 ? (
+          <>
+            <h2 id="egg-end-title">Your mate saved the nest!</h2>
+            <Pic of={{ baby: NESTS[f.nest].baby }} size={72} />
+            <p>Shoo a dinosaur or bring a meal yourself to win stars.</p>
+          </>
         ) : (
           <>
             <h2 id="egg-end-title">So close!</h2>

@@ -44,6 +44,8 @@ export interface Chef {
   /** New to the game: show what to do next all the time. */
   tip: boolean;
   served: number;
+  /** Their pupil has used a bench this go (no stars for only watching the helper). */
+  did?: boolean;
 }
 /** Something that just happened, for sounds and pop-ups: its number, when, what, where, how much and who. */
 export type Happening = [n: number, at: number, kind: string, cell: number, val: string | number, seat: Seat];

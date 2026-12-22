@@ -685,7 +685,7 @@ export function RunScreen({
     if (!reply) throw new Error('We couldn’t check that one. Try again, or skip it.');
     const q = ask?.question;
     const label = q?.choices && q.choiceLabels ? q.choiceLabels[q.choices.indexOf(reply.answer)] : String(reply.answer);
-    return { correct: reply.right, fact: `The answer was ${label}.`, boxBefore: 0, boxAfter: 0, answer: reply.answer, ...(reply.right ? { reward: ask?.kind === 'rescue' ? 'No time lost!' : '2 seconds off!' } : {}) };
+    return { correct: reply.right, fact: `The answer was ${label}.`, boxBefore: 0, boxAfter: 0, answer: reply.answer, ...(reply.right ? { reward: ask?.kind === 'rescue' ? 'No time lost!' : `${ask?.off ?? '2 seconds'} off!` } : {}) };
   };
 
   const info = infoFor(course.def.id);

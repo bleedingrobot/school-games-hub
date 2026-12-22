@@ -36,7 +36,7 @@
     background: rgba(11, 6, 18, 0.85); border: 2px solid var(--outline); border-radius: 10px; font-size: 15px; text-align: center; pointer-events: none; }
   #resume { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); }
   #turn { display: none; position: absolute; left: 0; right: 0; bottom: 4px; margin: 0; text-align: center; font-size: 14px; color: #cdbfd9; }
-  @media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) { #turn { display: block; } }
+  @media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) { #turn { display: block; bottom: 100px; } } /* above the arrow buttons */
   #pad { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 10px;
     pointer-events: none; touch-action: none; }
   #pad[hidden] { display: none; }

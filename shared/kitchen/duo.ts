@@ -225,7 +225,10 @@ const rules: DuoRules<KitchenState> = {
       log(s, seat, 'zest', cellAt(c.x, c.y));
     }
     const cell = m.u as number;
-    if (isBench(floorOf(s.lv), cell) && inReach(c.x, c.y, cell)) use(s, seat, cell);
+    if (isBench(floorOf(s.lv), cell) && inReach(c.x, c.y, cell)) {
+      c.did = true;
+      use(s, seat, cell);
+    }
   },
   boost(s, seat, b) {
     if (s.done) return;
@@ -289,8 +292,10 @@ const rules: DuoRules<KitchenState> = {
       return { winner: null, add: [add, { ...add }], best: [{ rush: s.served }, { rush: s.served }] };
     }
     const stars = starsFor(s.lv, s.points);
-    const add = { levels: stars ? 1 : 0, stars, meals: s.served, points: s.points, ...(stars && s.lv % PER_WORLD === 0 ? { big: 1 } : {}) };
-    return { winner: null, add: [add, { ...add }], best: [{ level: stars ? s.lv : 0 }, { level: stars ? s.lv : 0 }] };
+    // No stars for only watching: a pupil who never used a bench, while the helper cooked, gets none.
+    const got = s.chefs.map((c) => (c.did || c.bot ? stars : 0));
+    const add = (n: number) => ({ levels: n ? 1 : 0, stars: n, meals: s.served, points: s.points, ...(n && s.lv % PER_WORLD === 0 ? { big: 1 } : {}) });
+    return { winner: null, add: [add(got[0]), add(got[1])], best: [{ level: got[0] ? s.lv : 0 }, { level: got[1] ? s.lv : 0 }] };
   },
 };
 export default rules;

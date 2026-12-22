@@ -22,7 +22,7 @@ const TILT = 0.84;
 const CHEESE_LIGHTS = 4;
 const MOTES = 26;
 /** On small screens the camera zooms in to at least this many CSS pixels per cell and follows the mouse. */
-const MIN_CELL = 27;
+const MIN_CELL = 20;
 const WALL_H = 0.7;
 const CRATE = 0.92;
 const CRATE_H = 0.62;

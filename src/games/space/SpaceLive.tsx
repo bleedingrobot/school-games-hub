@@ -419,6 +419,12 @@ export function SpaceLive({ session, timeScale = 1 }: { session: SpaceSession; t
     panelRef.current?.querySelector<HTMLButtonElement>('.space-choice button')?.focus({ preventScroll: true });
   }, [choiceKey]);
 
+  // On a phone the Mission Control card opens below the board: bring it into view.
+  const mcCard = useRef<HTMLElement>(null);
+  const mcId = charge?.question.id;
+  useEffect(() => {
+    mcCard.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [mcId]);
   if (!view) return <p className="loading">Setting up the board…</p>;
 
   const me = mySeat >= 0 ? view.rockets[mySeat] : null;
@@ -617,7 +623,7 @@ export function SpaceLive({ session, timeScale = 1 }: { session: SpaceSession; t
                 </p>
               </section>
             ) : charge.right === undefined ? (
-              <section className="space-panel space-charge" aria-label="Mission Control question">
+              <section ref={mcCard} className="space-panel space-charge" aria-label="Mission Control question">
                 <QuestionModal
                   inline
                   key={`${charge.turns}-${charge.question.id}`}

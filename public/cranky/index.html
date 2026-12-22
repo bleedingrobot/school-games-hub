@@ -126,6 +126,15 @@ button:focus-visible { outline: 3px solid var(--straw); outline-offset: 2px; }
 .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
 @media (max-width: 360px) { .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 820px) { .levels { grid-template-columns: repeat(6, minmax(0, 1fr)); } .sign { width: min(100%, 860px); } }
+/* A sideways phone: a small title, so the level buttons are on the screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #menu { place-items: start center; }
+  #menu .sign { padding: 8px 16px 20px; }
+  #menu .sign h1 { font-size: 34px; text-shadow: 0 3px 0 var(--ink); }
+  #menu .sign .eyebrow { display: none; }
+  #menu .sign p { margin-top: 4px; max-width: none; font-size: 14px; }
+  #menu .levels { margin-top: 10px; gap: 8px; }
+}
 .lvl {
   position: relative; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px;
   box-shadow: 0 5px 0 var(--ink); padding: 10px 8px 8px; cursor: pointer; display: grid; gap: 2px; justify-items: center;

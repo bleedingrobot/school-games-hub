@@ -549,6 +549,12 @@ export function SpaceSolo({
 
   // ---------- Settings screen ----------
 
+  // On a phone the Mission Control card opens below the board: bring it into view.
+  const mcCard = useRef<HTMLElement>(null);
+  const mcId = charge?.question.id;
+  useEffect(() => {
+    mcCard.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [mcId]);
   if (!game || !view) {
     return (
       <>
@@ -751,7 +757,7 @@ export function SpaceSolo({
             </section>
           ) : (
           charge && !charge.done && (
-            <section className="space-panel space-charge" aria-label="Mission Control question">
+            <section ref={mcCard} className="space-panel space-charge" aria-label="Mission Control question">
               <QuestionModal
                 inline
                 key={charge.question.id}

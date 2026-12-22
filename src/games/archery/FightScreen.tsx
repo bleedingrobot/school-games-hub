@@ -18,6 +18,7 @@ import { roundSeeds, startFight, takeShot, type FightRun } from '../../../shared
 import { bowKind, shieldKind } from '../../../shared/archery/gear';
 import { copyLand } from '../../../shared/archery/land';
 import type { Archer, ArrowId, FightSetup, PlayerSetup, Shot, ShotRecord, WorldId } from '../../../shared/archery/types';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { startArcheryBot } from './botThread';
 import { loadBests, loadPrefs, saveBest, savePrefs, wantsLessMotion, wearsCenturyBow, type ArcheryPrefs } from './prefs';
 import { useCenturyDays } from '../../century/unlocks';
@@ -509,7 +510,7 @@ export function FightScreen({ world, level, onExit, seed: fixedSeed, pack = STAR
 
       <p className="ar-toast" role="status" aria-live="polite">{message}</p>
       {stabbed && myTurn && <p className="ar-warn" role="alert">Glass shards! Hit {BOT_NAME} this turn, or you pop.</p>}
-      <p className="ar-rotate">Turn your phone sideways for a bigger view.</p>
+      <TurnPhoneCard want="landscape" game="archery" />
 
       <div ref={bottom} className="ar-bottom">
         <div className="ar-stats" aria-label="Your fight">

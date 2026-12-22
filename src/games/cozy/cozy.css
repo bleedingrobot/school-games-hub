@@ -277,3 +277,8 @@
 
 /* The side rail already shows which spot you are at; the centred title only hid under the visit dots. */
 .ci-root #ci-activity-title { display: none !important; }
+
+/* Phones: the hub buttons get out of the way of the open journal (they covered its numbers). */
+@media (max-width: 760px) {
+  :has(> .ci-top):has(#ci-journal:not([style*="none"])) > .ci-top { display: none; }
+}

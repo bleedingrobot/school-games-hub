@@ -70,6 +70,12 @@ export function WallScreen({ wall, index, templeName, help, guide = false, marks
   }, []);
   const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
 
+  // The glyphs and "None of them match" sit under the stone: bring the last one onto a short screen.
+  const none = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (phase === 'glyphs') none.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [phase]);
+
   // Record the highest help rung actually shown.
   useEffect(() => {
     if (showBar) used.current = Math.max(used.current, 1);
@@ -313,7 +319,7 @@ export function WallScreen({ wall, index, templeName, help, guide = false, marks
                 </button>
               ))}
               {!guide && phase === 'glyphs' && (
-                <button type="button" className="gg-btn gg-none" onClick={noneMatch}>None of them match</button>
+                <button type="button" ref={none} className="gg-btn gg-none" onClick={noneMatch}>None of them match</button>
               )}
             </div>
           )}

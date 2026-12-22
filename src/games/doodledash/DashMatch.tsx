@@ -23,7 +23,7 @@ import { InkPicture } from './InkPicture';
 import { Nib, type Face } from './Nib';
 import { Pad } from './pad';
 import { play, type DashSound } from './sound';
-import { CALLS, TRICK_WORDS, TWIST_WORDS, VOICE_FOLDER, drawIt, itsA } from './words';
+import { CALLS, TRICK_WORDS, TWIST_WORDS, VOICE_FOLDER, drawIt, itsA, soClose } from './words';
 
 const rules = rulesOf as DuoRules;
 const LOOK_EVERY_MS = 130;
@@ -250,7 +250,9 @@ export function DashMatch({ backend, friend, solo, look, tip, onWord, onSoloEnd,
     ended.current = `${end.m}:${end.n}`;
     const won = marathon || end.winner === me;
     sound(won ? 'win' : 'lose');
-    setTimeout(() => say(marathon ? CALLS.marathon : end.winner === null ? CALLS.draw : won ? CALLS.won : CALLS.lost), 500);
+    const call = marathon ? CALLS.marathon : end.winner === null ? CALLS.draw : won ? CALLS.won
+      : soClose(end.add?.[me].points ?? 0, end.add?.[them].points ?? 0) ? CALLS.lost : null;
+    if (call) setTimeout(() => say(call), 500);
     if (friend === null) onSoloEnd(end, viewRef.current ? viewRef.current.n + 1 : 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [end]);

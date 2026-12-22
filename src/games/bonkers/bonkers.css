@@ -435,12 +435,18 @@
 /* ---- Smaller windows ---- */
 @media (max-width: 860px) {
   .bq-home .bq-screen__inner { grid-template-columns: 1fr; align-items: stretch; }
-  .bq-home__me { order: -1; }
+  /* One column: today's quests come right under Granny, the hero and gear after them. */
+  .bq-home__hero, .bq-home__go { display: contents; }
+  .bq-home .bq-granny { order: -3; }
+  .bq-home .bq-h2--banner { order: -2; }
+  .bq-home .bq-quests, .bq-home .bq-note { order: -1; }
   .bq-classes { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 520px) {
   .bq-stage, .bq-screen { padding: 58px 12px 12px; }
-  .bq-title { font-size: 1rem; padding: 3px 12px 3px 10px; }
+  /* No room for the name beside five buttons: just the spoon. */
+  .bq-title { font-size: 0; padding: 4px 10px; flex: none; }
+  .bq-title span { font-size: 1.2rem; }
   .bq-hearts { font-size: 0.85rem; gap: 0; }
   .bq-plate { padding: 3px 8px; }
   .bq-plate strong { font-size: 0.9rem; }
@@ -472,6 +478,7 @@
 .bq-btn--small { font-size: 0.95rem; padding: 6px 14px; }
 .bq-home__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; flex-direction: row-reverse; }
 .bq-home__more { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 860px) { .bq-home__row { display: contents; } .bq-home__more { justify-content: center; } }
 .bq-btn--book { background: #2e8b8b; box-shadow: 0 4px 0 #1f6464; }
 .bq-btn--shop { background: #7a4fd8; box-shadow: 0 4px 0 #5b36ad; }
 .bq-btn--shop span { background: rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 0 8px; margin-left: 4px; }

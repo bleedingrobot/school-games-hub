@@ -226,3 +226,8 @@ h1, h2, p { margin: 0; }
   #call.on { animation-name: callstill; }
 }
 @keyframes callstill { 0%, 74% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Upright: the clock and score sit mid-top, so the Turbos button goes under them. */
+@media (max-width: 500px) and (orientation: portrait) {
+  #askTurbo { top: calc(max(10px, env(safe-area-inset-top)) + 144px); }
+}

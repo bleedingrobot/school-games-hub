@@ -210,7 +210,9 @@ export function KitchenGame({ backend, trial = false }: { backend: DuoBackend; t
             <h2 id="ks-end-title">{!won.stars ? 'So close!' : f.lv % PER_WORLD === 0 ? `${WORLDS[f.lv / PER_WORLD - 1]} finished!` : ['Good cooking!', 'Great cooking!', 'Perfect kitchen!'][won.stars - 1]}</h2>
             <Stars n={won.stars} big />
             <p><b>{f.end.add?.[f.seat].points ?? 0} points</b> from {f.end.add?.[f.seat].meals ?? 0} meals{won.best ? '. Your best yet!' : ''}</p>
-            {won.stars < 3 && <p>{LEVELS[f.lv - 1].stars[won.stars]} points wins {won.stars ? 'the next star' : 'your first star'}.</p>}
+            {!won.stars && (f.end.add?.[f.seat].points ?? 0) >= LEVELS[f.lv - 1].stars[0]
+              ? <p>Your helper did the cooking. Cook too to win stars!</p>
+              : won.stars < 3 && <p>{LEVELS[f.lv - 1].stars[won.stars]} points wins {won.stars ? 'the next star' : 'your first star'}.</p>}
           </>
         )}
         {won.hats.map((h) => (

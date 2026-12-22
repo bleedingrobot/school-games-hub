@@ -1578,7 +1578,7 @@ const PLAYER_CAP = 4200; // mallet tracking cap - 1:1 feel, no teleporting
 
 const G = {
   state: 'menu',            // menu | count | play | replay | goal | win | pause | practiceDone
-  mode: 'ai', difficulty: 1,
+  mode: 'ai', difficulty: 0,
   score: [0, 0], winSide: 0,
   m1: null, m2: null, puck: null,
   timeScale: 1, freezeT: 0,

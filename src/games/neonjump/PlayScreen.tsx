@@ -706,7 +706,8 @@ export function PlayScreen({ backend, start, progress, guide = false, firstTime 
         </div>
       )}
       <div className="nj-talk">
-        {bubble && <PixelSays text={bubble} onSkip={guiding ? skipGuide : undefined} />}
+        {/* Skip guide is beside Leave; one is enough. */}
+        {bubble && <PixelSays text={bubble} />}
         {tip && !bubble && (
           <FirstTimeTip prefix="nj" who="Pixel" face={<PixelFace size={44} />} say={tip} n={0} of={1} nextLabel="Next" lastLabel="Got it" closeLabel="Close the tip" onNext={() => setTip(null)} onClose={() => setTip(null)} />
         )}

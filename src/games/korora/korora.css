@@ -337,3 +337,12 @@
 @media (max-width: 480px) and (orientation: portrait) {
   .kr-top { padding-top: 56px; }
 }
+
+/* Sideways phones: a tighter card, so "Play again" doesn't cover the "Come back tomorrow" words. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .kr-home > .kr-panel.kit-ph-panel h2 { font-size: 0.95rem; margin: 4px 0; }
+  .kr-home > .kr-panel.kit-ph-panel p { margin: 1px 0; font-size: 0.85rem; line-height: 1.2; }
+  .kr-home > .kr-panel.kit-ph-panel .kr-day { font-size: 1rem; }
+  .kr-home > .kr-panel.kit-ph-panel .kr-chip { padding: 1px 10px; }
+  .kr-home > .kr-panel.kit-ph-panel .kit-ph-go { position: static; min-height: 44px; margin-top: 2px; padding: 4px 12px; font-size: 1.2rem; }
+}

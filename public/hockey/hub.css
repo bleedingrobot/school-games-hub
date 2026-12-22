@@ -26,3 +26,11 @@
 .hubtoast.hidden { display: none; }
 .hubday { margin: 6px 0 0; font: 600 13px/1.3 system-ui, sans-serif; text-align: center; opacity: 0.85; }
 .hubday:empty { display: none; }
+
+/* Games Hub: menu words big enough for young pupils. */
+#menu .seclabel { font-size: 12px; }
+#menu .btn small { font-size: 10px; }
+#menu .rulebar small { font-size: 10px; }
+#menu .foot, #menu .foot + *, #menu .foot a { font-size: 13px; }
+/* START MATCH stays on screen when the card is taller than the window. */
+#menu .btn.bigstart { position: sticky; bottom: 0; z-index: 6; }

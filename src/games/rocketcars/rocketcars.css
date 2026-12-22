@@ -269,3 +269,9 @@
     display: none;
   }
 }
+
+/* Sideways phones: the maths count is a small stack at the left edge, clear of the race card's picture. */
+@media (max-height: 450px) and (orientation: landscape) {
+  .rkc-top { left: max(4px, env(safe-area-inset-left)); right: auto; top: 40%; bottom: auto; transform: none; }
+  .rkc-visit { flex-direction: column; justify-content: center; gap: 2px; min-height: 0; max-width: 96px; padding: 6px 8px; border-radius: 12px; font-size: 0.72rem; }
+}

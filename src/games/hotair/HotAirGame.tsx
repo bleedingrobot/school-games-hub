@@ -381,6 +381,7 @@ export function HotAirGame({ backend, trial = false }: { backend: HotAirBackend;
           spot="hotair"
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
+          onClose={() => finishAsk(false)}
         />
       )}
       {guide !== null && (

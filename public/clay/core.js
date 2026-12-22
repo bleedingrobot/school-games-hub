@@ -1725,7 +1725,7 @@ const E = (() => {
     const mr = { x: W / 2 - 178, y: ty + 35, w: 356, h: 32 }, open = E.builderOpen();
     if (open && E.menu && E.menu.noDim) E.buttons.push({ id: 'modeToggle', ...mr, onUp: switchMode });
     E.clayRect(mr.x, mr.y, mr.w, mr.h, 15, beta ? '#2f73b0' : open ? '#6b8540' : '#8d8064', beta ? '#1c4a75' : open ? '#495d29' : '#665b45', 'rgba(255,255,245,.34)');
-    E.text(beta ? '★ ARMY BUILDER   ⇄ THE MARCH' : open ? 'THE MARCH   ⇄ TRY ARMY BUILDER!' : '🔒 ARMY BUILDER: maths day ' + Hub.builder[0] + ' (you have ' + Hub.days + ')', W / 2, mr.y + 17, 14, '#fffdf4', 'center', 900);
+    E.text(beta ? '★ ARMY BUILDER   ⇄ THE MARCH' : open ? 'THE MARCH   ⇄ TRY ARMY BUILDER!' : '🔒 ARMY BUILDER: do maths on ' + Hub.builder[0] + ' days (' + Hub.days + ' done)', W / 2, mr.y + 17, open ? 14 : 13, '#fffdf4', 'center', 900);
 
     if (L.hasRec) {
       const rec = 'STAGES BEATEN ' + m.bestStage + '/4  ·  ★ ' + stars + '/12' + (m.bestArmy ? '  ·  ARMY ' + m.bestArmy : '');

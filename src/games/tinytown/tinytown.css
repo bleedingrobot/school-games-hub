@@ -159,3 +159,8 @@
 @keyframes tt-bob { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, calc(-50% - 6px)); } }
 @keyframes tt-pulse { 0%, 100% { box-shadow: 0 3px 0 #1d2433, 0 0 0 0 rgba(255, 140, 0, 0.6); } 50% { box-shadow: 0 3px 0 #1d2433, 0 0 0 8px rgba(255, 140, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .tt-loading, .tt-btn--pulse { animation: none; } }
+
+/* Upright phones: the top buttons wrap to three rows, so Pip speaks under them. */
+@media (max-width: 420px) and (orientation: portrait) {
+  .tt-pip { top: calc(214px + env(safe-area-inset-top)); }
+}

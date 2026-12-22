@@ -44,8 +44,9 @@ const factText = (parts: readonly string[], answer: number): string => {
   return parts.some((p) => p.includes('?')) ? parts.map((p) => p.replace('?', String(answer))).join(' ') : `${parts.join(' ')} = ${answer}`;
 };
 
+// `tips=1`: this page shows its own tip card, so the battle leaves out its title banner (the two sat on top of each other).
 const engineUrl = (battle: StartReply, land: Land) =>
-  `${import.meta.env.BASE_URL}cinderwatch/index.html#seed=${Number(battle.seed.slice(-6)) || 1}&biome=${land.key}&level=${land.level}`;
+  `${import.meta.env.BASE_URL}cinderwatch/index.html#seed=${Number(battle.seed.slice(-6)) || 1}&biome=${land.key}&level=${land.level}${battle.firstBattle ? '&tips=1' : ''}`;
 
 export function CinderwatchGame({ server = cinderwatchServer }: { server?: Server }) {
   const [load, setLoad] = useState<LoadReply | null>(null);

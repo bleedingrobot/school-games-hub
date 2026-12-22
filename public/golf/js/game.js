@@ -20,6 +20,8 @@ export function verdict(strokes, par) {
   return `+${d}`;
 }
 
+/** Games Hub: after this many strokes on a hole the pupil can move on, scoring the hole at this number. */
+export const PICK_UP_AT = 10;
 export const relToPar = (n) => (n === 0 ? 'E' : n > 0 ? `+${n}` : `${n}`);
 
 export class Game {
@@ -149,6 +151,16 @@ export class Game {
     this.toast('Mulligan! That stroke never happened.', 2.2);
     this.syncStats();
     return true;
+  }
+
+  canPickUp() { return this.phase === 'aim' && this.strokes >= PICK_UP_AT; }
+
+  pickUp() {
+    if (!this.canPickUp()) return;
+    this.strokes = PICK_UP_AT;
+    this.card[this.index] = PICK_UP_AT;
+    this.syncStats();
+    this.nextHole();
   }
 
   /** Space / click while a hole is finished, or the Next button. */

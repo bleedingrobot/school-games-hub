@@ -46,6 +46,8 @@ interface Seated {
   /** ms since its pupil last did anything. */
   quiet: number
   hat: number
+  /** Its pupil has pressed something this go (no stars for only watching). */
+  did?: boolean
 }
 
 export interface TootState extends World {
@@ -191,7 +193,10 @@ const rules: DuoRules<TootState> = {
     }
     if (s.q || s.seats[seat].mind > 0) return
     const h = s.hippos[seat]
-    if (m.g !== null || m.f === 1 || m.b === 1) s.seats[seat].quiet = 0
+    if (typeof m.g === 'number' || m.f === 1 || m.b === 1) {
+      s.seats[seat].quiet = 0
+      s.seats[seat].did = true
+    }
     else if (s.seats[seat].quiet > QUIET_MS) return
     h.go = typeof m.g === 'number' && Number.isFinite(m.g) ? wrapAngle(clamp(m.g, -700, 700) / 100) : null
     h.want = m.f === 1
@@ -286,7 +291,10 @@ const rules: DuoRules<TootState> = {
     const ducks = s.ducks.reduce((n, d) => n + d, 0)
     const stars = starsFor(s.lv, ducks, s.run / 1000)
     const add = { levels: 1, ducks, stars, ...more, ...(s.lv % 3 === 0 ? { big: 1 } : {}), ...(s.raft.pops === 0 ? { clean: 1 } : {}) }
-    return { winner: null, add: [add, { ...add }], best: [{ level: s.lv }, { level: s.lv }] }
+    // A level finished while its pupil pressed nothing at all doesn't count for them.
+    const did = s.seats.map((p) => p.did || p.bot)
+    const none = { levels: 0, ducks: 0, stars: 0 }
+    return { winner: null, add: [did[0] ? add : none, did[1] ? { ...add } : { ...none }], best: [{ level: did[0] ? s.lv : 0 }, { level: did[1] ? s.lv : 0 }] }
   },
 }
 export default rules

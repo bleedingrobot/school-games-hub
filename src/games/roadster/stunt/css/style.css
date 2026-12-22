@@ -557,3 +557,9 @@ body.held .touch, body.held .moment { visibility: hidden; }
   .touch button.wide { height: 40px; }
   .touch svg { width: 22px; height: 22px; }
 }
+
+/* Sideways phones: Start! stays on screen while the challenges scroll. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .go-row { position: sticky; bottom: 0; z-index: 5; padding: 6px 8px 10px; background: #22344f; border-radius: 16px 16px 0 0; width: max-content; max-width: 100%; }
+  .go-row .cta { min-height: 46px; }
+}

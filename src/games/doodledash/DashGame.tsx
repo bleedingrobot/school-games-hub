@@ -22,7 +22,7 @@ import { Critter } from './Critter';
 import { DashMatch, type Solo } from './DashMatch';
 import { Goals } from './Goals';
 import { Nib } from './Nib';
-import { CALLS, GUIDE, GUIDE_DONE, OPENING, VOICE_FOLDER, drawIt } from './words';
+import { CALLS, GUIDE, GUIDE_DONE, OPENING, VOICE_FOLDER, drawIt, soClose } from './words';
 import './doodledash.css';
 
 const COVER = Object.values(import.meta.glob<string>('../../assets/home/doodledash.webp', { eager: true, query: '?url', import: 'default' }))[0] ?? null;
@@ -242,7 +242,7 @@ export function DashGame({ backend, trial = false }: { backend: DuoBackend; tria
                     {end.winner === 0 && save.stars[result.rival] !== 7 && (
                       <p>{!(save.stars[result.rival] & 2) ? 'Next star: win with every word guessed.' : 'Next star: win with a word guessed in 5 seconds.'}</p>
                     )}
-                    {end.winner !== 0 && <p>So close! Right answers fill your ink pots for tricks.</p>}
+                    {end.winner !== 0 && <p>{soClose(end.add?.[0].points ?? 0, end.add?.[1].points ?? 0) ? 'So close!' : 'Have another go!'} Right answers fill your ink pots for tricks.</p>}
                   </>
                 )}
                 {result.fresh > 0 && <p><b>{result.fresh} new in your album!</b> {save.board.words} of {WORDS.length} found.</p>}

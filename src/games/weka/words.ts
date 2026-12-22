@@ -61,6 +61,8 @@ export const WORDS = {
   pebblesIn: (n: number) => `${n}`,
   tenFull: '10',
   check: 'Check',
+  /** Written under the ten-frames until a Check says something. */
+  pebbleHow: 'Drag silver pebbles to make ten.',
   putBackPebble: 'Silver pebble: put it back',
   movePebble: 'Silver pebble: move it to the first ten-frame',
   next: 'Next',

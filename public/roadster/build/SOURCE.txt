@@ -1,7 +1,7 @@
 fb369f154d50a1c2 LICENSE
 04c7e707ded8927e assets/icon.svg
 b3248ea79a20ebf8 css/fonts.css
-879dd4544e6da1c1 css/style.css
+981f2416d9ba47db css/style.css
 026d16a150d69d0b fonts/OFL.txt
 57313a9d969a4448 fonts/grandstander-latin-700-normal.woff2
 541b4812016f709e fonts/grandstander-latin-900-normal.woff2

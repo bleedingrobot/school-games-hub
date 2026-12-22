@@ -1768,3 +1768,6 @@ button.c101-slot:disabled {
     align-items: flex-end;
   }
 }
+
+/* Two cards side by side on a phone: the tags must not run into each other. */
+@media (max-width: 560px) { .c101-slot__tag { font-size: 0.6rem; padding: 0 4px; } }
