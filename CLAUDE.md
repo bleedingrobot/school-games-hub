@@ -10,6 +10,8 @@ Merging to main (many threads merge at once, and every red "Test and publish" em
 - Never fix a flaky test by raising the retry count; make the test wait properly (see docs/TESTING.md).
 - Never commit a server function bundle (`supabase/functions/<id>/index.ts`): it is built and deployed by "Test and publish" and is in .gitignore. If merging main gives a conflict on one, `git rm` it.
 
+Never write a real pupil's name, login or email in the repo, a commit message or a pull request (made-up names in tests are fine). Who a hand-given title, take-back or exemption went to stays in the database.
+
 Moved from another Claude account (20 Dec 2026)? Standing rules, open work, all old project memory notes and the open source games research are in [docs/handover/README.md](docs/handover/README.md).
 
 The live site is **https://gameshub.nz**, served from Cloudflare (Workers static assets) since 20 Dec 2026; the old `bleedingrobot.github.io/school-games-hub/` address only redirects there and must keep doing so (printed QR badges carry it). Check live work on gameshub.nz. Plan and limits: [docs/plans/site-to-cloudflare/PLAN.md](docs/plans/site-to-cloudflare/PLAN.md).

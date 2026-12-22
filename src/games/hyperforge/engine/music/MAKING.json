@@ -1,0 +1,24 @@
+[
+  {
+    "name": "race",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "thrilling futuristic anti-gravity racing theme for a kids game, fast bright synthwave and drum and bass, driving bass line, sparkling arpeggios, soaring heroic synth lead, punchy drums, steady unbroken groove, continuous driving beat, no stops, no breaks, 160 bpm, instrumental, no vocals",
+    "seed": 63002,
+    "bpm": 135,
+    "seconds": 85.32,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 63001, 63002, 63003, 90 s each). silencedetect n=-40dB d=0.08 found nothing in 63001 and 63002, and a silent start in 63003. By loudness over time 63002 is by far the steadiest (spread 1.4 dB); 63001 fades by 6 dB from 72 s and 63003 starts quiet and climbs, so 63002 was kept. Asked for 160 bpm; this take measures 135.03 bpm (63003 was the one at 160). Trimmed to 48 bars (85.32 s, from 0.02 s), 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.3), 128 kbps mp3. Final file: silencedetect finds no silence."
+  },
+  {
+    "name": "forge",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "curious upbeat workshop theme for a kids track building game, bouncy plucky synths, soft marimba, light electronic beat, warm bass, playful and inventive, steady unbroken groove, continuous beat, no stops, no breaks, 112 bpm, instrumental, no vocals",
+    "seed": 63001,
+    "bpm": 90,
+    "seconds": 74.65,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 63001, 63002, 63003, 90 s each). silencedetect n=-40dB d=0.08 found a tiny gap at 1.4 s and the tail from 88.8 s in 63001, the tail from 89.0 s in 63002, and gaps at 0 s and 3.3 s in 63003. 63001 has the clearest steady beat, so it was kept, cut after its gap. Asked for 112 bpm; this take measures 90.02 bpm. Trimmed to 28 bars (74.65 s, from 6.58 s), 30 ms fade in, 50 ms fade out, two-pass loudnorm to -18 LUFS (measured -18.3), 128 kbps mp3. Final file: silencedetect finds no silence."
+  }
+]

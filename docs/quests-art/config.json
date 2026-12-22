@@ -1982,6 +1982,28 @@
       "file": "quest-pingpong-total"
     },
     {
+      "name": "quest-hyperforge-daily",
+      "prompt": "A wide picture, side view: a little arrowhead-shaped racing spaceship, slim and pointed like a paper dart, with swept-back wings and two small upright tail fins, bright orange, racing from left to right, flying high in the air well above the track, with a wide gap of empty air and its soft shadow on the track far below it, a long cyan flame streaming from the back of its tail. Behind it on the left a second spaceship of the same shape, bright green, also flying with a cyan flame, a clear gap between them. Below them a wide silver racetrack with glowing blue edges, floating green islands with waterfalls, blue sky and puffy clouds. Exciting and bright cartoon. Smooth sleek spaceships with flat smooth bellies, closed dark cockpit glass, nobody inside, blank bodywork with no markings, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hyperforge-daily"
+    },
+    {
+      "name": "quest-hyperforge-total",
+      "prompt": "A wide picture, side view: a little arrowhead-shaped racing spaceship, slim and pointed like a paper dart, with swept-back wings and two small upright tail fins, bright orange, soaring upwards from left to right through a giant golden machine ring, flying high in the air well above the track, with a wide gap of empty air and its soft shadow on the track far below it, a long cyan flame streaming from the back of its tail. A glowing silver racetrack ribbon with golden edges curls into a giant loop-the-loop in deep space, a swirling gold and violet galaxy behind. Exciting and bright cartoon. Smooth sleek spaceships with flat smooth bellies, closed dark cockpit glass, nobody inside, blank bodywork with no markings, no text, no letters, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hyperforge-total"
+    },
+    {
       "name": "quest-overdrive-daily",
       "prompt": "A wide picture seen from behind and to the side: a boxy bright blue off-road dune buggy with an open roll cage of steel tubes, huge knobbly wheels and a tall rear wing and a boxy yellow off-road racing truck racing side by side away from us along a curving desert racing track with red and white barriers, dust clouds behind the wheels, tall striped rock towers and an orange sunset, exciting and bright. Plain metal machines, empty, nobody inside, blank smooth bodywork with no markings, no text, no letters, no numbers, no logos.",
       "size": [
@@ -2158,6 +2180,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-mist-total"
+    },
+    {
+      "name": "quest-blob-daily",
+      "prompt": "A wide cartoon picture of a cute round sky-blue jelly blob with big shining eyes, wearing a silver knight helmet with a red plume and a little red cape, holding a shiny sword, hopping down glowing stone cave stairs, a tiny green hedgehog creature smiling inside a big floating bubble, mushrooms and lanterns, cosy and exciting, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-blob-daily"
+    },
+    {
+      "name": "quest-blob-total",
+      "prompt": "A wide cartoon picture of three cute round jelly blob knights side by side, a sky-blue one with a silver helmet, a green one with a feathered archer hat and a purple one with a starry wizard hat, standing on a rock and facing a huge grumpy fluffy dark storm cloud creature in a big cavern, happy little creatures floating up in shiny bubbles all around, golden light, heroic and bright, no people, no letters, no signs, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-blob-total"
     }
   ]
 }
