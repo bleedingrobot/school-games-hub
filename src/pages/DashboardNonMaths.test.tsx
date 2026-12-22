@@ -67,6 +67,9 @@ describe('the home page with the non-maths games switch', () => {
     await act(() => fireEvent.change(screen.getByRole('searchbox', { name: 'Find a game' }), { target: { value: 'MONSTERS' } }));
     expect(hrefs().some((h) => h.startsWith('/monsters'))).toBe(true);
     expect(hrefs().some((h) => h.startsWith('/chess'))).toBe(false);
+    await act(() => fireEvent.change(screen.getByRole('searchbox', { name: 'Find a game' }), { target: { value: '2P' } }));
+    expect(hrefs().some((h) => h.startsWith('/chess'))).toBe(true);
+    expect(hrefs().some((h) => h.startsWith('/monsters'))).toBe(false);
     await act(() => fireEvent.change(screen.getByRole('searchbox', { name: 'Find a game' }), { target: { value: 'zzz' } }));
     expect(screen.getByRole('heading', { name: /No game matches/ })).toBeInTheDocument();
   });
