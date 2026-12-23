@@ -16,5 +16,6 @@ describe('the speed round', () => {
     expect(plain).toHaveLength(ROUND_QUESTIONS);
     // The same seed makes the same round.
     expect(makeRoundQuestions({ facts: [], settings: {} }, seededRandom('x'))).toEqual(plain);
-  });
+    // Every ladder skill, about 13 s on CI.
+  }, 60_000);
 });
