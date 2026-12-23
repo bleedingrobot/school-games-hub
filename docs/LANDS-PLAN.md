@@ -1,6 +1,6 @@
 # Five Lands (id `lands`): plan
 
-**Status (23 Dec 2026 NZ):** live since 23 Dec, switched on for every class (PR #1734); 40 card paintings and the theme music followed the same night. Still to come: the other cards, the wizards, Ember Peak, quest and trophy paintings (emoji stand in). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (23 Dec 2026 NZ):** live since 23 Dec, switched on for every class (PR #1734); the theme music, every land, 59 cards and 10 wizards were painted the same night. Still to come: 15 wizards, 3 cards, the quest and trophy paintings (emoji stand in). Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 James asked for open source card games like the big one and said "Let's add all three" (23 Dec 2026). This is the first of the three. Each child plays on their own device with their own ladder questions, on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)).
 
