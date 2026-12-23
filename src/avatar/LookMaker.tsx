@@ -3,7 +3,7 @@
  * Locked pieces can be tried on in the picture, with how to get them; only the server decides what can be saved.
  */
 import { useEffect, useState } from 'react';
-import { AVATAR_ITEMS, howToUnlock, isFree, itemKey, type AvatarItem, type ItemPart } from '../../shared/avatar/items';
+import { AVATAR_ITEMS, howToUnlock, isFree, itemKey, needInShort, type AvatarItem, type ItemPart } from '../../shared/avatar/items';
 import { useAuth } from '../auth/AuthContext';
 import { fetchMyAvatarItems, markMyAvatarItemsSeen, type MyAvatarItems } from '../data/avatarItems';
 import { FriendlyError, saveMyAvatar } from '../data/profile';
@@ -149,6 +149,11 @@ export function LookMaker({ pictures, onClose }: { pictures: MyTrophy[] | null; 
               <small>Earn achievements and trophies in any game to unlock more.</small>
             </p>
           )}
+          {mine?.all && (
+            <p className="look-maker__count">
+              <small>Teachers can wear every piece. Under each 🔒 is what a pupil needs to unlock it.</small>
+            </p>
+          )}
         </div>
         <div className="look-maker__tabs" role="group" aria-label="Kinds of pieces">
           {TABS.map((t) => (
@@ -189,6 +194,7 @@ export function LookMaker({ pictures, onClose }: { pictures: MyTrophy[] | null; 
                     >
                       <AvatarImage avatar={look} size={64} />
                       <span>{i.name}</span>
+                      <small className="look-tile__need">{needInShort(i.need)}</small>
                       <span className="look-tile__lock" aria-hidden="true">🔒</span>
                     </button>
                   );
@@ -198,6 +204,7 @@ export function LookMaker({ pictures, onClose }: { pictures: MyTrophy[] | null; 
                     <input type="radio" name={`avatar-${i.part}`} value={i.id} checked={!trying && avatar[i.part] === i.id} onChange={() => build(() => look)} />
                     <AvatarImage avatar={look} size={64} />
                     <span>{i.name}</span>
+                    {mine?.all && !isFree(i) && <small className="look-tile__need">🔒 {needInShort(i.need)}</small>}
                     {fresh.has(itemKey(i)) && <span className="look-maker__new">New</span>}
                   </label>
                 );
