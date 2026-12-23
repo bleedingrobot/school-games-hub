@@ -1,10 +1,8 @@
 #!/usr/bin/env node
 /**
- * Builds Shadow Shift (src/games/shadow/wall/, MIT, from github.com/fitriwln197-ctrl/shadow-rescue) into public/shadow/build/
- * and public/shadow/index.html, the page the game opens in a full-window frame. three.js comes from the hub's own
- * node_modules; the sounds are made in code (js/audio.js). Run `node scripts/shadow-wall.mjs` after
- * changing anything in flight/; the test scripts/shadow-wall.test.ts fails while public/shadow/build/SOURCE.txt doesn't match
- * the game source as it is now.
+ * Builds Shadow Shift (src/games/shadow/wall/, our own game) into public/shadow/build/ and public/shadow/index.html, the page
+ * the game opens in a full-window frame. Run `node scripts/shadow-wall.mjs` after changing anything in wall/; the test
+ * scripts/shadow-wall.test.ts fails while public/shadow/build/SOURCE.txt doesn't match the game source as it is now.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync, rmSync, renameSync, mkdirSync } from 'node:fs';
@@ -29,7 +27,7 @@ export function sourceList() {
 }
 
 export function licence() {
-  return `Shadow Shift (Fitri Wulandari):\n${readFileSync(join(ENGINE, 'LICENSE'), 'utf8')}\n----\nFonts, ${readFileSync(join(ENGINE, 'fonts/OFL.txt'), 'utf8')}\n----\nthree.js:\n${readFileSync(join(ROOT, 'node_modules/three/LICENSE'), 'utf8')}`;
+  return `Font (Grandstander), ${readFileSync(join(ENGINE, 'fonts/OFL.txt'), 'utf8')}`;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

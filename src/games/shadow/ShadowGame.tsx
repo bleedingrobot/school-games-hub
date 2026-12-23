@@ -1,6 +1,6 @@
 /**
  * Shadow Shift (docs/SHADOW-PLAN.md): the whole game screen. The game itself (src/games/shadow/wall/, built into
- * public/shadow/ by scripts/shadow-wall.mjs; ) runs in a full-window frame on the same site. This page owns everything that counts: the maths
+ * public/shadow/ by scripts/shadow-wall.mjs) runs in a full-window frame on the same site. This page owns everything that counts: the maths
  * questions (the server makes them from the pupil's own focus and marks them, way A), the levels finished (the server
  * keeps order and the day's new levels) and the pupil's save. The frame and this page talk by postMessage, every message
  * carrying `shadow: 1`:

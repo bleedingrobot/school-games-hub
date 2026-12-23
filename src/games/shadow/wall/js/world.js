@@ -232,8 +232,8 @@ export function tick(w) {
   if (!w.star && near(R.star)) { w.star = true; w.events.push({ e: 'star' }); }
   if (!w.key && near(R.key)) { w.key = true; w.events.push({ e: 'key' }); }
   if (R.chalk && !w.chalked) {
-    const L = w.lamps[0], C = R.chalk.lamp;
-    if (Math.abs(L[0] - C[0]) < 7 && Math.abs(L[1] - C[1]) < 5) { w.chalked = true; w.events.push({ e: 'chalk' }); }
+    const L = w.lamps[0], C = R.chalk.lamp, t = w.toys[R.chalk.toy ?? 0];
+    if (Math.abs(L[0] - C[0]) < 7 && Math.abs(L[1] - C[1]) < 5 && Math.abs(t.x - t.def.x) < 7) { w.chalked = true; w.events.push({ e: 'chalk' }); }
   }
   if (w.key && Math.abs(p.x - R.door[0]) < 16 && Math.abs(p.y - R.door[1]) < 12 && ground(w)) { w.won = true; w.events.push({ e: 'won' }); }
 }
@@ -244,4 +244,10 @@ export function restore(w, s) {
   w.t = s.t; w.p = { ...s.p }; w.star = s.star; w.key = s.key; w.won = s.won; w.falls = s.falls; w.events.length = 0; w.input.dir = 0; w.input.jump = 0;
   w.handles.forEach((h, i) => { h.at[0] = s.at[i][0]; h.at[1] = s.at[i][1]; h.want = [...h.at]; if (h.kind === 'toy') h.t.x = h.at[0]; });
   place(w); light(w);
+}
+
+/** The chalk drawing's outline on the wall: the toy's shadow with the lamp in just the right place. */
+export function chalkLine(w) {
+  const C = w.R.chalk, t = w.toys[C.toy ?? 0], s = C.lamp[1] / (C.lamp[1] - t.def.z);
+  return t.poly.map(([u, v]) => [C.lamp[0] + (t.def.x + u - C.lamp[0]) * s, v * s]);
 }

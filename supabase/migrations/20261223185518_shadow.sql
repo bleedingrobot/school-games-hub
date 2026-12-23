@@ -341,7 +341,7 @@ values
    'Stars won in the 36 rooms, 3 each.'),
   ('shadow', 'chalk', 3, 'Chalk drawings', '🖍️', 'drawings', 1, 0, false, 'shadow_saves', 'stash', array['text', 'shadow.save', 'drawings'], 'max', 1, 12,
    'Chalk drawings you brought to life with a shadow.'),
-  ('shadow', 'dino', 4, 'Fastest Dinosaur mountain', '⏱️', 'time', 0.001, 1, true, 'shadow_saves', 'stash', array['text', 'shadow.save', 'times', '3'], 'min', 1500, 3600000,
+  ('shadow', 'dino', 4, 'Fastest dinosaur room', '⏱️', 'time', 0.001, 1, true, 'shadow_saves', 'stash', array['text', 'shadow.save', 'times', '3'], 'min', 1500, 3600000,
    'Your quickest time through room 3.');
 
 insert into public.achievement_measures (measure)

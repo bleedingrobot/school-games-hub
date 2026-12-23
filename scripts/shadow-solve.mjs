@@ -14,6 +14,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cpus } from 'node:os';
 import { FLOOR, W, aim, ground, open, restore, snap, tick } from '../src/games/shadow/wall/js/world.js';
+import { ANSWERS } from '../src/games/shadow/wall/js/answers.js';
 import { ROOMS } from '../src/games/shadow/wall/js/rooms.js';
 
 const OUT = new URL('../src/games/shadow/wall/js/answers.js', import.meta.url);
@@ -93,7 +94,10 @@ export function works(R, steps) {
   return w.won && w.star && w.falls === 0;
 }
 
-if (!isMainThread) {
+/** The rooms whose written answer no longer works. */
+export const check = () => ROOMS.map((R, i) => (ANSWERS[i] && works(R, ANSWERS[i].steps) ? 0 : i + 1)).filter(Boolean);
+
+if (!isMainThread && parentPort && workerData?.solve) {
   parentPort.on('message', (i) => {
     const R = ROOMS[i];
     parentPort.postMessage({ i, door: solve(R, false, 60_000, 40), star: solve(R, true) });
@@ -101,15 +105,14 @@ if (!isMainThread) {
 } else if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   if (args[0] === '--check') {
-    const { ANSWERS } = await import('../src/games/shadow/wall/js/answers.js');
-    const bad = ROOMS.map((R, i) => (ANSWERS[i] && works(R, ANSWERS[i].steps) ? 0 : i + 1)).filter(Boolean);
+    const bad = check();
     console.log(bad.length ? `Rooms that can no longer be won this way: ${bad.join(', ')}` : `All ${ROOMS.length} rooms can be won, with their stars.`);
     process.exit(bad.length ? 1 : 0);
   }
   const todo = args.length ? args.map((a) => a - 1) : ROOMS.map((_, i) => i), found = {};
   const list = [...todo];
   await Promise.all(Array.from({ length: Math.min(cpus().length, todo.length) }, () => new Promise((done) => {
-    const k = new Worker(fileURLToPath(import.meta.url));
+    const k = new Worker(fileURLToPath(import.meta.url), { workerData: { solve: true } });
     const next = () => { const i = list.shift(); if (i === undefined) { k.terminate(); done(); } else k.postMessage(i); };
     k.on('message', (m) => {
       found[m.i] = m;

@@ -22,7 +22,7 @@ export const FIRST_ROOMS = 4;
 export const NEW_LEVELS_A_DAY = 2;
 
 /** A finished room counts only if the last counted one was at least this long ago (ms). A quick pupil's finish is sent again by the page. */
-export const MIN_FINISH_MS = 10_000;
+export const MIN_FINISH_MS = 5_000;
 
 /** Maths moments in one set. */
 export const VISIT_QUESTIONS = 5;

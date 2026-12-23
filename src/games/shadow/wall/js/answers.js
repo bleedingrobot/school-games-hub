@@ -27,7 +27,7 @@ export const ANSWERS = [
   { par: 1, steps: [["walk",1,40],["jump",1],["walk",-1,12],["move",0,320,143],["walk",1,12],["jump",0],["walk",1,12],["walk",-1,12],["walk",1,12],["walk",-1,12],["walk",1,12],["jump",1],["walk",-1,12]] },
   { par: 2, steps: [["jump",0],["walk",1,40],["jump",1],["wait",90],["move",0,360,143],["walk",-1,12],["jump",1],["wait",90],["walk",1,40],["walk",1,12],["move",0,280,143],["jump",1],["walk",-1,12]] },
   { par: 2, steps: [["jump",-1],["walk",1,40],["move",0,360,175],["jump",1],["walk",1,12],["wait",30],["wait",90],["jump",0],["jump",0],["jump",0],["move",0,200,143],["walk",1,12]] },
-  { par: 4, steps: [["walk",1,12],["walk",1,12],["walk",1,12],["walk",1,40],["jump",1],["jump",1],["walk",1,40],["walk",1,12],["jump",-1],["move",0,40,185],["move",0,120,153],["jump",-1],["move",0,200,153],["move",0,280,153],["walk",1,12],["jump",-1]] },
+  { par: 4, steps: [["move",0,40,220],["walk",1,12],["walk",1,12],["walk",1,12],["walk",1,12],["walk",1,40],["move",0,120,153],["jump",-1],["move",0,200,153],["move",0,280,164],["walk",1,40],["jump",-1],["walk",-1,12]] },
   { par: 1, steps: [["jump",1],["walk",1,40],["wait",90],["move",0,320,164],["jump",0],["walk",-1,12],["wait",90],["jump",-1],["jump",1],["walk",1,12],["walk",1,12],["wait",90],["wait",30],["walk",1,12],["walk",1,12],["walk",1,12],["walk",1,12],["walk",1,12],["walk",1,12]] },
   { par: 2, steps: [["walk",1,40],["jump",1],["jump",1],["move",0,440,153],["jump",1],["wait",90],["wait",90],["wait",90],["jump",0],["move",0,200,153],["wait",90],["wait",90],["wait",90],["jump",1],["walk",-1,12]] },
   { par: 2, steps: [["walk",1,12],["jump",1],["move",1,440,143],["jump",1],["walk",1,40],["jump",1],["jump",1],["move",0,200,143],["jump",1],["walk",-1,12]] },
