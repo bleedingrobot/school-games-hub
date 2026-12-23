@@ -309,7 +309,7 @@ function BeadsPic({ m }: { m: Extract<Material, { kind: 'beads' }> }) {
   if (m.next === 'back') next = <circle cx={xOf(slid - 1)} cy={34} r={r + 4} fill="none" stroke="#f5b800" strokeWidth={3} strokeDasharray="4 3" />;
   const W = xOf(19) + 16;
   return (
-    <Mat w={W} h={80} max={360} label={`Bead string of 20: ${m.groups.join(' then ')} beads slid across${m.next === 'on' ? ', the next bead ringed' : m.next === 'back' ? ', the last one ringed to slide back' : ''}`}>
+    <Mat w={W} h={80} max={360} label={`Bead string of 20: ${m.groups.join(' then ') || 'no'} beads slid across${m.next === 'on' ? ', the next bead ringed' : m.next === 'back' ? ', the last one ringed to slide back' : ''}`}>
       <path d={`M4 34H${W - 4}`} stroke="#7a5a2a" strokeWidth={3} />
       {nodes}
       {next}

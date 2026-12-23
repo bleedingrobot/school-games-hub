@@ -45,6 +45,26 @@ const SAMPLES: Spec[] = [
   { kind: 'scale', tool: 'jug', max: 200, step: 10, label: 50, level: 70 },
   { kind: 'bag', items: [{ colour: 'red', n: 2 }, { colour: 'blue', n: 5 }, { colour: 'yellow', n: 1 }, { colour: 'purple', n: 3 }] },
   { kind: 'scale', tool: 'jug', max: 500, step: 50, label: 100, level: 350 },
+  { kind: 'tally', n: 13 },
+  { kind: 'dots', labels: ['0', '1', '2', '3'], values: [2, 3, 4, 1], title: 'Pets' },
+  { kind: 'bars2', labels: ['Tag', 'Ball'], a: [6, 3], b: [4, 8], names: ['Year 5', 'Year 6'], step: 2 },
+  { kind: 'linegraph', labels: ['10 am', '12 pm', '2 pm', '4 pm'], values: [10, 20, 25, 15], from: 0, step: 5, unit: '°', title: 'Temperature' },
+  { kind: 'compare', thing: 'pencil', sizes: [6, 9, 3, 7] },
+  { kind: 'compare', thing: 'tower', sizes: [6, 9, 3] },
+  { kind: 'places', way: 'up', things: ['⭐', '📦', '⚽'] },
+  { kind: 'places', way: 'across', things: ['🐶', '🐱', '🐟'] },
+  { kind: 'arrow-turn', from: 0, turn: 1 },
+  { kind: 'map', size: 4, things: [{ at: 'B2', emoji: '🌳' }, { at: 'D4', emoji: '🏠' }] },
+  { kind: 'moved', move: 'flip', look: 0 },
+  { kind: 'moved', move: 'turn', look: 1 },
+  { kind: 'moved', move: 'slide', look: 3 },
+  { kind: 'line-pairs', pairs: [{ type: 'parallel', tilt: 20 }] },
+  { kind: 'line-pairs', pairs: [{ type: 'parallel', tilt: 20 }, { type: 'neither', tilt: 0 }, { type: 'perpendicular', tilt: 30 }, { type: 'neither', tilt: -50 }] },
+  { kind: 'net', solid: 'cube' },
+  { kind: 'net', solid: 'cuboid' },
+  { kind: 'net', solid: 'triangular-prism' },
+  { kind: 'net', solid: 'square-pyramid' },
+  { kind: 'net', solid: 'cylinder' },
 ];
 
 describe('question pictures', () => {
@@ -95,5 +115,14 @@ describe('question pictures', () => {
     expect(isFigure({ kind: 'scale', tool: 'jug', max: 100, step: 10, label: 50, level: 170 })).toBe(false);
     expect(isFigure({ kind: 'scale', tool: 'jug', max: 1000, step: 10, label: 50, level: 70 })).toBe(false);
     expect(isFigure({ kind: 'scale', tool: 'jug', max: 200, step: 10, label: 50, level: 70 })).toBe(true);
+    // The statistics and shape pictures: every sample passes its own check, 13 is three bundles, and odd data is dropped.
+    for (const f of SAMPLES) expect(isFigure(f), JSON.stringify(f)).toBe(true);
+    const { container } = render(<Figure figure={{ kind: 'tally', n: 13 }} />);
+    expect(container.querySelectorAll('line')).toHaveLength(13);
+    expect(isFigure({ kind: 'tally', n: 0 })).toBe(false);
+    expect(isFigure({ kind: 'dots', labels: ['1', '2', '3'], values: [1, 2], title: 'Pets' })).toBe(false);
+    expect(isFigure({ kind: 'linegraph', labels: ['1', '2', '3', '4'], values: [1, 2, 3, 99], from: 0, step: 1, unit: '°', title: 'Heat' })).toBe(false);
+    expect(isFigure({ kind: 'map', size: 3, things: [{ at: 'D1', emoji: '🌳' }] })).toBe(false);
+    expect(isFigure({ kind: 'net', solid: 'sphere' })).toBe(false);
   });
 });

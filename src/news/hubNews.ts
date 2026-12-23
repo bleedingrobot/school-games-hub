@@ -28,6 +28,13 @@ export interface NewsItem {
 /** Lines about the site itself and about games from before hub files. A game with a hub file keeps its lines there. */
 const OTHER_NEWS: NewsItem[] = [
   {
+    id: 'ladder-gaps-2026-12-23',
+    date: '2026-12-23',
+    emoji: '📊',
+    title: '31 new maths skills',
+    text: 'Graphs, maps, nets, flips and turns, and numbers in the millions. Watch for the pictures!',
+  },
+  {
     id: 'waveriders-new-game-2026-12-22',
     date: '2026-12-22',
     emoji: '🚤',
