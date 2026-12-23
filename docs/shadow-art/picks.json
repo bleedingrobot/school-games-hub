@@ -1,0 +1,9 @@
+{
+  "home-shadow": 2,
+  "wall-bedroom": 1,
+  "wall-bathroom": 2,
+  "wall-kitchen": 1,
+  "wall-attic": 2,
+  "wall-treehouse": 1,
+  "wall-rooftop": 2
+}
