@@ -1,5 +1,5 @@
 {
- "_from": "docs/weather-art/config.json. Tiny Weather (docs/WEATHER-ART-PLAN.md). One try each.",
+ "_from": "docs/weather-art/config.json. Tiny Weather (docs/WEATHER-ART-PLAN.md). One try each. home-weather pick 3 is try 2 with a cap badge painted out and the cap made purple by hand: do not repaint it over.",
  "game": "weather",
  "filename_prefix": "weather/img",
  "comfy": "http://127.0.0.1:8188",
@@ -16,7 +16,7 @@
  "pictures": [
   {
    "name": "home-weather",
-   "prompt": "Close up of a small round fluffy white cloud with a cute smiling face, two dot eyes and rosy pink cheeks, floating happily over a tiny bright seaside village and raining sparkling blue drops on a vegetable garden full of big orange pumpkins. Little cheerful villagers wave up at the cloud, washing flaps on a line, a red roofed windmill on a green hill, a small red sailing boat on a turquoise sea, sunny sky with calm space at the top. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "prompt": "Close up of a small round fluffy white cloud with a cute smiling face, two dot eyes and rosy pink cheeks, with no arms and no legs, floating happily over a tiny bright seaside village and raining sparkling blue drops on a vegetable garden full of big plain orange pumpkins, ordinary smooth vegetables with no faces. Little cheerful villagers wave up at the cloud, washing flaps on a line, a red roofed windmill on a green hill, a small red sailing boat on a turquoise sea, sunny sky with calm space at the top. Wide landscape picture, no text, no letters, no logos, no signs.",
    "size": [
     1536,
     864
@@ -75,7 +75,7 @@
   },
   {
    "name": "place-island",
-   "prompt": "A picture of a round tropical volcano island seen from the air, a friendly smoking volcano, palm trees, white sand, a red and white striped lighthouse, a small wooden sailing ship, clear turquoise sea. The middle of the picture is calm and simple. No people close up, no clouds with faces. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "prompt": "A picture of a round tropical volcano island seen from the air, a tall plain green and brown rocky mountain with a crater at the top and a soft white puff of steam drifting out, plain bare rock with no eyes and no face, palm trees, white sand, a red and white striped lighthouse, a small wooden sailing ship, clear turquoise sea. The middle of the picture is calm and simple. No people close up, no clouds with faces. Wide landscape picture, no text, no letters, no logos, no signs.",
    "size": [
     1344,
     768
