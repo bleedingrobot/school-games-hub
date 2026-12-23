@@ -55,7 +55,7 @@ describe('saving marked maths answers', () => {
     // A game with its own batch ids (Gem Keep, Monsters, Space, the bot games) gets the same split: its id stays on the timed part.
     const own = fakeDb();
     const packed = await recordPackAnswers(own, 'student-1', 'generated', 'gem-batch-1', [
-      { key: 'times:tens', correct: true, ms: 7000, at: 5 },
+      { key: 'zero4:zero', correct: true, ms: 7000, at: 5 },
       { key: 'bedmas:mixed', correct: true, ms: 40000, at: 5 },
       { key: 'square:of', correct: true, ms: 11000, at: 5 },
     ], 'gem-keep');

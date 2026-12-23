@@ -1,6 +1,6 @@
 /**
  * A student's place on the ladder (docs/MATHS-FOCUS-PLAN.md section 5). Two things set the floor under it:
- *  - the placement check (about 10 questions that jump up while they answer right and quickly and step back when they don't);
+ *  - the placement check (about 10 questions that jump up while they answer right and quickly, climb one at a time when they are slow and step back when they are wrong);
  *  - the furthest place they have ever reached, kept on the server so it only ever moves forward.
  * Without either, a student starts at the first skill. A class's year level plays no part (it is only a label for the teacher).
  * Skills before the floor count as passed. Forgetting ×7 gives more ×7 review, but never drops the place.
@@ -146,7 +146,8 @@ export interface PlacementStep {
 /**
  * Where the check goes next, given the answers so far: the skill to ask about, or null when it is finished.
  * It starts at the first skill and moves up three skills (`PLACEMENT_JUMP`) after a right, quick answer (one after it has missed
- * once) and back one when the answer is wrong or slow. All steps are over the built skills in the warm-up only.
+ * once), one after a right but slow one (James, 24 Dec 2026: slow right answers count), and back one when the answer is wrong.
+ * All steps are over the built skills in the warm-up only.
  */
 export function placementNext(
   steps: readonly PlacementStep[],
@@ -157,7 +158,10 @@ export function placementNext(
   let jump = PLACEMENT_JUMP;
   for (const step of steps) {
     if (step.correct && step.quick) level = Math.min(top, level + jump);
-    else {
+    else if (step.correct) {
+      level = Math.min(top, level + 1);
+      jump = 1;
+    } else {
       level = Math.max(0, level - 1);
       jump = 1;
     }
@@ -165,13 +169,13 @@ export function placementNext(
   return steps.length >= PLACEMENT_QUESTIONS ? null : built[level];
 }
 
-/** Where to start: just below the highest skill they answered right and quickly. A student who got nothing right starts at the first skill. */
+/** Where to start: just below the highest skill they answered right. A student who got nothing right starts at the first skill. */
 export function placementResult(steps: readonly PlacementStep[]): LadderSkill {
   const built = warmUpSkills();
   let best = -1;
   for (const step of steps) {
     const at = built.findIndex((s) => s.id === step.skill);
-    if (step.correct && step.quick && at > best) best = at;
+    if (step.correct && at > best) best = at;
   }
   return built[Math.max(0, best - 1)];
 }

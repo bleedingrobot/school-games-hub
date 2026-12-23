@@ -14,7 +14,7 @@
 import { useSyncExternalStore } from 'react';
 import { afterAnswer, newStats, type FactStats } from '../../shared/maths/leitner';
 import { quickMsForPack } from '../../shared/maths/config';
-import { packIdOfKey } from '../../shared/maths/ladder';
+import { FACT_NEEDS, packIdOfKey } from '../../shared/maths/ladder';
 import { quickMsForKey } from '../../shared/maths/slow';
 import { isLadderKey, isUntimed, UNTIMED_MS } from '../../shared/maths/untimed';
 import { studentMap, type StudentMap } from '../../shared/maths/skillMap';
@@ -175,6 +175,11 @@ export function noteLadderAnswer(
     if (!isLadderKey(key)) return;
     const before = map;
     facts.set(key, afterAnswer(facts.get(key) ?? newStats(key), answer.correct, answer.ms, at, quickMsOf(key)));
+    // A pick-one type needs three right in a row, and only the database knows how many they had before: ask it soon.
+    if (answer.correct && FACT_NEEDS.get(key)?.run) {
+      unseen += 1;
+      recheckSoon();
+    }
     const after = mapOf();
     if (!after) return;
     map = after;

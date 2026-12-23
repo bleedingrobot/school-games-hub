@@ -151,4 +151,4 @@ it('keeps levels (the next one only, two a day on each table, the score must rea
       Math.random = real;
     }
   }
-});
+}, 60_000); // Plays every table 40 times over: about 9 s of plain work on its own, so the usual 20 s is too close on a busy test machine.

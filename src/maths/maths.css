@@ -1332,3 +1332,131 @@ html.is-touch .question__choice-key { display: none; }
   outline: 3px solid #f5b301;
   outline-offset: 2px;
 }
+
+/* Help me open on a phone or an upright iPad (hub review 2, 24 Dec 2026): the picture, then the sum, then the help in a
+   part that scrolls by itself, then the keys, so a pupil never loses the sum or the keys while reading the help. */
+@media (max-width: 879.98px) {
+  .question[data-help='open'] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .question[data-help='open']:not(.question--inline) {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .question-wrap:not(.question-wrap--single) > .question[data-help='open']:not(.question--inline) {
+    max-height: calc(100dvh - 80px);
+  }
+  .question[data-help='open'] > *,
+  .question[data-help='open'] > .question__aside > *,
+  .question[data-help='open'] > .question__main > * {
+    flex: none;
+  }
+  .question[data-help='open'] > .question__main > * {
+    order: 3;
+  }
+  .question[data-help='open'] > .question__main > :is(.question__prompt, .question__fact, .question__timer) {
+    order: 1;
+  }
+  .question[data-help='open'] > .question__main > .question__untimed {
+    display: none;
+  }
+  .question[data-help='open'] > .question__main > .question__feedback:empty {
+    display: none;
+  }
+  /* "Hear it" goes in the top corner, across from the clock badge. */
+  .question[data-help='open'] > .question__main > .question__hear {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+  }
+  .question[data-help='open'] > .question__aside > :is(.question__figure, .question__picture) {
+    max-height: 18dvh;
+  }
+  .question[data-help='open'] > .question__aside > .question__help {
+    order: 2;
+    flex: 0 1 auto;
+    width: 100%;
+    min-height: 140px;
+    max-height: 45dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 0 4px 6px;
+    border-block: 2px solid var(--q-key-edge);
+  }
+  .question[data-help='open'] .question__help > * {
+    flex: none;
+    width: 100%;
+    max-width: 340px;
+  }
+  /* "Hide help" stays at the top of the help while it scrolls. */
+  .question[data-help='open'] .question__help > .question__hintbtn:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    max-width: none;
+    background: #fff;
+  }
+}
+/* Short phones: smaller choices and keys while the help is open. */
+@media (max-width: 879.98px) and (max-height: 860px) {
+  .question[data-help='open'] .question__choice {
+    min-height: 52px;
+    font-size: 1.5rem;
+  }
+  .question[data-help='open'] .numpad__key {
+    min-height: 44px;
+    font-size: 1.35rem;
+  }
+}
+@media (max-width: 879.98px) and (max-height: 700px) {
+  .question[data-help='open'] {
+    gap: 5px;
+    padding: 12px 16px 10px;
+  }
+  .question[data-help='open'] > .question__title {
+    font-size: 0.95rem;
+  }
+  .question[data-help='open'] > .question__aside > :is(.question__figure, .question__picture) {
+    max-height: 15dvh;
+    margin-top: 0;
+  }
+  .question[data-help='open'] .question__choice {
+    min-height: 44px;
+  }
+  .question[data-help='open'] .question__help {
+    min-height: 105px;
+  }
+  .question[data-help='open'] .numpad__key {
+    min-height: 38px;
+  }
+}
+/* A phone on its side: the picture, sum and help on the left, the keys on the right. */
+@media (max-height: 460px) and (min-width: 600px) and (max-width: 1000px) {
+  .question[data-help='open'] {
+    display: grid;
+    gap: 4px 18px;
+  }
+  .question-wrap:not(.question-wrap--single) > .question[data-help='open']:not(.question--inline) {
+    max-height: calc(100dvh - 20px);
+  }
+  .question[data-help='open'] .question__fact {
+    flex-wrap: wrap;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .question[data-help='open'] > .question__aside > .question__help {
+    min-height: 0;
+    max-height: 38dvh;
+  }
+  .question[data-help='open'] > .question__main > :is(.numpad, .question__choices) {
+    order: 0;
+  }
+  .question[data-help='open'] > .question__main > .question__close {
+    grid-column: 2;
+  }
+}

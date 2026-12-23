@@ -42,3 +42,15 @@
   font-weight: 800;
   text-align: center;
 }
+@media (max-width: 520px) {
+  .topnav__link > .topnav__count {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    min-width: 18px;
+    margin: 0;
+    padding: 0 4px;
+    font-size: 0.75rem;
+    line-height: 18px;
+  }
+}

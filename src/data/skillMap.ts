@@ -4,6 +4,7 @@
  */
 import { parseLadderInfo, type LadderInfo } from '../../shared/maths/place';
 import type { FactStats } from '../../shared/maths/leitner';
+import type { MathsWeek } from '../../shared/maths/skillMap';
 import { supabase } from '../lib/supabase';
 import { FriendlyError } from './profile';
 import type { FocusBatch } from './focus';
@@ -90,6 +91,24 @@ export async function fetchClassMap(classId: string): Promise<ClassMap> {
   });
   if (error || !data) fail(error, 'We couldn’t load the skill map.');
   return parseClassMap(data);
+}
+
+/** The last 7 days of maths for each pupil who did any, by id. An empty list when it can't load: the rest of the panel still works. */
+export async function fetchMathsWeek(classId: string): Promise<Map<string, MathsWeek>> {
+  const { data, error } = await supabase.rpc('teacher_maths_week', { target_class: classId });
+  return error ? new Map() : parseMathsWeek(data);
+}
+
+export function parseMathsWeek(raw: unknown): Map<string, MathsWeek> {
+  const out = new Map<string, MathsWeek>();
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0);
+  for (const [id, w] of Object.entries((raw && typeof raw === 'object' ? raw : {}) as Record<string, Record<string, unknown>>)) {
+    const answers = (Array.isArray(w?.answers) ? w.answers : []).flatMap((a): MathsWeek['answers'] =>
+      Array.isArray(a) && typeof a[0] === 'string' && n(a[1]) > 0 ? [[a[0], n(a[1]), n(a[2]), n(a[3])]] : [],
+    );
+    out.set(id, { shown: n(w?.shown), skipped: n(w?.skipped), helped: n(w?.helped), answers });
+  }
+  return out;
 }
 
 /** One student's warm-up and furthest place, for the student card. */

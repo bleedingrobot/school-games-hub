@@ -49,12 +49,12 @@ export const LONGEST_ANSWER_MS = 120_000;
 /** An answer's time as it is kept: whole milliseconds, 0 to `LONGEST_ANSWER_MS`. */
 export const keptMs = (ms: number) => Math.min(LONGEST_ANSWER_MS, Math.max(0, Math.round(ms)));
 
-/** Answering correctly within this many milliseconds counts as quick. */
+/** Answering correctly within this many milliseconds counts as quick (needed for boxes 3 and 4 only: leitner.ts). */
 export const QUICK_MS = 5000;
 /**
  * Packs whose questions take longer to think through have a longer quick time (James can change these): the generated
  * skills (rounding a 7-digit number, 2 + 3 × 4 − 1 with four choices) can't be answered in 5 seconds by a student who knows
- * them well, and a box only moves up on a quick answer, so with 5 seconds those skills would never be secure.
+ * them well, so with 5 seconds those skills would never be fluent.
  */
 export const QUICK_MS_BY_PACK: Readonly<Record<string, number>> = { generated: 8000 };
 /** The quick time for the records of a pack ("times-tables", "generated"...). */
@@ -70,13 +70,15 @@ export const quickMsForSave = (pack: string | null | undefined): number => (pack
 /** Mastery boxes 0–4 (Leitner). How likely each box is to be picked: lower boxes come up more. */
 export const BOX_WEIGHTS = [6, 5, 3, 2, 1];
 export const TOP_BOX = 4;
+/** Box 2: secure. Right answers get a fact here at any speed; the boxes above need quick ones. */
+export const SECURE_BOX = 2;
 /**
- * The pick-one skills made of a single fact: two lucky taps would tick off the whole skill, so these need `ONE_FACT_RIGHTS` right
- * answers before the fact can be secure. Every other skill has two facts or more, each needing two right in a row.
- * ladder.test.ts checks this list against the ladder and the database function.
+ * A skill needs at least this many right answers before it ticks off (James, 24 Dec 2026: 155 skills with two or three question
+ * types ticked after 4 or 6). needs.ts shares them out over the skill's question types.
  */
-export const ONE_FACT_PICKS: readonly string[] = ['clk4:read', 'divis:by', 'nf:est-times', 'nf:ftimes'];
-export const ONE_FACT_RIGHTS = 4;
+export const SKILL_RIGHTS = 8;
+/** Right answers in a row a pick-one question type needs before it is secure: a 1 in 64 chance by guessing. */
+export const PICK_ONE_RUN = 3;
 
 /** A fact only reaches the top box ("fluent") after quick, correct answers on this many different days. */
 export const FLUENT_DAYS = 2;

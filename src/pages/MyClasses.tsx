@@ -82,7 +82,7 @@ const MODES: { value: WarpMode; label: string; detail: string }[] = [
  * Teachers and school admins: make classes, hand out the Class Warp code, and look after who is in them. Since the teacher shell
  * (stage 1), a teacher with a class uses Class set-up instead; this whole list is what a teacher with no class yet sees.
  */
-export function MyClasses({ onChanged }: { onChanged?: () => void } = {}) {
+export function MyClasses({ onChanged, noWayBack = false }: { onChanged?: () => void; /** Shown on the teacher page itself: no link back to it. */ noWayBack?: boolean } = {}) {
   const { profile } = useAuth();
   if (profile?.role !== 'teacher') {
     return (
@@ -95,10 +95,10 @@ export function MyClasses({ onChanged }: { onChanged?: () => void } = {}) {
       </section>
     );
   }
-  return <MyClassesView me={profile.id} onChanged={onChanged} />;
+  return <MyClassesView me={profile.id} onChanged={onChanged} noWayBack={noWayBack} />;
 }
 
-function MyClassesView({ me, onChanged }: { me: string; onChanged?: () => void }) {
+function MyClassesView({ me, onChanged, noWayBack }: { me: string; onChanged?: () => void; noWayBack: boolean }) {
   const [classes, setClasses] = useState<ClassSummary[] | null>(null);
   // The years of each class's pupils (they pick their own; data/years.ts). Just a label: missing is fine.
   const [years, setYears] = useState<Record<string, ClassYears>>({});
@@ -137,7 +137,7 @@ function MyClassesView({ me, onChanged }: { me: string; onChanged?: () => void }
     <div className="teacher classes">
       <h1 className="page-title">My classes</h1>
       <p className="classes__back">
-        <Link to="/teacher">← Back to the teacher view</Link>
+        {!noWayBack && <Link to="/teacher">← Back to the teacher view</Link>}
         {school && <span className="classes__school">{school.name}{isAdmin && <span className="tag tag--teacher">School admin</span>}</span>}
       </p>
 

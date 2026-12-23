@@ -8,9 +8,10 @@
  * that owns those keys. Skills with `built: true` are stubs for the later stages: they hold
  * their place in the list, but auto skips them and they don't count towards progress yet.
  */
-import { AVOID_RECENT, CAMPAIGN_STEPS, HARD_TABLES, HARD_TABLE_WEIGHT, TABLES } from './config';
+import { AVOID_RECENT, CAMPAIGN_STEPS, HARD_TABLES, HARD_TABLE_WEIGHT, SKILL_RIGHTS, TABLES } from './config';
 import { factsIn, parseFactKey } from './facts';
-import type { FactStats } from './leitner';
+import { setFactNeeds, type FactStats } from './leitner';
+import { factNeeds } from './needs';
 import { newMemory, pickFromPools, scheduleRepeat, STEP_SECURE_SHARE, type Pools, type QuestionContext, type SessionMemory } from './selector';
 import type { FactAnswer } from './leitner';
 import type { AnswerResult, Question, SkillPack } from './skillPack';
@@ -332,6 +333,10 @@ export interface FocusSpec {
   onlyThese: boolean;
 }
 
+/** What each ladder fact needs before it is secure (needs.ts), used by every box worked out from here on. */
+export const FACT_NEEDS = factNeeds(LADDER, STEP_SECURE_SHARE);
+setFactNeeds((key) => FACT_NEEDS.get(key));
+
 /** The skill's keys once switched-off tables are taken out. */
 export function activeKeys(skill: LadderSkill, enabledTables: readonly number[], division = true): string[] {
   const on = new Set(enabledTables);
@@ -349,12 +354,12 @@ export function activeKeys(skill: LadderSkill, enabledTables: readonly number[],
 
 /**
  * The quick check for a skipped skill (James, 29 Nov 2026). A skill the student was moved past (placement or their furthest
- * place) gets a few questions in the games: `CHECK_QUESTIONS` right and quick answers, on as many different facts as it has, with
- * none wrong, ticks it off. A wrong or slow answer fails the check and the skill stays in review like before. Worked out from the records alone, so the games, the
+ * place) gets a few questions in the games: `CHECK_QUESTIONS` right answers, on as many different facts as it has, with
+ * none wrong, ticks it off. A wrong answer fails the check and the skill stays in review like before. Worked out from the records alone, so the games, the
  * skill map and the teacher views all agree without anything new being saved:
  *   'passed' = at least CHECK_QUESTIONS right answers on CHECK_QUESTIONS facts (or all it has), and every asked
- *              fact was always right and at least once quick (box 1 or more with no wrong answer: a quick right answer is the only way a fact with no wrong answers leaves box 0);
- *   'open'   = fewer asked, and none of them wrong or slow so far (still checking);
+ *              fact was always right (box 1 or more with no wrong answer);
+ *   'open'   = fewer asked, and none of them wrong so far (still checking);
  *   'failed' = anything else.
  */
 export const CHECK_QUESTIONS = 4;
@@ -381,8 +386,8 @@ export function checkState(keys: readonly string[], byKey: ReadonlyMap<string, F
 /**
  * Testing out (James, 23 Dec 2026: strong older pupils move up quickly). The ladder still goes in order and every skill is still
  * proven, but a pupil who has done the warm-up (Years 4 to 8) ticks a skill off once `TEST_OUT_FACTS` different facts of it (or
- * all it has) were each right and quick, at least CHECK_QUESTIONS right answers in all, with nothing in it ever wrong. The usual
- * way is twice each on 70% of the facts. ×1 and ×10 facts don't count towards the eight: they say nothing about the 7 times table.
+ * all it has) were each right and quick, at least SKILL_RIGHTS right answers in all, with nothing in it ever wrong. The usual
+ * way is twice each on 70% of the facts, at any speed. ×1 and ×10 facts don't count towards the eight: they say nothing about the 7 times table.
  */
 export const TEST_OUT_FACTS = 8;
 const giveaway = (key: string) => {
@@ -393,11 +398,11 @@ const giveaway = (key: string) => {
 };
 export function testedOut(keys: readonly string[], byKey: ReadonlyMap<string, FactStats>): boolean {
   const asked = keys.flatMap((k) => byKey.get(k) ?? []).filter((f) => f.attempts > 0);
-  if (!asked.every((f) => f.correct === f.attempts && f.box >= 1)) return false;
+  if (!asked.every((f) => f.correct === f.attempts && f.box >= 1 && f.quickDays.length > 0)) return false;
   // The ×10 table itself is all ×10 facts, so there they count.
   const telling = keys.filter((k) => !giveaway(k));
   const from = new Set(telling.length * 2 > keys.length ? telling : keys);
-  return asked.filter((f) => from.has(f.key)).length >= Math.min(TEST_OUT_FACTS, from.size) && asked.reduce((n, f) => n + f.correct, 0) >= CHECK_QUESTIONS;
+  return asked.filter((f) => from.has(f.key)).length >= Math.min(TEST_OUT_FACTS, from.size) && asked.reduce((n, f) => n + f.correct, 0) >= SKILL_RIGHTS;
 }
 
 /**
@@ -623,7 +628,7 @@ export class AutoPack implements SkillPack {
     const skillSize = reviewSkillSizes(pools.review, this.opts);
     const weight = (key: string) => (focus.has(key) ? 1 : (hardTable(key) ? HARD_TABLE_WEIGHT : 1) / (skillSize.get(key) ?? 1));
     const byKey = new Map(this.stats().map((s) => [s.key, s]));
-    // A skipped skill's quick check (CHECK_QUESTIONS right and quick ticks it): on auto, a share of questions go to the first
+    // A skipped skill's quick check (CHECK_QUESTIONS right ticks it): on auto, a share of questions go to the first
     // skipped skill still being checked, the fact of it asked least (not one asked a moment ago).
     const folded = new Map(foldBondPairs(this.stats()).map((st) => [st.key, st]));
     const checking = !focusSpec && !ctx.onlyFocus && !ctx.stretchOnly ? progress.skills.find((p) => p.passedOver && p.skill.inAuto !== false && checkState(activeKeys(p.skill, this.opts.enabledTables ?? TABLES, this.opts.division !== false), folded) === 'open') : undefined;

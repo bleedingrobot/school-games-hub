@@ -1940,27 +1940,46 @@ main:focus {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  /* Phones: the menu items sit in a grid, 3 across, emoji above the word, so long words like
-     "Achievements" never run into the next one. */
+  /* Phones: one row, emoji above a small word, each as wide as its word, so a pupil's six fit (hub review 2, 24 Dec 2026: three
+     rows of menu took the top quarter of every page). A teacher's eight slide sideways, with Teacher and Admin first. */
+  .topbar {
+    row-gap: 6px;
+    padding: 8px 12px 4px;
+  }
   .topnav {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   .topnav__link {
-    min-width: 0;
+    flex: none;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0;
-    padding: 6px 4px;
-    border-radius: 14px;
-    font-size: 0.82rem;
+    justify-content: center;
+    gap: 1px;
+    min-width: 44px;
+    min-height: 46px;
+    padding: 4px 3px;
+    border-radius: 12px;
+    font-size: 0.66rem;
     line-height: 1.2;
     text-align: center;
   }
   .topnav__link > span {
     font-size: 1.15rem;
+  }
+  .topbar:has(.topnav__link--teacher) .topnav__link {
+    min-width: 56px;
+    padding: 4px 6px;
+    font-size: 0.72rem;
+  }
+  .topnav__link--teacher,
+  .topnav__link--admin {
+    order: -1;
   }
   /* Avatar on top, words underneath, so the badges get the full width. */
   .rank-badge {
@@ -1968,10 +1987,27 @@ main:focus {
   }
 }
 
-@media (max-width: 360px) {
+@media (min-width: 521px) and (max-width: 1100px) {
+  .topbar:not(:has(.topnav__link--teacher)) .topnav {
+    gap: 2px;
+  }
+  .topbar:not(:has(.topnav__link--teacher)) .topnav__link {
+    padding: 8px 10px;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 370px) {
+  .topbar {
+    gap: 6px;
+  }
+  .brand__banner {
+    height: 26px;
+  }
   .topnav__link {
-    padding: 6px 2px;
-    font-size: 0.78rem;
+    min-width: 38px;
+    padding: 4px 1px;
+    font-size: 0.6rem;
   }
 }
 

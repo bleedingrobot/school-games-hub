@@ -77,14 +77,14 @@ function impact(lock: Lock): string[] {
       const where = i > 0 ? `after ${now[i - 1].id}` : 'at the bottom';
       out.push(
         `NEW: ${s.id} (${s.keys.length} keys, ${s.on}${s.year ? `, Year ${s.year}` : ''}${s.untimed ? ', untimed' : ''}${s.warmUp ? ', IN the warm-up' : ''}) ${where}.` +
-          (s.on === 'ladder' && below > 0 ? ` Pupils placed past it (${below} skills sit above it) get it as passed over: a 3-question quick check, then review. Everyone's "x of N" grows by one.` : ''),
+          (s.on === 'ladder' && below > 0 ? ` Pupils placed past it (${below} skills sit above it) get it as passed over: a 4-question quick check, then review. Everyone's "x of N" grows by one.` : ''),
       );
       return;
     }
     const lost = old.keys.filter((k) => !s.keys.includes(k));
     const added = s.keys.filter((k) => !old.keys.includes(k));
     if (lost.length) out.push(`KEYS GONE from ${s.id}: ${lost.slice(0, 5).join(', ')}${lost.length > 5 ? ` and ${lost.length - 5} more` : ''}. Pupils' mastery of these no longer counts for the skill: needs James's OK.`);
-    if (added.length) out.push(`KEYS ADDED to ${s.id}: ${added.slice(0, 5).join(', ')}${added.length > 5 ? ` and ${added.length - 5} more` : ''}. Pupils who had it secure may drop under 70% and get it back as their current skill.`);
+    if (added.length) out.push(`KEYS ADDED to ${s.id}: ${added.slice(0, 5).join(', ')}${added.length > 5 ? ` and ${added.length - 5} more` : ''}. Pupils who had it secure may drop under 70% and get it back as their current skill, unless they have moved past it.`);
     for (const f of ['stage', 'year', 'on', 'warmUp', 'untimed'] as const) {
       if (old[f] !== s[f]) out.push(`CHANGED ${s.id} ${f}: ${String(old[f])} → ${String(s[f])}.${f === 'on' || f === 'warmUp' ? ' This changes where pupils are placed or what auto asks.' : f === 'year' ? ' Needs a maths_content_years migration.' : ''}`);
     }

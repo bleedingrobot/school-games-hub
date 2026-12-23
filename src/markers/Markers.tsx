@@ -107,7 +107,7 @@ export function ProgressMarkers() {
       </h2>
       <p className="markers__intro">
         What a pupil’s maths ladder answers say about each progress marker. Pick any pupil in the school. Opening a pupil you don’t teach is noted in the school’s
-        log.
+        log. A strong link means the skill is what the marker asks; a partial link is one part of it.
       </p>
       {sortedSittings.length > 0 && (
         <details className="markers__assessments">
@@ -132,7 +132,7 @@ export function ProgressMarkers() {
         <input id="markers-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name or class" autoComplete="off" />
         <label htmlFor="markers-pupil">Pupil</label>
         <select id="markers-pupil" value={picked ?? ''} onChange={(e) => setParams(e.target.value ? { pupil: e.target.value } : {}, { replace: true })}>
-          <option value="">{pupils ? `Choose from ${shown.length}` : 'Loading…'}</option>
+          <option value="">{pupils ? `Choose a pupil (${shown.length})` : 'Loading…'}</option>
           {shown.map((p) => (
             <option key={p.id} value={p.id}>
               {p.realName ?? p.name}

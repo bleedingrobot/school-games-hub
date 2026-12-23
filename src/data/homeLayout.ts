@@ -3,7 +3,7 @@
  * (James, 4 Nov 2026). Kept on the server (home_layouts, migration 20261105000700) so it follows them to any Chromebook,
  * and in this browser too, so the page opens the right way at once and still works if the server can't be reached.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { supabase } from '../lib/supabase';
 
 export interface HomeLayout {
@@ -18,6 +18,15 @@ export interface HomeLayout {
  * entry in `collapsed`, as if the whole page were folded, so it follows the person to any device with no new column.
  */
 export const COMPACT_VIEW = 'view:compact';
+/** Small tiles are what phones and upright iPads start with (hub review 2, 24 Dec 2026); this is a person who asked for the big cards. */
+const FULL_VIEW = 'view:full';
+/** The widest screen that starts with small tiles: every phone, and an iPad held upright. */
+const SMALL_SCREEN = '(max-width: 900px)';
+const smallScreen = () => typeof window.matchMedia === 'function' && window.matchMedia(SMALL_SCREEN).matches;
+
+/** The games they opened last, newest first, for the home page's Carry on row: `last:<id>` entries in `collapsed`, like the menu's. */
+const LAST = 'last:';
+const LAST_KEPT = 6;
 
 /**
  * The side menu's chosen type (James, 20 Dec 2026): one more entry in `collapsed`, `menu:<id>` (`menu:build`, `menu:all` ...), so it
@@ -75,6 +84,36 @@ export async function saveMyHomeLayout(layout: HomeLayout): Promise<void> {
  */
 const askedFor = new Set<string>();
 
+const watchSmall = (changed: () => void) => {
+  if (typeof window.matchMedia !== 'function') return () => undefined;
+  const query = window.matchMedia(SMALL_SCREEN);
+  query.addEventListener?.('change', changed);
+  return () => query.removeEventListener?.('change', changed);
+};
+
+/**
+ * A game's page opened: it goes first in the person's Carry on row. The server's copy is asked for first when this browser hasn't
+ * seen it yet, so a new device never writes over their pins.
+ */
+export async function noteOpened(me: string, game: string): Promise<void> {
+  let layout = readLocal(me) ?? EMPTY;
+  if (!askedFor.has(me)) {
+    try {
+      layout = (await fetchMyHomeLayout()) ?? layout;
+      askedFor.add(me);
+    } catch {
+      return;
+    }
+  }
+  const had = layout.collapsed.filter((c) => c.startsWith(LAST));
+  if (had[0] !== LAST + game) {
+    const last = [LAST + game, ...had.filter((c) => c !== LAST + game)].slice(0, LAST_KEPT);
+    layout = { ...layout, collapsed: [...layout.collapsed.filter((c) => !c.startsWith(LAST)), ...last].slice(-MAX) };
+    await saveMyHomeLayout(layout).catch(() => undefined);
+  }
+  writeLocal(me, layout);
+}
+
 /** Adds the id if it is missing, takes it out if it is there. */
 const flip = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id].slice(-MAX));
 
@@ -83,6 +122,7 @@ const flip = (list: string[], id: string) => (list.includes(id) ? list.filter((x
  * they have already changed something). Each change is kept here at once and sent to the server a moment later.
  */
 export function useHomeLayout(me: string | undefined) {
+  const small = useSyncExternalStore(watchSmall, smallScreen, () => false);
   const [layout, setLayout] = useState<HomeLayout>(() => (me && readLocal(me)) || EMPTY);
   const changed = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -134,9 +174,18 @@ export function useHomeLayout(me: string | undefined) {
   return {
     layout,
     isCollapsed: (section: string) => layout.collapsed.includes(section),
-    compact: layout.collapsed.includes(COMPACT_VIEW),
+    /** Small tiles: chosen, or what this screen size starts with. */
+    compact: layout.collapsed.includes(COMPACT_VIEW) || (small && !layout.collapsed.includes(FULL_VIEW)),
+    /** They chose the compact page themselves, so the extras under the games stay on their own pages. */
+    bare: layout.collapsed.includes(COMPACT_VIEW),
+    small,
     setCompact: (on: boolean) =>
-      change((old) => ({ ...old, collapsed: on === old.collapsed.includes(COMPACT_VIEW) ? old.collapsed : flip(old.collapsed, COMPACT_VIEW) })),
+      change((old) => {
+        const rest = old.collapsed.filter((c) => c !== COMPACT_VIEW && c !== FULL_VIEW);
+        // Back to what this screen starts with needs no entry.
+        return { ...old, collapsed: on === small ? rest : [...rest, on ? COMPACT_VIEW : FULL_VIEW] };
+      }),
+    lastOpened: layout.collapsed.filter((c) => c.startsWith(LAST)).map((c) => c.slice(LAST.length)),
     menu: layout.collapsed.find((c) => c.startsWith(MENU))?.slice(MENU.length) ?? null,
     setMenu: (id: string) =>
       change((old) =>

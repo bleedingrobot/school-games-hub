@@ -10,6 +10,7 @@ import { busyPupil, sent, setWorld, type World } from './homePageFake';
  */
 vi.mock('../lib/supabase', async () => (await import('./homePageFake')).fakeSupabase());
 
+import { noteOpened } from '../data/homeLayout';
 import { Dashboard } from './Dashboard';
 
 // The cards say "Today", so the test must not run across midnight: pin the clock (Date only) to midday local time.
@@ -118,8 +119,17 @@ describe('the home page in one request', () => {
     const gamesNow = () => document.querySelector('.game-groups');
     expect(after(document.getElementById('home-quests'), gamesNow())).toBe(true);
     cleanup();
-    vi.stubGlobal('matchMedia', (media: string) => ({ media, matches: media === '(max-width: 700px)', addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal('matchMedia', (media: string) => ({ media, matches: media === '(max-width: 900px)', addEventListener() {}, removeEventListener() {} }));
+    // A phone starts with small tiles and its extras still under them, and the last games opened come first of all.
+    localStorage.setItem('home-layout:me', JSON.stringify({ collapsed: ['menu:all'], pinned: [] }));
+    await noteOpened('me', 'chess');
+    await noteOpened('me', 'monsters');
     await show(quester);
+    const carryOn = screen.getByRole('region', { name: 'Carry on' });
+    expect(within(carryOn).getAllByRole('link').map((a) => a.getAttribute('data-mini'))).toEqual(['monsters', 'chess']);
+    expect(after(carryOn, gamesNow())).toBe(true);
+    expect(screen.getByRole('button', { name: /Full page/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Recent games' })).toBeInTheDocument();
     expect(after(gamesNow(), document.getElementById('home-quests'))).toBe(true);
     expect(screen.getByRole('button', { name: /^1 quest$/ })).toBeInTheDocument();
     vi.unstubAllGlobals();

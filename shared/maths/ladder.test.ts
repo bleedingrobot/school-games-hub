@@ -1,9 +1,7 @@
 import { PAT_TESTS } from './pat';
-import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { randomFromSeed } from '../space/random';
-import { ONE_FACT_PICKS } from './config';
-import { afterAnswer, newStats, type FactStats } from './leitner';
+import { newStats, type FactStats } from './leitner';
 import { activeKeys, AutoPack, CHECK_QUESTIONS, LADDER, ladderProgress, pastYear6, PICTURE_ONLY_SKILLS, questionForKey } from './ladder';
 import { sameAnswer } from './banded';
 import { skillTinyLabel, TINY_LABEL_MAX } from './skillNames';
@@ -135,7 +133,7 @@ describe('ladder progress', () => {
     expect(known.current?.id).toBe('tables-3');
   });
 
-  it('ticks a skipped skill after a quick check: every asked fact right and quick, wrong or slow keeps it skipped', () => {
+  it('ticks a skipped skill after a quick check: every asked fact right, a wrong keeps it skipped', () => {
     // A low skill with more keys than the quick check asks (the check plus one more, for the "a wrong" case).
     const skill = LADDER.filter((s) => s.built && s.inAuto !== false).slice(3).find((s) => activeKeys(s, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).length > CHECK_QUESTIONS)!;
     const keys = activeKeys(skill, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
@@ -145,18 +143,10 @@ describe('ladder progress', () => {
     expect(placed(keys.slice(0, CHECK_QUESTIONS - 1).map(at(1))).passedOver).toBe(true); // still checking
     const passed = placed(keys.slice(0, CHECK_QUESTIONS).map(at(1)));
     expect([passed.passedOver, passed.checked]).toEqual([false, true]);
-    expect(placed([...keys.slice(0, CHECK_QUESTIONS - 1).map(at(1)), at(0)(keys[CHECK_QUESTIONS - 1])]).passedOver).toBe(true); // slow
+    expect(placed([...keys.slice(0, CHECK_QUESTIONS - 1).map(at(1)), at(0)(keys[CHECK_QUESTIONS - 1])]).passedOver).toBe(true); // box 0: not right yet
     expect(placed([...keys.slice(0, CHECK_QUESTIONS).map(at(1)), at(1, 2, 1)(keys[CHECK_QUESTIONS])]).passedOver).toBe(true); // a wrong
     // A tick from the old check (3 facts, before 23 Dec 2026) is kept.
     expect(placed(keys.slice(0, 3).map(at(1, 1, 1, Date.UTC(2026, 11, 1)))).checked).toBe(true);
-    // Wrong half the time never makes a fact secure, one right after a slip does for a fact known well, and a skill that is
-    // one pick-one fact needs 4 right answers. The four such skills are named in config.ts and in the database function.
-    const run = (key: string, marks: string) => [...marks].reduce((f, m, i) => afterAnswer(f, m === 'R', 1000, Date.now() + i), newStats(key)).box;
-    expect([run('mul:7x8', 'RWRWRWR'), run('mul:7x8', 'WRR'), run('mul:7x8', 'RRRWR'), run('divis:by', 'RRR'), run('divis:by', 'RRRR')]).toEqual([1, 2, 2, 1, 2]);
-    const single = LADDER.filter((s) => s.built && s.keys.length === 1 && questionForKey(s.keys[0], 1)?.choices).map((s) => s.keys[0]);
-    expect([...ONE_FACT_PICKS].sort()).toEqual(single.sort());
-    const sql = readdirSync('supabase/migrations').sort().map((f) => readFileSync(`supabase/migrations/${f}`, 'utf8')).filter((t) => /function public\.record_fact_answers\(/i.test(t) && /f\.box :=/.test(t)).pop()!;
-    for (const key of ONE_FACT_PICKS) expect(sql).toContain(`'${key}'`);
     // Auto asks the open check: with every question going to it, the first questions are all from the skipped skill.
     const pack = new AutoPack([], () => 0, Date.now, { floor: LADDER.indexOf(skill) + 1 });
     const first = pack.progress().skills.find((p) => p.passedOver && p.skill.inAuto !== false)!;

@@ -286,6 +286,11 @@ const answers: Record<string, (a: Row) => unknown> = {
     return { since: ago(60 * 24 * 30), students, total: { answers: sum(0), correct: sum(1), quick: sum(2) } };
   },
   teacher_class_skill_map: () => skillMap,
+  teacher_maths_week: () => ({
+    [PEOPLE[1][0]]: { shown: 30, skipped: 1, helped: 1, answers: [['mul:7x8', 14, 13, 126_000], ['mul:6x7', 10, 9, 90_000]] },
+    [PEOPLE[2][0]]: { shown: 16, skipped: 11, helped: 0, answers: [] },
+    [PEOPLE[4][0]]: { shown: 20, skipped: 0, helped: 14, answers: [] },
+  }),
   teacher_maths_focus_history: () => [],
   teacher_student_ladder: () => mapStudents[0].ladder,
   lord_school_season: () => ({ start: ago(60 * 24 * 20).slice(0, 10), pausedSince: null, number: 1, dayOfSeason: 21, daysLeft: 15, startsIn: null, canChange: true }),

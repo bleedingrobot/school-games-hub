@@ -196,3 +196,108 @@
     align-self: flex-start;
   }
 }
+
+/* Carry on (24 Dec 2026): the last games a pupil opened, one row at the very top of the home page. */
+.carry-on {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  border-radius: var(--h-r);
+  background: var(--h-surface);
+  box-shadow: var(--h-shadow-sm);
+}
+.carry-on__title {
+  margin: 0;
+  flex: none;
+  font-family: var(--h-display);
+  font-size: 1.05rem;
+}
+.carry-on__row {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(6, minmax(0, 104px));
+  gap: 10px;
+}
+.carry-on .mini-tile {
+  color: inherit;
+}
+@media (min-width: 1101px) and (max-height: 820px) {
+  .carry-on {
+    padding: 6px 14px;
+  }
+  .carry-on__row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  /* A short wide screen: the picture beside its name, one low line. */
+  .carry-on .mini-tile {
+    grid-template-columns: 58px minmax(0, 1fr);
+    align-items: center;
+    gap: 7px;
+    text-align: left;
+  }
+  .carry-on .mini-tile :is(.mini-tile__2p, .mini-tile__new, .mini-tile__dev) {
+    display: none;
+  }
+}
+/* Phones: the title goes above the row, and four games fit it. */
+@media (max-width: 700px) {
+  .carry-on {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 12px 10px;
+  }
+  .carry-on__row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .carry-on .mini-tile:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+/* The slim hello on a phone: one line for the name, one for the buttons, and the game types a little smaller. */
+@media (max-width: 520px) {
+  main:has(.dashboard--compact) {
+    padding-top: 10px;
+  }
+  .dashboard--compact .hero__text {
+    flex-basis: 0;
+    min-width: 0;
+  }
+  .dashboard--compact .hero__play {
+    width: auto;
+  }
+  .dashboard--compact .hero {
+    flex-wrap: nowrap;
+  }
+  .dashboard--compact .hero__avatar {
+    align-self: center;
+  }
+  /* Round picture buttons; their words stay for screen readers. */
+  .dashboard--compact .hero__view,
+  .dashboard--compact .hero__warp {
+    justify-content: center;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0;
+    font-size: 1.15rem;
+  }
+  .dashboard--compact .hero__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .dashboard--compact .home-menu__search input {
+    min-height: 44px;
+  }
+  .dashboard--compact .home-menu__item {
+    gap: 4px;
+    min-height: 38px;
+    padding: 4px 9px;
+    font-size: 0.78rem;
+  }
+}
