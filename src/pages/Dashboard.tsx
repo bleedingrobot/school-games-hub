@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { bonkersOn, bonkersQuest } from '../games/bonkers';
@@ -170,17 +170,6 @@ function plain(text: string): string {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-/** A phone held upright, or any window as narrow (the width where the game types become a row of tabs). */
-const PHONE = '(max-width: 700px)';
-const phoneNow = () => typeof window.matchMedia === 'function' && window.matchMedia(PHONE).matches;
-const watchPhone = (changed: () => void) => {
-  if (typeof window.matchMedia !== 'function') return () => undefined;
-  const query = window.matchMedia(PHONE);
-  query.addEventListener?.('change', changed);
-  return () => query.removeEventListener?.('change', changed);
-};
-const usePhone = () => useSyncExternalStore(watchPhone, phoneNow, () => false);
-
 const jumpTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 /** A game still going: a chip that carries on (dashboard plan D4: all of them on one line, not a row each). */
@@ -338,7 +327,7 @@ function DashboardPage() {
   const gamesLocked = trainingOn() && gate.ready && gate.locked;
 
   // Each person's own layout: folded-away sections and games pinned to the top (James, 4 Nov 2026).
-  const { isCollapsed, toggleCollapsed, isPinned, togglePinned, layout, compact, setCompact, menu, setMenu } = useHomeLayout(meId);
+  const { isCollapsed, toggleCollapsed, isPinned, togglePinned, layout, compact, bare, small: phone, setCompact, lastOpened, menu, setMenu } = useHomeLayout(meId);
   // The compact page (James, 17 Dec 2026): every game as a small tile, a slim top line, and the extras left to their own pages.
   const [xmasFound, setXmasFound] = useState(false);
   const [holidayFound, setHolidayFound] = useState(false);
@@ -462,6 +451,9 @@ function DashboardPage() {
   const played = fill(top?.mine ?? []);
   const popular = pinnedTiles.length === 0 && played.length === 0;
   const myTiles = [...pinnedTiles, ...(popular ? fill(top?.classGames ?? []) : played)].slice(0, Math.max(MY_GAMES_SHOWN, pinnedTiles.length));
+  // Carry on: the last games they opened, at the very top (hub review 2, 24 Dec 2026: a pupil came back to a page with no game on
+  // its first screen).
+  const carryOn = lastOpened.flatMap((id) => tiles.filter((t) => t.id === id));
   const topTiles = MY_GAMES_ON ? myTiles : pinnedTiles;
   // The side menu: My games, each game type, Training, then All games A to Z. A type with no games for this class is left out.
   const menuItems = [
@@ -475,7 +467,6 @@ function DashboardPage() {
   const chosen = menuItems.find((m) => m.id === menu) ?? menuItems[0];
   // Find a game (James, 20 Dec 2026): any game whose name (or type) has the words typed, from every type at once.
   const [search, setSearch] = useState('');
-  const phone = usePhone();
   const goingShown = phone ? 2 : GOING_SHOWN;
   const [newsClosed, setNewsClosed] = useState(false);
   const looking = plain(search);
@@ -488,11 +479,11 @@ function DashboardPage() {
   // What sits above the games on a wide screen and under them on a phone.
   const today = nzDay(Date.now());
   const canSee = (game: string) => tiles.some((t) => t.id === game);
-  const newsWaiting = !!meId && !compact && !newsClosed && hasNews(meId, today, canSee);
+  const newsWaiting = !!meId && !bare && !newsClosed && hasNews(meId, today, canSee);
   const extras = (
     <>
       {/* New games, pictures and achievements, for pupils (src/news/hubNews.ts). */}
-      {meId && !compact && (
+      {meId && !bare && (
         <div id="home-news">
           <WhatsNew me={meId} today={today} canSee={canSee} onClose={() => setNewsClosed(true)} brief={!phone} />
         </div>
@@ -512,10 +503,10 @@ function DashboardPage() {
         </GameGroup>
       </div>
 
-      {!compact && answer?.recentTrophies && <RecentTrophies trophies={answer.recentTrophies} />}
+      {!bare && answer?.recentTrophies && <RecentTrophies trophies={answer.recentTrophies} />}
     </>
   );
-  const moreExtras = pupil && !compact && (
+  const moreExtras = pupil && !bare && (
     <>
       <SeasonNote note={answer?.seasonNote} />
       <ClassWarpCard homePage={cardsFrom} answer={answer} />
@@ -547,11 +538,11 @@ function DashboardPage() {
             </Link>
           )}
           <button type="button" className="hero__view" onClick={() => setCompact(!compact)} aria-pressed={compact} title="You can change this in your profile too">
-            <span aria-hidden="true">{compact ? '⊞' : '⊟'}</span> {compact ? 'Full page' : 'Compact'}
+            <span aria-hidden="true">{compact ? '⊞' : '⊟'}</span> <span className="hero__word">{compact ? 'Full page' : 'Compact'}</span>
           </button>
           {pupil && (
             <Link className="hero__warp" to="/warp">
-              <span aria-hidden="true">🌀</span> Class Warp
+              <span aria-hidden="true">🌀</span> <span className="hero__word">Class Warp</span>
             </Link>
           )}
           {!MY_GAMES_ON && (
@@ -573,6 +564,15 @@ function DashboardPage() {
 
         {/* Teachers start Class Live from the main page too (James, 25 Nov 2026 NZ); 'mine' opens their first class. */}
         {!pupil && <ClassLiveCard classId={rememberedClass() ?? 'mine'} />}
+
+        {carryOn.length > 0 && (
+          <section className="carry-on" aria-labelledby="carry-on-title">
+            <h2 id="carry-on-title" className="carry-on__title">
+              Carry on
+            </h2>
+            <div className="carry-on__row">{carryOn.map((t) => t.mini)}</div>
+          </section>
+        )}
 
         {!phone && extras}
 
@@ -744,14 +744,14 @@ function DashboardPage() {
           <Link to="/profile#stats" className="quick-link">
             <span aria-hidden="true">📊</span> <strong>See my stats</strong>
           </Link>
-          {compact && (
+          {bare && (
             <Link to="/achievements" className="quick-link">
               <span aria-hidden="true">🏆</span> <strong>Achievements</strong>
             </Link>
           )}
         </nav>
 
-        {compact ? null : (
+        {bare ? null : (
         <div className="panel-grid">
           <section className="panel" aria-labelledby="recent-title">
             <div className="panel__head">

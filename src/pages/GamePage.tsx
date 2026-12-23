@@ -1,5 +1,5 @@
 import { useKeepAwake } from '../lib/keepAwake';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import { ComingSoon } from '../components/ComingSoon';
 import type { GameDefinition } from '../games/types';
@@ -8,6 +8,8 @@ import { GameGate } from '../training/TrainFirst';
 import { NonMathsGate } from '../components/NonMathsGate';
 import { GameMusic } from '../games/GameMusic';
 import { useAutoFullScreen } from '../components/phoneFullScreen';
+import { useAuth } from '../auth/AuthContext';
+import { noteOpened } from '../data/homeLayout';
 import { useTouchScreen } from '../components/PhoneKit';
 
 const EMOJI: Record<string, string> = { chess: '♟️', checkers: '🔴', space: '🚀', '101': '🃏' };
@@ -34,6 +36,11 @@ export function GamePage({ game }: { game: GameDefinition }) {
 function GameScreen({ game }: { game: GameDefinition }) {
   const [params] = useSearchParams();
   const requested = params.get('bot');
+  const me = useAuth().profile?.id;
+  // The home page's Carry on row (hub review 2, 24 Dec 2026).
+  useEffect(() => {
+    if (me) void noteOpened(me, game.id);
+  }, [me, game.id]);
   const level = BOT_LEVELS.find((l) => l.id === (isBotLevel(requested) ? requested : 'easy'))!;
 
   if (game.Play) {
