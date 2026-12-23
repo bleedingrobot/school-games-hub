@@ -1,0 +1,227 @@
+{
+  "_from": "docs/boat-trophies-art/config.json. Cups for five older games that had none (24 Dec 2026) in bronze, silver and gold (--style epic).",
+  "game": "older-trophies",
+  "filename_prefix": "older-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/older-trophies",
+  "picks": "docs/older-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "circuit-trophy-bronze",
+      "prompt": "Close-up of a trophy: a small open-wheel racing car shape with big round wheels, racing up a curved ribbon of road, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "circuit-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "circuit-trophy-silver",
+      "prompt": "Close-up of a trophy: a small open-wheel racing car shape with big round wheels, racing up a curved ribbon of road, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "circuit-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "circuit-trophy-gold",
+      "prompt": "Close-up of a trophy: a small open-wheel racing car shape with big round wheels, racing up a curved ribbon of road, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "circuit-trophy-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "glyph-trophy-bronze",
+      "prompt": "Close-up of a trophy: an ancient stone temple idol mask shape with round eyes, carved with simple swirling patterns, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "glyph-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "glyph-trophy-silver",
+      "prompt": "Close-up of a trophy: an ancient stone temple idol mask shape with round eyes, carved with simple swirling patterns, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "glyph-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "glyph-trophy-gold",
+      "prompt": "Close-up of a trophy: an ancient stone temple idol mask shape with round eyes, carved with simple swirling patterns, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "glyph-trophy-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "kingdom-trophy-bronze",
+      "prompt": "Close-up of a trophy: a grand royal crown shape with tall points and round jewels, resting on a cushion, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "kingdom-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "kingdom-trophy-silver",
+      "prompt": "Close-up of a trophy: a grand royal crown shape with tall points and round jewels, resting on a cushion, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "kingdom-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "kingdom-trophy-gold",
+      "prompt": "Close-up of a trophy: a grand royal crown shape with tall points and round jewels, resting on a cushion, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "kingdom-trophy-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "orderup-trophy-bronze",
+      "prompt": "Close-up of a trophy: a big tall burger shape with a round bun, lettuce, cheese and a little flag on a stick on top, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "orderup-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "orderup-trophy-silver",
+      "prompt": "Close-up of a trophy: a big tall burger shape with a round bun, lettuce, cheese and a little flag on a stick on top, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "orderup-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "orderup-trophy-gold",
+      "prompt": "Close-up of a trophy: a big tall burger shape with a round bun, lettuce, cheese and a little flag on a stick on top, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "orderup-trophy-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "starweb-trophy-bronze",
+      "prompt": "Close-up of a trophy: five shining stars joined by thin glowing lines like a constellation, held in a crescent moon shape, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "starweb-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "starweb-trophy-silver",
+      "prompt": "Close-up of a trophy: five shining stars joined by thin glowing lines like a constellation, held in a crescent moon shape, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "starweb-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "starweb-trophy-gold",
+      "prompt": "Close-up of a trophy: five shining stars joined by thin glowing lines like a constellation, held in a crescent moon shape, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "starweb-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}
