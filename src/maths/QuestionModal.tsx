@@ -1103,6 +1103,7 @@ export function QuestionModal({
         aria-labelledby={titleId}
         tabIndex={-1}
         data-result={result ? (result.correct ? 'right' : 'wrong') : undefined}
+        data-help={helpOpen && (card || help) ? 'open' : undefined}
         data-side={!inline && (isFigure(question.figure) || picture || (helpOpen && (card || help))) ? true : undefined}
       >
         <h2 id={titleId} className="question__title">
@@ -1130,7 +1131,8 @@ export function QuestionModal({
         )}
         {note && <p className="question__note">{note}</p>}
         {/* The picture and Help me: above the question on phones, beside it on wide screens (James, 26 Nov 2026: "a little
-            wider, rather than longer"), so the answer stays in view. Both wrappers are display: contents when stacked. */}
+            wider, rather than longer"), so the answer stays in view. Both wrappers are display: contents when stacked.
+            With help open on a phone the sum moves up beside its picture and the help scrolls under it (data-help in maths.css). */}
         <div className="question__aside">
         {isFigure(question.figure) ? <Figure figure={question.figure} /> : picture && <QuestionPicture picture={helpOpen && picture.kind === 'array' && picture.heap ? { ...picture, heap: undefined } : !helpOpen && picture.kind === 'unit-ladder' ? { ...picture, links: picture.links.map(() => '') } : picture} />}
         {helpMe && !card && !help && shownKeys.ladderSkill && !isKnownSkill(shownKeys.ladderSkill) && (
