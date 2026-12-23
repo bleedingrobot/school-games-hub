@@ -249,7 +249,7 @@ async function handle(services: DiamondServices, player: string, body: Record<st
 
   if (body.action === 'answer') {
     const { seed, slot, value } = body;
-    if (!isSeed(seed) || !Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000) {
+    if (!isSeed(seed) || !Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000_000) {
       return no(400, 'That answer couldn’t be read.');
     }
     const lvl = await services.level(player, seed);
@@ -342,7 +342,7 @@ async function handle(services: DiamondServices, player: string, body: Record<st
     // Fit the bone (docs/DIAMOND-FOSSILS-PLAN.md): the question comes from the bone, the pupil's year and how many bones of
     // its skeleton are already on, so asking again gives the same one; a mark is kept once and the bone goes on either way.
     const { bone, value } = body;
-    if (typeof bone !== 'string' || !parseBone(bone) || !(value === undefined || (typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 1_000_000))) {
+    if (typeof bone !== 'string' || !parseBone(bone) || !(value === undefined || (typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 1_000_000_000))) {
       return unreadable();
     }
     const year = services.year ? await services.year(player) : null;
@@ -438,7 +438,7 @@ async function handle(services: DiamondServices, player: string, body: Record<st
       }
       return busy();
     }
-    if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000) return no(400, 'That answer couldn’t be read.');
+    if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000_000) return no(400, 'That answer couldn’t be read.');
     for (let tries = 0; tries < TRIES; tries++) {
       const s = await services.load(player);
       if (s === 'busy') return busy();

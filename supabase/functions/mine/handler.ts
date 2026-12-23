@@ -184,7 +184,7 @@ export function makeHandler(services: Services) {
       if (!isCountedLevel(level) || !isFlightMode(mode) || typeof seed !== 'string' || typeof stamp !== 'string' || seed.length > 80 || stamp.length > 200) {
         return reply(400, { error: "That answer couldn't be read." });
       }
-      if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1_000_000) {
+      if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1_000_000_000) {
         return reply(400, { error: "That answer couldn't be read." });
       }
       const problem = await stampProblem(level, mode, true, seed, stamp);
