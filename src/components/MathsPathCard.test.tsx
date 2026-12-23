@@ -37,9 +37,9 @@ beforeEach(() => {
 describe('My maths path on the home page', () => {
 
   it('shows how many skills are secure, where they are, and no year levels', async () => {
-    show(on(), secure(['facts-10', 'dbl-half-10', 'oclock', 'ten-and']));
+    show(on(), secure(['facts-10', 'dbl-half-10', 'oclock', 'tally-y1', 'picture-graph', 'ten-and']));
     expect(await screen.findByRole('heading', { name: /My maths path/ })).toBeInTheDocument();
-    expect(screen.getByText(`4 of ${built.length}`)).toBeInTheDocument();
+    expect(screen.getByText(`6 of ${built.length}`)).toBeInTheDocument();
     expect(screen.getByText(/skills secure/)).toBeInTheDocument();
     expect(screen.getByText(/You are here:/).parentElement).toHaveTextContent('Adding and taking away in the teens, and zero');
     expect(document.body.textContent).not.toMatch(/Year \d/);

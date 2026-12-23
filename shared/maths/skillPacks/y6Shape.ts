@@ -210,5 +210,5 @@ export const SHAPE_SLOW_KEYS: string[] = [];
 export const SHAPE_LADDER: readonly Y6Row[] = [
   // Shape from a clue and rotational symmetry were taken off the ladder (James, 26 Nov 2026 NZ): see FORMER_SKILLS in ladder.ts.
   // Their question types stay in SHAPE_FAMILIES so answers pupils already gave still read back.
-  { id: 'coordinates', label: 'Coordinates (x, y)', tiny: 'Coordinates', stage: 'algebra', after: 'angles-y6', tags: COORD_TAGS },
+  { id: 'coordinates', label: 'Coordinates (x, y)', tiny: 'Coordinates', stage: 'algebra', after: 'inside-angles', tags: COORD_TAGS },
 ];

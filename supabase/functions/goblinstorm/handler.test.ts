@@ -127,4 +127,5 @@ it('makes level-up questions the server can mark, for every skill on the maths l
     // so checking them all twice ran past the 20 s limit on CI, 3 Dec 2026).
     if (i % 10 === 0) expect(runQuestions(context, 7), skill.id).toEqual(qs);
   });
-});
+  // Every ladder skill: 249 of them since 23 Dec 2026, about 20 s on CI.
+}, 60_000);

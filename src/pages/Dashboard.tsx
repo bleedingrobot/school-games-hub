@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { bonkersOn, bonkersQuest } from '../games/bonkers';
@@ -38,7 +38,7 @@ import { SeasonNote } from '../trophies/SeasonNote';
 import { QuestBar } from '../quests/QuestBar';
 import { XmasSpirit } from '../xmas/XmasSpirit';
 import { HolidayQuest } from '../holidays/HolidayQuest';
-import { WhatsNew } from '../news/WhatsNew';
+import { hasNews, WhatsNew } from '../news/WhatsNew';
 import { ClassLiveCard } from '../teacher/ClassLiveCard';
 import { rememberedClass } from '../teacher/TeacherClass';
 import { useOnlineNow } from '../data/onlineNow';
@@ -169,6 +169,19 @@ function useMyGames(me: string | undefined) {
 function plain(text: string): string {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
+
+/** A phone held upright, or any window as narrow (the width where the game types become a row of tabs). */
+const PHONE = '(max-width: 700px)';
+const phoneNow = () => typeof window.matchMedia === 'function' && window.matchMedia(PHONE).matches;
+const watchPhone = (changed: () => void) => {
+  if (typeof window.matchMedia !== 'function') return () => undefined;
+  const query = window.matchMedia(PHONE);
+  query.addEventListener?.('change', changed);
+  return () => query.removeEventListener?.('change', changed);
+};
+const usePhone = () => useSyncExternalStore(watchPhone, phoneNow, () => false);
+
+const jumpTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 /** A game still going: a chip that carries on (dashboard plan D4: all of them on one line, not a row each). */
 interface Going {
@@ -462,6 +475,9 @@ function DashboardPage() {
   const chosen = menuItems.find((m) => m.id === menu) ?? menuItems[0];
   // Find a game (James, 20 Dec 2026): any game whose name (or type) has the words typed, from every type at once.
   const [search, setSearch] = useState('');
+  const phone = usePhone();
+  const goingShown = phone ? 2 : GOING_SHOWN;
+  const [newsClosed, setNewsClosed] = useState(false);
   const looking = plain(search);
   const found = looking
     ? [...tiles]
@@ -469,6 +485,42 @@ function DashboardPage() {
         .filter((t) => (asksForTwoPlayer(looking) && isTwoPlayer(t.id)) || plain(`${t.name} ${GAME_KINDS.find((k) => k.kind === t.kind)?.title ?? ''} ${isNewGame(t.id) ? 'new' : ''}`).includes(looking))
         .sort((a, b) => a.name.localeCompare(b.name))
     : null;
+  // What sits above the games on a wide screen and under them on a phone.
+  const today = nzDay(Date.now());
+  const canSee = (game: string) => tiles.some((t) => t.id === game);
+  const newsWaiting = !!meId && !compact && !newsClosed && hasNews(meId, today, canSee);
+  const extras = (
+    <>
+      {/* New games, pictures and achievements, for pupils (src/news/hubNews.ts). */}
+      {meId && !compact && (
+        <div id="home-news">
+          <WhatsNew me={meId} today={today} canSee={canSee} onClose={() => setNewsClosed(true)} />
+        </div>
+      )}
+
+      {/* Every quest in one Quests panel that folds like the game sections, each pupil's choice kept (James, 17 Dec 2026).
+          The seasonal cards ask the server themselves, so they sit in it always and say whether they found anything; the
+          panel shows once there is a quest. */}
+      <div id="home-quests" className="quests-panel" hidden={questCount === 0}>
+        <GameGroup id="quests" title="⚔️ Quests" count={questCount} noun="quest" collapsed={isCollapsed('quests')} onToggle={() => toggleCollapsed('quests')}>
+          {/* Christmas Spirit, December 2026: Years 4 to 6 and teachers (the server answers nothing for anyone else). */}
+          {meId && <XmasSpirit me={meId} onFound={setXmasFound} />}
+          {/* Holiday quests (one per NZ public holiday): asks the server only on a day inside a quest's window. */}
+          {meId && <HolidayQuest me={meId} onFound={setHolidayFound} />}
+          {/* The daily and weekly class quests. Teachers see their class's quest too, so they can play along. */}
+          {answer?.classQuests.map((quest) => <QuestBar key={quest.quest.id} quest={quest} moves={answer.moves} />)}
+        </GameGroup>
+      </div>
+
+      {!compact && answer?.recentTrophies && <RecentTrophies trophies={answer.recentTrophies} />}
+    </>
+  );
+  const moreExtras = pupil && !compact && (
+    <>
+      <SeasonNote note={answer?.seasonNote} />
+      <ClassWarpCard homePage={cardsFrom} answer={answer} />
+    </>
+  );
   return (
     <div className={compact ? 'dashboard dashboard--compact' : 'dashboard'}>
       <section className="hero" aria-labelledby="hero-title">
@@ -522,37 +574,18 @@ function DashboardPage() {
         {/* Teachers start Class Live from the main page too (James, 25 Nov 2026 NZ); 'mine' opens their first class. */}
         {!pupil && <ClassLiveCard classId={rememberedClass() ?? 'mine'} />}
 
-        {/* New games, pictures and achievements, for pupils (src/news/hubNews.ts). */}
-        {meId && !compact && <WhatsNew me={meId} today={nzDay(Date.now())} canSee={(game) => tiles.some((t) => t.id === game)} />}
-
-        {/* Every quest in one Quests panel that folds like the game sections, each pupil's choice kept (James, 17 Dec 2026).
-            The seasonal cards ask the server themselves, so they sit in it always and say whether they found anything; the
-            panel shows once there is a quest. */}
-        <div className="quests-panel" hidden={questCount === 0}>
-          <GameGroup id="quests" title="⚔️ Quests" count={questCount} noun="quest" collapsed={isCollapsed('quests')} onToggle={() => toggleCollapsed('quests')}>
-            {/* Christmas Spirit, December 2026: Years 4 to 6 and teachers (the server answers nothing for anyone else). */}
-            {meId && <XmasSpirit me={meId} onFound={setXmasFound} />}
-            {/* Holiday quests (one per NZ public holiday): asks the server only on a day inside a quest's window. */}
-            {meId && <HolidayQuest me={meId} onFound={setHolidayFound} />}
-            {/* The daily and weekly class quests. Teachers see their class's quest too, so they can play along. */}
-            {answer?.classQuests.map((quest) => <QuestBar key={quest.quest.id} quest={quest} moves={answer.moves} />)}
-          </GameGroup>
-        </div>
-
-        {!compact && answer?.recentTrophies && <RecentTrophies trophies={answer.recentTrophies} />}
+        {!phone && extras}
 
         <TrainingGateBanner />
 
-        {pupil && !compact && <SeasonNote note={answer?.seasonNote} />}
-
-        {pupil && !compact && <ClassWarpCard homePage={cardsFrom} answer={answer} />}
+        {!phone && moreExtras}
 
         {goingChips.length > 0 && (
           <section className="in-progress in-progress--chips" aria-label="Games still going">
             <span className="in-progress__label">
               {goingChips.length} game{goingChips.length === 1 ? '' : 's'} still going:
             </span>
-            {goingChips.slice(0, GOING_SHOWN).map((g) => (
+            {goingChips.slice(0, goingShown).map((g) => (
               <Link key={g.key} to={g.to} className="going-chip" aria-label={g.name}>
                 <span className="going-chip__emoji" aria-hidden="true">
                   {g.emoji}
@@ -560,12 +593,29 @@ function DashboardPage() {
                 {g.label}
               </Link>
             ))}
-            {goingChips.length > GOING_SHOWN && (
-              <Link to="/lobby" className="going-chip going-chip--more" aria-label={`${goingChips.length - GOING_SHOWN} more games still going: see them in the lobby`}>
-                +{goingChips.length - GOING_SHOWN} more
+            {goingChips.length > goingShown && (
+              <Link to="/lobby" className="going-chip going-chip--more" aria-label={`${goingChips.length - goingShown} more games still going: see them in the lobby`}>
+                +{goingChips.length - goingShown} more
               </Link>
             )}
           </section>
+        )}
+
+        {/* On a phone the games come first (full review, 23 Dec 2026: the first card was over two screens down), so these jump to
+            what now sits under them. */}
+        {phone && (questCount > 0 || newsWaiting) && (
+          <nav className="home-jumps" aria-label="Further down this page">
+            {questCount > 0 && (
+              <button type="button" className="going-chip" onClick={() => jumpTo('home-quests')}>
+                <span aria-hidden="true">⚔️</span> {questCount} quest{questCount === 1 ? '' : 's'}
+              </button>
+            )}
+            {newsWaiting && (
+              <button type="button" className="going-chip" onClick={() => jumpTo('home-news')}>
+                <span aria-hidden="true">✨</span> What’s new
+              </button>
+            )}
+          </nav>
         )}
 
         <section className={gamesLocked ? 'game-groups game-groups--locked' : 'game-groups'} aria-labelledby="games-title">
@@ -680,6 +730,9 @@ function DashboardPage() {
             );
           })}
         </section>
+
+        {phone && extras}
+        {phone && moreExtras}
 
         <nav className="quick-links" aria-label="More">
           <Link to="/lobby" className="quick-link">

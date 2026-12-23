@@ -348,4 +348,4 @@ it('gives every ladder question a help card that teaches without giving the answ
     expect(helpCardsFor({ parts: ['−20', '+', '?', '=', '0'] }).find((c) => c.title === 'Opposites')).toBeTruthy();
     expect(helpCardsFor({ parts: ['10⁶', '=', '?'] }).find((c) => c.kind === 'powers')!.steps[0]).toBe('10⁶ means 6 tens multiplied together: 10 × 10 × 10 × 10 × 10 × 10.');
   }
-});
+}, 60_000); // Every question type, many rolls each: about 19 s of plain work on its own, so the usual 20 s is too close.
