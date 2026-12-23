@@ -26,6 +26,7 @@ import { NonMathsGate } from './components/NonMathsGate';
 
 // Every page but the home page, the games and sign-in loads when it is opened, so the home page downloads less (dashboard
 // plan D7). Layout and the teacher area wait for them with a Loading line under their own header.
+const ParentReport = lazy(() => import('./teacher/ParentReport'));
 const FriendGamePage = lazy(() => import('./pages/FriendGamePage').then((m) => ({ default: m.FriendGamePage })));
 const Activities = lazy(() => import('./activities/ActivitiesPage').then((m) => ({ default: m.Activities })));
 const HowPoints = lazy(() => import('./pages/HowPoints').then((m) => ({ default: m.HowPoints })));
@@ -129,6 +130,8 @@ export function teacherRoutes() {
         <Route path="progress" element={<Suspense fallback={loading}><Progress /></Suspense>} />
         <Route path="students" element={<TeacherStudents />} />
         <Route path="students/:studentId" element={<StudentPage />} />
+        <Route path="report" element={<Suspense fallback={loading}><ParentReport /></Suspense>} />
+        <Route path="report/:studentId" element={<Suspense fallback={loading}><ParentReport /></Suspense>} />
         <Route path="badges" element={<BadgeSheet />} />
         <Route path="add-pupils" element={<AddPupils />} />
         <Route path="maths" element={<TeacherMaths />}>

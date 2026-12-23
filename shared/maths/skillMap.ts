@@ -317,3 +317,31 @@ export function nowSince(map: StudentMap, facts: readonly FactStats[]): number |
   if (asked.length === 0 || asked.some((f) => !f.firstSeen)) return null;
   return Math.min(...asked.map((f) => f.firstSeen!));
 }
+
+/** A pupil Today names under "Who needs maths help": the skill they are on and why. */
+export interface HelpNeeded {
+  id: string;
+  name: string;
+  skill: LadderSkill;
+  /** Days on the skill when that is why (or part of why), else null. */
+  days: number | null;
+  /** Answering a lot and still getting it wrong. */
+  hard: boolean;
+}
+
+/**
+ * The pupils a teacher should sit with first: finding their current skill hard, or stuck on it for 14 days or more. Pupils who have
+ * gone quiet are left out (they need to play first, and Today counts them already). Both reasons first, then finding it hard,
+ * then the longest stuck.
+ */
+export function needHelp(students: readonly { id: string; name: string; map: StudentMap; facts: readonly FactStats[] }[], now: number): HelpNeeded[] {
+  const middle = classMiddle(students.map((s) => s.map));
+  return students
+    .flatMap((s): HelpNeeded[] => {
+      const looks = pupilLooks(s.map, s.facts, middle, now);
+      if (!s.map.current || looks.has('quiet') || !(looks.has('hard') || looks.has('stuck'))) return [];
+      const since = looks.has('stuck') ? nowSince(s.map, s.facts) : null;
+      return [{ id: s.id, name: s.name, skill: s.map.current, days: since === null ? null : Math.floor((now - since) / 86_400_000), hard: looks.has('hard') }];
+    })
+    .sort((a, b) => Number(b.hard && b.days !== null) - Number(a.hard && a.days !== null) || Number(b.hard) - Number(a.hard) || (b.days ?? 0) - (a.days ?? 0));
+}

@@ -3,7 +3,7 @@ import { LADDER, } from './ladder';
 import { newStats, type FactStats } from './leitner';
 import { NO_LADDER, placeProgress, type LadderInfo } from './place';
 import { STEP_SECURE_SHARE } from './selector';
-import { cellFor, classCounts, classMiddle, pupilLooks, skillsInUse, studentMap } from './skillMap';
+import { cellFor, classCounts, classMiddle, needHelp, pupilLooks, skillsInUse, studentMap } from './skillMap';
 
 // The built skills on the ladder (the part-whole skills sit beside it: see `inAuto`).
 const built = LADDER.filter((s) => s.built && s.inAuto !== false);
@@ -76,6 +76,10 @@ describe('the skill map', () => {
     expect(pupilLooks(maps[1], old(20), middle, now).has('stuck')).toBe(true);
     expect(pupilLooks(maps[1], old(10), middle, now).has('stuck')).toBe(false);
     expect(pupilLooks(maps[1], [...old(20).slice(1), hard[0]], middle, now).has('stuck')).toBe(false);
+    // Today's "Who needs maths help": both reasons first, then finding it hard; nobody who is doing fine or has gone quiet.
+    const pupil = (id: string, facts: FactStats[]) => ({ id, name: id, facts, map: studentMap(facts, info()) });
+    const help = needHelp([pupil('fine', nearly), pupil('hard', hard), pupil('both', old(20)), pupil('quiet', far)], now);
+    expect(help.map((p) => [p.id, p.hard, p.days, p.skill.id])).toEqual([['both', true, 20, a.id], ['hard', true, null, a.id]]);
   });
 });
 

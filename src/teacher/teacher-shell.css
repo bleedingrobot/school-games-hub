@@ -352,3 +352,30 @@ html.teacher-ui .class-panel h3 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Today: who needs maths help. */
+.maths-help {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.maths-help li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.maths-help a {
+  font-weight: 800;
+}
+.maths-help__why {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.maths-help__skill {
+  flex-basis: 100%;
+}
