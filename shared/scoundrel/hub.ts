@@ -17,7 +17,7 @@ const hub: HubGame = {
       date: '2026-12-24',
       emoji: '🦊',
       title: 'New game: Dungeon Scoundrel',
-      text: 'A dragon pinched the treasure. Pinch it back! Bop monsters, pick locks and meet 6 sneaky heroes.',
+      text: 'A dragon pinched the treasure. Pinch it back! Bop monsters and pick locks.',
     },
   ],
 };
