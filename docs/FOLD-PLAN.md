@@ -1,6 +1,6 @@
 # Fold (id `fold`): plan
 
-**Status:** built 23 Dec 2026 NZ. Goes live switched on for every class with a 3-week New tag. Not yet tried on a real iPad or Chromebook, or by a signed-in pupil.
+**Status:** live since 23 Dec 2026 NZ (PR 1748), switched on for every class with a 3-week New tag. Not yet tried on a real iPad or Chromebook, or by a signed-in pupil.
 
 Claude's own idea (one of five James asked for on 23 Dec 2026). He played a six-room try-out and said "Yeah fully build fold. Nice work!". Maths is ladder questions on top, never designed into the play.
 
