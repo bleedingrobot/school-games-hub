@@ -98,6 +98,9 @@ export const UNTIMED_SKILLS: readonly string[] = [
   'substitute', 'equations-1', 'like-terms', 'patterns-rule', 'true-false-sentences', 'metric', 'time-convert', 'formulas',
   'angle-facts', 'polygon-angles', 'compass-degrees', 'averages', 'probability', 'int-negatives', 'prime-factors',
   'neg-powers', 'round-thousandth', 'fraction-times', 'equations-2', 'metric-area-volume', 'circle-parts',
+  // Year 8, 24 Dec 2026: a picture, a sentence, or worked out in steps.
+  'area-side', 'expand-y8', 'decimal-times', 'fdp-y8', 'rates-y8', 'crossing-angles', 'area-shapes-y8', 'prism-volume', 'four-quadrants',
+  'mean-back', 'two-events',
 ];
 
 /**

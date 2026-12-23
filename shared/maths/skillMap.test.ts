@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { skillYear } from './skillYear';
 import { LADDER, } from './ladder';
 import { newStats, type FactStats } from './leitner';
 import { NO_LADDER, placeProgress, type LadderInfo } from './place';
@@ -22,6 +23,8 @@ const info = (over: Partial<LadderInfo> = {}): LadderInfo => ({
 });
 
 describe('the skill map', () => {
+  // Teachers and parents see a year on every skill (skillYear.ts); a new skill brings its own `year`.
+  expect(LADDER.filter((k) => skillYear(k) === null).map((k) => k.id)).toEqual([]);
   const everything = (box: number) =>
     withBox(
       allBuilt.flatMap((s) => s.keys),

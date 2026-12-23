@@ -268,15 +268,21 @@ const divBy = oneKey(
 
 // ---------------------------------------------------------------- hcf-lcm (Y7, two steps)
 
+const HCF_FROM = [6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 24, 25, 27, 28, 30, 32, 35, 36, 40, 42, 45, 48, 50, 54, 56, 60];
+
 /** "HCF of 24 and 36 = ?" (typed). */
 const hcfOf = oneKey(
   'hcf:of',
   'Highest common factor of two numbers to 60 (24 and 36)',
   Y7_FACT,
   2,
+  // Numbers from the tables to 12 only, with something worth finding (James, 24 Dec 2026): never 38, 51, 52 or 57.
   (_k, r) => {
-    const a = int(r, 6, 48);
-    return [a, int(r, a + 2, 60)];
+    for (;;) {
+      const a = pickOf(r, HCF_FROM);
+      const b = pickOf(r, HCF_FROM);
+      if (a <= 48 && b >= a + 2 && gcd(a, b) >= 3) return [a, b];
+    }
   },
   (_k, [a, b]) => {
     if (!isInt(a, 6, 48) || !isInt(b, a + 2, 60)) return null;

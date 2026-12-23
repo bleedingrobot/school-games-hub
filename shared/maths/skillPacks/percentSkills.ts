@@ -184,7 +184,7 @@ export const PERCENT_FAMILIES: Record<string, Family> = Object.fromEntries(
     // A tenth of a multiple of 10 to 200 is always tidy.
     ofFamily('pct:ten', '10% of an amount (10% of 70)', BASIC_TAGS, 10, 10, 1, 20),
     // A quarter with an answer from the tables (25% of 4 to 40), or of 60, 80 and 100: not 25% of 68.
-    ofFamily('pct:quarter', '25% of an amount (25% of 80)', BASIC_TAGS, 25, 4, 1, 25, [...range(1, 10), 15, 20, 25]),
+    ofFamily('pct:quarter', '25% of an amount (25% of 80)', BASIC_TAGS, 25, 4, 1, 25, [...range(2, 10), 15, 20, 25]),
     toFraction,
     fromFraction,
     toDecimal,

@@ -14,6 +14,7 @@ import { mastery, wrongNote, type FactStats } from '../../shared/maths/leitner';
 import { parseFactKey } from '../../shared/maths/facts';
 import { packIdOfKey, questionForKey, type LadderSkill, type LadderStage } from '../../shared/maths/ladder';
 import { skillTinyLabel } from '../../shared/maths/skillNames';
+import { SKILL_YEARS, skillYear } from '../../shared/maths/skillYear';
 import {
   cellFor,
   classCounts,
@@ -81,10 +82,11 @@ interface Picked {
   skill: string;
 }
 
-/** Which skills are columns: the ones the class is using (the default), every skill, or one stage. */
-type Show = 'in-use' | 'all' | LadderStage;
+/** Which skills are columns: the ones the class is using (the default), every skill, one school year's, or one stage. */
+type Show = 'in-use' | 'all' | `year-${number}` | LadderStage;
+const yearOfShow = (show: Show) => (show.startsWith('year-') ? Number(show.slice(5)) : null);
 const SHOW_KEY = 'skill-map-show';
-const isShow = (v: unknown): v is Show => v === 'in-use' || v === 'all' || STAGES.some((s) => s.id === v);
+const isShow = (v: unknown): v is Show => v === 'in-use' || v === 'all' || SKILL_YEARS.some((y) => v === `year-${y}`) || STAGES.some((s) => s.id === v);
 function readShow(): Show {
   try {
     const v = localStorage.getItem(SHOW_KEY);
@@ -149,9 +151,12 @@ function bandsFor(show: Show, inUse: ReadonlySet<string>, folded: ReadonlySet<La
   const bands: Band[] = [];
   const rest: string[] = [];
   for (const stage of STAGES) {
-    if (show !== 'in-use' && show !== 'all' && show !== stage.id) continue;
-    const skills = stageSkills(stage.id).filter((s) => show !== 'in-use' || inUse.has(s.id));
-    if (skills.length === 0) rest.push(stage.label);
+    const year = yearOfShow(show);
+    if (show !== 'in-use' && show !== 'all' && year === null && show !== stage.id) continue;
+    const skills = stageSkills(stage.id).filter((s) => (year !== null ? skillYear(s) === year : show !== 'in-use' || inUse.has(s.id)));
+    if (skills.length === 0) {
+      if (year === null) rest.push(stage.label);
+    }
     else
       bands.push({
         stage: stage.id,
@@ -259,7 +264,7 @@ function ClassMapPanel({ classId, name }: { classId: string; name: string }) {
     if (!most) return;
     const id = most.skill.id;
     setHighlight((h) => (h === id ? null : id));
-    if (show !== 'in-use' && show !== 'all' && show !== most.skill.stage) setShow('in-use');
+    if (show !== 'in-use' && show !== 'all' && show !== most.skill.stage && yearOfShow(show) !== skillYear(most.skill)) setShow('in-use');
     setFolded((f) => {
       const n = new Set(f);
       n.delete(most.skill.stage);
@@ -365,11 +370,20 @@ function ClassMapPanel({ classId, name }: { classId: string; name: string }) {
               <select id="skill-map-show" value={show} onChange={(e) => isShow(e.target.value) && setShow(e.target.value)}>
                 <option value="in-use">Skills in use</option>
                 <option value="all">Every skill</option>
-                {STAGES.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
+                <optgroup label="One year">
+                  {SKILL_YEARS.map((y) => (
+                    <option key={y} value={`year-${y}`}>
+                      Year {y} skills
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="One topic">
+                  {STAGES.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </label>
             <label className="skill-map__show">
@@ -607,12 +621,15 @@ function MapHead({
                   data-stage={band.stage}
                   data-skill={skill.id}
                   data-highlight={highlight === skill.id || undefined}
-                  title={skill.label}
+                  title={`${skill.label} (Year ${skillYear(skill)})`}
                 >
                   <span className="skill-map__skill-name" aria-hidden="true">
                     {skillTinyLabel(skill.id)}
+                    <span className="skill-map__year">Y{skillYear(skill)}</span>
                   </span>
-                  <span className="sr-only">{skill.label}</span>
+                  <span className="sr-only">
+                    {skill.label}, Year {skillYear(skill)}
+                  </span>
                   <ClassBar fluent={counts.fluent} secure={counts.secure} learning={counts.learning} total={total} />
                   <span className="skill-map__secure">
                     {counts.secure + counts.fluent} of {total}
@@ -825,7 +842,7 @@ function CellDetail({
     <aside className="skill-map__detail" role="dialog" aria-modal="false" aria-labelledby="cell-title">
       <div className="skill-map__detail-top">
         <h3 id="cell-title" tabIndex={-1} ref={heading}>
-          {student.name}: {cell.skill.label}
+          {student.name}: {cell.skill.label} <span className="skill-map__year">Year {skillYear(cell.skill)}</span>
         </h3>
         <button type="button" className="skill-map__close" onClick={onClose} aria-label="Close">
           ✕

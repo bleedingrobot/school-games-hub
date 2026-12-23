@@ -584,10 +584,10 @@ const patFamilies = [
     'A pattern that triples (1, 3, 9, ?)',
     PAT_TAGS,
     2,
-    // Only 1, 3, 9, ? (27): every longer or bigger tripling pattern needs 18 × 3 or 27 × 3, not instant recall (James: "keep them easy").
-    (_k, r) => pickFrom(r, [[1, 3]]),
+    // From 1, 2, 4 or 10 (James, 24 Dec 2026: more starts than 1, 3, 9). Always three numbers shown.
+    (_k, r) => [pickFrom(r, [1, 2, 4, 10]), 3],
     (_k, [s, count]) => {
-      const ok = s === 1 && count === 3;
+      const ok = [1, 2, 4, 10].includes(s) && count === 3;
       if (!ok) return null;
       const shown = Array.from({ length: count }, (_, i) => s * 3 ** i);
       const last = shown[count - 1];

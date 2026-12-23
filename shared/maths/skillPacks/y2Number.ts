@@ -532,19 +532,20 @@ const missFamilies = [
   ),
   oneKey(
     'miss2:div',
-    'A missing number in sharing or lots of (10 ÷ ? = 5, 2 + 2 + 2 = ? × 2)',
+    'A missing number in halves or lots of (half of ? is 6, 2 + 2 + 2 = ? × 2)',
     MISS_TAGS,
     3,
     (_k, r) => {
       for (;;) {
-        const kind = int(r, 0, 2);
-        const d = pickFrom(r, [2, 5, 10]);
+        // Kinds 0 and 1 (10 ÷ ? = 5, ? ÷ 2 = 5) are still made for saved questions, never rolled: ÷ comes with the 2 times table.
+        const kind = int(r, 2, 3);
+        const d = kind === 3 ? 2 : pickFrom(r, [2, 5, 10]);
         const q = int(r, 2, 10);
         if (kind === 2 ? groupOk(d, q) : divOk(d, q)) return [kind, d, q];
       }
     },
     (_k, [kind, d, q]) => {
-      if (!isInt(kind, 0, 2) || ![2, 5, 10].includes(d)) return null;
+      if (!isInt(kind, 0, 3) || ![2, 5, 10].includes(d)) return null;
       if (kind === 2) {
         if (!groupOk(d, q)) return null;
         const parts = [...Array.from({ length: q }, () => plain(d)).flatMap((s, i) => (i ? ['+', s] : [s])), '=', '?', '×', plain(d)];
@@ -555,6 +556,13 @@ const missFamilies = [
       }
       if (!divOk(d, q)) return null;
       const n = d * q;
+      if (kind === 3) {
+        if (d !== 2) return null;
+        return withMistakes(
+          { parts: ['Half of', '?', 'is', plain(q)], spoken: `Half of what is ${q}?`, answer: n, fact: `half of ${n} is ${q}` },
+          { 'gave the half': q, 'halved again': q / 2, 'one too many': n + 1, 'one too few': n - 1, 'added 2': q + 2 },
+        );
+      }
       if (kind === 0) {
         return withMistakes(
           { parts: [plain(n), '÷', '?', '=', plain(q)], spoken: `${n} divided by what equals ${q}?`, answer: d, fact: `${n} ÷ ${d} = ${q}` },

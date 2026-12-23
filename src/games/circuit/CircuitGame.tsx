@@ -13,6 +13,7 @@ import {
   WORLD_OPENS_AT, worldOpen, WORLDS, type CircuitSave, type Medal, type RacerId, type RoadProgress, type TipId,
 } from '../../../shared/circuit/game';
 import { AchievementPop } from '../../achievements/AchievementPop';
+import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import type { NewAchievement } from '../../data/newAchievements';
 import type { World } from '../../../shared/circuit/config';
 import type { RunMaths } from '../../../shared/circuit/maths';
@@ -245,6 +246,7 @@ export function CircuitGame({ backend, extra, trial = false }: { backend: Circui
     <div className="cr-window">
       {body}
       <AchievementPop games={['circuit']} watch={saves || null} off={trial} pretend={pretend} />
+      <TrophyWonLine games={['circuit']} watch={saves || null} off={trial} />
     </div>
   );
 }
