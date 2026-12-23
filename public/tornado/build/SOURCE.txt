@@ -23,13 +23,13 @@ ee535d3d6568dd76 engine/platform.ts
 6ccda4d2f513858e engine/settings.ts
 d3ddd7e3ebcc9e87 engine/touch.ts
 6f03b5086195d322 engine/tuning.ts
-018e9396081ffff5 hub.ts
+4b91051b17c7aa12 hub.ts
 005a67955d7dde60 index.html
 ad320b78e1789d90 lab.ts
 b0aea83963164ed8 lines.ts
 f1d39c5e7a01a9bd look.json
 b259554a54db4762 looks.ts
-eb23da4e4c6b9723 main.ts
+e9184e9407d9ffdd main.ts
 9aaf46dda780bf38 places/city.ts
 960974b150769ae9 places/common.ts
 85b312f3d2b75482 places/docks.ts
@@ -51,8 +51,8 @@ ca9f59fd813463b1 sim/guide.ts
 e98c263bd104b330 sound.ts
 870807ea06674a55 tuning.json
 d55f768086736ba8 ui/icons.ts
-166d71fee0003404 ui/ui.css
-fe7443cb0ae5bef8 ui/ui.ts
+0c27a90f5359dba6 ui/ui.css
+aece865fe4cf19aa ui/ui.ts
 8485d4c194eb01fb weather/effects.ts
 15a29b726f019e9e weather/flecks.ts
 042470bed549879e weather/funnel-shader.ts

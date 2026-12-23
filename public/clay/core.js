@@ -1262,6 +1262,12 @@ const E = (() => {
   E.openStrikes = openStrikes;
 
   // ---------- Upgrades (permanent Toy Box perks) ----------
+  /** One maths question before a lasting upgrade (none without a hub). Wrong or "Not now" spends nothing. */
+  function buyUpgrade(can, pay, reopen) {
+    if (Hub.asking) return;
+    const done = right => { if (right && can()) { pay(); E.saveMeta(); E.sfx('gateGood'); } reopen(); };
+    if (!Hub.inside) done(true); else Hub.ask('upgrade', done);
+  }
   function openToyBox(backFn) {
     const back = typeof backFn === 'function' ? backFn : showLaunch;
     const m = E.meta;
@@ -1273,14 +1279,14 @@ const E = (() => {
         sub: '★'.repeat(lv) + '☆'.repeat(u.max - lv) + '  ' + u.desc,
         col: maxed ? '#6b8c42' : m.bank >= cost ? '#e5b43c' : '#9c927d',
         disabled: maxed || m.bank < cost, h: 62,
-        act: () => { m.bank -= cost; m.up[u.k] = lv + 1; E.saveMeta(); E.sfx('gateGood'); openToyBox(back); },
+        act: () => buyUpgrade(() => m.bank >= cost && (m.up[u.k] || 0) === lv, () => { m.bank -= cost; m.up[u.k] = lv + 1; }, () => openToyBox(back)),
       };
     });
     items.push({ label: 'Back', key: 'B', tone: 'olive', h: 50, act: back });
     const stars = m.stars.reduce((a, b) => a + b, 0);
     E.openMenu({
       title: 'UPGRADES',
-      sub: 'Coins: ● ' + m.bank + ' · Medals: ' + stars + '/12 · Wins: ' + m.clears,
+      sub: 'Coins: ● ' + m.bank + ' · Medals: ' + stars + '/12 · Wins: ' + m.clears + '\nEach upgrade: one maths question',
       back,
       items, itemH: 62, gap: 8, top: Math.max(E.safeTop + 128, H * 0.17),
     });
@@ -1374,7 +1380,7 @@ const E = (() => {
         badge: maxed ? 'MAX ✓' : '● ' + cost,
         badgeTone: maxed ? 'olive' : m.bank >= cost ? 'gold' : 'muted',
         disabled: maxed || m.bank < cost, h: 82,
-        act: () => { m.bank -= cost; m.up[u.k] = lv + 1; E.saveMeta(); E.sfx('gateGood'); openArmory(back, 'hero', menuRef.scrollY || 0, true); },
+        act: () => buyUpgrade(() => m.bank >= cost && (m.up[u.k] || 0) === lv, () => { m.bank -= cost; m.up[u.k] = lv + 1; }, () => openArmory(back, 'hero', menuRef.scrollY || 0, true)),
       };
     }) : E.ARCH_ORDER.map(k => {
       const u = E.ARCHETYPES[k];
@@ -1398,12 +1404,12 @@ const E = (() => {
         badge: maxed ? 'MAX ✓' : '● ' + cost,
         badgeTone: maxed ? 'olive' : m.bank >= cost ? 'gold' : 'muted',
         disabled: maxed || m.bank < cost, h: 82,
-        act: () => { m.bank -= cost; m.armory[k] = lv + 1; E.saveMeta(); E.sfx('gateGood'); openArmory(back, 'army', menuRef.scrollY || 0, true); },
+        act: () => buyUpgrade(() => m.bank >= cost && (m.armory[k] || 0) === lv, () => { m.bank -= cost; m.armory[k] = lv + 1; }, () => openArmory(back, 'army', menuRef.scrollY || 0, true)),
       };
     });
     Object.assign(menuRef, {
       title: isHero ? 'MY UPGRADES' : 'MY ARMY',
-      sub: 'Coins: ● ' + m.bank + (isHero ? ' · make yourself stronger' : ' · make your troops stronger'),
+      sub: 'Coins: ● ' + m.bank + ' · Each upgrade: one maths question',
       scrollable: true, scrollY: scrollY || 0, noDelay: !!noDelay,
       back, items, itemH: 82, gap: 9,
       tabs: [

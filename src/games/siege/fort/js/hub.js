@@ -23,7 +23,7 @@ let nextId = 1, dirtyTimer = 0;
 
 export function sendHub(m) { if (HUB) HUB.postMessage({ siege: 1, ...m }, location.origin); }
 
-/** A maths moment; true if it was answered right. On its own (no hub) the answer is no, or yes while testing with ?debug. */
+/** A maths moment; true if it was answered right, null if closed with "Not now". On its own (no hub) the answer is no, or yes while testing with ?debug. */
 export function askHub(kind) {
   if (!HUB) return Promise.resolve(DEBUG);
   const id = nextId++;
@@ -39,7 +39,7 @@ addEventListener('message', (e) => {
   const m = e.data;
   if (e.origin !== location.origin || !HUB || e.source !== HUB || !m || m.siege !== 1) return;
   if (m.type === 'answer') {
-    waiting.get(m.id)?.(m.right === true);
+    waiting.get(m.id)?.(m.closed ? null : m.right === true); // null: "Not now"
     waiting.delete(m.id);
   } else if (m.type === 'pause') handlers.pause?.(m.on === true);
   else if (m.type === 'sound') handlers.sound?.(m.on === true);

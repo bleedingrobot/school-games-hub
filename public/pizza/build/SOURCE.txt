@@ -14,9 +14,9 @@ acd1de16d24be89d index.html
 f0c016a3c3d2680e js/areas.js
 c2304b92801a446a js/blocks.js
 f7a14739ae36d13a js/dash.js
-ee7b1048108d1d62 js/hub.js
+0241e0be313204b4 js/hub.js
 581f447a309b8415 js/karts.js
-db69a84ef262d83c js/main.js
+0470179382aef048 js/main.js
 9b2ca07035aa4af4 js/models.js
 286c68b6d599ed42 js/save.js
 dd726a3755425a57 js/shifts.js

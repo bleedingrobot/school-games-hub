@@ -9,6 +9,7 @@
  * - Emergency repair (`rescue`): when the mech is knocked out, once a mission; right gets it going again on the spot.
  * - Gold star (`star`): after passing a mission; right gives the third star and doubles the cogs.
  * - New paint, laser or hat (`unlock`): the first pick of one the pupil has the stars for; right wins it.
+ * - An upgrade (`upgrade`): one question before each one is bought; "Not now" or a wrong answer spends nothing.
  *
  * The save: the game keeps its progress in localStorage under `stride.`. Before the frame opens, this page clears those keys
  * and writes the pupil's own save from the server (so two pupils on one iPad never share progress); when the game says
@@ -358,6 +359,9 @@ export function StrideGame({ backend, trial = false }: { backend: StrideBackend;
           title={MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="stride"
+          onClose={asking.activity === 'upgrade' ? () => finishAsk(false) : undefined}
+          closeLabel="Not now"
+          closeIsSkip={false}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
         />

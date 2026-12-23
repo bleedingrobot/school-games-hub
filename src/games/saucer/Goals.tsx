@@ -34,7 +34,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="ssn-cover ssn-cover--soft" onClick={onClose}>
       <div className="ssn-card ssn-goals" role="dialog" aria-modal="true" aria-labelledby="ssn-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="ssn-goals-title">Goals</h2>
-        <p className="ssn-goals__sub">Things to do in Saucer Snatch. The Mega Beam, extra time, a gold star and each new look need one maths answer.</p>
+        <p className="ssn-goals__sub">Things to do in Saucer Snatch. The Mega Beam, extra time, a gold star, each upgrade and each new look need one maths answer.</p>
         <ul className="ssn-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

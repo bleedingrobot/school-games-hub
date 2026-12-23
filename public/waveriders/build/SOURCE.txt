@@ -45,10 +45,10 @@ e976af62dba422c4 js/gfx/FullScreenPass.js
 58e6bb20090bbd82 js/gfx/NoiseGLSL.js
 be46ba1a5a882dcd js/gfx/ProceduralTextures.js
 acbfec996220826c js/gfx/ShadingGLSL.js
-70e78fd3124b17fb js/hub.js
+0ec4b741812b135e js/hub.js
 f0f50991a9f0c892 js/league.js
 6c5b5f3b68baa9e7 js/lines.js
-d25063ec56b4e9c2 js/main.js
+38716a25b48c3aaa js/main.js
 368829feecf9eac5 js/ocean/OceanCouplingGLSL.js
 f9d44106eece57aa js/ocean/OceanFFT.js
 8e785682a65f11fe js/ocean/OceanMesh.js
@@ -87,4 +87,4 @@ b9af271c14a29205 models/boat-speed-i.glb
 02bae14474daa601 models/boat-tug-a.glb
 cc9d64359eb1d3a6 models/boat-tug-b.glb
 6e124b82c3426c6d models/boat-tug-c.glb
-6f7c95f87883c4a1 sea.css
+aad4dc111fbf93ae sea.css

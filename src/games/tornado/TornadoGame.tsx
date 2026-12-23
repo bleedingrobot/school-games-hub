@@ -8,6 +8,7 @@
  * - Second wind (`rescue`): when time runs out before the job is done, once a storm; right gives more seconds.
  * - Gold star (`star`): after passing a storm; right gives the gold star and doubles the coins.
  * - New twister look (`unlock`): the first pick of one the pupil has the stars for; right wins it.
+ * - An upgrade (`upgrade`): one question before each one is bought; "Not now" or a wrong answer spends nothing.
  *
  * The save: the game keeps its progress in localStorage under `tornado.`. Before the frame opens, this page clears those keys
  * and writes the pupil's own save from the server (so two pupils on one iPad never share progress); when the game says
@@ -359,6 +360,9 @@ export function TornadoGame({ backend, trial = false }: { backend: TornadoBacken
           title={MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="tornado"
+          onClose={asking.activity === 'upgrade' ? () => finishAsk(false) : undefined}
+          closeLabel="Not now"
+          closeIsSkip={false}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
         />

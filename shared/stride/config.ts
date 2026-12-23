@@ -35,8 +35,8 @@ export const PRIZES_TO_WIN = 14;
 /** Overdrive lasts this many seconds (mech/js/sim.js OVERDRIVE). */
 export const OVERDRIVE_SECONDS = 10;
 
-/** The four maths moments, as the game names them. */
-export const ACTIVITIES = ['power', 'rescue', 'star', 'unlock'] as const;
+/** The maths moments, as the game names them (`upgrade`: one question before each upgrade is bought; no tally of its own). */
+export const ACTIVITIES = ['power', 'rescue', 'star', 'unlock', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -46,6 +46,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   rescue: 'Emergency repair!',
   star: 'Double it!',
   unlock: 'New prize!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -54,6 +55,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   rescue: 'Answer right to get your mech going again.',
   star: 'Answer right to double your cogs.',
   unlock: 'Answer right to win it. It is yours to keep.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your cogs.',
 };
 
 /** What a right answer says back. */
@@ -62,4 +64,5 @@ export const REWARD: Record<Activity, string> = {
   rescue: 'Good as new!',
   star: 'Cogs doubled!',
   unlock: 'It is yours!',
+  upgrade: 'Upgraded!',
 };

@@ -34,7 +34,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="wvr-cover wvr-cover--soft" onClick={onClose}>
       <div className="wvr-card wvr-goals" role="dialog" aria-modal="true" aria-labelledby="wvr-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="wvr-goals-title">Goals</h2>
-        <p className="wvr-goals__sub">Things to do in Wave Riders. A Super Boost, a dolphin tow, a gold star and each new boat or outfit need one maths answer.</p>
+        <p className="wvr-goals__sub">Things to do in Wave Riders. A Super Boost, a dolphin tow, a gold star, each upgrade and each new boat or outfit need one maths answer.</p>
         <ul className="wvr-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

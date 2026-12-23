@@ -9,6 +9,7 @@
  * - Quick fix (`rescue`): when the pupil's car is knocked out, once a race; right puts it straight back with full armour.
  * - Gold star (`star`): after passing a race; right gives the third star and doubles the prize money.
  * - New car or paint (`unlock`): the first pick of one the pupil has the stars for; right wins it.
+ * - An upgrade (`upgrade`): one question before each one is bought; "Not now" or a wrong answer spends nothing.
  *
  * The save: the game keeps its progress in localStorage under `overdrive.`. Before the frame opens, this page clears those keys
  * and writes the pupil's own save from the server (so two pupils on one iPad never share progress); when the game says
@@ -360,6 +361,9 @@ export function OverdriveGame({ backend, trial = false }: { backend: OverdriveBa
           title={MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="overdrive"
+          onClose={asking.activity === 'upgrade' ? () => finishAsk(false) : undefined}
+          closeLabel="Not now"
+          closeIsSkip={false}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
         />

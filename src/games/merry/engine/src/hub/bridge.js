@@ -5,6 +5,7 @@
 //   game -> hub  { merry: 1, type: 'ready' }                       the game is up
 //                { merry: 1, type: 'dirty' }                       its save (localStorage merry.*) changed
 //                { merry: 1, type: 'big', stars, reason }          a big pawful of stars was just won (Double stars! offer)
+//                { merry: 1, type: 'won' }                         a go just finished and its result card is up
 //                { merry: 1, type: 'ask', id, kind }               a maths moment the game waits on (kind 'escape')
 //   hub -> game  { merry: 1, type: 'answer', id, right }           the answer to an 'ask'
 //                { merry: 1, type: 'grant', stars, reason }        stars won by a right answer
@@ -53,6 +54,11 @@ window.addEventListener('message', (e) => {
     setMuted(m.on !== true);
   }
 });
+
+/** A puzzle or game just finished: a second later, if its card is still up, the hub may ask Double stars! by itself. */
+export function finishedGo() {
+  setTimeout(() => { if (!document.hidden && document.querySelector('.big-card:not(.hidden)')) send({ type: 'won' }); }, 1000);
+}
 
 // Big wins: the hub may offer Double stars! (it decides how often).
 const award = progress.award.bind(progress);

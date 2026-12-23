@@ -37,8 +37,8 @@ export const MEGA_SECONDS = 8;
 /** A right Second wind answer gives this many more seconds. */
 export const SECOND_WIND_SECONDS = 30;
 
-/** The four maths moments, as the game names them. */
-export const ACTIVITIES = ['power', 'rescue', 'star', 'unlock'] as const;
+/** The maths moments, as the game names them (`upgrade`: one question before each upgrade is bought; no tally of its own). */
+export const ACTIVITIES = ['power', 'rescue', 'star', 'unlock', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -48,6 +48,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   rescue: 'Second wind!',
   star: 'Double it!',
   unlock: 'New look!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -56,6 +57,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   rescue: `Answer right to get ${SECOND_WIND_SECONDS} more seconds.`,
   star: 'Answer right to double your coins and win the gold star.',
   unlock: 'Answer right to win it. It is yours to keep.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your coins.',
 };
 
 /** What a right answer says back. */
@@ -64,4 +66,5 @@ export const REWARD: Record<Activity, string> = {
   rescue: 'The wind is back!',
   star: 'Coins doubled!',
   unlock: 'It is yours!',
+  upgrade: 'Upgraded!',
 };

@@ -101,7 +101,7 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
   const frame = useRef<HTMLIFrameElement>(null);
 
   const visit = useRef<VisitReply | null>(null);
-  const resolver = useRef<((right: boolean) => void) | null>(null);
+  const resolver = useRef<((right: boolean | null) => void) | null>(null);
   const version = useRef(0);
   const saving = useRef<Promise<void>>(Promise.resolve());
   const lastSaved = useRef<string | null>(null);
@@ -188,7 +188,7 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
   }, []);
 
   const ask = useCallback(
-    async (activity: Activity): Promise<boolean> => {
+    async (activity: Activity): Promise<boolean | null> => {
       let v = visit.current;
       try {
         if (!v || v.answered >= v.questions.length) {
@@ -203,7 +203,7 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
       const question = v.questions[v.answered];
       if (!question) return false;
       post({ type: 'pause', on: true });
-      return new Promise<boolean>((resolve) => {
+      return new Promise<boolean | null>((resolve) => {
         resolver.current = resolve;
         setAsking({ activity, seed: v.seed, question });
       });
@@ -213,7 +213,8 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
 
   useEffect(() => () => stopSpeaking(), []);
 
-  function finishAsk(right: boolean) {
+  /** `right` null: closed with Not now (nothing is marked, and the game keeps its gold button). */
+  function finishAsk(right: boolean | null) {
     const resolve = resolver.current;
     resolver.current = null;
     setAsking(null);
@@ -274,7 +275,7 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
       }
       else if (m.type === 'ask' && typeof m.id === 'number' && isActivity(m.kind)) {
         const id = m.id;
-        void ask(m.kind).then((right) => post({ type: 'answer', id, right }));
+        void ask(m.kind).then((right) => post({ type: 'answer', id, right: right === true, later: right === null }));
       }
     };
     window.addEventListener('message', onMessage);
@@ -360,6 +361,7 @@ export function PingPongGame({ backend, trial = false }: { backend: PingPongBack
           title={MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="pingpong"
+          {...(asking.activity === 'star' ? { onClose: () => finishAsk(null), closeLabel: 'Not now', closeIsSkip: false } : {})}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
         />

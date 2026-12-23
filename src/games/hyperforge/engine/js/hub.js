@@ -6,7 +6,7 @@
  *   game -> hub  { hyperforge: 1, type: 'ready' }                the game is up
  *                { type: 'dirty' }                             its save (localStorage hyperforge.*) changed
  *                { type: 'phase', playing }                    a race is on (true) or a menu is up (false)
- *                { type: 'ask', id, kind }                     a maths moment the game waits on (power, rescue, star, unlock)
+ *                { type: 'ask', id, kind }                     a maths moment the game waits on (power, rescue, star, unlock, upgrade)
  *                { type: 'finish' }                            a race or a time trial ended
  *                { type: 'home' } / { type: 'goals' }          the menu's Hub and Goals buttons
  *                { type: 'say', text }                         a boss's hello or the announcer, read aloud

@@ -466,6 +466,7 @@ body.ts-touch .oryn-stick-knob { background: rgba(244, 243, 234, 0.75); }
 .ts-brief .ts-actions { padding: 0 22px 20px; }
 .ts-brief .ts-btn:first-child { flex: 1; }
 
+.ts-askline { margin: 0 0 8px; text-align: center; font-size: 15px; font-weight: 800; }
 .ts-upgrades { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 10px; align-content: start; }
 .ts-up { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: var(--panel-up); }
 .ts-up-icon { font-size: 34px; }

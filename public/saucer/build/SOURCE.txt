@@ -15,10 +15,10 @@ a3bcf0376f2982b9 art/places/snow.webp
 541b4812016f709e fonts/grandstander-latin-900-normal.woff2
 67ed68dda8ec4737 index.html
 ad5df22e06c9f56c js/audio.js
-d7ae243b8ed2bcbd js/hub.js
+40f14028bb775079 js/hub.js
 a68893ae22f2fff4 js/kit.js
 03c6d962b814e72e js/lines.js
-af308b9d42b17be7 js/main.js
+eeefbf99257c5ee8 js/main.js
 1af2deaf27ccfa16 js/missions.js
 f161e354d2342409 js/models.js
 3a1f6cba4772e033 js/places.js
@@ -35,4 +35,4 @@ f3fa56d6437a8fd2 models/models.json
 efe5e89fec61ceaf music/saucer-day.mp3
 630c507f183f361b music/saucer-menu.mp3
 445e92f2a532df3b music/saucer-night.mp3
-0a760567c5aa4f26 ship.css
+29a8e607586bbee1 ship.css

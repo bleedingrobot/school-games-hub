@@ -35,7 +35,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="vlr-cover vlr-cover--soft" onClick={onClose}>
       <div className="vlr-card vlr-goals" role="dialog" aria-modal="true" aria-labelledby="vlr-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="vlr-goals-title">Goals</h2>
-        <p className="vlr-goals__sub">Things to do in Valor Party. Full power, a team heal, getting back up, a golden chest and each new hero need one maths answer.</p>
+        <p className="vlr-goals__sub">Things to do in Valor Party. Full power, a team heal, getting back up, a golden chest, each new hero and each upgrade need one maths answer.</p>
         <ul className="vlr-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

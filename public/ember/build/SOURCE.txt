@@ -12,6 +12,6 @@ c128163ba8567506 js/audio.js
 76c908d1fbecc975 js/draw/scene.js
 6a265da54aa487a8 js/flight.js
 e88d936e65737dc1 js/hub.js
-6f419336518fd9f6 js/main.js
+98fba094843d2243 js/main.js
 028295b73068993f js/save.js
 23d42521adc0c2b8 js/world.js

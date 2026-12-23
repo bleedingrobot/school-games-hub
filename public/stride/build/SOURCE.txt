@@ -15,11 +15,11 @@ ead029bb7569cad5 art/places/city.webp
 541b4812016f709e fonts/grandstander-latin-900-normal.woff2
 2ecf27cfd666d1a9 index.html
 a5c9cc0f02d63f81 js/audio.js
-78cc4db75f8deb42 js/hub.js
+8134c1b5765d5444 js/hub.js
 6bcb840cf4e6f65c js/kit.js
 ae1e86d236bc3d38 js/land.js
 5c53255814b58d92 js/lines.js
-2ab2065a8921e673 js/main.js
+3d66151bf9b5cd74 js/main.js
 9831fc67d79998b8 js/missions.js
 3430915f385db8de js/robots.js
 c561f18930e13c31 js/save.js
@@ -28,7 +28,7 @@ c561f18930e13c31 js/save.js
 f229a09b219574f5 js/sim.js
 cd0376ecacf013da js/stage.js
 29dad109cd5c5dc6 js/world.js
-c5ecc45adc0a59a7 mech.css
+266245d1555069d8 mech.css
 d999e144943806d6 music/stride-boss.mp3
 8ec2950b3ffdaf6e music/stride-day.mp3
 e268e68280acfd11 music/stride-menu.mp3

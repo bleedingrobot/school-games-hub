@@ -302,6 +302,20 @@ function pop(text, at = null, kind = 'good') {
 
 // ---------------------------------------------------------------- how it ended
 
+/** After a win the gold reward's question opens by itself, at most once in this long (the first at once). */
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = -Infinity;
+/** Taps the end card's gold button (the gold star, else double bolts) by itself, a second after it shows. */
+function autoOffer() {
+  const button = $('screen').querySelector('.goldstar') ?? $('screen').querySelector('.end .offer');
+  if (!button) return;
+  setTimeout(() => {
+    if (!button.isConnected || paused || stopped || go.asking || document.hidden || performance.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+    lastAutoOffer = performance.now();
+    button.click();
+  }, 1000);
+}
+
 function finishRun() {
   const { run, job } = go;
   if (run.state === 'lost' && !go.rescued) return rescueCard();
@@ -334,6 +348,7 @@ function ended() {
   phase(false);
   hud();
   endCard({ won, record, doubled: false });
+  autoOffer();
 }
 
 function endCard({ won, record, doubled }) {
@@ -348,7 +363,7 @@ function endCard({ won, record, doubled }) {
     job.endless ? el('p.best', {}, `${run.high} slabs high. Best: ${save.board.high}`) : null,
     !won && j ? el('p.how', {}, `You got ${run.have} of ${run.need}. It gets a little easier each try.`) : null,
     el('p.won', {}, el('i.bolt'), `+${go.boltsWon} bolts`),
-    !doubled && go.boltsWon ? el('button.offer', { onclick: async () => { if (await ask('double')) { addBolts(go.boltsWon); go.boltsWon *= 2; sound.tune('won'); } endCard({ won, record, doubled: true }); } }, el('b', {}, 'Double bolts!'), el('span', {}, el('i.bolt'), `×2`), el('small', {}, 'Answer one question right')) : null,
+    !doubled && go.boltsWon ? el('button.offer', { onclick: async () => { const right = await ask('double'); if (right) { addBolts(go.boltsWon); go.boltsWon *= 2; sound.tune('won'); } endCard({ won, record, doubled: right !== null }); } }, el('b', {}, 'Double bolts!'), el('span', {}, el('i.bolt'), `×2`), el('small', {}, 'Answer one question right')) : null,
     el('div.row', {},
       el('button.small', { onclick: () => start(job) }, '↻ Again'),
       el('button.small', { onclick: () => { menu(); if (j) board(); } }, j ? 'Job Board' : 'Menu'),

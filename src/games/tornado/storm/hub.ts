@@ -5,7 +5,7 @@
  *
  *   game -> hub  { tornado: 1, type: 'ready' } the game is up; { type: 'dirty' } its save (localStorage tornado.*) changed;
  *                { type: 'phase', playing } a storm is on or a menu is up; { type: 'ask', id, kind } a maths moment the game waits on
- *                (power, rescue, star, unlock); { type: 'finish' } a storm ended; { type: 'home' } / { type: 'goals' } the menu's
+ *                (power, rescue, star, unlock, upgrade); { type: 'finish' } a storm ended; { type: 'home' } / { type: 'goals' } the menu's
  *                buttons; { type: 'say', text } a line to read aloud; { type: 'sound', on } the menu's sound button
  *   hub -> game  { type: 'answer', id, right }; { type: 'pause', on }; { type: 'sound', on };
  *                { type: 'today', today, newStorms } the NZ date, and new storms allowed today (null: no limit)
@@ -31,7 +31,7 @@ export function sendHub(m: Message) {
 export const say = (text: string) => sendHub({ type: "say", text });
 
 /** Asks the hub for a maths moment; resolves true if it was answered right. Without a hub (the game on its own), true on `?debug`. */
-export function askHub(kind: "power" | "rescue" | "star" | "unlock"): Promise<boolean> {
+export function askHub(kind: "power" | "rescue" | "star" | "unlock" | "upgrade"): Promise<boolean> {
   if (!HUB) return Promise.resolve(/[?&]debug/.test(location.search));
   const id = nextId++;
   return new Promise((resolve) => {

@@ -170,7 +170,18 @@ export function monDetail(game, uid, back = () => partyPanel(game)) {
   P.body.appendChild(tac);
   const act = el('div', 'row actions');
   if (game.mode === 'town') {
-    const jelly = btn(t('starJelly', S.starPrice(m)), '', () => { if (S.starJelly(s, uid)) { game.sfx('levelup'); saved(game); monDetail(game, uid, back); toast(t('starDone', L(sp))); } else { game.sfx('fail'); toast(t('noGold')); } });
+    // Each upgrade is one maths question: wrong or closed spends nothing, and the button can be tapped again.
+    const jelly = btn(t('starJelly', S.starPrice(m)), '', async () => {
+      const can = () => m.plus < 99 && s.gold >= S.starPrice(m);
+      if (game.asking) return;
+      if (!can()) { game.sfx('fail'); toast(t('noGold')); return; }
+      game.asking = true;
+      const right = await game.ask('upgrade');
+      game.asking = false;
+      if (!right || !S.starJelly(s, uid)) return;
+      game.sfx('levelup'); saved(game); monDetail(game, uid, back); toast(t('starDone', L(sp)));
+    });
+    P.body.appendChild(el('p', 'hint', t('upgradeMaths')));
     act.appendChild(jelly);
   }
   const inParty = s.party.includes(uid);

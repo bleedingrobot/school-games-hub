@@ -180,12 +180,12 @@ export function QuimbleGame({ backend, trial = false }: { backend: QuimbleBacken
         }
       } catch (e) {
         flash(e instanceof QuimbleError ? e.message : 'Quimbleshaw couldn’t get a question. Try again in a moment.');
-        post({ qs: 'answer', id, ok: false });
+        post({ qs: 'answer', id, ok: false, closed: true });
         return;
       }
       const question = v.questions[v.answered];
       if (!question) {
-        post({ qs: 'answer', id, ok: false });
+        post({ qs: 'answer', id, ok: false, closed: true });
         return;
       }
       frame.current?.blur();
@@ -209,20 +209,22 @@ export function QuimbleGame({ backend, trial = false }: { backend: QuimbleBacken
       } else if (d.qs === 'ask' && typeof d.id === 'number') {
         const id = d.id;
         if (!isActivity(d.what)) return post({ qs: 'answer', id, ok: false });
+        // Never over another card: the game keeps its gold button.
+        if (d.what === 'bonus' && (guide !== null || goals || help)) return post({ qs: 'answer', id, ok: false, closed: true });
         void ask(d.what, typeof d.name === 'string' ? d.name.slice(0, 60) : null, id);
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn, status]);
+  }, [ask, keep, post, soundOn, status, guide, goals, help]);
 
-  function finishAsk(a: Asking, right: boolean) {
+  function finishAsk(a: Asking, right: boolean, closed = false) {
     setAsking(null);
     if (marked.current) {
       marked.current = false;
       setEarnKey((k) => (k ?? 0) + 1);
     }
-    post({ qs: 'answer', id: a.id, ok: right });
+    post({ qs: 'answer', id: a.id, ok: right, closed });
     frame.current?.focus();
   }
 
@@ -310,8 +312,10 @@ export function QuimbleGame({ backend, trial = false }: { backend: QuimbleBacken
           title={asking.name ? `${MOMENT_TITLE[asking.activity].replace(/!$/, '')}: ${asking.name}` : MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="quimble"
-          onClose={() => finishAsk(asking, false)}
+          onClose={() => finishAsk(asking, false, true)}
           closeLabel="Not now"
+          // The offer that can open by itself is never a "skip": it can always be closed.
+          closeIsSkip={asking.activity !== 'bonus'}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(asking, res.correct)}
         />

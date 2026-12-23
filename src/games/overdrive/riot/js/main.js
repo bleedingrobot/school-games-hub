@@ -1,6 +1,6 @@
 /**
  * Overdrive Riot's screens (the hub's; the cars, tracks, weapons and songs are 0xInsiderhq's): the Riot League, Quick race, Time trial, the
- * garage and the cars and paints, then the numbers and buttons round a race and the cards after it. The four maths moments are asked of the
+ * garage and the cars and paints, then the numbers and buttons round a race and the cards after it. The maths moments (one before each upgrade too) are asked of the
  * hub from here (js/hub.js askHub): Overdrive, the Quick fix, the gold star with double prize money, and each new car or paint.
  */
 import * as A from './audio.js';
@@ -67,6 +67,9 @@ function card(html, cls = '') {
 function shut() { if (now && !$('card').hidden && now.race.phase !== 'over') easeIn = 0; $('card').hidden = true; $('card').replaceChildren(); settle(); }
 const on = (box, sel, fn) => box.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { A.initAudio(); A.sfx('ui'); fn(b); }));
 const call = (key) => sendHub({ type: 'say', text: CALLS[key] });
+
+/** An upgrade question is up (or on its way): no second one. */
+let buying = false;
 
 /** Asks for a maths moment. */
 async function moment(kind) {
@@ -217,10 +220,20 @@ function garage(mid) {
     list.append(el(`<div class="up"><b>${u.emoji} ${u.name}</b><span class="pips" aria-label="Level ${lvl} of ${MAX_LEVEL}">${Array.from({ length: MAX_LEVEL }, (_, k) => `<s class="${k < lvl ? 'on' : ''}"></s>`).join('')}</span>
       <i>${full ? 'As good as it gets' : u.fx[lvl]}</i><button type="button" class="btn buy" data-up="${u.k}" ${full || save.money < price ? 'disabled' : ''}>${full ? 'Full' : money(price)}</button></div>`));
   }
-  const side = el('<div class="side"><h2>Garage</h2><p class="more">Win races, knock out rivals and grab coins for prize money.</p></div>');
+  const side = el('<div class="side"><h2>Garage</h2><p class="more">Win races, knock out rivals and grab coins for prize money.</p><p class="askline">Each upgrade: one maths question</p></div>');
   side.append(list);
   mid.append(side);
-  on(mid, '[data-up]', (b) => { if (!buy(save, b.dataset.up)) return; A.sfx('buy'); keepSave(); stage.pyroT = 0.6; drawMenu(); });
+  // Each upgrade: one maths question first. Right buys it; wrong or "Not now" spends nothing.
+  on(mid, '[data-up]', async (b) => {
+    const u = b.dataset.up;
+    if (buying || !buy({ ...save, up: { ...save.up } }, u)) return; // already asking, full or not enough
+    buying = true;
+    const right = await moment('upgrade');
+    buying = false;
+    if (!right) return;
+    if (buy(save, u)) { keepSave(); stage.pyroT = 0.6; }
+    if (!now) drawMenu();
+  });
 }
 
 const bar = (name, v) => `<span class="st2">${name}<s><em style="width:${Math.round(Math.max(0.08, Math.min(1, v)) * 100)}%"></em></s></span>`;

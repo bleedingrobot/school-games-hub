@@ -179,12 +179,12 @@ export function SafariGame({ backend, trial = false }: { backend: SafariBackend;
         }
       } catch (e) {
         flash(e instanceof SafariError ? e.message : 'Snap Safari couldn’t get a question. Try again in a moment.');
-        post({ sf: 'answer', id, ok: false });
+        post({ sf: 'answer', id, ok: false, closed: true });
         return;
       }
       const question = v.questions[v.answered];
       if (!question) {
-        post({ sf: 'answer', id, ok: false });
+        post({ sf: 'answer', id, ok: false, closed: true });
         return;
       }
       frame.current?.blur();
@@ -208,20 +208,22 @@ export function SafariGame({ backend, trial = false }: { backend: SafariBackend;
       } else if (d.sf === 'ask' && typeof d.id === 'number') {
         const id = d.id;
         if (!isActivity(d.what)) return post({ sf: 'answer', id, ok: false });
+        // Never over another card: the game keeps its gold button.
+        if (d.what === 'gold' && (guide !== null || goals || help)) return post({ sf: 'answer', id, ok: false, closed: true });
         void ask(d.what, typeof d.name === 'string' ? d.name.slice(0, 60) : null, id);
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn, status]);
+  }, [ask, keep, post, soundOn, status, guide, goals, help]);
 
-  function finishAsk(a: Asking, right: boolean) {
+  function finishAsk(a: Asking, right: boolean, closed = false) {
     setAsking(null);
     if (marked.current) {
       marked.current = false;
       setEarnKey((k) => (k ?? 0) + 1);
     }
-    post({ sf: 'answer', id: a.id, ok: right });
+    post({ sf: 'answer', id: a.id, ok: right, closed });
     frame.current?.focus();
   }
 
@@ -308,8 +310,10 @@ export function SafariGame({ backend, trial = false }: { backend: SafariBackend;
           title={asking.activity === 'animal' && asking.name ? `New animal: ${asking.name}` : MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="safari"
-          onClose={() => finishAsk(asking, false)}
+          onClose={() => finishAsk(asking, false, true)}
           closeLabel="Not now"
+          // The offer that can open by itself is never a "skip": it can always be closed.
+          closeIsSkip={asking.activity !== 'gold'}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(asking, res.correct)}
         />

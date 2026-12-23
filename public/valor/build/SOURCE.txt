@@ -50,7 +50,7 @@ fa100f7c7cc690dc src/hub.js
 f217f5766596e3fe src/i18n/en/bosses.js
 24ed486b50103bf0 src/i18n/en/heroes.js
 ad1987d0e1b3bb46 src/i18n/en/index.js
-9fcd4a6a8a88d30c src/i18n/en/screens.js
+87a1f0d134052bd8 src/i18n/en/screens.js
 d9f3a97b0b844e3c src/i18n/en/world.js
 90dbe3271a682b0a src/i18n/hero-text.js
 086dffeb01904ba9 src/i18n/index.js
@@ -265,7 +265,7 @@ d5f083a1218c1f0f src/ui/portrait.js
 c08dd7518655000e src/ui/screens/battle-setup.js
 58b67ab2419a113a src/ui/screens/battle.js
 d4e350a0502094f3 src/ui/screens/boss-info.js
-9c072c1d172dae81 src/ui/screens/heroes.js
+8471298c5a25a25f src/ui/screens/heroes.js
 595e7376e01fd4b1 src/ui/screens/map.js
 2144bb3c07962695 src/ui/screens/menu.js
 018e71c9a60078a9 src/ui/screens/party.js

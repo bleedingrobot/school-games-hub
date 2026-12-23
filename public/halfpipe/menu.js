@@ -20,6 +20,17 @@
     { id: 'bmx', name: 'BMX', at: 5000 },
   ];
   const BEST_KEYS = ['halfpipe-best', 'halfpipe-best-street', 'halfpipe-best-bmx'];
+  // Games Hub: the session bonus question opens by itself about a second after its card shows, at most once every two minutes.
+  const AUTO_OFFER_GAP_MS = 120_000;
+  let lastAutoOffer = 0;
+  function autoOffer(stillThere, open) {
+    setTimeout(() => {
+      if (!stillThere() || Date.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+      lastAutoOffer = Date.now();
+      open();
+    }, 1000);
+  }
+
   const cfg = () => Object.assign({ luckySeconds: 30, bonusPercent: 20, extraSeconds: 20 }, HUB.config || {});
 
   let park = 'pipe';
@@ -174,6 +185,9 @@
     $('bonus').innerHTML = `✨ Bonus: +${cfg().bonusPercent}% score!<small>Answer a maths question</small>`;
     showMenu(true);
     unlockLine(before);
+    if (!$('bonus').hidden) {
+      autoOffer(() => lastOver === o && hooks.menu && !$('bonus').hidden && !busy, () => $('bonus').click());
+    }
   };
 
   function unlockLine(before) {
@@ -205,6 +219,7 @@
     const before = new Set([...PARKS, ...RIDES].filter(unlocked).map((x) => x.name));
     const ok = await ask('bonus');
     busy = false;
+    if (!ok && HUB.closed) return; // "Not now": the gold button stays
     $('bonus').hidden = true;
     if (!ok) return note('No bonus this time.');
     const add = HP.bonus(cfg().bonusPercent);

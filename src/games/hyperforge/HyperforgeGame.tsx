@@ -9,6 +9,7 @@
  * - Shields back (`rescue`): when the pupil's shields are gone, once a race; right puts them straight back in the race.
  * - Gold star (`star`): after passing a race; right gives the third star and doubles the sparks.
  * - New craft or paint (`unlock`): the first pick of one the pupil has the stars for; right wins it.
+ * - An upgrade (`upgrade`): one question before each one is bought; "Not now" or a wrong answer spends nothing.
  *
  * The save: the game keeps its progress in localStorage under `hyperforge.`. Before the frame opens, this page clears those keys
  * and writes the pupil's own save from the server (so two pupils on one iPad never share progress); when the game says
@@ -360,6 +361,9 @@ export function HyperforgeGame({ backend, trial = false }: { backend: Hyperforge
           title={MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="hyperforge"
+          onClose={asking.activity === 'upgrade' ? () => finishAsk(false) : undefined}
+          closeLabel="Not now"
+          closeIsSkip={false}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
         />

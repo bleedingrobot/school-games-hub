@@ -7,7 +7,7 @@
  *   game -> hub  { tanks: 1, type: 'ready' }                    the game is up
  *                { tanks: 1, type: 'dirty' }                    its save (localStorage tanks.*) changed
  *                { tanks: 1, type: 'phase', playing }           a stage is on (true) or a menu is up (false)
- *                { tanks: 1, type: 'ask', id, kind }            a maths moment the game waits on (crate, revive, double, paint)
+ *                { tanks: 1, type: 'ask', id, kind }            a maths moment the game waits on (crate, revive, double, paint, upgrade)
  *                { tanks: 1, type: 'home' } / { type: 'goals' } the menu's Hub and Goals buttons
  *                { tanks: 1, type: 'sound', on }                the game's own sound switch changed
  *   hub -> game  { tanks: 1, type: 'init', newStages, today }   new stages allowed today (null = no limit) and today's NZ date

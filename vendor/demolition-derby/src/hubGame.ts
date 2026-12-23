@@ -5,7 +5,7 @@
  * are asked by the hub page around the game (askHub in ./hub.ts); a game opened on its own (no hub) has everything
  * unlocked and no maths buttons.
  */
-import { askHub, inHub, sendHub, type MathsMoment } from './hub';
+import { askHub, closed, inHub, sendHub, type MathsMoment } from './hub';
 
 /** Cars that need a right answer (the Wedge and the Rally Truck are free). Kept in step with shared/derby/config.ts. */
 export const LOCKED_CARS = ['hypercar', 'endurance', 'streamliner'];
@@ -129,11 +129,23 @@ export function pitButton(parent: HTMLElement, onTap: () => void): HTMLElement {
   return b;
 }
 
+// A gold offer's question can open by itself about a second after its card shows, at most once every two minutes.
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = 0;
+function autoOffer(stillThere: () => boolean, open: () => void): void {
+  setTimeout(() => {
+    if (!stillThere() || Date.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+    lastAutoOffer = Date.now();
+    open();
+  }, 1000);
+}
+
 /**
  * A big gold offer over the game ("Second chance!", "Double points!") with a small No thanks. Resolves true if the pupil
- * took it (the maths question comes next), false for No thanks.
+ * took it (the maths question comes next), false for No thanks. With `ask`, the card asks the question itself (and opens
+ * it by itself, see above): it stays up after "Not now", and resolves true only for a right answer.
  */
-export function offer(parent: HTMLElement, o: { title: string; line: string; take: string }): Promise<boolean> {
+export function offer(parent: HTMLElement, o: { title: string; line: string; take: string; ask?: () => Promise<boolean> }): Promise<boolean> {
   return new Promise((resolve) => {
     const wrap = make('div', 'offer interactive', parent);
     const card = make('div', 'offer-card', wrap);
@@ -141,13 +153,29 @@ export function offer(parent: HTMLElement, o: { title: string; line: string; tak
     make('div', 'offer-line', card, o.line);
     const take = make('button', 'offer-take', card, o.take);
     const skip = make('button', 'offer-skip', card, 'No thanks');
-    const done = (v: boolean) => (e: Event) => {
-      e.stopPropagation();
+    let busy = false;
+    const finish = (v: boolean) => {
       wrap.remove();
       resolve(v);
     };
-    take.onclick = done(true);
-    skip.onclick = done(false);
+    const tap = async () => {
+      if (busy) return;
+      if (!o.ask) return finish(true);
+      busy = true;
+      const right = await o.ask();
+      busy = false;
+      if (!right && closed) return; // "Not now": the gold button stays
+      finish(right);
+    };
+    take.onclick = (e) => {
+      e.stopPropagation();
+      void tap();
+    };
+    skip.onclick = (e) => {
+      e.stopPropagation();
+      if (!busy) finish(false);
+    };
     take.focus();
+    if (o.ask) autoOffer(() => wrap.isConnected && !busy, () => void tap());
   });
 }

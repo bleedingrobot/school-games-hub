@@ -65,8 +65,11 @@ export function memoryServices(options: MemoryOptions = {}): TanksServices & { d
       if (!v || String(slot) in v.marks) return null;
       v.marks[String(slot)] = right;
       const p = player0(player);
-      const tally = activity === 'double' ? 'doubled' : activity;
-      if (right) p.tallies[tally] = (p.tallies[tally] ?? 0) + 1;
+      // An upgrade question has no tally.
+      if (right && activity !== 'upgrade') {
+        const tally = activity === 'double' ? 'doubled' : activity;
+        p.tallies[tally] = (p.tallies[tally] ?? 0) + 1;
+      }
       const finished = Object.keys(v.marks).length >= v.questions.length;
       if (finished) {
         v.open = false;

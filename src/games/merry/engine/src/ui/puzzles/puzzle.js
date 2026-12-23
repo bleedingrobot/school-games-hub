@@ -3,6 +3,7 @@ import { COSMETICS } from '../../game/cosmetics.js';
 import { sfx } from '../../core/audio.js';
 import { buzz } from '../../core/haptics.js';
 import { MEDALS, bestMedal } from '../../game/medals.js';
+import { finishedGo } from '../../hub/bridge.js';
 
 /*
  * 🧩 Puzzles: games for the brain, not the legs (no running about needed). Each one plays in a card,
@@ -96,6 +97,7 @@ export function solved(id, key, score, stars = PUZZLES[id].stars) {
   const prizes = COSMETICS.filter((c) => c.friend === 'puzzles'), had = prizes.filter((c) => progress.isUnlocked(c.id));
   progress.stat('puzzles');
   progress.award(stars + (newBest && prev !== null ? 5 : 0), `${PUZZLES[id].name}!`);
+  finishedGo();
   sfx.hooray?.();
   buzz([30, 50, 30]);
   const prize = prizes.find((c) => !had.includes(c) && progress.isUnlocked(c.id)) ?? null;

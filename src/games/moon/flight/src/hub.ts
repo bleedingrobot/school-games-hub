@@ -19,6 +19,8 @@ export const SAVE_PREFIX = 'g499:moon-touchdown:';
 
 export type HubKind = 'fuel' | 'rescue' | 'paint';
 
+/** The last question was closed without an answer ("Not now"): the gold button stays. */
+export let closed = false;
 let nextId = 1;
 const waiting = new Map<number, (right: boolean) => void>();
 const handlers: { pause?: (on: boolean) => void; sound?: (on: boolean) => void; limit?: (newSites: number | null, today: string | null) => void } = {};
@@ -44,9 +46,10 @@ export function onHub(h: typeof handlers): void {
 }
 
 window.addEventListener('message', (e: MessageEvent) => {
-  const m = e.data as { moon?: number; type?: string; id?: number; right?: boolean; on?: boolean; newSites?: unknown; today?: unknown } | null;
+  const m = e.data as { moon?: number; type?: string; id?: number; right?: boolean; closed?: boolean; on?: boolean; newSites?: unknown; today?: unknown } | null;
   if (e.origin !== location.origin || e.source !== HUB || !m || m.moon !== 1) return;
   if (m.type === 'answer' && typeof m.id === 'number') {
+    closed = m.closed === true;
     waiting.get(m.id)?.(m.right === true);
     waiting.delete(m.id);
   } else if (m.type === 'pause') handlers.pause?.(m.on === true);

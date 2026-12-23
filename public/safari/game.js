@@ -535,6 +535,17 @@ function comeAlive() {
   SFX.cheer(); confetti();
   setTimeout(() => { if (S.phase === "alive") SFX[CALL[S.A.id]](); }, 350);
 }
+// Games Hub: the gold star question opens by itself about a second after its card shows, at most once every two minutes.
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = 0;
+function autoOffer(stillThere, open) {
+  setTimeout(() => {
+    if (!stillThere() || Date.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+    lastAutoOffer = Date.now();
+    open();
+  }, 1000);
+}
+
 function finish() {
   S.phase = "done";
   const A = S.A, st = starsOf(A).slice(), fresh = st[S.level] ? -1 : S.level;
@@ -557,6 +568,10 @@ function finish() {
   requestAnimationFrame(() => paintThumb($("stickerCv"), A));
   SFX.reward();
   (offer ? $("goldBtn") : $("nextBtn")).focus({ preventScroll: true });
+  if (offer) {
+    const level = S.level;
+    autoOffer(() => S.A === A && S.level === level && S.phase === "done" && !$("rewardLayer").hidden && !$("goldBtn").hidden && !$("goldBtn").disabled, goGold);
+  }
 }
 /* Games Hub: a right answer turns this level's star gold. */
 function goGold() {
@@ -565,6 +580,7 @@ function goGold() {
   $("goldBtn").disabled = true;
   hubAsk("gold", { name: A.name }).then(right => {
     if (S.A !== A || S.phase !== "done") return;
+    if (!right && HUB.closed) { $("goldBtn").disabled = false; return; } // "Not now": the gold button stays
     $("goldBtn").hidden = true;
     $("nextBtn").classList.remove("skip");
     $("nextBtn").textContent = "Next animal";

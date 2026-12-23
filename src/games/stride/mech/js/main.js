@@ -1,6 +1,6 @@
 /**
  * Iron Stride's screens (the hub's): the missions, Robot Rush, the workshop, the paints, lasers and hats and the Robot File, then the numbers in
- * the mech and the cards after it. The four maths moments are asked of the hub from here (js/hub.js askHub): Overdrive, the emergency repair,
+ * the mech and the cards after it. The maths moments (one before each upgrade too) are asked of the hub from here (js/hub.js askHub): Overdrive, the emergency repair,
  * the gold star with double cogs, and each new paint, laser or hat.
  */
 import * as A from './audio.js';
@@ -64,6 +64,9 @@ const on = (box, sel, fn) => box.querySelectorAll(sel).forEach((b) => b.addEvent
 let saidAt = {};
 const callOnce = (key, gap = 20) => { const t = performance.now(); if (t - (saidAt[key] ?? -1e9) > gap * 1000) { saidAt[key] = t; call(key); } };
 const call = (key) => sendHub({ type: 'say', text: CALLS[key] });
+
+/** An upgrade question is up (or on its way): no second one. */
+let buying = false;
 
 /** Asks for a maths moment. */
 async function moment(kind) {
@@ -185,10 +188,20 @@ function workshop(mid) {
     list.append(el(`<div class="up"><b>${u.emoji} ${u.name}</b><span class="pips" aria-label="Level ${lvl} of ${MAX_LEVEL}">${Array.from({ length: MAX_LEVEL }, (_, k) => `<s class="${k < lvl ? 'on' : ''}"></s>`).join('')}</span>
       <i>${full ? 'As good as it gets' : u.fx}</i><button type="button" class="btn buy" data-up="${u.k}" ${full || save.cogs < price ? 'disabled' : ''}>${full ? 'Full' : coin(price)}</button></div>`));
   }
-  const side = el('<div class="side"><h2>Workshop</h2><p class="more">Win cogs from robots, then make your mech better.</p></div>');
+  const side = el('<div class="side"><h2>Workshop</h2><p class="more">Win cogs from robots, then make your mech better.</p><p class="askline">Each upgrade: one maths question</p></div>');
   side.append(list);
   mid.append(side);
-  on(mid, '[data-up]', (b) => { if (!buy(save, b.dataset.up)) return; A.sfx('buy'); keepSave(); backdrop(true); { const { you } = stage.battle; stage.sparkle(middle(you), 30); } drawMenu(); });
+  // Each upgrade: one maths question first. Right buys it; wrong or "Not now" spends nothing.
+  on(mid, '[data-up]', async (b) => {
+    const u = b.dataset.up;
+    if (buying || !buy({ ...save, up: { ...save.up } }, u)) return; // already asking, full or not enough
+    buying = true;
+    const right = await moment('upgrade');
+    buying = false;
+    if (!right) return;
+    if (buy(save, u)) { keepSave(); backdrop(true); { const { you } = stage.battle; stage.sparkle(middle(you), 30); } }
+    if (!now) drawMenu();
+  });
 }
 
 function looks(mid) {

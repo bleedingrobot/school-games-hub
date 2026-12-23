@@ -440,7 +440,7 @@ function template() {
   <div class="ts-home-grid"></div>
 </div>
 <div class="ts-page ts-season">${head("Storm Season")}<div class="ts-places"></div></div>
-<div class="ts-page ts-labpage">${head("Storm Lab")}<div class="ts-upgrades"></div></div>
+<div class="ts-page ts-labpage">${head("Storm Lab")}<p class="ts-askline">Each upgrade: one maths question</p><div class="ts-upgrades"></div></div>
 <div class="ts-page ts-lookspage">${head("Twister looks")}<div class="ts-lookgrid"></div></div>
 <div class="ts-sheet ts-brief"></div>
 <div class="ts-pause ts-sheet">

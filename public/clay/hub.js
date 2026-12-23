@@ -6,7 +6,7 @@
  *   game -> hub  { clay: 1, type: 'ready' }                    the game is up
  *                { clay: 1, type: 'dirty' }                    its save (localStorage claybrigade.*) changed
  *                { clay: 1, type: 'phase', playing }           a run is on (true) or the title screen or a menu is up (false)
- *                { clay: 1, type: 'ask', id, kind }            a maths moment the march waits on (supply, rescue, strike, bonus)
+ *                { clay: 1, type: 'ask', id, kind }            a maths moment the march waits on (supply, rescue, strike, bonus, upgrade)
  *                { clay: 1, type: 'march' }                    a new march starts (the hub counts today's)
  *                { clay: 1, type: 'home' } / { type: 'goals' } the title screen's Hub and Goals buttons
  *   hub -> game  { clay: 1, type: 'answer', id, right }        the answer to an 'ask'
