@@ -30,10 +30,19 @@ export function freshUrl(loc: Pick<Location, 'pathname' | 'search' | 'hash'>, no
   return `${loc.pathname}?${params.toString()}${loc.hash}`;
 }
 
-/** Load the newest version of the site now. */
+declare global {
+  interface Window {
+    /** In index.html: asks again for files this browser remembers as missing. Not there in tests and previews. */
+    healFiles?: () => Promise<unknown>;
+  }
+}
+
+/** Load the newest version of the site now, first mending any file the browser remembers as missing. */
 export function reloadFresh(): void {
   reloading = true;
-  window.location.replace(freshUrl(window.location));
+  const go = () => window.location.replace(freshUrl(window.location));
+  if (window.healFiles) void window.healFiles().then(go, go);
+  else go();
 }
 
 /** Reload once for a missing game file. Returns false (and does nothing) if we already tried in the last minute. */

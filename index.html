@@ -13,6 +13,25 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Games Hub" />
     <title>School Games Hub</title>
+    <script>
+      // Mends a browser that remembers one of the site's files as missing (cloudflare/site/worker.js says how that happened):
+      // asks for those files again past its own memory. Here, not in the app, because the app itself may be the missing file.
+      performance.setResourceTimingBufferSize?.(3000);
+      window.healFiles = () => {
+        const bad = performance.getEntriesByType('resource').filter((e) => /\/assets\/[^?]+\.(js|css)$/.test(e.name) && !(e.responseStatus >= 200 && e.responseStatus < 400));
+        const asked = Promise.all([...new Set(bad.map((e) => e.name))].map((url) => fetch(url, { cache: 'reload' }).catch(() => {})));
+        return Promise.race([asked, new Promise((done) => setTimeout(done, 6000))]);
+      };
+      addEventListener('error', (e) => {
+        if (!(e.target instanceof HTMLScriptElement) || e.target.type !== 'module') return;
+        try {
+          // The same mark as src/freshLoad.ts: once a minute at most, so it can't loop.
+          if (Date.now() - Number(sessionStorage.getItem('fresh-reload-at') ?? 0) < 60000) return;
+          sessionStorage.setItem('fresh-reload-at', String(Date.now()));
+        } catch { return; }
+        window.healFiles().then(() => location.replace(`${location.pathname}?fresh=${Date.now()}${location.hash}`));
+      }, true);
+    </script>
   </head>
   <body>
     <div id="root"></div>
