@@ -6,9 +6,10 @@
  *
  * It never trusts the browser's word for the result. It replays every move with the same
  * rules code the website uses (chess.js for chess, shared/checkers for checkers), works
- * out who won, and only then saves it. The bot's moves are checked for legality too; a
- * determined student could still fake the bot's moves, which is why bot games will only
- * ever earn small, capped points.
+ * out who won, and only then saves it. The bot's moves are checked for legality too, and a
+ * Medium win with moves the Medium bot never makes is saved as Very Easy; a determined
+ * student could still fake a careful game, which is why bot games only ever earn small,
+ * capped points.
  */
 import {
   judgeCard101Game,
@@ -176,7 +177,7 @@ export async function handleSaveBotGame(request: Request, services: Services): P
   const saved = await services.record({
     player,
     game: gameName,
-    bot_level: report.level,
+    bot_level: game.level,
     player_side: report.studentColour,
     moves: report.moves,
     result: game.outcome,

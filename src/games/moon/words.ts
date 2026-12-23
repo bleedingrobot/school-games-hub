@@ -31,6 +31,7 @@ export const visitDone = (points: number) => `Maths set done! +${points} points`
 
 export const HOW_TO_PLAY: readonly string[] = [
   'Pick a landing site. Each soft touchdown opens the next one, from the flat Sea of Tranquility to the deep Hadley Rille.',
+  'Land softly on all six sites to open Commander flights: the same places, higher and faster, with less fuel and a smaller ring. Fly those yourself.',
   `You can land on ${NEW_SITES_A_DAY} new site a day. Fly the sites you have already landed on as often as you like.`,
   'Slide the engine up to slow your fall, or press W and S. Steer with the right pad or the arrow keys to stop drifting sideways.',
   'Touch down slower than 2 metres a second to land softly. Land in the green ring and keep 30 seconds of fuel for all three stars.',

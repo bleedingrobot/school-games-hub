@@ -18,6 +18,7 @@ import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
+import { useFrameMusic } from '../frameMusic';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { SkywayError, type LoadReply, type SkywayBackend, type VisitReply } from './backend';
@@ -290,6 +291,8 @@ export function SkywayGame({ backend, trial = false }: { backend: SkywayBackend;
   useEffect(() => {
     if (gameUp && !asking) post({ type: 'pause', on: covered });
   }, [covered, gameUp, asking, post]);
+
+  useFrameMusic(frame, gameUp, '#goals-btn');
 
   // The hub's sound switch is the game's too.
   useEffect(() => {

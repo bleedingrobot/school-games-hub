@@ -46,6 +46,8 @@ export interface StartConditions {
   pos: Vec3;
   vel: Vec3;
   fuel: number;
+  /** Target ring radius (m) when it isn't TARGET_RADIUS. */
+  ring?: number;
 }
 
 export type FlightPhase = 'flying' | 'landed';
@@ -123,7 +125,7 @@ export class Flight {
 
   constructor(terrain: Terrain, start: StartConditions, g = G_MOON) {
     this.terrain = terrain;
-    this.start = { pos: { ...start.pos }, vel: { ...start.vel }, fuel: start.fuel };
+    this.start = { pos: { ...start.pos }, vel: { ...start.vel }, fuel: start.fuel, ring: start.ring };
     this.g = g;
     this.state = createLander(start.pos, start.vel, start.fuel);
     this.lastFuelSeconds = fuelSeconds(this.state, g);
@@ -225,7 +227,7 @@ export class Flight {
     const result: FlightResult = {
       touchdown: td,
       verdict,
-      stars: scoreStars(verdict, distance, td.fuelSeconds),
+      stars: scoreStars(verdict, distance, td.fuelSeconds, this.start.ring),
       distance,
       fuelUsed: this.start.fuel - s.fuel,
     };

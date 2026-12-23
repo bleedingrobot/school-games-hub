@@ -13,7 +13,7 @@ import {
   type ClaimedEnding,
   type Outcome,
 } from '../botGame';
-import { replay, type Colour, type RuleEnding } from './rules';
+import { applyMove, boardResult, findMove, legalMoves, replay, startPosition, type CheckersMove, type Colour, type Position, type RuleEnding } from './rules';
 
 export type Reason = RuleEnding | 'resigned' | 'abandoned';
 
@@ -31,6 +31,8 @@ export interface JudgedCheckersGame {
   studentMoves: number;
   /** False for abandoned or very short games: they're recorded but earn nothing. */
   countsForPoints: boolean;
+  /** The bot level the game is saved as: lower than the report's when the bot's moves weren't that bot's (see `playedLevel`). */
+  level: BotLevel;
 }
 
 export type CheckersJudgement = { ok: true; game: JudgedCheckersGame } | { ok: false; problem: string };
@@ -50,6 +52,49 @@ export function studentMoveCount(moves: readonly unknown[], studentColour: Colou
   return studentColour === 'red' ? Math.ceil(moves.length / 2) : Math.floor(moves.length / 2);
 }
 
+/** The most pieces the side to move can win by jumping, each side taking the best jump until there are none. */
+function jumpGain(position: Position, deep = 6): number {
+  const moves = legalMoves(position);
+  // Jumping is a must, so with a jump on the board every move is one.
+  if (deep === 0 || !moves.length || !moves[0].captures.length) return 0;
+  return Math.max(...moves.map((m) => m.captures.length - jumpGain(applyMove(position, m), deep - 1)));
+}
+
+/** What the student gains straight away after this bot move, less what the move itself took. A lost game is the whole board. */
+function costOf(position: Position, move: CheckersMove): number {
+  const after = applyMove(position, move);
+  if (legalMoves(after).some((reply) => boardResult(applyMove(after, reply))?.winner === after.turn)) return 12;
+  return jumpGain(after) - move.captures.length;
+}
+
+/** This many gifts in one game, and it wasn't the Medium bot. */
+const GIFTS = 3;
+
+/**
+ * The level a won game was really played at. The browser sends the bot's moves too, so a made-up game could have the Medium
+ * bot give its pieces away. The real one looks at least 6 moves ahead, so it never hands over the game, or 2 pieces for nothing
+ * time after time, when another move wouldn't. A game where it does is saved as Very Easy.
+ */
+export function playedLevel(report: CheckersGameReport): BotLevel {
+  if (report.level !== 'medium') return report.level;
+  let position = startPosition();
+  let gifts = 0;
+  for (const notation of report.moves) {
+    const move = findMove(position, notation);
+    if (!move) break;
+    if (position.turn !== report.studentColour) {
+      const cost = costOf(position, move);
+      if (cost >= 2) {
+        const best = Math.min(...legalMoves(position).map((m) => costOf(position, m)));
+        if (cost === 12 && best < 12) return 'very-easy';
+        if (cost - best >= 2 && ++gifts >= GIFTS) return 'very-easy';
+      }
+    }
+    position = applyMove(position, move);
+  }
+  return report.level;
+}
+
 export function judgeCheckersGame(report: CheckersGameReport): CheckersJudgement {
   if (report.moves.length > MAX_PLIES) return { ok: false, problem: 'too many moves' };
   const replayed = replay(report.moves);
@@ -62,7 +107,7 @@ export function judgeCheckersGame(report: CheckersGameReport): CheckersJudgement
     // The board says the game is over, whatever the browser claimed.
     const { ending, winner } = replayed.result;
     const outcome: Outcome = winner === null ? 'drawn' : winner === report.studentColour ? 'won' : 'lost';
-    return { ok: true, game: { outcome, reason: ending, studentMoves, countsForPoints: longEnough } };
+    return { ok: true, game: { outcome, reason: ending, studentMoves, countsForPoints: longEnough, level: outcome === 'won' ? playedLevel(report) : report.level } };
   }
 
   // Not over on the board, so the student must have resigned or left. Both are losses.
@@ -74,6 +119,7 @@ export function judgeCheckersGame(report: CheckersGameReport): CheckersJudgement
       reason: report.ending,
       studentMoves,
       countsForPoints: report.ending === 'resigned' && longEnough,
+      level: report.level,
     },
   };
 }

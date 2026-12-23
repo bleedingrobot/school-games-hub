@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import type { BagFigure as BagSpec, BagColour, Figure as FigureSpec, GraphFigure as GraphSpec, ScaleFigure as ScaleSpec, SpinnerColour } from '../../shared/maths/figure';
 import { BAG_SHAPES } from '../../shared/maths/figure';
+import { GapFigure, isGapFigure } from './GapFigures';
 
 const W = 240;
 const H = 150;
@@ -574,7 +575,18 @@ function Body({ f }: { f: FigureSpec }) {
     case 'graph':
     case 'scale':
     case 'bag':
-      return null; // Drawn bigger, in their own pictures (GraphFigure, ScaleFigure).
+    case 'tally':
+    case 'dots':
+    case 'bars2':
+    case 'linegraph':
+    case 'compare':
+    case 'places':
+    case 'arrow-turn':
+    case 'map':
+    case 'moved':
+    case 'line-pairs':
+    case 'net':
+      return null; // Drawn bigger, in their own pictures (GraphFigure, ScaleFigure, GapFigures.tsx).
   }
 }
 
@@ -689,6 +701,7 @@ export function Figure({ figure }: { figure: FigureSpec }) {
   if (figure.kind === 'graph') return <GraphFigure f={figure} />;
   if (figure.kind === 'scale') return <ScaleFigure f={figure} />;
   if (figure.kind === 'bag') return <BagFigure f={figure} />;
+  if (isGapFigure(figure)) return <GapFigure f={figure} />;
   return (
     <svg className="question__figure" viewBox={`0 0 ${W} ${H}`} role="presentation" aria-hidden="true" focusable="false">
       <Body f={figure} />

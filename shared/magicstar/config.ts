@@ -22,8 +22,8 @@ export const MAX_STASH_BYTES = 20_000;
 /** Heroes that need a right answer (Explorer is free): vendor/magic-star/src/game/characters.js. */
 export const HEROES_TO_UNLOCK = 7;
 
-/** Worlds in the game (vendor/magic-star/src/game/levels.js; 6-10 added for the hub). */
-export const WORLDS = 10;
+/** Worlds in the game (vendor/magic-star/src/game/levels.js; 6-20 added for the hub). */
+export const WORLDS = 20;
 
 /** What a right Level bonus adds to the level's score (vendor/magic-star/src/main.js LEVEL_BONUS). */
 export const LEVEL_BONUS_PERCENT = 20;

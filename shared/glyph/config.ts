@@ -23,6 +23,16 @@ export const REVIEW_EVERY = 3;
 export const POINTS_PASS = 5;
 export const POINTS_TRY = 2;
 export const POINT_GOES_A_DAY = 4;
+/**
+ * The Escape run (docs/GLYPH-PLAN.md, stage 7): walls from the temples already passed, against falling sand. It opens
+ * after temple 3 is passed. The sand is generous (a minute a wall): it sets a pace, not a squeeze.
+ */
+export const ESCAPE_OPENS_AFTER = 3;
+export const ESCAPE_WALLS = 5;
+export const ESCAPE_MS = 5 * 60_000;
+/** The server's clock allows this much more, for the send and the last wall sliding open. */
+export const ESCAPE_GRACE_MS = 30_000;
+
 /** Walls a pupil can't open faster than (ms from the wall showing to the go), so a sent go must be real. */
 export const MIN_GO_MS = 600;
 

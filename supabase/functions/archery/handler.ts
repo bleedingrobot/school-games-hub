@@ -188,7 +188,7 @@ export function makeHandler(services: Services) {
         const timedOut = body.timedOut === true;
         const value = body.value;
         if (!isSeed(seed) || !Number.isInteger(slot) || (slot as number) < 0 || (slot as number) > 20) return reply(400, { error: "That answer couldn't be read." });
-        if (!timedOut && (typeof value !== 'number' || !Number.isFinite(value) || value < -1_000_000 || value > 1_000_000)) return reply(400, { error: "That answer couldn't be read." });
+        if (!timedOut && (typeof value !== 'number' || !Number.isFinite(value) || value < -1_000_000_000 || value > 1_000_000_000)) return reply(400, { error: "That answer couldn't be read." });
         const round = await services.roundLoad(player, seed);
         if (round === 'busy') return busy('Marking');
         const at = slot as number;

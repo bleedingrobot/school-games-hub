@@ -25,6 +25,7 @@ import { DuoFriends } from '../../duo/DuoFriends';
 import { DuoQuestion } from '../../duo/DuoQuestion';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
+import { MusicButton } from '../GameMusic';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { Court } from './Court';
@@ -266,6 +267,7 @@ export function VolleyGame({ backend, match, openFriends = false, trial = false,
     <span className="vol-corner">
       {playing ? <button type="button" className="vol-btn vol-btn--small" onClick={leave}>← Leave</button> : <a className="vol-btn vol-btn--small" href="#/"><span aria-hidden="true">⌂</span> Hub</a>}
       <button type="button" className="vol-btn vol-btn--small" aria-pressed={soundOn} aria-label="Sound" onClick={() => setSoundOn(!soundOn)}>{soundOn ? '🔊' : '🔇'}</button>
+      <MusicButton className="vol-btn vol-btn--small" />
       <PhoneFullScreenButton className="vol-btn vol-btn--small" />
     </span>
   );

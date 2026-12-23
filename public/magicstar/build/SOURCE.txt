@@ -1,5 +1,5 @@
 8f50e4dd8d7ac159 LICENSE
-5c1c1655365d8f5e index.html
+9ed5b83d84e37fba index.html
 df1c32b7c8030819 src/fonts.css
 18aabf190848725e src/fonts/OFL.txt
 0bf5c8643e32fb72 src/fonts/fredoka-latin-500-normal.woff2
@@ -10,11 +10,11 @@ c28f2b70e6e1bf0d src/fonts/fredoka-latin-700-normal.woff2
 6c0b45325e2bdbd8 src/game/Input.js
 8c0c2222cfd810f8 src/game/Particles.js
 6e7973084990d575 src/game/Player.js
-f191165506ee40fd src/game/World.js
+90522ec88fb8a74e src/game/World.js
 05dd6dccd08dac75 src/game/assets.js
 bc042b74a4f283a2 src/game/characters.js
-2fd1d06d28c968ba src/game/levels.js
-6dfd049e614f3906 src/game/storage.js
+57bb93906a331f2f src/game/levels.js
+969101771aea3cc5 src/game/storage.js
 50d8bece130650c4 src/hub.js
-5f7af3e0fac5e65a src/main.js
-8ea9d25a9226de30 src/style.css
+5d18cacf002f26db src/main.js
+747ebf73e943e443 src/style.css

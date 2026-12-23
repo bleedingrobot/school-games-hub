@@ -32,7 +32,7 @@ function MatchIcon({ size = 64 }: { size?: number }) {
 
 /**
  * Musical Match Saga (docs/MATCH-PLAN.md; id match): a match-3 game with instruments (Hannah Olbrich's MIT Musical Match
- * Saga: swap instruments into rows of three, 20 levels with goals, moves and a gentle clock). Five more moves, more time,
+ * Saga: swap instruments into rows of three, 40 levels with goals, moves and a gentle clock). Five more moves, more time,
  * a power note and the encore bonus need a right answer; the `match` server function makes and marks every question from the
  * pupil's maths focus. On the dashboard only while `matchOn()` is true and the teacher has the game on for the pupil's
  * class.

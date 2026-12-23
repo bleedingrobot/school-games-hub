@@ -5,7 +5,7 @@
  * the server.
  */
 import { seededRandom } from '../maths/serverQuestions';
-import { CELLS, GLYPH_CHOICES, REVIEW_EVERY, TEMPLES, WALLS_PER_TEMPLE, templeById, type TempleSpec, type TrapKind } from './config';
+import { CELLS, ESCAPE_WALLS, GLYPH_CHOICES, REVIEW_EVERY, TEMPLES, WALLS_PER_TEMPLE, templeById, type TempleSpec, type TrapKind } from './config';
 import { equal, fits, gcd, sameFrac, simplest, trapTile, type Frac } from './fractions';
 import { glyphsOfSize, sameCells } from './glyphs';
 
@@ -135,6 +135,21 @@ export function makeTemple(seed: string, temple: number): Wall[] {
   if (!TEMPLES.some((t) => t.id === temple)) throw new Error(`no temple ${temple}`);
   const r = seededRandom(`glyph:${temple}:${seed}`);
   return wallKinds(temple, r).map((kind) => makeWall(kind, r));
+}
+
+/** The kinds of an Escape run's walls: every temple passed comes up before any comes round again. */
+export function escapeKinds(passed: number, r: () => number): number[] {
+  const all = TEMPLES.filter((t) => t.id <= passed).map((t) => t.id);
+  const kinds: number[] = [];
+  while (kinds.length < ESCAPE_WALLS) kinds.push(...shuffle(r, [...all]));
+  return kinds.slice(0, ESCAPE_WALLS);
+}
+
+/** A whole Escape run from its seed and the temples passed when it started. */
+export function makeEscape(seed: string, passed: number): Wall[] {
+  if (!templeById(passed)) throw new Error(`no temple ${passed}`);
+  const r = seededRandom(`glyph-escape:${passed}:${seed}`);
+  return escapeKinds(passed, r).map((kind) => makeWall(kind, r));
 }
 
 /** What the browser is sent: no answer, no right cells, no trap names. */

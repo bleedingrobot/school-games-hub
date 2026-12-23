@@ -168,7 +168,7 @@ export function makeHandler(services: Services) {
       if (!road || typeof seed !== 'string' || typeof stamp !== 'string' || seed.length > 80 || stamp.length > 200 || !Number.isInteger(slot)) {
         return reply(400, { error: "That answer couldn't be read." });
       }
-      if (typeof answer !== 'number' || !Number.isFinite(answer) || answer < 0 || answer > 1_000_000) return reply(400, { error: "That answer couldn't be read." });
+      if (typeof answer !== 'number' || !Number.isFinite(answer) || answer < 0 || answer > 1_000_000_000) return reply(400, { error: "That answer couldn't be read." });
       const expected = await services.stamp(stampText(player, road.def.id, seed));
       const problem = seedProblem(seed, nowSeconds) ?? (expected && sameText(expected, stamp) ? null : 'bad stamp');
       if (problem) {

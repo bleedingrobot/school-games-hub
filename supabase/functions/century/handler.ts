@@ -137,7 +137,7 @@ export function makeHandler(services: Services) {
         const item = raw as Record<string, unknown> | null;
         const slot = item?.slot;
         const value = item?.value;
-        if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000) {
+        if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000_000) {
           return reply(400, { error: "Those answers couldn't be read." });
         }
         const q = markQuestion(set.questions[slot as number]);

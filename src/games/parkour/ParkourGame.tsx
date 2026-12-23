@@ -20,6 +20,7 @@ import { AchievementPop } from '../../achievements/AchievementPop';
 import { TurnPhoneCard } from '../../components/PhoneKit';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
+import { useFrameMusic } from '../frameMusic';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { ParkourError, type LoadReply, type ParkourBackend, type VisitReply } from './backend';
@@ -298,6 +299,8 @@ export function ParkourGame({ backend, trial = false }: { backend: ParkourBacken
   useEffect(() => {
     if (gameUp && !asking) post({ type: 'pause', on: covered });
   }, [covered, gameUp, asking, post]);
+
+  useFrameMusic(frame, gameUp, '#mgoals');
 
   const ready = status.kind === 'ready';
 
