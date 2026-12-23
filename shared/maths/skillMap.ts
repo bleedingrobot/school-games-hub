@@ -7,12 +7,14 @@
  * student's path and the games always agree. Fluent is the same rule one step up: 70% of the skill's facts or types in the top
  * box (right and quick on two different days).
  */
-import { TABLES, TOP_BOX } from './config';
+import { quickMsForPack, TABLES, TOP_BOX } from './config';
 import type { FactStats } from './leitner';
-import { activeKeys, LADDER, type LadderProgress, type LadderSkill, type LadderStage, type SkillStatus } from './ladder';
+import { activeKeys, LADDER, packIdOfKey, type LadderProgress, type LadderSkill, type LadderStage, type SkillStatus } from './ladder';
 import { foldBondPairs } from './skillPacks/bondPairs';
 import { placeProgress, type LadderInfo } from './place';
 import { STEP_SECURE_SHARE } from './selector';
+import { quickMsForKey } from './slow';
+import { isLadderKey, isUntimed, ladderSkillOf } from './untimed';
 
 /** The stages in the order a student meets them, with the words teachers see. */
 const ALL_STAGES: readonly { id: LadderStage; label: string }[] = [
@@ -318,30 +320,98 @@ export function nowSince(map: StudentMap, facts: readonly FactStats[]): number |
   return Math.min(...asked.map((f) => f.firstSeen!));
 }
 
+/** One pupil's maths over the last 7 days (teacher_maths_week). */
+export interface MathsWeek {
+  /** Questions put in front of them, and how many of those they skipped. */
+  shown: number;
+  skipped: number;
+  /** Answers given after opening Help me (they change no record). */
+  helped: number;
+  /** Each question record they answered: its key, answers, how many were right, and the time they took in all (ms). */
+  answers: readonly (readonly [key: string, answers: number, right: number, ms: number])[];
+}
+
+/** Why a pupil needs help, in the order Today says them. */
+export type HelpReason = 'wrong' | 'slow' | 'help' | 'skips' | 'stuck';
+/** Fewer answers than this say nothing about a pupil's week. */
+export const WEEK_MIN = 10;
+/** Right this often is not a wrong-answers problem. */
+export const MOSTLY_RIGHT = 0.85;
+/** Help me answers or skips before "most questions" is said, and the share that is most. */
+export const LEAN_MIN = 5;
+export const LEAN_SHARE = 0.5;
+
 /** A pupil Today names under "Who needs maths help": the skill they are on and why. */
 export interface HelpNeeded {
   id: string;
   name: string;
   skill: LadderSkill;
-  /** Days on the skill when that is why (or part of why), else null. */
+  reasons: HelpReason[];
+  /** Days on the skill when that is part of why, else null. */
   days: number | null;
-  /** Answering a lot and still getting it wrong. */
-  hard: boolean;
+  /** What most of this week's questions were about when it isn't the part of the ladder they are on, with the share (0 to 1). */
+  mostly: { label: string; share: number } | null;
+}
+
+const slowKey = (key: string, averageMs: number) => {
+  const pack = packIdOfKey(key);
+  return !isUntimed(key, pack) && averageMs > quickMsForKey(key, quickMsForPack(pack));
+};
+
+/** Right nearly always, and mostly slower than a quick answer: they work out what they should know by heart. */
+function rightButSlow(rows: MathsWeek['answers']): boolean {
+  const timed = rows.filter(([key]) => isLadderKey(key) && !isUntimed(key, packIdOfKey(key)));
+  const n = timed.reduce((t, r) => t + r[1], 0);
+  const right = timed.reduce((t, r) => t + r[2], 0);
+  const slow = timed.filter(([key, count, , ms]) => slowKey(key, ms / count)).reduce((t, r) => t + r[1], 0);
+  return n >= WEEK_MIN && right >= MOSTLY_RIGHT * n && slow > n / 2;
+}
+
+/** The part of the ladder most of the week's answers were about, when it isn't the one their skill is in. */
+function mostlyAbout(rows: MathsWeek['answers'], skill: LadderSkill): HelpNeeded['mostly'] {
+  const byStage = new Map<string, number>();
+  let n = 0;
+  for (const [key, count] of rows) {
+    const stage = stageOfSkill(ladderSkillOf(key) ?? '');
+    if (!stage) continue;
+    n += count;
+    byStage.set(stage, (byStage.get(stage) ?? 0) + count);
+  }
+  const top = [...byStage].sort((a, b) => b[1] - a[1])[0];
+  if (!top || n < WEEK_MIN || top[0] === skill.stage || top[1] < n / 2) return null;
+  return { label: stageLabel(top[0] as LadderStage), share: top[1] / n };
 }
 
 /**
- * The pupils a teacher should sit with first: finding their current skill hard, or stuck on it for 14 days or more. Pupils who have
- * gone quiet are left out (they need to play first, and Today counts them already). Both reasons first, then finding it hard,
- * then the longest stuck.
+ * The pupils a teacher should sit with first, and why: getting their skill wrong, right but slow, using Help me or skipping on most
+ * questions this week, or on the same skill for 14 days or more. Pupils who have gone quiet are left out (they need to play
+ * first, and Today counts them already), but one who only skips or only answers with help has not gone quiet. Most reasons
+ * first, then wrong answers, then the longest stuck.
  */
-export function needHelp(students: readonly { id: string; name: string; map: StudentMap; facts: readonly FactStats[] }[], now: number): HelpNeeded[] {
+export function needHelp(students: readonly { id: string; name: string; map: StudentMap; facts: readonly FactStats[]; week?: MathsWeek }[], now: number): HelpNeeded[] {
   const middle = classMiddle(students.map((s) => s.map));
   return students
     .flatMap((s): HelpNeeded[] => {
+      const skill = s.map.current;
+      if (!skill) return [];
       const looks = pupilLooks(s.map, s.facts, middle, now);
-      if (!s.map.current || looks.has('quiet') || !(looks.has('hard') || looks.has('stuck'))) return [];
+      const week = s.week ?? { shown: 0, skipped: 0, helped: 0, answers: [] };
+      if (looks.has('quiet') && week.shown + week.helped === 0) return [];
+      const keys = new Set(skill.keys);
+      const own = s.facts.filter((f) => keys.has(f.key) && f.attempts > 0);
+      const tries = own.reduce((n, f) => n + f.attempts, 0);
+      const reasons: HelpReason[] = [];
+      if (looks.has('hard') && own.reduce((n, f) => n + f.correct, 0) < MOSTLY_RIGHT * tries) reasons.push('wrong');
+      // The week's own answers when there are some; before the week was kept (24 Dec 2026), the records of the skill they are on.
+      const rows = week.answers.length ? week.answers : own.map((f) => [f.key, f.attempts, f.correct, f.avgMs * f.attempts] as const);
+      if (rightButSlow(rows)) reasons.push('slow');
+      const lean = (part: number, all: number) => part >= LEAN_MIN && part >= LEAN_SHARE * all;
+      if (lean(week.helped, week.shown - week.skipped)) reasons.push('help');
+      if (lean(week.skipped, week.shown)) reasons.push('skips');
       const since = looks.has('stuck') ? nowSince(s.map, s.facts) : null;
-      return [{ id: s.id, name: s.name, skill: s.map.current, days: since === null ? null : Math.floor((now - since) / 86_400_000), hard: looks.has('hard') }];
+      if (since !== null) reasons.push('stuck');
+      if (reasons.length === 0) return [];
+      return [{ id: s.id, name: s.name, skill, reasons, days: since === null ? null : Math.floor((now - since) / 86_400_000), mostly: mostlyAbout(week.answers, skill) }];
     })
-    .sort((a, b) => Number(b.hard && b.days !== null) - Number(a.hard && a.days !== null) || Number(b.hard) - Number(a.hard) || (b.days ?? 0) - (a.days ?? 0));
+    .sort((a, b) => b.reasons.length - a.reasons.length || Number(b.reasons.includes('wrong')) - Number(a.reasons.includes('wrong')) || (b.days ?? 0) - (a.days ?? 0));
 }

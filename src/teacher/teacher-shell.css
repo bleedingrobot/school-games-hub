@@ -380,6 +380,10 @@ html.teacher-ui .class-panel h3 {
   flex-basis: 100%;
 }
 
+.maths-help__mostly {
+  color: var(--ink-soft);
+}
+
 /* Today: the picker that gives one more game unlimited turns. */
 .unlimited-pick {
   display: flex;

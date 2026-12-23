@@ -1,27 +1,37 @@
 /**
  * Today's "Who needs maths help" (full review, 23 Dec 2026: Today said who had played, not who was stuck). The pupils finding
- * their ladder skill hard, or on it for two weeks, by the Skill map's own rules (needHelp in shared/maths/skillMap.ts).
+ * their ladder skill hard, or on it for two weeks, by the Skill map's own rules (needHelp in shared/maths/skillMap.ts), and why:
+ * slow, wrong, Help me and skipping need different help (James, 24 Dec 2026).
  * Made-up names only: Today may be on a projector. Loaded on its own, since it brings the maths ladder with it.
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { needHelp, studentMap, type HelpNeeded } from '../../shared/maths/skillMap';
+import { needHelp, studentMap, type HelpNeeded, type HelpReason } from '../../shared/maths/skillMap';
 import { classFacts } from '../data/foundational';
+import { fetchMathsWeek } from '../data/skillMap';
 
 /** Today names this many; the rest are a tap away on the Skill map. */
 export const MOST_NAMED = 6;
 
-const why = (p: HelpNeeded) => [p.hard ? 'getting a lot wrong' : '', p.days !== null ? `on it for ${p.days} days` : ''].filter(Boolean).join(', ');
+const WORDS: Record<HelpReason, string> = {
+  wrong: 'getting a lot wrong',
+  slow: 'right but slow',
+  help: 'uses Help me on most questions',
+  skips: 'skips most questions',
+  stuck: '',
+};
+const why = (p: HelpNeeded) => p.reasons.map((r) => (r === 'stuck' ? `on it for ${p.days} days` : WORDS[r])).join(', ');
 
 export function MathsHelp({ classId }: { classId: string }) {
   const [pupils, setPupils] = useState<HelpNeeded[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let current = true;
-    classFacts(classId).then(
-      (data) => {
+    // Without the week (it couldn't load) the skill map's own reasons still show.
+    Promise.all([classFacts(classId), fetchMathsWeek(classId).catch(() => new Map<string, never>())]).then(
+      ([data, weeks]) => {
         if (!current) return;
-        const students = data.students.map((s) => ({ ...s, map: studentMap(s.facts, s.ladder, { enabledTables: s.enabledTables, division: s.division }) }));
+        const students = data.students.map((s) => ({ ...s, week: weeks.get(s.id), map: studentMap(s.facts, s.ladder, { enabledTables: s.enabledTables, division: s.division }) }));
         setPupils(needHelp(students, Date.now()));
       },
       () => current && setFailed(true),
@@ -49,7 +59,10 @@ export function MathsHelp({ classId }: { classId: string }) {
             <li key={p.id}>
               <Link to={`${map}?pupil=${p.id}`}>{p.name}</Link>
               <span className="maths-help__why">{why(p)}</span>
-              <span className="maths-help__skill">{p.skill.label}</span>
+              <span className="maths-help__skill">
+                {p.skill.label}
+                {p.mostly && <span className="maths-help__mostly"> · this week’s questions were mostly {p.mostly.label.toLowerCase()} ({Math.round(p.mostly.share * 100)}%)</span>}
+              </span>
             </li>
           ))}
         </ul>
