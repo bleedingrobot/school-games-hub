@@ -1,4 +1,4 @@
--- Rumblewild (migration 20261223191956_rumble.sql, id rumble): its place in the hub. Its matches, questions and saves are the shared
+-- Rumblewild (migration 20261223210042_rumble.sql, id rumble): its place in the hub. Its matches, questions and saves are the shared
 -- ones, tested in duo.test.sql. Run: scripts/plain-db.sh test supabase/tests/database/rumble.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;

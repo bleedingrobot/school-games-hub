@@ -37,7 +37,7 @@ Two real browsers (laptop and phone size), the phone through `scripts/slow-wifi.
 
 ## Achievements, trophy, quests, boards
 
-Migration `20261223191956_rumble.sql`. Nine achievements (First Rumble, Friendly Rumble, Bright Spark, Second Helping, Critter Popper, Top Card, Card Shark, Wild at Heart, Ruler of the Wild), the Golden Paw Trophy (20 different days), quests Rumble Day and Rumble Week. All count the server's own tallies, never the device's save. Boards: wins against friends, rivals beaten, longest Wild Run, biggest bonk (`beaten`, `best`, `bonk` in the save: keep those names).
+Migration `20261223210042_rumble.sql`. Nine achievements (First Rumble, Friendly Rumble, Bright Spark, Second Helping, Critter Popper, Top Card, Card Shark, Wild at Heart, Ruler of the Wild), the Golden Paw Trophy (20 different days), quests Rumble Day and Rumble Week. All count the server's own tallies, never the device's save. Boards: wins against friends, rivals beaten, longest Wild Run, biggest bonk (`beaten`, `best`, `bonk` in the save: keep those names).
 
 ## Next ideas
 
