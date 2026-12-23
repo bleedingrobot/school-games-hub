@@ -28,6 +28,14 @@ export interface NewsItem {
 /** Lines about the site itself and about games from before hub files. A game with a hub file keeps its lines there. */
 const OTHER_NEWS: NewsItem[] = [
   {
+    id: 'potion-new-shop-button-2026-12-23',
+    date: '2026-12-23',
+    emoji: '🌙',
+    title: 'Potion Shop: new shop button',
+    text: 'Ready for a new shop? A gold card pops up on your shelf. There are 8 more Quick brews too!',
+    game: 'potion',
+  },
+  {
     id: 'more-levels-2026-12-23',
     date: '2026-12-23',
     emoji: '🗺️',

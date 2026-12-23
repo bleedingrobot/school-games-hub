@@ -82,7 +82,7 @@ pay back more slowly and the milestones matter):
 - Most you can afford: `floor( log( h × 0.15 / (b × 1.15^k) + 1 ) / log 1.15 )` (the "Buy max" button).
 - Coins a second = sum over kinds of `rate × owned × 2^(milestones passed)`, times `1 + 0.1 × moonstones`.
 - A right answer: coins `+ max(6, burst seconds × coins a second)` and magic `+ 30 s` (magic holds at most 10 minutes).
-  Burst seconds start at 20; the three Quick brew upgrades (2,000 / 200,000 / 20 million coins) make it 30, 40, 60.
+  Burst seconds start at 20; the three Quick brew upgrades (2,000 / 200,000 / 20 million coins) make it 30, 40, 60 (now 18 ranks, up to 75 minutes: `QUICK_BREWS`).
 - Floating "+coins" (29 Nov): each owned kind sends up a "+N" of what it sold, more often the more it owns (`src/games/potion/Floaters.tsx`);
   a right answer sends up a big burst number and a shower of coins. Looks only.
 - With magic above 0 the shop sells at full speed and uses 1 second of magic per second. Without magic (or with the game
