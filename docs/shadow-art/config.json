@@ -1,0 +1,101 @@
+{
+ "_from": "docs/ember-art/config.json. Shadow Shift (docs/SHADOW-ART-PLAN.md). One try each.",
+ "game": "shadow",
+ "filename_prefix": "shadow/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "scene",
+ "seed_by": "name",
+ "styles": {
+  "scene": "Bright storybook digital painting for a children's game, rich friendly colours, warm glowing light, cartoon, exciting but not scary, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, gore, blood, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/shadow-art",
+ "picks": "docs/shadow-art/picks.json",
+ "art_dir": "public/shadow/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-shadow",
+   "prompt": "A little white folded paper person with a red scarf and two dot eyes walking happily along the back of a giant dark purple dinosaur shadow on a glowing warm coral bedroom wall at night. On the wooden floor in front, a tiny green toy dinosaur and a small bright glowing round lamp with a red base that makes the huge shadow. A small red round-topped door on a high shelf at the right, a glowing golden star floating near it. Magical warm light, big contrast between the glowing wall and the dark shadow, calm soft wall at the top. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "scene",
+   "file": "shadow"
+  },
+  {
+   "name": "wall-bedroom",
+   "prompt": "The plain wall of a cosy child's bedroom at night seen straight on, warm coral and peach wallpaper with a very soft faint leaf pattern, a long string of tiny warm fairy lights along the very top edge, a bit of curtain at the far left edge and a tall wooden bed post at the far right edge. The middle of the wall is large, empty and evenly lit, seen straight on and flat. Nobody in the picture, no lamp, no shadows of objects. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "bedroom",
+   "folder": "walls"
+  },
+  {
+   "name": "wall-bathroom",
+   "prompt": "The plain wall of a cosy bathroom at night seen straight on, soft teal and aqua painted wall with a very faint wave pattern, a few round soap bubbles floating near the top edge, a hanging striped towel at the far left edge and a leafy green plant at the far right edge. The middle of the wall is large, empty and evenly lit, seen straight on and flat. Nobody in the picture, no lamp, no shadows of objects. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "bathroom",
+   "folder": "walls"
+  },
+  {
+   "name": "wall-kitchen",
+   "prompt": "The plain wall of a cosy old kitchen at night seen straight on, warm mustard yellow painted wall with a very faint dotted pattern, a row of hanging copper pans and dried herbs along the very top edge, a checked curtain at the far left edge and a wooden dresser edge at the far right. The middle of the wall is large, empty and evenly lit, seen straight on and flat. Nobody in the picture, no lamp, no shadows of objects. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "kitchen",
+   "folder": "walls"
+  },
+  {
+   "name": "wall-attic",
+   "prompt": "The plain wall of a dusty friendly attic at night seen straight on, faded violet and mauve painted wooden boards, a sloping wooden roof beam along the very top edge with a small spider web in one corner, a stack of old suitcases at the far left edge and a rolled up rug at the far right edge. The middle of the wall is large, empty and evenly lit, seen straight on and flat. Nobody in the picture, no lamp, no shadows of objects. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "attic",
+   "folder": "walls"
+  },
+  {
+   "name": "wall-treehouse",
+   "prompt": "The inside wall of a wooden treehouse at night seen straight on, warm green tinted smooth wooden planks, leafy branches with glowing fireflies along the very top edge, a hanging rope at the far left edge and a leafy branch at the far right edge. The middle of the wall is large, empty and evenly lit, seen straight on and flat. Nobody in the picture, no lamp, no shadows of objects. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "treehouse",
+   "folder": "walls"
+  },
+  {
+   "name": "wall-rooftop",
+   "prompt": "A big smooth pale stone wall on a rooftop at night seen straight on, deep blue moonlit wall, a strip of starry night sky with a big yellow full moon along the very top edge, a brick chimney at the far left edge and a small round pointed tower at the far right edge. The middle of the wall is large, empty and evenly lit, seen straight on and flat. Nobody in the picture, no lamp, no shadows of objects. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "rooftop",
+   "folder": "walls"
+  }
+ ]
+}
