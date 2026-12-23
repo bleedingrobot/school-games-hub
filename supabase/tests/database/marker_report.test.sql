@@ -45,7 +45,7 @@ select pg_temp.other();
 select public.teacher_create_class('Room 9', 2026, null);
 select pg_temp.reset();
 
--- Ana's records: 7 × 8 in a game (box 3) and in Training (right, then wrong), 3 + 4 in a game, 6 × 6 in Training (right twice).
+-- Ana's records: 7 × 8 in the game record (box 3, with the two Training answers copied into it), 3 + 4 in a game, 6 × 6 in Training (right twice).
 insert into public.gem_keep_facts (player, pack, fact_key, attempts, correct, avg_ms, box, last_seen) values
   (pg_temp.id('0a'), 'times-tables', 'mul:7x8', 5, 4, 2000, 3, '2026-11-20 01:00+00'),
   (pg_temp.id('0a'), 'add-sub', 'add:3+4', 2, 2, 2000, 1, '2026-11-19 01:00+00');
@@ -76,8 +76,8 @@ select is(jsonb_array_length(current_setting('test.got')::jsonb), 1, 'the teache
 select is(current_setting('test.got')::jsonb -> 0 ->> 'realName', 'ana', 'by real name');
 select is(current_setting('test.got')::jsonb -> 0 -> 'classes', '["Room 12"]'::jsonb, 'with their class');
 select is(current_setting('test.got')::jsonb -> 0 -> 'facts',
-  '[["add:3+4", 2, 2, 1, "2026-11-19"], ["mul:6x6", 2, 2, 2, "2026-11-22"], ["mul:7x8", 7, 5, 3, "2026-11-22"]]'::jsonb,
-  'game and Training answers are added up per fact; two right in a row in Training is box 2; Quick looks keys are left out');
+  '[["add:3+4", 2, 2, 1, "2026-11-19"], ["mul:6x6", 2, 2, 2, "2026-11-22"], ["mul:7x8", 5, 4, 3, "2026-11-22"]]'::jsonb,
+  'each answer counts once (Training answers are copied into the game record, so the fuller of the two is used); two right in a row in Training is box 2; Quick looks keys are left out');
 select pg_temp.reset();
 select is((select count(*)::int from public.admin_log where action = 'report'), 0, 'their own pupil is not logged');
 
