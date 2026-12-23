@@ -17,7 +17,7 @@ const hub: HubGame = {
       date: '2026-12-23',
       emoji: '🎁',
       title: 'New game: Booster Draft',
-      text: 'Open a pack, keep one card and pass the rest on. Then your little army battles by itself! Your whole class can play at once.',
+      text: 'Open a pack, keep one, pass the rest on, then watch your little army battle!',
     },
   ],
 };

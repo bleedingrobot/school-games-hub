@@ -27,6 +27,8 @@ export function ParadeGame({ duo, kept, best, onKeep, onOver, onLeave }: {
   const [fight, setFight] = useState<ReturnType<typeof meet> | null>(null);
   const [seen, setSeen] = useState(false);
   const [far, setFar] = useState<number | null>(null);
+  /** The best before this parade: `best` moves up the moment one ends. */
+  const [before, setBefore] = useState(best);
   const marked = useCallback(() => undefined, []);
   const ask = useQuestions(duo, undefined, marked);
   const { warm } = ask;
@@ -34,7 +36,7 @@ export function ParadeGame({ duo, kept, best, onKeep, onOver, onLeave }: {
   useEffect(() => { music(soundOn, false); return () => music(false); }, [soundOn]);
   const put = (q: Parade) => { setP(q); onKeep(q); };
   const lines = useMemo<[Line, Line] | null>(() => (fight ? [p.line, fight.foe] : null), [fight, p.line]);
-  const again = () => { const q = newParade(Math.floor(Math.random() * 2 ** 31)); setFar(null); setFight(null); setAsked({ at: 0, n: 0 }); put(q); };
+  const again = () => { const q = newParade(Math.floor(Math.random() * 2 ** 31)); setFar(null); setBefore(best); setFight(null); setAsked({ at: 0, n: 0 }); put(q); };
 
   const n = asked.at === p.at ? asked.n : 0;
   const quiz = !p.pack && p.at % PARADE.questionsEvery === 0 && n < 2;
@@ -44,7 +46,7 @@ export function ParadeGame({ duo, kept, best, onKeep, onOver, onLeave }: {
       <section className="bst-panel bst-mid" role="dialog" aria-labelledby="bst-far">
         <span className="bst-panel__big" aria-hidden="true">🥁</span>
         <h2 id="bst-far">You passed {far} {far === 1 ? 'line' : 'lines'}!</h2>
-        <p>{far > best ? <b>That’s your best ever!</b> : `Your best is ${best}.`}</p>
+        <p>{far > before ? <b>That’s your best ever!</b> : `Your best is ${before}.`}</p>
         <div className="bst-row"><button type="button" className="bst-btn" onClick={onLeave}>Menu</button><button type="button" className="bst-btn bst-btn--main" autoFocus onClick={again}>New parade</button></div>
       </section>
     );
