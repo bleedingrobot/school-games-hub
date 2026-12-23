@@ -17,7 +17,7 @@ const hub: HubGame = {
       date: '2026-12-23',
       emoji: '🦊',
       title: 'New game: Fold',
-      text: 'Fold the paper so far-away places touch, then hop across! Maths wins you hints and Big Hops.',
+      text: 'Fold the paper so far places touch, then hop across! Maths wins hints and Big Hops.',
     },
   ],
 };
