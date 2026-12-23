@@ -165,41 +165,6 @@ export function LookMaker({ pictures, onClose }: { pictures: MyTrophy[] | null; 
             Painted characters come with their own face and hair. To choose these, pick a drawn character like Kid first.
           </p>
         )}
-        {!ownFace &&
-          now.drawn.map((part) => (
-            <fieldset key={part} className="choice-group">
-              <legend>{part === 'kind' ? 'Drawn: choose the colour, eyes and hair yourself' : PART_LABELS[part]}</legend>
-              <div className={COLOUR_PARTS.includes(part) ? 'choice-group__swatches' : 'look-maker__grid'}>
-                {(AVATAR_OPTIONS[part] as readonly string[]).map((option, n) => {
-                  const pick = () => build((prev) => ({ ...prev, [part]: option, ...(part === 'bg' ? { scene: 'none' } : {}) }) as Avatar);
-                  if (COLOUR_PARTS.includes(part)) {
-                    return (
-                      <label key={option} className="swatch">
-                        <input
-                          type="radio"
-                          name={`avatar-${part}`}
-                          value={option}
-                          checked={avatar[part] === option && !(part === 'bg' && avatar.scene !== 'none')}
-                          onChange={pick}
-                          aria-label={`${PART_LABELS[part]} ${n + 1}`}
-                        />
-                        <span style={{ background: option }} />
-                      </label>
-                    );
-                  }
-                  return (
-                    <label key={option} className="look-tile">
-                      <input type="radio" name={`avatar-${part}`} value={option} checked={avatar[part] === option} onChange={pick} />
-                      {/* Hats and glasses come off in these small pictures, so the hair or eyes being picked can be seen. */}
-                      <AvatarImage avatar={{ ...avatar, hat: 'none', face: 'none', buddy: 'none', [part]: option }} size={64} />
-                      <span>{OPTION_LABELS[option] ?? option}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          ))}
-
         {now.painted && (
           <fieldset className="choice-group">
             <legend>{now.painted === 'kind' ? 'Painted: ready-made characters' : PART_LABELS[now.painted]}</legend>
@@ -240,6 +205,41 @@ export function LookMaker({ pictures, onClose }: { pictures: MyTrophy[] | null; 
             </div>
           </fieldset>
         )}
+
+        {!ownFace &&
+          now.drawn.map((part) => (
+            <fieldset key={part} className="choice-group">
+              <legend>{part === 'kind' ? 'Drawn: choose the colour, eyes and hair yourself' : PART_LABELS[part]}</legend>
+              <div className={COLOUR_PARTS.includes(part) ? 'choice-group__swatches' : 'look-maker__grid'}>
+                {(AVATAR_OPTIONS[part] as readonly string[]).map((option, n) => {
+                  const pick = () => build((prev) => ({ ...prev, [part]: option, ...(part === 'bg' ? { scene: 'none' } : {}) }) as Avatar);
+                  if (COLOUR_PARTS.includes(part)) {
+                    return (
+                      <label key={option} className="swatch">
+                        <input
+                          type="radio"
+                          name={`avatar-${part}`}
+                          value={option}
+                          checked={avatar[part] === option && !(part === 'bg' && avatar.scene !== 'none')}
+                          onChange={pick}
+                          aria-label={`${PART_LABELS[part]} ${n + 1}`}
+                        />
+                        <span style={{ background: option }} />
+                      </label>
+                    );
+                  }
+                  return (
+                    <label key={option} className="look-tile">
+                      <input type="radio" name={`avatar-${part}`} value={option} checked={avatar[part] === option} onChange={pick} />
+                      {/* Hats and glasses come off in these small pictures, so the hair or eyes being picked can be seen. */}
+                      <AvatarImage avatar={{ ...avatar, hat: 'none', face: 'none', buddy: 'none', [part]: option }} size={64} />
+                      <span>{OPTION_LABELS[option] ?? option}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))}
 
         {tab === 'pictures' && (
           <fieldset className="choice-group earned-pics">

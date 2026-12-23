@@ -135,6 +135,9 @@
   gap: 4px;
   font-weight: 600;
 }
+.look-maker__locked-note strong {
+  display: block;
+}
 .look-maker__to-go {
   display: flex;
   align-items: center;
@@ -174,6 +177,19 @@
   .look-maker .avatar-maker__status {
     grid-column: 1 / -1;
     min-height: 0;
+  }
+  .look-maker .avatar-maker__bar {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .look-maker .avatar-maker__bar .button {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+  }
+  .look-maker .avatar-maker__bar .look-maker__locked-note {
+    font-size: 0.9rem;
+    line-height: 1.25;
   }
   /* The bar at the foot of the screen says it on a phone. */
   .look-maker .avatar-maker__preview .look-maker__locked-note {
