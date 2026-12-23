@@ -8,8 +8,8 @@ import { makeHandler } from './handler';
 
 /**
  * Every pair right first time, after one wrong pair if `wobble`. The pairs are those of the round the server made and kept
- * (`start` sends it). Slow by default (over the juniors' quick time), so the records don't climb a box a go and the stage
- * stays put in the tests that are not about it; `ms` 2500 is quick.
+ * (`start` sends it). Slow by default (over the juniors' quick time): slow right answers count too, so two good days move a child
+ * on to the next sum; `ms` 2500 is quick.
  */
 function goodTaps(round: Round, wobble = false, ms = 12_000): Tap[] {
   const taps: Tap[] = [];
@@ -80,8 +80,8 @@ it('changes one leaf a NZ day by the server’s clock, whatever the browser send
   hours(2); // 11 pm: still the same NZ day, so just for fun
   expect(await finish()).toMatchObject({ daysDone: 1, leafChanged: null });
   hours(2); // 1 am on the 5th in New Zealand, though still the 4th in UTC
-  expect(await finish()).toEqual({ daysDone: 2, lastLeafDay: '2026-11-05', leafChanged: 1, egg: false, firstRight: 10, help: 1, helpMissing: 1, stage: 0, moved: 0 });
-  expect((await send('pupil-a', { action: 'load' })).body).toMatchObject({ child: 'jack', daysDone: 2, today: '2026-11-05', help: 1, dots: true });
+  expect(await finish()).toEqual({ daysDone: 2, lastLeafDay: '2026-11-05', leafChanged: 1, egg: false, firstRight: 10, help: 0, helpMissing: 0, stage: 1, moved: 1 });
+  expect((await send('pupil-a', { action: 'load' })).body).toMatchObject({ child: 'jack', daysDone: 2, today: '2026-11-05', help: 0, dots: true });
   expect(log.eggs).toEqual([]);
   services.data.players['pupil-a'].daysDone = 29;
   hours(24);
@@ -90,7 +90,7 @@ it('changes one leaf a NZ day by the server’s clock, whatever the browser send
 
   // The egg is only a reward now: the sum stays where the child is (S21). On bonds to 20 the round is the child's own sum, with
   // two older pairs last, from the saved stage whatever the browser sends, and each go is recorded against its own sum.
-  services.data.players['pupil-a'].stage = 1;
+  Object.assign(services.data.players['pupil-a'], { stage: 1, goodDays: 0 });
   hours(24);
   const { seed, round } = await begin('pupil-a');
   expect(round.pairTargets!.slice(0, 8).every((t) => t === 20) && round.pairTargets!.slice(8).every((t) => t === 10)).toBe(true);
@@ -125,6 +125,7 @@ it('moves a child’s dots on the day’s first finish only, saves them, and sta
   // Day 1 good, then a hard replay the same day: nothing moves. Day 2 good: full to small.
   expect(await finish(goodTaps)).toMatchObject({ help: 0 });
   expect(await finish(hardTaps)).toMatchObject({ leafChanged: null, firstRight: 2, help: 0 });
+  Object.assign(saved(), { goodDays: 0 }); // so the sum stays put while the dots move
   hours(24);
   expect(await finish(goodTaps)).toMatchObject({ leafChanged: 1, help: 1 });
   expect(saved()).toMatchObject({ help: 1, goodInRow: 0, daysDone: 2 });
