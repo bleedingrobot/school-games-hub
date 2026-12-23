@@ -1,0 +1,665 @@
+{
+  "_from": "docs/tussle-art/config.json. Booster Draft (docs/BOOSTER-ART-PLAN.md): the home card, the table backdrop and one picture for each of the 48 creatures. Home card first. One try each.",
+  "game": "booster",
+  "filename_prefix": "booster/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, sword, blade, gun, cannon, explosion, border, frame, playing card, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/booster-art",
+  "picks": "docs/booster-art/picks.json",
+  "art_dir": "src/games/booster/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-booster",
+      "prompt": "A round wooden table on a sunny green hilltop seen from the front, a shiny red and gold foil packet bursting open in the middle with a fountain of sparkles, and funny cartoon creatures leaping out of it: a fluffy brown bear with open arms, a tiny green seedling with two leaves, a yellow duckling in red rain boots, a small orange robot and a cute white sheet ghost, blue sky with fluffy clouds. Wide landscape picture for a game title picture. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "booster"
+    },
+    {
+      "name": "table",
+      "prompt": "A cosy evening garden party seen from above the grass: strings of warm round lanterns between dark teal trees, a soft starry blue green sky, big empty dark green lawn in the middle. Calm, dark and empty in the middle, no creatures, no table. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "garden",
+      "folder": "back"
+    },
+    {
+      "name": "card-pip",
+      "prompt": "Full body picture of a tiny cute green seedling creature with two leaves on its head, big shiny eyes, little root feet, waving, soft pale green garden background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "pip",
+      "max": 384
+    },
+    {
+      "name": "card-button",
+      "prompt": "Full body picture of a round chubby cartoon mushroom creature with a red spotty cap, rosy cheeks and a shy smile, soft pale green garden background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "button",
+      "max": 384
+    },
+    {
+      "name": "card-carrot",
+      "prompt": "Full body picture of a proud cartoon carrot creature with leafy green hair standing to attention, wearing a tiny blue scarf, soft pale green garden background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "carrot",
+      "max": 384
+    },
+    {
+      "name": "card-sunny",
+      "prompt": "Full body picture of a beaming cartoon sunflower creature with a happy face, golden petals and leaf arms held wide, soft pale green garden background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "sunny",
+      "max": 384
+    },
+    {
+      "name": "card-cactus",
+      "prompt": "Full body picture of a chubby round green cactus creature with a pink flower on its head, arms open for a hug, sweet smile, soft pale green garden background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "cactus",
+      "max": 384
+    },
+    {
+      "name": "card-pumpkin",
+      "prompt": "Full body picture of a jolly round orange pumpkin creature with a curly green stem, friendly smile and little vine legs, soft pale green garden background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "pumpkin",
+      "max": 384
+    },
+    {
+      "name": "card-oak",
+      "prompt": "Full body picture of a kind old oak tree creature with a big leafy green crown, wise gentle face in the trunk, tiny round glasses, a bird on a branch, soft pale green garden background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "oak",
+      "max": 384
+    },
+    {
+      "name": "card-broccoli",
+      "prompt": "Full body picture of a huge strong cartoon broccoli creature flexing thick green arms, confident happy grin, soft pale green garden background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "broccoli",
+      "max": 384
+    },
+    {
+      "name": "card-shrimp",
+      "prompt": "Full body picture of a tiny pink cartoon shrimp sitting inside a big shiny soap bubble, big cute eyes, soft pale blue underwater background with bubbles, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "shrimp",
+      "max": 384
+    },
+    {
+      "name": "card-duck",
+      "prompt": "Full body picture of a yellow cartoon duckling splashing in a puddle, wearing little red rain boots, soft pale blue underwater background with bubbles, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "duck",
+      "max": 384
+    },
+    {
+      "name": "card-crab",
+      "prompt": "Full body picture of a cheeky round red cartoon crab holding up two big claws, wide grin, soft pale blue underwater background with bubbles, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "crab",
+      "max": 384
+    },
+    {
+      "name": "card-turtle",
+      "prompt": "Full body picture of a friendly green cartoon sea turtle with a yellow and black checked shell like a taxi, soft pale blue underwater background with bubbles, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "turtle",
+      "max": 384
+    },
+    {
+      "name": "card-squid",
+      "prompt": "Full body picture of a playful purple cartoon squid squirting a jet of blue water from its mouth, giggling, soft pale blue underwater background with bubbles, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "squid",
+      "max": 384
+    },
+    {
+      "name": "card-puffer",
+      "prompt": "Full body picture of a very round puffed-up yellow cartoon puffer fish with soft little spikes and puffed cheeks, soft pale blue underwater background with bubbles, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "puffer",
+      "max": 384
+    },
+    {
+      "name": "card-whale",
+      "prompt": "Full body picture of a big blue cartoon whale leaping with a fountain of water from its blowhole, gentle smile, soft pale blue underwater background with bubbles, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "whale",
+      "max": 384
+    },
+    {
+      "name": "card-octo",
+      "prompt": "Full body picture of an orange cartoon octopus wearing big headphones, spinning two record decks with its tentacles, coloured lights, soft pale blue underwater background with bubbles, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "octo",
+      "max": 384
+    },
+    {
+      "name": "card-firefly",
+      "prompt": "Full body picture of a tiny cute cartoon firefly beetle with a brightly glowing yellow tail and round glasses, soft pale yellow sky background with little sparks, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "firefly",
+      "max": 384
+    },
+    {
+      "name": "card-sheep",
+      "prompt": "Full body picture of a fluffy white cartoon sheep whose wool stands on end with crackling yellow static sparks, surprised face, soft pale yellow sky background with little sparks, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "sheep",
+      "max": 384
+    },
+    {
+      "name": "card-comet",
+      "prompt": "Full body picture of a small smiling cartoon comet with a round rocky face and a long glittering blue and gold tail, soft pale yellow sky background with little sparks, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "comet",
+      "max": 384
+    },
+    {
+      "name": "card-cloud",
+      "prompt": "Full body picture of a grumpy grey cartoon thundercloud with frowning eyebrows, folded puffy arms and one tiny yellow lightning bolt, soft pale yellow sky background with little sparks, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "cloud",
+      "max": 384
+    },
+    {
+      "name": "card-rocket",
+      "prompt": "Full body picture of a brave cartoon hamster in goggles riding on a small red toy rocket through the sky, soft pale yellow sky background with little sparks, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "rocket",
+      "max": 384
+    },
+    {
+      "name": "card-magnet",
+      "prompt": "Full body picture of a fuzzy cartoon moth with a red and silver horseshoe magnet shape for antennae, wings with gold patterns, soft pale yellow sky background with little sparks, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "magnet",
+      "max": 384
+    },
+    {
+      "name": "card-dragon",
+      "prompt": "Full body picture of a big friendly golden yellow cartoon dragon with little wings, tiny lightning bolts around its horns, proud smile, soft pale yellow sky background with little sparks, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "dragon",
+      "max": 384
+    },
+    {
+      "name": "card-star",
+      "prompt": "Full body picture of a bright golden five pointed star creature with a happy face and sunglasses flying with a sparkling rainbow trail, soft pale yellow sky background with little sparks, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "star",
+      "max": 384
+    },
+    {
+      "name": "card-tin",
+      "prompt": "Full body picture of a small cartoon robot made from a plain shiny tin can with bottle-top wheels and button eyes, no label, soft pale silver blue background with faint gears, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "tin",
+      "max": 384
+    },
+    {
+      "name": "card-mouse",
+      "prompt": "Full body picture of a cute grey wind-up toy mouse with a big golden key on its back and round metal ears, soft pale silver blue background with faint gears, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "mouse",
+      "max": 384
+    },
+    {
+      "name": "card-toaster",
+      "prompt": "Full body picture of a cheerful cartoon toaster robot with little arms and legs, two slices of toast popping out of its head, soft pale silver blue background with faint gears, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "toaster",
+      "max": 384
+    },
+    {
+      "name": "card-rhino",
+      "prompt": "Full body picture of a chunky cartoon robot rhinoceros made of blue metal plates and bolts, friendly glowing eyes, soft pale silver blue background with faint gears, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "rhino",
+      "max": 384
+    },
+    {
+      "name": "card-fixit",
+      "prompt": "Full body picture of a helpful orange cartoon robot holding a big spanner, one antenna, round glowing smile, soft pale silver blue background with faint gears, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "fixit",
+      "max": 384
+    },
+    {
+      "name": "card-digger",
+      "prompt": "Full body picture of a yellow cartoon digger truck creature with headlight eyes, a happy grin on its front and its scoop raised, soft pale silver blue background with faint gears, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "digger",
+      "max": 384
+    },
+    {
+      "name": "card-mech",
+      "prompt": "Full body picture of a giant friendly red and silver cartoon robot with huge round fists on its hips, glowing blue heart shaped light on its chest, soft pale silver blue background with faint gears, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "mech",
+      "max": 384
+    },
+    {
+      "name": "card-clock",
+      "prompt": "Full body picture of a royal cartoon robot king with a round plain golden clock body with gears, a small golden crown and a red cape, blank dial, soft pale silver blue background with faint gears, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "clock",
+      "max": 384
+    },
+    {
+      "name": "card-boo",
+      "prompt": "Full body picture of a tiny cute white sheet ghost with rosy cheeks, saying boo, floating, soft pale lilac moonlit background with little mist swirls, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "boo",
+      "max": 384
+    },
+    {
+      "name": "card-sock",
+      "prompt": "Full body picture of a silly cartoon ghost made from one stripy floating sock with button eyes, soft pale lilac moonlit background with little mist swirls, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "sock",
+      "max": 384
+    },
+    {
+      "name": "card-bat",
+      "prompt": "Full body picture of a tiny round fluffy purple cartoon bat with big ears and wings open for a hug, soft pale lilac moonlit background with little mist swirls, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "bat",
+      "max": 384
+    },
+    {
+      "name": "card-ghoul",
+      "prompt": "Full body picture of a wobbly green jelly blob monster with a goofy lopsided smile and one googly eye, soft pale lilac moonlit background with little mist swirls, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "ghoul",
+      "max": 384
+    },
+    {
+      "name": "card-muffin",
+      "prompt": "Full body picture of a cartoon chocolate muffin wrapped in white bandages like a mummy, two bright friendly eyes peeping out, soft pale lilac moonlit background with little mist swirls, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "muffin",
+      "max": 384
+    },
+    {
+      "name": "card-cat",
+      "prompt": "Full body picture of a fluffy black cartoon cat in a purple pointed hat riding a flying broomstick, golden eyes, soft pale lilac moonlit background with little mist swirls, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "cat",
+      "max": 384
+    },
+    {
+      "name": "card-count",
+      "prompt": "Full body picture of a chubby cuddly teddy bear dressed as a vampire count with a black and red cape, holding a glass of tomato juice, sweet smile, soft pale lilac moonlit background with little mist swirls, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "count",
+      "max": 384
+    },
+    {
+      "name": "card-train",
+      "prompt": "Full body picture of a glowing pale blue ghostly cartoon steam train floating along misty tracks, friendly face on the front, soft pale lilac moonlit background with little mist swirls, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "train",
+      "max": 384
+    },
+    {
+      "name": "card-puppy",
+      "prompt": "Full body picture of a playful brown and white cartoon puppy pouncing with its tongue out, floppy ears flying, soft pale peach background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "puppy",
+      "max": 384
+    },
+    {
+      "name": "card-bunny",
+      "prompt": "Full body picture of a bouncy white cartoon bunny in mid jump with long ears flying up, green sweatband on its head, soft pale peach background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "bunny",
+      "max": 384
+    },
+    {
+      "name": "card-hamster",
+      "prompt": "Full body picture of a round golden cartoon hamster with bulging cheeks stuffed full, hugging a big cookie, soft pale peach background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "hamster",
+      "max": 384
+    },
+    {
+      "name": "card-panda",
+      "prompt": "Full body picture of a chubby cartoon panda cub doing a tumbling roll, laughing, soft pale peach background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "panda",
+      "max": 384
+    },
+    {
+      "name": "card-fox",
+      "prompt": "Full body picture of an orange cartoon fox in a green waistcoat happily playing a small violin, soft pale peach background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "fox",
+      "max": 384
+    },
+    {
+      "name": "card-kiwi",
+      "prompt": "Full body picture of a brave fluffy brown cartoon kiwi bird with a long beak wearing a blue pirate captain's hat and coat, soft pale peach background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "kiwi",
+      "max": 384
+    },
+    {
+      "name": "card-bear",
+      "prompt": "Full body picture of a huge fluffy brown cartoon bear standing with arms wide open for a big hug, kind smile, soft pale peach background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "bear",
+      "max": 384
+    },
+    {
+      "name": "card-mammoth",
+      "prompt": "Full body picture of a gigantic woolly brown cartoon mammoth with curly tusks and long shaggy fur over its eyes, cheerful, soft pale peach background, one single character, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "mammoth",
+      "max": 384
+    }
+  ]
+}

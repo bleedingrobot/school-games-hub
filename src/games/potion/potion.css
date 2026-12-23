@@ -733,6 +733,9 @@ i.pg-cell { cursor: default; }
 .ps-shelf__price { font-size: 0.72rem; font-weight: 800; color: #ffe27a; line-height: 1.1; text-align: center; }
 .ps-shelf__more { border-color: #c9a6ff; background: linear-gradient(180deg, #7a4fd0, #4b2a8f); box-shadow: none; width: 72px; }
 .ps-shelf__more .ps-shelf__price { color: #fff; font-size: 0.85rem; }
+.ps-shelf__newshop { position: sticky; left: 0; z-index: 2; background: linear-gradient(180deg, #ffe27a, #e09a2a); border-color: #fff3c4; animation: ps-recipe-sparkle 1.4s ease-in-out infinite; }
+.ps-shelf__newshop .ps-shelf__price { color: #3a2300; font-size: 0.8rem; }
+@media (prefers-reduced-motion: reduce) { .ps-shelf__newshop { animation: none; } }
 .ps-shelf__up { position: absolute; top: 3px; left: 3px; z-index: 1; width: 28px; height: 28px; padding: 0; border-radius: 50%; cursor: pointer; font-size: 0.95rem; line-height: 1;
   background: linear-gradient(180deg, #ffd977, #d89a2a); border: 2px solid #fff3c4; }
 .ps-shelf__up--crystal { background: linear-gradient(180deg, #bff0ff, #4aa8e0); border-color: #e6f9ff; }
@@ -740,6 +743,7 @@ i.pg-cell { cursor: default; }
   .ps-shelf { left: 0.4rem; right: 0.4rem; translate: none; max-width: none; }
   .ps-shelf__card { width: 72px; min-height: 66px; }
   .ps-shelf__more { width: 60px; order: -1; }
+  .ps-shelf__newshop { order: -2; }
   .ps-shelf__art img, .ps-shelf__art svg { height: 34px; }
   .ps-shelf__price { font-size: 0.64rem; }
 }
