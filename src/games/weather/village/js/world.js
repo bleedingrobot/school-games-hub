@@ -87,6 +87,21 @@ export function open(day, g, random = Math.random) {
   return w;
 }
 
+/** The screen was turned round in the middle of a go: everything moves to the same spot of the other layout. */
+export function turn(w, g) {
+  if (w.g === g) return;
+  const old = w.g, move = (o) => { [o.x, o.y] = g.at(...old.back(o.x, o.y)); };
+  for (const p of w.places) {
+    const { x, y } = p;
+    move(p);
+    for (const o of p.items) if (p.K.sea) move(o); else { o.x += p.x - x; o.y += p.y - y; }
+  }
+  move(w.cl); w.want = [w.cl.x, w.cl.y];
+  if (w.secret) move(w.secret);
+  if (w.grumbo) move(w.grumbo);
+  w.g = g;
+}
+
 export const live = (w) => w.places.filter((p) => p.on);
 const pace = (w) => (typeof w.day.pace === 'function' ? w.day.pace(w.t) : w.day);
 export const over = (w, x, y) => w.V.drink.some((d) => { const [a, b] = w.g.back(x, y); return d.b ? b > d.b : ((a - d.a) / d.ra) ** 2 + ((b - d.c) / d.rb) ** 2 < 1; });

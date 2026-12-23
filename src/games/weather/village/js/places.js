@@ -8,7 +8,7 @@ export const VILLAGES = {
     name: 'Seaside Village', sky: ['#6cc5f0', '#d9f3fb'], hills: ['#a6d8a0', '#93cf90'], ground: ['#9ed66a', '#79c456'], path: ['#d9b476', '#f3d79c'], sea: true,
     drink: [{ b: 515 }],
     spots: { snowman: [A, 112], windmill: [C, 112], carrots: [A, 215], washing: [B, 218], nana: [C, 215], barbecue: [A, 328], pond: [B, 330], flowers: [C, 332], pumpkins: [A, 436], hat: [B, 442], icecream: [C, 445], boat: [52, 566] },
-    still: [['church', 200, 126], ['tree', 135, 104], ['tree', 20, 150], ['tree', 382, 150], ['house', 72, 300, '#fff1dc', '#e4543f', 54], ['house', 378, 212, '#ffe0c4', '#3f7fd0', 38], ['tree', 22, 340], ['tree', 384, 345], ['tree', 22, 484], ['tree', 386, 488], ['tree', 262, 238]],
+    still: [['church', 200, 126], ['tree', 135, 104], ['tree', 20, 150], ['tree', 382, 150], ['house', 72, 300, '#fff1dc', '#e4543f', 54], ['house', 380, 270, '#ffe0c4', '#3f7fd0', 38], ['tree', 22, 340], ['tree', 384, 345], ['tree', 22, 484], ['tree', 386, 488], ['tree', 262, 238]],
   },
   farm: {
     name: 'Buttercup Farm', sky: ['#8fd0f0', '#fff0c4'], hills: ['#c2d873', '#a9cb63'], ground: ['#c0dc62', '#97c84e'], path: ['#c79a5e', '#e6c58c'],
@@ -26,7 +26,7 @@ export const VILLAGES = {
     name: 'Tram Town', sky: ['#ff9f8a', '#ffe3c2'], hills: ['#e2b6c6', '#cfa3bf'], ground: ['#b8cfae', '#9fc0a0'], path: ['#9aa3b5', '#c9cfdb'], sea: true, blocks: true,
     drink: [{ b: 515 }],
     spots: { clock: [A, 118], kite: [C, 118], flowers: [A, 220], fountain: [B, 222], tram: [C, 222], washing: [A, 334], robot: [B, 332], icecream: [C, 335], barbecue: [A, 446], hat: [B, 445], pond: [C, 442], boat: [52, 566] },
-    still: [['tower', 160, 126, '#ffd9a8', 62], ['tower', 200, 126, '#8fd0d8', 84], ['tower', 240, 126, '#f4a6b6', 56], ['tree', 384, 150], ['tree', 20, 160], ['tree', 262, 238], ['house', 28, 296, '#ffe8c8', '#2f9e8f', 36], ['tree', 384, 292], ['tree', 134, 392], ['tree', 384, 392], ['tree', 20, 486], ['tree', 262, 486]],
+    still: [['towers', 200, 126], ['tree', 384, 150], ['tree', 20, 160], ['tree', 262, 238], ['house', 28, 296, '#ffe8c8', '#2f9e8f', 36], ['tree', 384, 292], ['tree', 134, 392], ['tree', 384, 392], ['tree', 20, 486], ['tree', 262, 486]],
   },
   island: {
     name: 'Puffin Island', sky: ['#4fc3e8', '#d4fbf1'], hills: [], ground: ['#a9df6a', '#6cc46a'], path: ['#e2bf7c', '#ffe5ae'], sea: true, island: true,
