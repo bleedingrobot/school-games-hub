@@ -148,7 +148,7 @@ acd058c02602aeb4 src/game/town/farm/palHerd.js
 1e413f22433cb222 src/game/town/farm/sounds.js
 4429ab52261f143d src/game/town/friendModels.js
 652fab1357f56502 src/game/town/friends.js
-5138c68229e4ac64 src/game/town/games.js
+ee07d3a6eb0f194c src/game/town/games.js
 a76613a83260dd19 src/game/town/heist/butcher.js
 fa633df387f05a58 src/game/town/heist/links.js
 6b27dbd0a415d168 src/game/town/heist/lookout.js
@@ -201,7 +201,7 @@ d7ade8854aa64a1d src/game/townChapter.js
 d85e9df3ce4cd7dd src/game/yard/sprinkler.js
 0e314cdea8793703 src/game/yard/walkthrough.js
 43030b149924b864 src/game/yardChapter.js
-14a6226a94fbafd5 src/hub/bridge.js
+00aa725cb4312295 src/hub/bridge.js
 dd96aa1c2d6a9a80 src/main.js
 10d29771d3c71ea7 src/net/api.js
 e4d535be528dcad4 src/net/client.js
@@ -266,7 +266,7 @@ bdd0dcaa3c3a510f src/ui/puzzles/arcade.js
 ed3a9fe8b737f9b9 src/ui/puzzles/arcadeGames.js
 866cc4f9376dad17 src/ui/puzzles/jigsaw.js
 aa0772dac2cbc9e5 src/ui/puzzles/pawMatch.js
-66ec2a3e7d821cd2 src/ui/puzzles/puzzle.js
+a2a74b40e2860a58 src/ui/puzzles/puzzle.js
 1a9a6617c5171af6 src/ui/puzzles/riddles.js
 79908a4a967da980 src/ui/puzzles/slider.js
 eb3c5a33cfbe68f0 src/ui/puzzles/spotDiff.js

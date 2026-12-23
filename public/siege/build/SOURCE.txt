@@ -31,9 +31,9 @@ d94112f66743c0d2 js/core/arc.js
 5f2c0be8f57cbc2d js/core/geom.js
 180e381320b873fe js/core/rng.js
 359bfa3c51a1883e js/core/synth.js
-815ed5358691973d js/hub.js
+24fc830349772d07 js/hub.js
 f656d8c2648b4112 js/looks.js
-46271c9c79e1965b js/main.js
+4537f940ecd816a7 js/main.js
 671f4209528951fb js/rules.js
 c9ece3b14b7508e7 js/save.js
 206b5eb8be56da74 js/sound.js

@@ -56,6 +56,9 @@ export function readSave(stash: Record<string, unknown> | null | undefined): Pin
   }
 }
 
+/** The moments that can open by themselves: each can be closed with "Not now", which costs no skip and marks nothing. */
+const SELF_OPENS: readonly Activity[] = ['bonus'];
+
 interface Asking {
   activity: Activity;
   /** What the moment is about (the ball being tried). */
@@ -90,6 +93,8 @@ export function CatDuckGame({ backend, trial = false }: { backend: CatDuckBacken
   const lastSave = useRef(0);
   const saveTimer = useRef<number | null>(null);
   const saving = useRef<Promise<void>>(Promise.resolve());
+  /** The question was closed with "Not now": the gold button stays on the game's card. */
+  const notNow = useRef(false);
 
   /** Every table's levels, as the server keeps them (sent to the table with the save). */
   const levels = useRef<Levels>(emptyLevels());
@@ -246,7 +251,8 @@ export function CatDuckGame({ backend, trial = false }: { backend: CatDuckBacken
       marked.current = false;
       setEarnKey((k) => (k ?? 0) + 1);
     }
-    post({ cd: 'answer', id: a.id, ok: right });
+    post({ cd: 'answer', id: a.id, ok: right, closed: notNow.current });
+    notNow.current = false;
     frame.current?.focus();
   }
 
@@ -333,8 +339,9 @@ export function CatDuckGame({ backend, trial = false }: { backend: CatDuckBacken
           title={asking.name ? `${MOMENT_TITLE[asking.activity].replace(/!$/, '')}: ${asking.name}` : MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="catduck"
-          onClose={() => finishAsk(asking, false)}
+          onClose={() => { notNow.current = SELF_OPENS.includes(asking.activity); finishAsk(asking, false); }}
           closeLabel="Not now"
+          closeIsSkip={!SELF_OPENS.includes(asking.activity)}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(asking, res.correct)}
         />

@@ -305,6 +305,7 @@ $('bonus').onclick = () => {
   ask('bonus').then((ok) => {
     busy = false;
     $('bonus').disabled = false;
+    if (ok === null) { showMenu(); return; } // "Not now": the button stays
     bonusDone = true;
     if (ok) {
       const extra = Math.round((game.score.score * BONUS_PERCENT()) / 100);
@@ -375,7 +376,22 @@ game.hooks.onOver = () => {
   playSound('gameover');
   setStatus(`Game over. ${game.score.score} points.`);
   showMenu();
+  const mine = game.score;
+  autoOffer(() => (game.screen === 'gameover' && game.score === mine && !busy && !$('menu').hidden && !$('bonus').hidden ? $('bonus') : null));
 };
+// After a win the gold reward's question opens by itself, at most one every 2 minutes (James, 23 Dec 2026).
+const AUTO_OFFER_GAP_MS = 120_000;
+let offeredAt = -Infinity;
+/** `pick` gives the gold button, or nothing if the pupil has left the card, used it, or something else is up. */
+function autoOffer(pick) {
+  setTimeout(() => {
+    const b = pick();
+    if (!b || document.hidden || Date.now() - offeredAt < AUTO_OFFER_GAP_MS) return;
+    offeredAt = Date.now();
+    b.click();
+  }, 1000);
+}
+
 
 attachInput(canvas, {
   onLeft: (down) => {

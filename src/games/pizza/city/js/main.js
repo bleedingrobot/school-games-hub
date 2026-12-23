@@ -6,7 +6,7 @@
 import { AREAS } from './areas.js';
 import { Blocks, MAX_BLOCKS, PALETTE, RAMP, starter } from './blocks.js';
 import { Dash, RESCUE_SECONDS, TURBOS } from './dash.js';
-import { askHub, onHub, sendHub } from './hub.js';
+import { askHub, onHub, sendHub, closed } from './hub.js';
 import { KARTS, TOPPERS } from './karts.js';
 import { kartBody, rivalBody } from './models.js';
 import { allStars, areaOpen, beaten, keepSave, loseTo, nextShift, save, shiftState, starsOn, winOver } from './save.js';
@@ -58,6 +58,17 @@ function card(html, wide = false) {
 }
 function shut() { $('card').hidden = true; $('card').replaceChildren(); settle(); }
 const on = (box, sel, fn) => box.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { sound.unlock(); sound.click(); fn(b); }));
+
+// Games Hub: the gold star question opens by itself about a second after its card shows, at most once every two minutes.
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = 0;
+function autoOffer(stillThere, open) {
+  setTimeout(() => {
+    if (!stillThere() || Date.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+    lastAutoOffer = Date.now();
+    open();
+  }, 1000);
+}
 
 /** Asks for a maths moment; the city waits while the question is up. */
 async function moment(kind) {
@@ -394,10 +405,15 @@ function resultCard(won, readyBefore) {
     b.disabled = true;
     const mine = now;
     const right = await moment('star');
+    if (!right && closed) { b.disabled = false; return; } // "Not now": the gold button stays
     mine.goldAsked = true;
     if (right) { const s = [...starsOn(save, shift.i)]; s[2] = 1; save.stars[shift.i] = s; keepSave(); }
     if (now === mine) resultCard(won, readyBefore);
   });
+  if (gold) {
+    const mine = now, star = box.querySelector('.star');
+    autoOffer(() => now === mine && star.isConnected && !$('card').hidden && !star.disabled && !asking && !hubPause, () => star.click());
+  }
 }
 
 function pauseCard() {

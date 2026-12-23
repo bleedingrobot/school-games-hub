@@ -30,8 +30,8 @@ export const PAINTS_TO_UNLOCK = 6;
 /** Seconds of play in a stage before the Power crate shows (public/tanks/js/game.js CRATE_AFTER). */
 export const CRATE_AFTER_SECONDS = 40;
 
-/** The four maths moments, as the game names them. */
-export const ACTIVITIES = ['crate', 'revive', 'double', 'paint'] as const;
+/** The maths moments, as the game names them (`upgrade`: asked before an upgrade is bought; it adds to no tally). */
+export const ACTIVITIES = ['crate', 'revive', 'double', 'paint', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -41,6 +41,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   revive: 'Second chance!',
   double: 'Double coins!',
   paint: 'New paint!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -49,6 +50,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   revive: 'Answer right and your tank comes back.',
   double: 'Answer right to double this stage’s coins.',
   paint: 'Answer right to unlock this tank paint.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your coins.',
 };
 
 /** What a right answer gives, shown in the pop-up. */
@@ -57,4 +59,5 @@ export const REWARD: Record<Activity, string> = {
   revive: 'Back in action!',
   double: 'Coins doubled!',
   paint: 'New paint unlocked!',
+  upgrade: 'Upgraded!',
 };

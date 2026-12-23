@@ -127,11 +127,17 @@ function workshop() {
     const at = save.up[k] || 0, cost = u.costs[at];
     return `<li><i class="ico">${u.icon}</i><div><b>${u.name}</b><small>${u.each}</small><span class="pips">${u.costs.map((_, i) => `<i class="${i < at ? 'on' : ''}"></i>`).join('')}</span></div>${cost === undefined ? '<b class="full">Full!</b>' : `<button data-buy="${k}" class="${cost <= save.buttons ? 'go' : 'plain'}" ${cost <= save.buttons ? '' : 'disabled'}><i class="btn"></i>${cost}</button>`}</li>`;
   }).join('');
-  card(`<h2>Stitches’ workshop</h2><p>You have <i class="btn"></i><b>${save.buttons}</b> buttons. Win more by bopping toys and opening boxes.</p><ul class="shop">${rows}</ul>`, [['Back to the map', () => { uncard(); map(state.district); }, 'go']], 'wide');
-  $('card').querySelectorAll('[data-buy]').forEach((b) => (b.onclick = () => {
-    const k = b.dataset.buy, cost = FO.upgrades[k].costs[save.up[k] || 0];
-    if (cost > save.buttons) return;
-    save.buttons -= cost; save.up[k] = (save.up[k] || 0) + 1; keep(); sound.fx('super'); workshop();
+  card(`<h2>Stitches’ workshop</h2><p>You have <i class="btn"></i><b>${save.buttons}</b> buttons. Win more by bopping toys and opening boxes.</p><p class="tiny">Each upgrade: one maths question</p><ul class="shop">${rows}</ul>`, [['Back to the map', () => { uncard(); map(state.district); }, 'go']], 'wide');
+  $('card').querySelectorAll('[data-buy]').forEach((b) => (b.onclick = async () => {
+    const k = b.dataset.buy, at = save.up[k] || 0, cost = FO.upgrades[k].costs[at], shop = b.closest('.shop');
+    if (state.asking || !(cost <= save.buttons)) return;
+    // One maths question first. Wrong or "Not now" spends nothing.
+    state.asking = true;
+    const right = await HUB.maths('upgrade');
+    state.asking = false; letGo();
+    if (!right || cost > save.buttons || (save.up[k] || 0) !== at) return;
+    save.buttons -= cost; save.up[k] = at + 1; keep(); sound.fx('super');
+    if (shop.isConnected) workshop();
   }));
 }
 function heroes() {

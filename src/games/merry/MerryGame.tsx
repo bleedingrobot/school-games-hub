@@ -80,6 +80,13 @@ export function writeGameKeys(storage: Storage, text: string | null): void {
   for (const [k, v] of Object.entries(keys)) if (k.startsWith(PREFIX) && typeof v === 'string') storage.setItem(k, v);
 }
 
+/** The moments that can open by themselves: each can be closed with "Not now", which costs no skip and marks nothing. */
+const SELF_OPENS: readonly Activity[] = ['bonus'];
+
+/** When a puzzle or game finishes, Double stars! opens its question by itself, at most one every 2 minutes (James, 23 Dec 2026). */
+const AUTO_OFFER_GAP_MS = 120_000;
+let offeredAt = -Infinity;
+
 interface Asking {
   activity: Activity;
   seed: string;
@@ -111,10 +118,14 @@ export function MerryGame({ backend, trial = false }: { backend: MerryBackend; t
   const resolver = useRef<((right: boolean) => void) | null>(null);
   const version = useRef(0);
   const saving = useRef<Promise<void>>(Promise.resolve());
+  /** The question was closed with "Not now": the gold button stays on the game's card. */
+  const notNow = useRef(false);
   const lastSaved = useRef<string | null>(null);
   const saveTimer = useRef<number | null>(null);
   const lastSaveAt = useRef(0);
   const lastOffer = useRef(0);
+  const offered = useRef<{ stars: number; until: number } | null>(null);
+  const takeNow = useRef<() => void>(() => {});
 
   const loadTallies = useCallback(async () => (await backend.load()).tallies ?? null, [backend]);
 
@@ -280,10 +291,18 @@ export function MerryGame({ backend, trial = false }: { backend: MerryBackend; t
           lastOffer.current = now;
           setOffer({ stars: Math.round(stars), until: now + BONUS_OFFER_SECONDS * 1000 });
         }
+      } else if (m.type === 'won') {
+        if (offered.current && !busy.current && !document.hidden && Date.now() - offeredAt >= AUTO_OFFER_GAP_MS) {
+          offeredAt = Date.now();
+          takeNow.current();
+        }
       } else if (m.type === 'ask' && m.kind === 'escape' && typeof m.id === 'number') {
         const id = m.id;
         setOffer(null);
-        void ask('escape').then((right) => post({ type: 'answer', id, right }));
+        void ask('escape').then((right) => {
+          post({ type: 'answer', id, right, closed: notNow.current });
+          notNow.current = false;
+        });
       }
     };
     window.addEventListener('message', onMessage);
@@ -310,9 +329,15 @@ export function MerryGame({ backend, trial = false }: { backend: MerryBackend; t
   async function takeOffer() {
     const o = offer;
     if (!o) return;
+    offered.current = null;
     setOffer(null);
+    notNow.current = false;
     if (await ask('bonus')) post({ type: 'grant', stars: o.stars, reason: '⭐ Double stars!' });
+    else if (notNow.current) setOffer({ stars: o.stars, until: Date.now() + BONUS_OFFER_SECONDS * 1000 }); // the button comes back
+    notNow.current = false;
   }
+  offered.current = offer;
+  takeNow.current = () => void takeOffer();
 
   async function openTin() {
     if (tin < TIN_SECONDS || asking) return;
@@ -407,6 +432,9 @@ export function MerryGame({ backend, trial = false }: { backend: MerryBackend; t
           note={MOMENT_LINE[asking.activity]}
           spot="merry"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onClose={SELF_OPENS.includes(asking.activity) ? () => { notNow.current = true; finishAsk(false); } : undefined}
+          closeLabel="Not now"
+          closeIsSkip={false}
           onDone={(res) => finishAsk(res.correct)}
         />
       )}

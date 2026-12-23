@@ -25,7 +25,7 @@ const DEBUG = /[?&]debug\b/.test(location.search);
 function hubSend(m) {
   if (hub.page) hub.page.postMessage({ bite: 1, ...m }, location.origin);
 }
-// a maths moment; true when it was answered right. On its own (no hub) the answer is no, or yes while testing with ?debug
+// a maths moment; true when it was answered right, null when closed with "Not now". On its own (no hub) the answer is no, or yes while testing with ?debug
 function hubAsk(kind) {
   if (!hub.page) return Promise.resolve(DEBUG);
   const id = hub.seq++;
@@ -48,7 +48,7 @@ addEventListener('message', (e) => {
   if (m.type === 'answer') {
     const done = hub.waiting.get(m.id);
     hub.waiting.delete(m.id);
-    if (done) done(m.right === true);
+    if (done) done(m.closed ? null : m.right === true); // null: "Not now"
   } else if (m.type === 'pause') hubPause(m.on === true);
   else if (m.type === 'sound') soundSet(m.on === true);
   else if (m.type === 'today') {

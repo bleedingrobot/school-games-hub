@@ -20,6 +20,8 @@ const HUB = window.parent !== window ? window.parent : null;
 /** Every key the game keeps starts with this (the hub saves them for the pupil). */
 export const SAVE_PREFIX = 'pizza.';
 
+/** The last question was closed without an answer ("Not now"): the gold button stays. */
+export let closed = false;
 let nextId = 1;
 const waiting = new Map();
 const handlers = {};
@@ -47,6 +49,7 @@ window.addEventListener('message', (e) => {
   const m = e.data;
   if (e.origin !== location.origin || e.source !== HUB || !m || m.pizza !== 1) return;
   if (m.type === 'answer' && typeof m.id === 'number') {
+    closed = m.closed === true;
     waiting.get(m.id)?.(m.right === true);
     waiting.delete(m.id);
   } else if (m.type === 'pause') handlers.pause?.(m.on === true);

@@ -35,8 +35,8 @@ export const PRIZES_TO_WIN = 16;
 /** A Hyper boost lasts this many seconds (engine/js/sim.js HYPER_TIME). */
 export const HYPER_SECONDS = 8;
 
-/** The four maths moments, as the game names them. */
-export const ACTIVITIES = ['power', 'rescue', 'star', 'unlock'] as const;
+/** The maths moments, as the game names them (`upgrade`: one question before each upgrade is bought; no tally of its own). */
+export const ACTIVITIES = ['power', 'rescue', 'star', 'unlock', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -46,6 +46,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   rescue: 'Shields back!',
   star: 'Double it!',
   unlock: 'New prize!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -54,6 +55,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   rescue: 'Answer right to get back in the race with full shields.',
   star: 'Answer right to double your sparks.',
   unlock: 'Answer right to win it. It is yours to keep.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your sparks.',
 };
 
 /** What a right answer says back. */
@@ -62,4 +64,5 @@ export const REWARD: Record<Activity, string> = {
   rescue: 'Shields are back!',
   star: 'Sparks doubled!',
   unlock: 'It is yours!',
+  upgrade: 'Upgraded!',
 };

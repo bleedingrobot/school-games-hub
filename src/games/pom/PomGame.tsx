@@ -359,6 +359,7 @@ export function PomGame({ backend, trial = false }: { backend: PomBackend; trial
           title={MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="pom"
+          {...(asking.activity === 'upgrade' ? { onClose: () => finishAsk(false), closeLabel: 'Not now', closeIsSkip: false } : {})}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
         />

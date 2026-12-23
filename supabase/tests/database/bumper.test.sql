@@ -54,7 +54,7 @@ select is(public.bumper_open_visit(pg_temp.id('0a')) -> 'questions', '[{"answer"
 select is(public.bumper_claim(pg_temp.id('0a'), '123456', 0, true, 'super'), '{"finished": false, "right": 1}'::jsonb, 'an answer is marked');
 select is(public.bumper_claim(pg_temp.id('0a'), '123456', 0, false, 'super'), null, '... once');
 select throws_ok($$ select public.bumper_claim('00000000-0000-0000-0000-00000000000a', '123456', 1, true, 'bash') $$, '22023', null, 'only the maths moments count');
-select is(public.bumper_claim(pg_temp.id('0a'), '123456', 1, false, 'car'), '{"finished": true, "right": 1}'::jsonb, 'the last answer finishes the visit');
+select is(public.bumper_claim(pg_temp.id('0a'), '123456', 1, false, 'upgrade'), '{"finished": true, "right": 1}'::jsonb, 'the last answer finishes the visit, and an upgrade question counts like any other');
 select is(public.bumper_open_visit(pg_temp.id('0a')), null, '... and closes it');
 select is(public.bumper_load(pg_temp.id('0a')) -> 'tallies', '{"super": 1, "rescue": 0, "lucky": 0, "car": 0, "prize": 0, "visits": 1, "days": 1, "finishes": 0, "finishDays": 0}'::jsonb, 'right answers and the visit are tallied');
 select ok(public.bumper_save(pg_temp.id('0a'), 1, '{"text": "{}"}'), 'the stash saves from its version');

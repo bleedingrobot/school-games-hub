@@ -58,6 +58,25 @@ interface Done { fight: Fight; result: Result; coins: number; doubled: boolean; 
 
 const days = (n: number) => `${n} more maths ${n === 1 ? 'day' : 'days'}`;
 
+/** The double coins question opens by itself about a second after its card shows, at most once every two minutes. */
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = 0;
+/** Sits on the card beside the gold button: leaving the card (or tapping first) cancels it. */
+function AutoOffer({ when, open }: { when: boolean; open: () => void }) {
+  const run = useRef(open);
+  run.current = open;
+  useEffect(() => {
+    if (!when) return;
+    const t = window.setTimeout(() => {
+      if (Date.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+      lastAutoOffer = Date.now();
+      run.current();
+    }, 1000);
+    return () => window.clearTimeout(t);
+  }, [when]);
+  return null;
+}
+
 /** `trial`: the preview's own pretend backend, so nothing is asked of the server for new achievements or trophies. */
 export function BashersGame({ backend, trial = false }: { backend: BashersBackend; trial?: boolean }) {
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
@@ -139,6 +158,8 @@ export function BashersGame({ backend, trial = false }: { backend: BashersBacken
 
   // ---------------------------------------------------------------- the maths moments
 
+  /** The last question was closed without an answer ("Not now"). */
+  const closed = useRef(false);
   const ask = useCallback(async (activity: Activity): Promise<boolean> => {
     let v = visit.current;
     try {
@@ -149,10 +170,11 @@ export function BashersGame({ backend, trial = false }: { backend: BashersBacken
       }
     } catch (e) {
       flash(e instanceof BashersError ? e.message : 'Sky Bashers couldn’t get a question. Try again in a moment.');
+      closed.current = true;
       return false;
     }
     const question = v.questions[v.answered];
-    if (!question) return false;
+    if (!question) { closed.current = true; return false; }
     const seed = v.seed;
     return new Promise<boolean>((resolve) => {
       resolver.current = resolve;
@@ -242,9 +264,14 @@ export function BashersGame({ backend, trial = false }: { backend: BashersBacken
     setFight(null);
   };
 
+  const offering = useRef(false);
   const doubleCoins = async () => {
-    if (!done) return;
+    if (!done || offering.current) return;
+    offering.current = true; // A tap and the self-opened question never both ask.
+    closed.current = false;
     const right = await ask('bonus');
+    offering.current = false;
+    if (!right && closed.current) return; // "Not now": the gold button stays
     if (right) {
       chime('coin');
       change((p) => ({ ...p, coins: Math.min(99_999, p.coins + done.coins) }));
@@ -527,6 +554,7 @@ export function BashersGame({ backend, trial = false }: { backend: BashersBacken
             {done.offer ? (
               <>
                 <button type="button" className="double-offer" onClick={() => void doubleCoins()} autoFocus>💰 Double coins!</button>
+                <AutoOffer when={!asking && guide === null && !goals} open={() => void doubleCoins()} />
                 <button type="button" className="double-skip" onClick={() => setDone({ ...done, offer: false })}>No thanks</button>
               </>
             ) : (
@@ -555,6 +583,9 @@ export function BashersGame({ backend, trial = false }: { backend: BashersBacken
           note={MOMENT_LINE[asking.activity]}
           spot="bashers"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onClose={asking.activity === 'bonus' ? () => { closed.current = true; finishAsk(false); } : undefined}
+          closeLabel="Not now"
+          closeIsSkip={false}
           onDone={(res) => finishAsk(res.correct)}
         />
       )}

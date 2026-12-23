@@ -39,7 +39,7 @@ export const MAX_ANSWER_MS = 120_000;
 export const MAX_STASH_BYTES = 20_000;
 
 /** The five maths moments, as the game names them. */
-export const ACTIVITIES = ['power', 'treat', 'rescue', 'fuse', 'chest'] as const;
+export const ACTIVITIES = ['power', 'treat', 'rescue', 'fuse', 'chest', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -50,6 +50,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   rescue: 'Rescue!',
   fuse: 'Perfect Fusion!',
   chest: 'Golden Chest!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -59,6 +60,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   rescue: 'Your slimes are worn out! Answer right to bounce them all back up.',
   fuse: 'Answer right to give your new slime 2 extra strength stars.',
   chest: 'Answer right to get double treasure.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your coins.',
 };
 
 /** What a right answer gives, shown in the pop-up. */
@@ -68,4 +70,5 @@ export const REWARD: Record<Activity, string> = {
   rescue: 'Boing! Everyone is back up!',
   fuse: 'A Perfect Fusion!',
   chest: 'Double treasure!',
+  upgrade: 'Upgraded!',
 };

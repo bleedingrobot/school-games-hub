@@ -34,7 +34,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="ovr-cover ovr-cover--soft" onClick={onClose}>
       <div className="ovr-card ovr-goals" role="dialog" aria-modal="true" aria-labelledby="ovr-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="ovr-goals-title">Goals</h2>
-        <p className="ovr-goals__sub">Things to do in Overdrive Riot. Overdrive, a Quick fix, a gold star and each new car or paint need one maths answer.</p>
+        <p className="ovr-goals__sub">Things to do in Overdrive Riot. Overdrive, a Quick fix, a gold star, each upgrade and each new car or paint need one maths answer.</p>
         <ul className="ovr-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

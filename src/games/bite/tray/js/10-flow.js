@@ -150,8 +150,10 @@ let asking = false; // one question at a time on the end card
 $('double').addEventListener('click', () => {
   if (run.doubled || asking) return;
   asking = true;
+  const mine = run;
   hubAsk('double').then((right) => {
     asking = false;
+    if (right === null || mine !== run) return; // "Not now": the button stays
     run.doubled = true;
     $('double').classList.add('hidden');
     $('dblNote').textContent = right ? t('dbl.got', run.got) : t('dbl.no');
@@ -168,8 +170,10 @@ $('gold').addEventListener('click', () => {
   const r = run.road;
   if (!r || asking) return;
   asking = true;
+  const mine = run;
   hubAsk('star').then((right) => {
     asking = false;
+    if (right === null || mine !== run) return; // "Not now": the button stays
     $('gold').classList.add('hidden');
     $('goldNote').textContent = t(right ? 'gold.got' : 'gold.no');
     $('double').classList.toggle('hidden', !run.got || run.doubled); // the next offer
@@ -182,6 +186,27 @@ $('gold').addEventListener('click', () => {
     haptic(30);
   });
 });
+// After a win the gold reward's question opens by itself, at most one every 2 minutes (James, 23 Dec 2026).
+const AUTO_OFFER_GAP_MS = 120_000;
+let offeredAt = -Infinity;
+/** `pick` gives the gold button, or nothing if the pupil has left the card, used it, or something else is up. */
+function autoOffer(pick) {
+  setTimeout(() => {
+    const b = pick();
+    if (!b || document.hidden || Date.now() - offeredAt < AUTO_OFFER_GAP_MS) return;
+    offeredAt = Date.now();
+    b.click();
+  }, 1000);
+}
+/** A cleared tray, or a finished go in the modes with no tray: the gold star if there is one, else double sugar. */
+function offerByItself() {
+  const mine = run;
+  autoOffer(() => {
+    if (run !== mine || asking || hub.paused || overEl.classList.contains('hidden')) return null;
+    if (!$('gold').classList.contains('hidden')) return $('gold');
+    return !run.doubled && !$('sweet').classList.contains('hidden') && !$('double').classList.contains('hidden') ? $('double') : null;
+  });
+}
 function renderMissions() {
   $('misList').innerHTML = missionRows();
 }
@@ -367,6 +392,7 @@ function showOver() {
   $('sTimeL').textContent = t(t3 ? 'st.deaths' : 'st.time');
   $('overMis').innerHTML = missionRows();
   renderSweet(mode, score);
+  if (!r || r.clear) offerByItself();
   lvlShow(run.lvl);
   renderAlbumLine();
   const streak = daily ? dailyStreak(run.day) : 0;

@@ -105,6 +105,7 @@ export default {
   'heroes.next': 'Next: {text}',
   'heroes.upgrade': 'Make stronger',
   'heroes.upgradeCost': 'Make stronger ({cost} ★)',
+  'heroes.upgradeMaths': 'Each upgrade: one maths question',
   'heroes.ask': '🤝 Ask {name} to join!',
   'heroes.joined': '{name} joined your team!',
   'heroes.askAgain': '{name} will wait. You can ask again any time.',

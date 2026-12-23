@@ -49,6 +49,13 @@ export function factText(parts: readonly string[], answer: number): string {
   return parts.some((p) => p.includes('?')) ? parts.map((p) => p.replace('?', String(answer))).join(' ') : `${parts.join(' ')} = ${answer}`;
 }
 
+/** The moments that can open by themselves: each can be closed with "Not now", which costs no skip and marks nothing. */
+const SELF_OPENS: readonly Activity[] = ['safe'];
+
+/** After a mansion the safe's question opens by itself, at most one every 2 minutes (James, 23 Dec 2026). */
+const AUTO_OFFER_GAP_MS = 120_000;
+let offeredAt = -Infinity;
+
 interface Asking {
   activity: Activity;
   seed: string;
@@ -93,7 +100,7 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
   const { soundOn } = useSound();
 
   const visit = useRef<VisitReply | null>(null);
-  const resolver = useRef<((right: boolean) => void) | null>(null);
+  const resolver = useRef<((right: boolean | null) => void) | null>(null);
   const version = useRef(0);
   const saving = useRef<Promise<void>>(Promise.resolve());
 
@@ -143,7 +150,7 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
   );
 
   const ask = useCallback(
-    async (activity: Activity): Promise<boolean> => {
+    async (activity: Activity): Promise<boolean | null> => {
       let v = visit.current;
       try {
         if (!v || v.answered >= v.questions.length) {
@@ -157,7 +164,7 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
       }
       const question = v.questions[v.answered];
       if (!question) return false;
-      return new Promise<boolean>((resolve) => {
+      return new Promise<boolean | null>((resolve) => {
         resolver.current = resolve;
         setAsking({ activity, seed: v.seed, question });
       });
@@ -167,7 +174,7 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
 
   useEffect(() => () => stopSpeaking(), []);
 
-  function finishAsk(right: boolean) {
+  function finishAsk(right: boolean | null) {
     const resolve = resolver.current;
     resolver.current = null;
     setAsking(null);
@@ -251,6 +258,7 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
     if (screen.kind !== 'done' || screen.safe !== 'ready') return;
     const s = screen;
     const right = await ask('safe');
+    if (right === null) return; // "Not now": the button stays
     const extra = right ? diamondsFor(s.results.loot, SAFE_MULTIPLIER - 1) : 0;
     if (right) save({ ...stash, diamonds: stash.diamonds + extra });
     setScreen({ ...s, safe: right ? 'cracked' : 'tried', diamonds: s.diamonds + extra });
@@ -287,6 +295,19 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
 
   const ready = status.kind === 'ready';
   const paused = asking !== null || guide !== null || help || goals;
+
+  const offeredFor = useRef<Screen | null>(null);
+  useEffect(() => {
+    if (status.kind !== 'ready' || paused || screen.kind !== 'done' || screen.safe !== 'ready' || offeredFor.current === screen) return;
+    const t = window.setTimeout(() => {
+      if (document.hidden || Date.now() - offeredAt < AUTO_OFFER_GAP_MS) return;
+      offeredAt = Date.now();
+      offeredFor.current = screen;
+      void crackSafe();
+    }, 1000);
+    return () => window.clearTimeout(t);
+    // crackSafe is made afresh each render: only a new card (or a closed pop-up) should start the wait again.
+  }, [status.kind, paused, screen]);
   const playing = screen.kind === 'play' ? screen : null;
   const shownMansion = screen.kind === 'play' || screen.kind === 'done' ? screen : null;
   const open = mansionsOpen(stash);
@@ -511,6 +532,9 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
           note={MOMENT_LINE[asking.activity]}
           spot="klepto"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onClose={SELF_OPENS.includes(asking.activity) ? () => { finishAsk(null); } : undefined}
+          closeLabel="Not now"
+          closeIsSkip={false}
           onDone={(res) => finishAsk(res.correct)}
         />
       )}

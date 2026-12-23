@@ -183,12 +183,12 @@ export function GolfGame({ backend, trial = false }: { backend: GolfBackend; tri
         }
       } catch (e) {
         flash(e instanceof GolfError ? e.message : 'Mini Golf couldn’t get a question. Try again in a moment.');
-        post({ mg: 'answer', id, ok: false });
+        post({ mg: 'answer', id, ok: false, closed: true });
         return;
       }
       const question = v.questions[v.answered];
       if (!question) {
-        post({ mg: 'answer', id, ok: false });
+        post({ mg: 'answer', id, ok: false, closed: true });
         return;
       }
       frame.current?.blur();
@@ -222,6 +222,8 @@ export function GolfGame({ backend, trial = false }: { backend: GolfBackend; tri
       } else if (d.mg === 'ask' && typeof d.id === 'number') {
         const id = d.id;
         if (!isActivity(d.what)) return post({ mg: 'answer', id, ok: false });
+        // Never over another card: the game keeps its gold button.
+        if (d.what === 'line' && (guide !== null || goals || help)) return post({ mg: 'answer', id, ok: false, closed: true });
         void ask(d.what, typeof d.name === 'string' ? d.name.slice(0, 60) : null, id);
       } else if (d.mg === 'round') {
         void roundDone();
@@ -229,15 +231,15 @@ export function GolfGame({ backend, trial = false }: { backend: GolfBackend; tri
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, roundDone, soundOn, status]);
+  }, [ask, keep, post, roundDone, soundOn, status, guide, goals, help]);
 
-  function finishAsk(a: Asking, right: boolean) {
+  function finishAsk(a: Asking, right: boolean, closed = false) {
     setAsking(null);
     if (marked.current) {
       marked.current = false;
       setEarnKey((k) => (k ?? 0) + 1);
     }
-    post({ mg: 'answer', id: a.id, ok: right });
+    post({ mg: 'answer', id: a.id, ok: right, closed });
     frame.current?.focus();
   }
 
@@ -325,8 +327,10 @@ export function GolfGame({ backend, trial = false }: { backend: GolfBackend; tri
           title={asking.name ? `${MOMENT_TITLE[asking.activity].replace(/!$/, '')}: ${asking.name}` : MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="golf"
-          onClose={() => finishAsk(asking, false)}
+          onClose={() => finishAsk(asking, false, true)}
           closeLabel="Not now"
+          // The offer that can open by itself is never a "skip": it can always be closed.
+          closeIsSkip={asking.activity !== 'line'}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(asking, res.correct)}
         />

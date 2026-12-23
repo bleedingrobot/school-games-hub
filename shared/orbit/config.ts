@@ -41,7 +41,7 @@ export const HEROES_TO_UNLOCK = 5;
 export const STARLIGHT_SECONDS = 15;
 
 /** The six maths moments, as the game names them. */
-export const ACTIVITIES = ['power', 'heal', 'revive', 'hero', 'relic', 'bonus'] as const;
+export const ACTIVITIES = ['power', 'heal', 'revive', 'hero', 'relic', 'bonus', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -53,6 +53,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   hero: 'New wizard!',
   relic: 'Two relics!',
   bonus: 'Double crystals!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -63,6 +64,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   hero: 'Answer right and this wizard joins you for good.',
   relic: 'Answer right to take two relics instead of one.',
   bonus: 'Answer right to double your crystals.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your gold and crystals.',
 };
 
 /** What a right answer gives, shown in the pop-up. */
@@ -73,4 +75,5 @@ export const REWARD: Record<Activity, string> = {
   hero: 'A new wizard!',
   relic: 'Pick two!',
   bonus: 'Double crystals!',
+  upgrade: 'Upgraded!',
 };

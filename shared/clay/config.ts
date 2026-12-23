@@ -34,8 +34,8 @@ export const STRIKE_DAYS: readonly number[] = [0, 3, 6, 10, 14];
 /** Maths days before Army Builder's captains join (Squad, Tank, Scout, Sky); Army Builder itself opens with the first. */
 export const CAPTAIN_DAYS: readonly number[] = [2, 5, 8, 12];
 
-/** The four maths moments, as the game names them. */
-export const ACTIVITIES = ['supply', 'rescue', 'strike', 'bonus'] as const;
+/** The maths moments, as the game names them (`upgrade`: asked before an upgrade is bought; it adds to no tally). */
+export const ACTIVITIES = ['supply', 'rescue', 'strike', 'bonus', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -51,6 +51,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   rescue: 'Second chance!',
   strike: 'New strike!',
   bonus: 'Double coins!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -59,6 +60,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   rescue: 'Answer right to get back up and march on.',
   strike: 'Answer right to win this strike.',
   bonus: 'Answer right to double your coins.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your coins.',
 };
 
 /** What a right answer gives, shown in the pop-up. */
@@ -67,4 +69,5 @@ export const REWARD: Record<Activity, string> = {
   rescue: 'Back up you get!',
   strike: 'The strike is yours!',
   bonus: 'Coins doubled!',
+  upgrade: 'Upgraded!',
 };

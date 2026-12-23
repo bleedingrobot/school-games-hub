@@ -36,8 +36,8 @@ export const PRIZES_TO_WIN = 17;
 /** A Super Boost lasts this many seconds (sea/js/race.js SUPER_TIME). */
 export const SUPER_SECONDS = 7;
 
-/** The four maths moments, as the game names them. */
-export const ACTIVITIES = ['power', 'rescue', 'star', 'unlock'] as const;
+/** The maths moments, as the game names them (`upgrade`: one question before each upgrade is bought; no tally of its own). */
+export const ACTIVITIES = ['power', 'rescue', 'star', 'unlock', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -47,6 +47,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   rescue: 'Dolphin tow!',
   star: 'Double it!',
   unlock: 'New prize!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -55,6 +56,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   rescue: 'Answer right and the dolphins pull you back to the race.',
   star: 'Answer right to double your shells.',
   unlock: 'Answer right to win it. It is yours to keep.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your shells.',
 };
 
 /** What a right answer says back. */
@@ -63,4 +65,5 @@ export const REWARD: Record<Activity, string> = {
   rescue: 'Here come the dolphins!',
   star: 'Shells doubled!',
   unlock: 'It is yours!',
+  upgrade: 'Upgraded!',
 };

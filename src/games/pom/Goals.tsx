@@ -35,7 +35,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="pmp-cover pmp-cover--soft" onClick={onClose}>
       <div className="pmp-card pmp-goals" role="dialog" aria-modal="true" aria-labelledby="pmp-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="pmp-goals-title">Goals</h2>
-        <p className="pmp-goals__sub">Things to do in Pom Patrol. The Big Howl, bonus bones, saving the den, a gold star and each new outfit need one maths answer.</p>
+        <p className="pmp-goals__sub">Things to do in Pom Patrol. The Big Howl, bonus bones, saving the den, a gold star, each new outfit and each training upgrade need one maths answer.</p>
         <ul className="pmp-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

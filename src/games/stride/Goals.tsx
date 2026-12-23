@@ -34,7 +34,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="isd-cover isd-cover--soft" onClick={onClose}>
       <div className="isd-card isd-goals" role="dialog" aria-modal="true" aria-labelledby="isd-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="isd-goals-title">Goals</h2>
-        <p className="isd-goals__sub">Things to do in Iron Stride. Overdrive, an emergency repair, a gold star and each new look need one maths answer.</p>
+        <p className="isd-goals__sub">Things to do in Iron Stride. Overdrive, an emergency repair, a gold star, each upgrade and each new look need one maths answer.</p>
         <ul className="isd-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

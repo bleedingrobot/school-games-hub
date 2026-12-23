@@ -180,12 +180,12 @@ export function HalfpipeGame({ backend, trial = false }: { backend: HalfpipeBack
         }
       } catch (e) {
         flash(e instanceof HalfpipeError ? e.message : 'Skateboard Halfpipe couldn’t get a question. Try again in a moment.');
-        post({ hp: 'answer', id, ok: false });
+        post({ hp: 'answer', id, ok: false, closed: true });
         return;
       }
       const question = v.questions[v.answered];
       if (!question) {
-        post({ hp: 'answer', id, ok: false });
+        post({ hp: 'answer', id, ok: false, closed: true });
         return;
       }
       frame.current?.blur();
@@ -210,20 +210,22 @@ export function HalfpipeGame({ backend, trial = false }: { backend: HalfpipeBack
       } else if (d.hp === 'ask' && typeof d.id === 'number') {
         const id = d.id;
         if (!isActivity(d.what)) return post({ hp: 'answer', id, ok: false });
+        // Never over another card: the game keeps its gold button.
+        if (d.what === 'bonus' && (guide !== null || goals || help)) return post({ hp: 'answer', id, ok: false, closed: true });
         void ask(d.what, typeof d.name === 'string' ? d.name.slice(0, 60) : null, id);
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ask, keep, post, soundOn, status]);
+  }, [ask, keep, post, soundOn, status, guide, goals, help]);
 
-  function finishAsk(a: Asking, right: boolean) {
+  function finishAsk(a: Asking, right: boolean, closed = false) {
     setAsking(null);
     if (marked.current) {
       marked.current = false;
       setEarnKey((k) => (k ?? 0) + 1);
     }
-    post({ hp: 'answer', id: a.id, ok: right });
+    post({ hp: 'answer', id: a.id, ok: right, closed });
     frame.current?.focus();
   }
 
@@ -311,8 +313,10 @@ export function HalfpipeGame({ backend, trial = false }: { backend: HalfpipeBack
           title={asking.name ? `${MOMENT_TITLE[asking.activity].replace(/!$/, '')}: ${asking.name}` : MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="halfpipe"
-          onClose={() => finishAsk(asking, false)}
+          onClose={() => finishAsk(asking, false, true)}
           closeLabel="Not now"
+          // The offer that can open by itself is never a "skip": it can always be closed.
+          closeIsSkip={asking.activity !== 'bonus'}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(asking, res.correct)}
         />

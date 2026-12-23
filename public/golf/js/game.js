@@ -43,7 +43,7 @@ export class Game {
       this.phase = 'locked';
       this.ui.setHint('');
       this.ui.showLocked(HUB.rounds);
-    }
+    } else this.ui.onRoundStart?.();
   }
 
   syncRounds() { this.ui.setRounds(roundsLeft(), HUB.rounds); }

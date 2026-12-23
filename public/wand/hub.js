@@ -27,7 +27,7 @@
     if (HUB) HUB.postMessage(Object.assign({ wand: 1 }, m), location.origin);
   }
 
-  /** Ask the hub for a maths moment; resolves true if it was answered right. Without a hub (the game on its own), false. */
+  /** Ask the hub for a maths moment; resolves true if it was answered right, null if closed with "Not now". Without a hub (the game on its own), false. */
   function ask(kind) {
     if (!HUB) return Promise.resolve(false);
     const id = nextId++;
@@ -47,7 +47,7 @@
     } else if (m.type === 'answer' && typeof m.id === 'number') {
       const done = waiting.get(m.id);
       waiting.delete(m.id);
-      if (done) done(m.right === true);
+      if (done) done(m.closed ? null : m.right === true); // null: "Not now"
     } else if (m.type === 'pause' && handlers.pause) handlers.pause(m.on === true);
     else if (m.type === 'sound' && handlers.sound) handlers.sound(m.on === true);
   });

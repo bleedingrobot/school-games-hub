@@ -38,7 +38,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<GoalTall
     <div className="slt-cover slt-cover--soft" onClick={onClose}>
       <div className="slt-card slt-goals" role="dialog" aria-modal="true" aria-labelledby="slt-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="slt-goals-title">Goals</h2>
-        <p className="slt-goals__sub">Things to do in Slime Tamer. Wobble Power, Friend Treats, Rescues, Perfect Fusions and Golden Chests each need one maths answer.</p>
+        <p className="slt-goals__sub">Things to do in Slime Tamer. Wobble Power, Friend Treats, Rescues, Perfect Fusions, Golden Chests and each Star Jelly upgrade need one maths answer.</p>
         <ul className="slt-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

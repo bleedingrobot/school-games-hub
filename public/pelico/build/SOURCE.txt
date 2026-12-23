@@ -14,9 +14,9 @@ e2cb8575e9d32c85 art/backdrops/reef-800.webp
 ae170a2901012dc8 bike.css
 4a9f4c7df235c1ba bird.ts
 b3b3f889fcfd69ce ghost.ts
-de8cb61e2c109173 hub.ts
+586b72dad4663fe5 hub.ts
 07d9873c9058920e index.html
-02da3c93be91ea18 main.ts
+06d7b67dd7bb56ac main.ts
 f5b78eeaf5446c34 music/MAKING.json
 ee473b633bb63ea8 music/ride.mp3
 2c9e1a377d851a3f music/rush.mp3

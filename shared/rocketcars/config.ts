@@ -35,8 +35,8 @@ export const PRIZES_TO_WIN = 14;
 /** Rocket Boost lasts at least this many seconds (js/league.js carFor). */
 export const BOOST_SECONDS = 7;
 
-/** The four maths moments, as the game names them. */
-export const ACTIVITIES = ['power', 'rescue', 'star', 'unlock'] as const;
+/** The maths moments, as the game names them (`upgrade`: asked before an upgrade is bought; it adds to no tally). */
+export const ACTIVITIES = ['power', 'rescue', 'star', 'unlock', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -46,6 +46,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   rescue: 'Need a tow?',
   star: 'Double it!',
   unlock: 'New prize!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -54,6 +55,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   rescue: 'Answer right for a tow back to the others.',
   star: 'Answer right to double your coins.',
   unlock: 'Answer right to win it. It is yours to keep.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your coins.',
 };
 
 /** What a right answer says back. */
@@ -62,4 +64,5 @@ export const REWARD: Record<Activity, string> = {
   rescue: 'Here comes your tow!',
   star: 'Coins doubled!',
   unlock: 'It is yours!',
+  upgrade: 'Upgraded!',
 };

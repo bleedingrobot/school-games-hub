@@ -41,8 +41,8 @@ export const HELIS_TO_WIN = 5;
 /** How long Hero Time (nothing can hurt you, double points) lasts: `heroTime` in src/games/ember/flight/js/config.js. */
 export const HERO_SECONDS = 15;
 
-/** The five maths moments, as the game names them. */
-export const ACTIVITIES = ['boost', 'fuel', 'revive', 'heli', 'bonus'] as const;
+/** The maths moments, as the game names them (`upgrade`: asked before an upgrade is bought; it adds to no tally). */
+export const ACTIVITIES = ['boost', 'fuel', 'revive', 'heli', 'bonus', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -53,6 +53,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   revive: 'Back in the air!',
   heli: 'New helicopter!',
   bonus: 'Double coins!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -62,6 +63,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   revive: 'Answer right to fix your helicopter and carry on from here.',
   heli: 'Answer right and this helicopter is yours for good.',
   bonus: 'Answer right to double your coins.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your coins.',
 };
 
 /** What a right answer gives, shown in the pop-up. */
@@ -71,4 +73,5 @@ export const REWARD: Record<Activity, string> = {
   revive: 'All fixed!',
   heli: 'A new helicopter!',
   bonus: 'Double coins!',
+  upgrade: 'Upgraded!',
 };

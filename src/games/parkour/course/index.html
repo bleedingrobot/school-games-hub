@@ -1407,26 +1407,47 @@ function restartLevel() {
   if (cur.kind === "world") respawn(spawnPoint()); else loadDef(cur);
 }
 
+// Games Hub: the time bonus question opens by itself about a second after its card shows, at most once every two minutes.
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = 0;
+function autoOffer(stillThere, open) {
+  setTimeout(() => {
+    if (!stillThere() || Date.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+    lastAutoOffer = Date.now();
+    open();
+  }, 1000);
+}
+
+/** The "Level done!" card: the gold button asks the question (true = right); "No thanks" passes it by. */
 function offerBonus(t) {
   return new Promise(res => {
     const o = $("offer");
+    let busy = false, over = false;
     $("offerSub").textContent = "Your time: " + fmt(t);
     if (document.pointerLockElement) document.exitPointerLock();
     o.classList.add("show"); updateOverlay();
-    const done = take => { o.classList.remove("show"); updateOverlay(); $("offerTake").onclick = $("offerSkip").onclick = null; window.removeEventListener("keydown", key, true); res(take); };
-    const key = e => { if (e.code === "Enter") { e.preventDefault(); e.stopPropagation(); done(true); } else if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); } };
-    $("offerTake").onclick = () => done(true); $("offerSkip").onclick = () => done(false);
+    const done = won => { over = true; o.classList.remove("show"); updateOverlay(); $("offerTake").onclick = $("offerSkip").onclick = null; window.removeEventListener("keydown", key, true); res(won); };
+    const take = async () => {
+      if (busy || over) return;
+      busy = true;
+      const right = await askHub("bonus");
+      busy = false;
+      if (!right && PKHub.closed) return; // "Not now": the card and its gold button stay
+      done(right);
+    };
+    const key = e => { if (busy) return; if (e.code === "Enter") { e.preventDefault(); e.stopPropagation(); take(); } else if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); } };
+    $("offerTake").onclick = take; $("offerSkip").onclick = () => { if (!busy) done(false); };
     window.addEventListener("keydown", key, true);
     setTimeout(() => $("offerTake").focus(), 50);
+    autoOffer(() => !over && !busy && !hubPaused, take);
   });
 }
 async function completeLevel() {
   const def = cur; transitioning = true;
   let t = levelTime, bonus = false;
   if (PKHub.inHub && def.kind !== "world") {
-    const take = await offerBonus(t);
+    bonus = await offerBonus(t);
     if (cur !== def) return;
-    if (take) { bonus = await askHub("bonus"); if (cur !== def) return; }
     if (bonus) t = t * (1 - TIME_BONUS / 100);
   }
   const prev = save.bestTime[def.key], isBest = prev === undefined || t < prev;

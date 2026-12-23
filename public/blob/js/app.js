@@ -62,6 +62,13 @@ const starCount = () => Object.values(save.stars).reduce((n, b) => n + [1, 2, 4]
 /** One maths question. False if one is already up. */
 async function askMaths(kind) { if (state.asking) return false; state.asking = true; const right = await HUB.maths(kind); state.asking = false; letGo(); return right; }
 const coin = '<i class="coin"></i>';
+/** Buying something that makes you stronger: one maths question first. Wrong or "Not now" spends nothing. */
+async function buyUpgrade(can, take) {
+  const shop = $('card').querySelector('.shop');
+  if (state.asking || !can() || !(await askMaths('upgrade')) || !can()) return;
+  take(); keep(); sound.fx('buy');
+  if (shop.isConnected) camp();
+}
 const wearing = () => (state.level >= 16 ? 3 : 2);
 
 // ---------------------------------------------------------------- the way down
@@ -134,13 +141,13 @@ function camp(tab = state.tab || 'up') {
     return `<li class="${on ? 'on' : ''}">${pic(`item-${k}`)}<div><b>${w.name}</b><small>${w.line}</small>${bars}</div>${on ? '<b class="full">Using</b>' : mine ? `<button class="plain" data-use="${k}">Use</button>` : price(w.cost, `data-buy="${k}"`)}</li>`;
   });
   const opens = tab === 'ranged' && state.level < 1 ? 'You can shoot from floor 2.' : tab === 'gadget' && state.level < 4 ? 'You can use gadgets from floor 5.' : tab === 'melee' || tab === 'ranged' ? '<span class="key"><i></i> strong <i class="fast"></i> fast</span>' : '';
-  card(`<h2>Campfire</h2><p>${coin}<b>${save.coins}</b> coins</p><div class="tabs">${TABS.map(([k, w]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${w}</button>`).join('')}</div>${opens ? `<p class="tiny">${opens}</p>` : ''}<ul class="shop">${rows.join('')}</ul>`, [['Back to the map', () => { uncard(); map(true); }, 'go']], 'wide');
+  card(`<h2>Campfire</h2><p>${coin}<b>${save.coins}</b> coins</p><p class="tiny">Each upgrade: one maths question</p><div class="tabs">${TABS.map(([k, w]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${w}</button>`).join('')}</div>${opens ? `<p class="tiny">${opens}</p>` : ''}<ul class="shop">${rows.join('')}</ul>`, [['Back to the map', () => { uncard(); map(true); }, 'go']], 'wide');
   if (same) $('card').scrollTop = top;
   const each = (name, act) => $('card').querySelectorAll(`[data-${name}]`).forEach((b) => (b.onclick = () => { sound.unlock(); act(b.dataset[name]); }));
   each('tab', (k) => { sound.fx('tap'); $('card').scrollTop = 0; camp(k); });
   each('use', (k) => { save[tab] = k; keep(); sound.fx('tap'); camp(); });
-  each('buy', (k) => { const w = BK[tab === 'gadget' ? 'gadgets' : tab][k]; if (w.cost > save.coins || save.own.includes(k)) return; save.coins -= w.cost; save.own.push(k); save[tab] = k; keep(); sound.fx('buy'); camp(); });
-  each('up', (k) => { const cost = BK.upgrades[k].costs[save.up[k] || 0]; if (!(cost <= save.coins)) return; save.coins -= cost; save.up[k] = (save.up[k] || 0) + 1; keep(); sound.fx('buy'); camp(); });
+  each('buy', (k) => { const w = BK[tab === 'gadget' ? 'gadgets' : tab][k]; buyUpgrade(() => w.cost <= save.coins && !save.own.includes(k), () => { save.coins -= w.cost; save.own.push(k); save[tab] = k; }); });
+  each('up', (k) => { const at = save.up[k] || 0, cost = BK.upgrades[k].costs[at]; buyUpgrade(() => cost <= save.coins && (save.up[k] || 0) === at, () => { save.coins -= cost; save.up[k] = at + 1; }); });
 }
 function heroes() {
   const cards = Object.entries(BK.heroes).map(([k, h]) => {

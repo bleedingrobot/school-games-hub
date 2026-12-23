@@ -58,6 +58,25 @@ interface Asking {
 type Status = { kind: 'loading' } | { kind: 'off' } | { kind: 'failed'; why: string } | { kind: 'ready'; data: LoadReply };
 type Screen = { at: 'rooms' } | { at: 'level'; n: number; go: number } | { at: 'party' };
 
+/** The gold star question opens by itself about a second after its card shows, at most once every two minutes. */
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = 0;
+/** Sits on the card beside the gold button: leaving the card (or tapping first) cancels it. */
+function AutoOffer({ when, open }: { when: boolean; open: () => void }) {
+  const run = useRef(open);
+  run.current = open;
+  useEffect(() => {
+    if (!when) return;
+    const t = window.setTimeout(() => {
+      if (Date.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+      lastAutoOffer = Date.now();
+      run.current();
+    }, 1000);
+    return () => window.clearTimeout(t);
+  }, [when]);
+  return null;
+}
+
 /** `trial`: the preview's own pretend backend, so nothing is asked of the server for new achievements or trophies. */
 export function DominoGame({ backend, trial = false }: { backend: DominoBackend; trial?: boolean }) {
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
@@ -166,6 +185,8 @@ export function DominoGame({ backend, trial = false }: { backend: DominoBackend;
 
   // ---------------------------------------------------------------- maths moments
 
+  /** The last question was closed without an answer ("Not now"). */
+  const closed = useRef(false);
   const ask = useCallback(
     async (activity: Activity): Promise<boolean> => {
       let v = visit.current;
@@ -177,10 +198,11 @@ export function DominoGame({ backend, trial = false }: { backend: DominoBackend;
         }
       } catch (e) {
         flash(e instanceof DominoError ? e.message : 'Domino Topple couldn’t get a question. Try again in a moment.');
+        closed.current = true;
         return false;
       }
       const question = v.questions[v.answered];
-      if (!question || resolver.current) return false;
+      if (!question || resolver.current) { closed.current = true; return false; }
       const seed = v.seed;
       return new Promise<boolean>((resolve) => {
         resolver.current = resolve;
@@ -249,8 +271,15 @@ export function DominoGame({ backend, trial = false }: { backend: DominoBackend;
     void backend.finish().then((r) => { if (r.counted) setEarnKey((k) => (k ?? 0) + 1); }).catch(() => {});
   };
 
+  const offering = useRef(false);
   async function gold(n: number) {
-    if (await ask('star')) change(winGold(saveRef.current, n));
+    if (offering.current) return;
+    offering.current = true; // A tap and the self-opened question never both ask.
+    closed.current = false;
+    const right = await ask('star');
+    offering.current = false;
+    if (right) change(winGold(saveRef.current, n));
+    else if (closed.current) return; // "Not now": the gold button stays
     setGoldTried(true);
   }
 
@@ -301,6 +330,7 @@ export function DominoGame({ backend, trial = false }: { backend: DominoBackend;
         {offer ? (
           <>
             <button type="button" className="double-offer" onClick={() => void gold(n)}>⭐ Win the gold star!</button>
+            <AutoOffer when={!asking && guide === null && !goals && !sets} open={() => void gold(n)} />
             <div className="dmt-card__btns">
               <button type="button" className="dmt-hbtn double-skip" onClick={() => setGoldTried(true)}>No thanks</button>
             </div>
@@ -400,6 +430,9 @@ export function DominoGame({ backend, trial = false }: { backend: DominoBackend;
           note={MOMENT_LINE[asking.activity]}
           spot="domino"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onClose={asking.activity === 'star' ? () => { closed.current = true; finishAsk(false); } : undefined}
+          closeLabel="Not now"
+          closeIsSkip={false}
           onDone={(res) => finishAsk(res.correct)}
         />
       )}

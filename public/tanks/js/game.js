@@ -351,8 +351,9 @@ function renderLevels(){
     btn.addEventListener('click',()=>startStage(Number(btn.dataset.stage)));
   });
 }
+let buying=false;
 function renderGarage(){
-  $('garageCoins').textContent=`● ${save.coins} coins available`;
+  $('garageCoins').textContent=`● ${save.coins} coins available · Each upgrade: one maths question`;
   $('garageList').innerHTML=Object.entries(GARAGE).map(([key,item])=>{
     const level=save.garage[key]||0,maxed=level>=10,cost=Math.round(item.base*Math.pow(1.55,level));
     return `<article class="card"><div class="icon">${item.icon}</div><h3>${item.name}</h3>
@@ -363,8 +364,14 @@ function renderGarage(){
     btn.addEventListener('click',()=>{
       const key=btn.dataset.garage,level=save.garage[key]||0;
       const cost=Math.round(GARAGE[key].base*Math.pow(1.55,level));
-      if(level>=10||save.coins<cost)return;
-      save.coins-=cost;save.garage[key]=level+1;persist();renderGarage();renderMenu();sfx('level');
+      if(buying||level>=10||save.coins<cost)return;
+      // Games Hub: one maths question before an upgrade. Wrong or "Not now" spends nothing.
+      buying=true;
+      (HUB.inHub?HUB.ask('upgrade'):Promise.resolve(true)).then(right=>{
+        buying=false;
+        if(!right||(save.garage[key]||0)!==level||save.coins<cost)return;
+        save.coins-=cost;save.garage[key]=level+1;persist();renderGarage();renderMenu();sfx('level');
+      });
     });
   });
 }

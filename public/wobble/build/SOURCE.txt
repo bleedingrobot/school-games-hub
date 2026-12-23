@@ -9,8 +9,8 @@ ae5c73d1791b560b client/course-view.ts
 666191be00afbbe4 client/debug-api.ts
 8ca363dcfbcf8eb5 client/effects.ts
 540f15f13baaabdf client/frame-loop.ts
-a200eb7ae472e36d client/game.ts
-337f2120208b333a client/hub.ts
+572d0463d5a9d59b client/game.ts
+1978e947813248c4 client/hub.ts
 f294e33f478b3d8f client/impact-guard.ts
 faf653ed170b640d client/input.ts
 a36619007a267950 client/local-runner.ts
@@ -33,7 +33,7 @@ a77ca4b2e45af48f client/styles/base.css
 78375f572b75607b client/styles/hud.css
 f9d4184ba038faa4 client/touch.ts
 8372e86021e26214 client/ui-template.ts
-4c6bd97faca4e30c client/ui.ts
+4a57d5a2d492cef2 client/ui.ts
 273d4bb4d30d7f70 fonts/OFL.txt
 b533661a076cc6e6 fonts/baloo-2-latin-500-normal.woff2
 8e7ffc9b993aa8ca fonts/baloo-2-latin-700-normal.woff2

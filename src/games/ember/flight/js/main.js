@@ -123,7 +123,7 @@ function hangar() {
     return `<div class="up"><i>${u.emoji}</i><div><b>${u.name}</b><span>${u.what}</span><span class="pips">${u.costs.map((_, i) => `<i class="${i < lv ? 'got' : ''}"></i>`).join('')}</span></div>
       ${cost ? `<button class="btn" data-buy="${u.id}" ${save.coins < cost ? 'disabled' : ''}>🪙 ${cost}</button>` : '<em>Full</em>'}</div>`;
   }).join('');
-  card(`<h2>Hangar</h2><p class="kicker">🪙 ${save.coins} coins</p><div class="helis">${lines}</div><div class="ups">${ups}</div><div class="btns"><button class="btn main" data-act="hangarback">Done</button></div>`, 'wide');
+  card(`<h2>Hangar</h2><p class="kicker">🪙 ${save.coins} coins</p><div class="helis">${lines}</div><p class="kicker">Each upgrade: one maths question</p><div class="ups">${ups}</div><div class="btns"><button class="btn main" data-act="hangarback">Done</button></div>`, 'wide');
 }
 
 async function getHeli(id) {
@@ -134,6 +134,15 @@ async function getHeli(id) {
     snd.sfx('fanfare'); snd.say('A new helicopter!');
   }
   hangar();
+}
+
+/** An upgrade: one maths question first. Wrong or "Not now" spends nothing. */
+async function buyUpgrade(id) {
+  const u = UPGRADES.find((x) => x.id === id), at = save.up[id], cost = u.costs[at];
+  if (busy || !cost || save.coins < cost) return;
+  if (!(await maths('upgrade')) || save.up[id] !== at || save.coins < cost) return;
+  save.coins -= cost; save.up[id] += 1; store(); snd.sfx('buy');
+  if ($('card').querySelector('.ups')) { const y = $('card').scrollTop; hangar(); $('card').scrollTop = y; }
 }
 
 /** A maths moment: the hub asks the question; true when the answer was right. */
@@ -381,10 +390,7 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.mission) { snd.sfx('click'); result = null; if (screen !== 'map') goMap(MISSIONS[b.dataset.mission - 1].land); brief(Number(b.dataset.mission)); }
   else if (b.dataset.heli) { save.heli = b.dataset.heli; store(); snd.sfx('buy'); hangar(); }
   else if (b.dataset.get) getHeli(b.dataset.get);
-  else if (b.dataset.buy) {
-    const u = UPGRADES.find((x) => x.id === b.dataset.buy), cost = u.costs[save.up[u.id]];
-    if (cost && save.coins >= cost) { save.coins -= cost; save.up[u.id] += 1; store(); snd.sfx('buy'); const y = $('card').scrollTop; hangar(); $('card').scrollTop = y; }
-  }
+  else if (b.dataset.buy) buyUpgrade(b.dataset.buy);
 });
 
 // ---------------------------------------------------------------- the hub

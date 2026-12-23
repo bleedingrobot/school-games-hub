@@ -12,10 +12,10 @@ e103215715097aff art/backdrops/space.webp
 af8180f76f05a709 ghost.ts
 535d997c8beaeccb go.ts
 0ad2db27e40ca84a hill.css
-711a4de953157614 hub.ts
+a6c183c394b3d851 hub.ts
 c7c96ced9a21c0a3 index.html
 e2bb8f71f2024d68 jump.ts
-7c28c0fe5bedca74 main.ts
+28d6fb1e7454a64a main.ts
 1adae5cfb93e8a75 music/MAKING.json
 5f5dbfc341265175 music/theme.mp3
 82dafb5a57e2eae1 phys/aero.ts

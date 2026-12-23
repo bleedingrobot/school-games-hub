@@ -6,7 +6,7 @@
  *   game -> hub  { rocketcars: 1, type: 'ready' }                the game is up
  *                { type: 'dirty' }                             its save (localStorage rocketcars.*) changed
  *                { type: 'phase', playing }                    a race is on (true) or a menu is up (false)
- *                { type: 'ask', id, kind }                     a maths moment the game waits on (power, rescue, star, unlock)
+ *                { type: 'ask', id, kind }                     a maths moment the game waits on (power, rescue, star, unlock, upgrade)
  *                { type: 'finish' }                            a race or Pilot School ended
  *                { type: 'home' } / { type: 'goals' }          the menu's Hub and Goals buttons
  *                { type: 'say', text }                         a rival's hello or a call, read aloud
@@ -30,7 +30,8 @@ export function sendHub(m) {
 
 /** Ask the hub for a maths moment; resolves true if it was answered right. Without a hub (the game on its own), false. */
 export function askHub(kind) {
-  if (!HUB) return Promise.resolve(false);
+  // One question at a time: a second tap while one is on its way asks nothing.
+  if (!HUB || waiting.size) return Promise.resolve(false);
   const id = nextId++;
   return new Promise((resolve) => {
     waiting.set(id, resolve);

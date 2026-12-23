@@ -34,7 +34,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="tnd-cover tnd-cover--soft" onClick={onClose}>
       <div className="tnd-card tnd-goals" role="dialog" aria-modal="true" aria-labelledby="tnd-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="tnd-goals-title">Goals</h2>
-        <p className="tnd-goals__sub">Things to do in Tornado Simulator. Mega Twister, a Second wind, a gold star and each new twister look need one maths answer.</p>
+        <p className="tnd-goals__sub">Things to do in Tornado Simulator. Mega Twister, a Second wind, a gold star, each upgrade and each new twister look need one maths answer.</p>
         <ul className="tnd-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

@@ -29,7 +29,7 @@ function send(type, d) {
   try { window.parent.postMessage(Object.assign({ pg: type }, d || {}), location.origin); } catch { /* nothing */ }
 }
 
-/** A maths moment: resolves true after a right answer, false after a wrong one or "Not now". */
+/** A maths moment: resolves true after a right answer, false after a wrong one, null after "Not now". */
 export function ask(what, extra) {
   return new Promise((res) => {
     if (!H.on) { res(true); return; }
@@ -77,7 +77,7 @@ window.addEventListener('message', (e) => {
   } else if (d.pg === 'answer') {
     const r = H.asks.get(d.id);
     H.asks.delete(d.id);
-    if (r) r(d.ok === true);
+    if (r) r(d.later === true ? null : d.ok === true);
   } else if (d.pg === 'mute') {
     H.muted = !!d.on;
     if (H.onMute) H.onMute(H.muted);

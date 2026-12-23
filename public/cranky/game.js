@@ -1900,6 +1900,10 @@ ready(() => {
     resultPrevBest = save.best[levelIdx] || 0;
     renderResult(won);
     $('res-bonus').hidden = !(won && HUB.on && !eggUsed);
+    if (won) {
+      const at = levelIdx;
+      autoOffer(() => (state === 'over' && levelIdx === at && !asking && !result.hidden && !$('res-bonus').hidden ? $('res-bonus') : null));
+    }
   }
   function renderResult(won) {
     const coonTotal = level.coonTotal;
@@ -1926,6 +1930,18 @@ ready(() => {
     ($('res-next').hidden ? $('res-retry') : $('res-next')).focus({ preventScroll: true });
   }
   // ---- Games Hub maths moments ----
+  // After a win the gold reward's question opens by itself, at most one every 2 minutes (James, 23 Dec 2026).
+  const AUTO_OFFER_GAP_MS = 120_000;
+  let offeredAt = -Infinity;
+  /** `pick` gives the gold button, or nothing if the pupil has left the card, used it, or something else is up. */
+  function autoOffer(pick) {
+    setTimeout(() => {
+      const b = pick();
+      if (!b || document.hidden || Date.now() - offeredAt < AUTO_OFFER_GAP_MS) return;
+      offeredAt = Date.now();
+      b.click();
+    }, 1000);
+  }
   async function moment(what, name) {
     if (asking) return false;
     asking = true;
@@ -1949,8 +1965,10 @@ ready(() => {
   $('res-bonus').addEventListener('click', async () => {
     if (state !== 'over' || eggUsed) return;
     eggUsed = true; $('res-bonus').hidden = true;
-    const ok = await moment('bonus');
-    if (ok && state === 'over') {
+    const at = levelIdx, ok = await moment('bonus');
+    if (at !== levelIdx || state !== 'over') return;
+    if (ok === null) { eggUsed = false; $('res-bonus').hidden = false; return; } // "Not now": the button stays
+    if (ok) {
       const pct = Number(HUB.config.bonusPercent) || 20;
       score += Math.round((score * pct) / 100); shownScore = score;
       Sfx.coin(); renderResult(true);

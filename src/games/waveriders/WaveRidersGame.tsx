@@ -8,6 +8,7 @@
  * - Dolphin tow (`rescue`): offered when the pupil is last and far behind, once a race; right has two dolphins pull the boat along.
  * - Gold star (`star`): after passing a race; right gives the third star and doubles the shells.
  * - New boat or outfit (`unlock`): the first pick of one the pupil has the stars for; right wins it.
+ * - An upgrade (`upgrade`): one question before each one is bought; "Not now" or a wrong answer spends nothing.
  *
  * The save: the game keeps its progress in localStorage under `waveriders.`. Before the frame opens, this page clears those keys
  * and writes the pupil's own save from the server (so two pupils on one iPad never share progress); when the game says
@@ -359,6 +360,9 @@ export function WaveRidersGame({ backend, trial = false }: { backend: WaveRiders
           title={MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="waveriders"
+          onClose={asking.activity === 'upgrade' ? () => finishAsk(false) : undefined}
+          closeLabel="Not now"
+          closeIsSkip={false}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
         />

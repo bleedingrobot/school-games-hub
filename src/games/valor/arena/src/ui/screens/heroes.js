@@ -46,10 +46,17 @@ function detail(app, hero, visual, goHero) {
   const { save } = app.state;
   const record = save.heroes[hero.id];
   const stats = heroStatsAtLevel(hero, save.teamLevel);
-  const upgrade = (row) => () => {
-    app.updateSave((current) => upgradeSkill(current, hero.id, row.skillIndex).save ?? current);
+  // Each upgrade is one maths question: wrong or closed spends nothing, and the button can be tapped again.
+  const upgrade = (row) => async () => {
+    if (app.state.asking) return;
+    app.state.asking = true;
+    const right = await app.ask('upgrade');
+    app.state.asking = false;
+    const bought = right ? upgradeSkill(app.state.save, hero.id, row.skillIndex) : null;
+    if (!bought?.ok) return;
+    app.updateSave(() => bought.save);
     app.audio.play('comboReady');
-    goHero(hero.id);
+    if (app.state.screen === 'heroes') goHero(hero.id);
   };
   const ask = async () => {
     if (await askHero(app, hero.id)) goHero(hero.id);
@@ -69,6 +76,7 @@ function detail(app, hero, visual, goHero) {
         h('p', { class: 'hero-stats', text: t('heroes.stats', { hp: stats.maxHp, atk: stats.atk }) }),
         h('p', { text: t('heroes.passive', hero.passive) }))),
     join,
+    save.features.skillUpgrade && record.unlocked ? h('p', { class: 'dim', text: t('heroes.upgradeMaths') }) : null,
     h('div', { class: 'skill-grid' }, ...skillRows(save, hero).map((row) => skillCard(row, upgrade(row)))));
 }
 
