@@ -254,6 +254,7 @@ export function Duel({ backend, match, setup, wizard, deck, onEnd, onLeave, end,
   const step = view && playing ? hint(view, theirName) : { say: '', light: null };
   const pickedBeast = picked && picked.kind !== 'card' && view ? [...view.me.t, ...view.them.t].find((x) => x[0] === picked.u) : undefined;
   const status = note || (!view || !playing ? '' : view.p === 'break' ? (asking ? '' : `${theirName} is still answering…`)
+    : handCard && mine ? (aims.length ? `${CARDS[handCard[1]].name}: tap who it’s for.` : step.say)
     : picked?.kind === 'beast' && pickedBeast ? `${CARDS[pickedBeast[1]].name} is ready! Tap who to attack.` : step.say);
 
   const keep = (u: number) => (el: HTMLElement | null) => {
