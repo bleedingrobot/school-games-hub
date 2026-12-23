@@ -31,6 +31,8 @@ import { useFeedbackSink } from './questionFeedback';
 import { choiceLines, helpChunks, questionLine, readsHelpAloud } from './readAloud';
 import { canSpeak, speak, stopSpeaking } from '../speech';
 import { isKnownSkill } from '../../shared/maths/untimed';
+import { lessonSkillOf } from '../../shared/maths/lessons';
+import { LessonButton } from './LessonButton';
 import { reloadFresh } from '../freshLoad';
 import './maths.css';
 
@@ -792,6 +794,8 @@ export function QuestionModal({
     [question, known],
   );
   const card = cards[0] ?? null;
+  // A Khan Academy video for this skill, if there is a good one. Not while a clock is running: watching would run it out.
+  const lessonSkill = useMemo(() => lessonSkillOf(question as { factKey?: string; ladderSkill?: string }), [question]);
   // "Show me" (James, 4 Dec 2026): a pupil still stuck after the steps can see the working finished, with the answer.
   // Help me was already opened, so the answer doesn't count either way. The first card's ending that has one.
   const showMe = cards.find((c) => c.show?.length)?.show ?? null;
@@ -1154,6 +1158,7 @@ export function QuestionModal({
             <button type="button" className="question__hintbtn" aria-expanded={helpOpen} onClick={openHelp}>
               {helpOpen ? 'Hide help' : 'Help me'}
             </button>
+            {helpOpen && lessonSkill && secondsLeft === null && <LessonButton skill={lessonSkill} />}
             {helpOpen &&
               cards.map((c, n) => (
                 <div key={`${n}-${c.title}`} className="help-card" data-more={n > 0 || undefined}>

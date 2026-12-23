@@ -148,6 +148,8 @@ $$, array[
   'teacher_pulse',
   -- Second review (20261223230109): Training answers for the parent report, and the class's hardest questions.
   'teacher_training_answered', 'teacher_class_hardest',
+  -- Lesson videos (Khan Academy): a teacher sets one, the pupil sees and watches it.
+  'teacher_set_lesson_video', 'teacher_lesson_videos', 'teacher_take_back_lesson_video', 'my_lesson_videos', 'lesson_video_seen',
   'assessment_selections_mine', 'assessment_selection_save', 'assessment_selection_delete', 'assessment_open', 'assessment_class_sittings', 'assessment_teacher_view', 'assessment_end', 'assessment_join', 'assessment_mine', 'assessment_save', 'assessment_hand_in',
   'assessment_class_marking', 'assessment_review', 'assessment_record_auto', 'assessment_set_mark',
   'assessment_report', 'assessment_school_sittings', 'teacher_assessment_results',

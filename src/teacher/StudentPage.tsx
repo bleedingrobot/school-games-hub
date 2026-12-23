@@ -187,6 +187,8 @@ function StudentDetail({ card, classId }: { card: StudentCard; classId: string }
                 <>
                   {' · '}
                   <Link to={`/teacher/${classId}/maths/skills?pupil=${card.id}`}>See on the Skill map ›</Link>
+                  {' · '}
+                  <Link to={`/teacher/${classId}/maths/videos?student=${card.id}`}>Set a video ›</Link>
                 </>
               )}
             </dd>
