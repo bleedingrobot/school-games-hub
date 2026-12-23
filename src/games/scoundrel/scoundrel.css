@@ -21,6 +21,7 @@
 .scn-panel p { margin: 6px 0; }
 .scn-panel__big { font-size: 3.4rem; line-height: 1.1; }
 .scn-panel__scene { display: block; height: clamp(70px, 24vh, 190px); border-radius: 16px; background: center / cover; }
+@media (max-height: 760px) { .scn-panel__scene { height: 84px; } }
 .scn-said { padding: 6px 12px; border-radius: 12px; background: #efeafc; font-weight: 700; }
 .scn-soft { color: #5a4f80; font-size: 1rem; }
 .scn-gold { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; width: 100%; min-height: 84px; margin: 12px 0 4px; padding: 10px 20px; border: 4px solid #fff6c8; border-radius: 22px; background: linear-gradient(120deg, #ffe680, #ffc21a 45%, #ff9d00); color: #4a2a00; text-align: left; cursor: pointer; animation: scn-glow 1s ease-in-out infinite alternate; }

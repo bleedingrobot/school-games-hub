@@ -1,12 +1,14 @@
 {
   "_from": "docs/lands-art/config.json. Dungeon Scoundrel (docs/SCOUNDREL-ART-PLAN.md): home card, 6 heroes, 6 bosses, 33 cards, 6 dungeons, 4 doors. One try each.",
+  "_crops": "Try 11 in picks.json is try 1 with its painted frame cropped off (3 to 6 percent a side). Style full leaves out the word card, which paints frames.",
   "game": "scoundrel",
   "filename_prefix": "scoundrel/img",
   "comfy": "http://127.0.0.1:8188",
   "seed_by": "name+style",
   "style": "b",
   "styles": {
-    "b": "Bright glossy storybook digital painting for a children's funny dungeon card game, rich glowing colours, soft shiny highlights, clean bold shapes, charming and magical, cartoon, not scary, no text. "
+    "b": "Bright glossy storybook digital painting for a children's funny dungeon card game, rich glowing colours, soft shiny highlights, clean bold shapes, charming and magical, cartoon, not scary, no text. ",
+    "full": "Bright glossy storybook digital painting for a children's funny dungeon adventure game, rich glowing colours, soft shiny highlights, clean bold shapes, charming and magical, cartoon, not scary, no text. "
   },
   "negative": "text, letters, words, numbers, watermark, logo, signature, card frame, border, blurry, low quality, deformed, extra limbs, two heads, photo, realistic, scary, horror, blood, wound, gun, existing game characters, copyrighted characters, people, human, child",
   "inbox": "~/dragon-art-inbox/scoundrel-art",
@@ -105,13 +107,13 @@
     },
     {
       "name": "boss-cheese",
-      "prompt": "Full picture of a huge chubby cartoon mouse king wearing a crown made of yellow cheese, sitting on a giant wheel of cheese, cross little face, funny cartoon, not scary, simple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "prompt": "Full picture of a huge chubby cartoon mouse king with big round open shiny eyes and bushy frowning eyebrows, wearing a crown made of yellow cheese and a red velvet cloak, sitting on a giant round wheel of cheese, arms folded, cross little face, funny cartoon, simple warm glowing cellar background. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
       "size": [
         1024,
         1024
       ],
       "kind": "icon",
-      "style": "b",
+      "style": "full",
       "folder": "bosses",
       "file": "cheese",
       "max": 512
@@ -157,13 +159,13 @@
     },
     {
       "name": "boss-brrr",
-      "prompt": "Full picture of a tall chubby snowman-like ice baron with a pointy icicle moustache and a blue icy cape, shivering and cross, funny cartoon, not scary, simple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "prompt": "Full picture of a tall chubby ice baron made of pale blue snow and ice, a very long pointy moustache made of two hanging icicles, bushy white eyebrows, a tall blue top hat and a dark blue icy cape, hugging himself and shivering, cross face, funny cartoon, simple frosty glowing cave background. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
       "size": [
         1024,
         1024
       ],
       "kind": "icon",
-      "style": "b",
+      "style": "full",
       "folder": "bosses",
       "file": "brrr",
       "max": 512
@@ -248,13 +250,13 @@
     },
     {
       "name": "monster-bones",
-      "prompt": "Close-up picture of a friendly cartoon skeleton puppy wagging its tail, white bones, silly tongue, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "prompt": "Close-up picture of a cute cartoon dog skeleton standing side-on, a Halloween toy, no fur and no skin: a white rib cage with gaps you can see the dark wall through, a knobbly backbone, thin leg bones with round joints, a tail made of little bones, a big round dog skull with a happy smile, large round glowing blue eyes and a pink tongue, a red bow tie on its neck, sweet and silly, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
       "size": [
         1024,
         1024
       ],
       "kind": "icon",
-      "style": "b",
+      "style": "full",
       "folder": "cards",
       "file": "bones",
       "max": 384
@@ -339,13 +341,13 @@
     },
     {
       "name": "monster-dragon",
-      "prompt": "Close-up picture of a small chubby orange dragon puffing a little curl of warm smoke, cross but cute, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "prompt": "Close-up picture of a small round baby dragon, deep orange with green spots, tiny purple wings, little purple back spikes and stubby curly horns, sitting down with puffed cheeks and a little curl of grey smoke from its nose, cross but cute, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
       "size": [
         1024,
         1024
       ],
       "kind": "icon",
-      "style": "b",
+      "style": "full",
       "folder": "cards",
       "file": "dragon",
       "max": 384
@@ -378,26 +380,26 @@
     },
     {
       "name": "weapon-pan",
-      "prompt": "Close-up picture of a black iron frying pan, standing at a slant, plain warm orange glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "prompt": "Close-up picture of one black iron frying pan with one long straight handle, seen from above, the handle pointing to the bottom right corner, plain warm orange glowing background. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
       "size": [
         1024,
         1024
       ],
       "kind": "icon",
-      "style": "b",
+      "style": "full",
       "folder": "cards",
       "file": "pan",
       "max": 384
     },
     {
       "name": "weapon-mallet",
-      "prompt": "Close-up picture of a chunky wooden mallet, standing at a slant, plain warm orange glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "prompt": "Close-up picture of one chunky wooden mallet, a fat barrel-shaped wooden head on the end of one single straight wooden handle, lying at a slant, plain warm orange glowing background. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
       "size": [
         1024,
         1024
       ],
       "kind": "icon",
-      "style": "b",
+      "style": "full",
       "folder": "cards",
       "file": "mallet",
       "max": 384

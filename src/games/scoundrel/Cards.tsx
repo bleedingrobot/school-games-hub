@@ -15,11 +15,11 @@ export function Pic({ folder, id, emoji, className }: { folder: string; id: stri
 interface Look { name: string; id: string; emoji: string; folder?: string; tone: string }
 export function lookOf(s: State, c: Card): Look {
   if (c.kind === 'boss') { const { boss } = bossOf(s); return { name: boss.name, id: boss.id, emoji: boss.emoji, folder: 'bosses', tone: 'boss' }; }
-  if (c.kind === 'monster') { const m = monsterOf(c.base ?? c.v); return { ...m, id: `monster-${m.id}`, tone: 'monster' }; }
-  if (c.kind === 'weapon') { const w = weaponOf(c.v); return { ...w, id: `weapon-${w.id}`, tone: 'weapon' }; }
-  if (c.kind === 'potion') { const p = potionOf(c.v); return { ...p, id: `potion-${p.id}`, tone: 'potion' }; }
+  if (c.kind === 'monster') { const m = monsterOf(c.base ?? c.v); return { ...m, tone: 'monster' }; }
+  if (c.kind === 'weapon') { const w = weaponOf(c.v); return { ...w, tone: 'weapon' }; }
+  if (c.kind === 'potion') { const p = potionOf(c.v); return { ...p, tone: 'potion' }; }
   const x = SPECIALS[c.v];
-  return { ...x, id: `special-${x.id}`, tone: 'special' };
+  return { ...x, tone: 'special' };
 }
 
 /** What using this card would do now, in a few words. */
