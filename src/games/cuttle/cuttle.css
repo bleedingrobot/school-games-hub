@@ -232,6 +232,7 @@
 @media (max-width: 620px) {
   .cuttle-top .cuttle-chip { padding: 4px 9px; font-size: .86rem; white-space: nowrap; }
   .cuttle-status { font-size: .98rem; }
+  .cuttle-top--friends .cuttle-top__word { display: none; }
   .cuttle-player { gap: 6px; padding: 4px 8px; }
   .cuttle-player--them .cuttle-who { zoom: .8; }
   .cuttle-player__name { max-width: 74px; font-size: .92rem; }

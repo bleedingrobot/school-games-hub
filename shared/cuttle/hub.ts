@@ -18,7 +18,7 @@ const hub: HubGame = {
       date: '2026-12-23',
       emoji: '🦑',
       title: 'New game: Cuttle Cove',
-      text: 'A sneaky card game under the sea! Score points, sink their cards and win pearls with maths.',
+      text: 'A sneaky card game under the sea! Score points, sink cards and win pearls.',
     },
   ],
 };

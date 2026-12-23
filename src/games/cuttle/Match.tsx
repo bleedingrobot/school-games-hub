@@ -4,7 +4,7 @@
  * I have picked and shows what happened.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { HELPERS, JACK, MOST_HAND, POWERS, QUEEN, RANKS, rankOf, SEAS, TABLES, TEN, TWO } from '../../../shared/cuttle/config';
+import { HELPERS, JACK, KING, MOST_HAND, POWERS, QUEEN, RANKS, rankOf, SEAS, TABLES, TEN, TWO } from '../../../shared/cuttle/config';
 import { cuttle, type CuttleView, type Setup, type SideView, type SpotView } from '../../../shared/cuttle/duo';
 import { waysOf, type Around, type Play } from '../../../shared/cuttle/table';
 import type { DuoRules } from '../../../shared/duo/types';
@@ -23,7 +23,9 @@ import { cardLabel, cardName, powerSay, tell, VOICE_FOLDER } from './words';
 const rules = cuttle as DuoRules;
 const QUESTIONS = 2;
 
-export interface MatchEnd { won: 'me' | 'them' | 'draw'; turns: number; mine: number; theirs: number; pearls: number }
+export interface MatchEnd { won: 'me' | 'them' | 'draw'; turns: number; mine: number; theirs: number; pearls: number;
+  /** The points the winner needed, if kings had made it fewer (else 0). */
+  kings: number }
 export interface Foe { name: string; rival?: number; emoji: string; look: MyLook }
 /** A card in my hand (or from a 7) that I'm looking at, and how I've chosen to play it once it needs something picked. */
 interface Picked { c: number; as: Play['as'] | null }
@@ -198,7 +200,8 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
     const key = `${match}:${duo.end.n}:${JSON.stringify(setup)}`;
     if (ended.current === key) return;
     ended.current = key;
-    const e: MatchEnd = { won: view.won, turns: Math.ceil(view.t / 2), mine: view.me.sum, theirs: view.them.sum, pearls: view.me.pearls };
+    const e: MatchEnd = { won: view.won, turns: Math.ceil(view.t / 2), mine: view.me.sum, theirs: view.them.sum, pearls: view.me.pearls,
+      kings: view.won === 'draw' ? 0 : view[view.won].help.some(([c]) => rankOf(c) === KING) ? view[view.won].goal : 0 };
     told.current(e);
     cue(e.won === 'them' ? 'lose' : 'win');
     // Time to see the last card land.
@@ -230,7 +233,7 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
   const status = !view || !playing ? '' : bubbling ? 'Tap one of your cards to put a bubble on it.'
     : phase === 'break' ? (asking ? '' : `${theirName} is still answering…`)
       : phase === 'drop' ? (mine ? 'Pick two cards to throw away.' : `${theirName} has to throw away two cards…`)
-        : phase === 'turn' && mine ? (from === 'hand' ? 'Tap the card to throw away.' : from === 'table' ? 'Tap a glowing card.' : tips && view.t < 3 ? 'Your turn! Tap a card to see what it can do.' : view.me.hand.length >= MOST_HAND ? 'Your turn! Your hand is full, so play a card.' : 'Your turn! Play a card, or take one from the pack.')
+        : phase === 'turn' && mine ? (from === 'hand' ? 'Tap the card to throw away.' : from === 'table' ? 'Tap a glowing card.' : tips && view.t < 3 ? 'Your turn! Tap a card to see what it can do.' : view.me.hand.length >= MOST_HAND ? 'Your turn! Your hand is full, so play a card.' : 'Your turn! Play or take a card.')
           : phase === 'turn' ? `${theirName} is thinking…` : phase === 'seven' && !mine ? `${theirName} picks one of these…` : '';
 
   const table = TABLES[look.table] ?? TABLES[0];
@@ -320,7 +323,7 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
   return (
     <div className="cuttle-match" style={{ '--ta': table.a, '--tb': table.b, ...(picture ? { backgroundImage: `linear-gradient(rgb(4 40 60 / 35%), rgb(4 40 60 / 35%)), url("${picture}")` } : {}) } as React.CSSProperties}>
       <header className={`cuttle-top${duo.friends ? ' cuttle-top--friends' : ''}`}>
-        <button type="button" className="cuttle-chip" onClick={leave}>← Leave</button>
+        <button type="button" className="cuttle-chip" aria-label="Leave" onClick={leave}>←<span className="cuttle-top__word"> Leave</span></button>
         <p className="cuttle-status" role="status">{status || SEAS[view?.sea ?? 0].name}</p>
         {view?.s != null && playing && <span className={`cuttle-chip cuttle-clock${view.s <= 8 ? ' cuttle-clock--soon' : ''}`} aria-label={`${view.s} seconds left`}>⏱ {view.s}</span>}
         <button type="button" className="cuttle-chip" aria-pressed={soundOn} aria-label="Sound" onClick={() => setSoundOn(!soundOn)}>{soundOn ? '🔊' : '🔇'}</button>
@@ -445,5 +448,6 @@ function sayTo(p: Play): string {
 /** How a match ended, in a sentence. */
 export function endWords(e: MatchEnd, name: string): string {
   if (e.won === 'draw') return 'No cards left and nobody got there. So close!';
-  return e.won === 'me' ? `You got to ${e.mine} points in ${e.turns} turns. ${name} had ${e.theirs}.` : `${name} got to ${e.theirs} points. You had ${e.mine}.`;
+  if (e.won === 'me') return `You got to ${e.mine} points in ${e.turns} turns. ${name} had ${e.theirs}.`;
+  return `${name} got to ${e.theirs} points${e.kings ? `, and only needed ${e.kings} with a King` : ''}. You had ${e.mine}.`;
 }
