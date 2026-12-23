@@ -32,7 +32,7 @@ if (!token) throw new Error(`Sign-in failed: ${session.status}`);
 const text = (id: string, file: string) => (existsSync(`shared/${id}/${file}`) ? readFileSync(`shared/${id}/${file}`, 'utf8') : '');
 /** Games with a maths visit and a save of their own; two-player games (one server function, `duo`); juniors' daily rounds of taps. */
 const visits = readdirSync('shared').filter((id) => /export const ACTIVITIES/.test(text(id, 'config.ts')) && /action === 'save'/.test(text(id, 'server.ts')));
-const duos = ['volley', 'boundshot', 'penalty', 'capy', 'dash', 'seabattle', 'dodge', 'mazeduel', 'mates', 'doodledash', 'tandem', 'toot', 'kitchen', 'malina', 'egg', 'heist', 'tied', 'kuma', 'lands', 'tussle', 'cuttle', 'rumble'];
+const duos = ['volley', 'boundshot', 'penalty', 'capy', 'dash', 'seabattle', 'dodge', 'mazeduel', 'mates', 'doodledash', 'tandem', 'toot', 'kitchen', 'malina', 'egg', 'heist', 'tied', 'kuma', 'lands', 'tussle', 'cuttle', 'rumble', 'booster'];
 /** How long a go must last before the duo server counts it (shared/duo/server.ts MIN_FINISH_MS). */
 const DUO_FINISH_MS = 30_000;
 const taps = ['tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'robin', 'pipi', 'korora'];
