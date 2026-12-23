@@ -640,15 +640,29 @@
 .pg-note { margin: 0.4rem 0 0.8rem; font-size: 1.05rem; line-height: 1.4; }
 .pg-end { margin: 0.6rem 0 0.3rem; font-size: 1.2rem; font-weight: 800; }
 .pg-row { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 0.6rem; }
-.pg-ask { display: flex; gap: 0.5rem; justify-content: center; align-items: center; flex-wrap: wrap; }
-.pg-ask__q { display: flex; gap: 0.5rem; align-items: center; font-size: 1.35rem; font-weight: 800; }
-.pg-ask__in { width: 6.5rem; font: inherit; padding: 0.3rem 0.5rem; border-radius: 10px; border: 2px solid #c9a6ff; background: #fff; color: #1a1030; text-align: center; }
+.pg-ask { --q-ink: #fff; --q-key: #4a2d80; --q-key-edge: #2f1a58; --q-right: #15803d; width: min(100%, 19rem); margin: 0 auto; }
+.pg-ask__q { display: flex; gap: 0.6rem; justify-content: center; align-items: center; margin: 0 0 0.6rem; font-size: 1.35rem; font-weight: 800; }
+.pg-ask__in { min-width: 5.5rem; padding: 0.2rem 0.5rem; border-radius: 10px; border: 2px solid #c9a6ff; background: #fff; color: #1a1030; text-align: center; font-variant-numeric: tabular-nums; }
+.pg-ask .numpad__key { min-height: clamp(44px, 7.5dvh, 60px); }
 .pg-tries { list-style: none; padding: 0; margin: 0 0 0.6rem; display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
 .pg-tries li { padding: 0.2rem 0.55rem; border-radius: 99px; background: rgba(255, 255, 255, 0.12); }
 
 .pg-jar { position: relative; width: min(16rem, 70vw); aspect-ratio: 4 / 5; margin: 0 auto 0.8rem; border: 4px solid rgba(200, 230, 255, 0.8); border-top-width: 10px; border-radius: 18px 18px 34px 34px; background: rgba(190, 225, 255, 0.12); overflow: hidden; }
-.pg-jar--shut { display: grid; place-items: center; background: rgba(120, 90, 60, 0.4); }
-.pg-jar__lid { font-size: 4rem; }
+.pg-jar--shut { width: 6rem; display: grid; place-items: center; background: rgba(120, 90, 60, 0.4); }
+.pg-jar__lid { font-size: 2.6rem; }
+@media (max-height: 460px) { .pg-jar--shut { display: none; } }
+/* The smallest phones: smaller clue chips, so the number pad stays on the screen after many guesses. */
+@media (max-height: 700px) {
+  .pg-tries { gap: 0.25rem; margin-bottom: 0.4rem; font-size: 0.85rem; }
+  .pg-ask .numpad { gap: 6px; }
+  .pg-ask .numpad__key { min-height: 44px; }
+}
+/* A phone on its side: the number on the left, the pad on the right, with shorter keys. */
+@media (max-height: 460px) and (min-width: 600px) {
+  .pg-ask { display: grid; grid-template-columns: 1fr minmax(0, 15rem); align-items: center; gap: 0.6rem; width: 100%; }
+  .pg-ask__q { flex-direction: column; margin: 0; }
+  .pg-ask .numpad__key { min-height: 40px; }
+}
 .pg-bead { position: absolute; width: 0.8rem; height: 0.8rem; border-radius: 50%; translate: -50% -50%; box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.3); }
 .pg-bead--0 { background: #ff5f8f; } .pg-bead--1 { background: #ffd04a; } .pg-bead--2 { background: #5fd38a; } .pg-bead--3 { background: #5fb4ff; } .pg-bead--4 { background: #c08aff; }
 
