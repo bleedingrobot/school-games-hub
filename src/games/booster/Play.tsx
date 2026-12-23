@@ -34,9 +34,9 @@ export function TopBar({ title, view, seat, clock, onLeave, children }: { title:
   return (
     <header className="bst-top">
       <button type="button" className="bst-chip" onClick={onLeave}>✕<span className="bst-wide"> Leave</span></button>
-      <strong className="bst-top__title">{title}{view && <span> · Round {view.round} of {ROUNDS}</span>}</strong>
+      <strong className="bst-top__title">{view ? <><span className="bst-wide">{title} · </span>Round {view.round} of {ROUNDS}</> : title}</strong>
       {clock !== null && <span className={`bst-chip bst-clock${clock <= 5 ? ' bst-clock--soon' : ''}`} role="timer">⏱ {clock}</span>}
-      {view?.me && seat !== null && <><span className="bst-chip" aria-label={`${view.me.snacks} snacks`}>🍪 {view.me.snacks}</span><span className="bst-chip" aria-label={`${view.all[seat]?.[0] ?? 0} crowns`}>👑 {view.all[seat]?.[0] ?? 0}</span></>}
+      {view?.me && seat !== null && <><span className="bst-chip" aria-label={`${view.me.snacks} snacks`}>🍪 {view.me.snacks}</span>{/* Not while a battle is playing: the count already knows who won. */}{view.phase !== 'battle' && <span className="bst-chip" aria-label={`${view.all[seat]?.[0] ?? 0} crowns`}>👑 {view.all[seat]?.[0] ?? 0}</span>}</>}
       {children}
       <button type="button" className="bst-chip" aria-pressed={soundOn} aria-label="Sound" onClick={() => setSoundOn(!soundOn)}>{soundOn ? '🔊' : '🔇'}</button>
     </header>
@@ -55,11 +55,14 @@ function Ring({ table, view }: { table: TableState; view: TableView }) {
 function Draft({ table, view, wrapper }: { table: TableState; view: TableView; wrapper: number }) {
   const { soundOn } = useSound();
   const me = view.me as NonNullable<TableView['me']>;
-  const [picked, setPicked] = useState<number[]>([]);
+  const [chosen, setChosen] = useState<{ key: string; list: number[] }>({ key: '', list: [] });
   const [grab, setGrab] = useState(false);
   const packKey = `${view.round}:${me.kept}:${me.pack ? 1 : 0}`;
   const [sent, setSent] = useState('');
-  useEffect(() => { setPicked([]); setGrab(false); }, [packKey]);
+  // Only ever for this pack: the next one is smaller, and nothing in it is chosen yet.
+  const picked = chosen.key === packKey ? chosen.list : [];
+  const setPicked = (list: number[]) => setChosen({ key: packKey, list });
+  useEffect(() => setGrab(false), [packKey]);
   // A move that got lost on bad wifi: let them tap again.
   useEffect(() => {
     if (sent !== packKey) return;
@@ -77,7 +80,7 @@ function Draft({ table, view, wrapper }: { table: TableState; view: TableView; w
   const open = () => { if (soundOn) playCue('open'); setOpened(view.round); };
   const tap = (n: number) => {
     if (soundOn) playCue('pick');
-    setPicked((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p.slice(-(most - 1) || p.length), n]));
+    setPicked(picked.includes(n) ? picked.filter((x) => x !== n) : [...picked.slice(-(most - 1) || picked.length), n]);
   };
   const keep = () => {
     if (!pack || picked.length !== most || sent === packKey) return;
@@ -118,10 +121,12 @@ function Draft({ table, view, wrapper }: { table: TableState; view: TableView; w
               );
             })}
           </div>
-          <p className="bst-says" role="status">{shown ? <CardSays pal={shown} /> : grab ? 'Tap the two you want.' : `Keep one card (${me.kept + 1} of ${PICKS}). Tap one to see its trick.`}</p>
-          <div className="bst-row">
+          <div className="bst-choose">
+            <p className="bst-says" role="status">{shown ? <CardSays pal={shown} /> : grab ? 'Tap the two you want.' : `Keep one card (${me.kept + 1} of ${PICKS}). Tap one to see its trick.`}</p>
+            <div className="bst-row">
             {canTwo && <button type="button" className="bst-btn bst-btn--snack" aria-pressed={grab} onClick={() => { setGrab(!grab); setPicked(picked.slice(-1)); }}>{grab ? 'Just one' : `Grab two! 🍪${GRAB_COST}`}</button>}
             <button type="button" className="bst-btn bst-btn--main" disabled={picked.length !== most || sent === packKey} onClick={keep}>{grab ? 'Keep both' : 'Keep it'}</button>
+          </div>
           </div>
         </>
       ) : (
@@ -207,7 +212,7 @@ export function Standings({ table, view, few }: { table: TableState; view: Table
   return (
     <ol className="bst-stand">
       {list.slice(0, few ?? list.length).map((x) => (
-        <li key={x.i} className={x.i === table.seat ? 'bst-stand__me' : undefined}><b>{['🥇', '🥈', '🥉'][place(x.v) - 1] ?? place(x.v)}</b><span>{x.name}{x.i === table.seat && ' (you)'}</span><strong>{x.crowns} 👑</strong></li>
+        <li key={x.i} className={x.i === table.seat ? 'bst-stand__me' : undefined}><b>{['🥇', '🥈', '🥉'][place(x.v) - 1] ?? place(x.v)}</b><span>{x.name}{x.i === table.seat && x.name !== 'You' && ' (you)'}</span><strong>{x.crowns} 👑</strong></li>
       ))}
     </ol>
   );

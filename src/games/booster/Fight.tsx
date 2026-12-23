@@ -21,7 +21,7 @@ function spot(i: number, many: number, tall: boolean): { x: number; y: number; s
   }
   if (i === 0) return { x: 41, y: 56, s: 1 };
   const step = Math.min(8.6, 32 / Math.max(1, many - 1));
-  return { x: 33.5 - (i - 1) * step, y: i % 2 ? 40 : 71, s: 0.7 };
+  return { x: 33.5 - (i - 1) * step, y: i % 2 ? 39 : 70, s: 0.7 };
 }
 
 export function Fight({ lines, seed, flip, options, names, onDone, quick }: {
@@ -115,7 +115,6 @@ function said(s: Step): string {
   const who = s.by !== undefined && s.kind !== 'cheer' ? [...s.lines[0], ...s.lines[1]].find((f) => f.id === s.by) : undefined;
   const name = who ? CARDS[who.card].name : '';
   switch (s.kind) {
-    case 'cheer': return TEAMS[s.by as number].name + ' cheer together!';
     case 'quick': return `${name} is quick!`;
     case 'zap': return name ? `${name} zaps!` : 'Zap!';
     case 'grow': return name ? `${name} gives a boost.` : '';

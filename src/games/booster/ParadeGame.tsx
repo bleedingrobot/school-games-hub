@@ -78,8 +78,10 @@ export function ParadeGame({ duo, kept, best, onKeep, onOver, onLeave }: {
             return <button key={x} type="button" className="bst-cardbtn" aria-pressed={pick === i} onClick={() => { if (soundOn) playCue('pick'); setPick(i); }} style={{ '--i': i } as React.CSSProperties}><CardFace pal={pal} joins={all.some((q) => q.c === pal.c && q.l + pal.l <= 3)} /></button>;
           })}
         </div>
-        <p className="bst-says" role="status">{d === undefined ? 'Tap one to see its trick.' : <CardSays pal={{ c: cardOf(d), l: levelOf(d), b: 0, h: 0 }} />}</p>
-        <div className="bst-row"><button type="button" className="bst-btn bst-btn--main" disabled={pick === null} onClick={() => { if (pick === null) return; if (soundOn) playCue('keep'); put(keepParade(p, pick)); setPick(null); }}>Keep it</button></div>
+        <div className="bst-choose">
+          <p className="bst-says" role="status">{d === undefined ? 'Tap one to see its trick.' : <CardSays pal={{ c: cardOf(d), l: levelOf(d), b: 0, h: 0 }} />}</p>
+          <div className="bst-row"><button type="button" className="bst-btn bst-btn--main" disabled={pick === null} onClick={() => { if (pick === null) return; if (soundOn) playCue('keep'); put(keepParade(p, pick)); setPick(null); }}>Keep it</button></div>
+        </div>
         <div className="bst-mine"><div className="bst-mine__line">{p.line.map((x, i) => <PalFace key={i} pal={x} />)}{!p.line.length && <span className="bst-hint">Your line will stand here.</span>}</div></div>
       </div>
     );

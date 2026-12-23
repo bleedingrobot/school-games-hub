@@ -134,14 +134,17 @@ export function cardWords(n: number, l = 1): string {
   }
   return parts.join(' ') || 'No tricks, just bumps.';
 }
-/** Two or three words for the face of the card. */
+const SOON: Record<When, string> = { start: 'Start', front: 'At the front', bump: 'Each bump', hurt: 'Bumped', out: 'Goes out', friend: 'Friend out', after: 'After battles', pick: 'When kept' };
+const TO: Record<Who, string> = { me: '', next: 'next friend ', all: 'all friends ', team: 'its team ', any: 'any foe', foe: 'front foe', foes: 'every foe', last: 'last foe' };
+/** The same in a few words, for the face of the card. */
 export function cardShort(n: number, l = 1): string {
   const x = CARDS[n];
   const t = x.trick;
-  const bits = [x.quick ? 'Quick' : '', x.tough ? `Tough ${x.tough * l}` : '', x.splash ? `Splash ${x.splash * l}` : ''];
+  const bits = [x.quick ? 'Quick: bumps first' : '', x.tough ? `Tough ${x.tough * l}` : '', x.splash ? `Splash ${x.splash * l}` : ''];
   if (t) {
-    const icon: Record<When, string> = { start: '🏁', front: '👣', bump: '💥', hurt: '🩹', out: '💨', friend: '🤝', after: '♻️', pick: '✋' };
-    bits.push(`${icon[t.when]} ${t.do === 'zap' ? `Zap ${(t.n ?? 1) * l}` : t.do === 'grow' ? `+${(t.bump ?? 0) * l}/+${(t.hearts ?? 0) * l}` : t.do === 'bubble' ? 'Bubble' : t.do === 'pop' ? `${(t.bump ?? 1) * l}/${(t.hearts ?? 1) * l} friend` : `${(t.n ?? 1) * l} snack`}`);
+    const n2 = (t.n ?? 1) * l;
+    const to = TO[t.who ?? (t.do === 'zap' ? 'foe' : 'me')];
+    bits.push(`${SOON[t.when]}: ${t.do === 'zap' ? `zap ${to} ${n2}` : t.do === 'grow' ? `${to}${plus(t, l).replace(' and ', ' ')}` : t.do === 'bubble' ? `bubble${to && ` for ${to.trim()}`}` : t.do === 'pop' ? `a ${(t.bump ?? 1) * l}/${(t.hearts ?? 1) * l} friend pops up` : `${n2} ${n2 === 1 ? 'snack' : 'snacks'}`}`);
   }
-  return bits.filter(Boolean).join(' · ');
+  return bits.filter(Boolean).join(', ');
 }

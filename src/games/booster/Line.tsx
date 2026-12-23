@@ -14,7 +14,7 @@ export function Cheers({ line }: { line: Line }) {
         const level = n >= CHEER_AT[1] ? 2 : n >= CHEER_AT[0] ? 1 : 0;
         return (
           <li key={t.id} className={level ? 'on' : undefined} style={teamStyle(k)}>
-            <span aria-hidden="true">{t.emoji}</span> <b>{n}/{level ? CHEER_AT[1] : CHEER_AT[0]}</b> <span>{level ? t.cheer[level - 1] : `${CHEER_AT[0] - n} more ${t.name}`}</span>
+            <span aria-hidden="true">{t.emoji}</span> <b>{n}/{level ? CHEER_AT[1] : CHEER_AT[0]}</b> <span>{level ? t.cheer[level - 1] : `${CHEER_AT[0] - n} more ${t.name.slice(0, -1)}`}</span>
           </li>
         );
       })}

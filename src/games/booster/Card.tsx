@@ -44,7 +44,7 @@ export function PalFace({ pal }: { pal: Pal }) {
 /** What the chosen card does, in a full sentence. */
 export function CardSays({ pal }: { pal: Pal }) {
   const x = CARDS[pal.c];
-  return <><b>{x.name}</b>{pal.l > 1 ? ` (level ${pal.l})` : ''}: {cardWords(pal.c, pal.l)}</>;
+  return <span><b>{x.name}</b>{pal.l > 1 ? ` (level ${pal.l})` : ''}: {cardWords(pal.c, pal.l)}</span>;
 }
 export function Wrapper({ n, className }: { n: number; className?: string }) {
   const w = WRAPPERS[n] ?? WRAPPERS[0];

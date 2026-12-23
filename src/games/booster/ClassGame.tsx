@@ -54,7 +54,7 @@ export function ClassGame({ backend, room, title, watch, wrapper, onSeen, onLeav
       <section className="bst-panel bst-panel--wide bst-mid">
         {over && view ? (
           <>
-            <h2>{watch || !t.end ? 'What a draft!' : t.end.pupils > 1 && t.end.place === 1 ? 'You won the class draft!' : t.end.pupils > 3 && t.end.place <= 3 ? `You came ${t.end.place === 2 ? 'second' : 'third'}!` : `You won ${t.end.wins} of ${ROUNDS} battles!`}</h2>
+            <h2>{watch || !t.end ? 'What a draft!' : t.end.pupils > 1 && t.end.place === 1 ? 'You won the class draft!' : t.end.pupils > 3 && t.end.place <= 3 ? `${t.end.place === 2 ? 'Second' : 'Third'} in the class!` : `You won ${t.end.wins} of ${ROUNDS} battles!`}</h2>
             <Standings table={t} view={view} few={5} />
           </>
         ) : <h2>{title}</h2>}

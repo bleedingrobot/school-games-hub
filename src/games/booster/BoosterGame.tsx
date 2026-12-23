@@ -145,12 +145,12 @@ export function BoosterGame({ backend }: { backend: TableBackend }) {
     <>
       <div className="bst-menu">
         <header className="bst-menu__top">
-          <a className="bst-chip" href="#/"><span aria-hidden="true">⌂</span> Hub</a>
+          <a className="bst-chip" href="#/" aria-label="Hub"><span aria-hidden="true">⌂</span><span className="bst-wide">Hub</span></a>
           <h1>Booster Draft</h1>
           <span className="bst-menu__btns">
             <button type="button" className="bst-chip" aria-pressed={soundOn} aria-label="Sound" onClick={() => setSoundOn(!soundOn)}>{soundOn ? '🔊' : '🔇'}</button>
             <PhoneFullScreenButton className="bst-chip" />
-            <button type="button" className="bst-chip" onClick={() => setPanel('goals')}>🏅 Goals</button>
+            <button type="button" className="bst-chip" aria-label="Goals" onClick={() => setPanel('goals')}>🏅<span className="bst-wide">Goals</span></button>
           </span>
         </header>
         {hero !== null ? (

@@ -61,7 +61,7 @@ export function HomeGame({ duo, stop, misses, kept, wrapper, onRound, onEnd, onL
           </section>
         ) : view.phase === 'over' ? (
           <section className="bst-panel bst-panel--wide bst-mid" role="dialog" aria-labelledby="bst-end">
-            <h2 id="bst-end">{place === 1 ? 'You won the table!' : got ? `You came ${['', '', 'second', 'third', 'fourth'][place]}!` : 'So close!'}</h2>
+            <h2 id="bst-end">{place === 1 ? 'You won the table!' : got ? `You came ${['', '', 'second', 'third', 'fourth'][place]}!` : place <= view.all.length / 2 + 1 ? 'So close!' : 'Good drafting!'}</h2>
             <span className="bst-stars bst-stars--big" role="img" aria-label={`${starCount(got)} of 3 stars`}>{[1, 2, 4].map((b) => <i key={b} className={got & b ? 'on' : undefined}>★</i>)}</span>
             <Standings table={t} view={view} />
             {after}
