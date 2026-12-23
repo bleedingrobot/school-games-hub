@@ -1,6 +1,6 @@
 # Watch it with Pip
 
-James, 24 Dec 2026: help that moves and talks, with a character who teaches. He liked the trial and asked for "all relevant ladder skills".
+James, 24 Dec 2026: help that moves and talks, with a character who teaches. James liked the trial and asked for "all relevant ladder skills".
 
 A gold **Watch it with Pip** button sits at the top of open Help me when the question has a lesson. Pip the gull works through *that* question on a moving picture, Bella reads each sentence, the pupil taps the last step, then goes back and types the answer. Opening Help me already means the answer doesn't count, and the lesson changes nothing about that. Teachers' records note that it was watched (`maths_help_uses.watched`, action `watch`).
 
@@ -22,8 +22,10 @@ A gold **Watch it with Pip** button sits at the top of open Help me when the que
 | 2 | `blocks.ts` | place value, bundles, tens in a number, comparing, × and ÷ by 10, 100 and 1000, units that change by tens |
 | 3 | `bars.ts` | fractions, decimals, percentages, ratio, sharing a whole |
 | 4 | `grid.ts` | equal groups, sharing, area, cubes, remainders, 2-digit times, squares, odd and even |
-| 5 | `steps.ts` | order of operations, equations, algebra, averages, angles, clocks |
+| 5 | `steps.ts` | order of operations, equations and algebra, brackets, powers, factors and primes, true or false, see-saws, averages, angles and turns, compass points, clocks and calendars, money and story sums, points on a grid |
 
 ## Left out on purpose
 
-Skills that are only a name or a fact to know have no moving idea to show: days, months, shape names, te reo numbers, which unit fits, how likely a word is, nets, line pairs, map squares, mirror pictures, reading a graph or a dot plot. Those get a Khan Academy video where a good one exists (`src/maths/LessonButton.tsx`).
+Skills that are only a name or a fact to know have no moving idea to show: days, months, shape names, te reo numbers, which unit fits, how likely a word is, triangle and angle names, nets, line pairs, map squares, mirror pictures, reading a graph or a dot plot. Those get a Khan Academy video where a good one exists (`src/maths/LessonButton.tsx`).
+
+So do the hands-on ones, where the question is already a thing to do: planting and cutting rows, counting out berries, placing a number on a line.

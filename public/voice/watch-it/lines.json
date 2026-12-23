@@ -16,16 +16,148 @@
   "text": "1000 small ones make one big unit. So we divide by 1000."
  },
  {
+  "slug": "a-factor-pair-is-two-numbers-that-multiply-to-make-it",
+  "text": "A factor pair is two numbers that multiply to make it."
+ },
+ {
+  "slug": "a-half-turn-is-two-square-corners-you-end-up-facing-back-the-way-you-came",
+  "text": "A half turn is two square corners. You end up facing back the way you came."
+ },
+ {
+  "slug": "a-minus-power-means-divide-not-multiply",
+  "text": "A minus power means divide, not multiply."
+ },
+ {
+  "slug": "a-number-next-to-a-letter-means-times",
+  "text": "A number next to a letter means times."
+ },
+ {
+  "slug": "a-power-of-10-is-a-1-and-some-zeros",
+  "text": "A power of 10 is a 1 and some zeros."
+ },
+ {
+  "slug": "a-prime-number-has-only-two-factors-1-and-itself",
+  "text": "A prime number has only two factors, 1 and itself."
+ },
+ {
+  "slug": "a-prism-is-the-same-shape-all-the-way-along",
+  "text": "A prism is the same shape all the way along."
+ },
+ {
+  "slug": "a-quarter-turn-is-just-one-of-them",
+  "text": "A quarter turn is just one of them."
+ },
+ {
+  "slug": "a-quarter-turn-is-one-square-corner",
+  "text": "A quarter turn is one square corner."
+ },
+ {
+  "slug": "a-square-corner-is-a-quarter-turn-that-is-90-degrees",
+  "text": "A square corner is a quarter turn. That is 90 degrees."
+ },
+ {
+  "slug": "a-square-has-two-sides-so-multiply-twice",
+  "text": "A square has two sides, so multiply twice."
+ },
+ {
+  "slug": "a-square-number-is-a-number-times-itself",
+  "text": "A square number is a number times itself."
+ },
+ {
+  "slug": "a-three-quarter-turn-is-three-square-corners",
+  "text": "A three-quarter turn is three square corners."
+ },
+ {
+  "slug": "a-triangle-has-180-degrees-take-away-the-top-angle",
+  "text": "A triangle has 180 degrees. Take away the top angle."
+ },
+ {
+  "slug": "a-whole-hour-is-60-minutes-all-the-way-round",
+  "text": "A whole hour is 60 minutes, all the way round."
+ },
+ {
   "slug": "about-means-close-to-so-make-the-numbers-easy-first",
   "text": "About means close to. So make the numbers easy first."
+ },
+ {
+  "slug": "add-10-to-the-ones-you-had",
+  "text": "Add 10 to the ones you had."
+ },
+ {
+  "slug": "add-90-for-every-quarter",
+  "text": "Add 90 for every quarter."
+ },
+ {
+  "slug": "add-on-the-last-jump",
+  "text": "Add on the last jump."
+ },
+ {
+  "slug": "add-the-blue-part-and-the-red-part",
+  "text": "Add the blue part and the red part."
  },
  {
   "slug": "add-the-jumps-up-one-after-the-other",
   "text": "Add the jumps up, one after the other."
  },
  {
+  "slug": "add-the-next-number",
+  "text": "Add the next number."
+ },
+ {
+  "slug": "add-the-red-part-to-the-old-price",
+  "text": "Add the red part to the old price."
+ },
+ {
+  "slug": "add-the-red-row-to-the-fact-you-know",
+  "text": "Add the red row to the fact you know."
+ },
+ {
+  "slug": "add-the-tidy-number-first",
+  "text": "Add the tidy number first."
+ },
+ {
+  "slug": "add-the-two-sides-that-never-meet",
+  "text": "Add the two sides that never meet."
+ },
+ {
+  "slug": "add-them-together",
+  "text": "Add them together."
+ },
+ {
+  "slug": "add-up-the-angles-you-know-then-take-that-away-from-180",
+  "text": "Add up the angles you know. Then take that away from 180."
+ },
+ {
+  "slug": "add-up-the-angles-you-know-then-take-that-away-from-360",
+  "text": "Add up the angles you know. Then take that away from 360."
+ },
+ {
+  "slug": "add-up-the-two-we-know",
+  "text": "Add up the two we know."
+ },
+ {
+  "slug": "adding-zero-means-putting-in-nothing-nothing-changes",
+  "text": "Adding zero means putting in nothing. Nothing changes."
+ },
+ {
+  "slug": "after-means-it-moves-on",
+  "text": "After means it moves on."
+ },
+ {
   "slug": "after-means-one-more-jump-on-one",
   "text": "After means one more. Jump on one."
+ },
+ {
+  "slug": "after-midday-add-12-to-the-hour-the-minutes-never-change",
+  "text": "After midday, add 12 to the hour. The minutes never change."
+ },
+ {
+  "slug": "after-midday-take-12-away-from-the-hour-the-minutes-never-change",
+  "text": "After midday, take 12 away from the hour. The minutes never change."
+ },
+ {
+  "slug": "all-of-the-parts-together-make-one-whole",
+  "text": "All of the parts together make one whole."
  },
  {
   "slug": "an-empty-column-needs-a-zero",
@@ -44,32 +176,380 @@
   "text": "And here is the other one."
  },
  {
+  "slug": "and-here-is-the-right-side",
+  "text": "And here is the right side."
+ },
+ {
+  "slug": "angles-all-the-way-round-a-point-make-360-degrees",
+  "text": "Angles all the way round a point make 360 degrees."
+ },
+ {
+  "slug": "angles-on-a-straight-line-make-180-degrees",
+  "text": "Angles on a straight line make 180 degrees."
+ },
+ {
+  "slug": "angles-straight-across-from-each-other-are-the-same-size",
+  "text": "Angles straight across from each other are the same size."
+ },
+ {
+  "slug": "anticlockwise-or-left-goes-the-other-way-to-a-clock",
+  "text": "Anticlockwise, or left, goes the other way to a clock."
+ },
+ {
+  "slug": "area-is-how-many-squares-fit-inside-let-s-fill-the-shape-with-squares",
+  "text": "Area is how many squares fit inside. Let's fill the shape with squares."
+ },
+ {
+  "slug": "base-times-height-just-like-a-rectangle",
+  "text": "Base times height, just like a rectangle."
+ },
+ {
+  "slug": "before-means-it-moves-back",
+  "text": "Before means it moves back."
+ },
+ {
   "slug": "before-means-one-less-jump-back-one",
   "text": "Before means one less. Jump back one."
+ },
+ {
+  "slug": "behind-means-further-from-the-front-the-number-gets-bigger",
+  "text": "Behind means further from the front. The number gets bigger."
+ },
+ {
+  "slug": "blue-bars-are-full-the-red-parts-are-left-over",
+  "text": "Blue bars are full. The red parts are left over."
+ },
+ {
+  "slug": "both-sides-of-a-square-are-the-same-length",
+  "text": "Both sides of a square are the same length."
+ },
+ {
+  "slug": "brackets-come-first",
+  "text": "Brackets come first."
+ },
+ {
+  "slug": "break-the-price-into-dollars-and-cents",
+  "text": "Break the price into dollars and cents."
+ },
+ {
+  "slug": "by-the-end-you-have-turned-all-the-way-round-that-is-360-degrees",
+  "text": "By the end you have turned all the way round. That is 360 degrees."
+ },
+ {
+  "slug": "check-the-next-jump-it-is-the-same",
+  "text": "Check the next jump. It is the same."
+ },
+ {
+  "slug": "clockwise-or-right-goes-the-same-way-as-a-clock",
+  "text": "Clockwise, or right, goes the same way as a clock."
+ },
+ {
+  "slug": "colour-in-the-part-we-have",
+  "text": "Colour in the part we have."
+ },
+ {
+  "slug": "colour-the-same-amount",
+  "text": "Colour the same amount."
+ },
+ {
+  "slug": "count-all-the-boxes-then-divide-the-whole-amount-by-them",
+  "text": "Count all the boxes. Then divide the whole amount by them."
+ },
+ {
+  "slug": "count-all-the-parts-that-is-the-bottom-number",
+  "text": "Count all the parts. That is the bottom number."
+ },
+ {
+  "slug": "count-along-from-the-first-number",
+  "text": "Count along from the first number."
+ },
+ {
+  "slug": "count-along-from-the-second-number",
+  "text": "Count along from the second number."
+ },
+ {
+  "slug": "count-every-part",
+  "text": "Count every part."
+ },
+ {
+  "slug": "count-every-side-one-after-the-other",
+  "text": "Count every side, one after the other."
+ },
+ {
+  "slug": "count-every-tile",
+  "text": "Count every tile."
  },
  {
   "slug": "count-from-the-first-number-to-the-second-one",
   "text": "Count from the first number to the second one."
  },
  {
+  "slug": "count-how-many-rows-there-are-and-how-many-are-in-each-row",
+  "text": "Count how many rows there are, and how many are in each row."
+ },
+ {
+  "slug": "count-how-many-times-the-number-is-written",
+  "text": "Count how many times the number is written."
+ },
+ {
+  "slug": "count-in-fives-around-the-clock-to-the-long-hand",
+  "text": "Count in fives around the clock to the long hand."
+ },
+ {
+  "slug": "count-in-steps-one-row-at-a-time",
+  "text": "Count in steps, one row at a time."
+ },
+ {
   "slug": "count-on-from-the-first-number-to-the-last-one",
   "text": "Count on from the first number to the last one."
+ },
+ {
+  "slug": "count-only-the-red-dots",
+  "text": "Count only the red dots."
+ },
+ {
+  "slug": "count-the-blue-blocks",
+  "text": "Count the blue blocks."
+ },
+ {
+  "slug": "count-the-blue-ones",
+  "text": "Count the blue ones."
+ },
+ {
+  "slug": "count-the-blue-rows-one-at-a-time",
+  "text": "Count the blue rows, one at a time."
+ },
+ {
+  "slug": "count-the-coins-in-one-row-then-count-in-steps-one-row-at-a-time",
+  "text": "Count the coins in one row. Then count in steps, one row at a time."
+ },
+ {
+  "slug": "count-the-dots-in-the-top-row",
+  "text": "Count the dots in the top row."
+ },
+ {
+  "slug": "count-the-dots",
+  "text": "Count the dots."
+ },
+ {
+  "slug": "count-the-gold-boxes-then-count-all-the-boxes",
+  "text": "Count the gold boxes. Then count all the boxes."
  },
  {
   "slug": "count-the-gold-ones",
   "text": "Count the gold ones."
  },
  {
+  "slug": "count-the-gold-parts-the-bottom-number-stays-the-same",
+  "text": "Count the gold parts. The bottom number stays the same."
+ },
+ {
+  "slug": "count-the-parts-for-the-top-number-the-bottom-number-is-how-many-parts-make-one-whole",
+  "text": "Count the parts for the top number. The bottom number is how many parts make one whole."
+ },
+ {
+  "slug": "count-the-places-after-the-point-up-to-the-1",
+  "text": "Count the places after the point, up to the 1."
+ },
+ {
+  "slug": "count-the-places-after-the-point",
+  "text": "Count the places after the point."
+ },
+ {
+  "slug": "count-the-quarters-four-quarters-is-a-whole-turn",
+  "text": "Count the quarters. Four quarters is a whole turn."
+ },
+ {
+  "slug": "count-the-rows-one-at-a-time",
+  "text": "Count the rows, one at a time."
+ },
+ {
+  "slug": "count-the-squares-along-the-top",
+  "text": "Count the squares along the top."
+ },
+ {
+  "slug": "count-the-zeros-after-the-1",
+  "text": "Count the zeros after the 1."
+ },
+ {
+  "slug": "count-them-all-that-is-the-bottom-number",
+  "text": "Count them all. That is the bottom number."
+ },
+ {
+  "slug": "count-up-from-the-red-number-to-the-blue-one",
+  "text": "Count up from the red number to the blue one."
+ },
+ {
+  "slug": "cross-off-any-choice-with-a-number-that-is-not-prime-then-multiply",
+  "text": "Cross off any choice with a number that is not prime. Then multiply."
+ },
+ {
+  "slug": "cross-off-one-from-each-end-until-you-get-to-the-middle",
+  "text": "Cross off one from each end, until you get to the middle."
+ },
+ {
+  "slug": "cut-it-into-equal-parts-to-match-the-percent",
+  "text": "Cut it into equal parts to match the percent."
+ },
+ {
+  "slug": "cut-it-into-triangles-all-from-one-corner",
+  "text": "Cut it into triangles, all from one corner."
+ },
+ {
+  "slug": "cut-it-the-other-way-to-match-the-second-fraction",
+  "text": "Cut it the other way, to match the second fraction."
+ },
+ {
+  "slug": "cut-off-the-end-and-slide-it-to-the-other-side-now-it-is-a-rectangle",
+  "text": "Cut off the end and slide it to the other side. Now it is a rectangle!"
+ },
+ {
+  "slug": "divide-360-by-the-number-of-sides",
+  "text": "Divide 360 by the number of sides."
+ },
+ {
+  "slug": "divide-by-it-to-see-what-is-left",
+  "text": "Divide by it, to see what is left."
+ },
+ {
+  "slug": "divide-the-red-part-by-the-number-outside",
+  "text": "Divide the red part by the number outside."
+ },
+ {
+  "slug": "divide-the-small-one-to-turn-it-into-the-big-unit",
+  "text": "Divide the small one, to turn it into the big unit."
+ },
+ {
+  "slug": "divide-the-top-and-the-bottom-by-the-same-number",
+  "text": "Divide the top and the bottom by the same number."
+ },
+ {
+  "slug": "divide-the-total-by-how-many-numbers-there-are",
+  "text": "Divide the total by how many numbers there are."
+ },
+ {
+  "slug": "divide-the-whole-amount-by-the-number-of-parts",
+  "text": "Divide the whole amount by the number of parts."
+ },
+ {
+  "slug": "divide-to-find-one-part",
+  "text": "Divide to find one part."
+ },
+ {
+  "slug": "divide-to-find-how-much-it-is-for-one",
+  "text": "Divide, to find how much it is for one."
+ },
+ {
+  "slug": "do-most-of-them-first",
+  "text": "Do most of them first."
+ },
+ {
+  "slug": "do-the-dollars-first",
+  "text": "Do the dollars first."
+ },
+ {
+  "slug": "do-the-first-two",
+  "text": "Do the first two."
+ },
+ {
+  "slug": "do-the-power-before-the-times",
+  "text": "Do the power before the times."
+ },
+ {
+  "slug": "do-the-same-for-every-dollar",
+  "text": "Do the same for every dollar."
+ },
+ {
+  "slug": "do-the-same-for-the-others-try-2-3-5-and-7",
+  "text": "Do the same for the others. Try 2, 3, 5 and 7."
+ },
+ {
+  "slug": "do-the-same-to-the-other-side",
+  "text": "Do the same to the other side."
+ },
+ {
+  "slug": "do-the-tens-first",
+  "text": "Do the tens first."
+ },
+ {
+  "slug": "do-the-whole-number-first",
+  "text": "Do the whole number first."
+ },
+ {
+  "slug": "double-means-two-lots-break-the-number-into-two-easy-parts",
+  "text": "Double means two lots. Break the number into two easy parts."
+ },
+ {
+  "slug": "double-the-fact-you-know",
+  "text": "Double the fact you know."
+ },
+ {
+  "slug": "double-the-radius",
+  "text": "Double the radius."
+ },
+ {
+  "slug": "draw-one-box-for-every-part-of-the-ratio",
+  "text": "Draw one box for every part of the ratio."
+ },
+ {
   "slug": "each-big-square-is-a-hundred",
   "text": "Each big square is a hundred."
+ },
+ {
+  "slug": "each-box-in-this-row-is-one-way-it-can-turn-out",
+  "text": "Each box in this row is one way it can turn out."
+ },
+ {
+  "slug": "each-divide-makes-the-number-ten-times-smaller",
+  "text": "Each divide makes the number ten times smaller."
+ },
+ {
+  "slug": "each-divide-moves-the-1-one-place-past-the-point",
+  "text": "Each divide moves the 1 one place past the point."
+ },
+ {
+  "slug": "each-full-column-is-10-count-the-columns-then-the-small-squares-left-over",
+  "text": "Each full column is 10. Count the columns, then the small squares left over."
  },
  {
   "slug": "each-long-bar-is-a-ten",
   "text": "Each long bar is a ten."
  },
  {
+  "slug": "each-side-is-cut-into-smaller-parts",
+  "text": "Each side is cut into smaller parts."
+ },
+ {
+  "slug": "each-small-square-is-one-hundredth-that-is-0-01",
+  "text": "Each small square is one hundredth. That is 0.01."
+ },
+ {
+  "slug": "each-step-to-the-next-point-is-45-degrees",
+  "text": "Each step to the next point is 45 degrees."
+ },
+ {
+  "slug": "each-ten-makes-the-number-ten-times-bigger",
+  "text": "Each ten makes the number ten times bigger."
+ },
+ {
+  "slug": "each-triangle-has-180-degrees-inside-it",
+  "text": "Each triangle has 180 degrees inside it."
+ },
+ {
+  "slug": "equals-means-both-sides-are-worth-the-same",
+  "text": "Equals means both sides are worth the same."
+ },
+ {
   "slug": "even-numbers-end-in-0-2-4-6-or-8",
   "text": "Even numbers end in 0, 2, 4, 6 or 8."
+ },
+ {
+  "slug": "every-bar-has-one-less-part",
+  "text": "Every bar has one less part."
+ },
+ {
+  "slug": "every-bar-has-one-more-part",
+  "text": "Every bar has one more part."
  },
  {
   "slug": "every-digit-goes-in-its-own-column",
@@ -104,48 +584,268 @@
   "text": "Every jump is the same size."
  },
  {
+  "slug": "every-layer-has-the-same-number-of-cubes",
+  "text": "Every layer has the same number of cubes."
+ },
+ {
+  "slug": "every-number-in-the-answer-must-be-a-prime",
+  "text": "Every number in the answer must be a prime."
+ },
+ {
+  "slug": "every-side-of-a-cube-is-the-same-length",
+  "text": "Every side of a cube is the same length."
+ },
+ {
+  "slug": "every-ten-puts-one-more-zero-after-the-1",
+  "text": "Every ten puts one more zero after the 1."
+ },
+ {
   "slug": "every-time-it-is-multiplied-by-the-same-number",
   "text": "Every time, it is multiplied by the same number."
+ },
+ {
+  "slug": "every-turn-is-the-same-so-divide-360-by-the-number-of-corners",
+  "text": "Every turn is the same. So divide 360 by the number of corners."
+ },
+ {
+  "slug": "factors-go-into-a-number-exactly-list-them-for-each-number",
+  "text": "Factors go into a number exactly. List them for each number."
+ },
+ {
+  "slug": "fill-in-one-week-seven-days-later-is-the-same-day-again",
+  "text": "Fill in one week. Seven days later is the same day again."
+ },
+ {
+  "slug": "fill-in-the-rest-of-the-table",
+  "text": "Fill in the rest of the table."
+ },
+ {
+  "slug": "find-how-many-small-cubes-are-in-one-layer",
+  "text": "Find how many small cubes are in one layer."
+ },
+ {
+  "slug": "find-how-much-more-is-needed-to-get-to-the-first-number",
+  "text": "Find how much more is needed to get to the first number."
  },
  {
   "slug": "find-the-bigger-number-the-wide-side-of-the-sign-must-be-next-to-it",
   "text": "Find the bigger number. The wide side of the sign must be next to it."
  },
  {
+  "slug": "find-the-partner",
+  "text": "Find the partner."
+ },
+ {
+  "slug": "find-the-rectangle-then-halve-it",
+  "text": "Find the rectangle, then halve it."
+ },
+ {
   "slug": "find-the-smallest-number-first-then-look-for-the-next-one-up",
   "text": "Find the smallest number first. Then look for the next one up."
+ },
+ {
+  "slug": "first-cut-the-bar-into-equal-parts-to-match-the-percent",
+  "text": "First cut the bar into equal parts to match the percent."
+ },
+ {
+  "slug": "first-find-the-area-of-the-end",
+  "text": "First find the area of the end."
+ },
+ {
+  "slug": "first-find-the-cost-then-see-if-you-have-enough",
+  "text": "First find the cost. Then see if you have enough."
  },
  {
   "slug": "first-take-away-the-ones-past-ten",
   "text": "First take away the ones past ten."
  },
  {
+  "slug": "follow-the-blue-line-across-then-the-red-line-up-or-down",
+  "text": "Follow the blue line across, then the red line up or down."
+ },
+ {
+  "slug": "follow-the-gold-part-from-the-grey-arrow-to-the-blue-one",
+  "text": "Follow the gold part from the grey arrow to the blue one."
+ },
+ {
+  "slug": "follow-the-red-line-down-from-the-gold-bar",
+  "text": "Follow the red line down from the gold bar."
+ },
+ {
+  "slug": "give-both-numbers-the-same-number-of-places-a-zero-on-the-end-changes-nothing",
+  "text": "Give both numbers the same number of places. A zero on the end changes nothing."
+ },
+ {
   "slug": "go-back-one-jump-from-the-next-number",
   "text": "Go back one jump from the next number."
+ },
+ {
+  "slug": "going-down-the-line-is-a-minus-number",
+  "text": "Going down the line is a minus number."
+ },
+ {
+  "slug": "going-left-or-right-changes-the-first-number",
+  "text": "Going left or right changes the first number."
+ },
+ {
+  "slug": "going-up-or-down-changes-the-second-number",
+  "text": "Going up or down changes the second number."
+ },
+ {
+  "slug": "half-means-share-it-in-two-break-the-number-into-two-easy-parts",
+  "text": "Half means share it in two. Break the number into two easy parts."
+ },
+ {
+  "slug": "halve-that-to-find-the-middle-length",
+  "text": "Halve that, to find the middle length."
+ },
+ {
+  "slug": "halve-the-diameter",
+  "text": "Halve the diameter."
+ },
+ {
+  "slug": "here-are-all-the-groups-they-are-all-the-same-size",
+  "text": "Here are all the groups. They are all the same size."
+ },
+ {
+  "slug": "here-are-all-the-rows-they-are-all-the-same-size",
+  "text": "Here are all the rows. They are all the same size."
+ },
+ {
+  "slug": "here-are-some-plates-with-nothing-on-them",
+  "text": "Here are some plates with nothing on them."
+ },
+ {
+  "slug": "here-are-the-counters-in-the-bag",
+  "text": "Here are the counters in the bag."
  },
  {
   "slug": "here-are-the-hundreds",
   "text": "Here are the hundreds."
  },
  {
+  "slug": "here-are-the-numbers",
+  "text": "Here are the numbers."
+ },
+ {
+  "slug": "here-are-the-ones-for-each-sum",
+  "text": "Here are the ones for each sum."
+ },
+ {
+  "slug": "here-are-the-ones-to-choose-from",
+  "text": "Here are the ones to choose from."
+ },
+ {
+  "slug": "here-are-the-ones-we-start-with",
+  "text": "Here are the ones we start with."
+ },
+ {
   "slug": "here-are-the-tens",
   "text": "Here are the tens."
+ },
+ {
+  "slug": "here-are-the-two-lines-and-the-angle-we-know",
+  "text": "Here are the two lines, and the angle we know."
  },
  {
   "slug": "here-are-the-two-numbers",
   "text": "Here are the two numbers."
  },
  {
+  "slug": "here-are-the-whole-bars-and-the-part-of-a-bar",
+  "text": "Here are the whole bars, and the part of a bar."
+ },
+ {
+  "slug": "here-are-the-whole-bars",
+  "text": "Here are the whole bars."
+ },
+ {
+  "slug": "here-is-a-square-cut-into-100-small-parts",
+  "text": "Here is a square cut into 100 small parts."
+ },
+ {
+  "slug": "here-is-everything-the-dice-can-land-on",
+  "text": "Here is everything the dice can land on."
+ },
+ {
   "slug": "here-is-halfway",
   "text": "Here is halfway."
+ },
+ {
+  "slug": "here-is-how-much-for-one",
+  "text": "Here is how much for one."
+ },
+ {
+  "slug": "here-is-one-big-unit",
+  "text": "Here is one big unit."
+ },
+ {
+  "slug": "here-is-one-group",
+  "text": "Here is one group."
+ },
+ {
+  "slug": "here-is-one-row-of-squares",
+  "text": "Here is one row of squares."
+ },
+ {
+  "slug": "here-is-one-row",
+  "text": "Here is one row."
+ },
+ {
+  "slug": "here-is-one-whole-bar",
+  "text": "Here is one whole bar."
+ },
+ {
+  "slug": "here-is-the-circle-with-a-dot-in-the-middle",
+  "text": "Here is the circle, with a dot in the middle."
+ },
+ {
+  "slug": "here-is-the-compass-start-at-the-first-point",
+  "text": "Here is the compass. Start at the first point."
  },
  {
   "slug": "here-is-the-digit-we-want",
   "text": "Here is the digit we want."
  },
  {
+  "slug": "here-is-the-easy-fact",
+  "text": "Here is the easy fact."
+ },
+ {
+  "slug": "here-is-the-equation",
+  "text": "Here is the equation."
+ },
+ {
+  "slug": "here-is-the-first-fraction",
+  "text": "Here is the first fraction."
+ },
+ {
+  "slug": "here-is-the-first-lot-a-letter-on-its-own-means-one",
+  "text": "Here is the first lot. A letter on its own means one."
+ },
+ {
   "slug": "here-is-the-first-number",
   "text": "Here is the first number."
+ },
+ {
+  "slug": "here-is-the-fraction-in-blue",
+  "text": "Here is the fraction, in blue."
+ },
+ {
+  "slug": "here-is-the-group-there-is-only-one",
+  "text": "Here is the group. There is only one."
+ },
+ {
+  "slug": "here-is-the-left-side",
+  "text": "Here is the left side."
+ },
+ {
+  "slug": "here-is-the-list-for-the-first-number",
+  "text": "Here is the list for the first number."
+ },
+ {
+  "slug": "here-is-the-list-for-the-second-number",
+  "text": "Here is the list for the second number."
  },
  {
   "slug": "here-is-the-number-we-start-with",
@@ -156,12 +856,108 @@
   "text": "Here is the number."
  },
  {
+  "slug": "here-is-the-part-we-have",
+  "text": "Here is the part we have."
+ },
+ {
+  "slug": "here-is-the-second-number",
+  "text": "Here is the second number."
+ },
+ {
+  "slug": "here-is-the-shape",
+  "text": "Here is the shape."
+ },
+ {
+  "slug": "here-is-the-shape-it-leans-over",
+  "text": "Here is the shape. It leans over."
+ },
+ {
+  "slug": "here-is-the-side-we-know",
+  "text": "Here is the side we know."
+ },
+ {
+  "slug": "here-is-the-sum",
+  "text": "Here is the sum."
+ },
+ {
+  "slug": "here-is-the-triangle",
+  "text": "Here is the triangle."
+ },
+ {
+  "slug": "here-is-the-way-you-are-facing",
+  "text": "Here is the way you are facing."
+ },
+ {
+  "slug": "here-is-the-whole-amount",
+  "text": "Here is the whole amount."
+ },
+ {
+  "slug": "here-is-the-whole-sum",
+  "text": "Here is the whole sum."
+ },
+ {
+  "slug": "here-is-what-the-ones-make",
+  "text": "Here is what the ones make."
+ },
+ {
+  "slug": "here-is-what-we-have",
+  "text": "Here is what we have."
+ },
+ {
+  "slug": "here-is-what-we-know-on-the-next-row",
+  "text": "Here is what we know on the next row."
+ },
+ {
+  "slug": "here-is-where-we-start",
+  "text": "Here is where we start."
+ },
+ {
+  "slug": "here-they-are-more-blue-means-a-bigger-number",
+  "text": "Here they are. More blue means a bigger number."
+ },
+ {
+  "slug": "how-many-of-the-other-number-do-we-multiply-to-make-that",
+  "text": "How many of the other number do we multiply to make that?"
+ },
+ {
+  "slug": "how-many-small-parts-fit-in-them-cut-every-bar-into-those-parts",
+  "text": "How many small parts fit in them? Cut every bar into those parts."
+ },
+ {
+  "slug": "how-much-does-it-change-each-time",
+  "text": "How much does it change each time?"
+ },
+ {
+  "slug": "how-much-money-do-you-have",
+  "text": "How much money do you have?"
+ },
+ {
+  "slug": "if-the-cost-is-more-than-you-have-you-are-short",
+  "text": "If the cost is more than you have, you are short."
+ },
+ {
+  "slug": "if-there-is-a-red-one-on-its-own-the-number-is-odd",
+  "text": "If there is a red one on its own, the number is odd."
+ },
+ {
   "slug": "if-they-have-the-same-number-of-digits-start-at-the-left-and-look-for-the-smaller-digit",
   "text": "If they have the same number of digits, start at the left and look for the smaller digit."
  },
  {
+  "slug": "in-front-means-closer-to-the-front-the-number-gets-smaller",
+  "text": "In front means closer to the front. The number gets smaller."
+ },
+ {
+  "slug": "in-one-hour-the-short-hand-moves-one-number",
+  "text": "In one hour, the short hand moves one number."
+ },
+ {
   "slug": "is-it-odd-or-even-the-last-digit-tells-you",
   "text": "Is it odd or even? The last digit tells you."
+ },
+ {
+  "slug": "is-the-hour-more-than-12-then-it-is-after-midday",
+  "text": "Is the hour more than 12? Then it is after midday."
  },
  {
   "slug": "it-gets-10-times-bigger",
@@ -188,16 +984,44 @@
   "text": "It gets 1000 times smaller."
  },
  {
+  "slug": "it-happens-or-it-does-not-all-the-chance-together-makes-1",
+  "text": "It happens, or it does not. All the chance together makes 1."
+ },
+ {
+  "slug": "it-is-12-so-it-is-midday-the-hour-stays-the-same",
+  "text": "It is 12, so it is midday. The hour stays the same."
+ },
+ {
+  "slug": "it-is-a-times-table-fact-now",
+  "text": "It is a times table fact now."
+ },
+ {
+  "slug": "it-is-after-midday-so-add-12-to-the-hour",
+  "text": "It is after midday. So add 12 to the hour."
+ },
+ {
   "slug": "it-is-before-halfway-so-go-down",
   "text": "It is before halfway, so go down."
+ },
+ {
+  "slug": "it-is-level-so-both-sides-are-worth-the-same",
+  "text": "It is level, so both sides are worth the same."
  },
  {
   "slug": "it-is-past-halfway-or-on-it-so-go-up",
   "text": "It is past halfway or on it, so go up."
  },
  {
+  "slug": "it-is-the-same-as-the-blue-one",
+  "text": "It is the same as the blue one."
+ },
+ {
   "slug": "it-must-be-bigger-than-the-left-number-and-smaller-than-the-right-number",
   "text": "It must be bigger than the left number, and smaller than the right number."
+ },
+ {
+  "slug": "it-needs-two-digits-for-the-hour",
+  "text": "It needs two digits for the hour."
  },
  {
   "slug": "jump-all-the-way-to-the-end",
@@ -340,24 +1164,124 @@
   "text": "Jump up to zero."
  },
  {
+  "slug": "keep-filling-until-all-the-parts-are-used",
+  "text": "Keep filling until all the parts are used."
+ },
+ {
+  "slug": "keep-going-clockwise-until-we-get-there",
+  "text": "Keep going clockwise until we get there."
+ },
+ {
+  "slug": "keep-going-to-the-day-we-want",
+  "text": "Keep going to the day we want."
+ },
+ {
+  "slug": "keep-putting-in-rows-until-they-are-all-used",
+  "text": "Keep putting in rows until they are all used."
+ },
+ {
+  "slug": "keep-sharing-until-they-are-all-used",
+  "text": "Keep sharing until they are all used."
+ },
+ {
+  "slug": "keep-turning-until-we-have-that-many-degrees",
+  "text": "Keep turning until we have that many degrees."
+ },
+ {
+  "slug": "keep-turning-one-quarter-at-a-time",
+  "text": "Keep turning, one quarter at a time."
+ },
+ {
+  "slug": "keep-walking-until-you-are-back-at-the-start",
+  "text": "Keep walking until you are back at the start."
+ },
+ {
+  "slug": "leave-the-decimal-point-out-for-now-do-the-easy-fact-first",
+  "text": "Leave the decimal point out for now. Do the easy fact first."
+ },
+ {
+  "slug": "leave-the-zeros-out-for-now-do-the-easy-fact-first",
+  "text": "Leave the zeros out for now. Do the easy fact first."
+ },
+ {
+  "slug": "let-s-break-the-big-number-into-tens-and-ones",
+  "text": "Let's break the big number into tens and ones."
+ },
+ {
+  "slug": "let-s-break-the-number-into-primes",
+  "text": "Let's break the number into primes."
+ },
+ {
+  "slug": "let-s-change-the-big-units-first-one-block-for-each",
+  "text": "Let's change the big units first. One block for each."
+ },
+ {
+  "slug": "let-s-count-one-layer-first",
+  "text": "Let's count one layer first."
+ },
+ {
   "slug": "let-s-count-up-on-a-number-line-we-want-to-know-how-far-it-is",
   "text": "Let's count up on a number line. We want to know how far it is."
+ },
+ {
+  "slug": "let-s-draw-a-bar-we-don-t-know-how-long-it-is-yet",
+  "text": "Let's draw a bar. We don't know how long it is yet."
+ },
+ {
+  "slug": "let-s-draw-each-one-as-a-bar-the-bars-are-all-the-same-length",
+  "text": "Let's draw each one as a bar. The bars are all the same length."
  },
  {
   "slug": "let-s-draw-it-as-jumps-on-a-line",
   "text": "Let's draw it as jumps on a line."
  },
  {
+  "slug": "let-s-draw-one-group",
+  "text": "Let's draw one group."
+ },
+ {
+  "slug": "let-s-draw-the-groups-each-row-is-one-group",
+  "text": "Let's draw the groups. Each row is one group."
+ },
+ {
+  "slug": "let-s-draw-them-as-bars",
+  "text": "Let's draw them as bars."
+ },
+ {
+  "slug": "let-s-fill-the-bottom-layer-first",
+  "text": "Let's fill the bottom layer first."
+ },
+ {
+  "slug": "let-s-fill-up-one-whole-bar",
+  "text": "Let's fill up one whole bar."
+ },
+ {
+  "slug": "let-s-fill-up-whole-bars",
+  "text": "Let's fill up whole bars."
+ },
+ {
   "slug": "let-s-find-the-missing-number-how-far-is-it-from-this-number-up-to-the-total",
   "text": "Let's find the missing number. How far is it from this number up to the total?"
+ },
+ {
+  "slug": "let-s-find-the-missing-power",
+  "text": "Let's find the missing power."
  },
  {
   "slug": "let-s-find-the-pattern",
   "text": "Let's find the pattern."
  },
  {
+  "slug": "let-s-find-the-rule-for-these-numbers",
+  "text": "Let's find the rule for these numbers."
+ },
+ {
   "slug": "let-s-find-what-was-taken-away-how-far-apart-are-the-two-numbers",
   "text": "Let's find what was taken away. How far apart are the two numbers?"
+ },
+ {
+  "slug": "let-s-give-everyone-a-partner",
+  "text": "Let's give everyone a partner."
  },
  {
   "slug": "let-s-jump-along-a-number-line",
@@ -366,6 +1290,26 @@
  {
   "slug": "let-s-line-the-numbers-up-in-a-place-value-chart",
   "text": "Let's line the numbers up in a place value chart."
+ },
+ {
+  "slug": "let-s-make-a-square-with-this-many-small-squares",
+  "text": "Let's make a square with this many small squares."
+ },
+ {
+  "slug": "let-s-make-a-table-one-thing-goes-down-the-side-and-the-other-goes-along-the-top",
+  "text": "Let's make a table. One thing goes down the side, and the other goes along the top."
+ },
+ {
+  "slug": "let-s-make-groups-each-group-is-one-big-unit",
+  "text": "Let's make groups. Each group is one big unit."
+ },
+ {
+  "slug": "let-s-make-one-dollar-first",
+  "text": "Let's make one dollar first."
+ },
+ {
+  "slug": "let-s-make-rows-of-dots-we-know-the-whole-amount",
+  "text": "Let's make rows of dots. We know the whole amount."
  },
  {
   "slug": "let-s-make-the-number-with-blocks",
@@ -380,6 +1324,10 @@
   "text": "Let's put it in a place value chart."
  },
  {
+  "slug": "let-s-put-the-numbers-in-a-table",
+  "text": "Let's put the numbers in a table."
+ },
+ {
   "slug": "let-s-put-them-on-a-number-line",
   "text": "Let's put them on a number line."
  },
@@ -388,8 +1336,20 @@
   "text": "Let's round it on a number line."
  },
  {
+  "slug": "let-s-share-them-out-we-know-the-whole-amount",
+  "text": "Let's share them out. We know the whole amount."
+ },
+ {
   "slug": "let-s-take-away-with-ten-frames",
   "text": "Let's take away with ten frames."
+ },
+ {
+  "slug": "let-s-test-each-number-does-it-fit-the-times-table-exactly",
+  "text": "Let's test each number. Does it fit the times table exactly?"
+ },
+ {
+  "slug": "let-s-turn-it-into-a-rectangle-with-the-same-area",
+  "text": "Let's turn it into a rectangle with the same area."
  },
  {
   "slug": "let-s-use-a-number-line-that-goes-below-zero",
@@ -400,24 +1360,92 @@
   "text": "Let's use a number line."
  },
  {
+  "slug": "let-s-work-this-out-with-rows-of-dots",
+  "text": "Let's work this out with rows of dots."
+ },
+ {
+  "slug": "let-s-work-this-out-with-rows-of-dots-we-know-the-whole-amount",
+  "text": "Let's work this out with rows of dots. We know the whole amount."
+ },
+ {
   "slug": "let-s-work-this-out-with-ten-frames",
   "text": "Let's work this out with ten frames."
+ },
+ {
+  "slug": "look-at-how-much-it-goes-up-each-time",
+  "text": "Look at how much it goes up each time."
+ },
+ {
+  "slug": "look-at-the-end-does-everyone-have-a-partner",
+  "text": "Look at the end. Does everyone have a partner?"
+ },
+ {
+  "slug": "look-at-the-gold-line-again",
+  "text": "Look at the gold line again."
+ },
+ {
+  "slug": "look-at-the-last-few-numbers",
+  "text": "Look at the last few numbers."
  },
  {
   "slug": "look-at-the-last-jump-which-way-does-it-go-and-how-big-is-it",
   "text": "Look at the last jump. Which way does it go, and how big is it?"
  },
  {
+  "slug": "look-at-the-numbers-along-the-bottom-line-at-the-end-of-the-blue-walk",
+  "text": "Look at the numbers along the bottom line, at the end of the blue walk."
+ },
+ {
+  "slug": "look-at-the-numbers-from-the-left-one-place-at-a-time",
+  "text": "Look at the numbers from the left, one place at a time."
+ },
+ {
+  "slug": "look-at-the-numbers-on-both-sides",
+  "text": "Look at the numbers on both sides."
+ },
+ {
+  "slug": "look-at-the-numbers-up-the-side-level-with-the-point",
+  "text": "Look at the numbers up the side, level with the point."
+ },
+ {
   "slug": "look-at-the-numbers-what-happens-from-one-to-the-next",
   "text": "Look at the numbers. What happens from one to the next?"
+ },
+ {
+  "slug": "look-at-the-short-blue-hand-it-has-gone-past-the-hour-but-not-reached-the-next-one",
+  "text": "Look at the short blue hand. It has gone past the hour, but not reached the next one."
+ },
+ {
+  "slug": "look-at-the-whole-group",
+  "text": "Look at the whole group."
  },
  {
   "slug": "look-down-one-column-at-a-time-starting-on-the-left",
   "text": "Look down one column at a time, starting on the left."
  },
  {
+  "slug": "look-down-the-first-side-what-was-it-multiplied-or-divided-by",
+  "text": "Look down the first side. What was it multiplied or divided by?"
+ },
+ {
   "slug": "look-for-a-full-ten-and-some-more",
   "text": "Look for a full ten, and some more."
+ },
+ {
+  "slug": "look-for-a-top-digit-that-is-smaller-than-the-bottom-one",
+  "text": "Look for a top digit that is smaller than the bottom one."
+ },
+ {
+  "slug": "look-for-the-biggest-number-that-is-gold-in-both-lists",
+  "text": "Look for the biggest number that is gold in both lists."
+ },
+ {
+  "slug": "look-for-the-blue-one",
+  "text": "Look for the blue one."
+ },
+ {
+  "slug": "look-for-the-longest-blue-part",
+  "text": "Look for the longest blue part."
  },
  {
   "slug": "look-for-the-number-at-the-left-end",
@@ -428,6 +1456,146 @@
   "text": "Look for the number at the right end."
  },
  {
+  "slug": "look-for-the-number-in-the-question-at-the-end-of-a-line",
+  "text": "Look for the number in the question at the end of a line."
+ },
+ {
+  "slug": "look-for-the-number-that-comes-up-most-often",
+  "text": "Look for the number that comes up most often."
+ },
+ {
+  "slug": "look-for-the-red-one",
+  "text": "Look for the red one."
+ },
+ {
+  "slug": "look-for-the-shortest-blue-part",
+  "text": "Look for the shortest blue part."
+ },
+ {
+  "slug": "look-for-the-smallest-number-that-is-gold-in-both-lists",
+  "text": "Look for the smallest number that is gold in both lists."
+ },
+ {
+  "slug": "look-where-each-blue-part-ends",
+  "text": "Look where each blue part ends."
+ },
+ {
+  "slug": "make-one-number-10-times-bigger-and-the-other-10-times-smaller-the-answer-stays-the-same",
+  "text": "Make one number 10 times bigger, and the other 10 times smaller. The answer stays the same."
+ },
+ {
+  "slug": "more-empty-plates-would-still-have-nothing-on-them",
+  "text": "More empty plates would still have nothing on them."
+ },
+ {
+  "slug": "more-means-put-that-part-on-the-end",
+  "text": "More means put that part on the end."
+ },
+ {
+  "slug": "move-along-the-grid",
+  "text": "Move along the grid."
+ },
+ {
+  "slug": "move-the-digits-to-the-right-once-for-each-decimal-place-we-left-out",
+  "text": "Move the digits to the right, once for each decimal place we left out."
+ },
+ {
+  "slug": "multiples-are-the-times-table-of-a-number-list-some-for-each-number",
+  "text": "Multiples are the times table of a number. List some for each number."
+ },
+ {
+  "slug": "multiply-by-how-long-it-is",
+  "text": "Multiply by how long it is."
+ },
+ {
+  "slug": "multiply-by-how-many-layers-there-are",
+  "text": "Multiply by how many layers there are."
+ },
+ {
+  "slug": "multiply-by-how-many-litres-there-are",
+  "text": "Multiply by how many litres there are."
+ },
+ {
+  "slug": "multiply-by-how-many-there-are",
+  "text": "Multiply by how many there are."
+ },
+ {
+  "slug": "multiply-one-box-by-the-number-of-boxes-in-the-bigger-part",
+  "text": "Multiply one box by the number of boxes in the bigger part."
+ },
+ {
+  "slug": "multiply-one-layer-by-how-many-layers-there-are",
+  "text": "Multiply one layer by how many layers there are."
+ },
+ {
+  "slug": "multiply-one-part-by-how-many-blue-parts-there-are",
+  "text": "Multiply one part by how many blue parts there are."
+ },
+ {
+  "slug": "multiply-one-part-by-how-many-parts-there-are",
+  "text": "Multiply one part by how many parts there are."
+ },
+ {
+  "slug": "multiply-the-bars-by-the-parts-in-each-bar",
+  "text": "Multiply the bars by the parts in each bar."
+ },
+ {
+  "slug": "multiply-the-blue-blocks-then-add-any-extra-part",
+  "text": "Multiply the blue blocks. Then add any extra part."
+ },
+ {
+  "slug": "multiply-the-first-part",
+  "text": "Multiply the first part."
+ },
+ {
+  "slug": "multiply-the-mean-by-how-many-numbers-there-are-that-is-the-total",
+  "text": "Multiply the mean by how many numbers there are. That is the total."
+ },
+ {
+  "slug": "multiply-the-number-by-itself-until-you-get-there-count-how-many-you-used",
+  "text": "Multiply the number by itself until you get there. Count how many you used."
+ },
+ {
+  "slug": "multiply-the-number-by-itself-then-by-itself-again",
+  "text": "Multiply the number by itself, then by itself again."
+ },
+ {
+  "slug": "multiply-the-number-outside-by-the-second-number-inside",
+  "text": "Multiply the number outside by the second number inside."
+ },
+ {
+  "slug": "multiply-the-ones-by-the-number-on-the-left",
+  "text": "Multiply the ones by the number on the left."
+ },
+ {
+  "slug": "multiply-the-price-by-how-many",
+  "text": "Multiply the price by how many."
+ },
+ {
+  "slug": "multiply-the-rows-by-the-boxes-in-each-row",
+  "text": "Multiply the rows by the boxes in each row."
+ },
+ {
+  "slug": "multiply-the-tens-first",
+  "text": "Multiply the tens first."
+ },
+ {
+  "slug": "multiply-the-two-sides-then-halve-your-answer",
+  "text": "Multiply the two sides, then halve your answer."
+ },
+ {
+  "slug": "multiply-the-whole-bars-by-the-parts-in-each-one-then-add-the-extra-parts",
+  "text": "Multiply the whole bars by the parts in each one. Then add the extra parts."
+ },
+ {
+  "slug": "multiply-to-count-the-cubes-in-one-layer",
+  "text": "Multiply to count the cubes in one layer."
+ },
+ {
+  "slug": "multiplying-or-dividing-by-1-does-not-change-a-number",
+  "text": "Multiplying or dividing by 1 does not change a number."
+ },
+ {
   "slug": "nearly-let-s-count-them-together",
   "text": "Nearly! Let's count them together."
  },
@@ -436,12 +1604,76 @@
   "text": "Nearly! Let's look at it again."
  },
  {
+  "slug": "not-there-yet-do-it-again",
+  "text": "Not there yet. Do it again."
+ },
+ {
+  "slug": "nothing-needs-to-be-added-on",
+  "text": "Nothing needs to be added on."
+ },
+ {
   "slug": "now-break-one-ten-into-10-ones",
   "text": "Now break one ten into 10 ones."
  },
  {
+  "slug": "now-count-only-the-colour-we-want-that-is-the-top-number",
+  "text": "Now count only the colour we want. That is the top number."
+ },
+ {
+  "slug": "now-count-only-the-ones-the-question-asks-about-that-is-the-top-number",
+  "text": "Now count only the ones the question asks about. That is the top number."
+ },
+ {
+  "slug": "now-count-the-parts-that-are-not-shaded-that-is-the-top-number",
+  "text": "Now count the parts that are not shaded. That is the top number."
+ },
+ {
+  "slug": "now-count-the-parts-that-are-not-that-colour-that-is-the-top-number",
+  "text": "Now count the parts that are not that colour. That is the top number."
+ },
+ {
+  "slug": "now-count-the-parts-with-that-colour-that-is-the-top-number",
+  "text": "Now count the parts with that colour. That is the top number."
+ },
+ {
+  "slug": "now-count-the-shaded-parts-that-is-the-top-number",
+  "text": "Now count the shaded parts. That is the top number."
+ },
+ {
+  "slug": "now-cut-every-whole-bar-into-the-same-parts",
+  "text": "Now cut every whole bar into the same parts."
+ },
+ {
+  "slug": "now-cut-it-into-equal-parts",
+  "text": "Now cut it into equal parts."
+ },
+ {
+  "slug": "now-do-the-ones",
+  "text": "Now do the ones."
+ },
+ {
+  "slug": "now-do-the-part-after-the-point",
+  "text": "Now do the part after the point."
+ },
+ {
+  "slug": "now-fill-it-with-rows-all-the-same",
+  "text": "Now fill it with rows, all the same."
+ },
+ {
   "slug": "now-have-another-go",
   "text": "Now have another go."
+ },
+ {
+  "slug": "now-look-at-the-short-blue-hand",
+  "text": "Now look at the short blue hand."
+ },
+ {
+  "slug": "now-multiply-the-second-part-too",
+  "text": "Now multiply the second part too."
+ },
+ {
+  "slug": "now-put-in-the-other-fraction-in-red",
+  "text": "Now put in the other fraction, in red."
  },
  {
   "slug": "now-put-in-the-other-number",
@@ -452,6 +1684,30 @@
   "text": "Now put in the other parts."
  },
  {
+  "slug": "now-put-in-the-rest",
+  "text": "Now put in the rest."
+ },
+ {
+  "slug": "now-put-the-zeros-back",
+  "text": "Now put the zeros back."
+ },
+ {
+  "slug": "now-share-it-into-equal-parts-cut-the-rest-of-the-bar-the-same-way",
+  "text": "Now share it into equal parts. Cut the rest of the bar the same way."
+ },
+ {
+  "slug": "now-stack-up-all-the-layers",
+  "text": "Now stack up all the layers."
+ },
+ {
+  "slug": "now-take-the-other-fraction-away-those-parts-go-grey",
+  "text": "Now take the other fraction away. Those parts go grey."
+ },
+ {
+  "slug": "now-test-the-others-red-means-some-are-left-over",
+  "text": "Now test the others. Red means some are left over."
+ },
+ {
   "slug": "now-the-second-number",
   "text": "Now the second number."
  },
@@ -460,12 +1716,24 @@
   "text": "Now there are 10."
  },
  {
+  "slug": "now-work-from-left-to-right",
+  "text": "Now work from left to right."
+ },
+ {
+  "slug": "now-work-out-the-others",
+  "text": "Now work out the others."
+ },
+ {
   "slug": "numbers-below-zero-go-on-the-left",
   "text": "Numbers below zero go on the left."
  },
  {
   "slug": "odd-numbers-end-in-1-3-5-7-or-9",
   "text": "Odd numbers end in 1, 3, 5, 7 or 9."
+ },
+ {
+  "slug": "off-means-take-that-part-away",
+  "text": "Off means take that part away."
  },
  {
   "slug": "one-big-unit-is-10-small-ones-so-we-multiply-by-10",
@@ -480,6 +1748,30 @@
   "text": "One big unit is 1000 small ones. So we multiply by 1000."
  },
  {
+  "slug": "one-group-of-a-number-is-just-that-number",
+  "text": "One group of a number is just that number."
+ },
+ {
+  "slug": "one-litre-is-1000-small-cubes",
+  "text": "One litre is 1000 small cubes."
+ },
+ {
+  "slug": "one-millilitre-fits-exactly-in-one-small-cube",
+  "text": "One millilitre fits exactly in one small cube."
+ },
+ {
+  "slug": "one-number-is-small-and-the-other-is-big",
+  "text": "One number is small, and the other is big."
+ },
+ {
+  "slug": "one-ten-is-10-two-tens-multiplied-make-100-three-make-1000",
+  "text": "One ten is 10. Two tens multiplied make 100. Three make 1000."
+ },
+ {
+  "slug": "only-count-the-coloured-parts-in-the-second-bar",
+  "text": "Only count the coloured parts in the second bar."
+ },
+ {
   "slug": "only-look-at-the-ones",
   "text": "Only look at the ones."
  },
@@ -488,8 +1780,72 @@
   "text": "Our number is somewhere between these two."
  },
  {
+  "slug": "past-means-the-gold-part-has-gone-by-since-the-hour",
+  "text": "Past means the gold part has gone by since the hour."
+ },
+ {
+  "slug": "percent-means-divide-by-100-it-does-not-matter-which-number-we-divide",
+  "text": "Percent means divide by 100. It does not matter which number we divide."
+ },
+ {
+  "slug": "percent-means-out-of-100",
+  "text": "Percent means out of 100."
+ },
+ {
+  "slug": "percent-means-out-of-100-share-100-to-find-one-part",
+  "text": "Percent means out of 100. Share 100 to find one part."
+ },
+ {
+  "slug": "perimeter-means-all-the-way-around-the-outside",
+  "text": "Perimeter means all the way around the outside."
+ },
+ {
+  "slug": "picture-a-small-cube-one-centimetre-each-way",
+  "text": "Picture a small cube, one centimetre each way."
+ },
+ {
+  "slug": "picture-one-square-cut-into-tiny-squares",
+  "text": "Picture one square, cut into tiny squares."
+ },
+ {
+  "slug": "point-to-each-zero-and-count",
+  "text": "Point to each zero and count."
+ },
+ {
+  "slug": "powers-come-before-times",
+  "text": "Powers come before times."
+ },
+ {
+  "slug": "primes-cannot-be-broken-into-smaller-factors-like-2-3-5-and-7",
+  "text": "Primes cannot be broken into smaller factors, like 2, 3, 5 and 7."
+ },
+ {
+  "slug": "put-in-as-many-full-rows-as-we-can",
+  "text": "Put in as many full rows as we can."
+ },
+ {
   "slug": "put-in-one-more-ten",
   "text": "Put in one more ten."
+ },
+ {
+  "slug": "put-in-the-angle-we-know",
+  "text": "Put in the angle we know."
+ },
+ {
+  "slug": "put-in-the-angles-we-know",
+  "text": "Put in the angles we know."
+ },
+ {
+  "slug": "put-them-in-order-smallest-first",
+  "text": "Put them in order, smallest first."
+ },
+ {
+  "slug": "put-them-in-twos",
+  "text": "Put them in twos."
+ },
+ {
+  "slug": "put-them-together",
+  "text": "Put them together."
  },
  {
   "slug": "read-across-the-columns-and-put-a-zero-in-every-empty-one",
@@ -512,6 +1868,42 @@
   "text": "Read all the digits that are not covered, as one number."
  },
  {
+  "slug": "read-the-gold-line-again-from-left-to-right",
+  "text": "Read the gold line again, from left to right."
+ },
+ {
+  "slug": "read-the-gold-line-with-the-line-above-it",
+  "text": "Read the gold line with the line above it."
+ },
+ {
+  "slug": "read-the-number-that-the-short-blue-hand-points-to",
+  "text": "Read the number that the short blue hand points to."
+ },
+ {
+  "slug": "read-the-number-that-the-short-hand-points-to-then-say-o-clock",
+  "text": "Read the number that the short hand points to, then say o'clock."
+ },
+ {
+  "slug": "read-the-story-are-things-being-put-together-start-with-the-bigger-number",
+  "text": "Read the story. Are things being put together? Start with the bigger number."
+ },
+ {
+  "slug": "read-the-story-how-much-is-it-for-one",
+  "text": "Read the story. How much is it for one?"
+ },
+ {
+  "slug": "read-the-story-is-something-being-taken-away-start-with-the-bigger-number",
+  "text": "Read the story. Is something being taken away? Start with the bigger number."
+ },
+ {
+  "slug": "read-the-story-we-want-to-know-how-much-it-is-for-one",
+  "text": "Read the story. We want to know how much it is for one."
+ },
+ {
+  "slug": "read-the-two-numbers-from-the-graph-how-far-apart-are-they",
+  "text": "Read the two numbers from the graph. How far apart are they?"
+ },
+ {
   "slug": "round-the-first-number",
   "text": "Round the first number."
  },
@@ -532,8 +1924,60 @@
   "text": "Say the digit, then the name at the top of its column."
  },
  {
+  "slug": "say-the-hour-that-the-short-hand-has-gone-past-then-say-the-minutes",
+  "text": "Say the hour that the short hand has gone past. Then say the minutes."
+ },
+ {
+  "slug": "small-numbers-have-a-minus-power",
+  "text": "Small numbers have a minus power."
+ },
+ {
+  "slug": "so-divide-by-4",
+  "text": "So divide by 4."
+ },
+ {
+  "slug": "so-divide-to-find-the-other-one",
+  "text": "So divide to find the other one."
+ },
+ {
+  "slug": "so-every-part-is-the-same-as-this-one",
+  "text": "So every part is the same as this one."
+ },
+ {
   "slug": "so-how-many-is-that",
   "text": "So how many is that?"
+ },
+ {
+  "slug": "so-keep-doing-the-same-to-the-last-number",
+  "text": "So keep doing the same to the last number."
+ },
+ {
+  "slug": "so-multiply-the-base-by-the-height",
+  "text": "So multiply the base by the height."
+ },
+ {
+  "slug": "so-multiply-the-mean-by-how-many-numbers-there-are",
+  "text": "So multiply the mean by how many numbers there are."
+ },
+ {
+  "slug": "so-the-blue-part-has-gone-by-it-is-still-the-hour-before",
+  "text": "So the blue part has gone by. It is still the hour before."
+ },
+ {
+  "slug": "so-the-numbers-are-the-same",
+  "text": "So the numbers are the same."
+ },
+ {
+  "slug": "so-the-two-numbers-can-swap-places",
+  "text": "So the two numbers can swap places."
+ },
+ {
+  "slug": "so-try-the-next-one",
+  "text": "So try the next one."
+ },
+ {
+  "slug": "something-is-certain-when-the-chance-is-1",
+  "text": "Something is certain when the chance is 1."
  },
  {
   "slug": "start-at-the-number-before-the-gap-and-make-one-more-jump",
@@ -548,8 +1992,20 @@
   "text": "Start here. Adding a negative number goes down the line."
  },
  {
+  "slug": "start-here-how-do-we-get-back-to-zero",
+  "text": "Start here. How do we get back to zero?"
+ },
+ {
   "slug": "start-here-taking-away-a-negative-number-goes-up-the-line",
   "text": "Start here. Taking away a negative number goes up the line."
+ },
+ {
+  "slug": "start-on-the-day-we-know",
+  "text": "Start on the day we know."
+ },
+ {
+  "slug": "start-where-the-two-dark-lines-cross",
+  "text": "Start where the two dark lines cross."
  },
  {
   "slug": "start-with-the-bigger-number",
@@ -564,6 +2020,14 @@
   "text": "Start with the column on the left. Look for the smallest digit. An empty space counts as zero."
  },
  {
+  "slug": "start-with-the-first-number",
+  "text": "Start with the first number."
+ },
+ {
+  "slug": "start-with-the-ones-column",
+  "text": "Start with the ones column."
+ },
+ {
   "slug": "start-with-what-is-left-and-put-back-what-was-taken-away",
   "text": "Start with what is left, and put back what was taken away."
  },
@@ -572,8 +2036,68 @@
   "text": "Still the same? Keep going to the right."
  },
  {
+  "slug": "swap-one-ten-for-10-ones-and-put-them-in",
+  "text": "Swap one ten for 10 ones, and put them in."
+ },
+ {
+  "slug": "swap-the-letter-for-its-number",
+  "text": "Swap the letter for its number."
+ },
+ {
+  "slug": "take-10-away-from-the-ones",
+  "text": "Take 10 away from the ones."
+ },
+ {
+  "slug": "take-12-away-from-the-hour",
+  "text": "Take 12 away from the hour."
+ },
+ {
+  "slug": "take-all-the-blue-blocks-away-from-the-start-number",
+  "text": "Take all the blue blocks away from the start number."
+ },
+ {
   "slug": "take-away-one-ten",
   "text": "Take away one ten."
+ },
+ {
+  "slug": "take-away-the-chance-that-it-happens",
+  "text": "Take away the chance that it happens."
+ },
+ {
+  "slug": "take-away-the-tidy-number-first",
+  "text": "Take away the tidy number first."
+ },
+ {
+  "slug": "take-some-away-those-ones-go-grey",
+  "text": "Take some away. Those ones go grey."
+ },
+ {
+  "slug": "take-the-blue-angle-away-from-180",
+  "text": "Take the blue angle away from 180."
+ },
+ {
+  "slug": "take-the-grey-part-away-from-the-old-price",
+  "text": "Take the grey part away from the old price."
+ },
+ {
+  "slug": "take-the-grey-row-away-from-the-fact-you-know",
+  "text": "Take the grey row away from the fact you know."
+ },
+ {
+  "slug": "take-the-minutes-away-from-60-and-use-the-hour-before",
+  "text": "Take the minutes away from 60, and use the hour before."
+ },
+ {
+  "slug": "take-the-smaller-amount-away-from-the-bigger-one",
+  "text": "Take the smaller amount away from the bigger one."
+ },
+ {
+  "slug": "take-the-smallest-away-from-the-biggest",
+  "text": "Take the smallest away from the biggest."
+ },
+ {
+  "slug": "take-them-all-away-they-go-grey",
+  "text": "Take them all away. They go grey."
  },
  {
   "slug": "take-them-away-from-the-end",
@@ -584,6 +2108,18 @@
   "text": "Taking away can be counting up. How far is it from the small number to the big one?"
  },
  {
+  "slug": "taking-away-zero-means-taking-nothing-nothing-changes",
+  "text": "Taking away zero means taking nothing. Nothing changes."
+ },
+ {
+  "slug": "ten-of-them-make-a-new-ten-that-moves-to-the-tens",
+  "text": "Ten of them make a new ten. That moves to the tens."
+ },
+ {
+  "slug": "test-the-first-one",
+  "text": "Test the first one."
+ },
+ {
   "slug": "that-is-a-little-too-far-so-jump-back",
   "text": "That is a little too far. So jump back."
  },
@@ -592,12 +2128,68 @@
   "text": "That is a little too far. So jump on again."
  },
  {
+  "slug": "that-is-how-much-goes-in-each-box",
+  "text": "That is how much goes in each box."
+ },
+ {
+  "slug": "that-number-goes-in-front-of-the-n",
+  "text": "That number goes in front of the n."
+ },
+ {
+  "slug": "the-24-hour-clock-keeps-counting-after-12",
+  "text": "The 24-hour clock keeps counting after 12."
+ },
+ {
+  "slug": "the-big-number-says-what-we-multiply",
+  "text": "The big number says what we multiply."
+ },
+ {
+  "slug": "the-big-square-is-one-whole-here-is-the-first-fraction-in-blue",
+  "text": "The big square is one whole. Here is the first fraction, in blue."
+ },
+ {
+  "slug": "the-big-unit-can-stay-the-small-one-needs-to-change",
+  "text": "The big unit can stay. The small one needs to change."
+ },
+ {
+  "slug": "the-bottom-number-says-how-many-equal-parts-to-make",
+  "text": "The bottom number says how many equal parts to make."
+ },
+ {
+  "slug": "the-bottom-number-says-how-many-parts-make-one-whole",
+  "text": "The bottom number says how many parts make one whole."
+ },
+ {
+  "slug": "the-bottom-number-stays-the-same-only-the-top-number-changes",
+  "text": "The bottom number stays the same. Only the top number changes."
+ },
+ {
+  "slug": "the-bottom-number-was-multiplied-or-divided-do-the-same-to-the-top-number",
+  "text": "The bottom number was multiplied or divided. Do the same to the top number."
+ },
+ {
+  "slug": "the-diameter-goes-all-the-way-across-that-is-two-of-them",
+  "text": "The diameter goes all the way across. That is two of them."
+ },
+ {
   "slug": "the-fewest-digits-is-the-smallest-number",
   "text": "The fewest digits is the smallest number."
  },
  {
+  "slug": "the-first-in-the-line-is-at-the-front",
+  "text": "The first in the line is at the front."
+ },
+ {
+  "slug": "the-first-number-says-how-far-across-minus-means-left",
+  "text": "The first number says how far across. Minus means left."
+ },
+ {
   "slug": "the-first-part-goes-in-its-own-column",
   "text": "The first part goes in its own column."
+ },
+ {
+  "slug": "the-four-angles-of-a-4-sided-shape-fit-together-to-make-a-whole-turn-that-is-360-degrees",
+  "text": "The four angles of a 4-sided shape fit together to make a whole turn. That is 360 degrees."
  },
  {
   "slug": "the-further-left-a-number-is-the-smaller-it-is",
@@ -608,20 +2200,232 @@
   "text": "The further right a number is, the bigger it is."
  },
  {
+  "slug": "the-gold-angle-is-right-next-to-it",
+  "text": "The gold angle is right next to it."
+ },
+ {
+  "slug": "the-gold-angle-is-straight-across-from-it",
+  "text": "The gold angle is straight across from it."
+ },
+ {
+  "slug": "the-gold-bar-is-one-half",
+  "text": "The gold bar is one half."
+ },
+ {
+  "slug": "the-gold-bar-is-the-one-we-start-with",
+  "text": "The gold bar is the one we start with."
+ },
+ {
+  "slug": "the-gold-boxes-are-the-ones-we-want",
+  "text": "The gold boxes are the ones we want."
+ },
+ {
+  "slug": "the-gold-ones-are-in-both-lists",
+  "text": "The gold ones are in both lists."
+ },
+ {
+  "slug": "the-gold-ones-are-the-ones-we-want-count-them-for-the-top-number",
+  "text": "The gold ones are the ones we want. Count them for the top number."
+ },
+ {
+  "slug": "the-gold-part-is-one-part-count-all-the-parts-in-the-whole-bar",
+  "text": "The gold part is one part. Count all the parts in the whole bar."
+ },
+ {
+  "slug": "the-gold-part-is-what-is-left",
+  "text": "The gold part is what is left."
+ },
+ {
+  "slug": "the-gold-part-is-what-is-missing",
+  "text": "The gold part is what is missing."
+ },
+ {
+  "slug": "the-gold-part-is-where-the-two-fractions-cross",
+  "text": "The gold part is where the two fractions cross."
+ },
+ {
+  "slug": "the-hour-does-not-need-12-added",
+  "text": "The hour does not need 12 added."
+ },
+ {
+  "slug": "the-hour-is-less-than-12-so-it-is-the-morning",
+  "text": "The hour is less than 12. So it is the morning."
+ },
+ {
+  "slug": "the-hour-is-the-one-we-have-gone-past",
+  "text": "The hour is the one we have gone past."
+ },
+ {
+  "slug": "the-long-hand-is-just-past-the-12-count-the-small-marks-one-at-a-time",
+  "text": "The long hand is just past the 12. Count the small marks, one at a time."
+ },
+ {
+  "slug": "the-long-hand-is-on-the-12-that-means-o-clock",
+  "text": "The long hand is on the 12. That means o'clock."
+ },
+ {
+  "slug": "the-long-hand-is-on-the-3-it-has-gone-a-quarter-of-the-way-round",
+  "text": "The long hand is on the 3. It has gone a quarter of the way round."
+ },
+ {
+  "slug": "the-long-hand-is-on-the-6-it-has-gone-half-way-round",
+  "text": "The long hand is on the 6. It has gone half way round."
+ },
+ {
+  "slug": "the-long-hand-is-on-the-9-it-has-a-quarter-of-the-way-to-go",
+  "text": "The long hand is on the 9. It has a quarter of the way to go."
+ },
+ {
+  "slug": "the-mean-is-what-each-number-would-be-if-they-were-all-the-same",
+  "text": "The mean is what each number would be if they were all the same."
+ },
+ {
+  "slug": "the-mean-shares-everything-out-fairly-first-add-them-all-up",
+  "text": "The mean shares everything out fairly. First add them all up."
+ },
+ {
+  "slug": "the-median-is-the-middle-one-when-they-are-in-order",
+  "text": "The median is the middle one, when they are in order."
+ },
+ {
+  "slug": "the-minutes-stay-the-same",
+  "text": "The minutes stay the same."
+ },
+ {
+  "slug": "the-missing-one-is-whatever-is-left",
+  "text": "The missing one is whatever is left."
+ },
+ {
+  "slug": "the-mode-is-the-one-there-is-most-of",
+  "text": "The mode is the one there is most of."
+ },
+ {
+  "slug": "the-names-of-the-days-are-at-the-top-of-the-columns",
+  "text": "The names of the days are at the top of the columns."
+ },
+ {
   "slug": "the-number-we-want-goes-in-this-space",
   "text": "The number we want goes in this space."
+ },
+ {
+  "slug": "the-numbers-stay-the-same",
+  "text": "The numbers stay the same."
  },
  {
   "slug": "the-ones-stay-the-same-only-the-tens-change",
   "text": "The ones stay the same. Only the tens change."
  },
  {
+  "slug": "the-order-matters-which-part-comes-first",
+  "text": "The order matters. Which part comes first?"
+ },
+ {
+  "slug": "the-other-side-must-make-the-same-number",
+  "text": "The other side must make the same number."
+ },
+ {
+  "slug": "the-other-two-are-the-same-size-so-share-it-in-two",
+  "text": "The other two are the same size. So share it in two."
+ },
+ {
+  "slug": "the-parts-are-all-the-same-size",
+  "text": "The parts are all the same size."
+ },
+ {
+  "slug": "the-parts-must-be-the-same-size-so-cut-them-up-smaller",
+  "text": "The parts must be the same size. So cut them up smaller."
+ },
+ {
+  "slug": "the-perimeter-is-all-the-way-around-a-square-has-4-sides-the-same",
+  "text": "The perimeter is all the way around. A square has 4 sides the same."
+ },
+ {
+  "slug": "the-place-in-the-line-is-n-a-number-next-to-n-means-times",
+  "text": "The place in the line is n. A number next to n means times."
+ },
+ {
+  "slug": "the-radius-goes-from-the-middle-to-the-edge",
+  "text": "The radius goes from the middle to the edge."
+ },
+ {
+  "slug": "the-range-is-how-far-it-is-from-the-smallest-to-the-biggest",
+  "text": "The range is how far it is from the smallest to the biggest."
+ },
+ {
+  "slug": "the-same-number-is-multiplied-again-and-again",
+  "text": "The same number is multiplied again and again."
+ },
+ {
+  "slug": "the-same-two-numbers-must-be-on-both-sides",
+  "text": "The same two numbers must be on both sides."
+ },
+ {
+  "slug": "the-second-number-is-close-to-a-tidy-number",
+  "text": "The second number is close to a tidy number."
+ },
+ {
+  "slug": "the-second-number-says-how-far-up-minus-means-down",
+  "text": "The second number says how far up. Minus means down."
+ },
+ {
+  "slug": "the-short-hand-shows-the-hour-the-long-hand-shows-the-minutes",
+  "text": "The short hand shows the hour. The long hand shows the minutes."
+ },
+ {
+  "slug": "the-small-number-says-how-many-tens-to-multiply",
+  "text": "The small number says how many tens to multiply."
+ },
+ {
+  "slug": "the-small-number-says-how-many-there-are",
+  "text": "The small number says how many there are."
+ },
+ {
+  "slug": "the-small-number-says-how-many-to-multiply",
+  "text": "The small number says how many to multiply."
+ },
+ {
+  "slug": "the-small-number-says-which-place-after-the-point-the-1-is-in",
+  "text": "The small number says which place after the point the 1 is in."
+ },
+ {
+  "slug": "the-square-root-is-how-long-one-side-is",
+  "text": "The square root is how long one side is."
+ },
+ {
+  "slug": "the-three-angles-of-a-triangle-fit-together-to-make-a-straight-line-that-is-180-degrees",
+  "text": "The three angles of a triangle fit together to make a straight line. That is 180 degrees."
+ },
+ {
   "slug": "the-top-frame-is-full-that-is-10",
   "text": "The top frame is full. That is 10."
  },
  {
+  "slug": "the-top-number-was-multiplied-or-divided-do-the-same-to-the-bottom-number",
+  "text": "The top number was multiplied or divided. Do the same to the bottom number."
+ },
+ {
+  "slug": "the-whole-number-goes-before-the-point",
+  "text": "The whole number goes before the point."
+ },
+ {
   "slug": "the-wide-side-of-the-sign-goes-next-to-the-bigger-number",
   "text": "The wide side of the sign goes next to the bigger number."
+ },
+ {
+  "slug": "then-add-the-next-one",
+  "text": "Then add the next one."
+ },
+ {
+  "slug": "then-count-on-the-small-marks-one-at-a-time",
+  "text": "Then count on the small marks, one at a time."
+ },
+ {
+  "slug": "then-divide-by-how-many-numbers-there-are",
+  "text": "Then divide by how many numbers there are."
+ },
+ {
+  "slug": "then-do-the-cents",
+  "text": "Then do the cents."
  },
  {
   "slug": "then-jump-all-the-way-to-the-end",
@@ -640,12 +2444,68 @@
   "text": "Then jump the rest of the way."
  },
  {
+  "slug": "then-multiply-by-how-long-it-is",
+  "text": "Then multiply by how long it is."
+ },
+ {
+  "slug": "then-multiply-by-how-many-layers-there-are",
+  "text": "Then multiply by how many layers there are."
+ },
+ {
+  "slug": "then-multiply-by-how-many-parts-we-have",
+  "text": "Then multiply by how many parts we have."
+ },
+ {
+  "slug": "then-multiply-by-how-many-squares-there-are",
+  "text": "Then multiply by how many squares there are."
+ },
+ {
+  "slug": "then-multiply-by-the-height",
+  "text": "Then multiply by the height."
+ },
+ {
+  "slug": "then-multiply-the-ones",
+  "text": "Then multiply the ones."
+ },
+ {
+  "slug": "then-multiply-them-they-must-make-the-number",
+  "text": "Then multiply them. They must make the number."
+ },
+ {
+  "slug": "then-multiply",
+  "text": "Then multiply."
+ },
+ {
+  "slug": "then-put-in-the-extra-part",
+  "text": "Then put in the extra part."
+ },
+ {
+  "slug": "then-take-as-many-of-those-as-the-top-number-says",
+  "text": "Then take as many of those as the top number says."
+ },
+ {
   "slug": "then-take-away-the-rest",
   "text": "Then take away the rest."
  },
  {
+  "slug": "then-the-next-one",
+  "text": "Then the next one."
+ },
+ {
+  "slug": "then-walk-up-or-down-to-the-point-that-is-the-y-number",
+  "text": "Then walk up or down to the point. That is the y number."
+ },
+ {
   "slug": "there-are-10-new-ones-and-the-ones-we-had-before",
   "text": "There are 10 new ones, and the ones we had before."
+ },
+ {
+  "slug": "there-are-6-ways-it-can-land-6-is-the-bottom-number",
+  "text": "There are 6 ways it can land. 6 is the bottom number."
+ },
+ {
+  "slug": "there-are-always-two-fewer-triangles-than-sides-multiply-that-by-180",
+  "text": "There are always two fewer triangles than sides. Multiply that by 180."
  },
  {
   "slug": "there-are-no-ones-so-the-ones-need-a-zero",
@@ -656,12 +2516,224 @@
   "text": "There are no tens, so the tens need a zero."
  },
  {
+  "slug": "there-are-none-left",
+  "text": "There are none left."
+ },
+ {
+  "slug": "there-are-not-enough-ones-to-take-away-from",
+  "text": "There are not enough ones to take away from."
+ },
+ {
+  "slug": "there-is-a-short-way-to-write-this",
+  "text": "There is a short way to write this."
+ },
+ {
+  "slug": "there-is-one-ten-for-every-zero",
+  "text": "There is one ten for every zero."
+ },
+ {
+  "slug": "there-is-only-one-layer",
+  "text": "There is only one layer."
+ },
+ {
+  "slug": "there-is-only-one-so-we-are-finished",
+  "text": "There is only one, so we are finished."
+ },
+ {
+  "slug": "these-coins-make-one-dollar",
+  "text": "These coins make one dollar."
+ },
+ {
+  "slug": "these-red-ones-are-left-over-they-do-not-fill-a-row",
+  "text": "These red ones are left over. They do not fill a row."
+ },
+ {
+  "slug": "they-all-have-the-same-letter-so-we-can-count-them-together",
+  "text": "They all have the same letter, so we can count them together."
+ },
+ {
+  "slug": "think-of-a-box-cut-into-two-parts-the-number-outside-is-the-height",
+  "text": "Think of a box cut into two parts. The number outside is the height."
+ },
+ {
+  "slug": "this-bar-is-the-old-price",
+  "text": "This bar is the old price."
+ },
+ {
+  "slug": "this-bar-is-the-same-length-cut-into-a-different-number-of-parts",
+  "text": "This bar is the same length, cut into a different number of parts."
+ },
+ {
+  "slug": "this-bar-is-the-whole-amount",
+  "text": "This bar is the whole amount."
+ },
+ {
+  "slug": "this-is-a-power-of-10-smaller-than-1",
+  "text": "This is a power of 10 smaller than 1."
+ },
+ {
+  "slug": "this-is-a-power-of-10",
+  "text": "This is a power of 10."
+ },
+ {
+  "slug": "this-is-a-power-it-is-not-the-same-as-times",
+  "text": "This is a power. It is not the same as times."
+ },
+ {
+  "slug": "this-is-how-many-small-ones-are-in-each-big-one",
+  "text": "This is how many small ones are in each big one."
+ },
+ {
+  "slug": "this-is-how-many-small-ones-go-in-each-group",
+  "text": "This is how many small ones go in each group."
+ },
+ {
+  "slug": "this-is-one-to-remember",
+  "text": "This is one to remember."
+ },
+ {
+  "slug": "this-power-has-a-minus-sign",
+  "text": "This power has a minus sign."
+ },
+ {
+  "slug": "this-square-number-is-not-past-it-yet",
+  "text": "This square number is not past it yet."
+ },
+ {
+  "slug": "tidy-numbers-end-in-zero-they-are-easy-to-use",
+  "text": "Tidy numbers end in zero. They are easy to use."
+ },
+ {
+  "slug": "times-and-divide-come-before-plus-and-minus",
+  "text": "Times and divide come before plus and minus."
+ },
+ {
+  "slug": "times-comes-first",
+  "text": "Times comes first."
+ },
+ {
+  "slug": "times-means-groups-of-something",
+  "text": "Times means groups of something."
+ },
+ {
+  "slug": "to-means-the-gold-part-is-still-left-before-the-hour",
+  "text": "To means the gold part is still left before the hour."
+ },
+ {
+  "slug": "together-they-make-a-straight-line-that-is-180-degrees",
+  "text": "Together they make a straight line. That is 180 degrees."
+ },
+ {
+  "slug": "top-number-gold-boxes-bottom-number-all-the-boxes",
+  "text": "Top number: gold boxes. Bottom number: all the boxes."
+ },
+ {
+  "slug": "top-number-the-gold-ones-bottom-number-all-6",
+  "text": "Top number: the gold ones. Bottom number: all 6."
+ },
+ {
+  "slug": "top-number-the-ones-we-want-bottom-number-all-of-them",
+  "text": "Top number: the ones we want. Bottom number: all of them."
+ },
+ {
+  "slug": "top-number-the-parts-we-want-bottom-number-all-the-parts",
+  "text": "Top number: the parts we want. Bottom number: all the parts."
+ },
+ {
+  "slug": "try-2",
+  "text": "Try 2."
+ },
+ {
+  "slug": "try-dividing-by-10",
+  "text": "Try dividing by 10."
+ },
+ {
+  "slug": "try-it-for-the-first-number-when-n-is-1",
+  "text": "Try it for the first number, when n is 1."
+ },
+ {
+  "slug": "try-multiplying-by-10",
+  "text": "Try multiplying by 10."
+ },
+ {
+  "slug": "try-the-next-numbers-until-you-get-there",
+  "text": "Try the next numbers, until you get there."
+ },
+ {
+  "slug": "try-to-break-each-number-into-smaller-factors",
+  "text": "Try to break each number into smaller factors."
+ },
+ {
+  "slug": "turn-the-chance-into-a-percent",
+  "text": "Turn the chance into a percent."
+ },
+ {
+  "slug": "two-of-the-angles-are-the-same-size",
+  "text": "Two of the angles are the same size."
+ },
+ {
+  "slug": "two-of-them-make-a-rectangle-so-a-triangle-is-half-of-it",
+  "text": "Two of them make a rectangle. So a triangle is half of it."
+ },
+ {
+  "slug": "two-of-them-make-a-tidy-ten-start-with-those",
+  "text": "Two of them make a tidy ten. Start with those."
+ },
+ {
   "slug": "two-or-more-are-the-same-so-look-at-the-next-column",
   "text": "Two or more are the same. So look at the next column."
  },
  {
+  "slug": "two-steps-make-90-count-the-steps-then-add-them-up",
+  "text": "Two steps make 90. Count the steps, then add them up."
+ },
+ {
+  "slug": "undo-it-by-doing-the-opposite",
+  "text": "Undo it by doing the opposite."
+ },
+ {
+  "slug": "undo-the-divide-multiply-both-sides",
+  "text": "Undo the divide. Multiply both sides."
+ },
+ {
+  "slug": "undo-the-minus-add-that-to-both-sides",
+  "text": "Undo the minus. Add that to both sides."
+ },
+ {
+  "slug": "undo-the-plus-take-that-away-from-both-sides",
+  "text": "Undo the plus. Take that away from both sides."
+ },
+ {
+  "slug": "undo-the-times-divide-both-sides",
+  "text": "Undo the times. Divide both sides."
+ },
+ {
+  "slug": "use-the-fact-you-know",
+  "text": "Use the fact you know."
+ },
+ {
   "slug": "use-the-gold-numbers",
   "text": "Use the gold numbers."
+ },
+ {
+  "slug": "use-the-hour-then-the-minutes-past-it",
+  "text": "Use the hour, then the minutes past it."
+ },
+ {
+  "slug": "walk-across-first-that-is-the-x-number",
+  "text": "Walk across first. That is the x number."
+ },
+ {
+  "slug": "walk-along-the-first-side",
+  "text": "Walk along the first side."
+ },
+ {
+  "slug": "walk-around-the-shape-at-every-corner-you-turn-a-little",
+  "text": "Walk around the shape. At every corner you turn a little."
+ },
+ {
+  "slug": "we-added-too-many-so-take-the-extra-back-off",
+  "text": "We added too many. So take the extra back off."
  },
  {
   "slug": "we-are-counting-hundreds-so-cover-the-tens-and-the-ones",
@@ -672,8 +2744,132 @@
   "text": "We are counting tens. So cover the ones."
  },
  {
+  "slug": "we-know-how-many-go-in-each-row",
+  "text": "We know how many go in each row."
+ },
+ {
+  "slug": "we-know-how-many-rows-to-make-put-one-in-each-row",
+  "text": "We know how many rows to make. Put one in each row."
+ },
+ {
+  "slug": "we-know-how-much-the-blue-part-is",
+  "text": "We know how much the blue part is."
+ },
+ {
+  "slug": "we-know-how-much-the-blue-parts-are",
+  "text": "We know how much the blue parts are."
+ },
+ {
+  "slug": "we-know-how-much-the-red-part-is-but-not-how-wide-it-is",
+  "text": "We know how much the red part is, but not how wide it is."
+ },
+ {
+  "slug": "we-know-the-area-of-the-end",
+  "text": "We know the area of the end."
+ },
+ {
+  "slug": "we-made-the-numbers-bigger-so-make-the-answer-smaller-again",
+  "text": "We made the numbers bigger. So make the answer smaller again."
+ },
+ {
+  "slug": "we-need-this-fraction-of-the-100-parts-so-divide-100-by-the-bottom-number",
+  "text": "We need this fraction of the 100 parts. So divide 100 by the bottom number."
+ },
+ {
+  "slug": "we-took-away-too-many-so-put-the-extra-back",
+  "text": "We took away too many. So put the extra back."
+ },
+ {
+  "slug": "we-want-a-number-that-is-multiplied-three-times-to-make-this",
+  "text": "We want a number that is multiplied three times to make this."
+ },
+ {
+  "slug": "we-want-just-one-side",
+  "text": "We want just one side."
+ },
+ {
+  "slug": "we-want-one-less-row-so-take-it-off-in-grey",
+  "text": "We want one less row. So take it off, in grey."
+ },
+ {
+  "slug": "we-want-one-more-row-so-put-it-on-in-red",
+  "text": "We want one more row. So put it on, in red."
+ },
+ {
+  "slug": "we-want-the-letter-on-its-own-whatever-we-do-to-one-side-we-do-to-the-other",
+  "text": "We want the letter on its own. Whatever we do to one side, we do to the other."
+ },
+ {
+  "slug": "we-want-twice-as-many-rows-so-draw-it-again",
+  "text": "We want twice as many rows. So draw it again."
+ },
+ {
+  "slug": "what-is-the-whole",
+  "text": "What is the whole?"
+ },
+ {
+  "slug": "whatever-happens-on-one-side-must-happen-on-the-other-side-too",
+  "text": "Whatever happens on one side must happen on the other side too."
+ },
+ {
   "slug": "which-number-is-bigger-look-at-the-bars",
   "text": "Which number is bigger? Look at the bars."
+ },
+ {
+  "slug": "work-backwards-from-the-mean",
+  "text": "Work backwards from the mean."
+ },
+ {
+  "slug": "work-backwards-to-find-the-start-number",
+  "text": "Work backwards to find the start number."
+ },
+ {
+  "slug": "work-out-each-one-to-see-what-it-makes",
+  "text": "Work out each one, to see what it makes."
+ },
+ {
+  "slug": "work-out-each-power-first",
+  "text": "Work out each power first."
+ },
+ {
+  "slug": "work-out-each-side-on-its-own",
+  "text": "Work out each side on its own."
+ },
+ {
+  "slug": "work-out-how-much-they-cost-altogether",
+  "text": "Work out how much they cost altogether."
+ },
+ {
+  "slug": "work-out-the-first-new-number-then-find-the-choice-that-starts-with-it",
+  "text": "Work out the first new number. Then find the choice that starts with it."
+ },
+ {
+  "slug": "work-out-the-first-one",
+  "text": "Work out the first one."
+ },
+ {
+  "slug": "work-out-the-part-we-know",
+  "text": "Work out the part we know."
+ },
+ {
+  "slug": "work-out-the-power-first",
+  "text": "Work out the power first."
+ },
+ {
+  "slug": "work-out-the-power-of-10",
+  "text": "Work out the power of 10."
+ },
+ {
+  "slug": "work-out-the-side-we-know",
+  "text": "Work out the side we know."
+ },
+ {
+  "slug": "write-a-1-then-a-zero-for-every-ten",
+  "text": "Write a 1, then a zero for every ten."
+ },
+ {
+  "slug": "write-the-answer-to-the-easy-fact-then-the-zeros-we-left-out",
+  "text": "Write the answer to the easy fact, then the zeros we left out."
  },
  {
   "slug": "yes-that-s-right-ka-pai",
@@ -684,32 +2880,240 @@
   "text": "Your turn! 10, and how many more? What does that make?"
  },
  {
+  "slug": "your-turn-add-the-two-parts-how-much-is-that-altogether",
+  "text": "Your turn! Add the two parts. How much is that altogether?"
+ },
+ {
+  "slug": "your-turn-add-up-all-the-sides-how-far-is-it",
+  "text": "Your turn! Add up all the sides. How far is it?"
+ },
+ {
+  "slug": "your-turn-add-up-the-blocks-how-many-is-that",
+  "text": "Your turn! Add up the blocks. How many is that?"
+ },
+ {
+  "slug": "your-turn-all-the-parts-are-blue-how-much-is-that",
+  "text": "Your turn! All the parts are blue. How much is that?"
+ },
+ {
+  "slug": "your-turn-are-the-two-sides-the-same-true-or-false",
+  "text": "Your turn! Are the two sides the same? True or false?"
+ },
+ {
   "slug": "your-turn-count-on-until-you-get-to-one-of-those",
   "text": "Your turn! Count on until you get to one of those."
+ },
+ {
+  "slug": "your-turn-count-them-which-one-is-the-same",
+  "text": "Your turn! Count them. Which one is the same?"
+ },
+ {
+  "slug": "your-turn-do-the-easy-fact-what-is-the-answer",
+  "text": "Your turn! Do the easy fact. What is the answer?"
+ },
+ {
+  "slug": "your-turn-even-means-everyone-has-a-partner-odd-means-one-is-left-out",
+  "text": "Your turn! Even means everyone has a partner. Odd means one is left out."
  },
  {
   "slug": "your-turn-how-big-is-each-jump",
   "text": "Your turn! How big is each jump?"
  },
  {
+  "slug": "your-turn-how-big-is-one-turn",
+  "text": "Your turn! How big is one turn?"
+ },
+ {
+  "slug": "your-turn-how-big-is-the-gold-angle",
+  "text": "Your turn! How big is the gold angle?"
+ },
+ {
+  "slug": "your-turn-how-far-across-did-we-walk",
+  "text": "Your turn! How far across did we walk?"
+ },
+ {
+  "slug": "your-turn-how-far-is-it-all-the-way-across",
+  "text": "Your turn! How far is it all the way across?"
+ },
+ {
+  "slug": "your-turn-how-far-is-it-from-the-middle-to-the-edge",
+  "text": "Your turn! How far is it from the middle to the edge?"
+ },
+ {
   "slug": "your-turn-how-far-is-the-jump",
   "text": "Your turn! How far is the jump?"
+ },
+ {
+  "slug": "your-turn-how-far-up-or-down-did-we-walk",
+  "text": "Your turn! How far up or down did we walk?"
+ },
+ {
+  "slug": "your-turn-how-many-are-in-each-row",
+  "text": "Your turn! How many are in each row?"
+ },
+ {
+  "slug": "your-turn-how-many-are-left-over",
+  "text": "Your turn! How many are left over?"
  },
  {
   "slug": "your-turn-how-many-are-left",
   "text": "Your turn! How many are left?"
  },
  {
+  "slug": "your-turn-how-many-are-there-altogether",
+  "text": "Your turn! How many are there altogether?"
+ },
+ {
+  "slug": "your-turn-how-many-are-there-now",
+  "text": "Your turn! How many are there now?"
+ },
+ {
+  "slug": "your-turn-how-many-blue-parts-are-left",
+  "text": "Your turn! How many blue parts are left?"
+ },
+ {
+  "slug": "your-turn-how-many-boxes-are-there-altogether",
+  "text": "Your turn! How many boxes are there altogether?"
+ },
+ {
+  "slug": "your-turn-how-many-coins-is-that-altogether",
+  "text": "Your turn! How many coins is that altogether?"
+ },
+ {
+  "slug": "your-turn-how-many-cubes-is-that-altogether",
+  "text": "Your turn! How many cubes is that altogether?"
+ },
+ {
+  "slug": "your-turn-how-many-degrees-is-that-altogether",
+  "text": "Your turn! How many degrees is that altogether?"
+ },
+ {
+  "slug": "your-turn-how-many-full-rows-are-there",
+  "text": "Your turn! How many full rows are there?"
+ },
+ {
+  "slug": "your-turn-how-many-gold-boxes-out-of-all-the-boxes-make-it-as-simple-as-you-can",
+  "text": "Your turn! How many gold boxes, out of all the boxes? Make it as simple as you can."
+ },
+ {
+  "slug": "your-turn-how-many-gold-parts-are-there",
+  "text": "Your turn! How many gold parts are there?"
+ },
+ {
+  "slug": "your-turn-how-many-groups-is-that",
+  "text": "Your turn! How many groups is that?"
+ },
+ {
   "slug": "your-turn-how-many-hundreds-are-there",
   "text": "Your turn! How many hundreds are there?"
+ },
+ {
+  "slug": "your-turn-how-many-minutes-go-after-the-dots",
+  "text": "Your turn! How many minutes go after the dots?"
+ },
+ {
+  "slug": "your-turn-how-many-of-the-letter-are-there-now",
+  "text": "Your turn! How many of the letter are there now?"
  },
  {
   "slug": "your-turn-how-many-ones-are-there-now",
   "text": "Your turn! How many ones are there now?"
  },
  {
+  "slug": "your-turn-how-many-out-of-100-are-blue",
+  "text": "Your turn! How many out of 100 are blue?"
+ },
+ {
+  "slug": "your-turn-how-many-parts-are-coloured-altogether",
+  "text": "Your turn! How many parts are coloured altogether?"
+ },
+ {
+  "slug": "your-turn-how-many-parts-are-coloured",
+  "text": "Your turn! How many parts are coloured?"
+ },
+ {
+  "slug": "your-turn-how-many-parts-are-gold",
+  "text": "Your turn! How many parts are gold?"
+ },
+ {
+  "slug": "your-turn-how-many-parts-are-there-altogether",
+  "text": "Your turn! How many parts are there altogether?"
+ },
+ {
+  "slug": "your-turn-how-many-parts-make-the-whole-bar",
+  "text": "Your turn! How many parts make the whole bar?"
+ },
+ {
+  "slug": "your-turn-how-many-rows-is-that",
+  "text": "Your turn! How many rows is that?"
+ },
+ {
+  "slug": "your-turn-how-many-small-ones-are-in-it",
+  "text": "Your turn! How many small ones are in it?"
+ },
+ {
+  "slug": "your-turn-how-many-squares-is-that-altogether",
+  "text": "Your turn! How many squares is that altogether?"
+ },
+ {
   "slug": "your-turn-how-many-tens-are-there",
   "text": "Your turn! How many tens are there?"
+ },
+ {
+  "slug": "your-turn-how-many-tens-did-we-use-what-number-is-that",
+  "text": "Your turn! How many tens did we use? What number is that?"
+ },
+ {
+  "slug": "your-turn-how-many-whole-bars-are-full",
+  "text": "Your turn! How many whole bars are full?"
+ },
+ {
+  "slug": "your-turn-how-many-whole-bars-and-what-fraction-is-left-over",
+  "text": "Your turn! How many whole bars, and what fraction is left over?"
+ },
+ {
+  "slug": "your-turn-how-many-zeros-are-there",
+  "text": "Your turn! How many zeros are there?"
+ },
+ {
+  "slug": "your-turn-how-much-are-the-blue-parts-altogether",
+  "text": "Your turn! How much are the blue parts altogether?"
+ },
+ {
+  "slug": "your-turn-how-much-is-blue-write-it-as-a-decimal",
+  "text": "Your turn! How much is blue? Write it as a decimal."
+ },
+ {
+  "slug": "your-turn-how-much-is-it-altogether",
+  "text": "Your turn! How much is it altogether?"
+ },
+ {
+  "slug": "your-turn-how-much-is-left-over",
+  "text": "Your turn! How much is left over?"
+ },
+ {
+  "slug": "your-turn-how-much-is-the-bigger-part",
+  "text": "Your turn! How much is the bigger part?"
+ },
+ {
+  "slug": "your-turn-how-much-is-the-red-part",
+  "text": "Your turn! How much is the red part?"
+ },
+ {
+  "slug": "your-turn-how-much-is-the-whole-bar",
+  "text": "Your turn! How much is the whole bar?"
+ },
+ {
+  "slug": "your-turn-how-much-of-a-whole-turn-is-that",
+  "text": "Your turn! How much of a whole turn is that?"
+ },
+ {
+  "slug": "your-turn-is-it-enough-how-much-is-left-or-how-much-more-do-you-need",
+  "text": "Your turn! Is it enough? How much is left, or how much more do you need?"
+ },
+ {
+  "slug": "your-turn-it-already-matches-which-rule-is-it",
+  "text": "Your turn! It already matches. Which rule is it?"
  },
  {
   "slug": "your-turn-it-is-right-on-halfway-so-it-goes-up-which-one-is-that",
@@ -720,8 +3124,20 @@
   "text": "Your turn! Look at the top of its column. How much is this digit worth?"
  },
  {
+  "slug": "your-turn-look-up-the-column-what-day-is-the-gold-one",
+  "text": "Your turn! Look up the column. What day is the gold one?"
+ },
+ {
   "slug": "your-turn-put-the-jumps-together-how-far-is-it",
   "text": "Your turn! Put the jumps together. How far is it?"
+ },
+ {
+  "slug": "your-turn-put-the-two-parts-together-how-much-is-that",
+  "text": "Your turn! Put the two parts together. How much is that?"
+ },
+ {
+  "slug": "your-turn-put-the-two-together-what-time-is-it",
+  "text": "Your turn! Put the two together. What time is it?"
  },
  {
   "slug": "your-turn-read-what-is-left-how-many-hundreds-is-that",
@@ -732,8 +3148,84 @@
   "text": "Your turn! Read what is left. How many tens is that?"
  },
  {
+  "slug": "your-turn-share-it-out-how-much-is-in-the-blue-part",
+  "text": "Your turn! Share it out. How much is in the blue part?"
+ },
+ {
+  "slug": "your-turn-start-with-the-fact-you-know-how-much-is-it-now",
+  "text": "Your turn! Start with the fact you know. How much is it now?"
+ },
+ {
   "slug": "your-turn-the-gold-spaces-need-zeros-what-number-is-it-now",
   "text": "Your turn! The gold spaces need zeros. What number is it now?"
+ },
+ {
+  "slug": "your-turn-the-top-bar-is-one-whole-how-many-parts-are-in-the-next-bar",
+  "text": "Your turn! The top bar is one whole. How many parts are in the next bar?"
+ },
+ {
+  "slug": "your-turn-two-are-in-the-middle-what-is-halfway-between-them",
+  "text": "Your turn! Two are in the middle. What is halfway between them?"
+ },
+ {
+  "slug": "your-turn-what-comes-next",
+  "text": "Your turn! What comes next?"
+ },
+ {
+  "slug": "your-turn-what-fraction-of-the-big-square-is-gold-make-it-as-simple-as-you-can",
+  "text": "Your turn! What fraction of the big square is gold? Make it as simple as you can."
+ },
+ {
+  "slug": "your-turn-what-fraction-of-the-whole-bar-is-the-gold-part",
+  "text": "Your turn! What fraction of the whole bar is the gold part?"
+ },
+ {
+  "slug": "your-turn-what-goes-in-the-gold-box",
+  "text": "Your turn! What goes in the gold box?"
+ },
+ {
+  "slug": "your-turn-what-is-in-the-gold-box",
+  "text": "Your turn! What is in the gold box?"
+ },
+ {
+  "slug": "your-turn-what-is-n",
+  "text": "Your turn! What is n?"
+ },
+ {
+  "slug": "your-turn-what-is-the-answer-to-the-last-one",
+  "text": "Your turn! What is the answer to the last one?"
+ },
+ {
+  "slug": "your-turn-what-is-the-area-of-the-triangle",
+  "text": "Your turn! What is the area of the triangle?"
+ },
+ {
+  "slug": "your-turn-what-is-the-area",
+  "text": "Your turn! What is the area?"
+ },
+ {
+  "slug": "your-turn-what-is-the-chance",
+  "text": "Your turn! What is the chance?"
+ },
+ {
+  "slug": "your-turn-what-is-the-chance-make-the-fraction-as-simple-as-you-can",
+  "text": "Your turn! What is the chance? Make the fraction as simple as you can."
+ },
+ {
+  "slug": "your-turn-what-is-the-mean",
+  "text": "Your turn! What is the mean?"
+ },
+ {
+  "slug": "your-turn-what-is-the-new-price",
+  "text": "Your turn! What is the new price?"
+ },
+ {
+  "slug": "your-turn-what-is-the-range",
+  "text": "Your turn! What is the range?"
+ },
+ {
+  "slug": "your-turn-what-must-be-added-on-which-rule-is-it",
+  "text": "Your turn! What must be added on? Which rule is it?"
  },
  {
   "slug": "your-turn-what-number-comes-just-before",
@@ -748,6 +3240,10 @@
   "text": "Your turn! What number goes in the gap?"
  },
  {
+  "slug": "your-turn-what-number-goes-in-the-gold-box",
+  "text": "Your turn! What number goes in the gold box?"
+ },
+ {
   "slug": "your-turn-what-number-is-it-now",
   "text": "Your turn! What number is it now?"
  },
@@ -760,12 +3256,68 @@
   "text": "Your turn! What number is that altogether?"
  },
  {
+  "slug": "your-turn-what-number-is-that",
+  "text": "Your turn! What number is that?"
+ },
+ {
+  "slug": "your-turn-what-time-is-it-now",
+  "text": "Your turn! What time is it now?"
+ },
+ {
+  "slug": "your-turn-what-time-is-it",
+  "text": "Your turn! What time is it?"
+ },
+ {
+  "slug": "your-turn-what-times-the-height-makes-the-red-part",
+  "text": "Your turn! What times the height makes the red part?"
+ },
+ {
   "slug": "your-turn-where-do-we-land",
   "text": "Your turn! Where do we land?"
  },
  {
+  "slug": "your-turn-where-does-the-1-end-up",
+  "text": "Your turn! Where does the 1 end up?"
+ },
+ {
+  "slug": "your-turn-where-is-the-blue-dot-now",
+  "text": "Your turn! Where is the blue dot now?"
+ },
+ {
+  "slug": "your-turn-which-digit-stays-in-the-ones-place",
+  "text": "Your turn! Which digit stays in the ones place?"
+ },
+ {
   "slug": "your-turn-which-end-is-it-closer-to",
   "text": "Your turn! Which end is it closer to?"
+ },
+ {
+  "slug": "your-turn-which-fraction-is-coloured",
+  "text": "Your turn! Which fraction is coloured?"
+ },
+ {
+  "slug": "your-turn-which-fraction-is-gold",
+  "text": "Your turn! Which fraction is gold?"
+ },
+ {
+  "slug": "your-turn-which-fraction-is-it",
+  "text": "Your turn! Which fraction is it?"
+ },
+ {
+  "slug": "your-turn-which-fraction-is-it-make-it-as-simple-as-you-can",
+  "text": "Your turn! Which fraction is it? Make it as simple as you can."
+ },
+ {
+  "slug": "your-turn-which-fraction-is-still-blue",
+  "text": "Your turn! Which fraction is still blue?"
+ },
+ {
+  "slug": "your-turn-which-gold-number-is-the-biggest",
+  "text": "Your turn! Which gold number is the biggest?"
+ },
+ {
+  "slug": "your-turn-which-gold-number-is-the-smallest",
+  "text": "Your turn! Which gold number is the smallest?"
  },
  {
   "slug": "your-turn-which-list-goes-from-smallest-to-largest",
@@ -780,6 +3332,18 @@
   "text": "Your turn! Which number is even?"
  },
  {
+  "slug": "your-turn-which-number-is-in-the-middle",
+  "text": "Your turn! Which number is in the middle?"
+ },
+ {
+  "slug": "your-turn-which-number-is-it",
+  "text": "Your turn! Which number is it?"
+ },
+ {
+  "slug": "your-turn-which-number-is-missing-on-the-other-side",
+  "text": "Your turn! Which number is missing on the other side?"
+ },
+ {
   "slug": "your-turn-which-number-is-odd",
   "text": "Your turn! Which number is odd?"
  },
@@ -790,6 +3354,50 @@
  {
   "slug": "your-turn-which-number-is-the-smallest",
   "text": "Your turn! Which number is the smallest?"
+ },
+ {
+  "slug": "your-turn-which-number-sentence-matches-the-rows",
+  "text": "Your turn! Which number sentence matches the rows?"
+ },
+ {
+  "slug": "your-turn-which-number-times-itself-makes-this-many-squares",
+  "text": "Your turn! Which number times itself makes this many squares?"
+ },
+ {
+  "slug": "your-turn-which-number-works",
+  "text": "Your turn! Which number works?"
+ },
+ {
+  "slug": "your-turn-which-one-can-be-broken-up",
+  "text": "Your turn! Which one can be broken up?"
+ },
+ {
+  "slug": "your-turn-which-one-cannot-be-broken-up",
+  "text": "Your turn! Which one cannot be broken up?"
+ },
+ {
+  "slug": "your-turn-which-one-does-not-fit-exactly",
+  "text": "Your turn! Which one does not fit exactly?"
+ },
+ {
+  "slug": "your-turn-which-one-does-not-have-enough-ones-to-take-away",
+  "text": "Your turn! Which one does not have enough ones to take away?"
+ },
+ {
+  "slug": "your-turn-which-one-fits-exactly-with-none-left-over",
+  "text": "Your turn! Which one fits exactly, with none left over?"
+ },
+ {
+  "slug": "your-turn-which-one-goes-past-the-line",
+  "text": "Your turn! Which one goes past the line?"
+ },
+ {
+  "slug": "your-turn-which-one-is-bigger",
+  "text": "Your turn! Which one is bigger?"
+ },
+ {
+  "slug": "your-turn-which-one-is-smaller",
+  "text": "Your turn! Which one is smaller?"
  },
  {
   "slug": "your-turn-which-one-is-the-biggest",
@@ -804,12 +3412,72 @@
   "text": "Your turn! Which one is true?"
  },
  {
+  "slug": "your-turn-which-one-makes-the-number-we-want",
+  "text": "Your turn! Which one makes the number we want?"
+ },
+ {
+  "slug": "your-turn-which-one-stops-before-the-line",
+  "text": "Your turn! Which one stops before the line?"
+ },
+ {
+  "slug": "your-turn-which-one-stops-closest-to-the-line",
+  "text": "Your turn! Which one stops closest to the line?"
+ },
+ {
+  "slug": "your-turn-which-one-stops-exactly-at-the-line",
+  "text": "Your turn! Which one stops exactly at the line?"
+ },
+ {
+  "slug": "your-turn-which-one-uses-only-primes-and-makes-the-number",
+  "text": "Your turn! Which one uses only primes and makes the number?"
+ },
+ {
   "slug": "your-turn-which-part-is-still-missing",
   "text": "Your turn! Which part is still missing?"
  },
  {
+  "slug": "your-turn-which-place-is-the-1-in-which-power-is-that",
+  "text": "Your turn! Which place is the 1 in? Which power is that?"
+ },
+ {
+  "slug": "your-turn-which-point-is-there",
+  "text": "Your turn! Which point is there?"
+ },
+ {
+  "slug": "your-turn-which-sign-goes-in-the-middle",
+  "text": "Your turn! Which sign goes in the middle?"
+ },
+ {
+  "slug": "your-turn-which-three-numbers-come-next",
+  "text": "Your turn! Which three numbers come next?"
+ },
+ {
+  "slug": "your-turn-which-time-is-it",
+  "text": "Your turn! Which time is it?"
+ },
+ {
+  "slug": "your-turn-which-way-did-we-go-and-how-far",
+  "text": "Your turn! Which way did we go, and how far?"
+ },
+ {
+  "slug": "your-turn-which-way-does-the-blue-arrow-point-now",
+  "text": "Your turn! Which way does the blue arrow point now?"
+ },
+ {
+  "slug": "your-turn-which-way-says-that",
+  "text": "Your turn! Which way says that?"
+ },
+ {
   "slug": "your-turn-work-out-the-easy-one-about-how-much-is-it",
   "text": "Your turn! Work out the easy one. About how much is it?"
+ },
+ {
+  "slug": "your-turn-work-out-the-gold-line-what-is-the-letter-worth",
+  "text": "Your turn! Work out the gold line. What is the letter worth?"
+ },
+ {
+  "slug": "zero-groups-or-groups-of-zero-is-always-nothing",
+  "text": "Zero groups, or groups of zero, is always nothing."
  },
  {
   "slug": "0",
@@ -4828,10 +7496,6 @@
   "text": "And here is 1 again."
  },
  {
-  "slug": "your-turn-how-many-are-there-altogether",
-  "text": "Your turn! How many are there altogether?"
- },
- {
   "slug": "nearly-let-s-count-them-in-twos",
   "text": "Nearly! Let's count them in twos."
  },
@@ -5758,10 +8422,6 @@
  {
   "slug": "yes-half-of-20-is-10-ka-pai",
   "text": "Yes! Half of 20 is 10. Ka pai!"
- },
- {
-  "slug": "let-s-work-this-out-with-rows-of-dots",
-  "text": "Let's work this out with rows of dots."
  },
  {
   "slug": "we-want-2-rows-of-2",

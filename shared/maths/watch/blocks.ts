@@ -168,6 +168,8 @@ function slideLesson(q: HelpQuestion): Lesson | null {
   else if ((m = line.match(/^10 times (bigger|smaller) than ([\d ]+) is \?$/))) [from, by] = [num(m[2]), m[1] === 'bigger' ? 1 : -1];
   else if ((m = line.match(/^(0\.\d+) = \?\/1000$/))) [from, by] = [num(m[1]), 3];
   else if ((m = line.match(/^(\d+)\/(10|100) = \?$/)) && Number(m[1]) < Number(m[2])) [from, by] = [num(m[1]), m[2] === '10' ? -1 : -2];
+  else if ((m = line.match(/^(\d+\.\d) = \?\/10$/))) [from, by] = [num(m[1]), 1];
+  else if ((m = line.match(/^(\d+)% = \?$/)) && Number(m[1]) < 100) [from, by] = [num(m[1]), -2];
   else if ((m = line.match(/^1% of (\d+) = \?$/))) [from, by] = [num(m[1]), -2];
   else if ((m = line.match(/^([\d. ]+) (km|m|cm|mm|kg|g|L|mL) = \? (km|m|cm|mm|kg|g|L|mL)$/))) {
     const size: Record<string, number> = { km: 6, m: 3, cm: 1, mm: 0, kg: 13, g: 10, L: 23, mL: 20 };
