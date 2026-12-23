@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<title>Year 8 and taught-tables picks</title>
+<meta name="claude:search" content="A picks page for maths ladder skills: seven changes so sums only use taught tables, and fourteen new Year 8 skills. Each has example questions with answers, Yes, No and Maybe buttons, and a comment box.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column of ladder rungs; each rung = a skill card with three choice buttons */
+:root{
+  --bg:#f3f6f5; --panel:#ffffff; --fg:#17312b; --muted:#5b726c; --line:#d5e0dc;
+  --accent:#0f7a63; --yes:#127a3c; --yes-bg:#dff3e6; --no:#a33a2c; --no-bg:#f8e3df; --maybe:#8a6100; --maybe-bg:#f7edd2;
+  --code-bg:#eaf1ef;
+  --f-body:"Lexend",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a18; --panel:#16241f; --fg:#e3eeea; --muted:#9bb2ab; --line:#2a3c37;
+  --accent:#4fc9a8; --yes:#7fdc9f; --yes-bg:#173a26; --no:#f29c8f; --no-bg:#3d1f1a; --maybe:#e8c46a; --maybe-bg:#3a2f14; --code-bg:#1d2e29; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a18; --panel:#16241f; --fg:#e3eeea; --muted:#9bb2ab; --line:#2a3c37;
+  --accent:#4fc9a8; --yes:#7fdc9f; --yes-bg:#173a26; --no:#f29c8f; --no-bg:#3d1f1a; --maybe:#e8c46a; --maybe-bg:#3a2f14; --code-bg:#1d2e29; color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-size:1.7rem;margin:0;text-wrap:balance;font-weight:700}
+.lead{color:var(--muted);margin:0;max-width:62ch}
+.tally{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem}
+.tally span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+#status{font-size:.82rem;color:var(--muted)}
+.rungs{display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--line);padding-left:14px}
+.rung{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;position:relative}
+.rung::before{content:"";position:absolute;left:-19px;top:22px;width:14px;height:4px;background:var(--line)}
+.rung[data-c="yes"]{border-color:var(--yes)} .rung[data-c="no"]{opacity:.72}
+.top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.num{font-family:var(--f-mono);color:var(--muted);font-size:.8rem}
+.name{font-weight:600;font-size:1.02rem}
+.ans{font-size:.75rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-left:auto}
+.ex{display:flex;flex-wrap:wrap;gap:6px}
+.ex code{font-family:var(--f-mono);font-size:.82rem;background:var(--code-bg);padding:3px 8px;border-radius:6px}
+.note{font-size:.84rem;color:var(--muted);margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{font:inherit;font-size:.86rem;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.btns button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns button[aria-pressed="true"][data-v="yes"]{background:var(--yes-bg);border-color:var(--yes);color:var(--yes)}
+.btns button[aria-pressed="true"][data-v="no"]{background:var(--no-bg);border-color:var(--no);color:var(--no)}
+.btns button[aria-pressed="true"][data-v="maybe"]{background:var(--maybe-bg);border-color:var(--maybe);color:var(--maybe)}
+.btns button:disabled{cursor:default;opacity:.6}
+h2{font-size:1.05rem;margin:10px 0 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+summary{cursor:pointer;font-weight:500}
+details ul{margin:8px 0 4px;padding-left:20px;color:var(--muted);font-size:.88rem}
+.cmt{display:flex;flex-direction:column;gap:6px}
+.cmt label{font-size:.8rem;color:var(--muted)}
+.cmt textarea{font:inherit;font-size:.9rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:64px;resize:vertical}
+.cmt textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cmt .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cmt button{font:inherit;font-size:.84rem;padding:5px 12px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.cmt .saved{font-size:.78rem;color:var(--muted)}
+.rung[data-c="maybe"] .cmt textarea{border-color:var(--maybe)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>Maths ladder: your picks</h1>
+  <p class="lead">Seven changes so questions only use tables the pupils have met, then fourteen new Year 8 skills (Year 8 has 8 today, Year 7 has 27). Tap Yes, No or Maybe on each, and comment on any. Nothing is built until you've said yes. Year 8 skills stay off for a class until its teacher switches them on.</p>
+  <div class="tally"><span id="t-yes">Yes 0</span><span id="t-no">No 0</span><span id="t-maybe">Maybe 0</span><span id="t-open">Not picked 21</span></div>
+  <div id="status">Loading your picks…</div>
+  <div class="rungs" id="rungs"></div>
+
+</div>
+
+<script>
+const FIXES=[
+ [
+  "story-tables",
+  "Year 3 story sums: only 2s, 5s and 10s",
+  [
+   "Now: Mia has 8 trays with 9 muffins on each → 72",
+   "New: Mia has 5 trays with 9 muffins on each → 45",
+   "New: 40 kids sit in 10 equal rows → 4"
+  ],
+  "Type",
+  "Today it can ask any table up to 10 × 10. It comes before ×3 is taught."
+ ],
+ [
+  "missing-20-share",
+  "Year 2 missing numbers: no ÷ until the 2s are taught",
+  [
+   "Now: 20 ÷ ? = 2 → 10",
+   "New: half of ? is 6 → 12",
+   "New: 5 + 5 + 5 = ? × 5 → 3"
+  ],
+  "Type",
+  "It comes 13 skills before the ×2 table."
+ ],
+ [
+  "missing-y3-times",
+  "Year 3 missing numbers: only 2s, 5s and 10s",
+  [
+   "Now: ? × 4 = 28 → 7",
+   "New: ? × 5 = 35 → 7",
+   "New: 10 × ? = 60 → 6"
+  ],
+  "Type",
+  "It comes before ×3 and ×4 are taught."
+ ],
+ [
+  "half-words",
+  "Early halves say “Half of 6”, not 6 ÷ 2",
+  [
+   "Now: 6 ÷ 2 = ? → 3",
+   "New: Half of 6 = ? → 3"
+  ],
+  "Type",
+  "The ÷ sign first shows with the ×2 table."
+ ],
+ [
+  "triple-starts",
+  "The “times 3” pattern starts from more numbers",
+  [
+   "Now: always 1, 3, 9, ? → 27",
+   "New: 2, 6, 18, ? → 54",
+   "New: 4, 12, 36, ? → 108"
+  ],
+  "Type",
+  "Today every pupil gets the same question."
+ ],
+ [
+  "area-side",
+  "Missing side of a rectangle moves from Year 4 to Year 5",
+  [
+   "The area is 42 cm². One side is 7 cm. The other side is ? → 6"
+  ],
+  "Type",
+  "Year 4 keeps finding the area with a picture. Nobody loses a tick."
+ ],
+ [
+  "hcf-friendly",
+  "Highest common factor: friendlier numbers",
+  [
+   "Now: HCF of 38 and 52 → 2",
+   "New: HCF of 24 and 36 → 12",
+   "New: HCF of 45 and 60 → 15"
+  ],
+  "Type",
+  "Leaves out 38, 51, 52, 57 and others that need tables past ×12."
+ ]
+];
+const NEW=[
+ [
+  "expand-y8",
+  "Brackets in algebra",
+  [
+   "3(x + 4) = 3x + ? → 12",
+   "5x − 35 = 5(x − ?) → 7"
+  ],
+  "Type",
+  ""
+ ],
+ [
+  "area-shapes-y8",
+  "Area of parallelograms and trapeziums",
+  [
+   "Parallelogram: base 9 cm, height 4 cm → 36 cm²",
+   "Trapezium: sides 4 cm and 6 cm, height 3 cm → 15 cm²"
+  ],
+  "Type",
+  "With a small picture."
+ ],
+ [
+  "prism-volume",
+  "Volume of a prism",
+  [
+   "End 12 cm², length 5 cm → 60 cm³",
+   "Triangle end: base 4 cm, height 3 cm. Length 10 cm → 60 cm³"
+  ],
+  "Type, 12 s",
+  "With a small picture."
+ ],
+ [
+  "decimal-times",
+  "A decimal times a decimal",
+  [
+   "0.3 × 0.4 → 0.12",
+   "0.6 × 0.2 → 0.12",
+   "1.2 × 0.3 → 0.36"
+  ],
+  "Type",
+  ""
+ ],
+ [
+  "fraction-divide-y8",
+  "A fraction divided by a fraction",
+  [
+   "¾ ÷ ¼ → 3",
+   "½ ÷ ⅙ → 3",
+   "⅘ ÷ ⅕ → 4"
+  ],
+  "Type",
+  "Whole-number answers only."
+ ],
+ [
+  "fdp-y8",
+  "Eighths and thirds as decimals and percentages",
+  [
+   "⅜ as a decimal → 0.375",
+   "⅛ as a percentage → 12.5%",
+   "⅔ is about ?% → 67%"
+  ],
+  "Tap",
+  ""
+ ],
+ [
+  "percent-more-y8",
+  "What percentage more or less?",
+  [
+   "$50 goes up to $60. Up by ?% → 20%",
+   "$40 goes down to $30. Down by ?% → 25%"
+  ],
+  "Type, 12 s",
+  ""
+ ],
+ [
+  "rates-y8",
+  "Rates: speed and price for one",
+  [
+   "180 km in 3 hours → ? km each hour → 60",
+   "4 kg costs $12 → $? for 1 kg → 3",
+   "5 L in 2 minutes. In 6 minutes → 15 L"
+  ],
+  "Type, 12 s",
+  "Not timed if the sentence is long."
+ ],
+ [
+  "scale-y8",
+  "Ratio as a fraction, and scale",
+  [
+   "Red : blue is 2 : 3. What fraction is red? → ⅖",
+   "Plan 1 cm = 5 m. 4 cm on the plan is ? m → 20"
+  ],
+  "Type or tap",
+  ""
+ ],
+ [
+  "roots-between",
+  "Square roots between two numbers",
+  [
+   "√50 is between 7 and ? → 8",
+   "√30 is between ? and 6 → 5"
+  ],
+  "Type",
+  ""
+ ],
+ [
+  "crossing-angles",
+  "Angles where lines cross",
+  [
+   "Two lines cross. One angle is 70°. The opposite one → 70°",
+   "The one next to it → 110°"
+  ],
+  "Type",
+  "With a picture."
+ ],
+ [
+  "four-quadrants",
+  "Points on a grid with negatives",
+  [
+   "Which point is at (−3, 2)? → B",
+   "What is the x number of point A? → −2"
+  ],
+  "Tap",
+  "With a picture. Year 6 has the same with positive numbers."
+ ],
+ [
+  "mean-back",
+  "Working back from the mean",
+  [
+   "The mean of 4 numbers is 6. Their total → 24",
+   "The mean of 3, 5 and ? is 5 → 7"
+  ],
+  "Type, 12 s",
+  ""
+ ],
+ [
+  "two-events",
+  "Chance of two things",
+  [
+   "Flip two coins. Chance of two heads → ¼",
+   "Roll two dice. How many different results? → 36"
+  ],
+  "Tap or type",
+  ""
+ ]
+];
+const SKILLS=[...FIXES,...NEW];
+const picks={}, comments={}; let db=null; const busy=new Set();
+const LABEL={yes:"Yes",no:"No",maybe:"Maybe"};
+const root=document.getElementById("rungs"), statusEl=document.getElementById("status");
+const cards={};
+function build(){
+  SKILLS.forEach(([id,name,ex,ans,note],i)=>{
+    if(i===0||i===FIXES.length){const h=document.createElement("h2"); h.textContent=i===0?"Changes so sums only use what has been taught (7)":"New Year 8 skills (14)"; root.append(h)}
+    const el=document.createElement("article"); el.className="rung";
+    const top=document.createElement("div"); top.className="top";
+    const n=document.createElement("span"); n.className="num"; n.textContent=String(i+1).padStart(2,"0");
+    const nm=document.createElement("span"); nm.className="name"; nm.textContent=name;
+    const a=document.createElement("span"); a.className="ans"; a.textContent=ans;
+    top.append(n,nm,a);
+    const exs=document.createElement("div"); exs.className="ex";
+    ex.forEach(t=>{const k=document.createElement("code"); k.textContent=t; exs.append(k)});
+    el.append(top,exs);
+    if(note){const p=document.createElement("p"); p.className="note"; p.textContent=note; el.append(p)}
+    const b=document.createElement("div"); b.className="btns";
+    const btns={};
+    ["yes","no","maybe"].forEach(v=>{
+      const bt=document.createElement("button"); bt.type="button"; bt.id=`b-${id}-${v}`; bt.dataset.v=v; bt.textContent=LABEL[v];
+      bt.addEventListener("click",()=>choose(id,v)); b.append(bt); btns[v]=bt;
+    });
+    const add=document.createElement("button"); add.type="button"; add.id=`add-${id}`; add.textContent="Add comment";
+    add.addEventListener("click",()=>{ card.open=true; update(id); card.ta.focus(); }); b.append(add);
+    el.append(b);
+    const cm=document.createElement("div"); cm.className="cmt";
+    const lb=document.createElement("label"); lb.htmlFor=`c-${id}`; lb.textContent="Your comment";
+    const ta=document.createElement("textarea"); ta.id=`c-${id}`; ta.placeholder="What would make this a yes? What should change?";
+    const row=document.createElement("div"); row.className="row";
+    const sv=document.createElement("button"); sv.type="button"; sv.id=`s-${id}`; sv.textContent="Save comment";
+    const st=document.createElement("span"); st.className="saved";
+    sv.addEventListener("click",()=>saveComment(id));
+    ta.addEventListener("input",()=>{ st.textContent = ta.value.trim()===(comments[id]||"") ? "Saved" : "Not saved yet"; });
+    row.append(sv,st); cm.append(lb,ta,row); el.append(cm);
+    const card={el,btns,add,cm,ta,sv,st,open:false};
+    cards[id]=card; root.append(el);
+  });
+}
+function update(id){
+  const c=picks[id]||"", k=cards[id];
+  k.el.dataset.c=c;
+  for(const v in k.btns){ k.btns[v].setAttribute("aria-pressed",String(c===v)); k.btns[v].disabled=!db||busy.has(id); }
+  const show = c==="maybe" || !!comments[id] || k.open;
+  k.cm.hidden=!show; k.add.hidden=show; k.add.disabled=!db;
+  k.ta.disabled=!db; k.sv.disabled=!db||busy.has(id);
+  if(document.activeElement!==k.ta && k.ta.value!==(comments[id]||"")) k.ta.value=comments[id]||"";
+  if(document.activeElement!==k.ta) k.st.textContent = comments[id] ? "Saved" : "";
+}
+function tally(){
+  const vals=SKILLS.map(s=>picks[s[0]]);
+  const cnt=v=>vals.filter(x=>x===v).length;
+  document.getElementById("t-yes").textContent=`Yes ${cnt("yes")}`;
+  document.getElementById("t-no").textContent=`No ${cnt("no")}`;
+  document.getElementById("t-maybe").textContent=`Maybe ${cnt("maybe")}`;
+  document.getElementById("t-open").textContent=`Not picked ${vals.filter(x=>!x).length}`;
+}
+function renderAll(){ SKILLS.forEach(s=>update(s[0])); tally(); }
+async function choose(id,v){
+  if(!db||busy.has(id)) return;
+  const prev=picks[id]; picks[id]=v; busy.add(id); update(id); tally();
+  try{ await db.doc(`picks/${id}`).update({choice:v,at:new Date().toISOString()}).catch(()=>db.doc(`picks/${id}`).set({choice:v,at:new Date().toISOString()})); statusEl.textContent="Saved. Claude reads these picks from here."; }
+  catch(e){ picks[id]=prev; statusEl.textContent="That pick didn't save. Try tapping it again."; }
+  finally{ busy.delete(id); update(id); tally(); }
+}
+async function saveComment(id){
+  if(!db||busy.has(id)) return;
+  const k=cards[id], text=k.ta.value.trim().slice(0,2000);
+  busy.add(id); update(id); k.st.textContent="Saving…";
+  try{
+    const ref=db.doc(`picks/${id}`);
+    const data={comment:text,commentAt:new Date().toISOString()};
+    await ref.update(data).catch(()=>ref.set({...data,...(picks[id]?{choice:picks[id]}:{})}));
+    comments[id]=text; k.st.textContent="Saved";
+    statusEl.textContent="Comment saved. Claude reads it from here.";
+  }catch(e){ k.st.textContent="Didn't save. Try again."; }
+  finally{ busy.delete(id); update(id); if(k.st.textContent==="") k.st.textContent=text?"Saved":""; }
+}
+build(); renderAll();
+(async()=>{
+  const timer=setTimeout(()=>{ if(!db) statusEl.textContent="Picks can't load here. Open this page signed in to claude.ai to choose."; },10000);
+  try{
+    const d=await claude.use("db");
+    if(!d){ clearTimeout(timer); statusEl.textContent="Picks can't load here. Open this page signed in to claude.ai to choose."; return; }
+    db=d;
+    db.collection("picks").onSnapshot(snap=>{
+      clearTimeout(timer);
+      (snap.docs||[]).forEach(doc=>{ const data=doc.data(); if(!data) return;
+        if(LABEL[data.choice]) picks[doc.id]=data.choice;
+        if(typeof data.comment==="string") comments[doc.id]=data.comment; });
+      statusEl.textContent="Tap a choice on each skill, and add a comment where you want one. Everything saves to this page.";
+      renderAll();
+    },()=>{ clearTimeout(timer); statusEl.textContent="Picks couldn't load. Reload the page to try again."; });
+    renderAll();
+  }catch(e){ clearTimeout(timer); statusEl.textContent="Picks couldn't load. Reload the page to try again."; }
+})();
+</script>
+
+</body>
+</html>
