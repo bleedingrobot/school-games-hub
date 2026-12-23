@@ -17,7 +17,7 @@ const hub: HubGame = {
       date: '2026-12-23',
       emoji: '🦇',
       title: 'New game: Echo Cave',
-      text: 'Squeak to see in the dark, but don’t wake the Grumps! Maths wins you firefly trails and Glow Berries.',
+      text: 'Squeak to see in the dark, but don’t wake the Grumps! Maths wins you firefly trails.',
     },
   ],
 };
