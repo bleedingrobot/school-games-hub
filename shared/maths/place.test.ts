@@ -4,11 +4,12 @@ import { solveClaim } from './claim';
 import { QUICK_MS } from './config';
 import { AUTO_FOCUS, makeFocusPack, } from './focus';
 import { AutoPack, LADDER, } from './ladder';
-import { type FactStats } from './leitner';
+import { newStats, type FactStats } from './leitner';
 import {
   floorRank,
   NO_LADDER,
   placementNext,
+  placeProgress,
   placementQuestion,
   parseLadderInfo,
   type LadderInfo,
@@ -76,6 +77,17 @@ describe('the placement check', () => {
       const third = warmUp.findIndex((b) => b.id === steps[2].skill);
       expect(third).toBe(second - 1);
     }
+    // Testing out: after the warm-up, eight telling facts of a big skill right and quick with none wrong tick it off. ×1 and ×10
+    // don't count, one wrong answer ends it, and a pupil who skipped the warm-up (or is too young for it) goes the usual way.
+    const at = info({ placed: 'done', placement: 'tables-7' });
+    const sevens = LADDER[rankOf('tables-7')].keys;
+    const right = (k: string): FactStats => ({ ...newStats(k), attempts: 1, correct: 1, box: 1 });
+    const telling = sevens.filter((k) => !/^mul:(1x|\d+x10$|10x)/.test(k) && !k.startsWith('div:7/') && !k.startsWith('div:70/')).slice(0, 8);
+    const on = (facts: FactStats[], who = at) => placeProgress(facts, who).current?.id;
+    expect(on(telling.map(right))).not.toBe('tables-7');
+    expect(on([...telling.slice(1), ...sevens.filter((k) => /^mul:(1x|7x10$)/.test(k))].map(right))).toBe('tables-7');
+    expect(on([...telling.slice(1).map(right), { ...right(telling[0]), attempts: 2 }])).toBe('tables-7');
+    expect(on(telling.map(right), info({ placed: 'skipped', furthest: 'tables-7' }))).toBe('tables-7');
   });
 });
 

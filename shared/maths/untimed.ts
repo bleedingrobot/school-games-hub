@@ -38,6 +38,15 @@ export const UNTIMED_SKILLS: readonly string[] = [
   'cut-arrays',
   'count-out-10',
   'count-out-20',
+  // Years 1 to 4, a sentence or a picture to read first (full review, 23 Dec 2026): 8 seconds went on the reading.
+  'before-after-20',
+  'count-on-back-100',
+  'te-reo-20',
+  'equal-groups-20',
+  'groups-sentence',
+  'coins-make',
+  'fraction-group',
+  'multiples',
 ];
 
 /**

@@ -95,8 +95,12 @@ const warmUpSkills = () => {
 const indexOfSkill = (id: string | null) =>
   id ? LADDER.findIndex((s) => s.id === id) : -1;
 
-/** The Year 7-8 options a pupil's ladder facts give: stopped at Year 6, and what their class has been taught. */
-export const y78Options = (info: LadderInfo): Pick<LadderOptions, "capAtYear6" | "y78Taught"> => ({
+/**
+ * The options a pupil's ladder facts give: stopped at Year 6, what their class has been taught, and whether they can test out of
+ * a skill (they did the warm-up, which only Years 4 to 8 get).
+ */
+export const y78Options = (info: LadderInfo): Pick<LadderOptions, "capAtYear6" | "y78Taught" | "testOut"> => ({
+  ...(info.placed === "done" ? { testOut: true } : {}),
   ...(info.capped ? { capAtYear6: true } : {}),
   y78Taught: info.taught ?? [],
 });
