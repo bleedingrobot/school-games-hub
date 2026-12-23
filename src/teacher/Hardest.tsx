@@ -22,10 +22,24 @@ export interface MergedHardest {
 
 const shareRight = (r: HardestRow) => (r.attempts > 0 ? r.correct / r.attempts : 1);
 
+/**
+ * These games read the pupils' one shared maths record, which every ladder question in any game goes into. So their rows are
+ * not that game's own, and the same question came up to three times, once under each name.
+ */
+const SHARED_RECORD = new Set(['gem-keep', 'dragon-maths', 'monsters']);
+
 /** Only the questions that stand out (./hardestRule.ts), hardest first: the lowest share right, then the most often asked. */
 export function mergeHardest(parts: { game: GameDefinition; rows: HardestRow[] }[]): MergedRow[] {
-  return parts
-    .flatMap(({ game, rows }) => rows.filter(standsOut).map((r) => ({ ...r, game: game.id, gameName: game.name })))
+  const own: MergedRow[] = [];
+  const shared = new Map<string, MergedRow>();
+  for (const { game, rows } of parts) {
+    for (const r of rows.filter(standsOut)) {
+      if (!SHARED_RECORD.has(game.id)) own.push({ ...r, game: game.id, gameName: game.name });
+      // Dragon Maths counts only the pupils who play it, so the row with the most answers is the whole class's.
+      else if ((shared.get(r.question)?.attempts ?? 0) < r.attempts) shared.set(r.question, { ...r, game: 'all-games', gameName: 'All games together' });
+    }
+  }
+  return [...shared.values(), ...own]
     .sort((a, b) => shareRight(a) - shareRight(b) || b.attempts - a.attempts);
 }
 

@@ -28,6 +28,8 @@ beforeEach(() => {
 
 describe('HardestQuestions', () => {
   const games = () => [
+    // The same shared record as Maths Monsters', from fewer pupils: shown once.
+    fake('dragon-maths', 'Dragon Maths', async () => [row('7 × 8', 1, 8)]),
     fake('monsters', 'Maths Monsters', async () => [row('7 × 8', 2, 10)]),
     fake('gem-keep', 'Gem Keep', async () => [row('6 × 6', 6, 10, { topic: null })]),
     fake('none', 'No Hardest'),
@@ -39,8 +41,8 @@ describe('HardestQuestions', () => {
     expect(await screen.findByRole('heading', { name: 'Hardest questions in Room 12' })).toBeInTheDocument();
     const rows = (await screen.findAllByRole('row')).slice(1);
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent('7 × 820%103Maths MonstersTimes tables');
-    expect(rows[1]).toHaveTextContent('6 × 660%103Gem Keep');
+    expect(rows[0]).toHaveTextContent('7 × 820%103All games togetherTimes tables');
+    expect(rows[1]).toHaveTextContent('6 × 660%103All games together');
   });
 
 });
