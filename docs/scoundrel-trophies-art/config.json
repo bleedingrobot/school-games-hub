@@ -15,7 +15,7 @@
   "pictures": [
     {
       "name": "scoundrel-trophy-bronze",
-      "prompt": "Close-up of a trophy: one big royal crown sitting on a hill of coins, on a round stepped trophy stand with a plain smooth base, no writing, crown, coins and stand made of warm polished reddish brown bronze metal, smooth plain polished surfaces, no markings. The trophy stands on its own. Nothing else in the picture.",
+      "prompt": "Close-up of one huge royal crown with five tall points and round balls on top, resting on a neat heap of plain smooth blank metal discs, on a low round stepped plinth. No cup, no goblet, no handles. The discs are completely smooth and shiny like buttons, with no marks, no symbols and no writing. Crown, discs and plinth all made of warm polished reddish brown bronze metal, smooth plain polished surfaces, no markings. It stands on its own. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -29,7 +29,7 @@
     },
     {
       "name": "scoundrel-trophy-silver",
-      "prompt": "Close-up of a trophy: one big royal crown sitting on a hill of coins, on a round stepped trophy stand with a plain smooth base, no writing, crown, coins and stand made of gleaming bright silver metal, a cool silvery shimmer, smooth plain polished surfaces, no markings. The trophy stands on its own. Nothing else in the picture.",
+      "prompt": "Close-up of one huge royal crown with five tall points and round balls on top, resting on a neat heap of plain smooth blank metal discs, on a low round stepped plinth. No cup, no goblet, no handles. The discs are completely smooth and shiny like buttons, with no marks, no symbols and no writing. Crown, discs and plinth all made of gleaming bright silver metal, a cool silvery shimmer, smooth plain polished surfaces, no markings. It stands on its own. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -43,7 +43,7 @@
     },
     {
       "name": "scoundrel-trophy-gold",
-      "prompt": "Close-up of a trophy: one big royal crown sitting on a hill of coins, on a round stepped trophy stand with a plain smooth base, no writing, crown, coins and stand made of brilliant shining gold metal, rich golden glow, smooth plain polished surfaces, no markings. The trophy stands on its own. Nothing else in the picture.",
+      "prompt": "Close-up of one huge royal crown with five tall points and round balls on top, resting on a neat heap of plain smooth blank metal discs, on a low round stepped plinth. No cup, no goblet, no handles. The discs are completely smooth and shiny like buttons, with no marks, no symbols and no writing. Crown, discs and plinth all made of brilliant shining gold metal, rich golden glow, smooth plain polished surfaces, no markings. It stands on its own. Nothing else in the picture.",
       "size": [
         1024,
         1024
