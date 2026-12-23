@@ -177,3 +177,19 @@ export function howToUnlock(need: Need): string {
       return need.how;
   }
 }
+
+/** The same, short enough to go under a piece's picture. */
+export function needInShort(need: Need): string {
+  switch (need.by) {
+    case 'free':
+      return 'Free';
+    case 'achievements':
+      return need.n === 1 ? '1 achievement' : `${need.n} achievements`;
+    case 'games':
+      return `Achievements in ${need.n} games`;
+    case 'trophies':
+      return need.n === 1 ? '1 trophy' : `${need.n} trophies`;
+    default:
+      return need.how.replace(/\.$/, '');
+  }
+}
