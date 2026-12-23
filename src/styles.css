@@ -2764,6 +2764,22 @@ main:focus {
   font-size: 1.2rem;
   line-height: 0;
 }
+/* Phones: jumps to the quests and news under the games. */
+.home-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.home-jumps .going-chip {
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#home-quests,
+#home-news {
+  scroll-margin-top: 80px;
+}
 .going-chip--more {
   padding-left: 16px;
   background: transparent;
