@@ -1,3 +1,5 @@
+import { LEVELS } from './levels.js';
+
 // Saves progress, best scores and settings in localStorage.
 // Every read is wrapped so the game still works where storage is blocked (private mode, embedded iframes).
 // Games Hub: the key starts with `magicstar.` so the hub keeps it for the pupil (src/hub.js).
@@ -23,6 +25,10 @@ export function loadProgress() {
     data = {};
   }
   cache = { ...DEFAULTS, ...data, best: { ...(data.best || {}) }, heroes: Array.isArray(data.heroes) ? data.heroes : ['explorer'] };
+  // Games Hub: a world after the last one finished is open, so a pupil who finished world 10 before there were more can
+  // go on to 11.
+  const finished = Math.max(0, ...Object.keys(cache.best).map(Number).filter(Number.isInteger));
+  if (finished) cache.unlocked = Math.min(LEVELS.length, Math.max(cache.unlocked, finished + 1));
   return cache;
 }
 

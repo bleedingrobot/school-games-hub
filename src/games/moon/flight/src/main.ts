@@ -43,17 +43,19 @@ import {
   CONTROLS_KEY,
   bestHelped,
   bestStars,
+  commanderOpen,
   emptyProgress,
   isUnlocked,
   loadProgress,
   recordRun,
   saveProgress,
+  siteWon as wonSite,
 } from './progress';
 import { ENGINE_KICK_MS, MoonScene, SUN, type ScenePhase, type ScreenPoint } from './scene/moonScene';
 import { bakeSunShadow } from './scene/shade';
 import type { TerrainSource } from './scene/terrainView';
 import { assistFuelNeed, lowFuelPrompt, type LowFuelPrompt } from './sim/assist';
-import { DEG, DT, LEG_DROP, STAR_FUEL_SECONDS } from './sim/constants';
+import { DEG, DT, LEG_DROP, STAR_FUEL_SECONDS, TARGET_RADIUS } from './sim/constants';
 import { Flight, flyHelper, type FlightEvent, type FlightResult, type PilotInput } from './sim/flight';
 import {
   BUMP_TEXT,
@@ -66,6 +68,7 @@ import {
 import { createLander, hoverThrottle, type LanderState } from './sim/lander';
 import { LIVE_INPUT_FADE, predictTouchdown, type Prediction } from './sim/predictor';
 import {
+  ALL_SITES,
   GRAVITY_FACT,
   GRID,
   REAL_GROUND_FACT,
@@ -219,8 +222,8 @@ function readDay(): { date: string; opened: string[] } {
   return { date: hubToday, opened: [] };
 }
 const newSitesLeft = (): number => (newSitesADay === null ? Infinity : Math.max(0, newSitesADay - readDay().opened.length));
-/** Site `index` has been landed on softly before (the next site only opens after a soft landing on it). */
-const siteWon = (index: number): boolean => progress.unlocked > index + 1 || (index === SITES.length - 1 && bestStars(progress, SITES[index].slug) > 0);
+/** Flight `index` (ALL_SITES: the sites, then the Commander flights) has been landed softly before. */
+const siteWon = (index: number): boolean => wonSite(progress, index);
 /** Open by the site rules, and either landed on before or a new site is still allowed today. */
 const canFly = (index: number): boolean => isUnlocked(progress, index) && (siteWon(index) || newSitesLeft() > 0);
 let scene: MoonScene | null = null;
@@ -388,7 +391,7 @@ const touch = new TouchControls({
 // ---------- Terrain ----------
 
 function currentSite(): SiteInfo {
-  return SITES[siteIdx] ?? (SITES[0] as SiteInfo);
+  return ALL_SITES[siteIdx] ?? (ALL_SITES[0] as SiteInfo);
 }
 
 /** Gentle stand-in hills, only used when a terrain file cannot be read. */
@@ -396,27 +399,32 @@ function standIn(): Terrain {
   return Terrain.fromFunction(GRID.size, GRID.spacing, (x, z) => 18 * Math.sin(x / 700) * Math.cos(z / 900));
 }
 
+/** The site whose ground this flight is over (a Commander flight uses its site's own). */
+const groundOf = (site: SiteInfo): string => site.base ?? site.slug;
+
 async function loadSource(site: SiteInfo): Promise<TerrainSource> {
-  const cached = sources.get(site.slug);
+  const slug = groundOf(site);
+  const cached = sources.get(slug);
   if (cached) return cached;
   let terrain: Terrain;
   try {
     // Same-origin data file, cached by the service worker for offline play.
-    const res = await fetch(`${import.meta.env.BASE_URL}data/terrain/${site.slug}.bin`);
+    const res = await fetch(`${import.meta.env.BASE_URL}data/terrain/${slug}.bin`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     terrain = Terrain.fromInt16(await res.arrayBuffer(), GRID.size, GRID.spacing, GRID.unit);
   } catch (err) {
-    console.warn(`moon-touchdown: terrain for ${site.slug} is not available, using stand-in hills`, err);
+    console.warn(`moon-touchdown: terrain for ${slug} is not available, using stand-in hills`, err);
     terrain = standIn();
   }
-  const src: TerrainSource = { terrain, lit: bakeSunShadow(terrain, SUN), seed: hashSeed(site.slug), look: site.look };
-  sources.set(site.slug, src);
+  const src: TerrainSource = { terrain, lit: bakeSunShadow(terrain, SUN), seed: hashSeed(slug), look: site.look };
+  sources.set(slug, src);
   return src;
 }
 
 function showSource(site: SiteInfo, src: TerrainSource): void {
-  if (shownSlug === site.slug) return;
-  shownSlug = site.slug;
+  scene?.setRing(site.ring ?? TARGET_RADIUS);
+  if (shownSlug === groundOf(site)) return;
+  shownSlug = groundOf(site);
   scene?.setSite(src);
   const g0 = src.terrain.heightAt(0, 0);
   preview = createLander({ x: 0, y: g0 + 120 + LEG_DROP, z: 0 }, { x: 0, y: 0, z: 0 }, 0);
@@ -436,7 +444,7 @@ function autoOffer(stillThere: () => boolean, open: () => void): void {
 }
 
 async function selectSite(index: number): Promise<void> {
-  const site = SITES[index];
+  const site = ALL_SITES[index];
   if (!site || !canFly(index)) {
     sounds.fuelOut();
     return;
@@ -486,15 +494,16 @@ function prepareRun(site: SiteInfo, src: TerrainSource): void {
   // New players: Help is armed on the ready screen (no toast yet), so the chip, the Help button
   // and the tip ("Help is on, slide to take over") agree. Engine input at ready still flies by
   // hand: the flight starts and Help hands the engine over on that frame ("You fly now").
-  assist = !progress.solo;
+  // Commander flights start without Help: it uses more fuel than they carry.
+  assist = !progress.solo && !site.base;
   renderAssist();
   renderChip();
   hideToast();
   edgeRing.pulse(false);
   tiltPadEl.classList.remove('is-pulse');
   // The first ready screen of a new player: the Help button pulses once.
-  assistBtn.classList.toggle('is-pulse', !helpPulsed && !progress.solo);
-  helpPulsed = true;
+  assistBtn.classList.toggle('is-pulse', !helpPulsed && !progress.solo && !site.base);
+  if (!site.base) helpPulsed = true;
   shaper.reset(0);
   touch.reset();
   keys.clear();
@@ -507,6 +516,7 @@ function prepareRun(site: SiteInfo, src: TerrainSource): void {
   helpEl.hidden = true;
   debriefEl.hidden = true;
   updateUi();
+  if (site.base) showCallout('Commander flight: fly it yourself', 'tip', { icon: 'target', prompt: true });
   const run = flight;
   autoOffer(() => flight === run && phase === 'ready' && !hubAsking && !hubFuelUsed && !hubPaused && !fuelBtn.hidden, () => void askForFuel());
 }
@@ -521,9 +531,9 @@ function startFlight(): void {
   updateUi();
 }
 
-/** Go (button, tap, Space): new players start with the helper on, so the engine is never off. */
+/** Go (button, tap, Space): new players start with the helper on, so the engine is never off. Not on a Commander flight. */
 function goWithDefaultHelp(forceHelp: boolean): void {
-  if (forceHelp || !progress.solo) setAssist(true);
+  if (!currentSite().base && (forceHelp || !progress.solo)) setAssist(true);
   startFlight();
 }
 
@@ -682,7 +692,7 @@ function onTouchdown(r: FlightResult): void {
   }
   if (soft && !siteWon(siteIdx)) {
     const day = readDay();
-    day.opened.push(SITES[siteIdx].slug);
+    day.opened.push(currentSite().slug);
     shell.storage.set(DAY_KEY, day);
   }
   progress = recordRun(progress, siteIdx, soft, r.stars.stars, helpedRun);
@@ -854,18 +864,21 @@ function starRow(count: number, className: string): string {
 }
 
 function renderPicker(): void {
-  const cards = SITES.map((s, i) => {
+  const cards = ALL_SITES.map((s, i) => {
     const open = canFly(i);
     const tomorrow = !open && isUnlocked(progress, i);
     const best = bestStars(progress, s.slug);
     const busy = loading === s.slug;
     const helped = best > 0 && bestHelped(progress, s.slug);
+    const commander = Boolean(s.base);
+    const name = commander ? `Commander flight: ${s.name}` : s.name;
     const label = open
-      ? `${s.name}, difficulty ${s.difficulty} of ${SITES.length}, best ${best} of 3 stars${helped ? ', with help' : ''}`
-      : tomorrow ? `${s.name}, opens tomorrow`
-      : `${s.name}, locked: land softly on the site before it`;
+      ? `${name}, difficulty ${s.difficulty} of ${SITES.length}, best ${best} of 3 stars${helped ? ', with help' : ''}`
+      : tomorrow ? `${name}, opens tomorrow`
+      : commander ? `${name}, locked: land softly on all six sites first`
+      : `${name}, locked: land softly on the site before it`;
     const helpMark = helped ? `<span class="mt-site-helped">${moonIcon('assist', 'g499-icon-svg')}</span>` : '';
-    return `<button type="button" class="mt-site${open ? '' : ' is-locked'}${busy ? ' is-loading' : ''}${i === siteIdx ? ' is-current' : ''}" data-index="${i}" data-slug="${s.slug}" aria-label="${label}"${open ? '' : ' aria-disabled="true"'}>
+    return `<button type="button" class="mt-site${commander ? ' mt-site-commander' : ''}${open ? '' : ' is-locked'}${busy ? ' is-loading' : ''}${i === siteIdx ? ' is-current' : ''}" data-index="${i}" data-slug="${s.slug}" aria-label="${label}"${open ? '' : ' aria-disabled="true"'}>
       <span class="mt-site-map" aria-hidden="true">${moonMapSvg(s.lat, s.lon, 'mt-site-map-svg')}</span>
       <span class="mt-site-emblem" data-level="${s.difficulty}">${open ? moonIcon('lander', 'mt-site-svg') : tomorrow ? '<span class="mt-site-svg" aria-hidden="true">🌙</span>' : moonIcon('lock', 'mt-site-svg')}</span>
       <span class="mt-site-name">${s.name}</span>
@@ -878,7 +891,11 @@ function renderPicker(): void {
     : `<p class="mt-site-today" role="status">${left === 0
       ? `🌙 That's ${newSitesADay} new site${newSitesADay === 1 ? '' : 's'} today! Fly any site you have landed on, or come back tomorrow for more.`
       : `New sites today: ${left} of ${newSitesADay} left`}</p>`;
-  siteGrid.innerHTML = cards.join('') + note;
+  const about = commanderOpen(progress)
+    ? 'Higher, faster, less fuel and a smaller ring. Help uses too much fuel here, so fly it yourself.'
+    : '🔒 Land softly on all six sites to open these.';
+  const heading = `<h3 class="mt-site-section">Commander flights</h3><p class="mt-site-about">${about}</p>`;
+  siteGrid.innerHTML = note + cards.slice(0, SITES.length).join('') + heading + cards.slice(SITES.length).join('');
 }
 
 function showDebrief(): void {
@@ -895,7 +912,9 @@ function showDebrief(): void {
   if (fuelOutHeight !== null && !r.stars.fuel) {
     // The tank ran dry: explain why and give one tip, never blame. When Help was flying, the
     // text is about Help (it started too late), not about the child's braking.
-    const advice = fuelOutHelped ? helperFuelOutAdvice() : fuelOutAdvice(fuelOutHeight);
+    const advice = fuelOutHelped
+      ? site.base ? { text: 'Help uses too much fuel for a Commander flight.', tip: 'Tip: fly the engine yourself.' } : helperFuelOutAdvice()
+      : fuelOutAdvice(fuelOutHeight);
     reason = `${advice.text} ${advice.tip}`;
     reasonIcon = fuelOutHelped ? 'assist' : 'fuel';
   } else if (!soft) {
@@ -936,7 +955,7 @@ function showDebrief(): void {
   factGravity.textContent = GRAVITY_FACT;
   factTalkText.textContent = site.talk;
   const next = siteIdx + 1;
-  nextBtn.disabled = !(next < SITES.length && canFly(next));
+  nextBtn.disabled = !(next < ALL_SITES.length && canFly(next));
   debriefEl.hidden = false;
   drawDescentChart(chartEl, flight.trace);
   retryBtn.focus({ preventScroll: true });
@@ -995,8 +1014,9 @@ function updateUi(): void {
   readyEl.hidden = phase !== 'ready' || paused || cardOpen;
   // Touch, new players: "Help is on, slide to take over". After a solo landing: the touchdown
   // goals. Keyboard (touch pad off): "Press W for engine, arrows to steer, Space for Help".
-  readyTipHelp.hidden = progress.solo || !touchOn;
-  readyTipSolo.hidden = !progress.solo;
+  const commander = Boolean(currentSite().base);
+  readyTipHelp.hidden = progress.solo || !touchOn || commander;
+  readyTipSolo.hidden = !progress.solo && !commander;
   readyTipKeys.hidden = touchOn;
   // The pause card waits under the site picker and the help card.
   pauseOverlay.hidden = !paused || cardOpen || hubPaused;

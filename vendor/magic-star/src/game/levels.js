@@ -61,6 +61,60 @@ export const THEMES = {
     top: 0xd8dcef, side: 0x8f94b8, under: 0x6b7096, edge: 0xffffff,
     deco: 'castle', obstacle: 0xffd93d, light: 0xf2f0ff, ambient: 0x8a8fd6,
   },
+  // Games Hub: worlds 11-20. The same five decorations; `leaves`, `flowers`, `hill`, `starry` and `rainbow` recolour or
+  // add to them (src/game/World.js).
+  beach: {
+    skyTop: '#29b6f6', skyBottom: '#fff1c9', fog: 0xcdeffc,
+    top: 0xffe29a, side: 0xd9a066, under: 0xb47d4c, edge: 0xfff3c4,
+    deco: 'meadow', obstacle: 0x26a69a, light: 0xffffff, ambient: 0xd6f4ff,
+    leaves: [0xd32f2f, 0xff5252], flowers: [0xffffff, 0xff8a65, 0x4dd0e1], hill: 0x4fc3f7,
+  },
+  jellybean: {
+    skyTop: '#a5e887', skyBottom: '#fdffd9', fog: 0xe6f9d5,
+    top: 0xff7043, side: 0x7e57c2, under: 0x5e35b1, edge: 0xffd54f,
+    deco: 'candy', obstacle: 0x29b6f6, light: 0xffffff, ambient: 0xe4ffd6, hill: 0xaed581,
+  },
+  glowworm: {
+    skyTop: '#04141f', skyBottom: '#0f4a52', fog: 0x0f3a44,
+    top: 0x4db6ac, side: 0x37474f, under: 0x263238, edge: 0xb2ff59,
+    deco: 'crystal', obstacle: 0xff8a65, light: 0xe0fff8, ambient: 0x6fb8b0, hill: 0x1c4b4f, starry: true,
+  },
+  bubble: {
+    skyTop: '#b39ddb', skyBottom: '#e0f7fa', fog: 0xe6e0f8,
+    top: 0xb2f5ea, side: 0xce93d8, under: 0xab6fc0, edge: 0xffffff,
+    deco: 'clouds', obstacle: 0x7e57c2, light: 0xffffff, ambient: 0xf0e6ff,
+  },
+  dragon: {
+    skyTop: '#7f1d3a', skyBottom: '#ffb36b', fog: 0xb8606a,
+    top: 0x81c784, side: 0x8d4a43, under: 0x6b332f, edge: 0xc5e1a5,
+    deco: 'castle', obstacle: 0xffca28, light: 0xfff0dc, ambient: 0xe09a90,
+  },
+  pumpkin: {
+    skyTop: '#ffb74d', skyBottom: '#fff3d6', fog: 0xffe6c2,
+    top: 0x9ccc65, side: 0xa1662f, under: 0x7f4d22, edge: 0xff8f00,
+    deco: 'meadow', obstacle: 0xff7f11, light: 0xfff6e6, ambient: 0xffe2b8,
+    leaves: [0xef8e19, 0xffc233], flowers: [0xff7f11, 0xffd93d, 0x8e44ad], hill: 0xe6a756,
+  },
+  geyser: {
+    skyTop: '#4db6ac', skyBottom: '#f1f8e9', fog: 0xd7eee6,
+    top: 0xe6d3a3, side: 0x90a4ae, under: 0x6d838e, edge: 0x80deea,
+    deco: 'clouds', obstacle: 0xef6c57, light: 0xffffff, ambient: 0xd5f5ee,
+  },
+  icecream: {
+    skyTop: '#80deea', skyBottom: '#fce4ec', fog: 0xe9eefa,
+    top: 0xfff0f6, side: 0xf4b183, under: 0xd99560, edge: 0xf48fb1,
+    deco: 'candy', obstacle: 0x8d6e63, light: 0xffffff, ambient: 0xffeaf3, hill: 0xb2ebf2,
+  },
+  aurora: {
+    skyTop: '#0a0f33', skyBottom: '#1f7a6b', fog: 0x1d3f5c,
+    top: 0xe3f2fd, side: 0x5c6bc0, under: 0x3f4d9a, edge: 0x69f0ae,
+    deco: 'crystal', obstacle: 0xff80ab, light: 0xeafffa, ambient: 0x7fb8c8, hill: 0x2a5d7c, starry: true,
+  },
+  kingdom: {
+    skyTop: '#5c6bf0', skyBottom: '#ffd1ec', fog: 0xc9bdf5,
+    top: 0xfff176, side: 0xec407a, under: 0xc2185b, edge: 0xffffff,
+    deco: 'castle', obstacle: 0x00bcd4, light: 0xffffff, ambient: 0xe6d6ff, rainbow: true,
+  },
 };
 
 // Small deterministic random generator so each level is the same every time.
@@ -84,6 +138,28 @@ const LEVEL_SPECS = [
   { id: 8, name: 'Coral Reef', theme: 'reef', seed: 117, count: 22, gap: [1.8, 3.1], dy: 1.4, width: [3, 5.4], moving: 0.38, obstacles: 8, powerups: ['magnet', 'superJump', 'shield'] },
   { id: 9, name: 'Toffee Canyon', theme: 'volcano', seed: 131, count: 23, gap: [1.9, 3.1], dy: 1.5, width: [3, 5.2], moving: 0.4, obstacles: 9, powerups: ['shield', 'speed', 'superJump', 'magnet'] },
   { id: 10, name: 'Moon Palace', theme: 'moon', seed: 149, count: 24, gap: [1.9, 3.1], dy: 1.5, width: [3, 5.2], moving: 0.42, obstacles: 9, powerups: ['superJump', 'shield', 'magnet', 'speed'], puff: true },
+  // Games Hub: worlds 11-20, a little longer each time, each with its own mix. `lifts`: moving islands only go up and
+  // down ('y') or only side to side ('x'); `flags`: checkpoints (two before world 11).
+  // 11: a breather after the palace: wide sandy islands, hardly anything moves.
+  { id: 11, name: 'Jandal Beach', theme: 'beach', seed: 163, count: 25, gap: [1.6, 2.8], dy: 0.8, width: [4, 6.5], moving: 0.15, obstacles: 7, powerups: ['speed', 'magnet', 'speed'], flags: 3 },
+  // 12: lots of jelly blobs to bounce on.
+  { id: 12, name: 'Jellybean Hills', theme: 'jellybean', seed: 179, count: 26, gap: [1.6, 2.8], dy: 1.2, width: [4.2, 6], moving: 0.15, obstacles: 14, powerups: ['superJump', 'shield', 'superJump'], flags: 3 },
+  // 13: glowing lifts in the dark.
+  { id: 13, name: 'Glow-worm Cave', theme: 'glowworm', seed: 191, count: 27, gap: [1.7, 3.0], dy: 1.3, width: [3.2, 5.6], moving: 0.55, lifts: 'y', obstacles: 8, powerups: ['magnet', 'shield', 'magnet'], flags: 3, puff: true },
+  // 14: sliding islands.
+  { id: 14, name: 'Bubble Sky', theme: 'bubble', seed: 211, count: 28, gap: [1.7, 2.9], dy: 1.0, width: [3.4, 5.6], moving: 0.55, lifts: 'x', obstacles: 7, powerups: ['shield', 'superJump', 'speed'], flags: 3, puff: true },
+  // 15: the big climbs.
+  { id: 15, name: 'Dragon Towers', theme: 'dragon', seed: 223, count: 29, gap: [1.7, 2.9], dy: 1.6, width: [3.2, 5.4], moving: 0.3, obstacles: 10, powerups: ['superJump', 'shield', 'superJump', 'magnet'], flags: 3 },
+  // 16: blobs in the pumpkin patch, and boots to run through them.
+  { id: 16, name: 'Pumpkin Patch', theme: 'pumpkin', seed: 239, count: 30, gap: [1.8, 3.0], dy: 1.2, width: [3.6, 6], moving: 0.25, obstacles: 14, powerups: ['speed', 'shield', 'speed', 'magnet'], flags: 3 },
+  // 17: geysers push the islands up and down.
+  { id: 17, name: 'Geyser Gardens', theme: 'geyser', seed: 251, count: 31, gap: [1.9, 3.0], dy: 1.5, width: [3, 5.2], moving: 0.6, lifts: 'y', obstacles: 9, powerups: ['superJump', 'magnet', 'shield', 'superJump'], flags: 3, puff: true },
+  // 18: long slippery-looking jumps between small scoops.
+  { id: 18, name: 'Ice Cream Mountain', theme: 'icecream', seed: 263, count: 32, gap: [2.1, 3.0], dy: 1.6, width: [3, 4.8], moving: 0.3, obstacles: 8, powerups: ['speed', 'superJump', 'shield', 'magnet'], flags: 3 },
+  // 19: a night run with everything moving both ways.
+  { id: 19, name: 'Aurora Night', theme: 'aurora', seed: 277, count: 33, gap: [2.0, 3.0], dy: 1.5, width: [3, 5], moving: 0.5, obstacles: 10, powerups: ['magnet', 'shield', 'speed', 'superJump'], flags: 3, puff: true },
+  // 20: the longest of all, with a bit of everything.
+  { id: 20, name: 'Rainbow Kingdom', theme: 'kingdom', seed: 293, count: 36, gap: [2.0, 3.0], dy: 1.6, width: [3.4, 5.8], moving: 0.45, obstacles: 14, powerups: ['superJump', 'speed', 'shield', 'magnet', 'shield', 'superJump'], flags: 3 },
 ];
 
 const MAX_RISE = 1.6; // comfortably below the 2.4 jump height
@@ -93,7 +169,8 @@ function buildLevel(spec) {
   const r = rng(spec.seed);
   const rand = (a, b) => a + (b - a) * r();
   const platforms = [{ x: 0, y: 0, w: 9, kind: 'start' }];
-  const cpIndexes = new Set([Math.round(spec.count / 3), Math.round((2 * spec.count) / 3)]);
+  const flags = spec.flags || 2;
+  const cpIndexes = new Set(Array.from({ length: flags }, (_, k) => Math.round(((k + 1) * spec.count) / (flags + 1))));
 
   for (let i = 1; i <= spec.count; i++) {
     const prev = platforms[i - 1];
@@ -112,7 +189,7 @@ function buildLevel(spec) {
     const p = { x: prev.x + prev.w / 2 + gap + w / 2, y, w, kind: isLast ? 'goal' : isCheckpoint ? 'checkpoint' : 'normal' };
     if (!isLast && !isCheckpoint && i > 1 && !prev.move && r() < spec.moving) {
       // Vertical lifts keep every position reachable; side-to-side ones get a smaller gap.
-      if (spec.id < 3 || r() < 0.5) {
+      if (spec.lifts ? spec.lifts === 'y' : spec.id < 3 || r() < 0.5) {
         p.move = { axis: 'y', range: 0.6, speed: rand(0.8, 1.3) };
         p.y = Math.min(p.y, prev.y + MAX_RISE - 0.6);
       } else {
@@ -161,7 +238,7 @@ function buildLevel(spec) {
   const step = Math.max(1, Math.floor(candidates.length / Math.max(1, spec.obstacles)));
   for (let k = 0, n = 0; k < candidates.length && n < spec.obstacles; k += step, n++) {
     const { p } = candidates[k];
-    obstacles.push({ x: p.x, y: p.y, range: p.w / 2 - 0.9, speed: 1 + spec.id * 0.18, type: spec.id === 5 || spec.puff ? 'puff' : 'blob' });
+    obstacles.push({ x: p.x, y: p.y, range: p.w / 2 - 0.9, speed: Math.min(2.8, 1 + spec.id * 0.18), type: spec.id === 5 || spec.puff ? 'puff' : 'blob' });
   }
 
   // Power-ups float above evenly spaced platforms.

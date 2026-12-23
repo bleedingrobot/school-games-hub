@@ -451,12 +451,14 @@ export class MoonScene {
     scene.add(this.marker, this.trail);
   }
 
-  /** Show a site: build the terrain meshes, its own ground detail, and drape the target ring. */
   /** School Games Hub: the lander's paint (src/paint.ts). */
   setLanderPaint(colour: string): void {
     this.lander.setFoil(colour);
   }
 
+  private ringRadius = TARGET_RADIUS;
+
+  /** Show a site: build the terrain meshes, its own ground detail, and drape the target ring. */
   setSite(src: TerrainSource): void {
     this.terrain = src.terrain;
     // Each site has its own crater density, crater size and colours (decoration only).
@@ -466,30 +468,43 @@ export class MoonScene {
     old.albedo.dispose();
     old.normal.dispose();
     this.terrainView.setSource(src, this.rng);
+    this.drawRing();
+    const t = src.terrain;
+    this.targetGround = t.heightAt(0, 0);
+    this.beaconScale = 1;
+    this.setBeaconHeight(1, true);
+    this.dust.clear();
+    this.snap = true;
+  }
+
+  /** School Games Hub: the target ring's radius (a Commander flight's is smaller). */
+  setRing(radius: number): void {
+    if (radius === this.ringRadius) return;
+    this.ringRadius = radius;
+    this.drawRing();
+  }
+
+  private drawRing(): void {
     for (const child of this.ring.children.slice()) {
       if (child.name === 'ring') {
         (child as THREE.Mesh).geometry.dispose();
         child.removeFromParent();
       }
     }
-    const t = src.terrain;
+    const t = this.terrain;
+    if (!t) return;
     const pts: THREE.Vector3[] = [];
     const segments = 120;
     for (let i = 0; i < segments; i++) {
       const a = (i / segments) * Math.PI * 2;
-      const x = Math.cos(a) * TARGET_RADIUS;
-      const z = Math.sin(a) * TARGET_RADIUS;
+      const x = Math.cos(a) * this.ringRadius;
+      const z = Math.sin(a) * this.ringRadius;
       pts.push(new THREE.Vector3(x, t.heightAt(x, z) + 0.8, z));
     }
     const curve = new THREE.CatmullRomCurve3(pts, true);
     const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, segments, 0.9, 6, true), this.ringMat);
     tube.name = 'ring';
     this.ring.add(tube);
-    this.targetGround = t.heightAt(0, 0);
-    this.beaconScale = 1;
-    this.setBeaconHeight(1, true);
-    this.dust.clear();
-    this.snap = true;
   }
 
   setTier(tier: Tier): void {

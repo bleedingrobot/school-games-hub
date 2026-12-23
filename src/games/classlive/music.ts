@@ -84,21 +84,26 @@ class Player {
   private el: HTMLAudioElement | null = null;
   private track: Track | null = null;
   /** Each screen's wish, newest last (the Class Live test page shows the projector and a pupil's pad at once). */
-  private wishes = new Map<object, Track | null>();
+  private wishes = new Map<object, { track: Track; base: boolean }>();
   private waitingForTap = false;
   /** A looping copy still finishing its last 1.5 s, stopped along with the current one when music goes off. */
   private stopped = new Set<HTMLAudioElement>();
 
-  /** What a screen wants playing (null: silence, or gone). The newest screen that wants a track wins. */
-  want(who: object, track: Track | null) {
+  /**
+   * What a screen wants playing (null: silence, or gone). The newest screen that wants a track wins; a `base` wish (the
+   * game page's background track) only plays while no screen wants one of its own.
+   */
+  want(who: object, track: Track | null, base = false) {
     this.wishes.delete(who);
-    if (track) this.wishes.set(who, track);
+    if (track) this.wishes.set(who, { track, base });
     this.refresh();
   }
 
   refresh() {
     // Volume 0 is off too: iPads ignore the volume, so only stopping the track silences it there.
-    const t = settings.on && settings.volume > 0 ? [...this.wishes.values()].pop() ?? null : null;
+    const all = [...this.wishes.values()];
+    const top = all.filter((w) => !w.base).pop() ?? all.pop();
+    const t = settings.on && settings.volume > 0 ? top?.track ?? null : null;
     if (t === this.track && this.el) {
       fade(this.el, settings.volume);
       return;
@@ -166,9 +171,9 @@ export const canSetVolume = (() => {
 })();
 
 /** Plays `track` while the calling screen is shown (null: silence), unless music or sound is off. */
-export function useMusic(track: Track | null, soundOn: boolean) {
+export function useMusic(track: Track | null, soundOn: boolean, base = false) {
   const me = useRef({}).current;
-  useEffect(() => { player.want(me, soundOn ? track : null); }, [me, track, soundOn]);
+  useEffect(() => { player.want(me, soundOn ? track : null, base); }, [me, track, soundOn, base]);
   useEffect(() => () => player.want(me, null), [me]);
 }
 

@@ -18,6 +18,7 @@ import { DuoQuestion } from '../../duo/DuoQuestion';
 import { useBreakQuestions } from '../../duo/useBreakQuestions';
 import { useDuoMatch, useMatchInAddress } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
+import { MusicButton } from '../GameMusic';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { Face, KeepUp } from './Bits';
@@ -343,6 +344,7 @@ export function PenaltyGame({ backend, friends, trial = false }: {
           <header className="pen-top">
             <a className="pen-btn pen-btn--small" href="#/"><span aria-hidden="true">⌂</span> Hub</a>
             <span className="pen-fans" title="Fans"><span aria-hidden="true">📣</span> {save.fans.toLocaleString('en-NZ')} fans</span>
+            <MusicButton className="pen-btn pen-btn--small" />
             <button type="button" className="pen-btn pen-btn--small" onClick={() => setSoundOn(!soundOn)} aria-pressed={soundOn}>{soundOn ? '🔊' : '🔇'}<span className="pen-hide"> Sound {soundOn ? 'on' : 'off'}</span></button>
           </header>
           <h1 className="pen-logo">Penalty Shootout</h1>
@@ -445,6 +447,7 @@ export function PenaltyGame({ backend, friends, trial = false }: {
                 ))}
               </div>
             ))}
+            <MusicButton className="pen-btn pen-btn--small" />
             <button type="button" className="pen-btn pen-btn--small" onClick={() => setSoundOn(!soundOn)} aria-pressed={soundOn} aria-label={soundOn ? 'Sound on' : 'Sound off'}>{soundOn ? '🔊' : '🔇'}</button>
           </header>
 

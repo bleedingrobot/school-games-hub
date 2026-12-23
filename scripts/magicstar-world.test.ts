@@ -14,8 +14,8 @@ it('has public/magicstar/ built from vendor/magic-star as it is now, with the MI
   expect(readFileSync(join(OUT, 'index.html'), 'utf8')).toContain('Based on Magic Star Adventure by Ambuj Sharma');
 });
 
-it('can cross every gap in all ten worlds with a normal jump (vendor/magic-star/scripts/validate-levels.mjs)', () => {
+it('can cross every gap in all twenty worlds with a normal jump (vendor/magic-star/scripts/validate-levels.mjs)', () => {
   const run = spawnSync(process.execPath, [join(ENGINE, 'scripts/validate-levels.mjs')], { encoding: 'utf8' });
-  expect(run.stdout).toContain('Level 10 Moon Palace');
+  expect(run.stdout).toContain('Level 20 Rainbow Kingdom');
   expect(run.status, run.stdout + run.stderr).toBe(0);
 });
