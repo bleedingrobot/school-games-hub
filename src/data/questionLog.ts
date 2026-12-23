@@ -122,6 +122,10 @@ export function startQuestionLog(): void {
       if (!player) return;
       await supabase.rpc('maths_help_show', { kind });
     },
+    async watched(kind) {
+      if (!player) return;
+      await supabase.rpc('maths_help_watch', { kind });
+    },
     async known() {
       if (!player) return [];
       const { data, error } = await supabase.rpc('my_ladder');

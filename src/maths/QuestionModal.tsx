@@ -14,16 +14,18 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { show, spokenLabel } from '../../shared/maths/banded';
 import { fractionSteps, helpKind, hintFor, unitSteps } from '../../shared/maths/hint';
 import { helpCardsFor } from '../../shared/maths/help';
+import { lessonFor } from '../../shared/maths/watch/lessons';
 import { pictureFor } from '../../shared/maths/pictures';
 import { QuestionPicture } from './QuestionPicture';
 import { MaterialPicture } from './MaterialPicture';
+import { WatchIt } from './watch/WatchIt';
 import type { AnswerResult, Question } from '../../shared/maths/skillPack';
 import { AngleNames, Figure } from './Figure';
 import { isFigure } from '../../shared/maths/figure';
 import { NumberPad } from './NumberPad';
 import { choiceForKey, typeChoice, typedForm, useQuestionKeys } from './questionKeys';
 import { ladderQuestionShown, noteLadderAnswer } from './ladderWatch';
-import { countAnswer, helpCancelled, helpKnownFacts, helpOpened, helpShown, noteQuestion, questionOpened, spendSkip, spotFromTitle, STREAK_FROM, useSkipRule } from './questionLog';
+import { countAnswer, helpCancelled, helpKnownFacts, helpOpened, helpShown, helpWatched, noteQuestion, questionOpened, spendSkip, spotFromTitle, STREAK_FROM, useSkipRule } from './questionLog';
 import { ScribblePad } from './ScribblePad';
 import { FeedbackPanel } from './FeedbackPanel';
 import { TimingClock, type Timing } from './TimingClock';
@@ -794,6 +796,9 @@ export function QuestionModal({
     [question, known],
   );
   const card = cards[0] ?? null;
+  // "Watch it with Pip" (James, 24 Dec 2026): a moving, spoken lesson with this question's numbers, for the skills that have one.
+  const lesson = useMemo(() => lessonFor(question), [question]);
+  const [watching, setWatching] = useState(false);
   // A Khan Academy video for this skill, if there is a good one. Not while a clock is running: watching would run it out.
   const lessonSkill = useMemo(() => lessonSkillOf(question as { factKey?: string; ladderSkill?: string }), [question]);
   // "Show me" (James, 4 Dec 2026): a pupil still stuck after the steps can see the working finished, with the answer.
@@ -982,6 +987,8 @@ export function QuestionModal({
   // The keys work wherever the keyboard focus is (questionKeys.ts), so nobody has to click the box before typing.
   const outer = useRef<HTMLDivElement>(null);
   useQuestionKeys(outer, (e) => {
+    // The lesson over the box has its own keys.
+    if (watching) return false;
     if (e.key === 'Escape') {
       if (!canClose || result || checking) return false;
       close();
@@ -1158,7 +1165,10 @@ export function QuestionModal({
             <button type="button" className="question__hintbtn" aria-expanded={helpOpen} onClick={openHelp}>
               {helpOpen ? 'Hide help' : 'Help me'}
             </button>
-            {helpOpen && lessonSkill && secondsLeft === null && <LessonButton skill={lessonSkill} />}
+            {/* One lesson button at most: Pip's when this question has one, or else a Khan Academy video. Neither against a clock. */}
+            {helpOpen && !result && secondsLeft === null && (lesson ? (
+              <WatchIt key={question.id} lesson={lesson} onOpen={() => { if (heard.current) stopSpeaking(); helpWatched(card?.kind ?? help ?? 'help'); }} onShowing={setWatching} />
+            ) : lessonSkill && <LessonButton skill={lessonSkill} />)}
             {helpOpen &&
               cards.map((c, n) => (
                 <div key={`${n}-${c.title}`} className="help-card" data-more={n > 0 || undefined}>

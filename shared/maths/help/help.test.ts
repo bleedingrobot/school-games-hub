@@ -9,6 +9,8 @@ import { show } from './read';
 import { pictureFor } from '../pictures';
 import { publicQuestion } from '../serverQuestions';
 import { answerLine } from './showMe';
+import { allVoiceLines, BOARD, lessonFor, watchQuestions, type Lesson } from '../watch/lessons';
+import { solve, sum } from './read';
 import { choiceLines, helpChunks, questionLine, sayAloud } from '../../../src/maths/readAloud';
 
 function seeded(seed: number) {
@@ -30,6 +32,22 @@ export function sampleKeys(): string[] {
 }
 
 /** Every ladder question has a "Show me" that ends on the right answer. */
+const said = new Set(allVoiceLines());
+/** One lesson of "Watch it with Pip": it ends on the right answer, offers it once, says only recorded lines, and keeps its picture on the board. */
+function lessonProblems(shown: string, lesson: Lesson, want: string): string[] {
+  const out: string[] = [];
+  if (lesson.answer !== want) out.push(`${shown}: answer ${lesson.answer}, want ${want}`);
+  if (new Set(lesson.choices).size !== lesson.choices.length || lesson.choices.length < 2 || !lesson.choices.includes(want)) out.push(`${shown}: choices ${lesson.choices.join(', ')}`);
+  for (const beat of [...lesson.beats, ...lesson.nearly, ...lesson.right]) {
+    const { dots, labels, shapes = [] } = beat.scene;
+    if (!said.has(beat.say)) out.push(`${shown}: no clip for "${beat.say}" (put it in shared/maths/watch/said.ts and record it)`);
+    if (/undefined|NaN/.test(JSON.stringify(beat))) out.push(`${shown}: broken at "${beat.say}"`);
+    if (new Set(dots.map((d) => d.id)).size !== dots.length || new Set(shapes.map((s) => s.id)).size !== shapes.length) out.push(`${shown}: two things share an id at "${beat.say}"`);
+    if (dots.some((d) => !(d.x - d.r >= 0 && d.x + d.r <= BOARD.w && d.y - d.r >= 0 && d.y + d.r <= BOARD.h)) || labels.some((l) => !(l.x >= 0 && l.x <= BOARD.w - 8 && l.y >= 0 && l.y <= BOARD.h))) out.push(`${shown}: off the board at "${beat.say}"`);
+  }
+  return out;
+}
+
 function checkShowMe() {
   // James, 4 Dec 2026: a pupil still stuck after the steps can tap "Show me" and see the working finished.
   const random = seeded(11);
@@ -43,6 +61,8 @@ function checkShowMe() {
       const answer = typeof raw === 'number' && q.parts.includes('$') && !Number.isInteger(raw) ? raw.toFixed(2) : raw;
       const cards = helpCardsFor(q);
       const shown = `${key}: ${q.prompt ?? ''} ${q.parts.join(' ')} [${cards.map((c) => c.title).join(' / ')}]`;
+      const lesson = lessonFor(q);
+      if (lesson) problems.push(...lessonProblems(`Watch it, ${shown}`, lesson, typeof answer === 'number' ? show(answer) : String(answer)));
       if (!cards.some((c) => c.show?.length)) {
         problems.push(`no Show me for ${shown}`);
         break;
@@ -53,6 +73,23 @@ function checkShowMe() {
         if (c.show.at(-1) !== answerLine(answer)) problems.push(`wrong Show me for ${shown}: "${c.title}" ends "${c.show.at(-1)}", want "${answerLine(answer)}"`);
       }
     }
+  }
+  expect(problems).toEqual([]);
+}
+
+/** Every one of the facts with sentences of its own has a lesson, and it is right. */
+function checkLessons() {
+  const problems: string[] = [];
+  for (const parts of watchQuestions()) {
+    const shown = parts.join(' ');
+    const lesson = lessonFor({ parts });
+    if (!lesson) {
+      problems.push(`no lesson for ${shown}`);
+      continue;
+    }
+    const n = Number(parts[parts[0] === 'Half' ? 2 : 1]);
+    const want = parts[0] === 'Double' ? n * 2 : parts[0] === 'Half' ? n / 2 : solve(sum({ parts })!);
+    problems.push(...lessonProblems(shown, lesson, show(want)));
   }
   expect(problems).toEqual([]);
 }
@@ -101,6 +138,7 @@ function checkReadAloud() {
 
 it('gives every ladder question a help card that teaches without giving the answer, and a Show me, read aloud in plain words for Years 1-3', async () => {
   checkShowMe();
+  checkLessons();
   checkReadAloud();
   const random = seeded(7);
   const problems: string[] = [];

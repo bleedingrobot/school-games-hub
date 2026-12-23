@@ -163,6 +163,25 @@ describe('question box', () => {
     expect(screen.getByRole('dialog').textContent).toContain('The answer is 56.');
     setHelpSink(null);
 
+    // Watch it with Pip: opens from Help me, is counted once per tap, and its keys never answer the question underneath.
+    cleanup();
+    const watched = vi.fn(async () => {});
+    setHelpSink({ opened: async () => {}, cancelled: () => {}, watched });
+    const under = setup(question({ id: 8, choices: [54, 56, 58, 64] }));
+    await user.click(screen.getByRole('button', { name: 'Help me' }));
+    await user.click(screen.getByRole('button', { name: 'Watch it with Pip' }));
+    expect(watched).toHaveBeenCalledTimes(1);
+    for (let i = 0; i < 12 && !screen.queryByText('40 and 16', { exact: false }); i++) await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.keyboard('2');
+    expect(under.onSubmit).not.toHaveBeenCalled();
+    const lessonBox = screen.getByRole('dialog', { name: 'Watch it with Pip' });
+    await user.click([...lessonBox.querySelectorAll('button')].find((b) => b.textContent === '56')!);
+    await user.click(screen.getByRole('button', { name: 'Now answer it yourself' }));
+    expect(screen.queryByRole('dialog', { name: 'Watch it with Pip' })).toBeNull();
+    await user.keyboard('2');
+    await vi.waitFor(() => expect(under.onSubmit).toHaveBeenCalledWith(56, expect.any(Number)));
+    setHelpSink(null);
+
     // Feedback on this question (teachers only): pupils get no tab; a teacher's note is saved with what the box showed.
     cleanup();
     setup(question({ id: 6 }));

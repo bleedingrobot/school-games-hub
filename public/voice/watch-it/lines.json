@@ -1,0 +1,8534 @@
+[
+ {
+  "slug": "hi-i-m-pip",
+  "text": "Hi, I'm Pip!"
+ },
+ {
+  "slug": "10-small-ones-make-one-big-unit-so-we-divide-by-10",
+  "text": "10 small ones make one big unit. So we divide by 10."
+ },
+ {
+  "slug": "100-small-ones-make-one-big-unit-so-we-divide-by-100",
+  "text": "100 small ones make one big unit. So we divide by 100."
+ },
+ {
+  "slug": "1000-small-ones-make-one-big-unit-so-we-divide-by-1000",
+  "text": "1000 small ones make one big unit. So we divide by 1000."
+ },
+ {
+  "slug": "about-means-close-to-so-make-the-numbers-easy-first",
+  "text": "About means close to. So make the numbers easy first."
+ },
+ {
+  "slug": "add-the-jumps-up-one-after-the-other",
+  "text": "Add the jumps up, one after the other."
+ },
+ {
+  "slug": "after-means-one-more-jump-on-one",
+  "text": "After means one more. Jump on one."
+ },
+ {
+  "slug": "an-empty-column-needs-a-zero",
+  "text": "An empty column needs a zero."
+ },
+ {
+  "slug": "and-here-are-the-ones",
+  "text": "And here are the ones."
+ },
+ {
+  "slug": "and-here-is-our-number",
+  "text": "And here is our number."
+ },
+ {
+  "slug": "and-here-is-the-other-one",
+  "text": "And here is the other one."
+ },
+ {
+  "slug": "before-means-one-less-jump-back-one",
+  "text": "Before means one less. Jump back one."
+ },
+ {
+  "slug": "count-from-the-first-number-to-the-second-one",
+  "text": "Count from the first number to the second one."
+ },
+ {
+  "slug": "count-on-from-the-first-number-to-the-last-one",
+  "text": "Count on from the first number to the last one."
+ },
+ {
+  "slug": "count-the-gold-ones",
+  "text": "Count the gold ones."
+ },
+ {
+  "slug": "each-big-square-is-a-hundred",
+  "text": "Each big square is a hundred."
+ },
+ {
+  "slug": "each-long-bar-is-a-ten",
+  "text": "Each long bar is a ten."
+ },
+ {
+  "slug": "even-numbers-end-in-0-2-4-6-or-8",
+  "text": "Even numbers end in 0, 2, 4, 6 or 8."
+ },
+ {
+  "slug": "every-digit-goes-in-its-own-column",
+  "text": "Every digit goes in its own column."
+ },
+ {
+  "slug": "every-digit-slides-to-the-left-1-column",
+  "text": "Every digit slides to the left, 1 column."
+ },
+ {
+  "slug": "every-digit-slides-to-the-left-2-columns",
+  "text": "Every digit slides to the left, 2 columns."
+ },
+ {
+  "slug": "every-digit-slides-to-the-left-3-columns",
+  "text": "Every digit slides to the left, 3 columns."
+ },
+ {
+  "slug": "every-digit-slides-to-the-right-1-column",
+  "text": "Every digit slides to the right, 1 column."
+ },
+ {
+  "slug": "every-digit-slides-to-the-right-2-columns",
+  "text": "Every digit slides to the right, 2 columns."
+ },
+ {
+  "slug": "every-digit-slides-to-the-right-3-columns",
+  "text": "Every digit slides to the right, 3 columns."
+ },
+ {
+  "slug": "every-jump-is-the-same-size",
+  "text": "Every jump is the same size."
+ },
+ {
+  "slug": "every-time-it-is-multiplied-by-the-same-number",
+  "text": "Every time, it is multiplied by the same number."
+ },
+ {
+  "slug": "find-the-bigger-number-the-wide-side-of-the-sign-must-be-next-to-it",
+  "text": "Find the bigger number. The wide side of the sign must be next to it."
+ },
+ {
+  "slug": "find-the-smallest-number-first-then-look-for-the-next-one-up",
+  "text": "Find the smallest number first. Then look for the next one up."
+ },
+ {
+  "slug": "first-take-away-the-ones-past-ten",
+  "text": "First take away the ones past ten."
+ },
+ {
+  "slug": "go-back-one-jump-from-the-next-number",
+  "text": "Go back one jump from the next number."
+ },
+ {
+  "slug": "here-are-the-hundreds",
+  "text": "Here are the hundreds."
+ },
+ {
+  "slug": "here-are-the-tens",
+  "text": "Here are the tens."
+ },
+ {
+  "slug": "here-are-the-two-numbers",
+  "text": "Here are the two numbers."
+ },
+ {
+  "slug": "here-is-halfway",
+  "text": "Here is halfway."
+ },
+ {
+  "slug": "here-is-the-digit-we-want",
+  "text": "Here is the digit we want."
+ },
+ {
+  "slug": "here-is-the-first-number",
+  "text": "Here is the first number."
+ },
+ {
+  "slug": "here-is-the-number-we-start-with",
+  "text": "Here is the number we start with."
+ },
+ {
+  "slug": "here-is-the-number",
+  "text": "Here is the number."
+ },
+ {
+  "slug": "if-they-have-the-same-number-of-digits-start-at-the-left-and-look-for-the-smaller-digit",
+  "text": "If they have the same number of digits, start at the left and look for the smaller digit."
+ },
+ {
+  "slug": "is-it-odd-or-even-the-last-digit-tells-you",
+  "text": "Is it odd or even? The last digit tells you."
+ },
+ {
+  "slug": "it-gets-10-times-bigger",
+  "text": "It gets 10 times bigger."
+ },
+ {
+  "slug": "it-gets-10-times-smaller",
+  "text": "It gets 10 times smaller."
+ },
+ {
+  "slug": "it-gets-100-times-bigger",
+  "text": "It gets 100 times bigger."
+ },
+ {
+  "slug": "it-gets-100-times-smaller",
+  "text": "It gets 100 times smaller."
+ },
+ {
+  "slug": "it-gets-1000-times-bigger",
+  "text": "It gets 1000 times bigger."
+ },
+ {
+  "slug": "it-gets-1000-times-smaller",
+  "text": "It gets 1000 times smaller."
+ },
+ {
+  "slug": "it-is-before-halfway-so-go-down",
+  "text": "It is before halfway, so go down."
+ },
+ {
+  "slug": "it-is-past-halfway-or-on-it-so-go-up",
+  "text": "It is past halfway or on it, so go up."
+ },
+ {
+  "slug": "it-must-be-bigger-than-the-left-number-and-smaller-than-the-right-number",
+  "text": "It must be bigger than the left number, and smaller than the right number."
+ },
+ {
+  "slug": "jump-all-the-way-to-the-end",
+  "text": "Jump all the way to the end."
+ },
+ {
+  "slug": "jump-back-a-tidy-number-it-is-easier",
+  "text": "Jump back a tidy number. It is easier."
+ },
+ {
+  "slug": "jump-back-the-hundred-thousands",
+  "text": "Jump back the hundred thousands."
+ },
+ {
+  "slug": "jump-back-the-hundreds",
+  "text": "Jump back the hundreds."
+ },
+ {
+  "slug": "jump-back-the-hundredths",
+  "text": "Jump back the hundredths."
+ },
+ {
+  "slug": "jump-back-the-ones",
+  "text": "Jump back the ones."
+ },
+ {
+  "slug": "jump-back-the-ten-thousands",
+  "text": "Jump back the ten thousands."
+ },
+ {
+  "slug": "jump-back-the-tens",
+  "text": "Jump back the tens."
+ },
+ {
+  "slug": "jump-back-the-tenths",
+  "text": "Jump back the tenths."
+ },
+ {
+  "slug": "jump-back-the-thousands",
+  "text": "Jump back the thousands."
+ },
+ {
+  "slug": "jump-back-the-thousandths",
+  "text": "Jump back the thousandths."
+ },
+ {
+  "slug": "jump-back",
+  "text": "Jump back."
+ },
+ {
+  "slug": "jump-down-the-line",
+  "text": "Jump down the line."
+ },
+ {
+  "slug": "jump-on-a-tidy-number-it-is-easier",
+  "text": "Jump on a tidy number. It is easier."
+ },
+ {
+  "slug": "jump-on-the-hundred-thousands",
+  "text": "Jump on the hundred thousands."
+ },
+ {
+  "slug": "jump-on-the-hundreds",
+  "text": "Jump on the hundreds."
+ },
+ {
+  "slug": "jump-on-the-hundredths",
+  "text": "Jump on the hundredths."
+ },
+ {
+  "slug": "jump-on-the-ones",
+  "text": "Jump on the ones."
+ },
+ {
+  "slug": "jump-on-the-ten-thousands",
+  "text": "Jump on the ten thousands."
+ },
+ {
+  "slug": "jump-on-the-tens",
+  "text": "Jump on the tens."
+ },
+ {
+  "slug": "jump-on-the-tenths",
+  "text": "Jump on the tenths."
+ },
+ {
+  "slug": "jump-on-the-thousands",
+  "text": "Jump on the thousands."
+ },
+ {
+  "slug": "jump-on-the-thousandths",
+  "text": "Jump on the thousandths."
+ },
+ {
+  "slug": "jump-on",
+  "text": "Jump on."
+ },
+ {
+  "slug": "jump-to-the-next-hundred-thousand",
+  "text": "Jump to the next hundred thousand."
+ },
+ {
+  "slug": "jump-to-the-next-hundred",
+  "text": "Jump to the next hundred."
+ },
+ {
+  "slug": "jump-to-the-next-million",
+  "text": "Jump to the next million."
+ },
+ {
+  "slug": "jump-to-the-next-ten-thousand",
+  "text": "Jump to the next ten thousand."
+ },
+ {
+  "slug": "jump-to-the-next-ten",
+  "text": "Jump to the next ten."
+ },
+ {
+  "slug": "jump-to-the-next-tenth",
+  "text": "Jump to the next tenth."
+ },
+ {
+  "slug": "jump-to-the-next-thousand",
+  "text": "Jump to the next thousand."
+ },
+ {
+  "slug": "jump-to-the-next-whole-number",
+  "text": "Jump to the next whole number."
+ },
+ {
+  "slug": "jump-to-zero-first",
+  "text": "Jump to zero first."
+ },
+ {
+  "slug": "jump-up-the-line",
+  "text": "Jump up the line."
+ },
+ {
+  "slug": "jump-up-to-zero",
+  "text": "Jump up to zero."
+ },
+ {
+  "slug": "let-s-count-up-on-a-number-line-we-want-to-know-how-far-it-is",
+  "text": "Let's count up on a number line. We want to know how far it is."
+ },
+ {
+  "slug": "let-s-draw-it-as-jumps-on-a-line",
+  "text": "Let's draw it as jumps on a line."
+ },
+ {
+  "slug": "let-s-find-the-missing-number-how-far-is-it-from-this-number-up-to-the-total",
+  "text": "Let's find the missing number. How far is it from this number up to the total?"
+ },
+ {
+  "slug": "let-s-find-the-pattern",
+  "text": "Let's find the pattern."
+ },
+ {
+  "slug": "let-s-find-what-was-taken-away-how-far-apart-are-the-two-numbers",
+  "text": "Let's find what was taken away. How far apart are the two numbers?"
+ },
+ {
+  "slug": "let-s-jump-along-a-number-line",
+  "text": "Let's jump along a number line."
+ },
+ {
+  "slug": "let-s-line-the-numbers-up-in-a-place-value-chart",
+  "text": "Let's line the numbers up in a place value chart."
+ },
+ {
+  "slug": "let-s-make-the-number-with-blocks",
+  "text": "Let's make the number with blocks."
+ },
+ {
+  "slug": "let-s-make-the-number-with-tens-and-ones",
+  "text": "Let's make the number with tens and ones."
+ },
+ {
+  "slug": "let-s-put-it-in-a-place-value-chart",
+  "text": "Let's put it in a place value chart."
+ },
+ {
+  "slug": "let-s-put-them-on-a-number-line",
+  "text": "Let's put them on a number line."
+ },
+ {
+  "slug": "let-s-round-it-on-a-number-line",
+  "text": "Let's round it on a number line."
+ },
+ {
+  "slug": "let-s-take-away-with-ten-frames",
+  "text": "Let's take away with ten frames."
+ },
+ {
+  "slug": "let-s-use-a-number-line-that-goes-below-zero",
+  "text": "Let's use a number line that goes below zero."
+ },
+ {
+  "slug": "let-s-use-a-number-line",
+  "text": "Let's use a number line."
+ },
+ {
+  "slug": "let-s-work-this-out-with-ten-frames",
+  "text": "Let's work this out with ten frames."
+ },
+ {
+  "slug": "look-at-the-last-jump-which-way-does-it-go-and-how-big-is-it",
+  "text": "Look at the last jump. Which way does it go, and how big is it?"
+ },
+ {
+  "slug": "look-at-the-numbers-what-happens-from-one-to-the-next",
+  "text": "Look at the numbers. What happens from one to the next?"
+ },
+ {
+  "slug": "look-down-one-column-at-a-time-starting-on-the-left",
+  "text": "Look down one column at a time, starting on the left."
+ },
+ {
+  "slug": "look-for-a-full-ten-and-some-more",
+  "text": "Look for a full ten, and some more."
+ },
+ {
+  "slug": "look-for-the-number-at-the-left-end",
+  "text": "Look for the number at the left end."
+ },
+ {
+  "slug": "look-for-the-number-at-the-right-end",
+  "text": "Look for the number at the right end."
+ },
+ {
+  "slug": "nearly-let-s-count-them-together",
+  "text": "Nearly! Let's count them together."
+ },
+ {
+  "slug": "nearly-let-s-look-at-it-again",
+  "text": "Nearly! Let's look at it again."
+ },
+ {
+  "slug": "now-break-one-ten-into-10-ones",
+  "text": "Now break one ten into 10 ones."
+ },
+ {
+  "slug": "now-have-another-go",
+  "text": "Now have another go."
+ },
+ {
+  "slug": "now-put-in-the-other-number",
+  "text": "Now put in the other number."
+ },
+ {
+  "slug": "now-put-in-the-other-parts",
+  "text": "Now put in the other parts."
+ },
+ {
+  "slug": "now-the-second-number",
+  "text": "Now the second number."
+ },
+ {
+  "slug": "now-there-are-10",
+  "text": "Now there are 10."
+ },
+ {
+  "slug": "numbers-below-zero-go-on-the-left",
+  "text": "Numbers below zero go on the left."
+ },
+ {
+  "slug": "odd-numbers-end-in-1-3-5-7-or-9",
+  "text": "Odd numbers end in 1, 3, 5, 7 or 9."
+ },
+ {
+  "slug": "one-big-unit-is-10-small-ones-so-we-multiply-by-10",
+  "text": "One big unit is 10 small ones. So we multiply by 10."
+ },
+ {
+  "slug": "one-big-unit-is-100-small-ones-so-we-multiply-by-100",
+  "text": "One big unit is 100 small ones. So we multiply by 100."
+ },
+ {
+  "slug": "one-big-unit-is-1000-small-ones-so-we-multiply-by-1000",
+  "text": "One big unit is 1000 small ones. So we multiply by 1000."
+ },
+ {
+  "slug": "only-look-at-the-ones",
+  "text": "Only look at the ones."
+ },
+ {
+  "slug": "our-number-is-somewhere-between-these-two",
+  "text": "Our number is somewhere between these two."
+ },
+ {
+  "slug": "put-in-one-more-ten",
+  "text": "Put in one more ten."
+ },
+ {
+  "slug": "read-across-the-columns-and-put-a-zero-in-every-empty-one",
+  "text": "Read across the columns, and put a zero in every empty one."
+ },
+ {
+  "slug": "read-across-the-columns-with-a-zero-in-each-gold-space",
+  "text": "Read across the columns, with a zero in each gold space."
+ },
+ {
+  "slug": "read-across-the-columns",
+  "text": "Read across the columns."
+ },
+ {
+  "slug": "read-across-the-columns-remember-where-the-point-is",
+  "text": "Read across the columns. Remember where the point is."
+ },
+ {
+  "slug": "read-all-the-digits-that-are-not-covered-as-one-number",
+  "text": "Read all the digits that are not covered, as one number."
+ },
+ {
+  "slug": "round-the-first-number",
+  "text": "Round the first number."
+ },
+ {
+  "slug": "rub-out-the-parts-we-already-have",
+  "text": "Rub out the parts we already have."
+ },
+ {
+  "slug": "say-the-big-blocks-first-then-the-small-ones",
+  "text": "Say the big blocks first, then the small ones."
+ },
+ {
+  "slug": "say-the-digit-that-is-left-then-the-name-at-the-top-of-its-column",
+  "text": "Say the digit that is left, then the name at the top of its column."
+ },
+ {
+  "slug": "say-the-digit-then-the-name-at-the-top-of-its-column",
+  "text": "Say the digit, then the name at the top of its column."
+ },
+ {
+  "slug": "so-how-many-is-that",
+  "text": "So how many is that?"
+ },
+ {
+  "slug": "start-at-the-number-before-the-gap-and-make-one-more-jump",
+  "text": "Start at the number before the gap, and make one more jump."
+ },
+ {
+  "slug": "start-here",
+  "text": "Start here."
+ },
+ {
+  "slug": "start-here-adding-a-negative-number-goes-down-the-line",
+  "text": "Start here. Adding a negative number goes down the line."
+ },
+ {
+  "slug": "start-here-taking-away-a-negative-number-goes-up-the-line",
+  "text": "Start here. Taking away a negative number goes up the line."
+ },
+ {
+  "slug": "start-with-the-bigger-number",
+  "text": "Start with the bigger number."
+ },
+ {
+  "slug": "start-with-the-column-on-the-left-look-for-the-biggest-digit-an-empty-space-counts-as-zero",
+  "text": "Start with the column on the left. Look for the biggest digit. An empty space counts as zero."
+ },
+ {
+  "slug": "start-with-the-column-on-the-left-look-for-the-smallest-digit-an-empty-space-counts-as-zero",
+  "text": "Start with the column on the left. Look for the smallest digit. An empty space counts as zero."
+ },
+ {
+  "slug": "start-with-what-is-left-and-put-back-what-was-taken-away",
+  "text": "Start with what is left, and put back what was taken away."
+ },
+ {
+  "slug": "still-the-same-keep-going-to-the-right",
+  "text": "Still the same? Keep going to the right."
+ },
+ {
+  "slug": "take-away-one-ten",
+  "text": "Take away one ten."
+ },
+ {
+  "slug": "take-them-away-from-the-end",
+  "text": "Take them away from the end."
+ },
+ {
+  "slug": "taking-away-can-be-counting-up-how-far-is-it-from-the-small-number-to-the-big-one",
+  "text": "Taking away can be counting up. How far is it from the small number to the big one?"
+ },
+ {
+  "slug": "that-is-a-little-too-far-so-jump-back",
+  "text": "That is a little too far. So jump back."
+ },
+ {
+  "slug": "that-is-a-little-too-far-so-jump-on-again",
+  "text": "That is a little too far. So jump on again."
+ },
+ {
+  "slug": "the-fewest-digits-is-the-smallest-number",
+  "text": "The fewest digits is the smallest number."
+ },
+ {
+  "slug": "the-first-part-goes-in-its-own-column",
+  "text": "The first part goes in its own column."
+ },
+ {
+  "slug": "the-further-left-a-number-is-the-smaller-it-is",
+  "text": "The further left a number is, the smaller it is."
+ },
+ {
+  "slug": "the-further-right-a-number-is-the-bigger-it-is",
+  "text": "The further right a number is, the bigger it is."
+ },
+ {
+  "slug": "the-number-we-want-goes-in-this-space",
+  "text": "The number we want goes in this space."
+ },
+ {
+  "slug": "the-ones-stay-the-same-only-the-tens-change",
+  "text": "The ones stay the same. Only the tens change."
+ },
+ {
+  "slug": "the-top-frame-is-full-that-is-10",
+  "text": "The top frame is full. That is 10."
+ },
+ {
+  "slug": "the-wide-side-of-the-sign-goes-next-to-the-bigger-number",
+  "text": "The wide side of the sign goes next to the bigger number."
+ },
+ {
+  "slug": "then-jump-all-the-way-to-the-end",
+  "text": "Then jump all the way to the end."
+ },
+ {
+  "slug": "then-jump-back",
+  "text": "Then jump back."
+ },
+ {
+  "slug": "then-jump-on-again",
+  "text": "Then jump on again."
+ },
+ {
+  "slug": "then-jump-the-rest-of-the-way",
+  "text": "Then jump the rest of the way."
+ },
+ {
+  "slug": "then-take-away-the-rest",
+  "text": "Then take away the rest."
+ },
+ {
+  "slug": "there-are-10-new-ones-and-the-ones-we-had-before",
+  "text": "There are 10 new ones, and the ones we had before."
+ },
+ {
+  "slug": "there-are-no-ones-so-the-ones-need-a-zero",
+  "text": "There are no ones, so the ones need a zero."
+ },
+ {
+  "slug": "there-are-no-tens-so-the-tens-need-a-zero",
+  "text": "There are no tens, so the tens need a zero."
+ },
+ {
+  "slug": "two-or-more-are-the-same-so-look-at-the-next-column",
+  "text": "Two or more are the same. So look at the next column."
+ },
+ {
+  "slug": "use-the-gold-numbers",
+  "text": "Use the gold numbers."
+ },
+ {
+  "slug": "we-are-counting-hundreds-so-cover-the-tens-and-the-ones",
+  "text": "We are counting hundreds. So cover the tens and the ones."
+ },
+ {
+  "slug": "we-are-counting-tens-so-cover-the-ones",
+  "text": "We are counting tens. So cover the ones."
+ },
+ {
+  "slug": "which-number-is-bigger-look-at-the-bars",
+  "text": "Which number is bigger? Look at the bars."
+ },
+ {
+  "slug": "yes-that-s-right-ka-pai",
+  "text": "Yes! That's right. Ka pai!"
+ },
+ {
+  "slug": "your-turn-10-and-how-many-more-what-does-that-make",
+  "text": "Your turn! 10, and how many more? What does that make?"
+ },
+ {
+  "slug": "your-turn-count-on-until-you-get-to-one-of-those",
+  "text": "Your turn! Count on until you get to one of those."
+ },
+ {
+  "slug": "your-turn-how-big-is-each-jump",
+  "text": "Your turn! How big is each jump?"
+ },
+ {
+  "slug": "your-turn-how-far-is-the-jump",
+  "text": "Your turn! How far is the jump?"
+ },
+ {
+  "slug": "your-turn-how-many-are-left",
+  "text": "Your turn! How many are left?"
+ },
+ {
+  "slug": "your-turn-how-many-hundreds-are-there",
+  "text": "Your turn! How many hundreds are there?"
+ },
+ {
+  "slug": "your-turn-how-many-ones-are-there-now",
+  "text": "Your turn! How many ones are there now?"
+ },
+ {
+  "slug": "your-turn-how-many-tens-are-there",
+  "text": "Your turn! How many tens are there?"
+ },
+ {
+  "slug": "your-turn-it-is-right-on-halfway-so-it-goes-up-which-one-is-that",
+  "text": "Your turn! It is right on halfway, so it goes up. Which one is that?"
+ },
+ {
+  "slug": "your-turn-look-at-the-top-of-its-column-how-much-is-this-digit-worth",
+  "text": "Your turn! Look at the top of its column. How much is this digit worth?"
+ },
+ {
+  "slug": "your-turn-put-the-jumps-together-how-far-is-it",
+  "text": "Your turn! Put the jumps together. How far is it?"
+ },
+ {
+  "slug": "your-turn-read-what-is-left-how-many-hundreds-is-that",
+  "text": "Your turn! Read what is left. How many hundreds is that?"
+ },
+ {
+  "slug": "your-turn-read-what-is-left-how-many-tens-is-that",
+  "text": "Your turn! Read what is left. How many tens is that?"
+ },
+ {
+  "slug": "your-turn-the-gold-spaces-need-zeros-what-number-is-it-now",
+  "text": "Your turn! The gold spaces need zeros. What number is it now?"
+ },
+ {
+  "slug": "your-turn-what-number-comes-just-before",
+  "text": "Your turn! What number comes just before?"
+ },
+ {
+  "slug": "your-turn-what-number-comes-next",
+  "text": "Your turn! What number comes next?"
+ },
+ {
+  "slug": "your-turn-what-number-goes-in-the-gap",
+  "text": "Your turn! What number goes in the gap?"
+ },
+ {
+  "slug": "your-turn-what-number-is-it-now",
+  "text": "Your turn! What number is it now?"
+ },
+ {
+  "slug": "your-turn-what-number-is-it",
+  "text": "Your turn! What number is it?"
+ },
+ {
+  "slug": "your-turn-what-number-is-that-altogether",
+  "text": "Your turn! What number is that altogether?"
+ },
+ {
+  "slug": "your-turn-where-do-we-land",
+  "text": "Your turn! Where do we land?"
+ },
+ {
+  "slug": "your-turn-which-end-is-it-closer-to",
+  "text": "Your turn! Which end is it closer to?"
+ },
+ {
+  "slug": "your-turn-which-list-goes-from-smallest-to-largest",
+  "text": "Your turn! Which list goes from smallest to largest?"
+ },
+ {
+  "slug": "your-turn-which-number-is-bigger-than-the-first-one-and-smaller-than-the-second-one",
+  "text": "Your turn! Which number is bigger than the first one, and smaller than the second one?"
+ },
+ {
+  "slug": "your-turn-which-number-is-even",
+  "text": "Your turn! Which number is even?"
+ },
+ {
+  "slug": "your-turn-which-number-is-odd",
+  "text": "Your turn! Which number is odd?"
+ },
+ {
+  "slug": "your-turn-which-number-is-the-biggest",
+  "text": "Your turn! Which number is the biggest?"
+ },
+ {
+  "slug": "your-turn-which-number-is-the-smallest",
+  "text": "Your turn! Which number is the smallest?"
+ },
+ {
+  "slug": "your-turn-which-one-is-the-biggest",
+  "text": "Your turn! Which one is the biggest?"
+ },
+ {
+  "slug": "your-turn-which-one-is-the-smallest",
+  "text": "Your turn! Which one is the smallest?"
+ },
+ {
+  "slug": "your-turn-which-one-is-true",
+  "text": "Your turn! Which one is true?"
+ },
+ {
+  "slug": "your-turn-which-part-is-still-missing",
+  "text": "Your turn! Which part is still missing?"
+ },
+ {
+  "slug": "your-turn-work-out-the-easy-one-about-how-much-is-it",
+  "text": "Your turn! Work out the easy one. About how much is it?"
+ },
+ {
+  "slug": "0",
+  "text": "0."
+ },
+ {
+  "slug": "1",
+  "text": "1."
+ },
+ {
+  "slug": "2",
+  "text": "2."
+ },
+ {
+  "slug": "3",
+  "text": "3."
+ },
+ {
+  "slug": "4",
+  "text": "4."
+ },
+ {
+  "slug": "5",
+  "text": "5."
+ },
+ {
+  "slug": "6",
+  "text": "6."
+ },
+ {
+  "slug": "7",
+  "text": "7."
+ },
+ {
+  "slug": "8",
+  "text": "8."
+ },
+ {
+  "slug": "9",
+  "text": "9."
+ },
+ {
+  "slug": "10",
+  "text": "10."
+ },
+ {
+  "slug": "11",
+  "text": "11."
+ },
+ {
+  "slug": "12",
+  "text": "12."
+ },
+ {
+  "slug": "13",
+  "text": "13."
+ },
+ {
+  "slug": "14",
+  "text": "14."
+ },
+ {
+  "slug": "15",
+  "text": "15."
+ },
+ {
+  "slug": "16",
+  "text": "16."
+ },
+ {
+  "slug": "17",
+  "text": "17."
+ },
+ {
+  "slug": "18",
+  "text": "18."
+ },
+ {
+  "slug": "19",
+  "text": "19."
+ },
+ {
+  "slug": "20",
+  "text": "20."
+ },
+ {
+  "slug": "21",
+  "text": "21."
+ },
+ {
+  "slug": "22",
+  "text": "22."
+ },
+ {
+  "slug": "23",
+  "text": "23."
+ },
+ {
+  "slug": "24",
+  "text": "24."
+ },
+ {
+  "slug": "25",
+  "text": "25."
+ },
+ {
+  "slug": "26",
+  "text": "26."
+ },
+ {
+  "slug": "27",
+  "text": "27."
+ },
+ {
+  "slug": "28",
+  "text": "28."
+ },
+ {
+  "slug": "29",
+  "text": "29."
+ },
+ {
+  "slug": "30",
+  "text": "30."
+ },
+ {
+  "slug": "31",
+  "text": "31."
+ },
+ {
+  "slug": "32",
+  "text": "32."
+ },
+ {
+  "slug": "33",
+  "text": "33."
+ },
+ {
+  "slug": "34",
+  "text": "34."
+ },
+ {
+  "slug": "35",
+  "text": "35."
+ },
+ {
+  "slug": "36",
+  "text": "36."
+ },
+ {
+  "slug": "37",
+  "text": "37."
+ },
+ {
+  "slug": "38",
+  "text": "38."
+ },
+ {
+  "slug": "39",
+  "text": "39."
+ },
+ {
+  "slug": "40",
+  "text": "40."
+ },
+ {
+  "slug": "41",
+  "text": "41."
+ },
+ {
+  "slug": "42",
+  "text": "42."
+ },
+ {
+  "slug": "43",
+  "text": "43."
+ },
+ {
+  "slug": "44",
+  "text": "44."
+ },
+ {
+  "slug": "45",
+  "text": "45."
+ },
+ {
+  "slug": "46",
+  "text": "46."
+ },
+ {
+  "slug": "47",
+  "text": "47."
+ },
+ {
+  "slug": "48",
+  "text": "48."
+ },
+ {
+  "slug": "49",
+  "text": "49."
+ },
+ {
+  "slug": "50",
+  "text": "50."
+ },
+ {
+  "slug": "51",
+  "text": "51."
+ },
+ {
+  "slug": "52",
+  "text": "52."
+ },
+ {
+  "slug": "53",
+  "text": "53."
+ },
+ {
+  "slug": "54",
+  "text": "54."
+ },
+ {
+  "slug": "55",
+  "text": "55."
+ },
+ {
+  "slug": "56",
+  "text": "56."
+ },
+ {
+  "slug": "57",
+  "text": "57."
+ },
+ {
+  "slug": "58",
+  "text": "58."
+ },
+ {
+  "slug": "59",
+  "text": "59."
+ },
+ {
+  "slug": "60",
+  "text": "60."
+ },
+ {
+  "slug": "61",
+  "text": "61."
+ },
+ {
+  "slug": "62",
+  "text": "62."
+ },
+ {
+  "slug": "63",
+  "text": "63."
+ },
+ {
+  "slug": "64",
+  "text": "64."
+ },
+ {
+  "slug": "65",
+  "text": "65."
+ },
+ {
+  "slug": "66",
+  "text": "66."
+ },
+ {
+  "slug": "67",
+  "text": "67."
+ },
+ {
+  "slug": "68",
+  "text": "68."
+ },
+ {
+  "slug": "69",
+  "text": "69."
+ },
+ {
+  "slug": "70",
+  "text": "70."
+ },
+ {
+  "slug": "71",
+  "text": "71."
+ },
+ {
+  "slug": "72",
+  "text": "72."
+ },
+ {
+  "slug": "73",
+  "text": "73."
+ },
+ {
+  "slug": "74",
+  "text": "74."
+ },
+ {
+  "slug": "75",
+  "text": "75."
+ },
+ {
+  "slug": "76",
+  "text": "76."
+ },
+ {
+  "slug": "77",
+  "text": "77."
+ },
+ {
+  "slug": "78",
+  "text": "78."
+ },
+ {
+  "slug": "79",
+  "text": "79."
+ },
+ {
+  "slug": "80",
+  "text": "80."
+ },
+ {
+  "slug": "81",
+  "text": "81."
+ },
+ {
+  "slug": "82",
+  "text": "82."
+ },
+ {
+  "slug": "83",
+  "text": "83."
+ },
+ {
+  "slug": "84",
+  "text": "84."
+ },
+ {
+  "slug": "85",
+  "text": "85."
+ },
+ {
+  "slug": "86",
+  "text": "86."
+ },
+ {
+  "slug": "87",
+  "text": "87."
+ },
+ {
+  "slug": "88",
+  "text": "88."
+ },
+ {
+  "slug": "89",
+  "text": "89."
+ },
+ {
+  "slug": "90",
+  "text": "90."
+ },
+ {
+  "slug": "91",
+  "text": "91."
+ },
+ {
+  "slug": "92",
+  "text": "92."
+ },
+ {
+  "slug": "93",
+  "text": "93."
+ },
+ {
+  "slug": "94",
+  "text": "94."
+ },
+ {
+  "slug": "95",
+  "text": "95."
+ },
+ {
+  "slug": "96",
+  "text": "96."
+ },
+ {
+  "slug": "97",
+  "text": "97."
+ },
+ {
+  "slug": "98",
+  "text": "98."
+ },
+ {
+  "slug": "99",
+  "text": "99."
+ },
+ {
+  "slug": "100",
+  "text": "100."
+ },
+ {
+  "slug": "101",
+  "text": "101."
+ },
+ {
+  "slug": "102",
+  "text": "102."
+ },
+ {
+  "slug": "103",
+  "text": "103."
+ },
+ {
+  "slug": "104",
+  "text": "104."
+ },
+ {
+  "slug": "105",
+  "text": "105."
+ },
+ {
+  "slug": "106",
+  "text": "106."
+ },
+ {
+  "slug": "107",
+  "text": "107."
+ },
+ {
+  "slug": "108",
+  "text": "108."
+ },
+ {
+  "slug": "109",
+  "text": "109."
+ },
+ {
+  "slug": "110",
+  "text": "110."
+ },
+ {
+  "slug": "111",
+  "text": "111."
+ },
+ {
+  "slug": "112",
+  "text": "112."
+ },
+ {
+  "slug": "113",
+  "text": "113."
+ },
+ {
+  "slug": "114",
+  "text": "114."
+ },
+ {
+  "slug": "115",
+  "text": "115."
+ },
+ {
+  "slug": "116",
+  "text": "116."
+ },
+ {
+  "slug": "117",
+  "text": "117."
+ },
+ {
+  "slug": "118",
+  "text": "118."
+ },
+ {
+  "slug": "119",
+  "text": "119."
+ },
+ {
+  "slug": "120",
+  "text": "120."
+ },
+ {
+  "slug": "121",
+  "text": "121."
+ },
+ {
+  "slug": "122",
+  "text": "122."
+ },
+ {
+  "slug": "123",
+  "text": "123."
+ },
+ {
+  "slug": "124",
+  "text": "124."
+ },
+ {
+  "slug": "125",
+  "text": "125."
+ },
+ {
+  "slug": "126",
+  "text": "126."
+ },
+ {
+  "slug": "127",
+  "text": "127."
+ },
+ {
+  "slug": "128",
+  "text": "128."
+ },
+ {
+  "slug": "129",
+  "text": "129."
+ },
+ {
+  "slug": "130",
+  "text": "130."
+ },
+ {
+  "slug": "131",
+  "text": "131."
+ },
+ {
+  "slug": "132",
+  "text": "132."
+ },
+ {
+  "slug": "133",
+  "text": "133."
+ },
+ {
+  "slug": "134",
+  "text": "134."
+ },
+ {
+  "slug": "135",
+  "text": "135."
+ },
+ {
+  "slug": "136",
+  "text": "136."
+ },
+ {
+  "slug": "137",
+  "text": "137."
+ },
+ {
+  "slug": "138",
+  "text": "138."
+ },
+ {
+  "slug": "139",
+  "text": "139."
+ },
+ {
+  "slug": "140",
+  "text": "140."
+ },
+ {
+  "slug": "141",
+  "text": "141."
+ },
+ {
+  "slug": "142",
+  "text": "142."
+ },
+ {
+  "slug": "143",
+  "text": "143."
+ },
+ {
+  "slug": "144",
+  "text": "144."
+ },
+ {
+  "slug": "145",
+  "text": "145."
+ },
+ {
+  "slug": "146",
+  "text": "146."
+ },
+ {
+  "slug": "147",
+  "text": "147."
+ },
+ {
+  "slug": "148",
+  "text": "148."
+ },
+ {
+  "slug": "149",
+  "text": "149."
+ },
+ {
+  "slug": "150",
+  "text": "150."
+ },
+ {
+  "slug": "151",
+  "text": "151."
+ },
+ {
+  "slug": "152",
+  "text": "152."
+ },
+ {
+  "slug": "153",
+  "text": "153."
+ },
+ {
+  "slug": "154",
+  "text": "154."
+ },
+ {
+  "slug": "155",
+  "text": "155."
+ },
+ {
+  "slug": "156",
+  "text": "156."
+ },
+ {
+  "slug": "157",
+  "text": "157."
+ },
+ {
+  "slug": "158",
+  "text": "158."
+ },
+ {
+  "slug": "159",
+  "text": "159."
+ },
+ {
+  "slug": "160",
+  "text": "160."
+ },
+ {
+  "slug": "161",
+  "text": "161."
+ },
+ {
+  "slug": "162",
+  "text": "162."
+ },
+ {
+  "slug": "163",
+  "text": "163."
+ },
+ {
+  "slug": "164",
+  "text": "164."
+ },
+ {
+  "slug": "165",
+  "text": "165."
+ },
+ {
+  "slug": "166",
+  "text": "166."
+ },
+ {
+  "slug": "167",
+  "text": "167."
+ },
+ {
+  "slug": "168",
+  "text": "168."
+ },
+ {
+  "slug": "169",
+  "text": "169."
+ },
+ {
+  "slug": "170",
+  "text": "170."
+ },
+ {
+  "slug": "171",
+  "text": "171."
+ },
+ {
+  "slug": "172",
+  "text": "172."
+ },
+ {
+  "slug": "173",
+  "text": "173."
+ },
+ {
+  "slug": "174",
+  "text": "174."
+ },
+ {
+  "slug": "175",
+  "text": "175."
+ },
+ {
+  "slug": "176",
+  "text": "176."
+ },
+ {
+  "slug": "177",
+  "text": "177."
+ },
+ {
+  "slug": "178",
+  "text": "178."
+ },
+ {
+  "slug": "179",
+  "text": "179."
+ },
+ {
+  "slug": "180",
+  "text": "180."
+ },
+ {
+  "slug": "181",
+  "text": "181."
+ },
+ {
+  "slug": "182",
+  "text": "182."
+ },
+ {
+  "slug": "183",
+  "text": "183."
+ },
+ {
+  "slug": "184",
+  "text": "184."
+ },
+ {
+  "slug": "185",
+  "text": "185."
+ },
+ {
+  "slug": "186",
+  "text": "186."
+ },
+ {
+  "slug": "187",
+  "text": "187."
+ },
+ {
+  "slug": "188",
+  "text": "188."
+ },
+ {
+  "slug": "189",
+  "text": "189."
+ },
+ {
+  "slug": "190",
+  "text": "190."
+ },
+ {
+  "slug": "191",
+  "text": "191."
+ },
+ {
+  "slug": "192",
+  "text": "192."
+ },
+ {
+  "slug": "193",
+  "text": "193."
+ },
+ {
+  "slug": "194",
+  "text": "194."
+ },
+ {
+  "slug": "195",
+  "text": "195."
+ },
+ {
+  "slug": "196",
+  "text": "196."
+ },
+ {
+  "slug": "197",
+  "text": "197."
+ },
+ {
+  "slug": "198",
+  "text": "198."
+ },
+ {
+  "slug": "199",
+  "text": "199."
+ },
+ {
+  "slug": "200",
+  "text": "200."
+ },
+ {
+  "slug": "201",
+  "text": "201."
+ },
+ {
+  "slug": "202",
+  "text": "202."
+ },
+ {
+  "slug": "203",
+  "text": "203."
+ },
+ {
+  "slug": "204",
+  "text": "204."
+ },
+ {
+  "slug": "205",
+  "text": "205."
+ },
+ {
+  "slug": "206",
+  "text": "206."
+ },
+ {
+  "slug": "207",
+  "text": "207."
+ },
+ {
+  "slug": "208",
+  "text": "208."
+ },
+ {
+  "slug": "209",
+  "text": "209."
+ },
+ {
+  "slug": "210",
+  "text": "210."
+ },
+ {
+  "slug": "211",
+  "text": "211."
+ },
+ {
+  "slug": "212",
+  "text": "212."
+ },
+ {
+  "slug": "213",
+  "text": "213."
+ },
+ {
+  "slug": "214",
+  "text": "214."
+ },
+ {
+  "slug": "215",
+  "text": "215."
+ },
+ {
+  "slug": "216",
+  "text": "216."
+ },
+ {
+  "slug": "217",
+  "text": "217."
+ },
+ {
+  "slug": "218",
+  "text": "218."
+ },
+ {
+  "slug": "219",
+  "text": "219."
+ },
+ {
+  "slug": "220",
+  "text": "220."
+ },
+ {
+  "slug": "221",
+  "text": "221."
+ },
+ {
+  "slug": "222",
+  "text": "222."
+ },
+ {
+  "slug": "223",
+  "text": "223."
+ },
+ {
+  "slug": "224",
+  "text": "224."
+ },
+ {
+  "slug": "225",
+  "text": "225."
+ },
+ {
+  "slug": "226",
+  "text": "226."
+ },
+ {
+  "slug": "227",
+  "text": "227."
+ },
+ {
+  "slug": "228",
+  "text": "228."
+ },
+ {
+  "slug": "229",
+  "text": "229."
+ },
+ {
+  "slug": "230",
+  "text": "230."
+ },
+ {
+  "slug": "231",
+  "text": "231."
+ },
+ {
+  "slug": "232",
+  "text": "232."
+ },
+ {
+  "slug": "233",
+  "text": "233."
+ },
+ {
+  "slug": "234",
+  "text": "234."
+ },
+ {
+  "slug": "235",
+  "text": "235."
+ },
+ {
+  "slug": "236",
+  "text": "236."
+ },
+ {
+  "slug": "237",
+  "text": "237."
+ },
+ {
+  "slug": "238",
+  "text": "238."
+ },
+ {
+  "slug": "239",
+  "text": "239."
+ },
+ {
+  "slug": "240",
+  "text": "240."
+ },
+ {
+  "slug": "241",
+  "text": "241."
+ },
+ {
+  "slug": "242",
+  "text": "242."
+ },
+ {
+  "slug": "243",
+  "text": "243."
+ },
+ {
+  "slug": "244",
+  "text": "244."
+ },
+ {
+  "slug": "245",
+  "text": "245."
+ },
+ {
+  "slug": "246",
+  "text": "246."
+ },
+ {
+  "slug": "247",
+  "text": "247."
+ },
+ {
+  "slug": "248",
+  "text": "248."
+ },
+ {
+  "slug": "249",
+  "text": "249."
+ },
+ {
+  "slug": "250",
+  "text": "250."
+ },
+ {
+  "slug": "251",
+  "text": "251."
+ },
+ {
+  "slug": "252",
+  "text": "252."
+ },
+ {
+  "slug": "253",
+  "text": "253."
+ },
+ {
+  "slug": "254",
+  "text": "254."
+ },
+ {
+  "slug": "255",
+  "text": "255."
+ },
+ {
+  "slug": "256",
+  "text": "256."
+ },
+ {
+  "slug": "257",
+  "text": "257."
+ },
+ {
+  "slug": "258",
+  "text": "258."
+ },
+ {
+  "slug": "259",
+  "text": "259."
+ },
+ {
+  "slug": "260",
+  "text": "260."
+ },
+ {
+  "slug": "261",
+  "text": "261."
+ },
+ {
+  "slug": "262",
+  "text": "262."
+ },
+ {
+  "slug": "263",
+  "text": "263."
+ },
+ {
+  "slug": "264",
+  "text": "264."
+ },
+ {
+  "slug": "265",
+  "text": "265."
+ },
+ {
+  "slug": "266",
+  "text": "266."
+ },
+ {
+  "slug": "267",
+  "text": "267."
+ },
+ {
+  "slug": "268",
+  "text": "268."
+ },
+ {
+  "slug": "269",
+  "text": "269."
+ },
+ {
+  "slug": "270",
+  "text": "270."
+ },
+ {
+  "slug": "271",
+  "text": "271."
+ },
+ {
+  "slug": "272",
+  "text": "272."
+ },
+ {
+  "slug": "273",
+  "text": "273."
+ },
+ {
+  "slug": "274",
+  "text": "274."
+ },
+ {
+  "slug": "275",
+  "text": "275."
+ },
+ {
+  "slug": "276",
+  "text": "276."
+ },
+ {
+  "slug": "277",
+  "text": "277."
+ },
+ {
+  "slug": "278",
+  "text": "278."
+ },
+ {
+  "slug": "279",
+  "text": "279."
+ },
+ {
+  "slug": "280",
+  "text": "280."
+ },
+ {
+  "slug": "281",
+  "text": "281."
+ },
+ {
+  "slug": "282",
+  "text": "282."
+ },
+ {
+  "slug": "283",
+  "text": "283."
+ },
+ {
+  "slug": "284",
+  "text": "284."
+ },
+ {
+  "slug": "285",
+  "text": "285."
+ },
+ {
+  "slug": "286",
+  "text": "286."
+ },
+ {
+  "slug": "287",
+  "text": "287."
+ },
+ {
+  "slug": "288",
+  "text": "288."
+ },
+ {
+  "slug": "289",
+  "text": "289."
+ },
+ {
+  "slug": "290",
+  "text": "290."
+ },
+ {
+  "slug": "291",
+  "text": "291."
+ },
+ {
+  "slug": "292",
+  "text": "292."
+ },
+ {
+  "slug": "293",
+  "text": "293."
+ },
+ {
+  "slug": "294",
+  "text": "294."
+ },
+ {
+  "slug": "295",
+  "text": "295."
+ },
+ {
+  "slug": "296",
+  "text": "296."
+ },
+ {
+  "slug": "297",
+  "text": "297."
+ },
+ {
+  "slug": "298",
+  "text": "298."
+ },
+ {
+  "slug": "299",
+  "text": "299."
+ },
+ {
+  "slug": "300",
+  "text": "300."
+ },
+ {
+  "slug": "301",
+  "text": "301."
+ },
+ {
+  "slug": "302",
+  "text": "302."
+ },
+ {
+  "slug": "303",
+  "text": "303."
+ },
+ {
+  "slug": "304",
+  "text": "304."
+ },
+ {
+  "slug": "305",
+  "text": "305."
+ },
+ {
+  "slug": "306",
+  "text": "306."
+ },
+ {
+  "slug": "307",
+  "text": "307."
+ },
+ {
+  "slug": "308",
+  "text": "308."
+ },
+ {
+  "slug": "309",
+  "text": "309."
+ },
+ {
+  "slug": "310",
+  "text": "310."
+ },
+ {
+  "slug": "311",
+  "text": "311."
+ },
+ {
+  "slug": "312",
+  "text": "312."
+ },
+ {
+  "slug": "313",
+  "text": "313."
+ },
+ {
+  "slug": "314",
+  "text": "314."
+ },
+ {
+  "slug": "315",
+  "text": "315."
+ },
+ {
+  "slug": "316",
+  "text": "316."
+ },
+ {
+  "slug": "317",
+  "text": "317."
+ },
+ {
+  "slug": "318",
+  "text": "318."
+ },
+ {
+  "slug": "319",
+  "text": "319."
+ },
+ {
+  "slug": "320",
+  "text": "320."
+ },
+ {
+  "slug": "321",
+  "text": "321."
+ },
+ {
+  "slug": "322",
+  "text": "322."
+ },
+ {
+  "slug": "323",
+  "text": "323."
+ },
+ {
+  "slug": "324",
+  "text": "324."
+ },
+ {
+  "slug": "325",
+  "text": "325."
+ },
+ {
+  "slug": "326",
+  "text": "326."
+ },
+ {
+  "slug": "327",
+  "text": "327."
+ },
+ {
+  "slug": "328",
+  "text": "328."
+ },
+ {
+  "slug": "329",
+  "text": "329."
+ },
+ {
+  "slug": "330",
+  "text": "330."
+ },
+ {
+  "slug": "331",
+  "text": "331."
+ },
+ {
+  "slug": "332",
+  "text": "332."
+ },
+ {
+  "slug": "333",
+  "text": "333."
+ },
+ {
+  "slug": "334",
+  "text": "334."
+ },
+ {
+  "slug": "335",
+  "text": "335."
+ },
+ {
+  "slug": "336",
+  "text": "336."
+ },
+ {
+  "slug": "337",
+  "text": "337."
+ },
+ {
+  "slug": "338",
+  "text": "338."
+ },
+ {
+  "slug": "339",
+  "text": "339."
+ },
+ {
+  "slug": "340",
+  "text": "340."
+ },
+ {
+  "slug": "341",
+  "text": "341."
+ },
+ {
+  "slug": "342",
+  "text": "342."
+ },
+ {
+  "slug": "343",
+  "text": "343."
+ },
+ {
+  "slug": "344",
+  "text": "344."
+ },
+ {
+  "slug": "345",
+  "text": "345."
+ },
+ {
+  "slug": "346",
+  "text": "346."
+ },
+ {
+  "slug": "347",
+  "text": "347."
+ },
+ {
+  "slug": "348",
+  "text": "348."
+ },
+ {
+  "slug": "349",
+  "text": "349."
+ },
+ {
+  "slug": "350",
+  "text": "350."
+ },
+ {
+  "slug": "351",
+  "text": "351."
+ },
+ {
+  "slug": "352",
+  "text": "352."
+ },
+ {
+  "slug": "353",
+  "text": "353."
+ },
+ {
+  "slug": "354",
+  "text": "354."
+ },
+ {
+  "slug": "355",
+  "text": "355."
+ },
+ {
+  "slug": "356",
+  "text": "356."
+ },
+ {
+  "slug": "357",
+  "text": "357."
+ },
+ {
+  "slug": "358",
+  "text": "358."
+ },
+ {
+  "slug": "359",
+  "text": "359."
+ },
+ {
+  "slug": "360",
+  "text": "360."
+ },
+ {
+  "slug": "361",
+  "text": "361."
+ },
+ {
+  "slug": "362",
+  "text": "362."
+ },
+ {
+  "slug": "363",
+  "text": "363."
+ },
+ {
+  "slug": "364",
+  "text": "364."
+ },
+ {
+  "slug": "365",
+  "text": "365."
+ },
+ {
+  "slug": "366",
+  "text": "366."
+ },
+ {
+  "slug": "367",
+  "text": "367."
+ },
+ {
+  "slug": "368",
+  "text": "368."
+ },
+ {
+  "slug": "369",
+  "text": "369."
+ },
+ {
+  "slug": "370",
+  "text": "370."
+ },
+ {
+  "slug": "371",
+  "text": "371."
+ },
+ {
+  "slug": "372",
+  "text": "372."
+ },
+ {
+  "slug": "373",
+  "text": "373."
+ },
+ {
+  "slug": "374",
+  "text": "374."
+ },
+ {
+  "slug": "375",
+  "text": "375."
+ },
+ {
+  "slug": "376",
+  "text": "376."
+ },
+ {
+  "slug": "377",
+  "text": "377."
+ },
+ {
+  "slug": "378",
+  "text": "378."
+ },
+ {
+  "slug": "379",
+  "text": "379."
+ },
+ {
+  "slug": "380",
+  "text": "380."
+ },
+ {
+  "slug": "381",
+  "text": "381."
+ },
+ {
+  "slug": "382",
+  "text": "382."
+ },
+ {
+  "slug": "383",
+  "text": "383."
+ },
+ {
+  "slug": "384",
+  "text": "384."
+ },
+ {
+  "slug": "385",
+  "text": "385."
+ },
+ {
+  "slug": "386",
+  "text": "386."
+ },
+ {
+  "slug": "387",
+  "text": "387."
+ },
+ {
+  "slug": "388",
+  "text": "388."
+ },
+ {
+  "slug": "389",
+  "text": "389."
+ },
+ {
+  "slug": "390",
+  "text": "390."
+ },
+ {
+  "slug": "391",
+  "text": "391."
+ },
+ {
+  "slug": "392",
+  "text": "392."
+ },
+ {
+  "slug": "393",
+  "text": "393."
+ },
+ {
+  "slug": "394",
+  "text": "394."
+ },
+ {
+  "slug": "395",
+  "text": "395."
+ },
+ {
+  "slug": "396",
+  "text": "396."
+ },
+ {
+  "slug": "397",
+  "text": "397."
+ },
+ {
+  "slug": "398",
+  "text": "398."
+ },
+ {
+  "slug": "399",
+  "text": "399."
+ },
+ {
+  "slug": "400",
+  "text": "400."
+ },
+ {
+  "slug": "401",
+  "text": "401."
+ },
+ {
+  "slug": "402",
+  "text": "402."
+ },
+ {
+  "slug": "403",
+  "text": "403."
+ },
+ {
+  "slug": "404",
+  "text": "404."
+ },
+ {
+  "slug": "405",
+  "text": "405."
+ },
+ {
+  "slug": "406",
+  "text": "406."
+ },
+ {
+  "slug": "407",
+  "text": "407."
+ },
+ {
+  "slug": "408",
+  "text": "408."
+ },
+ {
+  "slug": "409",
+  "text": "409."
+ },
+ {
+  "slug": "410",
+  "text": "410."
+ },
+ {
+  "slug": "411",
+  "text": "411."
+ },
+ {
+  "slug": "412",
+  "text": "412."
+ },
+ {
+  "slug": "413",
+  "text": "413."
+ },
+ {
+  "slug": "414",
+  "text": "414."
+ },
+ {
+  "slug": "415",
+  "text": "415."
+ },
+ {
+  "slug": "416",
+  "text": "416."
+ },
+ {
+  "slug": "417",
+  "text": "417."
+ },
+ {
+  "slug": "418",
+  "text": "418."
+ },
+ {
+  "slug": "419",
+  "text": "419."
+ },
+ {
+  "slug": "420",
+  "text": "420."
+ },
+ {
+  "slug": "421",
+  "text": "421."
+ },
+ {
+  "slug": "422",
+  "text": "422."
+ },
+ {
+  "slug": "423",
+  "text": "423."
+ },
+ {
+  "slug": "424",
+  "text": "424."
+ },
+ {
+  "slug": "425",
+  "text": "425."
+ },
+ {
+  "slug": "426",
+  "text": "426."
+ },
+ {
+  "slug": "427",
+  "text": "427."
+ },
+ {
+  "slug": "428",
+  "text": "428."
+ },
+ {
+  "slug": "429",
+  "text": "429."
+ },
+ {
+  "slug": "430",
+  "text": "430."
+ },
+ {
+  "slug": "431",
+  "text": "431."
+ },
+ {
+  "slug": "432",
+  "text": "432."
+ },
+ {
+  "slug": "433",
+  "text": "433."
+ },
+ {
+  "slug": "434",
+  "text": "434."
+ },
+ {
+  "slug": "435",
+  "text": "435."
+ },
+ {
+  "slug": "436",
+  "text": "436."
+ },
+ {
+  "slug": "437",
+  "text": "437."
+ },
+ {
+  "slug": "438",
+  "text": "438."
+ },
+ {
+  "slug": "439",
+  "text": "439."
+ },
+ {
+  "slug": "440",
+  "text": "440."
+ },
+ {
+  "slug": "441",
+  "text": "441."
+ },
+ {
+  "slug": "442",
+  "text": "442."
+ },
+ {
+  "slug": "443",
+  "text": "443."
+ },
+ {
+  "slug": "444",
+  "text": "444."
+ },
+ {
+  "slug": "445",
+  "text": "445."
+ },
+ {
+  "slug": "446",
+  "text": "446."
+ },
+ {
+  "slug": "447",
+  "text": "447."
+ },
+ {
+  "slug": "448",
+  "text": "448."
+ },
+ {
+  "slug": "449",
+  "text": "449."
+ },
+ {
+  "slug": "450",
+  "text": "450."
+ },
+ {
+  "slug": "451",
+  "text": "451."
+ },
+ {
+  "slug": "452",
+  "text": "452."
+ },
+ {
+  "slug": "453",
+  "text": "453."
+ },
+ {
+  "slug": "454",
+  "text": "454."
+ },
+ {
+  "slug": "455",
+  "text": "455."
+ },
+ {
+  "slug": "456",
+  "text": "456."
+ },
+ {
+  "slug": "457",
+  "text": "457."
+ },
+ {
+  "slug": "458",
+  "text": "458."
+ },
+ {
+  "slug": "459",
+  "text": "459."
+ },
+ {
+  "slug": "460",
+  "text": "460."
+ },
+ {
+  "slug": "461",
+  "text": "461."
+ },
+ {
+  "slug": "462",
+  "text": "462."
+ },
+ {
+  "slug": "463",
+  "text": "463."
+ },
+ {
+  "slug": "464",
+  "text": "464."
+ },
+ {
+  "slug": "465",
+  "text": "465."
+ },
+ {
+  "slug": "466",
+  "text": "466."
+ },
+ {
+  "slug": "467",
+  "text": "467."
+ },
+ {
+  "slug": "468",
+  "text": "468."
+ },
+ {
+  "slug": "469",
+  "text": "469."
+ },
+ {
+  "slug": "470",
+  "text": "470."
+ },
+ {
+  "slug": "471",
+  "text": "471."
+ },
+ {
+  "slug": "472",
+  "text": "472."
+ },
+ {
+  "slug": "473",
+  "text": "473."
+ },
+ {
+  "slug": "474",
+  "text": "474."
+ },
+ {
+  "slug": "475",
+  "text": "475."
+ },
+ {
+  "slug": "476",
+  "text": "476."
+ },
+ {
+  "slug": "477",
+  "text": "477."
+ },
+ {
+  "slug": "478",
+  "text": "478."
+ },
+ {
+  "slug": "479",
+  "text": "479."
+ },
+ {
+  "slug": "480",
+  "text": "480."
+ },
+ {
+  "slug": "481",
+  "text": "481."
+ },
+ {
+  "slug": "482",
+  "text": "482."
+ },
+ {
+  "slug": "483",
+  "text": "483."
+ },
+ {
+  "slug": "484",
+  "text": "484."
+ },
+ {
+  "slug": "485",
+  "text": "485."
+ },
+ {
+  "slug": "486",
+  "text": "486."
+ },
+ {
+  "slug": "487",
+  "text": "487."
+ },
+ {
+  "slug": "488",
+  "text": "488."
+ },
+ {
+  "slug": "489",
+  "text": "489."
+ },
+ {
+  "slug": "490",
+  "text": "490."
+ },
+ {
+  "slug": "491",
+  "text": "491."
+ },
+ {
+  "slug": "492",
+  "text": "492."
+ },
+ {
+  "slug": "493",
+  "text": "493."
+ },
+ {
+  "slug": "494",
+  "text": "494."
+ },
+ {
+  "slug": "495",
+  "text": "495."
+ },
+ {
+  "slug": "496",
+  "text": "496."
+ },
+ {
+  "slug": "497",
+  "text": "497."
+ },
+ {
+  "slug": "498",
+  "text": "498."
+ },
+ {
+  "slug": "499",
+  "text": "499."
+ },
+ {
+  "slug": "500",
+  "text": "500."
+ },
+ {
+  "slug": "501",
+  "text": "501."
+ },
+ {
+  "slug": "502",
+  "text": "502."
+ },
+ {
+  "slug": "503",
+  "text": "503."
+ },
+ {
+  "slug": "504",
+  "text": "504."
+ },
+ {
+  "slug": "505",
+  "text": "505."
+ },
+ {
+  "slug": "506",
+  "text": "506."
+ },
+ {
+  "slug": "507",
+  "text": "507."
+ },
+ {
+  "slug": "508",
+  "text": "508."
+ },
+ {
+  "slug": "509",
+  "text": "509."
+ },
+ {
+  "slug": "510",
+  "text": "510."
+ },
+ {
+  "slug": "511",
+  "text": "511."
+ },
+ {
+  "slug": "512",
+  "text": "512."
+ },
+ {
+  "slug": "513",
+  "text": "513."
+ },
+ {
+  "slug": "514",
+  "text": "514."
+ },
+ {
+  "slug": "515",
+  "text": "515."
+ },
+ {
+  "slug": "516",
+  "text": "516."
+ },
+ {
+  "slug": "517",
+  "text": "517."
+ },
+ {
+  "slug": "518",
+  "text": "518."
+ },
+ {
+  "slug": "519",
+  "text": "519."
+ },
+ {
+  "slug": "520",
+  "text": "520."
+ },
+ {
+  "slug": "521",
+  "text": "521."
+ },
+ {
+  "slug": "522",
+  "text": "522."
+ },
+ {
+  "slug": "523",
+  "text": "523."
+ },
+ {
+  "slug": "524",
+  "text": "524."
+ },
+ {
+  "slug": "525",
+  "text": "525."
+ },
+ {
+  "slug": "526",
+  "text": "526."
+ },
+ {
+  "slug": "527",
+  "text": "527."
+ },
+ {
+  "slug": "528",
+  "text": "528."
+ },
+ {
+  "slug": "529",
+  "text": "529."
+ },
+ {
+  "slug": "530",
+  "text": "530."
+ },
+ {
+  "slug": "531",
+  "text": "531."
+ },
+ {
+  "slug": "532",
+  "text": "532."
+ },
+ {
+  "slug": "533",
+  "text": "533."
+ },
+ {
+  "slug": "534",
+  "text": "534."
+ },
+ {
+  "slug": "535",
+  "text": "535."
+ },
+ {
+  "slug": "536",
+  "text": "536."
+ },
+ {
+  "slug": "537",
+  "text": "537."
+ },
+ {
+  "slug": "538",
+  "text": "538."
+ },
+ {
+  "slug": "539",
+  "text": "539."
+ },
+ {
+  "slug": "540",
+  "text": "540."
+ },
+ {
+  "slug": "541",
+  "text": "541."
+ },
+ {
+  "slug": "542",
+  "text": "542."
+ },
+ {
+  "slug": "543",
+  "text": "543."
+ },
+ {
+  "slug": "544",
+  "text": "544."
+ },
+ {
+  "slug": "545",
+  "text": "545."
+ },
+ {
+  "slug": "546",
+  "text": "546."
+ },
+ {
+  "slug": "547",
+  "text": "547."
+ },
+ {
+  "slug": "548",
+  "text": "548."
+ },
+ {
+  "slug": "549",
+  "text": "549."
+ },
+ {
+  "slug": "550",
+  "text": "550."
+ },
+ {
+  "slug": "551",
+  "text": "551."
+ },
+ {
+  "slug": "552",
+  "text": "552."
+ },
+ {
+  "slug": "553",
+  "text": "553."
+ },
+ {
+  "slug": "554",
+  "text": "554."
+ },
+ {
+  "slug": "555",
+  "text": "555."
+ },
+ {
+  "slug": "556",
+  "text": "556."
+ },
+ {
+  "slug": "557",
+  "text": "557."
+ },
+ {
+  "slug": "558",
+  "text": "558."
+ },
+ {
+  "slug": "559",
+  "text": "559."
+ },
+ {
+  "slug": "560",
+  "text": "560."
+ },
+ {
+  "slug": "561",
+  "text": "561."
+ },
+ {
+  "slug": "562",
+  "text": "562."
+ },
+ {
+  "slug": "563",
+  "text": "563."
+ },
+ {
+  "slug": "564",
+  "text": "564."
+ },
+ {
+  "slug": "565",
+  "text": "565."
+ },
+ {
+  "slug": "566",
+  "text": "566."
+ },
+ {
+  "slug": "567",
+  "text": "567."
+ },
+ {
+  "slug": "568",
+  "text": "568."
+ },
+ {
+  "slug": "569",
+  "text": "569."
+ },
+ {
+  "slug": "570",
+  "text": "570."
+ },
+ {
+  "slug": "571",
+  "text": "571."
+ },
+ {
+  "slug": "572",
+  "text": "572."
+ },
+ {
+  "slug": "573",
+  "text": "573."
+ },
+ {
+  "slug": "574",
+  "text": "574."
+ },
+ {
+  "slug": "575",
+  "text": "575."
+ },
+ {
+  "slug": "576",
+  "text": "576."
+ },
+ {
+  "slug": "577",
+  "text": "577."
+ },
+ {
+  "slug": "578",
+  "text": "578."
+ },
+ {
+  "slug": "579",
+  "text": "579."
+ },
+ {
+  "slug": "580",
+  "text": "580."
+ },
+ {
+  "slug": "581",
+  "text": "581."
+ },
+ {
+  "slug": "582",
+  "text": "582."
+ },
+ {
+  "slug": "583",
+  "text": "583."
+ },
+ {
+  "slug": "584",
+  "text": "584."
+ },
+ {
+  "slug": "585",
+  "text": "585."
+ },
+ {
+  "slug": "586",
+  "text": "586."
+ },
+ {
+  "slug": "587",
+  "text": "587."
+ },
+ {
+  "slug": "588",
+  "text": "588."
+ },
+ {
+  "slug": "589",
+  "text": "589."
+ },
+ {
+  "slug": "590",
+  "text": "590."
+ },
+ {
+  "slug": "591",
+  "text": "591."
+ },
+ {
+  "slug": "592",
+  "text": "592."
+ },
+ {
+  "slug": "593",
+  "text": "593."
+ },
+ {
+  "slug": "594",
+  "text": "594."
+ },
+ {
+  "slug": "595",
+  "text": "595."
+ },
+ {
+  "slug": "596",
+  "text": "596."
+ },
+ {
+  "slug": "597",
+  "text": "597."
+ },
+ {
+  "slug": "598",
+  "text": "598."
+ },
+ {
+  "slug": "599",
+  "text": "599."
+ },
+ {
+  "slug": "600",
+  "text": "600."
+ },
+ {
+  "slug": "601",
+  "text": "601."
+ },
+ {
+  "slug": "602",
+  "text": "602."
+ },
+ {
+  "slug": "603",
+  "text": "603."
+ },
+ {
+  "slug": "604",
+  "text": "604."
+ },
+ {
+  "slug": "605",
+  "text": "605."
+ },
+ {
+  "slug": "606",
+  "text": "606."
+ },
+ {
+  "slug": "607",
+  "text": "607."
+ },
+ {
+  "slug": "608",
+  "text": "608."
+ },
+ {
+  "slug": "609",
+  "text": "609."
+ },
+ {
+  "slug": "610",
+  "text": "610."
+ },
+ {
+  "slug": "611",
+  "text": "611."
+ },
+ {
+  "slug": "612",
+  "text": "612."
+ },
+ {
+  "slug": "613",
+  "text": "613."
+ },
+ {
+  "slug": "614",
+  "text": "614."
+ },
+ {
+  "slug": "615",
+  "text": "615."
+ },
+ {
+  "slug": "616",
+  "text": "616."
+ },
+ {
+  "slug": "617",
+  "text": "617."
+ },
+ {
+  "slug": "618",
+  "text": "618."
+ },
+ {
+  "slug": "619",
+  "text": "619."
+ },
+ {
+  "slug": "620",
+  "text": "620."
+ },
+ {
+  "slug": "621",
+  "text": "621."
+ },
+ {
+  "slug": "622",
+  "text": "622."
+ },
+ {
+  "slug": "623",
+  "text": "623."
+ },
+ {
+  "slug": "624",
+  "text": "624."
+ },
+ {
+  "slug": "625",
+  "text": "625."
+ },
+ {
+  "slug": "626",
+  "text": "626."
+ },
+ {
+  "slug": "627",
+  "text": "627."
+ },
+ {
+  "slug": "628",
+  "text": "628."
+ },
+ {
+  "slug": "629",
+  "text": "629."
+ },
+ {
+  "slug": "630",
+  "text": "630."
+ },
+ {
+  "slug": "631",
+  "text": "631."
+ },
+ {
+  "slug": "632",
+  "text": "632."
+ },
+ {
+  "slug": "633",
+  "text": "633."
+ },
+ {
+  "slug": "634",
+  "text": "634."
+ },
+ {
+  "slug": "635",
+  "text": "635."
+ },
+ {
+  "slug": "636",
+  "text": "636."
+ },
+ {
+  "slug": "637",
+  "text": "637."
+ },
+ {
+  "slug": "638",
+  "text": "638."
+ },
+ {
+  "slug": "639",
+  "text": "639."
+ },
+ {
+  "slug": "640",
+  "text": "640."
+ },
+ {
+  "slug": "641",
+  "text": "641."
+ },
+ {
+  "slug": "642",
+  "text": "642."
+ },
+ {
+  "slug": "643",
+  "text": "643."
+ },
+ {
+  "slug": "644",
+  "text": "644."
+ },
+ {
+  "slug": "645",
+  "text": "645."
+ },
+ {
+  "slug": "646",
+  "text": "646."
+ },
+ {
+  "slug": "647",
+  "text": "647."
+ },
+ {
+  "slug": "648",
+  "text": "648."
+ },
+ {
+  "slug": "649",
+  "text": "649."
+ },
+ {
+  "slug": "650",
+  "text": "650."
+ },
+ {
+  "slug": "651",
+  "text": "651."
+ },
+ {
+  "slug": "652",
+  "text": "652."
+ },
+ {
+  "slug": "653",
+  "text": "653."
+ },
+ {
+  "slug": "654",
+  "text": "654."
+ },
+ {
+  "slug": "655",
+  "text": "655."
+ },
+ {
+  "slug": "656",
+  "text": "656."
+ },
+ {
+  "slug": "657",
+  "text": "657."
+ },
+ {
+  "slug": "658",
+  "text": "658."
+ },
+ {
+  "slug": "659",
+  "text": "659."
+ },
+ {
+  "slug": "660",
+  "text": "660."
+ },
+ {
+  "slug": "661",
+  "text": "661."
+ },
+ {
+  "slug": "662",
+  "text": "662."
+ },
+ {
+  "slug": "663",
+  "text": "663."
+ },
+ {
+  "slug": "664",
+  "text": "664."
+ },
+ {
+  "slug": "665",
+  "text": "665."
+ },
+ {
+  "slug": "666",
+  "text": "666."
+ },
+ {
+  "slug": "667",
+  "text": "667."
+ },
+ {
+  "slug": "668",
+  "text": "668."
+ },
+ {
+  "slug": "669",
+  "text": "669."
+ },
+ {
+  "slug": "670",
+  "text": "670."
+ },
+ {
+  "slug": "671",
+  "text": "671."
+ },
+ {
+  "slug": "672",
+  "text": "672."
+ },
+ {
+  "slug": "673",
+  "text": "673."
+ },
+ {
+  "slug": "674",
+  "text": "674."
+ },
+ {
+  "slug": "675",
+  "text": "675."
+ },
+ {
+  "slug": "676",
+  "text": "676."
+ },
+ {
+  "slug": "677",
+  "text": "677."
+ },
+ {
+  "slug": "678",
+  "text": "678."
+ },
+ {
+  "slug": "679",
+  "text": "679."
+ },
+ {
+  "slug": "680",
+  "text": "680."
+ },
+ {
+  "slug": "681",
+  "text": "681."
+ },
+ {
+  "slug": "682",
+  "text": "682."
+ },
+ {
+  "slug": "683",
+  "text": "683."
+ },
+ {
+  "slug": "684",
+  "text": "684."
+ },
+ {
+  "slug": "685",
+  "text": "685."
+ },
+ {
+  "slug": "686",
+  "text": "686."
+ },
+ {
+  "slug": "687",
+  "text": "687."
+ },
+ {
+  "slug": "688",
+  "text": "688."
+ },
+ {
+  "slug": "689",
+  "text": "689."
+ },
+ {
+  "slug": "690",
+  "text": "690."
+ },
+ {
+  "slug": "691",
+  "text": "691."
+ },
+ {
+  "slug": "692",
+  "text": "692."
+ },
+ {
+  "slug": "693",
+  "text": "693."
+ },
+ {
+  "slug": "694",
+  "text": "694."
+ },
+ {
+  "slug": "695",
+  "text": "695."
+ },
+ {
+  "slug": "696",
+  "text": "696."
+ },
+ {
+  "slug": "697",
+  "text": "697."
+ },
+ {
+  "slug": "698",
+  "text": "698."
+ },
+ {
+  "slug": "699",
+  "text": "699."
+ },
+ {
+  "slug": "700",
+  "text": "700."
+ },
+ {
+  "slug": "701",
+  "text": "701."
+ },
+ {
+  "slug": "702",
+  "text": "702."
+ },
+ {
+  "slug": "703",
+  "text": "703."
+ },
+ {
+  "slug": "704",
+  "text": "704."
+ },
+ {
+  "slug": "705",
+  "text": "705."
+ },
+ {
+  "slug": "706",
+  "text": "706."
+ },
+ {
+  "slug": "707",
+  "text": "707."
+ },
+ {
+  "slug": "708",
+  "text": "708."
+ },
+ {
+  "slug": "709",
+  "text": "709."
+ },
+ {
+  "slug": "710",
+  "text": "710."
+ },
+ {
+  "slug": "711",
+  "text": "711."
+ },
+ {
+  "slug": "712",
+  "text": "712."
+ },
+ {
+  "slug": "713",
+  "text": "713."
+ },
+ {
+  "slug": "714",
+  "text": "714."
+ },
+ {
+  "slug": "715",
+  "text": "715."
+ },
+ {
+  "slug": "716",
+  "text": "716."
+ },
+ {
+  "slug": "717",
+  "text": "717."
+ },
+ {
+  "slug": "718",
+  "text": "718."
+ },
+ {
+  "slug": "719",
+  "text": "719."
+ },
+ {
+  "slug": "720",
+  "text": "720."
+ },
+ {
+  "slug": "721",
+  "text": "721."
+ },
+ {
+  "slug": "722",
+  "text": "722."
+ },
+ {
+  "slug": "723",
+  "text": "723."
+ },
+ {
+  "slug": "724",
+  "text": "724."
+ },
+ {
+  "slug": "725",
+  "text": "725."
+ },
+ {
+  "slug": "726",
+  "text": "726."
+ },
+ {
+  "slug": "727",
+  "text": "727."
+ },
+ {
+  "slug": "728",
+  "text": "728."
+ },
+ {
+  "slug": "729",
+  "text": "729."
+ },
+ {
+  "slug": "730",
+  "text": "730."
+ },
+ {
+  "slug": "731",
+  "text": "731."
+ },
+ {
+  "slug": "732",
+  "text": "732."
+ },
+ {
+  "slug": "733",
+  "text": "733."
+ },
+ {
+  "slug": "734",
+  "text": "734."
+ },
+ {
+  "slug": "735",
+  "text": "735."
+ },
+ {
+  "slug": "736",
+  "text": "736."
+ },
+ {
+  "slug": "737",
+  "text": "737."
+ },
+ {
+  "slug": "738",
+  "text": "738."
+ },
+ {
+  "slug": "739",
+  "text": "739."
+ },
+ {
+  "slug": "740",
+  "text": "740."
+ },
+ {
+  "slug": "741",
+  "text": "741."
+ },
+ {
+  "slug": "742",
+  "text": "742."
+ },
+ {
+  "slug": "743",
+  "text": "743."
+ },
+ {
+  "slug": "744",
+  "text": "744."
+ },
+ {
+  "slug": "745",
+  "text": "745."
+ },
+ {
+  "slug": "746",
+  "text": "746."
+ },
+ {
+  "slug": "747",
+  "text": "747."
+ },
+ {
+  "slug": "748",
+  "text": "748."
+ },
+ {
+  "slug": "749",
+  "text": "749."
+ },
+ {
+  "slug": "750",
+  "text": "750."
+ },
+ {
+  "slug": "751",
+  "text": "751."
+ },
+ {
+  "slug": "752",
+  "text": "752."
+ },
+ {
+  "slug": "753",
+  "text": "753."
+ },
+ {
+  "slug": "754",
+  "text": "754."
+ },
+ {
+  "slug": "755",
+  "text": "755."
+ },
+ {
+  "slug": "756",
+  "text": "756."
+ },
+ {
+  "slug": "757",
+  "text": "757."
+ },
+ {
+  "slug": "758",
+  "text": "758."
+ },
+ {
+  "slug": "759",
+  "text": "759."
+ },
+ {
+  "slug": "760",
+  "text": "760."
+ },
+ {
+  "slug": "761",
+  "text": "761."
+ },
+ {
+  "slug": "762",
+  "text": "762."
+ },
+ {
+  "slug": "763",
+  "text": "763."
+ },
+ {
+  "slug": "764",
+  "text": "764."
+ },
+ {
+  "slug": "765",
+  "text": "765."
+ },
+ {
+  "slug": "766",
+  "text": "766."
+ },
+ {
+  "slug": "767",
+  "text": "767."
+ },
+ {
+  "slug": "768",
+  "text": "768."
+ },
+ {
+  "slug": "769",
+  "text": "769."
+ },
+ {
+  "slug": "770",
+  "text": "770."
+ },
+ {
+  "slug": "771",
+  "text": "771."
+ },
+ {
+  "slug": "772",
+  "text": "772."
+ },
+ {
+  "slug": "773",
+  "text": "773."
+ },
+ {
+  "slug": "774",
+  "text": "774."
+ },
+ {
+  "slug": "775",
+  "text": "775."
+ },
+ {
+  "slug": "776",
+  "text": "776."
+ },
+ {
+  "slug": "777",
+  "text": "777."
+ },
+ {
+  "slug": "778",
+  "text": "778."
+ },
+ {
+  "slug": "779",
+  "text": "779."
+ },
+ {
+  "slug": "780",
+  "text": "780."
+ },
+ {
+  "slug": "781",
+  "text": "781."
+ },
+ {
+  "slug": "782",
+  "text": "782."
+ },
+ {
+  "slug": "783",
+  "text": "783."
+ },
+ {
+  "slug": "784",
+  "text": "784."
+ },
+ {
+  "slug": "785",
+  "text": "785."
+ },
+ {
+  "slug": "786",
+  "text": "786."
+ },
+ {
+  "slug": "787",
+  "text": "787."
+ },
+ {
+  "slug": "788",
+  "text": "788."
+ },
+ {
+  "slug": "789",
+  "text": "789."
+ },
+ {
+  "slug": "790",
+  "text": "790."
+ },
+ {
+  "slug": "791",
+  "text": "791."
+ },
+ {
+  "slug": "792",
+  "text": "792."
+ },
+ {
+  "slug": "793",
+  "text": "793."
+ },
+ {
+  "slug": "794",
+  "text": "794."
+ },
+ {
+  "slug": "795",
+  "text": "795."
+ },
+ {
+  "slug": "796",
+  "text": "796."
+ },
+ {
+  "slug": "797",
+  "text": "797."
+ },
+ {
+  "slug": "798",
+  "text": "798."
+ },
+ {
+  "slug": "799",
+  "text": "799."
+ },
+ {
+  "slug": "800",
+  "text": "800."
+ },
+ {
+  "slug": "801",
+  "text": "801."
+ },
+ {
+  "slug": "802",
+  "text": "802."
+ },
+ {
+  "slug": "803",
+  "text": "803."
+ },
+ {
+  "slug": "804",
+  "text": "804."
+ },
+ {
+  "slug": "805",
+  "text": "805."
+ },
+ {
+  "slug": "806",
+  "text": "806."
+ },
+ {
+  "slug": "807",
+  "text": "807."
+ },
+ {
+  "slug": "808",
+  "text": "808."
+ },
+ {
+  "slug": "809",
+  "text": "809."
+ },
+ {
+  "slug": "810",
+  "text": "810."
+ },
+ {
+  "slug": "811",
+  "text": "811."
+ },
+ {
+  "slug": "812",
+  "text": "812."
+ },
+ {
+  "slug": "813",
+  "text": "813."
+ },
+ {
+  "slug": "814",
+  "text": "814."
+ },
+ {
+  "slug": "815",
+  "text": "815."
+ },
+ {
+  "slug": "816",
+  "text": "816."
+ },
+ {
+  "slug": "817",
+  "text": "817."
+ },
+ {
+  "slug": "818",
+  "text": "818."
+ },
+ {
+  "slug": "819",
+  "text": "819."
+ },
+ {
+  "slug": "820",
+  "text": "820."
+ },
+ {
+  "slug": "821",
+  "text": "821."
+ },
+ {
+  "slug": "822",
+  "text": "822."
+ },
+ {
+  "slug": "823",
+  "text": "823."
+ },
+ {
+  "slug": "824",
+  "text": "824."
+ },
+ {
+  "slug": "825",
+  "text": "825."
+ },
+ {
+  "slug": "826",
+  "text": "826."
+ },
+ {
+  "slug": "827",
+  "text": "827."
+ },
+ {
+  "slug": "828",
+  "text": "828."
+ },
+ {
+  "slug": "829",
+  "text": "829."
+ },
+ {
+  "slug": "830",
+  "text": "830."
+ },
+ {
+  "slug": "831",
+  "text": "831."
+ },
+ {
+  "slug": "832",
+  "text": "832."
+ },
+ {
+  "slug": "833",
+  "text": "833."
+ },
+ {
+  "slug": "834",
+  "text": "834."
+ },
+ {
+  "slug": "835",
+  "text": "835."
+ },
+ {
+  "slug": "836",
+  "text": "836."
+ },
+ {
+  "slug": "837",
+  "text": "837."
+ },
+ {
+  "slug": "838",
+  "text": "838."
+ },
+ {
+  "slug": "839",
+  "text": "839."
+ },
+ {
+  "slug": "840",
+  "text": "840."
+ },
+ {
+  "slug": "841",
+  "text": "841."
+ },
+ {
+  "slug": "842",
+  "text": "842."
+ },
+ {
+  "slug": "843",
+  "text": "843."
+ },
+ {
+  "slug": "844",
+  "text": "844."
+ },
+ {
+  "slug": "845",
+  "text": "845."
+ },
+ {
+  "slug": "846",
+  "text": "846."
+ },
+ {
+  "slug": "847",
+  "text": "847."
+ },
+ {
+  "slug": "848",
+  "text": "848."
+ },
+ {
+  "slug": "849",
+  "text": "849."
+ },
+ {
+  "slug": "850",
+  "text": "850."
+ },
+ {
+  "slug": "851",
+  "text": "851."
+ },
+ {
+  "slug": "852",
+  "text": "852."
+ },
+ {
+  "slug": "853",
+  "text": "853."
+ },
+ {
+  "slug": "854",
+  "text": "854."
+ },
+ {
+  "slug": "855",
+  "text": "855."
+ },
+ {
+  "slug": "856",
+  "text": "856."
+ },
+ {
+  "slug": "857",
+  "text": "857."
+ },
+ {
+  "slug": "858",
+  "text": "858."
+ },
+ {
+  "slug": "859",
+  "text": "859."
+ },
+ {
+  "slug": "860",
+  "text": "860."
+ },
+ {
+  "slug": "861",
+  "text": "861."
+ },
+ {
+  "slug": "862",
+  "text": "862."
+ },
+ {
+  "slug": "863",
+  "text": "863."
+ },
+ {
+  "slug": "864",
+  "text": "864."
+ },
+ {
+  "slug": "865",
+  "text": "865."
+ },
+ {
+  "slug": "866",
+  "text": "866."
+ },
+ {
+  "slug": "867",
+  "text": "867."
+ },
+ {
+  "slug": "868",
+  "text": "868."
+ },
+ {
+  "slug": "869",
+  "text": "869."
+ },
+ {
+  "slug": "870",
+  "text": "870."
+ },
+ {
+  "slug": "871",
+  "text": "871."
+ },
+ {
+  "slug": "872",
+  "text": "872."
+ },
+ {
+  "slug": "873",
+  "text": "873."
+ },
+ {
+  "slug": "874",
+  "text": "874."
+ },
+ {
+  "slug": "875",
+  "text": "875."
+ },
+ {
+  "slug": "876",
+  "text": "876."
+ },
+ {
+  "slug": "877",
+  "text": "877."
+ },
+ {
+  "slug": "878",
+  "text": "878."
+ },
+ {
+  "slug": "879",
+  "text": "879."
+ },
+ {
+  "slug": "880",
+  "text": "880."
+ },
+ {
+  "slug": "881",
+  "text": "881."
+ },
+ {
+  "slug": "882",
+  "text": "882."
+ },
+ {
+  "slug": "883",
+  "text": "883."
+ },
+ {
+  "slug": "884",
+  "text": "884."
+ },
+ {
+  "slug": "885",
+  "text": "885."
+ },
+ {
+  "slug": "886",
+  "text": "886."
+ },
+ {
+  "slug": "887",
+  "text": "887."
+ },
+ {
+  "slug": "888",
+  "text": "888."
+ },
+ {
+  "slug": "889",
+  "text": "889."
+ },
+ {
+  "slug": "890",
+  "text": "890."
+ },
+ {
+  "slug": "891",
+  "text": "891."
+ },
+ {
+  "slug": "892",
+  "text": "892."
+ },
+ {
+  "slug": "893",
+  "text": "893."
+ },
+ {
+  "slug": "894",
+  "text": "894."
+ },
+ {
+  "slug": "895",
+  "text": "895."
+ },
+ {
+  "slug": "896",
+  "text": "896."
+ },
+ {
+  "slug": "897",
+  "text": "897."
+ },
+ {
+  "slug": "898",
+  "text": "898."
+ },
+ {
+  "slug": "899",
+  "text": "899."
+ },
+ {
+  "slug": "900",
+  "text": "900."
+ },
+ {
+  "slug": "901",
+  "text": "901."
+ },
+ {
+  "slug": "902",
+  "text": "902."
+ },
+ {
+  "slug": "903",
+  "text": "903."
+ },
+ {
+  "slug": "904",
+  "text": "904."
+ },
+ {
+  "slug": "905",
+  "text": "905."
+ },
+ {
+  "slug": "906",
+  "text": "906."
+ },
+ {
+  "slug": "907",
+  "text": "907."
+ },
+ {
+  "slug": "908",
+  "text": "908."
+ },
+ {
+  "slug": "909",
+  "text": "909."
+ },
+ {
+  "slug": "910",
+  "text": "910."
+ },
+ {
+  "slug": "911",
+  "text": "911."
+ },
+ {
+  "slug": "912",
+  "text": "912."
+ },
+ {
+  "slug": "913",
+  "text": "913."
+ },
+ {
+  "slug": "914",
+  "text": "914."
+ },
+ {
+  "slug": "915",
+  "text": "915."
+ },
+ {
+  "slug": "916",
+  "text": "916."
+ },
+ {
+  "slug": "917",
+  "text": "917."
+ },
+ {
+  "slug": "918",
+  "text": "918."
+ },
+ {
+  "slug": "919",
+  "text": "919."
+ },
+ {
+  "slug": "920",
+  "text": "920."
+ },
+ {
+  "slug": "921",
+  "text": "921."
+ },
+ {
+  "slug": "922",
+  "text": "922."
+ },
+ {
+  "slug": "923",
+  "text": "923."
+ },
+ {
+  "slug": "924",
+  "text": "924."
+ },
+ {
+  "slug": "925",
+  "text": "925."
+ },
+ {
+  "slug": "926",
+  "text": "926."
+ },
+ {
+  "slug": "927",
+  "text": "927."
+ },
+ {
+  "slug": "928",
+  "text": "928."
+ },
+ {
+  "slug": "929",
+  "text": "929."
+ },
+ {
+  "slug": "930",
+  "text": "930."
+ },
+ {
+  "slug": "931",
+  "text": "931."
+ },
+ {
+  "slug": "932",
+  "text": "932."
+ },
+ {
+  "slug": "933",
+  "text": "933."
+ },
+ {
+  "slug": "934",
+  "text": "934."
+ },
+ {
+  "slug": "935",
+  "text": "935."
+ },
+ {
+  "slug": "936",
+  "text": "936."
+ },
+ {
+  "slug": "937",
+  "text": "937."
+ },
+ {
+  "slug": "938",
+  "text": "938."
+ },
+ {
+  "slug": "939",
+  "text": "939."
+ },
+ {
+  "slug": "940",
+  "text": "940."
+ },
+ {
+  "slug": "941",
+  "text": "941."
+ },
+ {
+  "slug": "942",
+  "text": "942."
+ },
+ {
+  "slug": "943",
+  "text": "943."
+ },
+ {
+  "slug": "944",
+  "text": "944."
+ },
+ {
+  "slug": "945",
+  "text": "945."
+ },
+ {
+  "slug": "946",
+  "text": "946."
+ },
+ {
+  "slug": "947",
+  "text": "947."
+ },
+ {
+  "slug": "948",
+  "text": "948."
+ },
+ {
+  "slug": "949",
+  "text": "949."
+ },
+ {
+  "slug": "950",
+  "text": "950."
+ },
+ {
+  "slug": "951",
+  "text": "951."
+ },
+ {
+  "slug": "952",
+  "text": "952."
+ },
+ {
+  "slug": "953",
+  "text": "953."
+ },
+ {
+  "slug": "954",
+  "text": "954."
+ },
+ {
+  "slug": "955",
+  "text": "955."
+ },
+ {
+  "slug": "956",
+  "text": "956."
+ },
+ {
+  "slug": "957",
+  "text": "957."
+ },
+ {
+  "slug": "958",
+  "text": "958."
+ },
+ {
+  "slug": "959",
+  "text": "959."
+ },
+ {
+  "slug": "960",
+  "text": "960."
+ },
+ {
+  "slug": "961",
+  "text": "961."
+ },
+ {
+  "slug": "962",
+  "text": "962."
+ },
+ {
+  "slug": "963",
+  "text": "963."
+ },
+ {
+  "slug": "964",
+  "text": "964."
+ },
+ {
+  "slug": "965",
+  "text": "965."
+ },
+ {
+  "slug": "966",
+  "text": "966."
+ },
+ {
+  "slug": "967",
+  "text": "967."
+ },
+ {
+  "slug": "968",
+  "text": "968."
+ },
+ {
+  "slug": "969",
+  "text": "969."
+ },
+ {
+  "slug": "970",
+  "text": "970."
+ },
+ {
+  "slug": "971",
+  "text": "971."
+ },
+ {
+  "slug": "972",
+  "text": "972."
+ },
+ {
+  "slug": "973",
+  "text": "973."
+ },
+ {
+  "slug": "974",
+  "text": "974."
+ },
+ {
+  "slug": "975",
+  "text": "975."
+ },
+ {
+  "slug": "976",
+  "text": "976."
+ },
+ {
+  "slug": "977",
+  "text": "977."
+ },
+ {
+  "slug": "978",
+  "text": "978."
+ },
+ {
+  "slug": "979",
+  "text": "979."
+ },
+ {
+  "slug": "980",
+  "text": "980."
+ },
+ {
+  "slug": "981",
+  "text": "981."
+ },
+ {
+  "slug": "982",
+  "text": "982."
+ },
+ {
+  "slug": "983",
+  "text": "983."
+ },
+ {
+  "slug": "984",
+  "text": "984."
+ },
+ {
+  "slug": "985",
+  "text": "985."
+ },
+ {
+  "slug": "986",
+  "text": "986."
+ },
+ {
+  "slug": "987",
+  "text": "987."
+ },
+ {
+  "slug": "988",
+  "text": "988."
+ },
+ {
+  "slug": "989",
+  "text": "989."
+ },
+ {
+  "slug": "990",
+  "text": "990."
+ },
+ {
+  "slug": "991",
+  "text": "991."
+ },
+ {
+  "slug": "992",
+  "text": "992."
+ },
+ {
+  "slug": "993",
+  "text": "993."
+ },
+ {
+  "slug": "994",
+  "text": "994."
+ },
+ {
+  "slug": "995",
+  "text": "995."
+ },
+ {
+  "slug": "996",
+  "text": "996."
+ },
+ {
+  "slug": "997",
+  "text": "997."
+ },
+ {
+  "slug": "998",
+  "text": "998."
+ },
+ {
+  "slug": "999",
+  "text": "999."
+ },
+ {
+  "slug": "1000",
+  "text": "1000."
+ },
+ {
+  "slug": "let-s-work-this-out-with-2-rows-the-same",
+  "text": "Let's work this out with 2 rows the same."
+ },
+ {
+  "slug": "here-is-1",
+  "text": "Here is 1."
+ },
+ {
+  "slug": "and-here-is-1-again",
+  "text": "And here is 1 again."
+ },
+ {
+  "slug": "your-turn-how-many-are-there-altogether",
+  "text": "Your turn! How many are there altogether?"
+ },
+ {
+  "slug": "nearly-let-s-count-them-in-twos",
+  "text": "Nearly! Let's count them in twos."
+ },
+ {
+  "slug": "yes-double-1-is-2-ka-pai",
+  "text": "Yes! Double 1 is 2. Ka pai!"
+ },
+ {
+  "slug": "let-s-work-this-out-by-sharing-half-means-2-equal-parts",
+  "text": "Let's work this out by sharing. Half means 2 equal parts."
+ },
+ {
+  "slug": "here-are-2",
+  "text": "Here are 2."
+ },
+ {
+  "slug": "share-them-into-2-rows-one-here-and-one-there-until-they-are-all-gone",
+  "text": "Share them into 2 rows. One here, and one there, until they are all gone."
+ },
+ {
+  "slug": "your-turn-how-many-are-in-1-row",
+  "text": "Your turn! How many are in 1 row?"
+ },
+ {
+  "slug": "nearly-let-s-count-1-row-together",
+  "text": "Nearly! Let's count 1 row together."
+ },
+ {
+  "slug": "yes-half-of-2-is-1-ka-pai",
+  "text": "Yes! Half of 2 is 1. Ka pai!"
+ },
+ {
+  "slug": "let-s-work-this-out-by-counting-on",
+  "text": "Let's work this out by counting on."
+ },
+ {
+  "slug": "start-with-the-bigger-number-here-is-2-on-a-ten-frame",
+  "text": "Start with the bigger number. Here is 2 on a ten frame."
+ },
+ {
+  "slug": "and-here-is-the-other-1",
+  "text": "And here is the other 1."
+ },
+ {
+  "slug": "your-turn-what-is-1-more-than-2",
+  "text": "Your turn! What is 1 more than 2?"
+ },
+ {
+  "slug": "yes-1-plus-2-is-3-ka-pai",
+  "text": "Yes! 1 plus 2 is 3. Ka pai!"
+ },
+ {
+  "slug": "start-with-the-bigger-number-here-is-3-on-a-ten-frame",
+  "text": "Start with the bigger number. Here is 3 on a ten frame."
+ },
+ {
+  "slug": "your-turn-what-is-1-more-than-3",
+  "text": "Your turn! What is 1 more than 3?"
+ },
+ {
+  "slug": "yes-1-plus-3-is-4-ka-pai",
+  "text": "Yes! 1 plus 3 is 4. Ka pai!"
+ },
+ {
+  "slug": "start-with-the-bigger-number-here-is-4-on-a-ten-frame",
+  "text": "Start with the bigger number. Here is 4 on a ten frame."
+ },
+ {
+  "slug": "your-turn-what-is-1-more-than-4",
+  "text": "Your turn! What is 1 more than 4?"
+ },
+ {
+  "slug": "yes-1-plus-4-is-5-ka-pai",
+  "text": "Yes! 1 plus 4 is 5. Ka pai!"
+ },
+ {
+  "slug": "start-with-the-bigger-number-here-is-5-on-a-ten-frame",
+  "text": "Start with the bigger number. Here is 5 on a ten frame."
+ },
+ {
+  "slug": "your-turn-what-is-1-more-than-5",
+  "text": "Your turn! What is 1 more than 5?"
+ },
+ {
+  "slug": "yes-1-plus-5-is-6-ka-pai",
+  "text": "Yes! 1 plus 5 is 6. Ka pai!"
+ },
+ {
+  "slug": "start-with-the-bigger-number-here-is-6-on-a-ten-frame",
+  "text": "Start with the bigger number. Here is 6 on a ten frame."
+ },
+ {
+  "slug": "your-turn-what-is-1-more-than-6",
+  "text": "Your turn! What is 1 more than 6?"
+ },
+ {
+  "slug": "yes-1-plus-6-is-7-ka-pai",
+  "text": "Yes! 1 plus 6 is 7. Ka pai!"
+ },
+ {
+  "slug": "start-with-the-bigger-number-here-is-7-on-a-ten-frame",
+  "text": "Start with the bigger number. Here is 7 on a ten frame."
+ },
+ {
+  "slug": "your-turn-what-is-1-more-than-7",
+  "text": "Your turn! What is 1 more than 7?"
+ },
+ {
+  "slug": "yes-1-plus-7-is-8-ka-pai",
+  "text": "Yes! 1 plus 7 is 8. Ka pai!"
+ },
+ {
+  "slug": "start-with-the-bigger-number-here-is-8-on-a-ten-frame",
+  "text": "Start with the bigger number. Here is 8 on a ten frame."
+ },
+ {
+  "slug": "your-turn-what-is-1-more-than-8",
+  "text": "Your turn! What is 1 more than 8?"
+ },
+ {
+  "slug": "yes-1-plus-8-is-9-ka-pai",
+  "text": "Yes! 1 plus 8 is 9. Ka pai!"
+ },
+ {
+  "slug": "start-with-the-bigger-number-here-is-9-on-a-ten-frame",
+  "text": "Start with the bigger number. Here is 9 on a ten frame."
+ },
+ {
+  "slug": "your-turn-what-is-1-more-than-9",
+  "text": "Your turn! What is 1 more than 9?"
+ },
+ {
+  "slug": "yes-1-plus-9-is-10-ka-pai",
+  "text": "Yes! 1 plus 9 is 10. Ka pai!"
+ },
+ {
+  "slug": "let-s-work-this-out-with-a-ten-frame-it-holds-10",
+  "text": "Let's work this out with a ten frame. It holds 10."
+ },
+ {
+  "slug": "here-is-1-on-the-ten-frame",
+  "text": "Here is 1 on the ten frame."
+ },
+ {
+  "slug": "the-empty-spaces-show-how-many-more-we-need",
+  "text": "The empty spaces show how many more we need."
+ },
+ {
+  "slug": "your-turn-how-many-spaces-are-empty",
+  "text": "Your turn! How many spaces are empty?"
+ },
+ {
+  "slug": "yes-1-and-9-make-10-ka-pai",
+  "text": "Yes! 1 and 9 make 10. Ka pai!"
+ },
+ {
+  "slug": "here-is-2",
+  "text": "Here is 2."
+ },
+ {
+  "slug": "and-here-is-2-again",
+  "text": "And here is 2 again."
+ },
+ {
+  "slug": "yes-double-2-is-4-ka-pai",
+  "text": "Yes! Double 2 is 4. Ka pai!"
+ },
+ {
+  "slug": "here-are-4",
+  "text": "Here are 4."
+ },
+ {
+  "slug": "yes-half-of-4-is-2-ka-pai",
+  "text": "Yes! Half of 4 is 2. Ka pai!"
+ },
+ {
+  "slug": "yes-2-plus-1-is-3-ka-pai",
+  "text": "Yes! 2 plus 1 is 3. Ka pai!"
+ },
+ {
+  "slug": "and-here-is-the-other-2",
+  "text": "And here is the other 2."
+ },
+ {
+  "slug": "say-3-then-count-on-with-me",
+  "text": "Say 3, then count on with me."
+ },
+ {
+  "slug": "yes-2-plus-3-is-5-ka-pai",
+  "text": "Yes! 2 plus 3 is 5. Ka pai!"
+ },
+ {
+  "slug": "say-4-then-count-on-with-me",
+  "text": "Say 4, then count on with me."
+ },
+ {
+  "slug": "yes-2-plus-4-is-6-ka-pai",
+  "text": "Yes! 2 plus 4 is 6. Ka pai!"
+ },
+ {
+  "slug": "say-5-then-count-on-with-me",
+  "text": "Say 5, then count on with me."
+ },
+ {
+  "slug": "yes-2-plus-5-is-7-ka-pai",
+  "text": "Yes! 2 plus 5 is 7. Ka pai!"
+ },
+ {
+  "slug": "say-6-then-count-on-with-me",
+  "text": "Say 6, then count on with me."
+ },
+ {
+  "slug": "yes-2-plus-6-is-8-ka-pai",
+  "text": "Yes! 2 plus 6 is 8. Ka pai!"
+ },
+ {
+  "slug": "say-7-then-count-on-with-me",
+  "text": "Say 7, then count on with me."
+ },
+ {
+  "slug": "yes-2-plus-7-is-9-ka-pai",
+  "text": "Yes! 2 plus 7 is 9. Ka pai!"
+ },
+ {
+  "slug": "say-8-then-count-on-with-me",
+  "text": "Say 8, then count on with me."
+ },
+ {
+  "slug": "yes-2-plus-8-is-10-ka-pai",
+  "text": "Yes! 2 plus 8 is 10. Ka pai!"
+ },
+ {
+  "slug": "let-s-work-this-out-by-making-a-ten",
+  "text": "Let's work this out by making a ten."
+ },
+ {
+  "slug": "how-many-spaces-are-empty-count-them-with-me",
+  "text": "How many spaces are empty? Count them with me."
+ },
+ {
+  "slug": "1-more-will-fill-the-ten",
+  "text": "1 more will fill the ten."
+ },
+ {
+  "slug": "2-is-1-and-1-so-move-1-up",
+  "text": "2 is 1 and 1. So move 1 up."
+ },
+ {
+  "slug": "the-ten-is-full-9-and-1-make-10",
+  "text": "The ten is full! 9 and 1 make 10."
+ },
+ {
+  "slug": "there-is-1-more-left-over",
+  "text": "There is 1 more left over."
+ },
+ {
+  "slug": "your-turn-what-is-10-and-1-more",
+  "text": "Your turn! What is 10 and 1 more?"
+ },
+ {
+  "slug": "nearly-let-s-count-on-from-10",
+  "text": "Nearly! Let's count on from 10."
+ },
+ {
+  "slug": "yes-10-and-1-more-is-11",
+  "text": "Yes! 10 and 1 more is 11."
+ },
+ {
+  "slug": "so-2-plus-9-is-11-ka-pai",
+  "text": "So 2 plus 9 is 11. Ka pai!"
+ },
+ {
+  "slug": "here-is-2-on-the-ten-frame",
+  "text": "Here is 2 on the ten frame."
+ },
+ {
+  "slug": "yes-2-and-8-make-10-ka-pai",
+  "text": "Yes! 2 and 8 make 10. Ka pai!"
+ },
+ {
+  "slug": "here-is-3",
+  "text": "Here is 3."
+ },
+ {
+  "slug": "and-here-is-3-again",
+  "text": "And here is 3 again."
+ },
+ {
+  "slug": "yes-double-3-is-6-ka-pai",
+  "text": "Yes! Double 3 is 6. Ka pai!"
+ },
+ {
+  "slug": "here-are-6",
+  "text": "Here are 6."
+ },
+ {
+  "slug": "yes-half-of-6-is-3-ka-pai",
+  "text": "Yes! Half of 6 is 3. Ka pai!"
+ },
+ {
+  "slug": "yes-3-plus-1-is-4-ka-pai",
+  "text": "Yes! 3 plus 1 is 4. Ka pai!"
+ },
+ {
+  "slug": "yes-3-plus-2-is-5-ka-pai",
+  "text": "Yes! 3 plus 2 is 5. Ka pai!"
+ },
+ {
+  "slug": "and-here-is-the-other-3",
+  "text": "And here is the other 3."
+ },
+ {
+  "slug": "yes-3-plus-4-is-7-ka-pai",
+  "text": "Yes! 3 plus 4 is 7. Ka pai!"
+ },
+ {
+  "slug": "yes-3-plus-5-is-8-ka-pai",
+  "text": "Yes! 3 plus 5 is 8. Ka pai!"
+ },
+ {
+  "slug": "yes-3-plus-6-is-9-ka-pai",
+  "text": "Yes! 3 plus 6 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-3-plus-7-is-10-ka-pai",
+  "text": "Yes! 3 plus 7 is 10. Ka pai!"
+ },
+ {
+  "slug": "2-more-will-fill-the-ten",
+  "text": "2 more will fill the ten."
+ },
+ {
+  "slug": "3-is-2-and-1-so-move-2-up",
+  "text": "3 is 2 and 1. So move 2 up."
+ },
+ {
+  "slug": "the-ten-is-full-8-and-2-make-10",
+  "text": "The ten is full! 8 and 2 make 10."
+ },
+ {
+  "slug": "so-3-plus-8-is-11-ka-pai",
+  "text": "So 3 plus 8 is 11. Ka pai!"
+ },
+ {
+  "slug": "3-is-1-and-2-so-move-1-up",
+  "text": "3 is 1 and 2. So move 1 up."
+ },
+ {
+  "slug": "there-are-2-more-left-over",
+  "text": "There are 2 more left over."
+ },
+ {
+  "slug": "your-turn-what-is-10-and-2-more",
+  "text": "Your turn! What is 10 and 2 more?"
+ },
+ {
+  "slug": "yes-10-and-2-more-is-12",
+  "text": "Yes! 10 and 2 more is 12."
+ },
+ {
+  "slug": "so-3-plus-9-is-12-ka-pai",
+  "text": "So 3 plus 9 is 12. Ka pai!"
+ },
+ {
+  "slug": "here-is-3-on-the-ten-frame",
+  "text": "Here is 3 on the ten frame."
+ },
+ {
+  "slug": "yes-3-and-7-make-10-ka-pai",
+  "text": "Yes! 3 and 7 make 10. Ka pai!"
+ },
+ {
+  "slug": "here-is-4",
+  "text": "Here is 4."
+ },
+ {
+  "slug": "and-here-is-4-again",
+  "text": "And here is 4 again."
+ },
+ {
+  "slug": "yes-double-4-is-8-ka-pai",
+  "text": "Yes! Double 4 is 8. Ka pai!"
+ },
+ {
+  "slug": "here-are-8",
+  "text": "Here are 8."
+ },
+ {
+  "slug": "yes-half-of-8-is-4-ka-pai",
+  "text": "Yes! Half of 8 is 4. Ka pai!"
+ },
+ {
+  "slug": "yes-4-plus-1-is-5-ka-pai",
+  "text": "Yes! 4 plus 1 is 5. Ka pai!"
+ },
+ {
+  "slug": "yes-4-plus-2-is-6-ka-pai",
+  "text": "Yes! 4 plus 2 is 6. Ka pai!"
+ },
+ {
+  "slug": "yes-4-plus-3-is-7-ka-pai",
+  "text": "Yes! 4 plus 3 is 7. Ka pai!"
+ },
+ {
+  "slug": "and-here-is-the-other-4",
+  "text": "And here is the other 4."
+ },
+ {
+  "slug": "yes-4-plus-5-is-9-ka-pai",
+  "text": "Yes! 4 plus 5 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-4-plus-6-is-10-ka-pai",
+  "text": "Yes! 4 plus 6 is 10. Ka pai!"
+ },
+ {
+  "slug": "3-more-will-fill-the-ten",
+  "text": "3 more will fill the ten."
+ },
+ {
+  "slug": "4-is-3-and-1-so-move-3-up",
+  "text": "4 is 3 and 1. So move 3 up."
+ },
+ {
+  "slug": "the-ten-is-full-7-and-3-make-10",
+  "text": "The ten is full! 7 and 3 make 10."
+ },
+ {
+  "slug": "so-4-plus-7-is-11-ka-pai",
+  "text": "So 4 plus 7 is 11. Ka pai!"
+ },
+ {
+  "slug": "4-is-2-and-2-so-move-2-up",
+  "text": "4 is 2 and 2. So move 2 up."
+ },
+ {
+  "slug": "so-4-plus-8-is-12-ka-pai",
+  "text": "So 4 plus 8 is 12. Ka pai!"
+ },
+ {
+  "slug": "4-is-1-and-3-so-move-1-up",
+  "text": "4 is 1 and 3. So move 1 up."
+ },
+ {
+  "slug": "there-are-3-more-left-over",
+  "text": "There are 3 more left over."
+ },
+ {
+  "slug": "your-turn-what-is-10-and-3-more",
+  "text": "Your turn! What is 10 and 3 more?"
+ },
+ {
+  "slug": "yes-10-and-3-more-is-13",
+  "text": "Yes! 10 and 3 more is 13."
+ },
+ {
+  "slug": "so-4-plus-9-is-13-ka-pai",
+  "text": "So 4 plus 9 is 13. Ka pai!"
+ },
+ {
+  "slug": "here-is-4-on-the-ten-frame",
+  "text": "Here is 4 on the ten frame."
+ },
+ {
+  "slug": "yes-4-and-6-make-10-ka-pai",
+  "text": "Yes! 4 and 6 make 10. Ka pai!"
+ },
+ {
+  "slug": "here-is-5",
+  "text": "Here is 5."
+ },
+ {
+  "slug": "and-here-is-5-again",
+  "text": "And here is 5 again."
+ },
+ {
+  "slug": "yes-double-5-is-10-ka-pai",
+  "text": "Yes! Double 5 is 10. Ka pai!"
+ },
+ {
+  "slug": "here-are-10",
+  "text": "Here are 10."
+ },
+ {
+  "slug": "yes-half-of-10-is-5-ka-pai",
+  "text": "Yes! Half of 10 is 5. Ka pai!"
+ },
+ {
+  "slug": "yes-5-plus-1-is-6-ka-pai",
+  "text": "Yes! 5 plus 1 is 6. Ka pai!"
+ },
+ {
+  "slug": "yes-5-plus-2-is-7-ka-pai",
+  "text": "Yes! 5 plus 2 is 7. Ka pai!"
+ },
+ {
+  "slug": "yes-5-plus-3-is-8-ka-pai",
+  "text": "Yes! 5 plus 3 is 8. Ka pai!"
+ },
+ {
+  "slug": "yes-5-plus-4-is-9-ka-pai",
+  "text": "Yes! 5 plus 4 is 9. Ka pai!"
+ },
+ {
+  "slug": "and-here-is-the-other-5",
+  "text": "And here is the other 5."
+ },
+ {
+  "slug": "4-more-will-fill-the-ten",
+  "text": "4 more will fill the ten."
+ },
+ {
+  "slug": "5-is-4-and-1-so-move-4-up",
+  "text": "5 is 4 and 1. So move 4 up."
+ },
+ {
+  "slug": "the-ten-is-full-6-and-4-make-10",
+  "text": "The ten is full! 6 and 4 make 10."
+ },
+ {
+  "slug": "so-5-plus-6-is-11-ka-pai",
+  "text": "So 5 plus 6 is 11. Ka pai!"
+ },
+ {
+  "slug": "5-is-3-and-2-so-move-3-up",
+  "text": "5 is 3 and 2. So move 3 up."
+ },
+ {
+  "slug": "so-5-plus-7-is-12-ka-pai",
+  "text": "So 5 plus 7 is 12. Ka pai!"
+ },
+ {
+  "slug": "5-is-2-and-3-so-move-2-up",
+  "text": "5 is 2 and 3. So move 2 up."
+ },
+ {
+  "slug": "so-5-plus-8-is-13-ka-pai",
+  "text": "So 5 plus 8 is 13. Ka pai!"
+ },
+ {
+  "slug": "5-is-1-and-4-so-move-1-up",
+  "text": "5 is 1 and 4. So move 1 up."
+ },
+ {
+  "slug": "there-are-4-more-left-over",
+  "text": "There are 4 more left over."
+ },
+ {
+  "slug": "your-turn-what-is-10-and-4-more",
+  "text": "Your turn! What is 10 and 4 more?"
+ },
+ {
+  "slug": "yes-10-and-4-more-is-14",
+  "text": "Yes! 10 and 4 more is 14."
+ },
+ {
+  "slug": "so-5-plus-9-is-14-ka-pai",
+  "text": "So 5 plus 9 is 14. Ka pai!"
+ },
+ {
+  "slug": "here-is-5-on-the-ten-frame",
+  "text": "Here is 5 on the ten frame."
+ },
+ {
+  "slug": "yes-5-and-5-make-10-ka-pai",
+  "text": "Yes! 5 and 5 make 10. Ka pai!"
+ },
+ {
+  "slug": "here-is-6",
+  "text": "Here is 6."
+ },
+ {
+  "slug": "and-here-is-6-again",
+  "text": "And here is 6 again."
+ },
+ {
+  "slug": "5-and-5-make-10",
+  "text": "5 and 5 make 10."
+ },
+ {
+  "slug": "1-and-1-make-2",
+  "text": "1 and 1 make 2."
+ },
+ {
+  "slug": "yes-double-6-is-12-ka-pai",
+  "text": "Yes! Double 6 is 12. Ka pai!"
+ },
+ {
+  "slug": "here-are-12",
+  "text": "Here are 12."
+ },
+ {
+  "slug": "yes-half-of-12-is-6-ka-pai",
+  "text": "Yes! Half of 12 is 6. Ka pai!"
+ },
+ {
+  "slug": "yes-6-plus-1-is-7-ka-pai",
+  "text": "Yes! 6 plus 1 is 7. Ka pai!"
+ },
+ {
+  "slug": "yes-6-plus-2-is-8-ka-pai",
+  "text": "Yes! 6 plus 2 is 8. Ka pai!"
+ },
+ {
+  "slug": "yes-6-plus-3-is-9-ka-pai",
+  "text": "Yes! 6 plus 3 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-6-plus-4-is-10-ka-pai",
+  "text": "Yes! 6 plus 4 is 10. Ka pai!"
+ },
+ {
+  "slug": "so-6-plus-5-is-11-ka-pai",
+  "text": "So 6 plus 5 is 11. Ka pai!"
+ },
+ {
+  "slug": "and-here-is-the-other-6",
+  "text": "And here is the other 6."
+ },
+ {
+  "slug": "6-is-3-and-3-so-move-3-up",
+  "text": "6 is 3 and 3. So move 3 up."
+ },
+ {
+  "slug": "so-6-plus-7-is-13-ka-pai",
+  "text": "So 6 plus 7 is 13. Ka pai!"
+ },
+ {
+  "slug": "6-is-2-and-4-so-move-2-up",
+  "text": "6 is 2 and 4. So move 2 up."
+ },
+ {
+  "slug": "so-6-plus-8-is-14-ka-pai",
+  "text": "So 6 plus 8 is 14. Ka pai!"
+ },
+ {
+  "slug": "6-is-1-and-5-so-move-1-up",
+  "text": "6 is 1 and 5. So move 1 up."
+ },
+ {
+  "slug": "there-are-5-more-left-over",
+  "text": "There are 5 more left over."
+ },
+ {
+  "slug": "your-turn-what-is-10-and-5-more",
+  "text": "Your turn! What is 10 and 5 more?"
+ },
+ {
+  "slug": "yes-10-and-5-more-is-15",
+  "text": "Yes! 10 and 5 more is 15."
+ },
+ {
+  "slug": "so-6-plus-9-is-15-ka-pai",
+  "text": "So 6 plus 9 is 15. Ka pai!"
+ },
+ {
+  "slug": "here-is-6-on-the-ten-frame",
+  "text": "Here is 6 on the ten frame."
+ },
+ {
+  "slug": "yes-6-and-4-make-10-ka-pai",
+  "text": "Yes! 6 and 4 make 10. Ka pai!"
+ },
+ {
+  "slug": "here-is-7",
+  "text": "Here is 7."
+ },
+ {
+  "slug": "and-here-is-7-again",
+  "text": "And here is 7 again."
+ },
+ {
+  "slug": "2-and-2-make-4",
+  "text": "2 and 2 make 4."
+ },
+ {
+  "slug": "yes-double-7-is-14-ka-pai",
+  "text": "Yes! Double 7 is 14. Ka pai!"
+ },
+ {
+  "slug": "here-are-14",
+  "text": "Here are 14."
+ },
+ {
+  "slug": "yes-half-of-14-is-7-ka-pai",
+  "text": "Yes! Half of 14 is 7. Ka pai!"
+ },
+ {
+  "slug": "yes-7-plus-1-is-8-ka-pai",
+  "text": "Yes! 7 plus 1 is 8. Ka pai!"
+ },
+ {
+  "slug": "yes-7-plus-2-is-9-ka-pai",
+  "text": "Yes! 7 plus 2 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-7-plus-3-is-10-ka-pai",
+  "text": "Yes! 7 plus 3 is 10. Ka pai!"
+ },
+ {
+  "slug": "so-7-plus-4-is-11-ka-pai",
+  "text": "So 7 plus 4 is 11. Ka pai!"
+ },
+ {
+  "slug": "so-7-plus-5-is-12-ka-pai",
+  "text": "So 7 plus 5 is 12. Ka pai!"
+ },
+ {
+  "slug": "so-7-plus-6-is-13-ka-pai",
+  "text": "So 7 plus 6 is 13. Ka pai!"
+ },
+ {
+  "slug": "and-here-is-the-other-7",
+  "text": "And here is the other 7."
+ },
+ {
+  "slug": "7-is-2-and-5-so-move-2-up",
+  "text": "7 is 2 and 5. So move 2 up."
+ },
+ {
+  "slug": "so-7-plus-8-is-15-ka-pai",
+  "text": "So 7 plus 8 is 15. Ka pai!"
+ },
+ {
+  "slug": "7-is-1-and-6-so-move-1-up",
+  "text": "7 is 1 and 6. So move 1 up."
+ },
+ {
+  "slug": "there-are-6-more-left-over",
+  "text": "There are 6 more left over."
+ },
+ {
+  "slug": "your-turn-what-is-10-and-6-more",
+  "text": "Your turn! What is 10 and 6 more?"
+ },
+ {
+  "slug": "yes-10-and-6-more-is-16",
+  "text": "Yes! 10 and 6 more is 16."
+ },
+ {
+  "slug": "so-7-plus-9-is-16-ka-pai",
+  "text": "So 7 plus 9 is 16. Ka pai!"
+ },
+ {
+  "slug": "here-is-7-on-the-ten-frame",
+  "text": "Here is 7 on the ten frame."
+ },
+ {
+  "slug": "yes-7-and-3-make-10-ka-pai",
+  "text": "Yes! 7 and 3 make 10. Ka pai!"
+ },
+ {
+  "slug": "here-is-8",
+  "text": "Here is 8."
+ },
+ {
+  "slug": "and-here-is-8-again",
+  "text": "And here is 8 again."
+ },
+ {
+  "slug": "3-and-3-make-6",
+  "text": "3 and 3 make 6."
+ },
+ {
+  "slug": "yes-double-8-is-16-ka-pai",
+  "text": "Yes! Double 8 is 16. Ka pai!"
+ },
+ {
+  "slug": "here-are-16",
+  "text": "Here are 16."
+ },
+ {
+  "slug": "yes-half-of-16-is-8-ka-pai",
+  "text": "Yes! Half of 16 is 8. Ka pai!"
+ },
+ {
+  "slug": "yes-8-plus-1-is-9-ka-pai",
+  "text": "Yes! 8 plus 1 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-8-plus-2-is-10-ka-pai",
+  "text": "Yes! 8 plus 2 is 10. Ka pai!"
+ },
+ {
+  "slug": "so-8-plus-3-is-11-ka-pai",
+  "text": "So 8 plus 3 is 11. Ka pai!"
+ },
+ {
+  "slug": "so-8-plus-4-is-12-ka-pai",
+  "text": "So 8 plus 4 is 12. Ka pai!"
+ },
+ {
+  "slug": "so-8-plus-5-is-13-ka-pai",
+  "text": "So 8 plus 5 is 13. Ka pai!"
+ },
+ {
+  "slug": "so-8-plus-6-is-14-ka-pai",
+  "text": "So 8 plus 6 is 14. Ka pai!"
+ },
+ {
+  "slug": "so-8-plus-7-is-15-ka-pai",
+  "text": "So 8 plus 7 is 15. Ka pai!"
+ },
+ {
+  "slug": "and-here-is-the-other-8",
+  "text": "And here is the other 8."
+ },
+ {
+  "slug": "8-is-1-and-7-so-move-1-up",
+  "text": "8 is 1 and 7. So move 1 up."
+ },
+ {
+  "slug": "there-are-7-more-left-over",
+  "text": "There are 7 more left over."
+ },
+ {
+  "slug": "your-turn-what-is-10-and-7-more",
+  "text": "Your turn! What is 10 and 7 more?"
+ },
+ {
+  "slug": "yes-10-and-7-more-is-17",
+  "text": "Yes! 10 and 7 more is 17."
+ },
+ {
+  "slug": "so-8-plus-9-is-17-ka-pai",
+  "text": "So 8 plus 9 is 17. Ka pai!"
+ },
+ {
+  "slug": "here-is-8-on-the-ten-frame",
+  "text": "Here is 8 on the ten frame."
+ },
+ {
+  "slug": "yes-8-and-2-make-10-ka-pai",
+  "text": "Yes! 8 and 2 make 10. Ka pai!"
+ },
+ {
+  "slug": "here-is-9",
+  "text": "Here is 9."
+ },
+ {
+  "slug": "and-here-is-9-again",
+  "text": "And here is 9 again."
+ },
+ {
+  "slug": "4-and-4-make-8",
+  "text": "4 and 4 make 8."
+ },
+ {
+  "slug": "your-turn-what-is-10-and-8-more",
+  "text": "Your turn! What is 10 and 8 more?"
+ },
+ {
+  "slug": "yes-double-9-is-18-ka-pai",
+  "text": "Yes! Double 9 is 18. Ka pai!"
+ },
+ {
+  "slug": "here-are-18",
+  "text": "Here are 18."
+ },
+ {
+  "slug": "yes-half-of-18-is-9-ka-pai",
+  "text": "Yes! Half of 18 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-9-plus-1-is-10-ka-pai",
+  "text": "Yes! 9 plus 1 is 10. Ka pai!"
+ },
+ {
+  "slug": "so-9-plus-2-is-11-ka-pai",
+  "text": "So 9 plus 2 is 11. Ka pai!"
+ },
+ {
+  "slug": "so-9-plus-3-is-12-ka-pai",
+  "text": "So 9 plus 3 is 12. Ka pai!"
+ },
+ {
+  "slug": "so-9-plus-4-is-13-ka-pai",
+  "text": "So 9 plus 4 is 13. Ka pai!"
+ },
+ {
+  "slug": "so-9-plus-5-is-14-ka-pai",
+  "text": "So 9 plus 5 is 14. Ka pai!"
+ },
+ {
+  "slug": "so-9-plus-6-is-15-ka-pai",
+  "text": "So 9 plus 6 is 15. Ka pai!"
+ },
+ {
+  "slug": "so-9-plus-7-is-16-ka-pai",
+  "text": "So 9 plus 7 is 16. Ka pai!"
+ },
+ {
+  "slug": "so-9-plus-8-is-17-ka-pai",
+  "text": "So 9 plus 8 is 17. Ka pai!"
+ },
+ {
+  "slug": "here-is-9-on-the-ten-frame",
+  "text": "Here is 9 on the ten frame."
+ },
+ {
+  "slug": "yes-9-and-1-make-10-ka-pai",
+  "text": "Yes! 9 and 1 make 10. Ka pai!"
+ },
+ {
+  "slug": "here-is-10",
+  "text": "Here is 10."
+ },
+ {
+  "slug": "and-here-is-10-again",
+  "text": "And here is 10 again."
+ },
+ {
+  "slug": "your-turn-what-is-10-and-10-more",
+  "text": "Your turn! What is 10 and 10 more?"
+ },
+ {
+  "slug": "yes-double-10-is-20-ka-pai",
+  "text": "Yes! Double 10 is 20. Ka pai!"
+ },
+ {
+  "slug": "here-are-20",
+  "text": "Here are 20."
+ },
+ {
+  "slug": "yes-half-of-20-is-10-ka-pai",
+  "text": "Yes! Half of 20 is 10. Ka pai!"
+ },
+ {
+  "slug": "let-s-work-this-out-with-rows-of-dots",
+  "text": "Let's work this out with rows of dots."
+ },
+ {
+  "slug": "we-want-2-rows-of-2",
+  "text": "We want 2 rows of 2."
+ },
+ {
+  "slug": "that-is-2-and-2-again",
+  "text": "That is 2, and 2 again."
+ },
+ {
+  "slug": "your-turn-what-is-double-2",
+  "text": "Your turn! What is double 2?"
+ },
+ {
+  "slug": "nearly-double-2-is-4",
+  "text": "Nearly! Double 2 is 4."
+ },
+ {
+  "slug": "yes-2-times-2-is-4-ka-pai",
+  "text": "Yes! 2 times 2 is 4. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-2-make-4",
+  "text": "How many rows of 2 make 4?"
+ },
+ {
+  "slug": "let-s-add-1-row-at-a-time",
+  "text": "Let's add 1 row at a time."
+ },
+ {
+  "slug": "your-turn-how-many-rows-of-2-is-that",
+  "text": "Your turn! How many rows of 2 is that?"
+ },
+ {
+  "slug": "nearly-let-s-count-the-rows-together",
+  "text": "Nearly! Let's count the rows together."
+ },
+ {
+  "slug": "yes-4-divided-by-2-is-2-ka-pai",
+  "text": "Yes! 4 divided by 2 is 2. Ka pai!"
+ },
+ {
+  "slug": "we-want-2-rows-of-3",
+  "text": "We want 2 rows of 3."
+ },
+ {
+  "slug": "that-is-3-and-3-again",
+  "text": "That is 3, and 3 again."
+ },
+ {
+  "slug": "your-turn-what-is-double-3",
+  "text": "Your turn! What is double 3?"
+ },
+ {
+  "slug": "nearly-double-3-is-6",
+  "text": "Nearly! Double 3 is 6."
+ },
+ {
+  "slug": "yes-2-times-3-is-6-ka-pai",
+  "text": "Yes! 2 times 3 is 6. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-3-make-6",
+  "text": "How many rows of 3 make 6?"
+ },
+ {
+  "slug": "your-turn-how-many-rows-of-3-is-that",
+  "text": "Your turn! How many rows of 3 is that?"
+ },
+ {
+  "slug": "yes-6-divided-by-3-is-2-ka-pai",
+  "text": "Yes! 6 divided by 3 is 2. Ka pai!"
+ },
+ {
+  "slug": "we-want-2-rows-of-4",
+  "text": "We want 2 rows of 4."
+ },
+ {
+  "slug": "that-is-4-and-4-again",
+  "text": "That is 4, and 4 again."
+ },
+ {
+  "slug": "your-turn-what-is-double-4",
+  "text": "Your turn! What is double 4?"
+ },
+ {
+  "slug": "nearly-double-4-is-8",
+  "text": "Nearly! Double 4 is 8."
+ },
+ {
+  "slug": "yes-2-times-4-is-8-ka-pai",
+  "text": "Yes! 2 times 4 is 8. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-4-make-8",
+  "text": "How many rows of 4 make 8?"
+ },
+ {
+  "slug": "your-turn-how-many-rows-of-4-is-that",
+  "text": "Your turn! How many rows of 4 is that?"
+ },
+ {
+  "slug": "yes-8-divided-by-4-is-2-ka-pai",
+  "text": "Yes! 8 divided by 4 is 2. Ka pai!"
+ },
+ {
+  "slug": "we-want-5-rows-of-2",
+  "text": "We want 5 rows of 2."
+ },
+ {
+  "slug": "10-rows-of-2-is-20",
+  "text": "10 rows of 2 is 20."
+ },
+ {
+  "slug": "we-only-want-5-rows-that-is-half",
+  "text": "We only want 5 rows. That is half."
+ },
+ {
+  "slug": "your-turn-what-is-half-of-20",
+  "text": "Your turn! What is half of 20?"
+ },
+ {
+  "slug": "nearly-half-of-20-is-10",
+  "text": "Nearly! Half of 20 is 10."
+ },
+ {
+  "slug": "yes-2-times-5-is-10-ka-pai",
+  "text": "Yes! 2 times 5 is 10. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-5-make-10",
+  "text": "How many rows of 5 make 10?"
+ },
+ {
+  "slug": "your-turn-how-many-rows-of-5-is-that",
+  "text": "Your turn! How many rows of 5 is that?"
+ },
+ {
+  "slug": "yes-10-divided-by-5-is-2-ka-pai",
+  "text": "Yes! 10 divided by 5 is 2. Ka pai!"
+ },
+ {
+  "slug": "we-want-2-rows-of-6",
+  "text": "We want 2 rows of 6."
+ },
+ {
+  "slug": "that-is-6-and-6-again",
+  "text": "That is 6, and 6 again."
+ },
+ {
+  "slug": "your-turn-what-is-double-6",
+  "text": "Your turn! What is double 6?"
+ },
+ {
+  "slug": "nearly-double-6-is-12",
+  "text": "Nearly! Double 6 is 12."
+ },
+ {
+  "slug": "yes-2-times-6-is-12-ka-pai",
+  "text": "Yes! 2 times 6 is 12. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-6-make-12",
+  "text": "How many rows of 6 make 12?"
+ },
+ {
+  "slug": "your-turn-how-many-rows-of-6-is-that",
+  "text": "Your turn! How many rows of 6 is that?"
+ },
+ {
+  "slug": "yes-12-divided-by-6-is-2-ka-pai",
+  "text": "Yes! 12 divided by 6 is 2. Ka pai!"
+ },
+ {
+  "slug": "we-want-2-rows-of-7",
+  "text": "We want 2 rows of 7."
+ },
+ {
+  "slug": "that-is-7-and-7-again",
+  "text": "That is 7, and 7 again."
+ },
+ {
+  "slug": "your-turn-what-is-double-7",
+  "text": "Your turn! What is double 7?"
+ },
+ {
+  "slug": "nearly-double-7-is-14",
+  "text": "Nearly! Double 7 is 14."
+ },
+ {
+  "slug": "yes-2-times-7-is-14-ka-pai",
+  "text": "Yes! 2 times 7 is 14. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-7-make-14",
+  "text": "How many rows of 7 make 14?"
+ },
+ {
+  "slug": "your-turn-how-many-rows-of-7-is-that",
+  "text": "Your turn! How many rows of 7 is that?"
+ },
+ {
+  "slug": "yes-14-divided-by-7-is-2-ka-pai",
+  "text": "Yes! 14 divided by 7 is 2. Ka pai!"
+ },
+ {
+  "slug": "we-want-2-rows-of-8",
+  "text": "We want 2 rows of 8."
+ },
+ {
+  "slug": "that-is-8-and-8-again",
+  "text": "That is 8, and 8 again."
+ },
+ {
+  "slug": "your-turn-what-is-double-8",
+  "text": "Your turn! What is double 8?"
+ },
+ {
+  "slug": "nearly-double-8-is-16",
+  "text": "Nearly! Double 8 is 16."
+ },
+ {
+  "slug": "yes-2-times-8-is-16-ka-pai",
+  "text": "Yes! 2 times 8 is 16. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-8-make-16",
+  "text": "How many rows of 8 make 16?"
+ },
+ {
+  "slug": "your-turn-how-many-rows-of-8-is-that",
+  "text": "Your turn! How many rows of 8 is that?"
+ },
+ {
+  "slug": "yes-16-divided-by-8-is-2-ka-pai",
+  "text": "Yes! 16 divided by 8 is 2. Ka pai!"
+ },
+ {
+  "slug": "we-want-2-rows-of-9",
+  "text": "We want 2 rows of 9."
+ },
+ {
+  "slug": "that-is-9-and-9-again",
+  "text": "That is 9, and 9 again."
+ },
+ {
+  "slug": "your-turn-what-is-double-9",
+  "text": "Your turn! What is double 9?"
+ },
+ {
+  "slug": "nearly-double-9-is-18",
+  "text": "Nearly! Double 9 is 18."
+ },
+ {
+  "slug": "yes-2-times-9-is-18-ka-pai",
+  "text": "Yes! 2 times 9 is 18. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-9-make-18",
+  "text": "How many rows of 9 make 18?"
+ },
+ {
+  "slug": "your-turn-how-many-rows-of-9-is-that",
+  "text": "Your turn! How many rows of 9 is that?"
+ },
+ {
+  "slug": "yes-18-divided-by-9-is-2-ka-pai",
+  "text": "Yes! 18 divided by 9 is 2. Ka pai!"
+ },
+ {
+  "slug": "we-want-10-rows-of-2",
+  "text": "We want 10 rows of 2."
+ },
+ {
+  "slug": "look-down-the-columns-each-one-is-a-ten-that-makes-2-tens",
+  "text": "Look down the columns. Each one is a ten. That makes 2 tens."
+ },
+ {
+  "slug": "your-turn-what-is-2-tens",
+  "text": "Your turn! What is 2 tens?"
+ },
+ {
+  "slug": "nearly-2-tens-is-20",
+  "text": "Nearly! 2 tens is 20."
+ },
+ {
+  "slug": "yes-2-times-10-is-20-ka-pai",
+  "text": "Yes! 2 times 10 is 20. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-10-make-20",
+  "text": "How many rows of 10 make 20?"
+ },
+ {
+  "slug": "your-turn-how-many-rows-of-10-is-that",
+  "text": "Your turn! How many rows of 10 is that?"
+ },
+ {
+  "slug": "yes-20-divided-by-10-is-2-ka-pai",
+  "text": "Yes! 20 divided by 10 is 2. Ka pai!"
+ },
+ {
+  "slug": "we-want-2-rows-of-11",
+  "text": "We want 2 rows of 11."
+ },
+ {
+  "slug": "that-is-11-and-11-again",
+  "text": "That is 11, and 11 again."
+ },
+ {
+  "slug": "your-turn-what-is-double-11",
+  "text": "Your turn! What is double 11?"
+ },
+ {
+  "slug": "nearly-double-11-is-22",
+  "text": "Nearly! Double 11 is 22."
+ },
+ {
+  "slug": "yes-2-times-11-is-22-ka-pai",
+  "text": "Yes! 2 times 11 is 22. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-11-make-22",
+  "text": "How many rows of 11 make 22?"
+ },
+ {
+  "slug": "your-turn-how-many-rows-of-11-is-that",
+  "text": "Your turn! How many rows of 11 is that?"
+ },
+ {
+  "slug": "yes-22-divided-by-11-is-2-ka-pai",
+  "text": "Yes! 22 divided by 11 is 2. Ka pai!"
+ },
+ {
+  "slug": "we-want-2-rows-of-12",
+  "text": "We want 2 rows of 12."
+ },
+ {
+  "slug": "that-is-12-and-12-again",
+  "text": "That is 12, and 12 again."
+ },
+ {
+  "slug": "your-turn-what-is-double-12",
+  "text": "Your turn! What is double 12?"
+ },
+ {
+  "slug": "nearly-double-12-is-24",
+  "text": "Nearly! Double 12 is 24."
+ },
+ {
+  "slug": "yes-2-times-12-is-24-ka-pai",
+  "text": "Yes! 2 times 12 is 24. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-12-make-24",
+  "text": "How many rows of 12 make 24?"
+ },
+ {
+  "slug": "your-turn-how-many-rows-of-12-is-that",
+  "text": "Your turn! How many rows of 12 is that?"
+ },
+ {
+  "slug": "yes-24-divided-by-12-is-2-ka-pai",
+  "text": "Yes! 24 divided by 12 is 2. Ka pai!"
+ },
+ {
+  "slug": "yes-3-times-2-is-6-ka-pai",
+  "text": "Yes! 3 times 2 is 6. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-2-make-6",
+  "text": "How many rows of 2 make 6?"
+ },
+ {
+  "slug": "yes-6-divided-by-2-is-3-ka-pai",
+  "text": "Yes! 6 divided by 2 is 3. Ka pai!"
+ },
+ {
+  "slug": "we-want-3-rows-of-3",
+  "text": "We want 3 rows of 3."
+ },
+ {
+  "slug": "2-rows-of-3-is-6",
+  "text": "2 rows of 3 is 6."
+ },
+ {
+  "slug": "1-more-row-of-3-is-3",
+  "text": "1 more row of 3 is 3."
+ },
+ {
+  "slug": "your-turn-what-is-6-and-3-more",
+  "text": "Your turn! What is 6 and 3 more?"
+ },
+ {
+  "slug": "nearly-let-s-count-on-1-row-at-a-time",
+  "text": "Nearly! Let's count on 1 row at a time."
+ },
+ {
+  "slug": "yes-3-times-3-is-9-ka-pai",
+  "text": "Yes! 3 times 3 is 9. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-3-make-9",
+  "text": "How many rows of 3 make 9?"
+ },
+ {
+  "slug": "yes-9-divided-by-3-is-3-ka-pai",
+  "text": "Yes! 9 divided by 3 is 3. Ka pai!"
+ },
+ {
+  "slug": "we-want-4-rows-of-3",
+  "text": "We want 4 rows of 3."
+ },
+ {
+  "slug": "2-more-rows-of-3-is-6",
+  "text": "2 more rows of 3 is 6."
+ },
+ {
+  "slug": "your-turn-what-is-6-and-6-more",
+  "text": "Your turn! What is 6 and 6 more?"
+ },
+ {
+  "slug": "yes-3-times-4-is-12-ka-pai",
+  "text": "Yes! 3 times 4 is 12. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-4-make-12",
+  "text": "How many rows of 4 make 12?"
+ },
+ {
+  "slug": "yes-12-divided-by-4-is-3-ka-pai",
+  "text": "Yes! 12 divided by 4 is 3. Ka pai!"
+ },
+ {
+  "slug": "we-want-5-rows-of-3",
+  "text": "We want 5 rows of 3."
+ },
+ {
+  "slug": "10-rows-of-3-is-30",
+  "text": "10 rows of 3 is 30."
+ },
+ {
+  "slug": "your-turn-what-is-half-of-30",
+  "text": "Your turn! What is half of 30?"
+ },
+ {
+  "slug": "nearly-half-of-30-is-15",
+  "text": "Nearly! Half of 30 is 15."
+ },
+ {
+  "slug": "yes-3-times-5-is-15-ka-pai",
+  "text": "Yes! 3 times 5 is 15. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-5-make-15",
+  "text": "How many rows of 5 make 15?"
+ },
+ {
+  "slug": "yes-15-divided-by-5-is-3-ka-pai",
+  "text": "Yes! 15 divided by 5 is 3. Ka pai!"
+ },
+ {
+  "slug": "we-want-3-rows-of-6",
+  "text": "We want 3 rows of 6."
+ },
+ {
+  "slug": "2-rows-of-6-is-12",
+  "text": "2 rows of 6 is 12."
+ },
+ {
+  "slug": "1-more-row-of-6-is-6",
+  "text": "1 more row of 6 is 6."
+ },
+ {
+  "slug": "your-turn-what-is-12-and-6-more",
+  "text": "Your turn! What is 12 and 6 more?"
+ },
+ {
+  "slug": "yes-3-times-6-is-18-ka-pai",
+  "text": "Yes! 3 times 6 is 18. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-6-make-18",
+  "text": "How many rows of 6 make 18?"
+ },
+ {
+  "slug": "yes-18-divided-by-6-is-3-ka-pai",
+  "text": "Yes! 18 divided by 6 is 3. Ka pai!"
+ },
+ {
+  "slug": "we-want-3-rows-of-7",
+  "text": "We want 3 rows of 7."
+ },
+ {
+  "slug": "2-rows-of-7-is-14",
+  "text": "2 rows of 7 is 14."
+ },
+ {
+  "slug": "1-more-row-of-7-is-7",
+  "text": "1 more row of 7 is 7."
+ },
+ {
+  "slug": "your-turn-what-is-14-and-7-more",
+  "text": "Your turn! What is 14 and 7 more?"
+ },
+ {
+  "slug": "yes-3-times-7-is-21-ka-pai",
+  "text": "Yes! 3 times 7 is 21. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-7-make-21",
+  "text": "How many rows of 7 make 21?"
+ },
+ {
+  "slug": "yes-21-divided-by-7-is-3-ka-pai",
+  "text": "Yes! 21 divided by 7 is 3. Ka pai!"
+ },
+ {
+  "slug": "we-want-3-rows-of-8",
+  "text": "We want 3 rows of 8."
+ },
+ {
+  "slug": "2-rows-of-8-is-16",
+  "text": "2 rows of 8 is 16."
+ },
+ {
+  "slug": "1-more-row-of-8-is-8",
+  "text": "1 more row of 8 is 8."
+ },
+ {
+  "slug": "your-turn-what-is-16-and-8-more",
+  "text": "Your turn! What is 16 and 8 more?"
+ },
+ {
+  "slug": "yes-3-times-8-is-24-ka-pai",
+  "text": "Yes! 3 times 8 is 24. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-8-make-24",
+  "text": "How many rows of 8 make 24?"
+ },
+ {
+  "slug": "yes-24-divided-by-8-is-3-ka-pai",
+  "text": "Yes! 24 divided by 8 is 3. Ka pai!"
+ },
+ {
+  "slug": "we-want-9-rows-of-3",
+  "text": "We want 9 rows of 3."
+ },
+ {
+  "slug": "that-is-1-row-too-many-so-take-away-3",
+  "text": "That is 1 row too many. So take away 3."
+ },
+ {
+  "slug": "your-turn-what-is-30-take-away-3",
+  "text": "Your turn! What is 30 take away 3?"
+ },
+ {
+  "slug": "nearly-30-take-away-3-is-27",
+  "text": "Nearly! 30 take away 3 is 27."
+ },
+ {
+  "slug": "yes-3-times-9-is-27-ka-pai",
+  "text": "Yes! 3 times 9 is 27. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-9-make-27",
+  "text": "How many rows of 9 make 27?"
+ },
+ {
+  "slug": "yes-27-divided-by-9-is-3-ka-pai",
+  "text": "Yes! 27 divided by 9 is 3. Ka pai!"
+ },
+ {
+  "slug": "we-want-10-rows-of-3",
+  "text": "We want 10 rows of 3."
+ },
+ {
+  "slug": "look-down-the-columns-each-one-is-a-ten-that-makes-3-tens",
+  "text": "Look down the columns. Each one is a ten. That makes 3 tens."
+ },
+ {
+  "slug": "your-turn-what-is-3-tens",
+  "text": "Your turn! What is 3 tens?"
+ },
+ {
+  "slug": "nearly-3-tens-is-30",
+  "text": "Nearly! 3 tens is 30."
+ },
+ {
+  "slug": "yes-3-times-10-is-30-ka-pai",
+  "text": "Yes! 3 times 10 is 30. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-10-make-30",
+  "text": "How many rows of 10 make 30?"
+ },
+ {
+  "slug": "yes-30-divided-by-10-is-3-ka-pai",
+  "text": "Yes! 30 divided by 10 is 3. Ka pai!"
+ },
+ {
+  "slug": "we-want-11-rows-of-3",
+  "text": "We want 11 rows of 3."
+ },
+ {
+  "slug": "your-turn-what-is-30-and-3-more",
+  "text": "Your turn! What is 30 and 3 more?"
+ },
+ {
+  "slug": "yes-3-times-11-is-33-ka-pai",
+  "text": "Yes! 3 times 11 is 33. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-11-make-33",
+  "text": "How many rows of 11 make 33?"
+ },
+ {
+  "slug": "yes-33-divided-by-11-is-3-ka-pai",
+  "text": "Yes! 33 divided by 11 is 3. Ka pai!"
+ },
+ {
+  "slug": "we-want-12-rows-of-3",
+  "text": "We want 12 rows of 3."
+ },
+ {
+  "slug": "your-turn-what-is-30-and-6-more",
+  "text": "Your turn! What is 30 and 6 more?"
+ },
+ {
+  "slug": "yes-3-times-12-is-36-ka-pai",
+  "text": "Yes! 3 times 12 is 36. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-12-make-36",
+  "text": "How many rows of 12 make 36?"
+ },
+ {
+  "slug": "yes-36-divided-by-12-is-3-ka-pai",
+  "text": "Yes! 36 divided by 12 is 3. Ka pai!"
+ },
+ {
+  "slug": "yes-4-times-2-is-8-ka-pai",
+  "text": "Yes! 4 times 2 is 8. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-2-make-8",
+  "text": "How many rows of 2 make 8?"
+ },
+ {
+  "slug": "yes-8-divided-by-2-is-4-ka-pai",
+  "text": "Yes! 8 divided by 2 is 4. Ka pai!"
+ },
+ {
+  "slug": "yes-4-times-3-is-12-ka-pai",
+  "text": "Yes! 4 times 3 is 12. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-3-make-12",
+  "text": "How many rows of 3 make 12?"
+ },
+ {
+  "slug": "yes-12-divided-by-3-is-4-ka-pai",
+  "text": "Yes! 12 divided by 3 is 4. Ka pai!"
+ },
+ {
+  "slug": "we-want-4-rows-of-4",
+  "text": "We want 4 rows of 4."
+ },
+ {
+  "slug": "2-rows-of-4-is-8",
+  "text": "2 rows of 4 is 8."
+ },
+ {
+  "slug": "2-more-rows-of-4-is-8",
+  "text": "2 more rows of 4 is 8."
+ },
+ {
+  "slug": "your-turn-what-is-8-and-8-more",
+  "text": "Your turn! What is 8 and 8 more?"
+ },
+ {
+  "slug": "yes-4-times-4-is-16-ka-pai",
+  "text": "Yes! 4 times 4 is 16. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-4-make-16",
+  "text": "How many rows of 4 make 16?"
+ },
+ {
+  "slug": "yes-16-divided-by-4-is-4-ka-pai",
+  "text": "Yes! 16 divided by 4 is 4. Ka pai!"
+ },
+ {
+  "slug": "we-want-5-rows-of-4",
+  "text": "We want 5 rows of 4."
+ },
+ {
+  "slug": "10-rows-of-4-is-40",
+  "text": "10 rows of 4 is 40."
+ },
+ {
+  "slug": "your-turn-what-is-half-of-40",
+  "text": "Your turn! What is half of 40?"
+ },
+ {
+  "slug": "nearly-half-of-40-is-20",
+  "text": "Nearly! Half of 40 is 20."
+ },
+ {
+  "slug": "yes-4-times-5-is-20-ka-pai",
+  "text": "Yes! 4 times 5 is 20. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-5-make-20",
+  "text": "How many rows of 5 make 20?"
+ },
+ {
+  "slug": "yes-20-divided-by-5-is-4-ka-pai",
+  "text": "Yes! 20 divided by 5 is 4. Ka pai!"
+ },
+ {
+  "slug": "we-want-4-rows-of-6",
+  "text": "We want 4 rows of 6."
+ },
+ {
+  "slug": "2-more-rows-of-6-is-12",
+  "text": "2 more rows of 6 is 12."
+ },
+ {
+  "slug": "your-turn-what-is-12-and-12-more",
+  "text": "Your turn! What is 12 and 12 more?"
+ },
+ {
+  "slug": "yes-4-times-6-is-24-ka-pai",
+  "text": "Yes! 4 times 6 is 24. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-6-make-24",
+  "text": "How many rows of 6 make 24?"
+ },
+ {
+  "slug": "yes-24-divided-by-6-is-4-ka-pai",
+  "text": "Yes! 24 divided by 6 is 4. Ka pai!"
+ },
+ {
+  "slug": "we-want-4-rows-of-7",
+  "text": "We want 4 rows of 7."
+ },
+ {
+  "slug": "2-more-rows-of-7-is-14",
+  "text": "2 more rows of 7 is 14."
+ },
+ {
+  "slug": "your-turn-what-is-14-and-14-more",
+  "text": "Your turn! What is 14 and 14 more?"
+ },
+ {
+  "slug": "yes-4-times-7-is-28-ka-pai",
+  "text": "Yes! 4 times 7 is 28. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-7-make-28",
+  "text": "How many rows of 7 make 28?"
+ },
+ {
+  "slug": "yes-28-divided-by-7-is-4-ka-pai",
+  "text": "Yes! 28 divided by 7 is 4. Ka pai!"
+ },
+ {
+  "slug": "we-want-4-rows-of-8",
+  "text": "We want 4 rows of 8."
+ },
+ {
+  "slug": "2-more-rows-of-8-is-16",
+  "text": "2 more rows of 8 is 16."
+ },
+ {
+  "slug": "your-turn-what-is-16-and-16-more",
+  "text": "Your turn! What is 16 and 16 more?"
+ },
+ {
+  "slug": "yes-4-times-8-is-32-ka-pai",
+  "text": "Yes! 4 times 8 is 32. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-8-make-32",
+  "text": "How many rows of 8 make 32?"
+ },
+ {
+  "slug": "yes-32-divided-by-8-is-4-ka-pai",
+  "text": "Yes! 32 divided by 8 is 4. Ka pai!"
+ },
+ {
+  "slug": "we-want-9-rows-of-4",
+  "text": "We want 9 rows of 4."
+ },
+ {
+  "slug": "that-is-1-row-too-many-so-take-away-4",
+  "text": "That is 1 row too many. So take away 4."
+ },
+ {
+  "slug": "your-turn-what-is-40-take-away-4",
+  "text": "Your turn! What is 40 take away 4?"
+ },
+ {
+  "slug": "nearly-40-take-away-4-is-36",
+  "text": "Nearly! 40 take away 4 is 36."
+ },
+ {
+  "slug": "yes-4-times-9-is-36-ka-pai",
+  "text": "Yes! 4 times 9 is 36. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-9-make-36",
+  "text": "How many rows of 9 make 36?"
+ },
+ {
+  "slug": "yes-36-divided-by-9-is-4-ka-pai",
+  "text": "Yes! 36 divided by 9 is 4. Ka pai!"
+ },
+ {
+  "slug": "we-want-10-rows-of-4",
+  "text": "We want 10 rows of 4."
+ },
+ {
+  "slug": "look-down-the-columns-each-one-is-a-ten-that-makes-4-tens",
+  "text": "Look down the columns. Each one is a ten. That makes 4 tens."
+ },
+ {
+  "slug": "your-turn-what-is-4-tens",
+  "text": "Your turn! What is 4 tens?"
+ },
+ {
+  "slug": "nearly-4-tens-is-40",
+  "text": "Nearly! 4 tens is 40."
+ },
+ {
+  "slug": "yes-4-times-10-is-40-ka-pai",
+  "text": "Yes! 4 times 10 is 40. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-10-make-40",
+  "text": "How many rows of 10 make 40?"
+ },
+ {
+  "slug": "yes-40-divided-by-10-is-4-ka-pai",
+  "text": "Yes! 40 divided by 10 is 4. Ka pai!"
+ },
+ {
+  "slug": "we-want-11-rows-of-4",
+  "text": "We want 11 rows of 4."
+ },
+ {
+  "slug": "1-more-row-of-4-is-4",
+  "text": "1 more row of 4 is 4."
+ },
+ {
+  "slug": "your-turn-what-is-40-and-4-more",
+  "text": "Your turn! What is 40 and 4 more?"
+ },
+ {
+  "slug": "yes-4-times-11-is-44-ka-pai",
+  "text": "Yes! 4 times 11 is 44. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-11-make-44",
+  "text": "How many rows of 11 make 44?"
+ },
+ {
+  "slug": "yes-44-divided-by-11-is-4-ka-pai",
+  "text": "Yes! 44 divided by 11 is 4. Ka pai!"
+ },
+ {
+  "slug": "we-want-12-rows-of-4",
+  "text": "We want 12 rows of 4."
+ },
+ {
+  "slug": "your-turn-what-is-40-and-8-more",
+  "text": "Your turn! What is 40 and 8 more?"
+ },
+ {
+  "slug": "yes-4-times-12-is-48-ka-pai",
+  "text": "Yes! 4 times 12 is 48. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-12-make-48",
+  "text": "How many rows of 12 make 48?"
+ },
+ {
+  "slug": "yes-48-divided-by-12-is-4-ka-pai",
+  "text": "Yes! 48 divided by 12 is 4. Ka pai!"
+ },
+ {
+  "slug": "yes-5-times-2-is-10-ka-pai",
+  "text": "Yes! 5 times 2 is 10. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-2-make-10",
+  "text": "How many rows of 2 make 10?"
+ },
+ {
+  "slug": "yes-10-divided-by-2-is-5-ka-pai",
+  "text": "Yes! 10 divided by 2 is 5. Ka pai!"
+ },
+ {
+  "slug": "yes-5-times-3-is-15-ka-pai",
+  "text": "Yes! 5 times 3 is 15. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-3-make-15",
+  "text": "How many rows of 3 make 15?"
+ },
+ {
+  "slug": "yes-15-divided-by-3-is-5-ka-pai",
+  "text": "Yes! 15 divided by 3 is 5. Ka pai!"
+ },
+ {
+  "slug": "yes-5-times-4-is-20-ka-pai",
+  "text": "Yes! 5 times 4 is 20. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-4-make-20",
+  "text": "How many rows of 4 make 20?"
+ },
+ {
+  "slug": "yes-20-divided-by-4-is-5-ka-pai",
+  "text": "Yes! 20 divided by 4 is 5. Ka pai!"
+ },
+ {
+  "slug": "we-want-5-rows-of-5",
+  "text": "We want 5 rows of 5."
+ },
+ {
+  "slug": "10-rows-of-5-is-50",
+  "text": "10 rows of 5 is 50."
+ },
+ {
+  "slug": "your-turn-what-is-half-of-50",
+  "text": "Your turn! What is half of 50?"
+ },
+ {
+  "slug": "nearly-half-of-50-is-25",
+  "text": "Nearly! Half of 50 is 25."
+ },
+ {
+  "slug": "yes-5-times-5-is-25-ka-pai",
+  "text": "Yes! 5 times 5 is 25. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-5-make-25",
+  "text": "How many rows of 5 make 25?"
+ },
+ {
+  "slug": "yes-25-divided-by-5-is-5-ka-pai",
+  "text": "Yes! 25 divided by 5 is 5. Ka pai!"
+ },
+ {
+  "slug": "we-want-5-rows-of-6",
+  "text": "We want 5 rows of 6."
+ },
+ {
+  "slug": "10-rows-of-6-is-60",
+  "text": "10 rows of 6 is 60."
+ },
+ {
+  "slug": "your-turn-what-is-half-of-60",
+  "text": "Your turn! What is half of 60?"
+ },
+ {
+  "slug": "nearly-half-of-60-is-30",
+  "text": "Nearly! Half of 60 is 30."
+ },
+ {
+  "slug": "yes-5-times-6-is-30-ka-pai",
+  "text": "Yes! 5 times 6 is 30. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-6-make-30",
+  "text": "How many rows of 6 make 30?"
+ },
+ {
+  "slug": "yes-30-divided-by-6-is-5-ka-pai",
+  "text": "Yes! 30 divided by 6 is 5. Ka pai!"
+ },
+ {
+  "slug": "we-want-5-rows-of-7",
+  "text": "We want 5 rows of 7."
+ },
+ {
+  "slug": "10-rows-of-7-is-70",
+  "text": "10 rows of 7 is 70."
+ },
+ {
+  "slug": "your-turn-what-is-half-of-70",
+  "text": "Your turn! What is half of 70?"
+ },
+ {
+  "slug": "nearly-half-of-70-is-35",
+  "text": "Nearly! Half of 70 is 35."
+ },
+ {
+  "slug": "yes-5-times-7-is-35-ka-pai",
+  "text": "Yes! 5 times 7 is 35. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-7-make-35",
+  "text": "How many rows of 7 make 35?"
+ },
+ {
+  "slug": "yes-35-divided-by-7-is-5-ka-pai",
+  "text": "Yes! 35 divided by 7 is 5. Ka pai!"
+ },
+ {
+  "slug": "we-want-5-rows-of-8",
+  "text": "We want 5 rows of 8."
+ },
+ {
+  "slug": "10-rows-of-8-is-80",
+  "text": "10 rows of 8 is 80."
+ },
+ {
+  "slug": "your-turn-what-is-half-of-80",
+  "text": "Your turn! What is half of 80?"
+ },
+ {
+  "slug": "nearly-half-of-80-is-40",
+  "text": "Nearly! Half of 80 is 40."
+ },
+ {
+  "slug": "yes-5-times-8-is-40-ka-pai",
+  "text": "Yes! 5 times 8 is 40. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-8-make-40",
+  "text": "How many rows of 8 make 40?"
+ },
+ {
+  "slug": "yes-40-divided-by-8-is-5-ka-pai",
+  "text": "Yes! 40 divided by 8 is 5. Ka pai!"
+ },
+ {
+  "slug": "we-want-5-rows-of-9",
+  "text": "We want 5 rows of 9."
+ },
+ {
+  "slug": "10-rows-of-9-is-90",
+  "text": "10 rows of 9 is 90."
+ },
+ {
+  "slug": "your-turn-what-is-half-of-90",
+  "text": "Your turn! What is half of 90?"
+ },
+ {
+  "slug": "nearly-half-of-90-is-45",
+  "text": "Nearly! Half of 90 is 45."
+ },
+ {
+  "slug": "yes-5-times-9-is-45-ka-pai",
+  "text": "Yes! 5 times 9 is 45. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-9-make-45",
+  "text": "How many rows of 9 make 45?"
+ },
+ {
+  "slug": "yes-45-divided-by-9-is-5-ka-pai",
+  "text": "Yes! 45 divided by 9 is 5. Ka pai!"
+ },
+ {
+  "slug": "we-want-10-rows-of-5",
+  "text": "We want 10 rows of 5."
+ },
+ {
+  "slug": "look-down-the-columns-each-one-is-a-ten-that-makes-5-tens",
+  "text": "Look down the columns. Each one is a ten. That makes 5 tens."
+ },
+ {
+  "slug": "your-turn-what-is-5-tens",
+  "text": "Your turn! What is 5 tens?"
+ },
+ {
+  "slug": "nearly-5-tens-is-50",
+  "text": "Nearly! 5 tens is 50."
+ },
+ {
+  "slug": "yes-5-times-10-is-50-ka-pai",
+  "text": "Yes! 5 times 10 is 50. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-10-make-50",
+  "text": "How many rows of 10 make 50?"
+ },
+ {
+  "slug": "yes-50-divided-by-10-is-5-ka-pai",
+  "text": "Yes! 50 divided by 10 is 5. Ka pai!"
+ },
+ {
+  "slug": "we-want-5-rows-of-11",
+  "text": "We want 5 rows of 11."
+ },
+ {
+  "slug": "10-rows-of-11-is-110",
+  "text": "10 rows of 11 is 110."
+ },
+ {
+  "slug": "your-turn-what-is-half-of-110",
+  "text": "Your turn! What is half of 110?"
+ },
+ {
+  "slug": "nearly-half-of-110-is-55",
+  "text": "Nearly! Half of 110 is 55."
+ },
+ {
+  "slug": "yes-5-times-11-is-55-ka-pai",
+  "text": "Yes! 5 times 11 is 55. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-11-make-55",
+  "text": "How many rows of 11 make 55?"
+ },
+ {
+  "slug": "yes-55-divided-by-11-is-5-ka-pai",
+  "text": "Yes! 55 divided by 11 is 5. Ka pai!"
+ },
+ {
+  "slug": "we-want-5-rows-of-12",
+  "text": "We want 5 rows of 12."
+ },
+ {
+  "slug": "10-rows-of-12-is-120",
+  "text": "10 rows of 12 is 120."
+ },
+ {
+  "slug": "your-turn-what-is-half-of-120",
+  "text": "Your turn! What is half of 120?"
+ },
+ {
+  "slug": "nearly-half-of-120-is-60",
+  "text": "Nearly! Half of 120 is 60."
+ },
+ {
+  "slug": "yes-5-times-12-is-60-ka-pai",
+  "text": "Yes! 5 times 12 is 60. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-12-make-60",
+  "text": "How many rows of 12 make 60?"
+ },
+ {
+  "slug": "yes-60-divided-by-12-is-5-ka-pai",
+  "text": "Yes! 60 divided by 12 is 5. Ka pai!"
+ },
+ {
+  "slug": "yes-6-times-2-is-12-ka-pai",
+  "text": "Yes! 6 times 2 is 12. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-2-make-12",
+  "text": "How many rows of 2 make 12?"
+ },
+ {
+  "slug": "5-rows-of-2-is-10",
+  "text": "5 rows of 2 is 10."
+ },
+ {
+  "slug": "2-more-makes-12-that-is-1-more-row",
+  "text": "2 more makes 12. That is 1 more row."
+ },
+ {
+  "slug": "yes-12-divided-by-2-is-6-ka-pai",
+  "text": "Yes! 12 divided by 2 is 6. Ka pai!"
+ },
+ {
+  "slug": "yes-6-times-3-is-18-ka-pai",
+  "text": "Yes! 6 times 3 is 18. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-3-make-18",
+  "text": "How many rows of 3 make 18?"
+ },
+ {
+  "slug": "5-rows-of-3-is-15",
+  "text": "5 rows of 3 is 15."
+ },
+ {
+  "slug": "3-more-makes-18-that-is-1-more-row",
+  "text": "3 more makes 18. That is 1 more row."
+ },
+ {
+  "slug": "yes-18-divided-by-3-is-6-ka-pai",
+  "text": "Yes! 18 divided by 3 is 6. Ka pai!"
+ },
+ {
+  "slug": "yes-6-times-4-is-24-ka-pai",
+  "text": "Yes! 6 times 4 is 24. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-4-make-24",
+  "text": "How many rows of 4 make 24?"
+ },
+ {
+  "slug": "5-rows-of-4-is-20",
+  "text": "5 rows of 4 is 20."
+ },
+ {
+  "slug": "4-more-makes-24-that-is-1-more-row",
+  "text": "4 more makes 24. That is 1 more row."
+ },
+ {
+  "slug": "yes-24-divided-by-4-is-6-ka-pai",
+  "text": "Yes! 24 divided by 4 is 6. Ka pai!"
+ },
+ {
+  "slug": "yes-6-times-5-is-30-ka-pai",
+  "text": "Yes! 6 times 5 is 30. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-5-make-30",
+  "text": "How many rows of 5 make 30?"
+ },
+ {
+  "slug": "5-rows-of-5-is-25",
+  "text": "5 rows of 5 is 25."
+ },
+ {
+  "slug": "5-more-makes-30-that-is-1-more-row",
+  "text": "5 more makes 30. That is 1 more row."
+ },
+ {
+  "slug": "yes-30-divided-by-5-is-6-ka-pai",
+  "text": "Yes! 30 divided by 5 is 6. Ka pai!"
+ },
+ {
+  "slug": "we-want-6-rows-of-6",
+  "text": "We want 6 rows of 6."
+ },
+ {
+  "slug": "5-rows-of-6-is-30",
+  "text": "5 rows of 6 is 30."
+ },
+ {
+  "slug": "yes-6-times-6-is-36-ka-pai",
+  "text": "Yes! 6 times 6 is 36. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-6-make-36",
+  "text": "How many rows of 6 make 36?"
+ },
+ {
+  "slug": "6-more-makes-36-that-is-1-more-row",
+  "text": "6 more makes 36. That is 1 more row."
+ },
+ {
+  "slug": "yes-36-divided-by-6-is-6-ka-pai",
+  "text": "Yes! 36 divided by 6 is 6. Ka pai!"
+ },
+ {
+  "slug": "we-want-6-rows-of-7",
+  "text": "We want 6 rows of 7."
+ },
+ {
+  "slug": "5-rows-of-7-is-35",
+  "text": "5 rows of 7 is 35."
+ },
+ {
+  "slug": "your-turn-what-is-35-and-7-more",
+  "text": "Your turn! What is 35 and 7 more?"
+ },
+ {
+  "slug": "yes-6-times-7-is-42-ka-pai",
+  "text": "Yes! 6 times 7 is 42. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-7-make-42",
+  "text": "How many rows of 7 make 42?"
+ },
+ {
+  "slug": "7-more-makes-42-that-is-1-more-row",
+  "text": "7 more makes 42. That is 1 more row."
+ },
+ {
+  "slug": "yes-42-divided-by-7-is-6-ka-pai",
+  "text": "Yes! 42 divided by 7 is 6. Ka pai!"
+ },
+ {
+  "slug": "we-want-6-rows-of-8",
+  "text": "We want 6 rows of 8."
+ },
+ {
+  "slug": "5-rows-of-8-is-40",
+  "text": "5 rows of 8 is 40."
+ },
+ {
+  "slug": "yes-6-times-8-is-48-ka-pai",
+  "text": "Yes! 6 times 8 is 48. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-8-make-48",
+  "text": "How many rows of 8 make 48?"
+ },
+ {
+  "slug": "8-more-makes-48-that-is-1-more-row",
+  "text": "8 more makes 48. That is 1 more row."
+ },
+ {
+  "slug": "yes-48-divided-by-8-is-6-ka-pai",
+  "text": "Yes! 48 divided by 8 is 6. Ka pai!"
+ },
+ {
+  "slug": "we-want-9-rows-of-6",
+  "text": "We want 9 rows of 6."
+ },
+ {
+  "slug": "that-is-1-row-too-many-so-take-away-6",
+  "text": "That is 1 row too many. So take away 6."
+ },
+ {
+  "slug": "your-turn-what-is-60-take-away-6",
+  "text": "Your turn! What is 60 take away 6?"
+ },
+ {
+  "slug": "nearly-60-take-away-6-is-54",
+  "text": "Nearly! 60 take away 6 is 54."
+ },
+ {
+  "slug": "yes-6-times-9-is-54-ka-pai",
+  "text": "Yes! 6 times 9 is 54. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-9-make-54",
+  "text": "How many rows of 9 make 54?"
+ },
+ {
+  "slug": "5-rows-of-9-is-45",
+  "text": "5 rows of 9 is 45."
+ },
+ {
+  "slug": "9-more-makes-54-that-is-1-more-row",
+  "text": "9 more makes 54. That is 1 more row."
+ },
+ {
+  "slug": "yes-54-divided-by-9-is-6-ka-pai",
+  "text": "Yes! 54 divided by 9 is 6. Ka pai!"
+ },
+ {
+  "slug": "we-want-10-rows-of-6",
+  "text": "We want 10 rows of 6."
+ },
+ {
+  "slug": "look-down-the-columns-each-one-is-a-ten-that-makes-6-tens",
+  "text": "Look down the columns. Each one is a ten. That makes 6 tens."
+ },
+ {
+  "slug": "your-turn-what-is-6-tens",
+  "text": "Your turn! What is 6 tens?"
+ },
+ {
+  "slug": "nearly-6-tens-is-60",
+  "text": "Nearly! 6 tens is 60."
+ },
+ {
+  "slug": "yes-6-times-10-is-60-ka-pai",
+  "text": "Yes! 6 times 10 is 60. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-10-make-60",
+  "text": "How many rows of 10 make 60?"
+ },
+ {
+  "slug": "5-rows-of-10-is-50",
+  "text": "5 rows of 10 is 50."
+ },
+ {
+  "slug": "10-more-makes-60-that-is-1-more-row",
+  "text": "10 more makes 60. That is 1 more row."
+ },
+ {
+  "slug": "yes-60-divided-by-10-is-6-ka-pai",
+  "text": "Yes! 60 divided by 10 is 6. Ka pai!"
+ },
+ {
+  "slug": "we-want-11-rows-of-6",
+  "text": "We want 11 rows of 6."
+ },
+ {
+  "slug": "your-turn-what-is-60-and-6-more",
+  "text": "Your turn! What is 60 and 6 more?"
+ },
+ {
+  "slug": "yes-6-times-11-is-66-ka-pai",
+  "text": "Yes! 6 times 11 is 66. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-11-make-66",
+  "text": "How many rows of 11 make 66?"
+ },
+ {
+  "slug": "5-rows-of-11-is-55",
+  "text": "5 rows of 11 is 55."
+ },
+ {
+  "slug": "11-more-makes-66-that-is-1-more-row",
+  "text": "11 more makes 66. That is 1 more row."
+ },
+ {
+  "slug": "yes-66-divided-by-11-is-6-ka-pai",
+  "text": "Yes! 66 divided by 11 is 6. Ka pai!"
+ },
+ {
+  "slug": "we-want-12-rows-of-6",
+  "text": "We want 12 rows of 6."
+ },
+ {
+  "slug": "your-turn-what-is-60-and-12-more",
+  "text": "Your turn! What is 60 and 12 more?"
+ },
+ {
+  "slug": "yes-6-times-12-is-72-ka-pai",
+  "text": "Yes! 6 times 12 is 72. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-12-make-72",
+  "text": "How many rows of 12 make 72?"
+ },
+ {
+  "slug": "5-rows-of-12-is-60",
+  "text": "5 rows of 12 is 60."
+ },
+ {
+  "slug": "12-more-makes-72-that-is-1-more-row",
+  "text": "12 more makes 72. That is 1 more row."
+ },
+ {
+  "slug": "yes-72-divided-by-12-is-6-ka-pai",
+  "text": "Yes! 72 divided by 12 is 6. Ka pai!"
+ },
+ {
+  "slug": "yes-7-times-2-is-14-ka-pai",
+  "text": "Yes! 7 times 2 is 14. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-2-make-14",
+  "text": "How many rows of 2 make 14?"
+ },
+ {
+  "slug": "4-more-makes-14-that-is-2-more-rows",
+  "text": "4 more makes 14. That is 2 more rows."
+ },
+ {
+  "slug": "yes-14-divided-by-2-is-7-ka-pai",
+  "text": "Yes! 14 divided by 2 is 7. Ka pai!"
+ },
+ {
+  "slug": "yes-7-times-3-is-21-ka-pai",
+  "text": "Yes! 7 times 3 is 21. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-3-make-21",
+  "text": "How many rows of 3 make 21?"
+ },
+ {
+  "slug": "6-more-makes-21-that-is-2-more-rows",
+  "text": "6 more makes 21. That is 2 more rows."
+ },
+ {
+  "slug": "yes-21-divided-by-3-is-7-ka-pai",
+  "text": "Yes! 21 divided by 3 is 7. Ka pai!"
+ },
+ {
+  "slug": "yes-7-times-4-is-28-ka-pai",
+  "text": "Yes! 7 times 4 is 28. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-4-make-28",
+  "text": "How many rows of 4 make 28?"
+ },
+ {
+  "slug": "8-more-makes-28-that-is-2-more-rows",
+  "text": "8 more makes 28. That is 2 more rows."
+ },
+ {
+  "slug": "yes-28-divided-by-4-is-7-ka-pai",
+  "text": "Yes! 28 divided by 4 is 7. Ka pai!"
+ },
+ {
+  "slug": "yes-7-times-5-is-35-ka-pai",
+  "text": "Yes! 7 times 5 is 35. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-5-make-35",
+  "text": "How many rows of 5 make 35?"
+ },
+ {
+  "slug": "10-more-makes-35-that-is-2-more-rows",
+  "text": "10 more makes 35. That is 2 more rows."
+ },
+ {
+  "slug": "yes-35-divided-by-5-is-7-ka-pai",
+  "text": "Yes! 35 divided by 5 is 7. Ka pai!"
+ },
+ {
+  "slug": "yes-7-times-6-is-42-ka-pai",
+  "text": "Yes! 7 times 6 is 42. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-6-make-42",
+  "text": "How many rows of 6 make 42?"
+ },
+ {
+  "slug": "12-more-makes-42-that-is-2-more-rows",
+  "text": "12 more makes 42. That is 2 more rows."
+ },
+ {
+  "slug": "yes-42-divided-by-6-is-7-ka-pai",
+  "text": "Yes! 42 divided by 6 is 7. Ka pai!"
+ },
+ {
+  "slug": "we-want-7-rows-of-7",
+  "text": "We want 7 rows of 7."
+ },
+ {
+  "slug": "your-turn-what-is-35-and-14-more",
+  "text": "Your turn! What is 35 and 14 more?"
+ },
+ {
+  "slug": "yes-7-times-7-is-49-ka-pai",
+  "text": "Yes! 7 times 7 is 49. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-7-make-49",
+  "text": "How many rows of 7 make 49?"
+ },
+ {
+  "slug": "14-more-makes-49-that-is-2-more-rows",
+  "text": "14 more makes 49. That is 2 more rows."
+ },
+ {
+  "slug": "yes-49-divided-by-7-is-7-ka-pai",
+  "text": "Yes! 49 divided by 7 is 7. Ka pai!"
+ },
+ {
+  "slug": "we-want-7-rows-of-8",
+  "text": "We want 7 rows of 8."
+ },
+ {
+  "slug": "your-turn-what-is-40-and-16-more",
+  "text": "Your turn! What is 40 and 16 more?"
+ },
+ {
+  "slug": "yes-7-times-8-is-56-ka-pai",
+  "text": "Yes! 7 times 8 is 56. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-8-make-56",
+  "text": "How many rows of 8 make 56?"
+ },
+ {
+  "slug": "16-more-makes-56-that-is-2-more-rows",
+  "text": "16 more makes 56. That is 2 more rows."
+ },
+ {
+  "slug": "yes-56-divided-by-8-is-7-ka-pai",
+  "text": "Yes! 56 divided by 8 is 7. Ka pai!"
+ },
+ {
+  "slug": "we-want-9-rows-of-7",
+  "text": "We want 9 rows of 7."
+ },
+ {
+  "slug": "that-is-1-row-too-many-so-take-away-7",
+  "text": "That is 1 row too many. So take away 7."
+ },
+ {
+  "slug": "your-turn-what-is-70-take-away-7",
+  "text": "Your turn! What is 70 take away 7?"
+ },
+ {
+  "slug": "nearly-70-take-away-7-is-63",
+  "text": "Nearly! 70 take away 7 is 63."
+ },
+ {
+  "slug": "yes-7-times-9-is-63-ka-pai",
+  "text": "Yes! 7 times 9 is 63. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-9-make-63",
+  "text": "How many rows of 9 make 63?"
+ },
+ {
+  "slug": "18-more-makes-63-that-is-2-more-rows",
+  "text": "18 more makes 63. That is 2 more rows."
+ },
+ {
+  "slug": "yes-63-divided-by-9-is-7-ka-pai",
+  "text": "Yes! 63 divided by 9 is 7. Ka pai!"
+ },
+ {
+  "slug": "we-want-10-rows-of-7",
+  "text": "We want 10 rows of 7."
+ },
+ {
+  "slug": "look-down-the-columns-each-one-is-a-ten-that-makes-7-tens",
+  "text": "Look down the columns. Each one is a ten. That makes 7 tens."
+ },
+ {
+  "slug": "your-turn-what-is-7-tens",
+  "text": "Your turn! What is 7 tens?"
+ },
+ {
+  "slug": "nearly-7-tens-is-70",
+  "text": "Nearly! 7 tens is 70."
+ },
+ {
+  "slug": "yes-7-times-10-is-70-ka-pai",
+  "text": "Yes! 7 times 10 is 70. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-10-make-70",
+  "text": "How many rows of 10 make 70?"
+ },
+ {
+  "slug": "20-more-makes-70-that-is-2-more-rows",
+  "text": "20 more makes 70. That is 2 more rows."
+ },
+ {
+  "slug": "yes-70-divided-by-10-is-7-ka-pai",
+  "text": "Yes! 70 divided by 10 is 7. Ka pai!"
+ },
+ {
+  "slug": "we-want-11-rows-of-7",
+  "text": "We want 11 rows of 7."
+ },
+ {
+  "slug": "your-turn-what-is-70-and-7-more",
+  "text": "Your turn! What is 70 and 7 more?"
+ },
+ {
+  "slug": "yes-7-times-11-is-77-ka-pai",
+  "text": "Yes! 7 times 11 is 77. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-11-make-77",
+  "text": "How many rows of 11 make 77?"
+ },
+ {
+  "slug": "22-more-makes-77-that-is-2-more-rows",
+  "text": "22 more makes 77. That is 2 more rows."
+ },
+ {
+  "slug": "yes-77-divided-by-11-is-7-ka-pai",
+  "text": "Yes! 77 divided by 11 is 7. Ka pai!"
+ },
+ {
+  "slug": "we-want-12-rows-of-7",
+  "text": "We want 12 rows of 7."
+ },
+ {
+  "slug": "your-turn-what-is-70-and-14-more",
+  "text": "Your turn! What is 70 and 14 more?"
+ },
+ {
+  "slug": "yes-7-times-12-is-84-ka-pai",
+  "text": "Yes! 7 times 12 is 84. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-12-make-84",
+  "text": "How many rows of 12 make 84?"
+ },
+ {
+  "slug": "24-more-makes-84-that-is-2-more-rows",
+  "text": "24 more makes 84. That is 2 more rows."
+ },
+ {
+  "slug": "yes-84-divided-by-12-is-7-ka-pai",
+  "text": "Yes! 84 divided by 12 is 7. Ka pai!"
+ },
+ {
+  "slug": "yes-8-times-2-is-16-ka-pai",
+  "text": "Yes! 8 times 2 is 16. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-2-make-16",
+  "text": "How many rows of 2 make 16?"
+ },
+ {
+  "slug": "6-more-makes-16-that-is-3-more-rows",
+  "text": "6 more makes 16. That is 3 more rows."
+ },
+ {
+  "slug": "yes-16-divided-by-2-is-8-ka-pai",
+  "text": "Yes! 16 divided by 2 is 8. Ka pai!"
+ },
+ {
+  "slug": "yes-8-times-3-is-24-ka-pai",
+  "text": "Yes! 8 times 3 is 24. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-3-make-24",
+  "text": "How many rows of 3 make 24?"
+ },
+ {
+  "slug": "9-more-makes-24-that-is-3-more-rows",
+  "text": "9 more makes 24. That is 3 more rows."
+ },
+ {
+  "slug": "yes-24-divided-by-3-is-8-ka-pai",
+  "text": "Yes! 24 divided by 3 is 8. Ka pai!"
+ },
+ {
+  "slug": "yes-8-times-4-is-32-ka-pai",
+  "text": "Yes! 8 times 4 is 32. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-4-make-32",
+  "text": "How many rows of 4 make 32?"
+ },
+ {
+  "slug": "12-more-makes-32-that-is-3-more-rows",
+  "text": "12 more makes 32. That is 3 more rows."
+ },
+ {
+  "slug": "yes-32-divided-by-4-is-8-ka-pai",
+  "text": "Yes! 32 divided by 4 is 8. Ka pai!"
+ },
+ {
+  "slug": "yes-8-times-5-is-40-ka-pai",
+  "text": "Yes! 8 times 5 is 40. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-5-make-40",
+  "text": "How many rows of 5 make 40?"
+ },
+ {
+  "slug": "15-more-makes-40-that-is-3-more-rows",
+  "text": "15 more makes 40. That is 3 more rows."
+ },
+ {
+  "slug": "yes-40-divided-by-5-is-8-ka-pai",
+  "text": "Yes! 40 divided by 5 is 8. Ka pai!"
+ },
+ {
+  "slug": "yes-8-times-6-is-48-ka-pai",
+  "text": "Yes! 8 times 6 is 48. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-6-make-48",
+  "text": "How many rows of 6 make 48?"
+ },
+ {
+  "slug": "18-more-makes-48-that-is-3-more-rows",
+  "text": "18 more makes 48. That is 3 more rows."
+ },
+ {
+  "slug": "yes-48-divided-by-6-is-8-ka-pai",
+  "text": "Yes! 48 divided by 6 is 8. Ka pai!"
+ },
+ {
+  "slug": "yes-8-times-7-is-56-ka-pai",
+  "text": "Yes! 8 times 7 is 56. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-7-make-56",
+  "text": "How many rows of 7 make 56?"
+ },
+ {
+  "slug": "21-more-makes-56-that-is-3-more-rows",
+  "text": "21 more makes 56. That is 3 more rows."
+ },
+ {
+  "slug": "yes-56-divided-by-7-is-8-ka-pai",
+  "text": "Yes! 56 divided by 7 is 8. Ka pai!"
+ },
+ {
+  "slug": "we-want-8-rows-of-8",
+  "text": "We want 8 rows of 8."
+ },
+ {
+  "slug": "3-more-rows-of-8-is-24",
+  "text": "3 more rows of 8 is 24."
+ },
+ {
+  "slug": "your-turn-what-is-40-and-24-more",
+  "text": "Your turn! What is 40 and 24 more?"
+ },
+ {
+  "slug": "yes-8-times-8-is-64-ka-pai",
+  "text": "Yes! 8 times 8 is 64. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-8-make-64",
+  "text": "How many rows of 8 make 64?"
+ },
+ {
+  "slug": "24-more-makes-64-that-is-3-more-rows",
+  "text": "24 more makes 64. That is 3 more rows."
+ },
+ {
+  "slug": "yes-64-divided-by-8-is-8-ka-pai",
+  "text": "Yes! 64 divided by 8 is 8. Ka pai!"
+ },
+ {
+  "slug": "we-want-9-rows-of-8",
+  "text": "We want 9 rows of 8."
+ },
+ {
+  "slug": "that-is-1-row-too-many-so-take-away-8",
+  "text": "That is 1 row too many. So take away 8."
+ },
+ {
+  "slug": "your-turn-what-is-80-take-away-8",
+  "text": "Your turn! What is 80 take away 8?"
+ },
+ {
+  "slug": "nearly-80-take-away-8-is-72",
+  "text": "Nearly! 80 take away 8 is 72."
+ },
+ {
+  "slug": "yes-8-times-9-is-72-ka-pai",
+  "text": "Yes! 8 times 9 is 72. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-9-make-72",
+  "text": "How many rows of 9 make 72?"
+ },
+ {
+  "slug": "27-more-makes-72-that-is-3-more-rows",
+  "text": "27 more makes 72. That is 3 more rows."
+ },
+ {
+  "slug": "yes-72-divided-by-9-is-8-ka-pai",
+  "text": "Yes! 72 divided by 9 is 8. Ka pai!"
+ },
+ {
+  "slug": "we-want-10-rows-of-8",
+  "text": "We want 10 rows of 8."
+ },
+ {
+  "slug": "look-down-the-columns-each-one-is-a-ten-that-makes-8-tens",
+  "text": "Look down the columns. Each one is a ten. That makes 8 tens."
+ },
+ {
+  "slug": "your-turn-what-is-8-tens",
+  "text": "Your turn! What is 8 tens?"
+ },
+ {
+  "slug": "nearly-8-tens-is-80",
+  "text": "Nearly! 8 tens is 80."
+ },
+ {
+  "slug": "yes-8-times-10-is-80-ka-pai",
+  "text": "Yes! 8 times 10 is 80. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-10-make-80",
+  "text": "How many rows of 10 make 80?"
+ },
+ {
+  "slug": "30-more-makes-80-that-is-3-more-rows",
+  "text": "30 more makes 80. That is 3 more rows."
+ },
+ {
+  "slug": "yes-80-divided-by-10-is-8-ka-pai",
+  "text": "Yes! 80 divided by 10 is 8. Ka pai!"
+ },
+ {
+  "slug": "we-want-11-rows-of-8",
+  "text": "We want 11 rows of 8."
+ },
+ {
+  "slug": "your-turn-what-is-80-and-8-more",
+  "text": "Your turn! What is 80 and 8 more?"
+ },
+ {
+  "slug": "yes-8-times-11-is-88-ka-pai",
+  "text": "Yes! 8 times 11 is 88. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-11-make-88",
+  "text": "How many rows of 11 make 88?"
+ },
+ {
+  "slug": "33-more-makes-88-that-is-3-more-rows",
+  "text": "33 more makes 88. That is 3 more rows."
+ },
+ {
+  "slug": "yes-88-divided-by-11-is-8-ka-pai",
+  "text": "Yes! 88 divided by 11 is 8. Ka pai!"
+ },
+ {
+  "slug": "we-want-12-rows-of-8",
+  "text": "We want 12 rows of 8."
+ },
+ {
+  "slug": "your-turn-what-is-80-and-16-more",
+  "text": "Your turn! What is 80 and 16 more?"
+ },
+ {
+  "slug": "yes-8-times-12-is-96-ka-pai",
+  "text": "Yes! 8 times 12 is 96. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-12-make-96",
+  "text": "How many rows of 12 make 96?"
+ },
+ {
+  "slug": "36-more-makes-96-that-is-3-more-rows",
+  "text": "36 more makes 96. That is 3 more rows."
+ },
+ {
+  "slug": "yes-96-divided-by-12-is-8-ka-pai",
+  "text": "Yes! 96 divided by 12 is 8. Ka pai!"
+ },
+ {
+  "slug": "yes-9-times-2-is-18-ka-pai",
+  "text": "Yes! 9 times 2 is 18. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-2-make-18",
+  "text": "How many rows of 2 make 18?"
+ },
+ {
+  "slug": "8-more-makes-18-that-is-4-more-rows",
+  "text": "8 more makes 18. That is 4 more rows."
+ },
+ {
+  "slug": "yes-18-divided-by-2-is-9-ka-pai",
+  "text": "Yes! 18 divided by 2 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-9-times-3-is-27-ka-pai",
+  "text": "Yes! 9 times 3 is 27. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-3-make-27",
+  "text": "How many rows of 3 make 27?"
+ },
+ {
+  "slug": "12-more-makes-27-that-is-4-more-rows",
+  "text": "12 more makes 27. That is 4 more rows."
+ },
+ {
+  "slug": "yes-27-divided-by-3-is-9-ka-pai",
+  "text": "Yes! 27 divided by 3 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-9-times-4-is-36-ka-pai",
+  "text": "Yes! 9 times 4 is 36. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-4-make-36",
+  "text": "How many rows of 4 make 36?"
+ },
+ {
+  "slug": "16-more-makes-36-that-is-4-more-rows",
+  "text": "16 more makes 36. That is 4 more rows."
+ },
+ {
+  "slug": "yes-36-divided-by-4-is-9-ka-pai",
+  "text": "Yes! 36 divided by 4 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-9-times-5-is-45-ka-pai",
+  "text": "Yes! 9 times 5 is 45. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-5-make-45",
+  "text": "How many rows of 5 make 45?"
+ },
+ {
+  "slug": "20-more-makes-45-that-is-4-more-rows",
+  "text": "20 more makes 45. That is 4 more rows."
+ },
+ {
+  "slug": "yes-45-divided-by-5-is-9-ka-pai",
+  "text": "Yes! 45 divided by 5 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-9-times-6-is-54-ka-pai",
+  "text": "Yes! 9 times 6 is 54. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-6-make-54",
+  "text": "How many rows of 6 make 54?"
+ },
+ {
+  "slug": "24-more-makes-54-that-is-4-more-rows",
+  "text": "24 more makes 54. That is 4 more rows."
+ },
+ {
+  "slug": "yes-54-divided-by-6-is-9-ka-pai",
+  "text": "Yes! 54 divided by 6 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-9-times-7-is-63-ka-pai",
+  "text": "Yes! 9 times 7 is 63. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-7-make-63",
+  "text": "How many rows of 7 make 63?"
+ },
+ {
+  "slug": "28-more-makes-63-that-is-4-more-rows",
+  "text": "28 more makes 63. That is 4 more rows."
+ },
+ {
+  "slug": "yes-63-divided-by-7-is-9-ka-pai",
+  "text": "Yes! 63 divided by 7 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-9-times-8-is-72-ka-pai",
+  "text": "Yes! 9 times 8 is 72. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-8-make-72",
+  "text": "How many rows of 8 make 72?"
+ },
+ {
+  "slug": "32-more-makes-72-that-is-4-more-rows",
+  "text": "32 more makes 72. That is 4 more rows."
+ },
+ {
+  "slug": "yes-72-divided-by-8-is-9-ka-pai",
+  "text": "Yes! 72 divided by 8 is 9. Ka pai!"
+ },
+ {
+  "slug": "we-want-9-rows-of-9",
+  "text": "We want 9 rows of 9."
+ },
+ {
+  "slug": "that-is-1-row-too-many-so-take-away-9",
+  "text": "That is 1 row too many. So take away 9."
+ },
+ {
+  "slug": "your-turn-what-is-90-take-away-9",
+  "text": "Your turn! What is 90 take away 9?"
+ },
+ {
+  "slug": "nearly-90-take-away-9-is-81",
+  "text": "Nearly! 90 take away 9 is 81."
+ },
+ {
+  "slug": "yes-9-times-9-is-81-ka-pai",
+  "text": "Yes! 9 times 9 is 81. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-9-make-81",
+  "text": "How many rows of 9 make 81?"
+ },
+ {
+  "slug": "36-more-makes-81-that-is-4-more-rows",
+  "text": "36 more makes 81. That is 4 more rows."
+ },
+ {
+  "slug": "yes-81-divided-by-9-is-9-ka-pai",
+  "text": "Yes! 81 divided by 9 is 9. Ka pai!"
+ },
+ {
+  "slug": "we-want-10-rows-of-9",
+  "text": "We want 10 rows of 9."
+ },
+ {
+  "slug": "look-down-the-columns-each-one-is-a-ten-that-makes-9-tens",
+  "text": "Look down the columns. Each one is a ten. That makes 9 tens."
+ },
+ {
+  "slug": "your-turn-what-is-9-tens",
+  "text": "Your turn! What is 9 tens?"
+ },
+ {
+  "slug": "nearly-9-tens-is-90",
+  "text": "Nearly! 9 tens is 90."
+ },
+ {
+  "slug": "yes-9-times-10-is-90-ka-pai",
+  "text": "Yes! 9 times 10 is 90. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-10-make-90",
+  "text": "How many rows of 10 make 90?"
+ },
+ {
+  "slug": "40-more-makes-90-that-is-4-more-rows",
+  "text": "40 more makes 90. That is 4 more rows."
+ },
+ {
+  "slug": "yes-90-divided-by-10-is-9-ka-pai",
+  "text": "Yes! 90 divided by 10 is 9. Ka pai!"
+ },
+ {
+  "slug": "we-want-9-rows-of-11",
+  "text": "We want 9 rows of 11."
+ },
+ {
+  "slug": "that-is-1-row-too-many-so-take-away-11",
+  "text": "That is 1 row too many. So take away 11."
+ },
+ {
+  "slug": "your-turn-what-is-110-take-away-11",
+  "text": "Your turn! What is 110 take away 11?"
+ },
+ {
+  "slug": "nearly-110-take-away-11-is-99",
+  "text": "Nearly! 110 take away 11 is 99."
+ },
+ {
+  "slug": "yes-9-times-11-is-99-ka-pai",
+  "text": "Yes! 9 times 11 is 99. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-11-make-99",
+  "text": "How many rows of 11 make 99?"
+ },
+ {
+  "slug": "44-more-makes-99-that-is-4-more-rows",
+  "text": "44 more makes 99. That is 4 more rows."
+ },
+ {
+  "slug": "yes-99-divided-by-11-is-9-ka-pai",
+  "text": "Yes! 99 divided by 11 is 9. Ka pai!"
+ },
+ {
+  "slug": "we-want-9-rows-of-12",
+  "text": "We want 9 rows of 12."
+ },
+ {
+  "slug": "that-is-1-row-too-many-so-take-away-12",
+  "text": "That is 1 row too many. So take away 12."
+ },
+ {
+  "slug": "your-turn-what-is-120-take-away-12",
+  "text": "Your turn! What is 120 take away 12?"
+ },
+ {
+  "slug": "nearly-120-take-away-12-is-108",
+  "text": "Nearly! 120 take away 12 is 108."
+ },
+ {
+  "slug": "yes-9-times-12-is-108-ka-pai",
+  "text": "Yes! 9 times 12 is 108. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-12-make-108",
+  "text": "How many rows of 12 make 108?"
+ },
+ {
+  "slug": "48-more-makes-108-that-is-4-more-rows",
+  "text": "48 more makes 108. That is 4 more rows."
+ },
+ {
+  "slug": "yes-108-divided-by-12-is-9-ka-pai",
+  "text": "Yes! 108 divided by 12 is 9. Ka pai!"
+ },
+ {
+  "slug": "yes-10-times-2-is-20-ka-pai",
+  "text": "Yes! 10 times 2 is 20. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-2-make-20",
+  "text": "How many rows of 2 make 20?"
+ },
+ {
+  "slug": "10-more-makes-20-that-is-5-more-rows",
+  "text": "10 more makes 20. That is 5 more rows."
+ },
+ {
+  "slug": "yes-20-divided-by-2-is-10-ka-pai",
+  "text": "Yes! 20 divided by 2 is 10. Ka pai!"
+ },
+ {
+  "slug": "yes-10-times-3-is-30-ka-pai",
+  "text": "Yes! 10 times 3 is 30. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-3-make-30",
+  "text": "How many rows of 3 make 30?"
+ },
+ {
+  "slug": "15-more-makes-30-that-is-5-more-rows",
+  "text": "15 more makes 30. That is 5 more rows."
+ },
+ {
+  "slug": "yes-30-divided-by-3-is-10-ka-pai",
+  "text": "Yes! 30 divided by 3 is 10. Ka pai!"
+ },
+ {
+  "slug": "yes-10-times-4-is-40-ka-pai",
+  "text": "Yes! 10 times 4 is 40. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-4-make-40",
+  "text": "How many rows of 4 make 40?"
+ },
+ {
+  "slug": "20-more-makes-40-that-is-5-more-rows",
+  "text": "20 more makes 40. That is 5 more rows."
+ },
+ {
+  "slug": "yes-40-divided-by-4-is-10-ka-pai",
+  "text": "Yes! 40 divided by 4 is 10. Ka pai!"
+ },
+ {
+  "slug": "yes-10-times-5-is-50-ka-pai",
+  "text": "Yes! 10 times 5 is 50. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-5-make-50",
+  "text": "How many rows of 5 make 50?"
+ },
+ {
+  "slug": "25-more-makes-50-that-is-5-more-rows",
+  "text": "25 more makes 50. That is 5 more rows."
+ },
+ {
+  "slug": "yes-50-divided-by-5-is-10-ka-pai",
+  "text": "Yes! 50 divided by 5 is 10. Ka pai!"
+ },
+ {
+  "slug": "yes-10-times-6-is-60-ka-pai",
+  "text": "Yes! 10 times 6 is 60. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-6-make-60",
+  "text": "How many rows of 6 make 60?"
+ },
+ {
+  "slug": "30-more-makes-60-that-is-5-more-rows",
+  "text": "30 more makes 60. That is 5 more rows."
+ },
+ {
+  "slug": "yes-60-divided-by-6-is-10-ka-pai",
+  "text": "Yes! 60 divided by 6 is 10. Ka pai!"
+ },
+ {
+  "slug": "yes-10-times-7-is-70-ka-pai",
+  "text": "Yes! 10 times 7 is 70. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-7-make-70",
+  "text": "How many rows of 7 make 70?"
+ },
+ {
+  "slug": "35-more-makes-70-that-is-5-more-rows",
+  "text": "35 more makes 70. That is 5 more rows."
+ },
+ {
+  "slug": "yes-70-divided-by-7-is-10-ka-pai",
+  "text": "Yes! 70 divided by 7 is 10. Ka pai!"
+ },
+ {
+  "slug": "yes-10-times-8-is-80-ka-pai",
+  "text": "Yes! 10 times 8 is 80. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-8-make-80",
+  "text": "How many rows of 8 make 80?"
+ },
+ {
+  "slug": "40-more-makes-80-that-is-5-more-rows",
+  "text": "40 more makes 80. That is 5 more rows."
+ },
+ {
+  "slug": "yes-80-divided-by-8-is-10-ka-pai",
+  "text": "Yes! 80 divided by 8 is 10. Ka pai!"
+ },
+ {
+  "slug": "yes-10-times-9-is-90-ka-pai",
+  "text": "Yes! 10 times 9 is 90. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-9-make-90",
+  "text": "How many rows of 9 make 90?"
+ },
+ {
+  "slug": "45-more-makes-90-that-is-5-more-rows",
+  "text": "45 more makes 90. That is 5 more rows."
+ },
+ {
+  "slug": "yes-90-divided-by-9-is-10-ka-pai",
+  "text": "Yes! 90 divided by 9 is 10. Ka pai!"
+ },
+ {
+  "slug": "we-want-10-rows-of-10",
+  "text": "We want 10 rows of 10."
+ },
+ {
+  "slug": "look-down-the-columns-each-one-is-a-ten-that-makes-10-tens",
+  "text": "Look down the columns. Each one is a ten. That makes 10 tens."
+ },
+ {
+  "slug": "your-turn-what-is-10-tens",
+  "text": "Your turn! What is 10 tens?"
+ },
+ {
+  "slug": "nearly-10-tens-is-100",
+  "text": "Nearly! 10 tens is 100."
+ },
+ {
+  "slug": "yes-10-times-10-is-100-ka-pai",
+  "text": "Yes! 10 times 10 is 100. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-10-make-100",
+  "text": "How many rows of 10 make 100?"
+ },
+ {
+  "slug": "50-more-makes-100-that-is-5-more-rows",
+  "text": "50 more makes 100. That is 5 more rows."
+ },
+ {
+  "slug": "yes-100-divided-by-10-is-10-ka-pai",
+  "text": "Yes! 100 divided by 10 is 10. Ka pai!"
+ },
+ {
+  "slug": "we-want-10-rows-of-11",
+  "text": "We want 10 rows of 11."
+ },
+ {
+  "slug": "look-down-the-columns-each-one-is-a-ten-that-makes-11-tens",
+  "text": "Look down the columns. Each one is a ten. That makes 11 tens."
+ },
+ {
+  "slug": "your-turn-what-is-11-tens",
+  "text": "Your turn! What is 11 tens?"
+ },
+ {
+  "slug": "nearly-11-tens-is-110",
+  "text": "Nearly! 11 tens is 110."
+ },
+ {
+  "slug": "yes-10-times-11-is-110-ka-pai",
+  "text": "Yes! 10 times 11 is 110. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-11-make-110",
+  "text": "How many rows of 11 make 110?"
+ },
+ {
+  "slug": "55-more-makes-110-that-is-5-more-rows",
+  "text": "55 more makes 110. That is 5 more rows."
+ },
+ {
+  "slug": "yes-110-divided-by-11-is-10-ka-pai",
+  "text": "Yes! 110 divided by 11 is 10. Ka pai!"
+ },
+ {
+  "slug": "we-want-10-rows-of-12",
+  "text": "We want 10 rows of 12."
+ },
+ {
+  "slug": "look-down-the-columns-each-one-is-a-ten-that-makes-12-tens",
+  "text": "Look down the columns. Each one is a ten. That makes 12 tens."
+ },
+ {
+  "slug": "your-turn-what-is-12-tens",
+  "text": "Your turn! What is 12 tens?"
+ },
+ {
+  "slug": "nearly-12-tens-is-120",
+  "text": "Nearly! 12 tens is 120."
+ },
+ {
+  "slug": "yes-10-times-12-is-120-ka-pai",
+  "text": "Yes! 10 times 12 is 120. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-12-make-120",
+  "text": "How many rows of 12 make 120?"
+ },
+ {
+  "slug": "60-more-makes-120-that-is-5-more-rows",
+  "text": "60 more makes 120. That is 5 more rows."
+ },
+ {
+  "slug": "yes-120-divided-by-12-is-10-ka-pai",
+  "text": "Yes! 120 divided by 12 is 10. Ka pai!"
+ },
+ {
+  "slug": "yes-11-times-2-is-22-ka-pai",
+  "text": "Yes! 11 times 2 is 22. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-2-make-22",
+  "text": "How many rows of 2 make 22?"
+ },
+ {
+  "slug": "2-more-makes-22-that-is-1-more-row",
+  "text": "2 more makes 22. That is 1 more row."
+ },
+ {
+  "slug": "yes-22-divided-by-2-is-11-ka-pai",
+  "text": "Yes! 22 divided by 2 is 11. Ka pai!"
+ },
+ {
+  "slug": "yes-11-times-3-is-33-ka-pai",
+  "text": "Yes! 11 times 3 is 33. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-3-make-33",
+  "text": "How many rows of 3 make 33?"
+ },
+ {
+  "slug": "3-more-makes-33-that-is-1-more-row",
+  "text": "3 more makes 33. That is 1 more row."
+ },
+ {
+  "slug": "yes-33-divided-by-3-is-11-ka-pai",
+  "text": "Yes! 33 divided by 3 is 11. Ka pai!"
+ },
+ {
+  "slug": "yes-11-times-4-is-44-ka-pai",
+  "text": "Yes! 11 times 4 is 44. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-4-make-44",
+  "text": "How many rows of 4 make 44?"
+ },
+ {
+  "slug": "4-more-makes-44-that-is-1-more-row",
+  "text": "4 more makes 44. That is 1 more row."
+ },
+ {
+  "slug": "yes-44-divided-by-4-is-11-ka-pai",
+  "text": "Yes! 44 divided by 4 is 11. Ka pai!"
+ },
+ {
+  "slug": "yes-11-times-5-is-55-ka-pai",
+  "text": "Yes! 11 times 5 is 55. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-5-make-55",
+  "text": "How many rows of 5 make 55?"
+ },
+ {
+  "slug": "5-more-makes-55-that-is-1-more-row",
+  "text": "5 more makes 55. That is 1 more row."
+ },
+ {
+  "slug": "yes-55-divided-by-5-is-11-ka-pai",
+  "text": "Yes! 55 divided by 5 is 11. Ka pai!"
+ },
+ {
+  "slug": "yes-11-times-6-is-66-ka-pai",
+  "text": "Yes! 11 times 6 is 66. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-6-make-66",
+  "text": "How many rows of 6 make 66?"
+ },
+ {
+  "slug": "6-more-makes-66-that-is-1-more-row",
+  "text": "6 more makes 66. That is 1 more row."
+ },
+ {
+  "slug": "yes-66-divided-by-6-is-11-ka-pai",
+  "text": "Yes! 66 divided by 6 is 11. Ka pai!"
+ },
+ {
+  "slug": "yes-11-times-7-is-77-ka-pai",
+  "text": "Yes! 11 times 7 is 77. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-7-make-77",
+  "text": "How many rows of 7 make 77?"
+ },
+ {
+  "slug": "7-more-makes-77-that-is-1-more-row",
+  "text": "7 more makes 77. That is 1 more row."
+ },
+ {
+  "slug": "yes-77-divided-by-7-is-11-ka-pai",
+  "text": "Yes! 77 divided by 7 is 11. Ka pai!"
+ },
+ {
+  "slug": "yes-11-times-8-is-88-ka-pai",
+  "text": "Yes! 11 times 8 is 88. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-8-make-88",
+  "text": "How many rows of 8 make 88?"
+ },
+ {
+  "slug": "8-more-makes-88-that-is-1-more-row",
+  "text": "8 more makes 88. That is 1 more row."
+ },
+ {
+  "slug": "yes-88-divided-by-8-is-11-ka-pai",
+  "text": "Yes! 88 divided by 8 is 11. Ka pai!"
+ },
+ {
+  "slug": "yes-11-times-9-is-99-ka-pai",
+  "text": "Yes! 11 times 9 is 99. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-9-make-99",
+  "text": "How many rows of 9 make 99?"
+ },
+ {
+  "slug": "9-more-makes-99-that-is-1-more-row",
+  "text": "9 more makes 99. That is 1 more row."
+ },
+ {
+  "slug": "yes-99-divided-by-9-is-11-ka-pai",
+  "text": "Yes! 99 divided by 9 is 11. Ka pai!"
+ },
+ {
+  "slug": "yes-11-times-10-is-110-ka-pai",
+  "text": "Yes! 11 times 10 is 110. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-10-make-110",
+  "text": "How many rows of 10 make 110?"
+ },
+ {
+  "slug": "10-rows-of-10-is-100",
+  "text": "10 rows of 10 is 100."
+ },
+ {
+  "slug": "10-more-makes-110-that-is-1-more-row",
+  "text": "10 more makes 110. That is 1 more row."
+ },
+ {
+  "slug": "yes-110-divided-by-10-is-11-ka-pai",
+  "text": "Yes! 110 divided by 10 is 11. Ka pai!"
+ },
+ {
+  "slug": "we-want-11-rows-of-11",
+  "text": "We want 11 rows of 11."
+ },
+ {
+  "slug": "1-more-row-of-11-is-11",
+  "text": "1 more row of 11 is 11."
+ },
+ {
+  "slug": "your-turn-what-is-110-and-11-more",
+  "text": "Your turn! What is 110 and 11 more?"
+ },
+ {
+  "slug": "yes-11-times-11-is-121-ka-pai",
+  "text": "Yes! 11 times 11 is 121. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-11-make-121",
+  "text": "How many rows of 11 make 121?"
+ },
+ {
+  "slug": "11-more-makes-121-that-is-1-more-row",
+  "text": "11 more makes 121. That is 1 more row."
+ },
+ {
+  "slug": "yes-121-divided-by-11-is-11-ka-pai",
+  "text": "Yes! 121 divided by 11 is 11. Ka pai!"
+ },
+ {
+  "slug": "we-want-11-rows-of-12",
+  "text": "We want 11 rows of 12."
+ },
+ {
+  "slug": "1-more-row-of-12-is-12",
+  "text": "1 more row of 12 is 12."
+ },
+ {
+  "slug": "your-turn-what-is-120-and-12-more",
+  "text": "Your turn! What is 120 and 12 more?"
+ },
+ {
+  "slug": "yes-11-times-12-is-132-ka-pai",
+  "text": "Yes! 11 times 12 is 132. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-12-make-132",
+  "text": "How many rows of 12 make 132?"
+ },
+ {
+  "slug": "12-more-makes-132-that-is-1-more-row",
+  "text": "12 more makes 132. That is 1 more row."
+ },
+ {
+  "slug": "yes-132-divided-by-12-is-11-ka-pai",
+  "text": "Yes! 132 divided by 12 is 11. Ka pai!"
+ },
+ {
+  "slug": "yes-12-times-2-is-24-ka-pai",
+  "text": "Yes! 12 times 2 is 24. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-2-make-24",
+  "text": "How many rows of 2 make 24?"
+ },
+ {
+  "slug": "4-more-makes-24-that-is-2-more-rows",
+  "text": "4 more makes 24. That is 2 more rows."
+ },
+ {
+  "slug": "yes-24-divided-by-2-is-12-ka-pai",
+  "text": "Yes! 24 divided by 2 is 12. Ka pai!"
+ },
+ {
+  "slug": "yes-12-times-3-is-36-ka-pai",
+  "text": "Yes! 12 times 3 is 36. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-3-make-36",
+  "text": "How many rows of 3 make 36?"
+ },
+ {
+  "slug": "6-more-makes-36-that-is-2-more-rows",
+  "text": "6 more makes 36. That is 2 more rows."
+ },
+ {
+  "slug": "yes-36-divided-by-3-is-12-ka-pai",
+  "text": "Yes! 36 divided by 3 is 12. Ka pai!"
+ },
+ {
+  "slug": "yes-12-times-4-is-48-ka-pai",
+  "text": "Yes! 12 times 4 is 48. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-4-make-48",
+  "text": "How many rows of 4 make 48?"
+ },
+ {
+  "slug": "8-more-makes-48-that-is-2-more-rows",
+  "text": "8 more makes 48. That is 2 more rows."
+ },
+ {
+  "slug": "yes-48-divided-by-4-is-12-ka-pai",
+  "text": "Yes! 48 divided by 4 is 12. Ka pai!"
+ },
+ {
+  "slug": "yes-12-times-5-is-60-ka-pai",
+  "text": "Yes! 12 times 5 is 60. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-5-make-60",
+  "text": "How many rows of 5 make 60?"
+ },
+ {
+  "slug": "10-more-makes-60-that-is-2-more-rows",
+  "text": "10 more makes 60. That is 2 more rows."
+ },
+ {
+  "slug": "yes-60-divided-by-5-is-12-ka-pai",
+  "text": "Yes! 60 divided by 5 is 12. Ka pai!"
+ },
+ {
+  "slug": "yes-12-times-6-is-72-ka-pai",
+  "text": "Yes! 12 times 6 is 72. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-6-make-72",
+  "text": "How many rows of 6 make 72?"
+ },
+ {
+  "slug": "12-more-makes-72-that-is-2-more-rows",
+  "text": "12 more makes 72. That is 2 more rows."
+ },
+ {
+  "slug": "yes-72-divided-by-6-is-12-ka-pai",
+  "text": "Yes! 72 divided by 6 is 12. Ka pai!"
+ },
+ {
+  "slug": "yes-12-times-7-is-84-ka-pai",
+  "text": "Yes! 12 times 7 is 84. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-7-make-84",
+  "text": "How many rows of 7 make 84?"
+ },
+ {
+  "slug": "14-more-makes-84-that-is-2-more-rows",
+  "text": "14 more makes 84. That is 2 more rows."
+ },
+ {
+  "slug": "yes-84-divided-by-7-is-12-ka-pai",
+  "text": "Yes! 84 divided by 7 is 12. Ka pai!"
+ },
+ {
+  "slug": "yes-12-times-8-is-96-ka-pai",
+  "text": "Yes! 12 times 8 is 96. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-8-make-96",
+  "text": "How many rows of 8 make 96?"
+ },
+ {
+  "slug": "16-more-makes-96-that-is-2-more-rows",
+  "text": "16 more makes 96. That is 2 more rows."
+ },
+ {
+  "slug": "yes-96-divided-by-8-is-12-ka-pai",
+  "text": "Yes! 96 divided by 8 is 12. Ka pai!"
+ },
+ {
+  "slug": "yes-12-times-9-is-108-ka-pai",
+  "text": "Yes! 12 times 9 is 108. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-9-make-108",
+  "text": "How many rows of 9 make 108?"
+ },
+ {
+  "slug": "18-more-makes-108-that-is-2-more-rows",
+  "text": "18 more makes 108. That is 2 more rows."
+ },
+ {
+  "slug": "yes-108-divided-by-9-is-12-ka-pai",
+  "text": "Yes! 108 divided by 9 is 12. Ka pai!"
+ },
+ {
+  "slug": "yes-12-times-10-is-120-ka-pai",
+  "text": "Yes! 12 times 10 is 120. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-10-make-120",
+  "text": "How many rows of 10 make 120?"
+ },
+ {
+  "slug": "20-more-makes-120-that-is-2-more-rows",
+  "text": "20 more makes 120. That is 2 more rows."
+ },
+ {
+  "slug": "yes-120-divided-by-10-is-12-ka-pai",
+  "text": "Yes! 120 divided by 10 is 12. Ka pai!"
+ },
+ {
+  "slug": "yes-12-times-11-is-132-ka-pai",
+  "text": "Yes! 12 times 11 is 132. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-11-make-132",
+  "text": "How many rows of 11 make 132?"
+ },
+ {
+  "slug": "22-more-makes-132-that-is-2-more-rows",
+  "text": "22 more makes 132. That is 2 more rows."
+ },
+ {
+  "slug": "yes-132-divided-by-11-is-12-ka-pai",
+  "text": "Yes! 132 divided by 11 is 12. Ka pai!"
+ },
+ {
+  "slug": "we-want-12-rows-of-12",
+  "text": "We want 12 rows of 12."
+ },
+ {
+  "slug": "2-more-rows-of-12-is-24",
+  "text": "2 more rows of 12 is 24."
+ },
+ {
+  "slug": "your-turn-what-is-120-and-24-more",
+  "text": "Your turn! What is 120 and 24 more?"
+ },
+ {
+  "slug": "yes-12-times-12-is-144-ka-pai",
+  "text": "Yes! 12 times 12 is 144. Ka pai!"
+ },
+ {
+  "slug": "how-many-rows-of-12-make-144",
+  "text": "How many rows of 12 make 144?"
+ },
+ {
+  "slug": "24-more-makes-144-that-is-2-more-rows",
+  "text": "24 more makes 144. That is 2 more rows."
+ },
+ {
+  "slug": "yes-144-divided-by-12-is-12-ka-pai",
+  "text": "Yes! 144 divided by 12 is 12. Ka pai!"
+ }
+]

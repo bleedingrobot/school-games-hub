@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
   ('00000000-0000-0000-0000-00000000000f', 'fin@douglaspark.school.nz');
@@ -35,11 +35,13 @@ select is((select next_correct from public.maths_help_uses where fact_key = 'mul
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "00000000-0000-0000-0000-00000000000a", "role": "authenticated"}';
 select public.maths_help_opened('tables');
+select lives_ok($$ select public.maths_help_watch('tables') $$, 'a pupil can say they tapped Watch it');
 reset role;
 select pg_temp.answer('3', 'mul:7x8', false);
 select pg_temp.answer('4', 'mul:9x8', true);
 select is((select array_agg(showed::text || '/' || coalesce(next_correct::text, '-') order by id) from public.maths_help_uses),
   array['true/false', 'false/true'], 'Show me and the next answer are kept per helped answer');
+select is((select array_agg(watched order by id) from public.maths_help_uses), array[false, true], 'Watch it is kept per helped answer');
 
 -- The teacher's report.
 set local role authenticated;
