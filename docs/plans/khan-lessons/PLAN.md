@@ -15,11 +15,15 @@ Not possible: sending progress to or from Khan Academy. Its public connection fo
 
 ## The videos
 
-`shared/maths/lessons.ts` lists 159 skills and their videos (one or two each, best first). How each was picked:
+`shared/maths/lessons.ts` lists 157 skills and their videos (one or two each, best first). How each was picked:
 
 1. Take the id from Khan's own page (khanacademy.org), never a YouTube search: "Khan Academy India" and other channels upload the same titles.
 2. Read the transcript against the skill's questions. Leave out ones about American money or units, over 10 minutes, or only half on the skill.
 3. Check it plays inside other sites and is on the "Khan Academy" channel. (Three on Khan's pages belonged to an unclear channel and were left out.)
+
+**Checked again on 24 Dec 2026** (James asked for a careful review): transcripts read against the skills' real questions. Swapped for closer ones:
+naming shapes, adding and taking away to 1000, metric units, time changes, adding across zero, brackets in algebra, putting a number in a letter. Taken off:
+"what fraction of the group" and "time facts" (nothing on Khan answers them). Many videos teach the main idea of a skill, not every kind of question in it.
 
 Titles are ours, in New Zealand words. `note` explains an American word the pupil will hear (PEMDAS, trapezoid, fourths).
 
@@ -32,7 +36,8 @@ skills have no button. To add one, add a line to the list; the ladder tests chec
 
 `src/maths/LessonButton.tsx`. YouTube's no-cookies player in a sandboxed frame with no pop-ups and no way to leave our page. English captions
 are on. When the video ends the frame is taken away, so YouTube's suggestions never show. "Watched" means 80% was really played; skipping ahead doesn't
-count. If the player says nothing for 10 seconds, the pupil is told the internet may be blocking it. The button is hidden while a question has a clock.
+count. If the player says nothing for 10 seconds, or says the video can't play, the pupil is told it may be blocked or taken down. The game's
+sound waits while a lesson is open (`holdSound` in `src/lib/audio.ts`); the games that play a music file keep it at their quiet question level. The button is hidden while a question has a clock.
 
 ## Database
 
