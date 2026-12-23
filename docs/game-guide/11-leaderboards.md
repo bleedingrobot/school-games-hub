@@ -30,11 +30,11 @@ After your `hub_games` insert, in the same migration:
 
 ```sql
 insert into public.game_measures
-  (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, about)
+  (game, id, sort, label, emoji, unit, scale, decimals, lower_is_better, src_table, src_col, path, pick, low, high, hour, about)
 values
-  ('<id>', 'score', 1, 'Best score', '🎯', 'points', 1, 0, false, '<id>_saves', 'stash', array['text', '<id>.save', 'best'], 'max', 1, 1000000,
+  ('<id>', 'score', 1, 'Best score', '🎯', 'points', 1, 0, false, '<id>_saves', 'stash', array['text', '<id>.save', 'best'], 'max', 1, 1000000, 40000,
    'Your top score in one run.'),
-  ('<id>', 'level1', 2, 'Fastest Level 1', '⏱️', 'time', 0.001, 1, true, '<id>_saves', 'stash', array['text', '<id>.save', 'times', '1'], 'min', 3000, 3600000,
+  ('<id>', 'level1', 2, 'Fastest Level 1', '⏱️', 'time', 0.001, 1, true, '<id>_saves', 'stash', array['text', '<id>.save', 'times', '1'], 'min', 3000, 3600000, null,
    'Your quickest time on Level 1.');
 ```
 
@@ -42,6 +42,7 @@ values
 - `src_table` has a `player` column; `src_col` is a number column (`path` `'{}'`) or the save. `path` is the keys to follow, `'*'` is every child, and text holding JSON is opened on the way (most ports save `{ text: "{\"key\":\"{…}\"}" }`, hence `'text'` first).
 - `pick`: `max`, `min`, `sum`, or `count` (how many children aren't empty; end the path with `'*'`).
 - `low` and `high` are believable limits for the saved number, before `scale`. The browser writes the save, so these keep silly numbers off. Set `high` well above what a brilliant pupil could reach.
+- `hour` (add it to the column list; since 23 Dec 2026) is the most a brilliant pupil could add to the number in an hour's play, times four. For anything that can grow without end: totals, scores, distances, combos. Then a number that jumps faster than anyone can play stays off the board until it is believable; the save itself is never refused (`20261223190744_score_marks.sql`). Leave it null for stars, levels and fastest times, where `low` and `high` do the work: set a fastest time's `low` from the course's length and top speed.
 - Changing a measure on a live game: `update public.game_measures …` in a new migration.
 
 ## Check it
