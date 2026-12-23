@@ -1,0 +1,59 @@
+{
+  "_from": "docs/seabattle-trophies-art/config.json. Tower Tussle's Golden Tower Trophy (docs/TUSSLE-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+  "game": "tussle-trophies",
+  "filename_prefix": "tussle-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/tussle-trophies",
+  "picks": "docs/tussle-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "tussle-trophy-bronze",
+      "prompt": "Close-up of a trophy: one tall chunky castle tower with a pointy roof and one big five pointed star on its top, on a round stepped trophy stand with a plain smooth base, no writing, tower and stand made of warm polished reddish brown bronze metal, smooth plain polished surfaces, no markings. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "tussle-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "tussle-trophy-silver",
+      "prompt": "Close-up of a trophy: one tall chunky castle tower with a pointy roof and one big five pointed star on its top, on a round stepped trophy stand with a plain smooth base, no writing, tower and stand made of gleaming bright silver metal, a cool silvery shimmer, smooth plain polished surfaces, no markings. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "tussle-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "tussle-trophy-gold",
+      "prompt": "Close-up of a trophy: one tall chunky castle tower with a pointy roof and one big five pointed star on its top, on a round stepped trophy stand with a plain smooth base, no writing, tower and stand made of brilliant shining gold metal, rich golden glow, smooth plain polished surfaces, no markings. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "tussle-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

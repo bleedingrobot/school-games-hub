@@ -73,5 +73,6 @@ describe('Century Club choices', () => {
     expect(new Set(CENTURY_UNLOCKS.map((u) => u.id)).size).toBe(CENTURY_UNLOCKS.length);
     expect([hasUnlock('monsters-rungo', 19), hasUnlock('monsters-rungo', 20)]).toEqual([false, true]);
     expect(lockWords(CENTURY_UNLOCKS[0])).toBe('Century Club reward: do your daily 100 on 20 days');
-  });
+    // Every ladder skill, about 13 s on CI.
+  }, 60_000);
 });

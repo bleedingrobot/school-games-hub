@@ -255,7 +255,13 @@ export function friendlyParts(parts: readonly string[]): string[] {
   if (parts.length === 3 && parts[1] === 'is a' && SHAPE_CLUES[parts[0]]) return [SHAPE_CLUES[parts[0]], parts[1], parts[2]];
   if (parts.length === 4 && parts[0] === 'Simplify' && parts[2] === '=' && parts[3] === '?') return ['Simplest form of', parts[1], 'is', '?'];
   // A table question: the answer can be 1, so never "? children".
-  if (parts.length === 2 && parts[0] === '?' && /^children /.test(parts[1])) return [`Number of children who ${parts[1].slice('children '.length)}:`, '?'];
+  if (parts.length === 2 && parts[0] === '?' && /^children /.test(parts[1])) {
+    // The prompt above has already asked it in full, so a line too long for a phone only names what to count.
+    const full = `Number of children who ${parts[1].slice('children '.length)}:`;
+    return [full.length > 31 ? 'Number of children:' : full, '?'];
+  }
+  if (parts.length === 2 && parts[0] === '?' && /^plants are /.test(parts[1])) return ['Number of plants:', '?'];
+  if (parts.length === 2 && parts[0] === '?' && /^more children /.test(parts[1])) return ['How many more:', '?'];
   const rows = rowSentences(parts);
   if (rows) return rows;
   const pat = patSentences(parts);
@@ -288,6 +294,9 @@ export function friendlyParts(parts: readonly string[]): string[] {
   if (before.length > 1 && before.some((t) => SENTENCE_WORD.test(t)) && !before.some((t) => /^[+−×÷=<>≤≥]$/.test(t))) return [...before, 'is', '?'];
   return [...parts];
 }
+
+/** "3 019 600" never breaks over two lines in a help card. */
+const wholeNumbers = (text: string) => text.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0');
 
 /** A lone letter between two words ("Untie a bundle") is the word "a", not algebra: shown small like the words round it. */
 export const inSentence = (parts: readonly string[], i: number): boolean => {
@@ -1162,7 +1171,7 @@ export function QuestionModal({
                               🔊
                             </button>
                           )}
-                          {step}
+                          {wholeNumbers(step)}
                         </li>
                       );
                     })}
@@ -1179,7 +1188,7 @@ export function QuestionModal({
                   )}
                   Here is how it ends
                 </p>
-                {showMe.map((line, i) => <p key={i} className="help-card__line">{line}</p>)}
+                {showMe.map((line, i) => <p key={i} className="help-card__line">{wholeNumbers(line)}</p>)}
               </div>
             ) : (
               <button type="button" className="question__hintbtn help-card__showbtn" onClick={showAnswer}>

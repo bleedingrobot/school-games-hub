@@ -109,7 +109,7 @@ export async function handleKingdom(services: KingdomServices, player: string, b
   if (body.action === 'answer') {
     const { slot, value } = body;
     const council = reign.council;
-    if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000) {
+    if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000_000) {
       return no(400, "That answer couldn't be read.");
     }
     const q = council && council.year === year && reign.city.year === year ? council.questions[slot as number] : undefined;

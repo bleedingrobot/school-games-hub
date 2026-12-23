@@ -196,7 +196,7 @@ export async function clashStep(sv: ClassLiveServices, cur: RoomRow, who: string
   }
   const slot = body.slot;
   const value = body.answer;
-  if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000) return no(400, "That answer couldn't be read.");
+  if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000_000) return no(400, "That answer couldn't be read.");
   const kept = await sv.loadQuestion(room, who, slot as number);
   if (kept === 'busy') return busyReply();
   const marked = kept ? markQuestion(kept.question) : null;

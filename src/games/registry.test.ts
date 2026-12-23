@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { migrationIds } from '../../scripts/migrationRows';
 import { HUB_GAMES } from '../../shared/hubGames';
-import { NEW_GAMES } from '../data/newGames';
+import { isNewGame, NEW_AT_ONCE, NEW_GAMES } from '../data/newGames';
 import { ALL_GAMES, GAMES, POWER_CLASH_ON, findGame } from './registry';
 import { BOT_LEVELS, isBotLevel, isRanked } from './types';
 
@@ -66,6 +66,12 @@ describe('game registry', () => {
       .flatMap((sql) => sql.split(/insert into public\.game_measures/).slice(1))
       .join('\n');
     expect(Object.keys(NEW_GAMES).filter((id) => !measures.includes(`('${id}', '`))).toEqual([]);
+    // Only the newest dozen or so wear the "New" tag, never a game with one newer than it left out.
+    const on = new Date('2026-12-23T00:00:00Z');
+    const isNew = Object.keys(NEW_GAMES).filter((id) => NEW_GAMES[id] <= '2026-12-23' && isNewGame(id, on));
+    expect(isNew.length).toBeGreaterThanOrEqual(NEW_AT_ONCE);
+    expect(isNew.filter((id) => NEW_GAMES[id] !== '2026-12-23')).toEqual([]);
+    expect(isNewGame('hivebound', on)).toBe(false);
     }
     {
     const inGroup = (group: string) => ALL_GAMES.filter((g) => g.group === group).map((g) => g.id);

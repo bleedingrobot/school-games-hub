@@ -22,11 +22,17 @@ function writeSeen(me: string, ids: string[]) {
   }
 }
 
+/** Whether the box has a line this device hasn't seen, so the home page can point to it. */
+export const hasNews = (me: string, today: string, canSee: (game: string) => boolean): boolean => {
+  const seen = readSeen(me);
+  return newsToShow(today, canSee).some((n) => !seen.includes(n.id));
+};
+
 /**
  * The small "What's new" box at the top of the home page. It shows the newest few lines (hubNews.ts). Lines this device hasn't
  * seen yet have a "New" tag; ✕ marks them all seen and hides the box until something newer goes live.
  */
-export function WhatsNew({ me, today, canSee }: { me: string; today: string; canSee: (game: string) => boolean }) {
+export function WhatsNew({ me, today, canSee, onClose }: { me: string; today: string; canSee: (game: string) => boolean; onClose?: () => void }) {
   const news = newsToShow(today, canSee);
   const [seen, setSeen] = useState<string[]>(() => readSeen(me));
   const [more, setMore] = useState(false);
@@ -39,6 +45,7 @@ export function WhatsNew({ me, today, canSee }: { me: string; today: string; can
     const all = [...new Set([...seen, ...news.map((n) => n.id)])];
     writeSeen(me, all);
     setSeen(all);
+    onClose?.();
   };
   return (
     <section className="whats-new" aria-labelledby="whats-new-title">

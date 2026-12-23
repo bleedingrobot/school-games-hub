@@ -26,6 +26,10 @@ import { PAT_NUMBER_FAMILIES, PAT_NUMBER_LADDER, PAT_NUMBER_SKILL_KEYS, PAT_NUMB
 import { PAT_FACTS_FAMILIES, PAT_FACTS_LADDER, PAT_FACTS_SKILL_KEYS, PAT_FACTS_SLOW_KEYS } from './patFacts';
 import { PAT_PICTURE_FAMILIES, PAT_PICTURE_LADDER, PAT_PICTURE_SKILL_KEYS, PAT_PICTURE_SLOW_KEYS } from './patPicture';
 import { PAT_DATA_FAMILIES, PAT_DATA_LADDER, PAT_DATA_SKILL_KEYS, PAT_DATA_SLOW_KEYS } from './patData';
+import { GAP_NUMBER_FAMILIES, GAP_NUMBER_LADDER, GAP_NUMBER_SKILL_KEYS, GAP_NUMBER_SLOW_KEYS } from './gapNumber';
+import { GAP_MEASURE_FAMILIES, GAP_MEASURE_LADDER, GAP_MEASURE_SKILL_KEYS, GAP_MEASURE_SLOW_KEYS } from './gapMeasure';
+import { GAP_STATS_FAMILIES, GAP_STATS_LADDER, GAP_STATS_SKILL_KEYS, GAP_STATS_SLOW_KEYS } from './gapStats';
+import { GAP_SHAPE_FAMILIES, GAP_SHAPE_LADDER, GAP_SHAPE_SKILL_KEYS, GAP_SHAPE_SLOW_KEYS } from './gapShape';
 
 export type { Y6Row } from './y6Row';
 
@@ -58,6 +62,11 @@ const CARDS: { families: Record<string, Family>; keys: Record<string, readonly s
   { families: PAT_FACTS_FAMILIES, keys: PAT_FACTS_SKILL_KEYS, slow: PAT_FACTS_SLOW_KEYS, ladder: PAT_FACTS_LADDER },
   { families: PAT_PICTURE_FAMILIES, keys: PAT_PICTURE_SKILL_KEYS, slow: PAT_PICTURE_SLOW_KEYS, ladder: PAT_PICTURE_LADDER },
   { families: PAT_DATA_FAMILIES, keys: PAT_DATA_SKILL_KEYS, slow: PAT_DATA_SLOW_KEYS, ladder: PAT_DATA_LADDER },
+  // The gaps found in the full review (docs/plans/ladder-gaps/PLAN.md, James 23 Dec 2026 NZ: "Build all 31").
+  { families: GAP_NUMBER_FAMILIES, keys: GAP_NUMBER_SKILL_KEYS, slow: GAP_NUMBER_SLOW_KEYS, ladder: GAP_NUMBER_LADDER },
+  { families: GAP_MEASURE_FAMILIES, keys: GAP_MEASURE_SKILL_KEYS, slow: GAP_MEASURE_SLOW_KEYS, ladder: GAP_MEASURE_LADDER },
+  { families: GAP_STATS_FAMILIES, keys: GAP_STATS_SKILL_KEYS, slow: GAP_STATS_SLOW_KEYS, ladder: GAP_STATS_LADDER },
+  { families: GAP_SHAPE_FAMILIES, keys: GAP_SHAPE_SKILL_KEYS, slow: GAP_SHAPE_SLOW_KEYS, ladder: GAP_SHAPE_LADDER },
 ];
 
 export const Y6_FAMILIES: Record<string, Family> = Object.assign({}, ...CARDS.map((c) => c.families));

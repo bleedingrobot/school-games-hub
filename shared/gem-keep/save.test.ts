@@ -54,7 +54,8 @@ describe('Gem Keep answers are marked by the server', () => {
       }
     }
     }
-  });
+    // Every ladder skill: 249 of them since 23 Dec 2026, about 20 s on CI.
+  }, 60_000);
 });
 
 /** A repeatable random function. */

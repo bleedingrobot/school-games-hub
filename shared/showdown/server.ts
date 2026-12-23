@@ -716,7 +716,7 @@ export async function showdownStep(s: ShowdownServices, who: string, body: Recor
     // answer: mark it against the kept question, then the engine's answer, then the claim, all in one save.
     const slot = body.slot;
     const value = body.answer;
-    if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000) {
+    if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000_000) {
       return no(400, "That answer couldn't be read.");
     }
     const kept = await s.loadQuestion(room, who, slot as number);

@@ -684,6 +684,6 @@ export const PAT_PICTURE_LADDER: Y6Row[] = [
   { id: 'cube-stack', label: 'Counting cubes in a stack', tiny: 'Cubes in a stack', stage: 'measurement-geometry', after: 'area-squares', tags: CS_TAGS, year: 4 },
   { id: 'calendar', label: 'Using a calendar', tiny: 'Using a calendar', stage: 'measurement-geometry', after: 'units-y3', tags: CAL_TAGS, year: 3 },
   { id: 'turns-lr', label: 'Left, right and turns', tiny: 'Left, right, turns', stage: 'measurement-geometry', after: 'calendar', tags: TURN_TAGS, year: 3 },
-  { id: 'symmetry', label: 'Lines of symmetry and mirror pictures', tiny: 'Symmetry', stage: 'measurement-geometry', after: 'turns-lr', tags: SYM_TAGS, year: 4 },
-  { id: 'likely-y4', label: 'Most and least likely', tiny: 'Most, least likely', stage: 'data-chance', after: 'symmetry', tags: LK_TAGS, year: 4 },
+  { id: 'symmetry', label: 'Lines of symmetry and mirror pictures', tiny: 'Symmetry', stage: 'measurement-geometry', after: 'map-grid', tags: SYM_TAGS, year: 4 },
+  { id: 'likely-y4', label: 'Most and least likely', tiny: 'Most, least likely', stage: 'data-chance', after: 'flip-slide-turn', tags: LK_TAGS, year: 4 },
 ];
