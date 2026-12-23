@@ -25,7 +25,7 @@ export const calmFocus = (b: HTMLButtonElement | null) => b?.focus({ preventScro
 export function Goals({ tallies, onClose, onGuide }: { tallies: Tallies; onClose: () => void; onGuide: () => void }) {
   return (
     <div className="bst-cover" onClick={onClose}>
-      <section className="bst-card bst-card--wide" role="dialog" aria-modal="true" aria-labelledby="bst-goals" onClick={(e) => e.stopPropagation()}>
+      <section className="bst-panel bst-panel--wide" role="dialog" aria-modal="true" aria-labelledby="bst-goals" onClick={(e) => e.stopPropagation()}>
         <h2 id="bst-goals">Goals</h2>
         <ul className="bst-goals">
           {GOALS.map((g) => {
