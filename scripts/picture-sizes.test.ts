@@ -28,6 +28,7 @@ it('every picture is under 400 KB, and big -hd copies are only in the Forge, eac
   for (const path of [...pictures(join(ROOT, 'src')), ...pictures(join(ROOT, 'shared')), ...pictures(join(ROOT, 'public'))]) {
     const file = relative(ROOT, path).split('\\').join('/');
     const kb = Math.round(statSync(path).size / 1024);
+    if (statSync(path).size === 0) problems.push(`${file}: is an empty file`);
     if (/-hd\.webp$/.test(file)) {
       if (!file.startsWith(HD_ALLOWED)) problems.push(`${file}: -hd copies are only for the Forge's 'incredible' level`);
       else if (!existsSync(path.replace(/-hd\.webp$/, '.webp'))) problems.push(`${file}: needs a small copy without -hd`);

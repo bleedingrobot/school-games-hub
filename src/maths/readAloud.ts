@@ -58,6 +58,8 @@ export const HELP_READ_UP_TO = 3;
 /** The pictures in patterns and on help cards, by the word the question uses for them (🐶 is "dog", ▲ is "triangle"). */
 const PICTURE_WORDS: Record<string, string> = Object.fromEntries(PATTERN_SETS.flat().map(({ show, say }) => [show, say]));
 const PICTURES = new RegExp(Object.keys(PICTURE_WORDS).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gu');
+/** A picture with its own word straight after it. */
+const NAMED_PICTURE = new RegExp(Object.entries(PICTURE_WORDS).map(([show, say]) => `${show.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?= ${say}\\b)`).join('|'), 'gu');
 const PICTURE_RUN = new RegExp(`(?:${PICTURES.source})(?:[ ,]+(?:${PICTURES.source}))*`, 'gu');
 
 /** "Count in 5s" is "count in fives": a voice reads "5s" as "5 S". */
@@ -92,6 +94,7 @@ const TE_REO_SAY: Record<string, string> = {
  */
 export const sayAloud = (text: string) =>
   text
+    .replace(NAMED_PICTURE, '') // "🟡 yellow" is "yellow", said once
     .replace(PICTURE_RUN, (run) => run.match(PICTURES)!.map((p) => PICTURE_WORDS[p]).join(', ')) // "● ★ ♥" is "circle, star, heart"
     .replace(/\p{Extended_Pictographic}️?/gu, '') // any other picture is not read
     .replace(/[½⅓⅔¼¾⅕⅛⅜⅝⅞⅙⅒]/g, (f) => ` ${VULGAR[f]}`)
