@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { isPainted, normaliseAvatar, type Avatar } from './avatarParts';
-import { FACE_FIT, HAT_FIT, headFit, type HeadFit } from './fit';
+import { FACE_FIT, HAT_FIT, HAT_ROOM, headFit, type HeadFit } from './fit';
 import { pictureOf, TIER_COLOURS, type WornPicture } from './earnedPictures';
 import { frameOf, type QuestFrame } from '../../shared/quests/frames';
 import { paintedFrame, paintedPiece, paintedRing } from './paintedArt';
@@ -537,6 +537,7 @@ function BuiltAvatar({ avatar, size = 96, label, nested = false }: { avatar: unk
   const scene = a.scene !== 'none' ? paintedPiece('scene', a.scene, small) : undefined;
   const hatOn = a.hat !== 'none' && !!paintedPiece('hat', a.hat);
   const hatFit = HAT_FIT[a.hat] ?? {};
+  const room = hatOn ? `translate(${50 * (1 - HAT_ROOM)} ${100 * (1 - HAT_ROOM)}) scale(${HAT_ROOM})` : undefined;
   // Under a painted hat, hair shows only below the brim and a drawn hat comes off.
   const hair = HAIR.includes(a.top);
   const top = !hatOn || a.top === 'hijab' ? <Top a={a} /> : hair ? <g clipPath={`url(#${id}-brim)`}><Top a={a} /></g> : null;
@@ -587,11 +588,17 @@ function BuiltAvatar({ avatar, size = 96, label, nested = false }: { avatar: unk
       <g clipPath={`url(#${id}-clip)`}>
         <rect width="100" height="100" fill={`url(#${id}-bg)`} />
         {scene && <image href={scene} width="100" height="100" preserveAspectRatio="xMidYMid slice" />}
-        {layers}
-        {a.face !== 'none' && <FaceWear id={a.face} fit={fit} small={small} />}
+        <g transform={room}>
+          {layers}
+          {a.face !== 'none' && <FaceWear id={a.face} fit={fit} small={small} />}
+        </g>
       </g>
       {/* The hat and the pet are stickers over the edge of the circle. */}
-      {hatOn && <Piece part="hat" id={a.hat} small={small} x={fit.hat.x} y={fit.hat.y + (hatFit.dy ?? 0)} w={fit.hat.w * (hatFit.w ?? 1)} sit="YMax" />}
+      {hatOn && (
+        <g transform={room}>
+          <Piece part="hat" id={a.hat} small={small} x={fit.hat.x} y={fit.hat.y + (hatFit.dy ?? 0)} w={fit.hat.w * (hatFit.w ?? 1)} sit="YMax" />
+        </g>
+      )}
       {buddy && size >= 30 && <image href={buddy} x="65" y="65" width="35" height="35" preserveAspectRatio="xMaxYMax meet" />}
     </svg>
   );
