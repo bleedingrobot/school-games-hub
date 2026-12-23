@@ -49,6 +49,7 @@
     } else if (m.type === 'answer' && typeof m.id === 'number') {
       var r = waiting.get(m.id);
       waiting.delete(m.id);
+      window.PKHub.closed = m.closed === true; // "Not now": the gold button stays
       if (r) r(m.right === true);
     } else if (m.type === 'pause' && handlers.pause) handlers.pause(m.on === true);
   });

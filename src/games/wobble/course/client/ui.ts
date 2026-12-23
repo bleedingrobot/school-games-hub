@@ -225,6 +225,15 @@ export class Ui {
     this.announce(`Finished in ${formatTime(timeMs)}`)
   }
 
+  /** True while the finish card shows the Time bonus button. */
+  bonusWaiting(): boolean {
+    return !query<HTMLElement>(this.root, '[data-screen="finish"]').hidden && !query<HTMLElement>(this.root, "#bonus-offer").hidden
+  }
+
+  showBonus(): void {
+    query<HTMLElement>(this.root, "#bonus-offer").hidden = false
+  }
+
   hideBonus(): void {
     query<HTMLElement>(this.root, "#bonus-offer").hidden = true
   }

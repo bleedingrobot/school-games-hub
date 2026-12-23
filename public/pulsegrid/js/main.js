@@ -233,6 +233,7 @@ function wireBonus(result) {
   b.onclick = () => {
     b.disabled = true;
     ask('bonus', { name: result.songTitle }).then((ok) => {
+      if (ok === null) { b.disabled = false; return; } // Not now: the gold button stays
       acts.classList.remove('offer-waiting');
       if (ok) {
         progress.stars += result.stars;
@@ -345,6 +346,23 @@ function showResult(result, isRecord) {
   renderStars();
 
   setBase('#screen-result');
+  if (!$('#btn-bonus').hidden) autoOffer($('#btn-bonus'));
+}
+
+/** After a win the gold reward's question opens by itself, at most once in this long (the first at once). */
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = -Infinity;
+/** Taps the result's gold button by itself, a second after it shows, if this result is still up and nothing else is. */
+let autoTimer = 0;
+function autoOffer(button) {
+  const result = lastResult;
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => {
+    const up = lastResult === result && !$('#screen-result').hidden && MODALS.every((m) => $(m).hidden);
+    if (!up || button.hidden || button.disabled || document.hidden || performance.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+    lastAutoOffer = performance.now();
+    button.click();
+  }, 1000);
 }
 
 /* ---------------------------------------------------------------- settings */

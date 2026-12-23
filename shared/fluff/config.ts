@@ -40,8 +40,8 @@ export const SUPER_SECONDS = 12;
 /** How many more buttons a right Gold ribbon answer gives. */
 export const RIBBON_BONUS_PERCENT = 50;
 
-/** The five maths moments, as the game names them. */
-export const ACTIVITIES = ['power', 'heal', 'revive', 'hero', 'bonus'] as const;
+/** The maths moments, as the game names them (`upgrade`: asked before an upgrade is bought; it adds to no tally). */
+export const ACTIVITIES = ['power', 'heal', 'revive', 'hero', 'bonus', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -52,6 +52,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   revive: 'Back on your paws!',
   hero: 'New hero!',
   bonus: 'Gold ribbon!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -61,6 +62,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   revive: 'You got knocked down! Answer right to stand up again with full stuffing.',
   hero: 'Answer right to unlock this hero.',
   bonus: `Toy rescued! Answer right to give it a gold ribbon and get ${RIBBON_BONUS_PERCENT}% more buttons.`,
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your buttons.',
 };
 
 /** What a right answer gives, shown in the pop-up. */
@@ -70,4 +72,5 @@ export const REWARD: Record<Activity, string> = {
   revive: 'Back on your paws!',
   hero: 'New hero unlocked!',
   bonus: 'Gold ribbon!',
+  upgrade: 'Upgraded!',
 };

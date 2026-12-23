@@ -400,6 +400,7 @@ export function SlimeGame({ backend, trial = false }: { backend: SlimeBackend; t
           title={MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="slime"
+          {...(asking.activity === 'upgrade' ? { onClose: () => finishAsk(false), closeLabel: 'Not now', closeIsSkip: false } : {})}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
         />

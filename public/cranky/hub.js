@@ -23,7 +23,7 @@ const send = (type, d) => {
   }
 };
 
-/** A maths moment: resolves true after a right answer, false after a wrong one or "Not now". On its own: always true. */
+/** A maths moment: resolves true after a right answer, false after a wrong one, null after "Not now". On its own: always true. */
 export function ask(what, extra) {
   return new Promise((res) => {
     if (!HUB.on) {
@@ -93,7 +93,7 @@ export function ready(start) {
     } else if (d.ck === 'answer') {
       const r = HUB.asks.get(d.id);
       HUB.asks.delete(d.id);
-      if (r) r(d.ok === true);
+      if (r) r(d.closed ? null : d.ok === true);
     } else if (d.ck === 'mute') {
       HUB.muted = !!d.on;
       if (HUB.onMute) HUB.onMute(HUB.muted);

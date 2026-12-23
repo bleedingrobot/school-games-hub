@@ -37,8 +37,8 @@ export const DRIVERS_TO_UNLOCK = 9;
 /** How long Super Bumper (huge, with rockets) lasts. */
 export const SUPER_SECONDS = 10;
 
-/** The five maths moments, as the game names them. */
-export const ACTIVITIES = ['super', 'rescue', 'lucky', 'car', 'prize'] as const;
+/** The maths moments, as the game names them (`upgrade`: asked before an upgrade is bought; it adds to no tally). */
+export const ACTIVITIES = ['super', 'rescue', 'lucky', 'car', 'prize', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -49,6 +49,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   lucky: 'Lucky start!',
   car: 'New driver!',
   prize: 'Double coins!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -58,6 +59,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   lucky: 'Answer right to start with a power-up.',
   car: 'Answer right to unlock this driver.',
   prize: 'Answer right to open the chest and double your coins.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your coins.',
 };
 
 /** What a right answer gives, shown in the pop-up. */
@@ -67,4 +69,5 @@ export const REWARD: Record<Activity, string> = {
   lucky: 'A power-up to start!',
   car: 'New driver unlocked!',
   prize: 'Double coins!',
+  upgrade: 'Upgraded!',
 };

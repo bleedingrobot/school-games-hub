@@ -81,7 +81,7 @@ function shut(): void {
 }
 const on = (box: HTMLElement, sel: string, fn: (b: HTMLButtonElement) => void) => box.querySelectorAll<HTMLButtonElement>(sel).forEach((b) => b.addEventListener('click', () => { sound.unlock(); fn(b); }));
 
-async function moment(kind: Moment): Promise<boolean> {
+async function moment(kind: Moment): Promise<boolean | null> {
   const right = await askHub(kind);
   if (right) sound.chime(true, true);
   return right;
@@ -452,6 +452,20 @@ function result(): void {
   sound.chime(passed, true);
   if (passed) sound.cheer(1);
   resultCard(passed, readyBefore);
+  if (passed) autoOffer(() => (go === g && !hubPause && !$('card').hidden ? $('card').querySelector<HTMLButtonElement>('.star:enabled') : null));
+}
+
+// After a win the gold reward's question opens by itself, at most one every 2 minutes (James, 23 Dec 2026).
+const AUTO_OFFER_GAP_MS = 120_000;
+let offeredAt = -Infinity;
+/** `pick` gives the gold button, or nothing if the pupil has left the card, used it, or something else is up. */
+function autoOffer(pick: () => HTMLElement | null | undefined) {
+  setTimeout(() => {
+    const b = pick();
+    if (!b || document.hidden || Date.now() - offeredAt < AUTO_OFFER_GAP_MS) return;
+    offeredAt = Date.now();
+    b.click();
+  }, 1000);
 }
 
 function resultCard(passed: boolean, readyBefore: number): void {
@@ -477,6 +491,7 @@ function resultCard(passed: boolean, readyBefore: number): void {
   on(box, '.star', async (b) => {
     b.disabled = true;
     const right = await moment('star');
+    if (right === null) { b.disabled = false; return; } // "Not now": the button stays
     g.goldAsked = true;
     if (right) { const s = starsOn(save, h.i); save.stars[h.i] = [s[0], s[1], 1]; keepSave(); }
     if (go === g) resultCard(passed, readyBefore);

@@ -325,12 +325,34 @@ function ended() {
   addFish(go.fishWon);
   finished();
   endCard({ won, record, doubled: false });
+  if (won) offerByItself();
+}
+/** The gold star if there is one to win, else double fish. */
+function offerByItself() {
+  const { run } = go;
+  autoOffer(() => (go.run === run && !go.asking && !paused ? $('screen').querySelector('.goldstar') ?? $('screen').querySelector('.offer') : null));
+}
+// After a win the gold reward's question opens by itself, at most one every 2 minutes (James, 23 Dec 2026).
+const AUTO_OFFER_GAP_MS = 120_000;
+let offeredAt = -Infinity;
+/** `pick` gives the gold button, or nothing if the pupil has left the card, used it, or something else is up. */
+function autoOffer(pick) {
+  setTimeout(() => {
+    const b = pick();
+    if (!b || document.hidden || Date.now() - offeredAt < AUTO_OFFER_GAP_MS) return;
+    offeredAt = Date.now();
+    b.click();
+  }, 1000);
 }
 
 function endCard({ won, record, doubled }) {
   const { run, job } = go, j = job.id ? battleOf(job.id) : null, next = nextBattle();
   const row = j && won ? el('div.bigstars', {}, el('span.got', {}, '★'), el(`span${j.bonus ? '.got' : ''}`, { title: bonusText(job) }, '★'),
-    j.gold ? el('span.got.gold', {}, '★') : el('button.goldstar', { onclick: async () => { if (await ask('star')) { goldStar(job.id); sound.tune('won'); } endCard({ won, record, doubled }); }, 'aria-label': 'Win the gold star' }, el('b', {}, '★'), el('small', {}, 'Win gold!'))) : null;
+    j.gold ? el('span.got.gold', {}, '★') : el('button.goldstar', { onclick: async () => {
+      const r = await ask('star');
+      if (r) { goldStar(job.id); sound.tune('won'); }
+      if (r !== null && go.run === run) endCard({ won, record, doubled }); // "Not now" leaves the card as it is
+    }, 'aria-label': 'Win the gold star' }, el('b', {}, '★'), el('small', {}, 'Win gold!'))) : null;
   screen(el('div.panel.card.end', {},
     el('h2', {}, job.endless ? (record ? 'New best!' : 'Brave stand!') : won ? (job.kind === 'boss' ? 'Boss splatted!' : 'You win!') : 'Nearly!'),
     row,
@@ -344,7 +366,11 @@ function endCard({ won, record, doubled }) {
       won && j && next ? el('button.small.go', { onclick: () => card(next) }, 'Next battle ›') : null)));
 }
 const fishLine = () => el('p.won', {}, `🐟 +${go.fishWon} fish`);
-const doubleOffer = (then) => el('button.offer', { onclick: async () => { if (await ask('double')) { addFish(go.fishWon); go.fishWon *= 2; sound.tune('won'); } then(); } }, el('b', {}, 'Double fish!'), el('span', {}, '🐟 ×2'), el('small', {}, 'Answer one question right'));
+const doubleOffer = (then) => el('button.offer', { onclick: async () => {
+  const run = go.run, r = await ask('double');
+  if (r) { addFish(go.fishWon); go.fishWon *= 2; sound.tune('won'); }
+  if (r !== null && go.run === run) then();
+} }, el('b', {}, 'Double fish!'), el('span', {}, '🐟 ×2'), el('small', {}, 'Answer one question right'));
 
 /** Snow Party: a round is over; the first to two rounds wins the party. */
 function roundOver() {
@@ -362,6 +388,7 @@ function roundOver() {
   const show = (doubled) => screen(el('div.panel.card.end', {}, el('h2', {}, `${name} wins the party!`), scores(), fishLine(), doubled ? null : doubleOffer(() => show(true)),
     el('div.row', {}, el('button.small', { onclick: () => { go.wins = [0, 0, 0, 0]; start(job); } }, '↻ Again'), el('button.small', { onclick: menu }, 'Menu'))));
   show(false);
+  offerByItself();
 }
 const scores = () => el('div.score.big-score', {}, go.run.players.filter(Boolean).map((p) => el('span.side', { style: `--c:${TEAMS[p.seat].flag}` }, `${TEAMS[p.seat].name} ${go.wins[p.seat]}`)));
 

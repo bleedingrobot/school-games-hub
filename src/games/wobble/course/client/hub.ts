@@ -21,7 +21,7 @@ const HUB: Window | null = window.parent !== window ? window.parent : null
 export const SAVE_PREFIX = "wobble."
 
 let nextId = 1
-const waiting = new Map<number, (right: boolean) => void>()
+const waiting = new Map<number, (right: boolean | null) => void>()
 const handlers: { pause?: (on: boolean) => void; sound?: (on: boolean) => void; turns?: () => void } = {}
 
 export const inHub = (): boolean => HUB !== null
@@ -30,8 +30,8 @@ export function sendHub(message: Record<string, unknown>): void {
   if (HUB) HUB.postMessage({ wobble: 1, ...message }, location.origin)
 }
 
-/** Ask the hub for a maths moment; resolves true if it was answered right. Without a hub (the game on its own), false. */
-export function askHub(kind: MomentKind): Promise<boolean> {
+/** Ask the hub for a maths moment; resolves true if it was answered right, null if closed with "Not now". Without a hub (the game on its own), false. */
+export function askHub(kind: MomentKind): Promise<boolean | null> {
   if (!HUB) return Promise.resolve(false)
   const id = nextId++
   return new Promise((resolve) => {
@@ -45,10 +45,10 @@ export function onHub(h: { pause?: (on: boolean) => void; sound?: (on: boolean) 
 }
 
 window.addEventListener("message", (event: MessageEvent) => {
-  const m = event.data as { wobble?: number; type?: string; id?: number; right?: boolean; on?: boolean; turns?: unknown; today?: unknown } | null
+  const m = event.data as { wobble?: number; type?: string; id?: number; right?: boolean; closed?: boolean; on?: boolean; turns?: unknown; today?: unknown } | null
   if (event.origin !== location.origin || event.source !== HUB || !m || m.wobble !== 1) return
   if (m.type === "answer" && typeof m.id === "number") {
-    waiting.get(m.id)?.(m.right === true)
+    waiting.get(m.id)?.(m.closed ? null : m.right === true)
     waiting.delete(m.id)
   } else if (m.type === "turns") {
     allowed = typeof m.turns === "number" ? m.turns : null

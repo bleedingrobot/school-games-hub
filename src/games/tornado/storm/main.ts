@@ -303,7 +303,7 @@ async function main() {
   const inHubOrDebug = inHub || /[?&]debug/.test(location.search);
 
   /** A maths moment: the storm waits while the hub asks. */
-  async function moment(kind: "power" | "rescue" | "star" | "unlock") {
+  async function moment(kind: "power" | "rescue" | "star" | "unlock" | "upgrade") {
     held = true;
     const right = await askHub(kind);
     held = false;
@@ -357,6 +357,17 @@ async function main() {
     } else showResult(false, coins);
   }
 
+  /** One maths question before each upgrade: right buys it; wrong or "Not now" spends nothing. */
+  async function buyUpgrade(id: UpgradeId) {
+    if (held || !buy({ ...save, up: { ...save.up } }, id)) return; // already asking, full or not enough
+    if (!(await moment("upgrade"))) return;
+    if (buy(save, id)) {
+      sound.play("ready");
+      keepSave();
+      ui.lab(save);
+    }
+  }
+
   async function winLook(id: string) {
     if (lookState(save, id) !== "win") return;
     if (!(await moment("unlock"))) return ui.toast("Not this time. Try again!");
@@ -386,13 +397,7 @@ async function main() {
       case "sandbox": return begin(place, null, true);
       case "lab": setPhase("lab"); return ui.lab(save);
       case "looks": setPhase("looks"); return ui.looks(save);
-      case "buy":
-        if (buy(save, id as UpgradeId)) {
-          sound.play("ready");
-          keepSave();
-          ui.lab(save);
-        }
-        return;
+      case "buy": return void buyUpgrade(id as UpgradeId);
       case "wear":
         save.look = id;
         wear(id);

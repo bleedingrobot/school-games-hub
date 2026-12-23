@@ -120,8 +120,14 @@ function garage() {
     const at = save.up[k] || 0, cost = u.costs[at];
     return `<li><img src="${where(`item-${k}`)}" alt="" onerror="this.outerHTML='<i class=ico>${ICONS[k]}</i>'" /><div><b>${u.name}</b><small>${u.each}</small><span class="pips">${u.costs.map((_, i) => `<i class="${i < at ? 'on' : ''}"></i>`).join('')}</span></div>${cost === undefined ? '<b class="full">Full!</b>' : `<button data-up="${k}" class="${cost <= save.coins ? 'go' : 'plain'}" ${cost <= save.coins ? '' : 'disabled'}>${coin}${cost}</button>`}</li>`;
   });
-  card(`<h2>Garage</h2><p>${coin}<b>${save.coins}</b> coins. Make your car even better!</p><ul class="shop">${rows.join('')}</ul>`, [['Done', () => { uncard(); map(true); }, 'go']], 'wide');
-  each('up', (k) => { const cost = UPGRADES[k].costs[save.up[k] || 0]; if (!(cost <= save.coins)) return; save.coins -= cost; save.up[k] = (save.up[k] || 0) + 1; keep(); sound.fx('buy'); garage(); });
+  card(`<h2>Garage</h2><p>${coin}<b>${save.coins}</b> coins. Make your car even better!</p><p class="tiny">Each upgrade: one maths question</p><ul class="shop">${rows.join('')}</ul>`, [['Done', () => { uncard(); map(true); }, 'go']], 'wide');
+  each('up', async (k) => {
+    const at = save.up[k] || 0, cost = UPGRADES[k].costs[at], shop = $('card').querySelector('.shop');
+    // One maths question first. Wrong or "Not now" spends nothing.
+    if (state.asking || !(cost <= save.coins) || !(await askMaths('upgrade')) || cost > save.coins || (save.up[k] || 0) !== at) return;
+    save.coins -= cost; save.up[k] = at + 1; keep(); sound.fx('buy');
+    if (shop.isConnected) garage();
+  });
 }
 
 // ---------------------------------------------------------------- a battle

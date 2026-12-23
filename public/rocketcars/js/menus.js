@@ -143,7 +143,7 @@ function school(mid) {
 const medal = (t) => (t < TEST_MEDALS[0] ? '🥇' : t < TEST_MEDALS[1] ? '🥈' : '🥉');
 
 function garage(mid) {
-  mid.append(el('<p class="lead">Spend your coins to make your rocket car better.</p>'));
+  mid.append(el('<p class="lead">Spend your coins to make your rocket car better. Each upgrade: one maths question.</p>'));
   const list = el('<div class="ups"></div>');
   for (const u of L.UPGRADES) {
     const lvl = S.up[u.k], full = lvl >= L.MAX_LEVEL, cost = u.cost[lvl];
@@ -151,7 +151,13 @@ function garage(mid) {
       <button type="button" class="btn ${!full && S.coins >= cost ? 'btn--main' : ''}" data-k="${u.k}" ${full || S.coins < cost ? 'disabled' : ''}>${full ? 'MAX' : coin(cost)}</button></div>`));
   }
   mid.append(list);
-  tap(mid, '.up button', (b) => { if (L.buy(S, b.dataset.k)) { keepSave(); game.sound.lap(); draw(); } });
+  tap(mid, '.up button', async (b) => {
+    const k = b.dataset.k, at = S.up[k], u = L.UPGRADES.find((x) => x.k === k);
+    if (at >= L.MAX_LEVEL || S.coins < u.cost[at]) return;
+    // One maths question first (none without a hub). Wrong or "Not now" spends nothing.
+    if (window.parent !== window && !(await askHub('upgrade'))) return;
+    if (S.up[k] === at && L.buy(S, k)) { keepSave(); game.sound.lap(); draw(); }
+  });
 }
 
 function looks(mid) {

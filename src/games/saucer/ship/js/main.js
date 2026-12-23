@@ -1,6 +1,6 @@
 /**
  * Saucer Snatch's screens (the hub's): the missions, Sky Rush, the workshop, the saucers and hats and the Space Zoo, then the numbers round a
- * flight and the cards after it. The four maths moments are asked of the hub from here (js/hub.js askHub): the Mega Beam, extra time, the gold
+ * flight and the cards after it. The maths moments (one before each upgrade too) are asked of the hub from here (js/hub.js askHub): the Mega Beam, extra time, the gold
  * star with double coins, and each new saucer, beam or hat.
  */
 import * as A from './audio.js';
@@ -64,6 +64,9 @@ function card(html, cls = '') {
 function shut() { if (now && !$('card').hidden) easeIn = 0; $('card').hidden = true; $('card').replaceChildren(); settle(); }
 const on = (box, sel, fn) => box.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { A.initAudio(); A.sfx('ui'); fn(b); }));
 const call = (key) => sendHub({ type: 'say', text: CALLS[key] });
+
+/** An upgrade question is up (or on its way): no second one. */
+let buying = false;
 
 /** Asks for a maths moment. */
 async function moment(kind) {
@@ -185,10 +188,20 @@ function workshop(mid) {
     list.append(el(`<div class="up"><b>${u.emoji} ${u.name}</b><span class="pips" aria-label="Level ${lvl} of ${MAX_LEVEL}">${Array.from({ length: MAX_LEVEL }, (_, k) => `<s class="${k < lvl ? 'on' : ''}"></s>`).join('')}</span>
       <i>${full ? 'As good as it gets' : u.fx}</i><button type="button" class="btn buy" data-up="${u.k}" ${full || save.coins < price ? 'disabled' : ''}>${full ? 'Full' : coin(price)}</button></div>`));
   }
-  const side = el('<div class="side"><h2>Workshop</h2><p class="more">Fly missions for space coins, then make your saucer better.</p></div>');
+  const side = el('<div class="side"><h2>Workshop</h2><p class="more">Fly missions for space coins, then make your saucer better.</p><p class="askline">Each upgrade: one maths question</p></div>');
   side.append(list);
   mid.append(side);
-  on(mid, '[data-up]', (b) => { if (!buy(save, b.dataset.up)) return; A.sfx('buy'); keepSave(); backdrop(true); stage.sparkle(stage.flight.you.pos, 24); drawMenu(); });
+  // Each upgrade: one maths question first. Right buys it; wrong or "Not now" spends nothing.
+  on(mid, '[data-up]', async (b) => {
+    const u = b.dataset.up;
+    if (buying || !buy({ ...save, up: { ...save.up } }, u)) return; // already asking, full or not enough
+    buying = true;
+    const right = await moment('upgrade');
+    buying = false;
+    if (!right) return;
+    if (buy(save, u)) { keepSave(); backdrop(true); stage.sparkle(stage.flight.you.pos, 24); }
+    if (!now) drawMenu();
+  });
 }
 
 const HULL_PIC = { classic: '🛸', donut: '🍩', burger: '🍔', teapot: '🫖', melon: '🍉', gold: '🏆' };

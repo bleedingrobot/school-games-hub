@@ -41,7 +41,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<GoalTall
     <div className="orb-cover orb-cover--soft" onClick={onClose}>
       <div className="orb-card orb-goals" role="dialog" aria-modal="true" aria-labelledby="orb-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="orb-goals-title">Goals</h2>
-        <p className="orb-goals__sub">Things to do in Spellbound Orbit. Starlight, Mend, Second Dawn, two relics, double crystals and new wizards each need one maths answer.</p>
+        <p className="orb-goals__sub">Things to do in Spellbound Orbit. Starlight, Mend, Second Dawn, two relics, double crystals and new wizards each need one maths answer. So do upgrades: one for each Spellbook buy, and one for each visit to your team between waves.</p>
         <ul className="orb-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

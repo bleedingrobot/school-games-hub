@@ -9,7 +9,7 @@
  * - Page to frame: pause {on}, sound {on}, answer {id, right}, progress {level, leftToday} (on ready and whenever it
  *   changes), finished {id, ok, counted, level, leftToday, why}. `why` is '' when the level counted, else 'soon' (too
  *   soon after the last one), 'order', 'today' (no new levels left), 'off', 'busy' or 'offline'.
- * - Maths moments (`ask` kinds): power, heal, revive, hero, bonus.
+ * - Maths moments (`ask` kinds): power, heal, revive, hero, bonus, upgrade.
  *
  * The save: the game keeps its progress in localStorage under `blob.`. Before the frame opens, this page clears those keys
  * and writes the pupil's own save from the server (so two pupils on one iPad never share progress); when the game says
@@ -395,6 +395,7 @@ export function BlobGame({ backend, trial = false }: { backend: BlobBackend; tri
           title={MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="blob"
+          {...(asking.activity === 'upgrade' ? { onClose: () => finishAsk(false), closeLabel: 'Not now', closeIsSkip: false } : {})}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
         />

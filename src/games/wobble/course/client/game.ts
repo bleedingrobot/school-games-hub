@@ -41,6 +41,9 @@ const TIME_BONUS_MS = 3000
 /** Colours the pupil starts with; the rest need one right answer each (shared/wobble/config.ts COLOURS_TO_UNLOCK). */
 const FREE_COLOURS = [0, 1]
 
+/** The Time bonus opens by itself after a race at most this often (James, 23 Dec 2026). */
+const AUTO_OFFER_GAP_MS = 120_000
+
 export class Game {
   private readonly ui: Ui
   private readonly kit: SceneKit
@@ -161,6 +164,8 @@ export class Game {
   private shieldOffered = false
   private shieldLeft = 0
   private bonusUsed = false
+  private offeredAt = -Infinity
+  private finishes = 0
   private asking = false
   private finishMs = 0
   private unlocked = new Set<number>(FREE_COLOURS)
@@ -208,6 +213,7 @@ export class Game {
   }
 
   private raceStarted(): void {
+    this.finishes += 1
     this.turboOffered = !inHub()
     this.turboPending = false
     this.turboLeft = 0
@@ -237,8 +243,15 @@ export class Game {
     }
     this.ui.setMoments(false, false)
     this.asking = true
+    const race = this.finishes
     const right = await askHub(kind)
     this.asking = false
+    if (kind === "bonus" && (race !== this.finishes || this.clock.phase !== "finished")) return
+    if (right === null && kind === "bonus") {
+      // "Not now": the button stays on the card.
+      this.bonusUsed = false
+      this.ui.showBonus()
+    }
     if (!right) return
     this.audio.play("checkpoint")
     if (kind === "turbo") {
@@ -339,6 +352,18 @@ export class Game {
     const won = this.npcs.finishers(1).every((row) => row.timeMs === null || row.timeMs > this.finishMs)
     recordFinish(won, globalThis.localStorage)
     this.showFinishScreen()
+    this.offerByItself()
+  }
+
+  /** The Time bonus question opens by itself, at most one every AUTO_OFFER_GAP_MS. */
+  private offerByItself(): void {
+    const race = this.finishes
+    window.setTimeout(() => {
+      if (race !== this.finishes || this.clock.phase !== "finished" || this.asking || this.bonusUsed || document.hidden) return
+      if (!this.ui.bonusWaiting() || Date.now() - this.offeredAt < AUTO_OFFER_GAP_MS) return
+      this.offeredAt = Date.now()
+      void this.moment("bonus")
+    }, 1000)
   }
 
   private showFinishScreen(): void {

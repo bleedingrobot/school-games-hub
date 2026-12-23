@@ -23,6 +23,8 @@ export const SAVE_PREFIX = 'pelico.';
 export type Moment = 'wings' | 'rescue' | 'star' | 'ride';
 interface Handlers { pause?: (on: boolean) => void; sound?: (on: boolean) => void; today?: (today: string, newStages: number | null) => void }
 
+/** The last question was closed without an answer ("Not now"): the gold button stays. */
+export let closed = false;
 let nextId = 1;
 const waiting = new Map<number, (right: boolean) => void>();
 const handlers: Handlers = {};
@@ -44,9 +46,10 @@ export function askHub(kind: Moment): Promise<boolean> {
 export const onHub = (h: Handlers): void => { Object.assign(handlers, h); };
 
 page?.addEventListener('message', (e: MessageEvent) => {
-  const m = e.data as { pelico?: number; type?: string; id?: number; right?: boolean; on?: boolean; today?: string; newStages?: number | null } | null;
+  const m = e.data as { pelico?: number; type?: string; id?: number; right?: boolean; closed?: boolean; on?: boolean; today?: string; newStages?: number | null } | null;
   if (e.origin !== location.origin || e.source !== HUB || !m || m.pelico !== 1) return;
   if (m.type === 'answer' && typeof m.id === 'number') {
+    closed = m.closed === true;
     waiting.get(m.id)?.(m.right === true);
     waiting.delete(m.id);
   } else if (m.type === 'pause') handlers.pause?.(m.on === true);

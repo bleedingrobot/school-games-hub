@@ -37,7 +37,7 @@ export const PRIZES_TO_WIN = 13;
 export const HOWL_SECONDS = 8;
 
 /** The five maths moments, as the game names them. */
-export const ACTIVITIES = ['power', 'treat', 'rescue', 'star', 'unlock'] as const;
+export const ACTIVITIES = ['power', 'treat', 'rescue', 'star', 'unlock', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -48,6 +48,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   rescue: 'Save the den!',
   star: 'Double it!',
   unlock: 'New outfit!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -57,6 +58,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   rescue: 'Answer right to save the den and carry on.',
   star: 'Answer right for the gold star and double treats.',
   unlock: 'Answer right to win it. It is yours to keep.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your treats.',
 };
 
 /** What a right answer says back. */
@@ -66,4 +68,5 @@ export const REWARD: Record<Activity, string> = {
   rescue: 'The den is saved!',
   star: 'Gold star! Treats doubled!',
   unlock: 'It is yours!',
+  upgrade: 'Upgraded!',
 };

@@ -15,6 +15,7 @@ import { PigeonPanic } from './modes/pigeons.js';
 import { DuckRoundUp } from './modes/ducks.js';
 import { esc, medal, ord } from './modes/common.js';
 import { PalPlayers } from './modes/palPlayers.js';
+import { finishedGo } from '../../hub/bridge.js';
 
 const MODES = { race: Race, tag: Tag, dash: Dash, bones: Bones, pigeons: PigeonPanic, ducks: DuckRoundUp };
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -191,6 +192,7 @@ export class TownGames {
       ...(C.rank ? [['🏆 Records', () => this.ctx.showRecords?.(game.kind)]] : []),
       ['OK', () => this.hud.hideCard()],
     ]);
+    if (xp || rec.record) finishedGo();
   }
 
   /**

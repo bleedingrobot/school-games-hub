@@ -41,7 +41,7 @@ export const HEROES_TO_WIN = 15;
 export const POWER_SECONDS = 12;
 
 /** The five maths moments, as the game names them. */
-export const ACTIVITIES = ['power', 'heal', 'revive', 'hero', 'bonus'] as const;
+export const ACTIVITIES = ['power', 'heal', 'revive', 'hero', 'bonus', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -52,6 +52,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   revive: 'Everybody up!',
   hero: 'New hero!',
   bonus: 'Golden chest!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -61,6 +62,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   revive: 'Your team needs a rest. Answer right and they all jump back up.',
   hero: 'Answer right and this hero joins your team for good.',
   bonus: 'Answer right to open it: double team XP and a skill point.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your skill points.',
 };
 
 /** What a right answer says back. */
@@ -70,4 +72,5 @@ export const REWARD: Record<Activity, string> = {
   revive: 'Your team is back!',
   hero: 'A new hero joins you!',
   bonus: 'Double prizes!',
+  upgrade: 'Upgraded!',
 };

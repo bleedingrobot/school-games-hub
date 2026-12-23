@@ -12,7 +12,7 @@ const T = {
   ranchEmpty: 'Nobody here yet. Make some friends in the gates!', ranchFull: 'Your ranch is full ({0} slimes). Fuse some or let some go to make room.',
   tactic: 'Plan', t_wise: 'Be clever', t_charge: 'All out', t_heal: 'Heal first', t_save: 'Save magic',
   noGold: 'Not enough coins.', shopText: 'Bobo’s Shop: everything a tamer needs.', buy: 'Buy', have: 'You have',
-  starJelly: '★ Star Jelly: {0} 🪙', starDone: '{0} got a star! It’s stronger now.',
+  starJelly: '★ Star Jelly: {0} 🪙', starDone: '{0} got a star! It’s stronger now.', upgradeMaths: 'Each upgrade: one maths question',
   fuseText: 'Two slimes at level 10 or more can fuse into one new slime. It starts at level 1 but it can grow much stronger!',
   slimeN: 'Slime {0}', pickSlime: 'Pick a slime', newSlime: 'Your new slime', inherit: 'Moves to pass on (up to 2)',
   fuseNeed: 'Needs level {0}', fuseSpecial: 'Secret recipe!', fuseConfirm: '{0} and {1} will turn into {2}. Ready?',

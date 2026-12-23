@@ -186,6 +186,8 @@ export function PelicoGame({ backend, trial = false }: { backend: PelicoBackend;
     frame.current?.contentWindow?.postMessage({ pelico: 1, ...m }, window.location.origin);
   }, []);
 
+  // The maths the game can open by itself closes with "Not now"; `closed` tells the game to keep its gold button.
+  const closed = useRef(false);
   const ask = useCallback(
     async (activity: Activity): Promise<boolean> => {
       let v = visit.current;
@@ -197,10 +199,11 @@ export function PelicoGame({ backend, trial = false }: { backend: PelicoBackend;
         }
       } catch (e) {
         flash(e instanceof PelicoError ? e.message : 'Pelico Mania couldn’t get a question. Try again in a moment.');
+        closed.current = true;
         return false;
       }
       const question = v.questions[v.answered];
-      if (!question) return false;
+      if (!question) { closed.current = true; return false; }
       post({ type: 'pause', on: true });
       return new Promise<boolean>((resolve) => {
         resolver.current = resolve;
@@ -272,7 +275,8 @@ export function PelicoGame({ backend, trial = false }: { backend: PelicoBackend;
       }
       else if (m.type === 'ask' && typeof m.id === 'number' && isActivity(m.kind)) {
         const id = m.id;
-        void ask(m.kind).then((right) => post({ type: 'answer', id, right }));
+        closed.current = false;
+        void ask(m.kind).then((right) => post({ type: 'answer', id, right, closed: closed.current }));
       }
     };
     window.addEventListener('message', onMessage);
@@ -359,6 +363,9 @@ export function PelicoGame({ backend, trial = false }: { backend: PelicoBackend;
           note={MOMENT_LINE[asking.activity]}
           spot="pelico"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onClose={asking.activity === 'star' ? () => { closed.current = true; finishAsk(false); } : undefined}
+          closeLabel="Not now"
+          closeIsSkip={false}
           onDone={(res) => finishAsk(res.correct)}
         />
       )}

@@ -37,7 +37,7 @@ export function Goals({ load, onClose, onGuide }: { load: () => Promise<Tallies 
     <div className="hfg-cover hfg-cover--soft" onClick={onClose}>
       <div className="hfg-card hfg-goals" role="dialog" aria-modal="true" aria-labelledby="hfg-goals-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="hfg-goals-title">Goals</h2>
-        <p className="hfg-goals__sub">Things to do in Hyperforge. A Hyper boost, your shields back, a gold star and each new craft or paint need one maths answer.</p>
+        <p className="hfg-goals__sub">Things to do in Hyperforge. A Hyper boost, your shields back, a gold star, each upgrade and each new craft or paint need one maths answer.</p>
         <ul className="hfg-goals__list">
           {GOALS.map((g) => {
             const have = tallies ? Math.min(g.goal, tallies[g.measure]) : 0;

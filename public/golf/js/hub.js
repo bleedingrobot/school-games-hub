@@ -95,6 +95,7 @@ window.addEventListener('message', (e) => {
   } else if (d.mg === 'answer') {
     const r = asks.get(d.id);
     asks.delete(d.id);
+    HUB.closed = d.closed === true; // "Not now": the gold button stays
     if (r) r(d.ok === true);
   } else if (d.mg === 'mute') {
     HUB.muted = !!d.on;

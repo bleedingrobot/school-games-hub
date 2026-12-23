@@ -59,6 +59,18 @@ async function moment(kind) {
   return right;
 }
 
+/** After a win the gold reward's question opens by itself, at most once in this long (the first at once). */
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = -Infinity;
+/** Taps the card's gold button by itself, a second after it shows, if the card is still up and nothing else is. */
+function autoOffer(button) {
+  setTimeout(() => {
+    if (!button?.isConnected || button.disabled || $('card').hidden || hubPause || document.hidden || performance.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+    lastAutoOffer = performance.now();
+    button.click();
+  }, 1000);
+}
+
 // ---------------------------------------------------------------- the menu
 
 function menu(next = screen) {
@@ -346,7 +358,7 @@ function result(won) {
   keepSave();
   sound.playScoreChime(won, true);
   if (won) sound.playCrowdCheer(1);
-  resultCard(won, readyBefore);
+  autoOffer(resultCard(won, readyBefore).querySelector('.star'));
 }
 
 function resultCard(won, readyBefore) {
@@ -375,10 +387,12 @@ function resultCard(won, readyBefore) {
     b.disabled = true;
     const mine = now;
     const right = await moment('star');
+    if (right === null) { b.disabled = false; return; } // Not now: the gold button stays
     mine.goldAsked = true;
     if (right) { const s = [...starsOn(save, foe.i)]; s[2] = 1; save.stars[foe.i] = s; keepSave(); }
     if (now === mine) resultCard(won, readyBefore);
   });
+  return box;
 }
 
 function pauseCard() {

@@ -214,13 +214,14 @@ export function PulseGridGame({ backend, trial = false }: { backend: PulseGridBa
     return () => window.removeEventListener('message', onMessage);
   }, [ask, keep, post, soundOn, status]);
 
-  function finishAsk(a: Asking, right: boolean) {
+  /** `later`: closed with Not now (nothing is marked, and the game keeps its gold button). */
+  function finishAsk(a: Asking, right: boolean, later = false) {
     setAsking(null);
     if (marked.current) {
       marked.current = false;
       setEarnKey((k) => (k ?? 0) + 1);
     }
-    post({ pg: 'answer', id: a.id, ok: right });
+    post({ pg: 'answer', id: a.id, ok: right, later });
     frame.current?.focus();
   }
 
@@ -307,8 +308,9 @@ export function PulseGridGame({ backend, trial = false }: { backend: PulseGridBa
           title={asking.name ? `${MOMENT_TITLE[asking.activity].replace(/!$/, '')}: ${asking.name}` : MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="pulsegrid"
-          onClose={() => finishAsk(asking, false)}
+          onClose={() => finishAsk(asking, false, true)}
           closeLabel="Not now"
+          closeIsSkip={asking.activity !== 'bonus'}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(asking, res.correct)}
         />

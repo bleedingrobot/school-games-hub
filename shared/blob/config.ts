@@ -40,8 +40,8 @@ export const MEGA_SECONDS = 12;
 /** How many more coins a right golden chest answer gives (100: double). */
 export const CHEST_BONUS_PERCENT = 100;
 
-/** The five maths moments, as the game names them. */
-export const ACTIVITIES = ['power', 'heal', 'revive', 'hero', 'bonus'] as const;
+/** The maths moments, as the game names them (`upgrade`: asked before an upgrade is bought; it adds to no tally). */
+export const ACTIVITIES = ['power', 'heal', 'revive', 'hero', 'bonus', 'upgrade'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const isActivity = (v: unknown): v is Activity => typeof v === 'string' && (ACTIVITIES as readonly string[]).includes(v);
 
@@ -52,6 +52,7 @@ export const MOMENT_TITLE: Record<Activity, string> = {
   revive: 'Pop back!',
   hero: 'New hero!',
   bonus: 'Golden chest!',
+  upgrade: 'Upgrade!',
 };
 
 /** One line under the title: what a right answer does. */
@@ -61,6 +62,7 @@ export const MOMENT_LINE: Record<Activity, string> = {
   revive: 'You burst! Answer right to pop back up with all your hearts.',
   hero: 'Answer right to unlock this hero.',
   bonus: 'Answer right to open it and double your coins.',
+  upgrade: 'Answer right to buy this upgrade. Get it wrong and you keep your coins.',
 };
 
 /** What a right answer gives, shown in the pop-up. */
@@ -70,4 +72,5 @@ export const REWARD: Record<Activity, string> = {
   revive: 'You popped back!',
   hero: 'New hero unlocked!',
   bonus: 'Double coins!',
+  upgrade: 'Upgraded!',
 };

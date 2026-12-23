@@ -360,6 +360,7 @@ export function ValorGame({ backend, trial = false }: { backend: ValorBackend; t
           title={MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="valor"
+          {...(asking.activity === 'upgrade' ? { onClose: () => finishAsk(false), closeLabel: 'Not now', closeIsSkip: false } : {})}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
         />

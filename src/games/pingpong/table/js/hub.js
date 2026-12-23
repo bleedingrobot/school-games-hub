@@ -47,7 +47,7 @@ window.addEventListener('message', (e) => {
   const m = e.data;
   if (e.origin !== location.origin || e.source !== HUB || !m || m.pingpong !== 1) return;
   if (m.type === 'answer' && typeof m.id === 'number') {
-    waiting.get(m.id)?.(m.right === true);
+    waiting.get(m.id)?.(m.later === true ? null : m.right === true); // null: closed with Not now
     waiting.delete(m.id);
   } else if (m.type === 'pause') handlers.pause?.(m.on === true);
   else if (m.type === 'sound') handlers.sound?.(m.on === true);

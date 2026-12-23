@@ -1594,6 +1594,22 @@ function boost() {
   });
 }
 $("boostBtn").addEventListener("click", () => { initAudio(); boost(); });
+// Games Hub: the Star boost also asks by itself before a duel against the bot, at most one every 2 minutes (James, 23 Dec 2026).
+const AUTO_OFFER_GAP_MS = 120_000;
+let offeredAt = -Infinity;
+function duel() {
+  initAudio(); startGame(false);
+  if (!HUB.inHub || settings.mode === "2p" || Date.now() - offeredAt < AUTO_OFFER_GAP_MS) return;
+  offeredAt = Date.now();
+  const mine = G.P;
+  G.state = "offer"; G.boostUsed = true; setTouch(false);  // the duel waits for the question
+  HUB.ask("boost").then(right => {
+    if (G.P !== mine) return;
+    setTouch(true); toReady();
+    if (right === null) G.boostUsed = false;              // "Not now": the button still comes up in the duel
+    else if (right) { G.P[0].superK = 1; G.caption = { la: "Star boost!", en: `${G.P[0].def.sname} is ready.` }; sfx.power(); }
+  });
+}
 $("offerYes").addEventListener("click", () => offerDone(true));
 $("offerNo").addEventListener("click", () => offerDone(false));
 
@@ -1707,9 +1723,9 @@ $("skillSeg").addEventListener("click", e => { const b = e.target.closest("butto
 $("modeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; settings.mode = b.dataset.mode; if (settings.mode === "2p" && !hasWiz(settings.w2)) settings.w2 = "selene"; saveSettings(); syncMenu(); startGame(true); });
 $("levelSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; settings.level = b.dataset.level; saveSettings(); syncMenu(); });
 $("lenSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; settings.points = +b.dataset.points; saveSettings(); syncMenu(); });
-$("playBtn").addEventListener("click", () => { initAudio(); startGame(false); });
-$("againBtn").addEventListener("click", () => { initAudio(); startGame(false); });
-$("nextBtn").addEventListener("click", () => { initAudio(); settings.floor = Math.min(towerTop(), settings.floor + 1); saveSettings(); syncMenu(); startGame(false); });
+$("playBtn").addEventListener("click", duel);
+$("againBtn").addEventListener("click", duel);
+$("nextBtn").addEventListener("click", () => { settings.floor = Math.min(towerTop(), settings.floor + 1); saveSettings(); syncMenu(); duel(); });
 $("hubBtn").addEventListener("click", () => HUB.send({ type: "home" }));
 $("goalsBtn").addEventListener("click", () => HUB.send({ type: "goals" }));
 if (!HUB.inHub) $("hubRow").hidden = true;

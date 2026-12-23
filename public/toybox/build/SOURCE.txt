@@ -80,10 +80,10 @@ c8814ce387be4184 js/crew/walkways.js
 aaa61574d42fad6d js/crew/world.js
 30c38766e9c350af js/crew/wrecks.js
 71f930fa204a352f js/crew/yard.js
-f65dd39e100d2a87 js/hub.js
+ee9125e59ddaeb04 js/hub.js
 00d3608fd4c6a814 js/jobs.js
 bb32848f9a6f0f09 js/looks.js
-77a847369f0b16b6 js/main.js
+cfd0d35560e6360e js/main.js
 b5b1383e8a39278c js/runs/build.js
 34d6715fa852d81d js/runs/crane.js
 5a747c967aef5c0a js/runs/gulls.js

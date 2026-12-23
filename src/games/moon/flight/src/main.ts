@@ -77,7 +77,7 @@ import {
 } from './sim/sites';
 import { Terrain } from './sim/terrain';
 import { MoonSounds } from './sound';
-import { askHub, inHub, onHub, sendHub } from './hub';
+import { askHub, inHub, onHub, sendHub, closed } from './hub';
 import { PAINTS, loadPaint, paintColour, savePaint, type PaintSave } from './paint';
 
 type Phase = ScenePhase;
@@ -424,6 +424,17 @@ function showSource(site: SiteInfo, src: TerrainSource): void {
 
 // ---------- Runs ----------
 
+// Games Hub: the Extra fuel question opens by itself about a second after its card shows, at most once every two minutes.
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = 0;
+function autoOffer(stillThere: () => boolean, open: () => void): void {
+  setTimeout(() => {
+    if (!stillThere() || Date.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+    lastAutoOffer = Date.now();
+    open();
+  }, 1000);
+}
+
 async function selectSite(index: number): Promise<void> {
   const site = SITES[index];
   if (!site || !canFly(index)) {
@@ -496,6 +507,8 @@ function prepareRun(site: SiteInfo, src: TerrainSource): void {
   helpEl.hidden = true;
   debriefEl.hidden = true;
   updateUi();
+  const run = flight;
+  autoOffer(() => flight === run && phase === 'ready' && !hubAsking && !hubFuelUsed && !hubPaused && !fuelBtn.hidden, () => void askForFuel());
 }
 
 function startFlight(): void {
@@ -1022,7 +1035,8 @@ async function askForFuel(): Promise<void> {
   updateUi();
   const right = await askHub('fuel');
   hubAsking = false;
-  hubFuelUsed = true;
+  // "Not now": the Extra fuel button stays.
+  hubFuelUsed = right || !closed;
   if (right && flight === f && phase === 'ready') {
     f.addFuelSeconds(HUB_FUEL_SECONDS);
     fullFuel = f.fuelSeconds;

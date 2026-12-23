@@ -66,9 +66,9 @@ c53344aa5d8a0f20 src/fx/debris.ts
 38a6e552babdcd81 src/game/match.ts
 adea86c78439fd75 src/game/race.ts
 3fdcfb899f380354 src/game/showroom.ts
-6f21871be9203b76 src/hub.ts
-35144b971222c3bc src/hubGame.ts
-79ec4d522d569f79 src/main.ts
+d9c3c0b150db8059 src/hub.ts
+85a6dd593c6a4980 src/hubGame.ts
+a90ab76541e2f173 src/main.ts
 96fde008cf95d675 src/physics/world.ts
 2aa25871f1071dd0 src/render/camera.ts
 a5dbe54faf6e2a41 src/render/renderer.ts

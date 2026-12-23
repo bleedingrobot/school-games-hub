@@ -56,6 +56,9 @@ export function readSave(stash: Record<string, unknown> | null | undefined): Coo
   }
 }
 
+/** The moments that can open by themselves: each can be closed with "Not now", which costs no skip and marks nothing. */
+const SELF_OPENS: readonly Activity[] = ['bonus'];
+
 interface Asking {
   activity: Activity;
   /** What the moment is about (the hat being tried). */
@@ -90,6 +93,8 @@ export function CrankyGame({ backend, trial = false }: { backend: CrankyBackend;
   const lastSave = useRef(0);
   const saveTimer = useRef<number | null>(null);
   const saving = useRef<Promise<void>>(Promise.resolve());
+  /** The question was closed with "Not now": the gold button stays on the game's card. */
+  const notNow = useRef(false);
 
   /** Fresh tallies for the Goals list (the same numbers the achievements count). */
   const loadTallies = useCallback(async () => (await backend.load()).tallies ?? null, [backend]);
@@ -222,7 +227,8 @@ export function CrankyGame({ backend, trial = false }: { backend: CrankyBackend;
       marked.current = false;
       setEarnKey((k) => (k ?? 0) + 1);
     }
-    post({ ck: 'answer', id: a.id, ok: right });
+    post({ ck: 'answer', id: a.id, ok: right, closed: notNow.current });
+    notNow.current = false;
     frame.current?.focus();
   }
 
@@ -310,8 +316,9 @@ export function CrankyGame({ backend, trial = false }: { backend: CrankyBackend;
           title={asking.name ? `${MOMENT_TITLE[asking.activity].replace(/!$/, '')}: ${asking.name}` : MOMENT_TITLE[asking.activity]}
           note={MOMENT_LINE[asking.activity]}
           spot="cranky"
-          onClose={() => finishAsk(asking, false)}
+          onClose={() => { notNow.current = SELF_OPENS.includes(asking.activity); finishAsk(asking, false); }}
           closeLabel="Not now"
+          closeIsSkip={!SELF_OPENS.includes(asking.activity)}
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(asking, res.correct)}
         />

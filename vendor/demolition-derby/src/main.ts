@@ -774,8 +774,7 @@ class App {
     panel.insertBefore(line, panel.querySelector('.menu-btn'));
     if (!inHub() || earned <= 0) return;
     this.asking = true;
-    void offer(document.getElementById('ui')!, { title: 'Double points!', line: `Answer one maths question to turn +${earned} into +${earned * 2} Derby points.`, take: `Double to +${earned * 2}!` })
-      .then((take) => (take ? askHub('double') : false))
+    void offer(document.getElementById('ui')!, { title: 'Double points!', line: `Answer one maths question to turn +${earned} into +${earned * 2} Derby points.`, take: `Double to +${earned * 2}!`, ask: () => askHub('double') })
       .then((right) => {
         this.asking = false;
         if (!right) return;

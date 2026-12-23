@@ -559,6 +559,17 @@ function showAfter() {
   b.dataset.what = lost ? "rescue" : "bonus";
 }
 
+// Games Hub: the bonus feather question opens by itself about a second after its card shows, at most once every two minutes.
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = 0;
+function autoOffer(stillThere, open) {
+  setTimeout(() => {
+    if (!stillThere() || Date.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+    lastAutoOffer = Date.now();
+    open();
+  }, 1000);
+}
+
 function tryAfter() {
   if (busy || afterDone || !before) return;
   const what = $("after").dataset.what;
@@ -567,6 +578,7 @@ function tryAfter() {
   ask(what).then((ok) => {
     busy = false;
     $("after").disabled = false;
+    if (!ok && HUB.closed) return; // "Not now": the gold button stays
     afterDone = true;
     if (ok && what === "rescue") {
       data.rank = before.rank;
@@ -634,6 +646,10 @@ function finish() {
     if (state !== "over") return;
     $("result").hidden = false;
     $("again").focus({ preventScroll: true });
+    // Only the bonus feather after a win opens by itself; keeping feathers after a loss waits for a tap.
+    const won = before;
+    const offered = () => before === won && state === "over" && !$("result").hidden && !$("after").hidden && $("after").dataset.what === "bonus" && !busy && !afterDone;
+    if (offered()) autoOffer(offered, tryAfter);
   }, 1200);
 }
 

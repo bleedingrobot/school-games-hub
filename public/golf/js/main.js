@@ -40,7 +40,24 @@ function resize() {
 let overviewCue = 0;      // sim time at which the opening flyover hands over
 let overviewLocked = false; // the player took the view over themselves
 
+// Games Hub: the putt line question opens by itself about a second after its card shows, at most once every two minutes.
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = 0;
+function autoOffer(stillThere, open) {
+  setTimeout(() => {
+    if (!stillThere() || Date.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+    lastAutoOffer = Date.now();
+    open();
+  }, 1000);
+}
+
 const ui = {
+  // A new round, before its first putt: offer the putt line.
+  onRoundStart() {
+    if (!HUB.on) return;
+    autoOffer(() => !!game && game.index === 0 && game.strokes === 0 && game.phase === 'aim' && overlay.hidden && !dragging && !busy && !game.lineOn,
+      () => $('btn-line').click());
+  },
   onHoleStart() {
     rig.reset();
     overviewCue = 1.7;
@@ -273,7 +290,7 @@ $('btn-line').addEventListener('click', () => {
   ask('line').then((ok) => {
     busy = false;
     if (ok && game.phase === 'aim') { game.lineOn = true; sfx.sink(); }
-    else if (!ok) nope('No putt line this time. Tap Putt line to try another question.');
+    else if (!ok && !HUB.closed) nope('No putt line this time. Tap Putt line to try another question.');
   });
 });
 

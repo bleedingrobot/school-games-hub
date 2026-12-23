@@ -24,15 +24,15 @@ export type Moment = 'wax' | 'rescue' | 'star' | 'skis';
 interface Handlers { pause?: (on: boolean) => void; sound?: (on: boolean) => void; today?: (today: string, newHills: number | null) => void }
 
 let nextId = 1;
-const waiting = new Map<number, (right: boolean) => void>();
+const waiting = new Map<number, (right: boolean | null) => void>();
 const handlers: Handlers = {};
 
 export function sendHub(m: Record<string, unknown>): void {
   HUB?.postMessage({ skijump: 1, ...m }, location.origin);
 }
 
-/** Ask the hub for a maths moment; resolves true if it was answered right. Without a hub (the game on its own), false. */
-export function askHub(kind: Moment): Promise<boolean> {
+/** Ask the hub for a maths moment; resolves true if it was answered right, null if closed with "Not now". Without a hub (the game on its own), false. */
+export function askHub(kind: Moment): Promise<boolean | null> {
   if (!HUB) return Promise.resolve(false);
   const id = nextId++;
   return new Promise((resolve) => {
@@ -44,10 +44,10 @@ export function askHub(kind: Moment): Promise<boolean> {
 export const onHub = (h: Handlers): void => { Object.assign(handlers, h); };
 
 page?.addEventListener('message', (e: MessageEvent) => {
-  const m = e.data as { skijump?: number; type?: string; id?: number; right?: boolean; on?: boolean; today?: string; newHills?: number | null } | null;
+  const m = e.data as { skijump?: number; type?: string; id?: number; right?: boolean; closed?: boolean; on?: boolean; today?: string; newHills?: number | null } | null;
   if (e.origin !== location.origin || e.source !== HUB || !m || m.skijump !== 1) return;
   if (m.type === 'answer' && typeof m.id === 'number') {
-    waiting.get(m.id)?.(m.right === true);
+    waiting.get(m.id)?.(m.closed ? null : m.right === true);
     waiting.delete(m.id);
   } else if (m.type === 'pause') handlers.pause?.(m.on === true);
   else if (m.type === 'sound') handlers.sound?.(m.on === true);

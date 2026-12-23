@@ -140,6 +140,7 @@ s { text-decoration: none; }
 .note { background: var(--panel); border-radius: 12px; padding: 7px 16px; text-align: center; }
 .pane { background: var(--panel); border: 2px solid var(--line); border-radius: 22px; padding: 16px 20px; width: min(820px, 100%); max-height: 100%; overflow-y: auto; touch-action: pan-y; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .pane h2, .side h2 { font: 900 26px/1.1 var(--big); color: #ffd84a; }
+.side .askline { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
 .pick { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .pick .btn { min-width: 110px; }
 .grounds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; }

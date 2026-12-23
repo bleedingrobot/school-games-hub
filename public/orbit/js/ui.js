@@ -138,6 +138,7 @@ const buy = (act, cost, words) => `<button class="btn buy" data-act="${act}" dat
 function renderShop() {
   const cand = allyCandidates();
   let h = `<header><b id="shopgold">${Math.floor(G.gold)} gold</b><button class="btn" data-act="spend">Spend it for me</button><button class="btn" data-act="shop" aria-label="Close">✕</button></header>
+    <p>Upgrades between waves: one maths question a visit</p>
     <nav>${[['wiz', 'Wizards'], ['fam', 'Helpers'], ['sup', 'Fix up']].map(([k, n]) => `<button class="btn${shopTab === k ? ' on' : ''}" data-act="tab:${k}">${n}</button>`).join('')}</nav><div class="list">`;
   if (shopTab === 'wiz') {
     if (cand.length) h += `<h3>New wizard</h3>` + cand.map(id => `<div class="row">${face(id)}<div><b style="color:${HEROES[id].col}">${HEROES[id].name}</b><small>${HEROES[id].desc}</small></div>${buy('hire:' + id, hireCost(), 'Join')}</div>`).join('');
@@ -214,7 +215,7 @@ function wizardCard() {
   }).join('')}</div><div class="acts"><button class="go" data-act="map">Done</button></div>`, 'wide');
 }
 function bookCard() {
-  openCard(`<h2>Spellbook</h2><p>💎 ${SAVE.crystals} crystals. What you buy here helps every night, for good.</p><div class="book">${PERKS.map(p => {
+  openCard(`<h2>Spellbook</h2><p>💎 ${SAVE.crystals} crystals. What you buy here helps every night, for good. Each upgrade: one maths question.</p><div class="book">${PERKS.map(p => {
     const l = perk(p.id), c = p.cost(l);
     return `<div class="row"><span class="face">${p.i}</span><div><b>${p.n}</b><small>${p.t}</small><span class="pips">${Array.from({ length: p.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</span></div>${l >= p.max ? '<em>Top!</em>' : `<button class="btn buy${SAVE.crystals >= c ? '' : ' dis'}" data-act="perk:${p.id}">Learn<b>💎 ${c}</b></button>`}</div>`;
   }).join('')}</div><div class="acts"><button class="go" data-act="map">Done</button></div>`, 'wide');
@@ -264,6 +265,16 @@ function afterEnd(doubled) {
   openCard(`${G.endHtml}<p class="pay">+${G.pay * (doubled ? 2 : 1)} 💎${doubled ? ' Doubled!' : ''}</p>${n && n < NIGHTS.length && !nx && n === PROG.level ? '<p>The next night opens tomorrow.</p>' : ''}
     <div class="acts"><button class="btn" data-act="map">Map</button><button class="${nx ? 'btn' : 'go'}" data-act="again">Again</button>${nx ? '<button class="go" data-act="nextnight">Next night</button>' : ''}</div>`);
 }
+/** Gold upgrades: the first buy of a visit to the team screen, between waves, is one maths question. A wave in progress
+ * is never stopped. Wrong or closed spends nothing, and the button can be tapped again. */
+async function teamBuy(can, go) {
+  if (G.phase === 'wave' || G.paidVisit) return void go();
+  if (!can) return void sfx('deny');
+  if (await maths('upgrade')) { G.paidVisit = true; go(); } // go() checks the gold again
+}
+function canSpend() {
+  return (allyCandidates().length > 0 && G.gold >= hireCost()) || G.heroes.some(h => (h.lvl < 12 && G.gold >= upCost(h)) || ['pwr', 'num', 'skill'].some(w => { const c = sumCost(h, w); return c > 0 && G.gold >= c; }));
+}
 /** One maths moment: the hub asks, and the go waits. */
 async function maths(kind) {
   if (busy) return null; busy = true; G.aim = null; SND.hush(true);
@@ -306,18 +317,23 @@ async function act(a) {
       wizardCard(); break;
     }
     case 'book': sfx('click'); G.on = false; bookCard(); break;
-    case 'perk': { const p = PERKS.find(x => x.id === v), c = p.cost(perk(v)); if (perk(v) < p.max && SAVE.crystals >= c) { SAVE.crystals -= c; SAVE.perks[v]++; persist(); sfx('buy'); bookCard(); } else sfx('deny'); break; }
+    case 'perk': {
+      const p = PERKS.find(x => x.id === v), can = () => perk(v) < p.max && SAVE.crystals >= p.cost(perk(v));
+      if (!can()) { sfx('deny'); break; }
+      if (await maths('upgrade') && can()) { SAVE.crystals -= p.cost(perk(v)); SAVE.perks[v]++; persist(); sfx('buy'); bookCard(); }
+      break;
+    }
     // in a go
     case 'start': startWave(); break;
     case 'ult': if (!castUlt()) sfx('deny'); else SND.say('Big Bang!'); break;
     case 'auto': G.auto = !G.auto; SAVE.auto = G.auto; persist(); sfx('click'); UI.msg(G.auto ? 'Spells cast themselves (a bit slower than you)' : 'You cast the spells', '#9ae0ff'); break;
     case 'speed': G.speed = G.speed >= 3 ? 1 : G.speed + 1; sfx('click'); break;
-    case 'shop': if (shopEl.hidden) { shopEl.hidden = false; shopKey = ''; $('b-shop').classList.add('on'); } else UI.closeShop(); sfx('click'); break;
+    case 'shop': if (shopEl.hidden) { G.paidVisit = false; shopEl.hidden = false; shopKey = ''; $('b-shop').classList.add('on'); } else UI.closeShop(); sfx('click'); break;
     case 'tab': shopTab = v; shopKey = ''; sfx('click'); break;
-    case 'spend': spendForMe(); break;
-    case 'up': upgradeHero(+v); break;
-    case 'hire': hireHero(v); break;
-    case 'sum': { const [i, w] = v.split('-'); buySum(+i, w); break; }
+    case 'spend': await teamBuy(canSpend(), spendForMe); break;
+    case 'up': { const h = G.heroes[+v]; await teamBuy(!!h && h.lvl < 12 && G.gold >= upCost(h), () => upgradeHero(+v)); break; }
+    case 'hire': await teamBuy(G.heroes.length < TEAM_MAX && G.gold >= hireCost(), () => hireHero(v)); break;
+    case 'sum': { const [i, w] = v.split('-'), h = G.heroes[+i], c = h ? sumCost(h, w) : 0; await teamBuy(c > 0 && G.gold >= c, () => buySum(+i, w)); break; }
     case 'repair': repair(); shopKey = ''; break;
     case 'well': well(); break;
     case 'pause': togglePause(); break;

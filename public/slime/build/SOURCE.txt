@@ -30,7 +30,7 @@ e11e3e96274308f1 js/battle-view.js
 6842d8375d2bee5e js/dungeon.js
 45e15d3afe5f8249 js/floorgen.js
 c33b49ae02d8fa4a js/hub.js
-e1f645f842d18179 js/i18n.js
+c10a166b6b8ffca6 js/i18n.js
 2dba600eada345ce js/main.js
 a2dc69178a3d077b js/road.js
 7074ecd29d6c0f38 js/rules.js
@@ -40,7 +40,7 @@ a3ba574cf5b8eac1 js/state.js
 a88de43565bc171b js/story.d.ts
 be72d75d162db383 js/story.js
 1f5449acc098015b js/town.js
-c2aa61d99f60e439 js/ui.js
+7da582c017aceb02 js/ui.js
 76584841a332109e js/world.js
 c07f07b7af322c04 music/battle.mp3
 2c59f1747181bd2b music/boss.mp3

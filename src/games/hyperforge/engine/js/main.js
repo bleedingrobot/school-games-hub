@@ -1,6 +1,6 @@
 /**
  * Hyperforge's screens (the hub's; drawing your own 3D track, the pilots and their craft are rickey1990's): the Star Cups, My tracks and the
- * drawing board, time trials, upgrades and craft, then the numbers and buttons round a race and the cards after it. The four maths moments are
+ * drawing board, time trials, upgrades and craft, then the numbers and buttons round a race and the cards after it. The maths moments (one before each upgrade too) are
  * asked of the hub from here (js/hub.js askHub): Hyper boost, shields back, the gold star with double sparks, and each new craft or paint.
  */
 import * as A from './audio.js';
@@ -70,6 +70,9 @@ function card(html, cls = '') {
 function shut() { if (now && !$('card').hidden && now.race.phase !== 'over') easeIn = 0; $('card').hidden = true; $('card').replaceChildren(); settle(); }
 const on = (box, sel, fn) => box.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { A.initAudio(); A.sfx('ui'); fn(b); }));
 const call = (key) => sendHub({ type: 'say', text: CALLS[key] });
+
+/** An upgrade question is up (or on its way): no second one. */
+let buying = false;
 
 /** Asks for a maths moment. */
 async function moment(kind) {
@@ -321,7 +324,7 @@ function trial(mid) {
 }
 
 function ups(mid) {
-  const side = el('<div class="side"><h2>Upgrades</h2><p class="more">Every craft you own gets them. Sparks come from racing.</p></div>'), list = el('<div class="ups"></div>');
+  const side = el('<div class="side"><h2>Upgrades</h2><p class="more">Every craft you own gets them. Sparks come from racing.</p><p class="askline">Each upgrade: one maths question</p></div>'), list = el('<div class="ups"></div>');
   for (const u of UPGRADES) {
     const lvl = save.up[u.k], full = lvl >= MAX_LEVEL, price = u.cost[lvl];
     list.append(el(`<div class="up"><b>${u.emoji} ${u.name}</b><span class="pips" aria-label="Level ${lvl} of ${MAX_LEVEL}">${Array.from({ length: MAX_LEVEL }, (_, k) => `<s class="${k < lvl ? 'on' : ''}"></s>`).join('')}</span>
@@ -329,7 +332,17 @@ function ups(mid) {
   }
   side.append(list);
   mid.append(side);
-  on(side, '[data-up]', (b) => { if (buy(save, b.dataset.up)) { keepSave(); A.sfx('buy'); drawMenu(); } });
+  // Each upgrade: one maths question first. Right buys it; wrong or "Not now" spends nothing.
+  on(side, '[data-up]', async (b) => {
+    const u = b.dataset.up;
+    if (buying || !buy({ ...save, up: { ...save.up } }, u)) return; // already asking, full or not enough
+    buying = true;
+    const right = await moment('upgrade');
+    buying = false;
+    if (!right) return;
+    if (buy(save, u)) keepSave();
+    if (!now) drawMenu();
+  });
 }
 
 const bars = (c) => { const s = statsFor(c.id, save.up); return [['Speed', (s.top - 80) / 32], ['Turning', (s.grip - 30) / 28], ['Shields', s.shield / 260], ['Boost', s.boost / 3.2]].map(([n, v]) => `<span class="st2">${n}<s><em style="width:${Math.round(Math.max(0.08, Math.min(1, v)) * 100)}%"></em></s></span>`).join(''); };

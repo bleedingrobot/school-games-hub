@@ -179,6 +179,7 @@ function long(mid) {
   on(pane, '.go', () => start('long', { place: longPlace, seed: LONG_SEEDS[longPlace], bones: LONG_BONES }));
 }
 
+let asking = false;
 function training(mid) {
   const list = el('<div class="ups"></div>');
   for (const u of TRAINING) {
@@ -186,10 +187,19 @@ function training(mid) {
     list.append(el(`<div class="up"><i class="pict">${u.emoji}</i><b>${u.name}</b><span class="pips" aria-label="Level ${lvl} of ${MAX_LEVEL}">${Array.from({ length: MAX_LEVEL }, (_, k) => `<s class="${k < lvl ? 'on' : ''}"></s>`).join('')}</span>
       <em>${full ? 'As good as it gets' : u.fx}</em><button type="button" class="btn buy" data-up="${u.k}" ${full || save.treats < price ? 'disabled' : ''}>${full ? 'Full' : treat(price)}</button></div>`));
   }
-  const pane = el('<div class="pane"><h2>Training</h2><p class="more">Win patrols for treats, then train the whole pack. It lasts for good!</p></div>');
+  const pane = el('<div class="pane"><h2>Training</h2><p class="more">Win patrols for treats, then train the whole pack. It lasts for good!</p><p class="more">Each upgrade: one maths question</p></div>');
   pane.append(list);
   mid.append(pane);
-  on(mid, '[data-up]', (b) => { if (!buy(save, b.dataset.up)) return; A.sfx('buy'); keepSave(); drawMenu(); });
+  // Each upgrade is one maths question: wrong or closed spends nothing, and the button can be tapped again.
+  on(mid, '[data-up]', async (b) => {
+    if (asking) return;
+    asking = true;
+    const right = await moment('upgrade');
+    asking = false;
+    if (!right || !buy(save, b.dataset.up)) return; // buy() checks the treats again
+    keepSave();
+    if (screen === 'training' && !now) drawMenu();
+  });
 }
 
 const css = (n) => `#${n.toString(16).padStart(6, '0')}`;

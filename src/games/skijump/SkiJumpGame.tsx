@@ -76,6 +76,9 @@ export function writeGameKeys(storage: Storage, text: string | null): void {
   for (const [k, v] of Object.entries(keys)) if (k.startsWith(PREFIX) && typeof v === 'string') storage.setItem(k, v);
 }
 
+/** The moments that can open by themselves: each can be closed with "Not now", which costs no skip and marks nothing. */
+const SELF_OPENS: readonly Activity[] = ['star'];
+
 interface Asking {
   activity: Activity;
   seed: string;
@@ -103,6 +106,8 @@ export function SkiJumpGame({ backend, trial = false }: { backend: SkiJumpBacken
   const resolver = useRef<((right: boolean) => void) | null>(null);
   const version = useRef(0);
   const saving = useRef<Promise<void>>(Promise.resolve());
+  /** The question was closed with "Not now": the gold button stays on the game's card. */
+  const notNow = useRef(false);
   const lastSaved = useRef<string | null>(null);
   const saveTimer = useRef<number | null>(null);
   const lastSaveAt = useRef(0);
@@ -272,7 +277,10 @@ export function SkiJumpGame({ backend, trial = false }: { backend: SkiJumpBacken
       }
       else if (m.type === 'ask' && typeof m.id === 'number' && isActivity(m.kind)) {
         const id = m.id;
-        void ask(m.kind).then((right) => post({ type: 'answer', id, right }));
+        void ask(m.kind).then((right) => {
+          post({ type: 'answer', id, right, closed: notNow.current });
+          notNow.current = false;
+        });
       }
     };
     window.addEventListener('message', onMessage);
@@ -359,6 +367,9 @@ export function SkiJumpGame({ backend, trial = false }: { backend: SkiJumpBacken
           note={MOMENT_LINE[asking.activity]}
           spot="skijump"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onClose={SELF_OPENS.includes(asking.activity) ? () => { notNow.current = true; finishAsk(false); } : undefined}
+          closeLabel="Not now"
+          closeIsSkip={false}
           onDone={(res) => finishAsk(res.correct)}
         />
       )}

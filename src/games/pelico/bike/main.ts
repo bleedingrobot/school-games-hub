@@ -6,7 +6,7 @@
 import './bike.css';
 import { rideCanvas } from './bird';
 import { readGhost, Recorder } from './ghost';
-import { askHub, onHub, sendHub, type Moment } from './hub';
+import { askHub, onHub, sendHub, type Moment, closed } from './hub';
 import { HELMETS, noKeys, STEP, Track, World, type Ev, type Keys } from './phys';
 import { Pilot, SKILLS } from './pilot';
 import { RIDES, rideById, type Ride } from './rides';
@@ -120,6 +120,17 @@ function shut(): void {
   settle();
 }
 const on = (box: HTMLElement, sel: string, fn: (b: HTMLButtonElement) => void) => box.querySelectorAll<HTMLButtonElement>(sel).forEach((b) => b.addEventListener('click', () => { sound.unlock(); fn(b); }));
+
+// Games Hub: the gold star question opens by itself about a second after its card shows, at most once every two minutes.
+const AUTO_OFFER_GAP_MS = 120_000;
+let lastAutoOffer = 0;
+function autoOffer(stillThere: () => boolean, open: () => void): void {
+  setTimeout(() => {
+    if (!stillThere() || Date.now() - lastAutoOffer < AUTO_OFFER_GAP_MS) return;
+    lastAutoOffer = Date.now();
+    open();
+  }, 1000);
+}
 
 async function moment(kind: Moment): Promise<boolean> {
   const right = await askHub(kind);
@@ -481,10 +492,15 @@ function resultCard(won: boolean, record: boolean, bikes: number): void {
   on(box, '.star', async (b) => {
     b.disabled = true;
     const right = await moment('star');
+    if (!right && closed) { b.disabled = false; return; } // "Not now": the gold button stays
     g.goldAsked = true;
     if (right) { save.stars[s.i] = [starsOn(save, s.i)[0], starsOn(save, s.i)[1], 1]; keepSave(); }
     if (go === g) resultCard(won, record, bikes);
   });
+  if (gold) {
+    const star = box.querySelector<HTMLButtonElement>('.star')!;
+    autoOffer(() => go === g && star.isConnected && !$('card').hidden && !star.disabled && !hubPause, () => star.click());
+  }
 }
 
 function pauseCard(): void {

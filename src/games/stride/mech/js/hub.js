@@ -6,7 +6,7 @@
  *   game -> hub  { stride: 1, type: 'ready' }                the game is up
  *                { type: 'dirty' }                             its save (localStorage stride.*) changed
  *                { type: 'phase', playing }                    a mission is on (true) or a menu is up (false)
- *                { type: 'ask', id, kind }                     a maths moment the game waits on (power, rescue, star, unlock)
+ *                { type: 'ask', id, kind }                     a maths moment the game waits on (power, rescue, star, unlock, upgrade)
  *                { type: 'finish' }                            a mission or a Robot Rush ended
  *                { type: 'home' } / { type: 'goals' }          the menu's Hub and Goals buttons
  *                { type: 'say', text }                         a rival's hello or a call, read aloud
