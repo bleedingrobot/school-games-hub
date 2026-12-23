@@ -78,6 +78,18 @@
       "kind": "scene",
       "folder": "scenes",
       "file": "village-dawn"
+    },
+    {
+      "name": "magma-golem",
+      "prompt": "One big heavy magma golem standing, a monster made of cracked black basalt boulders with glowing orange lava running in the cracks between them, small glowing eyes, big stone fists, a few drips of lava, full body seen from the side at an angle, facing left, on a plain pure white background, nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "magma-golem",
+      "max": 320
     }
   ]
 }
