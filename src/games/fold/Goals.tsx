@@ -12,7 +12,7 @@ export type GoalTallies = Tallies & { rooms: number };
 
 type Measure = keyof GoalTallies;
 
-/** The same goals as the migration (20261223205053_fold.sql: achievements and the trophy). */
+/** The same goals as the migration (20261223221224_fold.sql: achievements and the trophy). */
 export const GOALS: { emoji: string; name: string; how: string; measure: Measure; goal: number; trophy?: boolean }[] = [
   { emoji: '📄', name: 'First Crease', how: 'Finish your first room.', measure: 'rooms', goal: 1 },
   { emoji: '🦘', name: 'Spring Paws', how: 'Win Big Hop 5 times.', measure: 'hop', goal: 5 },

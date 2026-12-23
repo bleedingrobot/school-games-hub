@@ -78,7 +78,7 @@ Five moments make a **maths set** (`VISIT_QUESTIONS`): 2 points + 1 per right an
 
 ## Server, data and cost
 
-Migration `20261223205053_fold.sql`: `fold_saves` (`stash` = `{ text }`, at most 20 KB; highest room, new rooms today, tallies), `fold_visits` (closed over 60 days deleted), `fold_enabled`, `teacher_set_fold`, hub hooks, achievements, trophy, 4 `game_measures`, Progress tab block, class quests. Function `supabase/functions/fold/` (rules `shared/fold/server.ts`): it marks the maths and counts rooms in order, inside the day's new ones and 5 s apart (a quicker finish is sent again by the page). The browser's stars, paperclips and runs are trusted, and nothing but its own boards reads them. Saves at most every 20 seconds.
+Migration `20261223221224_fold.sql`: `fold_saves` (`stash` = `{ text }`, at most 20 KB; highest room, new rooms today, tallies), `fold_visits` (closed over 60 days deleted), `fold_enabled`, `teacher_set_fold`, hub hooks, achievements, trophy, 4 `game_measures`, Progress tab block, class quests. Function `supabase/functions/fold/` (rules `shared/fold/server.ts`): it marks the maths and counts rooms in order, inside the day's new ones and 5 s apart (a quicker finish is sent again by the page). The browser's stars, paperclips and runs are trusted, and nothing but its own boards reads them. Saves at most every 20 seconds.
 
 ## Stages
 

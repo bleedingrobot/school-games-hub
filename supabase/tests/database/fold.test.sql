@@ -1,4 +1,4 @@
--- Fold (migration 20261223205053_fold.sql, id fold): saves, maths sets, the switch and the hub hooks.
+-- Fold (migration 20261223221224_fold.sql, id fold): saves, maths sets, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh fold, then scripts/scratch-test.sh fold supabase/tests/database/fold.test.sql
 begin;
