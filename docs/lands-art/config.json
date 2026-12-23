@@ -1,0 +1,1220 @@
+{
+  "_from": "docs/seabattle-art/config.json. Five Lands (docs/LANDS-ART-PLAN.md): home card, 5 lands, 62 cards, 25 wizards. One try each.",
+  "game": "lands",
+  "filename_prefix": "lands/img",
+  "comfy": "http://127.0.0.1:8188",
+  "seed_by": "name+style",
+  "style": "b",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's fantasy card game, rich glowing colours, soft shiny highlights, clean bold shapes, charming and magical, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, card frame, border, blurry, low quality, deformed, extra limbs, two heads, photo, realistic, scary, horror, blood, wound, sword, knife, gun, weapon, skull, existing game characters, copyrighted characters, people, human, child",
+  "inbox": "~/dragon-art-inbox/lands-art",
+  "picks": "docs/lands-art/picks.json",
+  "art_dir": "src/games/lands/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-lands",
+      "prompt": "A cute mouse in a big green pointed wizard hat and a red dragon in a big pointed wizard hat facing each other across a round stone table in a magical meadow, five glowing magic lights floating above the table in green, orange, blue, sand and purple, one friendly giant moss bear cub and one glowing star owl rising out of swirls of sparkles between them, bright sunny storybook landscape with a forest on the left and a small volcano on the right, calm sky at the top. Wide landscape picture for a game title picture. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "lands"
+    },
+    {
+      "name": "land-grove",
+      "prompt": "An ancient enchanted green forest clearing with giant mossy trees at the far left and far right, glowing mushrooms, soft sun rays, flowers at the edges. Calm and empty in the middle, plain scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "grove"
+    },
+    {
+      "name": "land-ember",
+      "prompt": "A warm volcanic landscape at dusk, one gently glowing volcano far behind, orange lava streams at the far left and far right, dark red rocks, friendly and magical. Calm and empty in the middle, plain scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "ember"
+    },
+    {
+      "name": "land-tide",
+      "prompt": "A magical turquoise lagoon with sea arches at the far left and far right, coral, giant seashells at the edges, sparkling calm water in the middle. Calm and empty in the middle, plain scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "tide"
+    },
+    {
+      "name": "land-stone",
+      "prompt": "Rolling rocky hills in golden light with ancient standing stones and small castle towers at the far left and far right, grassy open middle. Calm and empty in the middle, plain scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "stone"
+    },
+    {
+      "name": "land-star",
+      "prompt": "A purple moor at night under a brilliant sky full of stars and a big moon, glowing heather, crystal rocks at the far left and far right. Calm and empty in the middle, plain scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "star"
+    },
+    {
+      "name": "card-piglet",
+      "prompt": "One tiny round pink piglet wearing an acorn cup as a hat, sitting in green clover in a sunny forest. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "piglet",
+      "max": 400
+    },
+    {
+      "name": "card-hare",
+      "prompt": "One young brown hare with little green leaves and a sprout growing from the top of its head, leaping through a green meadow. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "hare",
+      "max": 400
+    },
+    {
+      "name": "card-cub",
+      "prompt": "One chubby bear cub covered in soft green moss with small white flowers in its fur, sitting in a mossy wood. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "cub",
+      "max": 400
+    },
+    {
+      "name": "card-squirrel",
+      "prompt": "One cheeky red squirrel standing on a branch, throwing a big acorn, more acorns piled beside it. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "squirrel",
+      "max": 400
+    },
+    {
+      "name": "card-elk",
+      "prompt": "One grand elk with huge antlers covered in leaves and blossom, standing in golden forest light. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "elk",
+      "max": 400
+    },
+    {
+      "name": "card-soup",
+      "prompt": "A big round wooden bowl of glowing green soup with leaves and mushrooms bubbling out of it, green sparkles rising, on a tree stump, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "soup",
+      "max": 400
+    },
+    {
+      "name": "card-picnic",
+      "prompt": "A cosy picnic blanket in a forest clearing with sandwiches, berries, a cake and a teapot, warm sunlight, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "picnic",
+      "max": 400
+    },
+    {
+      "name": "card-honeybear",
+      "prompt": "One big friendly brown bear hugging a large golden honey pot, honey on its nose, happy bees around. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "honeybear",
+      "max": 400
+    },
+    {
+      "name": "card-rain",
+      "prompt": "Gentle rain falling on a green valley with a bright rainbow, a tiny new tree sprouting in the middle, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "rain",
+      "max": 400
+    },
+    {
+      "name": "card-gorilla",
+      "prompt": "One kind old grandmother gorilla with silver fur, round glasses and a knitted flower shawl, smiling, in a jungle. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "gorilla",
+      "max": 400
+    },
+    {
+      "name": "card-party",
+      "prompt": "A wild jungle night party, a bonfire-free clearing with glowing paper lanterns, one dancing deer, one dancing fox and one dancing badger with leaf crowns. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "party",
+      "max": 400
+    },
+    {
+      "name": "card-tree",
+      "prompt": "One enormous walking tree creature with a kind wooden face, root legs and a leafy green crown, striding over a tiny forest. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "tree",
+      "max": 400
+    },
+    {
+      "name": "card-newt",
+      "prompt": "One small bright orange newt running very fast, glowing yellow sparks trailing from its tail, on dark volcanic rock. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "newt",
+      "max": 400
+    },
+    {
+      "name": "card-hen",
+      "prompt": "One round fluffy red and orange hen with a glowing warm belly, steam puffing from its beak, on warm stones. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "hen",
+      "max": 400
+    },
+    {
+      "name": "card-fox",
+      "prompt": "One young fox with a tail that glows like embers, running quickly across dark red rocks, sparks flying. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "fox",
+      "max": 400
+    },
+    {
+      "name": "card-goat",
+      "prompt": "One funny white goat surrounded by exploding fluffy popcorn, popcorn in its beard, surprised happy face. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "goat",
+      "max": 400
+    },
+    {
+      "name": "card-ram",
+      "prompt": "One strong ram with big curly horns glowing like lava, standing on top of a small volcano. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "ram",
+      "max": 400
+    },
+    {
+      "name": "card-spark",
+      "prompt": "One bright glowing orange spark zooming through the air leaving a curly golden trail, dark warm background, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "spark",
+      "max": 400
+    },
+    {
+      "name": "card-rocket",
+      "prompt": "One rainbow striped firework rocket shooting across a night sky with bright colourful star bursts, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "rocket",
+      "max": 400
+    },
+    {
+      "name": "card-ape",
+      "prompt": "One happy orange ape on a warm beach by a volcano, throwing a big coconut with one arm. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "ape",
+      "max": 400
+    },
+    {
+      "name": "card-feet",
+      "prompt": "One funny lizard hopping quickly on hot sand with red glowing feet and little puffs of steam. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "feet",
+      "max": 400
+    },
+    {
+      "name": "card-boar",
+      "prompt": "One tough wild boar with glowing orange cracks in its dark fur charging forward, embers flying. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "boar",
+      "max": 400
+    },
+    {
+      "name": "card-meteor",
+      "prompt": "Giant toasted marshmallows with glowing warm trails falling from the sky onto rocky ground, funny, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "meteor",
+      "max": 400
+    },
+    {
+      "name": "card-dragon",
+      "prompt": "One big sleepy red dragon with folded wings, half closed eyes and a small smile, curled round the top of a volcano, tiny smoke rings. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "dragon",
+      "max": 400
+    },
+    {
+      "name": "card-frog",
+      "prompt": "One small green frog wearing yellow rain boots, sitting in a puddle, raindrops splashing. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "frog",
+      "max": 400
+    },
+    {
+      "name": "card-otter",
+      "prompt": "One smiling otter with a blue postman bag swimming with a rolled up letter in its paws, sparkling sea. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "otter",
+      "max": 400
+    },
+    {
+      "name": "card-crab",
+      "prompt": "One orange crab inside a large shiny rainbow soap bubble, on a sunny beach. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "crab",
+      "max": 400
+    },
+    {
+      "name": "card-seal",
+      "prompt": "One playful grey seal balancing and throwing a big blue ball of water, splashes everywhere. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "seal",
+      "max": 400
+    },
+    {
+      "name": "card-turtle",
+      "prompt": "One huge old sea turtle with coral and sea grass growing on its shell, standing firm in the waves. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "turtle",
+      "max": 400
+    },
+    {
+      "name": "card-wave",
+      "prompt": "One gigantic curling turquoise ocean wave with white foam, dramatic and beautiful, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "wave",
+      "max": 400
+    },
+    {
+      "name": "card-bottle",
+      "prompt": "One glass bottle with a rolled paper inside floating on a sparkling blue sea at sunset, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "bottle",
+      "max": 400
+    },
+    {
+      "name": "card-heron",
+      "prompt": "One elegant grey blue heron flying through soft glowing mist above a still lake. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "heron",
+      "max": 400
+    },
+    {
+      "name": "card-soap",
+      "prompt": "Many shiny rainbow soap bubbles floating over a blue sea, one very big bubble in the middle, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "soap",
+      "max": 400
+    },
+    {
+      "name": "card-narwhal",
+      "prompt": "One happy blue narwhal with a long pearly spiral horn leaping out of a big wave. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "narwhal",
+      "max": 400
+    },
+    {
+      "name": "card-lullaby",
+      "prompt": "A calm sea at night under a crescent moon, one large glowing seashell with soft swirls of blue light and stars rising from it, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "lullaby",
+      "max": 400
+    },
+    {
+      "name": "card-whale",
+      "prompt": "One enormous gentle blue whale with glowing patterns swimming through a moonlit sea, big full moon. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "whale",
+      "max": 400
+    },
+    {
+      "name": "card-pup",
+      "prompt": "One small puppy made of smooth round grey pebbles, sitting up proudly on a hillside, bright eyes. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "pup",
+      "max": 400
+    },
+    {
+      "name": "card-hedgehog",
+      "prompt": "One brave hedgehog holding a round wooden shield in front of itself, standing on a rock. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "hedgehog",
+      "max": 400
+    },
+    {
+      "name": "card-rooster",
+      "prompt": "One shiny tin toy rooster with a wind-up key on its side, standing tall on a stone wall. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "rooster",
+      "max": 400
+    },
+    {
+      "name": "card-badger",
+      "prompt": "One stocky badger wearing chest armour made of red bricks, standing in front of a stone wall. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "badger",
+      "max": 400
+    },
+    {
+      "name": "card-rhino",
+      "prompt": "One big friendly rhino wearing a round silver helmet, inside a faint shiny bubble, on a rocky hill. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "rhino",
+      "max": 400
+    },
+    {
+      "name": "card-armour",
+      "prompt": "One funny suit of armour made of brown cardboard boxes and sticky tape standing on a grassy hill, empty, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "armour",
+      "max": 400
+    },
+    {
+      "name": "card-tumble",
+      "prompt": "Big round boulders tumbling and bouncing down a mountain side, dust clouds, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "tumble",
+      "max": 400
+    },
+    {
+      "name": "card-yak",
+      "prompt": "One shaggy brown yak beating a big round drum with its hooves, on a mountain top. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "yak",
+      "max": 400
+    },
+    {
+      "name": "card-band",
+      "prompt": "A shiny golden trumpet, a tuba and a drum floating in the air with glowing swirls coming out of them, mountains behind, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "band",
+      "max": 400
+    },
+    {
+      "name": "card-gate",
+      "prompt": "A huge closed stone castle gate with thick wooden doors and iron bands between two round towers, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "gate",
+      "max": 400
+    },
+    {
+      "name": "card-tortoise",
+      "prompt": "One giant tortoise with a small stone castle built on its shell, walking slowly across hills. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "tortoise",
+      "max": 400
+    },
+    {
+      "name": "card-golem",
+      "prompt": "One huge gentle giant made of mossy stones, with kind glowing eyes, holding a tiny flower. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "golem",
+      "max": 400
+    },
+    {
+      "name": "card-moth",
+      "prompt": "One fluffy moth with softly glowing white and purple wings flying in a dark starry night. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "moth",
+      "max": 400
+    },
+    {
+      "name": "card-kitten",
+      "prompt": "One small dark blue kitten with stars twinkling in its fur, playing with a glowing star. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "kitten",
+      "max": 400
+    },
+    {
+      "name": "card-rabbit",
+      "prompt": "One white rabbit sitting on the crescent moon, long ears, starry purple sky. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "rabbit",
+      "max": 400
+    },
+    {
+      "name": "card-owl",
+      "prompt": "One swift owl flying through the night sky with a bright comet trail behind it. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "owl",
+      "max": 400
+    },
+    {
+      "name": "card-pegasus",
+      "prompt": "One dark blue pony with large feathered wings flying among the stars, glowing mane. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "pegasus",
+      "max": 400
+    },
+    {
+      "name": "card-wish",
+      "prompt": "One bright golden shooting star crossing a purple night sky above a quiet moor, sparkles, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "wish",
+      "max": 400
+    },
+    {
+      "name": "card-duck",
+      "prompt": "One purple swirl of sparkling magic smoke on a moor with one tiny confused yellow duckling standing in the middle. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "duck",
+      "max": 400
+    },
+    {
+      "name": "card-sheep",
+      "prompt": "One very fluffy sheep asleep on a soft purple cloud, little stars around, peaceful smile. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "sheep",
+      "max": 400
+    },
+    {
+      "name": "card-comeback",
+      "prompt": "A glowing doorway of purple starlight standing on a moor at night, golden paw prints leading out of it, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "comeback",
+      "max": 400
+    },
+    {
+      "name": "card-elephant",
+      "prompt": "One wise elephant with constellations of stars glowing on its skin, under a night sky. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "elephant",
+      "max": 400
+    },
+    {
+      "name": "card-stars",
+      "prompt": "Many bright glowing stars falling like rain onto a dark purple moor, beautiful, no animals. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "stars",
+      "max": 400
+    },
+    {
+      "name": "card-stag",
+      "prompt": "One majestic flying silver stag with antlers made of starlight, leaping across a galaxy sky. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "stag",
+      "max": 400
+    },
+    {
+      "name": "card-pebble",
+      "prompt": "One tiny round grey pebble creature with two bright eyes and little stone feet standing bravely on grass. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "pebble",
+      "max": 400
+    },
+    {
+      "name": "card-duckling",
+      "prompt": "One tiny fluffy yellow duckling sitting on a small star shaped cushion, looking confused. Subject large and centred. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "duckling",
+      "max": 400
+    },
+    {
+      "name": "wizard-button",
+      "prompt": "Portrait of a small grey mouse as a funny cartoon wizard, wearing a tall pointed leaf green wizard hat with small stars and a leaf green robe, head and shoulders, looking at the viewer, simple soft glowing leaf green background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "button",
+      "max": 320
+    },
+    {
+      "name": "wizard-bramble",
+      "prompt": "Portrait of a hedgehog as a funny cartoon wizard, wearing a tall pointed moss green wizard hat with small stars and a moss green robe, head and shoulders, looking at the viewer, simple soft glowing moss green background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "bramble",
+      "max": 320
+    },
+    {
+      "name": "wizard-mossy",
+      "prompt": "Portrait of a smiling sleepy sloth as a funny cartoon wizard, wearing a tall pointed dark green wizard hat with small stars and a dark green robe, head and shoulders, looking at the viewer, simple soft glowing dark green background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "mossy",
+      "max": 320
+    },
+    {
+      "name": "wizard-twigs",
+      "prompt": "Portrait of a red squirrel as a funny cartoon wizard, wearing a tall pointed light green wizard hat with small stars and a light green robe, head and shoulders, looking at the viewer, simple soft glowing light green background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "twigs",
+      "max": 320
+    },
+    {
+      "name": "wizard-oakley",
+      "prompt": "Portrait of a big old brown bear with a grey muzzle as a funny cartoon wizard, wearing a tall pointed deep green and gold wizard hat with small stars and a deep green and gold robe, head and shoulders, looking at the viewer, simple soft glowing deep green and gold background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "oakley",
+      "max": 320
+    },
+    {
+      "name": "wizard-sizzle",
+      "prompt": "Portrait of a round yellow chick as a funny cartoon wizard, wearing a tall pointed bright orange wizard hat with small stars and a bright orange robe, head and shoulders, looking at the viewer, simple soft glowing bright orange background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "sizzle",
+      "max": 320
+    },
+    {
+      "name": "wizard-toastie",
+      "prompt": "Portrait of a ginger cat as a funny cartoon wizard, wearing a tall pointed red wizard hat with small stars and a red robe, head and shoulders, looking at the viewer, simple soft glowing red background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "toastie",
+      "max": 320
+    },
+    {
+      "name": "wizard-pepper",
+      "prompt": "Portrait of a fox as a funny cartoon wizard, wearing a tall pointed dark red wizard hat with small stars and a dark red robe, head and shoulders, looking at the viewer, simple soft glowing dark red background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "pepper",
+      "max": 320
+    },
+    {
+      "name": "wizard-smokey",
+      "prompt": "Portrait of a raccoon as a funny cartoon wizard, wearing a tall pointed burnt orange wizard hat with small stars and a burnt orange robe, head and shoulders, looking at the viewer, simple soft glowing burnt orange background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "smokey",
+      "max": 320
+    },
+    {
+      "name": "wizard-cinder",
+      "prompt": "Portrait of a proud red dragon with small horns as a funny cartoon wizard, wearing a tall pointed red and gold wizard hat with small stars and a red and gold robe, head and shoulders, looking at the viewer, simple soft glowing red and gold background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "cinder",
+      "max": 320
+    },
+    {
+      "name": "wizard-drip",
+      "prompt": "Portrait of a green frog as a funny cartoon wizard, wearing a tall pointed sky blue wizard hat with small stars and a sky blue robe, head and shoulders, looking at the viewer, simple soft glowing sky blue background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "drip",
+      "max": 320
+    },
+    {
+      "name": "wizard-inky",
+      "prompt": "Portrait of a purple octopus as a funny cartoon wizard, wearing a tall pointed navy blue wizard hat with small stars and a navy blue robe, head and shoulders, looking at the viewer, simple soft glowing navy blue background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "inky",
+      "max": 320
+    },
+    {
+      "name": "wizard-barnacle",
+      "prompt": "Portrait of an orange crab as a funny cartoon wizard, wearing a tall pointed teal wizard hat with small stars and a teal robe, head and shoulders, looking at the viewer, simple soft glowing teal background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "barnacle",
+      "max": 320
+    },
+    {
+      "name": "wizard-swish",
+      "prompt": "Portrait of a laughing dolphin as a funny cartoon wizard, wearing a tall pointed bright blue wizard hat with small stars and a bright blue robe, head and shoulders, looking at the viewer, simple soft glowing bright blue background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "swish",
+      "max": 320
+    },
+    {
+      "name": "wizard-blub",
+      "prompt": "Portrait of a big blue whale as a funny cartoon wizard, wearing a tall pointed royal blue and gold wizard hat with small stars and a royal blue and gold robe, head and shoulders, looking at the viewer, simple soft glowing royal blue and gold background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "blub",
+      "max": 320
+    },
+    {
+      "name": "wizard-clonk",
+      "prompt": "Portrait of a tortoise as a funny cartoon wizard, wearing a tall pointed sandy brown wizard hat with small stars and a sandy brown robe, head and shoulders, looking at the viewer, simple soft glowing sandy brown background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "clonk",
+      "max": 320
+    },
+    {
+      "name": "wizard-chip",
+      "prompt": "Portrait of a beaver with big front teeth as a funny cartoon wizard, wearing a tall pointed brown wizard hat with small stars and a brown robe, head and shoulders, looking at the viewer, simple soft glowing brown background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "chip",
+      "max": 320
+    },
+    {
+      "name": "wizard-grumble",
+      "prompt": "Portrait of a grumpy badger as a funny cartoon wizard, wearing a tall pointed grey wizard hat with small stars and a grey robe, head and shoulders, looking at the viewer, simple soft glowing grey background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "grumble",
+      "max": 320
+    },
+    {
+      "name": "wizard-tusk",
+      "prompt": "Portrait of an elephant as a funny cartoon wizard, wearing a tall pointed stone grey and orange wizard hat with small stars and a stone grey and orange robe, head and shoulders, looking at the viewer, simple soft glowing stone grey and orange background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "tusk",
+      "max": 320
+    },
+    {
+      "name": "wizard-boulder",
+      "prompt": "Portrait of a big rhino as a funny cartoon wizard, wearing a tall pointed brown and gold wizard hat with small stars and a brown and gold robe, head and shoulders, looking at the viewer, simple soft glowing brown and gold background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "boulder",
+      "max": 320
+    },
+    {
+      "name": "wizard-twinkle",
+      "prompt": "Portrait of a white rabbit as a funny cartoon wizard, wearing a tall pointed violet wizard hat with small stars and a violet robe, head and shoulders, looking at the viewer, simple soft glowing violet background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "twinkle",
+      "max": 320
+    },
+    {
+      "name": "wizard-snooze",
+      "prompt": "Portrait of a sleepy koala as a funny cartoon wizard, wearing a tall pointed lilac wizard hat with small stars and a lilac robe, head and shoulders, looking at the viewer, simple soft glowing lilac background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "snooze",
+      "max": 320
+    },
+    {
+      "name": "wizard-hoot",
+      "prompt": "Portrait of an owl with huge round eyes as a funny cartoon wizard, wearing a tall pointed dark purple wizard hat with small stars and a dark purple robe, head and shoulders, looking at the viewer, simple soft glowing dark purple background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "hoot",
+      "max": 320
+    },
+    {
+      "name": "wizard-zoodle",
+      "prompt": "Portrait of a white unicorn with a rainbow mane as a funny cartoon wizard, wearing a tall pointed pink and purple wizard hat with small stars and a pink and purple robe, head and shoulders, looking at the viewer, simple soft glowing pink and purple background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "zoodle",
+      "max": 320
+    },
+    {
+      "name": "wizard-luna",
+      "prompt": "Portrait of a silver wolf with wise eyes as a funny cartoon wizard, wearing a tall pointed midnight blue and silver wizard hat with small stars and a midnight blue and silver robe, head and shoulders, looking at the viewer, simple soft glowing midnight blue and silver background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "wizards",
+      "file": "luna",
+      "max": 320
+    }
+  ]
+}
