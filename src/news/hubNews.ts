@@ -28,6 +28,13 @@ export interface NewsItem {
 /** Lines about the site itself and about games from before hub files. A game with a hub file keeps its lines there. */
 const OTHER_NEWS: NewsItem[] = [
   {
+    id: 'slow-counts-2026-12-24',
+    date: '2026-12-24',
+    emoji: '🐢',
+    title: 'Take your time!',
+    text: 'Right answers now move you up the maths ladder, even slow ones. Go quick for the star!',
+  },
+  {
     id: 'potion-new-shop-button-2026-12-23',
     date: '2026-12-23',
     emoji: '🌙',

@@ -13,14 +13,29 @@ Every pupil's ladder lives in three things the ladder doesn't own:
 
 - **Place** (placement and furthest place) is saved as a **skill id**. Everything before that id on today's `LADDER` counts as
   passed. So the order decides what each pupil has passed, and an id that vanishes loses the place.
+- **What each type needs** before it is secure is in the database too (`fact_needs`), worked out from the ladder.
 - **Mastery** is saved per **question key** (`gem_keep_facts`). A key dropped from a skill stops counting; a key added to a
-  secure skill can push it under 70% and make it the pupil's current skill again. A key reused with a new meaning keeps the
+  secure skill can push it under 70%: it becomes the current skill again only for a pupil who hasn't moved past it. A key reused with a new meaning keeps the
   old mastery for different maths.
 - **Year tags** live in the database (`maths_content_years`, one row per key for Years 5 to 8), and Year 7-8 skills are off
   for a class until a teacher switches "Taught" on.
 
 So a ladder change that looks local changes every pupil. The ladder guard (below) makes each such change visible and makes
 the PR say what it does to pupils.
+
+## How a skill ticks off
+
+Rules of 23 and 24 Dec 2026 (James). `shared/maths/leitner.ts` `afterAnswer` and the database's `record_fact_answers` keep the same ones.
+
+- Each question type (or fact) sits in box 0 to 4. A right answer moves it up one, **at any speed**, as far as box 2 ("secure"). Boxes 3
+  and 4 ("fluent", on two different days) need quick answers. A wrong answer drops it to box 0, or to box 1 from box 3 or 4.
+- A skill ticks off when 70% of its types are in box 2 or higher, and never on fewer than **8 right answers**: 8 for a skill's only
+  type, 4 each for two types, 3 each for three or four (`shared/maths/needs.ts`).
+- A **pick-one** type needs 3 right **in a row** (`PICK_ONE_KEYS`).
+- **Testing out** (`testedOut`): after the warm-up, 8 different facts right and quick with none wrong tick a skill at once.
+- A skill **behind** a pupil's furthest place is never their current skill again. It shows as passed over and gets a quick check: 4
+  questions right with none wrong ticks it, otherwise it stays in review.
+- **Timer:** recall is timed; a picture, a sentence to read, or working out is not (`shared/maths/untimed.ts`).
 
 ## What went wrong before (so the steps below catch it)
 
@@ -73,6 +88,7 @@ forget.
 | h | Question picture where one helps (fractions, arrays, shapes) | `shared/maths/pictures/rules.ts` + the skill in `pictures.test.ts` `SKILLS` | only if listed |
 | i | New figure kind (angle, clock …) | `shared/maths/figure.ts` `FIGURE_KINDS` + `src/maths/Figure.tsx` | figure silently dropped by the server |
 | j | Progress markers row, in ladder order, label = the ladder label | `shared/report/ladder-markers.json` | `ladderMarkers.test.ts`; `src/markers/Markers.test.tsx` counts the steps on MA.Y4.3 (update it if a new row links there) |
+| l | What the types need before they tick off: `PICK_ONE_KEYS` in `shared/maths/needs.ts` for a type that always has choices, and `fact_needs` rows in the skill's migration | the failing test prints both | `scripts/ladder-needs.test.ts` |
 | k | Pupils' What's new line, 90 letters or fewer | `src/news/hubNews.ts` | `WhatsNew.test.tsx` checks the length only |
 
 **A new year below Year 5** (Year 4 and Year 1 are built; Years 2 and 3 are next): widen `LadderSkill.year` in `ladder.ts`, and in the
@@ -88,11 +104,11 @@ updated (`focusPacksSql.test.ts` says which).
 `npx vitest run --project logic scripts/ladder-guard.test.ts` compares `LADDER` with `shared/maths/ladder-lock.json` (the ladder
 as it last went live) and lists every change in plain words:
 
-- **NEW** skill, where, and how many skills sit above it: pupils placed past it get it as passed over (a 3-question quick
+- **NEW** skill, where, and how many skills sit above it: pupils placed past it get it as passed over (a 4-question quick
   check, then review) and everyone's "x of N" grows by one. A batch of low skills (Year 4) gives most pupils a run of quick
   checks: say so in the PR.
 - **MOVED**, **KEYS GONE**, **CHANGED on/warmUp**: these move pupils or drop mastery. Only with James's OK on a question card.
-- **KEYS ADDED** to an existing skill: pupils who had it secure may get it back as their current skill.
+- **KEYS ADDED** to an existing skill: pupils who had it secure may get it back as their current skill if they haven't moved past it.
 - **CHANGED untimed / two-step / year**: check it's meant.
 
 If every line is meant: paste them into the PR under "Ladder change", then `npm run ladder:lock` and commit the lock with the

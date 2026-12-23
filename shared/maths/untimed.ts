@@ -1,5 +1,5 @@
 /**
- * Skills that are not timed (James, 23 Nov 2026): a right answer marks the fact off however long it took. These are questions
+ * Skills that are not timed (James, 23 Nov 2026): any right answer is quick, so speed never holds back the fluent star. These are questions
  * a student works out rather than recalls (rounding, order of operations, a percentage of an amount), and the hands-on junior
  * games where the answer is dragged or built (number lines, bundles, arrays). Facts to recall (number facts, doubles, skip
  * counting, times tables, bonds) stay timed: quick recall is the point of them.
@@ -75,6 +75,29 @@ export const UNTIMED_SKILLS: readonly string[] = [
   'flip-slide-turn',
   'line-pairs',
   'nets',
+  // One rule (James, 24 Dec 2026): recall is timed; anything with a picture or a sentence to read, or worked out in steps, is
+  // not. Most of these he had already switched on Admin → Ladder timing in early December. scripts/ladder-needs.test.ts holds the rule.
+  'pattern-repeat', 'days-week', 'ordinals', 'shapes-2d-3d', 'oclock', 'add-three', 'skip-3', 'skip-4', 'skip-10-past-100',
+  'skip-from', 'ten-more-less-teens', 'compare-120', 'say-numbers', 'missing-20', 'story-20', 'repeat-pattern',
+  'coins-notes', 'clock-quarters', 'months-seasons', 'time-units-y2', 'name-fractions', 'fraction-compare-small',
+  'half-quarter-of', 'shape-names-y2', 'place-1000', 'compare-1000', 'count-10-100', 'odd-even-1000', 'order-numbers',
+  'tens-in', 'ordinals-big', 'bonds-100', 'count-25-50', 'double-half-big', 'facts-hundreds', 'add-sub-1000', 'missing-y3',
+  'add-2digit', 'story-100', 'tidy-tricks', 'count-back-y3', 'pattern-y3', 'pattern-steps', 'pattern-times', 'area-squares',
+  'cube-stack', 'clock-read', 'clock-minute', 'time-past-to', 'money-y4', 'bonds-1000', 'place-10000', 'compare-10000',
+  'count-4digit', 'open-sentences', 'balance-sides', 'unit-fraction-of', 'fraction-names', 'count-fractions',
+  'fraction-half-whole', 'fraction-bonds', 'fraction-compare-same', 'fraction-add-same', 'time-days-weeks', 'metric-mixed',
+  'turns-degrees', 'polygon-sides', 'time-facts', 'units-y3', 'calendar', 'turns-lr', 'symmetry', 'likely-y4', 'scales',
+  'graphs', 'times-tens', 'times-2by1', 'tenths', 'tenths-compare', 'add-tenths', 'place-million', 'compare-big',
+  'count-big', 'mental-big', 'missing-big', 'hundred-frame', 'derived-facts', 'remainders', 'count-zero', 'place-any',
+  'ten-times-any', 'time-y6', 'time-24', 'elapsed', 'mental-any', 'make-million', 'times-2digit', 'perimeter', 'angle-types',
+  'metric-mm-km', 'compass-4', 'decimal-equivalents', 'decimal-bonds', 'add-hundredths', 'money-y5', 'percent-basic',
+  'times-decimals', 'thousandths', 'decimal-order', 'decimals-3', 'metric-y6', 'equivalent-fractions', 'fraction-add-y6',
+  'mixed-improper', 'area-y6', 'angles-y6', 'coordinates', 'fdp-equivalents', 'chance-words', 'spinner', 'mean-range-y6',
+  'pattern-next', 'pattern-decimal', 'true-false-y6', 'int-compare', 'int-add-sub', 'exponents', 'primes', 'divisibility',
+  'hcf-lcm', 'decimal-facts', 'estimate', 'fraction-add-easy', 'fraction-divide', 'percent-change', 'ratio', 'money',
+  'substitute', 'equations-1', 'like-terms', 'patterns-rule', 'true-false-sentences', 'metric', 'time-convert', 'formulas',
+  'angle-facts', 'polygon-angles', 'compass-degrees', 'averages', 'probability', 'int-negatives', 'prime-factors',
+  'neg-powers', 'round-thousandth', 'fraction-times', 'equations-2', 'metric-area-volume', 'circle-parts',
 ];
 
 /**

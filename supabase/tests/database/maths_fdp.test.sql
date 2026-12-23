@@ -43,7 +43,8 @@ select throws_ok($$ select pg_temp.answer('00000000-0000-0000-0000-00000000000a'
 
 select pg_temp.answer('00000000-0000-0000-0000-00000000000b', '2001', 'fdp:match', true, 7500, 1792101600000);
 select pg_temp.answer('00000000-0000-0000-0000-00000000000b', '2002', 'fdp:match', true, 7500, 1792101600001);
-select is((select box from public.gem_keep_facts where player = '00000000-0000-0000-0000-00000000000b' and fact_key = 'fdp:match'), 2, 'two right answers inside 8 seconds: box 2');
+select pg_temp.answer('00000000-0000-0000-0000-00000000000b', '2003', 'fdp:match', true, 7500, 1792101600002);
+select is((select box from public.gem_keep_facts where player = '00000000-0000-0000-0000-00000000000b' and fact_key = 'fdp:match'), 2, 'a pick-one type, three right in a row inside 8 seconds: box 2');
 
 select pg_temp.as_student('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');
 select throws_ok($$ select pg_temp.answer('00000000-0000-0000-0000-00000000000b', '3001', 'pct:half', true, 1000, 1792101600000) $$, '42501', null, 'a student cannot add answers directly');
