@@ -41,6 +41,12 @@ function lessonProblems(shown: string, lesson: Lesson, want: string): string[] {
   for (const beat of [...lesson.beats, ...lesson.nearly, ...lesson.right]) {
     const { dots, labels, shapes = [] } = beat.scene;
     if (!said.has(beat.say)) out.push(`${shown}: no clip for "${beat.say}" (put it in shared/maths/watch/said.ts and record it)`);
+    // A sum written on the board is right: "5 × 8 = 40".
+    for (const { text } of labels) {
+      const [, x, op, y, z] = text.replace(/[\s$°]/g, '').match(/^([\d.]+)([+−×÷])([\d.]+)=([\d.]+)$/) ?? [];
+      const [i, j, k] = [x, y, z].map(Number);
+      if (op && Math.abs((op === '+' ? i + j : op === '−' ? i - j : op === '×' ? i * j : i / j) - k) > 1e-6) out.push(`${shown}: "${text}" on the board is wrong`);
+    }
     if (/undefined|NaN/.test(JSON.stringify(beat))) out.push(`${shown}: broken at "${beat.say}"`);
     if (new Set(dots.map((d) => d.id)).size !== dots.length || new Set(shapes.map((s) => s.id)).size !== shapes.length) out.push(`${shown}: two things share an id at "${beat.say}"`);
     if (dots.some((d) => !(d.x - d.r >= 0 && d.x + d.r <= BOARD.w && d.y - d.r >= 0 && d.y + d.r <= BOARD.h)) || labels.some((l) => !(l.x >= 0 && l.x <= BOARD.w - 8 && l.y >= 0 && l.y <= BOARD.h))) out.push(`${shown}: off the board at "${beat.say}"`);

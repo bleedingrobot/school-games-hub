@@ -41,11 +41,12 @@
   font-weight: 700;
   text-align: left;
 }
+.watch:focus { outline: none; }
 .watch[open] { display: flex; flex-direction: column; gap: 10px; }
 .watch::backdrop { background: rgba(8, 24, 38, 0.72); }
 .watch * { box-sizing: border-box; }
 .watch__top { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; }
-.watch__sum { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.28em; margin: 0; font-size: clamp(28px, 8vw, 42px); font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.watch__sum { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.28em; margin: 0; font-size: clamp(28px, 8vw, 42px); font-weight: 900; line-height: 1.15; text-align: center; font-variant-numeric: tabular-nums; }
 .watch__sum[data-long='some'] { font-size: clamp(22px, 6.2vw, 32px); }
 .watch__sum[data-long='more'] { font-size: clamp(19px, 5vw, 25px); }
 .watch__sum[data-long='most'] { font-size: clamp(16px, 4.2vw, 20px); }
@@ -127,6 +128,11 @@
   .watch__top { grid-column: 1 / -1; }
   .watch__card { grid-row: 2 / span 3; }
   .watch__board { max-height: 72dvh; }
+  .watch__teach { grid-template-columns: 76px minmax(0, 1fr); }
+  .watch__pip { height: 76px; }
+  .watch__say { min-height: 64px; padding: 8px 12px; font-size: 16px; }
+  .watch .watch__choices button { min-height: 50px; }
+  .watch .watch__choices[data-long='most'] button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .watch *, .watch-btn * { animation: none !important; transition: none !important; }

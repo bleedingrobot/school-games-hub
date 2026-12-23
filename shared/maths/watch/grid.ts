@@ -59,7 +59,7 @@ function groupsLesson(q: HelpQuestion): Lesson | null {
   if (m && (q.choiceLabels || answer === Number(m[1]) * Number(m[2]))) return total(q, Number(m[1]), Number(m[2]), 'groups');
   if (/true|sign/i.test(q.prompt ?? '')) return null;
   if (answer === null) return null;
-  m = story.match(/Share (\d+) \w+ between (\d+)/) ?? story.match(/(\d+) \w+ are shared equally between (\d+)/);
+  m = story.match(/Share (\d+) \w+ between (\d+)/) ?? story.match(/(\d+) \w+ are shared equally between (\d+)/) ?? story.match(/^(\d+) \w+ (?:sit in|go into|are dealt equally to) (\d+) (?:equal|players)/);
   if (m && answer === Number(m[1]) / Number(m[2])) return share(q, Number(m[1]), Number(m[2]), 'each');
   if ((m = line.match(/^How many (\d+)s in (\d+) = \?$/))) return share(q, Number(m[2]), Number(m[1]), 'rows');
   if ((m = story.match(/A rectangle of squares: (\d+) rows of (\d+)/))) return total(q, Number(m[1]), Number(m[2]), 'area');
@@ -79,11 +79,13 @@ function groupsLesson(q: HelpQuestion): Lesson | null {
   if ((m = line.match(/^\? × (\d+) = (\d+)$/)) || (m = line.match(/^(\d+) × \? = (\d+)$/)) || (m = line.match(/^(\d+) and \? are a factor pair of (\d+)$/))) return share(q, Number(m[2]), Number(m[1]), 'rows');
   if ((m = line.match(/^(\d+) ÷ \? = (\d+)$/))) return share(q, Number(m[1]), Number(m[2]), 'each');
   if ((m = line.match(/^\? ÷ (\d+) = (\d+)$/))) return total(q, Number(m[2]), Number(m[1]), 'rows');
+  // 5 + 5 + 5 = ? × 5.
+  if ((m = line.match(/^(\d+)((?: \+ \1)+) = \? × \1$/))) return share(q, Number(m[1]) * (m[2].split('+').length), Number(m[1]), 'rows');
   if ((m = line.match(/^\? × (\d+)c = \$(\d+)$/))) {
     const each = Number(m[1]), one = 100 / each, dollars = Number(m[2]);
     if (!Number.isInteger(one) || dollars > 5) return null;
     const H = Math.min(60, 270 / dollars - 8);
-    const pic = (n: number) => scene(range(0, n - 1).flatMap((r) => { const w = 260 / one; return [...range(0, one - 1).flatMap((i) => [box(`c${r}-${i}`, 100 + i * w, 30 + r * (H + 8), w - 3, H, 'blue', 8), text(100 + (i + 0.5) * w - 1.5, 30 + r * (H + 8) + H / 2, `${each}c`, w - 6, 20, 'pale')]), text(50, 30 + r * (H + 8) + H / 2, '$1', 60, 26)]; }));
+    const pic = (n: number) => scene(range(0, n - 1).flatMap((r) => { const w = 260 / one; return [...range(0, one - 1).flatMap((i) => [box(`c${r}-${i}`, 100 + i * w, 30 + r * (H + 8), w - 3, H, 'blue', 8), text(100 + (i + 0.5) * w - 1.5, 30 + r * (H + 8) + H / 2, `${each}c`, w - 1, 20, 'pale')]), text(50, 30 + r * (H + 8) + H / 2, '$1', 60, 26)]; }));
     return talk('coins', q, [["Let's make one dollar first.", scene()], ['These coins make one dollar.', pic(1)], ['Do the same for every dollar.', pic(dollars)], ['Your turn! How many coins is that altogether?', pic(dollars)]], 'Count the coins in one row. Then count in steps, one row at a time.');
   }
   return null;
@@ -156,7 +158,7 @@ function nearFact(q: HelpQuestion): Lesson | null {
     return [d, p];
   };
   const a = bare(m[1]), b = bare(m[2]);
-  if (!a || !b || (a[1] === 0 && b[1] === 0) || a[0] > 99 || b[0] > 12) return null;
+  if (!a || !b || (a[1] === 0 && b[1] === 0) || (a[0] !== 1 && b[0] !== 1 && (a[0] > 99 || b[0] > 12))) return null;
   if (!times) {
     if (b[1] === 0 && a[1] < 0 && a[0] % b[0] === 0) return near(q, `${show(a[0])} ÷ ${show(b[0])} = ${show(a[0] / b[0])}`, `÷ ${show(10 ** -a[1])}`, false);
     // 280 ÷ 7: the zeros wait.
@@ -167,10 +169,11 @@ function nearFact(q: HelpQuestion): Lesson | null {
     return near(q, `${show(easy)} ÷ ${show(b[0])} = ${show(easy / b[0])}`, `× ${show(cut)}`, true);
   }
   const by = a[1] + b[1], easy = a[0] * b[0];
+  if (!by && Math.abs(a[1]) !== 1) return null;
   if (!by) return slab(q, [['Make one number 10 times bigger, and the other 10 times smaller. The answer stays the same.', `${show(a[0])} × ${show(b[0])} = ?`]], 'One number is small, and the other is big.', 'near-fact', 'Your turn! Do the easy fact. What is the answer?', 'It is a times table fact now.');
   return near(q, `${show(a[0])} × ${show(b[0])} = ${show(easy)}`, by > 0 ? `× ${show(10 ** by)}` : `÷ ${show(10 ** -by)}`, by > 0);
 }
-function near(q: HelpQuestion, fact: string, then: string, up: boolean): Lesson | null {
+export function near(q: HelpQuestion, fact: string, then: string, up: boolean): Lesson | null {
   const pic = (step: number) => scene(step > 0 && [box('f', 40, 60, 300, 76, 'blue', 14), text(190, 98, fact, 280, 34, 'pale')], step > 1 && [pen('ar', 'M 190 146 V 196 M 178 183 L 190 197 L 202 183', 'ink', 4), text(268, 172, then, 130, 26)], step > 1 && [box('a', 90, 208, 200, 70, 'gold', 14), text(190, 243, '?', 60, 40)]);
   return talk('near-fact', q, [[up ? 'Leave the zeros out for now. Do the easy fact first.' : 'Leave the decimal point out for now. Do the easy fact first.', pic(0)], ['Here is the easy fact.', pic(1)], [up ? 'Now put the zeros back.' : 'We made the numbers bigger. So make the answer smaller again.', pic(2)], ['Your turn! What goes in the gold box?', pic(2)]], up ? 'Write the answer to the easy fact, then the zeros we left out.' : 'Move the digits to the right, once for each decimal place we left out.');
 }
@@ -242,7 +245,7 @@ function areaOther(q: HelpQuestion): Lesson | null {
   return null;
 }
 /** A few sums, one under the other; the last is asked. */
-export function slab(q: HelpQuestion, rows: readonly (readonly [say: string, line: string])[], intro: string, kind = 'steps', ask = 'Your turn! What is the answer to the last one?', fix = 'Look at the gold line again.'): Lesson | null {
+export function slab(q: HelpQuestion, rows: readonly (readonly [say: string, line: string])[], intro: string, kind = 'steps', ask = 'Your turn! Work out the gold one. What do you get?', fix = 'Look at the gold line again.'): Lesson | null {
   const H = Math.min(74, 280 / rows.length - 12), y = (i: number) => 24 + (280 - rows.length * (H + 12)) / 2 + i * (H + 12);
   const pic = (n: number) => scene(rows.slice(0, n).flatMap(([, t], i) => [box(`s${i}`, 14, y(i), 352, H, i === rows.length - 1 ? 'gold' : 'pale', 14), text(190, y(i) + H / 2, t, 334, 34)]));
   return talk(kind, q, [[intro, scene()], ...rows.map(([say], i): [string, Scene] => [say, pic(i + 1)]), [ask, pic(rows.length)]], fix);
@@ -274,17 +277,19 @@ function circleParts(q: HelpQuestion): Lesson | null {
 function twoEvents(q: HelpQuestion): Lesson | null {
   const p = q.prompt ?? '', line = lineOf(q);
   const count = (t: string) => (/coin/.test(t) ? 2 : /dice/.test(t) ? 6 : Number(t.match(/(\d+) (?:colours|equal parts)/)?.[1] ?? t.match(/1 of (\d+)/)?.[1] ?? 0));
-  const [one, two] = /two dice/i.test(p) ? ['dice', 'dice'] : p.split(' and ');
+  const [one, two] = /two dice/i.test(p) ? ['dice', 'dice'] : /two coins/i.test(p) ? ['coin', 'coin'] : p.split(' and ');
   if (!two || !/different results|^Chance of/.test(line)) return null;
   const rows = count(one), cols = count(two), answer = askOf(q);
   if (!rows || !cols || rows > 8 || cols > 8 || !answer) return null;
-  const d = Math.min(300 / cols, 230 / rows, 46), x0 = 200 - (cols * d) / 2, y0 = 60;
+  const d = Math.min(300 / cols, 230 / rows, cols > 2 ? 46 : 76), x0 = 200 - (cols * d) / 2, y0 = 60;
   const even = /tail and an even number|head and an even number/.test(line), odd = /and an odd number/.test(line), sixes = /two sixes/.test(line);
-  if (/^Chance/.test(line) && !even && !odd && !sixes) return null;
-  const lit = (r: number, c: number) => (sixes ? r === rows - 1 && c === cols - 1 : (even || odd) && r === 1 && (c % 2 === 1) === even);
+  // Heads are first on both sides of the table.
+  const flips: ((r: number, c: number) => boolean) | undefined = /two heads/.test(line) ? (r, c) => r + c === 0 : /two tails/.test(line) ? (r, c) => r + c === 2 : /one head and one tail/.test(line) ? (r, c) => r + c === 1 : /at least one head/.test(line) ? (r, c) => r + c < 2 : /a head and a 6/.test(line) ? (r, c) => r === 0 && c === 5 : undefined;
+  if (/^Chance/.test(line) && !even && !odd && !sixes && !flips) return null;
+  const lit = (r: number, c: number) => (flips ? flips(r, c) : sixes ? r === rows - 1 && c === cols - 1 : (even || odd) && r === 1 && (c % 2 === 1) === even);
   const n = range(0, rows - 1).flatMap((r) => range(0, cols - 1).filter((c) => lit(r, c))).length;
   if (/^Chance/.test(line)) { const [a, b] = answer.answer.split('/').map(Number); if (!b || a * rows * cols !== n * b) return null; }
-  const heads = [...range(1, cols).map((c) => text(x0 + (c - 0.5) * d, y0 - 18, String(c), d, 20)), ...range(1, rows).map((r) => text(x0 - 26, y0 + (r - 0.5) * d, /coin/.test(one) ? ['H', 'T'][r - 1] : String(r), 40, 20))];
+  const heads = [...range(1, cols).map((c) => text(x0 + (c - 0.5) * d, y0 - 18, /coin/.test(two) ? ['H', 'T'][c - 1] : String(c), d, 20)), ...range(1, rows).map((r) => text(x0 - 26, y0 + (r - 0.5) * d, /coin/.test(one) ? ['H', 'T'][r - 1] : String(r), 40, 20))];
   const pic = (upTo: number, gold: boolean) => scene(heads, range(0, upTo - 1).flatMap((r) => range(0, cols - 1).map((c) => box(`e${r}-${c}`, x0 + c * d, y0 + r * d, d, d, gold && lit(r, c) ? 'gold' : 'blue', 4))));
   const chance = /^Chance/.test(line);
   return talk('two-events', q, [["Let's make a table. One thing goes down the side, and the other goes along the top.", pic(0, false)], ['Each box in this row is one way it can turn out.', pic(1, false)], ['Fill in the rest of the table.', pic(rows, false)], ...(chance ? ([['The gold boxes are the ones we want.', pic(rows, true)]] as Steps) : []), [chance ? 'Your turn! How many gold boxes, out of all the boxes? Make it as simple as you can.' : 'Your turn! How many boxes are there altogether?', pic(rows, chance)]], chance ? 'Top number: gold boxes. Bottom number: all the boxes.' : 'Multiply the rows by the boxes in each row.');

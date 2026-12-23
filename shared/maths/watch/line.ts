@@ -51,11 +51,13 @@ function drawLine(x: (v: number) => number, stops: readonly Stop[], arcs: readon
   });
   arcs.forEach((a, i) => {
     const from = x(a.from), to = x(a.to), wide = Math.abs(to - from);
-    const high = Math.min(120, 34 + wide * 0.45), way = Math.sign(to - from) || 1;
+    // Straight back over the jump before it: a lower one, so both are seen.
+    const over = i > 0 && arcs[i - 1].from === a.to && arcs[i - 1].to === a.from;
+    const high = Math.min(120, 34 + wide * 0.45) * (over ? 0.35 : 1), way = Math.sign(to - from) || 1;
     const tone = a.to > a.from ? 'blue' : 'red';
     shapes.push({ id: `a${i}`, k: 'path', d: `M ${from} ${LINE_Y - 16} Q ${(from + to) / 2} ${LINE_Y - 16 - high * 1.7} ${to} ${LINE_Y - 18}`, tone, thick: 5 });
     shapes.push({ id: `h${i}`, k: 'path', d: `M ${to - way * 13} ${LINE_Y - 27} L ${to} ${LINE_Y - 16} L ${to - way * 1} ${LINE_Y - 34} Z`, tone, fill: true });
-    const big = size(a.label, wide + 14);
+    const big = size(a.label, wide + (arcs.length > 6 ? 4 : 14));
     labels.push({ x: inside((from + to) / 2, a.label, big), y: LINE_Y - 32 - high * 0.85, text: a.label, size: big, tone });
   });
   return { ...EMPTY, shapes, labels };
@@ -75,7 +77,7 @@ interface Jumps {
   fix?: string;
 }
 
-function jumpLesson(q: HelpQuestion, j: Jumps): Lesson | null {
+export function jumpLesson(q: HelpQuestion, j: Jumps): Lesson | null {
   const asked = askedLine(q);
   const x = placer([j.start.at, ...j.jumps.map((s) => s.to.at)]);
   const n = j.jumps.length;
@@ -123,6 +125,9 @@ function byPlace(n: number): { by: number; name: string }[] {
 const stop = (at: number, unit = ''): Stop => ({ at, label: `${show(at)}${unit}` });
 const signed = (by: number) => `${by < 0 ? '−' : '+'}${show(Math.abs(by))}`;
 
+/** After the point the names sound alike (tens, tenths), so the place is said too. */
+const AFTER_POINT: Record<string, string> = { tenths: 'tenths, the first place after the point', hundredths: 'hundredths, the second place after the point', thousandths: 'thousandths, the third place after the point' };
+
 /** One jump for each place: the hundreds, then the tens, then the ones. */
 export function placeJumps(q: HelpQuestion, start: number, move: number, kind: string, startSay?: string): Lesson | null {
   const parts = byPlace(move), way = move < 0 ? -1 : 1;
@@ -135,7 +140,7 @@ export function placeJumps(q: HelpQuestion, start: number, move: number, kind: s
     startSay,
     jumps: parts.map((p) => {
       at = tidy(at + way * p.by);
-      return { to: stop(at), label: signed(way * p.by), say: way > 0 ? `Jump on the ${p.name}.` : `Jump back the ${p.name}.` };
+      return { to: stop(at), label: signed(way * p.by), say: `${way > 0 ? 'Jump on' : 'Jump back'} the ${AFTER_POINT[p.name] ?? p.name}.` };
     }),
   });
 }
@@ -388,7 +393,11 @@ function roundLesson(q: HelpQuestion): Lesson | null {
 
 // ---------------------------------------------------------------- any question with a jumps picture (stories, time, places in a line)
 
+/** "7 birds are in the tree. 2 fly away. Then 6 more land there.": steps.ts draws these, with a number at every stop. */
+export const TWO_MOVES = /^(\d+) [^.]+\. (\d+) (more )?[^.]+\. Then (\d+) (more )?[^.]+\.$/;
+
 function pictureJumps(q: HelpQuestion): Lesson | null {
+  if (TWO_MOVES.test(q.prompt ?? '')) return null;
   const picture = pictureFor(q);
   const made = (picture?.kind === 'jumps' ? picture : undefined) ?? helpCardsFor(q).map((c) => c.material).find((m): m is Extract<Material, { kind: 'jumps' }> => m?.kind === 'jumps');
   if (!made || !made.jumps.length || made.jumps.length > 5) return null;

@@ -90,12 +90,14 @@ function chart(hi: number, lo: number, rows = 1): Chart {
   const TOP = 46 + Math.max(6, (260 - rows * ROW) * 0.4);
   const n = hi - lo + 1, w = Math.min(74, 368 / n), left = (380 - w * n) / 2;
   const x = (p: number) => left + (hi - p + 0.5) * w;
+  // In a narrow column 100 000 goes on two lines, or it is too small to read on a phone.
+  const head = (p: number) => (w < 62 && HEADS[p].includes(' ') ? HEADS[p].split(' ').map((t, i) => text(x(p), TOP - 34 + i * 19, t, w - 6, 18)) : [text(x(p), TOP - 24, HEADS[p], w - 6, 20)]);
   return {
     hi, lo, x, w, top: TOP,
     frame: (shown, lit) => {
       const h = shown * ROW;
       return [
-        ...range(lo, hi).flatMap((p) => [box(`c${p}`, x(p) - w / 2 + 1, TOP - 46, w - 2, h + 46, p === lit ? 'gold' : 'pale', 6), text(x(p), TOP - 24, HEADS[p], w - 6, 20)]),
+        ...range(lo, hi).flatMap((p) => [box(`c${p}`, x(p) - w / 2 + 1, TOP - 46, w - 2, h + 46, p === lit ? 'gold' : 'pale', 6), ...head(p)]),
         pen('under', `M ${left} ${TOP} H ${left + w * n}`, 'line', 3),
         ...(lo < 0 && hi >= 0 ? [box('point', x(0) + w / 2 - 4, TOP + 36, 8, 8, 'ink', 4)] : []),
       ];
@@ -216,12 +218,11 @@ function compareLesson(q: HelpQuestion): Lesson | null {
   const big = /biggest/i.test(ask), small = /smallest = |smallest number is|smallest\?/i.test(ask);
   if (/true/i.test(ask) && labels.every((l) => SIGNS.test(l))) {
     // Two numbers and the sign between them.
-    const [, a, , b] = labels[0].match(SIGNS)!;
-    const x = num(a), y = num(b);
-    const names = [a, b].sort().join();
     // A choice may slip in another number: only the pair most choices use is drawn.
-    const pair = labels.map((l) => l.match(SIGNS)!).map((s) => [s[1], s[3]].sort().join());
-    if (x === null || y === null || x === y || pair.filter((p) => p === names).length < 3) return null;
+    const pairs = labels.map((l) => l.match(SIGNS)!).map((s) => [s[1], s[3]].sort().join()), most3 = pairs.find((p) => pairs.filter((o) => o === p).length > 2);
+    const [, a, , b] = labels[pairs.indexOf(most3 ?? '')]?.match(SIGNS) ?? [];
+    const x = a ? num(a) : null, y = b ? num(b) : null;
+    if (x === null || y === null || x === y) return null;
     const wide = 300, most = Math.max(x, y), low = Math.min(x, y) * 0.75;
     const len = (v: number) => 60 + ((v - low) / (most - low)) * (wide - 60);
     const pic = (n: number) => scene([x, y].slice(0, n).flatMap((v, i) => [box(`b${i}`, 12, 70 + i * 90, len(v), 56, i ? 'red' : 'blue', 8), { ...text(12 + len(v) / 2, 98 + i * 90, show(v), 90, 26, 'pale') }]));
@@ -235,8 +236,11 @@ function compareLesson(q: HelpQuestion): Lesson | null {
     // On a number line: the smallest is furthest left.
     const lo = Math.min(...values), hi = Math.max(...values, 0), x = (v: number) => 34 + ((v - lo) / (hi - lo)) * 312;
     const Y = 190, sorted = [...values].sort((a, b) => a - b);
+    // A label goes up a step only when the one beside it is too close.
+    const steps: number[] = [];
+    sorted.forEach((v, i) => steps.push(i && x(v) - x(sorted[i - 1]) < 62 ? steps[i - 1] + 1 : 0));
     const base = [pen('line', `M 12 ${Y} H 368`, 'line', 5), box('zero', x(0) - 2, Y - 18, 4, 36, 'line', 2), text(x(0), Y + 38, '0', 30, 22)];
-    const all = scene(base, sorted.flatMap((v, i) => [{ id: `p${i}`, k: 'circle' as const, x: x(v), y: Y, r: 9, tone: 'blue' as const }, ...[text(Math.min(350, Math.max(30, x(v))), Y - 34 - (i % 3) * 32, show(v), 60, 21, 'blue')]]));
+    const all = scene(base, sorted.flatMap((v, i) => [{ id: `p${i}`, k: 'circle' as const, x: x(v), y: Y, r: 9, tone: 'blue' as const }, ...[text(Math.min(350, Math.max(30, x(v))), Y - 34 - steps[i] * 32, show(v), 60, 21, 'blue')]]));
     return talk('compare-line', q, [["Let's put them on a number line.", scene(base)], ['Numbers below zero go on the left.', all], [small ? 'The further left a number is, the smaller it is.' : 'The further right a number is, the bigger it is.', all], [small ? 'Your turn! Which one is the smallest?' : 'Your turn! Which one is the biggest?', all]], small ? 'Look for the number at the left end.' : 'Look for the number at the right end.');
   }
   const places = values.map(digitsOf);
@@ -251,10 +255,8 @@ function compareLesson(q: HelpQuestion): Lesson | null {
   for (let p = hi; p >= lo && left.length > 1; p--) {
     const best = (big ? Math.max : Math.min)(...left.map((d) => at(d, p)));
     const kept = left.filter((d) => at(d, p) === best);
-    if (kept.length < left.length || looks.length) {
-      looks.push(p);
-      ins.push(left);
-    }
+    looks.push(p);
+    ins.push(left);
     left = kept;
   }
   if (!looks.length) return null;

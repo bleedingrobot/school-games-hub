@@ -150,6 +150,7 @@ function hundredSquare(q: HelpQuestion): Lesson | null {
   const steps: Steps = [['Here is a square cut into 100 small parts.', pic(0)]];
   if (f && f[1] < 100) steps.push(['We need this fraction of the 100 parts. So divide 100 by the bottom number.', pic(100 / f[1])], ['Then take as many of those as the top number says.', pic(n)]);
   else steps.push(['Colour in the part we have.', pic(n)]);
+  if (f?.[0] === 1 && f[1] < 100) steps.splice(2, 1);
   steps.push([m[2] ? 'Percent means out of 100.' : 'Each small square is one hundredth. That is 0.01.', pic(n)], [m[2] ? 'Your turn! How many out of 100 are blue?' : 'Your turn! How much is blue? Write it as a decimal.', pic(n)]);
   return talk('hundred', q, steps, 'Each full column is 10. Count the columns, then the small squares left over.');
 }
@@ -177,7 +178,7 @@ function addFractions(q: HelpQuestion): Lesson | null {
   const first = scene(strip('b', 60, a[1], fill(a[0], 'blue')));
   const recut = scene(strip('b', 60, n, fill(x, 'blue')));
   const done = scene(strip('b', 60, n, plus ? [...fill(x, 'blue'), ...fill(y, 'red')] : [...fill(x - y, 'blue'), ...fill(y, 'off')]));
-  const steps: Steps = [['Here is the first fraction.', first]];
+  const steps: Steps = [[m[2] ? 'Here is the first fraction.' : a[0] === 1 ? 'Here is one whole bar.' : 'Here are the whole bars.', first]];
   if (cut) steps.push(['The parts must be the same size. So cut them up smaller.', recut]);
   steps.push([plus ? 'Now put in the other fraction, in red.' : 'Now take the other fraction away. Those parts go grey.', done, 300]);
   const one = Boolean(m[6]), simple = q.choiceLabels && read(askOf(q)?.answer)?.[1] !== n;
@@ -216,9 +217,9 @@ function countFractions(q: HelpQuestion): Lesson | null {
 function divideFractions(q: HelpQuestion): Lesson | null {
   const line = lineOf(q);
   let m = line.match(/^(\d+) ÷ 1\/(\d+) = \?$/);
-  if (m && Number(m[1]) <= 6) {
-    const k = Number(m[1]), n = Number(m[2]), H = Math.min(50, 270 / k - 10);
-    const pic = (cut: boolean) => scene(range(0, k - 1).flatMap((r) => (cut ? bar(`r${r}-`, 24 + r * (H + 10), H, n, [[n, 'blue']]) : [box(`w${r}`, X, 24 + r * (H + 10), W, H, 'blue')])));
+  if (m && Number(m[1]) <= 9) {
+    const k = Number(m[1]), n = Number(m[2]), gap = k > 6 ? 5 : 10, H = Math.min(50, 274 / k - gap);
+    const pic = (cut: boolean) => scene(range(0, k - 1).flatMap((r) => (cut ? bar(`r${r}-`, 24 + r * (H + gap), H, n, [[n, 'blue']]) : [box(`w${r}`, X, 24 + r * (H + gap), W, H, 'blue')])));
     return talk('divide-fractions', q, [['Here are the whole bars.', pic(false)], ['How many small parts fit in them? Cut every bar into those parts.', pic(true)], ['Your turn! How many parts are there altogether?', pic(true)]], 'Multiply the bars by the parts in each bar.');
   }
   m = line.match(/^1\/(\d+) ÷ (\d+) = \?$/);
@@ -232,6 +233,7 @@ function divideFractions(q: HelpQuestion): Lesson | null {
 // ---------------------------------------------------------------- a fraction, a percent or a share of an amount
 
 const WORDS: Record<string, Fraction> = { half: [1, 2], quarter: [1, 4], third: [1, 3] };
+const HOW_MANY: Record<string, string> = { half: 'Half means two equal parts.', third: 'A third means three equal parts.', quarter: 'A quarter means four equal parts.' };
 /** 20% as 1 part of 5, 75% as 3 of 4. */
 const percent = (p: number): Fraction => [p / gcd(p, 100), 100 / gcd(p, 100)];
 function shareOf(t: string): Fraction | null {
@@ -247,7 +249,7 @@ function shareBar(parts: number, tones: readonly [number, Tone][], total: string
 }
 function fractionOf(q: HelpQuestion): Lesson | null {
   const line = lineOf(q);
-  let m: string[] | null = line.match(/^(.+?) of (\d+|\?) (?:=|is) (\d+|\?)$/) ?? (line.match(/^(\d+)\/(\d+) h = \? min$/) ? [line, line.split(' ')[0], '60', '?'] : null);
+  let m: string[] | null = line.match(/^(.+?) of (\d+|\?) (?:=|is) (\d+|\?)$/) ?? (/^(?:\d+\/\d+|½) (?:h = \? min|min = \? s)$/.test(line) ? [line, line.split(' ')[0].replace('½', '1/2'), '60', '?'] : null);
   const words = q.prompt === 'What is the whole?' || /so the whole is/.test(line) ? line.match(/^(.+?) is (\d+) so the whole is \?$/) : null;
   if (words) m = [line, words[1], '?', words[2]];
   const back = line.match(/^(\d+)\/(\d+) of \? = (\d+)$/);
@@ -255,7 +257,7 @@ function fractionOf(q: HelpQuestion): Lesson | null {
   const f = shareOf(m[1]);
   if (!f || f[1] < 2 || f[1] > 12 || f[0] >= f[1]) return null;
   const [k, n] = f, many = k > 1;
-  const cut = /%/.test(m[1]) ? 'First cut the bar into equal parts to match the percent.' : 'The bottom number says how many equal parts to make.';
+  const cut = /%/.test(m[1]) ? 'First cut the bar into equal parts to match the percent.' : HOW_MANY[line.startsWith('½') ? 'half' : m[1].toLowerCase().replace(/^an? /, '')] ?? 'The bottom number says how many equal parts to make.';
   if (m[2] === '?') {
     const part = Number(m[3]), one = part / k;
     if (!Number.isInteger(one)) return null;
@@ -296,7 +298,7 @@ function ratioLesson(q: HelpQuestion): Lesson | null {
   // Two rows that are multiplied or divided by the same number.
   const eq = line.match(/^(\d+) : (\d+) = (\d+) : \?$/), colours = q.prompt?.match(/^(\d+) red to (\d+) blue\. There are (\d+) red\.$/);
   const m = eq ?? colours;
-  const rate = q.prompt?.match(/^(?:A machine makes|A tap fills) (\d+) (toys|L) in (\d+) minutes\.$/), long = line.match(/^In (\d+) minutes it (?:makes|fills) \? (?:toys|L)$/);
+  const rate = q.prompt?.match(/^(?:A machine makes|A tap fills|A printer prints) (\d+) (toys|L|pages) in (\d+) minutes\.$/), long = line.match(/^In (\d+) minutes it (?:makes|fills|prints) \? (?:toys|L|pages)$/);
   let grid: { head: [string, string]; a: number; b: number; c: number } | null = null;
   if (m) grid = { head: colours ? ['red', 'blue'] : ['first', 'second'], a: Number(m[1]), b: Number(m[2]), c: Number(m[3]) };
   else if (rate && long) grid = { head: ['minutes', rate[2]], a: Number(rate[3]), b: Number(rate[1]), c: Number(long[1]) };
