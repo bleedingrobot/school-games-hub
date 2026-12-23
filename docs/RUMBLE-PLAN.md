@@ -31,6 +31,10 @@ The side that goes second gets one extra spark a turn between friends (`shared/r
 
 All 25 rivals were also played through the real buttons in a browser, over laptop, iPad and phone sizes.
 
+## Two devices on slow wifi
+
+Two real browsers (laptop and phone size), the phone through `scripts/slow-wifi.mjs` (250 to 450 ms each way, 150 kbps) with its wifi cut for 9 seconds: the computer stepped in, the phone got its seat back, and both ended on the same result. How to repeat it: `preview/rumble/main.tsx`.
+
 ## Achievements, trophy, quests, boards
 
 Migration `20261223191956_rumble.sql`. Nine achievements (First Rumble, Friendly Rumble, Bright Spark, Second Helping, Critter Popper, Top Card, Card Shark, Wild at Heart, Ruler of the Wild), the Golden Paw Trophy (20 different days), quests Rumble Day and Rumble Week. All count the server's own tallies, never the device's save. Boards: wins against friends, rivals beaten, longest Wild Run, biggest bonk (`beaten`, `best`, `bonk` in the save: keep those names).
