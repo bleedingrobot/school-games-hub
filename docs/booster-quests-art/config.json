@@ -1,0 +1,38 @@
+{
+  "_from": "docs/seabattle-quests-art/config.json. Booster Draft's two class quest paintings (shared/booster/hub.ts).",
+  "game": "booster-quests",
+  "filename_prefix": "booster-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/booster-quests",
+  "picks": "docs/booster-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-booster-daily",
+      "prompt": "A wide cartoon picture of one shiny red and gold foil packet bursting open on a wooden garden table with golden sparkles, a happy yellow duckling in red rain boots and a small orange robot jumping out, warm lanterns behind. No cards. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-booster-daily"
+    },
+    {
+      "name": "quest-booster-total",
+      "prompt": "A wide cartoon picture of a long parade of funny cartoon creatures marching over green hills at golden sunset: a fluffy brown bear, a tiny seedling, a white sheet ghost, a red crab, a robot and a woolly mammoth, golden confetti in the air. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-booster-total"
+    }
+  ]
+}

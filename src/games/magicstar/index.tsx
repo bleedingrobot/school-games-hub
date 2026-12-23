@@ -25,7 +25,7 @@ function MagicStarIcon({ size = 64 }: { size?: number }) {
 
 /**
  * Magic Star Adventure (docs/MAGICSTAR-PLAN.md; id magicstar): a bright 3D platformer, hop floating islands and collect
- * stars across ten worlds (Magic Star Adventure by Ambuj Sharma, MIT). Star power, an Extra heart, a Level bonus and each
+ * stars across twenty worlds (Magic Star Adventure by Ambuj Sharma, MIT). Star power, an Extra heart, a Level bonus and each
  * new hero need a right answer; the `magicstar` server
  * function makes and marks every question from the pupil's maths focus. On the dashboard while `magicstarOn()` is true and
  * the teacher has the game on for the pupil's class (it starts on).

@@ -2,13 +2,13 @@ import { expect, it } from 'vitest';
 import { FACT_KEY, POINTS_PASS } from '../../../shared/glyph/config';
 import { memoryServices, type MemoryOptions } from '../../../shared/glyph/memoryServices';
 import type { Go, WallPlay } from '../../../shared/glyph/play';
-import { makeTemple } from '../../../shared/glyph/walls';
+import { makeEscape, makeTemple } from '../../../shared/glyph/walls';
 import { makeHandler } from './handler';
 
 // Glyph Gates' server tests: the fairness ones (the rules have their own in shared/glyph).
 
 function setup(over: MemoryOptions = {}) {
-  const clock = Date.UTC(2026, 10, 13, 1);
+  let clock = Date.UTC(2026, 10, 13, 1);
   const log = { answers: [], points: [] } as NonNullable<MemoryOptions['log']>;
   const services = memoryServices({ now: () => clock, log, ...over });
   const handler = makeHandler({ ...services, userIdFor: async (t) => (t.startsWith('pupil-') ? t : null) });
@@ -18,13 +18,13 @@ function setup(over: MemoryOptions = {}) {
     }));
     return { status: res.status, body: (await res.json()) as Record<string, any> };
   };
-  return { send, log, services };
+  return { send, log, services, wait: (ms: number) => { clock += ms; } };
 }
 
 const rightPlays = (seed: string, temple: number): WallPlay[] =>
   makeTemple(seed, temple).map((w) => ({ goes: [{ lit: [...w.right], pick: w.answer, ms: 4000 } as Go], help: 0 }));
 
-it('starts a temple, replays the goes, saves once with maths and points, and keeps goes to their pupil', async () => {
+it('starts a temple, replays the goes, saves once with maths and points, keeps goes to their pupil, and runs the Escape run', async () => {
   const { send, log } = setup();
   expect((await send(null, { type: 'load' })).status).toBe(401);
   expect((await send('pupil-a', { type: 'load' })).body).toMatchObject({ enabled: true, today: '2026-11-13', progress: { passed: 0 } });
@@ -47,6 +47,25 @@ it('starts a temple, replays the goes, saves once with maths and points, and kee
   expect((await send('pupil-a', { type: 'finish', seed, plays })).body).toEqual({ already: true }); // sent twice counts once
   expect(log.points).toHaveLength(1);
   expect((await send('pupil-a', { type: 'start', temple: 2 })).status).toBe(200);
+
+  // The Escape run: opens after temple 3, timed by the server, its walls recorded, no points.
+  {
+    const { send, log, services, wait } = setup();
+    expect((await send('pupil-a', { type: 'escape' })).body.code).toBe('locked');
+    services.data.players['pupil-a'] = { progress: { passed: 3, best: {}, help: { level: 2, goodInRow: 0 }, walls: 27, guideSeen: true }, version: 1 };
+
+    const start = (await send('pupil-a', { type: 'escape' })).body;
+    expect(start.walls).toHaveLength(5);
+    const seed = start.seed as string;
+    wait(75_000);
+    const plays = makeEscape(seed, 3).map((w) => ({ goes: [{ lit: [...w.right], pick: w.answer, ms: 4000 }], help: 0 }));
+    const done = (await send('pupil-a', { type: 'finish', seed, plays })).body;
+    expect(done).toMatchObject({ points: 0, escape: { escaped: true, ms: 75_000, best: 75_000 }, progress: { passed: 3, walls: 32, escape: { best: 75_000 } } });
+    expect(done.progress.escape.run).toBeUndefined();
+    expect(log.answers[0].answers).toHaveLength(5);
+    expect(log.answers[0].answers[0]).toMatchObject({ key: FACT_KEY, correct: true });
+    expect(log.points).toHaveLength(0);
+  }
 });
 
 it('refuses while the switch is off, a go that could not be played, and remembers the guide', async () => {

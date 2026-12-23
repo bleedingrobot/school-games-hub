@@ -1,3 +1,4 @@
+import { MusicButton } from '../GameMusic';
 import { useSound } from '../../sound';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
@@ -18,6 +19,7 @@ export function HubButtons({ onHelp, onGoals }: { onHelp: () => void; onGoals: (
       >
         <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span><span className="fs-sr">Sound</span>
       </button>
+      <MusicButton className="fs-hbtn" />
       <PhoneFullScreenButton className="fs-hbtn" />
     </span>
   );

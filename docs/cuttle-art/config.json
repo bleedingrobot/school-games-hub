@@ -1,0 +1,582 @@
+{
+ "_from": "docs/tussle-art/config.json. Cuttle Cove (docs/CUTTLE-ART-PLAN.md): home card, 13 card pictures, 6 seas, 24 rivals. One try each.",
+ "game": "cuttle",
+ "filename_prefix": "cuttle/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "b",
+ "seed_by": "name+style",
+ "styles": {
+  "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, two heads, photo, realistic, scary, blood, sword, knife, gun, weapon, skull, teeth, border, frame, playing card, card suit, existing game characters, copyrighted characters, people, human, child",
+ "inbox": "~/dragon-art-inbox/cuttle-art",
+ "picks": "docs/cuttle-art/picks.json",
+ "art_dir": "src/games/cuttle/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-cuttle",
+   "prompt": "Underwater card party in a bright turquoise lagoon: a cheerful purple cartoon cuttlefish wearing a small blue captain's hat on the left and a happy cartoon otter on the right, facing each other across a round coral table with a glowing pile of big white pearls in the middle, a small red crab and a jellyfish wearing a golden crown watching, bubbles floating up, golden sun rays from above, colourful reef on both sides, calm clear blue water at the top. Wide landscape picture for a game title picture. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "b",
+   "file": "cuttle"
+  },
+  {
+   "name": "rank-ace",
+   "prompt": "Close-up picture of one giant friendly curling turquoise ocean wave with sparkling white foam, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "ace",
+   "max": 448
+  },
+  {
+   "name": "rank-two",
+   "prompt": "Close-up picture of one cheeky bright red cartoon crab holding up two big round snapping claws, smiling, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "two",
+   "max": 448
+  },
+  {
+   "name": "rank-three",
+   "prompt": "Close-up picture of one happy white cartoon pelican with a huge orange beak wearing a yellow fishing hat, holding a fishing rod, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "three",
+   "max": 448
+  },
+  {
+   "name": "rank-four",
+   "prompt": "Close-up picture of one cheeky orange cartoon octopus giggling, its curly arms spread wide, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "four",
+   "max": 448
+  },
+  {
+   "name": "rank-five",
+   "prompt": "Close-up picture of one open wooden treasure chest on the sea floor overflowing with glowing gold and pearls, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "five",
+   "max": 448
+  },
+  {
+   "name": "rank-six",
+   "prompt": "Close-up picture of one swirling blue whirlpool spiral seen from above, with little bubbles spinning round, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "six",
+   "max": 448
+  },
+  {
+   "name": "rank-seven",
+   "prompt": "Close-up picture of one big magical glowing pink and purple spiral sea shell with sparkles pouring out of it, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "seven",
+   "max": 448
+  },
+  {
+   "name": "rank-eight",
+   "prompt": "Close-up picture of one cute round yellow cartoon fish wearing huge round black glasses, looking clever, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "eight",
+   "max": 448
+  },
+  {
+   "name": "rank-nine",
+   "prompt": "Close-up picture of one joyful grey blue cartoon dolphin leaping with a red and white beach ball on its nose, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "nine",
+   "max": 448
+  },
+  {
+   "name": "rank-ten",
+   "prompt": "Close-up picture of one enormous friendly blue cartoon whale, round and chubby, smiling, blowing a fountain of water, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "ten",
+   "max": 448
+  },
+  {
+   "name": "rank-jack",
+   "prompt": "Close-up picture of one cheeky green and red cartoon parrot wearing a black pirate hat and an eye patch, winking, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "jack",
+   "max": 448
+  },
+  {
+   "name": "rank-queen",
+   "prompt": "Close-up picture of one elegant glowing pink cartoon jellyfish wearing a golden crown, graceful long frilly tentacles, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "queen",
+   "max": 448
+  },
+  {
+   "name": "rank-king",
+   "prompt": "Close-up picture of one proud plump grey cartoon seal wearing a big golden crown and a red royal cape, chest puffed out, soft pale aqua background with a few bubbles, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "ranks",
+   "file": "king",
+   "max": 448
+  },
+  {
+   "name": "sea-shallows",
+   "prompt": "Sunny shallow lagoon seen from underwater, rippled golden sand, seashells and starfish at the edges, light dancing on the sand. Calm and empty in the middle, plain scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "style": "b",
+   "folder": "seas",
+   "file": "shallows"
+  },
+  {
+   "name": "sea-kelp",
+   "prompt": "Tall green kelp forest seen from underwater, swaying golden green kelp at the far left and far right, soft green sun beams. Calm and empty in the middle, plain scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "style": "b",
+   "folder": "seas",
+   "file": "kelp"
+  },
+  {
+   "name": "sea-coral",
+   "prompt": "A bright coral city underwater, towers of pink, orange and purple coral at the far left and far right, clear blue water. Calm and empty in the middle, plain scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "style": "b",
+   "folder": "seas",
+   "file": "coral"
+  },
+  {
+   "name": "sea-wreck",
+   "prompt": "An old wooden sunken sailing ship resting on the sea floor far behind, gold coins and barrels at the edges, soft teal light. Calm and empty in the middle, plain scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "style": "b",
+   "folder": "seas",
+   "file": "wreck"
+  },
+  {
+   "name": "sea-ice",
+   "prompt": "Under the ice of a frozen sea, pale blue ice arches above and icicles at the far left and far right, bright cold light. Calm and empty in the middle, plain scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "style": "b",
+   "folder": "seas",
+   "file": "ice"
+  },
+  {
+   "name": "sea-deep",
+   "prompt": "The deep dark midnight blue sea with glowing blue and green plants and tiny glowing lights at the far left and far right, magical and calm. Calm and empty in the middle, plain scenery, no animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "style": "b",
+   "folder": "seas",
+   "file": "deep"
+  },
+  {
+   "name": "rival-pippa",
+   "prompt": "Head and shoulders portrait of a tiny pink cartoon prawn with big shy eyes and a yellow bow, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "pippa",
+   "max": 256
+  },
+  {
+   "name": "rival-clicky",
+   "prompt": "Head and shoulders portrait of a proud orange cartoon crab with a tiny paper crown, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "clicky",
+   "max": 256
+  },
+  {
+   "name": "rival-otto",
+   "prompt": "Head and shoulders portrait of a cheeky brown cartoon otter with a blue scarf, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "otto",
+   "max": 256
+  },
+  {
+   "name": "rival-puff",
+   "prompt": "Head and shoulders portrait of a round yellow spiky cartoon pufferfish with a grumpy cute face, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "puff",
+   "max": 256
+  },
+  {
+   "name": "rival-gulpy",
+   "prompt": "Head and shoulders portrait of a white and grey cartoon seagull with a stripy red sailor shirt, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "gulpy",
+   "max": 256
+  },
+  {
+   "name": "rival-turbo",
+   "prompt": "Head and shoulders portrait of a green cartoon sea turtle wearing racing goggles, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "turbo",
+   "max": 256
+  },
+  {
+   "name": "rival-splash",
+   "prompt": "Head and shoulders portrait of a cheerful blue cartoon dolphin with a sweat band, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "splash",
+   "max": 256
+  },
+  {
+   "name": "rival-lobster",
+   "prompt": "Head and shoulders portrait of a posh red cartoon lobster lady wearing a pearl necklace and round glasses, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "lobster",
+   "max": 256
+  },
+  {
+   "name": "rival-finn",
+   "prompt": "Head and shoulders portrait of an orange and white striped cartoon fish with a big grin and a green cap, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "finn",
+   "max": 256
+  },
+  {
+   "name": "rival-coco",
+   "prompt": "Head and shoulders portrait of a pink cartoon clam with its shell just open, two shy eyes peeking out, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "coco",
+   "max": 256
+  },
+  {
+   "name": "rival-stretch",
+   "prompt": "Head and shoulders portrait of a pink cartoon flamingo with sunglasses, long curved neck, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "stretch",
+   "max": 256
+  },
+  {
+   "name": "rival-professor",
+   "prompt": "Head and shoulders portrait of a purple cartoon octopus with a graduation cap and round glasses, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "professor",
+   "max": 256
+  },
+  {
+   "name": "rival-polly",
+   "prompt": "Head and shoulders portrait of a red and blue cartoon parrot with a pirate bandana, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "polly",
+   "max": 256
+  },
+  {
+   "name": "rival-barnaby",
+   "prompt": "Head and shoulders portrait of a grey cartoon ship rat with a brown waistcoat and one gold earring, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "barnaby",
+   "max": 256
+  },
+  {
+   "name": "rival-jelly",
+   "prompt": "Head and shoulders portrait of a wobbly pink cartoon jellyfish with a flower on top and a big smile, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "jelly",
+   "max": 256
+  },
+  {
+   "name": "rival-snapper",
+   "prompt": "Head and shoulders portrait of an old green cartoon crocodile with a torn captain's hat, sly smile, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "snapper",
+   "max": 256
+  },
+  {
+   "name": "rival-penny",
+   "prompt": "Head and shoulders portrait of a small cartoon penguin with a red woolly hat, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "penny",
+   "max": 256
+  },
+  {
+   "name": "rival-bruno",
+   "prompt": "Head and shoulders portrait of a big white cartoon polar bear with a knitted blue scarf, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "bruno",
+   "max": 256
+  },
+  {
+   "name": "rival-hoot",
+   "prompt": "Head and shoulders portrait of a white cartoon snowy owl with huge golden eyes and earmuffs, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "hoot",
+   "max": 256
+  },
+  {
+   "name": "rival-bigblue",
+   "prompt": "Head and shoulders portrait of a huge blue cartoon whale face smiling with tiny eyes, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "bigblue",
+   "max": 256
+  },
+  {
+   "name": "rival-lumi",
+   "prompt": "Head and shoulders portrait of a cute dark blue cartoon anglerfish with a softly glowing yellow lantern on its head, friendly smile, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "lumi",
+   "max": 256
+  },
+  {
+   "name": "rival-sharky",
+   "prompt": "Head and shoulders portrait of a friendly grey cartoon shark with a bow tie, cheerful closed lips smile, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "sharky",
+   "max": 256
+  },
+  {
+   "name": "rival-nessie",
+   "prompt": "Head and shoulders portrait of an old green cartoon lake monster with a long neck, small round glasses and a tartan hat, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "nessie",
+   "max": 256
+  },
+  {
+   "name": "rival-inkwell",
+   "prompt": "Head and shoulders portrait of a grand purple cartoon cuttlefish in a blue captain's hat with gold trim, wise confident smile, looking at the viewer, plain soft teal background, one character only, large and centred, filling the square. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "b",
+   "folder": "rivals",
+   "file": "inkwell",
+   "max": 256
+  }
+ ]
+}

@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+// @ts-expect-error the game's own plain JavaScript
+import { LEVELS } from '../../public/match/src/levels.js';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/match/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
@@ -8,6 +10,15 @@ import { handleMatch, makeVisitQuestions, type AnswerReply, type LoadReply, type
 
 // Musical Match Saga's one test (the suite's test budget, docs/TESTING.md): questions, visits, saves, the switch and the request checks.
 it('makes markable visits for every ladder skill, marks in order and once, saves by version, obeys the switch and checks requests', async () => {
+  {
+    // The game's 40 levels: whole moves and goals, no instrument asked for twice, never more than 4 wanted a move.
+    expect(LEVELS).toHaveLength(40);
+    for (const level of LEVELS as { moves: number; timer: number; objectives: { symbol: string; count: number }[] }[]) {
+      const want = level.objectives.reduce((sum, o) => sum + o.count, 0);
+      expect(level.moves > 0 && level.timer > 0 && want / level.moves <= 4).toBe(true);
+      expect(new Set(level.objectives.map((o) => o.symbol)).size).toBe(level.objectives.length);
+    }
+  }
   {
     for (const skill of LADDER) {
       const focus = { source: 'teacher-class' as const, skills: [skill.id], onlyThese: true, endsAt: null, canChoose: false, own: null };

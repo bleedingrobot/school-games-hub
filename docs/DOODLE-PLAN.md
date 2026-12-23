@@ -46,8 +46,10 @@ migration `20261221064429_doodle_flag.sql`, at most one every 15 s); times and s
 
 ## Design answers (docs/game-guide/1-design.md)
 
-1. **Big goal:** three stars on all fifteen courses (the original's ten plus five harder ones: Goat Track, Leap of Faith, Crate
-Canyon, Slippery Slope, The Gauntlet; James 21 Dec 2026 found it too easy), the hub's achievements and the Golden Crayon Trophy.
+1. **Big goal:** three stars on all twenty-five courses (the original's ten; five harder ones: Goat Track, Leap of Faith,
+Crate Canyon, Slippery Slope, The Gauntlet, James 21 Dec 2026 found it too easy; then ten more from Seesaw City to The Grand
+Final, at 3 new courses a day about nine days of new play),
+the hub's achievements and the Golden Crayon Trophy.
 2. **Season game?** No. 3. **Play a day:** no limit. 4. **Progress:** the original's course picker with stars and best times, courses open in order (finish one to open
 the next); the ready-made starter cars were taken out so pupils draw their own;
 the maths dots on the bar. 5. **Achievements:** It Works! (1 finish), Turbo Time, Tow Truck Friend (3), Paint Box (4), Flag

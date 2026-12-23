@@ -1,0 +1,38 @@
+{
+ "_from": "docs/tussle-quests-art/config.json. Cuttle Cove's two class quest paintings (shared/cuttle/hub.ts).",
+ "game": "cuttle-quests",
+ "filename_prefix": "cuttle-quests/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "scene",
+ "seed_by": "name+style",
+ "styles": {
+  "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+ },
+ "inbox": "~/dragon-art-inbox/cuttle-quests",
+ "picks": "docs/cuttle-quests-art/picks.json",
+ "art_dir": "src",
+ "pictures": [
+  {
+   "name": "quest-cuttle-daily",
+   "prompt": "A wide cartoon picture of one cheerful purple cartoon cuttlefish in a small blue captain's hat sitting at a round coral table under the sea, holding up one big glowing white pearl, bubbles and golden light rays all round. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1536,
+    640
+   ],
+   "kind": "scene",
+   "folder": "quests/art",
+   "file": "quest-cuttle-daily"
+  },
+  {
+   "name": "quest-cuttle-total",
+   "prompt": "A wide cartoon picture of a row of five funny cartoon sea animals sitting along a long coral table under the sea at golden sunset light: an otter, a crab, a turtle, a penguin and an octopus, a big open treasure chest of glowing pearls in the middle. No people, no hands, no letters, no signs, no text, no numbers, no logos, no playing card, no card frame, no border.",
+   "size": [
+    1536,
+    640
+   ],
+   "kind": "scene",
+   "folder": "quests/art",
+   "file": "quest-cuttle-total"
+  }
+ ]
+}

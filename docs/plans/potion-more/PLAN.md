@@ -58,3 +58,9 @@ from all-time coins, so nothing is given away; you just reach the next shop (and
 - Game bubbles use the ladder (James, 20 Dec 2026 NZ): Swelling bubble, Double or nothing and Rival witch ask the
   pupil's own ladder question (GameLadder in Games.tsx: the shop's current question, marked by the server, counts on the
   ladder and pays its usual coins). Rival witch: 5 right in 90 s (was 45 s of quick sums). gameSum is gone.
+
+## New shop on the shelf, more Quick brews (James, 23 Dec 2026 NZ)
+- When `canOpenNewShop`, a gold "New shop" card comes first on the bottom shelf and stays put as it scrolls. It opens the
+  same "Open a new shop?" question as the button in More.
+- Quick brew has 8 more ranks (900 to 4,500 s, 5e25 to 5e32 coins, x10 each). From Shop 15 a shop needs about 3.4 times the
+  coins of the last, so that is one more rank about every two shops. Number names now go up to decillion.

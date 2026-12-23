@@ -17,6 +17,12 @@ Moon Touchdown by 499apps, https://github.com/499apps/game-moon-touchdown, **MIT
 - **Help** flies the engine for new pilots until they land softly once without it (the original's rule), so Years 1-3 can play from the start.
 - A **mission** (`VISIT_QUESTIONS` = 5 maths moments) gives 2 points + 1 per right answer, inside 40 a day.
 
+**Commander flights** (Dec 2026, so pupils don't run out): the same six real sites as harder missions (+200 m higher,
+farther off, more drift and speed down, less fuel, a 25 m ring), open once the pupil has landed softly on all six. Own
+3 stars, kept in the same `best` map as `<site>-commander` (so 36 stars in all), and they count towards the new site a
+day. Help is not switched on for them (it uses more fuel than they carry). `scripts/moon-flight.test.ts` flies each one
+with a scripted careful pilot to check the fuel is enough. Numbers: `COMMANDER_*` in `flight/src/sim/sites.ts`.
+
 ## How the maths gets in
 
 | Moment | When | Right answer | Wrong answer |
@@ -27,7 +33,7 @@ Moon Touchdown by 499apps, https://github.com/499apps/game-moon-touchdown, **MIT
 
 ## Design answers (docs/game-guide/1-design.md)
 
-1. **Big goal:** all six sites with three stars, every paint; achievements and the Golden Lander Trophy.
+1. **Big goal:** all six sites and their six Commander flights with three stars, every paint; achievements and the Golden Lander Trophy.
 2. **Season game?** No. 3. **Play a day:** no limit (points stop at 40). 4. **Progress:** site stars, the debrief, and five dots for the mission's maths.
 5. **Achievements:** First Mission (1 mission), Topped Up (5 extra fuel), Saved in Space (1 emergency fuel), Spray Painter (3 paints), Fuel Master (25 extra fuel), Moon Days (10 days), Full Colour Fleet (6 paints), Moon Commander (25 missions). Trophy: **Golden Lander Trophy**, a mission on 20 different days.
 6. **Home card:** a little gold lander touching down on the grey Moon with the blue Earth in a starry sky (docs/moon-art/config.json).

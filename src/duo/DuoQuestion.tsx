@@ -23,7 +23,8 @@ export function factText(parts: readonly string[], answer: number): string {
 }
 
 export function DuoQuestion({ duo, game, activity, title, note, reward, secondsLeft, onDone }: {
-  duo: DuoMatchState;
+  /** The match, or anything else that can ask and mark a question (a class table: src/games/booster/useTable.ts). */
+  duo: Pick<DuoMatchState, 'question' | 'answer'>;
   /** The game's id (for the teacher's question counts). */
   game: string;
   /** Which moment of the game it is, a-z up to 12 letters: right answers are tallied by it. */

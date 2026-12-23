@@ -36,7 +36,8 @@ Deno.serve(
     go: (player, seed) => call<KeptGo | null>('glyph_go', { player, seed }),
     finishedToday: (player, day) => call<number>('glyph_finished_today', { player, day }),
     finish: (player, seed, version, progress: Progress, r: TempleResult) =>
-      call<boolean>('glyph_finish', { player, seed, version, progress, result: r, first_goes: r.firstGoes, passed: r.passed, walls: r.walls.length }),
+      call<boolean>('glyph_finish', { player, seed, version, progress, result: r, first_goes: r.firstGoes, // An Escape run is kept as passed, so the teacher's "stuck on a temple" read never counts it as a failed try.
+        passed: r.passed || r.escape === true, walls: r.walls.length }),
     saveProgress: (player, version, progress) => call<boolean>('glyph_save_progress', { player, version, progress }),
     async recordAnswers(player, once, answers) {
       // Saved the one approved way: per pack, each pack's own quick time, and counted for the teacher's focus results.
