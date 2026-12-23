@@ -227,7 +227,7 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
   const lastTwo = trick ? trick.twos.length : 0;
   const askMe = mine && phase === 'trick';
   const twos = (view?.me.hand ?? []).filter((c) => rankOf(c) === TWO);
-  const status = !view || !playing ? '' : bubbling ? 'Tap one of your cards on the table to put a bubble round it.'
+  const status = !view || !playing ? '' : bubbling ? 'Tap one of your cards to put a bubble on it.'
     : phase === 'break' ? (asking ? '' : `${theirName} is still answering…`)
       : phase === 'drop' ? (mine ? 'Pick two cards to throw away.' : `${theirName} has to throw away two cards…`)
         : phase === 'turn' && mine ? (from === 'hand' ? 'Tap the card to throw away.' : from === 'table' ? 'Tap a glowing card.' : tips && view.t < 3 ? 'Your turn! Tap a card to see what it can do.' : view.me.hand.length >= MOST_HAND ? 'Your turn! Your hand is full, so play a card.' : 'Your turn! Play a card, or take one from the pack.')
