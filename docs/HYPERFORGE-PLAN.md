@@ -1,6 +1,6 @@
 # Hyperforge (id `hyperforge`): plan
 
-**Status (22 Dec 2026 NZ):** built, being tested; goes live switched on for every class.
+**Status:** live since 22 Dec 2026 NZ, switched on for every class (PR #1648). 24 Dec: the Hyper boost and pause buttons now work while the other thumb is steering or boosting (James found it). Not yet tried on a real iPad or Chromebook.
 
 James, 22 Dec 2026 NZ, approved games list 14 (`docs/handover/open-source-games.md`, "List 14"). Maths is ladder questions on top, never designed into the play (James, 20 Dec 2026).
 
