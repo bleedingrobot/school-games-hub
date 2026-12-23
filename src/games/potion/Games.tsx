@@ -7,6 +7,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { GAME_BUBBLES, RIVAL_SECONDS, RIVAL_TIMES, type GameBubble } from '../../../shared/potion/config';
 import { coinWords, gamePrize, type Shop } from '../../../shared/potion/engine';
 import { gameArt } from './art';
+import { NumberPad } from '../../maths/NumberPad';
+import { useQuestionKeys } from '../../maths/questionKeys';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 
 /**
@@ -36,24 +38,32 @@ function LadderAsk({ ladder, title, note, onMarked }: { ladder: GameLadder; titl
 type Kind = GameBubble['id'];
 const rnd = (lo: number, hi: number) => lo + Math.floor(Math.random() * (hi - lo + 1));
 
-/** A number box with a Go button (Enter works too). */
-function NumberAsk({ label, onAnswer, disabled }: { label: string; onAnswer(n: number): void; disabled?: boolean }) {
+/**
+ * A number shown in a box, with our own number pad under it (typed digits, Backspace and Enter work too). There is no text
+ * box, so a phone's keyboard never opens over the game (James, 24 Dec 2026).
+ */
+function NumberAsk({ label, onAnswer }: { label: string; onAnswer(n: number): void }) {
   const [v, setV] = useState('');
-  const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => { ref.current?.focus(); }, [label]);
+  const box = useRef<HTMLDivElement>(null);
+  const digit = (d: string) => setV((x) => (x === '0' ? d : x + d).slice(0, 3));
+  const back = () => setV((x) => x.slice(0, -1));
   const go = () => {
-    const n = Number(v.replace(/[\s,]/g, ''));
-    if (v.trim() === '' || !Number.isFinite(n)) return;
+    if (v === '') return;
     setV('');
-    onAnswer(n);
+    onAnswer(Number(v));
   };
+  useQuestionKeys(box, (e) => {
+    if (/^[0-9]$/.test(e.key)) digit(e.key);
+    else if (e.key === 'Backspace') back();
+    else if (e.key === 'Enter' && v !== '') go();
+    else return false;
+    return true;
+  });
   return (
-    <form className="pg-ask" onSubmit={(e) => { e.preventDefault(); go(); }}>
-      <label className="pg-ask__q">{label}
-        <input ref={ref} className="pg-ask__in" inputMode="numeric" autoComplete="off" value={v} disabled={disabled} onChange={(e) => setV(e.target.value)} aria-label={`Answer: ${label}`} />
-      </label>
-      <button type="submit" className="ps-btn ps-btn--small ps-btn--buy" disabled={disabled || v.trim() === ''}>Go</button>
-    </form>
+    <div className="pg-ask" ref={box}>
+      <p className="pg-ask__q">{label} <output className="pg-ask__in" aria-label={`Answer: ${label}`}>{v || '?'}</output></p>
+      <NumberPad onDigit={digit} onBack={back} onEnter={go} canEnter={v !== ''} />
+    </div>
   );
 }
 
