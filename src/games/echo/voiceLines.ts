@@ -1,0 +1,10 @@
+/**
+ * The lines Echo Cave reads aloud, each with a recorded clip (public/voice/echo/<slug>.mp3, made with Kokoro by
+ * scripts/voice-clips.py) in Bella's voice. Only fixed lines, from words.ts.
+ */
+import { GOALS } from './Goals';
+import { CALLS, GUIDE, GUIDE_DONE, HOW_TO_PLAY, OPENING, SAY_VISIT_DONE } from './words';
+
+export function allVoiceLines(): string[] {
+  return [...new Set<string>([OPENING, ...GUIDE.map((g) => g.say), GUIDE_DONE, SAY_VISIT_DONE, ...CALLS, ...HOW_TO_PLAY, ...GOALS.map((g) => `${g.name}. ${g.how}`)])];
+}

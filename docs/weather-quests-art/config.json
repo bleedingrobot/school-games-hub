@@ -1,0 +1,41 @@
+{
+ "_from": "docs/ember-quests-art/config.json. The two class quest pictures.",
+ "game": "quests",
+ "filename_prefix": "quests/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "scene",
+ "seed_by": "name+style",
+ "styles": {
+  "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. ",
+  "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
+  "plain": "Bright friendly fantasy game reward frame for children, painted with rich detail and glowing colour, crisp clean edges. ",
+  "road": "Bright flat storybook digital painting, clean simple shapes, warm friendly colours, sunny blue sky with soft white clouds, joyful, no text. Cars are drawn like smooth die-cast toy models: plain machines with no face, no eyes, no mouth, only headlights and dark tinted windows. "
+ },
+ "inbox": "~/dragon-art-inbox/quests",
+ "picks": "docs/weather-quests-art/picks.json",
+ "art_dir": "src",
+ "pictures": [
+  {
+   "name": "quest-weather-daily",
+   "prompt": "A wide cartoon picture of a small round fluffy white cloud with a cute smiling face, two dot eyes and rosy pink cheeks, pouring sparkling rain over a garden of giant flowers while happy children in raincoats dance in the puddles, golden sun rays and a rainbow, no text, no letters, no logos, no signs, no words.",
+   "size": [
+    1536,
+    640
+   ],
+   "kind": "scene",
+   "folder": "quests/art",
+   "file": "quest-weather-daily"
+  },
+  {
+   "name": "quest-weather-total",
+   "prompt": "A wide cartoon picture of four small round fluffy clouds with cute smiling faces in a row in a bright blue sky, one pink, one white, one soft yellow and one dark blue, making rain, snowflakes, wind swirls and a little lightning bolt over a tiny colourful village, no text, no letters, no logos, no signs, no words.",
+   "size": [
+    1536,
+    640
+   ],
+   "kind": "scene",
+   "folder": "quests/art",
+   "file": "quest-weather-total"
+  }
+ ]
+}

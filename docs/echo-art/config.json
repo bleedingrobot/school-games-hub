@@ -1,0 +1,101 @@
+{
+ "_from": "docs/shadow-art/config.json. Echo Cave (docs/ECHO-ART-PLAN.md). One try each.",
+ "game": "echo",
+ "filename_prefix": "echo/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "scene",
+ "seed_by": "name",
+ "styles": {
+  "scene": "Bright storybook digital painting for a children's game, rich friendly colours, warm glowing light, cartoon, exciting but not scary, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, gore, blood, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/echo-art",
+ "picks": "docs/echo-art/picks.json",
+ "art_dir": "public/echo/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-echo",
+   "prompt": "In a dark cave, a cute chubby baby bat with round orange-brown fur, a cream tummy, big round eyes, tall round ears and little terracotta wings with its mouth open squeaking happily, big glowing cream rings of sound spreading out around it and lighting up teal cave floor and terracotta rock walls. At the right a big round fluffy purple monster is fast asleep with closed eyes and a small smile. A pink gem sparkles in a corner and a bright round full moon shines through the cave opening at the top left. Magical, cosy, friendly, big contrast between the dark cave and the bright rings. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "scene",
+   "file": "echo"
+  },
+  {
+   "name": "place-cosy",
+   "prompt": "Inside a big cosy cave, smooth rounded terracotta and rose rock walls, a soft teal stone floor, little round pebbles, a warm glow from an opening far away. The middle and lower part of the picture is calm and open. Nobody in the picture, no animals, no bats, no people. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "cosy",
+   "folder": "places"
+  },
+  {
+   "name": "place-drippy",
+   "prompt": "Inside a big wet cave, deep blue-green rock, long smooth stalactites hanging from the top with shiny water drops, small round blue puddles on the floor, tiny threads of glowing green glow-worms on the ceiling. The middle and lower part of the picture is calm and open. Nobody in the picture, no animals, no bats, no people. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "drippy",
+   "folder": "places"
+  },
+  {
+   "name": "place-crystal",
+   "prompt": "Inside a big crystal cave, violet and plum rock walls with clusters of large glowing orange and pink crystals at the left and right edges, sparkles of light, a smooth plum stone floor. The middle and lower part of the picture is calm and open. Nobody in the picture, no animals, no bats, no people. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "crystal",
+   "folder": "places"
+  },
+  {
+   "name": "place-mushroom",
+   "prompt": "Inside a big mushroom cave, dark olive and brown rock, giant round red and pink spotted mushrooms glowing softly at the left and right edges, fluffy white puffball mushrooms, soft spores floating. The middle and lower part of the picture is calm and open. Nobody in the picture, no animals, no bats, no people. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "mushroom",
+   "folder": "places"
+  },
+  {
+   "name": "place-mossy",
+   "prompt": "Inside a big mossy cave, walls and boulders covered in thick soft bright green velvet moss, hanging ferns at the edges, gentle golden light beams from cracks high above. The middle and lower part of the picture is calm and open. Nobody in the picture, no animals, no bats, no people. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "mossy",
+   "folder": "places"
+  },
+  {
+   "name": "place-moonlit",
+   "prompt": "Inside a big cave at night with a huge round opening at the top showing a giant bright full moon and stars, pale silver-blue rock, moonlight pouring down onto a smooth blue stone floor. The middle and lower part of the picture is calm and open. Nobody in the picture, no animals, no bats, no people. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "moonlit",
+   "folder": "places"
+  }
+ ]
+}
