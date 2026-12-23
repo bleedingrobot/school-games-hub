@@ -1,3 +1,16 @@
 {
-  "home-booster": 1
+  "home-booster": 1,
+  "table": 1,
+  "card-pip": 1,
+  "card-button": 1,
+  "card-carrot": 1,
+  "card-sunny": 1,
+  "card-cactus": 1,
+  "card-pumpkin": 1,
+  "card-oak": 1,
+  "card-broccoli": 1,
+  "card-shrimp": 1,
+  "card-duck": 1,
+  "card-crab": 1,
+  "card-turtle": 1
 }
