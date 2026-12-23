@@ -1,0 +1,24 @@
+[
+  {
+    "name": "cave",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "quiet curious cave exploring theme, soft kalimba and marimba, warm round bass, gentle shaker, a little echo, mysterious but cosy, 92 bpm, steady unbroken groove, continuous beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 72006,
+    "bpm": 90,
+    "seconds": 72.0,
+    "take_kept": 6,
+    "lufs_target": -18,
+    "note": "6 takes made (seeds 72001 to 72006, 88 s each). The first three were not good enough: 72001 has poorly matching loop points (0.28), 72002 swings between loud and soft, 72003 has gaps. Kept 72006, the most even with a good join (0.62). silencedetect n=-40dB d=0.08 finds one short gap in that take at 2.4 s, so the loop starts after it: 27 whole bars from 4.99 to 76.98 s with a 250 ms crossfade at the join, one gain change to -18 LUFS (measured -18.0, peak -1.0 dB), 128 kbps mp3. Asked for 92 bpm; the beat tracker hears about 90. Final file: no silence anywhere, also played round the join."
+  },
+  {
+    "name": "run",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "playful sneaky running theme, pizzicato strings, marimba, bouncy bass, light quick drums, exciting but friendly, 128 bpm, steady unbroken groove, continuous beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 72001,
+    "bpm": 125,
+    "seconds": 69.12,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 72001, 72002, 72003, 88 s each). silencedetect n=-40dB d=0.08: no gaps inside any take, only at the very start or ending. 72001 is the most even with the steadiest beat and a good join (0.52); 72002 swings more between loud and soft, 72003 has poorly matching loop points (0.21). Kept 72001, cut to 36 whole bars from 9.71 to 78.83 s with a 250 ms crossfade at the join, one gain change to -18 LUFS (measured -18.0, peak -2.3 dB), 128 kbps mp3. Asked for 128 bpm; the beat tracker hears about 125. Final file: no silence anywhere, also played round the join."
+  }
+]
