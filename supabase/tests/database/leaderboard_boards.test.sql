@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(38);
 
 create function pg_temp.uid(n integer) returns uuid language sql immutable as $$
   select ('00000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid
@@ -142,6 +142,23 @@ select is(pg_temp.names(public.game_bests_board('dash', 'show', 'school') -> 'ro
 select throws_ok($$ select * from public.score_marks $$, '42501', null, 'the marks are server only');
 select throws_ok($$ select public.game_bests_board('tanks', 'nope', 'school') $$, '22023', null, 'no board for a measure that isn''t there');
 select throws_ok($$ select * from public.game_measures $$, '42501', null, 'the measures table is server only');
+
+-- The older games (20261224063500_older_game_boards.sql). A wrong table or column shows as an error here, so every board is opened.
+select pg_temp.reset();
+create temp table every_board as select game, id from public.game_measures;
+grant select on every_board to authenticated;
+insert into public.circuit_progress (player, road, medal, day, best_steps, finishes) values
+  (pg_temp.uid(1), 'power-on', 'gold', current_date, 600, 2), (pg_temp.uid(1), 'clock-speed', 'gold', current_date, 400, 1), (pg_temp.uid(2), 'power-on', 'gold', current_date, 540, 1);
+insert into public.starweb_progress (player, progress) values (pg_temp.uid(1), '{"lit":19}');
+update public.starweb_progress set progress = '{"lit":20}' where player = pg_temp.uid(1);
+insert into public.glyph_progress (player, progress) values (pg_temp.uid(2), '{"passed":6}'), (pg_temp.uid(3), '{"passed":5}');
+select is((select array_agg(t.player || t.trophy order by t.trophy) from public.trophies t where t.trophy in ('starweb-trophy', 'glyph-trophy')),
+  array[pg_temp.uid(2) || 'glyph-trophy', pg_temp.uid(1) || 'starweb-trophy'], 'the cups come the moment the feat does');
+select pg_temp.as(1);
+select lives_ok($$ select count(public.game_bests_board(b.game, b.id, 'school')) from every_board b $$, 'every measure''s board opens');
+select is((select jsonb_agg(e -> 'value') from jsonb_array_elements(public.game_bests_board('circuit', 'power-on', 'school') -> 'rows') e), '[18.0, 20.0]'::jsonb,
+  'one named road''s fastest time');
+select is(public.game_bests_board('circuit', 'finishes', 'school') #> '{rows,0,value}', '3'::jsonb, 'added up over a game''s rows');
 
 -- Teachers pick a class (or a year) to filter by; pupils can't.
 select pg_temp.as(11);

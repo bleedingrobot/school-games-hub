@@ -1,0 +1,55 @@
+-- Ten more Year 8 skills and the missing side of a rectangle as its own Year 5 skill (docs/plans/ladder-taught/PLAN.md, James's
+-- picks, 24 Dec 2026): one row per question type with its skill and year, and how many right answers each needs (needs.ts).
+
+insert into public.maths_content_years (question_key, skill, skill_label, year) values
+  ('arearec:side', 'area-side', 'Missing side of a rectangle', 5),
+  ('exp8:out', 'expand-y8', 'Brackets in algebra (3(x + 4) = 3x + 12)', 8),
+  ('exp8:factor', 'expand-y8', 'Brackets in algebra (3(x + 4) = 3x + 12)', 8),
+  ('dect8:tenths', 'decimal-times', 'A decimal times a decimal (0.3 × 0.4)', 8),
+  ('dect8:over', 'decimal-times', 'A decimal times a decimal (0.3 × 0.4)', 8),
+  ('fdp8:dec', 'fdp-y8', 'Eighths and thirds as decimals and percentages', 8),
+  ('fdp8:pct', 'fdp-y8', 'Eighths and thirds as decimals and percentages', 8),
+  ('fdp8:third', 'fdp-y8', 'Eighths and thirds as decimals and percentages', 8),
+  ('rate8:speed', 'rates-y8', 'Rates: speed and the price for one', 8),
+  ('rate8:price', 'rates-y8', 'Rates: speed and the price for one', 8),
+  ('rate8:scale', 'rates-y8', 'Rates: speed and the price for one', 8),
+  ('cross8:opposite', 'crossing-angles', 'Angles where two lines cross', 8),
+  ('cross8:next', 'crossing-angles', 'Angles where two lines cross', 8),
+  ('area8:para', 'area-shapes-y8', 'Area of parallelograms and trapeziums', 8),
+  ('area8:trap', 'area-shapes-y8', 'Area of parallelograms and trapeziums', 8),
+  ('prism8:end', 'prism-volume', 'Volume of a prism', 8),
+  ('prism8:tri', 'prism-volume', 'Volume of a prism', 8),
+  ('quad8:which', 'four-quadrants', 'Points on a grid below zero', 8),
+  ('quad8:read', 'four-quadrants', 'Points on a grid below zero', 8),
+  ('mean8:total', 'mean-back', 'Working back from the mean', 8),
+  ('mean8:missing', 'mean-back', 'Working back from the mean', 8),
+  ('two8:count', 'two-events', 'The chance of two things together', 8),
+  ('two8:chance', 'two-events', 'The chance of two things together', 8)
+on conflict (question_key) do update set skill = excluded.skill, skill_label = excluded.skill_label, year = excluded.year;
+
+insert into public.fact_needs (fact_key, rights, run) values
+  ('arearec:find', 8, 0),
+  ('arearec:side', 8, 0),
+  ('exp8:out', 4, 0),
+  ('exp8:factor', 4, 0),
+  ('dect8:tenths', 4, 0),
+  ('dect8:over', 4, 0),
+  ('fdp8:dec', 3, 3),
+  ('fdp8:pct', 3, 3),
+  ('fdp8:third', 3, 3),
+  ('rate8:speed', 3, 0),
+  ('rate8:price', 3, 0),
+  ('rate8:scale', 3, 0),
+  ('cross8:opposite', 4, 0),
+  ('cross8:next', 4, 0),
+  ('area8:para', 4, 0),
+  ('area8:trap', 4, 0),
+  ('prism8:end', 4, 0),
+  ('prism8:tri', 4, 0),
+  ('quad8:which', 4, 3),
+  ('quad8:read', 4, 3),
+  ('mean8:total', 4, 0),
+  ('mean8:missing', 4, 0),
+  ('two8:count', 4, 0),
+  ('two8:chance', 4, 3)
+on conflict (fact_key) do update set rights = excluded.rights, run = excluded.run;

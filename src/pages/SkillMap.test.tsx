@@ -156,7 +156,7 @@ describe('the skill map', () => {
     const grid = await screen.findByRole('table', {}, { timeout: 5000 });
     // Skills in use: Ana's skills and the next one, short names with class counts; untouched stages fold into one column.
     const head = within(grid).getByRole('columnheader', { name: /Doubles and halves to 10/ });
-    expect(head).toHaveAttribute('title', 'Doubles and halves to 10');
+    expect(head).toHaveAttribute('title', 'Doubles and halves to 10 (Year 1)');
     expect(head).toHaveTextContent('Doubles, halves 10');
     expect(head).toHaveTextContent('4 of 5');
     expect(within(grid).queryByRole('columnheader', { name: /Rounding to the nearest 10 and 100/ })).toBeNull();

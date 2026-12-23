@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { LADDER, type LadderSkill, type LadderStage } from '../../shared/maths/ladder';
+import { skillYear } from '../../shared/maths/skillYear';
 import { isDefaultUntimed } from '../../shared/maths/untimed';
 import { fetchTimingRows, switchTiming, type TimingRow } from '../data/ladderTiming';
 import { FriendlyError } from '../data/profile';
@@ -160,7 +161,7 @@ export function AdminLadderTiming() {
                       </span>
                       <span className="ladder-timing__skill">
                         <span className="ladder-timing__label">{skill.label}</span>
-                        {skill.year && <span className="ladder-timing__example">Year {skill.year}</span>}
+                        {skillYear(skill) && <span className="ladder-timing__example">Year {skillYear(skill)}</span>}
                         {changed && row && (
                           <span className="ladder-timing__changed">
                             Changed{row.changedBy ? ` by ${row.changedBy}` : ''}

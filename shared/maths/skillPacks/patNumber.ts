@@ -511,6 +511,9 @@ const TIMES_SCENES = [
   { group: 'baskets', thing: 'apples', on: 'in each basket' },
 ];
 
+/** The tables met by the time this skill comes up (James, 24 Dec 2026): one number in every times story is a 2, 5 or 10. */
+const MET_TABLES = [2, 5, 10];
+
 const goodTimes = (s: number, nm: number, g: number, e: number) => isInt(s, 0, TIMES_SCENES.length - 1) && isInt(nm, 0, NAMES.length - 1) && isInt(g, 2, 10) && isInt(e, 2, 10);
 
 const stTimes = oneKey(
@@ -518,7 +521,11 @@ const stTimes = oneKey(
   'A story with equal groups (5 plates with 6 biscuits on each)',
   STORY_TAGS,
   4,
-  (_k, r) => [int(r, 0, TIMES_SCENES.length - 1), int(r, 0, NAMES.length - 1), int(r, 2, 10), int(r, 2, 10)],
+  (_k, r) => {
+    const pair = [pickFrom(r, MET_TABLES), int(r, 2, 10)];
+    if (r() < 0.5) pair.reverse();
+    return [int(r, 0, TIMES_SCENES.length - 1), int(r, 0, NAMES.length - 1), ...pair];
+  },
   (_k, [s, nm, g, e]) => {
     if (!goodTimes(s, nm, g, e)) return null;
     const sc = TIMES_SCENES[s];
@@ -546,7 +553,7 @@ const stShare = oneKey(
   'A story that shares equally (18 kids in 3 equal rows)',
   STORY_TAGS,
   3,
-  (_k, r) => [int(r, 0, SHARE_SCENES.length - 1), int(r, 2, 10), int(r, 2, 10)],
+  (_k, r) => [int(r, 0, SHARE_SCENES.length - 1), pickFrom(r, MET_TABLES), int(r, 2, 10)],
   (_k, [s, d, q]) => {
     if (!goodShare(s, d, q)) return null;
     const sc = SHARE_SCENES[s];

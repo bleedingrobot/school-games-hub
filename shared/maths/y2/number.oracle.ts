@@ -56,6 +56,7 @@ export function oracle(key: string, parts: string[], prompt: string | undefined)
   }
   if (key === 'miss2:div') {
     const at = parts.indexOf('?');
+    if (parts[0] === 'Half of') return read(parts[3]) * 2; // half of ? is q
     if (parts.includes('×')) {
       // 2 + 2 + 2 = ? × 2: how many 2s there are
       const added = parts.slice(0, parts.indexOf('=')).filter((p) => p !== '+').map(read);

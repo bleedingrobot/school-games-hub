@@ -3177,12 +3177,9 @@
    "on": "ladder",
    "warmUp": false,
    "untimed": true,
-   "slow": [
-    "arearec:side"
-   ],
+   "slow": [],
    "keys": [
-    "arearec:find",
-    "arearec:side"
+    "arearec:find"
    ]
   },
   {
@@ -3762,6 +3759,20 @@
     "per5:sq",
     "per5:rect",
     "per5:reg"
+   ]
+  },
+  {
+   "id": "area-side",
+   "stage": "measurement-geometry",
+   "year": 5,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [
+    "arearec:side"
+   ],
+   "keys": [
+    "arearec:side"
    ]
   },
   {
@@ -4898,6 +4909,146 @@
    "keys": [
     "circle:diam",
     "circle:radius"
+   ]
+  },
+  {
+   "id": "expand-y8",
+   "stage": "algebra",
+   "year": 8,
+   "on": "ladder",
+   "warmUp": true,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "exp8:out",
+    "exp8:factor"
+   ]
+  },
+  {
+   "id": "decimal-times",
+   "stage": "fractions-decimals-percentages",
+   "year": 8,
+   "on": "ladder",
+   "warmUp": true,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "dect8:tenths",
+    "dect8:over"
+   ]
+  },
+  {
+   "id": "fdp-y8",
+   "stage": "fractions-decimals-percentages",
+   "year": 8,
+   "on": "ladder",
+   "warmUp": true,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "fdp8:dec",
+    "fdp8:pct",
+    "fdp8:third"
+   ]
+  },
+  {
+   "id": "rates-y8",
+   "stage": "fractions-decimals-percentages",
+   "year": 8,
+   "on": "ladder",
+   "warmUp": true,
+   "untimed": true,
+   "slow": [
+    "rate8:scale"
+   ],
+   "keys": [
+    "rate8:speed",
+    "rate8:price",
+    "rate8:scale"
+   ]
+  },
+  {
+   "id": "crossing-angles",
+   "stage": "measurement-geometry",
+   "year": 8,
+   "on": "ladder",
+   "warmUp": true,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "cross8:opposite",
+    "cross8:next"
+   ]
+  },
+  {
+   "id": "area-shapes-y8",
+   "stage": "measurement-geometry",
+   "year": 8,
+   "on": "ladder",
+   "warmUp": true,
+   "untimed": true,
+   "slow": [
+    "area8:trap"
+   ],
+   "keys": [
+    "area8:para",
+    "area8:trap"
+   ]
+  },
+  {
+   "id": "prism-volume",
+   "stage": "measurement-geometry",
+   "year": 8,
+   "on": "ladder",
+   "warmUp": true,
+   "untimed": true,
+   "slow": [
+    "prism8:tri"
+   ],
+   "keys": [
+    "prism8:end",
+    "prism8:tri"
+   ]
+  },
+  {
+   "id": "four-quadrants",
+   "stage": "algebra",
+   "year": 8,
+   "on": "ladder",
+   "warmUp": true,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "quad8:which",
+    "quad8:read"
+   ]
+  },
+  {
+   "id": "mean-back",
+   "stage": "data-chance",
+   "year": 8,
+   "on": "ladder",
+   "warmUp": true,
+   "untimed": true,
+   "slow": [
+    "mean8:missing"
+   ],
+   "keys": [
+    "mean8:total",
+    "mean8:missing"
+   ]
+  },
+  {
+   "id": "two-events",
+   "stage": "data-chance",
+   "year": 8,
+   "on": "ladder",
+   "warmUp": true,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "two8:count",
+    "two8:chance"
    ]
   }
  ],

@@ -706,3 +706,11 @@ details.skill-cards__group ul {
   background: #fdecec;
   color: #a61b1b;
 }
+
+/* The school year a skill belongs to, small, after its name. */
+.skill-map__year {
+  margin-left: 4px;
+  color: var(--ink-soft);
+  font-size: max(11px, 0.78em);
+  font-weight: 600;
+}

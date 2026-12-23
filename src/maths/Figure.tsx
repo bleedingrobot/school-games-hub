@@ -257,8 +257,8 @@ function Body({ f }: { f: FigureSpec }) {
           <polygon points="40,118 170,118 205,30 75,30" className="fig__shape" />
           <line x1={75} y1={30} x2={75} y2={118} className="fig__dash" />
           <Label x={105} y={134} text={f.base} />
-          <Label x={69} y={74} text={f.height} anchor="end" />
-          <Label x={130} y={74} text={f.inside ?? ''} />
+          <Label x={81} y={74} text={f.height} anchor="start" />
+          <Label x={158} y={74} text={f.inside ?? ''} />
         </>
       );
     case 'trapezium':
@@ -268,8 +268,8 @@ function Body({ f }: { f: FigureSpec }) {
           <line x1={75} y1={32} x2={75} y2={118} className="fig__dash" />
           <Label x={120} y={18} text={f.top} />
           <Label x={120} y={134} text={f.bottom} />
-          <Label x={69} y={75} text={f.height} anchor="end" />
-          <Label x={130} y={78} text={f.inside ?? ''} />
+          <Label x={81} y={75} text={f.height} anchor="start" />
+          <Label x={155} y={76} text={f.inside ?? ''} />
         </>
       );
     case 'cuboid': {
@@ -311,15 +311,17 @@ function Body({ f }: { f: FigureSpec }) {
     }
     case 'prism':
       return (
-        <>
+        <g transform="translate(14 0)">
           <polygon points="40,128 120,128 80,60" className="fig__shape" />
           <polygon points="80,60 160,30 200,98 120,128" className="fig__shape fig__shape--side" />
           <line x1={120} y1={128} x2={200} y2={98} className="fig__line" />
-          <line x1={80} y1={60} x2={80} y2={128} className="fig__dash" />
+          {f.end ? <Label x={80} y={112} text={f.end} /> : <line x1={80} y1={60} x2={80} y2={128} className="fig__dash" />}
           <Label x={80} y={142} text={f.base} />
-          <Label x={74} y={100} text={f.height} anchor="end" />
+          {/* The height sits outside, so its number never lies across the slanted side. */}
+          {f.height && <path d="M 80 60 H 34 V 128 H 40" className="fig__dash" fill="none" />}
+          <Label x={30} y={94} text={f.height} anchor="end" />
           <Label x={176} y={126} text={f.length} anchor="start" />
-        </>
+        </g>
       );
     case 'circle':
       return (
@@ -693,11 +695,50 @@ function GridFigure({ f }: { f: Extract<FigureSpec, { kind: 'grid' }> }) {
   );
 }
 
+/** All four quarters of a grid (Year 8): zero in the middle, numbers below zero to the left and down. */
+function FourGridFigure({ f }: { f: Extract<FigureSpec, { kind: 'grid' }> }) {
+  const n = Math.max(3, Math.min(6, Math.round(f.size)));
+  const step = 126 / n;
+  const at = (p: { x: number; y: number }) => ({ x: 150 + p.x * step, y: 145 - p.y * step });
+  const ticks = Array.from({ length: 2 * n + 1 }, (_, i) => i - n).filter((i) => i !== 0);
+  return (
+    <svg className="question__figure question__figure--grid" viewBox="0 0 300 290" role="presentation" aria-hidden="true" focusable="false">
+      {ticks.map((i) => (
+        <g key={i}>
+          <line x1={150 + i * step} y1={19} x2={150 + i * step} y2={271} className="fig__gridline" />
+          <line x1={24} y1={145 - i * step} x2={276} y2={145 - i * step} className="fig__gridline" />
+        </g>
+      ))}
+      <line x1={18} y1={145} x2={282} y2={145} className="fig__axis" />
+      <line x1={150} y1={277} x2={150} y2={13} className="fig__axis" />
+      <path d="M 288 145 l -10 -6 v 12 z" className="fig__dot" />
+      <path d="M 150 7 l -6 10 h 12 z" className="fig__dot" />
+      <text x={290} y={128} textAnchor="end" dominantBaseline="middle" className="fig__label">x</text>
+      <text x={166} y={12} dominantBaseline="middle" className="fig__label">y</text>
+      {ticks.map((i) => (
+        <g key={`n${i}`}>
+          <text x={150 + i * step} y={158} textAnchor="middle" dominantBaseline="middle" className="fig__num fig__num--grid">{i < 0 ? `−${-i}` : i}</text>
+          <text x={142} y={145 - i * step} textAnchor="end" dominantBaseline="middle" className="fig__num fig__num--grid">{i < 0 ? `−${-i}` : i}</text>
+        </g>
+      ))}
+      {f.points.map((p, i) => {
+        const c = at(p);
+        return (
+          <g key={`p${i}`}>
+            <circle cx={c.x} cy={c.y} r={6} className="fig__dot" />
+            {p.label && <text x={c.x + (p.x > 0 ? 9 : -9)} y={c.y - 13} textAnchor={p.x > 0 ? 'start' : 'end'} dominantBaseline="middle" className="fig__label fig__label--halo">{p.label}</text>}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 const GRID_W = 300;
 const GRID_H = 290;
 
 export function Figure({ figure }: { figure: FigureSpec }) {
-  if (figure.kind === 'grid') return <GridFigure f={figure} />;
+  if (figure.kind === 'grid') return figure.four ? <FourGridFigure f={figure} /> : <GridFigure f={figure} />;
   if (figure.kind === 'graph') return <GraphFigure f={figure} />;
   if (figure.kind === 'scale') return <ScaleFigure f={figure} />;
   if (figure.kind === 'bag') return <BagFigure f={figure} />;

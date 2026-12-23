@@ -115,6 +115,9 @@ export const PICK_ONE_KEYS: ReadonlySet<string> = new Set([
   'negpow:dec', 'negpow:exp', // neg-powers
   'nf:ftimes', // fraction-times
   'alg:eq2-two', // equations-2
+  'fdp8:dec', 'fdp8:pct', 'fdp8:third', // fdp-y8
+  'quad8:which', 'quad8:read', // four-quadrants
+  'two8:chance', // two-events
 ]);
 
 /** Right answers each of a skill's question types needs, so the 70% of them that tick it off add up to `SKILL_RIGHTS`. */

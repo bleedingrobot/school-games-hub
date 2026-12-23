@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import type { LadderStage } from '../../shared/maths/ladder';
 import { cellFor, studentMap, type StudentMap } from '../../shared/maths/skillMap';
+import { skillYear } from '../../shared/maths/skillYear';
 import { CHECK_FACTS } from '../../shared/training/check';
 import { useAuth } from '../auth/AuthContext';
 import { fetchClassFactsChecks, type CheckPupil } from '../data/factsCheck';
@@ -42,7 +43,7 @@ const HELP_ALL_DONE = 'Ask them to teach you a game from Games Hub, and to expla
 /** One tip for home: by the topic they are on, simpler for a Year 1 or 2 skill, and a general one when nothing is left to learn. */
 function helpAtHome(current: StudentMap['current']): string {
   if (!current) return HELP_ALL_DONE;
-  if (current.year !== undefined && current.year <= 2 && (current.stage === 'early-facts' || current.stage === 'place-value')) return HELP_EARLY;
+  if ((skillYear(current) ?? 9) <= 2 && (current.stage === 'early-facts' || current.stage === 'place-value')) return HELP_EARLY;
   return HELP_AT_HOME[current.stage];
 }
 
@@ -74,7 +75,7 @@ export function reportFacts(map: StudentMap): ReportFacts {
     .map((s) => s.label);
   return {
     can,
-    now: map.current ? { label: map.current.label, percent: Math.round((cellFor(map, map.current.id)?.share ?? 0) * 100), year: map.current.year ?? null } : null,
+    now: map.current ? { label: map.current.label, percent: Math.round((cellFor(map, map.current.id)?.share ?? 0) * 100), year: skillYear(map.current) } : null,
     passed: map.stages.reduce((n, s) => n + s.cells.filter((c) => c.level === 'skipped').length, 0),
     next,
     help: helpAtHome(map.current),
