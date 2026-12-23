@@ -275,12 +275,26 @@ jobs:
           # late December 2026, so say so well before the publish itself would be refused.
           if [ "$files" -gt 95000 ]; then echo "::error::The site has $files files; Cloudflare's limit is 100,000. Pack voice clips into fewer files first."; exit 1; fi
           if [ "$files" -gt 70000 ]; then echo "::warning::The site has $files files of Cloudflare's 100,000. Plan to pack voice clips into fewer files."; fi
-          cd cloudflare/site
-          for i in 1 2 3; do
-            npx -y wrangler@4.40.0 deploy 2>&1 | tee "$RUNNER_TEMP/wrangler.txt" && break
-            [ $i -eq 3 ] && exit 1
-            sleep $((20 * i))
-          done
+          put_up() {
+            for i in 1 2 3; do
+              (cd cloudflare/site && npx -y wrangler@4.40.0 deploy 2>&1 | tee "$RUNNER_TEMP/wrangler.txt") && return 0
+              [ $i -eq 3 ] || sleep $((20 * i))
+            done
+            return 1
+          }
+          # A new version reaches Cloudflare's places around the world over some seconds. A page that arrived before its files
+          # broke the games for whoever opened the site just then (24 Dec 2026). So the new files go up first, with the page
+          # that is live now (keep-old-assets kept its files), and the new page follows once they have had time to spread.
+          cp dist/index.html "$RUNNER_TEMP/new-index.html"
+          if curl -sf --retry 3 "https://gameshub.nz/?at=$(date +%s)" -o "$RUNNER_TEMP/live-index.html" && grep -q 'assets/index-' "$RUNNER_TEMP/live-index.html"; then
+            cp "$RUNNER_TEMP/live-index.html" dist/index.html
+            put_up
+            sleep 45
+            cp "$RUNNER_TEMP/new-index.html" dist/index.html
+          else
+            echo "::warning::Couldn't read the live page, so the files and the new page go up together."
+          fi
+          put_up
           grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/wrangler.txt" | head -1
       # Google sign-in only returns to addresses on Supabase's allow list. Adds the copy's address once; never removes any.
       - name: Let sign-in return to the Cloudflare addresses

@@ -1,8 +1,10 @@
 # The whole site served from Cloudflare (docs/plans/site-to-cloudflare/PLAN.md), beside the GitHub Pages copy.
 # GitHub Pages caps a site at 1 GB; Workers Paid allows 100,000 files of up to 25 MiB each with no total cap.
 # Deployed by the publish ("cloudflare-site" job in .github/workflows/deploy.yml) from the same built dist/ that
-# goes to GitHub Pages. Static files only: no Worker code runs, so serving it costs nothing.
+# goes to GitHub Pages. Files that exist are served without running any code, so they cost nothing; worker.js runs only
+# for a missing file, so browsers never remember "missing".
 name = "school-games-hub"
+main = "worker.js"
 compatibility_date = "2025-09-24"
 workers_dev = true
 # gameshub.nz (bought by James in Cloudflare Registrar, 20 Dec 2026) is the site's own address; www sends people there too.
@@ -12,6 +14,7 @@ routes = [
 ]
 
 [assets]
+binding = "ASSETS"
 directory = "../../dist"
 # The site uses # links (#/badge/...), so a missing file is a real 404, never a page route.
 not_found_handling = "404-page"
