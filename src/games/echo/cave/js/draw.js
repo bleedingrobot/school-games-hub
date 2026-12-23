@@ -6,7 +6,7 @@ import { BIG, C, HUM, SMALL } from './world.js';
 import { FRIENDS, LOOK, PUPS, SQUEAKS } from './things.js';
 
 let cv, g, art = null, artFor = null;
-export const view = { K: 1, OX: 0, OY: 0, W: 0, H: 0, D: 1, wide: false };
+export const view = { K: 1, OX: 0, OY: 0, W: 0, H: 0, D: 1, wide: false, kind: '' };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const soft = document.createElement('canvas');
 const rnd = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -16,16 +16,23 @@ function size() {
   view.D = Math.min(window.devicePixelRatio || 1, 2); view.W = innerWidth; view.H = innerHeight;
   cv.width = view.W * view.D; cv.height = view.H * view.D;
   view.wide = view.W > view.H * 1.02;
-  document.body.classList.toggle('tall', !view.wide);
   artFor = null;
 }
-/** The cave fills the screen; upright, it starts under the buttons. The rock round the edge may go off the sides. */
+/**
+ * The cave is as big as it can be. Three layouts (echo.css): `tall`, the cave under the buttons; `sides`, room on both sides
+ * of it; `panel`, a short wide phone: the cave on the left and everything else in a strip on the right.
+ */
 function fit(w) {
-  const top = view.wide ? 0 : 112, K = Math.min((view.W + (view.wide ? 0 : 26)) / w.W, (view.H - top + (view.wide ? 26 : 10)) / w.H);
-  view.K = K; view.OX = (view.W - w.W * K) / 2; view.OY = top + (view.H - top - w.H * K) / 2;
-  const side = view.OX;
-  document.body.classList.toggle('sides', view.wide && side > 150);
-  document.body.style.setProperty('--side', `${Math.max(0, side)}px`);
+  const { W, H } = view, edge = 13; // the rock round the outside may go a little off the screen
+  let K = Math.min((W + 2 * edge) / w.W, (H - 112 + edge) / w.H), kind = 'tall';
+  const beside = Math.min((W + 2 * edge) / w.W, (H + 2 * edge) / w.H);
+  if (view.wide && beside > K * 1.1) { K = beside; kind = (W - w.W * K) / 2 > 150 ? 'sides' : 'panel'; }
+  if (kind === 'panel') K = Math.min(K, (W - 190 + edge) / w.W);
+  view.K = K;
+  view.OX = kind === 'panel' ? -edge : (W - w.W * K) / 2;
+  view.OY = kind === 'tall' ? 112 + (H - 112 + edge - w.H * K) / 2 : (H - w.H * K) / 2;
+  if (view.kind !== kind) { view.kind = kind; for (const k of ['tall', 'sides', 'panel']) document.body.classList.toggle(k, k === kind); }
+  document.body.style.setProperty('--side', `${Math.max(0, kind === 'panel' ? W - w.W * K + edge : view.OX)}px`);
 }
 
 const trace = (q, loops, y = 0) => { q.beginPath(); for (const l of loops) { l.forEach((a, i) => (i ? q.lineTo(a[0], a[1] + y) : q.moveTo(a[0], a[1] + y))); q.closePath(); } };
@@ -222,7 +229,9 @@ export function draw(w, o) {
   g.globalAlpha = 1;
   if (o.charge !== null) { g.setLineDash([5, 8]); g.strokeStyle = mine; g.globalAlpha = 0.65; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, w.soft.has(Math.floor(p.y / C) * w.cols + Math.floor(p.x / C)) ? 72 : SMALL + (BIG - SMALL) * o.charge, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
   if (o.coach) {
-    g.fillStyle = '#ffeeda'; g.strokeStyle = '#0c080b'; g.lineWidth = 5; g.font = '800 20px Grandstander, sans-serif'; g.textAlign = 'center'; g.strokeText(o.coach, p.x, p.y + 38); g.fillText(o.coach, p.x, p.y + 38); g.textAlign = 'start';
+    g.fillStyle = '#ffeeda'; g.strokeStyle = '#0c080b'; g.lineWidth = 5; g.font = '800 20px Grandstander, sans-serif'; g.textAlign = 'center';
+    const half = g.measureText(o.coach).width / 2 + 24, x = Math.max(half, Math.min(w.W - half, p.x)), y = p.y + (p.y > w.H - 70 ? -26 : 38);
+    g.strokeText(o.coach, x, y); g.fillText(o.coach, x, y); g.textAlign = 'start';
     const u = (now * 0.8) % 1; g.strokeStyle = '#ffeeda'; g.lineWidth = 2; g.globalAlpha = 1 - u; g.beginPath(); g.arc(p.x, p.y, 16 + u * 26, 0, 7); g.stroke(); g.globalAlpha = 1;
   }
   if (o.stick) { g.setTransform(view.D, 0, 0, view.D, 0, 0); g.fillStyle = '#ffeeda1c'; g.beginPath(); g.arc(o.stick.x, o.stick.y, 46, 0, 7); g.fill(); g.fillStyle = '#ffeeda66'; g.beginPath(); g.arc(o.stick.x + w.input.x * 30, o.stick.y + w.input.y * 30, 20, 0, 7); g.fill(); }

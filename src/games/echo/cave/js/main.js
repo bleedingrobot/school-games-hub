@@ -126,7 +126,7 @@ function friends() {
     const mine = save.friends.includes(f.id), ready = !f.after || progress.level >= f.after;
     return `<div class="tile${save.friend === f.id ? ' on' : ''}${mine || ready ? '' : ' shut'}"><canvas data-friend="${f.id}"></canvas><b>${mine || ready ? f.name : '???'}</b>
       ${save.friend === f.id ? '<em>Playing</em>' : mine ? `<button class="btn" data-pick="${f.id}">Choose</button>` : ready ? `<button class="maths small" data-get="${f.id}"><b>Get ${f.name}!</b><span>Maths</span></button>` : `<em>After cave ${f.after}</em>`}</div>`;
-  }).join('')}</div><div class="btns"><button class="btn main" data-act="back">Done</button></div>`, 'wide');
+  }).join('')}</div><div class="btns"><button class="btn main" data-act="back" data-first>Done</button></div>`, 'wide');
   for (const c of $('card').querySelectorAll('canvas')) portrait(c, FRIENDS.find((f) => f.id === c.dataset.friend));
 }
 async function getFriend(id) {
@@ -143,13 +143,13 @@ function squeaks() {
     const mine = save.squeaks.includes(l.id), c = (i) => l.ring[i % l.ring.length];
     return `<div class="tile dark${save.squeak === l.id ? ' on' : ''}"><button class="rings" data-hear="${l.id}" aria-label="Hear ${l.name}"><svg viewBox="-60 -40 120 80" aria-hidden="true">${[10, 21, 32].map((r, i) => `<circle r="${r}" stroke="${c(i)}" ${l.dots ? `stroke-dasharray="${l.dots}"` : ''}/>`).join('')}</svg></button><b>${l.name}</b>
       ${save.squeak === l.id ? '<em>Using it</em>' : mine ? `<button class="btn" data-squeak="${l.id}">Use it</button>` : `<button class="btn" data-buy="${l.id}" ${save.flies < l.cost ? 'disabled' : ''}>✨ ${l.cost}</button>`}</div>`;
-  }).join('')}</div><p class="keys">Tap the rings to hear a squeak.</p><div class="btns"><button class="btn main" data-act="back">Done</button></div>`, 'wide');
+  }).join('')}</div><p class="keys">Tap the rings to hear a squeak.</p><div class="btns"><button class="btn main" data-act="back" data-first>Done</button></div>`, 'wide');
 }
 function pups() {
   card(`<h2>Lost pups</h2><p class="kicker">Wake a pup with a squeak, then lead it to the moonlight.</p><div class="grid">${PUPS.map((P, i) => {
     const id = PUP_CAVES[i], got = save.pups.includes(id);
     return `<div class="tile${got ? '' : ' shut'}"><canvas data-pup="${i}"></canvas><b>${got ? P.name : 'Still lost'}</b><em>Cave ${id}</em></div>`;
-  }).join('')}</div><div class="btns"><button class="btn main" data-act="back">Done</button></div>`, 'wide');
+  }).join('')}</div><div class="btns"><button class="btn main" data-act="back" data-first>Done</button></div>`, 'wide');
   for (const c of $('card').querySelectorAll('canvas')) portrait(c, PUPS[c.dataset.pup]);
 }
 
