@@ -30,7 +30,8 @@
 .rmb-dots i { width: 9px; height: 9px; border-radius: 50%; background: #d8c6ea; }
 .rmb-dots i.on { background: #7a35b8; }
 
-.rmb-pic { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rmb-pic { display: block; box-sizing: border-box; width: 100%; height: 100%; padding: 3%; object-fit: contain; }
+.rmb-face .rmb-pic:not(.rmb-pic--emoji) { padding: 0; transform: scale(1.12) translateY(4%); }
 .rmb-pic--emoji { display: grid; place-items: center; line-height: 1; }
 .rmb-face { box-sizing: border-box; display: inline-block; flex: none; overflow: hidden; border: 3px solid #fff; border-radius: 50%; background: var(--crew); box-shadow: 0 3px 8px rgb(20 0 45 / 40%); line-height: 1; }
 .rmb-face--boss { border-color: #ffd23f; box-shadow: 0 0 0 3px #a86a06; }
@@ -203,7 +204,7 @@
 .rmb-banner--mine { background: linear-gradient(90deg, transparent, #ffc52e 15% 85%, transparent); color: #35204f; }
 .rmb-shown { position: absolute; left: 50%; top: 50%; z-index: 29; width: 27cqw; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 8px 16px rgb(20 0 45 / 70%)); }
 .rmb-info { grid-area: info; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; overflow: auto; margin-right: 6px; padding: 10px; border-radius: 16px; background: #fff9ea; color: #35204f; }
-.rmb-status { min-height: 1.25em; font-size: 1.08rem; font-weight: 800; line-height: 1.25; }
+.rmb-status { flex: none; min-height: 1.25em; font-size: 1.08rem; font-weight: 800; line-height: 1.25; }
 .rmb-clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rmb-clock--soon { color: #c22747; }
 .rmb-info__card { display: grid; gap: 8px; }

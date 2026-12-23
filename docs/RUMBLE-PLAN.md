@@ -1,6 +1,6 @@
 # Rumblewild (id `rumble`): plan
 
-**Status (24 Dec 2026 NZ):** built; see the pull request and project memory for go-live. Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (23 Dec 2026):** live and on for every class once this file is on main, with paintings, Bella's clips and theme music. Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 James asked for three open source card games like Magic on 23 Dec 2026 ("Let's add all three"). This is the one made from Duelyst: cards that turn into pieces on a board. Each child plays on their own device with their own ladder questions, on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)).
 
