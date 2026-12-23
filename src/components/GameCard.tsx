@@ -28,10 +28,13 @@ function onNarrowChange(change: () => void) {
 }
 const useNarrow = () => useSyncExternalStore(onNarrowChange, narrowNow, () => false);
 
-/** The "Pin to top" tick box in a card's top corner. Not shown where nothing can be pinned (no onPinChange). */
+/**
+ * "Keep at the top": one star in a card's top corner, the same on a phone and a laptop (it was a bare tick box and a pin with no
+ * words on a phone). Still a tick box underneath, so it works by keyboard. Not shown where nothing can be pinned (no onPinChange).
+ */
 export function PinBox({ id, name, pinned, onPinChange }: { id: string; name: string; pinned: boolean; onPinChange: (pinned: boolean) => void }) {
   return (
-    <label className={pinned ? 'game-card__pin is-pinned' : 'game-card__pin'} title={pinned ? 'Unpin' : 'Pin to top'}>
+    <label className={pinned ? 'game-card__pin is-pinned' : 'game-card__pin'} title={pinned ? 'At the top. Tap to take it down' : 'Keep at the top'}>
       <input
         type="checkbox"
         checked={pinned}
@@ -39,9 +42,8 @@ export function PinBox({ id, name, pinned, onPinChange }: { id: string; name: st
         aria-label={`Pin ${name} to top`}
         data-pin={id}
       />
-      <span aria-hidden="true">📌</span>
-      <span className="game-card__pin-text" aria-hidden="true">
-        {pinned ? 'Pinned' : 'Pin to top'}
+      <span className="game-card__pin-star" aria-hidden="true">
+        {pinned ? '★' : '☆'}
       </span>
     </label>
   );
@@ -161,9 +163,9 @@ export function GameCard({
           <Link
             className="game-card__go"
             to={game.noBots ? `/${game.id}` : `/${game.id}?bot=${level}`}
-            aria-label={game.noBots ? undefined : `Play ${game.name} vs bot`}
+            aria-label={game.noBots ? `Play ${game.name}` : `Play ${game.name} vs bot`}
           >
-            Play {game.name}
+            <span aria-hidden="true">▶</span> Play
           </Link>
         </div>
       </div>
@@ -207,8 +209,8 @@ export function ActivityCard({
           <p>{tagline}</p>
         </div>
         <div className="game-card__do">
-          <Link className="game-card__go" to={to}>
-            {verb} {name}
+          <Link className="game-card__go" to={to} aria-label={`${verb} ${name}`}>
+            <span aria-hidden="true">▶</span> {verb}
           </Link>
         </div>
       </div>

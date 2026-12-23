@@ -280,7 +280,7 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const line = (q: HelpQuestion) => (fig(q).kind === 'linegraph' ? fig(q) : null);
 /** The times or days the question names, in order, with each one's value. */
 const spots = (q: HelpQuestion, f: Fig) =>
-  ((q.prompt ?? '').match(/\d+ [ap]m|\w+day\b/g) ?? []).map((said) => ({ said, value: f.values![f.labels!.indexOf(DAYS.includes(said) ? said.slice(0, 3) : said)] }));
+  ((q.prompt ?? '').match(/\d+ (?:[ap]m|noon)|\w+day\b/g) ?? []).map((said) => ({ said, value: f.values![f.labels!.indexOf(DAYS.includes(said) ? said.slice(0, 3) : said)] }));
 
 const lineRead: Helper = (q) => {
   const f = line(q);

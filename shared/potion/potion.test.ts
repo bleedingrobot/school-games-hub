@@ -89,9 +89,12 @@ describe('Potion Shop rules', () => {
     expect(costOf(0, 0)).toBe(15);
     expect(costOf(0, 1)).toBeCloseTo(17.25);
     expect(bulkCost(0, 0, 3)).toBeCloseTo(15 + 17.25 + 19.8375);
-    // Late game (docs/plans/potion-late-game/PLAN.md): doublings at 75/125/175 too, Quick brew up to 600 s (4 more ranks 14 Dec 2026), 10 kinds.
+    // Late game (docs/plans/potion-late-game/PLAN.md): doublings at 75/125/175 too, Quick brew up to 75 minutes (18 ranks), 10 kinds.
     expect([74, 75, 125, 175, 200].map(doublings)).toEqual([2, 3, 5, 7, 8]);
-    expect(burstSeconds(QUICK_BREWS.length)).toBe(600);
+    expect(burstSeconds(QUICK_BREWS.length)).toBe(4500);
+    // Every rank costs more and gives more than the one before, and its price reads as a word.
+    expect(QUICK_BREWS.slice(1).every((b, i) => b.cost > QUICK_BREWS[i].cost && b.seconds > QUICK_BREWS[i].seconds)).toBe(true);
+    expect(coinWords(QUICK_BREWS[QUICK_BREWS.length - 1].cost)).toBe('500 nonillion');
     expect(MAKERS.map((m) => m.id).slice(-2)).toEqual(['moon', 'galaxy']);
     for (const coins of [0, 14, 15, 52.0875, 1e6, 3.3e9]) {
       for (const owned of [0, 7, 120]) {

@@ -114,7 +114,7 @@ select lives_ok(format('update public.ladder_places set rank = 7, skill = %L whe
 select throws_ok(format('update public.ladder_places set student_id = %L where student_id = %L', pg_temp.uid(102), pg_temp.uid(101)), '22023', null, 'a place cannot be handed to another student');
 select throws_ok(format('select public.record_ladder_place(%L, null, 3)', pg_temp.uid(101)), '22023', null, 'a place with no skill is refused');
 select throws_ok(format('select public.record_ladder_place(%L, %L, 3)', pg_temp.uid(101), 'Bad Name!'), '23514', null, 'a skill name with odd characters is refused');
-select throws_ok(format('select public.record_ladder_place(%L, %L, 999)', pg_temp.uid(101), 'facts-10'), '23514', null, 'a rank out of range is refused');
+select throws_ok(format('select public.record_ladder_place(%L, %L, 1001)', pg_temp.uid(101), 'facts-10'), '23514', null, 'a rank out of range is refused');
 select is((select count(*)::int from public.ladder_places where student_id = pg_temp.uid(102)), 0, 'another student has no place');
 select is(pg_temp.ladder(102) -> 'furthest', 'null'::jsonb, 'and sees none');
 select is(pg_temp.ladder(103) -> 'furthest', 'null'::jsonb, 'nor does another class');

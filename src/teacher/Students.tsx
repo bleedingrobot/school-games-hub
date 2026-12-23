@@ -5,9 +5,9 @@
  *
  * Every action is checked by the database, which refuses anyone who isn't a teacher, and a class they don't teach.
  */
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
-import { useAuth } from '../auth/AuthContext';
+import { AuthContext, useAuth } from '../auth/AuthContext';
 import { AvatarImage } from '../avatar/AvatarImage';
 import { whenPlayed } from '../components/MyGames';
 import { fetchClassOverview, type RosterStudent } from '../data/classOverview';
@@ -80,6 +80,26 @@ export function useHideRealNames(me: string): [boolean, (hide: boolean) => void]
   return [hide, change];
 }
 
+/** The signed-in teacher's own choice, for any teacher page (nothing is hidden where nobody is signed in, as in a test). */
+export function useMyHideRealNames(): [boolean, (hide: boolean) => void] {
+  return useHideRealNames(useContext(AuthContext)?.profile?.id ?? '');
+}
+
+/** Roster figures worth a look: skipping more than 15% of at least 20 questions, or nothing for over a week. */
+export const skipsALot = (skipped: number, shown: number) => shown >= 20 && skipped / shown > 0.15;
+export const quietWeek = (lastActive: string | null | undefined, now = Date.now()) =>
+  !!lastActive && now - new Date(lastActive).getTime() > 7 * 24 * 60 * 60 * 1000;
+
+/** The same "Hide real names" tick box on every teacher page that shows real names (for a projector). */
+export function HideRealNamesBox({ hide, onChange }: { hide: boolean; onChange: (hide: boolean) => void }) {
+  return (
+    <label className="students-hide">
+      <input type="checkbox" checked={hide} onChange={(e) => onChange(e.target.checked)} />
+      Hide real names
+    </label>
+  );
+}
+
 // ---------------------------------------------------------------- the tab
 
 export function TeacherStudents() {
@@ -120,10 +140,10 @@ export function TeacherStudents() {
         <Link className="button button--light" to={`/teacher/${classId}/add-pupils`}>
           ➕ Add new pupils
         </Link>
-        <label className="students-hide">
-          <input type="checkbox" checked={hideReal} onChange={(e) => setHideReal(e.target.checked)} />
-          Hide real names
-        </label>
+        <Link className="button button--light" to={`/teacher/${classId}/report`}>
+          🖨 Reports for parents
+        </Link>
+        <HideRealNamesBox hide={hideReal} onChange={setHideReal} />
       </div>
       {notice && (
         <p role="status" className="panel students__notice">
@@ -296,6 +316,7 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
       <button type="button" className="roster__sort" onClick={() => sortBy(k)}>
         {label}
         <span aria-hidden="true">{k === key ? (way === 'ascending' ? ' ▲' : ' ▼') : ''}</span>
+        {k !== key && <span aria-hidden="true" className="roster__sortable"> ↕</span>}
       </button>
     </th>
   );
@@ -328,9 +349,6 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
           <p className="roster__year-hint" role="status">
             {yearNote ?? 'Each student picks their year the first time they sign in. Change it here if it’s wrong. It moves up by itself each new school year. Tick “Stop at Y6” to keep Year 7 and 8 maths off a pupil’s path, or “No Training” so a pupil never has to do Training before the games.'}
           </p>
-          <p className="this-week__links">
-            <Link to={`/teacher/${classId}/report`}>Print reports for parents ›</Link>
-          </p>
           <div className="roster__scroll">
           <table className="stats-table roster">
             <caption className="sr-only">Students in {name}. Today shows each game they played today and its questions. Questions and skips are for the last 7 days.</caption>
@@ -338,13 +356,13 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
               <tr>
                 {head('name', 'Student')}
                 {!hideReal && head('real', 'Real name')}
-                {head('year', 'Year')}
                 {head('active', 'Last active')}
                 {head('today', 'Today: games (questions)')}
                 {head('shown', 'Questions (7 days)')}
                 {head('skipped', 'Skipped')}
                 {head('ladder', 'Maths ladder')}
                 {head('focus', 'Focus')}
+                {head('year', 'Year')}
               </tr>
             </thead>
             <tbody>
@@ -358,6 +376,36 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
                     {s.hidden && <span className="tag tag--hidden">Hidden</span>}
                   </th>
                   {!hideReal && <td>{s.realName ?? '–'}</td>}
+                  <td className={`roster__nowrap${quietWeek(s.lastActive) ? ' roster__look' : ''}`} title={quietWeek(s.lastActive) ? 'Not active for more than a week' : undefined}>
+                    {s.lastActive ? whenPlayed(s.lastActive) : 'Not yet'}
+                  </td>
+                  <td className="roster__today">
+                    {s.today.length === 0 ? (
+                      <span className="roster__none">–</span>
+                    ) : (
+                      <ul aria-label={`${todayTotal(s)} questions today`}>
+                        {s.today.map((g) => (
+                          <li key={g.game}>
+                            {gameName(g.game)} <b>{g.shown}</b>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
+                  <td>{s.shown}</td>
+                  <td className={skipsALot(s.skipped, s.shown) ? 'roster__look' : undefined} title={skipsALot(s.skipped, s.shown) ? 'Skips more than 15% of questions' : undefined}>
+                    {share(s.skipped, s.shown)}
+                  </td>
+                  <td>
+                    {s.focus.ladder?.furthest ? (
+                      <Link to={`/teacher/${classId}/maths/skills?pupil=${s.id}`} title="See on the Skill map">
+                        {ladderText(s.focus)}
+                      </Link>
+                    ) : (
+                      ladderText(s.focus)
+                    )}
+                  </td>
+                  <td className="roster__focus">{focusText(s.focus)}</td>
                   <td>
                     <select
                       className="roster__year"
@@ -386,32 +434,6 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
                       </label>
                     )}
                   </td>
-                  <td className="roster__nowrap">{s.lastActive ? whenPlayed(s.lastActive) : 'Not yet'}</td>
-                  <td className="roster__today">
-                    {s.today.length === 0 ? (
-                      <span className="roster__none">–</span>
-                    ) : (
-                      <ul aria-label={`${todayTotal(s)} questions today`}>
-                        {s.today.map((g) => (
-                          <li key={g.game}>
-                            {gameName(g.game)} <b>{g.shown}</b>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </td>
-                  <td>{s.shown}</td>
-                  <td>{share(s.skipped, s.shown)}</td>
-                  <td>
-                    {s.focus.ladder?.furthest ? (
-                      <Link to={`/teacher/${classId}/maths/skills?pupil=${s.id}`} title="See on the Skill map">
-                        {ladderText(s.focus)}
-                      </Link>
-                    ) : (
-                      ladderText(s.focus)
-                    )}
-                  </td>
-                  <td className="roster__focus">{focusText(s.focus)}</td>
                 </tr>
               ))}
             </tbody>

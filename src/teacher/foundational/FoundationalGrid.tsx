@@ -72,6 +72,12 @@ export function FoundationalGrid({
             <span>{LEVELS[level].label}</span>
           </li>
         ))}
+        <li>
+          <span className="fg__part" aria-hidden="true">
+            100 · 1000
+          </span>
+          <span>A box for each range: numbers to 100 and to 1000</span>
+        </li>
       </ul>
       <div
         ref={scrollRef}

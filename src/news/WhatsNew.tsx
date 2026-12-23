@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { newsToShow, NEWS_SHOWN, type NewsItem } from './hubNews';
+
+/** The most lines the box ever lists, with "More news" open. */
+const NEWS_MOST = 10;
 import './whats-new.css';
 
 const keyFor = (me: string) => `hub-news-seen:${me}`;
@@ -32,14 +35,16 @@ export const hasNews = (me: string, today: string, canSee: (game: string) => boo
  * The small "What's new" box at the top of the home page. It shows the newest few lines (hubNews.ts). Lines this device hasn't
  * seen yet have a "New" tag; ✕ marks them all seen and hides the box until something newer goes live.
  */
-export function WhatsNew({ me, today, canSee, onClose }: { me: string; today: string; canSee: (game: string) => boolean; onClose?: () => void }) {
+export function WhatsNew({ me, today, canSee, onClose, brief = false }: { me: string; today: string; canSee: (game: string) => boolean; onClose?: () => void; brief?: boolean }) {
   const news = newsToShow(today, canSee);
   const [seen, setSeen] = useState<string[]>(() => readSeen(me));
   const [more, setMore] = useState(false);
+  // `brief` (the home page on a wide screen) starts as one line, so the games are not pushed off a classroom Chromebook's screen.
+  const [open, setOpen] = useState(!brief);
   const unseen = news.filter((n) => !seen.includes(n.id));
   if (unseen.length === 0) return null;
-  // Unseen lines first, then the rest, newest first in each.
-  const ordered = [...unseen, ...news.filter((n) => seen.includes(n.id))];
+  // Unseen lines first, then the rest, newest first in each. Never more than NEWS_MOST: a list of 130 lines is not news.
+  const ordered = [...unseen, ...news.filter((n) => seen.includes(n.id))].slice(0, NEWS_MOST);
   const shown = more ? ordered : ordered.slice(0, NEWS_SHOWN);
   const close = () => {
     const all = [...new Set([...seen, ...news.map((n) => n.id)])];
@@ -47,6 +52,24 @@ export function WhatsNew({ me, today, canSee, onClose }: { me: string; today: st
     setSeen(all);
     onClose?.();
   };
+  if (!open) {
+    return (
+      <section className="whats-new whats-new--brief" aria-labelledby="whats-new-title">
+        <div className="whats-new__head">
+          <h2 id="whats-new-title" className="whats-new__title">
+            <span aria-hidden="true">✨</span> What’s new
+          </h2>
+          <p className="whats-new__first">{unseen[0].title}</p>
+          <button type="button" className="whats-new__more" onClick={() => setOpen(true)} aria-expanded={false}>
+            See what’s new
+          </button>
+          <button type="button" className="whats-new__close" onClick={close} aria-label="Got it, hide what’s new">
+            ✕
+          </button>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="whats-new" aria-labelledby="whats-new-title">
       <div className="whats-new__head">
@@ -64,7 +87,7 @@ export function WhatsNew({ me, today, canSee, onClose }: { me: string; today: st
       </ul>
       {ordered.length > NEWS_SHOWN && (
         <button type="button" className="whats-new__more" onClick={() => setMore((m) => !m)} aria-expanded={more}>
-          {more ? 'Less' : `${ordered.length - NEWS_SHOWN} more`}
+          {more ? 'Less' : 'More news'}
         </button>
       )}
     </section>

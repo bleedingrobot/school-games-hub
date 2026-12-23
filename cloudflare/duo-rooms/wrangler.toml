@@ -14,9 +14,18 @@ command = "node ../../scripts/duo-games.mjs"
 name = "MATCHES"
 class_name = "DuoMatch"
 
+# Booster Draft's class tables (src/table.ts): up to 32 pupils in one room.
+[[durable_objects.bindings]]
+name = "TABLES"
+class_name = "ClassTable"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["DuoMatch"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["ClassTable"]
 
 [observability]
 enabled = true

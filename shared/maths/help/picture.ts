@@ -151,7 +151,7 @@ function array(q: HelpQuestion, p: Extract<Picture, { kind: 'array' }>): HelpCar
     if (p.rows === k) {
       if (k === 1 && s.b === null) {
         // "12 ÷ ? = 1": one dot in each group, so count the groups (not "1 row").
-        return done(card('array-divide', 'Use the array', `The ${s.a} dots make 1 ring.`, `${s.a} ÷ ? = 1 means all the dots are in that 1 group.`, 'How many dots are in the ring? ?'), ans(q, value), line);
+        return done(card('array-divide', 'Use the array', `The ${s.a} dots make 1 ring.`, `${s.a} ÷ ? = 1 means all the dots are in that 1 group.`, 'How many dots are in the ring? ?'), ans(q, value), `All ${s.a} dots are in the 1 ring, so ${show(s.a)} ÷ ${show(value)} = 1.`);
       }
       if (k === 1) {
         const intro = s.b === 1 ? `Share the ${s.a} dots into 1 group: they all go in 1 row.` : `All ${s.a} dots make just 1 group: 1 row.`;
@@ -240,7 +240,7 @@ function frames(q: HelpQuestion, p: Extract<Picture, { kind: 'frames' }>): HelpC
     const known = s.a ?? s.b!;
     const value = s.c - known;
     if (s.c > 10 && s.c < 20 && known === s.c - 10) {
-      return done(card('frames', 'A ten and the ones already there', `${s.c} is 1 ten and ${known} ones.`, `The ${known} ones are already there. How many more do you need? ?`),
+      return done(card('frames', 'A ten and the ones already there', `${s.c} is 1 ten and ${known} ${known === 1 ? 'one' : 'ones'}.`, `The ${known} ${known === 1 ? 'one is' : 'ones are'} already there. How many more do you need? ?`),
         ans(q, value), `${s.c} is 10 + ${known}, so ${known} + ${show(value)} = ${s.c}.`);
     }
     if (s.c > 10 && known < 10) {
@@ -250,7 +250,7 @@ function frames(q: HelpQuestion, p: Extract<Picture, { kind: 'frames' }>): HelpC
     }
     if (s.c > 10 && known === 10) {
       return done(card('frames', 'Fill the second frame', 'One frame is full: 10 counters.', `Fill the second frame until the total is ${s.c}.`, 'How many counters do you add? ?'),
-        ans(q, value), `${s.c} − 10 = ${show(value)}.`);
+        ans(q, value), `10 and ${show(value)} more make ${s.c}.`);
     }
     return done(card('frames', 'Count the marked squares', `${counters(known)} in.`, `The empty squares up to ${s.c} are marked. Count the marked empty squares.`,
       `How many counters do you add to make ${s.c}? ?`), ans(q, value), `${known} and ${show(value)} more make ${s.c}.`);
@@ -396,7 +396,7 @@ function numberLine(q: HelpQuestion, p: Extract<Picture, { kind: 'number-line' }
     if (p.marks && p.marks.length === 2) {
       // "1.1 − 0.5": count up from the smaller number, in tenths.
       const sa = s.a, sb = s.b, mid = Math.ceil(sb);
-      const counting = (): HelpCard => done(card('line', 'Count up along the line', `${show(sb)} and ${show(sa)} are marked. Each little jump is 1 tenth.`,
+      const counting = (): HelpCard => done(card('line', 'Count up in tenths', `${show(sb)} and ${show(sa)} are marked. Each little jump is 1 tenth.`,
         `Count the tenths from ${show(sb)} up to ${show(mid)}, then on to ${show(sa)}.`, 'How many tenths in all? Write that many tenths as a decimal: ?'),
       ans(q, value), `From ${show(sb)} up to ${show(mid)} is ${tenthWord(Math.round((mid - sb) * 10))}. From ${show(mid)} on to ${show(sa)} is ${tenthWord(Math.round((sa - mid) * 10))}.`,
       `That is ${tenthWord(Math.round(value * 10))} in all, which is ${show(value)}.`);
@@ -454,7 +454,7 @@ function thermometer(q: HelpQuestion, p: Extract<Picture, { kind: 'thermometer' 
     const to0 = Math.abs(p.start);
     steps.push(`Going ${up ? 'up' : 'down'} to 0° is ${deg(to0)}.`,
       `You go ${up ? 'up' : 'down'} ${show(b)}° in all, so ${show(b)} − ${show(to0)} = ? more degrees ${up ? 'above' : 'below'} 0°.`);
-    lines.push(`Going ${up ? 'up' : 'down'} to 0° is ${deg(to0)}.`, `${show(b)} − ${show(to0)} = ${show(b - to0)} more degrees ${up ? 'above' : 'below'} 0°.`);
+    lines.push(`Going ${up ? 'up' : 'down'} to 0° is ${deg(to0)}.`, `${show(b)} − ${show(to0)} = ${show(b - to0)} more ${b - to0 === 1 ? 'degree' : 'degrees'} ${up ? 'above' : 'below'} 0°.`);
   } else if (p.to - p.from <= 30) {
     // The thermometer has a small mark for every 1° up to 30° (QuestionPicture Thermometer).
     steps.push(`Each small mark is 1°. Go ${up ? 'up' : 'down'} ${show(b)} mark${b === 1 ? '' : 's'}.`);
@@ -591,7 +591,7 @@ function bars(q: HelpQuestion, p: Extract<Picture, { kind: 'bars' }>): HelpCard 
     const left = given.d - given.n;
     // "1/6 + ?/6 = 1" asks for the top number; the others for the whole fraction.
     const topOnly = parts.some((t) => /^\?\/\d+$/.test(t));
-    return done(c, topOnly ? ans(q, left) : ans(q, left / given.d), `One whole is ${given.d}/${given.d}.`, `${given.d} − ${given.n} = ${left}, so ${left}/${given.d} are not shaded.`);
+    return done(c, topOnly ? ans(q, left) : ans(q, left / given.d), `One whole is ${given.d}/${given.d}.`, `${given.d} − ${given.n} = ${left}, so ${left}/${given.d} ${left === 1 ? 'is' : 'are'} not shaded.`);
   }
   // "6/7 − 2/7 = ?", "1/8 + 3/4 = ?"
   if (p.bars.length === 2 && p.bars[0].shade) {
@@ -779,7 +779,7 @@ function place(q: HelpQuestion): HelpCard | null {
   const written = parts.slice(2).filter((t) => t !== '+' && t !== '?').map(num);
   if (written.some((v) => v === null)) return c;
   const sumWritten = written.reduce((acc: number, v) => acc + (v ?? 0), 0);
-  return done(c, ans(q, total - sumWritten), `Take the written parts off ${show(total)}: ${show(total)} − ${show(sumWritten)} = ${show(total - sumWritten)}.`);
+  return done(c, ans(q, total - sumWritten), written.length > 1 ? `${written.map((v) => show(v ?? 0)).join(' and ')} are written. What is left of ${show(total)} is ${show(total - sumWritten)}.` : `Take the written part off ${show(total)}: ${show(total)} − ${show(sumWritten)} = ${show(total - sumWritten)}.`);
 }
 
 /** True when taking the number off both pans would leave the other pan below zero (the picture cannot show that). */

@@ -1,0 +1,736 @@
+{
+  "_from": "docs/lands-art/config.json. Dungeon Scoundrel (docs/SCOUNDREL-ART-PLAN.md): home card, 6 heroes, 6 bosses, 33 cards, 6 dungeons, 4 doors. One try each.",
+  "_crops": "Try 11 in picks.json is try 1 with its painted frame cropped off (3 to 6 percent a side). Style full leaves out the word card, which paints frames.",
+  "game": "scoundrel",
+  "filename_prefix": "scoundrel/img",
+  "comfy": "http://127.0.0.1:8188",
+  "seed_by": "name+style",
+  "style": "b",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's funny dungeon card game, rich glowing colours, soft shiny highlights, clean bold shapes, charming and magical, cartoon, not scary, no text. ",
+    "full": "Bright glossy storybook digital painting for a children's funny dungeon adventure game, rich glowing colours, soft shiny highlights, clean bold shapes, charming and magical, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, card frame, border, blurry, low quality, deformed, extra limbs, two heads, photo, realistic, scary, horror, blood, wound, gun, existing game characters, copyrighted characters, people, human, child",
+  "inbox": "~/dragon-art-inbox/scoundrel-art",
+  "picks": "docs/scoundrel-art/picks.json",
+  "art_dir": "src/games/scoundrel/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-scoundrel",
+      "prompt": "A cheeky cartoon fox in a dark green hood and leather waistcoat tiptoeing out of a cosy glowing treasure cave with a bulging sack of gold coins over his shoulder and a frying pan in his paw, behind him a big chubby cartoon red dragon asleep on a hill of gold coins, warm golden light, blue stone walls at the left and right. Wide landscape picture for a game title picture. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "scoundrel"
+    },
+    {
+      "name": "hero-scoundrel",
+      "prompt": "Portrait of a cheeky fox in a dark green hood and brown leather waistcoat, sly friendly grin, funny cartoon adventurer, head and shoulders, looking at the viewer, simple soft glowing background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "heroes",
+      "file": "scoundrel",
+      "max": 384
+    },
+    {
+      "name": "hero-knight",
+      "prompt": "Portrait of a big friendly brown bear in shiny silver knight armour with a small red feather, helmet visor open, funny cartoon adventurer, head and shoulders, looking at the viewer, simple soft glowing background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "heroes",
+      "file": "knight",
+      "max": 384
+    },
+    {
+      "name": "hero-rogue",
+      "prompt": "Portrait of a sleek grey cat in a dark purple hood and scarf, one eyebrow raised, funny cartoon adventurer, head and shoulders, looking at the viewer, simple soft glowing background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "heroes",
+      "file": "rogue",
+      "max": 384
+    },
+    {
+      "name": "hero-dancer",
+      "prompt": "Portrait of a pink flamingo with a sparkly turquoise headdress and golden bangles, dancing proudly, funny cartoon adventurer, head and shoulders, looking at the viewer, simple soft glowing background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "heroes",
+      "file": "dancer",
+      "max": 384
+    },
+    {
+      "name": "hero-viking",
+      "prompt": "Portrait of a stout wild boar in a round viking helmet and a furry cloak, cheerful roar, funny cartoon adventurer, head and shoulders, looking at the viewer, simple soft glowing background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "heroes",
+      "file": "viking",
+      "max": 384
+    },
+    {
+      "name": "hero-druid",
+      "prompt": "Portrait of a gentle deer with leafy vines and flowers on its antlers, wearing a green leaf cloak, funny cartoon adventurer, head and shoulders, looking at the viewer, simple soft glowing background. One character only. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "heroes",
+      "file": "druid",
+      "max": 384
+    },
+    {
+      "name": "boss-cheese",
+      "prompt": "Full picture of a huge chubby cartoon mouse king with big round open shiny eyes and bushy frowning eyebrows, wearing a crown made of yellow cheese and a red velvet cloak, sitting on a giant round wheel of cheese, arms folded, cross little face, funny cartoon, simple warm glowing cellar background. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "full",
+      "folder": "bosses",
+      "file": "cheese",
+      "max": 512
+    },
+    {
+      "name": "boss-toadstool",
+      "prompt": "Full picture of a giant grumpy old red and white toadstool with a sleepy bearded face, just woken up, in a glowing cave, funny cartoon, not scary, simple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "bosses",
+      "file": "toadstool",
+      "max": 512
+    },
+    {
+      "name": "boss-barnacle",
+      "prompt": "Full picture of a big round red crab in a pirate captain's hat covered in barnacles, snapping its claws, under blue green water light, funny cartoon, not scary, simple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "bosses",
+      "file": "barnacle",
+      "max": 512
+    },
+    {
+      "name": "boss-ticktock",
+      "prompt": "Full picture of a big round friendly clockwork robot made of brass gears with a plain clock spring on its head and glowing eyes, wagging one finger-shaped lever, funny cartoon, not scary, simple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "bosses",
+      "file": "ticktock",
+      "max": 512
+    },
+    {
+      "name": "boss-brrr",
+      "prompt": "Full picture of a tall chubby ice baron made of pale blue snow and ice, a very long pointy moustache made of two hanging icicles, bushy white eyebrows, a tall blue top hat and a dark blue icy cape, hugging himself and shivering, cross face, funny cartoon, simple frosty glowing cave background. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "full",
+      "folder": "bosses",
+      "file": "brrr",
+      "max": 512
+    },
+    {
+      "name": "boss-goldwing",
+      "prompt": "Full picture of a big round golden dragon with little wings sitting on a hill of gold coins, holding one coin and looking puzzled, funny cartoon, not scary, simple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "bosses",
+      "file": "goldwing",
+      "max": 512
+    },
+    {
+      "name": "monster-bunny",
+      "prompt": "Close-up picture of a round grey fluffy dust bunny with big eyes and a tiny broom straw in its fur, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "bunny",
+      "max": 384
+    },
+    {
+      "name": "monster-rat",
+      "prompt": "Close-up picture of a cheeky brown rat holding a wedge of cheese, grinning, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "rat",
+      "max": 384
+    },
+    {
+      "name": "monster-bat",
+      "prompt": "Close-up picture of a chubby purple bat flapping, with a silly smile and huge ears, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "bat",
+      "max": 384
+    },
+    {
+      "name": "monster-mushroom",
+      "prompt": "Close-up picture of a grumpy little brown mushroom with short legs and crossed arms, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "mushroom",
+      "max": 384
+    },
+    {
+      "name": "monster-slime",
+      "prompt": "Close-up picture of a shiny round green jelly slime with a goofy smile, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "slime",
+      "max": 384
+    },
+    {
+      "name": "monster-bones",
+      "prompt": "Close-up picture of a cute cartoon dog skeleton standing side-on, a Halloween toy, no fur and no skin: a white rib cage with gaps you can see the dark wall through, a knobbly backbone, thin leg bones with round joints, a tail made of little bones, a big round dog skull with a happy smile, large round glowing blue eyes and a pink tongue, a red bow tie on its neck, sweet and silly, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "full",
+      "folder": "cards",
+      "file": "bones",
+      "max": 384
+    },
+    {
+      "name": "monster-spook",
+      "prompt": "Close-up picture of a giggling round white sheet ghost covering its mouth, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "spook",
+      "max": 384
+    },
+    {
+      "name": "monster-troll",
+      "prompt": "Close-up picture of a big round blue-green cartoon troll with a tiny wooden bridge plank, sleepy grin, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "troll",
+      "max": 384
+    },
+    {
+      "name": "monster-mimic",
+      "prompt": "Close-up picture of a wooden treasure chest with googly eyes, a big wobbly tongue and round teeth, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "mimic",
+      "max": 384
+    },
+    {
+      "name": "monster-armour",
+      "prompt": "Close-up picture of an empty suit of shiny silver armour waving, with two bright friendly eyes glowing inside the helmet, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "armour",
+      "max": 384
+    },
+    {
+      "name": "monster-witch",
+      "prompt": "Close-up picture of a round green frog in a big crooked witch hat stirring a bubbling purple pot, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "witch",
+      "max": 384
+    },
+    {
+      "name": "monster-golem",
+      "prompt": "Close-up picture of a chunky grey stone golem made of round boulders with moss on its shoulders and kind eyes, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "golem",
+      "max": 384
+    },
+    {
+      "name": "monster-dragon",
+      "prompt": "Close-up picture of a small round baby dragon, deep orange with green spots, tiny purple wings, little purple back spikes and stubby curly horns, sitting down with puffed cheeks and a little curl of grey smoke from its nose, cross but cute, soft dim blue stone dungeon background with warm light. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "full",
+      "folder": "cards",
+      "file": "dragon",
+      "max": 384
+    },
+    {
+      "name": "weapon-spoon",
+      "prompt": "Close-up picture of a big wooden cooking spoon, standing at a slant, plain warm orange glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "spoon",
+      "max": 384
+    },
+    {
+      "name": "weapon-brush",
+      "prompt": "Close-up picture of a long handled bristly scrubbing brush, standing at a slant, plain warm orange glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "brush",
+      "max": 384
+    },
+    {
+      "name": "weapon-pan",
+      "prompt": "Close-up picture of one black iron frying pan with one long straight handle, seen from above, the handle pointing to the bottom right corner, plain warm orange glowing background. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "full",
+      "folder": "cards",
+      "file": "pan",
+      "max": 384
+    },
+    {
+      "name": "weapon-mallet",
+      "prompt": "Close-up picture of one chunky wooden mallet, a fat barrel-shaped wooden head on the end of one single straight wooden handle, lying at a slant, plain warm orange glowing background. One simple subject, large and centred, bold clear shape that reads at a tiny size. The painting fills the whole square right to the edges. No people, no letters, no signs, no text, no numbers, no logos, no frame, no border, no rounded corners.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "full",
+      "folder": "cards",
+      "file": "mallet",
+      "max": 384
+    },
+    {
+      "name": "weapon-sword",
+      "prompt": "Close-up picture of a short wide toy-like training sword with a round blue gem, standing at a slant, plain warm orange glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "sword",
+      "max": 384
+    },
+    {
+      "name": "weapon-mace",
+      "prompt": "Close-up picture of a stubby wooden bonking club with round golden studs, standing at a slant, plain warm orange glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "mace",
+      "max": 384
+    },
+    {
+      "name": "weapon-axe",
+      "prompt": "Close-up picture of a big round-edged toy-like battle axe with a red ribbon, standing at a slant, plain warm orange glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "axe",
+      "max": 384
+    },
+    {
+      "name": "weapon-hammer",
+      "prompt": "Close-up picture of a giant silver hammer crackling with little yellow lightning sparks, standing at a slant, plain warm orange glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "hammer",
+      "max": 384
+    },
+    {
+      "name": "weapon-blade",
+      "prompt": "Close-up picture of a gleaming golden toy-like hero sword shining with star sparkles, standing at a slant, plain warm orange glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "blade",
+      "max": 384
+    },
+    {
+      "name": "potion-small",
+      "prompt": "Close-up picture of a tiny round glass bottle of pink fizzy potion with a cork, plain soft pink glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "small",
+      "max": 384
+    },
+    {
+      "name": "potion-medium",
+      "prompt": "Close-up picture of a round glass flask of red bubbling potion with a cork, plain soft pink glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "medium",
+      "max": 384
+    },
+    {
+      "name": "potion-large",
+      "prompt": "Close-up picture of a huge fat glass jar of glowing ruby red potion with hearts of light inside, plain soft pink glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "large",
+      "max": 384
+    },
+    {
+      "name": "special-smoke",
+      "prompt": "Close-up picture of a swirly puff of soft lilac smoke with a small round clay pot under it, plain soft purple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "smoke",
+      "max": 384
+    },
+    {
+      "name": "special-swing",
+      "prompt": "Close-up picture of a big red boxing glove on a spring, plain soft purple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "swing",
+      "max": 384
+    },
+    {
+      "name": "special-pie",
+      "prompt": "Close-up picture of a steaming golden pie with a star cut in the crust, plain soft purple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "pie",
+      "max": 384
+    },
+    {
+      "name": "special-heart",
+      "prompt": "Close-up picture of a big shiny red heart wearing a tiny silver shield, plain soft purple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "heart",
+      "max": 384
+    },
+    {
+      "name": "special-sauce",
+      "prompt": "Close-up picture of a round red bottle of hot sauce with a chilli pepper on it, plain soft purple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "sauce",
+      "max": 384
+    },
+    {
+      "name": "special-broom",
+      "prompt": "Close-up picture of a flying wooden broom sweeping up sparkles, plain soft purple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "broom",
+      "max": 384
+    },
+    {
+      "name": "special-coin",
+      "prompt": "Close-up picture of one big shiny gold coin spinning in the air with a smiling sun face, plain soft purple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "coin",
+      "max": 384
+    },
+    {
+      "name": "special-purse",
+      "prompt": "Close-up picture of a fat red velvet purse spilling gold coins, plain soft purple glowing background. One simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "purse",
+      "max": 384
+    },
+    {
+      "name": "dungeon-cellar",
+      "prompt": "A cosy underground stone cellar with round wheels of yellow cheese on wooden shelves at the far left and far right, lantern light. Seen from the side like a stage. Calm and empty in the middle, plain scenery, no animals, no characters. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "dungeons",
+      "file": "cellar"
+    },
+    {
+      "name": "dungeon-caves",
+      "prompt": "A glowing underground cave with giant purple and blue mushrooms at the far left and far right, soft floating lights. Seen from the side like a stage. Calm and empty in the middle, plain scenery, no animals, no characters. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "dungeons",
+      "file": "caves"
+    },
+    {
+      "name": "dungeon-vault",
+      "prompt": "A sunken undersea treasure vault with stone arches, seaweed and big shells at the far left and far right, blue green light. Seen from the side like a stage. Calm and empty in the middle, plain scenery, no animals, no characters. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "dungeons",
+      "file": "vault"
+    },
+    {
+      "name": "dungeon-clock",
+      "prompt": "The inside of a giant clockwork castle with big brass gears turning at the far left and far right, warm steam. Seen from the side like a stage. Calm and empty in the middle, plain scenery, no animals, no characters. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "dungeons",
+      "file": "clock"
+    },
+    {
+      "name": "dungeon-frost",
+      "prompt": "A frosty blue ice cavern with sparkling icicles and snow drifts at the far left and far right, soft moonlight. Seen from the side like a stage. Calm and empty in the middle, plain scenery, no animals, no characters. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "dungeons",
+      "file": "frost"
+    },
+    {
+      "name": "dungeon-hoard",
+      "prompt": "A huge dragon treasure cave with hills of gold coins and jewels at the far left and far right, warm red and gold light. Seen from the side like a stage. Calm and empty in the middle, plain scenery, no animals, no characters. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "dungeons",
+      "file": "hoard"
+    },
+    {
+      "name": "door-camp",
+      "prompt": "A cosy campfire in a stone dungeon room with cushions, a blanket and a kettle. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "doors",
+      "file": "camp"
+    },
+    {
+      "name": "door-shop",
+      "prompt": "A cosy little dungeon shop stall with potions, pies and charms on wooden shelves, striped awning, a fat black cat asleep on the counter. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "doors",
+      "file": "shop"
+    },
+    {
+      "name": "door-chest",
+      "prompt": "One big locked wooden treasure chest with golden bands glowing on a stone step in a dungeon room. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "doors",
+      "file": "chest"
+    },
+    {
+      "name": "door-mystery",
+      "prompt": "A round stone dungeon room with a swirling glowing purple mist and floating sparkles in the middle. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "doors",
+      "file": "mystery"
+    }
+  ]
+}

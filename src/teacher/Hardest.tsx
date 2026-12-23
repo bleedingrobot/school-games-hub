@@ -27,12 +27,17 @@ const shareRight = (r: HardestRow) => (r.attempts > 0 ? r.correct / r.attempts :
  * not that game's own, and the same question came up to three times, once under each name.
  */
 const SHARED_RECORD = new Set(['gem-keep', 'dragon-maths', 'monsters']);
+const WHOLE_CLASS = 'gem-keep';
 
 /** Only the questions that stand out (./hardestRule.ts), hardest first: the lowest share right, then the most often asked. */
 export function mergeHardest(parts: { game: GameDefinition; rows: HardestRow[] }[]): MergedRow[] {
   const own: MergedRow[] = [];
   const shared = new Map<string, MergedRow>();
+  // Gem Keep's rows are the whole class's shared record over the last 4 weeks, every kind of question (teacher_class_hardest).
+  // The other two read the same record for all time, their own players only, so they are used only if that one didn't load.
+  const wholeClass = parts.some((p) => p.game.id === WHOLE_CLASS);
   for (const { game, rows } of parts) {
+    if (wholeClass && SHARED_RECORD.has(game.id) && game.id !== WHOLE_CLASS) continue;
     for (const r of rows.filter(standsOut)) {
       if (!SHARED_RECORD.has(game.id)) own.push({ ...r, game: game.id, gameName: game.name });
       // Dragon Maths counts only the pupils who play it, so the row with the most answers is the whole class's.
@@ -91,7 +96,7 @@ function HardestTable({ classId, className, games }: { classId: string; classNam
       <h2 id="hardest-title" className="panel__title">
         Hardest questions in {className}
       </h2>
-      <p>Questions this class most often gets wrong, from every game, hardest first.</p>
+      <p>Questions this class most often gets wrong, hardest first. “All games together” is every maths question from the last 4 weeks.</p>
       {!merged ? (
         <p className="panel__empty">Loading…</p>
       ) : (

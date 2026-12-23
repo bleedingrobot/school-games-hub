@@ -926,7 +926,7 @@ const STRIP_HEADS = ['1s', 'tenths', 'hundredths', 'thousandths', 'ten-thousandt
 /** 10 with a negative power: a 1 in the ones, the point, and a "÷ 10" step for each place. The 1 is never drawn in the last column. */
 function PlaceStrip({ places }: { places: number }) {
   const heads = STRIP_HEADS.slice(0, places + 1);
-  const cws = heads.map((h, i) => (i === 0 ? 40 : Math.max(50, Math.ceil(h.length * 6.4) + 10)));
+  const cws = heads.map((h, i) => (i === 0 ? 40 : Math.max(50, Math.ceil(h.length * 7.2) + 16)));
   const xs = cws.map((_, i) => 3 + cws.slice(0, i).reduce((a, b) => a + b, 0));
   const w = cws.reduce((a, b) => a + b, 0) + 6;
   const hh = 26;
@@ -1177,7 +1177,7 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
     case 'berries':
       return <Berries count={picture.count} plate={picture.plate} />;
     case 'frames':
-      return <Frames size={picture.size} counts={picture.counts} frames={picture.frames} />;
+      return <Frames size={picture.size} counts={picture.counts} frames={picture.frames} upTo={picture.upTo} />;
     case 'dot-rows':
       return <DotRows rows={picture.rows} fives={picture.fives} />;
     case 'track':

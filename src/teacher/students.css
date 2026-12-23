@@ -301,3 +301,13 @@
 .student-page__head > :nth-child(2) {
   margin-right: auto;
 }
+
+/* A figure worth a look (skips a lot, quiet for a week) and the faint mark on headings that sort. */
+.roster__look {
+  background: #fff3c4;
+  font-weight: 700;
+}
+
+.roster__sortable {
+  opacity: 0.35;
+}

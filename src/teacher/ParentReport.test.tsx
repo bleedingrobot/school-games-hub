@@ -7,11 +7,11 @@ import { newStats } from '../../shared/maths/leitner';
 import { NO_LADDER } from '../../shared/maths/place';
 import type { MapStudent } from '../data/skillMap';
 
-const data = vi.hoisted(() => ({ classFacts: vi.fn(), fetchQuestionSkips: vi.fn(), fetchClassFactsChecks: vi.fn() }));
+const data = vi.hoisted(() => ({ classFacts: vi.fn(), fetchAnsweredByPupil: vi.fn(), fetchClassFactsChecks: vi.fn() }));
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ profile: { id: 't1' } }) }));
 vi.mock('./TeacherClass', () => ({ useTeacherClass: () => ({ classId: 'c1', current: { id: 'c1', name: 'Room 12' }, ready: true }) }));
 vi.mock('../data/foundational', async (original) => ({ ...(await original<typeof import('../data/foundational')>()), classFacts: data.classFacts }));
-vi.mock('../data/questionLog', async (original) => ({ ...(await original<typeof import('../data/questionLog')>()), fetchQuestionSkips: data.fetchQuestionSkips }));
+vi.mock('../data/questionLog', async (original) => ({ ...(await original<typeof import('../data/questionLog')>()), fetchAnsweredByPupil: data.fetchAnsweredByPupil }));
 vi.mock('../data/factsCheck', async (original) => ({ ...(await original<typeof import('../data/factsCheck')>()), fetchClassFactsChecks: data.fetchClassFactsChecks }));
 
 import ParentReport from './ParentReport';
@@ -23,7 +23,7 @@ it('says what a pupil can do, is on and does next, and never a made-up number', 
     facts: first.keys.map((key) => ({ ...newStats(key), attempts: 4, correct: 4, box: 3, lastSeen: Date.now() })),
   });
   data.classFacts.mockResolvedValue({ students: [pupil('s1', 'Brave Kiwi 7', 'jane.smith-lee'), pupil('s2', 'Lucky Tui 12', 'x99')] });
-  data.fetchQuestionSkips.mockRejectedValue(new Error('down'));
+  data.fetchAnsweredByPupil.mockRejectedValue(new Error('down'));
   data.fetchClassFactsChecks.mockResolvedValue([]);
   render(
     <MemoryRouter initialEntries={['/report']}>

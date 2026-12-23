@@ -3,6 +3,7 @@
  * teacher presses (the same kind of table the skill map opens), with a link on to that pupil's own page. The grid and its rules
  * are in ./FoundationalGrid.tsx and ./flags.ts; this only loads them and holds the picked cell.
  */
+import { HideRealNamesBox, useMyHideRealNames } from '../Students';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { mastery, wrongNote } from '../../../shared/maths/leitner';
@@ -21,7 +22,7 @@ export default function FoundationalSkills() {
   return (
     <div className="classes fg-page">
       <p className="teacher__classes-link">
-        How each student is getting on in the Foundational games and Quick looks. Press a yellow “! to check” button under a name to see, in words, what that student may be stuck on (grey means they've gone quiet).
+        How each student is getting on in the Foundational games and Quick looks. A yellow “! to check” button shows under a name when that student may be stuck: press it to see why, in words (grey means they've gone quiet).
         Press a cell to see the facts behind it.
       </p>
       {current && <Panel key={current.id} classId={current.id} name={current.name} />}
@@ -46,7 +47,9 @@ function Panel({ classId, name }: { classId: string; name: string }) {
     };
   }, [classId]);
 
-  const rows = useMemo(() => (data ? classRows(data) : []), [data]);
+  const [hideReal, setHideReal] = useMyHideRealNames();
+  // "Hide real names" (for a projector): taken out of the rows.
+  const rows = useMemo(() => (data ? classRows(data).map((r) => (hideReal ? { ...r, realName: null } : r)) : []), [data, hideReal]);
   useEffect(() => {
     if (picked) heading.current?.focus();
   }, [picked]);
@@ -85,7 +88,10 @@ function Panel({ classId, name }: { classId: string; name: string }) {
             No students in this class yet. <Link to={`/teacher/${classId}/setup`}>Add some on Class set-up.</Link>
           </p>
         ) : (
-          <FoundationalGrid rows={rows} className={name} picked={picked} onPick={setPicked} />
+          <>
+            {data.map.students.some((s) => s.realName) && <HideRealNamesBox hide={hideReal} onChange={setHideReal} />}
+            <FoundationalGrid rows={rows} className={name} picked={picked} onPick={setPicked} />
+          </>
         )}
       </section>
       {picked && pupil && idea && (

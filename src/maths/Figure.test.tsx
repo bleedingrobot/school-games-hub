@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { FIGURE_KINDS, isFigure, type Figure as Spec } from '../../shared/maths/figure';
 import { Figure } from './Figure';
+import { QuestionPicture } from './QuestionPicture';
 
 const SAMPLES: Spec[] = [
   { kind: 'triangle', angles: ['50°', '60°', '?'] },
@@ -124,5 +125,10 @@ describe('question pictures', () => {
     expect(isFigure({ kind: 'linegraph', labels: ['1', '2', '3', '4'], values: [1, 2, 3, 99], from: 0, step: 1, unit: '°', title: 'Heat' })).toBe(false);
     expect(isFigure({ kind: 'map', size: 3, things: [{ at: 'D1', emoji: '🌳' }] })).toBe(false);
     expect(isFigure({ kind: 'net', solid: 'sphere' })).toBe(false);
+    // "1 + ? = 2" on a five-frame: Help me says "count the marked squares", so the one empty square up to 2 must be marked
+    // (second review, 23 Dec 2026: the mark was never passed to the frame, so a child counted all 4 empty squares).
+    const frame = render(<QuestionPicture picture={{ kind: 'frames', size: 5, counts: [1], upTo: 2 }} />);
+    expect(frame.container.querySelectorAll('.qp__mark').length).toBe(1);
+    frame.unmount();
   });
 });

@@ -111,7 +111,12 @@ export function AdminNav() {
         onClick={() => setOpen((o) => !o)}
       >
         <span aria-hidden="true">☰</span> Menu: {here.label}
-        <Count n={total} />
+        {/* All the pages' waiting counts together, so it says so (the open menu shows each page's own). */}
+        {total > 0 && (
+          <span className="admin-nav__count" aria-hidden="true" data-admin-count>
+            {total} waiting
+          </span>
+        )}
         <span className="admin-nav__caret" aria-hidden="true">
           {open ? '▴' : '▾'}
         </span>

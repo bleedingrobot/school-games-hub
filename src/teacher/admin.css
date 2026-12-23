@@ -711,3 +711,17 @@
   min-width: 48px;
   min-height: 40px;
 }
+
+/* Leaving pupils on a phone or an iPad upright (second review): the 892px table hid Approve and Decline off the right edge.
+   Each request is a card here: the pupil, then each detail with its name, then the buttons in a row. */
+@media (max-width: 900px) {
+  .admin__table.admin-leavers__table, .admin__table.admin-leavers__table tbody { display: block; min-width: 0; width: 100%; }
+  .admin__table.admin-leavers__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .admin__table.admin-leavers__table tr { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .admin__table.admin-leavers__table th, .admin__table.admin-leavers__table td { padding: 0; border: 0; white-space: normal; text-align: left; }
+  .admin__table.admin-leavers__table th[scope='row'] { flex: 1 0 100%; position: static; }
+  .admin__table.admin-leavers__table td[data-label]::before { content: attr(data-label) ': '; color: var(--ink-soft); }
+  .admin__table.admin-leavers__table td.admin-leavers__email { flex: 1 0 100%; overflow-wrap: anywhere; }
+  .admin__table.admin-leavers__table td.admin-leavers__buttons { flex: 1 0 100%; margin-top: 6px; }
+  .admin__table.admin-leavers__table .admin__actions { justify-content: flex-start; flex-wrap: wrap; }
+}

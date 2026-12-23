@@ -235,3 +235,20 @@ p.setting__changed {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* On a phone the three-way maths choice (Off / Students choose / On for everyone) was cut off at the right: its
+   options share the width and wrap their words instead. */
+@media (max-width: 480px) {
+  .setting-choice {
+    display: flex;
+    width: 100%;
+  }
+  .setting-choice .setting-choice__option,
+  .setting--compact .setting-choice .setting-choice__option {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px 6px;
+    font-size: max(12.5px, 0.85rem);
+    white-space: normal;
+  }
+}

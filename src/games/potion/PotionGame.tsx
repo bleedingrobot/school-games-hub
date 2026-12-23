@@ -1028,7 +1028,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
               </p>
             )}
             {canOpenNewShop(shop) ? (
-              <button type="button" className="ps-btn ps-btn--buy" onClick={() => setConfirmShop(true)}>Open a new shop (+{newShopGain(shop)} moonstones)</button>
+              <button type="button" className="ps-btn ps-btn--buy" onClick={() => setConfirmShop(true)}>Open a new shop (+{coinWords(newShopGain(shop))} moonstones)</button>
             ) : (
               <>
                 <div className="ps-bar" role="progressbar" aria-label="Towards a new shop" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(Math.min(100, (shop.allTime / stonesNext) * 100))}>
@@ -1045,8 +1045,15 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       </div>
 
       {/* The shop shelf (James, 21 Dec 2026): one card per maker along the bottom. Tap a card to buy one; the gold arrow
-          buys its next Recipe or crystal; "More" opens the full makers list (×10, Max, quick brews, a new shop). */}
+          buys its next Recipe or crystal; "More" opens the full makers list (×10, Max, quick brews). When a new shop can be
+          opened, its card comes first and stays in view as the shelf scrolls (James, 23 Dec 2026). */}
       {!drawer && <nav className={`ps-shelf${lit('shop')}`} aria-label="Buy potion-makers">
+        {canOpenNewShop(shop) && (
+          <button type="button" className="ps-shelf__card ps-shelf__newshop" onClick={() => setConfirmShop(true)} aria-label={`Open a new shop for ${coinWords(newShopGain(shop))} more moonstones`}>
+            <span className="ps-shelf__art"><MoonstoneArt size={34} /></span>
+            <span className="ps-shelf__price">New shop</span>
+          </button>
+        )}
         {MAKERS.map((m, i) => {
           const owned = shop.owned[i];
           if (owned === 0 && i !== nextKind) return null;
@@ -1085,7 +1092,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <div className="ps-confirmbox" role="dialog" aria-modal="true" aria-label="Open a new shop">
           <div className="ps-confirm">
             <MoonstoneArt size={48} />
-            <p>Open a new shop with <b>{newShopGain(shop)} more moonstones</b>? Your coins, makers, quick brews and recipes go. Your moonstones{shop.crystals.some((n) => n > 0) ? ' and Crystals' : ''} stay, and the new shop grows faster.</p>
+            <p>Open a new shop with <b>{coinWords(newShopGain(shop))} more moonstones</b>? Your coins, makers, quick brews and recipes go. Your moonstones{shop.crystals.some((n) => n > 0) ? ' and Crystals' : ''} stay, and the new shop grows faster.</p>
             <button type="button" className="ps-btn ps-btn--buy" onClick={() => { setConfirmShop(false); setDrawer(false); buy({ newShop: true }); }}>Yes, open it</button>
             <button type="button" className="ps-btn" onClick={() => setConfirmShop(false)}>Not yet</button>
           </div>

@@ -4,6 +4,7 @@
  * by folder); this file is only the wiring.
  *
  *   GET /duo/<game>/<match>/ws?ticket=…   a pupil's WebSocket (ticket from the `duo` server function)
+ *   GET /table/<class>/ws|peek?ticket=…   a whole class at one Booster Draft table (./table.ts)
  *
  * The object ticks only while a socket is open. Its state is saved every few seconds, so a publish or a restart carries on
  * from there, and it is wiped six hours after it was last used.
@@ -12,25 +13,29 @@ import { DuoRoom, type RoomSaved } from '../../../shared/duo/room';
 import { readNote, signNote } from '../../../shared/duo/signed';
 import type { DuoBoost, DuoRules, DuoTicket, Seat } from '../../../shared/duo/types';
 import { GAMES } from './games.gen.mjs';
+import { ClassTable, tableRoute } from './table';
+
+export { ClassTable };
 
 /** The match is saved this often while it is played (and whenever a round starts or ends). */
 const SAVE_MS = 3000;
 const WIPE_MS = 6 * 3600_000;
 
 // ---- The little of Cloudflare's types this needs (no extra package) ----
-interface CfSocket extends WebSocket {
+export interface CfSocket extends WebSocket {
   serializeAttachment(v: unknown): void;
   deserializeAttachment(): unknown;
 }
-interface DurableObjectState {
+export interface DurableObjectState {
   acceptWebSocket(ws: CfSocket, tags?: string[]): void;
   getWebSockets(tag?: string): CfSocket[];
   storage: { get<T>(key: string): Promise<T | undefined>; put(key: string, v: unknown): Promise<void>; deleteAll(): Promise<void>; setAlarm(at: number): Promise<void> };
   blockConcurrencyWhile<T>(fn: () => Promise<T>): Promise<T>;
   waitUntil(p: Promise<unknown>): void;
 }
-interface Env {
+export interface Env {
   MATCHES: { idFromName(name: string): unknown; get(id: unknown, opts?: { locationHint?: string }): { fetch(req: Request): Promise<Response> } };
+  TABLES: Env['MATCHES'];
   EDGE_SECRET: string;
 }
 declare const WebSocketPair: { new (): { 0: CfSocket; 1: CfSocket } };
@@ -44,6 +49,7 @@ const rulesOf = (game: string): DuoRules | null => (Object.hasOwn(GAMES, game) ?
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/table/')) return tableRoute(req, url, env);
     const at = /^\/duo\/([a-z][a-z0-9-]{1,30})\/(\d{1,15})\/ws$/.exec(url.pathname);
     if (!at) return url.pathname === '/' ? new Response(`Two-player rooms: ${Object.keys(GAMES).join(', ')}`) : new Response('Not found', { status: 404 });
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket only', { status: 426 });

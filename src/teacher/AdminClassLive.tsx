@@ -214,9 +214,9 @@ export function AdminClassLive() {
                     {t.level && <span className="acl-level"> · {cap(t.level)}</span>}
                   </td>
                   <td>{t.length} min</td>
-                  <td>{t.min}+</td>
-                  <td>{t.open} min before</td>
-                  <td>{t.on ? 'On' : 'Off'}</td>
+                  <td data-label="Players">{t.min}+</td>
+                  <td data-label="Pop-up">{t.open} min before</td>
+                  <td data-label="Switched">{t.on ? 'On' : 'Off'}</td>
                   <td className="acl-row__actions">
                     {removing === t.id ? (
                       <span role="alertdialog" aria-label="Remove this time">

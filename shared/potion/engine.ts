@@ -759,6 +759,9 @@ export function nextStep(shop: Shop): NextStep {
 }
 
 const NAMES: readonly [number, string][] = [
+  [1e33, 'decillion'],
+  [1e30, 'nonillion'],
+  [1e27, 'octillion'],
   [1e24, 'septillion'],
   [1e21, 'sextillion'],
   [1e18, 'quintillion'],

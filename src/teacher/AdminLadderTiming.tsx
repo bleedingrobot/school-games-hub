@@ -55,6 +55,11 @@ export function AdminLadderTiming() {
   const untimedCount = SKILLS.filter((s) => untimedNow(s.id)).length;
 
   /** Saves at once (the switch moves first), then reloads the list so who-and-when is right; puts it back if it fails. */
+  // A whole strand at once is up to 60 skills, each undone one by one, so it asks first.
+  const bulk = (skills: LadderSkill[], untimed: boolean, strand: string) => {
+    const changing = skills.filter((s) => untimedNow(s.id) !== untimed).length;
+    if (window.confirm(`Make ${changing} ${strand} skill${changing === 1 ? '' : 's'} ${untimed ? 'untimed' : 'timed'}, for every school?`)) void save(skills, untimed);
+  };
   const save = async (skills: LadderSkill[], untimed: boolean | null) => {
     const ids = skills.map((s) => s.id);
     const before = rows;
@@ -88,7 +93,7 @@ export function AdminLadderTiming() {
       <p className="ladder-timing__intro">
         Switch any ladder skill between <strong>timed</strong> and <strong>untimed</strong>. A timed skill needs quick answers to
         be marked off; an untimed one counts any right answer, however long it took. Changes save straight away and reach
-        every game within a minute. Pupils see{' '}
+        every game within a minute. <strong>This is one setting for every school on Games Hub</strong>, not only yours. Pupils see{' '}
         <span className="ladder-timing__clock" data-timing="timed">
           <TimingClock timing="timed" />
         </span>{' '}
@@ -135,10 +140,10 @@ export function AdminLadderTiming() {
               <header className="ladder-timing__strandhead">
                 <h3 id={`strand-${stage}`}>{STAGE_NAMES[stage]}</h3>
                 <div className="ladder-timing__bulk">
-                  <button type="button" className="button admin__small" disabled={inStrand.every((s) => !untimedNow(s.id))} onClick={() => void save(inStrand, false)}>
+                  <button type="button" className="button admin__small" disabled={inStrand.every((s) => !untimedNow(s.id))} onClick={() => bulk(inStrand, false, STAGE_NAMES[stage])}>
                     All timed
                   </button>
-                  <button type="button" className="button admin__small" disabled={inStrand.every((s) => untimedNow(s.id))} onClick={() => void save(inStrand, true)}>
+                  <button type="button" className="button admin__small" disabled={inStrand.every((s) => untimedNow(s.id))} onClick={() => bulk(inStrand, true, STAGE_NAMES[stage])}>
                     All untimed
                   </button>
                 </div>

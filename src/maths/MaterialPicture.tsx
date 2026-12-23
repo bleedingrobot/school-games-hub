@@ -363,8 +363,9 @@ function WallPic({ m }: { m: Extract<Material, { kind: 'wall' }> }) {
           <g key={`${r.label}-${j}`}>
             <T x={6} y={8 + j * 32 + 19} size={13} anchor="start">{r.label}</T>
             {Array.from({ length: r.d }, (_, k) => (
-              <rect key={k} x={lab + 6 + k * pw} y={8 + j * 32} width={pw} height={26} fill={k < r.n ? c : '#fff'} stroke={c} strokeWidth={1.5} />
+              <rect key={k} x={lab + 6 + k * pw} y={8 + j * 32} width={pw} height={26} fill={k < r.n ? c : '#fff'} stroke={k < r.n ? '#fff' : c} strokeWidth={1.5} />
             ))}
+            <rect x={lab + 6} y={8 + j * 32} width={W} height={26} fill="none" stroke={c} strokeWidth={1.5} />
           </g>
         );
       })}

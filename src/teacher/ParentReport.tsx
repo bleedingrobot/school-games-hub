@@ -12,7 +12,7 @@ import { CHECK_FACTS } from '../../shared/training/check';
 import { useAuth } from '../auth/AuthContext';
 import { fetchClassFactsChecks, type CheckPupil } from '../data/factsCheck';
 import { classFacts } from '../data/foundational';
-import { fetchQuestionSkips } from '../data/questionLog';
+import { fetchAnsweredByPupil } from '../data/questionLog';
 import type { MapStudent } from '../data/skillMap';
 import { useHideRealNames } from './Students';
 import { useTeacherClass } from './TeacherClass';
@@ -36,9 +36,21 @@ const HELP_AT_HOME: Record<LadderStage, string> = {
   'data-chance': 'Look at a graph in the news together, and ask what it shows.',
 };
 
+const HELP_EARLY = 'Count things together every day: steps, stairs, toys. Count forwards and backwards, and ask “what comes next?”';
+const HELP_ALL_DONE = 'Ask them to teach you a game from Games Hub, and to explain how they worked out an answer.';
+
+/** One tip for home: by the topic they are on, simpler for a Year 1 or 2 skill, and a general one when nothing is left to learn. */
+function helpAtHome(current: StudentMap['current']): string {
+  if (!current) return HELP_ALL_DONE;
+  if (current.year !== undefined && current.year <= 2 && (current.stage === 'early-facts' || current.stage === 'place-value')) return HELP_EARLY;
+  return HELP_AT_HOME[current.stage];
+}
+
 export interface ReportFacts {
   can: { topic: string; skills: string[]; more: number }[];
-  now: { label: string; percent: number } | null;
+  now: { label: string; percent: number; year: number | null } | null;
+  /** Earlier skills the starting warm-up or a quick check passed over: taken as known, with no answers of their own to show. */
+  passed: number;
   next: string[];
   help: string;
 }
@@ -62,21 +74,30 @@ export function reportFacts(map: StudentMap): ReportFacts {
     .map((s) => s.label);
   return {
     can,
-    now: map.current ? { label: map.current.label, percent: Math.round((cellFor(map, map.current.id)?.share ?? 0) * 100) } : null,
+    now: map.current ? { label: map.current.label, percent: Math.round((cellFor(map, map.current.id)?.share ?? 0) * 100), year: map.current.year ?? null } : null,
+    passed: map.stages.reduce((n, s) => n + s.cells.filter((c) => c.level === 'skipped').length, 0),
     next,
-    help: HELP_AT_HOME[map.current?.stage ?? 'times-tables'],
+    help: helpAtHome(map.current),
   };
 }
 
-/** "jane.smith" (the login before the @) as "Jane Smith"; null when it isn't plainly a first and last name. */
+/**
+ * The name to print, from what the school knows the pupil as: "Jane Smith" stays, the login "jane.smith" becomes "Jane Smith" and
+ * a one-word "jane" becomes "Jane". Null when it isn't plainly a name (letters and numbers mixed), so the player name is used.
+ */
 export function nameFromLogin(login: string | null): string | null {
-  if (!login || !/^[a-z'-]+([._][a-z'-]+)+$/i.test(login)) return null;
-  return login.split(/[._]/).map((w) => w.replace(/(^|[-'])([a-z])/g, (_, gap: string, letter: string) => gap + letter.toUpperCase())).join(' ');
+  const known = login?.trim();
+  if (!known) return null;
+  if (/^[\p{L}'-]+( [\p{L}'-]+)+$/u.test(known)) return known;
+  if (!/^[a-z'-]+([._][a-z'-]+)*$/i.test(known)) return null;
+  return known.toLowerCase().split(/[._]/).map((w) => w.replace(/(^|[-'])([a-z])/g, (_, gap: string, letter: string) => gap + letter.toUpperCase())).join(' ');
 }
 
 const today = () => new Date().toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Pacific/Auckland' });
 
 function Sheet({ student, printName, className, answered, checks }: { student: MapStudent; printName: string; className: string; answered: number | null; checks: CheckPupil['checks'] }) {
+  // Still the made-up player name: say so on screen (never printed), so the teacher types the real one.
+  const playerName = printName === student.name;
   const facts = useMemo(
     () => reportFacts(studentMap(student.facts, student.ladder, { enabledTables: student.enabledTables, division: student.division })),
     [student],
@@ -90,6 +111,7 @@ function Sheet({ student, printName, className, answered, checks }: { student: M
       <header>
         <p className="parent-report__kind">Maths report</p>
         <input className="parent-report__name" aria-label={`Name on the report for ${student.name}`} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+        {playerName && name === printName && <p className="parent-report__hint">This is the player name. Type the pupil’s own name above before you print.</p>}
         <p className="parent-report__when">
           {className} · {today()}
         </p>
@@ -97,7 +119,7 @@ function Sheet({ student, printName, className, answered, checks }: { student: M
       <section>
         <h3>What I can do</h3>
         {facts.can.length === 0 ? (
-          <p>Just getting started. There are no finished skills to show yet.</p>
+          <p>{facts.passed > 0 ? 'No skills finished on Games Hub yet.' : 'Just getting started. There are no finished skills to show yet.'}</p>
         ) : (
           <dl>
             {facts.can.map((t) => (
@@ -111,6 +133,11 @@ function Sheet({ student, printName, className, answered, checks }: { student: M
             ))}
           </dl>
         )}
+        {facts.passed > 0 && (
+          <p>
+            My starting check showed I already know {facts.passed} earlier skill{facts.passed === 1 ? '' : 's'}, so I started further up.
+          </p>
+        )}
       </section>
       <div className="parent-report__pair">
         <section>
@@ -119,6 +146,7 @@ function Sheet({ student, printName, className, answered, checks }: { student: M
             <>
               <p>
                 <strong>{facts.now.label}</strong>
+                {facts.now.year ? ` (a Year ${facts.now.year} skill)` : ''}
               </p>
               <div className="parent-report__bar" aria-hidden="true">
                 <i style={{ width: `${facts.now.percent}%` }} />
@@ -189,8 +217,9 @@ export default function ParentReport() {
       (d) => live && setStudents(d.students),
       () => live && setFailed(true),
     );
-    fetchQuestionSkips(classId, PRACTICE_DAYS).then(
-      (d) => live && setAnswered({ done: true, by: new Map(d.students.map((s) => [s.id, s.answered])) }),
+    // Games and Training together (Training was left out at first: second review, 23 Dec 2026).
+    fetchAnsweredByPupil(classId, PRACTICE_DAYS).then(
+      (by) => live && setAnswered({ done: true, by }),
       () => live && setAnswered({ done: true, by: null }),
     );
     fetchClassFactsChecks(classId).then(

@@ -2,6 +2,7 @@
  * The Progress tab: every pupil's step in every Foundational game that is on for the class, and Quick looks. Loads the same cached
  * class data as the Foundational grid; the cell rules are in ./state.ts.
  */
+import { HideRealNamesBox, useMyHideRealNames } from '../Students';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { nzDay } from '../../../shared/maths/leitner';
@@ -28,7 +29,7 @@ export default function Progress() {
     <div className="classes progress">
       {current && (
         <p className="teacher__classes-link">
-          Steps in the Foundational games. Maths ladder: <Link to={`/teacher/${current.id}/maths/skills`}>see the Skill map</Link>.
+          Each pupil’s step or level in every game. For maths skills, <Link to={`/teacher/${current.id}/maths/skills`}>see the Skill map</Link>.
         </p>
       )}
       {current && <Panel key={current.id} classId={current.id} name={current.name} />}
@@ -148,7 +149,14 @@ function Panel({ classId, name }: { classId: string; name: string }) {
 
   const [params, setParams] = useSearchParams();
   const today = useMemo(() => nzDay(Date.now()), []);
-  const table = useMemo(() => (data ? buildTable(data.data, data.on, today, others) : null), [data, today, others]);
+  const [hideReal, setHideReal] = useMyHideRealNames();
+  const table = useMemo(() => {
+    if (!data) return null;
+    const built = buildTable(data.data, data.on, today, others);
+    // "Hide real names" (for a projector): taken out of the rows, so nothing below can show one.
+    return hideReal ? { ...built, rows: built.rows.map((r) => ({ ...r, realName: null })) } : built;
+  }, [data, today, others, hideReal]);
+  const anyReal = useMemo(() => !!data?.data.map.students.some((s) => s.realName), [data]);
   const games = useMemo(() => (data ? boardGames(data.data, data.on) : []), [data]);
   const view = params.get('view') === 'board' ? 'board' : 'table';
   const game = games.find((g) => g.id === params.get('game'))?.id ?? games[0]?.id ?? '';
@@ -223,7 +231,7 @@ function Panel({ classId, name }: { classId: string; name: string }) {
       {counts && table.rows.length > 0 && table.columns.length > 0 && (
         <div className="progress__looks" role="group" aria-label="Who needs a look">
           {SHOWS.map((s) => (
-            <button key={s} type="button" className="progress__look" data-show={s} aria-pressed={show === s} onClick={() => setShow(s)}>
+            <button key={s} type="button" className="progress__look" data-show={s} data-none={counts[s] === 0 || undefined} aria-pressed={show === s} onClick={() => setShow(s)}>
               {PILL_WORDS[s](counts[s])}
             </button>
           ))}
@@ -237,6 +245,7 @@ function Panel({ classId, name }: { classId: string; name: string }) {
           )}
         </div>
       )}
+      {anyReal && <HideRealNamesBox hide={hideReal} onChange={setHideReal} />}
       <div className="progress__views" role="group" aria-label="View">
         <button type="button" className="progress__sort" aria-pressed={view === 'table'} onClick={() => setView('table')}>Every game</button>
         <button type="button" className="progress__sort" aria-pressed={view === 'board'} onClick={() => setView('board')}>One game</button>

@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { AvatarImage } from '../avatar/AvatarImage';
+import { gameCardArt } from '../components/gameCardArt';
 import { ClassTag, SchoolPlayerList, StarButton, useStars, type SchoolPlayer } from '../components/SchoolPlayerList';
 import { GAME_NAMES, STAR_HINT, STAR_HINT_SPOKEN, VOICE_FOLDER, askLine, nameOfAsk } from '../components/challengeWords';
 import { starPlayer } from '../data/lobbyStars';
@@ -132,6 +133,16 @@ export interface Tile {
   onPick?: () => void;
 }
 
+/** A tile's picture: the game's painted home card, small, so pupils can match the tile to the card on Home; its emoji if none. */
+function TilePic({ id, emoji }: { id: string; emoji: string }) {
+  const art = gameCardArt(id);
+  return art ? (
+    <img className="lobby-tile__pic" src={art.small} alt="" width={128} height={64} loading="lazy" decoding="async" />
+  ) : (
+    <span className="lobby-tile__emoji" aria-hidden="true">{emoji}</span>
+  );
+}
+
 export function GameTiles({ tiles }: { tiles: Tile[] }) {
   return (
     <ul className="lobby-tiles" aria-label="Games">
@@ -139,7 +150,7 @@ export function GameTiles({ tiles }: { tiles: Tile[] }) {
         <li key={t.id} className={`lobby-tile${t.why ? ' lobby-tile--grey' : ''}${t.picked ? ' lobby-tile--picked' : ''}`}>
           {t.why ? (
             <div className="lobby-tile__face" role="group" aria-label={t.name}>
-              <span className="lobby-tile__emoji" aria-hidden="true">{t.emoji}</span>
+              <TilePic id={t.id} emoji={t.emoji} />
               <strong>{t.name}</strong>
               <span className="lobby-tile__why">{t.why}</span>
               {t.fix && (
@@ -150,7 +161,7 @@ export function GameTiles({ tiles }: { tiles: Tile[] }) {
             </div>
           ) : (
             <button type="button" className="lobby-tile__face" aria-pressed={!!t.picked} onClick={t.onPick}>
-              <span className="lobby-tile__emoji" aria-hidden="true">{t.emoji}</span>
+              <TilePic id={t.id} emoji={t.emoji} />
               <strong>{t.name}</strong>
               <span className="lobby-tile__blurb">{t.blurb}</span>
             </button>

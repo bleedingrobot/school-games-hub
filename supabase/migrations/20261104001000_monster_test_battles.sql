@@ -29,7 +29,7 @@ $$;
 revoke all on function public.monster_battle_rules(uuid) from public, anon, authenticated;
 grant execute on function public.monster_battle_rules(uuid) to service_role;
 
--- James's teacher account (jamesriley@douglaspark.school.nz).
+-- James's teacher account.
 insert into public.monster_battle_overrides (player, battles_per_day)
 select id, 2000 from public.profiles where id = 'e5dfc120-92de-4a09-a3fa-acc400dd4990'
 on conflict (player) do update set battles_per_day = excluded.battles_per_day;

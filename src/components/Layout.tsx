@@ -64,7 +64,7 @@ function ThemedLayout() {
               to={item.to}
               end={item.to !== '/teacher' && item.to !== '/teacher/admin'}
               className={({ isActive }) =>
-                `topnav__link${item.to === '/teacher/admin' ? ' topnav__link--admin' : ''}${isActive && !(item.to === '/teacher' && pathname.startsWith('/teacher/admin')) ? ' active' : ''}`
+                `topnav__link${item.to === '/teacher/admin' ? ' topnav__link--admin' : item.to === '/teacher' ? ' topnav__link--teacher' : ''}${isActive && !(item.to === '/teacher' && pathname.startsWith('/teacher/admin')) ? ' active' : ''}`
               }
             >
               <span aria-hidden="true">{item.emoji}</span> {item.label}

@@ -396,3 +396,10 @@
 .progress__century-dot--done {
   font-weight: 700;
 }
+
+/* A count of none reads as nothing to press (as on the Skill map). */
+.progress__look[data-none]:not([aria-pressed='true']) {
+  border-style: dashed;
+  color: var(--ink-soft);
+  font-weight: 600;
+}

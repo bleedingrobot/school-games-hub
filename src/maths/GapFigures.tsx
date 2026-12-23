@@ -251,10 +251,24 @@ function ArrowTurn({ f }: { f: Of<'arrow-turn'> }) {
     </g>
   );
   const after = f.from + (f.left ? -f.turn : f.turn);
+  // The path the arrow took, dotted round the second face from where it began to where it ended (a full turn goes all the
+  // way round), so a full turn does not look like no turn and the way it turned can be seen.
+  const way = f.left ? -1 : 1;
+  const R = r + 7;
+  const at = (deg: number, rad = R) => `${(230 + rad * Math.sin((deg * Math.PI) / 180)).toFixed(1)} ${(58 - rad * Math.cos((deg * Math.PI) / 180)).toFixed(1)}`;
+  const a0 = f.from * 90 + way * 12;
+  const a1 = f.from * 90 + way * (f.turn * 90 - 12);
+  const dots = Math.max(2, Math.round(Math.abs(a1 - a0) / 6) + 1);
+  const sweep = Array.from({ length: dots }, (_, i) => a0 + ((a1 - a0) * i) / (dots - 1));
   return (
     <Pic w={300} h={134}>
       {face(70, f.from)}
       {face(230, after)}
+      <g transform={`rotate(${f.from * 90} 230 58)`} opacity={0.25}>
+        <line x1={230} y1={70} x2={230} y2={30} className="fig__line" style={{ strokeWidth: 5, strokeDasharray: '4 4' }} />
+      </g>
+      <path d={`M ${sweep.map((d) => at(d)).join(' L ')}`} className="fig__line" style={{ fill: 'none', strokeDasharray: '2 6', strokeLinecap: 'round' }} />
+      <path d={`M ${at(a1 - way * 9, R - 7)} L ${at(a1)} L ${at(a1 - way * 9, R + 7)}`} className="fig__line" style={{ fill: 'none' }} />
       <path d="M 132 58 H 164" className="fig__line" />
       <path d="M 158 51 L 167 58 L 158 65" className="fig__line" />
       <Text x={70} y={123}>Before</Text>

@@ -426,7 +426,7 @@ const factors: Helper = (q) => {
       const partner = total / shared;
       const win = labs.find((l) => l === `${right[0][0]} and ${right[0][1]}`)!;
       return withShow(card('factors', 'Find the missing partner', `A factor pair multiplies to make ${total}.`,
-        `${count === labs.length ? 'Every choice has' : 'Most choices have'} a ${shared}. Find its partner: ${total} ÷ ${shared} = ?`, `Which choice pairs ${shared} with that number? ?`),
+        `${count === labs.length ? 'Every choice has' : `${['', '', 'Two', 'Three'][count] ?? 'Some'} choices have`} ${[8, 11, 18].includes(shared) || (shared >= 80 && shared < 90) ? 'an' : 'a'} ${shared}. Find its partner: ${total} ÷ ${shared} = ?`, `Which choice pairs ${shared} with that number? ?`),
       win, `${total} ÷ ${shared} = ${partner}.`, `${shared} and ${partner} is the choice that pairs them.`);
     }
     if (total !== null && pairs.length === labs.length && right.length === 1) {
@@ -546,7 +546,7 @@ const bedmas: Helper = (q) => {
   // What to do with an answer already worked out and the other number, without giving the result.
   const then = (n0: number, op: string, n1: number, f0: boolean, f1: boolean) => {
     if (f0 && f1) return `use ${op} on your two answers`;
-    if (f1) return op === '+' ? `add ${show(n0)}` : op === '×' ? `multiply by ${show(n0)}` : op === '−' ? `take your answer away from ${show(n0)}` : `divide ${show(n0)} by your answer`;
+    if (f1) return op === '+' ? `work out ${show(n0)} + your answer` : op === '×' ? `work out ${show(n0)} × your answer` : op === '−' ? `take your answer away from ${show(n0)}` : `divide ${show(n0)} by your answer`;
     return op === '+' ? `add ${show(n1)}` : op === '×' ? `multiply by ${show(n1)}` : op === '−' ? `take away ${show(n1)}` : `divide by ${show(n1)}`;
   };
   let first = true;
@@ -931,7 +931,7 @@ const tensOnesHelp: Helper = (q) => {
     const n = Number(m[1]), t = Math.floor(n / 10), o = n % 10;
     const given = Number(m[2]), ones = n - given * 10;
     return withShow(card('place-value', 'Untie one ten', `${n} is ${t} tens and ${o === 1 ? '1 one' : `${o} ones`}.`, `Untie one ten: ${t} tens becomes ${t - 1 === 1 ? '1 ten' : `${t - 1} tens`}, and that ten turns into 10 ones.`, `Now there ${o === 1 ? 'is 1 one' : `are ${o} ones`} and 10 more ones. How many ones is that? ?`),
-      ones, `${tn(given)} is ${given * 10}, and ${n} − ${given * 10} = ${ones}.`);
+      ones, given === t - 1 ? `${o === 1 ? '1 one' : `${o} ones`} and 10 more ones is ${ones} ones.` : `${tn(given)} is ${given * 10}, and ${n} − ${given * 10} = ${ones}.`);
   }
   m = /^(\d+) sticks = \? bundles of ten and (\d+) sticks?$/.exec(text);
   if (m) {
@@ -965,6 +965,7 @@ const tensOnesHelp: Helper = (q) => {
     const size = m ? Number(m[1]) : 10, more = m ? m[2] === 'more' : bundle![2] === '+', n = Number(m ? m[3] : bundle![1]);
     const place = size === 10 ? 'tens' : 'hundreds', have = Math.floor(n / size) % 10;
     const res = more ? n + size : n - size;
+    if (n === size && !more) return withShow(card('place-value', `Take the ${size === 10 ? 'ten' : 'hundred'} away`, `${n} is 1 ${size === 10 ? 'ten' : 'hundred'}.`, `Take the one ${size === 10 ? 'ten' : 'hundred'} away. What is left?`), res, `${n} − ${size} = ${res}. Nothing is left.`);
     if (n === 100 && size === 10 && !more) return withShow(card('place-value', 'Only the tens change', '100 is 10 tens.', 'One less ten is 9 tens. What number is 9 tens?'), res, `${n} − ${size} = ${res}.`);
     return withShow(card('place-value', `Only the ${place} change`, `${n} has ${have} ${have === 1 ? place.slice(0, -1) : place}.`, `${more ? 'One more' : 'One less'} ${size === 10 ? 'ten' : 'hundred'} makes how many ${place}? The other digits stay the same.`, 'What is the number now? ?'),
       res, `${n} ${more ? '+' : '−'} ${size} = ${res}.`);

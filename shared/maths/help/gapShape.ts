@@ -187,7 +187,7 @@ const linePairs: Helper = (q) => {
     return card('lines', 'Check each box', [
       MEANS[want],
       'Check boxes A, B, C and D one at a time.',
-      want === 'parallel' ? 'In which box would the lines never meet?' : 'Which box shows a square corner?',
+      want === 'parallel' ? 'In which box would the lines never meet?' : 'A little square drawn in the corner is the sign for a square corner. Which box shows a square corner?',
     ], [`Box ${right} has ${want} lines.`, answerLine(right)]);
   }
   return null;

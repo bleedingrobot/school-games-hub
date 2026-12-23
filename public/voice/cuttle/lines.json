@@ -1,0 +1,198 @@
+[
+ {
+  "slug": "shuffling-the-cards-nearly-ready",
+  "text": "Shuffling the cards. Nearly ready!"
+ },
+ {
+  "slug": "welcome-to-cuttle-cove-put-number-cards-on-the-table-for-points-the-first-to-21-points-wins",
+  "text": "Welcome to Cuttle Cove! Put number cards on the table for points. The first to 21 points wins."
+ },
+ {
+  "slug": "on-your-turn-do-one-thing-play-a-card-or-take-a-new-one-from-the-pack",
+  "text": "On your turn, do one thing. Play a card, or take a new one from the pack."
+ },
+ {
+  "slug": "you-can-scuttle-too-drop-a-bigger-number-on-one-of-their-cards-and-both-cards-sink",
+  "text": "You can scuttle too! Drop a bigger number on one of their cards, and both cards sink."
+ },
+ {
+  "slug": "some-cards-have-powers-you-meet-a-new-one-with-each-rival-tap-a-card-to-see-what-it-can-do",
+  "text": "Some cards have powers. You meet a new one with each rival. Tap a card to see what it can do."
+ },
+ {
+  "slug": "right-answers-win-pearls-spend-them-on-an-extra-card-a-peek-or-a-bubble-a-wrong-answer-is-fine-you-see-the-right-one-and-play-on",
+  "text": "Right answers win pearls. Spend them on an extra card, a peek or a bubble. A wrong answer is fine. You see the right one and play on."
+ },
+ {
+  "slug": "let-s-play",
+  "text": "Let’s play!"
+ },
+ {
+  "slug": "get-to-21-points-first-a-number-card-is-worth-its-number",
+  "text": "Get to 21 points first. A number card is worth its number."
+ },
+ {
+  "slug": "whoever-goes-first-starts-with-5-cards-the-other-gets-6-you-can-hold-8-at-most",
+  "text": "Whoever goes first starts with 5 cards. The other gets 6. You can hold 8 at most."
+ },
+ {
+  "slug": "each-turn-play-one-card-or-take-one-from-the-pack",
+  "text": "Each turn, play one card or take one from the pack."
+ },
+ {
+  "slug": "scuttle-put-a-bigger-number-on-one-of-their-number-cards-both-cards-sink",
+  "text": "Scuttle: put a bigger number on one of their number cards. Both cards sink."
+ },
+ {
+  "slug": "same-number-the-stronger-suit-wins-clubs-are-the-weakest-then-diamonds-then-hearts-then-spades",
+  "text": "Same number? The stronger suit wins. Clubs are the weakest, then diamonds, then hearts, then spades."
+ },
+ {
+  "slug": "a-trick-card-does-its-trick-once-then-it-is-used-up",
+  "text": "A trick card does its trick once, then it is used up."
+ },
+ {
+  "slug": "helper-cards-stay-on-the-table-and-keep-on-helping",
+  "text": "Helper cards stay on the table and keep on helping."
+ },
+ {
+  "slug": "hold-on-to-a-2-it-can-snip-a-trick-they-play-so-the-trick-doesn-t-work",
+  "text": "Hold on to a 2. It can snip a trick they play, so the trick doesn’t work."
+ },
+ {
+  "slug": "you-both-get-two-questions-before-the-first-turn-and-again-after-every-4-turns-one-right-answer-wins-2-pearls-and-two-win-3",
+  "text": "You both get two questions before the first turn, and again after every 4 turns. One right answer wins 2 pearls, and two win 3."
+ },
+ {
+  "slug": "an-extra-card-costs-1-pearl-and-you-still-have-your-turn",
+  "text": "An extra card costs 1 pearl, and you still have your turn."
+ },
+ {
+  "slug": "a-peek-costs-1-pearl-and-shows-you-their-cards-until-your-turn-ends",
+  "text": "A peek costs 1 pearl and shows you their cards until your turn ends."
+ },
+ {
+  "slug": "a-bubble-costs-2-pearls-it-saves-one-of-your-cards-on-the-table-then-it-pops",
+  "text": "A bubble costs 2 pearls. It saves one of your cards on the table, then it pops."
+ },
+ {
+  "slug": "there-are-24-rivals-the-first-3-are-open-then-one-new-one-each-day-play-the-others-again-any-time",
+  "text": "There are 24 rivals. The first 3 are open, then one new one each day. Play the others again any time."
+ },
+ {
+  "slug": "each-rival-has-three-stars-win-win-while-they-have-fewer-than-8-points-and-win-quickly-stars-win-new-card-backs-and-tables",
+  "text": "Each rival has three stars: win, win while they have fewer than 8 points, and win quickly. Stars win new card backs and tables."
+ },
+ {
+  "slug": "if-you-lose-that-rival-gets-a-little-easier-next-time",
+  "text": "If you lose, that rival gets a little easier next time."
+ },
+ {
+  "slug": "on-the-deep-dive-you-start-with-2-breaths-of-air-losing-uses-one-up-after-a-win-a-right-answer-gives-one-back-up-to-3",
+  "text": "On the Deep Dive you start with 2 breaths of air. Losing uses one up. After a win, a right answer gives one back, up to 3."
+ },
+ {
+  "slug": "you-can-play-this-at-home-with-real-cards-everything-works-the-same-just-without-the-pearls",
+  "text": "You can play this at home with real cards! Everything works the same, just without the pearls."
+ },
+ {
+  "slug": "on-a-keyboard-1-to-8-choose-a-card-and-d-takes-a-new-one",
+  "text": "On a keyboard, 1 to 8 choose a card and D takes a new one."
+ },
+ {
+  "slug": "the-rules-are-from-cuttle-by-ryan-emberling-and-friends-mit-licence",
+  "text": "The rules are from Cuttle, by Ryan Emberling and friends (MIT licence)."
+ },
+ {
+  "slug": "first-deal-finish-your-first-match",
+  "text": "First Deal. Finish your first match."
+ },
+ {
+  "slug": "table-for-two-finish-a-match-with-a-friend",
+  "text": "Table for Two. Finish a match with a friend."
+ },
+ {
+  "slug": "pearl-diver-get-30-pearl-questions-right",
+  "text": "Pearl Diver. Get 30 pearl questions right."
+ },
+ {
+  "slug": "deep-breath-win-back-5-breaths-of-air-on-the-deep-dive",
+  "text": "Deep Breath. Win back 5 breaths of air on the Deep Dive."
+ },
+ {
+  "slug": "super-scuttler-scuttle-15-cards-in-matches-with-friends",
+  "text": "Super Scuttler. Scuttle 15 cards in matches with friends."
+ },
+ {
+  "slug": "friendly-shark-win-5-matches-with-friends",
+  "text": "Friendly Shark. Win 5 matches with friends."
+ },
+ {
+  "slug": "card-collector-finish-25-matches",
+  "text": "Card Collector. Finish 25 matches."
+ },
+ {
+  "slug": "high-tide-finish-a-match-on-10-different-days",
+  "text": "High Tide. Finish a match on 10 different days."
+ },
+ {
+  "slug": "ruler-of-the-cove-finish-80-matches",
+  "text": "Ruler of the Cove. Finish 80 matches."
+ },
+ {
+  "slug": "golden-cuttlefish-finish-a-match-on-20-different-days",
+  "text": "Golden Cuttlefish. Finish a match on 20 different days."
+ },
+ {
+  "slug": "an-ace-is-a-trick-washes-away-every-number-card-on-the-table-yours-too",
+  "text": "An Ace is a trick. Washes away every number card on the table. Yours too!"
+ },
+ {
+  "slug": "a-2-is-a-trick-snips-one-of-their-helper-cards-or-save-it-and-snip-a-trick-they-play",
+  "text": "A 2 is a trick. Snips one of their helper cards. Or save it, and snip a trick they play."
+ },
+ {
+  "slug": "a-3-is-a-trick-take-any-card-you-like-from-the-used-pile",
+  "text": "A 3 is a trick. Take any card you like from the used pile."
+ },
+ {
+  "slug": "a-4-is-a-trick-they-must-throw-away-two-cards-from-their-hand",
+  "text": "A 4 is a trick. They must throw away two cards from their hand."
+ },
+ {
+  "slug": "a-5-is-a-trick-throw-away-one-card-then-take-three-new-ones",
+  "text": "A 5 is a trick. Throw away one card, then take three new ones."
+ },
+ {
+  "slug": "a-6-is-a-trick-washes-away-every-helper-card-on-the-table-yours-too",
+  "text": "A 6 is a trick. Washes away every helper card on the table. Yours too!"
+ },
+ {
+  "slug": "a-7-is-a-trick-see-the-top-two-cards-play-one-of-them-right-now",
+  "text": "A 7 is a trick. See the top two cards. Play one of them right now."
+ },
+ {
+  "slug": "an-8-is-a-helper-while-it-stays-on-the-table-you-can-see-their-cards",
+  "text": "An 8 is a helper. While it stays on the table, you can see their cards."
+ },
+ {
+  "slug": "a-9-is-a-trick-bounces-one-of-their-cards-back-to-the-top-of-the-pack",
+  "text": "A 9 is a trick. Bounces one of their cards back to the top of the pack."
+ },
+ {
+  "slug": "a-10-has-no-trick-but-it-s-worth-the-most-points",
+  "text": "A 10 has no trick, but it’s worth the most points."
+ },
+ {
+  "slug": "a-jack-is-a-helper-steals-one-of-their-number-cards-and-its-points",
+  "text": "A Jack is a helper. Steals one of their number cards and its points."
+ },
+ {
+  "slug": "a-queen-is-a-helper-guards-your-other-cards-they-can-t-be-stolen-snipped-or-bounced",
+  "text": "A Queen is a helper. Guards your other cards. They can’t be stolen, snipped or bounced."
+ },
+ {
+  "slug": "a-king-is-a-helper-you-need-fewer-points-to-win",
+  "text": "A King is a helper. You need fewer points to win."
+ }
+]

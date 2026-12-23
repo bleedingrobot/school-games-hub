@@ -249,6 +249,25 @@ export async function fetchClassGemKeep(classId: string): Promise<ClassGemKeep> 
   return data as ClassGemKeep;
 }
 
+export interface ClassHardestFact {
+  pack: string;
+  key: string;
+  students: number;
+  attempts: number;
+  correct: number;
+}
+
+/**
+ * The class's hardest questions from the pupils' one shared maths record, every kind of question: tried by 3 or more pupils in
+ * the last 4 weeks with under 75% right, the most wrong answers first (migration 20261223230109). The Hardest questions page
+ * used each game's own top ten of all time, times tables only for most classes, so what most of a class got wrong was missing.
+ */
+export async function fetchClassHardest(classId: string): Promise<ClassHardestFact[]> {
+  const { data, error } = await supabase.rpc('teacher_class_hardest', { target_class: classId });
+  if (error || !Array.isArray(data)) fail(error, 'We couldn’t load the hardest questions.');
+  return data as ClassHardestFact[];
+}
+
 export async function fetchGemKeepSettings(classId?: string | null): Promise<GemKeepSettings> {
   const data = await readSettings(
     ['gem_keep_mode', 'gem_keep_tables', 'gem_keep_division', 'gem_keep_missing_factor', 'gem_keep_multiple_choice', 'gem_keep_key_pass'],

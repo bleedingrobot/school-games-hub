@@ -93,8 +93,12 @@ export function helpCardsFor(q: HelpQuestion, ctx: HelpContext = {}): HelpCard[]
   if (topic && !repeats && !(fromPicture && (SAME_AS_PICTURE.has(topic.title) || topic.title === fromPicture.title))) cards.push(...withAlso(topic));
   // Adding past a hundred: also make the hundred first (James, 5 Dec 2026: "skipping a number to make 100 then adding the
   // rest"), after the topic card.
-  // A balance cannot show a pan going below zero, so for a negative answer the number-line / undo card goes first.
-  if (fromPicture?.kind === 'balance' && cards.length > 1 && balanceBelowZero(pictureFor(q))) cards.reverse();
+  // A balance cannot show a pan going below zero ("take 4 squares off" a pan that holds 2), so for a negative answer only the
+  // number-line / undo card is offered.
+  if (fromPicture?.kind === 'balance' && cards.length > 1 && balanceBelowZero(pictureFor(q))) {
+    const others = cards.filter((c) => c.kind !== 'balance');
+    if (others.length) cards.splice(0, cards.length, ...others);
+  }
   const bridge = makeHundredCard(q);
   if (bridge && !cards.some((c) => c.kind === 'make-100')) cards.splice(Math.min(cards.length, fromPicture ? 2 : 1), 0, bridge);
   // "? + 5 = 17" and "7 − 0": taking 5 away / taking nothing away from 17 is the quicker way in, so it goes before the frames (the frames are the drawn picture).

@@ -167,3 +167,21 @@ export async function fetchQuestionSkips(classId: string | null, days: number): 
   const d = data as Partial<QuestionSkips>;
   return { students: Array.isArray(d.students) ? d.students : [], spots: Array.isArray(d.spots) ? d.spots : [] };
 }
+
+/**
+ * Every maths question each pupil in the class answered over `days` days, by pupil id: the ones in games (question_log, not
+ * counting skipped) plus Training's (teacher_training_answered, migration 20261223230109). The parent report prints it. Training
+ * was left out at first, which halved the number for pupils who do most of their maths there.
+ */
+export async function fetchAnsweredByPupil(classId: string, days: number): Promise<Map<string, number>> {
+  const [games, training] = await Promise.all([
+    fetchQuestionSkips(classId, days),
+    supabase.rpc('teacher_training_answered', { target_class: classId, days }),
+  ]);
+  if (training.error) throw new Error(training.error.message ?? 'We couldn’t load the Training answers.');
+  const by = new Map(games.students.map((s) => [s.id, s.answered]));
+  for (const row of Array.isArray(training.data) ? (training.data as { id: string; answered: number }[]) : []) {
+    by.set(row.id, (by.get(row.id) ?? 0) + (Number(row.answered) || 0));
+  }
+  return by;
+}

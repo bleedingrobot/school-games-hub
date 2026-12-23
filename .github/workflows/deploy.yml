@@ -266,9 +266,15 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::error::No Cloudflare secrets, so the site was not published."; exit 1
           fi
-          # Hashed files never change under the same name, so browsers may keep them for a year.
-          printf '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n' > dist/_headers
-          echo "$(find dist -type f | wc -l) files, $(du -sh dist | cut -f1)"
+          # The headers (a year's keeping for hashed files, and the safety headers) come from public/_headers, which the build
+          # copies into dist/. Without it the site would go out unprotected, so stop here.
+          grep -q 'X-Frame-Options' dist/_headers || { echo "::error::dist/_headers is missing (public/_headers)."; exit 1; }
+          files=$(find dist -type f | wc -l)
+          echo "$files files, $(du -sh dist | cut -f1)"
+          # Cloudflare takes 100,000 files at most (docs/plans/site-to-cloudflare/PLAN.md). The site grew by 3,000 a day in
+          # late December 2026, so say so well before the publish itself would be refused.
+          if [ "$files" -gt 95000 ]; then echo "::error::The site has $files files; Cloudflare's limit is 100,000. Pack voice clips into fewer files first."; exit 1; fi
+          if [ "$files" -gt 70000 ]; then echo "::warning::The site has $files files of Cloudflare's 100,000. Plan to pack voice clips into fewer files."; fi
           cd cloudflare/site
           for i in 1 2 3; do
             npx -y wrangler@4.40.0 deploy 2>&1 | tee "$RUNNER_TEMP/wrangler.txt" && break
