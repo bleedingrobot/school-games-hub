@@ -1,13 +1,14 @@
 /**
  * Progress: which sites are open, the best stars per site and whether the hover helper flew that
  * best run, stored through the kit storage as "g499:moon-touchdown:progress". A soft landing on
- * a site opens the next one.
+ * a site opens the next one. Commander flights (School Games Hub) keep their stars in the same
+ * `best` map under `<site>-commander`, so the hub's star total counts them.
  *
  * Schema v2 adds `helped` (per site) and `solo` (the player has landed softly without the
  * helper at least once). v1 data migrates on load: no helper marks, `solo` false.
  */
 import type { KitStorage } from './kit/storage';
-import { SITES } from './sim/sites';
+import { ALL_SITES, SITES } from './sim/sites';
 
 export const PROGRESS_KEY = 'moon-touchdown:progress';
 export const CONTROLS_KEY = 'moon-touchdown:touch-controls';
@@ -44,7 +45,7 @@ export function sanitizeProgress(raw: unknown): Progress {
   }
   const best = r['best'];
   if (best && typeof best === 'object') {
-    for (const site of SITES) {
+    for (const site of ALL_SITES) {
       const v = (best as Record<string, unknown>)[site.slug];
       if (typeof v === 'number' && Number.isFinite(v)) {
         out.best[site.slug] = Math.max(0, Math.min(3, Math.floor(v)));
@@ -54,7 +55,7 @@ export function sanitizeProgress(raw: unknown): Progress {
   // v2 fields. v1 data has none of them, which reads as "no helper marks, not solo yet".
   const helped = r['helped'];
   if (helped && typeof helped === 'object') {
-    for (const site of SITES) {
+    for (const site of ALL_SITES) {
       const v = (helped as Record<string, unknown>)[site.slug];
       if (v === true && out.best[site.slug] !== undefined) out.helped[site.slug] = true;
     }
@@ -67,8 +68,22 @@ export function sanitizeProgress(raw: unknown): Progress {
   return out;
 }
 
+/** The pupil has landed softly on flight `index` (ALL_SITES) before. */
+export function siteWon(p: Progress, index: number): boolean {
+  const site = ALL_SITES[index];
+  if (!site) return false;
+  // Every soft landing is at least one star; an old save may only have the next site open.
+  return bestStars(p, site.slug) > 0 || (index < SITES.length - 1 && p.unlocked > index + 1);
+}
+
+/** Commander flights open once the pupil has landed softly on every one of the six sites. */
+export function commanderOpen(p: Progress): boolean {
+  return SITES.every((_, i) => siteWon(p, i));
+}
+
 export function isUnlocked(p: Progress, index: number): boolean {
-  return index >= 0 && index < p.unlocked;
+  if (index < 0 || index >= ALL_SITES.length) return false;
+  return index < SITES.length ? index < p.unlocked : commanderOpen(p);
 }
 
 export function bestStars(p: Progress, slug: string): number {
@@ -85,7 +100,7 @@ export function bestHelped(p: Progress, slug: string): boolean {
  * stars but without the helper replaces a helped best (the honest mark wins).
  */
 export function recordRun(p: Progress, index: number, soft: boolean, stars: number, helped = false): Progress {
-  const site = SITES[index];
+  const site = ALL_SITES[index];
   if (!site) return p;
   const best = { ...p.best };
   const helpedMap = { ...p.helped };
@@ -98,7 +113,7 @@ export function recordRun(p: Progress, index: number, soft: boolean, stars: numb
   } else if (s === old && s > 0 && !helped) {
     delete helpedMap[site.slug];
   }
-  const unlocked = soft ? Math.max(p.unlocked, Math.min(SITES.length, index + 2)) : p.unlocked;
+  const unlocked = soft && index < SITES.length ? Math.max(p.unlocked, Math.min(SITES.length, index + 2)) : p.unlocked;
   return { ...p, v: 2, unlocked, best, helped: helpedMap, solo: p.solo || (soft && !helped) };
 }
 

@@ -24,6 +24,11 @@ export interface WallScreenProps {
   /** The help rung to start at (0 to 3). */
   help: number;
   guide?: boolean;
+  /** Walls in this go (a temple's nine unless said). */
+  total?: number;
+  leaveLabel?: string;
+  /** Told after every go, so a run that ends mid-wall still sends the goes made. */
+  onGo?: (play: WallPlay) => void;
   /** How each earlier wall opened, for the row of stones. */
   marks?: ('first' | 'help')[];
   onDone: (play: WallPlay | null) => void;
@@ -36,7 +41,7 @@ export interface WallScreenProps {
 const OPEN_MS = 1200;
 const REVEAL_STEP_MS = 650;
 
-export function WallScreen({ wall, index, templeName, help, guide = false, marks = [], onDone, onSkipGuide, onLeave, say }: WallScreenProps) {
+export function WallScreen({ wall, index, templeName, help, guide = false, total = WALLS_PER_TEMPLE, leaveLabel = 'Leave temple', onGo, marks = [], onDone, onSkipGuide, onLeave, say }: WallScreenProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const t0 = useRef(performance.now());
   const used = useRef(0);
@@ -119,6 +124,7 @@ export function WallScreen({ wall, index, templeName, help, guide = false, marks
     const all = [...goes, go];
     setGoes(all);
     const play = (): WallPlay => ({ goes: all, help: used.current });
+    onGo?.(play());
     // The wall is done when it opens or the goes run out: one question, noted so the teacher's Students tab counts it.
     const noteWall = () => noteQuestion({ spot: 'Glyph wall', skipped: false, ms: Math.round(performance.now() - t0.current) });
     if (judged.outcome === 'open') {
@@ -188,12 +194,12 @@ export function WallScreen({ wall, index, templeName, help, guide = false, marks
     <section className={`gg-wall${cheering ? ' gg-wall--open' : ''}${paint('back/wall') ? ' gg-wall--painted' : ''}`} aria-labelledby="gg-wall-h" style={wallBg}>
       <header className="gg-wall__top">
         <div>
-          <h2 id="gg-wall-h" className="gg-h" tabIndex={-1} ref={heading}>{guide ? 'Practice wall' : `Wall ${index + 1} of ${WALLS_PER_TEMPLE}`}</h2>
+          <h2 id="gg-wall-h" className="gg-h" tabIndex={-1} ref={heading}>{guide ? 'Practice wall' : `Wall ${index + 1} of ${total}`}</h2>
           <p className="gg-soft">{guide ? 'Mango the monkey will show you.' : templeName}</p>
         </div>
         {!guide && (
           <ol className="gg-dots" aria-label="Walls opened">
-            {Array.from({ length: WALLS_PER_TEMPLE }, (_, i) => (
+            {Array.from({ length: total }, (_, i) => (
               <li key={i} className={marks[i] ? `gg-dot gg-dot--${marks[i]}` : i === index ? 'gg-dot gg-dot--now' : 'gg-dot'} />
             ))}
           </ol>
@@ -201,7 +207,7 @@ export function WallScreen({ wall, index, templeName, help, guide = false, marks
         {guide ? (
           <button type="button" className="gg-btn" onClick={skip}>Skip the guide</button>
         ) : (
-          <button type="button" className="gg-btn" onClick={onLeave}>Leave temple</button>
+          <button type="button" className="gg-btn" onClick={onLeave}>{leaveLabel}</button>
         )}
       </header>
 

@@ -1,6 +1,6 @@
 /** How to play, on its own page. Every number is read from the game's settings (shared/glyph/config.ts). */
 import { useEffect, useRef } from 'react';
-import { GLYPH_CHOICES, GOES_PER_WALL, PASS_FIRST_GO, TEMPLES, WALLS_PER_TEMPLE } from '../../../shared/glyph/config';
+import { ESCAPE_OPENS_AFTER, ESCAPE_WALLS, GLYPH_CHOICES, GOES_PER_WALL, PASS_FIRST_GO, TEMPLES, WALLS_PER_TEMPLE } from '../../../shared/glyph/config';
 
 export function HowToPlay({ onBack }: { onBack: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -34,6 +34,10 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
           <ol>
             {TEMPLES.map((t) => <li key={t.id}>{t.name}</li>)}
           </ol>
+        </section>
+        <section>
+          <h3 className="gg-h3">Escape run</h3>
+          <p>It opens after temple {ESCAPE_OPENS_AFTER}. Open {ESCAPE_WALLS} walls from your temples before the sand fills the room. There is lots of time, and nothing is lost if it runs out. Your best time is kept when you open every wall yourself.</p>
         </section>
       </div>
     </section>

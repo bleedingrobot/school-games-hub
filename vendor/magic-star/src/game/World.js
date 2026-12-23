@@ -67,8 +67,9 @@ export class World {
     const rx = () => (r() * 2 - 1) * span;
     if (p.move) return;
     if (kind === 'meadow') {
-      if (r() < 0.75) g.add(tree(rx(), back, 0.9 + r() * 0.5));
-      for (let i = 0; i < Math.ceil(p.w / 1.4); i++) g.add(flower(rx(), front - r() * 0.3, FLOWER_COLORS[(i + index) % FLOWER_COLORS.length]));
+      if (r() < 0.75) g.add(tree(rx(), back, 0.9 + r() * 0.5, this.theme.leaves));
+      const flowers = this.theme.flowers || FLOWER_COLORS;
+      for (let i = 0; i < Math.ceil(p.w / 1.4); i++) g.add(flower(rx(), front - r() * 0.3, flowers[(i + index) % flowers.length]));
     } else if (kind === 'clouds') {
       for (let i = 0; i < 3; i++) g.add(part(GEO.sphereLow, 0xffffff, { pos: [rx(), 0.05, back + r() * 0.4], scale: [1.1, 0.7, 0.9], shadow: false }));
       if (r() < 0.5) g.add(balloon(rx(), back, CANDY_COLORS[index % CANDY_COLORS.length]));
@@ -191,12 +192,13 @@ export class World {
       this.group.add(c);
     }
     if (kind === 'meadow' || kind === 'candy' || kind === 'crystal') {
-      const hillColor = kind === 'meadow' ? 0x9be27f : kind === 'candy' ? 0xffc2e2 : 0xa58bff;
+      const hillColor = this.theme.hill ?? (kind === 'meadow' ? 0x9be27f : kind === 'candy' ? 0xffc2e2 : 0xa58bff);
       for (let x = start; x < length; x += 14) {
         this.group.add(part(GEO.sphereLow, hillColor, { pos: [x + r() * 6, -9, -28 - r() * 8], scale: [24, 16, 10], shadow: false }));
       }
     }
-    if (kind === 'meadow') this.group.add(rainbow(length * 0.45, -40));
+    if (kind === 'meadow' || this.theme.rainbow) this.group.add(rainbow(length * 0.45, -40));
+    if (this.theme.starry) this.group.add(starField(length, r));
     if (kind === 'castle') {
       this.group.add(part(GEO.sphere, 0xfff6c9, { pos: [length * 0.6, 16, -45], scale: [6, 6, 6], mat: toon(0xfff6c9, { emissive: 0xfff6c9, emissiveIntensity: 0.8 }), shadow: false }));
       this.group.add(starField(length, r));
@@ -262,11 +264,11 @@ export class World {
 }
 
 // ---------- decoration builders ----------
-function tree(x, z, s) {
+function tree(x, z, s, leaves = [0x5fcf63, 0x7ee081]) {
   const g = new THREE.Group();
   g.add(part(GEO.cylinder, 0x8d5a3b, { pos: [0, 0.6 * s, 0], scale: [0.22 * s, 1.2 * s, 0.22 * s] }));
-  g.add(part(GEO.sphere, 0x5fcf63, { pos: [0, 1.45 * s, 0], scale: [1.3 * s, 1.1 * s, 1.1 * s] }));
-  g.add(part(GEO.sphere, 0x7ee081, { pos: [0.3 * s, 1.75 * s, 0.15 * s], scale: [0.8 * s, 0.7 * s, 0.7 * s] }));
+  g.add(part(GEO.sphere, leaves[0], { pos: [0, 1.45 * s, 0], scale: [1.3 * s, 1.1 * s, 1.1 * s] }));
+  g.add(part(GEO.sphere, leaves[1], { pos: [0.3 * s, 1.75 * s, 0.15 * s], scale: [0.8 * s, 0.7 * s, 0.7 * s] }));
   g.position.set(x, 0, z);
   return g;
 }

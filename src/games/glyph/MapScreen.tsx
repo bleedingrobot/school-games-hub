@@ -1,10 +1,11 @@
 /** The jungle map: six temples on a path (a drawn stand-in; the painting goes in later). */
 import { useEffect, useRef } from 'react';
-import { PASS_FIRST_GO, TEMPLES, WALLS_PER_TEMPLE } from '../../../shared/glyph/config';
-import { templeOpen, type Progress } from '../../../shared/glyph/play';
+import { ESCAPE_OPENS_AFTER, ESCAPE_WALLS, PASS_FIRST_GO, TEMPLES, WALLS_PER_TEMPLE } from '../../../shared/glyph/config';
+import { escapeOpen, templeOpen, type Progress } from '../../../shared/glyph/play';
 import { GlyphStar, Lock } from './Art';
 import { paint } from './art';
 import { KeyBadge } from '../../kit';
+import { clockText } from './words';
 
 /** Where each temple button sits, in percent of the map, wide and narrow (wide: just below the six painted temples, in order). */
 
@@ -37,11 +38,12 @@ function Foliage() {
   );
 }
 
-export function MapScreen({ progress, busy, error, onPlay, onHowTo, onReplayGuide, onExit }: {
+export function MapScreen({ progress, busy, error, onPlay, onEscape, onHowTo, onReplayGuide, onExit }: {
   progress: Progress;
   busy: boolean;
   error: string | null;
   onPlay: (temple: number) => void;
+  onEscape: () => void;
   onHowTo: () => void;
   onReplayGuide: () => void;
   onExit?: () => void;
@@ -97,6 +99,17 @@ export function MapScreen({ progress, busy, error, onPlay, onHowTo, onReplayGuid
         })}
       </div>
       <p className="gg-soft gg-map__pass">Open {PASS_FIRST_GO} of {WALLS_PER_TEMPLE} walls at the first go to pass a temple.</p>
+      <div className="gg-escape-card">
+        <div>
+          <h3 className="gg-h3">⏳ Escape run</h3>
+          <p className="gg-soft">
+            {escapeOpen(progress)
+              ? `${ESCAPE_WALLS} walls from your temples, before the sand fills the room. ${progress.escape?.best ? `Best time ${clockText(progress.escape.best)}.` : ''}`
+              : `Pass temple ${ESCAPE_OPENS_AFTER} to open it.`}
+          </p>
+        </div>
+        {escapeOpen(progress) && <button type="button" className="gg-btn gg-btn--primary" disabled={busy} onClick={onEscape}>Start escape run</button>}
+      </div>
       {onExit && <button type="button" className="gg-btn" data-key="esc" onClick={onExit}>Back to activities</button>}
     </section>
   );

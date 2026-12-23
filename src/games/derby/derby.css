@@ -255,3 +255,8 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .dd-top { top: auto; right: auto; bottom: max(8px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); }
 }
+
+/* A phone held upright: the maths counter sits under the Hub, Goals and Music row. */
+@media (max-width: 480px) {
+  .dd-top { top: calc(max(12px, env(safe-area-inset-top)) + 52px); }
+}

@@ -53,6 +53,10 @@ export interface SiteInfo {
   /** A real touchdown speed at this site (m/s), when a good figure is known. */
   crewVs?: number;
   look: SiteLook;
+  /** Commander flights only: the site's own slug (the ground, map and look are that site's). */
+  base?: string;
+  /** Target ring radius (m) when it isn't the usual one. */
+  ring?: number;
 }
 
 export const GRID = { size: 256, spacing: 60, unit: 0.5 } as const;
@@ -173,6 +177,32 @@ export const SITES: readonly SiteInfo[] = [
   },
 ];
 
+/** The target ring of a Commander flight (m); the usual one is TARGET_RADIUS. */
+export const COMMANDER_RING = 25;
+/** Fuel (kg) for each Commander flight, in SITES order: less than the normal flight's, so the pilot has to fly it well.
+ *  scripts/moon-flight.test.ts flies every one with a careful pilot to check the fuel is enough. */
+const COMMANDER_FUEL: readonly number[] = [176, 184, 194, 198, 206, 214];
+const more = (r: Range, min: number, max: number): Range => ({ min: r.min + min, max: r.max + max });
+
+/**
+ * School Games Hub: Commander flights, the same six real places flown as harder missions (higher and faster, drifting more,
+ * less fuel, a smaller ring). The ground and the facts are the real site's own.
+ */
+export const COMMANDER_SITES: readonly SiteInfo[] = SITES.map((s, i) => ({
+  ...s,
+  slug: `${s.slug}-commander`,
+  base: s.slug,
+  ring: COMMANDER_RING,
+  height: more(s.height, 200, 200),
+  offset: more(s.offset, 60, 80),
+  drift: more(s.drift, 2, 3),
+  descent: more(s.descent, 4, 4),
+  fuel: COMMANDER_FUEL[i] ?? s.fuel,
+}));
+
+/** Every flight: the six sites, then their six Commander flights. */
+export const ALL_SITES: readonly SiteInfo[] = [...SITES, ...COMMANDER_SITES];
+
 export function siteIndex(slug: string): number {
   return SITES.findIndex((s) => s.slug === slug);
 }
@@ -204,6 +234,7 @@ export function startConditions(site: SiteInfo, rng: Rng, terrain: Terrain): Sta
     pos: { x, y, z },
     vel: { x: Math.cos(driftDir) * driftSpeed, y: -descent, z: Math.sin(driftDir) * driftSpeed },
     fuel: site.fuel,
+    ring: site.ring,
   };
 }
 

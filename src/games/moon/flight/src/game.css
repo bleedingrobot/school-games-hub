@@ -1033,6 +1033,26 @@
   font-weight: 700;
 }
 
+/* School Games Hub: the Commander flights section under the six sites. */
+.mt-site-section {
+  grid-column: 1 / -1;
+  margin: 10px 0 0;
+  font-size: 22px;
+  text-align: center;
+  color: var(--g499-lemon, #ffd447);
+}
+
+.mt-site-about {
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.mt-site.mt-site-commander {
+  box-shadow: inset 0 0 0 2px var(--g499-lemon, #ffd447);
+}
+
 @media (max-width: 560px), (orientation: portrait) and (max-width: 720px) {
   .mt-site-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -188,6 +188,10 @@ body:not([data-state='loading']) .loading { opacity: 0; pointer-events: none; }
   width: min(900px, 100%);
   margin: auto 0;
 }
+/* Games Hub: twenty worlds don't fit on one screen: the list scrolls, and Back stays at the bottom. */
+#screen-levels { overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+#screen-levels > * { flex-shrink: 0; }
+#screen-levels > .btn { position: sticky; bottom: 0; z-index: 1; }
 .level-card {
   position: relative;
   overflow: hidden;
