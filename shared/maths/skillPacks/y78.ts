@@ -40,6 +40,13 @@ import {
   INTEGER_SLOW_KEYS,
 } from "./integerSkills";
 
+import {
+  MORE8_FAMILIES,
+  MORE8_LADDER,
+  MORE8_SKILL_KEYS,
+  MORE8_SLOW_KEYS,
+} from "./moreY8Skills";
+
 export type Y78Stage =
   | "integers"
   | "place-value"
@@ -107,6 +114,13 @@ const CARDS: {
     keys: DATA_SKILL_KEYS,
     slow: DATA_SLOW_KEYS,
     ladder: DATA_LADDER,
+  },
+  {
+    name: 'More Year 8',
+    families: MORE8_FAMILIES,
+    keys: MORE8_SKILL_KEYS,
+    slow: MORE8_SLOW_KEYS,
+    ladder: MORE8_LADDER,
   },
 ];
 

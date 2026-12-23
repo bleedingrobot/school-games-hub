@@ -162,6 +162,11 @@ const doublesWords: Helper = (q) => {
       return shown(card('doubles', d.title ?? 'Doubling', ...d.steps), 2 * n, ...d.work);
     }
   }
+  // "Half of ? is 6": the number is two of the half.
+  if (p.length === 4 && p[0] === 'Half of' && p[1] === '?' && p[2] === 'is') {
+    const h = num(p[3]);
+    if (h !== null && Number.isInteger(h)) return shown(card('doubles', 'Go backwards: double it', `Each half is ${h}.`, 'Two halves make the whole number.', `${h} + ${h} = ?`), 2 * h, `${h} + ${h} = ${2 * h}.`);
+  }
   if (p.length === 4 && /^half of$/i.test(p[0]) && p[2] === '=' && p[3] === '?') {
     const n = num(p[1]);
     if (n !== null && Number.isInteger(n) && n % 2 === 0) {

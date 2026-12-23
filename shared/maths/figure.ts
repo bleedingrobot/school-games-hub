@@ -28,7 +28,8 @@ export type Figure =
   | { kind: 'trapezium'; top: string; bottom: string; height: string; inside?: string }
   /** A box (rectangular prism) or cube; for a cube only `length` is labelled. */
   | { kind: 'cuboid'; length: string; width: string; height: string; cube?: boolean }
-  | { kind: 'prism'; base: string; height: string; length: string }
+  /** A triangular prism. `end` writes the area of its end inside it (then `base` and `height` are ''). */
+  | { kind: 'prism'; base: string; height: string; length: string; end?: string }
   | { kind: 'circle'; radius?: string; diameter?: string }
   /** A regular polygon: with a `label`, one exterior angle marked; without, plain, or `cut` into triangles (Help me). */
   | { kind: 'polygon'; sides: number; label?: string; cut?: boolean }
@@ -39,7 +40,8 @@ export type Figure =
   /** A simple line drawing of a solid shape (Year 2 "naming shapes"): hidden edges dashed, no labels. */
   | { kind: 'solid'; name: SolidName }
   /** A small first-quadrant grid (axes numbered from 0, `size` 4-10) with dots. */
-  | { kind: 'grid'; size: number; points: { x: number; y: number; label?: string }[] }
+  /** `four` draws all four quarters, −size to size both ways. */
+  | { kind: 'grid'; size: number; points: { x: number; y: number; label?: string }[]; four?: true }
   /** A circle cut into equal parts, the first `shaded` coloured. */
   /** `colour` fills the shaded parts in that colour (the one the question names); grey without it. */
   | { kind: 'spinner'; parts: number; shaded: number; colour?: SpinnerColour }

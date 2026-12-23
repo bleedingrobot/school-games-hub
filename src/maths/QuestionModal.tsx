@@ -635,6 +635,7 @@ function choicesSize(labels: readonly string[] | undefined): string {
   // The phone check's wrap test (5 Dec 2026) found "quarter past 11" and "50c + 20c + 10c" (13+) and "even chance" (11) on two lines.
   // Two words of 11+ letters ("even chance", "18 December") wrap beside the key number: the whole row too.
   if (longest >= 13 || (labels ?? []).some((l) => /[a-z]/i.test(l) && l.includes(' ') && l.length >= 11)) return ' question__choices--one question__choices--long';
+  if ((labels ?? []).some((l) => /^\d+\.\d+%$/.test(l) && l.length >= 5)) return ' question__choices--mid';
   return longest >= 11 || longestWord >= 9 ? ' question__choices--xlong' : longest >= 9 || longestWord >= 8 ? ' question__choices--long' : longest >= 6 ? ' question__choices--mid' : '';
 }
 

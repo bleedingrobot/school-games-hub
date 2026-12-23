@@ -48,4 +48,9 @@ All are `year: 8`, after today's Year 8 skills, off for a class until its teache
 
 Picks page: https://claude.ai/artifact/Cc2yYd5dHJoZQmaP4LoggT (slug `5df8c638-4277-4dcf-b2b7-ef03010e1bac`, picks in its `picks` collection)
 
-Waiting for him.
+He answered on 24 Dec 2026 (6:11am NZ):
+
+- **Changes:** yes to all 7. For `area-side` that is his OK for the guard's KEYS GONE line.
+- **New skills, yes:** expand-y8, area-shapes-y8, prism-volume, decimal-times, crossing-angles, four-quadrants, mean-back, two-events;
+  fdp-y8 ("Yes but multichoice"); rates-y8 ("Yes but tidy easy numbers").
+- **No:** fraction-divide-y8, percent-more-y8, scale-y8, roots-between. Don't offer these again.

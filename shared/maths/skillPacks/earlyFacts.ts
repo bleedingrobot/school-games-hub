@@ -59,7 +59,8 @@ function doublesHalves(label: string, tag: string, dblFrom: number, dblTo: numbe
     label,
     curriculumTags: [tag],
     keys,
-    roll: (key, r) => [Number(key.split(':')[1]), int(r, 0, 1)],
+    // Halves are asked in words ("Half of 6"): ÷ first shows with the 2 times table (James, 24 Dec 2026). "6 ÷ 2" is still made for saved questions.
+    roll: (key, r) => [Number(key.split(':')[1]), key.startsWith('half:') ? 0 : int(r, 0, 1)],
     make: (key, [n, v]) => {
       if (!keys.includes(key) || key.split(':')[1] !== String(n) || !isInt(v, 0, 1)) return null;
       if (key.startsWith('dbl:')) {

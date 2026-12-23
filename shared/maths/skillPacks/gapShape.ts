@@ -7,7 +7,8 @@
  *   compare-length   cmplen:pencil  cmplen:tower
  *   turn-size        turnsz:right  turnsz:left
  *   map-grid         mapgr:what  mapgr:where
- *   area-rect        arearec:find  arearec:side (slow)
+ *   area-rect        arearec:find
+ *   area-side        arearec:side (slow; Year 5 since 24 Dec 2026, James's pick)
  *   flip-slide-turn  flipst:name  flipst:word
  *   line-pairs       linepr:name  linepr:which
  *   nets             nets:which  nets:faces
@@ -414,7 +415,8 @@ export const GAP_SHAPE_SKILL_KEYS: Record<string, readonly string[]> = {
   'compare-length': ['cmplen:pencil', 'cmplen:tower'],
   'turn-size': ['turnsz:right', 'turnsz:left'],
   'map-grid': ['mapgr:what', 'mapgr:where'],
-  'area-rect': ['arearec:find', 'arearec:side'],
+  'area-rect': ['arearec:find'],
+  'area-side': ['arearec:side'],
   'flip-slide-turn': ['flipst:name', 'flipst:word'],
   'line-pairs': ['linepr:name', 'linepr:which'],
   'nets': ['nets:which', 'nets:faces'],
@@ -429,6 +431,7 @@ export const GAP_SHAPE_LADDER: readonly Y6Row[] = [
   { id: 'map-grid', label: 'Finding places on a map', tiny: 'Places on a map', stage: 'measurement-geometry', after: 'turns-lr', tags: ['MS.Y3.GEO.PW.P2', 'MS.Y4.GEO.PW.P1'], year: 3 },
   { id: 'area-rect', label: 'Area of a rectangle', tiny: 'Area of a rectangle', stage: 'measurement-geometry', after: 'symmetry', tags: ['MS.Y4.MEA.ME.P6'], year: 4 },
   { id: 'flip-slide-turn', label: 'Flip, slide or turn?', tiny: 'Flip, slide or turn', stage: 'measurement-geometry', after: 'area-rect', tags: ['MS.Y4.GEO.SR.P2', 'MS.Y5.GEO.SR.P2'], year: 4 },
+  { id: 'area-side', label: 'Missing side of a rectangle', tiny: 'Missing side', stage: 'measurement-geometry', after: 'perimeter', tags: ['MS.Y4.MEA.ME.P6'], year: 5 },
   { id: 'line-pairs', label: 'Parallel and perpendicular lines', tiny: 'Pairs of lines', stage: 'measurement-geometry', after: 'compass-4', tags: ['MS.Y5.GEO.SH.P2'], year: 5 },
   { id: 'nets', label: 'What does this fold into?', tiny: 'Nets', stage: 'measurement-geometry', after: 'line-pairs', tags: ['MS.Y5.GEO.SR.P1'], year: 5 },
 ];

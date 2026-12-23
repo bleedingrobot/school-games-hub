@@ -363,7 +363,7 @@ const missFamilies = [
         : { 'gave the answer of the sum': b, 'added the two numbers': c + b, 'one too many': a + 1, 'one too few': a - 1, 'gave the start number': c },
     );
   }),
-  oneKey('miss3:times', 'Missing number in a times fact (? × 4 = 20)', MISS_TAGS, 3, (_k, r) => [pickFrom(r, TABLES), int(r, 2, 10), int(r, 0, 1)], (_k, [t, n, flip]) => {
+  oneKey('miss3:times', 'Missing number in a times fact (? × 5 = 20)', MISS_TAGS, 3, (_k, r) => [pickFrom(r, [2, 5, 10]), int(r, 2, 10), int(r, 0, 1)], (_k, [t, n, flip]) => {
     if (!TABLES.includes(t) || !isInt(n, 2, 10) || !isInt(flip, 0, 1) || n === t) return null;
     const c = t * n;
     const parts = flip ? [plain(t), '×', '?', '=', plain(c)] : ['?', '×', plain(t), '=', plain(c)];
@@ -377,7 +377,12 @@ const missFamilies = [
     'Which fact is true? (? = 12: 7 + 5, 7 + 6, 8 + 5 ...)',
     MISS_TAGS,
     5,
-    (_k, r) => [int(r, 0, 1), int(r, 3, 9), int(r, 3, 9), ...rollPick(r)],
+    (_k, r) => {
+      // Times facts are asked from the 5 times table only (3s and 4s are taught later). Older ones still rebuild.
+      const other = pickFrom(r, [3, 4, 6, 7, 8, 9]);
+      if (int(r, 0, 1) === 0) return [0, ...(int(r, 0, 1) ? [5, other] : [other, 5]), ...rollPick(r)];
+      return [1, int(r, 3, 9), int(r, 3, 9), ...rollPick(r)];
+    },
     (_k, [kind, a, b, slot, salt]) => {
       if (!isInt(kind, 0, 1) || !isInt(a, 3, 9) || !isInt(b, 3, 9) || a === b || !goodPick(slot, salt)) return null;
       if (kind === 0 && a * b > 50) return null; // times facts from the tables pupils have by now (2s to 5s and 10s)
