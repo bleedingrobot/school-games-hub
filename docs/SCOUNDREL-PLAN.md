@@ -1,6 +1,6 @@
 # Dungeon Scoundrel (id `scoundrel`): plan
 
-**Status (24 Dec 2026 NZ):** built and tested, going live switched on for every class. Not yet played by a signed-in pupil, nor on a real iPad or Chromebook.
+**Status (24 Dec 2026 NZ):** live, switched on for every class (PR #1742), with all its paintings and tune in the PR after it. Not yet played by a signed-in pupil, nor on a real iPad or Chromebook.
 
 James picked it from the open source card games list on 23 Dec 2026 ("Do 1, 2 and 3"; this is number 2).
 
