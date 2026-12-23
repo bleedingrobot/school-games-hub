@@ -53,7 +53,39 @@ export type Figure =
   /** A measuring tool to read (PAT "Reading rulers, jugs and scales"): the reading is only in the picture. */
   | ScaleFigure
   /** A bag of counters to pick from (PAT chance): each colour its own shape, so colour-blind pupils can tell them apart. */
-  | BagFigure;
+  | BagFigure
+  /** Statistics and shape pictures (docs/plans/ladder-gaps/PLAN.md, 23 Dec 2026), drawn by src/maths/GapFigures.tsx. */
+  | GapFigure;
+
+/**
+ * The pictures of the 31 gap skills. In all of them the thing to read is only in the picture, like the graphs and rulers above.
+ */
+export type GapFigure =
+  /** Tally marks: bundles of five, then the rest. */
+  | { kind: 'tally'; n: number }
+  /** A dot plot: a number line of labels with one dot stacked for each child. */
+  | { kind: 'dots'; labels: string[]; values: number[]; title: string }
+  /** A clustered bar graph: two bars for each label, plain (names[0]) and striped (names[1]), with a key. */
+  | { kind: 'bars2'; labels: string[]; a: number[]; b: number[]; names: [string, string]; step: 1 | 2 }
+  /** A line graph over time: points joined up, a gridline every `step` from `from`. */
+  | { kind: 'linegraph'; labels: string[]; values: number[]; from: number; step: 1 | 2 | 5; unit: string; title: string }
+  /** Things to compare, lettered A, B, C (D): pencils lying down (longer) or towers standing up (taller). Sizes 1 to 10. */
+  | { kind: 'compare'; thing: 'pencil' | 'tower'; sizes: number[] }
+  /** Three emoji: one above the other (`way` 'up', first at the top), or in a row ('across', first at the left). */
+  | { kind: 'places'; way: 'up' | 'across'; things: [string, string, string] }
+  /** An arrow before and after a turn. `from` is quarter turns clockwise from up, `turn` is 1 to 4 quarter turns. */
+  | { kind: 'arrow-turn'; from: number; turn: number; left?: boolean }
+  /** A letter-and-number map, `size` squares each way (A across the bottom, 1 at the bottom), with an emoji in some squares. */
+  | { kind: 'map'; size: number; things: { at: string; emoji: string }[] }
+  /** A flag shape and where it went: flipped over a mirror line, slid along, or turned. `look` 0 to 3 is how it starts. */
+  | { kind: 'moved'; move: 'flip' | 'slide' | 'turn'; look: number }
+  /** Pairs of lines, one box each, lettered when there are more than one. `tilt` in degrees turns the pair. */
+  | { kind: 'line-pairs'; pairs: { type: 'parallel' | 'perpendicular' | 'neither'; tilt: number }[] }
+  /** The flat shape a solid folds out to. */
+  | { kind: 'net'; solid: NetName };
+
+export type NetName = 'cube' | 'cuboid' | 'triangular-prism' | 'square-pyramid' | 'cylinder';
+export const NET_NAMES: readonly NetName[] = ['cube', 'cuboid', 'triangular-prism', 'square-pyramid', 'cylinder'];
 
 /** Bag colours and the shape each is drawn as (the same shape as its emoji on the choices: 🟥 🔷 🟢 ⭐ 💜). */
 export const BAG_SHAPES = { red: ['square', '🟥'], blue: ['diamond', '🔷'], green: ['circle', '🟢'], yellow: ['star', '⭐'], purple: ['heart', '💜'] } as const;
@@ -104,7 +136,8 @@ export function isFigure(value: unknown): value is Figure {
     const items = (value as { items?: unknown }).items;
     return Array.isArray(items) && items.length >= 2 && items.length <= 5 && items.every((it) => it && typeof it === 'object' && Object.hasOwn(BAG_SHAPES, (it as { colour?: string }).colour ?? '') && whole((it as { n?: unknown }).n, 1, 8)) && items.reduce((a, it) => a + (it as { n: number }).n, 0) <= 16;
   }
-  return true;
+  const gap = GAP_CHECKS[kind as GapFigure['kind']];
+  return gap ? gap(value as Record<string, unknown>) : true;
 }
 
 const num = (n: unknown, lo: number, hi: number): n is number => typeof n === 'number' && Number.isFinite(n) && n >= lo && n <= hi;
@@ -124,6 +157,40 @@ function goodGraph(g: Record<string, unknown>): boolean {
   if (type === 'table') return Array.isArray(g.head) && g.head.length === 2 && g.head.every((h) => shortText(h, 10));
   return false;
 }
+
+const list = <T>(v: unknown, lo: number, hi: number, ok: (x: unknown) => x is T): v is T[] => Array.isArray(v) && whole(v.length, lo, hi) && v.every((x) => ok(x));
+const text = (most: number) => (t: unknown): t is string => shortText(t, most);
+const between = (lo: number, hi: number) => (n: unknown): n is number => whole(n, lo, hi);
+
+/** Each gap picture that can be drawn in full: sizes that fit the box and short labels. */
+const GAP_CHECKS: Record<GapFigure['kind'], (f: Record<string, unknown>) => boolean> = {
+  tally: (f) => whole(f.n, 1, 30),
+  dots: (f) => list(f.labels, 3, 7, text(4)) && list(f.values, 3, 7, between(0, 8)) && f.labels.length === f.values.length && shortText(f.title, 32),
+  bars2: (f) => list(f.labels, 2, 4, text(8)) && list(f.a, 2, 4, between(0, 16)) && list(f.b, 2, 4, between(0, 16)) && f.a.length === f.labels.length && f.b.length === f.labels.length && list(f.names, 2, 2, text(8)) && (f.step === 1 || f.step === 2),
+  linegraph: (f) => {
+    const step = f.step;
+    if (step !== 1 && step !== 2 && step !== 5) return false;
+    const from = f.from;
+    return whole(from, 0, 100) && list(f.labels, 4, 6, text(6)) && list(f.values, 4, 6, between(from, from + 6 * step)) && f.labels.length === f.values.length && shortText(f.unit, 4) && shortText(f.title, 32);
+  },
+  compare: (f) => (f.thing === 'pencil' || f.thing === 'tower') && list(f.sizes, 3, 4, between(1, 10)),
+  places: (f) => (f.way === 'up' || f.way === 'across') && list(f.things, 3, 3, text(8)),
+  'arrow-turn': (f) => whole(f.from, 0, 3) && whole(f.turn, 1, 4),
+  map: (f) => {
+    const size = f.size;
+    const thing = (t: unknown): t is { at: string; emoji: string } => {
+      const at = (t as { at?: unknown } | null)?.at;
+      return typeof at === 'string' && /^[A-E][1-5]$/.test(at) && at.charCodeAt(0) - 64 <= (size as number) && Number(at[1]) <= (size as number) && shortText((t as { emoji?: unknown }).emoji, 8);
+    };
+    return whole(size, 3, 5) && list(f.things, 1, 8, thing);
+  },
+  moved: (f) => (f.move === 'flip' || f.move === 'slide' || f.move === 'turn') && whole(f.look, 0, 3),
+  'line-pairs': (f) => {
+    const pair = (p: unknown): p is object => !!p && typeof p === 'object' && ['parallel', 'perpendicular', 'neither'].includes((p as { type: string }).type) && num((p as { tilt?: unknown }).tilt, -90, 90);
+    return list(f.pairs, 1, 4, pair);
+  },
+  net: (f) => NET_NAMES.includes(f.solid as NetName),
+};
 
 /** A ruler from 0 to 15 cm (whole or half cm), or a jug of at most 20 marks with the water inside it. */
 function goodScale(s: Record<string, unknown>): boolean {
@@ -162,4 +229,15 @@ export const FIGURE_KINDS: readonly FigureKind[] = [
   'clock',
   'graph',
   'scale',
+  'tally',
+  'dots',
+  'bars2',
+  'linegraph',
+  'compare',
+  'places',
+  'arrow-turn',
+  'map',
+  'moved',
+  'line-pairs',
+  'net',
 ];

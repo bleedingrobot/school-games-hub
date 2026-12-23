@@ -258,7 +258,7 @@ export function makeHandler(services: Services) {
 
     if (body.action === 'answer') {
       const { seed, slot, answer } = body;
-      if (!Number.isInteger(seed) || !Number.isInteger(slot) || typeof answer !== 'number' || !Number.isFinite(answer) || Math.abs(answer) > 1_000_000) {
+      if (!Number.isInteger(seed) || !Number.isInteger(slot) || typeof answer !== 'number' || !Number.isFinite(answer) || Math.abs(answer) > 1_000_000_000) {
         return reply(400, { error: "That answer couldn't be read." });
       }
       const stored = await services.loadRace(player, seed as number);

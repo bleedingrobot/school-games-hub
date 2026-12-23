@@ -300,7 +300,7 @@ export const TIME_SLOW_KEYS: string[] = ['elap:gap'];
 
 export const TIME_LADDER: readonly Y6Row[] = [
   { id: 'count-zero', label: 'Counting through zero (−6, −8, −10, …)', tiny: 'Count past zero', stage: 'integers', after: 'remainders', tags: NS },
-  { id: 'time-y6', label: 'Hours, minutes and seconds', tiny: 'Time units', stage: 'measurement-geometry', after: 'count-zero', tags: MEASURE },
+  { id: 'time-y6', label: 'Hours, minutes and seconds', tiny: 'Time units', stage: 'measurement-geometry', after: 'round-any', tags: MEASURE },
   { id: 'time-24', label: '24-hour time', tiny: '24-hour time', stage: 'measurement-geometry', after: 'time-y6', tags: H24, year: 5 },
   { id: 'elapsed', label: 'Time across the hour', tiny: 'Time across hour', stage: 'measurement-geometry', after: 'time-24', tags: ELAPSED },
 ];

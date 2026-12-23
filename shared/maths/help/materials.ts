@@ -402,8 +402,9 @@ function beads(q: HelpQuestion): MaterialHelp | null {
   const ba = /^(After|Before) (\d+) comes \?$/.exec(p.join(' '));
   if (ba) {
     const n = Number(ba[2]);
-    if (n < 1 || n > 19) return null;
-    return { material: { kind: 'beads', groups: [n], next: ba[1] === 'After' ? 'on' : 'back' } };
+    // "After 0" has nothing slid across yet: the first bead is the one ringed.
+    if ((n < 1 && ba[1] === 'Before') || n > 19) return null;
+    return { material: { kind: 'beads', groups: n ? [n] : [], next: ba[1] === 'After' ? 'on' : 'back' } };
   }
   // "9 + 1 + 5 = ?": three numbers, slid across one group at a time, the pair that makes ten first.
   if (p.length === 7 && p[1] === '+' && p[3] === '+' && p[5] === '=' && p[6] === '?') {

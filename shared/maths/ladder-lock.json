@@ -169,6 +169,32 @@
    ]
   },
   {
+   "id": "where-is",
+   "stage": "measurement-geometry",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "whereis:up",
+    "whereis:between"
+   ]
+  },
+  {
+   "id": "compare-length",
+   "stage": "measurement-geometry",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "cmplen:pencil",
+    "cmplen:tower"
+   ]
+  },
+  {
    "id": "facts-10",
    "stage": "early-facts",
    "year": null,
@@ -237,6 +263,32 @@
     "oc1:read",
     "oc1:digital",
     "oc1:later"
+   ]
+  },
+  {
+   "id": "tally-y1",
+   "stage": "data-chance",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "tally:read",
+    "tally:group"
+   ]
+  },
+  {
+   "id": "picture-graph",
+   "stage": "data-chance",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "pgraph:count",
+    "pgraph:most"
    ]
   },
   {
@@ -2012,6 +2064,34 @@
    ]
   },
   {
+   "id": "picture-more",
+   "stage": "data-chance",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [
+    "pmore:total"
+   ],
+   "keys": [
+    "pmore:more",
+    "pmore:total"
+   ]
+  },
+  {
+   "id": "turn-size",
+   "stage": "measurement-geometry",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "turnsz:right",
+    "turnsz:left"
+   ]
+  },
+  {
    "id": "tables-2",
    "stage": "times-tables",
    "year": null,
@@ -2586,6 +2666,19 @@
    ]
   },
   {
+   "id": "bar-read",
+   "stage": "data-chance",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "barread:value",
+    "barread:which"
+   ]
+  },
+  {
    "id": "round-10-100",
    "stage": "rounding",
    "year": null,
@@ -3052,6 +3145,19 @@
    ]
   },
   {
+   "id": "map-grid",
+   "stage": "measurement-geometry",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "mapgr:what",
+    "mapgr:where"
+   ]
+  },
+  {
    "id": "symmetry",
    "stage": "measurement-geometry",
    "year": 4,
@@ -3062,6 +3168,34 @@
    "keys": [
     "symm:letter",
     "symm:mirror"
+   ]
+  },
+  {
+   "id": "area-rect",
+   "stage": "measurement-geometry",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [
+    "arearec:side"
+   ],
+   "keys": [
+    "arearec:find",
+    "arearec:side"
+   ]
+  },
+  {
+   "id": "flip-slide-turn",
+   "stage": "measurement-geometry",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "flipst:name",
+    "flipst:word"
    ]
   },
   {
@@ -3113,6 +3247,20 @@
     "graph:more",
     "graph:key2",
     "graph:table"
+   ]
+  },
+  {
+   "id": "dot-plot",
+   "stage": "data-chance",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "dotplot:count",
+    "dotplot:most",
+    "dotplot:total"
    ]
   },
   {
@@ -3421,6 +3569,60 @@
    ]
   },
   {
+   "id": "place-any",
+   "stage": "place-value",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "pvany:worth",
+    "pvany:build"
+   ]
+  },
+  {
+   "id": "compare-any",
+   "stage": "place-value",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "cmpany:biggest",
+    "cmpany:smallest",
+    "cmpany:true"
+   ]
+  },
+  {
+   "id": "ten-times-any",
+   "stage": "place-value",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "tenany:bigger",
+    "tenany:smaller",
+    "tenany:howmany"
+   ]
+  },
+  {
+   "id": "round-any",
+   "stage": "rounding",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "rndany:small",
+    "rndany:big"
+   ]
+  },
+  {
    "id": "time-y6",
    "stage": "measurement-geometry",
    "year": 6,
@@ -3460,6 +3662,74 @@
    "keys": [
     "elap:tohour",
     "elap:gap"
+   ]
+  },
+  {
+   "id": "mental-any",
+   "stage": "place-value",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "mentany:add",
+    "mentany:take"
+   ]
+  },
+  {
+   "id": "make-million",
+   "stage": "place-value",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "million:add",
+    "million:take"
+   ]
+  },
+  {
+   "id": "estimate-any",
+   "stage": "rounding",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "estany:add",
+    "estany:take"
+   ]
+  },
+  {
+   "id": "column-step",
+   "stage": "place-value",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "colstep:ones",
+    "colstep:swap",
+    "colstep:which"
+   ]
+  },
+  {
+   "id": "times-2digit",
+   "stage": "place-value",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [
+    "tim2d:next"
+   ],
+   "keys": [
+    "tim2d:tens",
+    "tim2d:next"
    ]
   },
   {
@@ -3532,6 +3802,47 @@
     "comp5:quarter",
     "comp5:half",
     "comp5:three"
+   ]
+  },
+  {
+   "id": "line-pairs",
+   "stage": "measurement-geometry",
+   "year": 5,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "linepr:name",
+    "linepr:which"
+   ]
+  },
+  {
+   "id": "nets",
+   "stage": "measurement-geometry",
+   "year": 5,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "nets:which",
+    "nets:faces"
+   ]
+  },
+  {
+   "id": "two-bars",
+   "stage": "data-chance",
+   "year": 5,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [
+    "twobar:more"
+   ],
+   "keys": [
+    "twobar:read",
+    "twobar:more"
    ]
   },
   {
@@ -3674,6 +3985,51 @@
    ]
   },
   {
+   "id": "decimals-3",
+   "stage": "fractions-decimals-percentages",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "dec3:add",
+    "dec3:take"
+   ]
+  },
+  {
+   "id": "decimal-stories",
+   "stage": "fractions-decimals-percentages",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [
+    "decst:times"
+   ],
+   "keys": [
+    "decst:take",
+    "decst:add",
+    "decst:times"
+   ]
+  },
+  {
+   "id": "money-y6",
+   "stage": "fractions-decimals-percentages",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [
+    "mony6:total",
+    "mony6:enough"
+   ],
+   "keys": [
+    "mony6:total",
+    "mony6:enough"
+   ]
+  },
+  {
    "id": "metric-y6",
    "stage": "measurement-geometry",
    "year": 6,
@@ -3685,6 +4041,19 @@
     "m6:small",
     "m6:big",
     "m6:mixed"
+   ]
+  },
+  {
+   "id": "measure-sense",
+   "stage": "measurement-geometry",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "sense:about",
+    "sense:unit"
    ]
   },
   {
@@ -3782,6 +4151,35 @@
    ]
   },
   {
+   "id": "triangle-types",
+   "stage": "measurement-geometry",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "tritype:name",
+    "tritype:sides"
+   ]
+  },
+  {
+   "id": "inside-angles",
+   "stage": "measurement-geometry",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [
+    "inang:tri",
+    "inang:quad"
+   ],
+   "keys": [
+    "inang:tri",
+    "inang:quad"
+   ]
+  },
+  {
    "id": "coordinates",
    "stage": "algebra",
    "year": 6,
@@ -3821,6 +4219,19 @@
    "keys": [
     "chw:event",
     "chw:number"
+   ]
+  },
+  {
+   "id": "group-table",
+   "stage": "data-chance",
+   "year": 5,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "grptab:count",
+    "grptab:row"
    ]
   },
   {
@@ -3867,6 +4278,22 @@
    "keys": [
     "mr6:range",
     "mr6:mean"
+   ]
+  },
+  {
+   "id": "line-graph",
+   "stage": "data-chance",
+   "year": 6,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [
+    "linegr:change"
+   ],
+   "keys": [
+    "linegr:read",
+    "linegr:when",
+    "linegr:change"
    ]
   },
   {
