@@ -4,18 +4,21 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TEMPLES, WALLS_PER_TEMPLE } from '../../../shared/glyph/config';
-import type { TempleResult, WallPlay } from '../../../shared/glyph/play';
+import type { EscapeResult, TempleResult, WallPlay } from '../../../shared/glyph/play';
 import { useGameKeys } from '../../kit';
+import { trackUrl, useMusic } from '../classlive/music';
+import { MusicButton } from '../GameMusic';
 import { GlyphError, type GlyphBackend, type Loaded, type StartReply } from './backend';
+import { EscapeRun } from './EscapeRun';
 import { guideWall } from './guide';
 import { HowToPlay } from './HowToPlay';
 import { MapScreen } from './MapScreen';
 import { useGlyphVoice, type Say } from './voice';
-import { ResultsScreen } from './ResultsScreen';
+import { EscapeResults, ResultsScreen } from './ResultsScreen';
 import { WallScreen } from './WallScreen';
 import './glyph.css';
 
-type Screen = 'map' | 'howto' | 'guide' | 'play' | 'results';
+type Screen = 'map' | 'howto' | 'guide' | 'play' | 'results' | 'escape' | 'escaped';
 
 function TempleRun({ start, onFinish, onLeave, say }: { start: StartReply; onFinish: (plays: WallPlay[]) => void; onLeave: (plays: WallPlay[]) => void; say: Say }) {
   const [plays, setPlays] = useState<WallPlay[]>([]);
@@ -50,8 +53,11 @@ export function GlyphGame({ backend, extra, onExit }: { backend: GlyphBackend; e
   const [run, setRun] = useState<StartReply | null>(null);
   const [after, setAfter] = useState<number | null>(null);
   const [res, setRes] = useState<{ temple: number; result: TempleResult; points: number } | null>(null);
+  const [out, setOut] = useState<{ result: TempleResult; escape: EscapeResult } | null>(null);
   const gwall = useMemo(guideWall, []);
   const voice = useGlyphVoice();
+  // An Activity has no card group, so the game page plays no track for it: Glyph Gates plays its own.
+  useMusic(trackUrl('game-glyph') ? 'game-glyph' : null, true);
   const rootRef = useRef<HTMLDivElement>(null);
   useGameKeys(rootRef);
 
@@ -70,6 +76,40 @@ export function GlyphGame({ backend, extra, onExit }: { backend: GlyphBackend; e
     } catch (e) {
       setError(e instanceof GlyphError ? e.message : "Couldn't open that temple. Please try again.");
       setScreen('map');
+    }
+    setBusy(false);
+  };
+
+  const escape = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setRun(await backend.escape());
+      setScreen('escape');
+    } catch (e) {
+      setError(e instanceof GlyphError ? e.message : "Couldn't start the Escape run. Please try again.");
+      setScreen('map');
+    }
+    setBusy(false);
+  };
+
+  const escapeEnd = async (plays: WallPlay[], left: boolean) => {
+    if (!run) return;
+    // Nothing done and leaving: there is nothing to save.
+    if (left && !plays.length) return setScreen('map');
+    setBusy(true);
+    setScreen('map');
+    try {
+      const r = await backend.finish(run.seed, plays);
+      if (!('already' in r && r.already) && 'result' in r) {
+        setLoaded((l) => (l ? { ...l, progress: r.progress } : l));
+        if (!left && r.escape) {
+          setOut({ result: r.result, escape: r.escape });
+          setScreen('escaped');
+        }
+      }
+    } catch (e) {
+      setError(e instanceof GlyphError ? e.message : "Couldn't save that run. Please try again.");
     }
     setBusy(false);
   };
@@ -134,11 +174,14 @@ export function GlyphGame({ backend, extra, onExit }: { backend: GlyphBackend; e
 
   return (
     <div className="gg-root" data-screen={screen} ref={rootRef}>
-      {voice.available && (
-        <button type="button" className="gg-btn gg-voice" aria-label="Read aloud" aria-pressed={voice.on} onClick={() => voice.setOn(!voice.on)}>
-          <span aria-hidden="true">{voice.on ? '🔊' : '🔇'}</span><span aria-hidden="true"> {voice.on ? 'Voice on' : 'Voice off'}</span>
-        </button>
-      )}
+      <div className="gg-sounds">
+        {voice.available && (
+          <button type="button" className="gg-btn gg-voice" aria-label="Read aloud" aria-pressed={voice.on} onClick={() => voice.setOn(!voice.on)}>
+            <span aria-hidden="true">{voice.on ? '🔊' : '🔇'}</span><span aria-hidden="true"> {voice.on ? 'Voice on' : 'Voice off'}</span>
+          </button>
+        )}
+        <MusicButton className="gg-btn gg-voice" track="game-glyph" />
+      </div>
       {screen === 'map' && (
         <>
           <MapScreen
@@ -146,6 +189,7 @@ export function GlyphGame({ backend, extra, onExit }: { backend: GlyphBackend; e
             busy={busy}
             error={error}
             onPlay={play}
+            onEscape={() => void escape()}
             onHowTo={() => setScreen('howto')}
             onReplayGuide={() => { setAfter(null); setScreen('guide'); }}
             onExit={onExit}
@@ -158,6 +202,8 @@ export function GlyphGame({ backend, extra, onExit }: { backend: GlyphBackend; e
         <WallScreen key="guide" wall={gwall} index={0} templeName="" help={0} guide onDone={guideDone} onSkipGuide={guideDone} onLeave={guideDone} say={voice.say} />
       )}
       {screen === 'play' && run && <TempleRun key={run.seed} start={run} onFinish={(p) => void finish(p)} onLeave={(p) => void finish(p)} say={voice.say} />}
+      {screen === 'escape' && run && <EscapeRun key={run.seed} start={run} onEnd={(p, left) => void escapeEnd(p, left)} say={voice.say} />}
+      {screen === 'escaped' && out && <EscapeResults result={out.result} escape={out.escape} onAgain={() => void escape()} onMap={() => setScreen('map')} />}
       {screen === 'results' && res && (
         <ResultsScreen
           temple={res.temple}

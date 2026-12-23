@@ -52,9 +52,9 @@ export interface StarBreakdown {
 }
 
 /** One star each: soft touchdown, inside the ring, fuel to spare. Bumpy landings get none. */
-export function scoreStars(verdict: Verdict, distance: number, fuelSecondsLeft: number): StarBreakdown {
+export function scoreStars(verdict: Verdict, distance: number, fuelSecondsLeft: number, ring = TARGET_RADIUS): StarBreakdown {
   const soft = verdict.outcome === 'soft';
-  const close = soft && distance <= TARGET_RADIUS;
+  const close = soft && distance <= ring;
   const fuel = soft && fuelSecondsLeft >= STAR_FUEL_SECONDS;
   return { soft, close, fuel, stars: (soft ? 1 : 0) + (close ? 1 : 0) + (fuel ? 1 : 0) };
 }

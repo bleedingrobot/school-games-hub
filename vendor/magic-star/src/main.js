@@ -45,7 +45,14 @@ function openScreen(name) {
   if (name === 'home') $('#high-score').textContent = totalHighScore().toLocaleString();
   if (name === 'characters') renderCharacters();
   if (name === 'levels') renderLevels();
-  const first = $(`#screen-${name} .btn, #screen-${name} .card, #screen-${name} .level-card:not([disabled])`);
+  // Games Hub: with twenty worlds the list scrolls, so it opens at the furthest world the pupil has open.
+  if (name === 'levels') {
+    const newest = $$('#level-list .level-card:not([disabled])').pop();
+    newest?.focus({ preventScroll: true });
+    newest?.scrollIntoView({ block: 'center' });
+    return;
+  }
+  const first = $(`#screen-${name} .btn, #screen-${name} .card`);
   first?.focus({ preventScroll: true });
 }
 

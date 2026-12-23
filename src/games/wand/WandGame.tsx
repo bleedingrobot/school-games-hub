@@ -19,6 +19,7 @@ import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
+import { useFrameMusic } from '../frameMusic';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { WandError, type LoadReply, type WandBackend, type VisitReply } from './backend';
@@ -302,6 +303,8 @@ export function WandGame({ backend, trial = false }: { backend: WandBackend; tri
   useEffect(() => {
     if (gameUp && !asking) post({ type: 'pause', on: covered });
   }, [covered, gameUp, asking, post]);
+
+  useFrameMusic(frame, gameUp, '#goalsBtn');
 
   // The hub's sound switch is the game's too.
   useEffect(() => {

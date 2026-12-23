@@ -220,7 +220,7 @@ export const LEVELS = [
     comboChallenge: true,
   },
 
-  // Level 20: Ultimate - all six instruments, the grand finale!
+  // Level 20: the end of act two - all six instruments
   {
     moves: 35,
     objectives: [
@@ -232,6 +232,238 @@ export const LEVELS = [
       { symbol: '🎵', label: 'musicalNote', count: 8 }
     ],
     timer: 60,
+    comboChallenge: true,
+  },
+
+  // Level 21: Act three: a gentle start, two instruments
+  {
+    moves: 22,
+    objectives: [
+      { symbol: '🥁', label: 'drum', count: 12 },
+      { symbol: '🎷', label: 'saxophone', count: 12 }
+    ],
+    timer: 90,
+  },
+
+  // Level 22: Three instruments again
+  {
+    moves: 23,
+    objectives: [
+      { symbol: '🎹', label: 'piano', count: 12 },
+      { symbol: '🎻', label: 'violin', count: 12 },
+      { symbol: '🎵', label: 'musicalNote', count: 10 }
+    ],
+    timer: 85,
+  },
+
+  // Level 23: Two big counts
+  {
+    moves: 24,
+    objectives: [
+      { symbol: '🎺', label: 'trumpet', count: 15 },
+      { symbol: '🥁', label: 'drum', count: 15 }
+    ],
+    timer: 85,
+  },
+
+  // Level 24: Three instruments, fewer moves
+  {
+    moves: 24,
+    objectives: [
+      { symbol: '🎷', label: 'saxophone', count: 15 },
+      { symbol: '🎵', label: 'musicalNote', count: 15 },
+      { symbol: '🎹', label: 'piano', count: 12 }
+    ],
+    timer: 85,
+  },
+
+  // Level 25: Four instruments
+  {
+    moves: 26,
+    objectives: [
+      { symbol: '🎻', label: 'violin', count: 14 },
+      { symbol: '🎺', label: 'trumpet', count: 14 },
+      { symbol: '🥁', label: 'drum', count: 12 },
+      { symbol: '🎹', label: 'piano', count: 10 }
+    ],
+    timer: 85,
+  },
+
+  // Level 26: One favourite to hunt
+  {
+    moves: 22,
+    objectives: [
+      { symbol: '🎵', label: 'musicalNote', count: 17 },
+      { symbol: '🎷', label: 'saxophone', count: 10 }
+    ],
+    timer: 80,
+  },
+
+  // Level 27: Four instruments, higher counts
+  {
+    moves: 27,
+    objectives: [
+      { symbol: '🎹', label: 'piano', count: 16 },
+      { symbol: '🥁', label: 'drum', count: 16 },
+      { symbol: '🎷', label: 'saxophone', count: 14 },
+      { symbol: '🎻', label: 'violin', count: 12 }
+    ],
+    timer: 85,
+  },
+
+  // Level 28: Three big counts
+  {
+    moves: 28,
+    objectives: [
+      { symbol: '🎺', label: 'trumpet', count: 19 },
+      { symbol: '🎻', label: 'violin', count: 18 },
+      { symbol: '🎵', label: 'musicalNote', count: 16 }
+    ],
+    timer: 85,
+  },
+
+  // Level 29: Five instruments
+  {
+    moves: 29,
+    objectives: [
+      { symbol: '🎷', label: 'saxophone', count: 16 },
+      { symbol: '🎹', label: 'piano', count: 16 },
+      { symbol: '🥁', label: 'drum', count: 14 },
+      { symbol: '🎺', label: 'trumpet', count: 14 },
+      { symbol: '🎵', label: 'musicalNote', count: 12 }
+    ],
+    timer: 85,
+    comboChallenge: true,
+  },
+
+  // Level 30: The end of act three: all six
+  {
+    moves: 30,
+    objectives: [
+      { symbol: '🎻', label: 'violin', count: 16 },
+      { symbol: '🎹', label: 'piano', count: 16 },
+      { symbol: '🎺', label: 'trumpet', count: 15 },
+      { symbol: '🥁', label: 'drum', count: 15 },
+      { symbol: '🎷', label: 'saxophone', count: 13 },
+      { symbol: '🎵', label: 'musicalNote', count: 13 }
+    ],
+    timer: 85,
+    comboChallenge: true,
+  },
+
+  // Level 31: Act four: a breather
+  {
+    moves: 23,
+    objectives: [
+      { symbol: '🎻', label: 'violin', count: 13 },
+      { symbol: '🎺', label: 'trumpet', count: 13 }
+    ],
+    timer: 90,
+  },
+
+  // Level 32: Three instruments
+  {
+    moves: 23,
+    objectives: [
+      { symbol: '🥁', label: 'drum', count: 15 },
+      { symbol: '🎷', label: 'saxophone', count: 14 },
+      { symbol: '🎹', label: 'piano', count: 12 }
+    ],
+    timer: 85,
+  },
+
+  // Level 33: Two very big counts
+  {
+    moves: 24,
+    objectives: [
+      { symbol: '🎵', label: 'musicalNote', count: 18 },
+      { symbol: '🎹', label: 'piano', count: 17 }
+    ],
+    timer: 85,
+  },
+
+  // Level 34: Four instruments, fewer moves
+  {
+    moves: 25,
+    objectives: [
+      { symbol: '🎺', label: 'trumpet', count: 15 },
+      { symbol: '🎻', label: 'violin', count: 15 },
+      { symbol: '🎷', label: 'saxophone', count: 12 },
+      { symbol: '🥁', label: 'drum', count: 12 }
+    ],
+    timer: 85,
+  },
+
+  // Level 35: Three big counts
+  {
+    moves: 26,
+    objectives: [
+      { symbol: '🎹', label: 'piano', count: 20 },
+      { symbol: '🥁', label: 'drum', count: 18 },
+      { symbol: '🎻', label: 'violin', count: 17 }
+    ],
+    timer: 85,
+  },
+
+  // Level 36: One favourite to hunt
+  {
+    moves: 24,
+    objectives: [
+      { symbol: '🎷', label: 'saxophone', count: 21 },
+      { symbol: '🎺', label: 'trumpet', count: 10 }
+    ],
+    timer: 80,
+  },
+
+  // Level 37: Five instruments
+  {
+    moves: 29,
+    objectives: [
+      { symbol: '🎵', label: 'musicalNote', count: 18 },
+      { symbol: '🎻', label: 'violin', count: 18 },
+      { symbol: '🥁', label: 'drum', count: 16 },
+      { symbol: '🎹', label: 'piano', count: 14 },
+      { symbol: '🎷', label: 'saxophone', count: 12 }
+    ],
+    timer: 90,
+    comboChallenge: true,
+  },
+
+  // Level 38: Two huge counts
+  {
+    moves: 30,
+    objectives: [
+      { symbol: '🎺', label: 'trumpet', count: 24 },
+      { symbol: '🎷', label: 'saxophone', count: 23 }
+    ],
+    timer: 90,
+  },
+
+  // Level 39: Four big counts
+  {
+    moves: 31,
+    objectives: [
+      { symbol: '🥁', label: 'drum', count: 22 },
+      { symbol: '🎹', label: 'piano', count: 21 },
+      { symbol: '🎻', label: 'violin', count: 20 },
+      { symbol: '🎵', label: 'musicalNote', count: 19 }
+    ],
+    timer: 90,
+    comboChallenge: true,
+  },
+
+  // Level 40: The grand finale: all six, the biggest set
+  {
+    moves: 32,
+    objectives: [
+      { symbol: '🎻', label: 'violin', count: 20 },
+      { symbol: '🎹', label: 'piano', count: 20 },
+      { symbol: '🎺', label: 'trumpet', count: 19 },
+      { symbol: '🥁', label: 'drum', count: 19 },
+      { symbol: '🎷', label: 'saxophone', count: 17 },
+      { symbol: '🎵', label: 'musicalNote', count: 17 }
+    ],
+    timer: 95,
     comboChallenge: true,
   }
 ];
