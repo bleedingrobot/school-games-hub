@@ -260,7 +260,11 @@ export function Controller({ link, me, room: roomProp }: { link: ShowdownLink; m
   useEffect(() => {
     if (!canSwap) setRolesOpen(false);
   }, [canSwap]);
-  const healthPct = view ? Math.max(0, Math.min(100, (view.boss.hp / Math.max(1, view.boss.max)) * 100)) : 100;
+  // On a phone the role buttons push the keypad off the screen: fold them into the role chip once the round starts.
+  useEffect(() => {
+    if (state === 'live' && window.matchMedia?.('(max-width: 520px)').matches) setRolesOpen(false);
+  }, [state]);
+  const healthPct = view && view.state !== 'lobby' ? Math.max(0, Math.min(100, (view.boss.hp / Math.max(1, view.boss.max)) * 100)) : 100;
   const bossPct = W.fills ? 100 - healthPct : healthPct;
   const left = view ? Math.max(0, view.lengthMin * 60000 - (live || view.state === 'over' ? t : 0)) : 0;
   const questionTitle = golden ? 'Golden question!' : W.titles[mine?.role ?? 'striker'];
@@ -279,7 +283,7 @@ export function Controller({ link, me, room: roomProp }: { link: ShowdownLink; m
     body = (
       <div className="sd-c-center">
         <h1 className="sd-c-title">Well played, {mine.name}!</h1>
-        {W.overLine && <p className="sd-c-gold">{W.overLine(view.result === 'beaten')}</p>}
+        {W.overLine && <p className="sd-c-gold">{W.overLine(view.result === 'beaten', Math.floor(bossPct))}</p>}
         <dl className="sd-c-results" aria-label="Your results">
           <div><dt>Right answers</dt><dd>{mine.correct}</dd></div>
           <div><dt>Best streak</dt><dd>{mine.bestStreak}</dd></div>

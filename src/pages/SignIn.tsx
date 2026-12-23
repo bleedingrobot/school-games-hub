@@ -20,7 +20,7 @@ export function SignIn() {
         <img className="signin__banner" src={banner} alt="Douglas Park School: nurture, explore, create" width={412} height={77} />
         <h1>School Games Hub</h1>
         <p className="signin__lead">
-          Play chess, checkers, Wormholes &amp; Black Holes and 101 against bots or your classmates.
+          Maths games, lots of other games and trophies to win. Play on your own or with your classmates.
         </p>
         <img className="signin__kids" src={kids} alt="" width={235} height={241} />
       </section>
@@ -61,9 +61,9 @@ export function SignIn() {
         <div className="signin__list">
           <h3>What you can do</h3>
           <ol>
-            <li>Play four games against friendly bots.</li>
+            <li>Play maths games that fit your level.</li>
             <li>Play classmates with a game code.</li>
-            <li>Earn points, badges and achievements.</li>
+            <li>Win points, trophies and achievements.</li>
             <li>Climb the school leaderboard.</li>
             <li>Make your own avatar.</li>
           </ol>

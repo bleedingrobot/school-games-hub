@@ -409,7 +409,7 @@ function ClassMapPanel({ classId, name }: { classId: string; name: string }) {
           </div>
           {!nothingYet && (
             <div className="progress__looks skill-map__looks" role="group" aria-label="Who needs a look">
-              {most && (
+              {most && most.pupils >= 3 && (
                 <button
                   type="button"
                   className="progress__look skill-map__most"

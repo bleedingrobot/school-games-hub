@@ -163,6 +163,13 @@ function Panel({ classId, name }: { classId: string; name: string }) {
     const keep = new Set(rows.map((r) => r.id));
     return { ...data.data, map: { ...data.data.map, students: data.data.map.students.filter((s) => keep.has(s.id)) } };
   }, [data, show, rows]);
+  // Other games nobody in the class has played are left out until asked for (there are over a hundred).
+  const [every, setEvery] = useState(false);
+  const unplayed = useMemo(
+    () => new Set((table?.columns ?? []).filter((c) => c.note && table?.rows.every((r) => r.cells[c.id].state === 'none')).map((c) => c.id)),
+    [table],
+  );
+  const columns = useMemo(() => (table?.columns ?? []).filter((c) => every || !unplayed.has(c.id)), [table, every, unplayed]);
   const setShow = (next: Show | null) =>
     setParams((p) => {
       const n = new URLSearchParams(p);
@@ -234,6 +241,11 @@ function Panel({ classId, name }: { classId: string; name: string }) {
         <button type="button" className="progress__sort" aria-pressed={view === 'table'} onClick={() => setView('table')}>Every game</button>
         <button type="button" className="progress__sort" aria-pressed={view === 'board'} onClick={() => setView('board')}>One game</button>
       </div>
+      {view === 'table' && unplayed.size > 0 && (
+        <button type="button" className="progress__sort progress__every" aria-pressed={every} onClick={() => setEvery((v) => !v)}>
+          {every ? 'Only games we’ve played' : `Show every game (${unplayed.size} more)`}
+        </button>
+      )}
       {table.rows.length === 0 ? (
         <p className="panel__empty">
           No students in this class yet. <Link to={`/teacher/${classId}/setup`}>Add some on Class set-up.</Link>
@@ -247,7 +259,7 @@ function Panel({ classId, name }: { classId: string; name: string }) {
       ) : view === 'board' && data && boardData ? (
         <LadderBoard classId={classId} data={boardData} games={games} game={game} today={today} onPick={pick} />
       ) : (
-        <ProgressTable classId={classId} columns={table.columns} rows={rows} century={century} />
+        <ProgressTable classId={classId} columns={columns} rows={rows} century={century} />
       )}
     </section>
   );

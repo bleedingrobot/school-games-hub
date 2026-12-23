@@ -27,7 +27,7 @@ Working style
 - He doesn't need to approve images or screenshots; work right through to live.
 - Working in his folders and on his computers is always fine; reuse already-approved folders and an existing Remote Control session instead of opening new ones.
 - Every new game feature or expansion includes planned achievements and trophies (with painted art).
-- Each new game may have 5 tests; suite cap 690 (`docs/TESTING.md`).
+- Each new game may have 5 tests; the suite cap works itself out (`docs/TESTING.md`).
 
 Maths ladder
 - Ladder questions in every year must be kid friendly: sentences, pictures for counting/colours, choices fit one line on phones; check new questions on a phone with Help me before merging.

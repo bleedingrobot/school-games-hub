@@ -8,6 +8,7 @@ import { NavLink, useLocation } from 'react-router';
 import { fetchAdminOverview } from '../data/admin';
 import { fetchLegacyRequests } from '../data/legacy';
 import { classliveOn } from '../games/classlive/switch';
+import './admin.css';
 
 export interface AdminPage {
   to: string;

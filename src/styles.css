@@ -204,7 +204,9 @@
   box-shadow: 0 0 0 3px var(--h-focus-halo);
 }
 [data-hub-theme] .page-title,
-[data-hub-theme] .loading {
+[data-hub-theme] .loading,
+[data-hub-theme] .activities-page > p,
+[data-hub-theme] .how-points__credits a {
   color: var(--h-title);
 }
 [data-hub-theme] .button--primary:hover {
@@ -502,6 +504,7 @@ main:focus {
 
 
 .level-picker {
+  min-width: 0;
   border: none;
   margin: 0;
   padding: 0;
@@ -513,7 +516,7 @@ main:focus {
 }
 .level-picker__options {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .level-picker__option {
@@ -886,6 +889,15 @@ main:focus {
   font-size: 2rem;
   margin-bottom: 18px;
   color: #fff;
+}
+/* Words that sit straight on the page, not in a box. */
+.activities-page > p,
+.how-points__credits a {
+  color: #fff;
+}
+.how-points__credits a {
+  display: inline-block;
+  padding: 10px 0;
 }
 .profile {
   display: grid;
@@ -1865,6 +1877,8 @@ main:focus {
     order: 3;
     width: 100%;
     flex: none;
+    /* An upright iPad can't fit a teacher's links on one line: they wrap, so none is off the screen. */
+    flex-wrap: wrap;
   }
   .topbar__right {
     margin-left: auto;
@@ -1875,6 +1889,10 @@ main:focus {
 }
 
 @media (max-width: 520px) {
+  /* Phones: the two-row menu scrolls away with the page; stuck, it covered a quarter of the screen. */
+  .topbar {
+    position: static;
+  }
   .icon-button__label {
     display: none;
   }
@@ -3737,3 +3755,29 @@ html.is-touch .kit-key, html.is-touch [data-keys-on] button[data-key-label]::aft
   background: transparent; border-color: transparent; box-shadow: none; opacity: 0.8; text-decoration: underline;
 }
 @media (prefers-reduced-motion: reduce) { .double-offer { animation: none; } }
+
+/* Small text links on the home page: a 40px-high place to tap, without moving anything. */
+.hero-level__link,
+.dashboard .panel__link,
+.dashboard .panel__more a,
+.recent-trophies__all,
+.season-note a,
+.whats-new__item a,
+.whats-new__more {
+  position: relative;
+}
+.hero-level__link::after,
+.dashboard .panel__link::after,
+.dashboard .panel__more a::after,
+.recent-trophies__all::after,
+.season-note a::after,
+.whats-new__item a::after,
+.whats-new__more::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  right: -6px;
+  height: 40px;
+  transform: translateY(-50%);
+}

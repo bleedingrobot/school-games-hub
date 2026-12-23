@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { AvatarImage } from '../avatar/AvatarImage';
@@ -111,11 +111,27 @@ export function Profile() {
   }, [questRewards.unused]);
 
   // A link to a fold (the home page's "See more" goes to /profile#stats) opens it and brings it into view.
+  // Trophies and rewards above it load later and push it down, so for a few seconds it is brought back, until the pupil
+  // scrolls or taps.
+  const page = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const id = FOLD_IDS.find((fold) => `#${fold}` === hash);
     if (!id) return;
     setOpen((was) => new Set(was).add(id));
-    document.getElementById(id)?.scrollIntoView?.({ block: 'start' });
+    const show = () => document.getElementById(id)?.scrollIntoView?.({ block: 'start' });
+    show();
+    if (typeof ResizeObserver === 'undefined' || !page.current) return;
+    const grows = new ResizeObserver(show);
+    grows.observe(page.current);
+    const theirs = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    const stop = () => {
+      grows.disconnect();
+      clearTimeout(timer);
+      theirs.forEach((e) => window.removeEventListener(e, stop));
+    };
+    const timer = setTimeout(stop, 8000);
+    theirs.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return stop;
   }, [hash]);
 
   // The theme: picking one shows it straight away and saves it. Each save carries the avatar and the theme together.
@@ -147,7 +163,7 @@ export function Profile() {
   const progress = home.progress;
 
   return (
-    <div className="profile">
+    <div className="profile" ref={page}>
       <h1 className="page-title">My profile</h1>
 
       <section className="panel profile-top" aria-label="Me">
@@ -519,6 +535,14 @@ function LookMaker({ pictures, onClose }: { pictures: MyTrophy[] | null; onClose
             </div>
           </fieldset>
         ))}
+        {(canSave || status) && (
+          <div className="avatar-maker__bar">
+            <span>{canSave ? status ?? 'Not saved yet' : status === 'Saving…' ? status : 'Saved ✓'}</span>
+            <button type="button" className="button button--primary" onClick={() => void save()} disabled={!canSave}>
+              Save my look
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

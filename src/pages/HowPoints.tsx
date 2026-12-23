@@ -370,7 +370,7 @@ export function HowPoints() {
 
       <section className="panel" aria-labelledby="boards-title">
         <h2 id="boards-title" className="panel__title">
-          Leaderboards
+          Chess and checkers game boards
         </h2>
         <ul className="how-points__list">
           <li>
@@ -387,7 +387,7 @@ export function HowPoints() {
           </li>
         </ul>
       </section>
-      <p>
+      <p className="how-points__credits">
         <a href={`${import.meta.env.BASE_URL}licences.txt`} target="_blank" rel="noreferrer">
           Thank you to the people whose open source games we use
         </a>

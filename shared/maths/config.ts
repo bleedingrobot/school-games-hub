@@ -70,6 +70,14 @@ export const quickMsForSave = (pack: string | null | undefined): number => (pack
 /** Mastery boxes 0–4 (Leitner). How likely each box is to be picked: lower boxes come up more. */
 export const BOX_WEIGHTS = [6, 5, 3, 2, 1];
 export const TOP_BOX = 4;
+/**
+ * The pick-one skills made of a single fact: two lucky taps would tick off the whole skill, so these need `ONE_FACT_RIGHTS` right
+ * answers before the fact can be secure. Every other skill has two facts or more, each needing two right in a row.
+ * ladder.test.ts checks this list against the ladder and the database function.
+ */
+export const ONE_FACT_PICKS: readonly string[] = ['clk4:read', 'divis:by', 'nf:est-times', 'nf:ftimes'];
+export const ONE_FACT_RIGHTS = 4;
+
 /** A fact only reaches the top box ("fluent") after quick, correct answers on this many different days. */
 export const FLUENT_DAYS = 2;
 

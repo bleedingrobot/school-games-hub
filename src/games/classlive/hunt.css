@@ -38,7 +38,7 @@
 
 /* Big screen. */
 .ch-stage { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: auto 1fr; background: linear-gradient(160deg, #1d5a3a, #123a52); color: #fff; overflow: hidden; }
-.ch-race { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(220px, 1fr); gap: 2vw; padding: 2vh 2vw 3vh; min-height: 0; }
+.ch-race { width: 100%; max-width: none; margin: 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(220px, 1fr); gap: 2vw; padding: 2vh 2vw 3vh; min-height: 0; }
 .ch-race__map { min-height: 0; display: flex; align-items: center; justify-content: center; }
 .ch-race__map .ch-map { max-height: 100%; width: auto; aspect-ratio: 1880 / 1580; height: 100%; max-width: 100%; }
 .ch-race__map .ch-map img { width: 100%; height: 100%; object-fit: contain; }
@@ -54,6 +54,12 @@
 .ch-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.6vh; }
 .ch-dots i { width: clamp(12px, 1.4vw, 22px); aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, 0.2); border: 2px solid rgba(255, 255, 255, 0.5); }
 .ch-dots i.on { background: #ffe27a; border-color: #ffe27a; }
+/* Five teams or more: two columns of cards, so no team drops off the bottom of the screen. */
+.ch-race:has(.ch-team:nth-child(5)) { grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); }
+.ch-race__teams:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+.ch-race__teams:has(> :nth-child(5)) .ch-team p { font-size: clamp(0.85rem, 1.2vw, 1.2rem); }
+/* A team's iPad: the map never takes more than half the height, so "Scan the poster" stays in view. */
+.ch-pad .ch-map { max-width: calc(48vh * 1.19); align-self: center; }
 @media (max-aspect-ratio: 1/1) {
   .ch-race { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
 }

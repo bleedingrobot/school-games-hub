@@ -418,37 +418,41 @@ function backFamily(key: string, step: number): Family {
 
 const backFamilies = [backFamily('back3:twos', 2), backFamily('back3:threes', 3)];
 
-// ---------------------------------------------------------------- pattern-y3: growing patterns in 1s and 2s (James: "easy patterns, 1 and 2s")
+// ---------------------------------------------------------------- pattern-y3: number patterns that go up and down in 2s, 3s, 5s or 10s (James, 23 Dec 2026: 2s or more; 1s are Year 1 work)
 
 const PAT_TAGS = ['MS.Y3.ALG.ER.P3'];
-const patOk = (start: number, step: number, up: boolean) => (step === 1 || step === 2) && (up ? isInt(start, 1, 100 - 4 * step) : isInt(start, 4 * step + 1, 100));
+/** The sizes asked now. A question in 1s from before the change is still marked. */
+const PAT_STEPS = [2, 3, 5, 10];
+/** Where a pattern can start going up, so its fourth number is 100 or less. */
+const patUp = (r: () => number) => { const step = PAT_STEPS[int(r, 0, PAT_STEPS.length - 1)]; return [int(r, 1, 100 - 4 * step), step]; };
+const patOk = (start: number, step: number, up: boolean) => (step === 1 || PAT_STEPS.includes(step)) && (up ? isInt(start, 1, 100 - 4 * step) : isInt(start, 4 * step + 1, 100));
 
 const patFamilies = [
-  oneKey('pat3:up', 'A pattern that goes up in 1s or 2s (37, 39, 41, ?)', PAT_TAGS, 2, (_k, r) => [int(r, 1, 92), int(r, 1, 2)], (_k, [s, step]) => {
+  oneKey('pat3:up', 'A pattern that goes up in 2s, 3s, 5s or 10s (37, 39, 41, ?)', PAT_TAGS, 2, (_k, r) => patUp(r), (_k, [s, step]) => {
     if (!patOk(s, step, true)) return null;
     const shown = [s, s + step, s + 2 * step];
     const last = shown[2];
     return withMistakes(
       { parts: seqParts(shown), prompt: 'What comes next?', spoken: seqSpoken(shown), answer: last + step, fact: `${shown.join(', ')}, ${last + step}` },
-      { 'repeated the last number': last, 'went back': last - step, 'jumped twice': last + 2 * step, 'added 10': last + 10, 'counted in the wrong size': last + (step === 1 ? 2 : 1) },
+      { 'repeated the last number': last, 'went back': last - step, 'jumped twice': last + 2 * step, 'added 10': last + 10, 'counted in the wrong size': last + (step <= 2 ? 3 - step : step - 1) },
     );
   }),
-  oneKey('pat3:down', 'A pattern that goes down in 1s or 2s (50, 48, 46, ?)', PAT_TAGS, 2, (_k, r) => [int(r, 9, 100), int(r, 1, 2)], (_k, [s, step]) => {
+  oneKey('pat3:down', 'A pattern that goes down in 2s, 3s, 5s or 10s (50, 48, 46, ?)', PAT_TAGS, 2, (_k, r) => { const [s, step] = patUp(r); return [s + 4 * step, step]; }, (_k, [s, step]) => {
     if (!patOk(s, step, false)) return null;
     const shown = [s, s - step, s - 2 * step];
     const last = shown[2];
     return withMistakes(
       { parts: seqParts(shown), prompt: 'What comes next?', spoken: seqSpoken(shown), answer: last - step, fact: `${shown.join(', ')}, ${last - step}` },
-      { 'repeated the last number': last, 'counted up instead': last + step, 'jumped twice': last - 2 * step, 'took away 10': last - 10, 'counted in the wrong size': last - (step === 1 ? 2 : 1) },
+      { 'repeated the last number': last, 'counted up instead': last + step, 'jumped twice': last - 2 * step, 'took away 10': last - 10, 'counted in the wrong size': last - (step <= 2 ? 3 - step : step - 1) },
     );
   }),
-  oneKey('pat3:gap', 'The missing number in a pattern (22, 24, ?, 28)', PAT_TAGS, 3, (_k, r) => [int(r, 1, 92), int(r, 1, 2), int(r, 1, 2)], (_k, [s, step, gap]) => {
+  oneKey('pat3:gap', 'The missing number in a pattern (22, 24, ?, 28)', PAT_TAGS, 3, (_k, r) => [...patUp(r), int(r, 1, 2)], (_k, [s, step, gap]) => {
     if (!patOk(s, step, true) || !isInt(gap, 1, 2)) return null;
     const seq = [0, 1, 2, 3].map((i) => s + i * step);
     const parts = seq.map((n, i) => (i === gap ? '?,' : i === 3 ? String(n) : `${n},`));
     return withMistakes(
       { parts, prompt: 'What number is missing?', spoken: `${seq.map((n, i) => (i === gap ? 'blank' : String(n))).join(', ')}. What number is missing?`, answer: seq[gap], fact: seq.join(', ') },
-      { 'repeated the number before': seq[gap - 1], 'gave the number after': seq[gap + 1], 'gave the step': step, 'added 10': seq[gap - 1] + 10, 'jumped twice': seq[gap - 1] + 2 * step + (step === 2 ? 0 : 1) },
+      { 'repeated the number before': seq[gap - 1], 'gave the number after': seq[gap + 1], 'gave the step': step, 'added 10': seq[gap - 1] + 10, 'jumped twice': seq[gap - 1] + 2 * step + (step === 1 ? 1 : 0) },
     );
   }),
 ];
@@ -536,7 +540,7 @@ export const Y3_NUMBER_LADDER: Y6Row[] = [
   { id: 'add-sub-1000', label: 'Adding and taking away to 1000 in your head', tiny: '+ and − to 1000', stage: 'place-value', after: 'facts-hundreds', tags: AS_TAGS, year: 3 },
   { id: 'missing-y3', label: 'Missing numbers and true or false (8 + ? = 15)', tiny: 'Missing numbers', stage: 'algebra', after: 'add-sub-1000', tags: MISS_TAGS, year: 3 },
   { id: 'count-back-y3', label: 'Counting back in 2s and 3s', tiny: 'Count back 2s, 3s', stage: 'place-value', after: 'tables-3', tags: BACK_TAGS, year: 3 },
-  { id: 'pattern-y3', label: 'Growing patterns in 1s and 2s', tiny: 'Patterns in 1s, 2s', stage: 'algebra', after: 'count-back-y3', tags: PAT_TAGS, year: 3 },
+  { id: 'pattern-y3', label: 'Number patterns that go up and down', tiny: 'Patterns up, down', stage: 'algebra', after: 'count-back-y3', tags: PAT_TAGS, year: 3 },
   { id: 'estimate-y3', label: 'Estimating by rounding to 10 or 100', tiny: 'Estimating', stage: 'rounding', after: 'money-y4', tags: EST_TAGS, year: 3 },
 ];
 

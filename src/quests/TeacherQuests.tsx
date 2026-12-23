@@ -47,6 +47,8 @@ function QuestsPage({ classId }: { classId: string }) {
   const [which, setWhich] = useState<string | undefined>();
   const [picked, setPicked] = useState<QuestKind | null>(null);
   const [reward, setReward] = useState<QuestReward>(DEFAULT_REWARD);
+  /** With a quest running the cards stay folded until the teacher asks to add another. */
+  const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -78,12 +80,30 @@ function QuestsPage({ classId }: { classId: string }) {
   const startable = QUEST_KINDS.filter((k) => (isDaily(k.rule) ? !dailyOn : !weeklyOn));
   const tables = [data, other].filter((d): d is Data => !!d?.quests.some((q) => q.id === d.shown));
 
+  const picking = running.length === 0 || adding;
+  const addWords = dailyOn ? 'Add a weekly quest' : weeklyOn ? 'Add a daily quest' : 'Start a quest';
+  const questTable = (t: Data) => (
+    <QuestTable
+      key={t.shown}
+      data={t}
+      people={people}
+      isRunning={running.some((q) => q.id === t.shown)}
+      busy={busy}
+      onStop={() => {
+        const id = t.shown;
+        if (id && window.confirm('Stop this quest? Pupils who already finished keep their win.')) void act(() => stopQuest(classId, id));
+      }}
+    />
+  );
+  const isRunningTable = (t: Data) => running.some((q) => q.id === t.shown);
+
   async function act(job: () => Promise<void>) {
     setBusy(true);
     try {
       await job();
       setWhich(undefined);
       setPicked(null);
+      setAdding(false);
       setReward(DEFAULT_REWARD);
       await load();
     } catch (e) {
@@ -97,13 +117,21 @@ function QuestsPage({ classId }: { classId: string }) {
     <div className="tquests">
       {error && <p className="tquests__error" role="alert">{error}</p>}
 
+      {/* What's running comes first: who has done what is what a teacher opens this page for. */}
+      {tables.filter(isRunningTable).map(questTable)}
+      {data && startable.length > 0 && !picking && (
+        <button type="button" className="button button--primary tquests__add" onClick={() => setAdding(true)}>
+          Add a quest
+        </button>
+      )}
+
       <TeacherXmas classId={classId} people={people} />
       <TeacherHoliday classId={classId} people={people} />
 
-      {data && startable.length > 0 && (
+      {data && startable.length > 0 && picking && (
         <section className="panel" aria-labelledby="tq-start">
           <h2 id="tq-start" className="panel__title">
-            {dailyOn ? 'Add a weekly quest' : weeklyOn ? 'Add a daily quest' : 'Start a quest'}
+            {addWords}
           </h2>
           <p className="tquests__line">
             {dailyOn || weeklyOn
@@ -185,19 +213,7 @@ function QuestsPage({ classId }: { classId: string }) {
         </section>
       )}
 
-      {tables.map((t) => (
-        <QuestTable
-          key={t.shown}
-          data={t}
-          people={people}
-          isRunning={running.some((q) => q.id === t.shown)}
-          busy={busy}
-          onStop={() => {
-            const id = t.shown;
-            if (id && window.confirm('Stop this quest? Pupils who already finished keep their win.')) void act(() => stopQuest(classId, id));
-          }}
-        />
-      ))}
+      {tables.filter((t) => !isRunningTable(t)).map(questTable)}
 
       {data && data.quests.length > 0 && (
         <section className="panel" aria-labelledby="tq-past">

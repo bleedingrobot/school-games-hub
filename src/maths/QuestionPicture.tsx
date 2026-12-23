@@ -642,6 +642,56 @@ function HolderPic({ rows, cols, item, holder }: { rows: number; cols: number; i
   );
 }
 
+/**
+ * A sharing or grouping question before Help me: every thing in one heap, a little untidy so no row gives a group away, and
+ * for sharing the empty holders under it, each with "?".
+ */
+function Heap({ total, item, holders, holder }: { total: number; item?: string; holders: number; holder: string }) {
+  const n = Math.max(1, Math.round(total));
+  let across = Math.max(3, Math.ceil(Math.sqrt(n * 2.2)));
+  // Never full, even lines: 12 as two lines of 6 would show the shares for 2 friends.
+  if (n % across === 0) across += 1;
+  const lines = Math.ceil(n / across);
+  const s = Math.max(18, Math.min(30, 290 / (across + 0.5), 150 / lines));
+  const pad = 8;
+  const heapW = (across + 0.5) * s;
+  const perRow = Math.min(5, holders);
+  const hw = 46, hh = 34;
+  const holdersW = perRow * (hw + 8) - 8;
+  const w = Math.max(heapW, holdersW) + pad * 2;
+  const heapH = lines * s + s * 0.3;
+  const h = heapH + pad * 2 + Math.ceil(holders / 5) * (hh + 8);
+  const things = item ?? 'counters';
+  return (
+    <Frame w={w} h={h} label={`${n} ${things} in one heap${holders ? `, and ${holders} empty ${holder}${holders === 1 ? '' : holder.endsWith('x') ? 'es' : 's'}` : ''}`}>
+      {Array.from({ length: n }, (_, k) => {
+        const line = Math.floor(k / across);
+        const inLine = Math.min(across, n - line * across);
+        // The same small nudges every time, and a short last line sits in the middle.
+        const x = (w - inLine * s) / 2 + ((k % across) + 0.5) * s + (line % 2 ? s * 0.25 : -s * 0.2) + ((k * 7) % 5 - 2) * s * 0.03;
+        const y = pad + (line + 0.6) * s + ((k * 11) % 7 - 3) * s * 0.045;
+        return item ? (
+          <text key={k} x={x} y={y} fontSize={s * 0.74} textAnchor="middle" dominantBaseline="central">{item}</text>
+        ) : (
+          <circle key={k} cx={x} cy={y} r={s * 0.36} className="qp__counter qp__a" />
+        );
+      })}
+      {Array.from({ length: holders }, (_, i) => {
+        const row = Math.floor(i / 5);
+        const inRow = Math.min(5, holders - row * 5);
+        const x = (w - (inRow * (hw + 8) - 8)) / 2 + (i % 5) * (hw + 8);
+        const y = pad + heapH + 6 + row * (hh + 8);
+        return (
+          <g key={`h${i}`}>
+            <rect x={x} y={y} width={hw} height={hh} rx={8} className="qp__holder" />
+            <T x={x + hw / 2} y={y + hh / 2} text="?" />
+          </g>
+        );
+      })}
+    </Frame>
+  );
+}
+
 function SplitBox({ tens, ones, by }: { tens: number; ones: number; by: number }) {
   const total = 250;
   const sum = Math.max(1, tens + ones);
@@ -1151,6 +1201,7 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
     case 'wholes':
       return picture.packed === false ? <LooseSlices parts={picture.parts} shaded={picture.shaded} /> : <Wholes count={picture.count} parts={picture.parts} shaded={picture.shaded} />;
     case 'array':
+      if (picture.heap) return <Heap total={picture.rows * picture.cols} item={picture.item} holders={picture.heap === 'share' ? picture.rows : 0} holder={picture.holder ?? 'group'} />;
       return picture.item ? <HolderPic rows={picture.rows} cols={picture.cols} item={picture.item} holder={picture.holder ?? 'group'} /> : <ArrayPic rows={picture.rows} cols={picture.cols} extra={picture.extra} groups={picture.groups} squares={picture.squares} />;
     case 'split-box':
       return <SplitBox tens={picture.tens} ones={picture.ones} by={picture.by} />;

@@ -161,7 +161,13 @@ function StudentDetail({ card, classId }: { card: StudentCard; classId: string }
         </h2>
         {detail ? (
           <p className="person-panel__summary">
-            {detail.points} points · <TrophyCount shelf={shelves[card.name]} />
+            {detail.points} points
+            {shelves[card.name] && (
+              <>
+                {' · '}
+                <TrophyCount shelf={shelves[card.name]} />
+              </>
+            )}
           </p>
         ) : (
           <p className="panel__empty">{failed ?? 'Loading…'}</p>

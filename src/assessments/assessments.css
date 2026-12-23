@@ -28,6 +28,7 @@
 .asmt-marker__id { font-weight: 800; font-size: 1.15rem; }
 .asmt-marker__strand, .asmt-q__strand { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); font-weight: 700; }
 .asmt-marker__text { flex: 1 1 300px; }
+.asmt-marker__show { min-height: 40px; }
 
 .asmt-q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 0 0 12px; }
 .asmt-q__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }

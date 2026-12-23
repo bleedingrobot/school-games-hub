@@ -26,6 +26,7 @@ export function HearthScene({ screen, game, link, room, over, leftMs, onEnd, onA
   const { url } = useEdgeHearth(link, room, !over);
   const frame = useRef<HTMLIFrameElement | null>(null);
   const [heroes, setHeroes] = useState<HeroState[]>([]);
+  const [sureEnd, setSureEnd] = useState(false);
   const [fly, setFly] = useState<{ n: number; text: string } | null>(null);
   const flyN = useRef(0);
   // The game's own address, fixed once the room's ticket is here (a new src would restart the game).
@@ -96,7 +97,12 @@ export function HearthScene({ screen, game, link, room, over, leftMs, onEnd, onA
         })}
         <div className="hl-crew hl-crew--end">
           {leftMs !== null && <span role="timer">⏱ {clockText(leftMs)}</span>}
-          <button type="button" className="cl-btn cl-btn--small" onClick={onEnd}>End game</button>
+          {sureEnd ? (
+            <>
+              <button type="button" className="cl-btn cl-btn--small cl-btn--danger" onClick={onEnd}>Yes, end the game</button>
+              <button type="button" className="cl-btn cl-btn--small" onClick={() => setSureEnd(false)}>Keep playing</button>
+            </>
+          ) : <button type="button" className="cl-btn cl-btn--small" onClick={() => setSureEnd(true)}>End game</button>}
         </div>
       </div>
     </div>

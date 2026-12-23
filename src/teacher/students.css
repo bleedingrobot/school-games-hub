@@ -60,6 +60,7 @@
 
 /* The roster: a real table that scrolls sideways inside its card on a phone, never the page. */
 .roster__scroll {
+  position: relative; /* keeps the hidden header words inside the scroller */
   overflow-x: auto;
 }
 .roster {

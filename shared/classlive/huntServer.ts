@@ -257,6 +257,10 @@ export async function huntStationStep(k: StationKit, row: RoomRow, body: Record<
   if (team < 0) return no(403, 'This iPad has stopped. Type the code again.', 'gone');
   if (body.action === 'look' || row.session.state === 'over') return ok(viewOf(row, team));
   if (body.action !== 'play' && body.action !== 'ask' && body.action !== 'answer') return no(400, "That couldn't be read.");
+  // Class Live switched off mid-game stops the team iPads too, not only their first code.
+  const on = await k.enabled(row);
+  if (on === 'busy') return busy();
+  if (!on) return no(403, 'Class Live is switched off for this class.', 'off');
   const device = g.teams[team]?.device;
   if (!device) return no(409, 'This team has nobody in it.', 'empty');
   return huntStep(k, row, device, { ...body, team });

@@ -289,7 +289,7 @@
 
 /* ---- Admin term dates ---- */
 .fc-terms { display: grid; gap: 0.6rem; max-width: 34rem; }
-.fc-terms__row { display: grid; grid-template-columns: 5rem 1fr 1fr; gap: 0.6rem; align-items: center; }
-.fc-terms__row input { font: inherit; padding: 0.35rem 0.5rem; }
+.fc-terms__row { display: grid; grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem; align-items: center; }
+.fc-terms__row input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px; font: inherit; padding: 0.35rem 0.5rem; }
 .fc-terms__year { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.6rem; }
 .fc-terms__year .button { flex: 0 0 auto; width: auto; min-width: 2.6rem; }

@@ -1035,8 +1035,11 @@ function drawPad() {
   const goal = lobby ? null : goalNow();
   if (land) {
     infoH = 16;
-    const hl = goalStrip(hint, goal, top + 2, W - 70, lobby ? 0 : 108);
+    // (Games Hub: in the lobby the line sits under the Talents and Gear buttons, not behind them)
+    const low = lobby && S.prog ? 18 : 0;
+    const hl = goalStrip(hint, goal, top + 2 + low, W - 70, lobby ? 0 : 108);
     if (hl > 1) infoH = 26;
+    infoH += low;
     if (score) drawText(ctx, score, W - 8, top + 2, { color: '#fff3c4', align: 'right' });
     if (hp !== null) { hpBar(8, top + infoH - 4, Math.round(W * 0.3), hp); infoH += 6; }
     if (lobby && S.prog) {

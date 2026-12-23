@@ -769,6 +769,7 @@ export function QuestionModal({
   // A picture of the numbers (ten-frames, a number line, fraction bars...) when the question has no figure of its own (H8).
   const picture = useMemo(() => {
     const made = pictureFor(question);
+    // A sharing question's finished groups are only drawn once Help me is open (`heap`, below).
     // Bars kept for Help me (they would show the answer) are not drawn above the question.
     return made?.kind === 'bars' ? { ...made, bars: made.bars.filter((b) => !b.helpOnly) } : made;
   }, [question]);
@@ -1122,7 +1123,7 @@ export function QuestionModal({
         {/* The picture and Help me: above the question on phones, beside it on wide screens (James, 26 Nov 2026: "a little
             wider, rather than longer"), so the answer stays in view. Both wrappers are display: contents when stacked. */}
         <div className="question__aside">
-        {isFigure(question.figure) ? <Figure figure={question.figure} /> : picture && <QuestionPicture picture={picture} />}
+        {isFigure(question.figure) ? <Figure figure={question.figure} /> : picture && <QuestionPicture picture={helpOpen && picture.kind === 'array' && picture.heap ? { ...picture, heap: undefined } : picture} />}
         {helpMe && !card && !help && shownKeys.ladderSkill && !isKnownSkill(shownKeys.ladderSkill) && (
           // A question for a ladder skill this page doesn't have yet: the page was opened before a publish, so its Help me is
           // missing. Offer the newest version rather than no help (James, 5 Dec 2026).

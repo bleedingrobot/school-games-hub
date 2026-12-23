@@ -20,6 +20,7 @@ import { fetchTuiEnabled } from '../../data/tui';
 import { fetchWekaEnabled } from '../../data/weka';
 import type { HardestRow, TeacherAlert } from '../../games/types';
 import { ALERT_NAMES, FLAG_RULES, GAMES, HARDEST_COUNT, HARDEST_MIN_ATTEMPTS, QUICK_LOOKS_ID, QUICK_LOOKS_NAME } from './config';
+import { standsOut } from '../hardestRule';
 import { classRows } from './flags';
 import { gameKeys, IDEAS, keyWords } from './ideas';
 
@@ -94,13 +95,13 @@ export async function quickLooksAlerts(classId: string): Promise<TeacherAlert[]>
   return lineFor(QUICK_LOOKS_ID, QUICK_LOOKS_NAME, 'stage', classRows(await foundationalClass(classId)));
 }
 
-/** The class's 3 weakest facts in one game, for its definition's `teacher.hardest`. Needs only the skill map's call. */
+/** The class's 3 weakest facts in one game that stand out, for its definition's `teacher.hardest`. Needs only the skill map's call. */
 export async function foundationalHardest(game: FoundationalGameId, classId: string): Promise<HardestRow[]> {
   const map = await classFacts(classId);
   const topic = new Map(IDEAS.flatMap((i) => i.parts.flatMap((p) => p.keys.map((k) => [k, i.label] as const))));
   return weakestFacts(
     map.students.map((s) => s.facts),
     gameKeys(game),
-    { minAttempts: HARDEST_MIN_ATTEMPTS, count: HARDEST_COUNT },
-  ).map((f) => ({ question: keyWords(f.key), topic: topic.get(f.key) ?? null, attempts: f.attempts, correct: f.correct, students: f.students, ...(f.commonWrong ? { commonWrong: f.commonWrong } : {}) }));
+    { minAttempts: HARDEST_MIN_ATTEMPTS, count: Infinity },
+  ).filter(standsOut).slice(0, HARDEST_COUNT).map((f) => ({ question: keyWords(f.key), topic: topic.get(f.key) ?? null, attempts: f.attempts, correct: f.correct, students: f.students, ...(f.commonWrong ? { commonWrong: f.commonWrong } : {}) }));
 }

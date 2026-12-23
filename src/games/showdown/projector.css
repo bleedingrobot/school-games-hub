@@ -1033,3 +1033,17 @@
 @keyframes sd-p-howpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 @media (max-width: 900px) { .sd-p-howto__roles, .sd-p-howto__watch { grid-template-columns: 1fr; } .sd-p-howto__roles--one { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .sd-p-howto, .sd-p-howto__card, .sd-p-howto__roles li, .sd-p-howto__emoji, .sd-p-howto__watch li, .sd-p-howto__win, .sd-p-howto__start { animation: none !important; } }
+
+/* The end screen on a laptop or a TV: smaller heap and award cards, so both rows of awards fit above "Again?". */
+@media (min-width: 900px) and (max-height: 1100px) {
+  .sd-p-recap { padding-top: 56px; padding-bottom: 1vh; }
+  .sd-p-recap__cards { gap: 1.2vh; }
+  .sd-p-recap__head { font-size: clamp(1.6rem, 5vh, 3.4rem); }
+  .sd-p-recap__heap--cards .sd-p-pile--big { height: clamp(70px, 11vh, 130px); }
+  .sd-p-awards { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.4vh 12px; }
+  .sd-p-award { gap: 2px; padding: 1vh 8px; }
+  .sd-p-award__badge img { width: clamp(40px, 7vh, 80px); }
+  .sd-p-award__kind { font-size: clamp(0.9rem, 2vh, 1.4rem); }
+  .sd-p-award__who { font-size: clamp(1.2rem, 3.4vh, 2.2rem); }
+  .sd-p-again { min-height: 56px; font-size: clamp(1.5rem, 4vh, 2.4rem); }
+}

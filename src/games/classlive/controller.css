@@ -160,3 +160,15 @@
 .cl-c-vote__pick { display: flex; justify-content: space-between; align-items: center; width: 100%; opacity: 0.85; }
 .cl-c-vote__pick--mine { opacity: 1; outline: 3px solid #ffd54a; outline-offset: 2px; }
 .cl-c-vote__n { font-variant-numeric: tabular-nums; background: rgb(0 0 0 / 0.25); border-radius: 999px; padding: 2px 10px; }
+/* Mystery Mural with a question open. Sideways tablet: the mural sits beside the question, so both are on screen. */
+@media (orientation: landscape) and (min-width: 800px) {
+  .cl-c--mural :has(> .cl-m-q) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); grid-template-rows: repeat(3, auto) 1fr; align-content: start; align-items: start; column-gap: 20px; width: 100%; max-width: 1000px; }
+  .cl-c--mural :has(> .cl-m-q) > * { grid-column: 1; }
+  .cl-c--mural :has(> .cl-m-q) > .cl-m-q { grid-column: 2; grid-row: 1 / 5; }
+}
+/* Phone: a small mural and picture help, so every key is on screen. */
+@media (max-width: 520px) {
+  .cl-c--mural :has(> .cl-m-q) > .cl-m-mine { width: min(100%, 210px); }
+  .cl-c--mural :has(> .cl-m-q) > .cl-m-hint { display: none; }
+  .cl-m-q .question__picture { max-height: 12vh; }
+}

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ALL_GAMES } from '../games/registry';
 import type { GameDefinition, HardestRow } from '../games/types';
 import { useTeacherClass } from './TeacherClass';
+import { HARDEST_MIN_PUPILS, HARDEST_UNDER_SHARE, standsOut } from './hardestRule';
 import './hardest.css';
 
 export interface MergedRow extends HardestRow {
@@ -21,10 +22,10 @@ export interface MergedHardest {
 
 const shareRight = (r: HardestRow) => (r.attempts > 0 ? r.correct / r.attempts : 1);
 
-/** Hardest first: the lowest share right, then the most often asked. */
+/** Only the questions that stand out (./hardestRule.ts), hardest first: the lowest share right, then the most often asked. */
 export function mergeHardest(parts: { game: GameDefinition; rows: HardestRow[] }[]): MergedRow[] {
   return parts
-    .flatMap(({ game, rows }) => rows.map((r) => ({ ...r, game: game.id, gameName: game.name })))
+    .flatMap(({ game, rows }) => rows.filter(standsOut).map((r) => ({ ...r, game: game.id, gameName: game.name })))
     .sort((a, b) => shareRight(a) - shareRight(b) || b.attempts - a.attempts);
 }
 
@@ -95,7 +96,10 @@ function HardestTable({ classId, className, games }: { classId: string; classNam
             </label>
           )}
           {merged.rows.length === 0 ? (
-            <p className="panel__empty">Not enough answers yet.</p>
+            <p className="panel__empty">
+              Nothing stands out right now. A question shows here once {HARDEST_MIN_PUPILS} or more students have tried it and under{' '}
+              {HARDEST_UNDER_SHARE * 100}% of answers are right.
+            </p>
           ) : (
             <div className="hardest__scroll" tabIndex={0} role="group" aria-label="Hardest questions">
               <table className="stats-table hardest__table">

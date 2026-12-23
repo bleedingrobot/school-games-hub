@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -39,7 +39,12 @@ select pg_temp.answer('6', true, 1200, 1792188000001);
 select pg_temp.answer('7', true, 1000, 1792274400000);
 select is(pg_temp.record(), '7/6/2671/4/{2026-10-17,2026-10-18}', 'only the last two quick days are kept');
 select pg_temp.answer('8', false, 2500, 1792274400001);
-select is(pg_temp.record(), '8/6/2650/1/{2026-10-17,2026-10-18}', 'wrong again: back to box 1');
+select is(pg_temp.record(), '8/6/2650/1/{2026-10-17,2026-10-18}', 'wrong at the top: back to box 1');
+select pg_temp.answer('9', true, 1000, 1792274400002);
+select pg_temp.answer('10', false, 1000, 1792274400003);
+select is((select box from public.gem_keep_facts where fact_key = 'mul:7x8'), 0, 'wrong at box 2: back to box 0');
+select pg_temp.answer('11', true, 1000, 1792274400004);
+select is((select box from public.gem_keep_facts where fact_key = 'mul:7x8'), 1, '... so one right answer is not secure again');
 
 -- Several answers in one batch, in order.
 select is(public.record_fact_answers('00000000-0000-0000-0000-00000000000a', 'times-tables',
@@ -48,6 +53,11 @@ select is(public.record_fact_answers('00000000-0000-0000-0000-00000000000a', 'ti
   5000, 2, 4), 3, 'a batch adds every answer in it');
 select is((select box from public.gem_keep_facts where player = '00000000-0000-0000-0000-00000000000a' and fact_key = 'mul:2x5'),
   1, 'in order: wrong on a new fact (box 0), then right (box 1)');
+
+select public.record_fact_answers('00000000-0000-0000-0000-00000000000a', 'generated',
+  '00000000-0000-0000-0000-0000000000b2', (select jsonb_agg(jsonb_build_object('key', 'divis:by', 'correct', true, 'ms', 2000, 'at', 1792101600000 + n))
+  from generate_series(1, 3) n), 8000, 2, 4);
+select is((select box from public.gem_keep_facts where fact_key = 'divis:by'), 1, 'a one-fact pick-one skill needs 4 right answers');
 
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000e',
   'email', 'mr.teacher@douglaspark.school.nz', 'role', 'authenticated')::text, true);

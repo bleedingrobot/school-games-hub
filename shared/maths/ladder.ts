@@ -8,7 +8,7 @@
  * that owns those keys. Skills with `built: true` are stubs for the later stages: they hold
  * their place in the list, but auto skips them and they don't count towards progress yet.
  */
-import { CAMPAIGN_STEPS, HARD_TABLES, HARD_TABLE_WEIGHT, TABLES } from './config';
+import { AVOID_RECENT, CAMPAIGN_STEPS, HARD_TABLES, HARD_TABLE_WEIGHT, TABLES } from './config';
 import { factsIn, parseFactKey } from './facts';
 import type { FactStats } from './leitner';
 import { newMemory, pickFromPools, scheduleRepeat, STEP_SECURE_SHARE, type Pools, type QuestionContext, type SessionMemory } from './selector';
@@ -338,15 +338,21 @@ export function activeKeys(skill: LadderSkill, enabledTables: readonly number[],
 
 /**
  * The quick check for a skipped skill (James, 29 Nov 2026). A skill the student was moved past (placement or their furthest
- * place) gets a few questions in the games: `CHECK_QUESTIONS` different facts, every one right and quick, ticks it off. A wrong or
- * slow answer fails the check and the skill stays in review like before. Worked out from the records alone, so the games, the
+ * place) gets a few questions in the games: `CHECK_QUESTIONS` right and quick answers, on as many different facts as it has, with
+ * none wrong, ticks it off. A wrong or slow answer fails the check and the skill stays in review like before. Worked out from the records alone, so the games, the
  * skill map and the teacher views all agree without anything new being saved:
- *   'passed' = at least CHECK_QUESTIONS facts asked, and every asked fact was always right and at least once quick (box 1 or more
- *              with no wrong answer: a quick right answer is the only way a fact with no wrong answers leaves box 0);
+ *   'passed' = at least CHECK_QUESTIONS right answers on CHECK_QUESTIONS facts (or all it has), and every asked
+ *              fact was always right and at least once quick (box 1 or more with no wrong answer: a quick right answer is the only way a fact with no wrong answers leaves box 0);
  *   'open'   = fewer asked, and none of them wrong or slow so far (still checking);
  *   'failed' = anything else.
  */
-export const CHECK_QUESTIONS = 3;
+export const CHECK_QUESTIONS = 4;
+/**
+ * The check was 3 facts, once each, until this moment (James, 23 Dec 2026: guessing could pass it, and nobody loses a tick they
+ * already have). A skill with a checked fact last asked before it is still ticked by the old count.
+ */
+const CHECK_FROM = Date.UTC(2026, 11, 23, 12);
+const OLD_CHECK_QUESTIONS = 3;
 /** Share of auto's questions that go to a skipped skill's quick check while one is open. */
 export const CHECK_SHARE = 0.25;
 export type CheckState = 'passed' | 'open' | 'failed';
@@ -354,7 +360,11 @@ export function checkState(keys: readonly string[], byKey: ReadonlyMap<string, F
   const asked = keys.map((k) => byKey.get(k)).filter((f): f is FactStats => !!f && f.attempts > 0);
   const clean = asked.every((f) => f.correct === f.attempts && f.box >= 1);
   if (!clean) return 'failed';
-  return asked.length >= Math.min(CHECK_QUESTIONS, keys.length) && asked.length > 0 ? 'passed' : 'open';
+  if (asked.length === 0) return 'open';
+  const facts = (n: number) => asked.length >= Math.min(n, keys.length);
+  const rights = asked.reduce((n, f) => n + f.correct, 0);
+  if (facts(CHECK_QUESTIONS) && rights >= CHECK_QUESTIONS) return 'passed';
+  return facts(OLD_CHECK_QUESTIONS) && asked.some((f) => f.lastSeen < CHECK_FROM) ? 'passed' : 'open';
 }
 
 /**
@@ -580,15 +590,21 @@ export class AutoPack implements SkillPack {
     const weight = (key: string) => (focus.has(key) ? 1 : (hardTable(key) ? HARD_TABLE_WEIGHT : 1) / (skillSize.get(key) ?? 1));
     const byKey = new Map(this.stats().map((s) => [s.key, s]));
     // A skipped skill's quick check (CHECK_QUESTIONS right and quick ticks it): on auto, a share of questions go to the first
-    // skipped skill still being checked, a fact of it not asked yet.
+    // skipped skill still being checked, the fact of it asked least (not one asked a moment ago).
     const folded = new Map(foldBondPairs(this.stats()).map((st) => [st.key, st]));
     const checking = !focusSpec && !ctx.onlyFocus && !ctx.stretchOnly ? progress.skills.find((p) => p.passedOver && p.skill.inAuto !== false && checkState(activeKeys(p.skill, this.opts.enabledTables ?? TABLES, this.opts.division !== false), folded) === 'open') : undefined;
-    const unasked = checking ? activeKeys(checking.skill, this.opts.enabledTables ?? TABLES, this.opts.division !== false).filter((k) => !(folded.get(k)?.attempts)) : [];
+    const checkKeys = checking ? activeKeys(checking.skill, this.opts.enabledTables ?? TABLES, this.opts.division !== false) : [];
+    const justAsked = new Set(this.memory.recent.slice(-AVOID_RECENT));
+    const timesAsked = (k: string) => folded.get(k)?.attempts ?? 0;
+    const least = Math.min(...checkKeys.map(timesAsked));
+    const toCheck = checkKeys.filter((k) => timesAsked(k) === least && !justAsked.has(k));
     const picked =
-      unasked.length && this.random() < CHECK_SHARE
-        ? { key: unasked[Math.floor(this.random() * unasked.length)], band: 'review' as const }
+      toCheck.length && this.random() < CHECK_SHARE
+        ? { key: toCheck[Math.floor(this.random() * toCheck.length)], band: 'review' as const }
         : pickFromPools(pools, ctx, byKey, this.memory, this.random, weight);
     if (!picked) return null;
+    // A check question counts as just asked too, so it isn't asked twice running.
+    if (this.memory.recent[this.memory.recent.length - 1] !== picked.key) this.memory.recent = [...this.memory.recent, picked.key].slice(-10);
     const pack = this.ownerOf(picked.key);
     // Missing-factor questions come in once ×2, ×5 and ×10 (the first campaign step) are behind the student.
     // Under a focus the teacher's own setting decides, else it starts at the first chosen skill after ×2, ×5, ×10.

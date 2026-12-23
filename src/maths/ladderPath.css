@@ -162,3 +162,17 @@
 .placement__panel p {
   margin: 0;
 }
+/* The warm-up promises no marks, so no "Timed" clock on its questions. */
+.placement .qclock {
+  display: none;
+}
+/* Phones: room for the whole question and its keys on one screen. */
+@media (max-width: 520px) {
+  .placement--asking .page-title {
+    display: none;
+  }
+  .placement--asking .placement__panel {
+    padding: 8px;
+    gap: 6px;
+  }
+}

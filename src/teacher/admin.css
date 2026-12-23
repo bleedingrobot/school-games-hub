@@ -563,7 +563,9 @@
   font-size: 0.82rem;
 }
 .ladder-timing__reset {
-  padding: 0 4px;
+  min-width: 48px;
+  min-height: 40px;
+  padding: 0 8px;
   border: 0;
   background: none;
   color: var(--focus);
@@ -700,4 +702,12 @@
   color: var(--ink-soft);
   font-size: 0.85rem;
   overflow-wrap: anywhere;
+}
+
+/* Class names in the Classes table: a tap target, not just the words. */
+.admin__table th[scope='row'] > a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 48px;
+  min-height: 40px;
 }

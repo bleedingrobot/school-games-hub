@@ -40,7 +40,7 @@ export interface ArenaWords {
   awards: Record<string, string>;
   recapTitle: (won: boolean) => string;
   recapHead: (won: boolean, pct: number, boss: string) => string;
-  overLine: ((won: boolean) => string) | null;
+  overLine: ((won: boolean, pct: number) => string) | null;
   lines: { joinNow: string; start: string | null; windUp: string; held: string; broke: string; weak: string; phase: string; done: string };
 }
 
@@ -127,7 +127,7 @@ const SKY_CLIMB: ArenaWords = {
   awards: { most_damage: 'Highest climber', last_hit: 'First to the top', shield_wall: 'Rock-solid anchor' },
   recapTitle: (won) => (won ? 'SUMMIT!' : 'So close!'),
   recapHead: (won, pct) => (won ? 'You reached the summit!' : `So close! You climbed ${pct}% of the way!`),
-  overLine: (won) => (won ? '🏔️ The class reached the summit!' : '🧗 So close! Nearly at the top.'),
+  overLine: (won, pct) => (won ? '🏔️ The class reached the summit!' : pct >= 75 ? '🧗 So close! Nearly at the top.' : `🧗 Good climbing! The class got ${pct}% of the way.`),
   lines: { joinNow: SKY_CLIMB_LINES.joinNow, start: SKY_CLIMB_LINES.start, windUp: SKY_CLIMB_LINES.storm, held: SKY_CLIMB_LINES.held, broke: SKY_CLIMB_LINES.blown, weak: SKY_CLIMB_LINES.updraft, phase: SKY_CLIMB_LINES.phase, done: SKY_CLIMB_LINES.done },
 };
 
@@ -156,7 +156,7 @@ const ISLAND: ArenaWords = {
   awards: { most_damage: 'Master builder', last_hit: 'Last plank', shield_wall: 'Wave-breaker' },
   recapTitle: (won) => (won ? 'SAIL AWAY!' : 'So close!'),
   recapHead: (won, pct) => (won ? 'The raft is built! Everyone sails away!' : `So close! The raft is ${pct}% built!`),
-  overLine: (won) => (won ? '⛵ The class built the raft and sailed away!' : '🏝️ So close! The raft was nearly built.'),
+  overLine: (won, pct) => (won ? '⛵ The class built the raft and sailed away!' : pct >= 75 ? '🏝️ So close! The raft was nearly built.' : `🏝️ Good building! The raft got ${pct}% built.`),
   lines: { joinNow: ISLAND_LINES.joinNow, start: ISLAND_LINES.start, windUp: ISLAND_LINES.wave, held: ISLAND_LINES.held, broke: ISLAND_LINES.broke, weak: ISLAND_LINES.crate, phase: ISLAND_LINES.phase, done: ISLAND_LINES.done },
 };
 
@@ -185,7 +185,7 @@ const HILL: ArenaWords = {
   awards: { most_damage: 'Master mason', last_hit: 'Last stone', shield_wall: 'Hill defender' },
   recapTitle: (won) => (won ? 'CASTLE BUILT!' : 'So close!'),
   recapHead: (won, pct) => (won ? 'The castle is built! Long live the king!' : `So close! The castle is ${pct}% built!`),
-  overLine: (won) => (won ? '🏰 The class built the castle on the hill!' : '🧱 So close! The castle was nearly built.'),
+  overLine: (won, pct) => (won ? '🏰 The class built the castle on the hill!' : pct >= 75 ? '🧱 So close! The castle was nearly built.' : `🧱 Good building! The castle got ${pct}% built.`),
   lines: { joinNow: HILL_LINES.joinNow, start: HILL_LINES.start, windUp: HILL_LINES.charge, held: HILL_LINES.held, broke: HILL_LINES.broke, weak: HILL_LINES.double, phase: HILL_LINES.phase, done: HILL_LINES.done },
 };
 
@@ -214,7 +214,7 @@ const AUCTION: ArenaWords = {
   awards: { most_damage: 'Top merchant', last_hit: 'Last coin', shield_wall: 'Thief catcher' },
   recapTitle: (won) => (won ? 'TREASURY FULL!' : 'So close!'),
   recapHead: (won, pct) => (won ? 'The royal treasury is full! Who has the biggest fortune?' : `So close! The treasury is ${pct}% full!`),
-  overLine: (won) => (won ? '💰 The class filled the royal treasury!' : '🪙 So close! The treasury was nearly full.'),
+  overLine: (won, pct) => (won ? '💰 The class filled the royal treasury!' : pct >= 75 ? '🪙 So close! The treasury was nearly full.' : `🪙 Good earning! The treasury got ${pct}% full.`),
   lines: { joinNow: AUCTION_LINES.joinNow, start: AUCTION_LINES.start, windUp: AUCTION_LINES.thieves, held: AUCTION_LINES.held, broke: AUCTION_LINES.broke, weak: AUCTION_LINES.golden, phase: AUCTION_LINES.phase, done: AUCTION_LINES.done },
 };
 

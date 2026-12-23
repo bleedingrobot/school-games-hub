@@ -46,7 +46,7 @@ export interface ClashPlayer {
   nextAt: number;
   placed: number;
   spot: Spot;
-  /** Their team's place at the end (1 = won), or null while it runs. */
+  /** Their team's place at the end (1 = won), or null while it runs or if no round was won. */
   place: number | null;
   grabs: number;
   powers: number;
@@ -67,7 +67,8 @@ export function clashPublic(g: ClashGame): ClashPublic {
 
 export function clashPlayer(s: Session, g: ClashGame, id: string): ClashPlayer {
   const m = g.mine[id] ?? freshMine(1, widthOf(g));
-  const place = s.state === 'over' ? (standings(g).find((x) => x.team === m.team)?.place ?? null) : null;
+  // Nothing won (ended in round 1): no places, so no team is told it won.
+  const place = s.state === 'over' && champions(g).length ? (standings(g).find((x) => x.team === m.team)?.place ?? null) : null;
   return {
     kind: 'clash', team: m.team, painted: m.painted, bombs: m.bombs, right: m.right, wrong: m.wrong, streak: m.streak, bestStreak: m.bestStreak,
     held: m.held, brushTo: m.brushTo, speedTo: m.speedTo, nextAt: m.lastAt + ANSWER_GAP_MS, placed: m.placed ?? 0, spot: m.spot ?? startSpot(m.team, g.teams, 0, widthOf(g)),

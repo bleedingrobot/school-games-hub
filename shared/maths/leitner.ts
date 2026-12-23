@@ -1,11 +1,14 @@
 /**
  * Mastery boxes (the Leitner system). Every fact sits in box 0–4:
- * correct and quick moves it up one box, correct but slow keeps it where it is, and wrong
- * drops it to box 1 (a fact still in box 0 stays there: a wrong answer never moves a fact up, James 1 Dec 2026).
+ * correct and quick moves it up one box, correct but slow keeps it where it is, and wrong drops it: to box 1 from box 3 or 4,
+ * and all the way to box 0 from box 2 or lower. So box 2 ("secure") always means the last two quick answers were right, or
+ * three of the last four for a fact known well before (James, 23 Dec 2026: a pupil wrong half the time used to pass
+ * everything). A fact that is a whole pick-one skill by itself (`ONE_FACT_PICKS`) also needs 4 right answers first.
+ * The database keeps the records by the same rules (record_fact_answers, 20261223162201_ladder_ticks_harder.sql).
  * A fact only reaches box 4 ("fluent") once it has been answered
  * quickly and correctly on at least two different days, so one lucky lesson isn't enough.
  */
-import { FLUENT_DAYS, keptMs, QUICK_MS, TOP_BOX } from './config';
+import { FLUENT_DAYS, keptMs, ONE_FACT_PICKS, ONE_FACT_RIGHTS, QUICK_MS, TOP_BOX } from './config';
 
 export interface FactStats {
   key: string;
@@ -77,7 +80,7 @@ export function afterAnswer(stats: FactStats, correct: boolean, rawMs: number, a
     quickDays: [...stats.quickDays],
   };
   if (!correct) {
-    next.box = Math.min(stats.box, 1);
+    next.box = stats.box >= 3 ? 1 : 0;
     return next;
   }
   if (ms > quickMs) return next;
@@ -85,6 +88,8 @@ export function afterAnswer(stats: FactStats, correct: boolean, rawMs: number, a
   if (!next.quickDays.includes(day)) next.quickDays = [...next.quickDays, day].slice(-FLUENT_DAYS);
   const canBeFluent = next.quickDays.length >= FLUENT_DAYS;
   next.box = Math.min(stats.box + 1, canBeFluent ? TOP_BOX : TOP_BOX - 1);
+  // Never below where it was: a fact already past box 1 keeps its place.
+  if (next.correct < ONE_FACT_RIGHTS && ONE_FACT_PICKS.includes(stats.key)) next.box = Math.min(next.box, Math.max(stats.box, 1));
   return next;
 }
 

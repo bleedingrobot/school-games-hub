@@ -22,7 +22,7 @@ select is(pg_temp.record('mul:2x5'), '1/1/50/0/{}', '... with its time, but its 
 select pg_temp.answer('2', 'mul:2x5', true, 700, 600);
 select is(pg_temp.record('mul:2x5'), '2/2/375/1/{2026-10-16}', 'at 700 ms it is quick: up a box');
 select pg_temp.answer('3', 'mul:2x5', false, 50, 600);
-select is(pg_temp.record('mul:2x5'), '3/2/267/1/{2026-10-16}', 'a wrong answer is the same as ever');
+select is(pg_temp.record('mul:2x5'), '3/2/267/0/{2026-10-16}', 'a wrong answer at box 2 or lower goes back to box 0, as ever');
 
 -- The old seven-argument call (no min_ms) still counts a fast answer as quick.
 select is(public.record_fact_answers('00000000-0000-0000-0000-00000000000a', 'times-tables', '00000000-0000-0000-0000-0000000000b1',

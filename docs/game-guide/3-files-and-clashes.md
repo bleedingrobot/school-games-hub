@@ -69,7 +69,7 @@ Found by name or folder, nothing to add: the game's card (`src/games/<id>/index.
 
 ## Never change from a game branch
 
-`shared/maths/`, `src/maths/`, `src/styles.css`, `src/maths/maths.css`, `src/components/`, `src/auth/`, `supabase/functions/_shared/`, `shared/kit/`, `src/kit/`, other games' folders and functions, any migration already on `main`, `package-lock.json`, `src/pages/Dashboard.tsx`, `src/pages/Teacher.tsx`, CLAUDE.md. If your game needs one changed, it becomes its own small PR first.
+`shared/maths/`, `src/maths/`, `src/styles.css`, `src/maths/maths.css`, `src/components/`, `src/auth/`, `supabase/functions/_shared/`, `shared/kit/`, `src/kit/`, other games' folders and functions, any migration already on `main`, `package-lock.json`, `src/pages/Dashboard.tsx`, `src/teacher/`, CLAUDE.md. If your game needs one changed, it becomes its own small PR first.
 Why: a shared change goes into every game's server function and screens at once, so it needs its own review and checks.
 
 ## Rules for the shared database

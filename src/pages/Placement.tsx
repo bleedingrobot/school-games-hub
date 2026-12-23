@@ -149,12 +149,20 @@ export default function Placement() {
     setAsked([...asked, fresh]);
   }
 
+  // On a phone the question starts at the top of the screen, so the keys at its foot are on it too.
+  const panel = useRef<HTMLDivElement>(null);
+  const questionId = step === "asking" ? question?.id : undefined;
+  useEffect(() => {
+    if (questionId && window.matchMedia?.("(max-width: 520px)").matches)
+      panel.current?.scrollIntoView?.({ block: "start" });
+  }, [questionId]);
+
   return (
-    <section className="placement" aria-labelledby="placement-title">
+    <section className={step === "asking" ? "placement placement--asking" : "placement"} aria-labelledby="placement-title">
       <h1 id="placement-title" className="page-title">
         Find my starting place
       </h1>
-      <div className="panel placement__panel">
+      <div ref={panel} className="panel placement__panel">
         {step === "loading" && <p>Loading…</p>}
         {step === "unavailable" && (
           <>

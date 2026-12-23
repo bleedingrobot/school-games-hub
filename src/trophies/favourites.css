@@ -89,6 +89,7 @@
   min-width: 0;
 }
 .season-note a {
+  white-space: nowrap;
   color: inherit;
   font-weight: 700;
 }
@@ -101,5 +102,8 @@
   font-size: 1.1rem;
   cursor: pointer;
   color: inherit;
-  padding: 6px;
+  min-width: 40px;
+  min-height: 40px;
+  margin-right: -8px;
+  padding: 0;
 }

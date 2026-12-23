@@ -132,6 +132,8 @@ export function Projector({ link, classId, className, sound, onShowdown, classes
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const [barOpen, setBarOpen] = useState(true);
+  // End stops the game for everyone, so a running game asks first.
+  const [sureEnd, setSureEnd] = useState(false);
   const [muted, setMuted] = useState(() => sound.muted());
   const [fx, setFx] = useState<Fx>(NO_FX);
   const [now, setNow] = useState(() => Date.now());
@@ -388,6 +390,7 @@ export function Projector({ link, classId, className, sound, onShowdown, classes
   };
 
   const state = screen?.state ?? null;
+  useEffect(() => { if (state !== 'live') setSureEnd(false); }, [state]);
   const game = screen?.game ?? null;
   const serpent = game?.kind === 'serpent' ? game : null;
   const mural = game?.kind === 'mural' ? game : null;
@@ -453,7 +456,12 @@ export function Projector({ link, classId, className, sound, onShowdown, classes
               <span className="cl-late cl-late--bar" aria-label={`Late? Join with code ${screen.joinCode.split('').join(' ')}`}>Late? Code <b>{screen.joinCode}</b></span>
             )}
             {screen && screen.state !== 'over' && room && (
-              <button type="button" className="cl-btn cl-btn--small cl-btn--danger" onClick={() => void act({ action: 'end', room })}>End</button>
+              sureEnd && screen.state === 'live' ? (
+                <>
+                  <button type="button" className="cl-btn cl-btn--small cl-btn--danger" onClick={() => { setSureEnd(false); void act({ action: 'end', room }); }}>Yes, end the game</button>
+                  <button type="button" className="cl-btn cl-btn--small" onClick={() => setSureEnd(false)}>Keep playing</button>
+                </>
+              ) : <button type="button" className="cl-btn cl-btn--small cl-btn--danger" onClick={() => (screen.state === 'live' ? setSureEnd(true) : void act({ action: 'end', room }))}>End</button>
             )}
           </div>
         )}
