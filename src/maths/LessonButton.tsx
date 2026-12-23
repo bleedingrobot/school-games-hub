@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { lessonsForSkill, minutes, type Lesson } from '../../shared/maths/lessons';
-import { sharedAudio } from '../lib/audio';
+import { holdSound } from '../lib/audio';
 import { stopSpeaking } from '../speech';
 import { useQuestionKeys } from './questionKeys';
 import './lesson.css';
@@ -73,11 +73,9 @@ function LessonPlayer({ skill, lessons, onClose, onWatched }: { skill: string; l
       else el.setAttribute('open', '');
     }
     stopSpeaking();
-    // The game's tune waits while the lesson talks.
-    const sound = sharedAudio();
-    void sound?.suspend?.();
     void seen(skill, false);
-    return () => void sound?.resume?.();
+    // The game's tune waits while the lesson talks.
+    return holdSound();
   }, [skill]);
 
   const watched = () => {
@@ -122,7 +120,7 @@ function LessonPlayer({ skill, lessons, onClose, onWatched }: { skill: string; l
       </div>
       {blocked && (
         <p className="lesson__note" role="status">
-          Can’t see the video? The internet here may be blocking it. Tell your teacher.
+          Can’t see the video? It may be blocked or taken down. Tell your teacher.
         </p>
       )}
       {lesson.note && <p className="lesson__note">{lesson.note}</p>}
@@ -166,9 +164,10 @@ function Video({ lesson, onWatched, onEnded, onBlocked }: { lesson: Lesson; onWa
     const giveUp = window.setTimeout(() => !heard && tell.current.onBlocked(true), BLOCKED_MS);
     const listen = (e: MessageEvent) => {
       if (e.origin !== PLAYER || e.source !== frame.current?.contentWindow || typeof e.data !== 'string') return;
+      let event: unknown;
       let info: { currentTime?: unknown; playerState?: unknown } | undefined;
       try {
-        info = (JSON.parse(e.data) as { info?: typeof info }).info;
+        ({ event, info } = JSON.parse(e.data) as { event?: unknown; info?: typeof info });
       } catch {
         return;
       }
@@ -176,6 +175,8 @@ function Video({ lesson, onWatched, onEnded, onBlocked }: { lesson: Lesson; onWa
         heard = true;
         tell.current.onBlocked(false);
       }
+      // The player is there but the video isn't: taken down, or not allowed here.
+      if (event === 'onError') tell.current.onBlocked(true);
       if (!info || typeof info !== 'object') return;
       if (typeof info.currentTime === 'number') {
         // Only small steps forward are watching; a big one is skipping ahead.

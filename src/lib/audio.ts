@@ -12,9 +12,11 @@
  */
 let shared: AudioContext | null = null;
 let failed = false;
+/** How many things are asking for quiet (a lesson video): while any is, nothing wakes the player. */
+let holds = 0;
 
 function wake() {
-  if (shared && shared.state === 'suspended') void shared.resume().catch(() => undefined);
+  if (!holds && shared && shared.state === 'suspended') void shared.resume().catch(() => undefined);
 }
 
 /** The shared sound player, awake if the browser allows it; null where there is no Web Audio (or it couldn't start). */
@@ -36,4 +38,21 @@ export function sharedAudio(): AudioContext | null {
   for (const name of ['pointerdown', 'touchend', 'keydown'] as const) window.addEventListener(name, wake, { capture: true, passive: true });
   wake();
   return shared;
+}
+
+/**
+ * Quiet while something else talks (a lesson video). Taps and the game's own sounds can't wake the player until the returned
+ * function is called; then it goes back to how it was.
+ */
+export function holdSound(): () => void {
+  holds++;
+  const playing = shared?.state === 'running';
+  if (playing) void shared?.suspend().catch(() => undefined);
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    holds--;
+    if (playing) wake();
+  };
 }
