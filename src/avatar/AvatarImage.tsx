@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { isPainted, normaliseAvatar, type Avatar } from './avatarParts';
-import { FACE_FIT, HAT_FIT, HAT_ROOM, headFit, type HeadFit } from './fit';
+import { FACE_FIT, HAT_FIT, hatRoom, headFit, NECK_FIT, type HeadFit } from './fit';
 import { pictureOf, TIER_COLOURS, type WornPicture } from './earnedPictures';
 import { frameOf, type QuestFrame } from '../../shared/quests/frames';
 import { paintedFrame, paintedPiece, paintedRing } from './paintedArt';
@@ -516,8 +516,10 @@ export function AvatarImage(props: { avatar: unknown; size?: number; label?: str
 function Piece({ part, id, small, x, y, w, sit }: { part: 'hat' | 'face' | 'neck'; id: string; small: boolean; x: number; y: number; w: number; sit: 'YMax' | 'YMid' | 'YMin' }) {
   const href = paintedPiece(part, id, small);
   if (!href) return null;
-  const top = sit === 'YMax' ? y - w : sit === 'YMid' ? y - w / 2 : y;
-  return <image href={href} x={x - w / 2} y={top} width={w} height={w} preserveAspectRatio={`xMid${sit} meet`} />;
+  // Twice as tall as wide, so the width is always the real one, whatever the painting's shape.
+  const h = w * 2;
+  const top = sit === 'YMax' ? y - h : sit === 'YMid' ? y - h / 2 : y;
+  return <image href={href} x={x - w / 2} y={top} width={w} height={h} preserveAspectRatio={`xMid${sit} meet`} />;
 }
 
 function FaceWear({ id, fit, small }: { id: string; fit: HeadFit; small: boolean }) {
@@ -536,12 +538,19 @@ function BuiltAvatar({ avatar, size = 96, label, nested = false }: { avatar: unk
   const fit = headFit(a.kind, drawn);
   const scene = a.scene !== 'none' ? paintedPiece('scene', a.scene, small) : undefined;
   const hatOn = a.hat !== 'none' && !!paintedPiece('hat', a.hat);
-  const hatFit = HAT_FIT[a.hat] ?? {};
-  const room = hatOn ? `translate(${50 * (1 - HAT_ROOM)} ${100 * (1 - HAT_ROOM)}) scale(${HAT_ROOM})` : undefined;
+  const hatFit = HAT_FIT[a.hat] ?? { w: 1, tall: 1 };
+  const shrink = hatRoom(drawn, fit, a.hat);
+  const room = hatOn ? `translate(${50 * (1 - shrink)} ${100 * (1 - shrink)}) scale(${shrink})` : undefined;
   // Under a painted hat, hair shows only below the brim and a drawn hat comes off.
   const hair = HAIR.includes(a.top);
   const top = !hatOn || a.top === 'hijab' ? <Top a={a} /> : hair ? <g clipPath={`url(#${id}-brim)`}><Top a={a} /></g> : null;
-  const neck = a.neck !== 'none' && <Piece part="neck" id={a.neck} small={small} x={fit.neck.x} y={fit.neck.y} w={fit.neck.w} sit="YMin" />;
+  const neckFit = NECK_FIT[a.neck] ?? { w: 40, from: 'chin' as const };
+  const neck = a.neck !== 'none' && <Piece part="neck" id={a.neck} small={small} x={50} y={neckFit.from === 'chin' ? fit.neck - (neckFit.up ?? 0) : 98} w={neckFit.w} sit={neckFit.from === 'chin' ? 'YMin' : 'YMax'} />;
+  const hat = hatOn && (
+    <g transform={room}>
+      <Piece part="hat" id={a.hat} small={small} x={fit.hat.x} y={fit.hat.y + fit.hat.w * (hatFit.dy ?? 0)} w={fit.hat.w * hatFit.w} sit="YMax" />
+    </g>
+  );
   const buddy = a.buddy !== 'none' ? paintedPiece('buddy', a.buddy, small) : undefined;
   const layers: ReactNode = drawn ? (
     <>
@@ -561,7 +570,7 @@ function BuiltAvatar({ avatar, size = 96, label, nested = false }: { avatar: unk
   ) : (
     <>
       <image href={headArt} x={fit.box!.x} y={fit.box!.y} width={fit.box!.size} height={fit.box!.size} preserveAspectRatio="xMidYMax meet" />
-      {neck}
+      <g clipPath={`url(#${id}-chin)`}>{neck}</g>
     </>
   );
   return (
@@ -570,9 +579,13 @@ function BuiltAvatar({ avatar, size = 96, label, nested = false }: { avatar: unk
         <clipPath id={`${id}-clip`}>
           <circle cx="50" cy="50" r="50" />
         </clipPath>
+        {/* On a painted character a necklace starts under the chin (on a drawn head it goes behind). */}
+        <clipPath id={`${id}-chin`}>
+          <rect x="0" y={fit.neck} width="100" height="60" />
+        </clipPath>
         {hatOn && hair && (
           <clipPath id={`${id}-brim`}>
-            <rect x="0" y={fit.hat.y - 6} width="100" height="100" />
+            <rect x="0" y={hatFit.hair ? 19 : fit.hat.y - 5} width="100" height="100" />
           </clipPath>
         )}
         <radialGradient id={`${id}-head`} gradientUnits="userSpaceOnUse" cx="40" cy="42" r="50">
@@ -588,17 +601,14 @@ function BuiltAvatar({ avatar, size = 96, label, nested = false }: { avatar: unk
       <g clipPath={`url(#${id}-clip)`}>
         <rect width="100" height="100" fill={`url(#${id}-bg)`} />
         {scene && <image href={scene} width="100" height="100" preserveAspectRatio="xMidYMid slice" />}
+        {hatFit.behind && hat}
         <g transform={room}>
           {layers}
           {a.face !== 'none' && <FaceWear id={a.face} fit={fit} small={small} />}
         </g>
       </g>
       {/* The hat and the pet are stickers over the edge of the circle. */}
-      {hatOn && (
-        <g transform={room}>
-          <Piece part="hat" id={a.hat} small={small} x={fit.hat.x} y={fit.hat.y + (hatFit.dy ?? 0)} w={fit.hat.w * (hatFit.w ?? 1)} sit="YMax" />
-        </g>
-      )}
+      {!hatFit.behind && hat}
       {buddy && size >= 30 && <image href={buddy} x="65" y="65" width="35" height="35" preserveAspectRatio="xMaxYMax meet" />}
     </svg>
   );

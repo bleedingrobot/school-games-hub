@@ -33,3 +33,5 @@ Where pieces sit on each head is in `src/avatar/fit.ts`. Check every change on t
 ## Privacy
 
 Stored: which pieces a pupil unlocked, and on how many days they saved a new look. Only the pupil can read it. Everyone in the school sees the avatar itself, as before.
+
+Cut-outs: after any `tidy --force`, run `docs/avatar-art/cut_flood.py`, which clears the background left inside hoops and chains. How each hat and necklace sits is in `src/avatar/fit.ts`; look at them all with `PREVIEW=avatar npx vite --config vite.game-preview.config.ts` (`?part=hat&on=kid,owl`).

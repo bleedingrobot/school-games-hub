@@ -11,10 +11,11 @@ export interface HeadFit {
   nose: number;
   /** Where the bottom of a hat sits, and how wide it is. */
   hat: { x: number; y: number; w: number };
-  neck: { x: number; y: number; w: number };
+  /** Just under the chin, where neck wear starts. */
+  neck: number;
 }
 
-export const DRAWN_FIT: HeadFit = { eyes: { x: 50, y: 54, w: 48 }, nose: 62, hat: { x: 50, y: 39, w: 58 }, neck: { x: 50, y: 78, w: 50 } };
+export const DRAWN_FIT: HeadFit = { eyes: { x: 50, y: 54, w: 48 }, nose: 62, hat: { x: 50, y: 41, w: 62 }, neck: 78 };
 
 /** Painted heads are square pictures in this box, bottom edge on the circle's. */
 const BOX = { x: 6, y: 12, size: 88 };
@@ -52,19 +53,64 @@ function paintedFit([ex, ey, ew, nose, hy, hw, ny, hx = ex]: readonly number[]):
   const k = BOX.size / 100;
   const X = (x: number) => BOX.x + x * k;
   const Y = (y: number) => BOX.y + y * k;
-  return { box: BOX, eyes: { x: X(ex), y: Y(ey), w: ew * k }, nose: Y(nose), hat: { x: X(hx), y: Y(hy), w: hw * k }, neck: { x: 50, y: Y(ny), w: 46 } };
+  return { box: BOX, eyes: { x: X(ex), y: Y(ey), w: ew * k }, nose: Y(nose), hat: { x: X(hx), y: Y(hy), w: hw * k }, neck: Y(ny) };
 }
 
 const PAINTED_FIT = new Map(Object.entries(MEASURED).map(([kind, m]) => [kind, paintedFit(m)]));
 const PAINTED_DEFAULT = paintedFit([50, 47, 54, 56, 22, 52, 76]);
 
-/** With a hat on, everything but the background shrinks this much towards the bottom, so the hat has room above. */
-export const HAT_ROOM = 0.84;
+/** With a hat on, everything but the background shrinks this much towards the bottom, until the hat's top fits inside. */
+export function hatRoom(drawn: boolean, fit: HeadFit, hat: string) {
+  const h = HAT_FIT[hat];
+  if (!h) return 1;
+  const top = fit.hat.y + fit.hat.w * ((h.dy ?? 0) - h.w * h.tall);
+  return Math.min(drawn ? 0.84 : 0.8, 98 / (100 - top));
+}
 
 export const headFit = (kind: string, drawn: boolean): HeadFit => (drawn ? DRAWN_FIT : (PAINTED_FIT.get(kind) ?? PAINTED_DEFAULT));
 
-/** Some hats are taller, wider or float: how much to scale the width, and how far to move down (in hundredths of the box). */
-export const HAT_FIT: Record<string, { w?: number; dy?: number }> = {};
+/**
+ * Each hat, in head widths: how wide the painting is, how tall (in its own widths), and how far its bottom edge sits below the brim line. `behind`: a
+ * headband whose hoop goes behind the head. `hair`: narrow or open, so hair still shows round it.
+ */
+export const HAT_FIT: Record<string, { w: number; tall: number; dy?: number; behind?: true; hair?: true }> = {
+  party: { w: 0.62, tall: 1.41, hair: true },
+  sunhat: { w: 1.4, tall: 0.61 },
+  flowers: { w: 1.15, tall: 0.95, dy: 0.62, behind: true, hair: true },
+  chef: { w: 0.88, tall: 1.04, hair: true },
+  pirate: { w: 1.3, tall: 0.5 },
+  'frog-hat': { w: 1.08, tall: 0.84 },
+  cowboy: { w: 1.38, tall: 0.66, dy: 0.04 },
+  viking: { w: 1.25, tall: 0.96, dy: 0.32 },
+  wizard: { w: 1.2, tall: 0.8 },
+  detective: { w: 1.12, tall: 0.93, dy: 0.32 },
+  'cat-ears': { w: 1.2, tall: 0.95, dy: 0.52, behind: true, hair: true },
+  propeller: { w: 1.08, tall: 0.84 },
+  jester: { w: 1.38, tall: 0.66 },
+  'top-hat': { w: 1.22, tall: 0.75 },
+  'uni-horn': { w: 1, tall: 1.31, dy: 0.52, behind: true, hair: true },
+  halo: { w: 0.85, tall: 0.3, dy: -0.4, hair: true },
+  graduate: { w: 1.2, tall: 0.8, hair: true },
+  miner: { w: 1.2, tall: 0.73 },
+  laurel: { w: 1.12, tall: 0.44, dy: 0.12, hair: true },
+  mushroom: { w: 1.2, tall: 0.61 },
+  santa: { w: 1.08, tall: 0.94 },
+  'dragon-horns': { w: 1.35, tall: 0.97, dy: 0.62, behind: true, hair: true },
+  'ice-crown': { w: 1.02, tall: 0.7 },
+  'gold-crown': { w: 0.98, tall: 0.88 },
+};
+
+/** Neck wear: how wide, and whether it hangs from the chin or its bottom (a pendant) sits at the foot of the circle. */
+export const NECK_FIT: Record<string, { w: number; from: 'chin' | 'foot'; up?: number }> = {
+  'bow-tie': { w: 36, from: 'chin' },
+  scarf: { w: 44, from: 'chin', up: 9 },
+  cape: { w: 62, from: 'chin' },
+  lei: { w: 46, from: 'foot' },
+  medal: { w: 25, from: 'foot' },
+  gem: { w: 42, from: 'foot' },
+  chain: { w: 38, from: 'foot' },
+  'fur-cloak': { w: 58, from: 'foot' },
+};
 
 /** Face wear that isn't as wide as glasses, or sits on the nose. */
 export const FACE_FIT: Record<string, { w?: number; dy?: number; at?: 'nose' }> = {
