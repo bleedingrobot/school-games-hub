@@ -127,7 +127,12 @@ describe('my profile', () => {
     expect(saveMyAvatar).toHaveBeenCalledTimes(1);
     expect(saveMyAvatar).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'robot', theme: 'menu' }));
     expect(state.refreshProfile).toHaveBeenCalled();
+    // A locked piece can be tried on in the picture, with how to get it, but is never what gets saved.
+    await user.click(screen.getByRole('button', { name: /Phoenix, locked/ }));
+    expect(screen.getAllByText(/Earn 60 achievements in any games/).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: 'Take it off' }));
     // A picture trophy can be worn instead (the server checks it is mine).
+    await user.click(screen.getByRole('button', { name: /My pictures/ }));
     await user.click(screen.getByRole('radio', { name: /Knight Head/ }));
     await user.click(save);
     expect(saveMyAvatar).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'robot', pic: 'knight' }));

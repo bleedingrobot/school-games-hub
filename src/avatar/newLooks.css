@@ -1,0 +1,54 @@
+.unlocked-looks {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 10px auto 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff3b8, #ffd257);
+  color: #3a2600;
+  font-weight: 700;
+}
+.unlocked-looks p {
+  margin: 0;
+}
+.unlocked-looks__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.unlocked-looks__try {
+  min-height: 44px;
+  padding: 6px 18px;
+  border: none;
+  border-radius: 999px;
+  background: #5b2bd0;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.unlocked-looks__try:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The top bar's avatar, until the new avatar maker has been opened. */
+.topbar__profile {
+  position: relative;
+}
+.topbar__profile-new {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #ffcf4a;
+  color: #3a2600;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.3;
+}

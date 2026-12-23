@@ -2,18 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { AvatarImage } from '../avatar/AvatarImage';
-import {
-  AVATAR_OPTIONS,
-  PART_LABELS,
-  THEMES,
-  avatarToSave,
-  normaliseAvatar,
-  randomAvatar,
-  themeOf,
-  type Avatar,
-  type AvatarPart,
-  type HubTheme,
-} from '../avatar/avatarParts';
+import { THEMES, normaliseAvatar, themeOf, type HubTheme } from '../avatar/avatarParts';
+import { hasSavedAvatar, LookMaker, lookToSave } from '../avatar/LookMaker';
 import { RecentList, recentGamesFrom, SpaceStatsLine, StatsTable, statsFrom, type MyStats, type RecentGame } from '../components/MyGames';
 import { RankBadge } from '../components/Progress';
 import { fetchMyHomePage } from '../data/homePage';
@@ -21,7 +11,6 @@ import { chooseMyName, fetchNameWords, FriendlyError, resetMyTurns, saveMyAvatar
 import { OwnNamePanel, ScrollNote } from '../profile/OwnName';
 import { nextRankText, type MyProgress } from '../data/progress';
 import { pictureOf } from '../avatar/earnedPictures';
-import type { MyTrophy } from '../data/trophies';
 import { gameLabel } from '../games/registry';
 import { useThemeTrial } from '../theme/hubTheme';
 import { useHomeLayout } from '../data/homeLayout';
@@ -35,34 +24,12 @@ import './profile.css';
 /** How many recent games the profile's My stats shows. */
 const RECENT_SHOWN = 10;
 
-const PARTS = Object.keys(AVATAR_OPTIONS) as AvatarPart[];
-const COLOUR_PARTS: AvatarPart[] = ['colour', 'topColour', 'bg'];
-
-const OPTION_LABELS: Record<string, string> = {
-  kid: 'Kid', bear: 'Bear', cat: 'Cat', robot: 'Robot', alien: 'Alien',
-  round: 'Round', happy: 'Happy', sleepy: 'Sleepy', wink: 'Wink', star: 'Stars',
-  smile: 'Smile', grin: 'Grin', open: 'Wow', tongue: 'Silly',
-  none: 'None', short: 'Short hair', curly: 'Curly hair', long: 'Long hair', cap: 'Cap',
-  beanie: 'Beanie', crown: 'Crown', bow: 'Bow', antenna: 'Antenna',
-  glasses: 'Glasses', freckles: 'Freckles', blush: 'Rosy cheeks', headphones: 'Headphones',
-};
-
 /** The folds, top to bottom. Their ids are also the page's anchors (/profile#stats, /profile#theme). */
 type FoldId = 'trophies' | 'rewards' | 'stats' | 'theme' | 'home';
 const FOLD_IDS: FoldId[] = ['trophies', 'rewards', 'stats', 'theme', 'home'];
 
 function errorText(error: unknown) {
   return error instanceof FriendlyError ? error.message : 'Something went wrong. Please try again.';
-}
-
-/** True once the pupil has saved an avatar of their own (a saved theme alone doesn't count). */
-function hasSavedAvatar(saved: unknown): boolean {
-  return !!saved && typeof saved === 'object' && PARTS.some((part) => part in (saved as object));
-}
-
-/** What to save: the built avatar and theme, plus the earned picture worn over them (the server checks it and adds the ring). */
-function lookToSave(avatar: Avatar, theme: HubTheme, pic: string | null) {
-  return pic ? { ...avatarToSave(avatar, theme), pic } : avatarToSave(avatar, theme);
 }
 
 /**
@@ -83,7 +50,14 @@ export function Profile() {
   const seasonClan = clanSeasonLine(cabinet.data?.trophies);
   const questRewards = useMyQuestRewards();
 
-  const [editing, setEditing] = useState<'look' | 'name' | 'title' | 'frame' | null>(null);
+  const [editing, setEditing] = useState<'look' | 'name' | 'title' | 'frame' | null>(hash === '#look' ? 'look' : null);
+  // "Try it on" and the Achievement Hall link to /profile#look: the avatar maker open, in view.
+  useEffect(() => {
+    if (hash !== '#look') return;
+    setEditing('look');
+    const timer = setTimeout(() => document.getElementById('look')?.scrollIntoView?.({ block: 'start' }), 50);
+    return () => clearTimeout(timer);
+  }, [hash]);
   // Spending a Hero Title reward: its id. Changing which title I wear: undefined.
   const [titleReward, setTitleReward] = useState<string | undefined>();
   const myTitles = useMyTitles(profile?.avatar);
@@ -421,133 +395,6 @@ function Fold({
           {children}
         </div>
       )}
-    </section>
-  );
-}
-
-/** The avatar maker, opened by "Change my look": one Save, which keeps the saved theme with the new avatar. */
-function LookMaker({ pictures, onClose }: { pictures: MyTrophy[] | null; onClose: () => void }) {
-  const { profile, refreshProfile } = useAuth();
-  const savedAvatar = normaliseAvatar(profile?.avatar);
-  const savedPic = pictureOf(profile?.avatar)?.id ?? null;
-  const [avatar, setAvatar] = useState<Avatar>(savedAvatar);
-  const [pic, setPic] = useState<string | null>(savedPic);
-  const [status, setStatus] = useState<string | null>(null);
-  // A pupil with no avatar yet can save the starting one as it is.
-  const canSave = !hasSavedAvatar(profile?.avatar) || JSON.stringify(avatar) !== JSON.stringify(savedAvatar) || pic !== savedPic;
-  const wearing = pictures?.find((p) => p.id === pic);
-  // Picking any part of the built avatar takes the earned picture off.
-  const build = (change: (prev: Avatar) => Avatar) => {
-    setAvatar(change);
-    setPic(null);
-    setStatus(null);
-  };
-
-  async function save() {
-    setStatus('Saving…');
-    try {
-      await saveMyAvatar(lookToSave(avatar, themeOf(profile?.avatar), pic));
-      await refreshProfile();
-      setStatus('Saved! Looking good.');
-    } catch (error) {
-      setStatus(errorText(error));
-    }
-  }
-
-  return (
-    <section className="panel avatar-maker" aria-labelledby="avatar-title">
-      <div className="avatar-maker__preview">
-        <AvatarImage avatar={wearing ? { pic: wearing.id, picTier: wearing.tier } : avatar} size={180} label="Your new look" />
-        <div className="avatar-maker__buttons">
-          <button
-            type="button"
-            className="button button--light-outline"
-            onClick={() => build(() => randomAvatar())}
-          >
-            🎲 Surprise me
-          </button>
-          <button type="button" className="button button--primary" onClick={() => void save()} disabled={!canSave}>
-            Save
-          </button>
-          <button type="button" className="button button--light-outline" onClick={onClose}>
-            Close
-          </button>
-        </div>
-        <p className="avatar-maker__status" role="status">
-          {status}
-        </p>
-      </div>
-      <div className="avatar-maker__parts">
-        <fieldset className="choice-group earned-pics">
-          <legend>My earned pictures</legend>
-          {pictures && pictures.length > 0 ? (
-            <div className="earned-pics__row">
-              <label className="earned-pic">
-                <input type="radio" name="earned-pic" checked={pic === null} onChange={() => setPic(null)} />
-                <AvatarImage avatar={avatar} size={64} />
-                <span>My own avatar</span>
-              </label>
-              {pictures.map((p) => (
-                <label key={p.id} className="earned-pic">
-                  <input
-                    type="radio"
-                    name="earned-pic"
-                    checked={pic === p.id}
-                    onChange={() => {
-                      setPic(p.id);
-                      setStatus(null);
-                    }}
-                  />
-                  <AvatarImage avatar={{ pic: p.id, picTier: p.tier }} size={64} />
-                  <span>{p.name}</span>
-                </label>
-              ))}
-            </div>
-          ) : (
-            <p className="earned-pics__none">
-              {pictures ? 'Win a picture trophy in a game and you can wear it here, with a bronze, silver or gold ring.' : 'Loading…'}
-            </p>
-          )}
-        </fieldset>
-        <h2 id="avatar-title" className="panel__title">
-          Build your avatar
-        </h2>
-        {PARTS.map((part) => (
-          <fieldset key={part} className="choice-group">
-            <legend>{PART_LABELS[part]}</legend>
-            <div className={COLOUR_PARTS.includes(part) ? 'choice-group__swatches' : 'choice-group__chips'}>
-              {(AVATAR_OPTIONS[part] as readonly string[]).map((option) => {
-                const isColour = COLOUR_PARTS.includes(part);
-                return (
-                  <label key={option} className={isColour ? 'swatch' : 'chip'}>
-                    <input
-                      type="radio"
-                      name={`avatar-${part}`}
-                      value={option}
-                      checked={avatar[part] === option}
-                      onChange={() => build((prev) => ({ ...prev, [part]: option }))}
-                      aria-label={isColour ? `${PART_LABELS[part]} ${AVATAR_OPTIONS[part].indexOf(option as never) + 1}` : undefined}
-                    />
-                    {isColour ? <span style={{ background: option }} /> : <span>{OPTION_LABELS[option] ?? option}</span>}
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-        ))}
-        {(canSave || status) && (
-          <div className="avatar-maker__bar">
-            {/* The big picture is far up the page on a phone: a small one here shows each change as it is picked. */}
-            <span className="avatar-maker__bar-pic" aria-hidden="true">
-              <AvatarImage avatar={wearing ? { pic: wearing.id, picTier: wearing.tier } : avatar} size={48} />
-            </span>
-            <span>{canSave ? status ?? 'Not saved yet' : status === 'Saving…' ? status : 'Saved ✓'}</span>
-            <button type="button" className="button button--primary" onClick={() => void save()} disabled={!canSave}>
-              Save my look
-            </button>
-          </div>
-        )}
-      </div>
     </section>
   );
 }

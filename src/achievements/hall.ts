@@ -55,8 +55,8 @@ export function shelvesOf(all: Achievement[], playedMost: string[]): Shelf[] {
       earned: achievements.filter((a) => a.earnedAt).length,
       started: achievements.reduce((sum, a) => sum + share(a), 0),
       // Homework and class quests are earned from the home page; a game opens its own page.
-      playTo: game ? `/${game.id}` : '/',
-      playLabel: game ? `Play ${game.name}` : id === 'quests' ? 'See this week’s quest' : 'Go to my games',
+      playTo: game ? `/${game.id}` : id === 'avatar' ? '/profile#look' : '/',
+      playLabel: game ? `Play ${game.name}` : id === 'quests' ? 'See this week’s quest' : id === 'avatar' ? 'Open the avatar maker' : 'Go to my games',
       order,
     };
   });

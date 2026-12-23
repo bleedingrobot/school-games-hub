@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
+import { UnlockedLooks } from '../avatar/newLooks';
 import { ACHIEVEMENT_POINTS, asEarned, fetchMyNewAchievements, markMyAchievementsSeen, type NewAchievement } from '../data/newAchievements';
 import { gameLabel } from '../games/registry';
 import { playSound } from '../games/sounds';
@@ -161,6 +162,14 @@ export function NewAchievementMoment() {
           <p className="ach-moment__more">
             …and {extra} more waiting in your Achievement Hall!
           </p>
+        )}
+        {last && (
+          <UnlockedLooks
+            onTry={() => {
+              close();
+              navigate('/profile#look');
+            }}
+          />
         )}
         <div className="ach-moment__buttons">
           <button ref={nextRef} type="button" className="ach-moment__go" onClick={() => void onNext()}>

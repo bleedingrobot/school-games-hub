@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { AvatarImage } from '../avatar/AvatarImage';
 import { themeOf } from '../avatar/avatarParts';
+import { useNewLooksTag } from '../avatar/newLooks';
 import { WaitingCount, WaitingToJoinProvider } from '../teacher/WaitingToJoin';
 import { pageTheme, ThemeTrialProvider, useThemeTrial } from '../theme/hubTheme';
 import { activitiesOn } from '../activities/switch';
@@ -39,6 +40,7 @@ function ThemedLayout() {
   const { profile } = useAuth();
   const { pathname } = useLocation();
   const { trial } = useThemeTrial();
+  const newLooks = useNewLooksTag();
   const theme = pageTheme(pathname, trial ?? themeOf(profile?.avatar));
   return (
     <div className="hub-page" data-hub-theme={theme}>
@@ -78,6 +80,7 @@ function ThemedLayout() {
           <MuteButton />
           <NavLink to="/profile" className="topbar__profile" aria-label="My profile">
             <AvatarImage avatar={profile?.avatar} size={44} />
+            {newLooks && <span className="topbar__profile-new" aria-hidden="true">New</span>}
           </NavLink>
         </div>
       </header>
