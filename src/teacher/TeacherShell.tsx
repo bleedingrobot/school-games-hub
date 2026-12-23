@@ -295,6 +295,9 @@ export function TeacherMaths() {
         <NavLink to={pathFor(classId, 'maths/skills')} className="teacher-subtabs__tab">
           Skill map
         </NavLink>
+        <NavLink to={pathFor(classId, 'maths/videos')} className="teacher-subtabs__tab">
+          Videos
+        </NavLink>
         <NavLink to={pathFor(classId, 'maths/skips')} className="teacher-subtabs__tab">
           Skipped questions
         </NavLink>

@@ -9,6 +9,7 @@ import { CAMPAIGN_STEPS } from "../../shared/maths/config";
 import { parseFactKey, tableFacts } from "../../shared/maths/facts";
 import type { LadderProgress, SkillProgress } from "../../shared/maths/ladder";
 import type { FactStats } from "../../shared/maths/leitner";
+import { LessonButton } from "./LessonButton";
 import "./ladderPath.css";
 
 /** How many stops the strip shows: a few behind the pupil and a few ahead. */
@@ -119,6 +120,12 @@ export function LadderPath({
           You have every skill on the path secure. Brilliant!
         </p>
       )}
+      {here && (
+        <LessonButton
+          skill={here.skill.id}
+          className="lesson-button lesson-button--row"
+        />
+      )}
       {teacher.size > 0 && (
         <p className="ladder-path__pick">
           <span aria-hidden="true">⭐</span> Your teacher’s pick:{" "}
@@ -169,6 +176,10 @@ export function LadderPath({
                       ))}
                     </ul>
                   )}
+                  <LessonButton
+                    skill={p.skill.id}
+                    className="lesson-button lesson-button--row"
+                  />
                 </span>
               </li>
             );

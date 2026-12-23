@@ -4,6 +4,7 @@ import { randomFromSeed } from '../space/random';
 import { newStats, type FactStats } from './leitner';
 import { activeKeys, AutoPack, CHECK_QUESTIONS, LADDER, ladderProgress, pastYear6, PICTURE_ONLY_SKILLS, questionForKey } from './ladder';
 import { sameAnswer } from './banded';
+import { lessonsForSkill, SKILL_VIDEOS } from './lessons';
 import { skillTinyLabel, TINY_LABEL_MAX } from './skillNames';
 import { } from './skillPacks';
 import { earlyFactsPack, EARLY_FACTS, LINE_FAMILY_NAMES, solveSkip } from './skillPacks/earlyFacts';
@@ -111,6 +112,14 @@ describe('the ladder', () => {
       expect(new Set(t.skills).size, t.label).toBe(t.skills.length);
       expect(t.focus.length, t.label).toBeLessThanOrEqual(12);
       expect(t.focus.filter((s) => !t.skills.includes(s)), t.label).toEqual([]);
+    }
+    // Khan Academy videos (shared/maths/lessons.ts): only built ladder skills, each with a real id, title and length.
+    for (const skill of Object.keys(SKILL_VIDEOS)) {
+      expect(builtIds.has(skill), `video for ${skill}`).toBe(true);
+      for (const v of lessonsForSkill(skill)) {
+        expect(v.id).toMatch(/^[\w-]{11}$/);
+        expect(v.title && v.secs > 30, `${skill} ${v.id}`).toBe(true);
+      }
     }
   });
 });

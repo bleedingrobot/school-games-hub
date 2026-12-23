@@ -49,6 +49,7 @@ export { cardRecentGame, friendRecentGame, powerRecentGame, spaceRecentGame, whe
 // The maths box brings the whole maths ladder with it, so it loads on its own.
 const MathsFocusCard = lazy(() => import('../components/MathsFocusCard'));
 const MathsPathCard = lazy(() => import('../components/MathsPathCard'));
+const SetLessonCard = lazy(() => import('../components/SetLessonCard'));
 
 /**
  * Where a card that isn't a registry game goes (Quick looks, dashboard plan D8): straight after the card `after`, or first in
@@ -510,6 +511,9 @@ function DashboardPage() {
     <>
       <SeasonNote note={answer?.seasonNote} />
       <ClassWarpCard homePage={cardsFrom} answer={answer} />
+      <Suspense fallback={null}>
+        <SetLessonCard homePage={cardsFrom} />
+      </Suspense>
     </>
   );
   return (
