@@ -1,4 +1,4 @@
--- The avatar maker's locked pieces (migration 20261224064500, docs/AVATAR-PLAN.md): a pupil can only wear what they have
+-- The avatar maker's locked pieces (migration 20261224070100, docs/AVATAR-PLAN.md): a pupil can only wear what they have
 -- unlocked, pieces are given for achievements and trophies and kept for ever, and pupils can't write any of it.
 begin;
 create extension if not exists pgtap with schema extensions;

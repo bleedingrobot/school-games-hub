@@ -142,6 +142,8 @@ $$, array[
   -- Admin > Ladder timing (20261202091436): the switched skills for everyone, the admin's list and switch.
   'ladder_timing_list', 'admin_ladder_timing', 'set_ladder_timing',
   -- Admin > Site health (20261209162007): anyone signed in sends errors (capped); only an admin reads the list.
+  -- Avatar maker (20261224070100): the caller's own unlocked pieces.
+  'my_avatar_items', 'mark_my_avatar_items_seen',
   'log_site_errors', 'site_errors_list',
   'teacher_pulse',
   -- Second review (20261223230109): Training answers for the parent report, and the class's hardest questions.
