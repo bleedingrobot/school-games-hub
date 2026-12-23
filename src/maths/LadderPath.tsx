@@ -11,6 +11,9 @@ import type { LadderProgress, SkillProgress } from "../../shared/maths/ladder";
 import type { FactStats } from "../../shared/maths/leitner";
 import "./ladderPath.css";
 
+/** How many stops the strip shows: a few behind the pupil and a few ahead. */
+const NEAR = 10;
+
 /** How a skill is shown: 'secure', 'past' (behind them, but not shown secure yet), 'here' (the one they're on) or 'next'. */
 function state(p: SkillProgress): "secure" | "past" | "here" | "next" {
   // A skill beside the ladder that isn't secure yet was never skipped: it just isn't on the path. Show it not started.
@@ -72,6 +75,11 @@ export function LadderPath({
   const byKey = new Map(facts.map((f) => [f.key, f]));
   const teacher = new Set(teacherSkills);
   const here = built.find((p) => p.status === "current");
+  // Only the stretch round where they are: all 157 dots were over two phone screens of unlabelled circles. The whole path,
+  // with names, is behind the button.
+  const at = here ? built.indexOf(here) : built.length - 1;
+  const from = Math.max(0, Math.min(at - 4, built.length - NEAR));
+  const near = built.slice(from, from + NEAR);
 
   return (
     <div className="ladder-path">
@@ -82,7 +90,7 @@ export function LadderPath({
         skills secure
       </p>
       <ol className="ladder-path__strip" aria-label="My maths path">
-        {built.map((p, i) => {
+        {near.map((p, i) => {
           const s = state(p);
           return (
             <li
@@ -95,7 +103,7 @@ export function LadderPath({
                 {SYMBOL[s]}
               </span>
               <span className="sr-only">
-                {i + 1}. {p.skill.label}. {STATE_TEXT[s]}.
+                {from + i + 1}. {p.skill.label}. {STATE_TEXT[s]}.
                 {teacher.has(p.skill.id) ? " Your teacher’s pick." : ""}
               </span>
             </li>

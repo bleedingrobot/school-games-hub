@@ -6,7 +6,7 @@ dcbc22ce7f6328bb public/models/cars/endurance.glb
 a45e95176ae19b21 public/models/cars/rally.glb
 d1549b9dcccef6ba public/models/cars/streamliner.glb
 b4dbcb24a7f55f03 public/models/cars/wedge.glb
-82e7decb67020af4 src/ai/driver.ts
+a9d075060b7f13c2 src/ai/driver.ts
 fda072f393f50249 src/ai/racer.ts
 3589db63ba4b17c1 src/arena/bowl.ts
 7b4c941a81d57c88 src/arena/figure8/track.ts

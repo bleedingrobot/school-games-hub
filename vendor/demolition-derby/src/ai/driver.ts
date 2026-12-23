@@ -196,7 +196,9 @@ export class AIDriver {
       }
       case 'attack':
       case 'reverse': {
-        const t = this.target!;
+        // Backing up when the last rival stops: nobody left to aim at.
+        if (!this.target) { this.mode = 'wander'; break; }
+        const t = this.target;
         const d = t.curPos.distanceTo(me.curPos);
         // lead the target
         const closing = Math.max(4, me.velocity.length() + 2);

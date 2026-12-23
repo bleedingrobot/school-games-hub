@@ -247,6 +247,8 @@ export function SpoutGame({ backend, trial = false }: { backend: SpoutBackend; t
           spot="spout"
           onSubmit={(value, ms) => mark(asking, value, ms)}
           onDone={(res) => finishAsk(res.correct)}
+          onClose={() => finishAsk(false)}
+          closeLabel="No thanks"
         />
       )}
       {guide !== null && (

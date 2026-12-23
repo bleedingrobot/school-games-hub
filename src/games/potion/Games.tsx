@@ -222,8 +222,8 @@ function Double({ shop, ladder, finish }: GameProps) {
         <>
           <p className="pg-note">Right! Keep <b>{prize(won)}</b> coins, or double to <b>{prize(won + 1)}</b> with another question?</p>
           <div className="pg-row">
-            <button type="button" className="ps-btn ps-btn--buy" onClick={() => finish(won, `You kept ${prize(won)} coins. Smart!`)}>Keep</button>
-            <button type="button" className="ps-btn" onClick={() => setAsking(true)}>🎲 Double!</button>
+            <button type="button" className="double-skip" onClick={() => finish(won, `You kept ${prize(won)} coins. Smart!`)}>Keep</button>
+            <button type="button" className="double-offer" onClick={() => setAsking(true)}>🎲 Double!</button>
           </div>
         </>
       )}

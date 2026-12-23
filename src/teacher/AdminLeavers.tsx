@@ -29,8 +29,11 @@ function Row({ r, onDone }: { r: LegacyRequest; onDone: () => void }) {
     try {
       await decideLegacyRequest(r.id, approve);
       onDone();
+      setSure(false);
     } catch (error) {
       setTrouble(errorText(error));
+    } finally {
+      // The row stays on the page with its new status, so its next button has to work.
       setBusy(false);
     }
   };

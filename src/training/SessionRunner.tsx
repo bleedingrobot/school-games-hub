@@ -101,6 +101,9 @@ function FixIt({ q, autoSubmit, onDone }: { q: SessionQuestion; autoSubmit: bool
   const { ready } = useShown();
   const [tries, setTries] = useState(0);
   const { rows, cols } = arrayFor(q);
+  // The picture pushes the number pad down: bring the whole pad into view, the tick included.
+  const pad = useRef<HTMLDivElement>(null);
+  useEffect(() => pad.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' }), []);
   return (
     <>
       <p className="tr-small tr-fix-title">Let’s look at that one together.</p>
@@ -109,16 +112,18 @@ function FixIt({ q, autoSubmit, onDone }: { q: SessionQuestion; autoSubmit: bool
       </div>
       <ArrayPicture rows={rows} cols={cols} />
       <p className="tr-small">
-        {rows} rows of {cols} makes {q.answer}. Type {q.answer} to carry on.
+        {rows} {rows === 1 ? 'row' : 'rows'} of {cols} makes {q.answer}. Type {q.answer} to carry on.
       </p>
-      <AnswerEntry
-        key={tries}
-        digits={digitsOf(q.answer)}
-        autoSubmit={autoSubmit}
-        ready={ready}
-        hint="type it"
-        onSubmit={(value) => (value === q.answer ? onDone() : setTries(tries + 1))}
-      />
+      <div ref={pad} className="tr-fix-pad">
+        <AnswerEntry
+          key={tries}
+          digits={digitsOf(q.answer)}
+          autoSubmit={autoSubmit}
+          ready={ready}
+          hint="type it"
+          onSubmit={(value) => (value === q.answer ? onDone() : setTries(tries + 1))}
+        />
+      </div>
     </>
   );
 }

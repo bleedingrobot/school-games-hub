@@ -172,6 +172,19 @@ jobs:
           scripts/apply-live-migrations.sh
 
       # 3. Server functions.
+      # The publish only ever adds functions, so one whose game is gone stays on the server until it is named here (James said
+      # yes to "lines", the game Little Lines, 23 Dec 2026). Never add a name without his yes. Already gone is fine.
+      - name: Take off server functions of removed games
+        env:
+          GONE: lines
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then exit 0; fi
+          for n in $GONE; do
+            if [ -d "supabase/functions/$n" ]; then echo "::error::supabase/functions/$n still exists"; exit 1; fi
+            if npx supabase functions list --project-ref zqzhetlzvtptnkmeiumi -o json | jq -e --arg n "$n" 'any(.[]; .slug == $n)' > /dev/null; then
+              npx supabase functions delete "$n" --project-ref zqzhetlzvtptnkmeiumi --yes || echo "::warning::Could not take off $n; the next publish tries again."
+            fi
+          done
       - name: Deploy changed server functions
         env:
           NAMES: ${{ steps.which.outputs.names }}
