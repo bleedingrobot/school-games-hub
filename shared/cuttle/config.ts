@@ -166,7 +166,7 @@ export const MOST_AIR = 3;
 export const METRES = 100;
 /** How a rival at that dive plays (the first dive is 1), and which sea it's in. */
 export function diveAt(dive: number): { sea: number; skill: number; good: number; head: number } {
-  return { sea: 2 + ((dive - 1) % 4), skill: Math.min(1, 0.12 + dive * 0.09), good: Math.min(0.85, 0.35 + dive * 0.05), head: dive > 14 ? 2 : dive > 9 ? 1 : 0 };
+  return { sea: 2 + ((dive - 1) % 4), skill: Math.min(1, 0.02 + dive * 0.09), good: Math.min(0.85, 0.35 + dive * 0.05), head: dive > 14 ? 2 : dive > 9 ? 1 : 0 };
 }
 
 // ---- Looks ----
