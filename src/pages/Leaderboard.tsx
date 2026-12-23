@@ -172,8 +172,8 @@ export function Leaderboard() {
   );
 }
 
-/** Games with no achievements yet, so nothing to rank (Star Trader). */
-const NO_BOARD = new Set(['trader']);
+/** Games with nothing to rank (none today). */
+const NO_BOARD = new Set<string>([]);
 const SWITCHED = GAMES.filter((g) => g.teacherSwitch).map((g) => g.id);
 
 /**

@@ -6,6 +6,7 @@ import { tablesLit, type Progress } from '../../../shared/starweb/map';
 import { armCounts, countedStars } from '../../../shared/starweb/sky';
 import { ARM_COLOURS } from '../classlive/arms';
 import { AchievementPop } from '../../achievements/AchievementPop';
+import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import type { FinishReply, Mode } from './backend';
 import { MEDAL_COLOURS, MEDAL_WORDS } from './words';
 
@@ -48,6 +49,7 @@ export function EndScreen({ reply, anchor, mode, before, onNext, onMap, trial }:
         <button type="button" className="sw-btn" onClick={onMap}>Star Map</button>
       </div>
       <AchievementPop games={['starweb']} watch={reply} off={trial} />
+      <TrophyWonLine games={['starweb']} watch={reply} off={trial} />
     </section>
   );
 }
