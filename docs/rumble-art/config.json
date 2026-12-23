@@ -1,0 +1,856 @@
+{
+  "_from": "docs/capy-art/config.json. Rumblewild (docs/RUMBLE-ART-PLAN.md): the home card, four champions, five lands and a picture for every card. In this order, one try each.",
+  "game": "rumble",
+  "filename_prefix": "rumble/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, sword, blade, weapon, two characters, frame, border, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/rumble-art",
+  "picks": "docs/rumble-art/picks.json",
+  "art_dir": "src/games/rumble/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-rumble",
+      "prompt": "A magical tabletop battle in a sunny meadow: a heroic red fox in an orange cape on the left and a big friendly brown bear in a leaf cloak on the right face each other across a glowing board of grassy square tiles, small cartoon animals leap out of floating blank glowing cards between them, a hare, a frog, a hedgehog, golden sparks everywhere, bright blue sky. Wide landscape picture for a game title picture. The cards are plain and blank. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "rumble"
+    },
+    {
+      "name": "champion-cinder",
+      "prompt": "The heroic leader of the fire animals, a tall red fox standing on two legs in a flowing orange cape with a small golden crown, one paw glowing with a little warm flame, confident smile. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "champions",
+      "file": "cinder",
+      "max": 420
+    },
+    {
+      "name": "champion-bramble",
+      "prompt": "The heroic leader of the forest animals, a big round brown bear standing on two legs in a cloak of green leaves with a crown of twigs and berries, holding a wooden walking staff, kind smile. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "champions",
+      "file": "bramble",
+      "max": 420
+    },
+    {
+      "name": "champion-marina",
+      "prompt": "The heroic leader of the sea animals, a sleek brown otter standing on two legs in a turquoise sea captain coat with a shell crown, water swirling around one paw, playful smile. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "champions",
+      "file": "marina",
+      "max": 420
+    },
+    {
+      "name": "champion-zephyr",
+      "prompt": "The heroic leader of the sky animals, a violet and white owl standing upright in a purple star cloak with a small silver crown, wings half open, wind swirling, clever smile. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "champions",
+      "file": "zephyr",
+      "max": 420
+    },
+    {
+      "name": "land-meadow",
+      "prompt": "A sunny green meadow with daisies and rolling hills, a few round trees far away, bright morning sky, seen from high above looking down. Wide flat empty open ground filling the middle and the bottom of the picture, details only around the edges. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "meadow"
+    },
+    {
+      "name": "land-woods",
+      "prompt": "A mossy green forest clearing with big old trees and ferns at the edges, red spotted mushrooms, soft beams of light, seen from high above looking down. Wide flat empty open ground filling the middle and the bottom of the picture, details only around the edges. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "woods"
+    },
+    {
+      "name": "land-shore",
+      "prompt": "A sandy shore with turquoise rock pools, floating soap bubbles, shells and palm trees at the edges, blue sky, seen from high above looking down. Wide flat empty open ground filling the middle and the bottom of the picture, details only around the edges. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "shore"
+    },
+    {
+      "name": "land-peaks",
+      "prompt": "A high mountain plateau with berry bushes at the edges, snowy peaks and clouds behind, golden afternoon light, seen from high above looking down. Wide flat empty open ground filling the middle and the bottom of the picture, details only around the edges. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "peaks"
+    },
+    {
+      "name": "land-crown",
+      "prompt": "A magical plateau at night with giant glowing violet and teal crystals at the edges, stars and soft aurora, seen from high above looking down. Wide flat empty open ground filling the middle and the bottom of the picture, details only around the edges. No animals. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "folder": "lands",
+      "file": "crown"
+    },
+    {
+      "name": "card-kindle",
+      "prompt": "A tiny baby fox cub with a little flame at the tip of its fluffy tail, cheeky grin, orange and cream fur. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "kindle",
+      "max": 320
+    },
+    {
+      "name": "card-blaze",
+      "prompt": "A fast lean hare with ears swept back like two little flames, orange red fur, leaping forward. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "blaze",
+      "max": 320
+    },
+    {
+      "name": "card-toad",
+      "prompt": "A round fat orange toad with glowing ember spots, puffed cheeks, a wisp of warm steam from its mouth. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "toad",
+      "max": 320
+    },
+    {
+      "name": "card-cat",
+      "prompt": "A sleek charcoal black cat with glowing orange stripes and bright amber eyes, pouncing forward. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "cat",
+      "max": 320
+    },
+    {
+      "name": "card-mole",
+      "prompt": "A chunky dark brown mole with huge digging paws, glowing lava cracks on its rocky back, little round goggles. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "mole",
+      "max": 320
+    },
+    {
+      "name": "card-cracker",
+      "prompt": "A wiry red fox wearing a little backpack stuffed with colourful party streamers and stars, mischievous grin. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "cracker",
+      "max": 320
+    },
+    {
+      "name": "card-dragon",
+      "prompt": "A friendly chubby red and orange dragon with wide golden wings, tiny smile, puff of warm sparks. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "dragon",
+      "max": 320
+    },
+    {
+      "name": "card-acorn",
+      "prompt": "A small brown squirrel wearing half an acorn shell as a helmet, holding a big acorn, bushy tail. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "acorn",
+      "max": 320
+    },
+    {
+      "name": "card-hedge",
+      "prompt": "A round hedgehog whose spikes are a leafy green hedge with little white flowers, arms wide open. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "hedge",
+      "max": 320
+    },
+    {
+      "name": "card-badger",
+      "prompt": "A stout friendly badger carrying a wooden basket of bright red berries, green scarf. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "badger",
+      "max": 320
+    },
+    {
+      "name": "card-moose",
+      "prompt": "A big sturdy brown moose with red spotted mushrooms growing on its wide antlers, mossy shoulders. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "moose",
+      "max": 320
+    },
+    {
+      "name": "card-turtle",
+      "prompt": "A huge old green tortoise with a small oak tree growing on its shell, wise kind eyes. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "turtle",
+      "max": 320
+    },
+    {
+      "name": "card-queen",
+      "prompt": "A round fluffy golden honey bee queen with a tiny flower crown, small shiny wings, honey drops. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "queen",
+      "max": 320
+    },
+    {
+      "name": "card-boulder",
+      "prompt": "An enormous brown bear covered in mossy grey boulders like armour, strong and gentle. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "boulder",
+      "max": 320
+    },
+    {
+      "name": "card-frog",
+      "prompt": "A small bright teal frog with long legs, splashing water drops, big eager eyes, running. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "frog",
+      "max": 320
+    },
+    {
+      "name": "card-crab",
+      "prompt": "A round blue crab inside a big shiny soap bubble, happy eyes, raised claws. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "crab",
+      "max": 320
+    },
+    {
+      "name": "card-pelican",
+      "prompt": "A white and blue pelican with a postman satchel, beak full of plain blank envelopes, wings half open. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "pelican",
+      "max": 320
+    },
+    {
+      "name": "card-seal",
+      "prompt": "A chubby blue grey seal balancing on its flippers, a splash of icy water around its nose. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "seal",
+      "max": 320
+    },
+    {
+      "name": "card-whale",
+      "prompt": "A big friendly round blue whale riding on its own curling wave, water spout on top. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "whale",
+      "max": 320
+    },
+    {
+      "name": "card-octo",
+      "prompt": "A purple octopus juggling colourful beach balls with its eight arms, laughing. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "octo",
+      "max": 320
+    },
+    {
+      "name": "card-narwhal",
+      "prompt": "A graceful pale silver blue narwhal with a glowing crescent moon mark and a shiny spiral horn, leaping, star sparkles. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "narwhal",
+      "max": 320
+    },
+    {
+      "name": "card-wren",
+      "prompt": "A tiny round brown and lilac wren flying with fast little wings, brave face. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "wren",
+      "max": 320
+    },
+    {
+      "name": "card-pigeon",
+      "prompt": "A plump grey purple pigeon wearing small aviator goggles, tossing a round pebble with one wing. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "pigeon",
+      "max": 320
+    },
+    {
+      "name": "card-gull",
+      "prompt": "A cheeky white seagull with wide wings gliding on a swirl of wind, holding a potato chip in its beak. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "gull",
+      "max": 320
+    },
+    {
+      "name": "card-toucan",
+      "prompt": "A bright violet and yellow toucan with a huge colourful beak, tiny yellow lightning sparkles around the beak. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "toucan",
+      "max": 320
+    },
+    {
+      "name": "card-stork",
+      "prompt": "A tall elegant white and violet stork swooping down with wide wings, small storm cloud under its feet. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "stork",
+      "max": 320
+    },
+    {
+      "name": "card-kea",
+      "prompt": "A cheeky olive green New Zealand kea parrot with orange under its wings, hopping, sly grin. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "kea",
+      "max": 320
+    },
+    {
+      "name": "card-eagle",
+      "prompt": "A giant majestic golden brown eagle with enormous spread wings, purple wind swirls at the wing tips, heroic. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "eagle",
+      "max": 320
+    },
+    {
+      "name": "card-mouse",
+      "prompt": "A tiny grey field mouse wearing a little daisy as a hat, standing tall and brave. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "mouse",
+      "max": 320
+    },
+    {
+      "name": "card-pup",
+      "prompt": "A scruffy brown and white puppy with one floppy ear, tongue out, running with excitement. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "pup",
+      "max": 320
+    },
+    {
+      "name": "card-snail",
+      "prompt": "A stout snail with a thick shiny striped shell and a determined frown. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "snail",
+      "max": 320
+    },
+    {
+      "name": "card-llama",
+      "prompt": "A fluffy cream llama with puffed cheeks about to spit, colourful blanket on its back, silly face. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "llama",
+      "max": 320
+    },
+    {
+      "name": "card-newt",
+      "prompt": "A small mint green newt wearing a plain white nurse cap, carrying a roll of bandage, kind smile. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "newt",
+      "max": 320
+    },
+    {
+      "name": "card-goat",
+      "prompt": "A sturdy white mountain goat with big curled horns, standing firm, chest out, stubborn face. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "goat",
+      "max": 320
+    },
+    {
+      "name": "card-rhino",
+      "prompt": "A big grey cartoon rhino charging forward, one round horn, dust puffs at its feet. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "rhino",
+      "max": 320
+    },
+    {
+      "name": "card-popup",
+      "prompt": "A small brown mole popping up out of a little mound of dirt, arms up, surprised happy face. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "popup",
+      "max": 320
+    },
+    {
+      "name": "card-chick",
+      "prompt": "A tiny fluffy yellow chick holding two pom poms, cheering, beak wide open. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "chick",
+      "max": 320
+    },
+    {
+      "name": "card-magpie",
+      "prompt": "A shiny black and white magpie flying with a sparkling blue gem in its beak. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "magpie",
+      "max": 320
+    },
+    {
+      "name": "card-skunk",
+      "prompt": "A small black and white skunk with a huge fluffy tail, a puff of green mist, embarrassed smile. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "skunk",
+      "max": 320
+    },
+    {
+      "name": "card-kiwi",
+      "prompt": "A round brown New Zealand kiwi bird with a long beak running very fast in red running shoes, speed lines. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "kiwi",
+      "max": 320
+    },
+    {
+      "name": "card-piggy",
+      "prompt": "A round shiny pink pig with glowing golden sparkles floating above its back, proud smile. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "piggy",
+      "max": 320
+    },
+    {
+      "name": "card-monkey",
+      "prompt": "A brown mother monkey with a tiny baby monkey clinging on her back, waving, warm smile. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "monkey",
+      "max": 320
+    },
+    {
+      "name": "card-band",
+      "prompt": "A big blue grey elephant with a large marching drum on its belly and a shiny brass horn held in its trunk. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "band",
+      "max": 320
+    },
+    {
+      "name": "card-moa",
+      "prompt": "A gigantic golden moa, a very tall flightless bird with a long neck, thick strong legs, no wings, shaggy golden feathers and a small crown, proud. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "moa",
+      "max": 320
+    },
+    {
+      "name": "card-mini",
+      "prompt": "One tiny baby monkey with big ears, doing a silly little jump, banana in its hand. One single character, full body, seen from the side, facing right, standing in a lively ready pose, centred, whole body inside the picture, plain pure white background, no ground, no shadow. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "mini",
+      "max": 320
+    },
+    {
+      "name": "card-potato",
+      "prompt": "One steaming hot baked potato with orange flames around it, bouncing. One single object group, centred, whole thing inside the picture, plain pure white background, no ground, no shadow, no animals, no face. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "potato",
+      "max": 320
+    },
+    {
+      "name": "card-sizzle",
+      "prompt": "A big swirling burst of cartoon orange fire with sparks. One single object group, centred, whole thing inside the picture, plain pure white background, no ground, no shadow, no animals, no face. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "sizzle",
+      "max": 320
+    },
+    {
+      "name": "card-growth",
+      "prompt": "One bright green sprout growing quickly out of a glowing seed, spiral leaves, golden sparkles. One single object group, centred, whole thing inside the picture, plain pure white background, no ground, no shadow, no animals, no face. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "growth",
+      "max": 320
+    },
+    {
+      "name": "card-feast",
+      "prompt": "A wicker picnic basket overflowing with berries, honey jar, apples and mushrooms, green leaves. One single object group, centred, whole thing inside the picture, plain pure white background, no ground, no shadow, no animals, no face. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "feast",
+      "max": 320
+    },
+    {
+      "name": "card-snap",
+      "prompt": "One big sparkling blue snowflake with sharp ice crystals around it. One single object group, centred, whole thing inside the picture, plain pure white background, no ground, no shadow, no animals, no face. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "snap",
+      "max": 320
+    },
+    {
+      "name": "card-wave",
+      "prompt": "One huge curling turquoise sea wave with white foam. One single object group, centred, whole thing inside the picture, plain pure white background, no ground, no shadow, no animals, no face. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "wave",
+      "max": 320
+    },
+    {
+      "name": "card-zap",
+      "prompt": "One bold glowing yellow lightning bolt coming from a little purple cloud. One single object group, centred, whole thing inside the picture, plain pure white background, no ground, no shadow, no animals, no face. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "zap",
+      "max": 320
+    },
+    {
+      "name": "card-wind",
+      "prompt": "A swirl of pale green wind carrying green leaves in a spiral. One single object group, centred, whole thing inside the picture, plain pure white background, no ground, no shadow, no animals, no face. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "wind",
+      "max": 320
+    },
+    {
+      "name": "card-snack",
+      "prompt": "One shiny red apple with a bite out of it next to a small muffin, sparkles. One single object group, centred, whole thing inside the picture, plain pure white background, no ground, no shadow, no animals, no face. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "snack",
+      "max": 320
+    },
+    {
+      "name": "card-swap",
+      "prompt": "One small blue school backpack with a cosy striped scarf, a curved golden arrow of sparkles looping round it. One single object group, centred, whole thing inside the picture, plain pure white background, no ground, no shadow, no animals, no face. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "b",
+      "folder": "cards",
+      "file": "swap",
+      "max": 320
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "name": "village",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "sunny cheerful village theme, ukulele and whistling, soft marimba, light hand claps, bouncy bass, happy and breezy, 108 bpm, steady unbroken groove, continuous beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 72002,
+    "bpm": 90,
+    "seconds": 64.0,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 72001, 72002, 72003, 88 s each). silencedetect n=-40dB d=0.08: no gaps inside any take, only at the very start or ending. 72002 has the clearest beat and the closest-matching loop points (0.57, the others 0.24 and 0.22); 71 s cuts of 72001 and 72003 have more thin spots. Kept 72002, cut to 24 whole bars from 13.98 to 77.98 s with a 250 ms crossfade at the join, one gain change to -18 LUFS (measured -18.0), 128 kbps mp3. Asked for 108 bpm; the beat tracker hears about 90. Final file: no silence anywhere, also checked over 3 plays round the join."
+  },
+  {
+    "name": "storm",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "busy playful adventure theme, plucky strings and accordion, quick light drums, bouncy tuba bass, exciting but friendly, 138 bpm, steady unbroken groove, continuous beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 72002,
+    "bpm": 135,
+    "seconds": 64.0,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 72001, 72002, 72003, 88 s each). silencedetect n=-40dB d=0.08: no gaps inside any take, only at the very start or ending. 72002 has the clearest beat and the closest-matching loop points (0.41, the others 0.33 and 0.15). Kept 72002, cut to 36 whole bars from 12.42 to 76.42 s with a 250 ms crossfade at the join, one gain change to -18 LUFS (measured -18.1), 128 kbps mp3. Asked for 138 bpm; the beat tracker hears about 135. Final file: no silence anywhere, also checked over 3 plays round the join."
+  }
+]

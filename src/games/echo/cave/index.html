@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Echo Cave</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./echo.css" />
+  </head>
+  <body>
+    <canvas id="cv" aria-label="A dark cave seen from above, lit up by squeaks"></canvas>
+
+    <section id="map" hidden aria-label="Caves">
+      <header>
+        <button class="btn" data-act="home"><span aria-hidden="true">⌂</span> Hub</button>
+        <h1>Echo Cave</h1>
+        <div class="chips"><span class="chip" id="purse"></span><button class="btn" data-act="goals" id="goals">Goals</button><button class="btn" data-act="sound" id="snd" aria-label="Sound"></button></div>
+      </header>
+      <div id="placerow">
+        <button class="btn arrow" data-act="prev" aria-label="The place before">‹</button>
+        <h2 id="placename"></h2>
+        <button class="btn arrow" data-act="next" aria-label="The next place">›</button>
+      </div>
+      <div id="caves"></div>
+      <p id="today" role="status"></p>
+      <footer id="doors"></footer>
+    </section>
+
+    <section id="hud" hidden aria-label="Playing">
+      <div id="info"><b id="where"></b><span id="count"></span></div>
+      <div id="moon" hidden><i></i><b></b></div>
+      <div id="tools">
+        <div id="gold">
+          <button class="maths" data-act="hint" id="m-hint"><b>✨ Firefly trail</b><span>Maths</span></button>
+          <button class="maths" data-act="glow" id="m-glow"><b>🫐 Glow Berry</b><span>Maths</span></button>
+        </div>
+        <button class="btn" data-act="pause" aria-label="Pause">❚❚</button>
+      </div>
+      <p id="tip" role="status"></p>
+      <div id="pops" aria-live="polite"></div>
+    </section>
+
+    <div id="cover" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+    <p id="loading">Into the dark…</p>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
