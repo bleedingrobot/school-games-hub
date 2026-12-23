@@ -1867,6 +1867,13 @@ main:focus {
   }
 }
 
+/* On a phone the menu is three rows, a third of the screen: it scrolls away with the page instead of staying on top. */
+@media (max-width: 520px) {
+  .topbar {
+    position: static;
+  }
+}
+
 /* The menu takes its own row up to iPad-on-its-side width (1024), where one row didn't fit. */
 @media (max-width: 1100px) {
   .topbar {

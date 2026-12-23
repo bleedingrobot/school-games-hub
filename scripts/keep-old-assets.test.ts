@@ -20,9 +20,9 @@ describe('keeping the last version’s game files', () => {
     });
   });
 
-  it('keeps an old file until it has been unused for 48 hours, then lets it go', () => {
-    const young = new Date(NOW - 47 * HOUR).toISOString();
-    const old = new Date(NOW - 48 * HOUR).toISOString();
+  it('keeps an old file until it has been unused for a day, then lets it go', () => {
+    const young = new Date(NOW - 23 * HOUR).toISOString();
+    const old = new Date(NOW - 24 * HOUR).toISOString();
     const plan = planKeep({ 'assets/young.js': young, 'assets/old.js': old }, [], NOW);
     expect(plan.fetch).toEqual(['assets/young.js']);
     expect(plan.manifest).toEqual({ 'assets/young.js': young });

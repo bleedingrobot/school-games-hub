@@ -130,7 +130,8 @@ export class Game {
     this.input.attach(this.ui.canvas)
     this.ui.show("start")
     this.camera.snapTo(this.course.spawn, this.course.spawnYaw)
-    installDebugApi({
+    // For our own play-testing only (?debug): anyone could turn its autopilot on and win.
+    if (/[?&]debug\b/.test(location.search)) installDebugApi({
       state: () => ({
         phase: this.clock.phase,
         raceMs: this.clock.raceMs,

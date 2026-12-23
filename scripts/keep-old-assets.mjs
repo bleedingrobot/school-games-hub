@@ -19,7 +19,7 @@ import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const KEEP_HOURS = 48;
+export const KEEP_HOURS = 24;
 export const MANIFEST = 'assets-manifest.json';
 /** How many old files to fetch from the live site at once. */
 const PARALLEL = 16;
@@ -111,6 +111,8 @@ async function main() {
   }
   await Promise.all(Array.from({ length: PARALLEL }, worker));
   await writeFile(join(dist, MANIFEST), JSON.stringify(manifest, null, 0));
+  // Cloudflare takes 100,000 files at most.
+  if (built.length + kept > 80_000) console.log(`::warning::${built.length + kept} files on the site: Cloudflare stops at 100,000.`);
   console.log(`${built.length} files in this build; kept ${kept} from earlier publishes for up to ${KEEP_HOURS} hours.`);
 }
 

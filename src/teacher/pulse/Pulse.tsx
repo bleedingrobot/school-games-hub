@@ -374,8 +374,8 @@ export function TeacherPulse() {
         <Tile label="Pupils playing today" value={fmt(k.activeToday)} note={`${fmt(k.playsToday)} games played so far`} />
         <Tile label="Pupils playing this week" value={fmt(k.active7)} note={<>of {fmt(k.pupils)} · <Change now={k.active7} before={k.activePrev7} /></>} />
         <Tile label="Games played this week" value={fmt(k.plays7)} note={<><Change now={k.plays7} before={k.playsPrev7} /> on the week before</>} />
-        <Tile label="Maths answers this week" value={fmt(answers.week)} note={`${pct(answers.right, answers.week)}% right · ${fmt(answers.today)} today`} />
-        <Tile label="Maths answers so far" value={fmt(answers.all)} note="since the hub began" />
+        <Tile label="Maths answers this week" value={fmt(answers.week)} note={`${pct(answers.right, answers.week)}% right · ${fmt(answers.today)} today · all schools`} />
+        <Tile label="Maths answers so far" value={fmt(answers.all)} note="since the hub began · all schools" />
         <Tile label="Played in school time" value={`${inSchool}%`} note="of this week’s games, Mon–Fri 9–3" />
         <Tile label="Pupils active in 4 weeks" value={fmt(k.active28)} note={`${fmt(k.activeEver)} have ever played`} />
         <Tile label="Games played so far" value={fmt(k.playsEver)} note="every finished game, run or round, in every game, since the hub began" />

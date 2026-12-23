@@ -216,6 +216,8 @@ function Battle({ server, start, land, onMap, onAgain }: {
       if (!d || typeof d.cw !== 'string') return;
       if (d.cw === 'ready') {
         post({ cw: 'mute', on: !soundOn });
+        // The keys (1 to 4, Space) go to the game from the start, not only after the first question.
+        frame.current?.focus();
         if (guideOn.current) say('flag');
       } else if (d.cw === 'ask' && typeof d.id === 'number') {
         const n = slot.current;
