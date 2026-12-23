@@ -14,3 +14,5 @@ The cards are drawn in code (corner, suit, power name); paintings are the creatu
 Funny sea creatures only: no weapons, no money, no gambling (no chips, casino green or dollar signs).
 
 Painting: JamesGaming, `python3 scripts/game_art.py docs/cuttle-art/config.json paint <inbox> --tries 1`, then `tidy`; one try each, repaint only weak ones.
+
+All painted 23 Dec 2026. The seas and some ranks were repainted with reworded prompts that are only on JamesGaming (`cuttle-art\work`), so painting again from the config gives different, weaker pictures.

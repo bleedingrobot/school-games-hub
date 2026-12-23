@@ -1520,5 +1520,16 @@
     "take_kept": 2,
     "lufs_target": -18,
     "note": "Steadier of seeds [81001, 81002]: loudness varies by 0.84 LU, no gaps in the middle. Cut 0.57-79.67 s on bar lines (30 bars), 30 ms fade in, 50 ms out. Measured -18.0 LUFS."
+  },
+  {
+    "name": "game-scoundrel",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), lyrics \"[instrumental]\"",
+    "prompt": "sneaky, bouncy, pizzicato strings and bassoon, 112 bpm, no voice (the brief in docs/SCOUNDREL-ART-PLAN.md)",
+    "seed": 91004,
+    "bpm": 87,
+    "seconds": 74.4,
+    "take_kept": 4,
+    "lufs_target": -18,
+    "note": "Steadiest of 5 takes, no gaps. Came out at about 87 bpm, not the 112 asked for. Measured -18.0 LUFS."
   }
 ]
