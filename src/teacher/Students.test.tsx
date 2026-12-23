@@ -179,13 +179,13 @@ describe('the class roster', () => {
     expect(data.fetchClassOverview).not.toHaveBeenCalledWith('c14');
     expect(order(table)).toEqual(['Brave Kiwi 7', 'Calm Fox 9', 'Lucky Tui 12']);
     expect(screen.queryByText('Zippy Meerkat 79')).not.toBeInTheDocument();
-    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent?.replace(/[▲▼]/g, '').trim())).toEqual([
-      'Student', 'Real name', 'Year', 'Last active', 'Today: games (questions)', 'Questions (7 days)', 'Skipped', 'Maths ladder', 'Focus',
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent?.replace(/[▲▼↕]/g, '').trim())).toEqual([
+      'Student', 'Real name', 'Last active', 'Today: games (questions)', 'Questions (7 days)', 'Skipped', 'Maths ladder', 'Focus', 'Year',
     ]);
-    expect(cells(table, 'Brave Kiwi 7')).toEqual(['jane.smith', 'Year 4', 'Today', 'Dragon Maths 12Clan Quest 3', '20', '10%', '×6', 'Class: Number facts to 10']);
-    expect(cells(table, 'Calm Fox 9')).toEqual(['–', 'Not set', 'Not yet', '–', '5', '100%', 'No warm-up yet', 'None']);
+    expect(cells(table, 'Brave Kiwi 7')).toEqual(['jane.smith', 'Today', 'Dragon Maths 12Clan Quest 3', '20', '10%', '×6', 'Class: Number facts to 10', 'Year 4']);
+    expect(cells(table, 'Calm Fox 9')).toEqual(['–', 'Not yet', '–', '5', '100%', 'No warm-up yet', 'None', 'Not set']);
     const tui = cells(table, 'Lucky Tui 12');
-    expect(tui.slice(4)).toEqual(['0', '–', 'Warm-up skipped', 'Own: Number facts to 10']);
+    expect(tui.slice(3, 7)).toEqual(['0', '–', 'Warm-up skipped', 'Own: Number facts to 10']);
     expect(within(table).getByRole('row', { name: /Lucky Tui 12/ })).toHaveTextContent('Hidden');
     expect(within(table).getByRole('link', { name: /Brave Kiwi 7/ })).toHaveAttribute('href', '/teacher/c12/students/s1');
     expect(within(table).getByRole('link', { name: '×6' })).toHaveAttribute('href', '/teacher/c12/maths/skills?pupil=s1');

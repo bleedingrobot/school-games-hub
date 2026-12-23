@@ -65,7 +65,7 @@ export function oracle(key: string, parts: string[], prompt: string | undefined,
       return at(labels.indexOf(/\d+ to \d+/.exec(parts[1])?.[0] ?? ''));
     case 'linegr:read':
     case 'linegr:change': {
-      const found = (prompt ?? '').match(/\d+ [ap]m|\w+day\b/g) ?? [];
+      const found = (prompt ?? '').match(/\d+ (?:[ap]m|noon)|\w+day\b/g) ?? [];
       const spots = found.map((w) => at(labels.indexOf(DAYS.includes(w) ? w.slice(0, 3) : w)));
       if (key === 'linegr:read') return spots.length === 1 ? spots[0] : NaN;
       return spots.length === 2 ? spots[1] - spots[0] : NaN;

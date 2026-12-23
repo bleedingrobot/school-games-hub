@@ -363,7 +363,7 @@ James said go. Done in this order, nothing failed:
 
 1. **Database:** the four F.2 migrations went onto the live project one after another: `002300_schools`, `002400_classes_and_warp`, `002500_school_and_class_checks`, `002600_clans_schools_and_classes`. (The go-live message said three; the list in this plan has four, and the fourth is what keeps Clan Quest and Training working, so all four went in.)
 2. **Functions:** `multiplayer`, `space-game`, `card-game`, `power-clash`, `monster`, `lord` and `save-bot-game` were deployed straight after. `gem-keep`, `clans` and `training` were left alone, as the list says.
-3. **By hand:** `jamesriley@douglaspark.school.nz` is now school admin (and teacher) and site owner. The automatic "Everyone" class is off (`schools.default_class` is empty for Douglas Park), done with the `update` form because the SQL editor is not signed in as anyone. New students now start with no class.
+3. **By hand:** James's own teacher account is now school admin (and teacher) and site owner. The automatic "Everyone" class is off (`schools.default_class` is empty for Douglas Park), done with the `update` form because the SQL editor is not signed in as anyone. New students now start with no class.
 4. **Website:** `maths-focus` was pushed to `main` as a straight fast-forward (nothing new on `main` to merge). The "Test and publish" run passed, build and deploy both green.
 5. **Checks from outside:**
    - All ten functions answer **401** when signed out.

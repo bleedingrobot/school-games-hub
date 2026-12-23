@@ -178,33 +178,73 @@ export function LessonControls({ target, name }: { target: SettingsTarget; name?
   );
 }
 
-/** One switch per game with a daily turn limit. Each lasts until midnight, then turns itself off. */
+/**
+ * Unlimited turns for one game until midnight. Only the games switched on today are listed (about 100 games have a daily
+ * limit: one switch each made Today seven screens long); the picker turns another one on.
+ */
 function UnlimitedTurns({ classId }: { classId: string }) {
   const on = useSetting(() => fetchUnlimitedToday(classId), [classId]);
   const changed = useChangedLine(classId)('unlimited_days');
+  // Games turned on from the picker on this visit: they stay listed, so one can be switched off again.
+  const [picked, setPicked] = useState<string[]>([]);
+  const [failed, setFailed] = useState<string | null>(null);
+  const games = UNLIMITED_GAMES.filter((g) => g.id !== 'iron' || ironOn());
+  const listed = games.filter((g) => picked.includes(g.id) || on.value?.[g.id]);
+  const rest = games.filter((g) => !listed.includes(g)).sort((a, b) => a.name.localeCompare(b.name));
+  async function give(id: string) {
+    if (!id) return;
+    setFailed(null);
+    try {
+      await saveUnlimitedToday(id, true, classId);
+      setPicked((p) => [...p, id]);
+    } catch (error) {
+      setFailed(errorText(error));
+    }
+  }
   return (
     <section className="panel lesson-controls" aria-labelledby="unlimited-title">
       <h2 id="unlimited-title" className="panel__title">
         Unlimited turns today
+        {on.value && listed.length > 0 && <span className="panel__count">{listed.length}</span>}
       </h2>
       <p className="this-week__line">
         Lifts a game’s daily limit for this class until midnight, then turns itself off. Normal turns are used first; extra
         turns give game rewards but no points.
       </p>
       {changed && <p className="setting__changed">{changed}</p>}
-      <div className="lesson-controls__grid">
-        {UNLIMITED_GAMES.filter((g) => g.id !== 'iron' || ironOn()).map((g) => (
-          <SettingToggle
-            key={g.id}
-            label={g.name}
-            about={`Unlimited ${g.lifts} today.`}
-            value={on.value ? on.value[g.id] : null}
-            savedText={PUPILS_SEE_IT}
-            loadFailed={on.failed}
-            save={(value) => saveUnlimitedToday(g.id, value, classId)}
-          />
-        ))}
-      </div>
+      {on.failed ? (
+        <p className="panel__empty">This couldn’t load. Please try again.</p>
+      ) : !on.value ? (
+        <p className="panel__empty" role="status">Loading…</p>
+      ) : (
+        <>
+          {listed.length === 0 && <p className="this-week__line">No game has unlimited turns today.</p>}
+          <div className="lesson-controls__grid">
+            {listed.map((g) => (
+              <SettingToggle
+                key={g.id}
+                label={g.name}
+                about={`Unlimited ${g.lifts} today.`}
+                value={picked.includes(g.id) ? true : on.value![g.id]}
+                savedText={PUPILS_SEE_IT}
+                save={(value) => saveUnlimitedToday(g.id, value, classId)}
+              />
+            ))}
+          </div>
+          <label className="unlimited-pick">
+            <span>Give a game unlimited turns</span>
+            <select value="" onChange={(e) => void give(e.target.value)}>
+              <option value="">Choose a game…</option>
+              {rest.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {failed && <p className="setting__changed" role="alert">{failed}</p>}
+        </>
+      )}
     </section>
   );
 }

@@ -77,8 +77,8 @@ function SetFocusView() {
     <div className="classes">
       <h2 className="sr-only">Maths focus</h2>
       <p className="teacher__classes-link">
-        Choose the maths that Gem Keep and Mission Control ask. With no focus,
-        they ask what each student is ready for.
+        Choose the maths your class gets in every game that asks maths ladder questions. With no focus,
+        each student gets what they are ready for.
       </p>
       {current && (
         <ClassFocus

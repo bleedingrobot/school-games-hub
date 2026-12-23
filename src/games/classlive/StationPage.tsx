@@ -16,6 +16,8 @@ import { PadGuard } from './PadGuard';
 import { painted } from './paintedArt';
 import { stationCall, stationLink, type StationSend } from './stationLink';
 import './controller.css';
+// The Go and "Type a new code" buttons (.cl-btn) are styled here; without it they were tiny grey browser buttons.
+import './projector.css';
 import './jail.css';
 
 const KEPT = 'classlive-jail-station';

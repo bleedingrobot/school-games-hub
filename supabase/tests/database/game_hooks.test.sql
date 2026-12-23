@@ -140,7 +140,8 @@ select ok(exists (select 1 from public.achievements where player = pg_temp.id('0
 
 -- ---- The teacher's list ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e', 'eve@douglaspark.school.nz');
-select is((select last_played from public.teacher_students() where id = pg_temp.id('0a')), '2026-10-20 10:00+13'::timestamptz,
+-- Since 20261223230109 last played is also the newest scored game, Training answer or maths question, so it can be later.
+select ok((select last_played from public.teacher_students() where id = pg_temp.id('0a')) >= '2026-10-20 10:00+13'::timestamptz,
   'the teacher sees when the pupil last played the new game');
 
 -- ---- New Season ----

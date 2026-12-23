@@ -95,7 +95,12 @@ const coinInDollar: Helper = (q) => {
   const coin = m[1] === '$1' ? 100 : Number(m[1].replace('c', ''));
   if (total % coin !== 0 || total === coin) return null;
   const count = total / coin;
-  const show = (c: number) => `${c}c`;
+  const show = (c: number) => (coin === 100 ? `$${c / 100}` : `${c}c`);
+  if (coin === 100) {
+    // $1 coins are counted in dollars, not cents.
+    return withShow(card('coins', 'Count up to the total', 'Each coin is $1. Count up by $1 each time, one for each coin: $1, ...',
+      `Keep going until you reach ${p[0]}. How many coins did you count? ?`), `Count up by $1: ${runOf(Array.from({ length: count }, (_, i) => show(coin * (i + 1))))}.`, `That is ${count} coins.`, answerLine(count));
+  }
   const terms = Array.from({ length: Math.min(count - 1, 3) }, (_, i) => show(coin * (i + 1)));
   const all = Array.from({ length: count }, (_, i) => show(coin * (i + 1)));
   return withShow(card('coins', 'Count up to the total',
@@ -163,6 +168,10 @@ const monthNth: Helper = (q) => {
   const n = Number(m[1]);
   const ord = ['1st', '2nd', '3rd'];
   const start = Array.from({ length: Math.min(n - 1, 3) }, (_, i) => `${MONTHS[i]} (${ord[i]})`).join(', ');
+  if (n === 1) {
+    return withShow(card('months', 'The month that starts the year', 'The 1st month is the one that starts the year.', 'Which month starts the year? ?'),
+      'The year starts with January.', answerLine(month(0)));
+  }
   return withShow(card('months', 'Count the months from January',
     'January is the 1st month. Count on your fingers.',
     n === 1 ? 'Which month starts the year? ?' : `${start}${n - 1 > 3 ? ', ...' : ''}`,

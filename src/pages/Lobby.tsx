@@ -687,6 +687,38 @@ export function Lobby() {
         </section>
       )}
 
+      {/* Above the long list of games (second review, 23 Dec 2026: it was under about 30 tiles, 3,000px down a phone). Always here: a teacher's 4-digit code (Class Live, an assessment) works even with friend games off. */}
+      {(
+        <section className="panel lobby-code" aria-labelledby="join-title">
+          <h2 id="join-title" className="panel__title">
+            Join with a code
+          </h2>
+              <form className="code-form" onSubmit={joinWithCode}>
+                <label htmlFor="game-code">Type the code your friend or your teacher gives you</label>
+                <input
+                  id="game-code"
+                  className="code-form__input"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 8))}
+                  placeholder="KM4 TP"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={8}
+                />
+                <button type="submit" className="button button--primary" disabled={busy || code.trim() === ''}>
+                  Join game
+                </button>
+              </form>
+              {message?.where === 'join' && (
+                <p className="chess-note" role="alert">
+                  {message.text}
+                </p>
+              )}
+        </section>
+      )}
+
       <section className="panel" aria-labelledby="pick-title">
         <h2 id="pick-title" className="panel__title">
           Pick a game
@@ -962,37 +994,6 @@ export function Lobby() {
         />
       )}
 
-      {/* Always here: a teacher's 4-digit code (Class Live, an assessment) works even with friend games off. */}
-      {(
-        <section className="panel lobby-code" aria-labelledby="join-title">
-          <h2 id="join-title" className="panel__title">
-            Join with a code
-          </h2>
-              <form className="code-form" onSubmit={joinWithCode}>
-                <label htmlFor="game-code">Type the code your friend or your teacher gives you</label>
-                <input
-                  id="game-code"
-                  className="code-form__input"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 8))}
-                  placeholder="KM4 TP"
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  maxLength={8}
-                />
-                <button type="submit" className="button button--primary" disabled={busy || code.trim() === ''}>
-                  Join game
-                </button>
-              </form>
-              {message?.where === 'join' && (
-                <p className="chess-note" role="alert">
-                  {message.text}
-                </p>
-              )}
-        </section>
-      )}
     </div>
     </HallWindow>
   );

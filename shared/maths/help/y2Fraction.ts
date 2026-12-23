@@ -104,6 +104,12 @@ const moreLessHalf: Helper = (q) => {
   });
   if (fits.length !== 1) return made;
   const [top, bottom] = fits[0].split('/').map(Number);
+  if (bottom % 2 === 1) {
+    // No decimals for Year 2: "half of 3 is 1.5" becomes pieces of the bar.
+    const under = (bottom - 1) / 2;
+    return withShow(made, `A bar cut into ${bottom}: half the bar is ${under} ${under === 1 ? 'piece' : 'pieces'} and a bit.`,
+      `${top} ${top === 1 ? 'piece is' : 'pieces are'} ${more ? 'more' : 'less'} than that, so ${fits[0]} is ${more ? 'more' : 'less'} than a half.`, answerLine(fits[0]));
+  }
   return withShow(made, `Half of ${bottom} is ${showNumber(bottom / 2)}.`, `${top} is ${more ? 'more' : 'less'} than ${showNumber(bottom / 2)}, so ${fits[0]} is ${more ? 'more' : 'less'} than a half.`, answerLine(fits[0]));
 };
 

@@ -375,12 +375,6 @@ main:focus {
 .fullscreen-help__tip p {
   margin: 0 0 10px;
 }
-/* A bigger iPad on its side: the top bar is one row, so the round buttons drop their words to fit. */
-@media (min-width: 1101px) and (max-width: 1279px) {
-  .topbar__right .icon-button__label {
-    display: none;
-  }
-}
 
 /* ---------- Buttons ---------- */
 
@@ -1828,9 +1822,25 @@ main:focus {
   }
 }
 
-/* Laptops (up to 1440): a teacher's menu has 7 links plus Full screen, Sound and the avatar, which was wider than a 1366
-   screen and made every page scroll sideways. Slimmer links, and the school banner says "Games Hub" on its own. */
-@media (min-width: 1101px) and (max-width: 1440px) {
+/* Laptops and desktops: the menu has 6 links for a pupil, 7 for a teacher and 8 for a school admin, plus Full screen, Sound and
+   the avatar. The widths below are what each needs (measured, second review 23 Dec 2026: the school banner covered Home and the
+   last link sat under Full screen at many widths from 1101 to 1700, and the page scrolled sideways just past 1440).
+   First a safety net: the bar may wrap and the menu never shrinks, so whatever is added later, nothing can sit on top of
+   anything else. */
+@media (min-width: 1101px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .topnav {
+    flex: 1 0 auto;
+  }
+  .topbar__right {
+    margin-left: auto;
+  }
+}
+/* Up to 1919: slimmer links, and the school banner says "Games Hub" on its own. */
+@media (min-width: 1101px) and (max-width: 1919px) {
   .topbar {
     gap: 10px;
     padding: 8px 16px;
@@ -1840,30 +1850,44 @@ main:focus {
   }
   .topnav {
     gap: 2px;
-    min-width: 0;
   }
   .topnav__link {
     padding: 8px 10px;
     font-size: 0.92rem;
   }
-  /* A school admin has one more link (Admin), so the Full screen and Sound buttons go to icons only to make room. */
-  .topbar:has(.topnav__link--admin) .icon-button__label {
+}
+/* Full screen and Sound go to icons only where their words don't fit: up to 1339 for a pupil, 1600 for a teacher. */
+@media (min-width: 1101px) and (max-width: 1339px) {
+  .topbar__right .icon-button__label {
     display: none;
   }
 }
-
-/* A school admin's menu has one more link, so it takes its own row on narrower laptops too. */
-@media (min-width: 1101px) and (max-width: 1300px) {
-  .topbar:has(.topnav__link--admin) {
-    flex-wrap: wrap;
+@media (min-width: 1101px) and (max-width: 1600px) {
+  .topbar:has(.topnav__link--teacher) .icon-button__label {
+    display: none;
   }
-  .topbar:has(.topnav__link--admin) .topnav {
+}
+/* Where even that is too wide, the menu takes its own row under the banner and the buttons: up to 1160 for a pupil, 1300 for a
+   teacher and 1400 for a school admin (one link more). */
+@media (min-width: 1101px) and (max-width: 1160px) {
+  .topbar .topnav {
     order: 3;
     width: 100%;
     flex: none;
   }
-  .topbar:has(.topnav__link--admin) .topbar__right {
-    margin-left: auto;
+}
+@media (min-width: 1101px) and (max-width: 1300px) {
+  .topbar:has(.topnav__link--teacher) .topnav {
+    order: 3;
+    width: 100%;
+    flex: none;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1400px) {
+  .topbar:has(.topnav__link--admin) .topnav {
+    order: 3;
+    width: 100%;
+    flex: none;
   }
 }
 
@@ -2912,34 +2936,38 @@ main:focus {
   transform: rotate(-3deg);
   pointer-events: none;
 }
-/* "Pin to top" on each card, in its top corner. */
+/* "Keep at the top" on each card, in its top corner: one star, gold once pinned. The tick box under it is hidden from sight only. */
 .game-card__pin {
   position: absolute;
   top: 8px;
   right: 8px;
   z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 40px;
-  padding: 4px 12px 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
-  color: #1e293b;
-  font-size: 0.8rem;
-  font-weight: 700;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: #475569;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
   cursor: pointer;
 }
 .game-card__pin input {
-  width: 16px;
-  height: 16px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  accent-color: #be185d;
+  opacity: 0;
   cursor: pointer;
+}
+.game-card__pin-star {
+  font-size: 1.6rem;
+  line-height: 1;
 }
 .game-card__pin.is-pinned {
   background: #fde68a;
+  color: #b45309;
 }
 .game-card__pin:focus-within {
   outline: 3px solid #1d4ed8;
@@ -3055,6 +3083,17 @@ main:focus {
 .game-grid--menu {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
 }
+/* An iPad held upright: the panel beside the menu fitted one 520px card a row (20 New games were 8,000px of scrolling). A slimmer
+   menu and two cards a row. */
+@media (min-width: 701px) and (max-width: 1000px) {
+  .home-menu {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .game-grid--menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 700px) {
   .home-menu {
     grid-template-columns: minmax(0, 1fr);
@@ -3081,6 +3120,35 @@ main:focus {
   }
   .home-menu__count {
     display: none;
+  }
+}
+/* A classroom Chromebook (1366 x 640): the hello card, What's new and the search filled the screen and no game showed without
+   scrolling (second review, 23 Dec 2026). On a short wide screen everything above the games is tighter and the card pictures a
+   little shorter, so the first row of games is whole. */
+@media (min-width: 1101px) and (max-height: 820px) {
+  main:has(> .dashboard),
+  main:has(.dashboard) {
+    padding-top: 12px;
+  }
+  .dashboard {
+    gap: 10px;
+  }
+  .dashboard .whats-new {
+    margin: 0;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .dashboard .hero {
+    padding: 6px 18px;
+  }
+  .dashboard .home-menu {
+    gap: 10px;
+  }
+  .dashboard .home-menu__search input {
+    min-height: 44px;
+  }
+  .dashboard .game-grid--menu .game-card__pic {
+    aspect-ratio: 5 / 2;
   }
 }
 /* My games at the top of the home page (dashboard plan D2): smaller cards, no tagline or bot level, so four fit across a laptop. */
@@ -3135,9 +3203,9 @@ main:focus {
 }
 .game-card__body {
   position: relative;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  align-content: start;
   flex: 1;
   margin: -26px 8px 8px;
   padding: 12px 14px;
@@ -3200,9 +3268,11 @@ main:focus {
 .game-card__moves li.is-empty {
   opacity: 0.6;
 }
+/* The bot levels and Play sit at the bottom of every card, so the buttons line up along a row whatever the blurb's length. */
 .game-card__do {
   display: grid;
   gap: 8px;
+  margin-top: auto;
 }
 .game-card__do .level-picker {
   min-width: 0;
@@ -3211,6 +3281,7 @@ main:focus {
 .game-card__go {
   display: flex;
   align-items: center;
+  gap: 8px;
   min-height: 56px;
   padding: 8px 18px;
   border-radius: 14px;
@@ -3677,18 +3748,8 @@ main:focus {
     font-size: 0.85rem;
   }
   .game-card__pin {
-    top: 6px;
-    right: 6px;
-    min-height: 36px;
-    padding: 4px 8px;
-  }
-  .game-card__pin-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    top: 4px;
+    right: 4px;
   }
   .game-card__dev,
   .game-card__tags {

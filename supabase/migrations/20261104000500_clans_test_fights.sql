@@ -43,7 +43,7 @@ as $$
   from public.settings_of(coalesce(player, auth.uid())) s
 $$;
 
--- James's teacher account (jamesriley@douglaspark.school.nz): 2000 fights a day, starting now.
+-- James's teacher account: 2000 fights a day, starting now.
 insert into public.clans_fight_overrides (player, fights_per_day)
 select id, 2000 from public.profiles where id = 'e5dfc120-92de-4a09-a3fa-acc400dd4990'
 on conflict (player) do update set fights_per_day = excluded.fights_per_day;

@@ -1132,7 +1132,7 @@ export function QuestionModal({
         {/* The picture and Help me: above the question on phones, beside it on wide screens (James, 26 Nov 2026: "a little
             wider, rather than longer"), so the answer stays in view. Both wrappers are display: contents when stacked. */}
         <div className="question__aside">
-        {isFigure(question.figure) ? <Figure figure={question.figure} /> : picture && <QuestionPicture picture={helpOpen && picture.kind === 'array' && picture.heap ? { ...picture, heap: undefined } : picture} />}
+        {isFigure(question.figure) ? <Figure figure={question.figure} /> : picture && <QuestionPicture picture={helpOpen && picture.kind === 'array' && picture.heap ? { ...picture, heap: undefined } : !helpOpen && picture.kind === 'unit-ladder' ? { ...picture, links: picture.links.map(() => '') } : picture} />}
         {helpMe && !card && !help && shownKeys.ladderSkill && !isKnownSkill(shownKeys.ladderSkill) && (
           // A question for a ladder skill this page doesn't have yet: the page was opened before a publish, so its Help me is
           // missing. Offer the newest version rather than no help (James, 5 Dec 2026).

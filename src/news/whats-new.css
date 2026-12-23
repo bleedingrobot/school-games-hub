@@ -76,3 +76,20 @@
   cursor: pointer;
   padding: 2px 0;
 }
+/* One line on a wide screen until the pupil opens it, so the first row of games fits a classroom Chromebook. */
+.whats-new--brief .whats-new__head {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.whats-new--brief .whats-new__first {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.whats-new--brief .whats-new__more {
+  margin: 0;
+  white-space: nowrap;
+}

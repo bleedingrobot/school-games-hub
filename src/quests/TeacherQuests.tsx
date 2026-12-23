@@ -10,6 +10,7 @@ import { FriendlyError } from '../data/profile';
 import { fetchPeople, type Person } from '../data/teacher';
 import { fetchTeacherQuests, startQuest, stopQuest, type TeacherQuests as Data } from '../data/quests';
 import { useTeacherClass } from '../teacher/TeacherClass';
+import { HideRealNamesBox, useMyHideRealNames } from '../teacher/Students';
 import { TeacherHoliday } from '../holidays/TeacherHoliday';
 import { TeacherXmas } from '../xmas/TeacherXmas';
 import { questArt } from './art';
@@ -43,7 +44,13 @@ function QuestsPage({ classId }: { classId: string }) {
   const [data, setData] = useState<Data | null>(null);
   /** The other running quest's table, when two run and the teacher hasn't picked one from the list. */
   const [other, setOther] = useState<Data | null>(null);
-  const [people, setPeople] = useState<Map<string, Person>>(new Map());
+  const [loadedPeople, setPeople] = useState<Map<string, Person>>(new Map());
+  const [hideReal, setHideReal] = useMyHideRealNames();
+  // "Hide real names" (for a projector): taken out of the list every table here reads, so none can show one.
+  const people = useMemo(
+    () => (hideReal ? new Map([...loadedPeople].map(([id, p]) => [id, { ...p, real_name: null }])) : loadedPeople),
+    [loadedPeople, hideReal],
+  );
   const [which, setWhich] = useState<string | undefined>();
   const [picked, setPicked] = useState<QuestKind | null>(null);
   const [reward, setReward] = useState<QuestReward>(DEFAULT_REWARD);
@@ -87,6 +94,7 @@ function QuestsPage({ classId }: { classId: string }) {
       key={t.shown}
       data={t}
       people={people}
+      hide={[...loadedPeople.values()].some((p) => p.real_name) ? { on: hideReal, set: setHideReal } : undefined}
       isRunning={running.some((q) => q.id === t.shown)}
       busy={busy}
       onStop={() => {
@@ -243,15 +251,17 @@ function QuestsPage({ classId }: { classId: string }) {
   );
 }
 
-function QuestTable({ data, people, isRunning, busy, onStop }: { data: Data; people: Map<string, Person>; isRunning: boolean; busy: boolean; onStop: () => void }) {
+function QuestTable({ data, people, hide, isRunning, busy, onStop }: { data: Data; people: Map<string, Person>; hide?: { on: boolean; set: (hide: boolean) => void }; isRunning: boolean; busy: boolean; onStop: () => void }) {
   const quest = data.quests.find((q) => q.id === data.shown)!;
   const k = questKind(quest.kind);
   const rows = useMemo(() => {
     const named = data.pupils.map((p) => {
       const person = people.get(p.id);
       const week = questWeek(quest.startsOn, data.today, p.days, DAYS_NEEDED);
-      const name = p.teacher ? `${p.name ?? 'Teacher'} (teacher)` : person?.real_name || person?.display_name || 'Pupil';
-      return { ...p, week, name };
+      // The made-up player name first and the real name small beneath, as on every other teacher page.
+      const name = p.teacher ? `${p.name ?? 'Teacher'} (teacher)` : person?.display_name || person?.real_name || 'Pupil';
+      const real = !p.teacher && person?.display_name ? (person.real_name ?? null) : null;
+      return { ...p, week, name, real };
     });
     // Pupils who still need days first (fewest done at the top), finished pupils after them, teachers last.
     return named.sort((a, b) => Number(!!a.teacher) - Number(!!b.teacher) || Number(a.won) - Number(b.won) || (a.count ?? a.week.done) - (b.count ?? b.week.done) || a.name.localeCompare(b.name));
@@ -276,6 +286,7 @@ function QuestTable({ data, people, isRunning, busy, onStop }: { data: Data; peo
           </button>
         )}
       </div>
+      {hide && <HideRealNamesBox hide={hide.on} onChange={hide.set} />}
       <div className="tquests__scroll">
         <table className="tquests__table">
           <thead>
@@ -283,17 +294,21 @@ function QuestTable({ data, people, isRunning, busy, onStop }: { data: Data; peo
               <th scope="col">Pupil</th>
               {days.map((d) => (
                 <th key={d.date} scope="col" className={d.date === data.today ? 'is-today' : undefined}>
-                  {weekday(d.date)}
+                  <span className="tquests__day-long">{weekday(d.date)}</span>
+                  <span className="tquests__day-short" aria-hidden="true">{weekday(d.date).slice(0, 1)}</span>
                 </th>
               ))}
               <th scope="col">{daily || !k ? 'Days' : k.unit.many[0].toUpperCase() + k.unit.many.slice(1)}</th>
-              <th scope="col" title="Quests finished, all time">Quests</th>
+              <th scope="col" className="tquests__all-time" title="Quests finished, all time">Quests</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className={[r.won ? 'is-won' : '', r.teacher ? 'is-teacher' : ''].join(' ').trim() || undefined}>
-                <th scope="row">{r.name}</th>
+                <th scope="row">
+                  {r.name}
+                  {r.real && <span className="tquests__real">{r.real}</span>}
+                </th>
                 {r.week.days.map((d) => (
                   <td key={d.date}>
                     <span className={`tquests__dot is-${d.state}`} aria-label={d.state === 'done' ? 'done' : d.state} />
@@ -303,7 +318,7 @@ function QuestTable({ data, people, isRunning, busy, onStop }: { data: Data; peo
                   {r.won ? '✓ ' : ''}
                   {daily ? `${Math.min(r.week.done, DAYS_NEEDED)}/${DAYS_NEEDED}` : `${Math.min(r.count ?? 0, r.target ?? 0)}/${r.target ?? k?.amount ?? ''}`}
                 </td>
-                <td>{r.questsDone}</td>
+                <td className="tquests__all-time">{r.questsDone}</td>
               </tr>
             ))}
           </tbody>

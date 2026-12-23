@@ -1,0 +1,18 @@
+# Browser safety headers for every file gameshub.nz serves (Cloudflare Workers static assets read this file from the
+# built dist/; it is not served itself). Second full review, 24 Dec 2026. Checked by scripts/site-headers.test.ts.
+#
+# - X-Frame-Options: no other website may show the hub inside a frame (so nobody can trick a signed-in teacher into
+#   pressing a button they can't see). Games in frames are this site's own files, which SAMEORIGIN allows.
+# - Permissions-Policy: the camera is for the QR badge scanner and Code Hunt only; nothing uses the microphone or
+#   the pupil's location. Features not named here keep the browser's own default (full screen, tilt, gamepads).
+# - /assets/*: hashed files never change under the same name, so browsers may keep them for a year.
+# - No Content-Security-Policy yet: the open source games load code in too many ways to list safely without a trial.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=15552000
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), midi=(), display-capture=(), browsing-topics=()
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

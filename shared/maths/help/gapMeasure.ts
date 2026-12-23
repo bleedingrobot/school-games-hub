@@ -159,7 +159,7 @@ const triCount: Helper = (q) => {
   }[kind]!;
   return card('triangle-equal', 'Picture the triangle', [
     picture,
-    what === 'sides' ? 'Count the sides that are the same length as another side. ?' : 'Matching sides make matching angles. How many angles match another angle? ?',
+    what === 'sides' ? 'How many sides are the same length as another side? ?' : 'Matching sides make matching angles. How many angles match another angle? ?',
   ], [`${kind[0].toUpperCase()}${kind.slice(1)} triangle has ${count} equal ${what}.`, answerLine(count)]);
 };
 

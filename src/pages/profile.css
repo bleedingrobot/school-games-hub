@@ -113,6 +113,13 @@
 .avatar-maker__bar .button {
   white-space: nowrap;
 }
+.avatar-maker__bar-pic {
+  flex: none;
+  line-height: 0;
+}
+.avatar-maker__bar-pic + span {
+  flex: 1;
+}
 
 .profile-stats {
   display: grid;

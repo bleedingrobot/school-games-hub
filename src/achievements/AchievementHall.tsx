@@ -223,7 +223,7 @@ function Hero({ all, earned, onOpen }: { all: Achievement[]; earned: number; onO
       <div className="ah-next">
         <h2 className="ah-next__title">Next up</h2>
         {next.length === 0 ? (
-          <p className="ah-next__all">You’ve earned every one. Legend!</p>
+          <p className="ah-next__all">{all.length > 0 ? 'You’ve earned every one. Legend!' : 'Play a game to earn your first one.'}</p>
         ) : (
           <ul className="ah-next__list">
             {next.map((a) => (

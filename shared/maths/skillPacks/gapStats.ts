@@ -403,7 +403,7 @@ const groupRow = oneKey('grptab:row', 'Which group a number goes in (23 goes in 
 
 // ---------------------------------------------------------------- line graphs
 
-export const DAY_TIMES = ['8 am', '10 am', '12 pm', '2 pm', '4 pm'];
+export const DAY_TIMES = ['9 am', '11 am', '1 pm', '3 pm', '5 pm'];
 export const WHEN_TIMES = ['9 am', '11 am', '1 pm', '3 pm'];
 export const PLANT_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];

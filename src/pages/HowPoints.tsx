@@ -21,8 +21,28 @@ export function HowPoints() {
     };
   }, []);
 
-  if (failed) return <p className="panel__empty">We couldn’t load this page just now. Please try again soon.</p>;
-  if (!rules) return <p className="panel__empty">Loading…</p>;
+  // In a white panel: straight on the red page the grey words could hardly be read.
+  if (failed)
+    return (
+      <div className="how-points">
+        <h1 className="page-title">How points work</h1>
+        <div className="panel">
+          <p className="panel__empty" role="alert">
+            We couldn’t load this page just now. Please try again soon.
+          </p>
+        </div>
+      </div>
+    );
+  if (!rules)
+    return (
+      <div className="how-points">
+        <div className="panel">
+          <p className="panel__empty" role="status">
+            Loading…
+          </p>
+        </div>
+      </div>
+    );
 
   return (
     <div className="how-points">

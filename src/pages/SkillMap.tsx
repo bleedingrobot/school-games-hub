@@ -12,7 +12,7 @@ import { FriendlyError } from '../data/profile';
 import { fetchClassMap, type ClassMap, type MapStudent } from '../data/skillMap';
 import { mastery, wrongNote, type FactStats } from '../../shared/maths/leitner';
 import { parseFactKey } from '../../shared/maths/facts';
-import { packIdOfKey, type LadderSkill, type LadderStage } from '../../shared/maths/ladder';
+import { packIdOfKey, questionForKey, type LadderSkill, type LadderStage } from '../../shared/maths/ladder';
 import { skillTinyLabel } from '../../shared/maths/skillNames';
 import {
   cellFor,
@@ -37,6 +37,7 @@ import SkillMapBySkill from './SkillMapBySkill';
 import { FactGrid } from './TeacherGemKeep';
 import { keyLabel } from './TeacherMonsters';
 import { useTeacherClass } from '../teacher/TeacherClass';
+import { HideRealNamesBox, useMyHideRealNames } from '../teacher/Students';
 import './classes.css';
 import '../teacher/progress/progress.css';
 import './skill-map.css';
@@ -59,38 +60,6 @@ export default function SkillMap() {
   return <SkillMapView />;
 }
 
-/** The games that ask ladder maths (they call makeFocusPack and record to gem_keep_facts), most played first. */
-const LADDER_GAMES = [
-  'Marble Rush',
-  'Toon Flap',
-  'Neon Jump',
-  'Falcon Flight',
-  'Boost Ball',
-  'Bolt Brawlers',
-  'Cinderwatch',
-  'Deepglow',
-  'Cozy Island',
-  'Citty',
-  'Reel Bay',
-  'Gem Keep',
-  'Clan Quest',
-  'Star Trader',
-  'Dragon Maths',
-  'Maths Monsters',
-  'Mine Runner',
-  'Archery Challenge',
-  'Kingdom Keeper',
-  'Royal Decree',
-  'Diamond Drop',
-  'Sky Isles',
-  'Wormholes & Black Holes',
-  'Circuit Racer',
-  'Class Showdown',
-  'Class Live (Mystery Mural)',
-  'Potion Shop',
-  'Iron Thunder',
-];
-
 /** The Maths tab's Skill map page, for the class in the teacher header (src/teacher/TeacherShell.tsx). */
 function SkillMapView() {
   const { current } = useTeacherClass();
@@ -98,8 +67,7 @@ function SkillMapView() {
   return (
     <div className="classes skill-map-page">
       <p className="teacher__classes-link">
-        Where each pupil is on the maths ladder: the skills Maths focus and auto choose in {LADDER_GAMES.slice(0, 4).join(', ')} and{' '}
-        <span title={LADDER_GAMES.slice(4).join(', ')}>{LADDER_GAMES.length - 4} more games</span>. Tap a cell to see the facts behind it.
+        Where each pupil is on the maths ladder: the skills they get in every game that asks maths ladder questions. Tap a cell to see the facts behind it.
       </p>
       {current && <ClassMapPanel key={current.id} classId={current.id} name={current.name} />}
     </div>
@@ -198,7 +166,13 @@ function bandsFor(show: Show, inUse: ReadonlySet<string>, folded: ReadonlySet<La
 const cellKey = (student: string, skill: string) => `${student}:${skill}`;
 
 function ClassMapPanel({ classId, name }: { classId: string; name: string }) {
-  const [data, setData] = useState<ClassMap | null>(null);
+  const [hideReal, setHideReal] = useMyHideRealNames();
+  const [loaded, setData] = useState<ClassMap | null>(null);
+  // "Hide real names" (for a projector): they are taken out of the data, so no cell, tooltip or panel can show one.
+  const data = useMemo(
+    () => (loaded && hideReal ? { ...loaded, students: loaded.students.map((s) => ({ ...s, realName: null })) } : loaded),
+    [loaded, hideReal],
+  );
   const [failed, setFailed] = useState<string | null>(null);
   const [show, setShowState] = useState<Show>(readShow);
   const [folded, setFolded] = useState<Set<LadderStage>>(new Set());
@@ -377,6 +351,7 @@ function ClassMapPanel({ classId, name }: { classId: string; name: string }) {
       ) : (
         <>
           <div className="skill-map__tools">
+            {loaded?.students.some((s) => s.realName) && <HideRealNamesBox hide={hideReal} onChange={setHideReal} />}
             <div className="skill-map__views" role="group" aria-label="View">
               <button type="button" aria-pressed={view === 'grid'} onClick={() => setView('grid')}>
                 Grid
@@ -906,10 +881,25 @@ function CellDetail({
   );
 }
 
-/** A key in words: "56 ÷ 8" for a division fact, otherwise what kind of question it is. */
+/**
+ * A key in words: "56 ÷ 8" for a division fact, the fact itself for a number fact ("3 = 1 + ?", "6 + 7 = ?": every fact of
+ * "Parts of 5" used to read the same), otherwise what kind of question it is.
+ */
 const factName = (key: string) => {
   const div = /^div:(\d+)\/(\d+)$/.exec(key);
-  return div ? `${div[1]} ÷ ${div[2]}` : keyLabel(packIdOfKey(key) ?? '', key);
+  if (div) return `${div[1]} ÷ ${div[2]}`;
+  const label = keyLabel(packIdOfKey(key) ?? '', key);
+  // A fact key carries its numbers ("part3:1", "add:6+7"), so its question is always the same one: show it.
+  if (!/\d/.test(key.slice(key.indexOf(':') + 1))) return label;
+  try {
+    const q = questionForKey(key, 0, () => 0.2);
+    const again = questionForKey(key, 0, () => 0.8);
+    const words = q?.parts.join(' ');
+    if (q && words === again?.parts.join(' ') && !q.choices && !q.figure && words!.length <= 24) return words!;
+  } catch {
+    // fall through to the label
+  }
+  return label;
 };
 
 function KeyTable({ keys, byKey, tables }: { keys: string[]; byKey: Map<string, FactStats>; tables: boolean }) {

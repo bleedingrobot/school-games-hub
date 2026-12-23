@@ -10,6 +10,7 @@ import { factKey, parseFactKey } from '../../shared/maths/facts';
 import { mastery, wrongNote, type FactStats, type Mastery } from '../../shared/maths/leitner';
 import {
   fetchClassGemKeep,
+  fetchClassHardest,
   fetchGemKeepSettings,
   fetchStudentGemKeep,
   saveGemKeepSettings,
@@ -355,8 +356,12 @@ export function FactGrid({ facts }: { facts: FactStats[] }) {
   );
 }
 
-/** The class's hardest times-tables facts, for the merged table on the Maths tab (stage 5). */
+/** The class's hardest questions of every kind, for the merged table on the Maths tab and Today's three. */
 export async function gemKeepHardest(classId: string): Promise<HardestRow[]> {
-  const data = await shortCache(`gem-keep:${classId}`, () => fetchClassGemKeep(classId));
-  return data.hardest.map((f) => ({ question: factLabel(f.key), topic: 'Times tables', attempts: f.attempts, correct: f.correct, students: f.students }));
+  // Every kind of question on the pupils' shared record, by the page's own rule (teacher_class_hardest), not this game's top ten.
+  const [rows, { hardestWords }] = await Promise.all([
+    shortCache(`class-hardest:${classId}`, () => fetchClassHardest(classId)),
+    import('../teacher/hardestWords'),
+  ]);
+  return rows.map((f) => ({ ...hardestWords(f.key), attempts: f.attempts, correct: f.correct, students: f.students }));
 }
