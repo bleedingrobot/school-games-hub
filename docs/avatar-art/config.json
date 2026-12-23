@@ -516,7 +516,7 @@
   },
   {
    "name": "hat-halo",
-   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, shop product cut-out of one single empty item floating alone in blank white space, centred, seen straight from the front at eye level, perfectly level and symmetrical, the item ends at its own bottom edge with only plain white below it, plain solid pure white background, no text, no letters. One glowing golden ring, a thin shining gold hoop seen slightly from above as a wide flat oval, the middle of the ring is empty white.",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, shop product cut-out of one single empty item floating alone in blank white space, centred, seen straight from the front at eye level, perfectly level and symmetrical, the item ends at its own bottom edge with only plain white below it, plain solid pure white background, no text, no letters. One glowing golden ring lying flat, a very wide thin stretched oval hoop, five times wider than it is tall, like a hula hoop lying on the ground seen from the side, soft golden glow, the middle is empty white.",
    "size": [
     1024,
     1024
@@ -555,7 +555,7 @@
   },
   {
    "name": "hat-laurel",
-   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, shop product cut-out of one single empty item floating alone in blank white space, centred, seen straight from the front at eye level, perfectly level and symmetrical, the item ends at its own bottom edge with only plain white below it, plain solid pure white background, no text, no letters. A golden laurel leaf crown, a curved arch like a rainbow made of two branches of shining gold leaves whose tips meet at the top, open at the bottom.",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, shop product cut-out of one single empty item floating alone in blank white space, centred, seen straight from the front at eye level, perfectly level and symmetrical, the item ends at its own bottom edge with only plain white below it, plain solid pure white background, no text, no letters. Two curved branches of shining gold laurel leaves forming an arch like an upside-down letter U, the leaf tips meeting at the top, wide open at the bottom, slim gold twigs covered in pointed leaves.",
    "size": [
     1024,
     1024
@@ -616,7 +616,8 @@
    "folder": "avatar/art/hats",
    "file": "ice-crown",
    "max": 256,
-   "small": 96
+   "small": 96,
+   "biggest_only": true
   },
   {
    "name": "hat-gold-crown",
@@ -634,7 +635,7 @@
   },
   {
    "name": "face-shades",
-   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, shop product cut-out of one single empty item floating alone in blank white space, centred, seen straight from the front at eye level, perfectly level and symmetrical, the item ends at its own bottom edge with only plain white below it, plain solid pure white background, no text, no letters. A pair of black sunglasses with shiny dark lenses, folded flat, front view, only the empty glasses.",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, shop product cut-out of one single empty item floating alone in blank white space, centred, seen straight from the front at eye level, perfectly level and symmetrical, the item ends at its own bottom edge with only plain white below it, plain solid pure white background, no text, no letters. A pair of glossy black sunglasses, two dark smoky lenses joined by a black bridge, a pair of glasses and nothing else at all.",
    "size": [
     1024,
     1024
@@ -686,7 +687,7 @@
   },
   {
    "name": "face-eyepatch",
-   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, shop product cut-out of one single empty item floating alone in blank white space, centred, seen straight from the front at eye level, perfectly level and symmetrical, the item ends at its own bottom edge with only plain white below it, plain solid pure white background, no text, no letters. One black leather eyepatch, a single rounded black patch with one thin black cord going up and out from its top left corner and one from its top right corner, only the patch and cord.",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, shop product cut-out of one single empty item floating alone in blank white space, centred, seen straight from the front at eye level, perfectly level and symmetrical, the item ends at its own bottom edge with only plain white below it, plain solid pure white background, no text, no letters. One flat round black leather disc, a single black circle shaped like a big coat button without holes, glossy with neat stitching round its rim, on one long thin black cord that runs diagonally behind it from the upper left to the lower right.",
    "size": [
     1024,
     1024
@@ -895,7 +896,7 @@
   },
   {
    "name": "buddy-ladybird",
-   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A round red ladybird with black spots.",
+   "prompt": "Cute glossy 3D cartoon insect pet for a children's game, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A round ladybird beetle bug with a big shiny red spotted shell split down the middle, a round all-black face with big white eyes and two feelers, six tiny black legs.",
    "size": [
     1024,
     1024
@@ -909,7 +910,7 @@
   },
   {
    "name": "buddy-slime",
-   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A little round shiny green jelly slime blob.",
+   "prompt": "Cute glossy 3D cartoon game creature, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A wobbly round drop of see-through green jelly, one smooth gumdrop blob with a flat bottom, two big eyes and a smile set right in the green jelly, bubbles inside.",
    "size": [
     1024,
     1024
@@ -979,7 +980,7 @@
   },
   {
    "name": "buddy-robo-pal",
-   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A tiny round hovering robot with a blue screen face and an antenna.",
+   "prompt": "Cute glossy 3D cartoon creature for a children's game, whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A small toy robot made only of shiny white and blue metal, a square metal head that is one glossy black screen with two glowing cyan eyes and a cyan smile, one round antenna, metal arms and little wheels.",
    "size": [
     1024,
     1024
@@ -993,7 +994,7 @@
   },
   {
    "name": "buddy-ghost",
-   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A small friendly white ghost with rosy cheeks and a soft pale blue glow.",
+   "prompt": "Cute glossy 3D cartoon creature for a children's game, whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A floating little ghost made only of one smooth white teardrop shape with a wavy bottom edge, pale blue shading, two big black eyes and a small smile straight on the white ghost, two tiny stubby arms, no feet.",
    "size": [
     1024,
     1024
@@ -1021,7 +1022,7 @@
   },
   {
    "name": "buddy-parrot",
-   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A bright red, yellow and blue parrot.",
+   "prompt": "Cute glossy 3D cartoon creature for a children's game, whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A real parrot bird, a scarlet macaw chick covered in red feathers, white cheek patches, one big curved hooked beak in the middle of its face, blue and yellow wings, a red tail, two bird feet.",
    "size": [
     1024,
     1024
@@ -1301,7 +1302,7 @@
   },
   {
    "name": "scene-dragon-lair",
-   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A dragon's lair cave with piles of gold coins, glowing embers and warm red firelight, no dragon.",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A dragon's warm glowing cave with rounded dark rocks at both sides, heaps of sparkling red, green and blue gems and smooth golden goblets along the bottom edges, an orange fire glow at the back, floating embers.",
    "size": [
     1024,
     1024
@@ -1366,7 +1367,7 @@
   },
   {
    "name": "style-star-bronze",
-   "prompt": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no silhouette, no text, no letters, no numbers. Close-up of a trophy: a big five-pointed star wearing a small top hat and a bow tie, on a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, sturdy and plain, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "prompt": "Glowing trophy illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no silhouette, no text, no letters, no numbers. Close-up of a trophy: a big five-pointed star wearing a small top hat and a bow tie, on a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, sturdy and plain, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
    "size": [
     1024,
     1024
