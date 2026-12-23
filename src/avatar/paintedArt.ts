@@ -3,9 +3,10 @@
  * picture rings and the cabinet shelf. Only the addresses are bundled; each file is fetched when it is first drawn.
  * Every painting has a 512 px file and a `-small` 160 px file for anything drawn at 80 px or less.
  */
+import type { ItemPart } from '../../shared/avatar/items';
 import type { Tier } from './earnedPictures';
 
-const FILES = import.meta.glob('./art/{pictures,trophies,rings,cabinet,frames}/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const FILES = import.meta.glob('./art/{pictures,trophies,rings,cabinet,frames,heads,hats,face,neck,buddies,scenes}/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 function find(folder: string, file: string): string | undefined {
   return FILES[`./art/${folder}/${file}.webp`];
@@ -314,4 +315,11 @@ export const BACKDROP_GOLD = paintedPicture('backdrop-gold');
 export function paintedFrame(id: string): { art: string; artSmall: string } | undefined {
   const art = find('frames', id);
   return art ? { art, artSmall: find('frames', `${id}-small`) ?? art } : undefined;
+}
+
+const PIECE_FOLDER: Record<ItemPart, string> = { kind: 'heads', hat: 'hats', face: 'face', neck: 'neck', buddy: 'buddies', scene: 'scenes' };
+
+/** An avatar piece's painting (docs/avatar-art/config.json), full size or the small copy, once it is painted. */
+export function paintedPiece(part: ItemPart, id: string, small = false): string | undefined {
+  return (small ? find(PIECE_FOLDER[part], `${id}-small`) : undefined) ?? find(PIECE_FOLDER[part], id);
 }

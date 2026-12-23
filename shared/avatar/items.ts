@@ -2,7 +2,7 @@
  * The avatar maker's painted pieces (docs/AVATAR-PLAN.md): what each one is called, and what unlocks it.
  *
  * This list is the only place to add or change a piece. The database holds a copy (public.avatar_items), written by
- * `node scripts/avatar-items-sql.mjs`; shared/avatar/items.test.ts fails while the newest copy is out of date.
+ * `node scripts/avatar-items-sql.mjs`; src/avatar/avatarParts.test.ts fails while the newest copy is out of date.
  * A piece's id is what the avatar saves, so never change one: 24 small letters, digits or dashes at most.
  */
 export type ItemPart = 'kind' | 'hat' | 'face' | 'neck' | 'buddy' | 'scene';

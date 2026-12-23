@@ -28,6 +28,7 @@ export const ALL_GAMES: GameDefinition[] = [...GAMES, ...EVERY.filter((g) => !GA
 export const HUB_ACHIEVEMENT_GROUPS: { id: string; name: string }[] = [
   { id: 'homework', name: 'Homework' },
   { id: 'quests', name: 'Class quests' },
+  { id: 'avatar', name: 'My avatar' },
 ];
 
 /** A game's name for lists of saved games, even for Power Clash while its card is off. Also names the hub's own groups. */

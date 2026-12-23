@@ -7,6 +7,7 @@ import { fakeSupabase, homeAnswer, setWorld, busyPupil } from '../../src/pages/h
 import { LADDER } from '../../shared/maths/ladder';
 import ALL_ACHIEVEMENTS from './achievements.json';
 import { newStats } from '../../shared/maths/leitner';
+import { AVATAR_ITEMS, itemKey } from '../../shared/avatar/items';
 
 // Profile card P12's child check: ?pupil=new (no avatar, no trophies), ?pupil=bronze (one bronze trophy) or ?pupil=gold (golds in two
 // games, wearing the gold Dragon Head, and a typed name the teacher said Yes to). Leave it out for the usual busy pupil.
@@ -291,6 +292,12 @@ export const supabase = {
     if (name === 'mark_season_note_seen') {
       seasonNote = null;
       return Promise.resolve({ data: null, error: null });
+    }
+    if (name === 'my_avatar_items') {
+      // ?pupil=new has nothing yet; otherwise 20 achievements in 6 games and 2 trophies.
+      const had = PUPIL === 'new' ? { achievements: 0, games: 0, trophies: 0 } : { achievements: 20, games: 6, trophies: 2 };
+      const owned = AVATAR_ITEMS.filter((i) => 'n' in i.need && had[i.need.by] >= i.need.n).map(itemKey);
+      return Promise.resolve({ data: { all: false, owned, fresh: owned.slice(-3), ...had }, error: null });
     }
     if (name === 'my_new_achievements') return Promise.resolve({ data: unseenAchievements, error: null });
     if (name === 'mark_my_achievements_seen') {

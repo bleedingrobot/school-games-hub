@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
+import { UnlockedLooks } from '../avatar/newLooks';
 import { fetchMyNewTrophies, markMyTrophiesSeen, type NewTrophy } from '../data/trophies';
 import { playSound } from '../games/sounds';
 import { useSound } from '../sound';
@@ -124,6 +125,14 @@ export function NewTrophyMoment() {
         </p>
         <p className="new-trophy__how">{showing.how}</p>
         <p className="new-trophy__line">{winWords(showing)}</p>
+        {more === 0 && (
+          <UnlockedLooks
+            onTry={() => {
+              setQueue([]);
+              navigate('/profile#look');
+            }}
+          />
+        )}
         <div className="new-trophy__buttons">
           {more > 0 ? (
             <button ref={closeRef} type="button" className="button button--primary" onClick={() => setQueue((q) => q.slice(1))}>
