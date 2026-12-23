@@ -75,6 +75,15 @@ export const QUICK_BREWS: readonly { cost: number; seconds: number }[] = [
   { cost: 5e20, seconds: 300 },
   { cost: 5e22, seconds: 420 },
   { cost: 5e24, seconds: 600 },
+  // Ranks for shops past 20 (James, 23 Dec 2026 NZ: "we need more ranks"), x10 each: about one more every two shops.
+  { cost: 5e25, seconds: 900 },
+  { cost: 5e26, seconds: 1200 },
+  { cost: 5e27, seconds: 1500 },
+  { cost: 5e28, seconds: 1800 },
+  { cost: 5e29, seconds: 2400 },
+  { cost: 5e30, seconds: 3000 },
+  { cost: 5e31, seconds: 3600 },
+  { cost: 5e32, seconds: 4500 },
 ];
 
 /** A right answer gives the shop this many seconds of magic (full speed) ... */
