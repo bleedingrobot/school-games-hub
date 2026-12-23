@@ -502,7 +502,7 @@ function NewFocus({
             setDone(null);
           }}
           legend="What maths?"
-          showPat
+          teacher
         />
         <label className="classes__check">
           <input

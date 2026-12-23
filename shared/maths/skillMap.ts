@@ -16,18 +16,15 @@ import { STEP_SECURE_SHARE } from './selector';
 import { quickMsForKey } from './slow';
 import { isLadderKey, isUntimed, ladderSkillOf } from './untimed';
 
-/** The stages in the order a student meets them, with the words teachers see. */
+/** The stages in the curriculum's order (number first, then algebra, measurement and data), with the words teachers see. */
 const ALL_STAGES: readonly { id: LadderStage; label: string }[] = [
   { id: 'early-facts', label: 'Early number facts' },
-  { id: 'times-tables', label: 'Times tables' },
   { id: 'place-value', label: 'Place value' },
   { id: 'rounding', label: 'Rounding' },
-  { id: 'order-of-operations', label: 'Order of operations' },
-  {
-    id: 'fractions-decimals-percentages',
-    label: 'Fractions, decimals and percentages',
-  },
+  { id: 'times-tables', label: 'Times tables' },
+  { id: 'fractions-decimals-percentages', label: 'Fractions, decimals and percentages' },
   { id: 'integers', label: 'Negative numbers' },
+  { id: 'order-of-operations', label: 'Order of operations' },
   { id: 'algebra', label: 'Algebra' },
   { id: 'measurement-geometry', label: 'Measurement and angles' },
   { id: 'data-chance', label: 'Data and chance' },

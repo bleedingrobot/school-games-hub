@@ -4,6 +4,7 @@
  */
 import { parseFactKey } from '../../shared/maths/facts';
 import { LADDER, questionForKey } from '../../shared/maths/ladder';
+import { skillYear } from '../../shared/maths/skillYear';
 import { randomFromSeed } from '../../shared/space/random';
 
 export function hardestWords(key: string): { question: string; topic: string | null } {
@@ -22,10 +23,10 @@ export function hardestWords(key: string): { question: string; topic: string | n
   };
   const example = sample('a');
   if (!skill) return { question: example ?? key, topic: null };
-  if (!example) return { question: skill.label, topic: skill.year ? `Year ${skill.year}` : null };
+  if (!example) return { question: skill.label, topic: skillYear(skill) ? `Year ${skillYear(skill)}` : null };
   // A bare fact is the same sum every time, so the sum is the question. Anything else is made new each time: name the skill
   // and give one example.
   const fixed = [sample('b'), sample('c')].every((other) => other === example);
   if (fixed) return { question: example, topic: skill.label };
-  return { question: `${skill.label}, like “${example}”`, topic: skill.year ? `Year ${skill.year}` : null };
+  return { question: `${skill.label}, like “${example}”`, topic: skillYear(skill) ? `Year ${skillYear(skill)}` : null };
 }

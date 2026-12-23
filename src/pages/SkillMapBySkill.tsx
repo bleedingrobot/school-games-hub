@@ -6,6 +6,7 @@
 import type { MapStudent } from '../data/skillMap';
 import type { LadderSkill } from '../../shared/maths/ladder';
 import { cellFor, classCounts, LEVELS, stageLabel, type Look, type StudentMap } from '../../shared/maths/skillMap';
+import { skillYear } from '../../shared/maths/skillYear';
 
 interface Props {
   skills: LadderSkill[];
@@ -72,7 +73,7 @@ export default function SkillMapBySkill({ skills, students, maps, looks, marked,
         return (
           <section key={skill.id} className="skill-cards__card" aria-labelledby={`card-${skill.id}`}>
             <h3 id={`card-${skill.id}`} className="skill-cards__name">
-              {skill.label}
+              {skill.label} <span className="skill-map__year">Year {skillYear(skill)}</span>
               <span className="skill-cards__meta">
                 {stageLabel(skill.stage)} · {counts.secure + counts.fluent} of {all.length} secure
               </span>
