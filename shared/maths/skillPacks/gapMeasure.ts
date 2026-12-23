@@ -312,7 +312,6 @@ export const ABOUT: readonly About[] = [
 ];
 
 /** "About 1 kg" read out in full words. */
-const UNIT_WORDS: Record<string, string> = { g: 'grams', kg: 'kilograms', mm: 'millimetres', cm: 'centimetres', m: 'metres', km: 'kilometres', mL: 'millilitres', L: 'litres' };
 
 const about = oneKey(
   'sense:about',
@@ -325,9 +324,8 @@ const about = oneKey(
     const a = ABOUT[i];
     const holds = a.kind === 'holds';
     const prompt = `About ${a.ask}?`;
-    const choices = [a.right, ...a.wrong].map((l) => l.replace(/ (\w+)$/, (_m, u: string) => ` ${UNIT_WORDS[u]}`));
     const made = pick(
-      { parts: [holds ? 'It holds about' : 'It is about', '?'], spoken: `${prompt} ${[...choices].sort().join(', or ')}?`, fact: `It ${holds ? 'holds' : 'is'} about ${a.right}` },
+      { parts: [holds ? 'It holds about' : 'It is about', '?'], spoken: prompt, fact: `It ${holds ? 'holds' : 'is'} about ${a.right}` },
       a.right,
       { 'first sensible-measure slip': a.wrong[0], 'second sensible-measure slip': a.wrong[1], 'third sensible-measure slip': a.wrong[2] },
       { slot, salt },
@@ -415,7 +413,7 @@ const triName = oneKey(
     const others = TRI_NAMES.filter((n) => n !== right);
     const prompt = `${clue} Which kind of triangle is it?`;
     const made = pick(
-      { parts: ['The triangle is', '?'], spoken: prompt.replace(/°/g, ' degrees'), fact: `The triangle is ${right}` },
+      { parts: ['The triangle is', '?'], spoken: prompt.replace(/(\d+)° angle/g, '$1 degree angle').replace(/°/g, ' degrees'), fact: `The triangle is ${right}` },
       right,
       { [`mixed it up with ${others[0]}`]: others[0], [`mixed it up with ${others[1]}`]: others[1], [`mixed it up with ${others[2]}`]: others[2] },
       { slot, salt },

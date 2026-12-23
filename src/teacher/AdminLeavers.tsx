@@ -23,6 +23,8 @@ function Row({ r, onDone }: { r: LegacyRequest; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState('');
   const [sure, setSure] = useState(false);
+  // Declining can't be taken back from here either, so it asks first, as Remove link does.
+  const [sureDecline, setSureDecline] = useState(false);
   const decide = async (approve: boolean) => {
     setBusy(true);
     setTrouble('');
@@ -30,6 +32,7 @@ function Row({ r, onDone }: { r: LegacyRequest; onDone: () => void }) {
       await decideLegacyRequest(r.id, approve);
       onDone();
       setSure(false);
+      setSureDecline(false);
     } catch (error) {
       setTrouble(errorText(error));
     } finally {
@@ -44,12 +47,12 @@ function Row({ r, onDone }: { r: LegacyRequest; onDone: () => void }) {
         <br />
         <small>{r.name}</small>
       </th>
-      <td>{r.className ?? '–'}</td>
-      <td>{r.year === null ? '–' : `Year ${r.year}`}</td>
-      <td className="admin-leavers__email">{r.oldEmail}</td>
-      <td className="admin-leavers__email">{r.newEmail}</td>
-      <td>{day(r.requestedAt)}</td>
-      <td>
+      <td data-label="Class">{r.className ?? '–'}</td>
+      <td data-label="Year">{r.year === null ? '–' : `Year ${r.year}`}</td>
+      <td data-label="School email" className="admin-leavers__email">{r.oldEmail}</td>
+      <td data-label="New email" className="admin-leavers__email">{r.newEmail}</td>
+      <td data-label="Asked">{day(r.requestedAt)}</td>
+      <td data-label="Status">
         <strong>{STATUS_WORDS[r.status]}</strong>
         {r.decidedAt && (
           <>
@@ -67,18 +70,28 @@ function Row({ r, onDone }: { r: LegacyRequest; onDone: () => void }) {
           </>
         )}
       </td>
-      <td>
+      <td className="admin-leavers__buttons">
         <div className="admin__actions">
-          {r.status === 'pending' && (
-            <>
-              <button type="button" className="button button--primary admin__small" disabled={busy} onClick={() => void decide(true)}>
-                Approve
-              </button>
-              <button type="button" className="button button--light-outline admin__small" disabled={busy} onClick={() => void decide(false)}>
-                Decline
-              </button>
-            </>
-          )}
+          {r.status === 'pending' &&
+            (sureDecline ? (
+              <>
+                <button type="button" className="button button--danger admin__small" disabled={busy} onClick={() => void decide(false)}>
+                  Yes, decline
+                </button>
+                <button type="button" className="button button--light-outline admin__small" disabled={busy} onClick={() => setSureDecline(false)}>
+                  Keep
+                </button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="button button--primary admin__small" disabled={busy} onClick={() => void decide(true)}>
+                  Approve
+                </button>
+                <button type="button" className="button button--light-outline admin__small" disabled={busy} onClick={() => setSureDecline(true)}>
+                  Decline
+                </button>
+              </>
+            ))}
           {r.status === 'approved' &&
             (sure ? (
               <>
@@ -141,7 +154,7 @@ export function AdminLeavers() {
         <p className="panel__empty">No requests yet.</p>
       ) : (
         <div className="roster__scroll">
-          <table className="stats-table roster admin__table admin__table--wide">
+          <table className="stats-table roster admin__table admin__table--wide admin-leavers__table">
             <caption className="sr-only">Requests from leaving pupils to keep their account.</caption>
             <thead>
               <tr>

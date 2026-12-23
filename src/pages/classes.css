@@ -53,6 +53,7 @@
   font-family: var(--display);
   font-weight: 900;
   letter-spacing: 0.1em;
+  white-space: nowrap;
 }
 .warp__message:empty {
   display: none;

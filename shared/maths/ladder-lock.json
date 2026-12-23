@@ -3433,7 +3433,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "huge:tenk",
@@ -3587,7 +3587,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cmpany:biggest",
@@ -3602,7 +3602,9 @@
    "on": "ladder",
    "warmUp": false,
    "untimed": false,
-   "slow": [],
+   "slow": [
+    "tenany:bigger"
+   ],
    "keys": [
     "tenany:bigger",
     "tenany:smaller",

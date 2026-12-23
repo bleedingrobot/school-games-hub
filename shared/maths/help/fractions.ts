@@ -190,7 +190,7 @@ function decToFrac(q: HelpQuestion, t: string, choices: string[] | null): HelpCa
   else steps.push(`Write that many ${PLACES[d.dp]} as a fraction: ?`);
   const out = fracAns(q, simplify ? top / g : top, simplify ? bottom / g : bottom, simplify);
   const lines = [`${t} is ${top} ${PLACES[d.dp]}: ${raw}.`, ...(simplify ? [`Divide the top and the bottom by ${g}: ${raw} = ${top / g}/${bottom / g}.`] : [])];
-  return withShow(card('dec-to-fraction', 'Say the decimal in tenths or hundredths', ...steps), lines, out.answer);
+  return withShow(card('dec-to-fraction', d.dp === 1 ? 'Say the decimal in tenths' : 'Say the decimal in tenths or hundredths', ...steps), lines, out.answer);
 }
 
 /** A fraction with 10, 100 or 1000 on the bottom as a decimal. */
@@ -620,7 +620,7 @@ const moneyCard: Helper = (q) => {
   const m = /nearest (\d+)c/i.exec(prompt);
   if (m && Number(m[1]) === 10) {
     const up = cents % 10 >= 5, res = Math.floor(cents / 10) * 10 + (up ? 10 : 0);
-    return withShow(card('money-round', 'Look at the last digit', `Look at the last digit of the cents: ${cents % 10}.`, '1 to 4 rounds down to the 10c below. 5 to 9 rounds up to the next 10c. 0 stays.', `Which 10c is ${p[0]} closest to? ?`),
+    return withShow(card('money-round', 'Look at the last digit', `Look at the last digit of the cents: ${cents % 10}.`, cents % 10 === 5 ? '1 to 4 rounds down to the 10c below. 5 to 9 rounds up to the next 10c. 0 stays.' : '1 to 4 rounds down to the 10c below. 6 to 9 rounds up to the next 10c. 0 stays.', `Which 10c is ${p[0]} closest to? ?`),
       [`The last digit is ${cents % 10}, so ${cents % 10 === 0 ? 'it stays' : up ? 'round up' : 'round down'}: ${money(res)}.`], cash(r9(res / 100)));
   }
   if (m) {
@@ -649,7 +649,7 @@ const fractionSum: Helper = (q) => {
         const k = known[0]?.[0] ?? known[1]?.[0];
         if (k === undefined) return null;
         return withShow(card('fraction-bonds', 'One whole is the bottom over the bottom', `1 whole is ${b}/${b}: all ${b} ${nameOf(b)}.`, `The bottoms are the same, so only the tops change.`, `${k} + ? = ${b}`),
-          [`${k} + ${b - k} = ${b}, so ${b - k} more ${nameOf(b)} make the whole.`], p[0] === '?' || p[2] === '?' ? fracAns(q, b - k, b).answer : ansNum(q, b - k));
+          [`${k} + ${b - k} = ${b}, so ${b - k} more ${b - k === 1 && NAMES[b] ? `${b === 2 ? 'half' : NAMES[b].slice(0, -1)} makes` : `${nameOf(b)} make`} the whole.`], p[0] === '?' || p[2] === '?' ? fracAns(q, b - k, b).answer : ansNum(q, b - k));
       }
       if (p[1] === '−' && p[0] === '1' && known[1]) {
         const k = known[1][0];
@@ -933,7 +933,7 @@ const wholeDollars: Helper = (q) => {
     if (pair) {
       const [x, y, z] = pair;
       return { ...withShow(card('money-add', 'Look for a pair that makes $10', 'Look for two amounts that make $10.', `$${x} + $${y} = $10.`, `Now add the last one: $10 + $${z} = ?`),
-        [`$${x} + $${y} = $10.`, `$10 + $${z} = $${10 + z}.`], ansNum(q, a + b + c)), also: oneByOne };
+        [`$${x} + $${y} = $10.`, `$10 + $${z} = $${10 + z}.`], ansNum(q, a + b + c)), ...(pair[0] === a && pair[1] === b && pair[2] === c ? {} : { also: oneByOne }) };
     }
     return oneByOne;
   }

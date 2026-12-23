@@ -379,3 +379,42 @@ html.teacher-ui .class-panel h3 {
 .maths-help__skill {
   flex-basis: 100%;
 }
+
+/* Today: the picker that gives one more game unlimited turns. */
+.unlimited-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  font-weight: 700;
+}
+.unlimited-pick select {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--line, #d5d9e2);
+  font: inherit;
+  font-weight: 600;
+}
+
+/* Today in one column (phones, iPads): the class's week and its trophies come straight after who needs help, before the
+   switches (they were three screens down). */
+@media (max-width: 1099px) {
+  .today .teacher-cols > * {
+    display: contents;
+  }
+  .today .teacher-cols > :first-child > * {
+    order: 1;
+  }
+  .today .teacher-cols > :last-child > :is(.this-week, .class-trophies) {
+    order: 2;
+  }
+  .today .teacher-cols > :first-child > :is(.cl-today, .game-sets, .lesson-controls) {
+    order: 3;
+  }
+  .today .teacher-cols > :last-child > :not(.this-week, .class-trophies) {
+    order: 4;
+  }
+}

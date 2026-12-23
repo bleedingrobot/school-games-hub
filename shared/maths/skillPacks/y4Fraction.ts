@@ -161,6 +161,8 @@ const faAdd = oneKey(
   },
 );
 
+/** Read aloud the same way as fa4:add ("8 tenths plus 1 tenth"), not "5 over 6". */
+const PAST_WORDS: Record<number, [string, string]> = { 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 8: ['eighth', 'eighths'], 10: ['tenth', 'tenths'] };
 const pastOk = (d: number, a: number, b: number) => ADD_BOTTOMS.includes(d) && isInt(a, 2, d - 1) && isInt(b, 2, d - 1) && a + b > d && a + b - d <= d - 1;
 const faPast = oneKey(
   'fa4:past',
@@ -180,7 +182,7 @@ const faPast = oneKey(
     const parts = [frac(a, d), '+', frac(b, d), '=', `1 ?/${d}`];
     const left = a + b - d;
     return withMistakes(
-      { parts, spoken: `${a} over ${d} plus ${b} over ${d} equals 1 and what over ${d}?`, answer: left, fact: `${frac(a, d)} + ${frac(b, d)} = 1 ${frac(left, d)}` },
+      { parts, spoken: PAST_WORDS[d] ? `${a} ${a === 1 ? PAST_WORDS[d][0] : PAST_WORDS[d][1]} plus ${b} ${b === 1 ? PAST_WORDS[d][0] : PAST_WORDS[d][1]} equals 1 whole and how many ${PAST_WORDS[d][1]}?` : `${a} over ${d} plus ${b} over ${d} equals 1 and what over ${d}?`, answer: left, fact: `${frac(a, d)} + ${frac(b, d)} = 1 ${frac(left, d)}` },
       { 'gave the whole top number': a + b, 'gave the bottom': d, 'took away instead': Math.abs(a - b), 'added the bottoms too': 2 * d, 'one too many': left + 1, 'one too few': left - 1 },
     );
   },

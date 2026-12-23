@@ -34,7 +34,7 @@ const groupHelp: Helper = (q) => {
       not ? `Count the ones that are NOT ${name}: ${top}. That is the top number.` : `Count the ${name}: ${top}. That is the top number.`,
       'Write the top number over the bottom number. Which fraction is it? ?',
     ],
-    [`${top} of the ${n} things ${top === 1 ? `is ${not ? 'not ' : ''}a ${single(name)}` : `are ${word}`}.`, `The fraction is ${top} over ${n}.`, answerLine(`${top}/${n}`)],
+    [`${top} of the ${n} things ${top === 1 ? `is ${not ? 'not ' : ''}${/^[aeiou]/i.test(single(name)) ? 'an' : 'a'} ${single(name)}` : `are ${word}`}.`, `The fraction is ${top} over ${n}.`, answerLine(`${top}/${n}`)],
   );
 };
 
@@ -89,7 +89,7 @@ const cubesHelp: Helper = (q) => {
     return make(
       'cube-stack',
       'One layer first, then the layers',
-      [`Look at one layer. It is ${l} cubes long and ${w} cubes wide.`, `One layer has ${l} × ${w} = ${layer} cubes.`, `The stack is ${plural(h, 'layer')} high. ${layer} × ${h} = ?`],
+      [`Look at one layer. It is ${plural(l, 'cube')} long and ${plural(w, 'cube')} wide.`, `One layer has ${l} × ${w} = ${layer} cubes.`, `The stack is ${plural(h, 'layer')} high. ${layer} × ${h} = ?`],
       [`${layer} cubes in each layer, ${plural(h, 'layer')}: ${layer} × ${h} = ${layer * h}.`, answerLine(layer * h)],
       l <= 5 && w <= 5 && h <= 5 ? { kind: 'layers', l, w, h } : undefined,
     );
@@ -173,7 +173,8 @@ const calendarHelp: Helper = (q) => {
       'A week is 7 days',
       ['One week is 7 days. Going back one week takes 7 away from the date.', `${d} − 7 = ?`],
       [`${d} − 7 = ${d - 7}.`, `One week before ${d} ${birthday[2]} is ${right}.`, answerLine(right)],
-      { kind: 'month', weeks: 1 },
+      // The real dates, with the birthday lit and '?' one row up (not days 1 to 6 and a '?').
+      d - 7 >= 1 ? { kind: 'month', weeks: Math.ceil(d / 7), start: 0, given: d, ask: d - 7 } : { kind: 'month', weeks: 1 },
     );
   }
   return null;
@@ -234,7 +235,7 @@ const turnsHelp: Helper = (q) => {
       'turns',
       'Two quarter turns',
       ['Each turn left or right is a quarter turn. Right is clockwise, left is anticlockwise.', away ? `Turn ${t[1]}, then ${t[1]} again: is that a half turn? Which way is the opposite of the ${place[1]}?` : `Turn ${t[1]}, then ${t[2]}: do the two turns cancel out? Are you back where you started?`, `You started facing the ${place[1]}. Which way do you face now? ?`],
-      [away ? `Two quarter turns the same way make a half turn, so you face the opposite way to the ${place[1]}.` : 'A turn right and then a turn left cancel out: you end where you began.', answerLine(right)],
+      [away ? `Two quarter turns the same way make a half turn, so you face the opposite way to the ${place[1]}.` : `A turn ${t[1]} and then a turn ${t[2]} cancel out: you end where you began.`, answerLine(right)],
       { kind: 'turn', points: [`the ${place[1]}`, 'right', 'behind', 'left'], start: 0, steps: 0, moves: [t[1] === 'right' ? 1 : -1, t[2] === 'right' ? 1 : -1], hideEnd: true },
     );
   }

@@ -14,3 +14,17 @@
 .acl-table td.acl-row__actions .button { margin-left: 4px; }
 .acl-level { color: var(--ink-soft); }
 .acl-row--off { color: var(--ink-soft); }
+
+/* Phone and iPad upright (second review): the table was 896px wide in a box that scrolled sideways with nothing to show it,
+   so Edit, Turn off and Remove were off the edge. Each time is a card here, with its buttons in a row underneath. */
+@media (max-width: 900px) {
+  .acl-scroll { overflow-x: visible; }
+  .acl-table, .acl-table tbody { display: block; min-width: 0; }
+  .acl-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .acl-table tr { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .acl-table th, .acl-table td { padding: 0; border: 0; white-space: normal; }
+  .acl-table th[scope='row'] { flex: 1 0 100%; }
+  .acl-table td[data-label]::before { content: attr(data-label) ' '; color: var(--ink-soft); }
+  .acl-table td.acl-row__actions { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; text-align: left; }
+  .acl-table td.acl-row__actions .button { margin-left: 0; }
+}

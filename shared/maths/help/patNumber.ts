@@ -97,7 +97,7 @@ const tensIn: Helper = (q) => {
       ...card(
         'tens-in',
         'A hundred is 10 tens',
-        [`${n} is ${hs}${t ? ` and ${t} ${t === 1 ? 'ten' : 'tens'}` : ''}${n % 10 ? ` and ${n % 10} ${n % 10 === 1 ? 'one' : 'ones'}` : ''}.`, `1 hundred is 10 tens, so ${hs} is ${h * 10} tens.${n % 10 ? ' The ones are left over: they cannot make another ten.' : ''}`, `Now add the ${t} ${t === 1 ? 'ten' : 'tens'}: ${h * 10} + ${t} = ?`],
+        [`${n} is ${hs}${t ? ` and ${t} ${t === 1 ? 'ten' : 'tens'}` : ''}${n % 10 ? ` and ${n % 10} ${n % 10 === 1 ? 'one' : 'ones'}` : ''}.`, `${h === 1 ? '1 hundred is 10 tens.' : `1 hundred is 10 tens, so ${hs} is ${h * 10} tens.`}${n % 10 ? ' The ones are left over: they cannot make another ten.' : ''}`, `Now add the ${t} ${t === 1 ? 'ten' : 'tens'}: ${h * 10} + ${t} = ?`],
         [`${h * 10} + ${t} = ${answer} ${unit === 'ten' ? 'tens' : `${unit}s`}.`, answerLine(answer)],
       ),
       ...(n < 1000 ? { material: { kind: 'blocks' as const, set: { h, t, o: n % 10 } } } : {}),
@@ -180,7 +180,7 @@ const twoDigit: Helper = (q) => {
       'add-2digit',
       'Tens first, then ones',
       [`Split ${b} into ${t} and ${o}.`, `Add the tens first: ${a} + ${t} = ${mid}`, `Now add ${o}. Can you make ${mid + toTen} first? ${mid} + ${o} = ?`],
-      [`${a} + ${t} = ${mid}.`, `${mid} + ${toTen} = ${mid + toTen}, ${mid + toTen} + ${o - toTen} = ${a + b}.`, answerLine(a + b)],
+      [`${a} + ${t} = ${mid}.`, o === toTen ? `${mid} + ${o} = ${a + b}.` : `${mid} + ${toTen} = ${mid + toTen}, ${mid + toTen} + ${o - toTen} = ${a + b}.`, answerLine(a + b)],
     );
     const material = { kind: 'blocks' as const, set: { t: Math.floor(a / 10), o: a % 10 }, add: { t: Math.floor(b / 10), o } };
     const near = nearbyTen(a, b, '+');
@@ -299,8 +299,10 @@ const stories: Helper = (q) => {
     return card(
       'story-take',
       'Going away means taking away',
-      [`Some go away, so take away: ${a} − ${b}.`, `Take away the tens first: ${a} − ${t} = ${a - t}`, `Then take away the ${o} ones: ${a - t} − ${o} = ?`],
-      [`${a} − ${t} = ${a - t}.`, `${a - t} − ${o} = ${a - b}.`, answerLine(a - b)],
+      o === 0
+        ? [`Some go away, so take away: ${a} − ${b}.`, `${b} is ${t / 10} ${t === 10 ? 'ten' : 'tens'}. Take the tens away: ${a} − ${b} = ?`]
+        : [`Some go away, so take away: ${a} − ${b}.`, `Take away the tens first: ${a} − ${t} = ${a - t}`, `Then take away the ${o} ${o === 1 ? 'one' : 'ones'}: ${a - t} − ${o} = ?`],
+      o === 0 ? [`${a} − ${b} = ${a - b}.`, answerLine(a - b)] : [`${a} − ${t} = ${a - t}.`, `${a - t} − ${o} = ${a - b}.`, answerLine(a - b)],
     );
   }
   return null;
@@ -346,7 +348,7 @@ const tidy: Helper = (q) => {
     return card(
       'tidy',
       `Use ${round}, then fix up`,
-      [`${b} is just ${k} less than ${round}, so use ${round}.`, `First ${word} ${round}. That goes ${k} too far.`, `So put ${k} back the other way (${op === '+' ? 'take' : 'add'} ${k}). Which choice does that? ?`],
+      [`${b} is just ${k} less than ${round}, so use ${round}.`, `First ${word} ${round}. That goes ${k} too far.`, `${op === '+' ? `You added ${k} too many, so take ${k} off again.` : `You took ${k} too many, so add ${k} back.`} Which choice does that? ?`],
       [`${a} ${op} ${round} goes ${k} too far.`, `Fix up with ${other} ${k}: ${right}.`, answerLine(right)],
     );
   }

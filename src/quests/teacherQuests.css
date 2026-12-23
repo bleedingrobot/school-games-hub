@@ -161,3 +161,16 @@
 @media (max-width: 560px) {
   .tquests__past-row { grid-template-columns: 1fr; gap: 0.1rem; }
 }
+
+/* The real name, small under the player name (as on Progress). */
+.tquests__real { display: block; font-size: max(12.5px, 0.8rem); font-weight: 400; opacity: 0.75; }
+.tquests__day-short { display: none; }
+/* Phones: all seven days and the Days count fit without a sideways scroll (one-letter days, no all-time column). */
+@media (max-width: 560px) {
+  .tquests__table th,
+  .tquests__table td { padding: 0.35rem 0.15rem; }
+  .tquests__table th[scope='row'] { white-space: normal; overflow-wrap: anywhere; max-width: 7.5rem; }
+  .tquests__day-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tquests__day-short { display: inline; }
+  .tquests__all-time { display: none; }
+}

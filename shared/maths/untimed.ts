@@ -49,6 +49,9 @@ export const UNTIMED_SKILLS: readonly string[] = [
   'multiples',
   // The 31 gap skills with a picture or a sentence to read, or worked out in steps (docs/plans/ladder-gaps/PLAN.md, 23 Dec 2026).
   'round-any',
+  // Second review (23 Dec 2026): worked out, not recalled, like every other rounding skill; four to eight 7-digit numbers to read.
+  'round-huge',
+  'compare-any',
   'estimate-any',
   'column-step',
   'decimal-stories',

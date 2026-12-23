@@ -42,6 +42,13 @@ Wording and labels, colours and styling, tuning numbers, config restated in a te
 helpers, "renders without crashing" for simple screens, and anything a quick look in the browser shows. Check those by
 looking, not with a test.
 
+## Tests never call the live server
+
+`src/test-setup.ts` answers every request to `*.supabase.co` itself with the same "not signed in" reply the live project gave (and
+a live-updates socket there never opens), so a screen test that forgets to fake a data call sends nothing. Before 24 Dec 2026 such
+tests made about 41,000 refused calls a day to the live project. Fake the data module (`vi.mock('../data/...')`) as before; a
+test must never depend on what the live server says.
+
 ## Shared checks (don't duplicate them)
 
 - `scripts/migrations.test.ts`: no two migrations share a number.

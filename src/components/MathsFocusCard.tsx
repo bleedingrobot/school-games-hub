@@ -63,7 +63,10 @@ export default function MathsFocusCard({ homePage, path }: { homePage?: Promise<
   return (
     <section className={`panel focus-card${path ? ' my-maths' : ''}`} aria-labelledby="focus-card-title">
       <h2 id="focus-card-title" className="panel__title">
-        <span aria-hidden="true">🎯</span> {path ? 'My maths' : 'My maths focus'}
+        {/* One span, so the title stays on the left like the cards beside it (the heading spreads its children apart). */}
+        <span>
+          <span aria-hidden="true">🎯</span> {path ? 'My maths' : 'My maths focus'}
+        </span>
       </h2>
       <p>
         {note ?? 'Auto: the games pick the next maths for you, starting with what you are ready for.'}

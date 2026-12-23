@@ -494,7 +494,7 @@ function DashboardPage() {
       {/* New games, pictures and achievements, for pupils (src/news/hubNews.ts). */}
       {meId && !compact && (
         <div id="home-news">
-          <WhatsNew me={meId} today={today} canSee={canSee} onClose={() => setNewsClosed(true)} />
+          <WhatsNew me={meId} today={today} canSee={canSee} onClose={() => setNewsClosed(true)} brief={!phone} />
         </div>
       )}
 

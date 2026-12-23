@@ -537,6 +537,10 @@ function LookMaker({ pictures, onClose }: { pictures: MyTrophy[] | null; onClose
         ))}
         {(canSave || status) && (
           <div className="avatar-maker__bar">
+            {/* The big picture is far up the page on a phone: a small one here shows each change as it is picked. */}
+            <span className="avatar-maker__bar-pic" aria-hidden="true">
+              <AvatarImage avatar={wearing ? { pic: wearing.id, picTier: wearing.tier } : avatar} size={48} />
+            </span>
             <span>{canSave ? status ?? 'Not saved yet' : status === 'Saving…' ? status : 'Saved ✓'}</span>
             <button type="button" className="button button--primary" onClick={() => void save()} disabled={!canSave}>
               Save my look

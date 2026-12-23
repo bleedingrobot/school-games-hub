@@ -34,7 +34,7 @@ import { FLAG_RULES } from './foundational/config';
 import { DangerAction } from './Settings';
 import { useTeacherClass } from './TeacherClass';
 import { PupilSteps } from './progress/PupilSteps';
-import { focusText, ladderText } from './Students';
+import { focusText, ladderText, useHideRealNames } from './Students';
 import './students.css';
 
 // The warm-up reset brings the maths ladder with it, so it loads with this page, not with the teacher area.
@@ -46,6 +46,7 @@ export function StudentPage() {
   const { studentId } = useParams();
   const { classId } = useTeacherClass();
   const { profile } = useAuth();
+  const [hideReal] = useHideRealNames(profile?.id ?? '');
   const [card, setCard] = useState<StudentCard | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
@@ -106,7 +107,7 @@ export function StudentPage() {
             {card.hidden && <span className="tag tag--hidden">Hidden</span>}
           </h2>
           <p className="student-page__facts">
-            {card.realName && <span>{card.realName}</span>}
+            {card.realName && !hideReal && <span>{card.realName}</span>}
             {card.role === 'student' && (
               <span>{card.classes.length ? card.classes.map((c) => c.name).join(', ') : 'Not in a class'}</span>
             )}
@@ -180,7 +181,15 @@ function StudentDetail({ card, classId }: { card: StudentCard; classId: string }
         {card.focus && (
           <dl className="student-page__facts-list">
             <dt>Maths ladder</dt>
-            <dd>{ladderText(card.focus)}</dd>
+            <dd>
+              {ladderText(card.focus)}
+              {card.role === 'student' && classId && (
+                <>
+                  {' · '}
+                  <Link to={`/teacher/${classId}/maths/skills?pupil=${card.id}`}>See on the Skill map ›</Link>
+                </>
+              )}
+            </dd>
             <dt>Focus</dt>
             <dd>{focusText(card.focus)}</dd>
             <dt>Last 7 days</dt>

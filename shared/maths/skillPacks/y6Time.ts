@@ -128,7 +128,7 @@ const hmin = oneKey(
     if (!isInt(m, 1, 6) || !isInt(v, 0, 1) || (v === 1 && (m % 2 === 0 || m < 3))) return null;
     const whole = Math.floor(m / 2);
     const text = v === 1 ? `${whole} h 30 min` : m === 1 ? '½ h' : m % 2 === 1 ? `${whole}½ h` : `${whole} h`;
-    const spoken = v === 1 ? `${whole} hours 30 minutes equals how many minutes?` : `${halfHours(m)} equals how many minutes?`;
+    const spoken = v === 1 ? `${whole} ${whole === 1 ? 'hour' : 'hours'} 30 minutes equals how many minutes?` : `${halfHours(m)} equals how many minutes?`;
     const a = m * 30;
     return typed({ parts: [text, '=', '?', 'min'], spoken, answer: a }, { 'used 100 minutes in an hour': (m * 100) / 2, 'forgot the half': whole * 60, 'counted the half hour as 50': whole * 60 + 50, 'one hour too many': a + 60, 'one hour short': a - 60, 'half an hour too many': a + 30, 'half an hour short': a - 30 });
   },

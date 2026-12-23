@@ -56,19 +56,22 @@ export const NEW_GAMES: Record<string, string> = {
 export const NEW_FOR_DAYS = 21;
 
 /**
- * About how many games are New at once (full review, 23 Dec 2026: 73 of 137 games wore the tag, so it no longer helped). Only the
- * newest ones do; games that went live on the same day keep or lose the tag together.
+ * How many games are New at once (full review, 23 Dec 2026: 73 of 137 games wore the tag, so it no longer helped; James chose the
+ * newest 12). Only the newest ones do. Games that went live on the same day are taken in the order of their ids, so it is never
+ * more than 12 (the second review found 20 when the cut was by day).
  */
 export const NEW_AT_ONCE = 12;
 
-/** The day the NEW_AT_ONCE-th newest game went live, worked out once a day: games from that day on are New. */
-let newest = { today: '', since: '' };
-function newestSince(today: string): string {
+/** The NEW_AT_ONCE newest games live by `today`, worked out once a day. */
+let newest: { today: string; ids: ReadonlySet<string> } = { today: '', ids: new Set() };
+function newestIds(today: string): ReadonlySet<string> {
   if (newest.today !== today) {
-    const days = Object.values(NEW_GAMES).filter((d) => d <= today).sort().reverse();
-    newest = { today, since: days[NEW_AT_ONCE - 1] ?? '' };
+    const live = Object.entries(NEW_GAMES)
+      .filter(([, day]) => day <= today)
+      .sort(([a, dayA], [b, dayB]) => dayB.localeCompare(dayA) || a.localeCompare(b));
+    newest = { today, ids: new Set(live.slice(0, NEW_AT_ONCE).map(([id]) => id)) };
   }
-  return newest.since;
+  return newest.ids;
 }
 
 /** Whether a game still wears its "New" tag on the NZ day of `now`. */
@@ -77,5 +80,5 @@ export function isNewGame(id: string, now: Date = new Date()): boolean {
   if (!from) return false;
   const today = nzDay(now);
   const until = new Date(Date.parse(`${from}T00:00:00Z`) + NEW_FOR_DAYS * 86_400_000).toISOString().slice(0, 10);
-  return today >= from && today < until && from >= newestSince(today);
+  return today >= from && today < until && newestIds(today).has(id);
 }

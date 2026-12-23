@@ -299,6 +299,8 @@ const answers: Record<string, (a: Row) => unknown> = {
   teacher_name_requests: () => [],
   teacher_new_trophies: () => [],
   teacher_question_skips: () => [],
+  teacher_training_answered: () => [],
+  teacher_class_hardest: () => [],
   teacher_student_years: () => [],
   teacher_isles_halls: () => [],
   teacher_robin_class: () => ({ players: 8, feasts: 31 }),

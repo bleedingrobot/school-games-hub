@@ -66,10 +66,10 @@ describe('game registry', () => {
       .flatMap((sql) => sql.split(/insert into public\.game_measures/).slice(1))
       .join('\n');
     expect(Object.keys(NEW_GAMES).filter((id) => !measures.includes(`('${id}', '`))).toEqual([]);
-    // Only the newest dozen or so wear the "New" tag, never a game with one newer than it left out.
+    // Only the newest 12 wear the "New" tag (never 20 because many share a day), never a game with one newer than it left out.
     const on = new Date('2026-12-23T00:00:00Z');
     const isNew = Object.keys(NEW_GAMES).filter((id) => NEW_GAMES[id] <= '2026-12-23' && isNewGame(id, on));
-    expect(isNew.length).toBeGreaterThanOrEqual(NEW_AT_ONCE);
+    expect(isNew.length).toBe(NEW_AT_ONCE);
     expect(isNew.filter((id) => NEW_GAMES[id] !== '2026-12-23')).toEqual([]);
     expect(isNewGame('hivebound', on)).toBe(false);
     }

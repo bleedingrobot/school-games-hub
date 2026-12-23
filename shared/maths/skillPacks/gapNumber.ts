@@ -572,7 +572,7 @@ export const GAP_NUMBER_SKILL_KEYS: Record<string, readonly string[]> = {
   'times-2digit': ['tim2d:tens', 'tim2d:next'],
 };
 
-export const GAP_NUMBER_SLOW_KEYS: readonly string[] = ['tim2d:next'];
+export const GAP_NUMBER_SLOW_KEYS: readonly string[] = ['tim2d:next', 'tenany:bigger'];
 
 export const GAP_NUMBER_LADDER: readonly Y6Row[] = [
   { id: 'place-any', label: 'Place value of any number', tiny: 'Place value, any', stage: 'place-value', after: 'count-zero', tags: ['MS.Y6.NUM.NS.P1'] },

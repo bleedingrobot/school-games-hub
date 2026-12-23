@@ -409,15 +409,14 @@ const repeatNext: Helper = (q) => {
   const pt = pattern(q);
   if (!pt || (q.prompt !== 'What comes next?' && !/^Keep going\. What is the (2nd|3rd) one after the end\?$/.test(q.prompt ?? ''))) return null;
   const { shown, unit, boxes } = pt;
-  const tail = shown.slice(-Math.min(unit.length, 2)).join(' ');
   const steps = [
     `Find the part that repeats. Here ${unit.join(' ')} comes again and again.${boxes === 1 ? ' The box □ is the 1st one after the end. What is the 2nd?' : boxes === 2 ? ' The boxes □ □ are the 1st and 2nd ones after the end. What is the 3rd?' : ''}`,
-    `The pattern ends with ${tail}. Where is that in the part ${unit.join(' ')}?`,
+    `Say the part over and over along the pattern: ${unit.join(' ')}, ${unit.join(' ')} ... Where in the part does the pattern stop?`,
   ];
   steps.push(boxes === 0 ? 'Which one comes after that? ?' : `Keep counting on ${boxes + 1} along the part. Which one do you land on? ?`);
   const bare = (t: string) => t.replace(/,$/, '');
   const landed = bare(unit[(shown.length + boxes) % unit.length]);
-  return withShow(card('pattern', 'Find the part that repeats', ...steps), `The part that repeats is ${unit.map(bare).join(' ')}.`, boxes === 0 ? `After ${bare(shown[shown.length - 1])} comes ${landed}.` : `Counting on ${boxes + 1} along the part lands on ${landed}.`, answerLine(landed));
+  return withShow(card('pattern', 'Find the part that repeats', ...steps), `The part that repeats is ${unit.map(bare).join(' ')}.`, boxes === 0 ? `After ${bare(shown[shown.length - 1])} comes ${landed}.` : `After ${bare(shown[shown.length - 1])} come ${Array.from({ length: boxes + 1 }, (_, i) => bare(unit[(shown.length + i) % unit.length])).join(', ')}. The ${boxes === 1 ? '2nd' : '3rd'} is ${landed}.`, answerLine(landed));
 };
 
 const repeatWhich: Helper = (q) => {

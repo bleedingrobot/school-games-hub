@@ -702,12 +702,12 @@ const storyFamilies = [oneStep, twoStep];
 const SETS = [
   ['▲', '●', '■', '★'],
   ['🐱', '🐶', '🐟', '🐦'],
-  ['🟥', '🔷', '💚', '⭐'],
+  ['🟥', '🔷', '💚', '🟡'],
 ];
 const SPOKEN_TOKEN: Record<string, string> = {
   '▲': 'triangle', '●': 'circle', '■': 'square', '★': 'star',
   '🐱': 'cat', '🐶': 'dog', '🐟': 'fish', '🐦': 'bird',
-  '🟥': 'red', '🔷': 'blue', '💚': 'green', '⭐': 'yellow',
+  '🟥': 'red', '🔷': 'blue', '💚': 'green', '🟡': 'yellow',
 };
 const sp = (t: string) => SPOKEN_TOKEN[t] ?? t;
 

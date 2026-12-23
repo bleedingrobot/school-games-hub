@@ -48,3 +48,11 @@ nothing. The biggest single file is 4 MB.
   (`cloudflare/site/github-redirect/index.html`, also as 404.html) as `github-pages`. GitHub Pages deploys only after
   gameshub.nz has the new build. `keep-old-assets.mjs` reads gameshub.nz. Supabase `site_url` becomes gameshub.nz.
   Undo: revert the switch PR (one publish puts the full site back on GitHub Pages).
+
+## Headers (24 Dec 2026, second full review)
+
+`public/_headers` is copied into `dist/` by the build and read by Cloudflare: the safety headers for every file (no framing by
+other websites, no MIME sniffing, a short referrer, HTTPS for six months, camera for this site only, no microphone or location)
+and the year-long cache for `/assets/*` (this rule used to be written by the publish step, which now only checks the file is
+there). `scripts/site-headers.test.ts` checks it. No Content-Security-Policy yet: try one in Report-Only mode first, with a
+place to send the reports. The publish also warns at 70,000 files and stops at 95,000 (the limit is 100,000).
