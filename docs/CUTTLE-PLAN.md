@@ -1,6 +1,6 @@
 # Cuttle Cove (id `cuttle`): plan
 
-**Status (23 Dec 2026 NZ):** built and tested, going live switched on for every class. Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (23 Dec 2026 NZ):** live since about 10:12pm, on for every class (PR #1740); the card creatures followed. Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 James picked this from a list of open source card games on 23 Dec 2026 ("Do 1, 2 and 3"; this is number 1). Each child plays on their own device with their own ladder questions, on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)).
 
@@ -23,7 +23,7 @@ The rules are Cuttle, a two-player battle with an ordinary pack of cards, from [
 
 ## Two devices on slow wifi
 
-WIFIRESULT How to repeat it: `preview/cuttle/main.tsx`.
+Two real browsers (computer and phone size) through `scripts/slow-wifi.mjs` (250 to 450 ms each way, 150 kbps), with the phone's wifi cut for 9 seconds: the computer stepped in, the phone got its seat back, and both ended on the same result. How to repeat it: `preview/cuttle/main.tsx`.
 
 ## Achievements, trophy, quests, boards
 
