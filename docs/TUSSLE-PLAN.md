@@ -1,6 +1,6 @@
 # Tower Tussle (id `tussle`): plan
 
-**Status (23 Dec 2026 NZ):** built and tested, going live switched on for every class. Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
+**Status (23 Dec 2026 NZ):** live and switched on for every class (PR #1735), with Bella's clips, all its paintings and its theme music. Not yet played by two signed-in pupils, nor on a real iPad or Chromebook.
 
 James asked for open source card games on 23 Dec 2026 and said "Let's add all three"; this is the third. Each child plays on their own device with their own ladder questions, on the shared two-player rooms ([game-guide/12-two-player-live.md](game-guide/12-two-player-live.md)).
 

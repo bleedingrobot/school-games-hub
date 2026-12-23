@@ -1,0 +1,101 @@
+{
+ "_from": "docs/shadow-art/config.json. Fold (docs/FOLD-ART-PLAN.md). One try each.",
+ "game": "fold",
+ "filename_prefix": "fold/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "scene",
+ "seed_by": "name",
+ "styles": {
+  "scene": "Bright storybook digital painting for a children's game, rich friendly colours, warm glowing light, cartoon, exciting but not scary, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, gore, blood, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/fold-art",
+ "picks": "docs/fold-art/picks.json",
+ "art_dir": "public/fold/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-fold",
+   "prompt": "A bright orange origami paper fox made of crisp folded paper, happily leaping across a giant sheet of cream paper whose corner is curling over in a huge bold fold, showing its sunny yellow back like a bridge. A small red round-topped door stands on the yellow folded part at the right, a glowing golden star floats above it. Teal wooden desk underneath, a few colourful paper cranes flying, warm sunlight, big clear shapes, calm soft teal space at the top. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "scene",
+   "file": "fold"
+  },
+  {
+   "name": "desk-maths",
+   "prompt": "Looking straight down from above at a teal painted wooden desk, with a wooden ruler and two sharpened colour pencils along the far left edge and a pink eraser and some silver paperclips at the far right edge. The whole middle of the desk is large, empty, plain and evenly lit. Nobody in the picture, no paper in the middle. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "maths",
+   "folder": "desks"
+  },
+  {
+   "name": "desk-comic",
+   "prompt": "Looking straight down from above at a warm orange wooden desk in a hero fan's bedroom, with paint pots and a fat brush at the far left edge and a folded red hero cape and a small toy robot at the far right edge. The whole middle of the desk is large, empty, plain and evenly lit. Nobody in the picture, no paper in the middle. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "comic",
+   "folder": "desks"
+  },
+  {
+   "name": "desk-music",
+   "prompt": "Looking straight down from above at a dark polished walnut piano top, with a small golden trumpet at the far left edge and two red drumsticks and a little silver bell at the far right edge. The whole middle of the desk is large, empty, plain and evenly lit. Nobody in the picture, no paper in the middle. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "music",
+   "folder": "desks"
+  },
+  {
+   "name": "desk-map",
+   "prompt": "Looking straight down from above at weathered blue ship deck planks, with a brass compass and a coil of rope at the far left edge and a pile of gold coins and a pink seashell at the far right edge. The whole middle of the desk is large, empty, plain and evenly lit. Nobody in the picture, no paper in the middle. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "map",
+   "folder": "desks"
+  },
+  {
+   "name": "desk-stars",
+   "prompt": "Looking straight down from above at a deep purple painted desk at night under soft moonlight, with a small brass telescope at the far left edge and a glowing round moon lamp and tiny glowing stars at the far right edge. The whole middle of the desk is large, empty, plain and evenly lit. Nobody in the picture, no paper in the middle. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "stars",
+   "folder": "desks"
+  },
+  {
+   "name": "desk-origami",
+   "prompt": "Looking straight down from above at a pale honey bamboo table, with a neat stack of colourful square origami papers at the far left edge and two folded paper cranes and pink cherry blossom at the far right edge. The whole middle of the desk is large, empty, plain and evenly lit. Nobody in the picture, no paper in the middle. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "origami",
+   "folder": "desks"
+  }
+ ]
+}

@@ -138,7 +138,7 @@
 .tus-match .duo-cheers__tab { order: -1; opacity: 1; }
 .tus-clock { cursor: default; font-variant-numeric: tabular-nums; }
 .tus-clock--soon { background: #d63f18; }
-.tus-stage { position: relative; min-height: 0; overflow: hidden; background: linear-gradient(#7ecbf5, #d9f3ff 70%) center bottom / cover; }
+.tus-stage { position: relative; min-height: 0; overflow: hidden; background: linear-gradient(#7ecbf5, #d9f3ff 70%) center 45% / cover; }
 .tus-stage--windy { background-color: #9cc9e0; }
 .tus-stage--canyon { background-image: linear-gradient(#ffc27a, #ffe9c4 70%); }
 .tus-stage--caves { background-image: linear-gradient(#2c2163, #7a5fc4 80%); }
