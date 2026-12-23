@@ -1,0 +1,101 @@
+{
+ "_from": "docs/weather-art/config.json. Tiny Weather (docs/WEATHER-ART-PLAN.md). One try each.",
+ "game": "weather",
+ "filename_prefix": "weather/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "scene",
+ "seed_by": "name",
+ "styles": {
+  "scene": "Bright storybook digital painting for a children's game, rich friendly colours, warm glowing light, cartoon, exciting but not scary, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, scary, gore, blood, existing game characters, copyrighted characters",
+ "inbox": "~/dragon-art-inbox/weather-art",
+ "picks": "docs/weather-art/picks.json",
+ "art_dir": "public/weather/art",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "home-weather",
+   "prompt": "Close up of a small round fluffy white cloud with a cute smiling face, two dot eyes and rosy pink cheeks, floating happily over a tiny bright seaside village and raining sparkling blue drops on a vegetable garden full of big orange pumpkins. Little cheerful villagers wave up at the cloud, washing flaps on a line, a red roofed windmill on a green hill, a small red sailing boat on a turquoise sea, sunny sky with calm space at the top. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "scene",
+   "file": "weather"
+  },
+  {
+   "name": "place-seaside",
+   "prompt": "A picture of a tiny seaside village seen from the air, green hills, a windmill and a small church with a blue roof, vegetable gardens, a golden beach and a turquoise sea with a red sailing boat, sunny morning. The middle of the picture is calm and simple. No people close up, no clouds with faces. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "seaside",
+   "folder": "places"
+  },
+  {
+   "name": "place-farm",
+   "prompt": "A picture of a bright green farm valley seen from the air, a big red barn, golden corn fields, white fluffy sheep in a paddock, apple trees, a round blue lake, late afternoon golden light. The middle of the picture is calm and simple. No people close up, no clouds with faces. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "farm",
+   "folder": "places"
+  },
+  {
+   "name": "place-mountain",
+   "prompt": "A picture of a cosy snowy mountain village seen from the air, wooden lodges with snowy roofs, pine trees, a frozen lake, a ski slope with little flags, a striped hot air balloon, crisp blue sky. The middle of the picture is calm and simple. No people close up, no clouds with faces. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "mountain",
+   "folder": "places"
+  },
+  {
+   "name": "place-city",
+   "prompt": "A picture of a colourful friendly toy city by a harbour seen from the air, small bright tower blocks with rooftop gardens, a big clock tower, a little red tram, a round fountain, kites in the sky, soft pink sunset. The middle of the picture is calm and simple. No people close up, no clouds with faces. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "city",
+   "folder": "places"
+  },
+  {
+   "name": "place-island",
+   "prompt": "A picture of a round tropical volcano island seen from the air, a friendly smoking volcano, palm trees, white sand, a red and white striped lighthouse, a small wooden sailing ship, clear turquoise sea. The middle of the picture is calm and simple. No people close up, no clouds with faces. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "island",
+   "folder": "places"
+  },
+  {
+   "name": "place-carnival",
+   "prompt": "A picture of a glowing night carnival by the sea seen from the air, a striped big top tent, a ferris wheel with golden lights, floating paper lanterns, fireworks in a deep blue starry sky. The middle of the picture is calm and simple. No people close up, no clouds with faces. Wide landscape picture, no text, no letters, no logos, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "style": "scene",
+   "file": "carnival",
+   "folder": "places"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "name": "theme",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "playful storybook wizard duel theme, pizzicato strings, celesta, woodblock, light hand drums, cheerful and a little mysterious, 104 bpm, instrumental, steady unbroken groove, continuous driving beat, no stops, no breaks, no vocals, video game soundtrack, kids game music, high quality, loopable, steady tempo",
+    "seed": 63003,
+    "bpm": 105,
+    "seconds": 82.29,
+    "take_kept": 3,
+    "lufs_target": -18,
+    "note": "4 takes made (seeds 63001-63004, 125 s each). silencedetect n=-40dB d=0.08: 63001 has a stop at 72 s, 63002 starts very quietly, 63004 has silence at the start and no clear tempo; 63003 only has its tail (124.7 s) and holds a clear 105 bpm (asked for 104), so it was kept. Cut to 36 bars from 13.3 s with a 0.25 s crossfade over the join, levelled to -18 LUFS, 128 kbps mp3. Played three times in a row, silencedetect finds no silence."
+  }
+]
