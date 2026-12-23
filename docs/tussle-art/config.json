@@ -1,0 +1,661 @@
+{
+  "_from": "docs/seabattle-art/config.json. Tower Tussle (docs/TUSSLE-ART-PLAN.md): the home card, a picture for each of the five lands and one for each of the 44 cards. Home card first. One try each.",
+  "game": "tussle",
+  "filename_prefix": "tussle/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright glossy storybook digital painting for a children's game, clean shapes, bold friendly candy colours, soft shiny highlights, funny and fun, cartoon, not scary, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, blood, sword, blade, gun, cannon, explosion, fire, smoke, border, frame, playing card, existing game characters, copyrighted characters, people, human",
+  "inbox": "~/dragon-art-inbox/tussle-art",
+  "picks": "docs/tussle-art/picks.json",
+  "art_dir": "src/games/tussle/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-tussle",
+      "prompt": "Two tall funny toy castle towers facing each other across a sunny green meadow: on the left a sandy yellow brick tower with a pointy red roof and a happy cartoon koala in a yellow builder's hat peeking out of its window, on the right a red brick tower with a giant red and white toadstool roof and a laughing cartoon frog peeking out of its window, a woolly cartoon ram and a bouncy green frog charging across the middle, glittering gold stars and a comet flying overhead, big blue sky with fluffy clouds. Exactly two towers. Wide landscape picture for a game title picture. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "tussle"
+    },
+    {
+      "name": "land-meadow",
+      "prompt": "A bright sunny green meadow full of yellow buttercups, soft round hills far away, fluffy white clouds in a big blue sky, seen from the side like a stage, flat ground along the bottom. Calm and empty in the middle. No buildings, no castles. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "meadow",
+      "folder": "lands"
+    },
+    {
+      "name": "land-windy",
+      "prompt": "A breezy green hilltop with bending grass and tiny colourful kites and leaves blowing in a pale blue sky with swirly long clouds, little windmills far away, seen from the side like a stage, flat ground along the bottom. Calm and empty in the middle. No buildings, no castles. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "windy",
+      "folder": "lands"
+    },
+    {
+      "name": "land-canyon",
+      "prompt": "A warm orange canyon whose rounded cliffs look like stacks of golden biscuits, caramel coloured rocks at the far left and far right, peach coloured sky, seen from the side like a stage, flat ground along the bottom. Calm and empty in the middle. No buildings, no castles. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "canyon",
+      "folder": "lands"
+    },
+    {
+      "name": "land-caves",
+      "prompt": "Inside a huge friendly purple crystal cave, glowing blue and pink crystals at the far left and far right and along the top, soft sparkles in the air, seen from the side like a stage, flat ground along the bottom. Calm and empty in the middle. No buildings, no castles. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "caves",
+      "folder": "lands"
+    },
+    {
+      "name": "land-peak",
+      "prompt": "A high rocky mountain top at sunset, crimson and orange sky with golden clouds below, smooth dark red rocks at the far left and far right, one tiny friendly dragon shape flying far away, seen from the side like a stage, flat ground along the bottom. Calm and empty in the middle. No buildings, no castles. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "b",
+      "file": "peak",
+      "folder": "lands"
+    },
+    {
+      "name": "card-fence",
+      "prompt": "Close-up picture of a neat little white wooden picket fence on green grass, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "fence",
+      "max": 384
+    },
+    {
+      "name": "card-wall",
+      "prompt": "Close-up picture of a short sturdy red brick wall on green grass with a trowel resting on it, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "wall",
+      "max": 384
+    },
+    {
+      "name": "card-stone",
+      "prompt": "Close-up picture of a huge wall of big round grey stones with moss on it, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "stone",
+      "max": 384
+    },
+    {
+      "name": "card-moles",
+      "prompt": "Close-up picture of two happy cartoon moles in yellow builder's hats digging up red bricks from the ground, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "moles",
+      "max": 384
+    },
+    {
+      "name": "card-ladder",
+      "prompt": "Close-up picture of a tall bendy wooden ladder leaning on a sandy yellow brick tower, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "ladder",
+      "max": 384
+    },
+    {
+      "name": "card-bridge",
+      "prompt": "Close-up picture of a wooden castle drawbridge with thick ropes coming down over a blue moat, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "bridge",
+      "max": 384
+    },
+    {
+      "name": "card-treehouse",
+      "prompt": "Close-up picture of a cosy round tree house with a red roof in a big green tree, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "treehouse",
+      "max": 384
+    },
+    {
+      "name": "card-crate",
+      "prompt": "Close-up picture of an open wooden crate with red bricks, glittering stars and brown acorns bursting out, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "crate",
+      "max": 384
+    },
+    {
+      "name": "card-catchup",
+      "prompt": "Close-up picture of three busy cartoon beavers in yellow builder's hats running with red bricks in their arms, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "catchup",
+      "max": 384
+    },
+    {
+      "name": "card-pancakes",
+      "prompt": "Close-up picture of a very tall wobbly tower of golden pancakes with syrup dripping and a cherry on top, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "pancakes",
+      "max": 384
+    },
+    {
+      "name": "card-wobble",
+      "prompt": "Close-up picture of a giant round drum bouncing on the ground with big curved sound waves, a cracked red brick wall behind, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "wobble",
+      "max": 384
+    },
+    {
+      "name": "card-pies",
+      "prompt": "Close-up picture of a wooden seesaw tossing a big cream pie through the air, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "pies",
+      "max": 384
+    },
+    {
+      "name": "card-hedge",
+      "prompt": "Close-up picture of a giant thick green hedge trimmed into a castle wall shape, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "hedge",
+      "max": 384
+    },
+    {
+      "name": "card-box",
+      "prompt": "Close-up picture of an open cardboard box with a small colourful toy castle popping out on a spring, soft warm peach background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "box",
+      "max": 384
+    },
+    {
+      "name": "card-twinkle",
+      "prompt": "Close-up picture of one small smiling golden star twinkling in a purple night sky, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "twinkle",
+      "max": 384
+    },
+    {
+      "name": "card-lift",
+      "prompt": "Close-up picture of a bright golden star lifting a piece of brick tower up into a purple night sky, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "lift",
+      "max": 384
+    },
+    {
+      "name": "card-stairs",
+      "prompt": "Close-up picture of a staircase made of a bright rainbow going up into clouds, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "stairs",
+      "max": 384
+    },
+    {
+      "name": "card-well",
+      "prompt": "Close-up picture of a round stone wishing well glowing with blue starlight, one plain smooth gold coin dropping in, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "well",
+      "max": 384
+    },
+    {
+      "name": "card-tickle",
+      "prompt": "Close-up picture of one fluffy white cloud with a cheeky smile holding out a long feather, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "tickle",
+      "max": 384
+    },
+    {
+      "name": "card-comet",
+      "prompt": "Close-up picture of one cheeky grinning blue comet with a long glittering tail zooming through a purple sky, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "comet",
+      "max": 384
+    },
+    {
+      "name": "card-pocket",
+      "prompt": "Close-up picture of a small blue cloth pocket with one tiny glowing star peeking out, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "pocket",
+      "max": 384
+    },
+    {
+      "name": "card-glow",
+      "prompt": "Close-up picture of a friendly cartoon glow-worm hanging inside a glass lantern full of golden light, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "glow",
+      "max": 384
+    },
+    {
+      "name": "card-moons",
+      "prompt": "Close-up picture of two smiling crescent moons side by side in a purple starry sky, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "moons",
+      "max": 384
+    },
+    {
+      "name": "card-beanstalk",
+      "prompt": "Close-up picture of a huge twisty green beanstalk shooting up into purple clouds, glowing magic beans at the bottom, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "beanstalk",
+      "max": 384
+    },
+    {
+      "name": "card-cushion",
+      "prompt": "Close-up picture of a giant puffy cushion made of white cloud with golden tassels floating in a violet sky, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "cushion",
+      "max": 384
+    },
+    {
+      "name": "card-sneeze",
+      "prompt": "Close-up picture of one round golden cartoon star sneezing out a burst of little sparkles, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "sneeze",
+      "max": 384
+    },
+    {
+      "name": "card-shower",
+      "prompt": "Close-up picture of many small colourful comets with glittering tails falling across a deep purple sky, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "shower",
+      "max": 384
+    },
+    {
+      "name": "card-sunrise",
+      "prompt": "Close-up picture of a glowing golden sunrise bursting over purple clouds with magic swirls of light, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "sunrise",
+      "max": 384
+    },
+    {
+      "name": "card-rocket",
+      "prompt": "Close-up picture of a pointy red toy rocket used as the roof of a brick tower, lifting off with golden stardust underneath, soft violet starry background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "rocket",
+      "max": 384
+    },
+    {
+      "name": "card-frog",
+      "prompt": "Close-up picture of one happy green cartoon frog leaping high with its legs stretched out, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "frog",
+      "max": 384
+    },
+    {
+      "name": "card-monkey",
+      "prompt": "Close-up picture of one cheeky brown cartoon monkey laughing and holding a banana, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "monkey",
+      "max": 384
+    },
+    {
+      "name": "card-ram",
+      "prompt": "Close-up picture of one fluffy white cartoon ram with big curly horns running forward, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "ram",
+      "max": 384
+    },
+    {
+      "name": "card-squirrels",
+      "prompt": "Close-up picture of three small red squirrels sitting at tiny wooden desks with acorns on them, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "squirrels",
+      "max": 384
+    },
+    {
+      "name": "card-bees",
+      "prompt": "Close-up picture of three chubby smiling cartoon bumblebees flying in a line, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "bees",
+      "max": 384
+    },
+    {
+      "name": "card-beavers",
+      "prompt": "Close-up picture of two cartoon beavers carrying one big log together, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "beavers",
+      "max": 384
+    },
+    {
+      "name": "card-mouse",
+      "prompt": "Close-up picture of one tiny grey cartoon mouse running very fast with dust puffs behind, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "mouse",
+      "max": 384
+    },
+    {
+      "name": "card-rhino",
+      "prompt": "Close-up picture of one big round grey cartoon rhino charging forward with a determined grin, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "rhino",
+      "max": 384
+    },
+    {
+      "name": "card-magpie",
+      "prompt": "Close-up picture of one clever black and white cartoon magpie flying with a sparkly star in its beak, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "magpie",
+      "max": 384
+    },
+    {
+      "name": "card-hedgehog",
+      "prompt": "Close-up picture of one cartoon hedgehog curled up in a ball rolling down a green hill, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "hedgehog",
+      "max": 384
+    },
+    {
+      "name": "card-goats",
+      "prompt": "Close-up picture of three cartoon mountain goats with sunglasses standing on a rock, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "goats",
+      "max": 384
+    },
+    {
+      "name": "card-pelican",
+      "prompt": "Close-up picture of one big white cartoon pelican flying with a brown parcel in its beak, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "pelican",
+      "max": 384
+    },
+    {
+      "name": "card-raccoon",
+      "prompt": "Close-up picture of one sneaky cartoon raccoon tiptoeing with a red brick under its arm, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "raccoon",
+      "max": 384
+    },
+    {
+      "name": "card-elephants",
+      "prompt": "Close-up picture of three happy cartoon elephants marching in a line holding tails, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "elephants",
+      "max": 384
+    },
+    {
+      "name": "card-dragon",
+      "prompt": "Close-up picture of one chubby green cartoon dragon yawning sleepily, curled up on a pile of acorns, soft fresh green background, one simple subject, large and centred, filling the square, bold clear shape that reads at a tiny size. No people, no hands, no letters, no signs, no text, no numbers, no logos.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "b",
+      "folder": "cards",
+      "file": "dragon",
+      "max": 384
+    }
+  ]
+}

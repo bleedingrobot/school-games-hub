@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNo
 import { GRANT_QUESTIONS } from '../../../shared/thrill/config';
 import { NEXT_STEPS, nextStep, type Progress } from '../../../shared/thrill/progress';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { MusicButton } from '../GameMusic';
 import { speak, stopSpeaking, useReadAloud } from '../../speech';
 import { gated, pollEvery } from '../../lib/calls';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -308,6 +309,7 @@ export function ThrillGame({ backend, onServer = false, gameUrl }: { backend: Th
         {open && <span className={`th-saved th-saved--${saving}`} title="Your park saves by itself every few minutes">{saving === 'saving' ? 'Saving…' : saving === 'failed' ? 'Not saved yet' : saving === 'saved' ? 'Saved' : ''}</span>}
         <button type="button" className="th-btn th-btn--small" onClick={() => setSheet('howto')} aria-label="How to play">?</button>
         <button type="button" className="th-btn th-btn--small" aria-pressed={voice.on} onClick={() => voice.setOn(!voice.on)} title="Kiri’s voice">{voice.on ? '🗣️' : '🔇'}</button>
+        <MusicButton className="th-btn th-btn--small" />
       </div>
       {hostReady && <iframe ref={frameRef} className="th-frame" src={src} title="Thrill Park" allow="fullscreen" />}
       {hostReady && <TurnPhoneCard want="landscape" game="thrill" />}

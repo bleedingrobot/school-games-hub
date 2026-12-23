@@ -162,7 +162,7 @@ export function makeHandler(services: Services) {
       if (!course || (mode !== 'up' && mode !== 'down') || typeof seed !== 'string' || typeof stamp !== 'string' || seed.length > 80 || stamp.length > 200) {
         return reply(400, { error: "That answer couldn't be read." });
       }
-      if (!Number.isInteger(slot) || typeof answer !== 'number' || !Number.isFinite(answer) || answer < 0 || answer > 1_000_000) {
+      if (!Number.isInteger(slot) || typeof answer !== 'number' || !Number.isFinite(answer) || answer < 0 || answer > 1_000_000_000) {
         return reply(400, { error: "That answer couldn't be read." });
       }
       const problem = await stampProblem(course.def.id, mode, seed, stamp);

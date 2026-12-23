@@ -15,6 +15,10 @@ import { PAT_NUMBER_HELPERS } from './patNumber';
 import { PAT_FACTS_HELPERS } from './patFacts';
 import { PAT_PICTURE_HELPERS } from './patPicture';
 import { PAT_DATA_HELPERS } from './patData';
+import { GAP_NUMBER_HELPERS } from './gapNumber';
+import { GAP_MEASURE_HELPERS } from './gapMeasure';
+import { GAP_STATS_HELPERS } from './gapStats';
+import { GAP_SHAPE_HELPERS } from './gapShape';
 import { pictureFor } from '../pictures';
 import { sum } from './read';
 import { answerLine } from './showMe';
@@ -25,7 +29,7 @@ import type { HelpCard, HelpContext, HelpQuestion, Helper } from './types';
 export type { HelpCard, HelpContext, HelpQuestion } from './types';
 
 /** Most specific first: the topic files' own question types before the plain sums and patterns of the basic facts. */
-const HELPERS: Helper[] = [...BESIDE_HELPERS, ...PAT_NUMBER_HELPERS, ...PAT_FACTS_HELPERS, ...PAT_PICTURE_HELPERS, ...PAT_DATA_HELPERS, ...YEAR1_HELPERS, ...YEAR3_FIRST_HELPERS, ...Y2_HELPERS, ...MEASURE_HELPERS, ...ALGEBRA_HELPERS, ...FRACTIONS_HELPERS, ...NUMBER_HELPERS, ...BASIC_HELPERS, ...YEAR3_HELPERS, ...Y2_LATE_HELPERS];
+const HELPERS: Helper[] = [...BESIDE_HELPERS, ...GAP_NUMBER_HELPERS, ...GAP_MEASURE_HELPERS, ...GAP_STATS_HELPERS, ...GAP_SHAPE_HELPERS, ...PAT_NUMBER_HELPERS, ...PAT_FACTS_HELPERS, ...PAT_PICTURE_HELPERS, ...PAT_DATA_HELPERS, ...YEAR1_HELPERS, ...YEAR3_FIRST_HELPERS, ...Y2_HELPERS, ...MEASURE_HELPERS, ...ALGEBRA_HELPERS, ...FRACTIONS_HELPERS, ...NUMBER_HELPERS, ...BASIC_HELPERS, ...YEAR3_HELPERS, ...Y2_LATE_HELPERS];
 
 /** A last step that is already a question ("Which name fits 130°?") needs no second "?" after it. */
 /** "1 tenths" is "1 tenth", "1 hundreds" is "1 hundred" (Years 4-6 review, 5 Dec 2026): one of a place is said singular. */

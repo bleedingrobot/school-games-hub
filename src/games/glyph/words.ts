@@ -30,6 +30,19 @@ export const PRESS_LIGHT = 'Press Light the runes.';
 /** The results, said and shown the same way. */
 export const RESULT_PASSED = 'Temple passed!';
 export const RESULT_CLOSE = 'So close. Try again to pass the temple.';
+/** The Escape run's sand, in words that don't hurry anyone. `full` is 0 to 1. */
+export function sandWords(full: number): string {
+  if (full < 0.34) return 'Lots of time';
+  if (full < 0.67) return 'Plenty of time';
+  return full < 0.9 ? 'The sand is getting high' : 'The room is nearly full';
+}
+
+/** A run's time, as 2:05. */
+export function clockText(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
 export const LOOK_CLOSELY = "Look closely: that glyph doesn't match your green tiles.";
 export const LOOK_CLOSELY_NONE = 'Look closely: one of the glyphs does match your green tiles.';
 

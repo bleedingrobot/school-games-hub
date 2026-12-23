@@ -19,6 +19,7 @@ import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
+import { useFrameMusic } from '../frameMusic';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { MagicStarError, type LoadReply, type MagicStarBackend, type VisitReply } from './backend';
@@ -291,6 +292,8 @@ export function MagicStarGame({ backend, trial = false }: { backend: MagicStarBa
   useEffect(() => {
     if (gameUp && !asking) post({ type: 'pause', on: covered });
   }, [covered, gameUp, asking, post]);
+
+  useFrameMusic(frame, gameUp, '[data-action="hub-goals"]');
 
   // The hub's sound switch is the game's too.
   useEffect(() => {

@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(34);
 
 create function pg_temp.uid(n integer) returns uuid language sql immutable as $$
   select ('00000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid
@@ -126,6 +126,20 @@ select is((select jsonb_agg(e -> 'value') from jsonb_array_elements(public.game_
   'a fastest time: smallest first');
 select is(public.game_bests_board('tanks', 'stars', 'school') #> '{rows,0,value}', '5'::jsonb, 'stars added up');
 select is(public.game_bests_board('chess', null, 'school') -> 'measures', '[]'::jsonb, 'a game with no measures says so');
+-- Numbers that jump faster than anyone can play stay off the board (20261223190744_score_marks.sql); the save itself is kept.
+select pg_temp.reset();
+update public.tanks_saves set stash = jsonb_build_object('text', '{"tanks.save.v1":{"totalKills":900000}}') where player = pg_temp.uid(1);
+select is((select value from public.score_marks where player = pg_temp.uid(1) and game = 'tanks' and measure = 'kills'), 40::numeric, 'a made-up jump isn''t marked');
+select pg_temp.as(1);
+select is((select e -> 'value' from jsonb_array_elements(public.game_bests_board('tanks', null, 'school') -> 'rows') e where (e ->> 'is_me')::boolean), '40'::jsonb,
+  'the board keeps the last number that passed');
+select pg_temp.reset();
+update public.tanks_saves set stash = jsonb_build_object('text', '{"tanks.save.v1":{"totalKills":400}}') where player = pg_temp.uid(1);
+insert into public.duo_players (player, game, stash) values (pg_temp.uid(2), 'dash', '{"board":{"show":99999999}}'), (pg_temp.uid(1), 'dash', '{"board":{"show":5200}}');
+select pg_temp.as(1);
+select is(pg_temp.names(public.game_bests_board('tanks', null, 'school') -> 'rows'), array['Brave Otter 1', 'Calm Kea 2'], 'a good hour''s play counts');
+select is(pg_temp.names(public.game_bests_board('dash', 'show', 'school') -> 'rows'), array['Brave Otter 1'], 'two-player games too');
+select throws_ok($$ select * from public.score_marks $$, '42501', null, 'the marks are server only');
 select throws_ok($$ select public.game_bests_board('tanks', 'nope', 'school') $$, '22023', null, 'no board for a measure that isn''t there');
 select throws_ok($$ select * from public.game_measures $$, '42501', null, 'the measures table is server only');
 

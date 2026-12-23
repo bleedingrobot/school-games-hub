@@ -31,7 +31,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'A line that does not close becomes a stick. A small shape inside the body becomes a window. Tap a shape to swap it between body and wheel.',
   'Press Go, then hold anywhere to drive. Let go to roll. The left edge of the screen goes backwards.',
   'Reach the flag, then answer a maths question to finish. Faster gets more stars, up to three on each course.',
-  'Finish a course to open the next one. There are fifteen, and the last five are hard. Tap the course name to pick a course.',
+  'Finish a course to open the next one. There are twenty-five, and they get harder as you go. Tap the course name to pick a course.',
   `You can finish ${NEW_COURSES_A_DAY} new courses a day. Replay the courses you have already finished as often as you like.`,
   'Square wheels work, slowly. Tall towers fall over. If it goes wrong, tap Redraw and try again.',
   'Turbo: answer a maths question before you press Go for super-strong motors on that go.',

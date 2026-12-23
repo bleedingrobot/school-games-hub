@@ -14,6 +14,7 @@ import { addTry, allLit, armCounts, countedStars, emptiestArm, medalOf, nextStep
 import { NightBackdrop, StarSky } from '../classlive/StarSky';
 import { ARM_COLOURS, lagHint } from '../classlive/arms';
 import { useMusic } from '../classlive/music';
+import { MusicButton } from '../GameMusic';
 import { noteQuestion } from '../../maths/questionLog';
 import { useSound } from '../../sound';
 import { playSound } from '../sounds';
@@ -308,6 +309,7 @@ export function SkyScreen({ sky, backend, guided, onGuideDone, onFinished, onLea
           <p className="sw-count" aria-live="polite"><b>⭐ {counted}</b> {counted === 1 ? 'star' : 'stars'} · {next}</p>
           <span className="sw-sky__icons">
             <button type="button" className="sw-btn sw-btn--glass sw-btn--icon" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)} title="Sound and music">{soundOn ? '🔊' : '🔇'}</button>
+            <MusicButton className="sw-btn sw-btn--glass sw-btn--icon" />
             {voice.available && <button type="button" className="sw-btn sw-btn--glass sw-btn--icon" aria-pressed={voice.on} onClick={() => voice.setOn(!voice.on)} title={voice.on ? 'Voice on' : 'Voice off'}>{voice.on ? '🗣️' : '🤫'}</button>}
           </span>
         </div>

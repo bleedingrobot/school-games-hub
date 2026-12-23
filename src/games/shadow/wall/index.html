@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Shadow Shift</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./shadow.css" />
+  </head>
+  <body>
+    <canvas id="cv" aria-label="A paper person on a wall, walking on the shadows of toys"></canvas>
+
+    <section id="map" hidden aria-label="Rooms">
+      <header>
+        <button class="btn" data-act="home"><span aria-hidden="true">⌂</span> Hub</button>
+        <h1>Shadow Shift</h1>
+        <div class="chips"><span class="chip" id="purse"></span><button class="btn" data-act="goals" id="goals">Goals</button><button class="btn" data-act="sound" id="snd" aria-label="Sound"></button></div>
+      </header>
+      <div id="nightrow">
+        <button class="btn arrow" data-act="prev" aria-label="The night before">‹</button>
+        <h2 id="nightname"></h2>
+        <button class="btn arrow" data-act="next" aria-label="The next night">›</button>
+      </div>
+      <div id="rooms"></div>
+      <p id="today" role="status"></p>
+      <footer id="doors"></footer>
+    </section>
+
+    <section id="hud" hidden aria-label="Playing">
+      <div id="info"><b id="where"></b><span id="count"></span></div>
+      <div id="candle" hidden><i></i><b></b></div>
+      <div id="tools">
+        <div id="gold">
+          <button class="maths" data-act="hint" id="m-hint"><b>💡 Bright idea</b><span>Maths</span></button>
+          <button class="maths" data-act="moon" id="m-moon"><b>🌙 Moon Jump</b><span>Maths</span></button>
+        </div>
+        <button class="btn" data-act="pause" aria-label="Pause">❚❚</button>
+      </div>
+      <p id="tip" role="status"></p>
+      <div id="pops" aria-live="polite"></div>
+      <div id="walk"><button id="b-left" aria-label="Walk left">◀</button><button id="b-right" aria-label="Walk right">▶</button></div>
+      <button id="b-jump">Jump</button>
+    </section>
+
+    <div id="cover" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+    <p id="loading">Lighting the lamp…</p>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

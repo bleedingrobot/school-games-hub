@@ -24,7 +24,7 @@ const usePageId = () => useSyncExternalStore(watch, () => pageId, () => null);
 export function GameMusic({ id }: { id: string }) {
   const track: Track = `game-${id}`;
   const has = !!trackUrl(track);
-  useMusic(has ? track : null, true);
+  useMusic(has ? track : null, true, true);
   useEffect(() => {
     pageId = has ? id : null;
     listeners.forEach((fn) => fn());
@@ -34,13 +34,22 @@ export function GameMusic({ id }: { id: string }) {
 }
 
 /**
+ * The music switch as a game sees it: whether there is a track to switch, whether it is playing, and the tap.
+ */
+export function useMusicSwitch(track?: Track) {
+  const id = usePageId();
+  const t: Track | null = track ?? (id ? `game-${id}` : null);
+  const { on, volume } = useMusicSettings();
+  const toggle = () => setMusic(on ? { on: false } : { on: true, volume: volume > 0 ? volume : 0.35 });
+  return { has: !!t && !!trackUrl(t), playing: on, volume, toggle };
+}
+
+/**
  * The 🎵 switch for a game's top row. `className` is the game's own button style so it matches Hub and Sound.
  * `track` names a track outright (a game outside the hub page, or one with its own); otherwise the page's game track.
  */
 export function MusicButton({ className, track }: { className: string; track?: Track }) {
-  const id = usePageId();
-  const t: Track | null = track ?? (id ? `game-${id}` : null);
-  const { on, volume } = useMusicSettings();
+  const { has, playing: on, volume, toggle } = useMusicSwitch(track);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
   const pop = useRef<HTMLSpanElement>(null);
@@ -55,8 +64,7 @@ export function MusicButton({ className, track }: { className: string; track?: T
     window.addEventListener('resize', shut);
     return () => { document.removeEventListener('pointerdown', away); window.removeEventListener('resize', shut); };
   }, [open]);
-  if (!t || !trackUrl(t)) return null;
-  const toggle = () => setMusic(on ? { on: false } : { on: true, volume: volume > 0 ? volume : 0.35 });
+  if (!has) return null;
   // Off: one tap turns it on. On: a tap opens the panel (off switch + volume) where the device lets a page set the volume.
   const tap = () => {
     if (!on) { toggle(); return; }

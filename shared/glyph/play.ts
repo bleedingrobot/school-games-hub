@@ -3,7 +3,7 @@
  * with `judgeGo` so the wall can open or shake; the server re-runs every go with `replayTemple` on the walls it makes
  * from its own seed, so nothing that counts comes from the browser.
  */
-import { GOES_PER_WALL, HELP_RULES, HELP_TOP, MIN_GO_MS, PASS_FIRST_GO, RIGHT_MAX_HELP, TOP_TEMPLE, WALLS_PER_TEMPLE, type TrapKind } from './config';
+import { ESCAPE_GRACE_MS, ESCAPE_MS, ESCAPE_OPENS_AFTER, GOES_PER_WALL, HELP_RULES, HELP_TOP, MIN_GO_MS, PASS_FIRST_GO, RIGHT_MAX_HELP, TOP_TEMPLE, type TrapKind } from './config';
 import { equal, mistakeOf } from './fractions';
 import { sameCells } from './glyphs';
 import type { PublicWall, Wall } from './walls';
@@ -84,10 +84,12 @@ export interface TempleResult {
   finished: boolean;
   firstGoes: number;
   passed: boolean;
+  /** Set on an Escape run's replay. */
+  escape?: boolean;
 }
 
 /**
- * Replays a temple go on the server's walls. A wall's goes stop at the one that opens it or after GOES_PER_WALL; walls
+ * Replays a temple go (or an Escape run) on the server's walls. A wall's goes stop at the one that opens it or after GOES_PER_WALL; walls
  * are played in order, and a temple left part way counts the walls played. Throws on anything the screen can't send.
  */
 export function replayTemple(walls: readonly Wall[], plays: readonly WallPlay[]): TempleResult {
@@ -116,7 +118,7 @@ export function replayTemple(walls: readonly Wall[], plays: readonly WallPlay[])
     };
   });
   const last = plays.length ? results[results.length - 1] : null;
-  const finished = plays.length === WALLS_PER_TEMPLE && !!last && (last.opened || last.goes === GOES_PER_WALL);
+  const finished = plays.length === walls.length && !!last && (last.opened || last.goes === GOES_PER_WALL);
   const firstGoes = results.filter((w) => w.firstGo).length;
   return { walls: results, finished, firstGoes, passed: finished && firstGoes >= PASS_FIRST_GO };
 }
@@ -130,6 +132,40 @@ export interface Progress {
   help: Fade;
   walls: number;
   guideSeen: boolean;
+  /** The Escape run; missing until the first one. */
+  escape?: EscapeSave;
+}
+
+export interface EscapeSave {
+  /** The run now going: its seed, when the server started it and the temples passed then. */
+  run?: { seed: string; at: number; passed: number };
+  /** Best time out (ms), every wall opened by the pupil. */
+  best?: number;
+}
+
+export const escapeOpen = (p: Progress): boolean => p.passed >= ESCAPE_OPENS_AFTER;
+
+export interface EscapeResult {
+  /** Got through every wall before the sand filled the room. */
+  escaped: boolean;
+  /** The run's time, when it counts for a best (every wall opened by the pupil); else null. */
+  ms: number | null;
+  best: number | null;
+  newBest: boolean;
+}
+
+/**
+ * The progress after an Escape run that took `elapsed` ms by the server's clock. Walls opened count like any other; the
+ * temples, their stars and the help level stay as they were. A wall that opened with the answer shown means no time.
+ */
+export function escapeAfter(p: Progress, result: TempleResult, elapsed: number): { progress: Progress; escape: EscapeResult } {
+  const escaped = result.finished && elapsed <= ESCAPE_MS + ESCAPE_GRACE_MS;
+  const ms = escaped && result.walls.every((w) => w.opened) ? Math.round(Math.min(elapsed, ESCAPE_MS)) : null;
+  const had = p.escape?.best ?? null;
+  const newBest = ms !== null && (had === null || ms < had);
+  const best = newBest ? ms : had;
+  const progress: Progress = { ...p, walls: p.walls + result.walls.filter((w) => w.opened).length, escape: best === null ? {} : { best } };
+  return { progress, escape: { escaped, ms, best, newBest } };
 }
 
 export const emptyProgress = (): Progress => ({ passed: 0, best: {}, help: { level: 2, goodInRow: 0 }, walls: 0, guideSeen: false });
@@ -142,5 +178,5 @@ export function progressAfter(p: Progress, temple: number, result: TempleResult)
   if (result.finished) best[temple] = Math.max(best[temple] ?? 0, result.firstGoes);
   const passed = result.passed && temple === p.passed + 1 ? temple : p.passed;
   const help = result.finished ? fadeAfter(p.help, result.firstGoes, HELP_RULES) : p.help;
-  return { passed, best, help: { level: help.level, goodInRow: help.goodInRow }, walls: p.walls + result.walls.filter((w) => w.opened).length, guideSeen: true };
+  return { ...p, passed, best, help: { level: help.level, goodInRow: help.goodInRow }, walls: p.walls + result.walls.filter((w) => w.opened).length, guideSeen: true };
 }

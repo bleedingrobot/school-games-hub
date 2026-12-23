@@ -1,6 +1,6 @@
 # Glyph Gates: plan
 
-**Status: stages 1 to 6 built. Stages 1-3 live (PR #493); teacher part, Bella voice (35 lines) and painted art live (PR #495); switched on for pupils 14 Nov 2026 (code switch `glyphOn()` true, teacher switch `glyph_enabled` default on). Escape run (stage 7) still to do.** Migration number when building starts: `20261113000800` (`20261113000700` is held by Order Up's plan; check again with `node scripts/migration-numbers.mjs`). Game id `glyph`. Thread: "Plan the equivalent fractions glyph game". Source: James's mock-up (jungle temple wall, 4 × 4 fraction tiles, gold target stone, 4 glyphs, cheering monkeys), project files `glyph/glyph-mockup.png`.
+**Status: stages 1 to 6 built. Stages 1-3 live (PR #493); teacher part, Bella voice (35 lines) and painted art live (PR #495); switched on for pupils 14 Nov 2026 (code switch `glyphOn()` true, teacher switch `glyph_enabled` default on). Escape run (stage 7) built 23 Dec 2026.** Migration number when building starts: `20261113000800` (`20261113000700` is held by Order Up's plan; check again with `node scripts/migration-numbers.mjs`). Game id `glyph`. Thread: "Plan the equivalent fractions glyph game". Source: James's mock-up (jungle temple wall, 4 × 4 fraction tiles, gold target stone, 4 glyphs, cheering monkeys), project files `glyph/glyph-mockup.png`.
 
 ## The short version
 - Pupils are explorers trapped in an old jungle temple. Each **wall** is sealed by a **gold stone** showing a fraction (5/6).
@@ -131,7 +131,9 @@ Tables `glyph_progress`, `glyph_goes`; `teacher_set_glyph()`; migration `2026111
 | 4 | Help ladder, show-why (#493), Bella lines (#495) | built |
 | 5 | Temples 4 to 6 (#493), teacher part, Progress column (#495); switch on | built |
 | 6 | Painted art in (from the art plan) | built (#495) |
-| 7 | Escape run (if chosen) | no |
+| 7 | Escape run (below) | built |
+
+**Escape run** (stage 7, no database change): opens after temple 3 is passed. 5 walls made from a seed out of the temples passed (each comes up before any repeats), worked and recorded as in a temple. 5 minutes of sand (`ESCAPE_MS`), no numbers counting down and no sounds; when it runs out the run ends and the walls opened still count. The server times it from the start it kept in `glyph_progress.progress.escape`, and keeps the best time only when every wall was opened by the pupil. No points, no daily limit, help level unchanged. Its `glyph_goes` row is kept as passed so the teacher's "stuck" read ignores it. Not built: the "Quick escape" achievement (needs a database change and a lower-is-better measure).
 
 ## Art
 `docs/GLYPH-ART-PLAN.md` and `docs/glyph-art/config.json`. Concept tries of the wall, home card, monkeys and stones were started on James's PC on 13 Nov 2026.

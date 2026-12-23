@@ -1,0 +1,390 @@
+[
+ {
+  "slug": "shuffling-the-cards",
+  "text": "Shuffling the cards…"
+ },
+ {
+  "slug": "welcome-to-five-lands-put-down-one-land-card-each-turn-every-land-gives-you-one-magic-and-you-get-it-all-back-next-turn",
+  "text": "Welcome to Five Lands! Put down one land card each turn. Every land gives you one magic, and you get it all back next turn."
+ },
+ {
+  "slug": "spend-your-magic-on-creatures-and-spells-the-number-in-the-corner-is-what-a-card-costs-cards-you-can-play-are-glowing",
+  "text": "Spend your magic on creatures and spells. The number in the corner is what a card costs. Cards you can play are glowing."
+ },
+ {
+  "slug": "new-creatures-rest-for-one-turn-then-tap-one-and-tap-who-it-should-attack-if-they-have-a-guard-you-must-get-past-the-guard-first",
+  "text": "New creatures rest for one turn. Then tap one, and tap who it should attack. If they have a guard, you must get past the guard first."
+ },
+ {
+  "slug": "right-answers-win-sparks-a-spark-is-one-extra-magic-whenever-you-need-it-a-wrong-answer-is-fine-you-see-the-right-one-and-play-on",
+  "text": "Right answers win sparks. A spark is one extra magic, whenever you need it. A wrong answer is fine. You see the right one and play on."
+ },
+ {
+  "slug": "let-s-duel",
+  "text": "Let’s duel!"
+ },
+ {
+  "slug": "each-wizard-starts-with-20-hearts-take-all-of-theirs-to-win",
+  "text": "Each wizard starts with 20 hearts. Take all of theirs to win."
+ },
+ {
+  "slug": "on-your-turn-draw-a-card-put-down-one-land-play-cards-then-attack",
+  "text": "On your turn: draw a card, put down one land, play cards, then attack."
+ },
+ {
+  "slug": "creatures-keep-their-knocks-so-gang-up-on-a-big-one",
+  "text": "Creatures keep their knocks, so gang up on a big one."
+ },
+ {
+  "slug": "when-creatures-fight-both-get-hit-throwers-don-t-get-hit-back-when-they-attack",
+  "text": "When creatures fight, both get hit. Throwers don’t get hit back when they attack."
+ },
+ {
+  "slug": "questions-come-before-the-first-turn-and-after-every-third-round-one-right-answer-wins-2-sparks-and-two-win-3",
+  "text": "Questions come before the first turn and after every third round. One right answer wins 2 sparks, and two win 3."
+ },
+ {
+  "slug": "a-spark-is-one-extra-magic-of-any-kind-or-spend-2-to-draw-a-card",
+  "text": "A spark is one extra magic of any kind. Or spend 2 to draw a card."
+ },
+ {
+  "slug": "once-you-have-8-lands-down-putting-down-another-swaps-it-for-a-new-card",
+  "text": "Once you have 8 lands down, putting down another swaps it for a new card."
+ },
+ {
+  "slug": "there-are-25-wizards-in-five-lands-each-has-three-stars-win-win-with-12-hearts-or-more-and-win-quickly",
+  "text": "There are 25 wizards in five lands. Each has three stars: win, win with 12 hearts or more, and win quickly."
+ },
+ {
+  "slug": "every-wizard-you-beat-gives-you-a-new-card-for-your-deck",
+  "text": "Every wizard you beat gives you a new card for your deck."
+ },
+ {
+  "slug": "the-first-three-wizards-are-open-now-after-that-one-new-wizard-can-be-beaten-each-day-play-the-others-again-any-time",
+  "text": "The first three wizards are open now. After that, one new wizard can be beaten each day. Play the others again any time."
+ },
+ {
+  "slug": "if-you-lose-that-wizard-gets-a-little-easier-next-time",
+  "text": "If you lose, that wizard gets a little easier next time."
+ },
+ {
+  "slug": "in-the-wizard-tower-you-keep-the-hearts-you-have-left-but-a-right-answer-wins-6-back",
+  "text": "In the Wizard Tower you keep the hearts you have left, but a right answer wins 6 back."
+ },
+ {
+  "slug": "your-deck-has-two-lands-and-24-cards-change-it-any-time-in-my-deck",
+  "text": "Your deck has two lands and 24 cards. Change it any time in My deck."
+ },
+ {
+  "slug": "based-on-monks-and-mages-by-jimmy-li-mit-licence",
+  "text": "Based on Monks and Mages by Jimmy Li, MIT licence."
+ },
+ {
+  "slug": "acorn-piglet-hits-for-1-with-2-hearts-you-get-2-hearts-back",
+  "text": "Acorn Piglet. Hits for 1, with 2 hearts. You get 2 hearts back."
+ },
+ {
+  "slug": "sprout-hare-hits-for-1-with-2-hearts-put-a-land-from-your-deck-into-play",
+  "text": "Sprout Hare. Hits for 1, with 2 hearts. Put a land from your deck into play."
+ },
+ {
+  "slug": "mossy-cub-hits-for-3-with-3-hearts",
+  "text": "Mossy Cub. Hits for 3, with 3 hearts."
+ },
+ {
+  "slug": "nutty-squirrel-hits-for-2-with-3-hearts-thrower-never-gets-hit-back-when-it-attacks",
+  "text": "Nutty Squirrel. Hits for 2, with 3 hearts. Thrower. Never gets hit back when it attacks."
+ },
+ {
+  "slug": "antler-elk-hits-for-5-with-5-hearts",
+  "text": "Antler Elk. Hits for 5, with 5 hearts."
+ },
+ {
+  "slug": "growing-soup-your-creature-gets-2-hit-and-2-hearts",
+  "text": "Growing Soup. Your creature gets +2 hit and +2 hearts."
+ },
+ {
+  "slug": "forest-picnic-you-get-5-hearts-back-draw-1-card",
+  "text": "Forest Picnic. You get 5 hearts back. Draw 1 card."
+ },
+ {
+  "slug": "honey-bear-hits-for-3-with-4-hearts-you-get-2-hearts-back",
+  "text": "Honey Bear. Hits for 3, with 4 hearts. You get 2 hearts back."
+ },
+ {
+  "slug": "rainy-day-put-a-land-from-your-deck-into-play-you-get-3-hearts-back",
+  "text": "Rainy Day. Put a land from your deck into play. You get 3 hearts back."
+ },
+ {
+  "slug": "grandma-gorilla-hits-for-4-with-6-hearts-your-other-creatures-get-1-hit-and-1-heart",
+  "text": "Grandma Gorilla. Hits for 4, with 6 hearts. Your other creatures get +1 hit and +1 heart."
+ },
+ {
+  "slug": "wild-party-all-your-creatures-get-2-hit-and-2-hearts",
+  "text": "Wild Party. All your creatures get +2 hit and +2 hearts."
+ },
+ {
+  "slug": "the-walking-tree-hits-for-8-with-9-hearts-guard-must-be-fought-first",
+  "text": "The Walking Tree. Hits for 8, with 9 hearts. Guard. Must be fought first."
+ },
+ {
+  "slug": "sparky-newt-hits-for-2-with-1-heart-quick-can-attack-straight-away",
+  "text": "Sparky Newt. Hits for 2, with 1 heart. Quick. Can attack straight away."
+ },
+ {
+  "slug": "toasty-hen-hits-for-2-with-2-hearts-hit-anyone-for-1",
+  "text": "Toasty Hen. Hits for 2, with 2 hearts. Hit anyone for 1."
+ },
+ {
+  "slug": "ember-fox-hits-for-3-with-1-heart-quick-can-attack-straight-away",
+  "text": "Ember Fox. Hits for 3, with 1 heart. Quick. Can attack straight away."
+ },
+ {
+  "slug": "popcorn-goat-hits-for-3-with-2-hearts-when-it-leaves-hit-every-enemy-creature-for-1",
+  "text": "Popcorn Goat. Hits for 3, with 2 hearts. When it leaves: hit every enemy creature for 1."
+ },
+ {
+  "slug": "volcano-ram-hits-for-5-with-4-hearts-hit-anyone-for-2",
+  "text": "Volcano Ram. Hits for 5, with 4 hearts. Hit anyone for 2."
+ },
+ {
+  "slug": "hot-spark-hit-anyone-for-2",
+  "text": "Hot Spark. Hit anyone for 2."
+ },
+ {
+  "slug": "rainbow-rocket-hit-anyone-for-4",
+  "text": "Rainbow Rocket. Hit anyone for 4."
+ },
+ {
+  "slug": "coconut-ape-hits-for-4-with-3-hearts-thrower-never-gets-hit-back-when-it-attacks",
+  "text": "Coconut Ape. Hits for 4, with 3 hearts. Thrower. Never gets hit back when it attacks."
+ },
+ {
+  "slug": "hot-feet-your-creature-gets-2-hit-it-can-attack-now",
+  "text": "Hot Feet. Your creature gets +2 hit. It can attack now."
+ },
+ {
+  "slug": "lava-boar-hits-for-5-with-2-hearts-quick-can-attack-straight-away",
+  "text": "Lava Boar. Hits for 5, with 2 hearts. Quick. Can attack straight away."
+ },
+ {
+  "slug": "marshmallow-meteor-hit-every-enemy-creature-for-2-hit-the-other-wizard-for-2",
+  "text": "Marshmallow Meteor. Hit every enemy creature for 2. Hit the other wizard for 2."
+ },
+ {
+  "slug": "dozy-dragon-hits-for-7-with-6-hearts-flyer-flies-past-guards-hit-every-enemy-creature-for-2",
+  "text": "Dozy Dragon. Hits for 7, with 6 hearts. Flyer. Flies past guards. Hit every enemy creature for 2."
+ },
+ {
+  "slug": "puddle-frog-hits-for-1-with-3-hearts",
+  "text": "Puddle Frog. Hits for 1, with 3 hearts."
+ },
+ {
+  "slug": "post-otter-hits-for-1-with-2-hearts-draw-1-card",
+  "text": "Post Otter. Hits for 1, with 2 hearts. Draw 1 card."
+ },
+ {
+  "slug": "bubble-crab-hits-for-2-with-2-hearts-bubble-the-first-hit-bounces-off",
+  "text": "Bubble Crab. Hits for 2, with 2 hearts. Bubble. The first hit bounces off."
+ },
+ {
+  "slug": "splashy-seal-hits-for-3-with-2-hearts-thrower-never-gets-hit-back-when-it-attacks",
+  "text": "Splashy Seal. Hits for 3, with 2 hearts. Thrower. Never gets hit back when it attacks."
+ },
+ {
+  "slug": "tide-turtle-hits-for-2-with-7-hearts-guard-must-be-fought-first",
+  "text": "Tide Turtle. Hits for 2, with 7 hearts. Guard. Must be fought first."
+ },
+ {
+  "slug": "big-wave-send-an-enemy-creature-back-to-their-hand",
+  "text": "Big Wave. Send an enemy creature back to their hand."
+ },
+ {
+  "slug": "message-in-a-bottle-draw-2-cards",
+  "text": "Message in a Bottle. Draw 2 cards."
+ },
+ {
+  "slug": "foggy-heron-hits-for-2-with-2-hearts-flyer-flies-past-guards-an-enemy-creature-naps-and-misses-a-turn",
+  "text": "Foggy Heron. Hits for 2, with 2 hearts. Flyer. Flies past guards. An enemy creature naps and misses a turn."
+ },
+ {
+  "slug": "soap-bubble-your-creature-gets-a-bubble-draw-1-card",
+  "text": "Soap Bubble. Your creature gets a bubble. Draw 1 card."
+ },
+ {
+  "slug": "wavy-narwhal-hits-for-4-with-5-hearts-send-an-enemy-creature-back-to-their-hand",
+  "text": "Wavy Narwhal. Hits for 4, with 5 hearts. Send an enemy creature back to their hand."
+ },
+ {
+  "slug": "sea-lullaby-every-enemy-creature-naps-and-misses-a-turn-draw-2-cards",
+  "text": "Sea Lullaby. Every enemy creature naps and misses a turn. Draw 2 cards."
+ },
+ {
+  "slug": "moonlight-whale-hits-for-6-with-8-hearts-draw-2-cards",
+  "text": "Moonlight Whale. Hits for 6, with 8 hearts. Draw 2 cards."
+ },
+ {
+  "slug": "pebble-pup-hits-for-1-with-3-hearts-guard-must-be-fought-first",
+  "text": "Pebble Pup. Hits for 1, with 3 hearts. Guard. Must be fought first."
+ },
+ {
+  "slug": "shield-hedgehog-hits-for-2-with-3-hearts-guard-must-be-fought-first",
+  "text": "Shield Hedgehog. Hits for 2, with 3 hearts. Guard. Must be fought first."
+ },
+ {
+  "slug": "tin-rooster-hits-for-3-with-2-hearts",
+  "text": "Tin Rooster. Hits for 3, with 2 hearts."
+ },
+ {
+  "slug": "brick-badger-hits-for-3-with-4-hearts-guard-must-be-fought-first",
+  "text": "Brick Badger. Hits for 3, with 4 hearts. Guard. Must be fought first."
+ },
+ {
+  "slug": "helmet-rhino-hits-for-4-with-4-hearts-bubble-the-first-hit-bounces-off",
+  "text": "Helmet Rhino. Hits for 4, with 4 hearts. Bubble. The first hit bounces off."
+ },
+ {
+  "slug": "cardboard-armour-your-creature-gets-1-hit-and-3-hearts-it-becomes-a-guard",
+  "text": "Cardboard Armour. Your creature gets +1 hit and +3 hearts. It becomes a guard."
+ },
+ {
+  "slug": "rock-tumble-hit-an-enemy-creature-for-4",
+  "text": "Rock Tumble. Hit an enemy creature for 4."
+ },
+ {
+  "slug": "drummer-yak-hits-for-3-with-4-hearts-your-other-creatures-get-1-hit",
+  "text": "Drummer Yak. Hits for 3, with 4 hearts. Your other creatures get +1 hit."
+ },
+ {
+  "slug": "brass-band-all-your-creatures-get-1-hit-and-1-heart",
+  "text": "Brass Band. All your creatures get +1 hit and +1 heart."
+ },
+ {
+  "slug": "close-the-gate-make-3-little-pebbles-each-is-a-2-heart-guard",
+  "text": "Close the Gate. Make 3 Little Pebbles. Each is a 2-heart guard."
+ },
+ {
+  "slug": "castle-tortoise-hits-for-4-with-8-hearts-guard-must-be-fought-first",
+  "text": "Castle Tortoise. Hits for 4, with 8 hearts. Guard. Must be fought first."
+ },
+ {
+  "slug": "gentle-giant-hits-for-7-with-8-hearts-guard-must-be-fought-first-bubble-the-first-hit-bounces-off",
+  "text": "Gentle Giant. Hits for 7, with 8 hearts. Guard. Must be fought first. Bubble. The first hit bounces off."
+ },
+ {
+  "slug": "glow-moth-hits-for-2-with-1-heart-flyer-flies-past-guards",
+  "text": "Glow Moth. Hits for 2, with 1 heart. Flyer. Flies past guards."
+ },
+ {
+  "slug": "star-kitten-hits-for-2-with-3-hearts-get-1-spark",
+  "text": "Star Kitten. Hits for 2, with 3 hearts. Get 1 spark."
+ },
+ {
+  "slug": "moon-rabbit-hits-for-3-with-2-hearts-when-it-leaves-draw-1-card",
+  "text": "Moon Rabbit. Hits for 3, with 2 hearts. When it leaves: draw 1 card."
+ },
+ {
+  "slug": "comet-owl-hits-for-3-with-3-hearts-flyer-flies-past-guards",
+  "text": "Comet Owl. Hits for 3, with 3 hearts. Flyer. Flies past guards."
+ },
+ {
+  "slug": "night-pony-hits-for-4-with-3-hearts-flyer-flies-past-guards",
+  "text": "Night Pony. Hits for 4, with 3 hearts. Flyer. Flies past guards."
+ },
+ {
+  "slug": "make-a-wish-get-1-spark-draw-1-card",
+  "text": "Make a Wish. Get 1 spark. Draw 1 card."
+ },
+ {
+  "slug": "duckling-trick-turn-an-enemy-creature-into-a-duckling",
+  "text": "Duckling Trick. Turn an enemy creature into a duckling."
+ },
+ {
+  "slug": "dreamy-sheep-hits-for-3-with-4-hearts-an-enemy-creature-naps-and-misses-a-turn",
+  "text": "Dreamy Sheep. Hits for 3, with 4 hearts. An enemy creature naps and misses a turn."
+ },
+ {
+  "slug": "come-back-your-biggest-lost-creature-comes-back-into-play",
+  "text": "Come Back!. Your biggest lost creature comes back into play."
+ },
+ {
+  "slug": "memory-elephant-hits-for-4-with-5-hearts-your-biggest-lost-creature-comes-back-to-your-hand",
+  "text": "Memory Elephant. Hits for 4, with 5 hearts. Your biggest lost creature comes back to your hand."
+ },
+ {
+  "slug": "falling-stars-hit-every-enemy-creature-for-2-draw-1-card",
+  "text": "Falling Stars. Hit every enemy creature for 2. Draw 1 card."
+ },
+ {
+  "slug": "sky-stag-hits-for-6-with-6-hearts-flyer-flies-past-guards-bubble-the-first-hit-bounces-off",
+  "text": "Sky Stag. Hits for 6, with 6 hearts. Flyer. Flies past guards. Bubble. The first hit bounces off."
+ },
+ {
+  "slug": "little-pebble-hits-for-1-with-2-hearts-guard-must-be-fought-first",
+  "text": "Little Pebble. Hits for 1, with 2 hearts. Guard. Must be fought first."
+ },
+ {
+  "slug": "duckling-hits-for-1-with-1-heart",
+  "text": "Duckling. Hits for 1, with 1 heart."
+ },
+ {
+  "slug": "whispering-grove-big-creatures-extra-lands-and-healing",
+  "text": "Whispering Grove. Big creatures, extra lands and healing."
+ },
+ {
+  "slug": "ember-peak-quick-creatures-and-hot-sparks-that-hit-anyone",
+  "text": "Ember Peak. Quick creatures and hot sparks that hit anyone."
+ },
+ {
+  "slug": "singing-tide-extra-cards-and-waves-that-send-creatures-home",
+  "text": "Singing Tide. Extra cards, and waves that send creatures home."
+ },
+ {
+  "slug": "stone-hills-tough-guards-that-keep-you-safe",
+  "text": "Stone Hills. Tough guards that keep you safe."
+ },
+ {
+  "slug": "starlight-moor-flyers-sparkles-and-cheeky-tricks",
+  "text": "Starlight Moor. Flyers, sparkles and cheeky tricks."
+ },
+ {
+  "slug": "first-spell-finish-your-first-duel",
+  "text": "First Spell. Finish your first duel."
+ },
+ {
+  "slug": "wizard-friends-finish-a-duel-with-a-friend",
+  "text": "Wizard Friends. Finish a duel with a friend."
+ },
+ {
+  "slug": "bright-spark-get-30-spark-questions-right",
+  "text": "Bright Spark. Get 30 spark questions right."
+ },
+ {
+  "slug": "heart-healer-win-hearts-back-5-times-in-the-wizard-tower",
+  "text": "Heart Healer. Win hearts back 5 times in the Wizard Tower."
+ },
+ {
+  "slug": "creature-tamer-beat-40-creatures-in-duels-with-friends",
+  "text": "Creature Tamer. Beat 40 creatures in duels with friends."
+ },
+ {
+  "slug": "friendly-duellist-win-5-duels-with-friends",
+  "text": "Friendly Duellist. Win 5 duels with friends."
+ },
+ {
+  "slug": "card-sharp-finish-25-duels",
+  "text": "Card Sharp. Finish 25 duels."
+ },
+ {
+  "slug": "back-for-more-magic-finish-a-duel-on-10-different-days",
+  "text": "Back for More Magic. Finish a duel on 10 different days."
+ },
+ {
+  "slug": "ruler-of-five-lands-finish-80-duels",
+  "text": "Ruler of Five Lands. Finish 80 duels."
+ },
+ {
+  "slug": "golden-wizard-hat-finish-a-duel-on-20-different-days",
+  "text": "Golden Wizard Hat. Finish a duel on 20 different days."
+ }
+]

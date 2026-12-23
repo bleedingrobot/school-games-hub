@@ -27,5 +27,10 @@ describe('judging a bot game', () => {
       ok: true,
       game: { studentMoves: 10, countsForPoints: false },
     });
+
+    // Fool's mate against Medium: the real bot sees it coming, so it isn't saved as a Medium win. Easy can slip up.
+    const fools = { studentColour: 'black' as const, moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'] };
+    expect(judgeBotGame(report({ ...fools, level: 'medium' }))).toMatchObject({ ok: true, game: { outcome: 'won', level: 'very-easy' } });
+    expect(judgeBotGame(report({ ...fools, level: 'easy' }))).toMatchObject({ ok: true, game: { outcome: 'won', level: 'easy' } });
   });
 });

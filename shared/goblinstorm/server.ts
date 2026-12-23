@@ -231,7 +231,7 @@ export async function handleGoblinStorm(services: GoblinStormServices, player: s
   if (body.action === 'answer') {
     const { seed, slot, value } = body;
     if (!isSeed(seed) || !Number.isInteger(slot) || (slot as number) < 0 || (slot as number) >= QUESTIONS_PER_RUN
-      || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000) {
+      || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000_000) {
       return no(400, 'That answer couldn’t be read.');
     }
     const run = await services.run(player, seed);

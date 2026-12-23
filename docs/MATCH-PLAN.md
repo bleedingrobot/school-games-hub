@@ -36,12 +36,12 @@ accessibility pages, web manifest, share images and the footer links.
 | **Combo bonus** (`combo`) | a combo pops (after the swap settles, not on a winning move), up to `COMBO_ASKS` (3) a level attempt, 3 moves apart | the combo's points again + 1 move | nothing |
 | **Encore bonus** (`bonus`) | 👏 button on the level-complete card (and the final card) | +`BONUS_PERCENT` (20%) of the level's score | no bonus |
 
-The clock pauses while a question is open. **3 new levels a NZ day** (James, 21 Dec 2026; `NEW_LEVELS_A_DAY`): replays of levels already won are free, the count is in the game's own save (`musicalMatchSaga.day`, `src/hubDay.js`), the server sends the allowance (doubled on a Bonus Turns Day, none on Unlimited today). **Sounds** (`src/sounds.js`, made in the browser, the original had none): swap, pop, combo, special, win, lose; they follow the hub's 🔊 switch. Migration `20261221081840_match_more.sql` adds the combo tally, Combo Crescendo and the turn lists. A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer
+The clock pauses while a question is open. **40 levels** in four acts of 10 (21-40 added 23 Dec 2026; each act starts gentle and ramps). With no saved game, a pupil who has won level 20 or later gets Continue from the next level (Play still starts at level 1). **3 new levels a NZ day** (James, 21 Dec 2026; `NEW_LEVELS_A_DAY`): replays of levels already won are free, the count is in the game's own save (`musicalMatchSaga.day`, `src/hubDay.js`), the server sends the allowance (doubled on a Bonus Turns Day, none on Unlimited today). **Sounds** (`src/sounds.js`, made in the browser, the original had none): swap, pop, combo, special, win, lose; they follow the hub's 🔊 switch. Migration `20261221081840_match_more.sql` adds the combo tally, Combo Crescendo and the turn lists. A maths set = `VISIT_QUESTIONS` (5) moments: 2 points + 1 per right answer
 (inside the 40 a day). Numbers in `shared/match/config.ts`; the server is Cranky Coop's, copied (`shared/match/server.ts`).
 
 ## Design answers (docs/game-guide/1-design.md)
 
-1. **Big goal:** all 20 levels, best score, the game's own badges; the hub's achievements and the Golden Treble Clef.
+1. **Big goal:** all 40 levels, best score, the game's own badges; the hub's achievements and the Golden Treble Clef.
 2. **Season game?** No. 3. **Play a day:** no limit (maths is optional; 5 lives a run). 4. **Progress:** highest level and
 best score on the menu, a continue button, maths dots on the bar. 5. **Achievements:** First Note, Keep Playing, Power Chord
 (5), Encore! (10), Beat the Clock (5), Never Miss a Beat (10), Maestro (25 sets), On Tour (10 days). Trophy **Golden Treble

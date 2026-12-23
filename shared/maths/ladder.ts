@@ -131,9 +131,18 @@ function slotYear6(base: LadderSkill[], rows: readonly Y6Row[]): LadderSkill[] {
     // Two rows after the same skill would land in the wrong order, so a run of new skills chains: each names the one before.
     if (used.has(r.after)) throw new Error(`Two Year 6 skills go after ${r.after}: chain them (the second goes after the first)`);
     used.add(r.after);
-    const at = out.findIndex((s) => s.id === r.after);
-    if (at < 0) throw new Error(`Year 6 skill ${r.id} goes after ${r.after}, which isn't on the ladder yet`);
-    out.splice(at + 1, 0, { ...generated(r.id, r.label, r.stage, Y6_SKILL_KEYS[r.id], ...r.tags), year: r.year ?? 6, inWarmUp: false });
+  }
+  // A row may go after one from a card listed later, so rows still waiting for theirs are tried again until none can go in.
+  let waiting = [...rows];
+  while (waiting.length) {
+    const left = waiting.filter((r) => {
+      const at = out.findIndex((s) => s.id === r.after);
+      if (at < 0) return true;
+      out.splice(at + 1, 0, { ...generated(r.id, r.label, r.stage, Y6_SKILL_KEYS[r.id], ...r.tags), year: r.year ?? 6, inWarmUp: false });
+      return false;
+    });
+    if (left.length === waiting.length) throw new Error(`Year 6 skill ${left[0].id} goes after ${left[0].after}, which isn't on the ladder yet`);
+    waiting = left;
   }
   return out;
 }

@@ -7,15 +7,17 @@
  *   start       a temple go: a fresh seed kept for this pupil (any other open go closes); sends the walls without answers;
  *   finish      replays the sent plays on the walls from the kept seed, saves the go once with the new progress, records
  *               one maths answer per wall played and gives points for the first finished goes of the NZ day;
- *   guide-seen  remembers the guided first wall was shown.
+ *   guide-seen  remembers the guided first wall was shown;
+ *   escape      an Escape run (after temple 3): a fresh seed, its start time kept in the progress; sends its walls.
+ *               `finish` takes it like a temple go, times it by the server's clock and keeps the best time. No points.
  *
  * Nothing that counts comes from the browser: the walls, the marks, the stars and the points are all the server's.
  */
 import type { FactAnswer } from '../maths/leitner';
 import { nzDate } from '../kit/dayArc';
 import { FACT_KEY, POINTS_PASS, POINTS_TRY, POINT_GOES_A_DAY, WALLS_PER_TEMPLE } from './config';
-import { emptyProgress, progressAfter, replayTemple, templeOpen, type Progress, type TempleResult, type WallPlay } from './play';
-import { makeTemple, publicWall, type PublicWall } from './walls';
+import { emptyProgress, escapeAfter, escapeOpen, progressAfter, replayTemple, templeOpen, type Progress, type TempleResult, type WallPlay } from './play';
+import { makeEscape, makeTemple, publicWall, type PublicWall } from './walls';
 
 export interface Saved {
   progress: Progress;
@@ -116,6 +118,22 @@ export async function handleGlyph(services: GlyphServices, player: string, body:
     return { status: 200, body: reply as unknown as Record<string, unknown> };
   }
 
+  if (type === 'escape') {
+    const saved = await services.load(player);
+    if (saved === 'busy') return busy();
+    if (!escapeOpen(saved.progress)) return { status: 403, body: { error: 'The Escape run opens when you pass temple 3.', code: 'locked' } };
+    const seed = newSeed();
+    const { passed, help } = saved.progress;
+    const kept = await services.start(player, seed, passed, help.level);
+    if (kept === 'busy' || !kept) return busy();
+    const progress: Progress = { ...saved.progress, escape: { ...saved.progress.escape, run: { seed, at: services.now(), passed } } };
+    const ok = await services.saveProgress(player, saved.version, progress);
+    if (ok === 'busy') return busy();
+    if (!ok) return { status: 409, body: { error: 'Try that again.', code: 'moved' } };
+    const reply: StartReply = { seed, temple: passed, walls: makeEscape(seed, passed).map(publicWall), help: help.level };
+    return { status: 200, body: reply as unknown as Record<string, unknown> };
+  }
+
   if (type === 'finish') {
     const { seed, plays } = body;
     if (!isSeed(seed) || !Array.isArray(plays)) return bad();
@@ -123,13 +141,17 @@ export async function handleGlyph(services: GlyphServices, player: string, body:
     if (go === 'busy' || saved === 'busy') return busy();
     if (!go) return { status: 404, body: { error: 'That go isn’t yours.', code: 'not-yours' } };
     if (!go.open) return { status: 200, body: { already: true } };
+    const run = saved.progress.escape?.run;
+    const escaping = run?.seed === seed ? run : null;
     let result: TempleResult;
     try {
-      result = replayTemple(makeTemple(seed, go.temple), plays as WallPlay[]);
+      result = replayTemple(escaping ? makeEscape(seed, escaping.passed) : makeTemple(seed, go.temple), plays as WallPlay[]);
     } catch {
       return bad('bad go');
     }
-    const progress = progressAfter(saved.progress, go.temple, result);
+    if (escaping) result = { ...result, escape: true };
+    const out = escaping ? escapeAfter(saved.progress, result, services.now() - escaping.at) : null;
+    const progress = out ? out.progress : progressAfter(saved.progress, go.temple, result);
     const day = await services.finishedToday(player, today);
     const done = await services.finish(player, seed, saved.version, progress, result);
     if (done === 'busy') return busy();
@@ -138,12 +160,12 @@ export async function handleGlyph(services: GlyphServices, player: string, body:
     const answers: FactAnswer[] = result.walls.map((w) => ({ key: FACT_KEY, correct: w.recordRight, ms: w.ms, at }));
     if (answers.length) await services.recordAnswers(player, `glyph:${seed}`, answers);
     let points = 0;
-    if (result.finished && result.walls.length === WALLS_PER_TEMPLE && (day === 'busy' ? POINT_GOES_A_DAY : day) < POINT_GOES_A_DAY) {
+    if (!out && result.finished && result.walls.length === WALLS_PER_TEMPLE && (day === 'busy' ? POINT_GOES_A_DAY : day) < POINT_GOES_A_DAY) {
       points = result.passed ? POINTS_PASS : POINTS_TRY;
       await services.awardPoints(player, points, `glyph:${seed}`);
     }
     await services.progressChanged(player);
-    return { status: 200, body: { result, progress, points } };
+    return { status: 200, body: { result, progress, points, ...(out ? { escape: out.escape } : {}) } };
   }
 
   return bad();
