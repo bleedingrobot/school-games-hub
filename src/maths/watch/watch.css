@@ -1,0 +1,133 @@
+/* Watch it with Pip (WatchIt.tsx): the gold button in Help me, and the lesson over the question. One look in every theme. */
+.watch-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  margin: 6px auto;
+  padding: 4px 18px 4px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: #ffc93c;
+  box-shadow: 0 4px 0 #d99a00;
+  color: #12324a;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.watch-btn img { width: 40px; height: 44px; object-fit: contain; }
+.watch-btn:focus-visible,
+.watch button:focus-visible { outline: 4px solid #12324a; outline-offset: 2px; }
+
+.watch-holder { display: contents; }
+.watch {
+  --ink: #12324a;
+  box-sizing: border-box;
+  width: min(100vw, 560px);
+  max-width: none;
+  height: min(100dvh, 860px);
+  max-height: none;
+  margin: auto;
+  padding: max(10px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(#6fc3ee, #c9ecfa 62%, #f6dfa8 62.2%, #efcf8b);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: inherit;
+  font-weight: 700;
+  text-align: left;
+}
+.watch[open] { display: flex; flex-direction: column; gap: 10px; }
+.watch::backdrop { background: rgba(8, 24, 38, 0.72); }
+.watch * { box-sizing: border-box; }
+.watch__top { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; }
+.watch__sum { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.28em; margin: 0; font-size: clamp(28px, 8vw, 42px); font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.watch__sum[data-long='some'] { font-size: clamp(22px, 6.2vw, 32px); }
+.watch__sum[data-long='more'] { font-size: clamp(19px, 5vw, 25px); }
+.watch__sum[data-long='most'] { font-size: clamp(16px, 4.2vw, 20px); }
+.watch__sum[data-long='more'],
+.watch__sum[data-long='most'] { display: block; text-align: center; }
+.watch__sum[data-long='more'] span,
+.watch__sum[data-long='most'] span { margin: 0 0.12em; }
+.watch__prompt { display: block; flex: 0 0 100%; text-align: center; font-size: clamp(15px, 3.9vw, 18px); font-weight: 700; line-height: 1.2; }
+.watch__sum [data-c='b'] { color: #1f5bbd; }
+.watch__sum [data-c='r'] { color: #b92f27; }
+.watch__sum [data-c='t'] { padding: 0 0.2em; border-radius: 12px; background: #ffc93c; }
+.watch__sum [data-c] { animation: watch-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.watch button { min-height: 48px; border: 0; border-radius: 14px; padding: 4px 8px; font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.watch button:disabled { opacity: 0.45; cursor: default; }
+.watch .watch__close { width: 48px; background: #fff; color: var(--ink); font-size: 20px; }
+.watch__card { flex: 0 1 auto; min-height: 150px; padding: 8px; border-radius: 22px; background: #fff; box-shadow: 0 5px 0 rgba(18, 50, 74, 0.15); }
+.watch__board { display: block; width: 100%; height: 100%; max-height: 46dvh; }
+.watch__box { fill: none; stroke: #12324a; stroke-width: 2.5; }
+.watch__box--cell { fill: #f3f8fc; }
+.watch__box--on { fill: #ffc93c; }
+.watch__box--full { fill: #fff0bd; }
+.watch__box--edge { stroke-width: 4; }
+.watch__box--edge-full { stroke: #e39b00; stroke-width: 7; }
+.watch__box--ring { fill: #fff7dd; stroke: #e39b00; stroke-width: 4; }
+.watch__shape { fill: var(--tone); stroke: var(--edge, #12324a); transition: x 0.7s ease-in-out var(--wait), y 0.7s ease-in-out var(--wait), width 0.7s ease-in-out var(--wait), height 0.7s ease-in-out var(--wait), fill 0.3s linear var(--wait); animation: watch-shine 0.35s linear var(--wait) backwards; }
+.watch__shape[data-line] { fill: none; stroke: var(--tone); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: watch-draw 0.8s ease-in-out var(--wait) backwards; }
+.watch__shape[data-tone='blue'] { --tone: #2f6fd6; --edge: #1c4a96; }
+.watch__shape[data-tone='red'] { --tone: #e0483e; --edge: #9c261e; }
+.watch__shape[data-tone='green'] { --tone: #2e9e5b; --edge: #1d6b3c; }
+.watch__shape[data-tone='gold'] { --tone: #ffc93c; --edge: #c98a00; }
+.watch__shape[data-tone='pale'] { --tone: #f3f8fc; }
+.watch__shape[data-tone='ink'],
+.watch__shape[data-tone='line'] { --tone: #12324a; }
+.watch__shape[data-tone='off'] { --tone: #e4e9ed; --edge: #a9b6c0; }
+.watch__dot { transition: transform 0.7s ease-in-out var(--wait), opacity 0.5s linear var(--wait); }
+.watch__dot circle { fill: #2f6fd6; stroke: #1c4a96; stroke-width: 2.5; transition: fill 0.3s linear var(--wait), stroke 0.3s linear var(--wait); animation: watch-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) var(--wait) backwards; }
+.watch__dot ellipse { fill: #fff; opacity: 0.4; animation: watch-shine 0.3s linear var(--wait) backwards; }
+.watch__dot[data-c='r'] circle { fill: #e0483e; stroke: #9c261e; }
+.watch__dot[data-c='off'] { opacity: 0.16; }
+.watch__label { font-weight: 900; font-size: 25px; text-anchor: middle; dominant-baseline: central; fill: #12324a; }
+.watch__label[data-slide] { transition: transform 0.9s ease-in-out var(--wait); }
+.watch__label[data-tone='blue'] { fill: #1f5bbd; }
+.watch__label[data-tone='red'] { fill: #b92f27; }
+.watch__label[data-tone='green'] { fill: #1d6b3c; }
+.watch__label[data-tone='pale'] { fill: #fff; }
+.watch__label[data-tone='off'] { fill: #b4c0c9; }
+.watch__label--dot { fill: #fff; font-size: 23px; }
+.watch__label[data-small] { font-size: 16px; }
+.watch__teach { flex: none; display: grid; grid-template-columns: clamp(92px, 27vw, 140px) minmax(0, 1fr); gap: 16px; align-items: center; }
+.watch__pip { width: 100%; height: clamp(96px, 17dvh, 150px); object-fit: contain; object-position: bottom; transform-origin: 50% 100%; }
+.watch__pip[data-talk] { animation: watch-talk 0.42s ease-in-out infinite alternate; }
+.watch__pip[data-cheer] { animation: watch-fly 0.5s ease-in-out infinite alternate; }
+.watch__say { position: relative; display: grid; align-content: center; min-height: 84px; margin: 0; padding: 10px 14px; border-radius: 18px; background: #fff; box-shadow: 0 5px 0 rgba(18, 50, 74, 0.15); font-size: clamp(17px, 4.6vw, 21px); line-height: 1.25; }
+.watch__say::before { content: ''; position: absolute; left: -13px; top: 50%; margin-top: -10px; border: 10px solid transparent; border-right: 14px solid #fff; border-left: 0; }
+.watch__choices { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.watch__choices[data-two] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.watch .watch__choices button { min-height: 60px; background: #ffc93c; box-shadow: 0 5px 0 #d99a00; color: var(--ink); font-size: 26px; font-weight: 900; }
+.watch .watch__choices button:disabled { background: #e4e9ed; box-shadow: none; }
+.watch .watch__choices[data-long='some'] button { font-size: 18px; }
+.watch .watch__choices[data-long='most'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.watch .watch__choices[data-long='most'] button { min-height: 52px; font-size: 16px; line-height: 1.15; }
+.watch__controls { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.watch .watch__controls button { background: #12324a; color: #fff; font-size: 14px; line-height: 1.1; padding: 2px; }
+.watch .watch__controls button[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
+.watch__ends { flex: none; display: grid; gap: 9px; }
+.watch .watch__ends button { background: #fff; color: var(--ink); }
+.watch .watch__ends .watch__main { min-height: 62px; background: #ffc93c; box-shadow: 0 5px 0 #d99a00; font-size: 21px; font-weight: 900; }
+.watch[data-paused] * { animation-play-state: paused !important; }
+@keyframes watch-pop { from { transform: scale(0.3); opacity: 0; } }
+@keyframes watch-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes watch-shine { from { opacity: 0; } }
+@keyframes watch-talk { to { transform: scale(1.025, 0.965) rotate(-1.2deg); } }
+@keyframes watch-fly { to { transform: translateY(-10px); } }
+@media (min-width: 600px) and (min-height: 600px) { .watch { border-radius: 26px; } }
+/* A phone on its side: the picture on the left, Pip and the buttons on the right. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .watch { width: 100vw; }
+  .watch[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: 8px 14px; }
+  .watch__top { grid-column: 1 / -1; }
+  .watch__card { grid-row: 2 / span 3; }
+  .watch__board { max-height: 72dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .watch *, .watch-btn * { animation: none !important; transition: none !important; }
+}

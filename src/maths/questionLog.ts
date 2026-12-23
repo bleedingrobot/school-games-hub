@@ -158,6 +158,8 @@ export interface HelpSink {
   cancelled: () => void;
   /** "Still stuck? Show me" was tapped on the question showing now (for the teacher's Help me panel). */
   shown?: (kind: string) => Promise<void>;
+  /** "Watch it with Pip" was tapped on the question showing now. */
+  watched?: (kind: string) => Promise<void>;
   /** The pupil's secure facts ("mul:6x7"), so help can start from a fact they know (H2). */
   known?: () => Promise<string[]>;
 }
@@ -180,6 +182,15 @@ export function helpOpened(kind: string, waitMs = 1500): Promise<void> {
 export function helpShown(kind: string): void {
   try {
     void helpSink?.shown?.(kind).catch(() => undefined);
+  } catch {
+    // Never worth interrupting a game.
+  }
+}
+
+/** "Watch it with Pip" was tapped. Like helpShown: noted, never in the way. */
+export function helpWatched(kind: string): void {
+  try {
+    void helpSink?.watched?.(kind).catch(() => undefined);
   } catch {
     // Never worth interrupting a game.
   }
