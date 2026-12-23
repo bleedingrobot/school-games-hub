@@ -13,7 +13,7 @@ describe('game registry', () => {
     // other way round, so one lost in a merge shows up by name. These nine are from before that table; the last three are the
     // hub's own achievement groups, not games.
     const BEFORE_HUB_GAMES = ['chess', 'checkers', 'space', '101', 'gem-keep', 'power-clash', 'monsters', 'dragon-maths', 'clan-quest'];
-    const NOT_GAMES = ['homework', 'quests', 'century'];
+    const NOT_GAMES = ['homework', 'quests', 'century', 'avatar'];
     const inDatabase = migrationIds('hub_games').filter((id) => !NOT_GAMES.includes(id) && !BEFORE_HUB_GAMES.includes(id));
     expect(ALL_GAMES.map((g) => g.id).sort()).toEqual([...BEFORE_HUB_GAMES, ...inDatabase].sort());
     // A game whose code switch is off must be named here, so none goes missing from the home page by accident.
