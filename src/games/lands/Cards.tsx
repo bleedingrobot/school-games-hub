@@ -8,8 +8,9 @@ const wizardFile = (w: number) => (WIZARDS[w].name.split(' ').pop() as string).t
 export const landPicture = (land: number, small = false): string | undefined => (small ? pictures[`./art/lands/${LANDS[land].id}-800.webp`] : undefined) ?? pictures[`./art/lands/${LANDS[land].id}.webp`];
 const cardPicture = (card: number) => (isLand(card) ? landPicture(card - LAND, true) : pictures[`./art/cards/${CARDS[card].id}.webp`]);
 
-/** What stands in for a card with no painting yet. */
-const cardEmoji = (card: number) => (isLand(card) ? LANDS[card - LAND].emoji : isCreature(CARDS[card]) ? '🐾' : '✨');
+/** What stands in for a card with no painting yet, in the order of CARDS. */
+const STAND_INS = [...'🐷🐇🐻🐿🦌🍲🧺🍯🌧🦍🎉🌳', ...'🦎🐔🦊🐐🐏🔥🎆🐒👣🐗☄🐉', ...'🐸🦦🦀🦭🐢🌊🍾🦩🫧🦄🎵🐋', ...'🐶🦔🐓🦡🦏📦🪨🐂🎺🚪🏰🗿', ...'🦋🐱🐰🦉🐴🌠🦆🐑🪄🐘🌟🫎', ...'🪨🐥'];
+const cardEmoji = (card: number) => (isLand(card) ? LANDS[card - LAND].emoji : `${STAND_INS[card]}\uFE0F`);
 export const cardName = (card: number) => (isLand(card) ? LANDS[card - LAND].name : CARDS[card].name);
 export const landOfCard = (card: number) => (isLand(card) ? card - LAND : CARDS[card].land);
 export const cardWords = (card: number) => (isLand(card) ? 'Gives you one magic every turn.' : cardText(CARDS[card]));
