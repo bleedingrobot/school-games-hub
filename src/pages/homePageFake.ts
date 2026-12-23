@@ -87,6 +87,7 @@ export function homeAnswer(): Row {
     movesLeft: job('my_moves_left'),
     topGames: job('my_top_games'),
     trophyShelf: job('my_trophy_shelf'),
+    lessonVideos: job('my_lesson_videos') ?? [],
     seasonNote: job('my_season_note'),
     recentTrophies: job('recent_trophies') ?? [],
     classQuests: job('my_class_quests') ?? [],

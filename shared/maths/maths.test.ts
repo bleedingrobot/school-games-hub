@@ -11,19 +11,13 @@ describe('times-tables questions', () => {
     return Array.from({ length: n }, () => pack.nextQuestion(ctx)!);
   }
 
-  it('every answer is right for its question', () => {
+  it('every answer is right for its question, and can be worked out again from how it was shown', async () => {
     for (const q of many({ level: 6, division: true }, 1000)) {
       const [a, op, b, , c] = q.parts;
       const n = (s: string) => (s === '?' ? q.answer : Number(s));
       if (op === '×') expect(n(a) * n(b)).toBe(n(c));
       else expect(n(a) / n(b)).toBe(n(c));
     }
-  });
-});
-
-describe('working out a question from how it was shown', () => {
-
-  it('every question the pack asks can be solved back to the right answer and fact', async () => {
     const { solveQuestion, TimesTables } = await import('./skillPacks/timesTables');
     let seed = 7;
     const pack = new TimesTables([], () => ((seed = (seed * 16807) % 2147483647) / 2147483647));

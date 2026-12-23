@@ -157,6 +157,7 @@ create function pg_temp.separate() returns jsonb language sql as $$
                   from public.power_games where status in ('waiting', 'playing') order by created_at desc limit 10) t),
     'powerStats', (select to_jsonb(t) from public.my_power_game_stats() t),
     'movesLeft', public.my_moves_left(),
+    'lessonVideos', public.my_lesson_videos(),
     'seasonNote', public.my_season_note(),
     'trophyShelf', public.my_trophy_shelf(),
     'recentTrophies', public.recent_trophies(),

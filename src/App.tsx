@@ -49,6 +49,7 @@ const HardestQuestions = lazy(() => import('./teacher/Hardest').then((m) => ({ d
 const TeacherShowdown = lazy(() => import('./pages/TeacherShowdown').then((m) => ({ default: m.TeacherShowdown })));
 const TeacherClassLive = lazy(() => import('./pages/TeacherClassLive').then((m) => ({ default: m.TeacherClassLive })));
 const TeacherQuests = lazy(() => import('./quests/TeacherQuests').then((m) => ({ default: m.TeacherQuests })));
+const LessonVideos = lazy(() => import('./teacher/LessonVideos'));
 const Year78Taught = lazy(() => import('./teacher/Year78').then((m) => ({ default: m.Year78Taught })));
 const ProgressMarkers = lazy(() => import('./markers/Markers').then((m) => ({ default: m.ProgressMarkers })));
 const AssessmentPreview = lazy(() => import('./assessments/AssessmentPreview').then((m) => ({ default: m.AssessmentPreview })));
@@ -137,6 +138,7 @@ export function teacherRoutes() {
         <Route path="maths" element={<TeacherMaths />}>
           <Route index element={<Suspense fallback={loading}><SetFocus /></Suspense>} />
           <Route path="skills" element={<Suspense fallback={loading}><SkillMap /></Suspense>} />
+          <Route path="videos" element={<Suspense fallback={loading}><LessonVideos /></Suspense>} />
           <Route path="skips" element={<Suspense fallback={loading}><QuestionSkipsPanel /></Suspense>} />
           <Route path="hardest" element={<HardestQuestions />} />
           <Route path="foundational" element={<Suspense fallback={loading}><FoundationalSkills /></Suspense>} />

@@ -81,8 +81,8 @@ export function readTopGames(raw: unknown): TopGames {
   return { mine: ids(r.mine), classGames: ids(r.classGames) };
 }
 
-export type CardPart = 'myClass' | 'focus' | 'ladder' | 'century';
-const CARD_PARTS: CardPart[] = ['myClass', 'focus', 'ladder', 'century'];
+export type CardPart = 'myClass' | 'focus' | 'ladder' | 'century' | 'lessonVideos';
+const CARD_PARTS: CardPart[] = ['myClass', 'focus', 'ladder', 'century', 'lessonVideos'];
 
 type Raw = Record<string, unknown>;
 

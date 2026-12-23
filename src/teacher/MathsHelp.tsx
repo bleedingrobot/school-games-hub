@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { hasLesson } from '../../shared/maths/lessons';
 import { needHelp, studentMap, type HelpNeeded, type HelpReason } from '../../shared/maths/skillMap';
 import { classFacts } from '../data/foundational';
 import { fetchMathsWeek } from '../data/skillMap';
@@ -61,6 +62,12 @@ export function MathsHelp({ classId }: { classId: string }) {
               <span className="maths-help__why">{why(p)}</span>
               <span className="maths-help__skill">
                 {p.skill.label}
+                {hasLesson(p.skill.id) && (
+                  <>
+                    {' · '}
+                    <Link to={`/teacher/${classId}/maths/videos?student=${p.id}&skill=${p.skill.id}`}>Set a video ›</Link>
+                  </>
+                )}
                 {p.mostly && <span className="maths-help__mostly"> · this week’s questions were mostly {p.mostly.label.toLowerCase()} ({Math.round(p.mostly.share * 100)}%)</span>}
               </span>
             </li>
