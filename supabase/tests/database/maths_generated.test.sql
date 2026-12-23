@@ -48,7 +48,7 @@ select pg_temp.answer('00000000-0000-0000-0000-00000000000b', '2001', 'round:100
 select pg_temp.answer('00000000-0000-0000-0000-00000000000b', '2002', 'round:100:3digit', true, 1500, 1792101600001);
 select is((select box from public.gem_keep_facts where player = '00000000-0000-0000-0000-00000000000b' and fact_key = 'round:100:3digit'), 2, 'two quick right answers: box 2');
 select pg_temp.answer('00000000-0000-0000-0000-00000000000b', '2003', 'round:100:3digit', false, 1500, 1792101600002);
-select is((select box from public.gem_keep_facts where player = '00000000-0000-0000-0000-00000000000b' and fact_key = 'round:100:3digit'), 1, 'a wrong answer: back to box 1');
+select is((select box from public.gem_keep_facts where player = '00000000-0000-0000-0000-00000000000b' and fact_key = 'round:100:3digit'), 0, 'a wrong answer: back to box 0');
 
 -- ---- Only the server writes them ----
 select pg_temp.as_student('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');

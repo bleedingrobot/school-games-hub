@@ -68,9 +68,11 @@ export type Picture =
   /**
    * An array: `rows` rows of `cols` dots, then `extra` loose dots in colour b (remainders). `groups` rings each row. `squares`
    * draws touching squares (area) instead of dots. `item` (an emoji) draws that thing instead of a dot, each row in its own
-   * `holder` (a tub, a plate), for the story groups ("4 tubs with 6 shells in each").
+   * `holder` (a tub, a plate), for the story groups ("4 tubs with 6 shells in each"). `heap`: a sharing or grouping question, so
+   * until Help me is open all the things are drawn in one heap (James, 23 Dec 2026: the finished groups showed the answer);
+   * 'share' puts the empty holders beside it, 'group' only the heap.
    */
-  | { kind: 'array'; rows: number; cols: number; extra?: number; groups?: boolean; squares?: boolean; item?: string; holder?: string }
+  | { kind: 'array'; rows: number; cols: number; extra?: number; groups?: boolean; squares?: boolean; item?: string; holder?: string; heap?: 'share' | 'group' }
   /** An area box for 2-digit × 1-digit: the top split into the tens part (20, a value) and the ones part (3), drawn in proportion; the side `by`. No products written. */
   | { kind: 'split-box'; tens: number; ones: number; by: number }
   /** A place-value chart: `headings` (largest first) and the digits under them ('' for an empty column). */

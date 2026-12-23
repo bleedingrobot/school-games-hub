@@ -81,7 +81,7 @@ export function areaOf(file: string): string {
   if (parts[0] === 'src' && parts[1] === 'games') area = parts.length > 3 ? parts[2] : 'src/games top level';
   else if (parts[0] === 'shared') area = parts.length > 2 ? parts[1] : 'shared top level';
   else if (parts[0] === 'supabase' && parts[1] === 'functions') area = parts[2];
-  else if (parts[0] === 'src' && parts.length === 2) area = parts[1].startsWith('App.') ? 'src/App' : 'src top level';
+  else if (parts[0] === 'src' && parts.length === 2) area = /^(App|Root)\./.test(parts[1]) ? 'src/App' : 'src top level';
   else area = `${parts[0]}/${parts[1]}`;
   return SAME_AS[area] ?? area;
 }

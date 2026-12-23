@@ -910,10 +910,10 @@ const equalGroups: PictureRule = (q) => {
   const grp = readGroups(p[0]);
   if (grp) return { kind: 'array', rows: grp.g, cols: grp.s, groups: true, item: grp.story.emoji, holder: grp.story.holder };
   const share = readShare(p[0]);
-  if (share) return share.total % share.g === 0 ? { kind: 'array', rows: share.g, cols: share.total / share.g, groups: true, item: share.story.emoji, holder: share.story.holder } : null;
+  if (share) return share.total % share.g === 0 ? { kind: 'array', rows: share.g, cols: share.total / share.g, groups: true, item: share.story.emoji, holder: share.story.holder, heap: 'share' } : null;
   if (p[1] !== '=') return null;
   const m = /^How many (\d+)s in (\d+)$/.exec(p[0]);
-  if (m && Number(m[2]) % Number(m[1]) === 0) return { kind: 'array', rows: Number(m[2]) / Number(m[1]), cols: Number(m[1]), groups: true };
+  if (m && Number(m[2]) % Number(m[1]) === 0) return { kind: 'array', rows: Number(m[2]) / Number(m[1]), cols: Number(m[1]), groups: true, heap: 'group' };
   return null;
 };
 
@@ -993,7 +993,10 @@ export function shareScene(prompt: string): Picture | null {
   }
   return null;
 }
-const storyShare: PictureRule = (q) => shareScene(q.prompt ?? '');
+const storyShare: PictureRule = (q) => {
+  const scene = shareScene(q.prompt ?? '');
+  return scene?.kind === 'array' ? { ...scene, heap: 'share' } : null;
+};
 
 /**
  * Adding 98 or 99, taking away 99 (the tidy-to-100 trick, every year): the jumps on an open number line, +100 then back
