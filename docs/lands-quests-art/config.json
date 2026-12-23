@@ -1,0 +1,38 @@
+{
+  "_from": "docs/seabattle-quests-art/config.json. Five Lands' two class quest paintings (shared/lands/hub.ts).",
+  "game": "lands-quests",
+  "filename_prefix": "lands-quests/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. "
+  },
+  "inbox": "~/dragon-art-inbox/lands-quests",
+  "picks": "docs/lands-quests-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "quest-lands-daily",
+      "prompt": "A wide cartoon picture of one small grey mouse in a tall green pointed wizard hat holding up a glowing green light, a friendly mossy bear cub appearing out of green sparkles beside it, enchanted forest. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-lands-daily"
+    },
+    {
+      "name": "quest-lands-total",
+      "prompt": "A wide cartoon picture of five magical lands side by side flowing into each other: a green forest, a glowing volcano, a turquoise lagoon, golden stone hills with a castle, and a purple starry moor, one bright rainbow of magic light joining them all, a friendly red dragon flying above. No other animals. No people, no hands, no letters, no signs, no text, no numbers, no logos, no card frame, no border.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-lands-total"
+    }
+  ]
+}
