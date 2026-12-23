@@ -292,7 +292,7 @@ export function Match({ backend, match, setup, foe, pick, onEnd, onLeave, end, t
       : pickedUnit ? (marks.bonk.size ? 'Tap a red ring to bonk, or a blue square to move.' : marks.move.size ? 'Tap a blue square to move there.' : pickedUnit.ice ? 'Frozen! It misses this turn.' : table && NEAR[pickedUnit.at].some((n) => table.units.some((o) => o.at === n && o.s === 1 && o.k & K.guard)) && !pickedUnit.moved ? 'A Guard is holding it.' : pickedUnit.moved && pickedUnit.hit ? 'It has finished for this turn.' : 'Nobody it can reach to bonk.')
         : picked && 'power' in picked ? (crew.power.aim ? 'Tap who it is for.' : 'Tap it again to use it.')
           : c && picked && 'card' in picked ? (c.kind === 'trick' ? (c.aim ? 'Tap who it is for.' : 'Tap the card again to play it.') : picked.at !== undefined ? 'Now tap who to pick.' : 'Tap a green square.')
-            : can2do ? hint(can2do, view) : '…';
+            : can2do ? hint(can2do, view) : '';
   const seenUnit = pickedUnit ?? (peek?.unit !== undefined ? table?.units.find((x) => x.u === peek.unit) : undefined);
   const seenCard = pickedCard ?? peek?.card;
   const ownerCrew = (x: Unit): CrewId => (view ? (x.s === 0 ? view.me.crew : view.them.crew) : 0);

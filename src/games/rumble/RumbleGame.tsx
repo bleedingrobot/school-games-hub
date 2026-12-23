@@ -311,7 +311,8 @@ function RunEnd({ e, won, run, duo, cue, onGo, onAgain, onLeave, onKeep }: {
       </section>
     );
   }
-  const offer = ask === 'offer' && run.hearts < run.most;
+  const mend = Math.min(RUN_MEND, run.most - run.hearts);
+  const offer = ask === 'offer' && mend > 0;
   const take = (id: string) => {
     setPicked(id);
     cue('star');
@@ -322,7 +323,7 @@ function RunEnd({ e, won, run, duo, cue, onGo, onAgain, onLeave, onKeep }: {
     <section className="rmb-panel rmb-panel--wide" role="dialog" aria-labelledby="rmb-end">
       <h2 id="rmb-end">{won.leg} in a row!{won.best && <> <small>Your best ever!</small></>}</h2>
       <p>❤️ {run.hearts} of {run.most} hearts, after a rest.</p>
-      {offer && <button type="button" className="double-offer" onClick={() => setAsk('asking')}><span aria-hidden="true">🍯</span> Get {Math.min(RUN_MEND, run.most - run.hearts)} hearts back!</button>}
+      {offer && <button type="button" className="double-offer" onClick={() => setAsk('asking')}><span aria-hidden="true">🍯</span> Get {mend} {mend === 1 ? 'heart' : 'hearts'} back!</button>}
       {three.length > 0 && <p><b>{picked ? 'Good pick!' : 'Pick a treasure:'}</b></p>}
       <div className="rmb-treasures">
         {three.map((t) => (

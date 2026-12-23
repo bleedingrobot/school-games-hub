@@ -42,7 +42,7 @@
 .rmb-card--small .rmb-card__art { inset: 0 0 25%; font-size: 48cqw; }
 .rmb-card__name { position: absolute; inset: 54% 0 auto; display: grid; place-items: center; height: 12%; background: var(--crew-dark); color: #fff; font-size: 9cqw; font-weight: 800; line-height: 1; }
 .rmb-card--small .rmb-card__name { inset: auto 0 0; height: 25%; border-radius: 0 0 8px 8px; font-size: clamp(9px, 11cqw, 17px); line-height: .95; }
-.rmb-card__words { position: absolute; inset: 66% 4% 12%; display: grid; align-content: center; justify-items: center; gap: 1cqw; font-size: 7.6cqw; line-height: 1.12; }
+.rmb-card__words { position: absolute; inset: 66% 4% 12%; display: grid; align-content: center; justify-items: center; gap: 1cqw; font-size: 8.8cqw; line-height: 1.06; }
 .rmb-card__words .rmb-key { font-size: 8.4cqw; }
 .rmb-card :is(.rmb-card__cost, .rmb-card__power, .rmb-card__hearts) { position: absolute; z-index: 1; display: grid; place-items: center; width: 24cqw; height: 24cqw; border: 2px solid #fff; border-radius: 50%; color: #fff; font-size: 15cqw; font-weight: 900; line-height: 1; }
 .rmb-card__cost { top: -5px; left: -5px; background: #6a2fb5; }
@@ -83,6 +83,7 @@
 .rmb-crew { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; min-width: 0; padding: 8px 12px; border: 3px solid rgb(255 255 255 / 35%); border-radius: 18px; background: var(--crew-dark); color: #fff; text-align: left; cursor: pointer; }
 .rmb-crew .rmb-face { grid-row: 1 / 3; }
 .rmb-crew b { font-size: 1.08rem; line-height: 1.1; }
+.rmb-crew b:last-child { grid-row: 1 / 3; }
 .rmb-crew small { font-size: .86rem; line-height: 1.15; }
 .rmb-crew[aria-pressed='true'] { border-color: #ffd23f; box-shadow: 0 0 0 2px #ffd23f; }
 .rmb-crew:disabled { cursor: default; }
@@ -202,7 +203,7 @@
 .rmb-banner--mine { background: linear-gradient(90deg, transparent, #ffc52e 15% 85%, transparent); color: #35204f; }
 .rmb-shown { position: absolute; left: 50%; top: 50%; z-index: 29; width: 27cqw; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 8px 16px rgb(20 0 45 / 70%)); }
 .rmb-info { grid-area: info; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; overflow: auto; margin-right: 6px; padding: 10px; border-radius: 16px; background: #fff9ea; color: #35204f; }
-.rmb-status { font-size: 1.08rem; font-weight: 800; line-height: 1.25; }
+.rmb-status { min-height: 1.25em; font-size: 1.08rem; font-weight: 800; line-height: 1.25; }
 .rmb-clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rmb-clock--soon { color: #c22747; }
 .rmb-info__card { display: grid; gap: 8px; }
@@ -239,6 +240,7 @@
 .rmb-point, .rmb-point--cards .rmb-cardbtn--can { animation: rmb-point .7s ease-in-out infinite alternate; }
 @keyframes rmb-point { to { transform: translateY(-7px); } }
 .rmb-over { position: absolute; inset: 0; z-index: 35; display: grid; place-items: center; padding: 12px; background: rgb(30 10 55 / 55%); }
+.rmb-over .rmb-panel > .rmb-row:last-child { position: sticky; bottom: -18px; margin-bottom: -10px; padding: 8px 0 10px; background: #fff9ea; }
 
 .rmb-ticks { display: inline-grid; gap: 4px; margin: 6px 0; padding: 0; list-style: none; text-align: left; }
 .rmb-ticks b { color: #a63a08; }
@@ -296,6 +298,22 @@
   .rmb-treasures { gap: 6px; }
   .rmb-picklands { justify-content: flex-start; }
 }
+/* Not much height (a laptop, a phone held sideways): the prize beside its words, so the buttons stay in sight. */
+@media (max-height: 700px) and (min-width: 500px) {
+  .rmb-prize { grid-template-columns: auto auto; justify-content: center; column-gap: 18px; padding: 8px 14px; }
+  .rmb-prize > :is(.rmb-prize__card, .rmb-face) { width: 128px; grid-area: 1 / 1 / 4 / 2; margin: 4px; }
+  .rmb-prize > p:first-child { align-self: end; }
+}
+@media (max-height: 520px) and (min-width: 700px) {
+  .rmb-panel { width: min(640px, 100%); }
+  .rmb-stars--big { display: none; }
+  .rmb-panel .double-offer { min-height: 48px; margin: 4px 0; padding: 6px; }
+  .rmb-treasure { grid-template-columns: auto 1fr; justify-items: start; column-gap: 8px; padding: 6px 8px; text-align: left; }
+  .rmb-treasure small { grid-column: 1 / 3; font-size: .9rem; }
+  .rmb-treasure span { font-size: 1.5rem; }
+  .rmb-panel h2, .rmb-panel p { margin: 2px 0; }
+  .rmb-prize > .rmb-prize__card { width: 92px; }
+}
 /* A phone held sideways: the hand beside the board. */
 @media (orientation: landscape) and (max-height: 520px) {
   .rmb-match { grid-template: 'top top' 46px 'field info' minmax(0, 1fr) 'field hand' auto / minmax(0, 1fr) minmax(300px, 40%); gap: 4px; }
@@ -303,7 +321,7 @@
   .rmb-info { padding: 6px 10px; margin-top: 2px; }
   .rmb-info__card { grid-template-columns: auto 1fr; }
   .rmb-info__art { width: 62px; font-size: 42px; }
-  .rmb-info, .rmb-status { font-size: .95rem; }
+  .rmb-info, .rmb-status { min-height: 1.25em; font-size: .95rem; }
   .rmb-hand { grid-template: 'cards cards' auto 'a b' auto / 1fr 1fr; gap: 8px; margin-right: 6px; border-radius: 14px; padding: 8px; }
   .rmb-hand__side { gap: 5px; }
   .rmb-hand__side:first-child { grid-area: a; }
@@ -317,8 +335,6 @@
   .rmb-hero__go { padding: 8px 16px; }
   .rmb-hero__go .rmb-face { width: 72px !important; height: 72px !important; font-size: 42px !important; }
   .rmb-panel { padding: 12px 18px; }
-  .rmb-prize { grid-template-columns: auto auto; column-gap: 16px; }
-  .rmb-prize__card { width: 110px; grid-row: 1 / 3; }
   .rmb-window > .duo-cover { padding-bottom: 62px; }
 }
 @media (prefers-reduced-motion: reduce) {
