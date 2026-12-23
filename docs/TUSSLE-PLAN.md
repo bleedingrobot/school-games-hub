@@ -27,7 +27,7 @@ Two real browsers (computer and phone size) through `scripts/slow-wifi.mjs` (250
 
 ## Achievements, trophy, quests, boards
 
-Migration `20261223191521_tussle.sql`. Nine achievements (First Bricks, Friendly Neighbours, Star Stacker, Tower Fixer, Big Bumper, Friendly Giant, Busy Builder, Brick by Brick, Ruler of the Towers), the Golden Tower Trophy (20 different days), quests Tower Day and Tower Week. All count the server's own tallies, never the device's save. Boards: wins against friends, rivals beaten, highest floor, biggest bump (`beaten`, `climb`, `bump` in the save: keep those names).
+Migration `20261223195003_tussle.sql`. Nine achievements (First Bricks, Friendly Neighbours, Star Stacker, Tower Fixer, Big Bumper, Friendly Giant, Busy Builder, Brick by Brick, Ruler of the Towers), the Golden Tower Trophy (20 different days), quests Tower Day and Tower Week. All count the server's own tallies, never the device's save. Boards: wins against friends, rivals beaten, highest floor, biggest bump (`beaten`, `climb`, `bump` in the save: keep those names).
 
 ## Next ideas
 

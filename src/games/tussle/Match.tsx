@@ -222,6 +222,7 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
   // A choice lost on bad wifi is sent again until the room has it.
   useEffect(() => {
     if (!sent || !playing || view?.p !== 'pick' || view.me.ready || sent.v !== view.r) return;
+    // gated: one small message on the match's open connection, no server call, and it stops once the room has the choice.
     const t = setInterval(() => send(sent.slot, sent.swap, sent.double, true), 1500);
     return () => clearInterval(t);
   }, [sent, playing, view?.p, view?.me.ready, view?.r, send]);
