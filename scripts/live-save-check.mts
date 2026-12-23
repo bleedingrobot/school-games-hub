@@ -41,6 +41,8 @@ const wanted = process.argv.slice(2);
 const games = wanted.length ? all.filter((g) => wanted.includes(g)) : all;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+const nzDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland' }).format(new Date());
+
 type Ask = (body: object) => Promise<{ status: number; body: Body }>;
 /** Asks one server function, waiting a little when it says to slow down or that it is busy. */
 const askOf = (id: string): Ask => async (body) => {
@@ -51,18 +53,26 @@ const askOf = (id: string): Ask => async (body) => {
   }
 };
 
+/** What a game calls its save, where that isn't `stash`. */
+const FIELD: Record<string, string> = { citty: 'story', cozy: 'island', snack: 'hole', spout: 'town', hearthlight: 'save' };
+/** Games whose goes are sent move by move, so this script can't make one up: only their maths and save are checked. */
+const NO_FINISH = ['scoundrel'];
+
 /** Saves something only this run knows, loads it again, then puts back what was there so the game still opens. */
-async function saveComesBack(ask: Ask, extra: object, began: number): Promise<string[]> {
+async function saveComesBack(ask: Ask, extra: object, began: number, id = ''): Promise<string[]> {
   const wrong: string[] = [];
   const before = await ask({ ...extra, type: 'load' });
-  const mark = { text: JSON.stringify({ saveCheck: began }) };
-  const saved = await ask({ ...extra, type: 'save', version: before.body.version, stash: mark });
+  const field = FIELD[id] ?? 'stash';
+  const words = JSON.stringify({ saveCheck: began });
+  const mark = id === 'hearthlight' ? words : { v: 1, text: words };
+  const saved = await ask({ ...extra, type: 'save', version: before.body.version, [field]: mark });
   if (saved.status !== 200) return [`save: ${saved.status} ${JSON.stringify(saved.body).slice(0, 160)}`];
   const after = await ask({ ...extra, type: 'load' });
-  if (after.body.stash?.text !== mark.text) wrong.push(`the save did not come back: ${JSON.stringify(after.body.stash).slice(0, 120)}`);
+  const back = after.body[field];
+  if ((typeof back === 'string' ? back : back?.text) !== words) wrong.push(`the save did not come back: ${JSON.stringify(back)?.slice(0, 120)}`);
   if (after.body.version !== saved.body.version) wrong.push('the version did not move on');
-  if (after.body.tallies && !(after.body.tallies.visits >= 1 || after.body.tallies.sets >= 1)) wrong.push(`the finished questions are not in the tallies: ${JSON.stringify(after.body.tallies)}`);
-  await ask({ ...extra, type: 'save', version: after.body.version, stash: before.body.stash ?? {} });
+  if (after.body.tallies && !(after.body.tallies.visits >= 1 || after.body.tallies.sets >= 1 || after.body.tallies.lanterns >= 1)) wrong.push(`the finished questions are not in the tallies: ${JSON.stringify(after.body.tallies)}`);
+  await ask({ ...extra, type: 'save', version: after.body.version, [field]: before.body[field] ?? (id === 'hearthlight' ? '{}' : { v: 1 }) });
   return wrong;
 }
 
@@ -98,6 +108,12 @@ async function checkTaps(id: string): Promise<{ wrong: string[]; note: string }>
   const taps: { pick: number; ms: number }[] = [];
   const slips = (list: typeof taps) => { try { const r = replay(round, list); return { done: r.done, mistakes: r.mistakes, state: JSON.stringify(r) }; } catch { return null; } };
   let now = slips(taps);
+  if (id === 'pigeon' || id === 'swamphen') {
+    // Cards can be any number here, or a place along a line, so the answers are read from the round instead of searched for.
+    const { showRound } = (await import(`../shared/${id}/round`)) as { showRound(round: unknown): Body[] };
+    for (const go of showRound(round)) taps.push({ pick: go.kind === 'place' ? Math.round(((go.n - go.lo) / (go.hi - go.lo)) * 1000) : go.answer, ms: 3000 });
+    now = slips(taps);
+  }
   while (now && !now.done && taps.length < 200) {
     let next: { pick: number; r: NonNullable<ReturnType<typeof slips>> } | null = null;
     for (let pick = 0; pick <= 1000; pick++) {
@@ -115,7 +131,9 @@ async function checkTaps(id: string): Promise<{ wrong: string[]; note: string }>
   if (end.status !== 200) return { wrong: [`finish: ${end.status} ${JSON.stringify(end.body).slice(0, 160)}`], note: '' };
   const after = await ask({ action: 'load' });
   const same = JSON.stringify(after.body) === JSON.stringify(load.body);
-  return { wrong: same ? ['nothing changed after the finish'] : [], note: `${taps.length} taps, ${JSON.stringify(end.body).slice(0, 70)}` };
+  // A second round on the same day is only practice, so nothing moves then.
+  const again = JSON.stringify(load.body).includes(nzDay);
+  return { wrong: same && !again ? ['nothing changed after the finish'] : [], note: `${taps.length} taps, ${JSON.stringify(end.body).slice(0, 70)}` };
 }
 
 /** One game, start to saved. Returns what went wrong (empty: all good) and what to say about it. */
@@ -149,21 +167,22 @@ async function check(id: string): Promise<{ wrong: string[]; note: string }> {
     if (!finished) wrong.push('the visit never finished');
   }
   let go = '';
-  if (/action === 'finish'/.test(text(id, 'server.ts'))) {
+  if (!NO_FINISH.includes(id) && /action === 'finish'/.test(text(id, 'server.ts'))) {
     // A go must last a little while on the server's clock before it counts.
     const least = Number((/MIN_FINISH_MS = ([\d_]+)/.exec(text(id, 'config.ts')) ?? /MIN_FINISH_MS = ([\d_]+)/.exec(text(id, 'server.ts')))?.[1].replace(/_/g, '') ?? 20_000);
     await wait(Math.max(0, least + 1500 - (Date.now() - began)));
     const r = await ask({ type: 'finish', level: 1 });
     if (must(r, 'finish')) go = `, finish ${JSON.stringify(r.body).slice(0, 70)}`;
   }
-  wrong.push(...(await saveComesBack(ask, {}, began)));
+  wrong.push(...(await saveComesBack(ask, {}, began, id)));
   return { wrong, note: `${right} right, ${points} points${go}` };
 }
 
 const failed: string[] = [];
-const queue = [...games];
+// Two-player games share one server function and its speed limit, so they go one after another.
+const lanes = [games.filter((g) => duos.includes(g)), ...Array(7).fill(games.filter((g) => !duos.includes(g)))] as string[][];
 await Promise.all(
-  Array.from({ length: 8 }, async () => {
+  lanes.map(async (queue) => {
     for (let id = queue.shift(); id; id = queue.shift()) {
       const r = await (duos.includes(id) ? checkDuo : taps.includes(id) ? checkTaps : check)(id).catch((e: Error) => ({ wrong: [`broke: ${e.message}`], note: '' }));
       if (r.wrong.length) failed.push(id);
