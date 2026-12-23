@@ -24,7 +24,7 @@ A maths set is 5 moments: 2 points + 1 per right answer, inside 40 a day.
 
 ## Design answers (docs/game-guide/1-design.md)
 
-1. **Big goal:** all 10 worlds with 3 stars, every hero; achievements and the Golden Star Trophy.
+1. **Big goal:** all 20 worlds with 3 stars, every hero; achievements and the Golden Star Trophy.
 2. **Season game?** No. 3. **Play a day:** no limit. 4. **Progress:** the original's star ratings, best scores and unlocked worlds; five dots for the maths set.
 5. **Achievements (9):** First Set, Star Power (5), Extra Heart (1), New Friends (3 heroes), Bonus Star (10 level bonuses), Star Days (10 days), Hero Team (all 7 heroes), Superstar (25 star powers), Star Champion (25 sets). Trophy **Golden Star Trophy**: a set on 20 different days (sort 660).
 6. **Home card:** a little explorer hopping between floating grassy islands toward a giant golden star (docs/magicstar-art/config.json).
@@ -41,5 +41,7 @@ Migration `20261222062313_magicstar.sql` (copied from Kaiju Dokan's): `magicstar
 
 1. Port the game, 4 heroes, 5 worlds, hub screen, maths moments, server, migration, tests, paintings, switched on (one PR)
 2. Later (James 22 Dec: "add more worlds over time"): more worlds are one line each in `vendor/magic-star/src/game/levels.js` (a theme + a spec); rebuild and run the world test.
+
+**Worlds 11-20** (23 Dec 2026): Jandal Beach to Rainbow Kingdom, the five decoration sets in new colours, longer each time with three flags. A pupil who finished world 10 has world 11 open. The world list scrolls.
 
 Preview: `PREVIEW=magicstar npx vite --config vite.game-preview.config.ts`.

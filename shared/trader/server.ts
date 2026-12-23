@@ -422,7 +422,7 @@ export const nextSlot = (game: Game, total: number): number | null => (game.aske
 function takeAsk(g: Game, ask: Ask | undefined, settings: Settings, mark: Mark, answers: Marked[]): { right: boolean } | null {
   if (!ask || !settings.maths) return null;
   if (ask.slot !== g.asked) refuse('That question is not the next one.');
-  if (typeof ask.value !== 'number' || !Number.isFinite(ask.value) || ask.value < 0 || ask.value > 1_000_000) refuse('That answer could not be read.');
+  if (typeof ask.value !== 'number' || !Number.isFinite(ask.value) || ask.value < 0 || ask.value > 1_000_000_000) refuse('That answer could not be read.');
   const r = mark(ask.slot, ask.value) ?? refuse('That question has been used.');
   g.asked += 1;
   const ms = Math.round(Math.min(Math.max(typeof ask.ms === 'number' && Number.isFinite(ask.ms) ? ask.ms : 120_000, 0), 120_000));

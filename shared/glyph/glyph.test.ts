@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CELLS, GLYPH_CHOICES, MAX_NUMBER, TEMPLES, WALLS_PER_TEMPLE } from './config';
+import { CELLS, ESCAPE_GRACE_MS, ESCAPE_MS, ESCAPE_WALLS, GLYPH_CHOICES, MAX_NUMBER, TEMPLES, WALLS_PER_TEMPLE } from './config';
 import { arrowsBetween, equal, mistakeOf } from './fractions';
 import { GLYPHS, sameCells } from './glyphs';
-import { emptyProgress, judgeGo, progressAfter, replayTemple, rightCells, type WallPlay } from './play';
-import { makeTemple, publicWall, type Wall } from './walls';
+import { emptyProgress, escapeAfter, judgeGo, progressAfter, replayTemple, rightCells, type WallPlay } from './play';
+import { makeEscape, makeTemple, publicWall, type Wall } from './walls';
 
 const rightGo = (w: Wall, ms = 4000) => ({ lit: [...w.right], pick: w.answer, ms });
 const trapGo = (w: Wall, ms = 4000) => {
@@ -52,6 +52,25 @@ describe('Glyph Gates', () => {
       const simple = w.tiles.some((t, c) => w.right.includes(c) && t.d < g.d);
       expect(simple).toBe(true);
     }
+  });
+
+  it('makes an Escape run from the temples passed and keeps only a clean best time', () => {
+    const walls = makeEscape('run', 3);
+    expect(walls).toHaveLength(ESCAPE_WALLS);
+    expect(walls).toEqual(makeEscape('run', 3));
+    expect(new Set(walls.map((w) => w.kind))).toEqual(new Set([1, 2, 3]));
+    const p = { ...emptyProgress(), passed: 3 };
+    const clean = replayTemple(walls, walls.map((w) => ({ goes: [rightGo(w)], help: 0 })));
+    const first = escapeAfter(p, clean, 90_000);
+    expect(first.escape).toEqual({ escaped: true, ms: 90_000, best: 90_000, newBest: true });
+    expect(first.progress).toMatchObject({ passed: 3, walls: 5, escape: { best: 90_000 } });
+    expect(escapeAfter(first.progress, clean, 120_000).progress.escape).toEqual({ best: 90_000 }); // slower: the best stays
+    expect(escapeAfter(p, clean, ESCAPE_MS + ESCAPE_GRACE_MS + 1).escape).toMatchObject({ escaped: false, ms: null });
+    const shown = replayTemple(walls, walls.map((w, i) => ({ goes: i ? [rightGo(w)] : [trapGo(w), trapGo(w)], help: 0 })));
+    expect(escapeAfter(p, shown, 60_000).escape).toMatchObject({ escaped: true, ms: null });
+    // A temple finished afterwards keeps the best time.
+    const temple = makeTemple('after', 1);
+    expect(progressAfter(first.progress, 1, replayTemple(temple, temple.map((w) => ({ goes: [rightGo(w)], help: 0 })))).escape).toEqual({ best: 90_000 });
   });
 
   it('names mistakes, shows arrows, and judges goes (open, trap, none match, refused)', () => {

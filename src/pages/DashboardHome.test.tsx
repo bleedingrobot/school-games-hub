@@ -113,5 +113,15 @@ describe('the home page in one request', () => {
     expect(screen.queryByRole('region', { name: 'Recent games' })).not.toBeInTheDocument();
     expect(screen.queryAllByRole('heading', { level: 3 }).map((h) => h.textContent)).not.toContain('Maths Monsters');
     expect(screen.getByRole('button', { name: /Full page/ })).toHaveAttribute('aria-pressed', 'true');
+    // On a phone the games come before the quests, with a button that jumps down to them (full review, 23 Dec 2026).
+    const after = (a: Element | null, b: Element | null) => !!(a!.compareDocumentPosition(b!) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const gamesNow = () => document.querySelector('.game-groups');
+    expect(after(document.getElementById('home-quests'), gamesNow())).toBe(true);
+    cleanup();
+    vi.stubGlobal('matchMedia', (media: string) => ({ media, matches: media === '(max-width: 700px)', addEventListener() {}, removeEventListener() {} }));
+    await show(quester);
+    expect(after(gamesNow(), document.getElementById('home-quests'))).toBe(true);
+    expect(screen.getByRole('button', { name: /^1 quest$/ })).toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 });

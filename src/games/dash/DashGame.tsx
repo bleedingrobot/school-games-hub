@@ -15,6 +15,7 @@ import { DuoError, type DuoBackend } from '../../duo/backend';
 import { DuoFriends } from '../../duo/DuoFriends';
 import { matchInAddress } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
+import { MusicButton } from '../GameMusic';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { CarPicture } from './CarPicture';
@@ -229,6 +230,7 @@ export function DashGame({ backend, trial = false }: { backend: DuoBackend; tria
             <h1 className="dd-logo">Delivery Dash</h1>
             <span className="dd-visit" aria-label={`Maths set: ${visit} of ${SET_QUESTIONS}`}>Maths {Array.from({ length: SET_QUESTIONS }, (_, i) => <i key={i} className={i < visit ? 'dd-dot dd-dot--on' : 'dd-dot'} />)}</span>
             <button type="button" className="dd-btn" onClick={() => setPanel('goals')}>Goals</button>
+            <MusicButton className="dd-btn" />
             <button type="button" className="dd-btn" onClick={() => setSoundOn(!soundOn)} aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}>{soundOn ? '🔊' : '🔇'}</button>
           </header>
           <div className="dd-main">

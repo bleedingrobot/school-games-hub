@@ -179,6 +179,14 @@ export function hideLeaderboard() {
   dom.leaderboardBtn?.focus();
 }
 
+// Games Hub: levels 21-40 came after pupils had finished at 20, when no game was kept. With no saved game, a pupil who
+// has won level 20 or later carries on from the next level (Play still starts at level 1).
+const CARRY_ON_FROM = 20;
+function carryOnLevel() {
+  const highest = getHighestLevel();
+  return highest >= CARRY_ON_FROM && highest < LEVELS.length ? highest + 1 : 0;
+}
+
 // moveFocus is false when the menu is only being refreshed (page load, or a
 // change from another tab) and the player has not left anything behind.
 export function showMenu({ moveFocus = true } = {}) {
@@ -232,6 +240,9 @@ export function showMenu({ moveFocus = true } = {}) {
     } else {
       dom.continueDetail.textContent = '';
     }
+    if (!savedProgress && carryOnLevel()) {
+      dom.continueDetail.textContent = `Level ${carryOnLevel()} · ${INITIAL_LIVES} lives`;
+    }
   }
   if (savedProgress) {
     // If there's saved progress, show Continue and Restart, hide Play
@@ -254,6 +265,9 @@ export function showMenu({ moveFocus = true } = {}) {
     }
     if (dom.playBtn) {
       showElement(dom.playBtn);
+    }
+    if (dom.continueBtn && carryOnLevel()) {
+      showElement(dom.continueBtn);
     }
   }
   
@@ -681,6 +695,22 @@ export function startGame() {
   return cleared;
 }
 
+// Games Hub: a new run that starts at a later level (see carryOnLevel).
+function startFrom(level) {
+  if (!canPlay(level)) {
+    blockedForToday(level);
+    return;
+  }
+  hideGameOver();
+  resetGame();
+  clearProgressOrReport();
+  showGameUI();
+  updateLivesDisplay(dom.livesDisplay, gameState.lives);
+  gameState.keepGoingUsed = false;
+  restoreBestScoreAtStart(getHighScore());
+  startLevel(level, 'screen');
+}
+
 export function replayTutorial() {
   if (gameState.isTransitioning) {return;}
 
@@ -812,6 +842,12 @@ function continueSavedGame() {
   }
   
   if (!savedProgress) {
+    // Games Hub: carry on past level 20 with a fresh set of lives.
+    const next = carryOnLevel();
+    if (next) {
+      startFrom(next);
+      return;
+    }
     // No saved progress, start new game
     startGame();
     return;

@@ -1,13 +1,24 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/magicstar/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { VISIT_POINTS, VISIT_QUESTIONS } from './config';
+import { VISIT_POINTS, VISIT_QUESTIONS, WORLDS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleMagicStar, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
 // Magic Star Adventure's one test (the suite's 650-test budget, docs/TESTING.md): questions, visits, saves, the switch and the request checks.
 it('makes markable visits for every ladder skill, marks in order and once, saves by version, obeys the switch and checks requests', async () => {
+  {
+    // The game has as many worlds as the hub says, and a pupil who finished world 10 before there were more has 11 open.
+    const kept = JSON.stringify({ unlocked: 10, best: { 10: { score: 500, stars: 2 } } });
+    vi.stubGlobal('localStorage', { getItem: () => kept, setItem: () => {} });
+    // @ts-expect-error the game's own plain JavaScript
+    const { LEVELS } = await import('../../vendor/magic-star/src/game/levels.js');
+    // @ts-expect-error the game's own plain JavaScript
+    const { loadProgress } = await import('../../vendor/magic-star/src/game/storage.js');
+    expect([LEVELS.length, loadProgress().unlocked]).toEqual([WORLDS, 11]);
+    vi.unstubAllGlobals();
+  }
   {
     for (const skill of LADDER) {
       const focus = { source: 'teacher-class' as const, skills: [skill.id], onlyThese: true, endsAt: null, canChoose: false, own: null };

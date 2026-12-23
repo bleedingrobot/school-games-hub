@@ -149,7 +149,7 @@ export async function handleDecree(services: DecreeServices, player: string, bod
 
   if (body.action === 'answer') {
     const { slot, value } = body;
-    if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000) {
+    if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000_000) {
       return no(400, "That answer couldn't be read.");
     }
     const marked = markQuestion(stored.questions[slot as number]);

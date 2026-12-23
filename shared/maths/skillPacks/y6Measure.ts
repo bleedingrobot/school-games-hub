@@ -327,7 +327,7 @@ export const MEASURE_SKILL_KEYS: Record<string, readonly string[]> = {
 export const MEASURE_SLOW_KEYS: string[] = ['area6:tri', 'area6:box'];
 
 export const MEASURE_LADDER: readonly Y6Row[] = [
-  { id: 'metric-y6', label: 'Metric units: kg and g, m and cm, L and mL', tiny: 'Metric units', stage: 'measurement-geometry', after: 'decimal-order', tags: METRIC_TAGS },
+  { id: 'metric-y6', label: 'Metric units: kg and g, m and cm, L and mL', tiny: 'Metric units', stage: 'measurement-geometry', after: 'money-y6', tags: METRIC_TAGS },
   { id: 'area-y6', label: 'Area of rectangles and right-angled triangles, volume of boxes', tiny: 'Area and volume', stage: 'measurement-geometry', after: 'squares-cubes', tags: AREA_TAGS },
   { id: 'angles-y6', label: 'Angles on a line, at a point and vertically opposite', tiny: 'Angles line, point', stage: 'measurement-geometry', after: 'area-y6', tags: ANGLE_TAGS },
 ];
