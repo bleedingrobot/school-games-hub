@@ -106,7 +106,7 @@
    "year": 1,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "ba1:after",
@@ -288,7 +288,7 @@
    "year": 1,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cnt1:on",
@@ -302,7 +302,7 @@
    "year": 1,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "reo1:read",
@@ -511,7 +511,7 @@
    "year": 1,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "grp1:groups",
@@ -2078,7 +2078,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "grps:times",
@@ -2638,7 +2638,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "coinm:make",
@@ -2793,7 +2793,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "fgrp:part",
@@ -2908,7 +2908,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "mult4:in",

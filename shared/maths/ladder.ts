@@ -269,7 +269,7 @@ export interface SkillProgress {
    * secure in their records. It counts as behind them (never the current skill) but not as secure, so the numbers stay honest.
    */
   passedOver?: boolean;
-  /** A skipped skill the student passed the quick check on (`checkState`): it counts as secure. */
+  /** Passed by the quick check on a skipped skill (`checkState`) or by testing out (`testedOut`): it counts as secure. */
   checked?: boolean;
 }
 
@@ -306,6 +306,8 @@ export interface LadderOptions {
    * Maths > Year 7–8 page). Any Year 7-8 skill not listed is off auto like a capped pupil's. Not set = none taught.
    */
   y78Taught?: readonly string[];
+  /** A pupil past the warm-up (Years 4 to 8) can test out of a skill (`testedOut`). */
+  testOut?: boolean;
 }
 
 /** A Year 7 or 8 skill, left out for a pupil stopped at Year 6. */
@@ -368,6 +370,28 @@ export function checkState(keys: readonly string[], byKey: ReadonlyMap<string, F
 }
 
 /**
+ * Testing out (James, 23 Dec 2026: strong older pupils move up quickly). The ladder still goes in order and every skill is still
+ * proven, but a pupil who has done the warm-up (Years 4 to 8) ticks a skill off once `TEST_OUT_FACTS` different facts of it (or
+ * all it has) were each right and quick, at least CHECK_QUESTIONS right answers in all, with nothing in it ever wrong. The usual
+ * way is twice each on 70% of the facts. ×1 and ×10 facts don't count towards the eight: they say nothing about the 7 times table.
+ */
+export const TEST_OUT_FACTS = 8;
+const giveaway = (key: string) => {
+  const mul = parseFactKey(key);
+  if (mul) return mul.a === 1 || mul.b === 1 || (mul.a === 10) !== (mul.b === 10);
+  const div = /^div:(\d+)\/(\d+)$/.exec(key);
+  return !!div && [1, 10].includes(Number(div[1]) / Number(div[2]));
+};
+export function testedOut(keys: readonly string[], byKey: ReadonlyMap<string, FactStats>): boolean {
+  const asked = keys.flatMap((k) => byKey.get(k) ?? []).filter((f) => f.attempts > 0);
+  if (!asked.every((f) => f.correct === f.attempts && f.box >= 1)) return false;
+  // The ×10 table itself is all ×10 facts, so there they count.
+  const telling = keys.filter((k) => !giveaway(k));
+  const from = new Set(telling.length * 2 > keys.length ? telling : keys);
+  return asked.filter((f) => from.has(f.key)).length >= Math.min(TEST_OUT_FACTS, from.size) && asked.reduce((n, f) => n + f.correct, 0) >= CHECK_QUESTIONS;
+}
+
+/**
  * Where a student is on the ladder, worked out from their records: the first built skill that
  * isn't secure yet (70% of its facts in box 2 or higher, the same rule as the times-table
  * campaign) is the one they're on. A skill with all its tables switched off is left out: it never becomes the
@@ -396,12 +420,13 @@ export function ladderProgress(stats: Iterable<FactStats>, opts: LadderOptions =
       if (real || checked) secureCount++;
       return { skill, status: 'secure' as const, share, passedOver: !real && !checked, ...(checked ? { checked } : {}) };
     }
-    if (current === null && share < STEP_SECURE_SHARE) {
+    const out = current === null && share < STEP_SECURE_SHARE && opts.testOut === true && testedOut(keys, byKey);
+    if (current === null && share < STEP_SECURE_SHARE && !out) {
       current = skill;
       return { skill, status: 'current' as const, share };
     }
     if (current === null) secureCount++;
-    return { skill, status: current === null ? ('secure' as const) : ('upcoming' as const), share };
+    return { skill, status: current === null ? ('secure' as const) : ('upcoming' as const), share, ...(out ? { checked: true } : {}) };
   });
   return { skills, current, secureCount, builtCount, percent: builtCount ? Math.round((100 * secureCount) / builtCount) : 0 };
 }
