@@ -1,0 +1,1406 @@
+{
+ "_from": "docs/game-guide/templates/art-config.json. The avatar maker's painted pieces (docs/AVATAR-PLAN.md): names are <part>-<item id> from shared/avatar/items.ts.",
+ "game": "avatar",
+ "filename_prefix": "avatar/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "all",
+ "styles": {
+  "all": " "
+ },
+ "inbox": "~/dragon-art-inbox/avatar",
+ "picks": "docs/avatar-art/picks.json",
+ "art_dir": "src",
+ "pictures": [
+  {
+   "name": "kind-tiger",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. An orange tiger cub with bold black stripes, white muzzle and round ears.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "tiger",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-red-panda",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A red panda with fluffy rusty-red fur, white cheeks and cream ear tips.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "red-panda",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-owl",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A plump brown owl with huge amber eyes, a small orange beak and little ear tufts.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "owl",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-kiwi",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A round fluffy brown kiwi bird with a long thin pale beak pointing down, small bright eyes.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "kiwi",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-fox",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A bright orange fox with white cheeks and pointed black-tipped ears.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "fox",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-bunny",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A fluffy white bunny with two upright ears, pink inside, and a pink nose.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "bunny",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-shark",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A friendly blue shark with a white tummy, a small fin on top of the head and a big toothy grin.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "shark",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-dino",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A friendly green dinosaur with small orange spikes along the top of the head and a toothy smile.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "dino",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-penguin",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A chubby navy and white penguin with an orange beak and rosy cheeks.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "penguin",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-lion",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A golden lion with a big fluffy orange mane.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "lion",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-unicorn",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A white unicorn with a golden spiral horn and a rainbow pastel mane.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "unicorn",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-wolf",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A silver-white snow wolf with icy blue eyes and fluffy cheeks.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "wolf",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-robo-hero",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A shiny blue and white robot hero with glowing cyan eyes, round ear pieces and a glowing chest light.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "robo-hero",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-ninja-cat",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A black cat wearing a dark blue ninja headscarf with a red headband, bright green eyes.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "ninja-cat",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-astro-cat",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. An orange tabby cat wearing a white astronaut suit collar, inside a clear round glass space helmet.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "astro-cat",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-yeti",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A fluffy pale-blue yeti with small curved horns, a big smile and two tiny teeth.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "yeti",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-goblin",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A cheeky bright green goblin with long pointed ears, yellow eyes and one tiny tooth, wearing a leather collar.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "goblin",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-dragon",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A friendly red dragon with golden horns, orange scales and a small smoky smile.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "dragon",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-ginger",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A gingerbread man with white icing curls, candy button eyes and a red icing bow tie.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "ginger",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-phoenix",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A magnificent phoenix bird with glowing orange and gold feathers and a flame crest, bright friendly eyes.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "phoenix",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-galaxy-fox",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A magical fox whose deep purple and blue fur is filled with glowing stars and nebula swirls, glowing cyan eyes.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "galaxy-fox",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "kind-gold-dragon",
+   "prompt": "Cute glossy 3D cartoon mascot character for a children's game avatar, big round head with small shoulders, head and shoulders bust portrait, facing straight at the viewer, perfectly front-on and symmetrical, big shiny friendly eyes, happy smile, smooth soft shading, rich saturated colour, crisp clean outline, centred, plain solid pure white background, no text, no letters. A majestic friendly dragon made of shining gold scales, with ruby gems on the forehead, white-gold horns and glowing amber eyes.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/heads",
+   "file": "gold-dragon",
+   "max": 400,
+   "small": 128,
+   "biggest_only": true
+  },
+  {
+   "name": "hat-party",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A cone party hat with rainbow stripes and a fluffy yellow pom-pom on top.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "party",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-sunhat",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A wide-brimmed straw sun hat with a blue ribbon.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "sunhat",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-flowers",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A crown of flowers worn on the head: pink, yellow and white daisies with green leaves in a curved band.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "flowers",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-chef",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A tall puffy white chef hat with soft grey shading and a red band.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "chef",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-pirate",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A black pirate captain's hat with gold trim and a red feather, a plain gold star on the front.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "pirate",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-frog-hat",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A knitted green frog beanie hat with two big round frog eyes on top.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "frog-hat",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-cowboy",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A brown leather cowboy hat with a gold star badge on the band.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "cowboy",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-viking",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A steel viking helmet with two big curved cream horns and gold trim.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "viking",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-wizard",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A tall pointed purple wizard hat with gold stars and moons and a wide brim.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "wizard",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-detective",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A brown tweed deerstalker detective hat with a bow on top.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "detective",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-cat-ears",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A headband with two glowing neon pink cat ears.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "cat-ears",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-propeller",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A colourful striped beanie cap with a spinning toy propeller on top.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "propeller",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-jester",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A jester hat in purple and gold with three floppy points and golden bells.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "jester",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-top-hat",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A shiny black magician's top hat with a red band and magic sparkles rising from it.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "top-hat",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-uni-horn",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A headband with a tall golden spiral unicorn horn, small white ears and pink roses.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "uni-horn",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-halo",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. One glowing golden angel halo ring floating, seen slightly from above as a flat oval.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "halo",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-graduate",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A black square graduation cap with a gold tassel.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "graduate",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-miner",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A yellow miner's hard hat with a bright glowing lamp on the front.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "miner",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-laurel",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A golden laurel leaf crown, two curved branches of shining gold leaves, open at the bottom.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "laurel",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-mushroom",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A big red mushroom cap hat with white spots.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "mushroom",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-santa",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A red Santa hat with fluffy white trim and a white pom-pom hanging to one side.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "santa",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-dragon-horns",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A headband with two big curved red and gold dragon horns and small glowing embers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "dragon-horns",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-ice-crown",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A tall crown made of sparkling blue ice crystals.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "ice-crown",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "hat-gold-crown",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A royal gold crown with red velvet inside, rubies, sapphires and pearls.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/hats",
+   "file": "gold-crown",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "face-shades",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A pair of black sunglasses with shiny dark lenses, front view, no side arms.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/face",
+   "file": "shades",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "face-hearts",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A pair of pink heart-shaped sunglasses with shiny pink lenses, front view, no side arms.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/face",
+   "file": "hearts",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "face-stars",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A pair of yellow star-shaped sunglasses with shiny orange lenses, front view, no side arms.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/face",
+   "file": "stars",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "face-clown-nose",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. One shiny round red clown nose, a plain red ball.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/face",
+   "file": "clown-nose",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "face-eyepatch",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. One black pirate eyepatch with a thin black strap going up to both sides.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/face",
+   "file": "eyepatch",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "face-hero-mask",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A red superhero eye mask with two eye holes and gold trim.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/face",
+   "file": "hero-mask",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "face-goggles",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A pair of ski goggles with a wide shiny rainbow mirrored lens and a blue frame.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/face",
+   "file": "goggles",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "face-snorkel",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A diving mask with a clear blue lens and yellow frame, with an orange snorkel tube at one side.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/face",
+   "file": "snorkel",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "face-moustache",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. One big fancy curly brown moustache.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/face",
+   "file": "moustache",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "face-cyber",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A futuristic wide visor with a glowing cyan and magenta light strip, sleek black frame.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/face",
+   "file": "cyber",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "face-gold-shades",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A pair of shining solid gold sunglasses with diamonds on the frame and dark golden lenses, front view, no side arms.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/face",
+   "file": "gold-shades",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "neck-bow-tie",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A big red bow tie with white dots.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/neck",
+   "file": "bow-tie",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "neck-scarf",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A cosy knitted red and yellow striped scarf wrapped in a loop, with the two short ends hanging down, no person.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/neck",
+   "file": "scarf",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "neck-lei",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A tropical flower lei necklace in a U shape, pink, orange and white flowers.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/neck",
+   "file": "lei",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "neck-medal",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A gold medal with a star on it, hanging from a blue and red ribbon in a V shape.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/neck",
+   "file": "medal",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "neck-cape",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A red superhero cape collar, folded cloth around the shoulders joined with a gold star clasp in the middle.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/neck",
+   "file": "cape",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "neck-gem",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A necklace in a V shape with a large glowing purple magic gem in a gold setting.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/neck",
+   "file": "gem",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "neck-chain",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A chunky shining gold chain necklace in a U shape with a big gold star pendant.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/neck",
+   "file": "chain",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "neck-fur-cloak",
+   "prompt": "Glossy 3D cartoon game item icon for a children's avatar, smooth soft shading, rich saturated colour, crisp clean edges, one single object on its own, centred, seen straight from the front, perfectly level and symmetrical, plain solid pure white background, no person, no head, no face, no mannequin, no stand, no shadow, no text, no letters. A clan warrior's cloak collar of thick grey fur around the shoulders, with a round bronze clasp in the middle.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/neck",
+   "file": "fur-cloak",
+   "max": 256,
+   "small": 96
+  },
+  {
+   "name": "buddy-duckling",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A fluffy yellow duckling.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "duckling",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-ladybird",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A round red ladybird with black spots.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "ladybird",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-slime",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A little round shiny green jelly slime blob.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "slime",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-turtle",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A baby green turtle with a patterned shell.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "turtle",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-kitten",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A grey fluffy kitten sitting.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "kitten",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-bee",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A chubby bumblebee with small see-through wings.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "bee",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-hedgehog",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A round brown hedgehog.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "hedgehog",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-robo-pal",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A tiny round hovering robot with a blue screen face and an antenna.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "robo-pal",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-ghost",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A small friendly white ghost with rosy cheeks and a soft pale blue glow.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "ghost",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-axolotl",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A pink axolotl with feathery gills.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "axolotl",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-parrot",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A bright red, yellow and blue parrot.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "parrot",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-owlet",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A fluffy baby white owl.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "owlet",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-star-sprite",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A glowing yellow star creature with little arms and legs.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "star-sprite",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-baby-dragon",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A baby purple dragon with small wings and tiny horns, sitting.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "baby-dragon",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-fire-fox",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A small fox with a tail and ear tips made of bright orange flame, sitting.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "fire-fox",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-phoenix-chick",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A baby phoenix chick with glowing orange and gold feathers and tiny flames on its head.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "phoenix-chick",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "buddy-gold-dragon-pet",
+   "prompt": "Cute glossy 3D cartoon baby pet for a children's game, tiny chubby whole body, big shiny friendly eyes, happy smile, facing the viewer, smooth soft shading, rich saturated colour, crisp clean outline, one single character centred, plain solid pure white background, no text, no letters. A baby dragon with shining solid gold scales and ruby eyes, sitting, sparkles.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "avatar/art/buddies",
+   "file": "gold-dragon-pet",
+   "max": 256,
+   "small": 96,
+   "biggest_only": true
+  },
+  {
+   "name": "scene-beach",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A sunny tropical beach with turquoise sea, palm trees at both sides and golden sand.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "beach",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-rainbow",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A big bright rainbow over green hills and a blue sky.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "rainbow",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-forest",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A sunny green forest with tall trees at both sides and golden light beams.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "forest",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-clouds",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A dreamy land of fluffy pink and white clouds at sunrise.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "clouds",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-candy",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A candy land with lollipop trees, sweets and pink frosting hills.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "candy",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-underwater",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. Under the sea, blue water with light rays, corals and bubbles at the edges.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "underwater",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-space",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. Outer space with a colourful purple and blue nebula, stars and ringed planets in the corners.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "space",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-jungle",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A lush jungle with giant leaves, vines and a waterfall far behind.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "jungle",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-city",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A city at night with glowing neon coloured windows and lights, purple sky.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "city",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-castle",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A fairytale castle on a hill far behind, flags with no writing, blue sky with sparkles.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "castle",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-volcano",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A volcano with glowing orange lava rivers and a dramatic red sky.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "volcano",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-stage",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A rock concert stage with bright pink and blue spotlights and sparks, empty stage.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "stage",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-storm",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A dramatic purple storm sky with big bright lightning bolts at both sides.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "storm",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-crystal-cave",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A cave full of huge glowing blue, pink and purple crystals.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "crystal-cave",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-dragon-lair",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A dragon's lair cave with piles of gold coins, glowing embers and warm red firelight, no dragon.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "dragon-lair",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-aurora",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. Green and purple northern lights over snowy mountains at night.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "aurora",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-treasure",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A treasure room with golden light, chests of gold, jewels and shining gems at the edges.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "treasure",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-portal",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A swirling glowing magic portal of blue, purple and gold energy, round in the middle.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "portal",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "scene-golden-hall",
+   "prompt": "Bright glossy cartoon game background, painterly, rich saturated glowing colour, soft focus, simple big shapes, calm empty middle, the interesting details around the edges, square picture, no characters, no people, no animals, no text, no letters. A grand golden palace hall with shining gold pillars at both sides, light rays and golden sparkles.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/scenes",
+   "file": "golden-hall",
+   "max": 400,
+   "small": 128
+  },
+  {
+   "name": "style-star-bronze",
+   "prompt": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no silhouette, no text, no letters, no numbers. Close-up of a trophy: a big five-pointed star wearing a small top hat and a bow tie, on a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, sturdy and plain, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/trophies",
+   "file": "style-star-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "style-star-silver",
+   "prompt": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no silhouette, no text, no letters, no numbers. Close-up of a trophy: a big five-pointed star wearing a small top hat and a bow tie, on a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal set with blue sapphires, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/trophies",
+   "file": "style-star-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "style-star-gold",
+   "prompt": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no silhouette, no text, no letters, no numbers. Close-up of a trophy: a big five-pointed star wearing a small top hat and a bow tie, on a round stepped trophy stand with a plain smooth base, no writing, made of dazzling shining gold metal set with rubies and diamonds, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "avatar/art/trophies",
+   "file": "style-star-gold",
+   "max": 512,
+   "small": 160
+  }
+ ]
+}
