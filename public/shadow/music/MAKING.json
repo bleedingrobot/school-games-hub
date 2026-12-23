@@ -1,0 +1,24 @@
+[
+  {
+    "name": "night",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "gentle curious bedtime puzzle theme, soft music box and marimba, warm upright bass, light brushed drums, playful and dreamy, 96 bpm, steady unbroken groove, continuous beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 71003,
+    "bpm": 90,
+    "seconds": 64.0,
+    "take_kept": 3,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 71001, 71002, 71003, 88 s each). silencedetect n=-40dB d=0.08: no gaps inside any take, only at the very start or ending. 71003 has by far the closest-matching loop points (0.70, the others 0.29 and 0.18); 71001 swings between loud and soft and 71002 has short thin spots. Kept 71003, cut to 24 whole bars from 0.56 to 64.54 s with a 250 ms crossfade at the join, one gain change to -18 LUFS (measured -18.0), 128 kbps mp3. Asked for 96 bpm; the beat tracker hears about 90. Final file: no silence anywhere, also played round the join."
+  },
+  {
+    "name": "run",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "playful sneaky chase theme, pizzicato strings, clarinet, bouncy bass, quick light drums, exciting but cosy, 132 bpm, steady unbroken groove, continuous beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 71003,
+    "bpm": 144,
+    "seconds": 60.0,
+    "take_kept": 3,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 71001, 71002, 71003, 88 s each). silencedetect n=-40dB d=0.08: no gaps inside any take, only at the very start or ending. 71003 is the most even; 71001 has a quiet patch about 30 s in, 71002 thins out in the middle. Kept 71003, cut to 36 whole bars from 11.88 to 71.87 s with a 250 ms crossfade at the join, one gain change to -18 LUFS (measured -18.0), 128 kbps mp3. Asked for 132 bpm; the beat tracker hears about 144. Final file: no silence anywhere, also played round the join."
+  }
+]
