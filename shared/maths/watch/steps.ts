@@ -4,9 +4,9 @@
  */
 import { num, show } from '../help/read';
 import type { HelpQuestion } from '../help/types';
-import { slab } from './grid';
+import { near, slab } from './grid';
 import { askOf, box, pen, range, scene, talk, text, type Label, type Lesson, type Scene, type Shape, type Tone } from './kit';
-import { chain, countUp, placeJumps, throughZero } from './line';
+import { chain, countUp, jumpLesson, placeJumps, throughZero, TWO_MOVES } from './line';
 
 const lineOf = (q: HelpQuestion) => q.parts.join(' ').replace(/\u00a0/g, ' ');
 type Steps = [say: string, picture: Scene, after?: number][];
@@ -39,7 +39,7 @@ export function inOrder(sum: string): { say: string; line: string }[] | null {
     if (a === null || b === null) return null;
     const v = t[at] === '+' ? a + b : t[at] === '−' ? a - b : t[at] === '×' ? a * b : a / b;
     if (v < 0 || !Number.isInteger(Number(v.toFixed(4)) * 1000)) return null;
-    const say = open >= 0 ? 'Brackets come first.' : strong !== undefined && ops.some((i) => /[+−]/.test(t[i])) ? 'Times and divide come before plus and minus.' : 'Now work from left to right.';
+    const say = open >= 0 ? 'Do the brackets first.' : strong !== undefined && ops.some((i) => /[+−]/.test(t[i])) ? 'Times and divide come before plus and minus.' : 'Now work from left to right.';
     t = open >= 0 && ops.length === 1 ? [...t.slice(0, open), show(v), ...t.slice(close + 1)] : [...t.slice(0, at - 1), show(v), ...t.slice(at + 2)];
     out.push({ say, line: line() });
   }
@@ -121,8 +121,8 @@ function powers(q: HelpQuestion): Lesson | null {
   if (m && !q.choiceLabels) {
     const base = Number(m[1]), up = m[2] ? power(m[2]) : 3;
     if (base === 10) return slab(q, [['The small number says how many tens to multiply.', range(1, up).map(() => '10').join(' × ')], ['Every ten puts one more zero after the 1.', '1, then the zeros']], 'This is a power of 10.', 'powers', 'Your turn! What number is that?', 'Write a 1, then a zero for every ten.');
-    if (up < 3 || up > 7) return null;
-    const rows: [string, string][] = [['The small number says how many to multiply.', range(1, up).map(() => String(base)).join(' × ')]];
+    if (up < 3 || up > 9) return null;
+    const rows: [string, string][] = [m[2] ? ['The small number says how many to multiply.', range(1, up).map(() => String(base)).join(up > 6 ? '×' : ' × ')] : ['Cubed means multiply three of them.', range(1, up).map(() => String(base)).join(' × ')]];
     if (up <= 4) rows.push(['Do the first two.', `${[base * base, ...range(1, up - 2).map(() => base)].join(' × ')}${up === 3 ? ' = ?' : ''}`]);
     if (up === 4) rows.push(['Then the next one.', `${base ** 3} × ${base} = ?`]);
     if (up > 4) rows.push(['Do most of them first.', `${show(base ** (up - 1))} × ${base} = ?`]);
@@ -135,7 +135,7 @@ function powers(q: HelpQuestion): Lesson | null {
     if (!v) return null;
     return slab(q, [['Work out the part we know.', `${m[2]} = ${v}`], ['Divide by it, to see what is left.', `${m[1]} ÷ ${v} = ${Number(m[1]) / v}`], ['How many of the other number do we multiply to make that?', `${m[3]}ⁿ = ${Number(m[1]) / v}`]], "Let's find the missing power.", 'powers', 'Your turn! What is n?', 'Multiply the number by itself until you get there. Count how many you used.');
   }
-  if ((m = line.match(/^(\d) × \1 × \1(?: × \1)* = \?$/)) && labelsOf(q)) return slab(q, [['The same number is multiplied again and again.', line.replace(' = ?', '')], ['The big number says what we multiply.', `${m[1]}`], ['The small number says how many there are.', `${m[1]}ⁿ`]], 'There is a short way to write this.', 'powers', 'Your turn! Count them. Which one is the same?', 'Count how many times the number is written.');
+  if ((m = line.match(/^(\d)(?: × \1)+ = \?$/)) && labelsOf(q)) return slab(q, [['The same number is multiplied again and again.', line.replace(' = ?', '')], ['The big number says what we multiply.', `${m[1]}`], ['The small number says how many there are.', `${m[1]}ⁿ`]], 'There is a short way to write this.', 'powers', 'Your turn! Count them. Which one is the same?', 'Count how many times the number is written.');
   if ((m = line.match(/^10⁻([¹²³⁴⁵]) = \?$/))) { const n = power(m[1]); return slab(q, [['A minus power means divide, not multiply.', `1${' ÷ 10'.repeat(n)}`], ['Each divide moves the 1 one place past the point.', '0.1, 0.01, …']], 'This power has a minus sign.', 'powers', 'Your turn! Where does the 1 end up?', 'The small number says which place after the point the 1 is in.'); }
   if ((m = line.match(/^(0\.0*1) = \?$/)) && labelsOf(q)) return slab(q, [['Count the places after the point.', m[1]], ['Small numbers have a minus power.', '10⁻ⁿ']], 'This is a power of 10 smaller than 1.', 'powers', 'Your turn! Which place is the 1 in? Which power is that?', 'Count the places after the point, up to the 1.');
   if ((m = line.match(/^((?:\d[²³⁴⁵]?)(?: × \d+[²³⁴⁵]?)+) = \?$/)) && /[²³⁴⁵]/.test(m[1])) {
@@ -198,6 +198,12 @@ function signLesson(q: HelpQuestion): Lesson | null {
 /** 9 + 6 = ? + 7 and the see-saws. */
 function balance(q: HelpQuestion): Lesson | null {
   const line = lineOf(q).replace(/^Level see-saw: /, '').replace(/ - /g, ' − ');
+  const less = line.match(/^(\d+) = (\d+) − \?$/);
+  if (less) {
+    const [left, from] = less.slice(1).map(Number);
+    const pic = (n: number) => scene(pen('beam', 'M 30 200 H 350', 'line', 8), { id: 'foot', k: 'path', d: 'M 190 204 L 150 268 H 230 Z', tone: 'ink', fill: true }, box('l', 40, 128, 130, 66, 'blue', 10), text(105, 162, show(left), 120, 34, 'pale'), box('r', 210, 128, 65, 66, 'red', 10), text(242, 162, show(from), 60, 32, 'pale'), box('q', 279, 128, 61, 66, 'gold', 10), text(310, 162, '− ?', 54, 30), n > 1 && text(190, 60, `${show(from)} − ? = ${show(left)}`, 330, 38));
+    return talk('balance', q, [['It is level, so both sides are worth the same.', pic(0)], ['Here is the side we know.', pic(1)], ['The other side must make the same number.', pic(2)], ['Your turn! How many must be taken away?', pic(2)]], 'Count up from the blue number to the red one.');
+  }
   const m = line.match(/^(\d+)(?: ([+−]) (\d+))? = (?:(\d+) \+ \?|\? \+ (\d+))$/);
   if (!m || (!m[2] && Number(m[1]) > 30)) return null;
   const a = Number(m[1]), c = Number(m[3] ?? 0), left = m[2] === '−' ? a - c : a + c, k = Number(m[4] ?? m[5]);
@@ -247,8 +253,8 @@ function angleSum(q: HelpQuestion): Lesson | null {
   let whole = 0;
   if (sum) { known.push(...sum[1].match(/\d+/g)!.map(Number)); whole = Number(sum[2]); }
   else if (/next to (\d+)° on a straight line/.test(prompt)) { known.push(Number(prompt.match(/next to (\d+)°/)![1])); whole = 180; }
-  else if (/Two straight lines cross/.test(prompt)) {
-    const a = Number(prompt.match(/One angle is (\d+)°/)?.[1] ?? 0);
+  else if (/Two (?:straight )?lines cross/.test(prompt)) {
+    const a = Number(prompt.match(/(?:One angle is|vertically opposite) (\d+)°/)?.[1] ?? 0);
     if (!a) return null;
     const cross = (lit: boolean, label: string) => scene(pen('l1', 'M 40 160 H 340', 'line', 5), { id: 'l2', k: 'path', d: `M ${(190 - 150 * Math.cos((a * Math.PI) / 180)).toFixed(1)} ${(160 + 130 * Math.sin((a * Math.PI) / 180)).toFixed(1)} L ${(190 + 150 * Math.cos((a * Math.PI) / 180)).toFixed(1)} ${(160 - 130 * Math.sin((a * Math.PI) / 180)).toFixed(1)}`, tone: 'line', thick: 5 }, pie('a', 90 - a, a, 'blue', 62), lit && (/^Opposite/.test(line) ? pie('b', 270 - a, a, 'gold', 62) : pie('b', 270, 180 - a, 'gold', 62)), spot(90 - a / 2, 92, `${a}°`, 'blue'), lit && (/^Opposite/.test(line) ? spot(270 - a / 2, 92, label) : spot(270 + (180 - a) / 2, 92, label)));
     if (/^Opposite/.test(line)) return talk('crossing', q, [['Here are the two lines, and the angle we know.', cross(false, '?')], ['The gold angle is straight across from it.', cross(true, '?')], ['Angles straight across from each other are the same size.', cross(true, '?')], ['Your turn! How big is the gold angle?', cross(true, '?')]], 'It is the same as the blue one.');
@@ -367,6 +373,9 @@ function story(q: HelpQuestion): Lesson | null {
   const p = q.prompt ?? '', n = numbersIn(p);
   if (!/[.?]$/.test(p) || p.split(' ').length < 5) return null;
   if (n.length === 3 && close(n[0] + n[1] + n[2], v)) return chain(q, n);
+  // 6 on the pond, 4 fly away, 4 more come.
+  const moves = TWO_MOVES.exec(p);
+  if (moves) return comeAndGo(q, moves, v);
   if (n.length !== 2) return null;
   const [a, b] = n;
   // 6 bottles of 1.2 L make 7.2 L, and so does 6 + 1.2: the words say which sum it is, not only the answer.
@@ -384,7 +393,7 @@ function story(q: HelpQuestion): Lesson | null {
   return null;
 }
 function buying(q: HelpQuestion): Lesson | null {
-  const m = q.prompt?.match(/^Each (\w+) costs \$([\d.]+)\. How much do (\d+) /), can = q.prompt?.match(/^You have \$(\d+)\. Each \w+ costs \$([\d.]+)\. Can you buy (\d+)/);
+  const m = q.prompt?.match(/^Each ([\w ]+?) costs \$([\d.]+)\. How much do (\d+) /), can = q.prompt?.match(/^You have \$(\d+)\. Each [\w ]+? costs \$([\d.]+)\. Can you buy (\d+)/);
   const cash = (v: number) => `$${Number.isInteger(v) ? v : v.toFixed(2)}`;
   if (m) {
     const [dollars, cents = '0'] = m[2].split('.'), k = Number(m[3]), c = Number(cents.padEnd(2, '0')) / 100;
@@ -393,6 +402,13 @@ function buying(q: HelpQuestion): Lesson | null {
   if (!can) return null;
   const have = Number(can[1]), cost = Number((Number(can[2]) * Number(can[3])).toFixed(2));
   return slab(q, [['Work out how much they cost altogether.', `${can[3]} × $${can[2]} = ${cash(cost)}`], ['How much money do you have?', `$${have}`], ['Take the smaller amount away from the bigger one.', have >= cost ? `$${have} − ${cash(cost)} = ?` : `${cash(cost)} − $${have} = ?`]], 'First find the cost. Then see if you have enough.', 'money', 'Your turn! Is it enough? How much is left, or how much more do you need?', 'If the cost is more than you have, you are short.');
+}
+/** Some go and some come: a jump for each. */
+function comeAndGo(q: HelpQuestion, m: RegExpMatchArray, end: number): Lesson | null {
+  const start = Number(m[1]), first = Number(m[2]) * (m[3] ? 1 : -1), then = Number(m[4]) * (m[5] ? 1 : -1), mid = start + first;
+  if (mid + then !== end) return null;
+  const jump = (to: number, by: number, i: number) => ({ to: { at: to, label: show(to) }, label: `${by < 0 ? '−' : '+'}${Math.abs(by)}`, say: by > 0 ? (i ? 'Then jump on again.' : 'Jump on.') : i ? 'Then jump back.' : 'Jump back.' });
+  return jumpLesson(q, { kind: 'story', ask: 'land', start: { at: start, label: show(start) }, startSay: 'Start here.', intro: "Let's draw it as jumps on a line.", jumps: [jump(mid, first, 0), jump(end, then, 1)] });
 }
 /** The digit in the ones place when the ones make 12, and the swap in 52 − 48. */
 function columns(q: HelpQuestion): Lesson | null {
@@ -457,7 +473,7 @@ function opposite(q: HelpQuestion): Lesson | null {
 }
 /** "How many more children chose birds than cats?" with a graph: two bars side by side. */
 function howManyMore(q: HelpQuestion): Lesson | null {
-  const f = q.figure as { kind?: string; labels?: string[]; values?: number[] } | undefined, m = (q.prompt ?? '').match(/^How many more .*?\b(?:chose|read|come by|have|did \w+ \w+)?\b/);
+  const f = q.figure as { kind?: string; labels?: string[]; values?: number[] } | undefined, m = (q.prompt ?? '').match(/^How (?:many|much) more .*?\b(?:chose|read|come by|have|did \w+ \w+)?\b/);
   if (!m || f?.kind !== 'graph' || !f.labels || !f.values) return null;
   const said = q.prompt!.toLowerCase(), v = askOf(q)?.value;
   const used = f.labels.map((l, i) => ({ l, v: f.values![i], at: said.indexOf(l.toLowerCase()) })).filter((x) => x.at >= 0);
@@ -517,8 +533,8 @@ function biggerDecimal(q: HelpQuestion): Lesson | null {
 /** Chance of not winning, cube roots, next square, isosceles base angles, a square's side from its perimeter. */
 function rest(q: HelpQuestion): Lesson | null {
   const line = lineOf(q), p = q.prompt ?? '';
-  let m = p.match(/^The chance of a \w+ is (0\.\d+)$/);
-  if (m && /^Chance of no /.test(line)) return slab(q, [['It happens, or it does not. All the chance together makes 1.', `${m[1]} + ? = 1`], ['Take away the chance that it happens.', `1 − ${m[1]} = ?`]], 'Something is certain when the chance is 1.', 'not-chance');
+  let m = p.match(/^The chance of [a-z ]+? is (0\.\d+)$/);
+  if (m && /^Chance of not? /.test(line)) return slab(q, [['It happens, or it does not. All the chance together makes 1.', `${m[1]} + ? = 1`], ['Take away the chance that it happens.', `1 − ${m[1]} = ?`]], 'Something is certain when the chance is 1.', 'not-chance');
   if ((m = line.match(/^Cube root of (\d+) = \?$/))) return slab(q, [['Try 2.', '2 × 2 × 2 = 8'], ['Try the next numbers, until you get there.', `? × ? × ? = ${m[1]}`]], 'We want a number that is multiplied three times to make this.', 'cube-root', 'Your turn! Which number works?', 'Multiply the number by itself, then by itself again.');
   if ((m = line.match(/^The next square number after (\d+) = \?$/))) { const r = Math.floor(Math.sqrt(Number(m[1]))); return slab(q, [['This square number is not past it yet.', `${r} × ${r} = ${r * r}`], ['So try the next one.', `${r + 1} × ${r + 1} = ?`]], 'A square number is a number times itself.', 'next-square'); }
   if ((m = p.match(/^An isosceles triangle: the top angle is (\d+)° and the two base angles are equal$/))) return slab(q, [['A triangle has 180 degrees. Take away the top angle.', `180 − ${m[1]} = ${180 - Number(m[1])}`], ['The other two are the same size. So share it in two.', `${180 - Number(m[1])} ÷ 2 = ?`]], 'Two of the angles are the same size.', 'isosceles');
@@ -526,11 +542,19 @@ function rest(q: HelpQuestion): Lesson | null {
   if ((m = p.match(/^A cube with (\d+) cm sides$/)) && /^Volume/.test(line)) { const s = Number(m[1]); return slab(q, [['Find how many small cubes are in one layer.', `${s} × ${s} = ${s * s}`], ['Then multiply by how many layers there are.', `${s * s} × ${s} = ?`]], 'Every side of a cube is the same length.', 'cube'); }
   if ((m = line.match(/^(Double|Half of) (\d+(?:\.\d+)?) = \?$/))) {
     const v = Number(m[2]), point = !Number.isInteger(v), tens = point ? Math.floor(v) : Math.floor(v / 10) * 10, left = Number((v - tens).toFixed(2)), twice = m[1] === 'Double', op = twice ? '× 2' : '÷ 2', k = twice ? 2 : 0.5;
-    if (!tens || !left) return null;
+    // 30, 150 and 0.4: one easy fact, then the zeros or the point.
+    if (!tens || !left) {
+      let d = v, by = 0;
+      while (!Number.isInteger(Number(d.toFixed(6)))) { d *= 10; by--; }
+      d = Math.round(d);
+      while (by >= 0 && d % 10 === 0 && (twice || (d / 10) % 2 === 0)) { d /= 10; by++; }
+      return !by || !Number.isInteger(d * k) ? null : near(q, twice ? `2 × ${d} = ${d * 2}` : `${d} ÷ 2 = ${d / 2}`, by > 0 ? `× ${show(10 ** by)}` : `÷ ${show(10 ** -by)}`, by > 0);
+    }
     return slab(q, [[point ? 'Do the whole number first.' : 'Do the tens first.', `${show(tens)} ${op} = ${show(tens * k)}`], [point ? 'Now do the part after the point.' : 'Now do the ones.', `${show(left)} ${op} = ${show(Number((left * k).toFixed(3)))}`], ['Put them together.', `${show(tens * k)} + ${show(Number((left * k).toFixed(3)))} = ?`]], twice ? 'Double means two lots. Break the number into two easy parts.' : 'Half means share it in two. Break the number into two easy parts.', 'double-parts');
   }
   if ((m = line.match(/^(\d+) in (\d+) = \? %$/))) return slab(q, [['Percent means out of 100. Share 100 to find one part.', `100 ÷ ${m[2]} = ${100 / Number(m[2])}`], ['Then multiply by how many parts we have.', `${m[1]} × ${100 / Number(m[2])} = ?`]], 'Turn the chance into a percent.', 'in-percent');
   if ((m = line.match(/^(\d+) and \? are a factor pair of (\d+)$/))) return slab(q, [['A factor pair is two numbers that multiply to make it.', `${m[1]} × ? = ${m[2]}`], ['So divide to find the other one.', `${m[2]} ÷ ${m[1]} = ?`]], 'Find the partner.', 'factor-partner');
+  if ((m = line.match(/^(\d+) m³ = \? L$/))) return slab(q, [['This is one to remember.', '1 m³ = 1000 L'], ['Multiply by how many there are.', `${m[1]} × 1000 = ?`]], 'Picture a big cube, one metre each way.', 'litre-cubes');
   if ((m = line.match(/^(\d+) (mL|L) = \? cm³$/))) return slab(q, m[2] === 'mL' ? [['One millilitre fits exactly in one small cube.', '1 mL = 1 cm³'], ['So the numbers are the same.', `${m[1]} mL = ? cm³`]] : [['One litre is 1000 small cubes.', '1 L = 1000 cm³'], ['Multiply by how many litres there are.', `${m[1]} × 1000 = ?`]], 'Picture a small cube, one centimetre each way.', 'litre-cubes');
   if ((m = p.match(/^\w+ is (\d+)(?:st|nd|rd|th) in the line\. \w+ is (\d+) places? (behind|in front)\.$/))) return slab(q, [[m[3] === 'behind' ? 'Behind means further from the front. The number gets bigger.' : 'In front means closer to the front. The number gets smaller.', `${m[1]} ${m[3] === 'behind' ? '+' : '−'} ${m[2]} = ?`]], 'The first in the line is at the front.', 'in-line');
   return null;

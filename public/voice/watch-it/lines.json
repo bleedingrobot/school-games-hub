@@ -44,6 +44,10 @@
   "text": "A prism is the same shape all the way along."
  },
  {
+  "slug": "a-quarter-means-four-equal-parts",
+  "text": "A quarter means four equal parts."
+ },
+ {
   "slug": "a-quarter-turn-is-just-one-of-them",
   "text": "A quarter turn is just one of them."
  },
@@ -62,6 +66,10 @@
  {
   "slug": "a-square-number-is-a-number-times-itself",
   "text": "A square number is a number times itself."
+ },
+ {
+  "slug": "a-third-means-three-equal-parts",
+  "text": "A third means three equal parts."
  },
  {
   "slug": "a-three-quarter-turn-is-three-square-corners",
@@ -224,10 +232,6 @@
   "text": "Both sides of a square are the same length."
  },
  {
-  "slug": "brackets-come-first",
-  "text": "Brackets come first."
- },
- {
   "slug": "break-the-price-into-dollars-and-cents",
   "text": "Break the price into dollars and cents."
  },
@@ -376,6 +380,10 @@
   "text": "Count them all. That is the bottom number."
  },
  {
+  "slug": "count-up-from-the-blue-number-to-the-red-one",
+  "text": "Count up from the blue number to the red one."
+ },
+ {
   "slug": "count-up-from-the-red-number-to-the-blue-one",
   "text": "Count up from the red number to the blue one."
  },
@@ -386,6 +394,10 @@
  {
   "slug": "cross-off-one-from-each-end-until-you-get-to-the-middle",
   "text": "Cross off one from each end, until you get to the middle."
+ },
+ {
+  "slug": "cubed-means-multiply-three-of-them",
+  "text": "Cubed means multiply three of them."
  },
  {
   "slug": "cut-it-into-equal-parts-to-match-the-percent",
@@ -442,6 +454,10 @@
  {
   "slug": "do-most-of-them-first",
   "text": "Do most of them first."
+ },
+ {
+  "slug": "do-the-brackets-first",
+  "text": "Do the brackets first."
  },
  {
   "slug": "do-the-dollars-first",
@@ -694,6 +710,10 @@
  {
   "slug": "half-means-share-it-in-two-break-the-number-into-two-easy-parts",
   "text": "Half means share it in two. Break the number into two easy parts."
+ },
+ {
+  "slug": "half-means-two-equal-parts",
+  "text": "Half means two equal parts."
  },
  {
   "slug": "halve-that-to-find-the-middle-length",
@@ -1040,8 +1060,8 @@
   "text": "Jump back the hundreds."
  },
  {
-  "slug": "jump-back-the-hundredths",
-  "text": "Jump back the hundredths."
+  "slug": "jump-back-the-hundredths-the-second-place-after-the-point",
+  "text": "Jump back the hundredths, the second place after the point."
  },
  {
   "slug": "jump-back-the-ones",
@@ -1056,16 +1076,16 @@
   "text": "Jump back the tens."
  },
  {
-  "slug": "jump-back-the-tenths",
-  "text": "Jump back the tenths."
+  "slug": "jump-back-the-tenths-the-first-place-after-the-point",
+  "text": "Jump back the tenths, the first place after the point."
  },
  {
   "slug": "jump-back-the-thousands",
   "text": "Jump back the thousands."
  },
  {
-  "slug": "jump-back-the-thousandths",
-  "text": "Jump back the thousandths."
+  "slug": "jump-back-the-thousandths-the-third-place-after-the-point",
+  "text": "Jump back the thousandths, the third place after the point."
  },
  {
   "slug": "jump-back",
@@ -1088,8 +1108,8 @@
   "text": "Jump on the hundreds."
  },
  {
-  "slug": "jump-on-the-hundredths",
-  "text": "Jump on the hundredths."
+  "slug": "jump-on-the-hundredths-the-second-place-after-the-point",
+  "text": "Jump on the hundredths, the second place after the point."
  },
  {
   "slug": "jump-on-the-ones",
@@ -1104,16 +1124,16 @@
   "text": "Jump on the tens."
  },
  {
-  "slug": "jump-on-the-tenths",
-  "text": "Jump on the tenths."
+  "slug": "jump-on-the-tenths-the-first-place-after-the-point",
+  "text": "Jump on the tenths, the first place after the point."
  },
  {
   "slug": "jump-on-the-thousands",
   "text": "Jump on the thousands."
  },
  {
-  "slug": "jump-on-the-thousandths",
-  "text": "Jump on the thousandths."
+  "slug": "jump-on-the-thousandths-the-third-place-after-the-point",
+  "text": "Jump on the thousandths, the third place after the point."
  },
  {
   "slug": "jump-on",
@@ -1798,6 +1818,10 @@
  {
   "slug": "perimeter-means-all-the-way-around-the-outside",
   "text": "Perimeter means all the way around the outside."
+ },
+ {
+  "slug": "picture-a-big-cube-one-metre-each-way",
+  "text": "Picture a big cube, one metre each way."
  },
  {
   "slug": "picture-a-small-cube-one-centimetre-each-way",
@@ -3012,6 +3036,10 @@
   "text": "Your turn! How many minutes go after the dots?"
  },
  {
+  "slug": "your-turn-how-many-must-be-taken-away",
+  "text": "Your turn! How many must be taken away?"
+ },
+ {
   "slug": "your-turn-how-many-of-the-letter-are-there-now",
   "text": "Your turn! How many of the letter are there now?"
  },
@@ -3190,10 +3218,6 @@
  {
   "slug": "your-turn-what-is-n",
   "text": "Your turn! What is n?"
- },
- {
-  "slug": "your-turn-what-is-the-answer-to-the-last-one",
-  "text": "Your turn! What is the answer to the last one?"
  },
  {
   "slug": "your-turn-what-is-the-area-of-the-triangle",
@@ -3474,6 +3498,10 @@
  {
   "slug": "your-turn-work-out-the-gold-line-what-is-the-letter-worth",
   "text": "Your turn! Work out the gold line. What is the letter worth?"
+ },
+ {
+  "slug": "your-turn-work-out-the-gold-one-what-do-you-get",
+  "text": "Your turn! Work out the gold one. What do you get?"
  },
  {
   "slug": "zero-groups-or-groups-of-zero-is-always-nothing",

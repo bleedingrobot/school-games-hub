@@ -16,6 +16,8 @@ const PIP: Record<Pose, string> = { wave, point, think, cheer };
 const FOLDER = 'voice/watch-it/';
 const SLOW = 0.78;
 const TICK = 100;
+/** A clip that hasn't started by then (slow wifi) is not waited for: the lesson goes on with the words on the screen. */
+const NO_SOUND = 5000;
 /** Pip says hello once per visit, not before every lesson. */
 let met = false;
 
@@ -126,6 +128,12 @@ function Player({ lesson, onClose }: { lesson: Lesson; onClose: () => void }) {
     return () => sound?.pause();
   }, []);
 
+  // The pressed button may be gone (an answer, Watch again): keep the keys in the lesson, not in the game under it.
+  useEffect(() => {
+    const d = dialog.current;
+    if (d && !d.contains(document.activeElement)) d.focus();
+  }, [at]);
+
   // One line: play it, wait for the voice and the dots, then the next. One audio element for the whole lesson, because an
   // iPad only lets sound carry on by itself from an element that a tap started.
   useEffect(() => {
@@ -154,6 +162,7 @@ function Player({ lesson, onClose }: { lesson: Lesson; onClose: () => void }) {
     const timer = window.setInterval(() => {
       if (now.current.paused) return;
       passed += TICK * (now.current.slow ? SLOW : 1);
+      if (passed >= NO_SOUND && !heard && !sound?.currentTime) silent = true;
       if (!(heard || (silent && passed >= reading)) || passed < moving) return;
       window.clearInterval(timer);
       setTalking(false);
@@ -202,6 +211,7 @@ function Player({ lesson, onClose }: { lesson: Lesson; onClose: () => void }) {
       ref={dialog}
       className="watch"
       aria-label="Watch it with Pip"
+      tabIndex={-1}
       data-paused={paused || undefined}
       data-slow={slow || undefined}
       onKeyDown={keys}

@@ -29,3 +29,6 @@ A gold **Watch it with Pip** button sits at the top of open Help me when the que
 Skills that are only a name or a fact to know have no moving idea to show: days, months, shape names, te reo numbers, which unit fits, how likely a word is, triangle and angle names, nets, line pairs, map squares, mirror pictures, reading a graph or a dot plot. Those get a Khan Academy video where a good one exists (`src/maths/LessonButton.tsx`).
 
 So do the hands-on ones, where the question is already a thing to do: planting and cutting rows, counting out berries, placing a number on a line.
+
+## Review, 24 Dec 2026 (NZ)
+James: "review all of this carefully". 12,193 fresh questions, every step of every kind of lesson, and every recorded sentence (transcribed by a speech recogniser and compared; not listened to by a person). No wrong answer or sum was found. Fixed: wording that didn't match the picture, a sharing story worked as taking away, tenths that sounded like tens, small headings, overlaps, keys reaching the page behind after a wrong tap, and a lesson that hung when a clip wouldn't load. Question types whose neighbours had a lesson now have one too.
