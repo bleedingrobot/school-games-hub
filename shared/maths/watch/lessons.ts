@@ -14,7 +14,10 @@
 import { num, sum } from '../help/read';
 import type { HelpQuestion } from '../help/types';
 import { AGAIN, BOARD, counting, EMPTY, near, range, SAID_TO, TOGETHER, type Beat, type Box, type Dot, type DotColour, type Label, type Lesson, type Scene, type Token } from './kit';
+import { GRID_LESSONS } from './grid';
+import { STEP_LESSONS } from './steps';
 import { LINE_LESSONS } from './line';
+import { BAR_LESSONS } from './bars';
 import { BLOCK_LESSONS } from './blocks';
 import { SAID } from './said';
 
@@ -339,7 +342,7 @@ function division(total: number, across: number): Lesson {
 // ---------------------------------------------------------------- which lesson
 
 /** The rest of the ladder, a file for each kind of picture. */
-const MORE = [...LINE_LESSONS, ...BLOCK_LESSONS];
+const MORE = [...LINE_LESSONS, ...BLOCK_LESSONS, ...BAR_LESSONS, ...GRID_LESSONS, ...STEP_LESSONS];
 
 const whole = (n: number | null, from: number, to: number): n is number => n !== null && Number.isInteger(n) && n >= from && n <= to;
 

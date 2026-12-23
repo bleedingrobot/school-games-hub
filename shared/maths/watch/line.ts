@@ -124,7 +124,7 @@ const stop = (at: number, unit = ''): Stop => ({ at, label: `${show(at)}${unit}`
 const signed = (by: number) => `${by < 0 ? '−' : '+'}${show(Math.abs(by))}`;
 
 /** One jump for each place: the hundreds, then the tens, then the ones. */
-function placeJumps(q: HelpQuestion, start: number, move: number, kind: string, startSay?: string): Lesson | null {
+export function placeJumps(q: HelpQuestion, start: number, move: number, kind: string, startSay?: string): Lesson | null {
   const parts = byPlace(move), way = move < 0 ? -1 : 1;
   if (!parts.length || parts.length > 4) return null;
   let at = start;
@@ -141,7 +141,7 @@ function placeJumps(q: HelpQuestion, start: number, move: number, kind: string, 
 }
 
 /** From `from` up to `to`, stopping at the tidy numbers on the way; the pupil adds the jumps. */
-function countUp(q: HelpQuestion, from: number, to: number, kind: string, intro?: string): Lesson | null {
+export function countUp(q: HelpQuestion, from: number, to: number, kind: string, intro?: string): Lesson | null {
   if (!(to > from)) return null;
   const jumps: Jumps['jumps'] = [];
   const names: Record<string, string> = { 10: 'ten', 100: 'hundred', 1000: 'thousand', 10000: 'ten thousand', 100000: 'hundred thousand', 1000000: 'million', 1: 'whole number', 0.1: 'tenth' };
@@ -163,14 +163,24 @@ function countUp(q: HelpQuestion, from: number, to: number, kind: string, intro?
 }
 
 /** Through zero: 5 − 9 is back 5 to zero, then 4 more. */
-function throughZero(q: HelpQuestion, start: number, move: number, kind: string, startSay?: string): Lesson | null {
+export function throughZero(q: HelpQuestion, start: number, move: number, kind: string, startSay?: string, label?: string, question?: string): Lesson | null {
   const end = tidy(start + move), way = Math.sign(move);
   if (!move) return null;
   const crosses = start !== 0 && end !== 0 && Math.sign(start) !== Math.sign(end);
   const jumps = crosses
     ? [{ to: stop(0), label: signed(-start), say: 'Jump to zero first.' }, { to: stop(end), label: signed(end), say: 'Then jump the rest of the way.' }]
-    : [{ to: stop(end), label: signed(move), say: way > 0 ? 'Jump up the line.' : 'Jump down the line.' }];
-  return jumpLesson(q, { kind, ask: 'land', start: stop(start), startSay, jumps, intro: "Let's use a number line that goes below zero." });
+    : [{ to: stop(end), label: label ?? signed(move), say: way > 0 ? 'Jump up the line.' : 'Jump down the line.' }];
+  return jumpLesson(q, { kind, ask: label ? 'far' : 'land', start: stop(start), startSay, jumps, question, ...(label ? { fix: 'Going down the line is a minus number.' } : {}), intro: "Let's use a number line that goes below zero." });
+}
+
+/** 3 + 7 + 1: one jump for each number after the first. */
+export function chain(q: HelpQuestion, list: readonly number[]): Lesson | null {
+  if (list.length < 2 || list.length > 9 || list.some((n) => !(n > 0))) return null;
+  // Two that make a ten go first.
+  const pair = list.length === 3 ? ([[0, 1], [0, 2], [1, 2]] as const).find(([i, j]) => (list[i] + list[j]) % 10 === 0) : undefined;
+  const order = pair ? [list[pair[0]], list[pair[1]], ...list.filter((_, i) => i !== pair[0] && i !== pair[1])] : [...list];
+  let at = order[0];
+  return jumpLesson(q, { kind: 'chain', ask: 'land', start: stop(at), startSay: pair ? 'Two of them make a tidy ten. Start with those.' : 'Start with the first number.', jumps: order.slice(1).map((n, i) => { at = tidy(at + n); return { to: stop(at), label: signed(n), say: i ? 'Then add the next one.' : 'Add the next number.' }; }), fix: 'Add on the last jump.' });
 }
 
 const CELL = 68;
