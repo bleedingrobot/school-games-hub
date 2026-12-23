@@ -1,0 +1,150 @@
+/* The one-page report for parents: a sheet of paper on screen, and exactly that on the printer. */
+.parent-report {
+  display: grid;
+  gap: 16px;
+}
+.parent-report__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+.parent-report__top p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+.parent-report__sheet {
+  width: 100%;
+  max-width: 780px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 28px;
+  background: #fff;
+  color: #14202e;
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  line-height: 1.45;
+}
+.parent-report__sheet p,
+.parent-report__sheet dl,
+.parent-report__sheet ul {
+  margin: 0;
+}
+.parent-report__sheet ul {
+  padding-left: 20px;
+}
+.parent-report__kind {
+  font-weight: 700;
+  color: #1b5fae;
+}
+.parent-report__name {
+  width: 100%;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border: 1px dashed #9fb0c3;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 2rem;
+  font-weight: 800;
+}
+.parent-report__when {
+  color: #46566a;
+}
+.parent-report__sheet section {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 2px solid #1b5fae;
+  break-inside: avoid;
+}
+.parent-report__sheet h3 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  color: #1b5fae;
+}
+.parent-report__sheet dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 8px 24px;
+}
+.parent-report__sheet dt {
+  font-weight: 800;
+}
+.parent-report__sheet dd {
+  margin: 0;
+}
+.parent-report__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0 24px;
+}
+.parent-report__bar {
+  height: 14px;
+  margin: 6px 0;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #dbe5f0;
+}
+.parent-report__bar i {
+  display: block;
+  height: 100%;
+  background: #1b5fae;
+}
+.parent-report__typing {
+  width: 100%;
+  padding: 8px;
+  border: 1px dashed #9fb0c3;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.parent-report__printed {
+  display: none;
+  white-space: pre-wrap;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body:has(.parent-report) * {
+    visibility: hidden;
+  }
+  body:has(.parent-report) .parent-report__sheet,
+  body:has(.parent-report) .parent-report__sheet * {
+    visibility: visible;
+  }
+  .parent-report {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+  }
+  .parent-report__top,
+  .parent-report__typing,
+  .parent-report__note[data-empty] {
+    display: none !important;
+  }
+  .parent-report__printed {
+    display: block;
+  }
+  .parent-report__sheet {
+    max-width: none;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 11pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .parent-report__sheet + .parent-report__sheet {
+    break-before: page;
+  }
+  .parent-report__name {
+    border-color: transparent;
+  }
+}

@@ -112,6 +112,11 @@ export function StudentPage() {
             )}
           </p>
         </div>
+        {card.role === 'student' && (
+          <Link className="button button--light-outline student-page__report" to={`/teacher/${classId}/report/${card.id}`}>
+            Report for parents
+          </Link>
+        )}
         {/* Rename, hide, Name Scroll and delete live at the bottom; this takes you there (UI review). */}
         <button
           type="button"

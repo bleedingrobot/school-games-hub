@@ -3,7 +3,7 @@
  * class switches flipped mid-lesson, and this week's focus and counts. "This week" shows counts only, never names, so it is
  * safe on a projector.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { fetchSchoolDefaults, saveSchoolDefaults } from '../data/admin';
 import { fetchMultiplayerEnabled, fetchPlayOtherClasses } from '../data/multiplayer';
@@ -40,6 +40,9 @@ import { percentRight, useHardest } from './Hardest';
 import { classOverview, useClassAlerts } from './useClassAlerts';
 import '../maths/focus.css';
 
+// Brings the maths ladder with it, so it loads after Today is up.
+const MathsHelp = lazy(() => import('./MathsHelp').then((m) => ({ default: m.MathsHelp })));
+
 const errorText = (error: unknown) => (error instanceof FriendlyError ? error.message : 'Something went wrong. Please try again.');
 
 export function Today() {
@@ -55,6 +58,9 @@ export function Today() {
       <div className="teacher-cols">
         <div>
           <ClassNeedsYou key={`needs-${classId}`} classId={classId} />
+          <Suspense fallback={null}>
+            <MathsHelp key={`maths-help-${classId}`} classId={classId} />
+          </Suspense>
           <ClassLiveCard classId={classId} />
           <GameSets key={`sets-${classId}`} classId={classId} name={current.name} onChanged={() => setSetsUsed((n) => n + 1)} />
           <LessonControls key={`controls-${classId}-${setsUsed}`} target={{ kind: 'class', classId }} name={current.name} />

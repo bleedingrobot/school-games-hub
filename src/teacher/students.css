@@ -298,6 +298,6 @@
   white-space: nowrap;
   color: var(--muted, #475569);
 }
-.student-page__to-manage {
-  margin-left: auto;
+.student-page__head > :nth-child(2) {
+  margin-right: auto;
 }

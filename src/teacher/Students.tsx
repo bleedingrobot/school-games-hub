@@ -328,6 +328,9 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
           <p className="roster__year-hint" role="status">
             {yearNote ?? 'Each student picks their year the first time they sign in. Change it here if it’s wrong. It moves up by itself each new school year. Tick “Stop at Y6” to keep Year 7 and 8 maths off a pupil’s path, or “No Training” so a pupil never has to do Training before the games.'}
           </p>
+          <p className="this-week__links">
+            <Link to={`/teacher/${classId}/report`}>Print reports for parents ›</Link>
+          </p>
           <div className="roster__scroll">
           <table className="stats-table roster">
             <caption className="sr-only">Students in {name}. Today shows each game they played today and its questions. Questions and skips are for the last 7 days.</caption>
