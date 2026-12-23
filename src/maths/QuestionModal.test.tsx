@@ -30,8 +30,10 @@ function setup(q = question(), timeScale = 0) {
     (answer: number): AnswerResult => ({ correct: answer === q.answer, fact: '7 × 8 = 56', boxBefore: 0, boxAfter: 1 }),
   );
   const onDone = vi.fn();
-  render(<QuestionModal question={q} title="Mana Well" onSubmit={onSubmit} onDone={onDone} timeScale={timeScale} />);
-  return { onSubmit, onDone };
+  const box = (shown: Question) => <QuestionModal question={shown} title="Mana Well" onSubmit={onSubmit} onDone={onDone} timeScale={timeScale} />;
+  const view = render(box(q));
+  /** A game drawing again, with the same question as a new object. */
+  return { onSubmit, onDone, drawAgain: () => view.rerender(box({ ...q })) };
 }
 
 describe('question box', () => {
@@ -171,6 +173,12 @@ describe('question box', () => {
     await user.click(screen.getByRole('button', { name: 'Help me' }));
     await user.click(screen.getByRole('button', { name: 'Watch it with Pip' }));
     expect(watched).toHaveBeenCalledTimes(1);
+    // A game that draws again never starts the lesson again (James, 24 Dec 2026: the voice kept repeating the same words).
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    const saying = document.querySelector('.watch__say')!.textContent;
+    under.drawAgain();
+    under.drawAgain();
+    expect(document.querySelector('.watch__say')!.textContent).toBe(saying);
     for (let i = 0; i < 12 && !screen.queryByText('40 and 16', { exact: false }); i++) await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.keyboard('2');
     expect(under.onSubmit).not.toHaveBeenCalled();

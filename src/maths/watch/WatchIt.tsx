@@ -92,7 +92,10 @@ const SumLine = ({ sum, prompt }: { sum: Token[]; prompt?: string }) => (
 
 type Part = 'lesson' | 'nearly' | 'right';
 
-function Player({ lesson, onClose }: { lesson: Lesson; onClose: () => void }) {
+function Player({ lesson: given, onClose }: { lesson: Lesson; onClose: () => void }) {
+  // The lesson as it was when it opened. A game may hand the question over as a new object every time it draws (James,
+  // 24 Dec 2026: "the voice is repeating the same word over and over and it's stuck"): that must not start the lesson again.
+  const [lesson] = useState(given);
   const lessonBeats = useMemo<Beat[]>(() => (met ? lesson.beats : [{ ...lesson.beats[0], say: HELLO }, ...lesson.beats]), [lesson]);
   const [at, setAt] = useState<{ part: Part; i: number; n: number }>({ part: 'lesson', i: 0, n: 0 });
   const [paused, setPaused] = useState(false);
