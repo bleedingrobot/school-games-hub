@@ -134,17 +134,17 @@ export const CARDS: readonly Card[] = [
   c('tortoise', 'Castle Tortoise', 3, 5, 2, 4, 8, { keys: GUARD, win: 18 }),
   c('golem', 'Gentle Giant', 3, 7, 2, 7, 8, { keys: GUARD | BUBBLE, win: 19 }),
   // Starlight Moor: flyers and tricks
-  c('moth', 'Glow Moth', 4, 1, 1, 1, 1, { keys: FLIES }),
-  c('kitten', 'Star Kitten', 4, 2, 1, 2, 2, { play: [{ do: 'sparks', n: 1 }] }),
-  c('rabbit', 'Moon Rabbit', 4, 2, 1, 2, 2, { leave: [{ do: 'draw', n: 1 }] }),
-  c('owl', 'Comet Owl', 4, 3, 1, 2, 3, { keys: FLIES }),
+  c('moth', 'Glow Moth', 4, 1, 1, 2, 1, { keys: FLIES }),
+  c('kitten', 'Star Kitten', 4, 2, 1, 2, 3, { play: [{ do: 'sparks', n: 1 }] }),
+  c('rabbit', 'Moon Rabbit', 4, 2, 1, 3, 2, { leave: [{ do: 'draw', n: 1 }] }),
+  c('owl', 'Comet Owl', 4, 3, 1, 3, 3, { keys: FLIES }),
   c('pegasus', 'Night Pony', 4, 4, 2, 4, 3, { keys: FLIES }),
-  s('wish', 'Make a Wish', 4, 1, 1, [{ do: 'sparks', n: 2 }]),
-  s('duck', 'Duckling Trick', 4, 3, 1, [{ do: 'duckling', to: 'foe' }]),
-  c('sheep', 'Dreamy Sheep', 4, 3, 1, 2, 4, { play: [{ do: 'nap', to: 'foe' }], win: 20 }),
-  s('comeback', 'Come Back!', 4, 4, 2, [{ do: 'return', where: 'play' }], { win: 21 }),
+  s('wish', 'Make a Wish', 4, 1, 1, [{ do: 'sparks', n: 1 }, { do: 'draw', n: 1 }]),
+  s('duck', 'Duckling Trick', 4, 2, 1, [{ do: 'duckling', to: 'foe' }]),
+  c('sheep', 'Dreamy Sheep', 4, 3, 1, 3, 4, { play: [{ do: 'nap', to: 'foe' }], win: 20 }),
+  s('comeback', 'Come Back!', 4, 3, 1, [{ do: 'return', where: 'play' }], { win: 21 }),
   c('elephant', 'Memory Elephant', 4, 5, 2, 4, 5, { play: [{ do: 'return', where: 'hand' }], win: 22 }),
-  s('stars', 'Falling Stars', 4, 5, 2, [{ do: 'hit', n: 2, to: 'foes' }, { do: 'draw', n: 1 }], { win: 23 }),
+  s('stars', 'Falling Stars', 4, 4, 2, [{ do: 'hit', n: 2, to: 'foes' }, { do: 'draw', n: 1 }], { win: 23 }),
   c('stag', 'Sky Stag', 4, 7, 2, 6, 6, { keys: FLIES | BUBBLE, win: 24 }),
   // Made by other cards: never in a deck
   c('pebble', 'Little Pebble', 3, 1, 1, 1, 2, { keys: GUARD }),
@@ -215,23 +215,23 @@ export const WIZARDS: readonly Wizard[] = [
   { name: 'Inky', emoji: '🐙', land: 2, with: 4, hearts: 17, skill: 0.45, good: 0.4, turns: 11, hello: 'Eight arms. Eight cards.' },
   { name: 'Barnacle', emoji: '🦀', land: 2, with: 3, hearts: 18, skill: 0.5, good: 0.45, turns: 11, hello: 'I do all my magic sideways.' },
   { name: 'Swish', emoji: '🐬', land: 2, with: 1, hearts: 18, skill: 0.55, good: 0.5, turns: 11, hello: 'Eee-eee! That was a joke.' },
-  { name: 'Captain Blub', emoji: '🐳', land: 2, with: 0, hearts: 21, skill: 0.7, good: 0.5, turns: 12, hello: 'I ate a ship once. By accident.' },
+  { name: 'Captain Blub', emoji: '🐳', land: 2, with: 0, hearts: 19, skill: 0.6, good: 0.45, turns: 12, hello: 'I ate a ship once. By accident.' },
   { name: 'Clonk', emoji: '🐢', land: 3, with: 2, hearts: 18, skill: 0.5, good: 0.45, turns: 12, hello: 'My shell is my castle.' },
   { name: 'Chip', emoji: '🦫', land: 3, with: 0, hearts: 19, skill: 0.55, good: 0.5, turns: 12, hello: 'I built this table with my teeth.' },
   { name: 'Grumble', emoji: '🦡', land: 3, with: 1, hearts: 20, skill: 0.6, good: 0.5, turns: 12, hello: 'Hmph. Hurry up and lose.' },
-  { name: 'Tusk', emoji: '🐘', land: 3, with: 4, hearts: 20, skill: 0.7, good: 0.55, turns: 12, hello: 'I never forget a card.' },
-  { name: 'King Boulder', emoji: '🦏', land: 3, with: 0, hearts: 23, skill: 0.8, good: 0.55, turns: 13, hello: 'You shall not… wait, what was it?' },
+  { name: 'Tusk', emoji: '🐘', land: 3, with: 4, hearts: 19, skill: 0.6, good: 0.5, turns: 12, hello: 'I never forget a card.' },
+  { name: 'King Boulder', emoji: '🦏', land: 3, with: 0, hearts: 19, skill: 0.65, good: 0.5, turns: 13, hello: 'You shall not… wait, what was it?' },
   { name: 'Twinkle', emoji: '🐰', land: 4, with: 2, hearts: 19, skill: 0.65, good: 0.5, turns: 11, hello: 'I can pull myself out of a hat.' },
-  { name: 'Snooze', emoji: '🐨', land: 4, with: 0, hearts: 20, skill: 0.7, good: 0.55, turns: 12, hello: 'Wake me when it’s my turn.' },
-  { name: 'Hoot', emoji: '🦉', land: 4, with: 3, hearts: 21, skill: 0.8, good: 0.6, turns: 12, hello: 'Who? Who? Oh. You.' },
-  { name: 'Zoodle', emoji: '🦄', land: 4, with: 1, hearts: 22, skill: 0.85, good: 0.6, turns: 12, hello: 'Prepare to be sparkled!' },
-  { name: 'Grand Wizard Luna', emoji: '🐺', land: 4, with: 2, hearts: 25, skill: 0.95, good: 0.7, turns: 13, hello: 'Every spell began with me. Aroo!' },
+  { name: 'Snooze', emoji: '🐨', land: 4, with: 0, hearts: 19, skill: 0.6, good: 0.5, turns: 12, hello: 'Wake me when it’s my turn.' },
+  { name: 'Hoot', emoji: '🦉', land: 4, with: 3, hearts: 19, skill: 0.65, good: 0.55, turns: 12, hello: 'Who? Who? Oh. You.' },
+  { name: 'Zoodle', emoji: '🦄', land: 4, with: 1, hearts: 20, skill: 0.7, good: 0.55, turns: 12, hello: 'Prepare to be sparkled!' },
+  { name: 'Grand Wizard Luna', emoji: '🐺', land: 4, with: 2, hearts: 22, skill: 0.8, good: 0.6, turns: 13, hello: 'Every spell began with me. Aroo!' },
 ];
 /** The second star: win with at least this many hearts. */
 export const PROUD_HEARTS = 12;
 
 /** Each loss to a wizard takes this many of their hearts and gives you a spark to start with, up to MOST_HELP losses. */
-export const HELP_HEARTS = 3;
+export const HELP_HEARTS = 4;
 export const MOST_HELP = 3;
 
 /** The first wizards are open; after that one new wizard can be beaten a day. */
@@ -242,8 +242,8 @@ export const NEW_WIZARDS_A_DAY = 1;
 export function towerFloor(floor: number): { wizard: number; hearts: number; skill: number; good: number } {
   return {
     wizard: (floor * 7 + 2) % WIZARDS.length,
-    hearts: Math.min(25, 4 + floor * 2),
-    skill: Math.min(0.95, 0.05 + floor * 0.07),
+    hearts: Math.min(25, Math.round(3 + floor * 1.5)),
+    skill: Math.min(0.95, floor * 0.06),
     good: Math.min(0.8, 0.15 + floor * 0.05),
   };
 }
