@@ -54,7 +54,7 @@
   padding-bottom: 10px;
 }
 
-/* The tabs sit on the header's bottom edge; on a phone they wrap onto a second line, so every tab stays in sight. */
+/* The tabs sit on the header's bottom edge; on a phone they are one row that slides sideways (teacher-kit.css). */
 .teacher-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -100,7 +100,6 @@
 }
 
 .teacher-shell .teacher__group-note,
-.teacher-shell__no-class,
 .today__quiet {
   margin: 0;
   color: #fff;

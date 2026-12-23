@@ -15,7 +15,7 @@
  * The old addresses (/teacher, /classes, /focus?class=, /skills?class=) land on the remembered class through TeacherEntry.
  * The pages hide themselves from students, but that's only for tidiness: the database checks every action.
  */
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { fetchClasses, type ClassSummary } from '../data/classes';
@@ -27,6 +27,7 @@ import { mineFirst, rememberedClass, TeacherClassPicker, TeacherClassProvider, u
 import { useOnlineNow } from '../data/onlineNow';
 import { AdminNav } from './AdminNav';
 import './teacher-shell.css';
+import './teacher-kit.css';
 
 function TeachersOnly() {
   return (
@@ -114,6 +115,17 @@ function TeacherUiScale() {
   return null;
 }
 
+/** On a phone the tabs are one row that slides sideways: the open one is brought into sight. */
+function useOpenTabInSight() {
+  const { pathname } = useLocation();
+  const row = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const open = row.current?.querySelector<HTMLElement>('.active');
+    if (row.current && open) row.current.scrollLeft = open.offsetLeft - (row.current.clientWidth - open.offsetWidth) / 2;
+  }, [pathname]);
+  return row;
+}
+
 /** /teacher/admin is about the whole school, so it has its own header (not a class's), with a way back to the class. */
 function AdminHeader() {
   const { current, classId } = useTeacherClass();
@@ -146,6 +158,7 @@ function OnlineNowFact({ classId, members }: { classId: string; members: number 
 
 function TeacherHeader({ isAdmin }: { isAdmin: boolean }) {
   const { current, classId } = useTeacherClass();
+  const row = useOpenTabInSight();
   if (!current || !classId) return null;
   const tabs = [
     { to: pathFor(classId), label: 'Today', end: true },
@@ -186,7 +199,7 @@ function TeacherHeader({ isAdmin }: { isAdmin: boolean }) {
         </p>
         <TeacherClassPicker />
       </div>
-      <nav className="teacher-tabs" aria-label="Teacher pages">
+      <nav ref={row} className="teacher-tabs" aria-label="Teacher pages">
         {tabs.map((t) => (
           <NavLink key={t.to} to={t.to} end={t.end} className="teacher-tabs__tab">
             {t.label}
@@ -206,12 +219,12 @@ function TeacherHeader({ isAdmin }: { isAdmin: boolean }) {
 function NoClass({ failed }: { failed: string | null }) {
   const { reload } = useTeacherClass();
   return (
-    <>
+    <div className="teacher teacher-shell">
       <p className="teacher__classes-link teacher-shell__no-class" role="status">
         {failed ?? 'You don’t teach a class yet.'} Make one below, then share its code with your students.
       </p>
-      <MyClasses onChanged={() => void reload()} />
-    </>
+      <MyClasses onChanged={() => void reload()} noWayBack />
+    </div>
   );
 }
 
@@ -271,10 +284,11 @@ function TeacherShellWithoutClass() {
 /** The Maths tab's own tabs. */
 export function TeacherMaths() {
   const { classId } = useTeacherClass();
+  const row = useOpenTabInSight();
   if (!classId) return null;
   return (
     <>
-      <nav className="teacher-subtabs" aria-label="Maths">
+      <nav ref={row} className="teacher-subtabs" aria-label="Maths">
         <NavLink to={pathFor(classId, 'maths')} end className="teacher-subtabs__tab">
           Focus
         </NavLink>

@@ -6,8 +6,8 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { DEFAULT_THEME, type HubTheme } from '../avatar/avatarParts';
 
-/** The hub pages: home, profile, lobby, leaderboard, training, Class Warp and How points work. */
-const HUB_PAGES = ['/', '/profile', '/lobby', '/leaderboard', '/training', '/warp', '/points'];
+/** The hub pages: home, profile, lobby, leaderboard, achievements, activities, training, Class Warp and How points work. */
+const HUB_PAGES = ['/', '/profile', '/lobby', '/leaderboard', '/achievements', '/activities', '/training', '/warp', '/points'];
 /** The teacher's pages: everything under /teacher, and the old addresses that lead there. */
 const TEACHER_PAGES = ['/teacher', '/classes', '/focus', '/skills'];
 

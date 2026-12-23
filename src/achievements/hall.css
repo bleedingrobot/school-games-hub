@@ -1,14 +1,39 @@
-/* The Achievement Hall (/achievements). Full window over the hub bar, like the full-window games (docs/FULL-WINDOW.md). */
-.ah-window {
-  position: fixed;
+/* The Achievement Hall (/achievements), and the leaderboard and lobby: the hall fills everything under the hub's menu. */
+.hub-page:has(.hall-window) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.hub-page:has(.hall-window) > .topbar {
+  flex: none;
+}
+.hub-page:has(.hall-window) > main {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+}
+.hall-window {
+  position: absolute;
   inset: 0;
-  z-index: 40;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
+  overflow: hidden;
+  /* The painting and the pop-up cards inside are position: fixed; this keeps them under the menu. */
+  transform: translateZ(0);
   background: #160d24;
   color: #fff8e7;
   font-family: var(--display, 'Trebuchet MS', sans-serif);
+}
+.ah-scroll {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 .ah-backdrop {
   position: fixed;
@@ -49,7 +74,12 @@
   gap: 10px;
   padding: 10px 0;
 }
-.ah-top__buttons { display: inline-flex; gap: 6px; }
+.ah-top__spacer,
+.ah-top__action {
+  display: flex;
+  flex: 1 0 0;
+  justify-content: flex-end;
+}
 .ah-btn {
   min-height: 44px;
   padding: 4px 14px;
@@ -441,8 +471,9 @@
 /* Phones and narrow iPads. */
 @media (max-width: 760px) {
   .ah { padding: 0 10px 40px; }
-  .ah-top { flex-wrap: wrap; }
-  .ah-title { order: 3; flex-basis: 100%; }
+  .ah-top__spacer { display: none; }
+  .ah-title { text-align: left; }
+  .ah-top__action { flex: none; }
   .ah-hero { grid-template-columns: 1fr; justify-items: center; padding: 14px 12px; }
   .ah-ring { width: 140px; height: 140px; }
   .ah-ring__words strong { font-size: 2.4rem; }
