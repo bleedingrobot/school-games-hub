@@ -5,19 +5,22 @@
 import { BIG, C, HUM, SMALL } from './world.js';
 import { FRIENDS, LOOK, PUPS, SQUEAKS } from './things.js';
 
-let cv, g, art = null, artFor = null;
+let cv, g, art = null, artFor = null, sharp = 2;
 export const view = { K: 1, OX: 0, OY: 0, W: 0, H: 0, D: 1, wide: false, kind: '' };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const soft = document.createElement('canvas');
+const M = 170; // rock painted past the edge of the map, so a glow never stops in a straight line
 const rnd = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 
 export function setup(canvas) { cv = canvas; g = cv.getContext('2d'); size(); addEventListener('resize', size); }
 function size() {
-  view.D = Math.min(window.devicePixelRatio || 1, 2); view.W = innerWidth; view.H = innerHeight;
+  view.D = Math.min(window.devicePixelRatio || 1, sharp); view.W = innerWidth; view.H = innerHeight;
   cv.width = view.W * view.D; cv.height = view.H * view.D;
   view.wide = view.W > view.H * 1.02;
   artFor = null;
 }
+/** A slow device gets a softer picture, so walking stays smooth. */
+export function easier() { if (sharp > 1 && view.D > 1) { sharp = 1; size(); } }
 /**
  * The cave is as big as it can be. Three layouts (echo.css): `tall`, the cave under the buttons; `sides`, room on both sides
  * of it; `panel`, a short wide phone: the cave on the left and everything else in a strip on the right.
@@ -38,11 +41,11 @@ function fit(w) {
 const trace = (q, loops, y = 0) => { q.beginPath(); for (const l of loops) { l.forEach((a, i) => (i ? q.lineTo(a[0], a[1] + y) : q.moveTo(a[0], a[1] + y))); q.closePath(); } };
 function paint(w, L) {
   const { W, H } = w, k = view.K * view.D;
-  art = document.createElement('canvas'); art.width = Math.ceil(W * k); art.height = Math.ceil(H * k);
+  art = document.createElement('canvas'); art.width = Math.ceil((W + 2 * M) * k); art.height = Math.ceil((H + 2 * M) * k);
   const q = art.getContext('2d'), blob = (x, y, a, b, t = 0) => { q.beginPath(); q.ellipse(x, y, a, b, t, 0, 7); q.fill(); };
-  q.scale(k, k);
-  q.fillStyle = L.rock; q.fillRect(0, 0, W, H);
-  for (let i = 0; i < 260; i++) { q.globalAlpha = 0.5; q.fillStyle = i % 2 ? L.face : L.dark; blob(rnd(i, 1) * W, rnd(i, 2) * H, 4 + rnd(i, 3) * 13, 3 + rnd(i, 4) * 7, rnd(i, 5) * 3); }
+  q.scale(k, k); q.translate(M, M);
+  q.fillStyle = L.rock; q.fillRect(-M, -M, W + 2 * M, H + 2 * M);
+  for (let i = 0; i < 600; i++) { q.globalAlpha = 0.5; q.fillStyle = i % 2 ? L.face : L.dark; blob(rnd(i, 1) * (W + 2 * M) - M, rnd(i, 2) * (H + 2 * M) - M, 4 + rnd(i, 3) * 13, 3 + rnd(i, 4) * 7, rnd(i, 5) * 3); }
   q.globalAlpha = 1; q.lineJoin = 'round';
   trace(q, w.loops); q.strokeStyle = L.rim; q.lineWidth = 7; q.stroke();
   q.save(); q.clip('evenodd');
@@ -65,16 +68,25 @@ function paint(w, L) {
   q.restore();
 }
 
-const lightUp = (w, a, shape) => { g.save(); g.globalAlpha = a; g.beginPath(); shape(); g.clip(); g.drawImage(art, 0, 0, w.W, w.H); g.restore(); };
-function glow(x, y, r, a) { // a soft round patch of lit cave
-  const k = view.K * view.D, n = Math.ceil(r * 2 * k), q = soft.getContext('2d');
-  if (soft.width < n) soft.width = soft.height = n;
-  q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, soft.width, soft.height);
-  q.drawImage(art, (r - x) * k, (r - y) * k);
+/** Shows the painted cave inside a shape that reaches `far` from x, y. */
+function lightUp(x, y, far, a, shape) {
+  const k = view.K * view.D, x0 = Math.max(0, x - far + M), y0 = Math.max(0, y - far + M), x1 = Math.min(art.width / k, x + far + M), y1 = Math.min(art.height / k, y + far + M);
+  g.save(); g.globalAlpha = a; g.beginPath(); shape(); g.clip(); g.drawImage(art, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k, x0 - M, y0 - M, x1 - x0, y1 - y0); g.restore();
+}
+function patch(c, x, y, r) {
+  const k = view.K * view.D, n = Math.ceil(r * 2 * k), q = c.getContext('2d');
+  if (c.width !== n) c.width = c.height = n;
+  q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, n, n);
+  q.drawImage(art, (r - x - M) * k, (r - y - M) * k);
   q.globalCompositeOperation = 'destination-in';
   const m = q.createRadialGradient(n / 2, n / 2, n * 0.12, n / 2, n / 2, n / 2);
-  m.addColorStop(0, '#000'); m.addColorStop(1, '#0000'); q.fillStyle = m; q.fillRect(0, 0, soft.width, soft.height);
-  g.globalAlpha = a; g.drawImage(soft, 0, 0, n, n, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1;
+  m.addColorStop(0, '#000'); m.addColorStop(1, '#0000'); q.fillStyle = m; q.fillRect(0, 0, n, n);
+  return c;
+}
+function glow(x, y, r, a, still = null) { // `still`: something that never moves, so its patch is only made once
+  let c = soft;
+  if (still) { if (still.patch?.art !== art) still.patch = Object.assign(patch(document.createElement('canvas'), x, y, r), { art }); c = still.patch; } else patch(soft, x, y, r);
+  g.globalAlpha = a; g.drawImage(c, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1;
 }
 
 /** A bat, about 44 wide, feet at +11. Used for Pip, the friends' cards and the pups. */
@@ -192,9 +204,9 @@ export function draw(w, o) {
   g.translate(view.OX, view.OY); g.scale(view.K, view.K);
   for (const r of w.rings) {
     const a = (r.who === 'pip' ? 0.95 : 0.6) * Math.max(0, 1 - r.age / r.fade) ** 1.4;
-    if (a > 0.01) lightUp(w, a, () => { for (const l of r.rays) { const q = l[0]; if (!q) continue; const d = r.d < q[5] ? r.d : q[5] + (l[1] ? 11 : 0); g.lineTo(q[0] + q[2] * d, q[1] + q[3] * d); } });
+    if (a > 0.01) lightUp(r.x, r.y, r.d + 12, a, () => { for (const l of r.rays) { const q = l[0]; if (!q) continue; const d = r.d < q[5] ? r.d : q[5] + (l[1] ? 11 : 0); g.lineTo(q[0] + q[2] * d, q[1] + q[3] * d); } });
   }
-  for (const t of w.things) if ('WC'.includes(t.k) && (t.t > 0 || t.done)) glow(t.x, t.y, t.k === 'W' ? 112 : 66, t.done ? 0.7 : Math.min(1, t.t / 2));
+  for (const t of w.things) if ('WC'.includes(t.k) && (t.t > 0 || t.done)) glow(t.x, t.y, t.k === 'W' ? 112 : 66, t.done ? 0.7 : Math.min(1, t.t / 2), t);
   const shine = Math.min(1, w.glow), NEAR = 62 + shine * 120;
   glow(p.x, p.y, 60 + shine * 125, 0.75 + shine * 0.25);
   g.lineCap = 'round'; g.lineJoin = 'round';

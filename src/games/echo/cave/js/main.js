@@ -2,7 +2,7 @@
 import { ANSWERS } from './answers.js';
 import * as snd from './audio.js';
 import { CAVES, PLACES } from './caves.js';
-import { bat, draw, setup, view } from './draw.js';
+import { bat, draw, easier, setup, view } from './draw.js';
 import { HUB } from './hub.js';
 import { PUP_CAVES, save, store } from './save.js';
 import { FRIENDS, MOON, PUPS, RUN_AFTER, SQUEAKS, beamsFor, glowTime, goalOf, moonFor } from './things.js';
@@ -432,7 +432,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) act('
 
 // ---------------------------------------------------------------- the clock
 
-let lastT = performance.now(), left = 0, now = 0, stopped = false;
+let lastT = performance.now(), left = 0, now = 0, stopped = false, slow = 0;
 function step() {
   if (charge) charge.t += DT;
   tick(w);
@@ -475,7 +475,7 @@ function frame(time) {
   if (!stopped) {
     const dt = Math.min(0.1, Math.max(0, (time - lastT) / 1000));
     lastT = time;
-    if (screen === 'play' && w) { advance(dt); if (w && screen === 'play') render(); }
+    if (screen === 'play' && w) { advance(dt); if (w && screen === 'play') render(); slow = Math.max(0, slow + (dt > 0.028 ? 1 : -0.5)); if (slow > 45) { slow = 0; easier(); } }
   }
   requestAnimationFrame(frame);
 }
