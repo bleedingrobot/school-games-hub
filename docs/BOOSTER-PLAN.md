@@ -1,6 +1,6 @@
 # Booster Draft (id `booster`): plan
 
-**Status (23 Dec 2026 NZ):** built and tested, going live switched on for every class. Not yet played by signed-in pupils, nor on a real iPad or Chromebook.
+**Status (23 Dec 2026 NZ):** live and switched on for every class, with all its paintings and music. Not yet played by signed-in pupils, nor on a real iPad or Chromebook.
 
 James picked it on 23 Dec 2026 from three card game ideas ("Do 1, 2 and 3"): "The whole class opens packs, keeps one card and passes the rest on, then the little armies battle." Our own idea, rules, creatures, words and art: no open source behind it, and nothing from Magic: The Gathering.
 

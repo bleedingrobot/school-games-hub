@@ -1,0 +1,24 @@
+[
+  {
+    "name": "book",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "light curious puzzle theme, kalimba and soft koto plucks, warm upright bass, brushed drums and finger snaps, sunny and playful, 100 bpm, steady unbroken groove, continuous beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 72003,
+    "bpm": 89,
+    "seconds": 56.9,
+    "take_kept": 3,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 72001, 72002, 72003, 88 s each). silencedetect n=-40dB d=0.08: no gaps inside any take, only at the very ending. 72001 and 72002 have more short thin spots (72002's cut loop had two brief silences). Kept 72003 and skipped its quieter first 16 s: cut from 16.42 to 73.31 s, where the beats line up best round the join, with a 250 ms crossfade at the join, one gain change to -18 LUFS (measured -18.0), 128 kbps mp3. Final file: no silence anywhere, also played round the join. Asked for 100 bpm; the beat tracker hears about 89 and is not sure of it, so the loop length came from lining up the beats, not from counting bars."
+  },
+  {
+    "name": "run",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "playful quick chase theme, bouncy marimba and pizzicato strings, funky bass, crisp light drums, exciting and cheerful, 134 bpm, steady unbroken groove, continuous beat, no stops, no breaks, instrumental, no vocals, kids game music",
+    "seed": 72003,
+    "bpm": 123,
+    "seconds": 63.38,
+    "take_kept": 3,
+    "lufs_target": -18,
+    "note": "3 takes made (seeds 72001, 72002, 72003, 88 s each). silencedetect n=-40dB d=0.08: no gaps inside any take, only at the very ending. 72001 and 72003 are both even; 72002 thins out in many places. Kept 72003, whose beats line up closely round the join (0.83 out of 1): cut from 12.50 to 75.88 s with a 250 ms crossfade at the join, one gain change to -18 LUFS (measured -18.0), 128 kbps mp3. Final file: no silence anywhere, also played round the join. Asked for 134 bpm; the beat tracker is split between about 123 and 185, so the loop length came from lining up the beats, not from counting bars."
+  }
+]
