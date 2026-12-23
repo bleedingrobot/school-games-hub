@@ -120,7 +120,7 @@
    "year": 1,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "rep1:next",
@@ -133,7 +133,7 @@
    "year": 1,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "day1:after",
@@ -147,7 +147,7 @@
    "year": 1,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "ord1:next",
@@ -160,7 +160,7 @@
    "year": 1,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "shp1:name",
@@ -257,7 +257,7 @@
    "year": 1,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "oc1:read",
@@ -439,7 +439,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "add32:pair10",
@@ -608,7 +608,7 @@
    "year": null,
    "on": "beside",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "skip3:up:3",
@@ -645,7 +645,7 @@
    "year": null,
    "on": "beside",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "skip4:up:4",
@@ -682,7 +682,7 @@
    "year": null,
    "on": "beside",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "skip10h:up:110",
@@ -721,7 +721,7 @@
    "year": null,
    "on": "beside",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "skip10o1:up:11",
@@ -808,7 +808,7 @@
    "year": null,
    "on": "beside",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "tenup:10",
@@ -1874,7 +1874,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cmp2:biggest",
@@ -1888,7 +1888,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "say2:tap",
@@ -1914,7 +1914,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "miss2:add",
@@ -1928,7 +1928,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "story2:two-step"
    ],
@@ -1943,7 +1943,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "rep2:next",
@@ -1957,7 +1957,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "coin2:most",
@@ -1972,7 +1972,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "clk2:read",
@@ -1985,7 +1985,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "mon2:after",
@@ -2000,7 +2000,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "tim2:fact",
@@ -2013,7 +2013,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "fname2:shape",
@@ -2027,7 +2027,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "fcmp2:unit",
@@ -2041,7 +2041,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "fof2:half",
@@ -2056,7 +2056,7 @@
    "year": 2,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "shape2:flat",
@@ -2214,7 +2214,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "pv3:worth",
@@ -2228,7 +2228,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cmp3:biggest",
@@ -2242,7 +2242,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cnt3:more",
@@ -2256,7 +2256,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "oe3:even",
@@ -2270,7 +2270,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "ord3:list",
@@ -2283,7 +2283,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "tensin:tens",
@@ -2297,7 +2297,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "ordb:after",
@@ -2310,7 +2310,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "bond100:tens",
@@ -2325,7 +2325,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "skip4:up",
@@ -2339,7 +2339,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "dh4:double",
@@ -2352,7 +2352,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "fh3:add",
@@ -2367,7 +2367,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "as3:two"
    ],
@@ -2384,7 +2384,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "miss3:add",
@@ -2399,7 +2399,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "add2d:add",
     "add2d:take",
@@ -2417,7 +2417,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "sty3:add",
     "sty3:take",
@@ -2439,7 +2439,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "tidy:minus99",
     "tidy:plus98"
@@ -2488,7 +2488,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "back3:twos",
@@ -2501,7 +2501,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "pat3:up",
@@ -2515,7 +2515,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "pats:next",
@@ -2560,7 +2560,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "pat4:double",
@@ -2574,7 +2574,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "ar3:count"
@@ -2586,7 +2586,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "cube4:stack",
     "cube4:layers"
@@ -2632,7 +2632,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "clock5:read",
@@ -2645,7 +2645,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "clk4:read"
@@ -2657,7 +2657,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "pt4:to",
@@ -2703,7 +2703,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cash4:total",
@@ -2744,7 +2744,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "bond1000:hundreds",
@@ -2759,7 +2759,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "pv4:worth",
@@ -2773,7 +2773,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "big4:biggest",
@@ -2786,7 +2786,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cnt4:more",
@@ -2800,7 +2800,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "open4:add",
@@ -2814,7 +2814,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "bal4:right",
@@ -2828,7 +2828,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "fracof:half",
@@ -2845,7 +2845,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "fn3:shaded",
@@ -2859,7 +2859,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cf3:on",
@@ -2872,7 +2872,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "hw3:half",
@@ -2899,7 +2899,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "bondf1:whole",
@@ -2915,7 +2915,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "fc4:bottom",
@@ -2930,7 +2930,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "fa4:add",
@@ -3041,7 +3041,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "days4:weeks",
@@ -3055,7 +3055,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "mix4:cm",
@@ -3069,7 +3069,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "turn4:deg",
@@ -3082,7 +3082,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "poly4:sides",
@@ -3095,7 +3095,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "tf3:short",
@@ -3108,7 +3108,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "un3:length",
@@ -3122,7 +3122,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cal3:week",
@@ -3136,7 +3136,7 @@
    "year": 3,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "turn3:arrow",
@@ -3163,7 +3163,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "symm:letter",
@@ -3204,7 +3204,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "lik4:least",
@@ -3218,7 +3218,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "scale:ruler"
    ],
@@ -3236,7 +3236,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "graph:more",
     "graph:key2",
@@ -3269,7 +3269,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "times:tens",
@@ -3286,7 +3286,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "mul5:times",
     "mul5:flip",
@@ -3304,7 +3304,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "tenth:to-fraction",
@@ -3320,7 +3320,7 @@
    "year": 4,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "tc4:biggest",
@@ -3333,7 +3333,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "addten:add",
@@ -3350,7 +3350,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "pv5:worth",
@@ -3363,7 +3363,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "big5:biggest",
@@ -3376,7 +3376,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cnt5:more",
@@ -3390,7 +3390,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "ment5:add",
@@ -3404,7 +3404,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "miss5:add",
@@ -3475,7 +3475,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "hfr:block"
    ],
@@ -3518,7 +3518,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "derv:less"
    ],
@@ -3547,7 +3547,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "rem:left",
@@ -3560,7 +3560,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cz:back",
@@ -3574,7 +3574,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "pvany:worth",
@@ -3601,7 +3601,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "tenany:bigger"
    ],
@@ -3630,7 +3630,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "tunit:hmin",
@@ -3644,7 +3644,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "t24:to12",
@@ -3657,7 +3657,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "elap:gap"
    ],
@@ -3672,7 +3672,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "mentany:add",
@@ -3685,7 +3685,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "million:add",
@@ -3725,7 +3725,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "tim2d:next"
    ],
@@ -3756,7 +3756,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "per5:sq",
@@ -3770,7 +3770,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "ang5:size",
@@ -3784,7 +3784,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "mmkm5:down",
@@ -3798,7 +3798,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "comp5:quarter",
@@ -3853,7 +3853,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "deceq:common",
@@ -3869,7 +3869,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "bondd1:next-whole",
@@ -3885,7 +3885,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "hund5:cross"
    ],
@@ -3901,7 +3901,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "cash5:total",
@@ -3915,7 +3915,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "pct:half",
@@ -3949,7 +3949,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "timesdec:ten",
@@ -3965,7 +3965,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "thou:times",
@@ -3979,7 +3979,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "dorder:biggest",
@@ -3992,7 +3992,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "dec3:add",
@@ -4037,7 +4037,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "m6:small",
@@ -4064,7 +4064,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "equiv:missing-top",
@@ -4080,7 +4080,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "fa6:same",
@@ -4093,7 +4093,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "mix5:top",
     "mix5:whole",
@@ -4127,7 +4127,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "area6:tri",
     "area6:box"
@@ -4144,7 +4144,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "ang6:line",
@@ -4187,7 +4187,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "coord:move",
@@ -4200,7 +4200,7 @@
    "year": null,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "fdp:frac-to-pct",
@@ -4216,7 +4216,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "chw:event",
@@ -4242,7 +4242,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "spin:part",
@@ -4273,7 +4273,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "mr6:mean"
    ],
@@ -4320,7 +4320,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "pat6:next",
@@ -4334,7 +4334,7 @@
    "year": 5,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "pat5:next",
@@ -4366,7 +4366,7 @@
    "year": 6,
    "on": "ladder",
    "warmUp": false,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "tf6:fact",
@@ -4379,7 +4379,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "int:smallest",
@@ -4393,7 +4393,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "int:up",
@@ -4424,7 +4424,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "exp:plus"
    ],
@@ -4440,7 +4440,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "prime:which",
@@ -4453,7 +4453,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "divis:by"
@@ -4465,7 +4465,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "hcf:of",
     "hcf:lcm"
@@ -4481,7 +4481,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "nf:dec-tenth",
@@ -4496,7 +4496,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "nf:est-times"
@@ -4508,7 +4508,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "nf:fadd",
@@ -4521,7 +4521,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "nf:fdiv-whole",
@@ -4534,7 +4534,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "nf:pc-off",
     "nf:pc-more"
@@ -4551,7 +4551,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "nf:ratio-share",
     "nf:ratio-blue"
@@ -4568,7 +4568,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "nf:change",
@@ -4581,7 +4581,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "alg:sub-lin"
    ],
@@ -4597,7 +4597,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "alg:eq-two"
    ],
@@ -4614,7 +4614,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "alg:like-add",
@@ -4627,7 +4627,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "alg:pat-term"
    ],
@@ -4643,7 +4643,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "alg:tf-whole",
     "alg:tf-dec"
@@ -4659,7 +4659,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "metric:km-m",
@@ -4675,7 +4675,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "mtime:h-min",
     "mtime:min-h"
@@ -4692,7 +4692,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "formula:rect-perim",
     "formula:tri-area",
@@ -4713,7 +4713,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "angle:isosceles"
    ],
@@ -4731,7 +4731,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "polygon:sum"
    ],
@@ -4746,7 +4746,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "compass:turn",
@@ -4759,7 +4759,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "avg:median",
     "avg:mean"
@@ -4777,7 +4777,7 @@
    "year": 7,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "prob:bag",
@@ -4792,7 +4792,7 @@
    "year": 8,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "int:add-neg",
@@ -4806,7 +4806,7 @@
    "year": 8,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "pf:mult",
     "pf:power",
@@ -4824,7 +4824,7 @@
    "year": 8,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "negpow:dec",
@@ -4837,7 +4837,7 @@
    "year": 8,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "nf:round-3dp"
@@ -4849,7 +4849,7 @@
    "year": 8,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "nf:ftimes"
@@ -4861,7 +4861,7 @@
    "year": 8,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [
     "alg:eq2-two"
    ],
@@ -4877,7 +4877,7 @@
    "year": 8,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "unitsq:cm2",
@@ -4893,7 +4893,7 @@
    "year": 8,
    "on": "ladder",
    "warmUp": true,
-   "untimed": false,
+   "untimed": true,
    "slow": [],
    "keys": [
     "circle:diam",

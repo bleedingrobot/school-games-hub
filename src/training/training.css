@@ -1,19 +1,17 @@
-/* Basic facts training. Calm colours, big buttons, nothing flashing, no red. */
+/* Basic facts training. Calm colours, big buttons, nothing flashing, no red. The card, buttons and words are the hub's own
+   (hub review 2, 24 Dec 2026: Training was the one blue page), so it follows the pupil's theme too. */
 .tr-app {
-  --tr-ink: #1f2a37;
-  --tr-soft: #5b6472;
-  --tr-bg: #eaf1f8;
-  --tr-card: #ffffff;
-  --tr-line: #cfd9e5;
-  --tr-main: #2f6fb5;
-  --tr-main-dark: #1f548f;
+  --tr-ink: var(--h-box-ink, #0f172a);
+  --tr-soft: var(--h-box-soft, #475569);
+  --tr-card: var(--h-box, #ffffff);
+  --tr-line: var(--h-box-line, #cbd5e1);
+  --tr-main: var(--h-brand, #0f172a);
+  --tr-main-dark: var(--h-box-ink, #0f172a);
+  --tr-pale: var(--h-chip, #f1f5f9);
+  --tr-pale-2: var(--h-chip-hover, #e2e8f0);
   box-sizing: border-box;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 12px;
-  background: var(--tr-bg);
   color: var(--tr-ink);
-  font-family: 'Trebuchet MS', Verdana, 'Segoe UI', sans-serif;
+  font-family: inherit;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -83,13 +81,13 @@
   width: 100%;
   height: 8px;
   border-radius: 8px;
-  background: #e3ebf4;
+  background: var(--h-bar-track, #e2e8f0);
   overflow: hidden;
 }
 .tr-progress span {
   display: block;
   height: 100%;
-  background: #8db6e0;
+  background: #22c55e;
   transition: width 0.3s;
 }
 .tr-dots {
@@ -100,7 +98,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #d5dfeb;
+  background: var(--tr-line);
 }
 .tr-dots span.on {
   background: var(--tr-main);
@@ -123,7 +121,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f7fafd;
+  background: var(--tr-pale);
 }
 .tr-placeholder {
   color: #aab6c4;
@@ -139,7 +137,7 @@
   height: clamp(52px, 9.5vh, 76px);
   border: 0;
   border-radius: 14px;
-  background: #dde8f4;
+  background: var(--tr-pale);
   color: var(--tr-ink);
   font: inherit;
   font-size: clamp(1.5rem, 4.5vh, 2rem);
@@ -148,23 +146,24 @@
   touch-action: manipulation;
 }
 .tr-key:active {
-  background: #c5d8ec;
+  background: var(--tr-pale-2);
 }
 .tr-key-soft {
-  background: #eef2f6;
+  background: var(--tr-pale-2);
 }
 .tr-key-ok {
   background: var(--tr-main);
   color: #fff;
 }
 .tr-key-ok:disabled {
-  background: #b8c9dc;
+  background: var(--tr-pale-2);
+  color: var(--tr-soft);
   cursor: default;
 }
 .tr-key:focus-visible,
 .tr-btn:focus-visible,
 .tr-cell:focus-visible {
-  outline: 3px solid #1d4f8c;
+  outline: 3px solid var(--h-focus, #1d4ed8);
   outline-offset: 2px;
 }
 
@@ -172,9 +171,9 @@
 .tr-btn {
   min-height: 48px;
   padding: 10px 22px;
-  border: 2px solid var(--tr-main);
-  border-radius: 14px;
-  background: #fff;
+  border: 2px solid var(--tr-line);
+  border-radius: 999px;
+  background: var(--tr-card);
   color: var(--tr-main-dark);
   font: inherit;
   font-weight: 700;
@@ -183,6 +182,7 @@
   touch-action: manipulation;
 }
 .tr-btn-primary {
+  border-color: var(--tr-main);
   background: var(--tr-main);
   color: #fff;
 }
@@ -258,7 +258,7 @@
   gap: 10px;
   padding: 8px 12px;
   border-radius: 12px;
-  background: #f4f8fc;
+  background: var(--tr-pale);
   font-weight: 700;
 }
 
@@ -305,7 +305,7 @@
   border: 1px dashed #c3ccd8;
 }
 .tr-cell.tr-open {
-  outline: 3px solid #1f2a37;
+  outline: 3px solid var(--tr-ink);
   outline-offset: 1px;
   z-index: 1;
 }

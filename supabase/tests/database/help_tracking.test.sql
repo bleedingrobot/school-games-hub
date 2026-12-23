@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(12);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
   ('00000000-0000-0000-0000-00000000000f', 'fin@douglaspark.school.nz');
@@ -51,6 +51,13 @@ select is(public.teacher_help_report(current_setting('test.ana_class')::uuid) ->
   '{"opened": 2, "shown": 1, "helped": 2, "right": 1, "next": 2, "nextRight": 1}'::jsonb, 'the teacher sees the week''s taps');
 select is(public.teacher_help_report(current_setting('test.ana_class')::uuid) -> 'keys' -> 0,
   '{"key": "mul:7x8", "helped": 2, "shown": 1, "right": 1, "pupils": ["00000000-0000-0000-0000-00000000000a"]}'::jsonb, '... and which question needed help');
+-- The week behind Today's "Who needs maths help": the helped answers apart, the rest by question record.
+select is(public.teacher_maths_week(current_setting('test.ana_class')::uuid) -> '00000000-0000-0000-0000-00000000000a',
+  '{"shown": 0, "skipped": 0, "helped": 2, "answers": [["mul:6x8", 1, 0, 900], ["mul:9x8", 1, 1, 900]]}'::jsonb, 'the week by question record, helped answers apart');
+select throws_ok($$ select * from public.maths_days $$, '42501', null, 'nobody reads the days table directly');
+set local request.jwt.claims to '{"sub": "00000000-0000-0000-0000-00000000000a", "role": "authenticated"}';
+select throws_ok(format($$ select public.teacher_maths_week(%L) $$, current_setting('test.ana_class')), '42501', null, 'a pupil cannot see the week');
+set local request.jwt.claims to '{"sub": "00000000-0000-0000-0000-00000000000f", "email": "fin@douglaspark.school.nz", "role": "authenticated"}';
 -- A teacher's own taps are not counted.
 select public.maths_help_show('tables');
 reset role;

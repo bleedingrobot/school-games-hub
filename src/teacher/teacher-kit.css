@@ -1,0 +1,118 @@
+/* One look for every teacher and admin page (hub review 2, 24 Dec 2026: each page had its own buttons, tables and gaps).
+   Buttons, chips, tick boxes, tables and the space between cards are set here, once. A page's own css says only where its parts
+   go, never what a button looks like. The pupils' hub pages take the same shapes from src/styles.css. */
+
+/* ---------- Space between cards ---------- */
+.teacher-shell .classes,
+.teacher-shell .admin-layout__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.teacher-shell .panel:empty {
+  display: none;
+}
+
+/* ---------- Buttons: outlined by default, navy for the one main job, red for deleting ---------- */
+html.teacher-ui .teacher-shell .button {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 4px 18px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.95rem;
+  box-shadow: none;
+  justify-self: start;
+}
+html.teacher-ui .teacher-shell .button:hover:not(:disabled) {
+  background: var(--tint);
+  transform: none;
+}
+html.teacher-ui .teacher-shell .button--primary {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+html.teacher-ui .teacher-shell .button--primary:hover:not(:disabled) {
+  background: #334155;
+}
+html.teacher-ui .teacher-shell .button--danger {
+  border-color: #b91c1c;
+  background: #b91c1c;
+  color: #fff;
+}
+html.teacher-ui .teacher-shell .button--danger:hover:not(:disabled) {
+  background: #991b1b;
+}
+html.teacher-ui .teacher-shell .button:disabled {
+  opacity: 0.55;
+}
+
+/* ---------- Chips that filter or switch a view ---------- */
+html.teacher-ui .teacher-shell :is(.games-summary__chip, .progress__sort, .progress__look, .ladder-timing__show, .y78__all, .pulse-refresh, .games-table__bulk, .asmt__year) {
+  min-height: 44px;
+  padding: 4px 14px;
+  border-width: 2px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* ---------- Tick boxes and round buttons ---------- */
+.teacher-shell input:is([type='checkbox'], [type='radio']) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brand);
+}
+
+/* ---------- Tables ---------- */
+.teacher-shell :is(.roster, .progress__table, .pulse-table, .tquests__table, .games-table__table) thead th {
+  border-bottom: 2px solid var(--line);
+  color: var(--ink-soft);
+  font-size: max(12.5px, 0.88rem);
+  font-weight: 700;
+}
+.teacher-shell :is(.roster, .pulse-table, .tquests__table) tbody :is(td, th) {
+  border-bottom: 1px solid var(--line);
+}
+
+/* With a mouse everything can be a little lower; fingers keep 44px. */
+@media (pointer: fine) {
+  html.teacher-ui .teacher-shell :is(.button, .games-summary__chip, .progress__sort, .progress__look, .ladder-timing__show, .y78__all, .pulse-refresh, .games-table__bulk, .asmt__year) {
+    min-height: 36px;
+  }
+}
+
+/* ---------- Phones: the class, its facts and one row of tabs, so the page itself starts near the top ---------- */
+@media (max-width: 700px) {
+  .teacher-tabs,
+  .teacher-subtabs {
+    position: relative;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* The last tab fades out, so it is plain there are more. */
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
+  }
+  .teacher-tabs__tab,
+  .teacher-subtabs__tab {
+    flex: none;
+    min-height: 44px;
+  }
+  .teacher-tabs__tab--admin {
+    margin-left: 0;
+  }
+  .teacher-head__top {
+    gap: 2px 12px;
+  }
+  .teacher-head__name {
+    font-size: 1.25rem;
+  }
+  .topnav__link--teacher {
+    position: relative;
+  }
+}

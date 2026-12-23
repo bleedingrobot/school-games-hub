@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { markQuestion } from '../maths/serverQuestions';
 import { classLiveStep, hasNumberAnswer, makeQuestion, type PlayerView, type RoomView } from './server';
 import { PRETEND_CLASS, PRETEND_TEACHER, pretendClass, pretendClock } from './pretendClass';
+import { setTiming } from '../maths/untimed';
 import { FIRST_MS, holds, REVEAL_MS, STAND_MS, targetFor, type StandGame } from './stand';
 import type { StandPlayer } from './standServer';
 
@@ -85,11 +86,14 @@ describe('Stand Up If', () => {
     // A pupil on fraction bonds: other games get pick-a-fraction questions (marked by the choice's place, 0-3), but Stand Up If
     // only ever gets questions with a number answer, so "3/8" never becomes "3" (2 Dec 2026 trial).
     const focus = { source: 'teacher-student' as const, skills: ['fraction-bonds'], onlyThese: true, endsAt: null, canChoose: false, own: null };
+    // Live games skip untimed skills, so this one is switched to timed (Admin > Ladder timing) for the check.
+    setTiming([{ skill: 'fraction-bonds', untimed: false }]);
     const ctx = { facts: [], focus, settings: { enabledTables: [2, 5, 10] } };
     const seeds = Array.from({ length: 40 }, (_, i) => `frac:${i}`);
     expect(seeds.some((sd) => makeQuestion(ctx, sd)?.choiceLabels?.length)).toBe(true);
     const own = seeds.map((sd) => makeQuestion(ctx, sd, hasNumberAnswer));
     expect(own.every((q) => q && !q.choiceLabels?.length && markQuestion(q))).toBe(true);
     expect(own.some((q) => q!.factKey.startsWith('bondf1:'))).toBe(true);
+    setTiming([]);
   });
 });

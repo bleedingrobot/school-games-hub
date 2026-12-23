@@ -24,7 +24,7 @@ Every row has real example questions with their answers, made by the numbers the
 Notes for James's choice: <overlaps with existing skills, ones that are close to something he has said no to, ones needing pictures>.
 
 **What it does to pupils** (from the order above): <how many pupils' places are past where these go in, so they get these as
-passed over with a 3-question quick check; everyone's "x of N" grows by the number of yeses>.
+passed over with a 4-question quick check; everyone's "x of N" grows by the number of yeses>.
 
 ## 4. Not ladder material
 

@@ -60,7 +60,7 @@ describe('the placement check', () => {
     return steps;
   };
 
-  it('starts at the placement once it is done, and steps back when an answer is wrong or right but slow', () => {
+  it('starts at the placement once it is done, and steps back when an answer is wrong and on by one when it is right but slow', () => {
     // The floor under a student is the placement once it is done.
     expect(floorRank(info({ placed: 'done', placement: 'dbl-half-10' }))).toBe(rankOf('dbl-half-10'));
     // Until it is done the warm-up comes first, except for juniors (Years 1-3, 23 Nov 2026), who start at the bottom.
@@ -71,17 +71,17 @@ describe('the placement check', () => {
     expect(floorRank(ladder(2))).toBe(0);
     // The check itself.
     for (const reply of [false, 'slow'] as const) {
-      // Climb once, then miss: the third question is one skill below the second.
+      // Climb once, then miss: the third question is one skill below the second. Right but slow: one above.
       const steps = run((_s, i) => (i === 1 ? reply : true));
       const second = warmUp.findIndex((b) => b.id === steps[1].skill);
       const third = warmUp.findIndex((b) => b.id === steps[2].skill);
-      expect(third).toBe(second - 1);
+      expect(third).toBe(reply === 'slow' ? second + 1 : second - 1);
     }
     // Testing out: after the warm-up, eight telling facts of a big skill right and quick with none wrong tick it off. ×1 and ×10
     // don't count, one wrong answer ends it, and a pupil who skipped the warm-up (or is too young for it) goes the usual way.
     const at = info({ placed: 'done', placement: 'tables-7' });
     const sevens = LADDER[rankOf('tables-7')].keys;
-    const right = (k: string): FactStats => ({ ...newStats(k), attempts: 1, correct: 1, box: 1 });
+    const right = (k: string): FactStats => ({ ...newStats(k), attempts: 1, correct: 1, box: 1, quickDays: ['2026-12-01'] });
     const telling = sevens.filter((k) => !/^mul:(1x|\d+x10$|10x)/.test(k) && !k.startsWith('div:7/') && !k.startsWith('div:70/')).slice(0, 8);
     const on = (facts: FactStats[], who = at) => placeProgress(facts, who).current?.id;
     expect(on(telling.map(right))).not.toBe('tables-7');

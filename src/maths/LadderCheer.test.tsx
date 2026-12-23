@@ -45,10 +45,9 @@ describe('ladder pop-ups', () => {
   });
 
   it('cheer halfway, ticked off (with what is next) and fluent, once each, and only between questions, in games that mark on the page or on their server', async () => {
-    // Help me answers, slow answers and keys off the ladder never cheer.
+    // Help me answers and keys off the ladder never cheer.
     noteLadderAnswer({ key: 'not-a-key', correct: true, ms: 1000 });
     answerAll(0, true, { helped: true });
-    answerAll(0, true, { ms: 200_000 });
     expect(drain()).toEqual([]);
 
     const cheers = answerAll(0);

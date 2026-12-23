@@ -16,7 +16,7 @@ export const JUNIOR_MIN_THINK_MS = 600;
 /** True when the answer had time to be a thought. */
 export const thoughtOf = (ms: number): boolean => ms >= JUNIOR_MIN_THINK_MS;
 
-/** `afterAnswer` with the junior quick time and the think floor. A quick time of -1 can never be met, so a too-fast right answer is counted but not quick. */
+/** `afterAnswer` with the junior quick time and the think floor. A too-fast right answer is counted but moves nothing. */
 export function juniorAfterAnswer(stats: FactStats, correct: boolean, ms: number, at: number): FactStats {
-  return afterAnswer(stats, correct, ms, at, thoughtOf(ms) ? JUNIOR_QUICK_MS : -1);
+  return afterAnswer(stats, correct, ms, at, JUNIOR_QUICK_MS, JUNIOR_MIN_THINK_MS);
 }

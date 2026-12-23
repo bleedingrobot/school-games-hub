@@ -91,8 +91,8 @@ export function AdminLadderTiming() {
     <section className="panel ladder-timing">
       <h2 className="panel__title">Ladder timing</h2>
       <p className="ladder-timing__intro">
-        Switch any ladder skill between <strong>timed</strong> and <strong>untimed</strong>. A timed skill needs quick answers to
-        be marked off; an untimed one counts any right answer, however long it took. Changes save straight away and reach
+        Switch any ladder skill between <strong>timed</strong> and <strong>untimed</strong>. Any right answer helps tick a
+        skill off, fast or slow. On a timed skill the “fluent” star also needs quick answers; on an untimed one it doesn’t. Changes save straight away and reach
         every game within a minute. <strong>This is one setting for every school on Games Hub</strong>, not only yours. Pupils see{' '}
         <span className="ladder-timing__clock" data-timing="timed">
           <TimingClock timing="timed" />

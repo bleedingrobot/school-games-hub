@@ -2,6 +2,7 @@
  * A gallery of ladder questions as pupils see them, for the Year 7-8 plan's card pages (docs/plans/ladder-7-8/PLAN.md).
  * ?keys=a,b,c shows one question per generated question type (?mc=1 as choices); ?demo=y1 shows Card Y1's sample questions.
  * ?skills=a,b shows every question type of those ladder skills; ?w=360 sets each box's width (a phone is about 360-390).
+ * ?modal=1 shows only the first one, as the full question box over the page (for checking phone and iPad heights).
  * Each question is in its own box with data-shot="<key>" so a script can take one picture per question.
  *   npx vite --config vite.ladder-cards-preview.config.ts
  * `npm run ladder:shots` (scripts/ladder-shots.mjs) uses this page for the phone check before a ladder PR merges.
@@ -47,6 +48,9 @@ function questions(): Question[] {
 
 function App() {
   const list = questions();
+  if (url.searchParams.get('modal') === '1') {
+    return <QuestionModal question={list[0]} title="Question" helpMe onSubmit={() => ({ correct: true, fact: '', boxBefore: 0, boxAfter: 0 })} onDone={() => {}} onClose={() => {}} />;
+  }
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16 }}>
       {list.map((q) => (

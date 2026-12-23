@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -30,11 +30,11 @@ select is(pg_temp.answer('1', true, 1000, 1792101600001), 0, 'the same batch aga
 select is(pg_temp.answer('2', true, 3000, 1792101600001), 1, '... but a new batch is');
 select is(pg_temp.record(), '2/1/3500/1/{2026-10-16}', 'right and quick: up a box, the day kept');
 select pg_temp.answer('3', true, 6000, 1792101600002);
-select is(pg_temp.record(), '3/2/4333/1/{2026-10-16}', 'right but slow: same box');
+select is(pg_temp.record(), '3/2/4333/2/{2026-10-16}', 'right but slow: up to box 2, no quick day');
 select pg_temp.answer('4', true, 2000, 1792101600003);
-select is(pg_temp.record(), '4/3/3750/2/{2026-10-16}', 'a second quick right the same day: box 2');
+select is(pg_temp.record(), '4/3/3750/3/{2026-10-16}', 'a quick right after that: box 3');
 select pg_temp.answer('5', true, 1500, 1792188000000);
-select is(pg_temp.record(), '5/4/3300/3/{2026-10-16,2026-10-17}', 'a second quick day: up to box 3');
+select is(pg_temp.record(), '5/4/3300/4/{2026-10-16,2026-10-17}', 'a second quick day: up a box again');
 select pg_temp.answer('6', true, 1200, 1792188000001);
 select pg_temp.answer('7', true, 1000, 1792274400000);
 select is(pg_temp.record(), '7/6/2671/4/{2026-10-17,2026-10-18}', 'only the last two quick days are kept');
@@ -56,8 +56,20 @@ select is((select box from public.gem_keep_facts where player = '00000000-0000-0
 
 select public.record_fact_answers('00000000-0000-0000-0000-00000000000a', 'generated',
   '00000000-0000-0000-0000-0000000000b2', (select jsonb_agg(jsonb_build_object('key', 'divis:by', 'correct', true, 'ms', 2000, 'at', 1792101600000 + n))
-  from generate_series(1, 3) n), 8000, 2, 4);
-select is((select box from public.gem_keep_facts where fact_key = 'divis:by'), 1, 'a one-fact pick-one skill needs 4 right answers');
+  from generate_series(1, 7) n), 8000, 2, 4);
+select is((select box from public.gem_keep_facts where fact_key = 'divis:by'), 1, 'a skill of one question type needs 8 right answers');
+create function pg_temp.divis(n integer, correct boolean) returns integer language plpgsql as $$
+begin
+  perform public.record_fact_answers('00000000-0000-0000-0000-00000000000a', 'generated', ('00000000-0000-0000-0000-' || lpad('c' || n, 12, '0'))::uuid,
+    jsonb_build_array(jsonb_build_object('key', 'divis:by', 'correct', correct, 'ms', 60000, 'at', 1792101600100 + n)), 8000, 2, 4);
+  return (select box from public.gem_keep_facts where fact_key = 'divis:by');
+end $$;
+select is(pg_temp.divis(1, true), 2, '... and the eighth ticks it, slow or not');
+select is(pg_temp.divis(2, true), 2, 'a slow right never goes past box 2');
+select pg_temp.divis(3, false);
+select pg_temp.divis(4, true);
+select is(pg_temp.divis(5, true), 1, 'pick-one: two in a row after a slip is not enough');
+select is(pg_temp.divis(6, true), 2, '... three in a row is');
 
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000e',
   'email', 'mr.teacher@douglaspark.school.nz', 'role', 'authenticated')::text, true);

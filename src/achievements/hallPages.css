@@ -23,8 +23,8 @@
   font-family: var(--h-body, 'Segoe UI', Tahoma, system-ui, sans-serif);
 }
 .hall-page .ah-title { font-family: var(--display, 'Trebuchet MS', sans-serif); }
-.ah-window .ah-title:focus,
-.ah-window .ah-title:focus-visible { outline: none; box-shadow: none; }
+.hall-window .ah-title:focus,
+.hall-window .ah-title:focus-visible { outline: none; box-shadow: none; }
 .hall-page .ah-top__spacer { min-width: 1px; }
 .hall-page .ah { max-width: 1040px; }
 .hall-page a:not([class]) { color: #ffd98a; }

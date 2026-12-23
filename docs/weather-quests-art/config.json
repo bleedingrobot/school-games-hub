@@ -1,5 +1,5 @@
 {
- "_from": "docs/ember-quests-art/config.json. The two class quest pictures.",
+ "_from": "docs/ember-quests-art/config.json. The two class quest pictures. quest-weather-total pick 3 is try 2 with the cloud legs painted out by hand.",
  "game": "quests",
  "filename_prefix": "quests/img",
  "comfy": "http://127.0.0.1:8188",
@@ -28,7 +28,7 @@
   },
   {
    "name": "quest-weather-total",
-   "prompt": "A wide cartoon picture of four small round fluffy clouds with cute smiling faces in a row in a bright blue sky, one pink, one white, one soft yellow and one dark blue, making rain, snowflakes, wind swirls and a little lightning bolt over a tiny colourful village, no text, no letters, no logos, no signs, no words.",
+   "prompt": "A wide cartoon picture of four small fluffy clouds floating high in a row in a bright blue sky, each one only a puffy cloud with a flat bottom and a cute smiling face, no legs, no feet, no arms, one pink, one white, one soft yellow and one dark blue, making rain, snowflakes, wind swirls and a little lightning bolt over a tiny colourful village, no text, no letters, no logos, no signs, no words.",
    "size": [
     1536,
     640

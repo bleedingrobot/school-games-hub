@@ -3,7 +3,7 @@ import { LADDER, } from './ladder';
 import { newStats, type FactStats } from './leitner';
 import { NO_LADDER, placeProgress, type LadderInfo } from './place';
 import { STEP_SECURE_SHARE } from './selector';
-import { cellFor, classCounts, classMiddle, needHelp, pupilLooks, skillsInUse, studentMap } from './skillMap';
+import { cellFor, classCounts, classMiddle, needHelp, pupilLooks, skillsInUse, studentMap, type MathsWeek } from './skillMap';
 
 // The built skills on the ladder (the part-whole skills sit beside it: see `inAuto`).
 const built = LADDER.filter((s) => s.built && s.inAuto !== false);
@@ -76,10 +76,28 @@ describe('the skill map', () => {
     expect(pupilLooks(maps[1], old(20), middle, now).has('stuck')).toBe(true);
     expect(pupilLooks(maps[1], old(10), middle, now).has('stuck')).toBe(false);
     expect(pupilLooks(maps[1], [...old(20).slice(1), hard[0]], middle, now).has('stuck')).toBe(false);
-    // Today's "Who needs maths help": both reasons first, then finding it hard; nobody who is doing fine or has gone quiet.
-    const pupil = (id: string, facts: FactStats[]) => ({ id, name: id, facts, map: studentMap(facts, info()) });
-    const help = needHelp([pupil('fine', nearly), pupil('hard', hard), pupil('both', old(20)), pupil('quiet', far)], now);
-    expect(help.map((p) => [p.id, p.hard, p.days, p.skill.id])).toEqual([['both', true, 20, a.id], ['hard', true, null, a.id]]);
+    // Today's "Who needs maths help" says why; nobody who is doing fine or has gone quiet.
+    const pupil = (id: string, facts: FactStats[], week?: Partial<MathsWeek>) => ({
+      id, name: id, facts, map: studentMap(facts, info()), week: week && { shown: 0, skipped: 0, helped: 0, answers: [], ...week },
+    });
+    const missed = (facts: FactStats[]) => facts.map((f) => ({ ...f, correct: 3 }));
+    const slowWeek = a.keys.slice(0, 2).map((k) => [k, 6, 6, 6 * 9000] as const);
+    const help = needHelp(
+      [
+        pupil('fine', nearly, { shown: 20, skipped: 2, helped: 3 }),
+        pupil('wrong', missed(hard)),
+        pupil('both', missed(old(20))),
+        pupil('quiet', far),
+        pupil('slow', nearly, { answers: slowWeek }),
+        pupil('helped', far, { shown: 10, helped: 8 }),
+        pupil('skips', nearly, { shown: 12, skipped: 9, answers: [['mul:7x8', 20, 20, 20_000]] }),
+      ],
+      now,
+    );
+    expect(help.map((p) => [p.id, p.reasons.join(), p.days])).toEqual([
+      ['both', 'wrong,stuck', 20], ['wrong', 'wrong', null], ['slow', 'slow', null], ['helped', 'help', null], ['skips', 'skips', null],
+    ]);
+    expect(help.map((p) => p.mostly?.label ?? null)).toEqual([null, null, null, null, 'Times tables']);
   });
 });
 
