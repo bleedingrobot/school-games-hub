@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from rembg import new_session, remove
-from scipy.ndimage import binary_fill_holes, label
+from scipy.ndimage import binary_closing, binary_erosion, binary_fill_holes, label
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / 'src' / 'subitising' / 'art'
@@ -42,6 +42,13 @@ def cut(src, session, name):
         hole &= ~((raw.min(2) > 150) & (raw.max(2) - raw.min(2) < 24))
     px[hole, :3] = np.asarray(rgb)[hole]
     px[hole, 3] = 255
+    if name.startswith('visitor-'):
+        # The white of an eye at the edge of a face comes out see-through: make it solid again.
+        body = binary_fill_holes(binary_closing(px[..., 3] > 60, iterations=4))
+        inside = binary_erosion(body, iterations=2) & (px[..., 3] < 250)
+        inside[int(np.where(solid)[0].min() + np.ptp(np.where(solid)[0]) * 0.45):] = False  # eyes, not the gaps between feet
+        px[inside, :3] = np.asarray(rgb)[inside]
+        px[inside, 3] = 255
     # Specks the cutting left behind, away from the picture.
     parts, n = label(px[..., 3] > 30)
     if n > 1:
