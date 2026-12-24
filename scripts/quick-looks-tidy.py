@@ -28,11 +28,18 @@ def save(img, path, size, quality):
     im.save(path, 'WEBP', quality=quality, method=6)
 
 
-def cut(src, session):
+# These flower white, so a pale gap in them is petals and not the backdrop showing through.
+WHITE_FLOWERS = ('plant-16-', 'plant-20-')
+
+
+def cut(src, session, name):
     rgb = src.convert('RGB')
     px = np.asarray(remove(rgb, session=session)).copy()
     solid = px[..., 3] > 128
     hole = binary_fill_holes(solid) & ~solid
+    if name.startswith('plant-') and not name.startswith(WHITE_FLOWERS):
+        raw = np.asarray(rgb).astype(int)
+        hole &= ~((raw.min(2) > 150) & (raw.max(2) - raw.min(2) < 24))
     px[hole, :3] = np.asarray(rgb)[hole]
     px[hole, 3] = 255
     # Specks the cutting left behind, away from the picture.
@@ -86,7 +93,7 @@ def main(raw, names):
                 save(src.convert('RGB'), TROPHIES / f'quick-looks-{name[7:]}-{metal}.webp', 512, 84)
                 save(src.convert('RGB'), TROPHIES / f'quick-looks-{name[7:]}-{metal}-small.webp', 160, 82)
         else:
-            img = on_canvas(cut(src, session), name)
+            img = on_canvas(cut(src, session, name), name)
             save(img, ART / f'{name}.webp', 512, 84)
             save(img, ART / f'{name}-small.webp', 256, 82)
 
