@@ -19,7 +19,7 @@ a5c9cc0f02d63f81 js/audio.js
 6bcb840cf4e6f65c js/kit.js
 ae1e86d236bc3d38 js/land.js
 5c53255814b58d92 js/lines.js
-3d66151bf9b5cd74 js/main.js
+19583abe0b36bbf2 js/main.js
 9831fc67d79998b8 js/missions.js
 3430915f385db8de js/robots.js
 c561f18930e13c31 js/save.js

@@ -341,3 +341,16 @@
 @media (max-width: 600px) {
   .kk-menu__inner { padding-top: calc(env(safe-area-inset-top, 0px) + 100px); }
 }
+
+/* A phone held sideways: the round buttons and the heist chip sit side by side so the headings start below them. While
+   playing, the whole mansion is drawn in the middle (HeistCanvas), with the buttons in a rail on its left and the clock
+   and chips in a rail on its right. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .kk-top { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .kk-window--playing .kk-top { flex-direction: column; align-items: flex-start; width: 148px; }
+  .kk-window--playing .kk-hubbtns { width: 148px; }
+  .kk-window--playing .kk-hud { flex-direction: column; align-items: flex-end; width: 144px; right: 8px; }
+  .kk-window--playing .kk-chip { text-align: right; }
+}
+.kk-window--playing .kk-dot { flex: none; }
+@media (max-height: 520px) and (orientation: landscape) { .kk-window--playing .kk-visit { flex-wrap: wrap; border-radius: 16px; } }

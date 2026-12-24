@@ -201,6 +201,8 @@ function stageConfig(index){
     {kind:'coins',target:48+index*3,label:(t)=>`Collect ${t} coins`}
   ];
   const mission=missions[missionKind];
+  /* Games Hub: the very first stage is gentle, for young children. Enemies are fewer, hit softer, reload slower and aim looser. */
+  const first=index===0;
   return {
     index,world,stage,
     worldName:WORLDS[world].name,
@@ -208,13 +210,15 @@ function stageConfig(index){
     missionKind:mission.kind,
     missionTarget:mission.target,
     missionLabel:mission.label(mission.target),
-    spawnInterval:Math.max(.42,1.22-index*.014),
-    maxAlive:Math.min(34,9+world*2+stage),
+    spawnInterval:first?1.8:Math.max(.42,1.22-index*.014),
+    maxAlive:first?6:Math.min(34,9+world*2+stage),
     enemyHp:30*(1+index*.13),
-    enemyDamage:7+index*.42,
+    enemyDamage:first?4:7+index*.42,
+    enemyReload:first?1.7:1,
+    enemyAim:first?.18:.06,
     enemySpeed:72+index*1.15,
     bossHp:680*(1+index*.22),
-    bossDamage:13+index*.55,
+    bossDamage:first?8:13+index*.55,
     bossKind:BOSS_KINDS[stage],
     bossName:`${WORLDS[world].name} ${BOSS_KINDS[stage].name}`,
     parTime:150+world*18+stage*12+(mission.kind==='survive'?mission.target:0)
@@ -401,7 +405,7 @@ function resetRun(config){
   G.enemies=[];G.bullets=[];G.enemyBullets=[];G.pickups=[];G.particles=[];G.texts=[];
   G.meteors=[];G.shocks=[];G.beams=[];G.obstacles=makeObstacles(config);
   G.camera={x:G.player.x,y:G.player.y,shake:0};G.time=0;G.kills=0;G.gemsRun=0;G.coinsRun=0;
-  G.boxesOpened=0;G.missionProgress=0;G.bossSpawned=false;G.boss=null;G.spawnTimer=.4;
+  G.boxesOpened=0;G.missionProgress=0;G.bossSpawned=false;G.boss=null;G.spawnTimer=.4;$('bossHud').classList.add('hidden');
   G.crateUsed=false;G.reviveUsed=false;G.doubleAsked=false;$('crateBtn').classList.add('hidden');
   G.boxTimer=config.missionKind==='boxes'?5:13;G.choiceQueue=0;G.endTimer=0;G.endKind=null;
   input.keys.clear();input.mouseDown=false;
@@ -1175,14 +1179,14 @@ function update(dt){
       e.abilityTimer-=dt;
       if(e.abilityTimer<=0&&e.chargeState===0)bossAbility(e);
       if(e.shootTimer<=0&&d<680){
-        e.shootTimer=e.hp<e.maxHp*.35?1.05:1.45;
+        e.shootTimer=(e.hp<e.maxHp*.35?1.05:1.45)*G.config.enemyReload;
         for(let i=-1;i<=1;i++)enemyShoot(e,angle+i*.13,355,1,7);
       }
     }else if(e.shootTimer<=0){
       if(e.type==='sniper'&&d<740){enemyShoot(e,angle,610,1.35,6);e.shootTimer=rand(2.1,2.8);}
       else if(e.type==='heavy'&&d<560){for(let i=-1;i<=1;i++)enemyShoot(e,angle+i*.17,320,1,7);e.shootTimer=rand(1.8,2.5);}
       else if(e.type==='shield'&&d<520){enemyShoot(e,angle-.09,350,1,6);enemyShoot(e,angle+.09,350,1,6);e.shootTimer=rand(1.7,2.4);}
-      else if((e.type==='standard'||e.type==='scout')&&d<500){enemyShoot(e,angle+rand(-.06,.06),345,1,6);e.shootTimer=rand(1.5,2.4);}
+      else if((e.type==='standard'||e.type==='scout')&&d<500){enemyShoot(e,angle+rand(-G.config.enemyAim,G.config.enemyAim),345,1,6);e.shootTimer=rand(1.5,2.4)*G.config.enemyReload;}
       else e.shootTimer=.35;
     }
   }

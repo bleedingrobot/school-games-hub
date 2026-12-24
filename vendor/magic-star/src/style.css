@@ -188,10 +188,10 @@ body:not([data-state='loading']) .loading { opacity: 0; pointer-events: none; }
   width: min(900px, 100%);
   margin: auto 0;
 }
-/* Games Hub: twenty worlds don't fit on one screen: the list scrolls, and Back stays at the bottom. */
-#screen-levels { overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+/* Games Hub: twenty worlds don't fit on one screen: the list scrolls on its own, and Back sits under it, never over a world. */
+#screen-levels { overflow: hidden; }
 #screen-levels > * { flex-shrink: 0; }
-#screen-levels > .btn { position: sticky; bottom: 0; z-index: 1; }
+#screen-levels > .level-grid { flex: 0 1 auto; min-height: 0; overflow-y: auto; align-content: start; grid-auto-rows: max-content; padding: 6px 4px 10px; touch-action: pan-y; overscroll-behavior: contain; }
 .level-card {
   position: relative;
   overflow: hidden;

@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { LANTERN_QUESTIONS, isActivity, type Activity } from '../../../shared/hearthlight/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
@@ -224,6 +225,7 @@ export function HearthlightGame({ backend, trial = false }: { backend: Hearthlig
               {Array.from({ length: LANTERN_QUESTIONS }, (_, i) => <span key={i} className={`hls-dot ${i < answered ? 'hls-dot--done' : ''}`} aria-hidden="true" />)}
             </span>
           </div>
+          <TurnPhoneCard want="landscape" game="hearthlight" />
           {toast && <p className="hls-toast" role="status">{toast}</p>}
           <AchievementPop games={['hearthlight']} watch={earnKey} off={trial} />
           <TrophyWonLine games={['hearthlight']} watch={earnKey} off={trial} />

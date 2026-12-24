@@ -98,7 +98,8 @@ function goalInfo(session: MineSession): Hud['goal'] {
   const fwd = dx * s.fx + dy * s.fy + dz * s.fz;
   const metres = Math.sqrt(dx * dx + dy * dy + dz * dz);
   const lateral = Math.sqrt(right * right + up * up);
-  return { label: g.label, angle: (Math.atan2(right, up) * 180) / Math.PI, ahead: fwd > 0 && lateral < fwd * 0.3, behind: fwd < 0 && lateral < -fwd * 0.3, metres, final: g.final };
+  // The arrow glyph (➤) points right as drawn and CSS turns it clockwise, so 0 is right and -90 is up.
+  return { label: g.label, angle: (Math.atan2(-up, right) * 180) / Math.PI, ahead: fwd > 0 && lateral < fwd * 0.3, behind: fwd < 0 && lateral < -fwd * 0.3, metres, final: g.final };
 }
 
 function readHud(session: MineSession): Hud {

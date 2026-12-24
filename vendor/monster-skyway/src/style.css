@@ -733,3 +733,7 @@ button.route-chip { text-align: left; cursor: pointer; font-family: inherit; min
   .menu-copy { top: 86px; transform: none; width: 60vw; }
   h1 { font-size: 32px; margin-bottom: 10px; }
 }
+
+/* Games Hub: the hub and goals buttons make four at the top right, so the race bar (and its pause button) stops short of them. */
+.hud { right: calc(max(24px, env(safe-area-inset-right)) + 234px); }
+@media (max-width: 680px) and (orientation: portrait) { .hud { right: calc(16px + 232px); } }

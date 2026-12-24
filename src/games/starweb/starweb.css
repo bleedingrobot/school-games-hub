@@ -197,3 +197,12 @@
   .sw-pad > .sw-display { order: 2; }
   .sw-pad > .sw-keys { order: 3; }
 }
+
+/* Upright phones, while the yellow guide card is open: a shorter sky (it shows the known fact itself), so the answer box,
+   the keypad and the "what to try next" line under it all stay on the screen. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .sw-sky--guided .sw-sky__stage { height: 25vh; min-height: 210px; }
+  .sw-sky--guided .sw-sky__stage .cl-sky { top: 54px; }
+  .sw-sky--guided .sw-pad { gap: 0.3rem; }
+  .sw-sky--guided .sw-known { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}

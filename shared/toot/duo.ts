@@ -121,6 +121,22 @@ function unstick(s: TootState, c: Course, ms: number) {
   emit(s, EV.nudge)
 }
 
+/**
+ * Level 1 only: a pupil doing what the first tip says (point up the river and toot) could be pinned on a bank behind a rock,
+ * as a computer partner can only push to one side. The river carries them gently over to the computer's clear lane.
+ */
+function guide(s: TootState, c: Course) {
+  const { raft, plan: to } = s
+  if (s.lv !== 1 || raft.st !== RAFT.float || s.done || !(driven(s, 0) || driven(s, 1))) return
+  if (!s.hippos.some((h, seat) => !driven(s, seat as Seat) && h.want && h.go !== null && Math.cos(h.go) > 0.95)) return
+  const hx = c.hx[raft.i]
+  const hz = c.hz[raft.i]
+  const off = rightOffset(raft.x - c.x[raft.i], raft.z - c.z[raft.i], hx, hz)
+  const push = (clamp(to.d - off, -2, 2) - (raft.vz * hx - raft.vx * hz)) * 0.15
+  raft.vx -= hz * push
+  raft.vz += hx * push
+}
+
 function progress(s: TootState, c: Course) {
   const raft = s.raft
   if (raft.st !== RAFT.float) return
@@ -256,6 +272,7 @@ const rules: DuoRules<TootState> = {
       }
     }
     unstick(s, c, ms)
+    guide(s, c)
     const steps = Math.max(1, Math.round((ms * 60) / 1000))
     const dt = ms / steps / 1000
     for (let k = 0; k < steps && !s.q; k++) {

@@ -15,7 +15,7 @@ e69c9f1488d13a3e art/backdrops/neon.webp
 f92f2717a67d5fa7 js/foes.js
 c28a3002925d4e67 js/fx.js
 903bc7d5fe0e2ef8 js/hub.js
-7bf8744a47fc7db4 js/main.js
+b45a8fabd1b4eb1b js/main.js
 8d53d349cae68a32 js/match.js
 a290790a3bd67b6d js/physics.js
 7f512e28c4a444ad js/robot.js

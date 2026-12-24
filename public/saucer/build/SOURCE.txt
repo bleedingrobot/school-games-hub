@@ -18,7 +18,7 @@ ad5df22e06c9f56c js/audio.js
 40f14028bb775079 js/hub.js
 a68893ae22f2fff4 js/kit.js
 03c6d962b814e72e js/lines.js
-eeefbf99257c5ee8 js/main.js
+e99662d5f2747a71 js/main.js
 1af2deaf27ccfa16 js/missions.js
 f161e354d2342409 js/models.js
 3a1f6cba4772e033 js/places.js

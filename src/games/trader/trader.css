@@ -372,7 +372,7 @@
 .st-flight__skip { margin-left: auto; opacity: 0.85; }
 @media (max-width: 560px), (max-height: 440px) {
   .st-flight { bottom: 6px; padding: 6px 10px; gap: 8px; font-size: 0.85rem; }
-  .st-flight--top { top: 6px; }
+  .st-flight--top { bottom: auto; top: 6px; }
   .st-flight .st-bolt { width: 30px; height: 30px; }
 }
 .st-root [data-flight-lit] {

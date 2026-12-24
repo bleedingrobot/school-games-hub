@@ -146,19 +146,26 @@
     height: 50px;
     margin-top: -14px;
   }
-  /* Taken pieces: a small stack in the card's corner. */
+  /* Taken pieces: a small stack on a line of its own, under the name and colour, so it never covers them. */
+  :is(.cw, .ckw) .player-card {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    align-content: center;
+  }
   :is(.cw, .ckw) .player-card .captured {
-    position: absolute;
-    right: 6px;
-    bottom: 2px;
-    width: auto;
-    max-width: 45%;
-    justify-content: flex-end;
+    display: flex;
+    flex-wrap: nowrap;
+    flex-basis: 100%;
+    min-width: 0;
+    height: 16px;
     overflow: hidden;
     pointer-events: none;
   }
-  :is(.cw, .ckw) .player-card {
-    position: relative;
+  :is(.cw, .ckw) .player-card .captured .checker {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0 -5px 0 0;
   }
   :is(.cw, .ckw) .player-card .captured img {
     width: 16px;

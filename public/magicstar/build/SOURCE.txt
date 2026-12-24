@@ -17,4 +17,4 @@ bc042b74a4f283a2 src/game/characters.js
 969101771aea3cc5 src/game/storage.js
 50d8bece130650c4 src/hub.js
 5d18cacf002f26db src/main.js
-747ebf73e943e443 src/style.css
+d1ea5d7286c7be4f src/style.css

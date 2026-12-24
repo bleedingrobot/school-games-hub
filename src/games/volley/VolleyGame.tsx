@@ -37,7 +37,12 @@ import { SOUNDS } from './sounds';
 import { GUIDE, GUIDE_DONE, OPENING, VOICE_FOLDER } from './words';
 import './volley.css';
 
-const rules = volleyRules as DuoRules;
+const shared = volleyRules as DuoRules;
+/** The "Turn your phone sideways" card is over the court (an upright phone, and "Play anyway" not pressed). */
+const turnCardUp = () => !!document.querySelector('.vol-window .turn-phone')
+  && typeof matchMedia === 'function' && matchMedia('(max-width: 480px) and (orientation: portrait)').matches;
+/** A match with the computer waits while that card is up: no ball, no score, no question timer. */
+const rules: DuoRules = { ...shared, tick: (s, ms) => { if (!turnCardUp()) shared.tick(s, ms); } };
 const PLAIN: Look = { c: 0, h: 0, b: 0 };
 
 type Status = { kind: 'loading' } | { kind: 'off' } | { kind: 'failed'; why: string } | { kind: 'ready'; data: LoadReply };

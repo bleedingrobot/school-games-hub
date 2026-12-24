@@ -27,6 +27,10 @@ const KEYS: Record<string, Dir> = {
 /** A swipe shorter than this (CSS pixels) is a tap, as in the original (20). */
 const SWIPE = 20;
 
+/** A phone held sideways (the same screens as klepto.css), and the room each side kept for the buttons and chips. */
+const SHORT_SIDEWAYS = '(max-height: 520px) and (orientation: landscape)';
+const RAIL = 160;
+
 export function HeistCanvas(p: HeistCanvasProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const props = useRef(p);
@@ -94,6 +98,7 @@ export function HeistCanvas(p: HeistCanvasProps) {
           else if (m.dead) props.current.onEnd({ out: false, why: m.dead });
         }, m.out ? 350 : 700);
       }
+      const short = typeof window.matchMedia === 'function' && window.matchMedia(SHORT_SIDEWAYS).matches;
       // Keep the top row out from under the buttons and chips: measure them now and then.
       if (frames++ % 30 === 0) {
         const box = el.getBoundingClientRect();
@@ -101,7 +106,7 @@ export function HeistCanvas(p: HeistCanvasProps) {
         for (const n of document.querySelectorAll('.kk-top, .kk-hud')) bottom = Math.max(bottom, n.getBoundingClientRect().bottom - box.top);
         topPad = Math.max(0, bottom + 6) * (el.height / Math.max(1, box.height));
       }
-      const view = viewFor(m, el.width, el.height, m.catPos(), topPad);
+      const view = viewFor(m, el.width, el.height, m.catPos(), topPad, short ? RAIL * (el.width / Math.max(1, el.clientWidth)) : 0);
       drawMansion(ctx, m, backdrop, view, { hat: cur.hat, now: (now - started) / 1000 });
     };
     raf = requestAnimationFrame(frame);
