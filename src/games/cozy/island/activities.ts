@@ -85,7 +85,8 @@ export function installActivities(Cozy, THREE) {
 
     totalMs() {
       const seed = this.seed;
-      return seed ? seed.minutes * 60000 : 1;
+      // A new pupil's very first plant is ready in a minute, so the first pick (and its maths question) comes in the first visit.
+      return seed ? (progress.get('harvest') === 0 ? Math.min(1, seed.minutes) : seed.minutes) * 60000 : 1;
     }
 
     projected(now) {
@@ -327,7 +328,7 @@ export function installActivities(Cozy, THREE) {
     seedLabel() {
       const seed = this.currentSeed();
       const when = seed.season ? ` · ${Cozy.season.name(seed.season)} only` : '';
-      return { title: `Q  ‹  ${seed.name}  ›  E`, sub: `${formatMinutes(seed.minutes)} to grow${when}` };
+      return { title: `Q  ‹  ${seed.name}  ›  E`, sub: `${formatMinutes(progress.get('harvest') === 0 ? Math.min(1, seed.minutes) : seed.minutes)} to grow${when}` };
     }
 
     thirstyCount() {
@@ -474,6 +475,9 @@ export function installActivities(Cozy, THREE) {
       dip: 0, nibbles: 0, nibbling: false, fish: null, progress: 0, tension: 0, seed: 0, reelStart: new THREE.Vector3(),
       message: 'Click or Space to cast', jumping: null,
     };
+
+    /** A pupil who has never landed a fish gets a quick, gentle first one, so the first maths question is close. */
+    const firstFish = () => progress.get('fish') === 0;
 
     const hangPosition = (time) => places.rodTip.clone().add(new THREE.Vector3(0, -0.6, Math.sin(time * 1.3) * 0.03));
     bobber.position.copy(hangPosition(0));
@@ -647,6 +651,7 @@ export function installActivities(Cozy, THREE) {
               state.mode = 'waiting';
               state.timer = Cozy.rand(2, 6) * (1 - 0.4 * world.rain);  // fish bite sooner in the rain
               state.nibbles = Math.floor(Math.random() * 4);
+              if (firstFish()) { state.timer = 2; state.nibbles = 0; } // the first fish ever bites straight away, with no false nibbles
               state.message = 'Waiting... (click to reel in)';
             }
             break;
@@ -672,7 +677,7 @@ export function installActivities(Cozy, THREE) {
                   Cozy.world.FX.ripple(state.castPoint, 0.4);
                 } else {
                   state.mode = 'bite';
-                  state.timer = 1.1;
+                  state.timer = firstFish() ? 4 : 1.1;
                   state.fish = pickFish();
                   state.dip = -0.35;
                   state.message = 'Bite! Click now!';
@@ -696,12 +701,12 @@ export function installActivities(Cozy, THREE) {
           }
 
           case 'reeling': {
-            const difficulty = state.fish.difficulty;
+            const difficulty = firstFish() ? 0 : state.fish.difficulty; // the first fish ever comes in gently
             const perlin = Cozy.clamp01(0.5 + 0.75 * Cozy.noise2(time * (0.8 + difficulty * 1.5), state.seed));
             const surge = Cozy.clamp01(perlin * 1.6 - 0.5);
             if (held) {
               state.progress += 0.22 * (1 - 0.5 * difficulty) * dt;
-              state.tension += (0.55 + 0.6 * difficulty * surge * 2) * dt;
+              state.tension += (firstFish() ? 0.12 : 0.55 + 0.6 * difficulty * surge * 2) * dt;
               if (!sound.loops.reel) {
                 sound.startReel(0.07);
               }
