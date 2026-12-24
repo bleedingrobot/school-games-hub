@@ -391,6 +391,7 @@ function ThisWeek({ classId, name, members }: { classId: string; name: string; m
       )}
       <p className="this-week__links">
         {batches && batches.length > 0 && <Link to={maths}>Set a new focus</Link>}
+        <Link to={`/teacher/${classId}/week`}>Week snapshot: who moved up, who is stuck, what to teach next ›</Link>
         <Link to={`/teacher/${classId}/maths/skills`}>Skill map ›</Link>
       </p>
       <p role="status" className="teacher__status">

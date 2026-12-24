@@ -21,7 +21,7 @@ const WORDS: Record<HelpReason, string> = {
   skips: 'skips most questions',
   stuck: '',
 };
-const why = (p: HelpNeeded) => p.reasons.map((r) => (r === 'stuck' ? `on it for ${p.days} days` : WORDS[r])).join(', ');
+export const why = (p: HelpNeeded) => p.reasons.map((r) => (r === 'stuck' ? `on it for ${p.days} days` : WORDS[r])).join(', ');
 
 export function MathsHelp({ classId }: { classId: string }) {
   const [pupils, setPupils] = useState<HelpNeeded[] | null>(null);

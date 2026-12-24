@@ -49,6 +49,13 @@ the extra data that makes that sharper.
   - P11: one read, `teacher_progress_other_games`, for Gem Keep, Diamond Drop, Dragon Maths, Bond Match and Toon Flap.
 - P12 Game development guide section 1b: PR #397, 11 Nov 2026.
 
+## This week (25 Dec 2026, James's idea)
+
+`/teacher/:classId/week` (`src/teacher/week/`) is one page to read or print: who moved up the maths ladder in the last 7 days, who is stuck
+(Today's own rule, `needHelp`) and up to three lessons to teach next (pupils on the same skill, or the same topic and year). Rules
+are in `snapshot.ts`. `ladder_moves` keeps every change of a pupil's furthest skill from 25 Dec 2026 (nothing back-filled); read
+through `teacher_ladder_moves`. Like `step_changes`, New Season doesn't clear it.
+
 ## Decided
 
 - James, 11 Nov 2026: the Progress view is a new top-level tab beside Today (route /teacher/:classId/progress). The Foundational grid stays under Maths.

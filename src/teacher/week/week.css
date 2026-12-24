@@ -1,0 +1,145 @@
+/* The weekly snapshot: one sheet on screen, and one A4 page on the printer. */
+.week-page__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 20px;
+  margin-bottom: 12px;
+}
+.week-page__tools .students-hide {
+  color: #fff;
+}
+.week-sheet h2,
+.week-sheet h3,
+.week-sheet h4,
+.week-sheet p,
+.week-sheet dl,
+.week-sheet ul,
+.week-sheet ol {
+  margin: 0;
+}
+.week-sheet__when,
+.week-sheet__detail,
+.week-sheet__year,
+.week-sheet__note {
+  color: var(--ink-soft);
+}
+.week-sheet__numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin-top: 10px !important;
+}
+.week-sheet__numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.week-sheet__numbers dd {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.week-sheet section {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 2px solid var(--line);
+}
+html.teacher-ui .teacher .week-sheet h2 {
+  font-size: 1.4rem;
+}
+html.teacher-ui .teacher .week-sheet h3 {
+  font-size: 1.2rem;
+}
+html.teacher-ui .teacher .week-sheet section > :is(p, ul, ol) {
+  margin-top: 8px;
+}
+.week-sheet__list {
+  display: grid;
+  gap: 8px 28px;
+  padding: 0;
+  list-style: none;
+}
+.week-sheet__list a {
+  font-weight: 800;
+}
+.week-sheet__detail {
+  display: block;
+}
+.week-sheet__up {
+  color: var(--won);
+}
+.week-sheet__lessons {
+  display: grid;
+  gap: 14px;
+  padding-left: 24px;
+}
+.week-sheet__lessons > li::marker {
+  font-weight: 800;
+}
+.week-sheet__year {
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.week-sheet__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+@media (min-width: 700px) {
+  .week-sheet__list--two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html:has(.week-sheet),
+  body:has(.week-sheet),
+  body:has(.week-sheet) * {
+    background: #fff !important;
+  }
+  body:has(.week-sheet) * {
+    visibility: hidden;
+  }
+  body:has(.week-sheet) .week-sheet,
+  body:has(.week-sheet) .week-sheet * {
+    visibility: visible;
+  }
+  .week-page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+  .week-page__tools,
+  .week-sheet .week-sheet__was,
+  .week-sheet .week-sheet__links {
+    display: none;
+  }
+  .week-sheet {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    font-size: 9.5pt;
+    line-height: 1.3;
+  }
+  .week-sheet a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .week-sheet section {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+  .week-sheet li {
+    break-inside: avoid;
+  }
+  .week-sheet__list--two {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px 16px;
+  }
+}

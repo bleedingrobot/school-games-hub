@@ -93,10 +93,30 @@ export async function fetchClassMap(classId: string): Promise<ClassMap> {
   return parseClassMap(data);
 }
 
-/** The last 7 days of maths for each pupil who did any, by id. An empty list when it can't load: the rest of the panel still works. */
+/** The last 7 days of maths for each pupil who did any, by id. Throws when it can't load, so nobody is said to have done nothing. */
 export async function fetchMathsWeek(classId: string): Promise<Map<string, MathsWeek>> {
   const { data, error } = await supabase.rpc('teacher_maths_week', { target_class: classId });
-  return error ? new Map() : parseMathsWeek(data);
+  if (error) fail(error, 'We couldn’t load this week’s maths.');
+  return parseMathsWeek(data);
+}
+
+/** One pupil's climb in the last 7 days (teacher_ladder_moves): each new furthest skill, oldest first, as [from, to]. */
+export interface LadderWeek {
+  moves: [from: string, to: string][];
+  /** They did the warm-up in that time, which can lift a place too. */
+  warmUp: boolean;
+}
+
+/** The pupils whose furthest ladder skill moved in the last 7 days, by id. Kept from 25 Dec 2026. */
+export async function fetchLadderWeek(classId: string): Promise<Map<string, LadderWeek>> {
+  const { data, error } = await supabase.rpc('teacher_ladder_moves', { target_class: classId });
+  if (error) fail(error, 'We couldn’t load who moved up.');
+  const out = new Map<string, LadderWeek>();
+  for (const [id, w] of Object.entries((data && typeof data === 'object' ? data : {}) as Record<string, Record<string, unknown>>)) {
+    const moves = (Array.isArray(w?.moves) ? w.moves : []).filter((m): m is [string, string] => Array.isArray(m) && typeof m[0] === 'string' && typeof m[1] === 'string');
+    if (moves.length) out.set(id, { moves, warmUp: w.warmUp === true });
+  }
+  return out;
 }
 
 export function parseMathsWeek(raw: unknown): Map<string, MathsWeek> {

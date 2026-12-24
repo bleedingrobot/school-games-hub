@@ -162,6 +162,7 @@ function TeacherHeader({ isAdmin }: { isAdmin: boolean }) {
   if (!current || !classId) return null;
   const tabs = [
     { to: pathFor(classId), label: 'Today', end: true },
+    { to: pathFor(classId, 'week'), label: 'This week' },
     { to: pathFor(classId, 'progress'), label: 'Progress' },
     { to: pathFor(classId, 'students'), label: 'Students' },
     { to: pathFor(classId, 'maths'), label: 'Maths' },
