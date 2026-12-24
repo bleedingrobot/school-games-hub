@@ -1393,13 +1393,71 @@ html.is-touch .question__choice-key { display: none; }
     width: 100%;
     max-width: 340px;
   }
-  /* "Hide help" stays at the top of the help while it scrolls. */
+}
+/* An upright phone (James, 24 Dec 2026: "the help is tiny and squished between the question and the number pad"): the game's
+   note steps aside and the keys go in two rows, so the help has most of the screen. Hiding the help brings them back. */
+@media (max-width: 879.98px) and (min-height: 460.02px) {
+  .question[data-help='open'] > .question__note {
+    display: none;
+  }
+  .question[data-help='open'] > .question__aside > .question__help {
+    min-height: min(300px, 31dvh);
+    max-height: 62dvh;
+  }
+  /* "Hide help" and the lesson button share a row. */
+  .question[data-help='open'] > .question__aside > .question__help {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+  }
   .question[data-help='open'] .question__help > .question__hintbtn:first-child {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    max-width: none;
-    background: #fff;
+    flex: 1 1 96px;
+    width: auto;
+    min-height: 46px;
+    padding: 4px 8px;
+  }
+  .question[data-help='open'] .question__help > .watch-btn {
+    flex: 2 1 190px;
+    width: auto;
+    min-height: 46px;
+    margin: 0 0 4px;
+    padding: 2px 10px 2px 6px;
+    gap: 6px;
+    font-size: 1rem;
+  }
+  .question[data-help='open'] .question__help > .watch-btn img {
+    width: 34px;
+    height: 38px;
+  }
+  .question[data-help='open'] .numpad {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  .question[data-help='open'] .numpad[data-decimal] {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .question[data-help='open'] .numpad .numpad__key {
+    min-height: 46px;
+    padding: 0;
+    border-radius: 12px;
+    font-size: 1.35rem;
+  }
+  .question[data-help='open'] .numpad .numpad__key--back {
+    grid-column: -2;
+    grid-row: 1;
+  }
+  .question[data-help='open'] .numpad .numpad__key--enter {
+    grid-column: -2;
+    grid-row: 2;
+  }
+  .question[data-help='open'] .numpad[data-decimal] .numpad__key--enter {
+    grid-column: 6 / -1;
+  }
+  .question[data-help='open'] .numpad .numpad__key--minus {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    min-height: 40px;
   }
 }
 /* Short phones: smaller choices and keys while the help is open. */
@@ -1433,6 +1491,28 @@ html.is-touch .question__choice-key { display: none; }
   }
   .question[data-help='open'] .numpad__key {
     min-height: 38px;
+  }
+}
+/* Narrow phones: the two help buttons and the choices keep to one line each. */
+@media (max-width: 400px) and (min-height: 460.02px) {
+  .question[data-help='open'] .question__help > :is(.question__hintbtn:first-child, .watch-btn) {
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .question[data-help='open'] .question__help > .question__hintbtn:first-child {
+    flex-basis: 76px;
+  }
+  .question[data-help='open'] .question__help > .watch-btn {
+    flex-basis: 150px;
+  }
+  .question[data-help='open'] .question__choice {
+    min-height: 44px;
+    font-size: 1.2rem;
+  }
+}
+@media (max-width: 340px) and (min-height: 460.02px) {
+  .question[data-help='open'] .question__help > .watch-btn img {
+    display: none;
   }
 }
 /* A phone on its side: the picture, sum and help on the left, the keys on the right. */
