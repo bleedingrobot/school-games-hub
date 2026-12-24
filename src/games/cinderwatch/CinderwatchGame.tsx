@@ -12,6 +12,7 @@ import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { AchievementPop } from '../../achievements/AchievementPop';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { artUrl, LAND_COLOURS } from './art';
 import { cinderwatchServer, CinderwatchError, type FinishReply, type LoadReply, type StartReply } from './backend';
@@ -274,6 +275,7 @@ function Battle({ server, start, land, onMap, onAgain }: {
         src={engineUrl(start, land)}
         allow="autoplay"
       />
+      <TurnPhoneCard want="landscape" game="cinderwatch" />
       {guide && !asking && !end && (
         <div className="cw-guide" role="status">
           <span>{GUIDE[guide]}</span>

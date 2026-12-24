@@ -526,3 +526,16 @@
   .is-touch .ir-meters { min-width: 7.6rem; }
   .ir-shout { top: 27%; }
 }
+
+/* A phone held sideways: the results in two columns (your place and the buttons, then the table), so Next race shows
+   without scrolling. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .ir-podium { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; align-content: center; justify-items: center; align-items: center; column-gap: 1rem; row-gap: 0.4rem; padding: 3.6rem 0.8rem 0.4rem; }
+  .ir-podium > * { grid-column: 1; }
+  .ir-podium > .ir-results, .ir-podium > .ir-cuptable { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+  .ir-podium > .ir-results:only-of-type { gap: 0.15rem; }
+  .ir-podium .ir-results li { padding: 0.2rem 0.6rem; }
+  .ir-podium__place { font-size: 4rem; }
+  .ir-podium .ir-trophy img { width: 4.5rem; }
+  .ir-podium .ir-chief--big { transform: none; }
+}

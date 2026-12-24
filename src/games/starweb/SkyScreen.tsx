@@ -299,7 +299,7 @@ export function SkyScreen({ sky, backend, guided, onGuideDone, onFinished, onLea
   const next = medal === 0 ? 'every arm' : medal === 1 ? `silver at ${SILVER}` : medal === 2 ? `gold at ${GOLD}` : 'gold!';
 
   return (
-    <div className="sw-sky">
+    <div className={`sw-sky${guide !== null ? ' sw-sky--guided' : ''}`}>
       <div className="sw-sky__stage">
         <NightBackdrop />
         {backPic && <div className="cl-painted" style={{ backgroundImage: `url(${backPic})` }} aria-hidden="true" />}

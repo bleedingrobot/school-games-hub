@@ -412,3 +412,11 @@ html.is-touch .lord-map__spot kbd, html.is-touch .lord-map__hero kbd { display: 
   .lord-map__spot > span { font-size: 0.88rem; padding: 4px 10px; }
   .lord-map__hero .lord-art { height: clamp(60px, 26cqh, 120px) !important; }
 }
+
+/* A phone held sideways: the notes ("You beat the ...") sit along the foot of the map, under every place, and taps go
+   straight through them. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .lord-map > .lord-map__notes { top: auto; bottom: 2px; left: 23%; width: auto; max-width: 52%; gap: 2px; pointer-events: none; }
+  .lord-map > .lord-map__notes p { padding: 2px 10px; font-size: 0.8rem; line-height: 1.25; }
+  .lord-map > .lord-map__notes .lord-btn { pointer-events: auto; min-height: 26px; padding: 0 8px; }
+}

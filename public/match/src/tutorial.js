@@ -182,6 +182,26 @@ function insertTutorialStyles() {
       border-radius: 999px;
     }
 
+    /* The second button of the card: the same pill as the main one, outlined. */
+    .tutorial-step-action {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 20px;
+      background: #fff;
+      border: 2px solid #2d1b69;
+      border-radius: 999px;
+      color: #2d1b69;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tutorial-step-action:hover {
+      background: #f0edff;
+    }
+
     /* A phone or tablet has no keyboard to talk about. */
     @media (pointer: coarse) {
       .tutorial-step-keys {
@@ -231,6 +251,36 @@ function highlightElement(selector, className = 'tutorial-highlight') {
   if (el) {
     el.classList.add(className);
   }
+}
+
+/** Puts the card below, above or beside the tiles it talks about, so it never covers them. */
+function placeClearOf(card, cells) {
+  const boxes = cells.filter(Boolean).map((cell) => cell.getBoundingClientRect());
+  if (!boxes.length) { return; }
+  const gap = 10;
+  const top = Math.min(...boxes.map((b) => b.top)) - gap;
+  const bottom = Math.max(...boxes.map((b) => b.bottom)) + gap;
+  const left = Math.min(...boxes.map((b) => b.left)) - gap;
+  const right = Math.max(...boxes.map((b) => b.right)) + gap;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  Object.assign(card.style, { position: 'fixed', margin: '0', left: '', top: '', width: '', maxHeight: '' });
+  const width = Math.min(card.offsetWidth, vw - 16);
+  const height = card.offsetHeight;
+  const centred = (vw - width) / 2;
+  let at;
+  if (vh - bottom >= height + 8) {
+    at = { left: centred, top: bottom, width };
+  } else if (top >= height + 8) {
+    at = { left: centred, top: top - height, width };
+  } else if (Math.max(left, vw - right) >= 240) {
+    const room = Math.min(width, Math.max(left, vw - right) - 8);
+    at = { left: vw - right >= left ? right : left - room, top: 8, width: room };
+  } else {
+    const below = vh - bottom >= top;
+    at = { left: centred, top: below ? bottom : 8, width, maxHeight: (below ? vh - bottom : top) - 8 };
+  }
+  Object.entries(at).forEach(([key, value]) => { card.style[key] = `${value}px`; });
 }
 
 function unhighlightAll() {
@@ -368,6 +418,11 @@ function showTutorialStep(stepIndex, onComplete, steps) {
   if (step.highlight === 'swap') {
     const firstCell = document.querySelector('.cell[data-row="2"][data-col="1"]');
     const secondCell = document.querySelector('.cell[data-row="2"][data-col="2"]');
+    const place = () => placeClearOf(stepContent, [firstCell, secondCell]);
+    place();
+    // Again once the board has settled, and if the screen turns.
+    requestAnimationFrame(place);
+    window.addEventListener('resize', place, { signal });
     const performHighlightedSwap = () => {
       if (firstCell && secondCell) {
         const firstSymbol = firstCell.textContent;

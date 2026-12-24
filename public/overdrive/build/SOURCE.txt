@@ -26,7 +26,7 @@ b3605c3d84bd2c83 js/garage.js
 bf88be0e631c7da5 js/layout.js
 59e125d6943deab7 js/league.js
 cf1e24e777667342 js/lines.js
-31e6809b43beb990 js/main.js
+6f3267c0d3e5b2d5 js/main.js
 148f38566d559a30 js/race.js
 8347df7812877638 js/save.js
 95decf6aa13561d3 js/setup.js

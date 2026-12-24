@@ -314,7 +314,7 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
   const totalStars = useMemo(() => Object.values(stash.best).reduce((n, b) => n + b.stars, 0), [stash]);
 
   return (
-    <div className="kk-window">
+    <div className={`kk-window${playing ? ' kk-window--playing' : ''}`}>
       {shownMansion && (
         <HeistCanvas
           mansion={shownMansion.mansion}

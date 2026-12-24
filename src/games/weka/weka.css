@@ -362,3 +362,11 @@
 @media (max-width: 480px) and (orientation: portrait) {
   .wk-top { padding-top: 56px; }
 }
+
+/* A phone held sideways: the "why" box sits between the question and the stepping stones, to the right of where Weka
+   starts, so the stones it talks about stay in sight. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .wk-why { position: fixed; top: 112px; bottom: auto; left: 66%; width: min(62%, 500px); gap: 2px; padding: 6px 12px; font-size: 1rem; }
+  .wk-why .wk-bond { width: 100px; height: 72px; }
+  .wk-why .wk-still { --wk-cell: 16px; }
+}

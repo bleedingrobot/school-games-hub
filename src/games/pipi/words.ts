@@ -76,7 +76,7 @@ export function whyLine(kind: WrongKind, goKind: Go['kind'], whole: number, show
     case 'shown':
       return `${showing} ${showing === 1 ? 'is' : 'are'} showing. How many are hiding?`;
     case 'whole':
-      return `${whole} is all the pipi. Some are hiding.`;
+      return hiding === 0 ? 'Look: none are hiding.' : `${whole} is all the pipi. Some are hiding.`;
     case 'add':
       return `We started with ${whole}. The answer cannot be more.`;
     case 'part':

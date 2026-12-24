@@ -596,8 +596,13 @@ window.addEventListener('mouseup', (ev) => { held.fire.delete(`m${ev.button}`); 
 document.addEventListener('pointerlockchange', () => { const was = caught; caught = lockedOn(); caughtAt = performance.now(); if (was && !caught && !waiting()) pauseCard(); });
 
 function setSound(v) { soundOn = v; A.setMuted(!v); if (!$('menu').hidden) drawMenu(); }
-$('pauseBtn').addEventListener('click', pauseCard);
-$('powerBtn').addEventListener('click', () => void wantPower());
+/** A tap while the other thumb is steering never becomes a click (browsers only make one from a single finger), so a touch counts as it lifts. */
+function press(b, fn) {
+  b.addEventListener('pointerup', (ev) => { if (ev.pointerType !== 'mouse' && document.elementFromPoint(ev.clientX, ev.clientY)?.closest('button') === b) fn(); });
+  b.addEventListener('click', fn); // The mouse and the keyboard; after a touch it finds the question or card already up.
+}
+press($('pauseBtn'), pauseCard);
+press($('powerBtn'), () => void wantPower());
 onHub({
   pause: (v) => { if (hubPause && !v) easeIn = 0; hubPause = v; settle(); },
   sound: (v) => setSound(v),

@@ -29,6 +29,9 @@ const FRAME_URL = `${import.meta.env.BASE_URL}hockey/index.html`;
 /** The frame's changes reach the school's server at most this often while playing (and straight away for a new best). */
 const SAVE_EVERY_MS = 20_000;
 
+/** The parts of the save that change only when a match ends: a change to one is saved straight away. */
+const MATCH_KEYS = ['atelier-ah-record', 'atelier-ah-tour'];
+
 const shown = (q: PublicQuestion): ShownQuestion => ({
   id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
   maxLength: q.maxLength, input: q.input, figure: q.figure,
@@ -144,9 +147,10 @@ export function HockeyGame({ backend, trial = false }: { backend: HockeyBackend;
 
   const keep = useCallback(
     (data: HockeySave, now: boolean) => {
+      const ended = MATCH_KEYS.some((k) => data[k] !== save.current[k]);
       save.current = data;
       unsaved.current = true;
-      const wait = now ? 0 : Math.max(0, SAVE_EVERY_MS - (Date.now() - lastSave.current));
+      const wait = now || ended ? 0 : Math.max(0, SAVE_EVERY_MS - (Date.now() - lastSave.current));
       if (wait === 0) saveNow();
       else if (saveTimer.current === null) saveTimer.current = window.setTimeout(saveNow, wait);
     },

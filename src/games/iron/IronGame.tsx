@@ -809,7 +809,9 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       arm(slot, reply.kind);
       if (reply.kind === 'wrong') play('oops');
       const q = open.question;
-      const shown = factText(q, reply.answer);
+      // A question in words ("Which is bigger?") is followed by its answer; only a sum has the answer put in for its "?".
+      const worded = q.parts.some((p) => /[a-z]\?\s*$/i.test(p));
+      const shown = worded ? `${q.parts.join(' ')} ${q.choiceLabels?.[reply.answer] ?? reply.answer}` : factText(q, reply.answer);
       return {
         correct: reply.right,
         fact: `${shown}. One Oil Slick this time.`,

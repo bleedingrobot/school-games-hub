@@ -412,8 +412,13 @@ function setSound(v) {
   if (!$('menu').hidden) drawMenu();
 }
 stage.onTap = () => { if (now && !stage.paused) now.match.tap(); };
-$('pauseBtn').addEventListener('click', pauseCard);
-$('powerBtn').addEventListener('click', () => { sound.unlock(); wantPower(); });
+/** A tap while the other thumb is steering never becomes a click (browsers only make one from a single finger), so a touch counts as it lifts. */
+function press(b, fn) {
+  b.addEventListener('pointerup', (ev) => { if (ev.pointerType !== 'mouse' && document.elementFromPoint(ev.clientX, ev.clientY)?.closest('button') === b) fn(); });
+  b.addEventListener('click', fn); // The mouse and the keyboard; after a touch it finds the question or card already up.
+}
+press($('pauseBtn'), pauseCard);
+press($('powerBtn'), () => { sound.unlock(); wantPower(); });
 window.addEventListener('pointerdown', () => { sound.unlock(); if (sound.ctx && !sound.theme) sound.music(sound.level ?? 0.3); });
 window.addEventListener('keydown', (e) => {
   if (e.repeat || !now) return;

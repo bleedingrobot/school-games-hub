@@ -100,7 +100,9 @@ export function tileSize(width: number, height: number): number {
 }
 
 /** `topPad` is canvas pixels covered by buttons at the top: the camera may go that far past the top wall. */
-export function viewFor(m: Mansion, width: number, height: number, focus: Vec, topPad = 0): View {
+export function viewFor(m: Mansion, width: number, height: number, focus: Vec, topPad = 0, rail = 0): View {
+  // A phone held sideways: the whole mansion, between two rails that hold the buttons and chips.
+  if (rail > 0) return { tile: Math.min((width - rail * 2) / m.width, height / m.height), width, height, centre: { x: m.width / 2, y: m.height / 2 } };
   const tile = tileSize(width, height);
   const pad = topPad / tile;
   const halfW = width / tile / 2;
