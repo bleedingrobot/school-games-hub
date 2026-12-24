@@ -53,9 +53,8 @@ describe('stages', () => {
     const rights = [true, true, true, true, true, true, true, false];
     expect(progressFrom(answersFor(1, rights)).stages[0].finished).toBe(true);
     expect(progressFrom(answersFor(1, rights)).current).toBe(2);
-  });
 
-  it('need two different days from the pond garden on, and wait as a bud until the second', () => {
+    // From the pond garden on it takes two different days, and the plant waits as a bud until the second.
     const day = 86_400_000;
     const now = Date.UTC(2027, 1, 10);
     const first = Array.from({ length: 10 }, (_, i): SubAnswer => ({ key: subKey(i % 2 ? 'hand' : 'hands', i % 2 ? 4 : 8), correct: true, at: now + i }));
