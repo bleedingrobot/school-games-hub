@@ -214,6 +214,14 @@ function draw(s: RumbleState, seat: Seat) {
   say(s, 'd', seat);
 }
 
+/** Every first hand has a critter that the first turn's sparks can pay for, if the deck has one. */
+function cheapFirst(side: Side) {
+  const cheap = (n: number) => CARDS[n].kind === 'critter' && CARDS[n].cost <= SPARKS_START;
+  const i = side.deck.findIndex(cheap);
+  if (i < 0 || side.hand.some(cheap)) return;
+  [side.hand[0], side.deck[i]] = [side.deck[i], side.hand[0]];
+}
+
 function gone(s: RumbleState, x: Unit, home = false) {
   const i = s.units.indexOf(x);
   if (i < 0) return;
@@ -525,6 +533,7 @@ const rumble: DuoRules<RumbleState> = {
       s.units.push({ u: ++s.uid, c: -1, s: seat, at: 2 * COLS + (seat ? COLS - 1 : 0), power: CHAMPION_POWER + (got.claws ?? 0), h: hearts[seat], m: most, k: 0, moved: false, hit: false, ice: 0 });
       s.sides[seat].deck = shuffle(s, s.sides[seat].all);
       for (let i = 0; i < HAND_START + (got.satchel ?? 0); i++) draw(s, seat);
+      cheapFirst(s.sides[seat]);
     }
     // A pupil always starts against the computer; between friends it is the toss of a coin.
     const first: Seat = s.solo ? 0 : roll(s) < 0.5 ? 0 : 1;

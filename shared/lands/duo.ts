@@ -85,7 +85,8 @@ export interface LandsState {
 }
 
 export type Setup =
-  | { kind: 'wizard'; wizard: number; help: number }
+  /** `guided`: a new pupil's first duel, which starts with a turn (no questions yet) and a creature the first land can pay for. */
+  | { kind: 'wizard'; wizard: number; help: number; guided?: true }
   | { kind: 'tower'; floor: number; hearts: number }
   | { kind: 'friend' };
 export interface Pick { lands: [number, number]; cards: number[] }
@@ -115,7 +116,7 @@ const whole = (v: unknown, low: number, high: number, otherwise: number) =>
 /** What the match is about, made safe: it came from a device. */
 export function readSetup(raw: unknown): Setup {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-  if (r.kind === 'wizard') return { kind: 'wizard', wizard: whole(r.wizard, 0, WIZARDS.length - 1, 0), help: whole(r.help, 0, MOST_HELP, 0) };
+  if (r.kind === 'wizard') return { kind: 'wizard', wizard: whole(r.wizard, 0, WIZARDS.length - 1, 0), help: whole(r.help, 0, MOST_HELP, 0), ...(r.guided === true ? { guided: true as const } : {}) };
   if (r.kind === 'tower') return { kind: 'tower', floor: whole(r.floor, 1, 999, 1), hearts: whole(r.hearts, 1, MOST_HEARTS, HEARTS) };
   return { kind: 'friend' };
 }
@@ -159,6 +160,16 @@ function fairDeck(s: { random: number }, p: Pick): number[] {
     out.push(...shuffle(s, [LAND + p.lands[0], LAND + p.lands[1], ...cards.splice(0, 3)]));
   }
   return [...out, ...cards].reverse();
+}
+
+/** Puts a creature that costs one in the first hand, if the deck has one and the hand hasn't. The next card is the last in the list. */
+function cheapFirst(deck: number[]) {
+  const cheap = (c: number) => !isLand(c) && isCreature(CARDS[c]) && CARDS[c].cost === 1;
+  const top = deck.length - FIRST_HAND;
+  const from = deck.findIndex(cheap);
+  if (from < 0 || deck.slice(top).some(cheap)) return;
+  const to = deck.findIndex((c, i) => i >= top && !isLand(c));
+  [deck[from], deck[to]] = [deck[to], deck[from]];
 }
 
 const say = (s: LandsState, what: string, seat: number, a?: number, b?: number) => {
@@ -576,9 +587,12 @@ export const fiveLands: DuoRules<LandsState> = {
     ];
     s.sides[0].sparks = help;
     s.sides[other(s.first)].sparks += SECOND_SPARKS;
+    const guided = setup.kind === 'wizard' && !!setup.guided;
+    if (guided) cheapFirst(s.sides[0].deck);
     for (const seat of [0, 1] as const) draw(s, seat, FIRST_HAND);
     s.happened = [];
-    startBreak(s);
+    if (guided) startTurn(s);
+    else startBreak(s);
     return s;
   },
   /** A Move (above), with `t`, the turn it was made in; or {skip: 1}: no question could be fetched, so it counts as answered. */

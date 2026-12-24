@@ -146,7 +146,7 @@ export function RumbleGame({ backend, trial = false }: { backend: DuoBackend; tr
     return (
       <div className="rmb-window">
         <Match
-          key={round} backend={backend} match={null} setup={playing.setup} foe={playing.foe} pick={pick} onEnd={onEnd} onLeave={leave} tips={save.beaten === 0}
+          key={round} backend={backend} match={null} setup={playing.setup} foe={playing.foe} pick={pick} onEnd={onEnd} onLeave={leave} tips={save.beaten === 0} guided={save.beaten === 0 && playing.setup.kind === 'rival' && playing.setup.rival === 0}
           end={(e, _again, duo) => playing.setup.kind === 'rival'
             ? <RivalEnd e={e} rival={playing.setup.rival} won={won} save={save} today={today}
               onAdd={(card) => { cue('star'); keeper.current?.put((s) => { const c = CARDS[card].crew ?? s.crew; return { ...s, decks: { ...s.decks, [c]: withCard(deckOf(s, c), card) } }; }); }}
@@ -230,7 +230,7 @@ export function RumbleGame({ backend, trial = false }: { backend: DuoBackend; tr
         </ol>
       </div>
       {panel === 'goals' && <Goals tallies={loaded.tallies} onClose={() => setPanel(null)} onGuide={() => setPanel('guide')} />}
-      {panel === 'guide' && <Guide onDone={() => { setPanel(null); if (!save.guided) { keeper.current?.put((s) => ({ ...s, guided: true })); if (!save.beaten) start(rivalBattle(0, save)); } }} />}
+      {panel === 'guide' && <Guide cards={save.guided ? GUIDE : GUIDE.slice(0, 1)} onDone={() => { setPanel(null); if (!save.guided) { keeper.current?.put((s) => ({ ...s, guided: true })); if (!save.beaten) start(rivalBattle(0, save)); } }} />}
       {panel === 'friends' && (
         <>
           <DuoFriends key={friendLand} game="rumble" setup={{ kind: 'friend', land: friendLand }} onClose={() => { setPanel(null); if (openFriends) navigate('/rumble', { replace: true }); }} />
@@ -340,17 +340,17 @@ function RunEnd({ e, won, run, duo, cue, onGo, onAgain, onLeave, onKeep }: {
   );
 }
 
-function Guide({ onDone }: { onDone: () => void }) {
+function Guide({ cards, onDone }: { cards: typeof GUIDE; onDone: () => void }) {
   const [n, setN] = useState(0);
-  const card = GUIDE[n];
-  const last = n === GUIDE.length - 1;
+  const card = cards[n];
+  const last = n === cards.length - 1;
   return (
     <div className="rmb-cover">
       <section className="rmb-panel" role="dialog" aria-modal="true" aria-labelledby="rmb-guide">
         <span className="rmb-panel__big" aria-hidden="true">{card.emoji}</span>
         <h2 id="rmb-guide">{card.title}</h2>
         <p>{card.say}</p>
-        <p className="rmb-dots" aria-hidden="true">{GUIDE.map((g, i) => <i key={g.title} className={i === n ? 'on' : undefined} />)}</p>
+        {cards.length > 1 && <p className="rmb-dots" aria-hidden="true">{cards.map((g, i) => <i key={g.title} className={i === n ? 'on' : undefined} />)}</p>}
         <div className="rmb-row">
           <button type="button" className="rmb-say" onClick={() => speak(card.say, VOICE_FOLDER)} aria-label="Hear it">🔈</button>
           {!last && <button type="button" className="rmb-btn" onClick={onDone}>Skip</button>}

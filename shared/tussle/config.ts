@@ -6,11 +6,11 @@
  * own cards and pictures are not free to use, so none of them are here.
  */
 
-/** What cards cost, and which place makes it: bricks (Brickyard), stardust (Star Well), acorns (Oak Tree). */
+/** What cards cost. Everyone gets some of each every round. */
 export const STUFF = [
-  { id: 'bricks', name: 'Bricks', one: 'brick', many: 'bricks', maker: 'Brickyard', emoji: '🧱' },
-  { id: 'dust', name: 'Stardust', one: 'stardust', many: 'stardust', maker: 'Star Well', emoji: '✨' },
-  { id: 'acorns', name: 'Acorns', one: 'acorn', many: 'acorns', maker: 'Oak Tree', emoji: '🌰' },
+  { id: 'bricks', name: 'Bricks', one: 'brick', many: 'bricks', emoji: '🧱' },
+  { id: 'dust', name: 'Stardust', one: 'stardust', many: 'stardust', emoji: '✨' },
+  { id: 'acorns', name: 'Acorns', one: 'acorn', many: 'acorns', emoji: '🌰' },
 ] as const;
 export type Kind = 0 | 1 | 2;
 type Three = readonly [number, number, number];
@@ -19,7 +19,7 @@ type Three = readonly [number, number, number];
 export interface Fx {
   tower?: number;
   wall?: number;
-  /** Brickyard, Star Well, Oak Tree: how many more they make each round. */
+  /** Bricks, stardust, acorns: how many more I get every round. */
   makers?: Three;
   /** Bricks, stardust, acorns straight away. */
   gain?: Three;
@@ -31,7 +31,7 @@ export interface Fx {
   crack?: number;
   /** Bricks, stardust, acorns taken from them and given to me (as much as they have). */
   take?: Three;
-  /** Their Brickyard, Star Well, Oak Tree slow down (never below 1). */
+  /** Bricks, stardust, acorns: how many fewer they get every round (never below 1). */
   slow?: Three;
 }
 export type When = 'noWall' | 'myWallHigher' | 'myTowerLower' | 'fewerMakers';
@@ -122,22 +122,22 @@ function fxWords(fx: Fx, more = ''): string {
   const parts: string[] = [];
   if (fx.tower) parts.push(`your tower grows ${fx.tower}${more}`);
   if (fx.wall) parts.push(`your wall grows ${fx.wall}${more}`);
-  fx.makers?.forEach((n, k) => n && parts.push(`your ${STUFF[k].maker} makes ${n} more each round`));
+  fx.makers?.forEach((n, k) => n && parts.push(`you get ${n} more ${n === 1 ? STUFF[k].one : STUFF[k].many} every round`));
   if (fx.gain) parts.push(`you get ${list(fx.gain.flatMap((n, k) => (n ? [`${n} ${STUFF[k].many}`] : [])))}`);
   if (fx.bump) parts.push(`bump off ${fx.bump}${more} blocks, wall first`);
   if (fx.zap) parts.push(`knock ${fx.zap}${more} off their tower, over the wall`);
   if (fx.crack) parts.push(`crack ${fx.crack}${more} off their wall`);
   if (fx.take) parts.push(`take ${list(fx.take.flatMap((n, k) => (n ? [`${n} ${STUFF[k].many}`] : [])))} from them`);
-  fx.slow?.forEach((n, k) => n && parts.push(`their ${STUFF[k].maker} makes ${n} less each round`));
+  fx.slow?.forEach((n, k) => n && parts.push(`they get ${n} fewer ${STUFF[k].many} every round`));
   return list(parts);
 }
 const WHEN: Record<When, string> = {
-  noWall: 'If they have no wall', myWallHigher: 'If your wall is higher than theirs', myTowerLower: 'If your tower is lower than theirs', fewerMakers: 'If theirs makes more than yours',
+  noWall: 'If they have no wall', myWallHigher: 'If your wall is higher than theirs', myTowerLower: 'If your tower is lower than theirs', fewerMakers: 'If they get more bricks each round than you',
 };
 /** A card in full, one or two sentences. */
 export function cardWords(c: Card): string {
   const first = fxWords(c.fx);
-  const bonus = c.bonus ? ` ${WHEN[c.bonus.when]}: ${fxWords(c.bonus.fx, ' more').replace(/makes (\d+) more/, 'makes $1 more again')}.` : '';
+  const bonus = c.bonus ? ` ${WHEN[c.bonus.when]}: ${fxWords(c.bonus.fx, ' more').replace('you get 1 more brick every', 'you get 2 more bricks every')}.` : '';
   return `${first[0].toUpperCase()}${first.slice(1)}.${bonus}${c.quick ? ' Quick: play another card too!' : ''}`;
 }
 

@@ -168,6 +168,7 @@
 .cuttle-power span { grid-row: 1 / 3; font-size: 1.2rem; }
 .cuttle-power b { font-size: .86rem; }
 .cuttle-power i { font-size: .7rem; font-style: normal; letter-spacing: 1px; }
+.cuttle-power--no { opacity: .6; }
 .cuttle-power--on { background: #ffd23f; color: #0b3a52; }
 .cuttle-power:disabled:not(.cuttle-power--on) { opacity: .5; cursor: default; }
 .cuttle-table { display: flex; align-items: center; justify-content: center; gap: 10px 22px; min-height: 0; min-width: 0; padding: 7px 12px; container-type: size; background: radial-gradient(ellipse, color-mix(in srgb, var(--ta) 58%, transparent), color-mix(in srgb, var(--tb) 58%, transparent)); }

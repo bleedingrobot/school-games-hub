@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Seat } from '../duo/types';
+import { coach } from '../../src/games/tussle/coach';
 import { CARDS, HAND, LANDS, RIVALS } from './config';
 import tussle, { deckOf, type TussleState, type TussleView } from './duo';
 
@@ -41,6 +42,10 @@ describe('Tower Tussle', () => {
       expect(tussle.over(s), RIVALS[rival].name).not.toBeNull();
       expect(s).toEqual(twin);
     }
+    // The guided first match starts with a card to pick, and the coach says how to win.
+    const v = look(start({ kind: 'rival', rival: 0, help: 0, won: [], guided: true }, [false, true]));
+    expect(v.p).toBe('pick');
+    expect(coach(v, new Set())?.id).toBe('win');
   });
 
   it('builds for both first, then bumps, so neither side goes first', () => {

@@ -4,8 +4,12 @@
   "text": "Shuffling the cards. The critters are getting ready!"
  },
  {
-  "slug": "welcome-to-rumblewild-tap-a-card-then-tap-a-green-square-your-critter-jumps-onto-the-board",
-  "text": "Welcome to Rumblewild! Tap a card, then tap a green square. Your critter jumps onto the board."
+  "slug": "welcome-to-rumblewild-your-cards-turn-into-critters-use-them-to-take-all-the-hearts-from-the-other-champion",
+  "text": "Welcome to Rumblewild! Your cards turn into critters. Use them to take all the hearts from the other champion."
+ },
+ {
+  "slug": "tap-a-card-then-tap-a-green-square-your-critter-jumps-onto-the-board",
+  "text": "Tap a card, then tap a green square. Your critter jumps onto the board."
  },
  {
   "slug": "tap-a-critter-to-move-it-then-tap-a-foe-with-a-red-ring-to-bonk-it-new-critters-need-one-turn-to-wake-up-first",
@@ -24,12 +28,60 @@
   "text": "Let’s rumble!"
  },
  {
+  "slug": "this-is-squeak-take-all-of-squeak-s-hearts-to-win-keep-your-own-champion-safe",
+  "text": "This is Squeak. Take all of Squeak’s hearts to win. Keep your own champion safe!"
+ },
+ {
+  "slug": "these-are-your-sparks-they-pay-for-cards-you-get-more-each-turn",
+  "text": "These are your sparks. They pay for cards. You get more each turn."
+ },
+ {
+  "slug": "tap-a-critter-card-that-is-lit-up-then-tap-a-green-square",
+  "text": "Tap a critter card that is lit up, then tap a green square."
+ },
+ {
+  "slug": "orange-is-how-hard-it-bonks-red-is-how-many-hearts-it-has",
+  "text": "Orange is how hard it bonks. Red is how many hearts it has."
+ },
+ {
+  "slug": "new-critters-need-a-turn-to-wake-up-this-one-can-go-on-your-next-turn",
+  "text": "New critters need a turn to wake up. This one can go on your next turn."
+ },
+ {
+  "slug": "that-s-all-you-need-for-now-tap-end-turn",
+  "text": "That’s all you need for now. Tap End turn."
+ },
+ {
+  "slug": "your-critter-is-awake-tap-it-then-tap-a-blue-square-to-get-closer-to-squeak",
+  "text": "Your critter is awake! Tap it, then tap a blue square to get closer to Squeak."
+ },
+ {
+  "slug": "there-s-a-foe-you-can-bonk-tap-your-critter-then-tap-the-red-ring",
+  "text": "There’s a foe you can bonk! Tap your critter, then tap the red ring."
+ },
+ {
+  "slug": "stop-on-a-blue-stone-to-get-one-extra-spark",
+  "text": "Stop on a blue stone to get one extra spark."
+ },
+ {
+  "slug": "your-champion-s-power-is-ready-tap-it-to-see-what-it-does",
+  "text": "Your champion’s power is ready. Tap it to see what it does."
+ },
+ {
+  "slug": "can-t-pay-for-any-of-these-you-can-swap-one-card-each-turn",
+  "text": "Can’t pay for any of these? You can swap one card each turn."
+ },
+ {
   "slug": "each-side-has-a-champion-with-20-hearts-the-first-champion-with-no-hearts-loses",
   "text": "Each side has a champion with 20 hearts. The first champion with no hearts loses."
  },
  {
-  "slug": "cards-cost-sparks-you-get-one-more-spark-each-turn",
-  "text": "Cards cost sparks. You get one more spark each turn."
+  "slug": "the-orange-number-is-how-hard-a-critter-bonks-the-red-number-is-its-hearts",
+  "text": "The orange number is how hard a critter bonks. The red number is its hearts."
+ },
+ {
+  "slug": "cards-cost-sparks-the-number-in-the-purple-circle-is-the-cost-you-get-one-more-spark-each-turn",
+  "text": "Cards cost sparks. The number in the purple circle is the cost. You get one more spark each turn."
  },
  {
   "slug": "new-critters-arrive-next-to-one-of-your-side-they-can-move-and-bonk-from-your-next-turn",

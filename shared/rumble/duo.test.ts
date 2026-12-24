@@ -22,6 +22,11 @@ describe('Rumblewild', () => {
   });
 
   it('always ends, carries on from a saved copy, and shows both sides the same board turned round', () => {
+    // Every first hand has a critter the first sparks can pay for.
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = start({ kind: 'rival', rival: 0, help: 0 }, [false, true], seed);
+      for (const side of s.sides) expect(side.hand.some((n) => CARDS[n].kind === 'critter' && CARDS[n].cost <= 2), `seed ${seed}`).toBe(true);
+    }
     for (const rival of [0, 9, 24]) {
       let s = start({ kind: 'rival', rival, help: 0 }, [true, true], rival + 1);
       let n = 0;

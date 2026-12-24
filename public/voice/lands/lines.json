@@ -4,12 +4,16 @@
   "text": "Shuffling the cards…"
  },
  {
-  "slug": "welcome-to-five-lands-put-down-one-land-card-each-turn-every-land-gives-you-one-magic-and-you-get-it-all-back-next-turn",
-  "text": "Welcome to Five Lands! Put down one land card each turn. Every land gives you one magic, and you get it all back next turn."
+  "slug": "welcome-to-five-lands-you-and-another-wizard-both-have-hearts-take-all-of-theirs-to-win-the-duel",
+  "text": "Welcome to Five Lands! You and another wizard both have hearts. Take all of theirs to win the duel."
  },
  {
-  "slug": "spend-your-magic-on-creatures-and-spells-the-number-in-the-corner-is-what-a-card-costs-cards-you-can-play-are-glowing",
-  "text": "Spend your magic on creatures and spells. The number in the corner is what a card costs. Cards you can play are glowing."
+  "slug": "put-down-one-land-card-each-turn-every-land-gives-you-one-magic-and-you-get-it-all-back-next-turn",
+  "text": "Put down one land card each turn. Every land gives you one magic, and you get it all back next turn."
+ },
+ {
+  "slug": "spend-your-magic-on-creatures-and-spells-the-number-in-the-corner-is-what-a-card-costs-cards-you-can-play-are-glowing-yellow-ones-use-up-sparks-too",
+  "text": "Spend your magic on creatures and spells. The number in the corner is what a card costs. Cards you can play are glowing. Yellow ones use up sparks too."
  },
  {
   "slug": "new-creatures-rest-for-one-turn-then-tap-one-and-tap-who-it-should-attack-if-they-have-a-guard-you-must-get-past-the-guard-first",
@@ -24,12 +28,84 @@
   "text": "Let’s duel!"
  },
  {
+  "slug": "this-is-button-take-all-of-button-s-hearts-to-win",
+  "text": "This is Button. Take all of Button’s hearts to win!"
+ },
+ {
+  "slug": "put-down-the-glowing-land-card-each-land-gives-you-one-magic-every-turn",
+  "text": "Put down the glowing land card. Each land gives you one magic every turn."
+ },
+ {
+  "slug": "here-is-your-magic-spend-it-on-cards-it-all-comes-back-next-turn",
+  "text": "Here is your magic. Spend it on cards. It all comes back next turn."
+ },
+ {
+  "slug": "the-number-in-the-corner-is-the-cost-tap-a-glowing-card-then-tap-play-it",
+  "text": "The number in the corner is the cost. Tap a glowing card, then tap Play it."
+ },
+ {
+  "slug": "yellow-is-how-hard-it-hits-red-is-how-many-hearts-it-has",
+  "text": "Yellow is how hard it hits. Red is how many hearts it has."
+ },
+ {
+  "slug": "new-creatures-rest-for-one-turn-this-one-can-attack-on-your-next-turn",
+  "text": "New creatures rest for one turn. This one can attack on your next turn."
+ },
+ {
+  "slug": "that-s-all-for-this-turn-tap-end-turn",
+  "text": "That’s all for this turn. Tap End turn."
+ },
+ {
+  "slug": "your-creature-is-ready-tap-it-then-tap-who-to-attack",
+  "text": "Your creature is ready! Tap it, then tap who to attack."
+ },
+ {
+  "slug": "a-shield-means-it-s-a-guard-you-have-to-beat-the-guard-first",
+  "text": "A shield means it’s a guard. You have to beat the guard first."
+ },
+ {
+  "slug": "you-won-sparks-each-one-is-one-extra-magic-but-you-can-only-use-it-once",
+  "text": "You won sparks! Each one is one extra magic, but you can only use it once."
+ },
+ {
+  "slug": "the-little-picture-under-a-card-s-cost-shows-the-land-it-needs-magic-from",
+  "text": "The little picture under a card’s cost shows the land it needs magic from."
+ },
+ {
   "slug": "each-wizard-starts-with-20-hearts-take-all-of-theirs-to-win",
   "text": "Each wizard starts with 20 hearts. Take all of theirs to win."
  },
  {
   "slug": "on-your-turn-draw-a-card-put-down-one-land-play-cards-then-attack",
   "text": "On your turn: draw a card, put down one land, play cards, then attack."
+ },
+ {
+  "slug": "the-yellow-number-is-how-hard-a-creature-hits-the-red-number-is-its-hearts",
+  "text": "The yellow number is how hard a creature hits. The red number is its hearts."
+ },
+ {
+  "slug": "some-of-a-card-s-magic-must-come-from-its-own-land-the-little-picture-under-the-cost-shows-which-one-and-how-much",
+  "text": "Some of a card’s magic must come from its own land. The little picture under the cost shows which one, and how much."
+ },
+ {
+  "slug": "guard-must-be-fought-first",
+  "text": "Guard: Must be fought first."
+ },
+ {
+  "slug": "thrower-never-gets-hit-back-when-it-attacks",
+  "text": "Thrower: Never gets hit back when it attacks."
+ },
+ {
+  "slug": "flyer-flies-past-guards",
+  "text": "Flyer: Flies past guards."
+ },
+ {
+  "slug": "quick-can-attack-straight-away",
+  "text": "Quick: Can attack straight away."
+ },
+ {
+  "slug": "bubble-the-first-hit-bounces-off",
+  "text": "Bubble: The first hit bounces off."
  },
  {
   "slug": "creatures-keep-their-knocks-so-gang-up-on-a-big-one",
@@ -132,8 +208,8 @@
   "text": "Sparky Newt. Hits for 2, with 1 heart. Quick. Can attack straight away."
  },
  {
-  "slug": "toasty-hen-hits-for-2-with-2-hearts-hit-anyone-for-1",
-  "text": "Toasty Hen. Hits for 2, with 2 hearts. Hit anyone for 1."
+  "slug": "toasty-hen-hits-for-2-with-2-hearts-hit-any-enemy-for-1",
+  "text": "Toasty Hen. Hits for 2, with 2 hearts. Hit any enemy for 1."
  },
  {
   "slug": "ember-fox-hits-for-3-with-1-heart-quick-can-attack-straight-away",
@@ -144,16 +220,16 @@
   "text": "Popcorn Goat. Hits for 3, with 2 hearts. When it leaves: hit every enemy creature for 1."
  },
  {
-  "slug": "volcano-ram-hits-for-5-with-4-hearts-hit-anyone-for-2",
-  "text": "Volcano Ram. Hits for 5, with 4 hearts. Hit anyone for 2."
+  "slug": "volcano-ram-hits-for-5-with-4-hearts-hit-any-enemy-for-2",
+  "text": "Volcano Ram. Hits for 5, with 4 hearts. Hit any enemy for 2."
  },
  {
-  "slug": "hot-spark-hit-anyone-for-2",
-  "text": "Hot Spark. Hit anyone for 2."
+  "slug": "hot-spark-hit-any-enemy-for-2",
+  "text": "Hot Spark. Hit any enemy for 2."
  },
  {
-  "slug": "rainbow-rocket-hit-anyone-for-4",
-  "text": "Rainbow Rocket. Hit anyone for 4."
+  "slug": "rainbow-rocket-hit-any-enemy-for-4",
+  "text": "Rainbow Rocket. Hit any enemy for 4."
  },
  {
   "slug": "coconut-ape-hits-for-4-with-3-hearts-thrower-never-gets-hit-back-when-it-attacks",
@@ -332,8 +408,8 @@
   "text": "Whispering Grove. Big creatures, extra lands and healing."
  },
  {
-  "slug": "ember-peak-quick-creatures-and-hot-sparks-that-hit-anyone",
-  "text": "Ember Peak. Quick creatures and hot sparks that hit anyone."
+  "slug": "ember-peak-quick-creatures-and-hot-spells-that-hit-any-enemy",
+  "text": "Ember Peak. Quick creatures and hot spells that hit any enemy."
  },
  {
   "slug": "singing-tide-extra-cards-and-waves-that-send-creatures-home",

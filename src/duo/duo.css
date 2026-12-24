@@ -33,3 +33,13 @@
 .duo-cheers button { min-height: 44px; padding: 6px 12px; border: 0; border-radius: 999px; background: #fff; color: #3b2a1a; font: inherit; font-weight: 700; box-shadow: 0 3px 10px rgb(0 0 0 / 25%); cursor: pointer; }
 .duo-cheers__tab { min-width: 44px; opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .duo-bubble { animation: none; } }
+
+/* The coach in a guided first match (DuoCoach.tsx), and whatever it is talking about. */
+.duo-coach { box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 3px solid #ffd23f; border-radius: 18px; background: #fffdf5; color: #2b1a55; box-shadow: 0 6px 20px rgb(15 5 45 / 45%); animation: duo-pop .2s ease-out; }
+.duo-coach p { flex: 1; min-width: 0; margin: 0; color: inherit; font-size: 1.05rem; font-weight: 700; line-height: 1.3; text-align: left; }
+.duo-coach button { flex: none; min-width: 44px; min-height: 44px; border-radius: 999px; font: inherit; font-weight: 800; cursor: pointer; }
+.duo-coach__say { padding: 0; border: 2px solid #b9a6e6; background: #fff; }
+.duo-coach__ok { padding: 4px 16px; border: 0; background: #2b1a55; color: #fff; }
+.duo-coach-at { outline: 4px solid #ffd23f !important; outline-offset: 3px; animation: duo-coach-at .7s ease-in-out infinite alternate; }
+@keyframes duo-coach-at { to { outline-offset: 7px; } }
+@media (prefers-reduced-motion: reduce) { .duo-coach, .duo-coach-at { animation: none; } }
