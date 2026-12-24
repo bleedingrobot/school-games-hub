@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { FRAME_CAPACITY, SUBITISING_CONFIG as CONFIG } from '../../shared/subitising/config';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { MORE, pairOf, SUBITISING_CONFIG as CONFIG } from '../../shared/subitising/config';
 import { isStruggling } from '../../shared/subitising/engine';
-import { groupSizes } from '../../shared/subitising/patterns';
 import type { Trial } from '../../shared/subitising/trials';
 import { speak, stopSpeaking } from '../speech';
 import { Friend } from './Friend';
 import { BlankPicture, PictureSvg } from './PictureSvg';
-import { flashFeedback, gapFeedback, gapWords, helpedPrompt, PROMPTS, VOICE_FOLDER } from './voiceLines';
+import { playSound } from './sounds';
+import { choiceWords, feedbackFor, gapWords, helpedPrompt, PROMPTS, questionPrompt, readyPrompt, VOICE_FOLDER } from './voiceLines';
+import { useSound } from '../sound';
 
 export interface AnswerResult {
   given: number;
@@ -21,6 +22,8 @@ export interface AnswerResult {
 }
 
 interface Props {
+  /** Which garden's colours the board wears. */
+  garden?: 1 | 2 | 3;
   total: number;
   /** Pictures never flash: they stay until the student answers. The answers are practice only (`guided` on each). */
   guidedMode: boolean;
@@ -40,12 +43,6 @@ interface Props {
 
 type Phase = 'ready' | 'show' | 'answer' | 'peek' | 'feedback';
 
-/** The line said after an answer. It names the answer, so it is only used once the student has answered. */
-function feedbackText(trial: Trial, result: AnswerResult): string {
-  if (trial.activity === 'gap') return gapFeedback(trial.n, trial.answer, FRAME_CAPACITY[trial.type] ?? 0, result.correct);
-  return flashFeedback(result.correct, trial.answer, groupSizes(trial.picture));
-}
-
 /** A small empty square, beside the Missing Spots question. */
 function EmptySquareIcon() {
   return (
@@ -55,14 +52,35 @@ function EmptySquareIcon() {
   );
 }
 
-/** The question for a picture that is not a help picture or the demo. A review picture says so first. */
-function questionPrompt(trial: Trial, guidedMode: boolean): string {
-  const gap = trial.activity === 'gap';
-  if (trial.review) return gap ? PROMPTS.reviewGap : guidedMode ? PROMPTS.reviewGuided : PROMPTS.reviewFlash;
-  return gap ? PROMPTS.gap : guidedMode ? PROMPTS.guided : PROMPTS.flash;
+/** What an answer button shows: a number, a picture card, two coloured numbers, or a side. */
+function ChoiceFace({ trial, value, index, hidden }: { trial: Trial; value: number; index: number; hidden: boolean }) {
+  if (trial.ask === 'match') {
+    // The cards only turn over once the picture has gone, so nobody can match while it shows.
+    return hidden || !trial.cards ? <BlankPicture label="" /> : <PictureSvg picture={trial.cards[index]} label="" />;
+  }
+  if (trial.ask === 'parts') {
+    const [a, b] = pairOf(value);
+    return (
+      <>
+        <span className="sb-part-a">{a}</span>
+        <span className="sb-and"> and </span>
+        <span className="sb-part-b">{b}</span>
+      </>
+    );
+  }
+  if (trial.ask === 'more') {
+    return (
+      <>
+{value !== MORE.right && <span aria-hidden="true">{value === MORE.left ? '◀ ' : '= '}</span>}
+        {choiceWords('more', value)}
+        {value === MORE.right && <span aria-hidden="true"> ▶</span>}
+      </>
+    );
+  }
+  return <>{value}</>;
 }
 
-export function FlashRunner({ total, guidedMode, checking = false, next, onAnswer, onFinish, readAloud, intro, over }: Props) {
+export function FlashRunner({ garden = 1, total, guidedMode, checking = false, next, onAnswer, onFinish, readAloud, intro, over }: Props) {
   const [index, setIndex] = useState(0);
   const [trial, setTrial] = useState<Trial>(() => next(0, null));
   const [phase, setPhase] = useState<Phase>(() => (guidedMode ? 'answer' : 'ready'));
@@ -84,10 +102,13 @@ export function FlashRunner({ total, guidedMode, checking = false, next, onAnswe
   const refocusChoices = useRef(false);
 
   const staticPicture = helped || guidedMode;
+  const { soundOn } = useSound();
+  /** The keys 1 to 5 pick a button by its place, unless the buttons are the numbers 1 to 10 themselves. */
+  const byPlace = trial.ask === 'more' || trial.ask === 'parts' || trial.ask === 'match' || trial.choices.some((c) => c > 10);
 
   useEffect(() => {
     if (phase === 'ready') {
-      const t = window.setTimeout(() => setPhase('show'), trial.activity === 'gap' ? Math.max(CONFIG.readyMs, CONFIG.gapReadyMs) : CONFIG.readyMs);
+      const t = window.setTimeout(() => setPhase('show'), trial.ask !== 'count' ? Math.max(CONFIG.readyMs, CONFIG.gapReadyMs) : CONFIG.readyMs);
       return () => window.clearTimeout(t);
     }
     if (phase === 'show') {
@@ -158,13 +179,14 @@ export function FlashRunner({ total, guidedMode, checking = false, next, onAnswe
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (/^[0-9]$/.test(e.key)) {
         // The 0 key answers 10.
-        const value = e.key === '0' ? 10 : Number(e.key);
+        const key = e.key === '0' ? 10 : Number(e.key);
+        const value = byPlace ? trial.choices[key - 1] : key;
         if (trial.choices.includes(value)) choose(value);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [choose, trial]);
+  }, [choose, trial, byPlace]);
 
   // The buttons that were focused have gone: keep focus somewhere useful.
   useEffect(() => {
@@ -188,9 +210,9 @@ export function FlashRunner({ total, guidedMode, checking = false, next, onAnswe
   const reading = readAloud?.on ?? false;
   useEffect(() => {
     if (!reading) return;
-    if (phase === 'ready') speak(trial.activity === 'gap' ? PROMPTS.readyGap : PROMPTS.readyFlash, VOICE_FOLDER);
+    if (phase === 'ready') speak(readyPrompt(trial.ask, trial.type), VOICE_FOLDER);
     else if (phase === 'answer') {
-      const line = tried !== null ? PROMPTS.retry : (intro ?? (helped ? helpedPrompt(trial.activity, trial.answer) : questionPrompt(trial, guidedMode)));
+      const line = tried !== null ? PROMPTS.retry : (intro ?? (helped ? helpedPrompt(trial.ask, trial.answer) : questionPrompt(trial.ask, trial.review, guidedMode)));
       voiceEnd.current = Infinity;
       speak(line, VOICE_FOLDER, () => {
         voiceEnd.current = performance.now();
@@ -198,8 +220,11 @@ export function FlashRunner({ total, guidedMode, checking = false, next, onAnswe
     }
   }, [reading, phase, helped, trial, guidedMode, intro, tried]);
   useEffect(() => {
-    if (reading && phase === 'feedback' && result) speak(feedbackText(trial, result), VOICE_FOLDER);
+    if (reading && phase === 'feedback' && result) speak(feedbackFor(trial, result.correct), VOICE_FOLDER);
   }, [reading, phase, result, trial]);
+  useEffect(() => {
+    if (soundOn && result) playSound(result.correct ? 'right' : 'again');
+  }, [soundOn, result]);
 
   const advance = () => {
     if (index + 1 >= total || over?.()) {
@@ -221,61 +246,104 @@ export function FlashRunner({ total, guidedMode, checking = false, next, onAnswe
     setPhase(struggling || guidedMode ? 'answer' : 'ready');
   };
 
-  const gap = trial.activity === 'gap';
-  const one = !gap && trial.answer === 1;
-  const lookBack = trial.review ? 'A look back. ' : '';
+  const gap = trial.ask === 'gap';
+  const one = trial.ask === 'count' && trial.answer === 1;
+  const ready = readyPrompt(trial.ask, trial.type);
+  const question = questionPrompt(trial.ask, trial.review, guidedMode);
   const prompt = gap ? (
     <span>
-      {lookBack}How many <strong>empty squares</strong>? <EmptySquareIcon />
+      {trial.review ? 'A look back. ' : ''}How many <strong>empty squares</strong>? <EmptySquareIcon />
     </span>
   ) : (
-    `${lookBack}${guidedMode ? 'How many can you see?' : 'How many did you see?'}`
+    question
   );
+  const title =
+    phase === 'ready' ? ready : phase !== 'answer' ? prompt : tried !== null ? PROMPTS.retry : intro ? intro : helped ? helpedPrompt(trial.ask, trial.answer) : prompt;
   const showing = phase === 'show' || phase === 'peek' || (phase === 'answer' && staticPicture) || phase === 'feedback';
   const mode = phase === 'feedback' ? (result?.correct ? 'right' : 'help') : helped && phase === 'answer' ? 'help' : 'plain';
+  const feedback = result ? feedbackFor(trial, result.correct) : '';
   const label =
-    phase === 'feedback' ? `The picture again. ${gap ? gapWords(trial.n, trial.answer) : `${trial.answer}`}.` : phase === 'ready' ? (gap ? 'Get ready: how many empty squares?' : 'Get ready: how many dots?') : phase === 'answer' && !staticPicture ? 'The picture has gone' : 'A picture is showing';
-
-  const feedback = result ? feedbackText(trial, result) : '';
+    phase === 'feedback'
+      ? `The picture again. ${gap ? gapWords(trial.n, trial.answer) : feedback}`
+      : phase === 'ready'
+        ? ready
+        : phase === 'answer' && !staticPicture
+          ? 'The picture has gone'
+          : 'A picture is showing';
+  const last = index + 1 >= total || over?.();
 
   return (
-    <section className="sb-screen" aria-label="Quick looks">
-      <h1 ref={heading} tabIndex={-1} className="sb-prompt">
-        {phase === 'ready' ? (gap ? 'Get ready: how many empty squares?' : 'Get ready: how many dots?') : tried !== null && phase === 'answer' ? PROMPTS.retry : intro && phase === 'answer' ? intro : helped && phase === 'answer' ? helpedPrompt(trial.activity, trial.answer) : prompt}
+    <section className={`sb-play sb-play--${garden}`} aria-label="Quick looks">
+      <div className="sb-play__bar">
+        <button type="button" className="sb-chip" onClick={onFinish}>
+          <span aria-hidden="true">✕ </span>Finish for now
+        </button>
+        {over ? (
+          // The starting check is 9 to 12 pictures: the flowers could not say how long it is.
+          <p className="sr-only" role="status" aria-live="off">{`Picture ${index + 1}`}</p>
+        ) : (
+          <div className="sb-progress" role="img" aria-label={`Picture ${index + 1} of ${total}`}>
+            {Array.from({ length: total }, (_, i) => (
+              <span key={i} className={i < index || (i === index && phase === 'feedback') ? 'on' : i === index ? 'now' : ''} />
+            ))}
+          </div>
+        )}
+        {readAloud && (
+          <button type="button" className="sb-chip" aria-pressed={readAloud.on} aria-label={`Reading out loud: ${readAloud.on ? 'on' : 'off'}`} onClick={() => readAloud.onChange(!readAloud.on)}>
+            <span aria-hidden="true">{readAloud.on ? '🔊' : '🔇'}</span>
+            <span className="sb-chip__more" aria-hidden="true"> Read to me</span>
+          </button>
+        )}
+      </div>
+
+      <h1 ref={heading} tabIndex={-1} className={`sb-prompt${intro && phase === 'answer' ? ' sb-prompt--long' : ''}`}>
+        {title}
       </h1>
-      <div className="sb-stage">
+      <div className={`sb-stage${phase === 'feedback' && result?.correct ? ' sb-stage--right' : ''}`}>
         <div className="sb-board">
           {showing ? <PictureSvg picture={trial.picture} mode={mode} ghosts={gap && phase === 'feedback'} tintEmpty={gap} label={label} /> : <BlankPicture label={label} />}
         </div>
+        {phase === 'feedback' && result?.correct && (
+          <div className="sb-petals" aria-hidden="true">
+            {Array.from({ length: 10 }, (_, i) => (
+              <i key={i} style={{ '--sb-i': i } as CSSProperties} />
+            ))}
+          </div>
+        )}
       </div>
-      <div className="sb-live" role="status" aria-live="polite">
-        {phase === 'answer' && !staticPicture
-          ? gap
-            ? 'The picture has gone. How many empty squares?'
-            : 'The picture has gone. How many?'
-          : phase === 'answer'
-            ? `The picture is staying on the screen. ${gap ? 'How many empty squares?' : one ? 'Look carefully. How many?' : 'Look for the groups. How many?'}`
-            : phase === 'feedback'
-              ? feedback
-              : ''}
+      <div className="sr-only" role="status" aria-live="polite">
+        {phase === 'answer'
+          ? staticPicture
+            ? `The picture is staying on the screen. ${trial.ask !== 'count' ? question : one ? 'Look carefully. How many?' : 'Look for the groups. How many?'}`
+            : `The picture has gone. ${gap ? 'How many empty squares?' : trial.ask === 'count' ? 'How many?' : question}`
+          : phase === 'feedback'
+            ? feedback
+            : ''}
       </div>
 
       {phase === 'feedback' ? (
-        <>
-          <div className="sb-feedback">
+        <div className="sb-after">
+          <div className={`sb-feedback${result?.correct ? ' sb-feedback--right' : ''}`}>
             <Friend happy={result?.correct ?? false} />
-            <p className={result?.correct ? 'sb-good' : 'sb-calm'}>{feedback}</p>
+            <p>{feedback}</p>
           </div>
-          <button ref={nextButton} type="button" className="sb-btn sb-btn-primary sb-big" data-key="enter" onClick={advance}>
-            {index + 1 >= total || over?.() ? 'Finish' : 'Next'}
+          <button ref={nextButton} type="button" className="sb-go" data-key="enter" onClick={advance}>
+            {last ? 'Finish' : 'Next'}
           </button>
-        </>
+        </div>
       ) : (
         <>
-          <div ref={choicesBox} className="sb-choices" role="group" aria-label="Answers">
-            {trial.choices.map((c) => (
-              <button key={c} type="button" className={c === tried ? 'sb-choice sb-wobble' : 'sb-choice'} disabled={phase !== 'answer' || locked || c === tried} onClick={() => choose(c)}>
-                {c}
+          <div ref={choicesBox} className={`sb-choices sb-choices--${trial.ask}`} role="group" aria-label="Answers">
+            {trial.choices.map((c, i) => (
+              <button
+                key={c}
+                type="button"
+                className={c === tried ? 'sb-choice sb-wobble' : 'sb-choice'}
+                aria-label={trial.ask === 'match' ? `Card ${i + 1}` : undefined}
+                disabled={phase !== 'answer' || locked || c === tried}
+                onClick={() => choose(c)}
+              >
+                <ChoiceFace trial={trial} value={c} index={i} hidden={phase !== 'answer'} />
               </button>
             ))}
           </div>
@@ -293,28 +361,6 @@ export function FlashRunner({ total, guidedMode, checking = false, next, onAnswe
           )}
         </>
       )}
-
-      {over ? (
-        // The starting check is 9 to 12 pictures: the dots could not say how long it is.
-        <p className="sr-only" role="status" aria-live="off">{`Picture ${index + 1}`}</p>
-      ) : (
-        <div className="sb-progress" role="img" aria-label={`Picture ${index + 1} of ${total}`}>
-          {Array.from({ length: total }, (_, i) => (
-            <span key={i} className={i < index || (i === index && phase === 'feedback') ? 'on' : ''} />
-          ))}
-        </div>
-      )}
-      <div className="sb-row">
-        {readAloud && (
-          <button type="button" className="sb-btn sb-btn-quiet" aria-pressed={readAloud.on} onClick={() => readAloud.onChange(!readAloud.on)}>
-            <span aria-hidden="true">{readAloud.on ? '🔊 ' : '🔇 '}</span>
-            {readAloud.on ? 'Reading out loud: on' : 'Reading out loud: off'}
-          </button>
-        )}
-        <button type="button" className="sb-btn sb-btn-quiet" onClick={onFinish}>
-          Finish for now
-        </button>
-      </div>
     </section>
   );
 }

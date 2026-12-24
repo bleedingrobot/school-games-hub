@@ -2,14 +2,16 @@
  * Builds one picture to practise. Same seed, same progress and same index always make the same
  * picture, so a test (or a teacher preview) can make it again.
  */
-import { FRAME_CAPACITY, GAP_FILLED, STAGES, SUBITISING_CONFIG, slotOf, stageOf, type PictureType, type StageNumber, type SubitisingConfig } from './config';
+import { askOf, FRAME_CAPACITY, GAP_FILLED, MORE, PAIR_TYPES, pairCode, pairOf, STAGES, SUBITISING_CONFIG, slotOf, stageOf, TYPE_RANGE, flashAnswer, type Ask, type PictureActivity, type PictureType, type StageNumber, type SubitisingConfig } from './config';
 import { flashMs, type Progress } from './engine';
-import { gapKey, subKey, type Activity } from './keys';
-import { makeGapPicture, makePicture, type Picture, type Random } from './patterns';
+import { gapKey, subKey } from './keys';
+import { makeGapPicture, makePicture, matchCards, type Picture, type Random } from './patterns';
 import { seeded } from '../seededRandom';
 
 export interface Trial {
-  activity: Activity;
+  activity: PictureActivity;
+  /** What the pupil is asked: how many, how many empty, which has more, which two parts, or which picture is the same. */
+  ask: Ask;
   stage: StageNumber;
   type: PictureType;
   n: number;
@@ -21,6 +23,8 @@ export interface Trial {
   flashMs: number;
   /** The answer buttons, in order, smallest first. */
   choices: number[];
+  /** "Same number": the picture on each answer button, in the order of `choices`. */
+  cards?: Picture[];
   /** True when this picture comes from a finished stage (review). */
   review: boolean;
 }
@@ -58,7 +62,7 @@ export function choicesFor(answer: number, lo: number, hi: number, count: number
 /** Which stage and picture type to use, and whether it's review. */
 function chooseSource(progress: Progress, index: number, last: { key: string } | null, rng: Random, config: SubitisingConfig): { stage: StageNumber; type: PictureType; review: boolean } {
   const finished = progress.stages.filter((s) => s.finished && s.id !== progress.current).map((s) => s.id);
-  const review = finished.length > 0 && index > 0 && rng() < config.reviewShare;
+  const review = finished.length > 0 && index > 0 && rng() < (progress.stages[progress.current - 1].waiting ? config.waitingReviewShare : config.reviewShare);
   const stage = review ? pick(rng, finished) : progress.current;
   const types = stageOf(stage).types;
   if (progress.stepBack && !review) return { stage, type: types[0], review };
@@ -81,16 +85,20 @@ export function buildTrial(progress: Progress, seed: number, index: number, last
     const gap = def.activity === 'gap' || (def.activity === 'mixed' && rng() < 0.5);
     // Stepping back makes the numbers smaller, never bigger than the stage's lower half.
     const hi = progress.stepBack && !review ? Math.max(def.min, Math.ceil((def.min + def.max) / 2)) : def.max;
-    const n = gap ? gapFilled(type, progress.stepBack && !review ? GAP_STEP_BACK_ANSWER : GAP_MAX_ANSWER, rng) : typeRange(type, def.min, hi, rng);
+    const easy = progress.stepBack && !review;
+    const n = gap ? gapFilled(type, easy ? GAP_STEP_BACK_ANSWER : FRAME_CAPACITY[type] === 20 ? 9 : GAP_MAX_ANSWER, rng) : PAIR_TYPES[type] ? pairNumber(type, easy, rng) : typeRange(type, def.min, hi, rng);
     const key = gap ? gapKey(type, n) : subKey(type, n);
     if (last && last.key === key && attempt < 5) continue;
     const picture = gap ? makeGapPicture(type, n, rng) : makePicture(type, n, rng);
     const capacity = FRAME_CAPACITY[type] ?? def.max;
-    const answer = gap ? capacity - n : n;
+    const answer = gap ? capacity - n : flashAnswer(type, n);
+    const ask = askOf(gap ? 'gap' : 'flash', type);
     const low = gap ? 1 : Math.max(1, def.min - 1);
-    const high = gap ? capacity - 1 : def.max;
+    const high = gap ? (capacity === 20 ? 9 : capacity - 1) : (TYPE_RANGE[type]?.[1] ?? def.max);
+    const choices = PAIR_TYPES[type] ? pairChoices(type, n, rng) : ask === 'match' ? matchChoices(n, rng) : choicesFor(answer, low, high, config.choiceCount, rng);
     return {
       activity: gap ? 'gap' : 'flash',
+      ask,
       stage,
       type,
       n,
@@ -98,7 +106,8 @@ export function buildTrial(progress: Progress, seed: number, index: number, last
       picture,
       answer,
       flashMs: flashMs(stage, progress.stages[stage - 1].answers, config),
-      choices: choicesFor(answer, low, high, config.choiceCount, rng),
+      choices,
+      ...(ask === 'match' ? { cards: matchCards(choices, picture, rng) } : {}),
       review,
     };
   }
@@ -121,6 +130,12 @@ function gapFilled(type: PictureType, maxAnswer: number, rng: Random): number {
 function typeRange(type: PictureType, min: number, max: number, rng: Random): number {
   let lo = min;
   let hi = max;
+  const own = TYPE_RANGE[type];
+  if (own) {
+    lo = own[0];
+    hi = Math.max(lo, Math.min(own[1], max));
+  }
+  if (type === 'doubles') return 2 * (lo / 2 + Math.floor(rng() * (Math.floor(hi / 2) - lo / 2 + 1)));
   if (type === 'five') {
     hi = Math.min(hi, 5);
   } else if (type === 'fiveplus') {
@@ -131,6 +146,63 @@ function typeRange(type: PictureType, min: number, max: number, rng: Random): nu
   }
   if (hi < lo) hi = lo;
   return lo + Math.floor(rng() * (hi - lo + 1));
+}
+
+/** How often the two pictures of "Which has more?" are the same (the research says 20 to 25%). */
+const SAME_SHARE = 0.25;
+
+/** The two numbers of a pair picture, as one (`pairCode`). Easy: smaller numbers, and further apart for "Which has more?". */
+function pairNumber(type: PictureType, easy: boolean, rng: Random): number {
+  const { a: ra, b: rb } = PAIR_TYPES[type]!;
+  const from = ([lo, hi]: readonly [number, number]) => lo + Math.floor(rng() * ((easy ? Math.ceil((lo + hi) / 2) : hi) - lo + 1));
+  if (askOf('flash', type) !== 'more') {
+    let a = from(ra);
+    const b = from(rb);
+    // Two parts of 1 and 1 (or 2) are too small to be worth a look.
+    if (type === 'parts' && a + b < 4) a = 5 - b;
+    return pairCode(a, b);
+  }
+  if (rng() < SAME_SHARE) {
+    const same = from(ra);
+    return pairCode(same, same);
+  }
+  // Close enough to need a real look (1 to 3 apart), but clearly different when stepping back.
+  const gap = easy ? 3 : 1 + Math.floor(rng() * 3);
+  const small = ra[0] + Math.floor(rng() * (ra[1] - gap - ra[0] + 1));
+  return rng() < 0.5 ? pairCode(small, small + gap) : pairCode(small + gap, small);
+}
+
+function shuffled<T>(rng: Random, items: readonly T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** The answer buttons for a pair picture. */
+function pairChoices(type: PictureType, code: number, rng: Random): number[] {
+  const [a, b] = pairOf(code);
+  const range = PAIR_TYPES[type]!;
+  const ask = askOf('flash', type);
+  if (ask === 'more') return [MORE.left, MORE.same, MORE.right];
+  if (ask === 'parts') {
+    // Other pairs near this one: one part right and the other out by one or two, and both parts moved along by one.
+    const fits = ([p, q]: readonly [number, number]) => p >= range.a[0] && p <= range.a[1] && q >= range.b[0] && q <= range.b[1];
+    const near = ([[a + 1, b - 1], [a - 1, b + 1], [a + 1, b], [a, b + 1], [a - 1, b], [a, b - 1], [a + 2, b], [a, b + 2], [a - 2, b], [a, b - 2]] as const).filter(fits);
+    return shuffled(rng, [code, ...shuffled(rng, near).slice(0, 3).map(([p, q]) => pairCode(p, q))]);
+  }
+  // Equal groups and rows: one group more or fewer, one more or fewer in each, so counting on by ones gives nothing away.
+  const right = a * b;
+  const near = [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, right + 1, right - 1, right + 2].filter((v, i, all) => v !== right && v > 1 && all.indexOf(v) === i);
+  return [right, ...shuffled(rng, near).slice(0, 4)].sort((p, q) => p - q);
+}
+
+/** Three numbers for "Same number": the right one and two close to it, in any order. */
+function matchChoices(n: number, rng: Random): number[] {
+  const near = [n - 2, n - 1, n + 1, n + 2].filter((v) => v >= 3 && v <= 10);
+  return shuffled(rng, [n, ...shuffled(rng, near).slice(0, 2)]);
 }
 
 export { STAGES };

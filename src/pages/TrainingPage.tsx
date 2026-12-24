@@ -82,6 +82,8 @@ function subStateFrom(quick: QuickLoad | undefined): SubState {
     startStage: q?.startStage ?? 1,
     finished: q?.finished ?? 0,
     guidedMode: q?.guided ?? false,
+    visits: q?.visits ?? 0,
+    visitDay: q?.visitDay ?? '',
     sessionsDone: Math.floor(quick.answers.length / SUBITISING_CONFIG.sessionTrials),
   };
 }
@@ -150,7 +152,7 @@ function Loaded({ player, start, offline, quickStart, placeFirst, check, sitting
     const before = quickRef.current;
     quickRef.current = next;
     setQuick(next);
-    if (next.placed !== before.placed || next.startStage !== before.startStage || next.finished !== before.finished || next.guidedMode !== before.guidedMode) {
+    if (next.placed !== before.placed || next.startStage !== before.startStage || next.finished !== before.finished || next.guidedMode !== before.guidedMode || next.visits !== before.visits) {
       usedQuickRef.current = true;
       setUsedQuick(true);
       saveStudent();

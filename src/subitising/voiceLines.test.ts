@@ -1,10 +1,11 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { STAGES } from '../../shared/subitising/config';
-import { groupSizes, makePicture } from '../../shared/subitising/patterns';
+import { STAGES, SUBITISING_CONFIG } from '../../shared/subitising/config';
+import { progressFrom } from '../../shared/subitising/engine';
+import { buildTrial } from '../../shared/subitising/trials';
 import { voiceSlug } from '../speech';
-import { allVoiceLines, flashFeedback } from './voiceLines';
+import { allVoiceLines, feedbackFor, helpedPrompt, questionPrompt, readyPrompt } from './voiceLines';
 
 // The list scripts/voice-clips.py records. After changing a line, rewrite it with
 //   WRITE_VOICE_LINES=1 npx vitest run src/subitising/voiceLines.test.ts
@@ -24,24 +25,15 @@ describe('Quick looks voice clips', () => {
     expect(JSON.parse(readFileSync(listFile, 'utf8'))).toEqual(lines);
   });
 
-  it('covers the groups every picture can show', () => {
+  it('covers what is said after every kind of picture', () => {
     const all = new Set(allVoiceLines());
-    let seed = 7;
-    const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const missing = new Set<string>();
     for (const stage of STAGES) {
-      for (const type of stage.types) {
-        for (let n = stage.min; n <= stage.max; n++) {
-          for (let k = 0; k < 200; k++) {
-            let sizes: number[];
-            try {
-              sizes = groupSizes(makePicture(type, n, rng));
-            } catch {
-              break; // a number this type never shows (trials.ts keeps each type to its own range)
-            }
-            const line = flashFeedback(true, n, sizes);
-            if (!all.has(line)) missing.add(`${type}: ${line}`);
-          }
+      const progress = progressFrom([], stage.id);
+      for (let seed = 1; seed <= 150; seed++) {
+        const t = buildTrial({ ...progress, stepBack: seed % 3 === 0 }, seed, seed, null, { ...SUBITISING_CONFIG, reviewShare: 0 });
+        for (const line of [feedbackFor(t, true), feedbackFor(t, false), readyPrompt(t.ask, t.type), questionPrompt(t.ask, true, false), helpedPrompt(t.ask, t.answer)]) {
+          if (!all.has(line)) missing.add(`${t.key}: ${line}`);
         }
       }
     }

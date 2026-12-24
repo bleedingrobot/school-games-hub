@@ -5,7 +5,6 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { STAGES, type StageNumber } from '../../shared/subitising/config';
-import { subKey } from '../../shared/subitising/keys';
 import { dayString } from '../../shared/training/records';
 import { SubitisingApp } from '../../src/subitising/SubitisingApp';
 import { emptySubState, loadSubState, saveSubState, type SubState } from '../../src/subitising/store';
@@ -18,13 +17,11 @@ function Preview() {
     setStateRaw(s);
   };
   /** Pretend the student has finished the stages below `stage`, and is just starting it. */
-  const jumpTo = (stage: StageNumber) => setState({ ...state, placed: true, startStage: stage });
-  /** Pretend the current stage is nearly done: 7 right answers across all its picture types. */
+  const jumpTo = (stage: StageNumber) => setState({ ...state, placed: true, startStage: stage, visits: stage });
+  /** Pretend the current stage is finished. */
   const nearly = () => {
     const stage = STAGES[state.startStage - 1];
-    const now = Date.now();
-    const more = Array.from({ length: 8 }, (_, i) => ({ key: subKey(stage.types[i % stage.types.length], stage.min), correct: i !== 3, at: now + i }));
-    setState({ ...state, placed: true, answers: [...state.answers, ...more] });
+    setState({ ...state, placed: true, startStage: Math.min(21, stage.id + 1) as StageNumber, visits: state.visits + 1 });
   };
 
   const tools = (
@@ -33,7 +30,7 @@ function Preview() {
       <div className="sb-row">
         {STAGES.map((s) => (
           <button key={s.id} type="button" className="sb-btn" onClick={() => jumpTo(s.id)}>
-            Start at stage {s.id}
+            {s.id}
           </button>
         ))}
       </div>

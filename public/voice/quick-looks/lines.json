@@ -56,6 +56,98 @@
   "text": "This is a new kind of picture. Some squares have a counter and some are empty. Tap how many squares are empty. This one stays so you can practise."
  },
  {
+  "slug": "get-ready-how-many-fingers",
+  "text": "Get ready: how many fingers?"
+ },
+ {
+  "slug": "get-ready-how-many-beads",
+  "text": "Get ready: how many beads?"
+ },
+ {
+  "slug": "get-ready-which-has-more",
+  "text": "Get ready: which has more?"
+ },
+ {
+  "slug": "get-ready-which-two-parts",
+  "text": "Get ready: which two parts?"
+ },
+ {
+  "slug": "get-ready-look-for-the-same-number",
+  "text": "Get ready: look for the same number."
+ },
+ {
+  "slug": "which-had-more",
+  "text": "Which had more?"
+ },
+ {
+  "slug": "which-has-more",
+  "text": "Which has more?"
+ },
+ {
+  "slug": "which-two-parts-did-you-see",
+  "text": "Which two parts did you see?"
+ },
+ {
+  "slug": "which-two-parts-can-you-see",
+  "text": "Which two parts can you see?"
+ },
+ {
+  "slug": "which-card-shows-the-same-number",
+  "text": "Which card shows the same number?"
+ },
+ {
+  "slug": "a-look-back-which-had-more",
+  "text": "A look back. Which had more?"
+ },
+ {
+  "slug": "a-look-back-which-has-more",
+  "text": "A look back. Which has more?"
+ },
+ {
+  "slug": "a-look-back-which-two-parts-did-you-see",
+  "text": "A look back. Which two parts did you see?"
+ },
+ {
+  "slug": "a-look-back-which-two-parts-can-you-see",
+  "text": "A look back. Which two parts can you see?"
+ },
+ {
+  "slug": "a-look-back-which-card-shows-the-same-number",
+  "text": "A look back. Which card shows the same number?"
+ },
+ {
+  "slug": "take-your-time-which-has-more",
+  "text": "Take your time. Which has more?"
+ },
+ {
+  "slug": "take-your-time-how-many-of-each-colour",
+  "text": "Take your time. How many of each colour?"
+ },
+ {
+  "slug": "take-your-time-which-card-shows-the-same-number",
+  "text": "Take your time. Which card shows the same number?"
+ },
+ {
+  "slug": "two-pictures-show-at-once-tap-the-side-that-has-more-or-tap-same-this-one-stays-so-you-can-practise",
+  "text": "Two pictures show at once. Tap the side that has more, or tap Same. This one stays so you can practise."
+ },
+ {
+  "slug": "this-picture-has-two-colours-tap-how-many-you-see-of-each-this-one-stays-so-you-can-practise",
+  "text": "This picture has two colours. Tap how many you see of each. This one stays so you can practise."
+ },
+ {
+  "slug": "look-at-the-picture-then-tap-the-card-that-shows-the-same-number-this-one-stays-so-you-can-practise",
+  "text": "Look at the picture. Then tap the card that shows the same number. This one stays so you can practise."
+ },
+ {
+  "slug": "a-new-friend-has-come-to-live-in-your-garden",
+  "text": "A new friend has come to live in your garden!"
+ },
+ {
+  "slug": "one-plant-is-ready-to-flower-come-back-tomorrow-to-see-it-open",
+  "text": "One plant is ready to flower. Come back tomorrow to see it open!"
+ },
+ {
   "slug": "the-picture-stayed-on-today-so-your-plants-grew-a-little-switch-flashing-back-on-to-finish-them",
   "text": "The picture stayed on today, so your plants grew a little. Switch flashing back on to finish them."
  },
@@ -340,6 +432,782 @@
   "text": "Let me show you again. It was 10: 5 and 5."
  },
  {
+  "slug": "yes-11-10-and-1",
+  "text": "Yes! 11: 10 and 1."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-11-10-and-1",
+  "text": "Let me show you again. It was 11: 10 and 1."
+ },
+ {
+  "slug": "yes-11-6-and-5",
+  "text": "Yes! 11: 6 and 5."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-11-6-and-5",
+  "text": "Let me show you again. It was 11: 6 and 5."
+ },
+ {
+  "slug": "yes-12-10-and-2",
+  "text": "Yes! 12: 10 and 2."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-12-10-and-2",
+  "text": "Let me show you again. It was 12: 10 and 2."
+ },
+ {
+  "slug": "yes-12-6-and-6",
+  "text": "Yes! 12: 6 and 6."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-12-6-and-6",
+  "text": "Let me show you again. It was 12: 6 and 6."
+ },
+ {
+  "slug": "yes-13-10-and-3",
+  "text": "Yes! 13: 10 and 3."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-13-10-and-3",
+  "text": "Let me show you again. It was 13: 10 and 3."
+ },
+ {
+  "slug": "yes-13-7-and-6",
+  "text": "Yes! 13: 7 and 6."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-13-7-and-6",
+  "text": "Let me show you again. It was 13: 7 and 6."
+ },
+ {
+  "slug": "yes-14-10-and-4",
+  "text": "Yes! 14: 10 and 4."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-14-10-and-4",
+  "text": "Let me show you again. It was 14: 10 and 4."
+ },
+ {
+  "slug": "yes-14-7-and-7",
+  "text": "Yes! 14: 7 and 7."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-14-7-and-7",
+  "text": "Let me show you again. It was 14: 7 and 7."
+ },
+ {
+  "slug": "yes-15-10-and-5",
+  "text": "Yes! 15: 10 and 5."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-15-10-and-5",
+  "text": "Let me show you again. It was 15: 10 and 5."
+ },
+ {
+  "slug": "yes-15-8-and-7",
+  "text": "Yes! 15: 8 and 7."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-15-8-and-7",
+  "text": "Let me show you again. It was 15: 8 and 7."
+ },
+ {
+  "slug": "yes-16-10-and-6",
+  "text": "Yes! 16: 10 and 6."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-16-10-and-6",
+  "text": "Let me show you again. It was 16: 10 and 6."
+ },
+ {
+  "slug": "yes-16-8-and-8",
+  "text": "Yes! 16: 8 and 8."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-16-8-and-8",
+  "text": "Let me show you again. It was 16: 8 and 8."
+ },
+ {
+  "slug": "yes-17-10-and-7",
+  "text": "Yes! 17: 10 and 7."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-17-10-and-7",
+  "text": "Let me show you again. It was 17: 10 and 7."
+ },
+ {
+  "slug": "yes-17-9-and-8",
+  "text": "Yes! 17: 9 and 8."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-17-9-and-8",
+  "text": "Let me show you again. It was 17: 9 and 8."
+ },
+ {
+  "slug": "yes-18-10-and-8",
+  "text": "Yes! 18: 10 and 8."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-18-10-and-8",
+  "text": "Let me show you again. It was 18: 10 and 8."
+ },
+ {
+  "slug": "yes-18-9-and-9",
+  "text": "Yes! 18: 9 and 9."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-18-9-and-9",
+  "text": "Let me show you again. It was 18: 9 and 9."
+ },
+ {
+  "slug": "yes-19-10-and-9",
+  "text": "Yes! 19: 10 and 9."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-19-10-and-9",
+  "text": "Let me show you again. It was 19: 10 and 9."
+ },
+ {
+  "slug": "yes-20-10-and-10",
+  "text": "Yes! 20: 10 and 10."
+ },
+ {
+  "slug": "let-me-show-you-again-it-was-20-10-and-10",
+  "text": "Let me show you again. It was 20: 10 and 10."
+ },
+ {
+  "slug": "yes-they-both-show-4",
+  "text": "Yes! They both show 4."
+ },
+ {
+  "slug": "yes-they-both-show-5",
+  "text": "Yes! They both show 5."
+ },
+ {
+  "slug": "yes-they-both-show-6",
+  "text": "Yes! They both show 6."
+ },
+ {
+  "slug": "yes-they-both-show-7",
+  "text": "Yes! They both show 7."
+ },
+ {
+  "slug": "yes-they-both-show-8",
+  "text": "Yes! They both show 8."
+ },
+ {
+  "slug": "yes-they-both-show-9",
+  "text": "Yes! They both show 9."
+ },
+ {
+  "slug": "yes-they-both-show-10",
+  "text": "Yes! They both show 10."
+ },
+ {
+  "slug": "yes-they-are-the-same-3-and-3",
+  "text": "Yes! They are the same: 3 and 3."
+ },
+ {
+  "slug": "yes-4-is-more-than-3",
+  "text": "Yes! 4 is more than 3."
+ },
+ {
+  "slug": "yes-5-is-more-than-3",
+  "text": "Yes! 5 is more than 3."
+ },
+ {
+  "slug": "yes-6-is-more-than-3",
+  "text": "Yes! 6 is more than 3."
+ },
+ {
+  "slug": "yes-they-are-the-same-4-and-4",
+  "text": "Yes! They are the same: 4 and 4."
+ },
+ {
+  "slug": "yes-5-is-more-than-4",
+  "text": "Yes! 5 is more than 4."
+ },
+ {
+  "slug": "yes-6-is-more-than-4",
+  "text": "Yes! 6 is more than 4."
+ },
+ {
+  "slug": "yes-7-is-more-than-4",
+  "text": "Yes! 7 is more than 4."
+ },
+ {
+  "slug": "yes-they-are-the-same-5-and-5",
+  "text": "Yes! They are the same: 5 and 5."
+ },
+ {
+  "slug": "yes-6-is-more-than-5",
+  "text": "Yes! 6 is more than 5."
+ },
+ {
+  "slug": "yes-7-is-more-than-5",
+  "text": "Yes! 7 is more than 5."
+ },
+ {
+  "slug": "yes-8-is-more-than-5",
+  "text": "Yes! 8 is more than 5."
+ },
+ {
+  "slug": "yes-they-are-the-same-6-and-6",
+  "text": "Yes! They are the same: 6 and 6."
+ },
+ {
+  "slug": "yes-7-is-more-than-6",
+  "text": "Yes! 7 is more than 6."
+ },
+ {
+  "slug": "yes-8-is-more-than-6",
+  "text": "Yes! 8 is more than 6."
+ },
+ {
+  "slug": "yes-9-is-more-than-6",
+  "text": "Yes! 9 is more than 6."
+ },
+ {
+  "slug": "yes-they-are-the-same-7-and-7",
+  "text": "Yes! They are the same: 7 and 7."
+ },
+ {
+  "slug": "yes-8-is-more-than-7",
+  "text": "Yes! 8 is more than 7."
+ },
+ {
+  "slug": "yes-9-is-more-than-7",
+  "text": "Yes! 9 is more than 7."
+ },
+ {
+  "slug": "yes-they-are-the-same-8-and-8",
+  "text": "Yes! They are the same: 8 and 8."
+ },
+ {
+  "slug": "yes-9-is-more-than-8",
+  "text": "Yes! 9 is more than 8."
+ },
+ {
+  "slug": "yes-they-are-the-same-9-and-9",
+  "text": "Yes! They are the same: 9 and 9."
+ },
+ {
+  "slug": "yes-1-and-3-make-4",
+  "text": "Yes! 1 and 3 make 4."
+ },
+ {
+  "slug": "yes-1-and-4-make-5",
+  "text": "Yes! 1 and 4 make 5."
+ },
+ {
+  "slug": "yes-1-and-5-make-6",
+  "text": "Yes! 1 and 5 make 6."
+ },
+ {
+  "slug": "yes-2-and-2-make-4",
+  "text": "Yes! 2 and 2 make 4."
+ },
+ {
+  "slug": "yes-2-and-3-make-5",
+  "text": "Yes! 2 and 3 make 5."
+ },
+ {
+  "slug": "yes-2-and-4-make-6",
+  "text": "Yes! 2 and 4 make 6."
+ },
+ {
+  "slug": "yes-2-and-5-make-7",
+  "text": "Yes! 2 and 5 make 7."
+ },
+ {
+  "slug": "yes-3-and-1-make-4",
+  "text": "Yes! 3 and 1 make 4."
+ },
+ {
+  "slug": "yes-3-and-2-make-5",
+  "text": "Yes! 3 and 2 make 5."
+ },
+ {
+  "slug": "yes-3-and-3-make-6",
+  "text": "Yes! 3 and 3 make 6."
+ },
+ {
+  "slug": "yes-3-and-4-make-7",
+  "text": "Yes! 3 and 4 make 7."
+ },
+ {
+  "slug": "yes-3-and-5-make-8",
+  "text": "Yes! 3 and 5 make 8."
+ },
+ {
+  "slug": "yes-4-and-1-make-5",
+  "text": "Yes! 4 and 1 make 5."
+ },
+ {
+  "slug": "yes-4-and-2-make-6",
+  "text": "Yes! 4 and 2 make 6."
+ },
+ {
+  "slug": "yes-4-and-3-make-7",
+  "text": "Yes! 4 and 3 make 7."
+ },
+ {
+  "slug": "yes-4-and-4-make-8",
+  "text": "Yes! 4 and 4 make 8."
+ },
+ {
+  "slug": "yes-4-and-5-make-9",
+  "text": "Yes! 4 and 5 make 9."
+ },
+ {
+  "slug": "yes-5-and-1-make-6",
+  "text": "Yes! 5 and 1 make 6."
+ },
+ {
+  "slug": "yes-5-and-2-make-7",
+  "text": "Yes! 5 and 2 make 7."
+ },
+ {
+  "slug": "yes-5-and-3-make-8",
+  "text": "Yes! 5 and 3 make 8."
+ },
+ {
+  "slug": "yes-5-and-4-make-9",
+  "text": "Yes! 5 and 4 make 9."
+ },
+ {
+  "slug": "yes-5-and-5-make-10",
+  "text": "Yes! 5 and 5 make 10."
+ },
+ {
+  "slug": "yes-2-groups-of-2-make-4",
+  "text": "Yes! 2 groups of 2 make 4."
+ },
+ {
+  "slug": "yes-2-groups-of-3-make-6",
+  "text": "Yes! 2 groups of 3 make 6."
+ },
+ {
+  "slug": "yes-2-groups-of-4-make-8",
+  "text": "Yes! 2 groups of 4 make 8."
+ },
+ {
+  "slug": "yes-2-groups-of-5-make-10",
+  "text": "Yes! 2 groups of 5 make 10."
+ },
+ {
+  "slug": "yes-3-groups-of-2-make-6",
+  "text": "Yes! 3 groups of 2 make 6."
+ },
+ {
+  "slug": "yes-3-groups-of-3-make-9",
+  "text": "Yes! 3 groups of 3 make 9."
+ },
+ {
+  "slug": "yes-3-groups-of-4-make-12",
+  "text": "Yes! 3 groups of 4 make 12."
+ },
+ {
+  "slug": "yes-3-groups-of-5-make-15",
+  "text": "Yes! 3 groups of 5 make 15."
+ },
+ {
+  "slug": "yes-4-groups-of-2-make-8",
+  "text": "Yes! 4 groups of 2 make 8."
+ },
+ {
+  "slug": "yes-4-groups-of-3-make-12",
+  "text": "Yes! 4 groups of 3 make 12."
+ },
+ {
+  "slug": "yes-4-groups-of-4-make-16",
+  "text": "Yes! 4 groups of 4 make 16."
+ },
+ {
+  "slug": "yes-4-groups-of-5-make-20",
+  "text": "Yes! 4 groups of 5 make 20."
+ },
+ {
+  "slug": "yes-2-rows-of-2-make-4",
+  "text": "Yes! 2 rows of 2 make 4."
+ },
+ {
+  "slug": "yes-2-rows-of-3-make-6",
+  "text": "Yes! 2 rows of 3 make 6."
+ },
+ {
+  "slug": "yes-2-rows-of-4-make-8",
+  "text": "Yes! 2 rows of 4 make 8."
+ },
+ {
+  "slug": "yes-2-rows-of-5-make-10",
+  "text": "Yes! 2 rows of 5 make 10."
+ },
+ {
+  "slug": "yes-3-rows-of-2-make-6",
+  "text": "Yes! 3 rows of 2 make 6."
+ },
+ {
+  "slug": "yes-3-rows-of-3-make-9",
+  "text": "Yes! 3 rows of 3 make 9."
+ },
+ {
+  "slug": "yes-3-rows-of-4-make-12",
+  "text": "Yes! 3 rows of 4 make 12."
+ },
+ {
+  "slug": "yes-3-rows-of-5-make-15",
+  "text": "Yes! 3 rows of 5 make 15."
+ },
+ {
+  "slug": "yes-4-rows-of-2-make-8",
+  "text": "Yes! 4 rows of 2 make 8."
+ },
+ {
+  "slug": "yes-4-rows-of-3-make-12",
+  "text": "Yes! 4 rows of 3 make 12."
+ },
+ {
+  "slug": "yes-4-rows-of-4-make-16",
+  "text": "Yes! 4 rows of 4 make 16."
+ },
+ {
+  "slug": "yes-4-rows-of-5-make-20",
+  "text": "Yes! 4 rows of 5 make 20."
+ },
+ {
+  "slug": "yes-5-rows-of-2-make-10",
+  "text": "Yes! 5 rows of 2 make 10."
+ },
+ {
+  "slug": "yes-5-rows-of-3-make-15",
+  "text": "Yes! 5 rows of 3 make 15."
+ },
+ {
+  "slug": "yes-5-rows-of-4-make-20",
+  "text": "Yes! 5 rows of 4 make 20."
+ },
+ {
+  "slug": "yes-5-rows-of-5-make-25",
+  "text": "Yes! 5 rows of 5 make 25."
+ },
+ {
+  "slug": "let-me-show-you-again-this-one-shows-4",
+  "text": "Let me show you again. This one shows 4."
+ },
+ {
+  "slug": "let-me-show-you-again-this-one-shows-5",
+  "text": "Let me show you again. This one shows 5."
+ },
+ {
+  "slug": "let-me-show-you-again-this-one-shows-6",
+  "text": "Let me show you again. This one shows 6."
+ },
+ {
+  "slug": "let-me-show-you-again-this-one-shows-7",
+  "text": "Let me show you again. This one shows 7."
+ },
+ {
+  "slug": "let-me-show-you-again-this-one-shows-8",
+  "text": "Let me show you again. This one shows 8."
+ },
+ {
+  "slug": "let-me-show-you-again-this-one-shows-9",
+  "text": "Let me show you again. This one shows 9."
+ },
+ {
+  "slug": "let-me-show-you-again-this-one-shows-10",
+  "text": "Let me show you again. This one shows 10."
+ },
+ {
+  "slug": "let-me-show-you-again-they-are-the-same-3-and-3",
+  "text": "Let me show you again. They are the same: 3 and 3."
+ },
+ {
+  "slug": "let-me-show-you-again-4-is-more-than-3",
+  "text": "Let me show you again. 4 is more than 3."
+ },
+ {
+  "slug": "let-me-show-you-again-5-is-more-than-3",
+  "text": "Let me show you again. 5 is more than 3."
+ },
+ {
+  "slug": "let-me-show-you-again-6-is-more-than-3",
+  "text": "Let me show you again. 6 is more than 3."
+ },
+ {
+  "slug": "let-me-show-you-again-they-are-the-same-4-and-4",
+  "text": "Let me show you again. They are the same: 4 and 4."
+ },
+ {
+  "slug": "let-me-show-you-again-5-is-more-than-4",
+  "text": "Let me show you again. 5 is more than 4."
+ },
+ {
+  "slug": "let-me-show-you-again-6-is-more-than-4",
+  "text": "Let me show you again. 6 is more than 4."
+ },
+ {
+  "slug": "let-me-show-you-again-7-is-more-than-4",
+  "text": "Let me show you again. 7 is more than 4."
+ },
+ {
+  "slug": "let-me-show-you-again-they-are-the-same-5-and-5",
+  "text": "Let me show you again. They are the same: 5 and 5."
+ },
+ {
+  "slug": "let-me-show-you-again-6-is-more-than-5",
+  "text": "Let me show you again. 6 is more than 5."
+ },
+ {
+  "slug": "let-me-show-you-again-7-is-more-than-5",
+  "text": "Let me show you again. 7 is more than 5."
+ },
+ {
+  "slug": "let-me-show-you-again-8-is-more-than-5",
+  "text": "Let me show you again. 8 is more than 5."
+ },
+ {
+  "slug": "let-me-show-you-again-they-are-the-same-6-and-6",
+  "text": "Let me show you again. They are the same: 6 and 6."
+ },
+ {
+  "slug": "let-me-show-you-again-7-is-more-than-6",
+  "text": "Let me show you again. 7 is more than 6."
+ },
+ {
+  "slug": "let-me-show-you-again-8-is-more-than-6",
+  "text": "Let me show you again. 8 is more than 6."
+ },
+ {
+  "slug": "let-me-show-you-again-9-is-more-than-6",
+  "text": "Let me show you again. 9 is more than 6."
+ },
+ {
+  "slug": "let-me-show-you-again-they-are-the-same-7-and-7",
+  "text": "Let me show you again. They are the same: 7 and 7."
+ },
+ {
+  "slug": "let-me-show-you-again-8-is-more-than-7",
+  "text": "Let me show you again. 8 is more than 7."
+ },
+ {
+  "slug": "let-me-show-you-again-9-is-more-than-7",
+  "text": "Let me show you again. 9 is more than 7."
+ },
+ {
+  "slug": "let-me-show-you-again-they-are-the-same-8-and-8",
+  "text": "Let me show you again. They are the same: 8 and 8."
+ },
+ {
+  "slug": "let-me-show-you-again-9-is-more-than-8",
+  "text": "Let me show you again. 9 is more than 8."
+ },
+ {
+  "slug": "let-me-show-you-again-they-are-the-same-9-and-9",
+  "text": "Let me show you again. They are the same: 9 and 9."
+ },
+ {
+  "slug": "let-me-show-you-again-1-and-3-make-4",
+  "text": "Let me show you again. 1 and 3 make 4."
+ },
+ {
+  "slug": "let-me-show-you-again-1-and-4-make-5",
+  "text": "Let me show you again. 1 and 4 make 5."
+ },
+ {
+  "slug": "let-me-show-you-again-1-and-5-make-6",
+  "text": "Let me show you again. 1 and 5 make 6."
+ },
+ {
+  "slug": "let-me-show-you-again-2-and-2-make-4",
+  "text": "Let me show you again. 2 and 2 make 4."
+ },
+ {
+  "slug": "let-me-show-you-again-2-and-3-make-5",
+  "text": "Let me show you again. 2 and 3 make 5."
+ },
+ {
+  "slug": "let-me-show-you-again-2-and-4-make-6",
+  "text": "Let me show you again. 2 and 4 make 6."
+ },
+ {
+  "slug": "let-me-show-you-again-2-and-5-make-7",
+  "text": "Let me show you again. 2 and 5 make 7."
+ },
+ {
+  "slug": "let-me-show-you-again-3-and-1-make-4",
+  "text": "Let me show you again. 3 and 1 make 4."
+ },
+ {
+  "slug": "let-me-show-you-again-3-and-2-make-5",
+  "text": "Let me show you again. 3 and 2 make 5."
+ },
+ {
+  "slug": "let-me-show-you-again-3-and-3-make-6",
+  "text": "Let me show you again. 3 and 3 make 6."
+ },
+ {
+  "slug": "let-me-show-you-again-3-and-4-make-7",
+  "text": "Let me show you again. 3 and 4 make 7."
+ },
+ {
+  "slug": "let-me-show-you-again-3-and-5-make-8",
+  "text": "Let me show you again. 3 and 5 make 8."
+ },
+ {
+  "slug": "let-me-show-you-again-4-and-1-make-5",
+  "text": "Let me show you again. 4 and 1 make 5."
+ },
+ {
+  "slug": "let-me-show-you-again-4-and-2-make-6",
+  "text": "Let me show you again. 4 and 2 make 6."
+ },
+ {
+  "slug": "let-me-show-you-again-4-and-3-make-7",
+  "text": "Let me show you again. 4 and 3 make 7."
+ },
+ {
+  "slug": "let-me-show-you-again-4-and-4-make-8",
+  "text": "Let me show you again. 4 and 4 make 8."
+ },
+ {
+  "slug": "let-me-show-you-again-4-and-5-make-9",
+  "text": "Let me show you again. 4 and 5 make 9."
+ },
+ {
+  "slug": "let-me-show-you-again-5-and-1-make-6",
+  "text": "Let me show you again. 5 and 1 make 6."
+ },
+ {
+  "slug": "let-me-show-you-again-5-and-2-make-7",
+  "text": "Let me show you again. 5 and 2 make 7."
+ },
+ {
+  "slug": "let-me-show-you-again-5-and-3-make-8",
+  "text": "Let me show you again. 5 and 3 make 8."
+ },
+ {
+  "slug": "let-me-show-you-again-5-and-4-make-9",
+  "text": "Let me show you again. 5 and 4 make 9."
+ },
+ {
+  "slug": "let-me-show-you-again-5-and-5-make-10",
+  "text": "Let me show you again. 5 and 5 make 10."
+ },
+ {
+  "slug": "let-me-show-you-again-2-groups-of-2-make-4",
+  "text": "Let me show you again. 2 groups of 2 make 4."
+ },
+ {
+  "slug": "let-me-show-you-again-2-groups-of-3-make-6",
+  "text": "Let me show you again. 2 groups of 3 make 6."
+ },
+ {
+  "slug": "let-me-show-you-again-2-groups-of-4-make-8",
+  "text": "Let me show you again. 2 groups of 4 make 8."
+ },
+ {
+  "slug": "let-me-show-you-again-2-groups-of-5-make-10",
+  "text": "Let me show you again. 2 groups of 5 make 10."
+ },
+ {
+  "slug": "let-me-show-you-again-3-groups-of-2-make-6",
+  "text": "Let me show you again. 3 groups of 2 make 6."
+ },
+ {
+  "slug": "let-me-show-you-again-3-groups-of-3-make-9",
+  "text": "Let me show you again. 3 groups of 3 make 9."
+ },
+ {
+  "slug": "let-me-show-you-again-3-groups-of-4-make-12",
+  "text": "Let me show you again. 3 groups of 4 make 12."
+ },
+ {
+  "slug": "let-me-show-you-again-3-groups-of-5-make-15",
+  "text": "Let me show you again. 3 groups of 5 make 15."
+ },
+ {
+  "slug": "let-me-show-you-again-4-groups-of-2-make-8",
+  "text": "Let me show you again. 4 groups of 2 make 8."
+ },
+ {
+  "slug": "let-me-show-you-again-4-groups-of-3-make-12",
+  "text": "Let me show you again. 4 groups of 3 make 12."
+ },
+ {
+  "slug": "let-me-show-you-again-4-groups-of-4-make-16",
+  "text": "Let me show you again. 4 groups of 4 make 16."
+ },
+ {
+  "slug": "let-me-show-you-again-4-groups-of-5-make-20",
+  "text": "Let me show you again. 4 groups of 5 make 20."
+ },
+ {
+  "slug": "let-me-show-you-again-2-rows-of-2-make-4",
+  "text": "Let me show you again. 2 rows of 2 make 4."
+ },
+ {
+  "slug": "let-me-show-you-again-2-rows-of-3-make-6",
+  "text": "Let me show you again. 2 rows of 3 make 6."
+ },
+ {
+  "slug": "let-me-show-you-again-2-rows-of-4-make-8",
+  "text": "Let me show you again. 2 rows of 4 make 8."
+ },
+ {
+  "slug": "let-me-show-you-again-2-rows-of-5-make-10",
+  "text": "Let me show you again. 2 rows of 5 make 10."
+ },
+ {
+  "slug": "let-me-show-you-again-3-rows-of-2-make-6",
+  "text": "Let me show you again. 3 rows of 2 make 6."
+ },
+ {
+  "slug": "let-me-show-you-again-3-rows-of-3-make-9",
+  "text": "Let me show you again. 3 rows of 3 make 9."
+ },
+ {
+  "slug": "let-me-show-you-again-3-rows-of-4-make-12",
+  "text": "Let me show you again. 3 rows of 4 make 12."
+ },
+ {
+  "slug": "let-me-show-you-again-3-rows-of-5-make-15",
+  "text": "Let me show you again. 3 rows of 5 make 15."
+ },
+ {
+  "slug": "let-me-show-you-again-4-rows-of-2-make-8",
+  "text": "Let me show you again. 4 rows of 2 make 8."
+ },
+ {
+  "slug": "let-me-show-you-again-4-rows-of-3-make-12",
+  "text": "Let me show you again. 4 rows of 3 make 12."
+ },
+ {
+  "slug": "let-me-show-you-again-4-rows-of-4-make-16",
+  "text": "Let me show you again. 4 rows of 4 make 16."
+ },
+ {
+  "slug": "let-me-show-you-again-4-rows-of-5-make-20",
+  "text": "Let me show you again. 4 rows of 5 make 20."
+ },
+ {
+  "slug": "let-me-show-you-again-5-rows-of-2-make-10",
+  "text": "Let me show you again. 5 rows of 2 make 10."
+ },
+ {
+  "slug": "let-me-show-you-again-5-rows-of-3-make-15",
+  "text": "Let me show you again. 5 rows of 3 make 15."
+ },
+ {
+  "slug": "let-me-show-you-again-5-rows-of-4-make-20",
+  "text": "Let me show you again. 5 rows of 4 make 20."
+ },
+ {
+  "slug": "let-me-show-you-again-5-rows-of-5-make-25",
+  "text": "Let me show you again. 5 rows of 5 make 25."
+ },
+ {
   "slug": "yes-1-counter-and-4-empty-squares-make-5",
   "text": "Yes! 1 counter and 4 empty squares make 5."
  },
@@ -426,5 +1294,77 @@
  {
   "slug": "not-quite-9-counters-and-1-empty-square-make-10",
   "text": "Not quite. 9 counters and 1 empty square make 10."
+ },
+ {
+  "slug": "yes-11-counters-and-9-empty-squares-make-20",
+  "text": "Yes! 11 counters and 9 empty squares make 20."
+ },
+ {
+  "slug": "not-quite-11-counters-and-9-empty-squares-make-20",
+  "text": "Not quite. 11 counters and 9 empty squares make 20."
+ },
+ {
+  "slug": "yes-12-counters-and-8-empty-squares-make-20",
+  "text": "Yes! 12 counters and 8 empty squares make 20."
+ },
+ {
+  "slug": "not-quite-12-counters-and-8-empty-squares-make-20",
+  "text": "Not quite. 12 counters and 8 empty squares make 20."
+ },
+ {
+  "slug": "yes-13-counters-and-7-empty-squares-make-20",
+  "text": "Yes! 13 counters and 7 empty squares make 20."
+ },
+ {
+  "slug": "not-quite-13-counters-and-7-empty-squares-make-20",
+  "text": "Not quite. 13 counters and 7 empty squares make 20."
+ },
+ {
+  "slug": "yes-14-counters-and-6-empty-squares-make-20",
+  "text": "Yes! 14 counters and 6 empty squares make 20."
+ },
+ {
+  "slug": "not-quite-14-counters-and-6-empty-squares-make-20",
+  "text": "Not quite. 14 counters and 6 empty squares make 20."
+ },
+ {
+  "slug": "yes-15-counters-and-5-empty-squares-make-20",
+  "text": "Yes! 15 counters and 5 empty squares make 20."
+ },
+ {
+  "slug": "not-quite-15-counters-and-5-empty-squares-make-20",
+  "text": "Not quite. 15 counters and 5 empty squares make 20."
+ },
+ {
+  "slug": "yes-16-counters-and-4-empty-squares-make-20",
+  "text": "Yes! 16 counters and 4 empty squares make 20."
+ },
+ {
+  "slug": "not-quite-16-counters-and-4-empty-squares-make-20",
+  "text": "Not quite. 16 counters and 4 empty squares make 20."
+ },
+ {
+  "slug": "yes-17-counters-and-3-empty-squares-make-20",
+  "text": "Yes! 17 counters and 3 empty squares make 20."
+ },
+ {
+  "slug": "not-quite-17-counters-and-3-empty-squares-make-20",
+  "text": "Not quite. 17 counters and 3 empty squares make 20."
+ },
+ {
+  "slug": "yes-18-counters-and-2-empty-squares-make-20",
+  "text": "Yes! 18 counters and 2 empty squares make 20."
+ },
+ {
+  "slug": "not-quite-18-counters-and-2-empty-squares-make-20",
+  "text": "Not quite. 18 counters and 2 empty squares make 20."
+ },
+ {
+  "slug": "yes-19-counters-and-1-empty-square-make-20",
+  "text": "Yes! 19 counters and 1 empty square make 20."
+ },
+ {
+  "slug": "not-quite-19-counters-and-1-empty-square-make-20",
+  "text": "Not quite. 19 counters and 1 empty square make 20."
  }
 ]

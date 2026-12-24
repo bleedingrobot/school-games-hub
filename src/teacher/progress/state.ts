@@ -129,7 +129,7 @@ export function cellState(game: FoundationalGameId, progress: GameProgress | und
   return { state: 'moving', step, daysOnStep, firstTry };
 }
 
-/** Quick looks: stages finished (0 to 7) as steps. No stuck rule. */
+/** Quick looks: stages finished (0 to 21) as steps. No stuck rule. */
 export function quickCellState(q: QuickLooksProgress | null | undefined, today: string): CellState {
   if (!q || (q.sessions === 0 && q.finished === 0 && !q.lastDay)) return none;
   const of = STAGES.length;

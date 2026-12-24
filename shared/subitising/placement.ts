@@ -5,7 +5,7 @@
  * cannot change the result). The search always takes 3 tests (9 to 12 pictures), the first at stage 4.
  * The answers are not kept as practice (they don't count towards finishing a stage).
  */
-import { STAGES, SUBITISING_CONFIG, type StageNumber, type SubitisingConfig } from './config';
+import { GARDENS, STAGES, SUBITISING_CONFIG, type StageNumber, type SubitisingConfig } from './config';
 import { progressFrom } from './engine';
 import { buildTrial, type Trial } from './trials';
 
@@ -14,7 +14,8 @@ export const PLACEMENT_PASS_OF_FIRST = 3;
 /** The most pictures a check can take: 3 tests of 4. */
 export const PLACEMENT_MAX = 12;
 
-const LAST = STAGES.length;
+/** The check only looks at the first garden: everyone grows the pond and moonlight gardens themselves. */
+const LAST = GARDENS[0].last;
 
 /** One stage test from its answers so far: passed, not passed, or still open; and how many pictures it took. */
 export function testOutcome(slice: readonly boolean[]): { result: 'pass' | 'fail' | 'open'; used: number } {
