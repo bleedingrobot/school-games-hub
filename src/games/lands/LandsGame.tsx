@@ -29,7 +29,7 @@ function Stars({ got, big }: { got: number; big?: boolean }) {
 
 type Playing = { setup: Setup; wizard: number; key: number };
 let plays = 0;
-const wizardDuel = (wizard: number, save: LandsSave): Playing => ({ setup: { kind: 'wizard', wizard, help: Math.min(MOST_HELP, save.losses[wizard] ?? 0) }, wizard, key: ++plays });
+const wizardDuel = (wizard: number, save: LandsSave): Playing => ({ setup: { kind: 'wizard', wizard, help: Math.min(MOST_HELP, save.losses[wizard] ?? 0), ...(wizard === 0 && save.beaten === 0 ? { guided: true as const } : {}) }, wizard, key: ++plays });
 const towerDuel = (floor: number, hearts: number): Playing => ({ setup: { kind: 'tower', floor, hearts }, wizard: towerFloor(floor).wizard, key: ++plays });
 
 export function LandsGame({ backend, trial = false }: { backend: DuoBackend; trial?: boolean }) {
@@ -204,7 +204,7 @@ export function LandsGame({ backend, trial = false }: { backend: DuoBackend; tri
       </div>
       {panel === 'goals' && <Goals tallies={loaded.tallies} onClose={() => setPanel(null)} onGuide={() => setPanel('guide')} />}
       {panel === 'deck' && <DeckMaker save={save} change={(f) => keeper.current?.put(f)} onClose={() => setPanel(null)} />}
-      {panel === 'guide' && <Guide onDone={() => { setPanel(null); if (!save.guided) { keeper.current?.put((s) => ({ ...s, guided: true })); setPlaying(wizardDuel(0, save)); } }} />}
+      {panel === 'guide' && <Guide cards={save.guided ? GUIDE : GUIDE.slice(0, 1)} onDone={() => { setPanel(null); if (!save.guided) { keeper.current?.put((s) => ({ ...s, guided: true })); setPlaying(wizardDuel(0, save)); } }} />}
       {panel === 'friends' && <DuoFriends game="lands" setup={{ kind: 'friend' }} onClose={() => { setPanel(null); if (openFriends) navigate('/lands', { replace: true }); }} />}
     </div>
   );
@@ -266,17 +266,17 @@ function TowerEnd({ e, floor, best, duo, onClimb, onHealed, onRestart, onLeave }
   );
 }
 
-function Guide({ onDone }: { onDone: () => void }) {
+function Guide({ cards, onDone }: { cards: typeof GUIDE; onDone: () => void }) {
   const [n, setN] = useState(0);
-  const card = GUIDE[n];
-  const last = n === GUIDE.length - 1;
+  const card = cards[n];
+  const last = n === cards.length - 1;
   return (
     <div className="lands-cover">
       <section className="lands-panel" role="dialog" aria-modal="true" aria-labelledby="lands-guide">
         <span className="lands-panel__big" aria-hidden="true">{card.emoji}</span>
         <h2 id="lands-guide">{card.title}</h2>
         <p>{card.say}</p>
-        <p className="lands-dots" aria-hidden="true">{GUIDE.map((g, i) => <i key={g.title} className={i === n ? 'on' : undefined} />)}</p>
+        {cards.length > 1 && <p className="lands-dots" aria-hidden="true">{cards.map((g, i) => <i key={g.title} className={i === n ? 'on' : undefined} />)}</p>}
         <div className="lands-btns">
           <button type="button" className="lands-say" onClick={() => speak(card.say, VOICE_FOLDER)} aria-label="Hear it">🔈</button>
           {!last && <button type="button" className="lands-btn" onClick={onDone}>Skip</button>}

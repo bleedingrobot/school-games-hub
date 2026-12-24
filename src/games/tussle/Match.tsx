@@ -3,9 +3,10 @@
  * breaks and the end card. The rules (shared/tussle/duo.ts) decide everything; this keeps only which card I am looking at.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CARDS, cardWords, LANDS, MOST_QUICK, POWERS, RIVALS, STUFF, type Kind } from '../../../shared/tussle/config';
+import { CARDS, cardWords, LANDS, MOST_QUICK, POWERS, RIVALS, ROUNDS_A_BREAK, STUFF, type Kind } from '../../../shared/tussle/config';
 import { anyBump, BUILD_MS, tussle, TURN_MS, type CastleView, type Setup, type Shown, type TussleView } from '../../../shared/tussle/duo';
 import type { DuoRules } from '../../../shared/duo/types';
+import { DuoCoach, useCoach } from '../../duo/DuoCoach';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
 import { useBreakQuestions } from '../../duo/useBreakQuestions';
@@ -13,6 +14,8 @@ import type { DuoBackend } from '../../duo/backend';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { CardFace, cardLabel, Sign } from './Card';
+import { coach } from './coach';
+import { VOICE_FOLDER } from './words';
 import { Castle } from './Castle';
 import { landPicture } from './pictures';
 import type { TowerLook } from './save';
@@ -53,6 +56,8 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
   const [stage, setStage] = useState<Stage>({ me: EMPTY, them: EMPTY, step: 'still' });
   const [slot, setSlot] = useState(-1);
   const [double, setDouble] = useState(false);
+  /** A star power being read about; its button in the panel uses it. */
+  const [about, setAbout] = useState<keyof typeof POWERS | null>(null);
   /** Sent, and waiting for the room to say it has it. */
   const [sent, setSent] = useState<{ v: number; slot: number; swap: boolean; double: boolean } | null>(null);
   const [pops, setPops] = useState<Pop[]>([]);
@@ -74,7 +79,7 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
     const say = (n: number, what: string) => { if (n) rows.push({ side, words: `${n > 0 ? '+' : '−'}${Math.abs(n)} ${what}`, good: n > 0, row: rows.length }); };
     say(to[0] - from[0], 'tower');
     say(to[1] - from[1], 'wall');
-    STUFF.forEach((s, k) => say(to[2][k] - from[2][k], s.maker));
+    STUFF.forEach((s, k) => say(to[2][k] - from[2][k], `${s.emoji} every round`));
     const add = rows.map((r) => ({ ...r, id: ++popId.current }));
     if (!add.length) return;
     setPops((p) => [...p, ...add]);
@@ -121,6 +126,7 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
       setSlot(v.me.pick?.slot ?? -1);
       setDouble(v.me.double);
       setSent(null);
+      setAbout(null);
     }
     if (v.show && (old?.p !== 'show' || old.r !== v.r) && v.p === 'show') {
       const { mine, theirs, mid, wind } = v.show;
@@ -201,6 +207,7 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
     if (!picking || hand[i] === undefined) return;
     const to = i === slot ? -1 : i;
     cue('pick');
+    setAbout(null);
     setSlot(to);
     // Kept by the room too, so running out of time still plays it. Quick cards are only ever played by hand.
     if (to >= 0 && pays(hand[to]) && !CARDS[hand[to]].quick) send(to, false, double, false);
@@ -300,18 +307,34 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
   const bubbled = { me: !!(view?.p === 'pick' ? view.me.bubble : view?.p === 'show' && view.show?.mine.bubble), them: view?.p === 'show' && !!view.show?.theirs.bubble && stage.step !== 'turn' };
   const shrunk = (a: CastleView, side: 'me' | 'them') => stage.step === 'land' && !!view?.show && a[0] + a[1] < (side === 'me' ? view.show.mid.mine : view.show.mid.theirs)[0] + (side === 'me' ? view.show.mid.mine : view.show.mid.theirs)[1];
 
-  const power = (id: keyof typeof POWERS, emoji: string, name: string, about: string, on: boolean, can: boolean, use: () => void) => (
-    <button type="button" className={`tus-power${on ? ' tus-power--on' : ''}`} disabled={!picking || (!can && !on)} aria-pressed={on} title={about} aria-label={`${name}, ${POWERS[id].cost} ${POWERS[id].cost === 1 ? 'star' : 'stars'}. ${about}`} onClick={use}>
-      <span aria-hidden="true">{emoji}</span><b>{name}</b><i aria-hidden="true">{'★'.repeat(POWERS[id].cost)}</i>
-    </button>
-  );
+  /** What each star power is, does and needs. A tap says what it does; the button beside the words uses it. */
+  const powers: Record<keyof typeof POWERS, { emoji: string; name: string; does: string; on?: boolean; use: () => void }> = {
+    double: { emoji: '✌️', name: 'Double', does: 'Your main card counts twice.', on: double, use: () => { const d = !double; setDouble(d); cue(d ? 'double' : 'pick'); if (slot >= 0 && canPlay && !quick) send(slot, false, d, false); } },
+    bubble: { emoji: '🫧', name: 'Bubble', does: 'Nothing can knock blocks off you this round.', on: !!view?.me.bubble, use: () => { cue('bubble'); input({ v: round, u: 'bubble' }); } },
+    parcel: { emoji: '🎁', name: 'Parcel', does: `You get ${POWERS.parcel.each} more bricks, stardust and acorns now.`, use: () => { cue('parcel'); input({ v: round, u: 'parcel' }); } },
+    hand: { emoji: '🃏', name: 'New hand', does: 'Swaps all five of your cards.', use: () => { cue('turn'); setSlot(-1); input({ v: round, u: 'hand' }); } },
+  };
+  const starsWord = (n: number) => `${n} ${n === 1 ? 'star' : 'stars'}`;
+  const power = (id: keyof typeof POWERS) => {
+    const p = powers[id];
+    return (
+      <button type="button" className={`tus-power${p.on ? ' tus-power--on' : ''}${about === id ? ' tus-power--about' : ''}${stars < POWERS[id].cost && !p.on ? ' tus-power--dear' : ''}`} disabled={!picking} aria-pressed={!!p.on} aria-label={`${p.name}, ${starsWord(POWERS[id].cost)}. ${p.does}`}
+        onClick={() => { if (id === 'double' && double) { p.use(); setAbout(null); } else { cue('pick'); setAbout(about === id ? null : id); } }}>
+        <span aria-hidden="true">{p.emoji}</span><b>{p.name}</b><i aria-hidden="true">{'★'.repeat(POWERS[id].cost)}</i>
+      </button>
+    );
+  };
+  const { read, gotIt } = useCoach();
+  const guided = setup?.kind === 'rival' && !!setup.guided;
+  const lesson = guided && view && picking && chosen === null && !about ? coach(view, read) : null;
+  const lit = (at: string) => (lesson?.at === at ? ' duo-coach-at' : '');
   const purse = (c: CastleView, whose: string, big?: boolean) => (
-    <span className={`tus-purse${big ? ' tus-purse--big' : ''}`} role="img" aria-label={`${whose}: ${STUFF.map((s, k) => `${c[3][k]} ${s.many}, ${c[2][k]} more each round`).join('; ')}`}>
-      {STUFF.map((s, k) => <span key={s.id} className={`tus-pot tus-pot--${k as Kind}`}><span aria-hidden="true">{s.emoji}</span><b>{c[3][k]}</b><small>+{c[2][k]}</small></span>)}
+    <span className={`tus-purse${big ? ` tus-purse--big${lit('purse')}` : ''}`} role="img" aria-label={`${whose}: ${STUFF.map((s, k) => `${c[3][k]} ${s.many}, ${c[2][k]} more each round`).join('; ')}`}>
+      {STUFF.map((s, k) => <span key={s.id} className={`tus-pot tus-pot--${k as Kind}`}><span aria-hidden="true">{s.emoji}</span><b>{c[3][k]}</b><small>+{c[2][k]}</small>{big && <em>{s.name}</em>}</span>)}
     </span>
   );
   const tag = (side: 'me' | 'them', c: CastleView, name: string) => (
-    <div className={`tus-tag tus-tag--${side}`}>
+    <div className={`tus-tag tus-tag--${side}${side === 'me' ? lit('wall') : ''}`}>
       <b>{name}</b>
       <span role="img" aria-label={`${name}: tower ${c[0]} of ${goal}, wall ${c[1]}`}><Sign is="tower" size={18} /> <strong>{c[0]}</strong><small>/{goal}</small> <Sign is="wall" size={18} /> <strong>{c[1]}</strong></span>
       {side === 'them' && purse(c, name)}
@@ -330,7 +353,7 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
       <div className={`tus-stage tus-stage--${land.id}`} ref={stageBox} style={landArt ? { backgroundImage: `url("${landArt}")` } : undefined}>
         {!landArt && <span className="tus-hills" aria-hidden="true" />}
         <span className="tus-ground" aria-hidden="true" />
-        {view && <span className="tus-goal" style={{ bottom: 44 + goal * unit }}><b>⭐ {goal} wins</b></span>}
+        {view && <span className={`tus-goal${lit('goal')}`} style={{ bottom: 44 + goal * unit }}><b>🏁 {goal} wins</b></span>}
         {view && (
           <>
             <Castle side="me" tower={stage.me[0]} wall={stage.me[1]} unit={unit} look={look} bubble={bubbled.me} hit={shrunk(stage.me, 'me')} width={width} who="🙂" />
@@ -357,12 +380,10 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
       <section className="tus-panel">
         <div className="tus-tray">
           {purse(view?.p === 'show' ? stage.me : (view?.me.c ?? EMPTY), 'You have', true)}
-          <div className="tus-powers">
+          {/* In the guided match the powers wait until there are stars to spend. */}
+          <div className={`tus-powers${lit('stars')}`} hidden={guided && round < ROUNDS_A_BREAK + 1 && !stars}>
             <span className="tus-purse-stars" aria-label={`${stars} stars`}><span aria-hidden="true">⭐</span>{stars}</span>
-            {power('double', '✌️', 'Double', 'Your main card counts twice.', double, stars >= POWERS.double.cost, () => { const d = !double; setDouble(d); cue(d ? 'double' : 'pick'); if (slot >= 0 && canPlay && !quick) send(slot, false, d, false); })}
-            {power('bubble', '🫧', 'Bubble', 'Nothing knocks blocks off you this round.', !!view?.me.bubble, stars >= POWERS.bubble.cost && !view?.me.bubble, () => { if (!view?.me.bubble) { cue('bubble'); input({ v: round, u: 'bubble' }); } })}
-            {power('parcel', '🎁', 'Parcel', `${POWERS.parcel.each} more of everything, now.`, false, stars >= POWERS.parcel.cost, () => { cue('parcel'); input({ v: round, u: 'parcel' }); })}
-            {power('hand', '🃏', 'New hand', 'Swaps all five cards.', false, stars >= POWERS.hand.cost, () => { cue('turn'); setSlot(-1); input({ v: round, u: 'hand' }); })}
+            {power('double')}{power('bubble')}{power('parcel')}{power('hand')}
           </div>
         </div>
         <div className="tus-hand" role="group" aria-label="Your cards">
@@ -376,8 +397,16 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
           ))}
         </div>
         <div className="tus-act">
-          <p className="tus-status" role="status">{chosen !== null && picking && <b>{CARDS[chosen].name}: </b>}{status}</p>
-          {picking && chosen !== null && (
+          {lesson ? <DuoCoach lesson={lesson} folder={VOICE_FOLDER} onGotIt={gotIt} /> : about && picking ? (
+            <>
+              <p className="tus-status" role="status"><b>{powers[about].name}: </b>{powers[about].does} {powers[about].on ? 'It’s on!' : stars < POWERS[about].cost ? `You need ${starsWord(POWERS[about].cost)}. Right answers win stars.` : ''}</p>
+              <span className="tus-act__btns">
+                <button type="button" className="tus-btn" onClick={() => setAbout(null)}>Back</button>
+                {!powers[about].on && <button type="button" className="tus-btn tus-btn--main" disabled={stars < POWERS[about].cost} onClick={() => { powers[about].use(); setAbout(null); }}>Use {starsWord(POWERS[about].cost)}</button>}
+              </span>
+            </>
+          ) : <p className="tus-status" role="status">{chosen !== null && picking && <b>{CARDS[chosen].name}: </b>}{status}</p>}
+          {picking && !about && chosen !== null && (
             <span className="tus-act__btns">
               {canPlay && <button type="button" className="tus-btn" onClick={() => go(true)}>🔄 Swap</button>}
               {canPlay
@@ -417,7 +446,7 @@ export function endWords(e: MatchEnd, name: string, goal: number): string {
   if (e.won === 'draw') return 'Exactly the same height. So close!';
   if (e.theirTower === 0) return `You knocked ${name}’s tower flat in ${e.rounds} rounds!`;
   if (e.tower === 0) return `${name} knocked your tower flat. Watch that wall!`;
-  if (e.won === 'me') return e.tower >= goal ? `Your tower reached the star line in ${e.rounds} rounds!` : 'The sun went down and your tower was taller.';
-  return e.theirTower >= goal ? `${name} got to the star line first.` : `The sun went down and ${name}’s tower was taller.`;
+  if (e.won === 'me') return e.tower >= goal ? `Your tower reached the finish line in ${e.rounds} rounds!` : 'The sun went down and your tower was taller.';
+  return e.theirTower >= goal ? `${name} got to the finish line first.` : `The sun went down and ${name}’s tower was taller.`;
 }
 export const rivalGoal = (rival: number) => LANDS[RIVALS[rival].land].goal;

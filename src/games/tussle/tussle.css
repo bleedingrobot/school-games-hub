@@ -207,6 +207,12 @@
 .tus-power span { grid-row: 1 / 3; font-size: 1.2rem; }
 .tus-power b { font-size: .86rem; }
 .tus-power i { font-size: .68rem; font-style: normal; letter-spacing: 1px; color: #ffd23f; }
+.tus-powers[hidden] { display: none; }
+.tus-power--dear { opacity: .6; }
+.tus-power--about { outline: 3px solid #fff; opacity: 1; }
+.tus-purse--big .tus-pot { display: grid; grid-template-columns: auto auto auto; }
+.tus-pot em { grid-column: 1 / 4; font-size: .76rem; font-style: normal; font-weight: 700; line-height: 1; text-align: center; }
+.tus-act .duo-coach { width: min(560px, 100%); }
 .tus-power--on { background: #ffd23f; border-color: #fff; color: #4a1d3f; }
 .tus-power--on i { color: #8a4a00; }
 .tus-power:disabled:not(.tus-power--on) { opacity: .5; cursor: default; }

@@ -58,6 +58,8 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
   const [picked, setPicked] = useState<Picked | null>(null);
   /** Picking one of my own cards for a bubble. */
   const [bubbling, setBubbling] = useState(false);
+  /** A pearl power being read about; its own button uses it. */
+  const [about, setAbout] = useState<{ label: string; does: string; cost: number; why: string; use: () => void } | null>(null);
   const [away, setAway] = useState<number[]>([]);
   const [scrapOpen, setScrapOpen] = useState(false);
   const [ghosts, setGhosts] = useState<Ghost[]>([]);
@@ -145,6 +147,7 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
     if (from === 'hand' && picked && c !== picked.c) return play(picked.c, 't', c);
     cue('pick');
     setBubbling(false);
+    setAbout(null);
     setPicked(picked?.c === c ? null : { c, as: null });
   };
   const play = (c: number, as: Play['as'], x?: number) => {
@@ -182,7 +185,7 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
     if (e.ctrlKey || e.metaKey || e.altKey || asking || over || !playing) return;
     if (/^[1-8]$/.test(e.key) && held[Number(e.key) - 1] !== undefined) tapHand(held[Number(e.key) - 1]);
     else if (e.key.toLowerCase() === 'd' && myTurn && canDraw) send({ d: 1 });
-    else if (e.key === 'Escape') { setPicked(null); setBubbling(false); setScrapOpen(false); } else return;
+    else if (e.key === 'Escape') { setPicked(null); setBubbling(false); setAbout(null); setScrapOpen(false); } else return;
     e.preventDefault();
   };
   useEffect(() => {
@@ -264,11 +267,18 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
       <b>{s.sum}<small>/{s.goal}</small></b>
     </span>
   );
-  const power = (id: keyof typeof POWERS, emoji: string, label: string, about: string, on: boolean, can: boolean, use: () => void) => (
-    <button type="button" className={`cuttle-power${on ? ' cuttle-power--on' : ''}`} disabled={!myTurn || !can || (view?.me.pearls ?? 0) < POWERS[id].cost} aria-pressed={on} title={about} aria-label={`${label}, ${POWERS[id].cost} ${POWERS[id].cost === 1 ? 'pearl' : 'pearls'}. ${about}`} onClick={use}>
-      <span aria-hidden="true">{emoji}</span><b>{label}</b><i aria-hidden="true">{'●'.repeat(POWERS[id].cost)}</i>
-    </button>
-  );
+  /** A tap says what the power does; the button in the sheet uses it. `why`: what stops it now. */
+  const power = (id: keyof typeof POWERS, emoji: string, label: string, does: string, on: boolean, can: boolean, why: string, use: () => void) => {
+    const { cost } = POWERS[id];
+    const pearls = view?.me.pearls ?? 0;
+    const no = pearls < cost ? `You need ${cost} ${cost === 1 ? 'pearl' : 'pearls'}. Right answers win pearls.` : can ? '' : why;
+    return (
+      <button type="button" className={`cuttle-power${on ? ' cuttle-power--on' : ''}${no && !on ? ' cuttle-power--no' : ''}`} disabled={!myTurn} aria-pressed={on} aria-label={`${label}, ${cost} ${cost === 1 ? 'pearl' : 'pearls'}. ${does}`}
+        onClick={() => { cue('pick'); setPicked(null); if (id === 'bubble' && bubbling) { setBubbling(false); setAbout(null); return; } setBubbling(false); setAbout(about?.label === label ? null : { label, does, cost, why: on ? 'It’s on!' : no, use }); }}>
+        <span aria-hidden="true">{emoji}</span><b>{label}</b><i aria-hidden="true">{'●'.repeat(cost)}</i>
+      </button>
+    );
+  };
 
   /** What the picked card can do, each way as a button. */
   const sheet = () => {
@@ -357,15 +367,25 @@ export function Match({ backend, match, setup, foe, look, onEnd, onLeave, end, t
             {meter(view.me, 'You')}
             <span className="cuttle-pearls" aria-label={`${view.me.pearls} pearls`}><i aria-hidden="true" />{view.me.pearls}</span>
             <span className="cuttle-powers">
-              {power('extra', '🎴', 'Extra', 'Take a card and still have your turn.', false, !view.extra && view.deck > 0 && view.me.hand.length < MOST_HAND, () => send({ u: 'extra' }))}
-              {power('peek', '👀', 'Peek', 'See their cards until your turn ends.', view.peek, !view.them.hand, () => send({ u: 'peek' }))}
-              {power('bubble', '🫧', 'Bubble', 'Saves one of your cards on the table, then pops.', bubbling, [...view.me.pts, ...view.me.help].some((s) => !s[2]), () => { cue('pick'); setPicked(null); setBubbling(!bubbling); })}
+              {power('extra', '🎴', 'Extra', 'Take a card and still have your turn.', false, !view.extra && view.deck > 0 && view.me.hand.length < MOST_HAND, view.extra ? 'Once a turn is the most.' : view.deck ? 'Your hand is full.' : 'The pack is empty.', () => send({ u: 'extra' }))}
+              {power('peek', '👀', 'Peek', 'See their cards until your turn ends.', view.peek, !view.them.hand, 'You can see their cards now.', () => send({ u: 'peek' }))}
+              {power('bubble', '🫧', 'Bubble', 'Saves one of your cards on the table, then pops.', bubbling, [...view.me.pts, ...view.me.help].some((s) => !s[2]), 'Put a card on the table first.', () => setBubbling(true))}
             </span>
           </section>
           <footer className="cuttle-hand" role="group" aria-label="Your cards" style={{ '--n': Math.max(5, view.me.hand.length) } as React.CSSProperties}>
             {view.me.hand.map((c, i) => handBtn(c, i, 'hand'))}
           </footer>
         </>
+      )}
+      {about && myTurn && !picked && (
+        <section className="cuttle-sheet" aria-label={about.label}>
+          <div className="cuttle-sheet__top">
+            <h2>{about.label}</h2>
+            <button type="button" className="cuttle-say" onClick={() => setAbout(null)} aria-label="Close">✕</button>
+          </div>
+          <p role="status">{about.does} {about.why && <b>{about.why}</b>}</p>
+          <div className="cuttle-row"><button type="button" className="cuttle-btn cuttle-btn--main cuttle-btn--small" disabled={!!about.why} onClick={() => { about.use(); setAbout(null); }}>Use {about.cost} {about.cost === 1 ? 'pearl' : 'pearls'}</button></div>
+        </section>
       )}
       {picked && phase !== 'drop' && !askMe && sheet()}
       {phase === 'drop' && mine && (

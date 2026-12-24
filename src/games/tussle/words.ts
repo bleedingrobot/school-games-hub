@@ -11,17 +11,28 @@ export const OPENING = 'Stacking the bricks. Nearly ready!';
 
 /** The welcome guide, one card at a time (first go, and again from Goals). */
 export const GUIDE: readonly { emoji: string; title: string; say: string }[] = [
-  { emoji: '🏰', title: 'Build it tall', say: 'Welcome to Tower Tussle! Build your tower up to the star line to win. Or knock the other tower flat!' },
+  { emoji: '🏰', title: 'Build it tall', say: 'Welcome to Tower Tussle! Build your tower up to the finish line to win. Or knock the other tower flat!' },
   { emoji: '🃏', title: 'Pick a card', say: 'Each round you both choose a card, then the cards turn over together. Building comes first, then the bumping.' },
-  { emoji: '🧱', title: 'Pay for it', say: 'Cards cost bricks, stardust or acorns. You get more of each every round. Can’t pay? Swap a card for a new one.' },
+  { emoji: '🧱', title: 'Pay for it', say: 'Cards cost bricks, stardust or acorns. The small number is how many more you get each round. Can’t pay? Swap a card for a new one.' },
   { emoji: '🛡️', title: 'Mind your wall', say: 'Bumps hit your wall first, so a good wall keeps your tower safe. Watch out for zaps. They fly right over!' },
   { emoji: '⭐', title: 'Win stars', say: 'Right answers win stars. Spend them to make a card count twice, or to hide in a bubble. A wrong answer is fine. You see the right one and play on.' },
 ];
+/** The coach in the first match, against Dozy (coach.ts picks the line). */
+export const COACH = {
+  win: 'Build your tower up to the finish line to win. Or knock Dozy’s tower flat!',
+  stuff: 'Bricks, stardust and acorns pay for cards. The small number is what you get each round.',
+  card: 'Tap a bright card, then tap Play. Those are the ones you can pay for.',
+  wall: 'Bumps hit your wall before your tower. So keep a wall up!',
+  dear: 'You can’t pay for a grey card yet. Save up for it, or swap it for a new card.',
+  both: 'You and Dozy pick at the same time. Building comes first, then the bumps.',
+  stars: 'You won stars! Tap a star power to see what it does.',
+} as const;
 export const GUIDE_DONE = 'Let’s build!';
 
 export const HOW_TO_PLAY: readonly string[] = [
-  'Build your tower up to the star line, or knock the other tower flat.',
+  'Build your tower up to the finish line, or knock the other tower flat.',
   'Pick a card and press Play. Both sides choose at the same time, then the cards turn over together.',
+  'Bricks, stardust and acorns pay for cards. The small number beside each one is how many more you get every round.',
   'Building happens first, for both of you. Then come the bumps.',
   'Bumps knock down the wall, then the tower. Zaps fly over the wall.',
   'Quick cards are extra. Play one, then still play your main card.',

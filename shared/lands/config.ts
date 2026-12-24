@@ -18,7 +18,7 @@ export interface Land {
 
 export const LANDS: readonly Land[] = [
   { id: 'grove', name: 'Whispering Grove', emoji: '🌿', colour: '#58b947', dark: '#1f5a2c', about: 'Big creatures, extra lands and healing.' },
-  { id: 'ember', name: 'Ember Peak', emoji: '🔥', colour: '#f4753a', dark: '#8a2812', about: 'Quick creatures and hot sparks that hit anyone.' },
+  { id: 'ember', name: 'Ember Peak', emoji: '🔥', colour: '#f4753a', dark: '#8a2812', about: 'Quick creatures and hot spells that hit any enemy.' },
   { id: 'tide', name: 'Singing Tide', emoji: '💧', colour: '#3aa5e8', dark: '#124a86', about: 'Extra cards, and waves that send creatures home.' },
   { id: 'stone', name: 'Stone Hills', emoji: '⛰️', colour: '#b99a6b', dark: '#574024', about: 'Tough guards that keep you safe.' },
   { id: 'star', name: 'Starlight Moor', emoji: '⭐', colour: '#a07bf0', dark: '#3f2a86', about: 'Flyers, sparkles and cheeky tricks.' },
@@ -274,7 +274,7 @@ const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one
 /** What one effect does, in a pupil's words. */
 export function effectText(e: Effect): string {
   switch (e.do) {
-    case 'hit': return e.to === 'foes' ? `Hit every enemy creature for ${e.n}.` : e.to === 'them' ? `Hit the other wizard for ${e.n}.` : `Hit ${e.to === 'any' ? 'anyone' : 'an enemy creature'} for ${e.n}.`;
+    case 'hit': return e.to === 'foes' ? `Hit every enemy creature for ${e.n}.` : e.to === 'them' ? `Hit the other wizard for ${e.n}.` : `Hit ${e.to === 'any' ? 'any enemy' : 'an enemy creature'} for ${e.n}.`;
     case 'grow': {
       const gets = [e.a ? `+${e.a} hit` : '', e.h ? `+${e.h} ${e.h === 1 ? 'heart' : 'hearts'}` : ''].filter(Boolean).join(' and ');
       return e.to === 'mine' ? `Your creature gets ${gets}.` : e.to === 'team' ? `All your creatures get ${gets}.` : `Your other creatures get ${gets}.`;

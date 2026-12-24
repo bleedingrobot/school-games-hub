@@ -19,6 +19,10 @@ James asked for three open source card games like Magic on 23 Dec 2026 ("Let's a
 - **Friends:** pick a land and challenge from the game or the Lobby. Each plays their own crew and cards. If one drops out, the computer plays for them until they are back. The other side's hand is never sent, only how many cards are in it.
 - A **maths set** (5 questions) gives 2 points + 1 per right answer, inside the daily cap.
 
+## The first battle (25 Dec 2026)
+
+Until Squeak is beaten, that battle has a coach (`src/games/rumble/coach.ts`): one short line at a time about sparks, cards, the two numbers, waking up, moving, bonking, spark stones, the power and swapping. In every battle, both first hands hold a critter that the first 2 sparks can pay for (`cheapFirst`), and hearts are red on the board as they are on cards.
+
 ## Lands
 
 Sunny Meadow (spark stones), Mossy Woods (stumps in the way), Bubble Shore (pools give a bubble that soaks up one bonk), Berry Peaks (berries make a critter bigger), Crystal Crown (all of them).

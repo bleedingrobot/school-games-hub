@@ -10,12 +10,16 @@ James asked for open source card games on 23 Dec 2026 and said "Let's add all th
 
 ## The short version
 
-- Each round both sides are given bricks, stardust and acorns, then **choose a card at the same moment**. All building lands first, then all bumping. First tower to the land's star line wins, or knock theirs flat. After 30 rounds the taller tower wins.
+- Each round both sides are given bricks, stardust and acorns, then **choose a card at the same moment**. All building lands first, then all bumping. First tower to the land's finish line wins, or knock theirs flat. After 30 rounds the taller tower wins.
 - **Question break** before the first round and after every fourth: two of your own ladder questions, at the same time. One right: 2 stars, both: 3. Stars buy a parcel (1), a new hand (1), a double card (2) or a bubble that stops bumps (2).
 - **Friends:** all 44 cards for both, so it's fair. 35 seconds to choose, and once one has chosen the other has 12 more. If one drops out, the computer plays for them until they are back. The room never sends the other hand.
 - **20 rivals** in five lands, no clock. Three on day one, then one new one a NZ day (two on a Double Turns Day, all on Unlimited today): **18 school days of new play**. Each gives a new card for your deck and up to three stars (win, 5 blocks of wall still up, quickly). Stars win bricks, roofs and flags for your tower.
 - **Sky Climb:** rival after rival with one tower. A right answer mends it between floors. Open any day.
 - A **maths set** (5 questions) gives 2 points + 1 per right answer, inside the daily cap.
+
+## The first match (25 Dec 2026)
+
+James asked for a slow start and clear resources. Until Dozy is beaten, his match is **guided** (`guided` on the setup, `src/games/tussle/coach.ts`): it starts with a card to pick, the first questions come after round 4, the star powers stay hidden until there are stars, and a coach gives one short line at a time. For everyone: the pots have names, cards say "you get 1 more brick every round", and tapping a star power says what it does before a Use button spends the stars.
 
 ## Beatable and fair
 

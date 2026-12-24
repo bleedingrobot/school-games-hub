@@ -99,6 +99,8 @@
 .lands-card__cost, .lands-hit, .lands-hearts { position: absolute; display: grid; place-items: center; box-sizing: border-box; font-style: normal; font-weight: 900; }
 .lands-card__cost { top: 0; left: 0; width: 32cqw; height: 32cqw; border: 2px solid #fff; border-radius: 50%; background: var(--dark); font-size: 21cqw; }
 .lands-card__cost--land { top: 2px; left: 3px; border: 0; background: none; font-size: 24cqw; }
+/* The land some of the cost must come from, once for each magic. */
+.lands-card__own { position: absolute; top: 33cqw; left: 3px; padding: 1px 2px; border-radius: 999px; background: rgb(20 8 58 / 70%); font-size: 14cqw; font-style: normal; line-height: 1.1; }
 /* On a card they sit just above its name. */
 .lands-hit, .lands-hearts { bottom: calc(27cqw + 2px); width: 28cqw; height: 28cqw; border: 2px solid #fff; border-radius: 50%; font-size: 18cqw; }
 .lands-hit { left: 2px; background: #ffd23f; color: #3a2100; }
@@ -124,10 +126,11 @@
 .lands-wizard__name { max-width: 82px; font-size: .92rem; line-height: 1.05; }
 .lands-wizard__hearts { display: inline-flex; align-items: center; gap: 3px; font-size: 1.45rem; font-weight: 900; }
 .lands-wizard__bits { grid-column: 1 / 3; display: inline-flex; gap: 10px; font-weight: 800; }
-.lands-magic { grid-column: 1 / 3; display: grid; gap: 3px; justify-items: center; }
-.lands-magic > span { display: flex; gap: 2px; min-height: 12px; }
-.lands-magic i { width: 12px; height: 12px; box-sizing: border-box; border: 2px solid var(--land); border-radius: 50%; }
-.lands-magic i.on { background: var(--land); box-shadow: 0 0 5px var(--land); }
+.lands-magic { grid-column: 1 / 3; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px 5px; border-radius: 12px; font-size: .95rem; white-space: nowrap; }
+.lands-magic small { flex-basis: 100%; font-size: .8rem; font-weight: 700; line-height: 1; }
+.lands-magic > span { padding: 1px 6px; border: 2px solid var(--land); border-radius: 999px; opacity: .75; }
+.lands-magic > span.on { background: color-mix(in srgb, var(--land) 45%, #1b0f42); opacity: 1; }
+.lands-magic b { margin-left: 2px; font-size: 1.15rem; }
 .lands-row { flex: 1; align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 16px; min-width: 0; container-type: size; }
 .lands-tile { position: relative; flex: none; width: min(100cqw / 6 - 16px, 88cqh); max-width: 180px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 18px; background: none; cursor: pointer; animation: lands-in .3s ease-out; }
 @keyframes lands-in { from { transform: translateY(24px) scale(.7); opacity: 0; } }
@@ -170,6 +173,13 @@
 .lands-about > div { flex: 1; min-width: 0; }
 .lands-about h2 { font-size: 1.25rem; }
 .lands-about__no { color: #a01937 !important; font-weight: 700; }
+.lands-about__numbers { display: flex; gap: 14px; font-weight: 800; }
+.lands-dot { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-style: normal; font-weight: 900; }
+.lands-dot--hit { background: #ffd23f; color: #3a2100; }
+.lands-dot--hearts { background: #c3203f; color: #fff; }
+.lands-about__cost { font-size: .95rem; }
+.lands-coach { position: absolute; z-index: 8; top: calc(62px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: min(340px, 45%); flex-wrap: wrap; }
+.lands-coach p { flex-basis: 100%; }
 .lands-about__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .lands-shown { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; pointer-events: none; }
 .lands-shown .lands-card { width: min(210px, 34vh); animation: lands-shown 1.25s ease-out both; }
@@ -207,13 +217,16 @@
 .lands-look { width: min(300px, 48vh); }
 
 @media (orientation: portrait) {
+  .lands-coach { top: 50%; right: auto; left: 50%; width: min(460px, 100% - 16px); translate: -50% -50%; flex-wrap: nowrap; margin-top: -104px; }
+  .lands-coach p { flex-basis: 0; }
   .lands-side { flex-direction: column; gap: 4px; }
   .lands-side--me { flex-direction: column-reverse; }
   .lands-wizard { display: flex; width: auto; max-width: 100%; padding: 3px 12px; border-radius: 999px; }
   .lands-wizard .lands-face { font-size: 1rem; }
   .lands-wizard__name { max-width: none; }
-  .lands-magic { display: flex; gap: 6px; }
-  .lands-magic > span { flex-wrap: wrap; max-width: 56px; }
+  .lands-magic { flex-wrap: nowrap; gap: 4px; font-size: .88rem; }
+  .lands-magic small { flex-basis: auto; }
+  .lands-magic > span { padding: 1px 4px; }
   .lands-row { align-self: stretch; width: 100%; }
   .lands-tile { width: min(100cqw / 3 - 18px, 50cqh - 18px); min-width: 48px; }
   .lands-foot { flex-direction: column; align-items: stretch; }
@@ -223,6 +236,9 @@
   .lands-about:not(.lands-about--top) { bottom: calc(min(20vw - 9px, 105px) * 2.667 + 86px); }
 }
 @media (max-width: 560px) {
+  .lands-magic small { display: none; }
+  .lands-wizard { gap: 1px 5px; }
+  .lands-wizard__bits { gap: 6px; white-space: nowrap; }
   .lands-top .lands-chip { padding: 4px 8px; font-size: .84rem; white-space: nowrap; }
   .lands-status { font-size: .95rem; }
   .lands-rival b { font-size: .8rem; }

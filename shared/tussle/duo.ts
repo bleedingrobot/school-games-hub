@@ -92,7 +92,8 @@ export interface TussleView {
 }
 
 export type Setup =
-  | { kind: 'rival'; rival: number; help: number; won: number[] }
+  /** `guided`: a new pupil's first match, which starts with a card to pick (no questions yet). */
+  | { kind: 'rival'; rival: number; help: number; won: number[]; guided?: true }
   | { kind: 'climb'; floor: number; tower: number; won: number[] }
   | { kind: 'friend'; land: number };
 
@@ -103,7 +104,7 @@ const whole = (v: unknown, low: number, high: number, otherwise: number) =>
 export function readSetup(raw: unknown): Setup {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const won = Array.isArray(r.won) ? [...new Set(r.won.filter((n): n is number => whole(n, 0, RIVALS.length - 1, -1) >= 0))] : [];
-  if (r.kind === 'rival') return { kind: 'rival', rival: whole(r.rival, 0, RIVALS.length - 1, 0), help: whole(r.help, 0, MOST_HELP, 0), won };
+  if (r.kind === 'rival') return { kind: 'rival', rival: whole(r.rival, 0, RIVALS.length - 1, 0), help: whole(r.help, 0, MOST_HELP, 0), won, ...(r.guided === true ? { guided: true as const } : {}) };
   if (r.kind === 'climb') return { kind: 'climb', floor: whole(r.floor, 1, 999, 1), tower: whole(r.tower, 1, CLIMB_MOST + 10, CLIMB_TOWER), won };
   return { kind: 'friend', land: whole(r.land, 0, LANDS.length - 1, 0) };
 }
@@ -406,7 +407,8 @@ export const tussle: DuoRules<TussleState> = {
       return side;
     }) as [Side, Side];
     for (const side of s.sides) deal(s, side);
-    startBreak(s);
+    if (setup.kind === 'rival' && setup.guided) startPick(s);
+    else startBreak(s);
     return s;
   },
   input,

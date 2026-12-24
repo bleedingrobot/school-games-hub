@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Seat } from '../duo/types';
+import { firstLand } from '../../src/games/lands/coach';
 import { WIZARDS } from './config';
 import lands, { isLand, starterDeck, type LandsState, type LandsView } from './duo';
 
@@ -25,6 +26,12 @@ describe('Five Lands', () => {
         expect(Object.keys(v.them)).not.toContain('hand');
       }
       expect(lands.over(s), WIZARDS[wizard].name).not.toBeNull();
+    }
+    // The guided first duel: a turn, no questions yet, and a land to put down that pays for a creature.
+    for (let seed = 1; seed <= 40; seed++) {
+      const v = look(start({ kind: 'wizard', wizard: 0, help: 0, guided: true }, [false, true], seed));
+      expect(v.p).toBe('turn');
+      expect(firstLand(v), `seed ${seed}`).not.toBeNull();
     }
   });
 

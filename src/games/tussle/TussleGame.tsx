@@ -37,7 +37,7 @@ function Stars({ got, big }: { got: number; big?: boolean }) {
 type Playing = { setup: Setup; foe: Foe };
 const lookOf = (n: number): TowerLook => ({ bricks: (n * 3 + 1) % BRICKS.length, roof: (n * 2 + 1) % ROOFS.length, flag: n % 6 });
 const rivalMatch = (rival: number, save: TussleSave): Playing => ({
-  setup: { kind: 'rival', rival, help: Math.min(MOST_HELP, save.losses[rival] ?? 0), won: wonFrom(save) },
+  setup: { kind: 'rival', rival, help: Math.min(MOST_HELP, save.losses[rival] ?? 0), won: wonFrom(save), ...(rival === 0 && save.beaten === 0 ? { guided: true as const } : {}) },
   foe: { name: RIVALS[rival].name, rival, emoji: RIVALS[rival].emoji, look: lookOf(rival) },
 });
 const climbMatch = (floor: number, tower: number, save: TussleSave): Playing => {
@@ -224,7 +224,7 @@ export function TussleGame({ backend, trial = false }: { backend: DuoBackend; tr
       {panel === 'goals' && <Goals tallies={loaded.tallies} onClose={() => setPanel(null)} onGuide={() => setPanel('guide')} />}
       {panel === 'looks' && <Looks save={save} onPick={(look) => { if (soundOn) playCue('pick'); keeper.current?.put((s) => ({ ...s, look })); }} onClose={() => setPanel(null)} />}
       {panel === 'cards' && <Cards save={save} onClose={() => setPanel(null)} />}
-      {panel === 'guide' && <Guide onDone={() => { setPanel(null); if (!save.guided) keeper.current?.put((s) => ({ ...s, guided: true })); }} />}
+      {panel === 'guide' && <Guide cards={save.guided ? GUIDE : GUIDE.slice(0, 1)} onDone={() => { setPanel(null); if (!save.guided) { keeper.current?.put((s) => ({ ...s, guided: true })); if (!save.beaten) setPlaying(rivalMatch(0, save)); } }} />}
       {panel === 'friends' && (
         <>
           <DuoFriends key={friendLand} game="tussle" setup={{ kind: 'friend', land: friendLand }} onClose={() => { setPanel(null); if (openFriends) navigate('/tussle', { replace: true }); }} />
@@ -346,17 +346,17 @@ function Looks({ save, onPick, onClose }: { save: TussleSave; onPick: (l: TowerL
   );
 }
 
-function Guide({ onDone }: { onDone: () => void }) {
+function Guide({ cards, onDone }: { cards: typeof GUIDE; onDone: () => void }) {
   const [n, setN] = useState(0);
-  const card = GUIDE[n];
-  const last = n === GUIDE.length - 1;
+  const card = cards[n];
+  const last = n === cards.length - 1;
   return (
     <div className="tus-cover">
       <section className="tus-panelcard" role="dialog" aria-modal="true" aria-labelledby="tus-guide">
         <span className="tus-panelcard__big" aria-hidden="true">{card.emoji}</span>
         <h2 id="tus-guide">{card.title}</h2>
         <p>{card.say}</p>
-        <p className="tus-dots" aria-hidden="true">{GUIDE.map((g, i) => <i key={g.title} className={i === n ? 'on' : undefined} />)}</p>
+        {cards.length > 1 && <p className="tus-dots" aria-hidden="true">{cards.map((g, i) => <i key={g.title} className={i === n ? 'on' : undefined} />)}</p>}
         <div className="tus-row">
           <button type="button" className="tus-say" onClick={() => speak(card.say, VOICE_FOLDER)} aria-label="Hear it">🔈</button>
           {!last && <button type="button" className="tus-btn" onClick={onDone}>Skip</button>}

@@ -4,16 +4,16 @@
   "text": "Stacking the bricks. Nearly ready!"
  },
  {
-  "slug": "welcome-to-tower-tussle-build-your-tower-up-to-the-star-line-to-win-or-knock-the-other-tower-flat",
-  "text": "Welcome to Tower Tussle! Build your tower up to the star line to win. Or knock the other tower flat!"
+  "slug": "welcome-to-tower-tussle-build-your-tower-up-to-the-finish-line-to-win-or-knock-the-other-tower-flat",
+  "text": "Welcome to Tower Tussle! Build your tower up to the finish line to win. Or knock the other tower flat!"
  },
  {
   "slug": "each-round-you-both-choose-a-card-then-the-cards-turn-over-together-building-comes-first-then-the-bumping",
   "text": "Each round you both choose a card, then the cards turn over together. Building comes first, then the bumping."
  },
  {
-  "slug": "cards-cost-bricks-stardust-or-acorns-you-get-more-of-each-every-round-can-t-pay-swap-a-card-for-a-new-one",
-  "text": "Cards cost bricks, stardust or acorns. You get more of each every round. Can’t pay? Swap a card for a new one."
+  "slug": "cards-cost-bricks-stardust-or-acorns-the-small-number-is-how-many-more-you-get-each-round-can-t-pay-swap-a-card-for-a-new-one",
+  "text": "Cards cost bricks, stardust or acorns. The small number is how many more you get each round. Can’t pay? Swap a card for a new one."
  },
  {
   "slug": "bumps-hit-your-wall-first-so-a-good-wall-keeps-your-tower-safe-watch-out-for-zaps-they-fly-right-over",
@@ -28,12 +28,44 @@
   "text": "Let’s build!"
  },
  {
-  "slug": "build-your-tower-up-to-the-star-line-or-knock-the-other-tower-flat",
-  "text": "Build your tower up to the star line, or knock the other tower flat."
+  "slug": "build-your-tower-up-to-the-finish-line-to-win-or-knock-dozy-s-tower-flat",
+  "text": "Build your tower up to the finish line to win. Or knock Dozy’s tower flat!"
+ },
+ {
+  "slug": "bricks-stardust-and-acorns-pay-for-cards-the-small-number-is-what-you-get-each-round",
+  "text": "Bricks, stardust and acorns pay for cards. The small number is what you get each round."
+ },
+ {
+  "slug": "tap-a-bright-card-then-tap-play-those-are-the-ones-you-can-pay-for",
+  "text": "Tap a bright card, then tap Play. Those are the ones you can pay for."
+ },
+ {
+  "slug": "bumps-hit-your-wall-before-your-tower-so-keep-a-wall-up",
+  "text": "Bumps hit your wall before your tower. So keep a wall up!"
+ },
+ {
+  "slug": "you-can-t-pay-for-a-grey-card-yet-save-up-for-it-or-swap-it-for-a-new-card",
+  "text": "You can’t pay for a grey card yet. Save up for it, or swap it for a new card."
+ },
+ {
+  "slug": "you-and-dozy-pick-at-the-same-time-building-comes-first-then-the-bumps",
+  "text": "You and Dozy pick at the same time. Building comes first, then the bumps."
+ },
+ {
+  "slug": "you-won-stars-tap-a-star-power-to-see-what-it-does",
+  "text": "You won stars! Tap a star power to see what it does."
+ },
+ {
+  "slug": "build-your-tower-up-to-the-finish-line-or-knock-the-other-tower-flat",
+  "text": "Build your tower up to the finish line, or knock the other tower flat."
  },
  {
   "slug": "pick-a-card-and-press-play-both-sides-choose-at-the-same-time-then-the-cards-turn-over-together",
   "text": "Pick a card and press Play. Both sides choose at the same time, then the cards turn over together."
+ },
+ {
+  "slug": "bricks-stardust-and-acorns-pay-for-cards-the-small-number-beside-each-one-is-how-many-more-you-get-every-round",
+  "text": "Bricks, stardust and acorns pay for cards. The small number beside each one is how many more you get every round."
  },
  {
   "slug": "building-happens-first-for-both-of-you-then-come-the-bumps",

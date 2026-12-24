@@ -3,10 +3,11 @@
  * The rules (shared/lands/duo.ts) decide everything; this keeps only what is picked and shows what happened.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CARDS, DRAW_SPARKS, isCreature, LANDS, MOST_HAND, MOST_LANDS, WIZARDS } from '../../../shared/lands/config';
+import { CARDS, DRAW_SPARKS, GUARD, isCreature, LANDS, MOST_HAND, MOST_LANDS, WIZARDS } from '../../../shared/lands/config';
 import { aimOf, fiveLands, isLand, ME, READY, THEM, type CreatureView, type Happened, type LandsView, type Pick, type Setup, type SideView } from '../../../shared/lands/duo';
 import type { DuoRules } from '../../../shared/duo/types';
 import type { DuoBackend } from '../../duo/backend';
+import { DuoCoach, useCoach } from '../../duo/DuoCoach';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
 import { useBreakQuestions } from '../../duo/useBreakQuestions';
@@ -14,6 +15,7 @@ import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
 import { CardFace, cardLabel, cardWords, creatureLabel, CreatureFace, Face, landPicture } from './Cards';
+import { coach, firstLand } from './coach';
 import { aimsOf, canPlay, hint, targetsOf, whyNot } from './hint';
 import { music, playCue, type Cue } from './sound';
 import { cardSay, landSay, VOICE_FOLDER } from './words';
@@ -23,6 +25,7 @@ const QUESTIONS = 2;
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export interface DuelEnd { won: 'me' | 'them' | 'draw'; hearts: number; turns: number; sent: number }
+const isCreatureCard = (c: number) => !isLand(c) && isCreature(CARDS[c]);
 type Picked = { kind: 'card' | 'beast' | 'look'; u: number } | null;
 /** A creature on its way out: drawn a moment longer, where it was. */
 interface Ghost { it: CreatureView; mine: boolean; at: number }
@@ -252,8 +255,11 @@ export function Duel({ backend, match, setup, wizard, deck, onEnd, onLeave, end,
   useEffect(() => () => music(false), []);
 
   const step = view && playing ? hint(view, theirName) : { say: '', light: null };
+  const { read, gotIt } = useCoach();
+  const lesson = setup?.kind === 'wizard' && setup.guided && view && playing && view.p === 'turn' && !asking && !picked ? coach(view, read) : null;
+  const best = lesson?.at === 'land' && view ? firstLand(view) : null;
   const pickedBeast = picked && picked.kind !== 'card' && view ? [...view.me.t, ...view.them.t].find((x) => x[0] === picked.u) : undefined;
-  const status = note || (!view || !playing ? '' : view.p === 'break' ? (asking ? '' : `${theirName} is still answering…`)
+  const status = note || lesson ? note : (!view || !playing ? '' : view.p === 'break' ? (asking ? '' : `${theirName} is still answering…`)
     : handCard && mine ? (aims.length ? `${CARDS[handCard[1]].name}: tap who it’s for.` : step.say)
     : picked?.kind === 'beast' && pickedBeast ? `${CARDS[pickedBeast[1]].name} is ready! Tap who to attack.` : step.say);
 
@@ -270,7 +276,8 @@ export function Duel({ backend, match, setup, wizard, deck, onEnd, onLeave, end,
           <button
             key={it[0]} ref={keep(it[0])} type="button" disabled={ghost} aria-label={creatureLabel(it)} onClick={() => tapBeast(it, isMine)}
             className={['lands-tile', ghost && 'lands-tile--gone', isMine && mine && it[5] & READY && it[2] > 0 && 'lands-tile--ready', aims.includes(it[0]) && 'lands-tile--aim',
-              picked?.u === it[0] && picked.kind !== 'card' && 'lands-tile--picked', tips && step.light === 'attack' && !picked && isMine && it[5] & READY && 'lands-tip'].filter(Boolean).join(' ')}
+              picked?.u === it[0] && picked.kind !== 'card' && 'lands-tile--picked', tips && step.light === 'attack' && !picked && isMine && it[5] & READY && 'lands-tip',
+              ((lesson?.at === 'mine' && isMine) || (lesson?.at === 'guard' && !isMine && it[5] & GUARD)) && 'duo-coach-at'].filter(Boolean).join(' ')}
           >
             <CreatureFace it={it} />
           </button>
@@ -278,12 +285,12 @@ export function Duel({ backend, match, setup, wizard, deck, onEnd, onLeave, end,
       </div>
     );
   };
-  const magic = (s: SideView) => (
-    <span className="lands-magic" role="img" aria-label={`${s.l[0] - s.u[0] + s.l[1] - s.u[1]} of ${s.l[0] + s.l[1]} magic left`}>
+  /** My magic left from each land, as numbers: 🌿 1/2. Theirs is how many of each land they have. */
+  const magic = (s: SideView, isMine: boolean) => (
+    <span className={`lands-magic${isMine && lesson?.at === 'magic' ? ' duo-coach-at' : ''}`} role="img" aria-label={s.kinds.map((k, w) => isMine ? `${s.l[w] - s.u[w]} of ${s.l[w]} magic left from ${LANDS[k].name}` : `${s.l[w]} ${s.l[w] === 1 ? 'land' : 'lands'} from ${LANDS[k].name}`).join(', ')}>
+      {isMine && <small>Magic</small>}
       {s.kinds.map((k, w) => (
-        <span key={k} style={{ '--land': LANDS[k].colour } as React.CSSProperties}>
-          {Array.from({ length: s.l[w] }, (_, i) => <i key={i} className={i < s.l[w] - s.u[w] ? 'on' : undefined} />)}
-        </span>
+        <span key={k} className={s.l[w] > s.u[w] ? 'on' : undefined} style={{ '--land': LANDS[k].colour } as React.CSSProperties}>{LANDS[k].emoji}<b>{isMine ? s.l[w] - s.u[w] : s.l[w]}</b>{isMine && `/${s.l[w]}`}</span>
       ))}
     </span>
   );
@@ -292,14 +299,14 @@ export function Duel({ backend, match, setup, wizard, deck, onEnd, onLeave, end,
     return (
       <button
         ref={keep(at)} type="button" onClick={() => tapWizard(at)}
-        className={`lands-wizard${aims.includes(at) ? ' lands-tile--aim' : ''}${isMine === view?.mine && view?.p === 'turn' ? ' lands-wizard--turn' : ''}`}
+        className={`lands-wizard${aims.includes(at) ? ' lands-tile--aim' : ''}${!isMine && lesson?.at === 'them' ? ' duo-coach-at' : ''}${isMine === view?.mine && view?.p === 'turn' ? ' lands-wizard--turn' : ''}`}
         aria-label={`${isMine ? 'You' : theirName}: ${s.h} hearts, ${s.k} sparks, ${s.n} cards in hand`}
       >
         <Face wizard={isMine ? undefined : wizard ?? undefined} lands={s.kinds} />
         <b className="lands-wizard__name">{isMine ? 'You' : theirName}</b>
         <span className="lands-wizard__hearts"><span aria-hidden="true">❤️</span>{s.h}</span>
-        <span className="lands-wizard__bits"><span>✨{s.k}</span>{!isMine && <span>🎴{s.n}</span>}</span>
-        {magic(s)}
+        <span className="lands-wizard__bits"><span className={isMine && lesson?.at === 'sparks' ? 'duo-coach-at' : undefined}>✨{s.k}</span>{!isMine && <span>🎴{s.n}</span>}</span>
+        {magic(s, isMine)}
       </button>
     );
   };
@@ -330,8 +337,8 @@ export function Duel({ backend, match, setup, wizard, deck, onEnd, onLeave, end,
                 return (
                   <button
                     key={u} type="button" aria-label={cardLabel(c)} aria-pressed={picked?.kind === 'card' && picked.u === u} onClick={() => tapCard(u, c)}
-                    className={['lands-in-hand', can !== null && (can > 0 ? 'lands-in-hand--spark' : 'lands-in-hand--can'),
-                      tips && can === 0 && !picked && ((step.light === 'land' && isLand(c)) || (step.light === 'card' && !isLand(c))) && 'lands-tip'].filter(Boolean).join(' ')}
+                    className={['lands-in-hand', can !== null && !lesson?.read && (best === null || c === best) && (can > 0 ? 'lands-in-hand--spark' : 'lands-in-hand--can'),
+                      tips && can === 0 && !picked && !lesson?.read && (best === null || c === best) && ((step.light === 'land' && isLand(c)) || (step.light === 'card' && !isLand(c))) && 'lands-tip'].filter(Boolean).join(' ')}
                   >
                     <CardFace card={c} />
                   </button>
@@ -340,7 +347,7 @@ export function Duel({ backend, match, setup, wizard, deck, onEnd, onLeave, end,
             </div>
             <div className="lands-foot__btns">
               <button type="button" className="lands-buy" disabled={!mine || !buy} onClick={() => move({ d: 1 })} aria-label={`Draw a card for ${DRAW_SPARKS} sparks`}>🎴 +1<small>✨{DRAW_SPARKS}</small></button>
-              <button type="button" className={`lands-btn lands-btn--main lands-end${mine && step.light === 'end' ? ' lands-tip' : ''}`} disabled={!mine} onClick={() => move({ e: 1 })}>End turn</button>
+              <button type="button" className={`lands-btn lands-btn--main lands-end${mine && (step.light === 'end' || lesson?.at === 'end') ? ' lands-tip' : ''}`} disabled={!mine} onClick={() => move({ e: 1 })}>End turn</button>
             </div>
           </footer>
         </>
@@ -351,6 +358,8 @@ export function Duel({ backend, match, setup, wizard, deck, onEnd, onLeave, end,
           <div>
             <h2>{isLand(about) ? LANDS[about - 100].name : CARDS[about].name}</h2>
             <p>{isLand(about) && view.me.l[0] + view.me.l[1] >= MOST_LANDS ? 'You have lots of lands. This one swaps for a new card.' : cardWords(about) || 'A strong, simple creature.'}</p>
+            {isCreatureCard(about) && <p className="lands-about__numbers"><span><i className="lands-dot lands-dot--hit">{CARDS[about].a}</i> hit</span> <span><i className="lands-dot lands-dot--hearts">{CARDS[about].h}</i> {CARDS[about].h === 1 ? 'heart' : 'hearts'}</span></p>}
+            {handCard && !isLand(about) && <p className="lands-about__cost">Costs {CARDS[about].cost} magic ({CARDS[about].own} from {LANDS[CARDS[about].land].emoji}). You have {view.me.kinds.map((k, w) => `${LANDS[k].emoji}${view.me.l[w] - view.me.u[w]}`).join(' ')}{view.me.k > 0 ? ` ✨${view.me.k}` : ''}.</p>}
             {handCard && aboutSparks === null && <p className="lands-about__no">{whyNot(view, handCard[1])}</p>}
             <div className="lands-about__row">
               <button type="button" className="lands-say" onClick={() => speak(isLand(about) ? landSay(about - 100) : cardSay(CARDS[about]), VOICE_FOLDER)} aria-label="Hear it">🔈</button>
@@ -362,6 +371,7 @@ export function Duel({ backend, match, setup, wizard, deck, onEnd, onLeave, end,
           </div>
         </section>
       )}
+      {lesson && <DuoCoach lesson={lesson} folder={VOICE_FOLDER} onGotIt={gotIt} className="lands-coach" />}
       {shown && <div className="lands-shown" key={shown.key} aria-hidden="true"><CardFace card={shown.card} words /></div>}
       {banner > 0 && mine && <p className="lands-banner" key={banner} aria-hidden="true">Your turn!</p>}
       {pops.map((p) => <span key={p.key} className={`lands-pop lands-pop--${p.kind}`} style={{ left: p.x, top: p.y }} aria-hidden="true">{p.words}</span>)}

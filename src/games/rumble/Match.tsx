@@ -7,13 +7,16 @@ import { CARDS, CREWS, K, KEYWORDS, keysOf, type CrewId } from '../../../shared/
 import { CELLS, COLS, LANDS, POWER_COST } from '../../../shared/rumble/config';
 import rules, { aimsOf, movesOf, NEAR, spotsFor, targetsOf, unpack, type Pick, type RumbleView, type Setup, type Table, type Unit } from '../../../shared/rumble/duo';
 import type { DuoRules } from '../../../shared/duo/types';
+import { DuoCoach, useCoach } from '../../duo/DuoCoach';
 import { DuoAgain, DuoCheers, DuoNotice, DuoWait } from '../../duo/DuoBits';
 import { DuoQuestion } from '../../duo/DuoQuestion';
 import type { DuoBackend } from '../../duo/backend';
 import { useDuoMatch } from '../../duo/useDuoMatch';
 import { useSound } from '../../sound';
 import { CardFace, cardSaid, Face, landPicture, Picture, Words } from './Cards';
+import { coach } from './coach';
 import { hint, todo } from './hint';
+import { VOICE_FOLDER } from './words';
 import { music, playCue, type Cue } from './sound';
 import { nameOf, Stage, type Scene } from './stage';
 
@@ -27,7 +30,7 @@ export interface Foe { name: string; card: number; boss?: boolean; hello?: strin
 /** What is picked: a unit, a card (then, for some, where it lands), or the champion's power. */
 type Picked = { unit: number } | { card: number; at?: number } | { power: true } | null;
 
-export function Match({ backend, match, setup, foe, pick, onEnd, onLeave, end, tips }: {
+export function Match({ backend, match, setup, foe, pick, onEnd, onLeave, end, tips, guided }: {
   backend: DuoBackend;
   match: number | null;
   /** What to play the computer at (null in a friend's match). */
@@ -41,6 +44,8 @@ export function Match({ backend, match, setup, foe, pick, onEnd, onLeave, end, t
   end?: (e: MatchEnd, again: () => void, duo: ReturnType<typeof useDuoMatch>) => React.ReactNode;
   /** A new pupil: point at what to tap. */
   tips?: boolean;
+  /** The first battle, with the coach. */
+  guided?: boolean;
 }) {
   const [view, setView] = useState<RumbleView | null>(null);
   const [scene, setScene] = useState<Scene | null>(null);
@@ -303,6 +308,10 @@ export function Match({ backend, match, setup, foe, pick, onEnd, onLeave, end, t
   const nothingLeft = !!can2do && !can2do.cards.length && !can2do.bonks.length && !can2do.moves.length;
   const point = tips && can2do && view && !picked && view.me.turns <= 2 ? (can2do.cards.length ? 'cards' : can2do.bonks.length ? 'units' : nothingLeft || !can2do.moves.length ? 'end' : null) : null;
 
+  const { read, gotIt } = useCoach();
+  const lesson = guided && can2do && table && view && !picked && !peek && !swapping ? coach(view, table, can2do, read) : null;
+  const lit = (at: string) => (lesson?.at === at ? ' duo-coach-at' : '');
+
   const info = seenUnit ? (
     <div className="rmb-info__card">
       <span className="rmb-info__art"><Picture card={seenUnit.c === -1 && seenUnit.s === 1 ? foe?.card : seenUnit.c} crew={ownerCrew(seenUnit)} /></span>
@@ -367,7 +376,7 @@ export function Match({ backend, match, setup, foe, pick, onEnd, onLeave, end, t
               const awake = !!can2do && x.s === 0 && (can2do.bonks.includes(x.u) || can2do.moves.includes(x.u));
               const style = { left: `${((x.at % COLS) / COLS) * 100}%`, top: `${(Math.floor(x.at / COLS) / 5) * 100}%`, zIndex: Math.floor(x.at / COLS) + (x.lunge ? 10 : 1), '--lx': `${(x.lunge?.[0] ?? 0) * 45}%`, '--ly': `${(x.lunge?.[1] ?? 0) * 45}%`, '--crew': CREWS[ownerCrew(x)].colour } as React.CSSProperties;
               return (
-                <div key={x.u} className={`rmb-unit rmb-unit--${x.s === 0 ? 'mine' : 'theirs'}${x.c === -1 ? ' rmb-unit--champion' : ''}${awake ? ' rmb-unit--awake' : ''}${x.lunge ? ' rmb-unit--lunge' : ''}${x.gone ? ` rmb-unit--${x.gone}` : ''}${x.fresh ? ' rmb-unit--fresh' : ''}${x.ice ? ' rmb-unit--ice' : ''}${now && mine && x.s === 0 && now.moved && now.hit ? ' rmb-unit--done' : ''}${point === 'units' && can2do?.bonks.includes(x.u) ? ' rmb-point' : ''}`} style={style}>
+                <div key={x.u} className={`rmb-unit rmb-unit--${x.s === 0 ? 'mine' : 'theirs'}${x.c === -1 ? ' rmb-unit--champion' : ''}${awake ? ' rmb-unit--awake' : ''}${x.lunge ? ' rmb-unit--lunge' : ''}${x.gone ? ` rmb-unit--${x.gone}` : ''}${x.fresh ? ' rmb-unit--fresh' : ''}${x.ice ? ' rmb-unit--ice' : ''}${now && mine && x.s === 0 && now.moved && now.hit ? ' rmb-unit--done' : ''}${point === 'units' && can2do?.bonks.includes(x.u) ? ' rmb-point' : ''}${x.s === 1 && x.c === -1 ? lit('champion') : ''}${x.s === 0 && x.c !== -1 ? lit('mine') : ''}${can2do?.bonks.includes(x.u) ? lit('bonks') : ''}`} style={style}>
                   <span className="rmb-unit__base" />
                   <span key={x.hurt ?? 0} className={`rmb-unit__body${x.hurt ? ' rmb-unit__body--hurt' : ''}`}><span className="rmb-unit__face"><Picture card={x.c === -1 && x.s === 1 ? foe?.card : x.c} crew={ownerCrew(x)} /></span></span>
                   {x.k & K.bubble ? <span className="rmb-unit__bubble" /> : null}
@@ -386,14 +395,14 @@ export function Match({ backend, match, setup, foe, pick, onEnd, onLeave, end, t
       </div>
 
       <aside className="rmb-info">
-        <p className="rmb-status" role="status">{status}{view?.secs !== null && view?.secs !== undefined && playing && <span className={`rmb-clock${view.secs <= 10 ? ' rmb-clock--soon' : ''}`} aria-label={`${view.secs} seconds left`}> ⏱ {view.secs}</span>}</p>
-        {info}
+        {lesson ? <DuoCoach lesson={lesson} folder={VOICE_FOLDER} onGotIt={gotIt} className="rmb-coach" /> : <><p className="rmb-status" role="status">{status}{view?.secs !== null && view?.secs !== undefined && playing && <span className={`rmb-clock${view.secs <= 10 ? ' rmb-clock--soon' : ''}`} aria-label={`${view.secs} seconds left`}> ⏱ {view.secs}</span>}</p>
+        {info}</>}
       </aside>
 
       <footer className="rmb-hand">
         <div className="rmb-hand__side">
-          <span className="rmb-sparks" aria-label={`${view?.me.sparks ?? 0} sparks`}><i aria-hidden="true">✨</i><b>{view?.me.sparks ?? 0}</b>{!!view && view.me.bonus > 0 && <small>+{view.me.bonus} next</small>}</span>
-          <button type="button" className={`rmb-power${picked && 'power' in picked ? ' rmb-power--on' : ''}${powerReady ? ' rmb-power--ready' : ''}`} aria-label={`${crew.power.name}. ${crew.power.words} ${view && view.me.power > 0 ? `Ready in ${view.me.power}` : `Costs ${POWER_COST} spark`}`} onClick={usePower}>
+          <span className={`rmb-sparks${lit('sparks')}`} aria-label={`${view?.me.sparks ?? 0} sparks`}><i aria-hidden="true">✨</i><b>{view?.me.sparks ?? 0}</b>{!!view && view.me.bonus > 0 && <small>+{view.me.bonus} next</small>}</span>
+          <button type="button" className={`rmb-power${picked && 'power' in picked ? ' rmb-power--on' : ''}${powerReady ? ' rmb-power--ready' : ''}${lit('power')}`} aria-label={`${crew.power.name}. ${crew.power.words} ${view && view.me.power > 0 ? `Ready in ${view.me.power}` : `Costs ${POWER_COST} spark`}`} onClick={usePower}>
             <span aria-hidden="true">{crew.power.emoji}</span><b>{crew.power.name}</b><small>{view && view.me.power > 0 ? `in ${view.me.power} ${view.me.power === 1 ? 'turn' : 'turns'}` : `✨${POWER_COST}`}</small>
           </button>
         </div>
@@ -401,7 +410,7 @@ export function Match({ backend, match, setup, foe, pick, onEnd, onLeave, end, t
           {view?.me.hand.map((card, n) => (
             <button
               key={`${n}:${card}`} type="button" aria-label={cardSaid(card)} aria-pressed={!!picked && 'card' in picked && picked.card === n}
-              className={`rmb-cardbtn${can2do?.cards.includes(n) && !swapping ? ' rmb-cardbtn--can' : ''}${swapping ? ' rmb-cardbtn--swap' : ''}`}
+              className={`rmb-cardbtn${can2do?.cards.includes(n) && !swapping && (lesson?.at !== 'cards' || CARDS[view.me.hand[n]].kind === 'critter') ? ' rmb-cardbtn--can' : ''}${swapping ? ' rmb-cardbtn--swap' : ''}`}
               onClick={() => { if (!dropped.current) tapCard(n); }}
               onPointerDown={(e) => { if (e.isPrimary) grab.current = { n, x: e.clientX, y: e.clientY, on: false }; }}
               onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={() => { grab.current = null; setDrag(null); }}
@@ -411,8 +420,8 @@ export function Match({ backend, match, setup, foe, pick, onEnd, onLeave, end, t
           ))}
         </div>
         <div className="rmb-hand__side">
-          <button type="button" className={`rmb-end${nothingLeft ? ' rmb-end--go' : ''}${point === 'end' ? ' rmb-point' : ''}`} disabled={!can} onClick={endTurn}>End turn</button>
-          <button type="button" className="rmb-swap" aria-pressed={swapping} disabled={!can || !view || view.me.swapped || !view.me.hand.length} onClick={() => { setSwapping(!swapping); setPicked(null); setPeek(null); }}>🔄 Swap a card</button>
+          <button type="button" className={`rmb-end${nothingLeft ? ' rmb-end--go' : ''}${point === 'end' || lesson?.at === 'end' ? ' rmb-point' : ''}`} disabled={!can} onClick={endTurn}>End turn</button>
+          <button type="button" className={`rmb-swap${lit('swap')}`} aria-pressed={swapping} disabled={!can || !view || view.me.swapped || !view.me.hand.length} onClick={() => { setSwapping(!swapping); setPicked(null); setPeek(null); }}>🔄 Swap a card</button>
         </div>
       </footer>
       {drag && <div className="rmb-drag" style={{ left: drag.x, top: drag.y }} aria-hidden="true"><Picture card={drag.card} /></div>}

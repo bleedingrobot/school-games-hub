@@ -192,8 +192,8 @@
 .rmb-unit__keys { position: absolute; top: 1%; right: 2%; padding: 0 .5cqw; border-radius: 1.2cqw; background: rgb(255 255 255 / 92%); font-size: clamp(9px, 2.5cqw, 19px); line-height: 1.35; }
 .rmb-unit :is(.rmb-unit__power, .rmb-unit__hearts) { position: absolute; bottom: 0; display: grid; place-items: center; min-width: clamp(18px, 4.7cqw, 38px); height: clamp(18px, 4.7cqw, 38px); box-sizing: border-box; border: 2px solid #fff; border-radius: 999px; color: #fff; font-size: clamp(12px, 3.2cqw, 25px); font-weight: 900; line-height: 1; }
 .rmb-unit__power { left: 0; background: #b8560b; }
-.rmb-unit__hearts { right: 0; background: #1d7a3d; }
-.rmb-unit .rmb-unit__hearts--less { background: #c22747; }
+.rmb-unit__hearts { right: 0; background: #c22747; }
+.rmb-unit .rmb-unit__hearts--less { border-color: #c22747; background: #fff; color: #b3122f; }
 .rmb-float { position: absolute; z-index: 25; transform: translate(-50%, -50%); font-size: clamp(20px, 5.4cqw, 42px); font-weight: 900; line-height: 1; white-space: nowrap; -webkit-text-stroke: 5px #fff; paint-order: stroke fill; animation: rmb-float 1s ease-out forwards; }
 .rmb-float--hurt { color: #c8202a; }
 .rmb-float--heal { color: #15803d; }
@@ -204,6 +204,8 @@
 .rmb-banner--mine { background: linear-gradient(90deg, transparent, #ffc52e 15% 85%, transparent); color: #35204f; }
 .rmb-shown { position: absolute; left: 50%; top: 50%; z-index: 29; width: 27cqw; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 8px 16px rgb(20 0 45 / 70%)); }
 .rmb-info { grid-area: info; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; overflow: auto; margin-right: 6px; padding: 10px; border-radius: 16px; background: #fff9ea; color: #35204f; }
+.rmb-coach { flex-wrap: wrap; flex: none; padding: 0; border: 0; background: none; box-shadow: none; }
+.rmb-coach p { flex-basis: 100%; }
 .rmb-status { flex: none; min-height: 1.25em; font-size: 1.08rem; font-weight: 800; line-height: 1.25; }
 .rmb-clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rmb-clock--soon { color: #c22747; }
@@ -268,6 +270,8 @@
 @media (orientation: portrait) {
   .rmb-match { grid-template: 'top' 50px 'field' minmax(0, 1fr) 'info' clamp(112px, 17vh, 210px) 'hand' auto / minmax(0, 1fr); }
   .rmb-info { margin: 0 6px; }
+  .rmb-coach { flex-wrap: nowrap; }
+  .rmb-coach p { flex-basis: 0; }
   .rmb-info__card { grid-template-columns: auto 1fr; }
   .rmb-info__art { width: clamp(64px, 11vh, 150px); font-size: clamp(44px, 8vh, 100px); }
   .rmb-hand { grid-template: 'cards cards' auto 'a b' auto / 1fr 1fr; }

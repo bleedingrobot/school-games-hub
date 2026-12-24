@@ -17,6 +17,8 @@ The rules are Cuttle, a two-player battle with an ordinary pack of cards, from [
 - **Deep Dive:** rival after rival, 100 metres deeper each time, with 2 breaths of air. A right answer after a win gives one back. Open any day.
 - A **maths set** (5 questions) gives 2 points + 1 per right answer, inside the daily cap.
 
+Tapping Extra, Peek or Bubble says what it does and what it costs; a Use button in that box spends the pearls (25 Dec 2026).
+
 ## Beatable and fair
 
 `node scripts/cuttle-sim.mjs` plays three pretend pupils against every rival on the real rules (also `dive` and `friends`). 23 Dec 2026, 40 goes each: a beginner wins about 73% against Pippa Prawn and 3% first go against Captain Inkwell, and 45% or more against everyone after three losses (each loss makes that rival easier). A match is 4 to 16 turns, half a minute to three minutes plus questions. A dive ends about 100 metres down for a beginner, 600 for a good player, 1200 for a sharp one. Between friends, going first wins 40 to 53%.

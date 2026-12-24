@@ -30,6 +30,7 @@ export function CardFace({ card, words }: { card: number; words?: boolean }) {
     <span className={`lands-card${land ? ' lands-card--land' : ''}${words ? ' lands-card--words' : ''}`} style={colours(landOfCard(card))}>
       <Picture card={card} />
       {k ? <i className="lands-card__cost">{k.cost}</i> : <i className="lands-card__cost lands-card__cost--land" aria-hidden="true">{LANDS[card - LAND].emoji}</i>}
+      {k && <i className="lands-card__own" aria-hidden="true">{LANDS[k.land].emoji.repeat(k.own)}</i>}
       <b className="lands-card__name">{cardName(card)}</b>
       {words && <span className="lands-card__words">{cardWords(card)}</span>}
       {k && isCreature(k) && <><i className="lands-hit">{k.a}</i><i className="lands-hearts">{k.h}</i></>}
@@ -40,7 +41,7 @@ export function CardFace({ card, words }: { card: number; words?: boolean }) {
 export const cardLabel = (card: number) => {
   if (isLand(card)) return `${cardName(card)}, a land card.`;
   const k = CARDS[card];
-  return `${k.name}, costs ${k.cost}. ${isCreature(k) ? `Hits for ${k.a}, ${k.h} ${k.h === 1 ? 'heart' : 'hearts'}. ` : 'A spell. '}${cardText(k)}`;
+  return `${k.name}, costs ${k.cost}, with ${k.own} from ${LANDS[k.land].name}. ${isCreature(k) ? `Hits for ${k.a}, ${k.h} ${k.h === 1 ? 'heart' : 'hearts'}. ` : 'A spell. '}${cardText(k)}`;
 };
 
 const MARKS = [[GUARD, '🛡️'], [FLIES, '🪽'], [THROWS, '🎯'], [QUICK, '⚡']] as const;
