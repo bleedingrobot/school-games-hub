@@ -1,0 +1,1112 @@
+{
+ "_from": "Quick looks, the pond and moonlight gardens (24 Dec 2026). Painted raw on the gaming PC, cut out and lined up by scripts/quick-looks-tidy.py.",
+ "game": "quick-looks",
+ "filename_prefix": "quick-looks/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "q",
+ "seed_by": "name",
+ "styles": {
+  "q": "Handmade plasticine claymation scene, everything sculpted from smooth modelling clay with soft fingerprint texture, chunky rounded shapes, bright cheerful colours, soft studio light. "
+ },
+ "inbox": "~/quick-looks-art",
+ "picks": "docs/quick-looks-art/picks.json",
+ "art_dir": "src/subitising/art",
+ "pictures": [
+  {
+   "name": "plant-8-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-8-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-8-2",
+   "prompt": "A single garden plant in a children's game, a fan of short upright blue-green sword leaves, all green leaves, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-8-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-8-3",
+   "prompt": "A single garden plant in a children's game, upright blue-green leaves with three tight closed purple-tipped buds on straight stems, not yet open, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-8-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-8-4",
+   "prompt": "A single garden plant in a children's game, three tall purple iris flowers in full bloom with yellow centres, long upright blue-green leaves, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-8-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-9-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-9-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-9-2",
+   "prompt": "A single garden plant in a children's game, three small round flat green lotus leaves on short stems, all green leaves, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-9-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-9-3",
+   "prompt": "A single garden plant in a children's game, round flat green lotus leaves with one tall stem topped with one closed pink pointed bud, not yet open, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-9-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-9-4",
+   "prompt": "A single garden plant in a children's game, one big pink lotus flower wide open with a yellow middle, and round flat green lotus leaves around it on short stems, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-9-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-10-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-10-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-10-2",
+   "prompt": "A single garden plant in a children's game, a small clump of long thin upright green reed leaves, all green leaves, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-10-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-10-3",
+   "prompt": "A single garden plant in a children's game, tall thin green reed leaves with slim pale green closed seed heads, not yet open, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-10-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-10-4",
+   "prompt": "A single garden plant in a children's game, a clump of tall bulrush reeds with fat brown velvety sausage-shaped seed heads and long thin green leaves, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-10-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-11-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-11-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-11-2",
+   "prompt": "A single garden plant in a children's game, three small feathery green fern fronds, all green, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-11-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-11-3",
+   "prompt": "A single garden plant in a children's game, a short brown trunk topped with tightly curled spiral green koru fern shoots, not yet open, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-11-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-11-4",
+   "prompt": "A single garden plant in a children's game, a small New Zealand silver fern tree, a short brown textured trunk, a wide umbrella crown of big feathery green fronds, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-11-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-12-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-12-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-12-2",
+   "prompt": "A single garden plant in a children's game, a short green stem with many narrow leaves, all green leaves, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-12-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-12-3",
+   "prompt": "A single garden plant in a children's game, tall green stems with narrow leaves and three long closed orange-green buds, not yet open, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-12-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-12-4",
+   "prompt": "A single garden plant in a children's game, three big bright orange lily flowers in full bloom with long curved petals, tall green stems with narrow leaves, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-12-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-13-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-13-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-13-2",
+   "prompt": "A single garden plant in a children's game, a small low bush of broad green leaves, all green leaves, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-13-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-13-3",
+   "prompt": "A single garden plant in a children's game, a round bush of broad green leaves with small pale green round bud clusters, not yet open, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-13-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-13-4",
+   "prompt": "A single garden plant in a children's game, a round hydrangea bush covered in big fluffy balls of bright blue flowers, broad green leaves, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-13-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-14-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-14-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-14-2",
+   "prompt": "A single garden plant in a children's game, a little seedling tree, a thin brown stem with a few long narrow green leaves, all green leaves, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-14-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-14-3",
+   "prompt": "A single garden plant in a children's game, a small young willow tree, a slim curved brown trunk with short hanging green branches, not yet open, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-14-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-14-4",
+   "prompt": "A single garden plant in a children's game, a small weeping willow tree in full leaf, a curved brown trunk, long hanging curtains of bright green leaves dotted with small yellow catkins, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-14-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-15-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-15-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-15-2",
+   "prompt": "A single garden plant in a children's game, two very small turquoise button mushrooms, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-15-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-15-3",
+   "prompt": "A single garden plant in a children's game, a cluster of three medium turquoise mushrooms with closed round caps, not yet open, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-15-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-15-4",
+   "prompt": "A single garden plant in a children's game, a cluster of five chubby turquoise mushrooms with softly glowing spotted caps, the biggest in the middle, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-15-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-16-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-16-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-16-2",
+   "prompt": "A single garden plant in a children's game, a small plant with dark blue-green heart-shaped leaves, all leaves, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-16-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-16-3",
+   "prompt": "A single garden plant in a children's game, a leafy vine plant on a small arched stick with three twisted closed white buds, not yet open, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-16-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-16-4",
+   "prompt": "A single garden plant in a children's game, a leafy vine plant on a small arched stick with three huge round white moonflowers wide open, dark blue-green heart-shaped leaves, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-16-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-17-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-17-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-17-2",
+   "prompt": "A single garden plant in a children's game, a low rosette of dark teal pointed leaves, all leaves, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-17-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-17-3",
+   "prompt": "A single garden plant in a children's game, a plant with dark teal leaves and five small closed round golden buds on stems, not yet open, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-17-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-17-4",
+   "prompt": "A single garden plant in a children's game, a plant with dark teal leaves and five bright golden flowers shaped like five-pointed stars, softly shining, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-17-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-18-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-18-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-18-2",
+   "prompt": "A single garden plant in a children's game, a small tuft of deep green leaves, all leaves, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-18-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-18-3",
+   "prompt": "A single garden plant in a children's game, an arching plant with deep green leaves and many tiny closed blue drop-shaped buds on curved stems, not yet open, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-18-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-18-4",
+   "prompt": "A single garden plant in a children's game, an arching plant with many hanging glowing sky-blue bell-shaped flowers on curved stems, deep green leaves, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-18-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-19-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-19-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-19-2",
+   "prompt": "A single garden plant in a children's game, a short stem with dark purple leaves, all leaves, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-19-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-19-3",
+   "prompt": "A single garden plant in a children's game, a small bush with dark purple leaves and three tight closed pink pointed buds, not yet open, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-19-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-19-4",
+   "prompt": "A single garden plant in a children's game, a rose bush with three big pink roses that shimmer like smooth pink crystal, dark purple leaves, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-19-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-20-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-20-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-20-2",
+   "prompt": "A single garden plant in a children's game, a small spiky tuft of long thin sword-shaped green leaves, all leaves, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-20-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-20-3",
+   "prompt": "A single garden plant in a children's game, a small New Zealand cabbage tree, a straight pale trunk with one round head of long spiky sword-shaped green leaves, not yet open, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-20-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-20-4",
+   "prompt": "A single garden plant in a children's game, a small New Zealand cabbage tree, a straight pale trunk, round heads of long spiky sword-shaped leaves, and big sprays of tiny creamy white flowers, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-20-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-21-1",
+   "prompt": "A single garden plant in a children's game, a tiny sprout with two little round leaves just poking up out of the soil, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-21-1",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-21-2",
+   "prompt": "A single garden plant in a children's game, a little seedling, a pale silver stem with a few midnight blue leaves, all leaves, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-21-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-21-3",
+   "prompt": "A single garden plant in a children's game, a small young silver tree, a twisted pale trunk with midnight blue leaves and tiny round pale buds, not yet open, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-21-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "plant-21-4",
+   "prompt": "A single garden plant in a children's game, a small magical silver tree with a twisted pale trunk, midnight blue leaves, and seven big round softly glowing golden moon-shaped fruit, softly lit, standing in one small low smooth rounded dome of dark brown clay soil with a softly textured surface, the mound wide and shallow at the bottom of the picture, seen straight from the front at eye level, soft light from the upper left, the whole plant and mound visible. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "plant-21-4",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-bee",
+   "prompt": "A round fluffy bumblebee with small shiny wings, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-bee",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-butterfly",
+   "prompt": "An orange and black monarch butterfly with big open wings, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-butterfly",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-snail",
+   "prompt": "A snail with a swirly pink and cream shell, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-snail",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-caterpillar",
+   "prompt": "A chubby green caterpillar with stripes and tiny feet, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-caterpillar",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-hedgehog",
+   "prompt": "A round little hedgehog, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-hedgehog",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-fantail",
+   "prompt": "A tiny New Zealand fantail bird with its tail spread in a wide fan, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-fantail",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-rabbit",
+   "prompt": "A small brown rabbit with long ears, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-rabbit",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-duckling",
+   "prompt": "A fluffy yellow duckling, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-duckling",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-frog",
+   "prompt": "A bright green frog sitting, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-frog",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-dragonfly",
+   "prompt": "A blue dragonfly with four clear wings, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-dragonfly",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-turtle",
+   "prompt": "A small green turtle, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-turtle",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-pukeko",
+   "prompt": "A New Zealand pukeko bird, deep blue and black feathers, a big red beak, long orange legs, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-pukeko",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-gecko",
+   "prompt": "A bright green New Zealand gecko with a curly tail, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-gecko",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-heron",
+   "prompt": "A white heron with a long neck and thin black legs, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-heron",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-owl",
+   "prompt": "A small round New Zealand morepork owl, speckled brown feathers, huge yellow eyes, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-owl",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-kiwi",
+   "prompt": "A round brown New Zealand kiwi bird with a very long thin beak, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-kiwi",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-firefly",
+   "prompt": "A small cheerful firefly with a glowing yellow tail, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-firefly",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-moth",
+   "prompt": "A big soft pale green luna moth with open wings, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-moth",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-mouse",
+   "prompt": "A tiny grey mouse with big round ears, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-mouse",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-bat",
+   "prompt": "A cute little brown bat with open wings, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-bat",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "visitor-moon-dragon",
+   "prompt": "A tiny baby dragon, midnight blue with small gold stars on its back and little wings, a cute friendly character made of smooth modelling clay, a happy face with big eyes, seen from the front turned slightly to one side, the whole animal. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers. Suitable for young children aged 5 to 7.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "visitor-moon-dragon",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "scene-1",
+   "prompt": "A sunny cottage garden at the foot of soft green hills, a pale blue sky with fluffy clouds across the top half, a cosy little cottage with a round door far away on the left hill, flowering bushes and a low white picket fence across the middle, and a wide empty smooth green lawn filling the whole bottom third. Wide landscape background for a children's game, uncluttered. Suitable for young children aged 5 to 7. No letters, no numbers, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "",
+   "file": "scene-1"
+  },
+  {
+   "name": "scene-2",
+   "prompt": "A peaceful pond garden in the late afternoon, warm peach and turquoise sky across the top half, a calm shining blue pond with round lily pads and a little red wooden bridge across the middle, reeds and soft willow trees at the far sides, and a wide empty smooth grassy bank filling the whole bottom third. Wide landscape background for a children's game, uncluttered. Suitable for young children aged 5 to 7. No letters, no numbers, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "",
+   "file": "scene-2"
+  },
+  {
+   "name": "scene-3",
+   "prompt": "A magical moonlit garden at night, a deep indigo sky with a huge glowing full moon and tiny stars across the top half, rolling dark blue-green hills, a small round stone moon gate and glowing paper lanterns across the middle, and a wide empty smooth dark teal lawn filling the whole bottom third. Wide landscape background for a children's game, calm and friendly, uncluttered. Suitable for young children aged 5 to 7. No letters, no numbers, no signs.",
+   "size": [
+    1344,
+    768
+   ],
+   "kind": "scene",
+   "folder": "",
+   "file": "scene-3"
+  },
+  {
+   "name": "bed-2",
+   "prompt": "One small empty raised garden bed made of clay, the front made of smooth round grey and blue river stones, a chunky box shape about twice as wide as it is tall with deep sides, seen straight on from the front and slightly above, its long front side facing the viewer flat and level, a flat even top of dark brown clay soil showing just above the front edge, nothing growing in it. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "bed-2",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "bed-3",
+   "prompt": "One small empty raised garden bed made of clay, the front made of smooth deep purple stone blocks with small gold trim, a chunky box shape about twice as wide as it is tall with deep sides, seen straight on from the front and slightly above, its long front side facing the viewer flat and level, a flat even top of dark brown clay soil showing just above the front edge, nothing growing in it. Single object, centred, the whole object visible with space around it, on a plain pure white background, clean empty white all around, no letters, no numbers, no face. Suitable for young children aged 5 to 7.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "cut",
+   "folder": "",
+   "file": "bed-3",
+   "max": 512,
+   "small": 256
+  },
+  {
+   "name": "trophy-pond",
+   "prompt": "A shiny golden trophy cup overflowing with pink lotus flowers and a small green frog sitting on the rim, on a plain soft turquoise background, centred Suitable for young children aged 5 to 7. No letters, no numbers, no signs.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "",
+   "file": "trophy-pond",
+   "max": 512
+  },
+  {
+   "name": "trophy-moon",
+   "prompt": "A shiny silver and gold trophy cup with a glowing golden crescent moon rising out of it and small stars around, on a plain deep indigo background, centred Suitable for young children aged 5 to 7. No letters, no numbers, no signs.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "",
+   "file": "trophy-moon",
+   "max": 512
+  },
+  {
+   "name": "trophy-visitors",
+   "prompt": "A shiny golden trophy cup with a bumblebee, a butterfly, a hedgehog and a small owl gathered happily around it, on a plain soft green background, centred Suitable for young children aged 5 to 7. No letters, no numbers, no signs.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "",
+   "file": "trophy-visitors",
+   "max": 512
+  }
+ ]
+}
