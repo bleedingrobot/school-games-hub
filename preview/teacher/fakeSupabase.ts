@@ -291,6 +291,10 @@ const answers: Record<string, (a: Row) => unknown> = {
     [PEOPLE[2][0]]: { shown: 16, skipped: 11, helped: 0, answers: [] },
     [PEOPLE[4][0]]: { shown: 20, skipped: 0, helped: 14, answers: [] },
   }),
+  teacher_ladder_moves: () => Object.fromEntries([1, 3, 4, 6, 8].map((i, k) => {
+    const at = built.findIndex((l) => l.id === mapStudents[i].ladder.furthest);
+    return [PEOPLE[i][0], { moves: [[built[Math.max(0, at - 1 - k)].id, built[at].id]], warmUp: false }];
+  })),
   teacher_maths_focus_history: () => [],
   teacher_student_ladder: () => mapStudents[0].ladder,
   lord_school_season: () => ({ start: ago(60 * 24 * 20).slice(0, 10), pausedSince: null, number: 1, dayOfSeason: 21, daysLeft: 15, startsIn: null, canChange: true }),

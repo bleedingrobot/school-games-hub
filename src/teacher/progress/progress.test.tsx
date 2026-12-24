@@ -5,6 +5,7 @@ import type { FoundationalClass, GameProgress } from '../../data/foundational';
 import type { MapStudent } from '../../data/skillMap';
 import { buildTable, columnGames} from './Progress';
 import Progress from './Progress';
+import { GAMES, stepOf } from '../foundational/config';
 import { buildBoard } from './LadderBoard';
 import { ProgressTable } from './ProgressTable';
 
@@ -74,6 +75,13 @@ describe('Progress', () => {
     const robinBoard = buildBoard(mk([1, 2, 3, 4, 5, 6], 'robin'), 'robin', TODAY);
     expect(robinBoard.map((c) => c.pupils.map((p) => p.name))).toEqual([['Nobody'], ['P0'], ['P1'], ['P2'], ['P3'], ['P4'], ['P5']]);
     expect(robinBoard[3].sub).toBe('Give 6 to 10');
+    // Every game names every step in its order.
+    for (const [id, g] of Object.entries(GAMES)) {
+      expect(g.order.length).toBe(Object.keys(g.levels).length);
+      for (const v of g.order) expect(g.levels[v], `${id} ${v}`).toBeTruthy();
+    }
+    expect(stepOf('hop', 2)).toEqual({ n: 3, of: 6, name: 'Counting in twos' });
+    expect(stepOf('robin', null)).toBeNull();
   });
 
   it('a game with progressColumns gets an Other games column with its number and zz, and a game without gets none', async () => {
