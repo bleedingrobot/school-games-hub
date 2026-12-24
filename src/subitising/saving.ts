@@ -21,4 +21,4 @@ export const toTrainingAnswer = (a: QuickAnswerEvent): AnswerEvent => ({
 });
 
 /** The settings that follow the student, from the screen's state. */
-export const settingsOf = (s: SubState): QuickSettings => ({ placed: s.placed, startStage: s.startStage, finished: s.finished, guided: s.guidedMode });
+export const settingsOf = (s: SubState): QuickSettings => ({ placed: s.placed, startStage: s.startStage, finished: s.finished, guided: s.guidedMode, visits: s.visits, visitDay: s.visitDay });

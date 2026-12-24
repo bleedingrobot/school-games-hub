@@ -13,7 +13,8 @@
  * browser says is right doesn't matter), and the times and dates must be possible.
  */
 import { isQuickKey, parseKey } from '../subitising/keys';
-import { typingWithSettings, type QuickSettings } from '../subitising/saved';
+import { STAGES } from '../subitising/config';
+import { isVisitDay, MAX_VISITS, typingWithSettings, type QuickSettings } from '../subitising/saved';
 import { TRAINING_CONFIG } from './config';
 import { FACT_BY_KEY } from './facts';
 import { checkCheckItem, type CheckItem } from './check';
@@ -199,9 +200,11 @@ export function checkItem(raw: unknown, now: number): Checked<CheckedItem> {
       const ok =
         typeof packed === 'object' && packed !== null &&
         typeof packed.placed === 'boolean' && typeof packed.guided === 'boolean' &&
-        isInt(packed.startStage, 1, 7) && isInt(packed.finished, 0, 7);
+        isInt(packed.startStage, 1, STAGES.length) && isInt(packed.finished, 0, STAGES.length) &&
+        // Left out by a tab opened before the garden visitors.
+        (packed.visits === undefined || isInt(packed.visits, 0, MAX_VISITS)) && (packed.visitDay === undefined || isVisitDay(packed.visitDay));
       if (!ok) return { ok: false, problem: 'quick' };
-      quick = { placed: packed.placed as boolean, startStage: packed.startStage as QuickSettings['startStage'], finished: packed.finished as QuickSettings['finished'], guided: packed.guided as boolean };
+      quick = { placed: packed.placed as boolean, startStage: packed.startStage as QuickSettings['startStage'], finished: packed.finished as QuickSettings['finished'], guided: packed.guided as boolean, visits: (packed.visits as number | undefined) ?? 0, visitDay: (packed.visitDay as string | undefined) ?? '' };
     }
     return { ok: true, item: { type: 'student', typing, autoSubmit: item.autoSubmit, sessionsDone: item.sessionsDone, ...(quick ? { quick } : {}) } };
   }

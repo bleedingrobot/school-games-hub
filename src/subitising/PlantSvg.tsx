@@ -292,7 +292,7 @@ const KINDS: Array<(p: { level: Level }) => ReactNode> = [Daisy, Tulip, Sunflowe
 
 /** A stand-in drawn plant: a different kind for each stage, five steps, all on the same soil mound. */
 export function PlantSvg({ stage, level }: { stage: StageId; level: Level }) {
-  const Kind = KINDS[stage - 1] ?? Daisy;
+  const Kind = KINDS[(stage - 1) % KINDS.length] ?? Daisy;
   return (
     <svg viewBox="0 0 100 110" className="sb-plant" aria-hidden="true" focusable="false">
       <Mound>

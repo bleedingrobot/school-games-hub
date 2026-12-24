@@ -179,3 +179,29 @@ James: "one of the first steps [is] just recognising dot patterns to 5 on a ten-
 - Saved settings get a version: `q = {p, s, f, g, v: 2}`. Settings without `v` are the old four stages and are moved over once: `f` 0→0, 1→1, 2→2, 3→4, 4→5 and `s` 1→1, 2→3, 3→4, 4→5 (never lower, so the database's "finished never goes down" rule still holds). A student who had finished the old ten-frames stage starts on Empty squares.
 - Starting check: 8 pictures from stage 3; right goes up a stage, wrong goes down (1 to 7).
 - The garden has seven plants. The `training` function is rebuilt (it checks keys and settings).
+
+## 16. Two new gardens and a new look (James, 24 December 2026)
+
+James: "i would like to expand quick looks and give it a better look", then picked "Two new gardens and a new look" on a card. The play-through that day had found it could be finished in one sitting.
+
+**The gardens.** The seven stages in section 15 are the Cottage garden, unchanged. The next garden opens when the one before is all in flower.
+
+| Pond garden | Pictures (key ids) | Asked | | Moonlight garden | Pictures | Asked |
+|---|---|---|---|---|---|---|
+| 8 Fingers | `hand` 2-5, `hands` 6-10 (gardening gloves) | how many | | 15 Ten and some more | `teen`, `teenpair` 11-15 | how many |
+| 9 Which has more? | `more`, `moreten` (3 to 9 each, a quarter the same) | left, same, right | | 16 Up to twenty | `big`, `bigpair` 14-20 | how many |
+| 10 Bead strings | `beads`, `beadtwo` 4-10 | how many | | 17 Beads to twenty | `rack`, `racktwo` 11-20 | how many |
+| 11 Dots anywhere | `scat` 4-6, `scattwo` 4-8 | how many | | 18 Equal groups | `groups` 2-4 of 2-5 | how many |
+| 12 Two parts | `parts`, `partbead` | "4 and 3" | | 19 Equal rows | `rows` 2-5 of 2-5 | how many |
+| 13 Two dice | `doubles`, `twodice` to 12 | how many | | 20 Empty to twenty | `twenty`, `twentyp` | empty squares |
+| 14 Same number | `match` | tap the card | | 21 Moonlight mix | `mixteen` | dots or empty |
+
+- **Keys:** pictures made of two numbers save both as one number, `a * 100 + b` (`sub:parts-403`). The server still marks from the key alone (`flashAnswer` in `shared/subitising/config.ts`), and refuses pictures the game can't make (`validNumber`).
+- **Pace:** from stage 8 a plant needs good looking on **two different NZ days** to flower (`TWO_DAY_FROM`). Until then it waits as a bud: "Opens tomorrow!". A pupil who gets everything right needs about 15 days for the two gardens.
+- **Starting check:** still only looks at stages 1 to 7. Everyone grows the new gardens.
+- **Garden friends:** 21 visitors (`src/subitising/visitors.ts`, never reorder), one for the first whole round of each day. Saved as `q.r` (count) and `q.d` (last day); a database trigger never lets the count go down.
+- **Trophies:** Lotus Cup (14 stages), Moonlight Cup (21), Garden Friends Cup (21 friends), beside the Garden Gate (7). Migration `20261224173233_quick_looks_gardens.sql`.
+- **Teachers:** steps now show out of 21. Secure (5 stages) and Fluent (7) are unchanged.
+- **Look:** full window; a painting per garden, blurred and pale behind the flashing picture; settings behind a button; soft chimes when Sounds is on. The flashing picture itself stays plain.
+- **Art:** `docs/quick-looks-art/config.json` painted with `scripts/game_art.py`, cut out and lined up by `scripts/quick-looks-tidy.py`.
+- **Preview:** `PREVIEW=subitising npx vite --config vite.game-preview.config.ts`; Settings has a button for each stage.

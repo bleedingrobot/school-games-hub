@@ -1,126 +1,53 @@
-/* Quick looks (subitising). Calm colours, big buttons, no red, nothing that moves. */
+/*
+ * Quick looks (subitising), new look 24 Dec 2026: the garden fills the whole window, over the hub's bar
+ * (docs/FULL-WINDOW.md). Everything is scoped to .sb-app because two other games also use the letters sb.
+ * The flashing picture itself stays plain: pale tray, flat dots, nothing moving while it shows.
+ */
 .sb-app {
   --sb-ink: #1f2a37;
-  --sb-soft: #5b6472;
-  --sb-bg: #eaf1f8;
-  --sb-card: #ffffff;
-  --sb-line: #cfd9e5;
-  --sb-main: #2f6fb5;
-  --sb-main-dark: #1f548f;
+  --sb-cream: #fffaf0;
+  --sb-wood: #9a6a30;
+  --sb-wood-dark: #7d5224;
+  --sb-go: #2c8a3f;
+  --sb-go-dark: #1c632a;
   box-sizing: border-box;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 12px;
-  background: var(--sb-bg);
-  color: var(--sb-ink);
-  font-family: 'Trebuchet MS', Verdana, 'Segoe UI', sans-serif;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  position: relative;
-  overflow: hidden;
+  padding: 10px 14px 14px;
+  background: #74bf5f;
+  color: var(--sb-ink);
+  font-family: 'Trebuchet MS', Verdana, 'Segoe UI', sans-serif;
 }
-/* Inside the hub the page already has a header and its own main area: don't add a second full-height box. */
-.sb-app--hub {
-  min-height: 0;
+.sb-app--2 {
+  background: #7cc06a;
+}
+.sb-app--3 {
+  background: #17464a;
 }
 .sb-app *,
 .sb-app *::before,
 .sb-app *::after {
   box-sizing: border-box;
 }
-.sb-screen {
-  width: 100%;
-  max-width: 560px;
-  background: var(--sb-card);
-  border-radius: 20px;
-  padding: 18px 18px 22px;
-  box-shadow: 0 6px 24px rgba(31, 42, 55, 0.1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
+.sb-app > .sb-scene {
+  position: fixed;
+}
+.sb-app > :not(.sb-scene) {
   position: relative;
   z-index: 1;
 }
-.sb-screen h1,
-.sb-screen h2,
-.sb-screen p {
+.sb-app h1,
+.sb-app p {
   margin: 0;
 }
-.sb-small {
-  color: var(--sb-soft);
-  font-size: 0.95rem;
-}
-.sb-week {
-  padding: 0.5rem 0.9rem;
-  border-radius: 999px;
-  background: #e6f8e9;
-  color: #11411a;
-  font-weight: 700;
-}
-.sb-prompt {
-  font-size: 1.35rem;
-  min-height: 2.4em;
-  display: flex;
-  align-items: center;
-}
-.sb-prompt:focus {
-  outline: none;
-}
-.sb-stage {
-  width: 100%;
-  max-width: min(396px, calc(62vh + 16px));
-}
-/* The flash tray sits on a soft wooden board. The picture inside stays plain. */
-.sb-board {
-  padding: 8px;
-  border-radius: 20px;
-  background: repeating-linear-gradient(100deg, #d9a862 0 14px, #cf9d57 14px 15px, #dcae6a 15px 30px);
-  border: 2px solid #9a6a30;
-  box-shadow: 0 3px 0 #7d5224, 0 6px 10px rgba(60, 35, 10, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-.sb-feedback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-.sb-friend {
-  width: 56px;
-  height: 56px;
-  flex: none;
-  display: block;
-  object-fit: contain;
-}
-.sb-picture {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.sb-picture-edge {
-  fill: #f6f9fc;
-  stroke: var(--sb-line);
-  stroke-width: 2;
-}
-.sb-picture-right .sb-picture-edge {
-  stroke: #2fa853;
-  stroke-width: 5;
-}
-.sb-loop {
-  fill: rgba(109, 125, 147, 0.1);
-  stroke-width: 3;
-  stroke-dasharray: 7 5;
-}
-.sb-ghost {
-  fill: none;
-  stroke: #2f6fb5;
-  stroke-width: 3;
-  stroke-dasharray: 5 4;
-}
-.sb-live {
+.sb-app .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -128,297 +55,745 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-.sb-good,
-.sb-calm {
-  font-size: 1.1rem;
-  font-weight: 700;
-  min-height: 1.5em;
-}
-.sb-good {
-  color: #11411a;
-}
-.sb-calm {
-  color: var(--sb-main-dark);
-}
-.sb-choices {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-}
-.sb-choice,
-.sb-btn {
+
+/* ---- Buttons ---- */
+.sb-app button {
   font: inherit;
   cursor: pointer;
-  border-radius: 14px;
-  border: 2px solid var(--sb-main);
-  background: #fff;
-  color: var(--sb-main-dark);
 }
-.sb-choice {
-  min-width: 64px;
-  min-height: 64px;
-  font-size: 1.8rem;
-  font-weight: 700;
-}
-/* Chunky wooden number tiles: light warm wood face, darker edge and bottom, pressed moves down. */
-.sb-choice {
-  background: linear-gradient(180deg, #fbebc7, #f1d49c);
-  color: #2b1a0a;
-  border: 2px solid #9a6a30;
-  box-shadow: 0 5px 0 #7d5224, 0 8px 8px rgba(60, 35, 10, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  margin-bottom: 6px;
-  transition: transform 0.08s, box-shadow 0.08s;
-}
-.sb-choice:not(:disabled):hover {
-  background: linear-gradient(180deg, #fff3d6, #f6dfae);
-}
-.sb-choice:not(:disabled):active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 #7d5224, 0 2px 3px rgba(60, 35, 10, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-.sb-choice:disabled {
-  background: #e6dccb;
-  color: #3d3123;
-  border-color: #b8a88f;
-  box-shadow: 0 2px 0 #b8a88f;
-  opacity: 0.55;
-  cursor: default;
-}
-.sb-btn:hover {
-  background: #eef5fc;
-}
-.sb-btn {
-  min-height: 52px;
-  padding: 0.6rem 1.1rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-.sb-btn-primary {
-  background: var(--sb-main);
-  color: #fff;
-}
-.sb-btn-primary:hover {
-  background: var(--sb-main-dark);
-}
-.sb-btn-quiet {
-  border-color: var(--sb-line);
-  color: var(--sb-soft);
-  font-weight: 400;
-}
-.sb-big {
-  min-width: 220px;
-  min-height: 60px;
-  font-size: 1.25rem;
-}
-.sb-choice:focus-visible,
-.sb-btn:focus-visible,
-.sb-toggle input:focus-visible {
-  outline: 3px solid var(--sb-main-dark);
-  outline-offset: 2px;
-}
-.sb-progress {
-  display: flex;
-  flex-wrap: wrap;
+.sb-app .sb-chip {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 14px;
+  border: 2px solid rgba(31, 42, 55, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.93);
+  color: var(--sb-ink);
+  font-weight: 700;
+  font-size: 0.98rem;
+  text-decoration: none;
+  white-space: nowrap;
 }
-.sb-progress span {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--sb-line);
+.sb-app .sb-chip:hover {
+  background: #fff;
 }
-.sb-progress span.on {
-  background: var(--sb-main);
+.sb-app .sb-btn {
+  min-height: 48px;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--sb-wood);
+  border-radius: 14px;
+  background: #fff;
+  color: #4a2f10;
+  font-weight: 700;
 }
-.sb-toggle {
+.sb-app .sb-go {
+  min-width: 190px;
+  min-height: 58px;
+  padding: 0.5rem 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(#36a04b, var(--sb-go));
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+  box-shadow: 0 5px 0 var(--sb-go-dark), 0 10px 16px rgba(20, 50, 20, 0.3);
+}
+.sb-app .sb-go:hover {
+  background: linear-gradient(#2f9143, #267a37);
+}
+.sb-app .sb-go:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--sb-go-dark);
+}
+.sb-app .sb-go--big {
+  min-height: 68px;
+  padding: 0.6rem 2.4rem;
+  font-size: 1.55rem;
+}
+.sb-app :is(button, a, input):focus-visible {
+  outline: 4px solid #1f548f;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+.sb-app .sb-prompt:focus {
+  outline: none;
+}
+
+/* ---- Top bar and settings ---- */
+.sb-app .sb-bar {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.sb-app > .sb-bar {
+  z-index: 3;
+}
+.sb-app .sb-bar__space {
+  flex: 1;
+}
+.sb-app > .sb-panel {
+  position: absolute;
+  top: 66px;
+  right: 14px;
+  z-index: 4;
+  width: min(360px, calc(100% - 28px));
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 18px;
+  border: 2px solid var(--sb-wood);
+  background: var(--sb-cream);
+  box-shadow: 0 10px 30px rgba(20, 30, 20, 0.35);
+}
+.sb-app .sb-toggle {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  color: var(--sb-soft);
-  text-align: left;
+  gap: 10px;
+  min-height: 40px;
 }
-.sb-toggle input {
-  width: 22px;
-  height: 22px;
+.sb-app .sb-toggle input {
+  width: 24px;
+  height: 24px;
+  flex: none;
 }
-.sb-garden {
-  list-style: none;
-  margin: auto 0 0;
-  padding: 0;
-  width: 100%;
-  position: relative;
-  z-index: 1;
-}
-.sb-plant-card {
+
+/* ---- Home ---- */
+.sb-app .sb-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 14px;
+  text-align: center;
+  max-width: 640px;
+  margin: auto 0;
+  padding: 4px 0 14px;
+}
+/* A painted wooden sign on two ropes. */
+.sb-app .sb-sign {
+  position: relative;
+  padding: 0.28em 1em 0.34em;
+  border: 4px solid var(--sb-wood-dark);
+  border-radius: 20px;
+  background: repeating-linear-gradient(178deg, #e3b571 0 22px, #d6a45c 22px 24px, #dfaf69 24px 46px);
+  color: #3a2208;
+  font-size: clamp(2rem, 5.4vw, 3.4rem);
+  line-height: 1.1;
+  text-shadow: 0 2px 0 rgba(255, 240, 210, 0.7);
+  box-shadow: 0 6px 0 var(--sb-wood-dark), 0 14px 22px rgba(30, 30, 10, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+.sb-app .sb-sign::before,
+.sb-app .sb-sign::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  width: 6px;
+  height: 90px;
+  background: repeating-linear-gradient(160deg, #c9a56a 0 5px, #a07d45 5px 8px);
+}
+.sb-app .sb-sign::before {
+  left: 14%;
+}
+.sb-app .sb-sign::after {
+  right: 14%;
+}
+.sb-app .sb-note {
+  padding: 0.5rem 1.1rem;
+  border-radius: 16px;
+  background: rgba(255, 252, 244, 0.93);
+  font-size: 1.12rem;
+}
+.sb-app .train-note {
+  margin: 0;
+}
+.sb-app .sb-gates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sb-app :is(.sb-gate, .sb-friends) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 4px 16px;
+  border: 2px solid rgba(31, 42, 55, 0.2);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--sb-ink);
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+.sb-app :is(.sb-gate, .sb-friends) span {
+  font-size: 0.85rem;
+}
+.sb-app .sb-gate[aria-pressed='true'] {
+  background: #fff3cf;
+  border-color: #b57d12;
+  box-shadow: 0 0 0 2px #f4c542;
+}
+.sb-app .sb-friends {
+  background: rgba(255, 250, 240, 0.86);
+  border-style: dashed;
+}
+
+/* ---- The garden: friends on the lawn, then the plants in their beds ---- */
+.sb-app .sb-plot {
+  width: 100%;
+  max-width: 1180px;
+}
+.sb-app .sb-visitors {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-end;
+  min-height: clamp(48px, 9vh, 92px);
+  margin-bottom: 4px;
+}
+.sb-app .sb-visitor {
+  display: block;
+  width: clamp(40px, 9vh, 88px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 3px rgba(20, 30, 10, 0.3));
+}
+.sb-app .sb-visitor--drawn {
+  display: grid;
+  place-items: center;
+  font-size: clamp(30px, 6vh, 58px);
+  line-height: 1;
+}
+.sb-app .sb-visitor-spot {
+  animation: sb-hop 5s ease-in-out infinite;
+  animation-delay: calc(var(--sb-i) * -1.3s);
+}
+.sb-app .sb-visitor-spot:has(.sb-visitor--flies) {
+  align-self: flex-start;
+  animation-name: sb-float;
+}
+@keyframes sb-hop {
+  0%, 84%, 100% { transform: none; }
+  90% { transform: translateY(-7px) rotate(-3deg); }
+}
+@keyframes sb-float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(8px, -9px); }
+}
+.sb-app .sb-garden {
+  --sb-gap: 10px;
+  --sb-row: 7;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px var(--sb-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sb-app .sb-plant-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 calc((100% - (var(--sb-row) - 1) * var(--sb-gap)) / var(--sb-row));
   min-width: 0;
 }
-.sb-plantbox {
-  width: 100%;
-  max-width: 120px;
+.sb-app .sb-plantbox {
   position: relative;
-  z-index: 2;
-  margin-bottom: -20px;
+  z-index: 1;
+  width: min(100%, 24vh);
+  /* The mound sinks into the bed's soil. */
+  margin-bottom: -13%;
   transform-origin: 50% 92%;
 }
-.sb-plant {
+.sb-app .sb-plant {
   display: block;
   width: 100%;
-  height: auto;
-}
-.sb-plant--art {
   aspect-ratio: 1;
   object-fit: contain;
 }
-/* The raised wooden bed under each plant (hidden when the painted scene has its own). */
-.sb-bed {
-  width: 100%;
-  height: 40px;
-  border-radius: 6px 6px 8px 8px;
-  border: 2px solid #6e4520;
-  background: repeating-linear-gradient(180deg, #c98f49 0 11px, #8a5a28 11px 13px);
-  box-shadow: 0 4px 0 #56351a, 0 7px 8px rgba(40, 25, 5, 0.25);
-  position: relative;
-  z-index: 1;
-}
-.sb-bed::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 12px;
-  border-radius: 4px 4px 0 0;
-  background: #5e4026;
-}
-/* The painted bed (the painted scene has none, so every plant gets its own bed at every screen size). */
-.sb-bed--art,
-.sb-garden .sb-bed--art {
+.sb-app .sb-bed {
   display: block;
-  height: auto;
-  aspect-ratio: auto;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-.sb-bed--art::before {
-  content: none;
-}
-.sb-plaque {
-  margin-top: 12px;
   width: 100%;
-  padding: 4px 6px 5px;
+  height: auto;
+}
+.sb-app .sb-bed--drawn {
+  height: 40px;
+  border: 2px solid #6e4520;
   border-radius: 8px;
-  background: #f4dfab;
-  border: 2px solid #8a5a28;
-  box-shadow: 0 2px 0 #6e4520;
-  color: #2b1a0a;
-  font-size: 0.8rem;
-  line-height: 1.2;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+  background: linear-gradient(#5e4026 0 12px, #c98f49 12px);
+}
+.sb-app .sb-plaque {
   position: relative;
   z-index: 2;
+  width: 100%;
+  margin-top: -4px;
+  padding: 4px 4px 5px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  border: 2px solid #8a5a28;
+  border-radius: 10px;
+  background: #fbebc7;
+  box-shadow: 0 3px 0 #6e4520;
+  color: #2b1a0a;
+  text-align: center;
+  font-size: clamp(0.8rem, 1.15vw, 1rem);
+  line-height: 1.15;
 }
-.sb-plaque span {
-  font-size: 0.75rem;
+.sb-app .sb-plaque span {
+  font-size: 0.86em;
 }
-.sb-grow {
-  animation: sb-grow 600ms ease-out both;
+.sb-app .sb-plant-card--now .sb-plaque {
+  background: #ffe27a;
+  border-color: #a86c00;
+}
+.sb-app .sb-plant-card--now::before {
+  content: '';
+  position: absolute;
+  inset: 2% -2% auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 243, 170, 0.85), rgba(255, 243, 170, 0));
+}
+.sb-app .sb-grow {
+  animation: sb-grow 900ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 @keyframes sb-grow {
-  from {
-    transform: scale(0.5);
-    opacity: 0.5;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
+  from { transform: scale(0.45); }
 }
-.sb-tools {
-  border: 2px dashed var(--sb-line);
-  border-radius: 12px;
-  padding: 10px;
+
+/* ---- Cards (after the check, and after a round) ---- */
+.sb-app .sb-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 540px);
+  margin: auto 0;
+  padding: 18px 22px 24px;
+  border: 3px solid var(--sb-wood);
+  border-radius: 26px;
+  background: var(--sb-cream);
+  box-shadow: 0 6px 0 var(--sb-wood-dark), 0 18px 34px rgba(20, 30, 10, 0.32);
+  text-align: center;
+  font-size: 1.08rem;
+}
+.sb-app .sb-win {
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background: #dff5e2;
+  color: #11411a;
+  font-weight: 700;
+}
+.sb-app .sb-arrival {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 1.2rem;
+  text-align: left;
+}
+.sb-app .sb-arrival__pic {
+  width: 116px;
+  height: 116px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  object-fit: contain;
+  font-size: 76px;
+  animation: sb-grow 900ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* ---- Playing ---- */
+.sb-app .sb-play {
+  --sb-board: #d9a862;
+  --sb-board-2: #cf9d57;
+  --sb-board-edge: #7d5224;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.8vh, 18px);
   width: 100%;
+  max-width: 900px;
+  /* The petals stop at the edge instead of making the page scroll. */
+  overflow: clip;
+  overflow-clip-margin: 14px;
+}
+.sb-app .sb-play--2 {
+  --sb-board: #7fb7b2;
+  --sb-board-2: #6fa8a4;
+  --sb-board-edge: #2f6664;
+}
+.sb-app .sb-play--3 {
+  --sb-board: #8a80c4;
+  --sb-board-2: #7b71b6;
+  --sb-board-edge: #41377c;
+}
+.sb-app .sb-play__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+}
+/* One flower for each picture looked at. */
+.sb-app .sb-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.sb-app .sb-progress span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(31, 42, 55, 0.3);
+  background: rgba(255, 255, 255, 0.75);
+}
+.sb-app .sb-progress .now {
+  border-color: #b57d12;
+}
+.sb-app .sb-progress .on {
+  border: 0;
+  background:
+    radial-gradient(circle at 50% 50%, #8a5a10 0 20%, transparent 22%),
+    radial-gradient(circle at 50% 18%, #f5b91f 0 22%, transparent 24%),
+    radial-gradient(circle at 80% 40%, #f5b91f 0 22%, transparent 24%),
+    radial-gradient(circle at 69% 77%, #f5b91f 0 22%, transparent 24%),
+    radial-gradient(circle at 31% 77%, #f5b91f 0 22%, transparent 24%),
+    radial-gradient(circle at 20% 40%, #f5b91f 0 22%, transparent 24%);
+}
+.sb-app .sb-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.5em;
+  padding: 0.15em 0.9em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: clamp(1.3rem, 3.4vh, 1.9rem);
+  line-height: 1.25;
+  text-align: center;
+}
+.sb-app .sb-prompt--long {
+  max-width: 680px;
+  padding: 0.5em 1em;
+  border-radius: 18px;
+  font-size: 1.15rem;
+}
+.sb-app .sb-empty-icon {
+  display: inline-block;
+}
+.sb-app .sb-stage {
+  position: relative;
+  width: 100%;
+  max-width: min(660px, 88vh);
+}
+.sb-app .sb-board {
+  padding: clamp(8px, 1.6vh, 14px);
+  border: 3px solid var(--sb-board-edge);
+  border-radius: 26px;
+  background: repeating-linear-gradient(100deg, var(--sb-board) 0 26px, var(--sb-board-2) 26px 28px);
+  box-shadow: 0 7px 0 var(--sb-board-edge), 0 16px 26px rgba(30, 30, 20, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.sb-app .sb-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sb-app .sb-picture-edge {
+  fill: #f8fbfd;
+  stroke: #cfd9e5;
+  stroke-width: 1.5;
+}
+.sb-app .sb-picture-right .sb-picture-edge {
+  stroke: #2fa853;
+  stroke-width: 4;
+}
+.sb-app .sb-loop {
+  fill: rgba(109, 125, 147, 0.1);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 5;
+}
+.sb-app .sb-ghost {
+  fill: none;
+  stroke: #2f6fb5;
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+/* Petals fly out from behind the board after a right answer. */
+.sb-app .sb-petals {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.sb-app .sb-petals i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 30px;
+  margin: -15px -11px;
+  border-radius: 60% 60% 55% 55% / 75% 75% 40% 40%;
+  background: #f58fb0;
+  rotate: calc(var(--sb-i) * 36deg + 12deg);
+  animation: sb-petal 900ms ease-out both;
+}
+.sb-app .sb-petals i:nth-child(3n) {
+  background: #f8c838;
+}
+.sb-app .sb-petals i:nth-child(3n + 1) {
+  background: #fff;
+}
+@keyframes sb-petal {
+  from { transform: translateY(0) scale(0.4); }
+  70% { opacity: 1; }
+  to { transform: translateY(calc(-1 * min(410px, 58vw))) rotate(160deg); opacity: 0; }
+}
+
+/* Answer tiles: chunky light wood, pressed moves down. */
+.sb-app .sb-choices {
+  display: flex;
+  justify-content: center;
+  gap: clamp(10px, 1.8vw, 18px);
+  width: 100%;
+  max-width: 660px;
+}
+.sb-app .sb-choice {
+  flex: 1 1 0;
+  min-width: 48px;
+  max-width: 112px;
+  min-height: clamp(60px, 11vh, 92px);
+  padding: 4px;
+  border: 2px solid var(--sb-wood);
+  border-radius: 18px;
+  background: linear-gradient(#fff3d8, #f3d79f);
+  color: #2b1a0a;
+  font-size: clamp(1.7rem, 5vh, 2.5rem);
+  font-weight: 700;
+  box-shadow: 0 6px 0 var(--sb-wood-dark), 0 11px 12px rgba(60, 35, 10, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.sb-app .sb-choice:not(:disabled):hover {
+  background: linear-gradient(#fffaeb, #f9e2b2);
+}
+.sb-app .sb-choice:not(:disabled):active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--sb-wood-dark);
+}
+.sb-app .sb-choice:disabled {
+  opacity: 0.6;
+  box-shadow: 0 3px 0 #a08a66;
+  border-color: #a08a66;
+  cursor: default;
+}
+.sb-app .sb-choices--more .sb-choice {
+  max-width: none;
+  font-size: clamp(1.15rem, 3.2vh, 1.6rem);
+}
+.sb-app .sb-choices--parts .sb-choice {
+  max-width: none;
+  font-size: clamp(1.6rem, 4.4vh, 2.2rem);
+  white-space: nowrap;
+}
+.sb-app .sb-and {
+  font-size: 0.55em;
+}
+.sb-app .sb-part-a {
+  color: #1f548f;
+}
+.sb-app .sb-part-b {
+  color: #8f4c00;
+}
+.sb-app .sb-choices--match .sb-choice {
+  max-width: none;
+  padding: 6px;
+}
+.sb-app .sb-wobble {
+  animation: sb-wobble 0.45s ease-in-out 1;
+}
+@keyframes sb-wobble {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.sb-app .sb-after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 18px;
+}
+.sb-app .sb-feedback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 20px 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1f548f;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.sb-app .sb-feedback--right {
+  color: #11411a;
+}
+.sb-app .sb-friend {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  object-fit: contain;
+}
+.sb-app .sb-tools {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 10px;
+  border: 2px dashed #cfd9e5;
+  border-radius: 12px;
   font-size: 0.9rem;
-  color: var(--sb-soft);
 }
-.sb-row {
+.sb-app .sb-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
+  gap: 6px;
 }
-/* A phone on its side: everything has to fit in about 390 px of height without scrolling. */
-@media (max-height: 520px) {
+
+/* ---- Phones, upright: two rows of plants (4 + 3), and tabs in one row ---- */
+@media (max-width: 620px) {
   .sb-app {
-    padding: 4px 6px;
+    padding: 8px 10px 12px;
   }
-  .sb-screen {
-    padding: 8px 14px 10px;
+  .sb-app .sb-garden {
+    --sb-row: 4;
+    --sb-gap: 6px;
+  }
+  .sb-app .sb-plantbox {
+    width: min(100%, 13vh);
+  }
+  .sb-app .sb-plaque {
+    font-size: 0.74rem;
+  }
+  .sb-app .sb-visitors {
+    min-height: 44px;
+  }
+  .sb-app .sb-visitor {
+    width: min(48px, 12vw);
+    font-size: 32px;
+  }
+  .sb-app .sb-gates {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
-  }
-  .sb-prompt {
-    font-size: 1.15rem;
-    min-height: 1.6em;
-  }
-  .sb-stage {
-    max-width: min(396px, calc(52vh + 12px));
-  }
-  .sb-board {
-    padding: 6px;
-    border-radius: 16px;
-  }
-  .sb-friend {
-    width: 44px;
-    height: 44px;
-  }
-  .sb-choices {
-    flex-wrap: nowrap;
     width: 100%;
   }
-  .sb-choice {
-    flex: 1 1 0;
-    min-width: 48px;
-    max-width: 64px;
-    min-height: 56px;
+  .sb-app .sb-gate {
+    padding: 5px 3px;
+    font-size: 0.84rem;
   }
-  .sb-btn {
-    min-height: 48px;
-    padding: 0.4rem 1rem;
-  }
-  .sb-big {
-    min-height: 54px;
-  }
-}
-/* Five buttons share one row on a phone (each at least 48 px wide). */
-@media (max-width: 420px) {
-  .sb-choices {
-    flex-wrap: nowrap;
-    width: 100%;
-  }
-  .sb-choice {
-    flex: 1 1 0;
-    min-width: 48px;
-    max-width: 64px;
-    min-height: 56px;
-  }
-  .sb-plaque {
-    padding: 3px 3px 4px;
+  .sb-app .sb-gate span {
     font-size: 0.72rem;
   }
-  .sb-plaque span {
-    font-size: 0.68rem;
+  .sb-app .sb-friends {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 8px;
+    min-height: 30px;
+  }
+  .sb-app .sb-progress {
+    gap: 3px;
+    max-width: 130px;
+  }
+  .sb-app .sb-progress span {
+    width: 16px;
+    height: 16px;
+  }
+  .sb-app .sb-chip__more {
+    display: none;
+  }
+  .sb-app .sb-play__bar .sb-chip {
+    padding: 0 10px;
+    font-size: 0.88rem;
+  }
+  .sb-app .sb-play {
+    gap: 14px;
+  }
+  .sb-app .sb-choices--parts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .sb-app .sb-after {
+    flex-direction: column;
+  }
+}
+/* ---- A phone on its side: the picture beside the answers, nothing to scroll ---- */
+@media (max-height: 520px) and (min-width: 560px) {
+  .sb-app {
+    padding: 6px 10px;
+  }
+  .sb-app .sb-hero {
+    gap: 8px;
+  }
+  .sb-app .sb-sign {
+    font-size: 1.7rem;
+  }
+  .sb-app .sb-go--big {
+    min-height: 52px;
+    font-size: 1.25rem;
+  }
+  .sb-app .sb-play {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 6px 16px;
+    align-items: center;
+    justify-items: center;
+  }
+  .sb-app .sb-play__bar {
+    grid-column: 1 / -1;
+  }
+  .sb-app .sb-stage {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    max-width: calc((100dvh - 96px) * 1.6);
+  }
+  .sb-app .sb-prompt {
+    grid-column: 2;
+    grid-row: 2;
+    border-radius: 16px;
+  }
+  .sb-app .sb-prompt--long {
+    font-size: 1rem;
+  }
+  .sb-app :is(.sb-choices, .sb-after) {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .sb-app .sb-choices {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .sb-app .sb-choice {
+    flex: 0 0 64px;
+    min-height: 60px;
+  }
+  .sb-app :is(.sb-choices--more, .sb-choices--match, .sb-choices--parts) .sb-choice {
+    flex: 1 1 40%;
+  }
+  .sb-app .sb-choices--more .sb-choice {
+    flex-basis: 28%;
+  }
+  .sb-app .sb-choices--match .sb-choice {
+    max-width: 150px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -426,67 +801,7 @@
     transition: none !important;
     animation: none !important;
   }
-}
-
-/*
- * The garden row (plants, beds, plaques) for any number of stages. --sb-n is the number of plants, set by Garden.tsx.
- * Wide screens: one row. Phones (520 px or less): two rows (4 + 3 for seven).
- */
-.sb-garden {
-  --sb-gap: 8px;
-  --sb-per-row: var(--sb-n, 4);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px var(--sb-gap);
-  max-width: calc(var(--sb-n, 4) * 118px);
-}
-.sb-garden .sb-plant-card {
-  flex: 0 0 calc((100% - (var(--sb-per-row) - 1) * var(--sb-gap)) / var(--sb-per-row));
-}
-.sb-garden .sb-plaque {
-  margin-top: 10px;
-  padding: 3px 3px 4px;
-  font-size: 0.72rem;
-  overflow-wrap: anywhere;
-}
-.sb-garden .sb-plaque span {
-  font-size: 0.66rem;
-}
-.sb-garden .sb-bed {
-  height: 32px;
-}
-@media (max-width: 520px) {
-  .sb-garden {
-    --sb-gap: 6px;
-    --sb-per-row: min(var(--sb-n, 4), 4);
-    max-width: 100%;
+  .sb-app .sb-petals {
+    display: none;
   }
-  .sb-garden {
-    row-gap: 6px;
-  }
-  .sb-garden .sb-plaque {
-    font-size: 0.66rem;
-    flex: 1 1 auto;
-    justify-content: center;
-    overflow-wrap: normal;
-  }
-  .sb-garden .sb-plaque span {
-    font-size: 0.62rem;
-  }
-}
-
-/* The wrong first answer wobbles once while the picture comes back for a second try. */
-.sb-wobble {
-  animation: sb-wobble 0.45s ease-in-out 1;
-}
-@keyframes sb-wobble {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  40% { transform: translateX(6px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sb-wobble { animation: none; }
 }

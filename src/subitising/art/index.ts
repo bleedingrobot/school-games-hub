@@ -4,7 +4,7 @@
  */
 const FILES = import.meta.glob('./*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
-export type ArtName = 'garden-scene' | 'bed' | 'friend-happy' | 'friend-calm' | `plant-${1 | 2 | 3 | 4 | 5 | 6 | 7}-${0 | 1 | 2 | 3 | 4}`;
+export type ArtName = `scene-${1 | 2 | 3}` | 'bed' | 'bed-2' | 'bed-3' | 'friend-happy' | 'friend-calm' | 'seed' | `plant-${number}-${1 | 2 | 3 | 4}` | `visitor-${string}`;
 
 /** Phones and small Chromebooks get the `-small` copy when there is one. */
 function narrowScreen(): boolean {

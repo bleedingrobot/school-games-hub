@@ -1,6 +1,7 @@
 /** Preview storage for Quick looks: the browser only, wrapped so it still works if storage is blocked. */
 import type { StageNumber } from '../../shared/subitising/config';
 import { SUBITISING_CONFIG } from '../../shared/subitising/config';
+import type { StagesFinished } from '../../shared/subitising/saved';
 import type { SubAnswer } from '../../shared/subitising/engine';
 import { readJson, writeJson } from '../training/store';
 
@@ -14,10 +15,13 @@ export interface SubState {
   guidedMode: boolean;
   sessionsDone: number;
   /** How many stages, from the first, are finished (kept so a stage finished long ago is never forgotten). */
-  finished: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  finished: StagesFinished;
+  /** Garden visitors: days a whole round was finished, and the last of them. */
+  visits: number;
+  visitDay: string;
 }
 
-export const emptySubState = (): SubState => ({ answers: [], placed: false, startStage: 1, guidedMode: false, sessionsDone: 0, finished: 0 });
+export const emptySubState = (): SubState => ({ answers: [], placed: false, startStage: 1, guidedMode: false, sessionsDone: 0, finished: 0, visits: 0, visitDay: '' });
 
 const KEY = 'quick-looks-v1';
 

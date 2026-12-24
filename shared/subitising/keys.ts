@@ -1,6 +1,7 @@
 /**
  * The saved key for a picture. `sub:<type>-<n>` is Flash and Identify (the answer is n), and
  * `gap:<type>-<n>` is Missing Spots (n counters are showing, the answer is how many are missing).
+ * Pictures made of two numbers save both in one (`sub:parts-403` is 4 and 3; see PAIR_TYPES in config.ts).
  * The server can work out the right answer from the key alone, so it needs no seed.
  *
  * An answer given with help (the picture stayed on screen after a struggle) is saved under
@@ -8,7 +9,7 @@
  * for the answers that do. The database keeps no spare column for it, and the key is the place
  * the server already reads.
  */
-import { FRAME_CAPACITY, GAP_FILLED, stageOf, stageOfKey, type PictureType, type StageNumber } from './config';
+import { FRAME_CAPACITY, GAP_FILLED, flashAnswer, stageOf, validNumber, stageOfKey, type PictureType, type StageNumber } from './config';
 
 export type Activity = 'flash' | 'gap';
 
@@ -35,7 +36,7 @@ export const plainKey = (key: string) => key.replace(/^(sub|gap)h:/, '$1:');
 /** Is this one of ours (helped or not), by its start alone? */
 export const isQuickKey = (key: string) => /^(sub|gap)h?:/.test(key);
 
-const KEY = /^(sub|gap)(h?):([a-z]{3,8})-(0|[1-9]\d?)$/;
+const KEY = /^(sub|gap)(h?):([a-z]{3,8})-(0|[1-9]\d{0,2})$/;
 
 /** Reads a key, or returns null if it isn't one of ours. */
 export function parseKey(key: string): ParsedKey | null {
@@ -49,8 +50,8 @@ export function parseKey(key: string): ParsedKey | null {
     if (!stage) return null;
     const def = stageOf(stage);
     // A picture's number stays inside its stage (a made-up `sub:line-99` is not a picture we ever show).
-    if (n < def.min || n > def.max) return null;
-    return { activity: 'flash', type, n, stage, helped, answer: n };
+    if (!validNumber(type, def, n)) return null;
+    return { activity: 'flash', type, n, stage, helped, answer: flashAnswer(type, n) };
   }
   const stage = stageOfKey('gap', type);
   const capacity = FRAME_CAPACITY[type];

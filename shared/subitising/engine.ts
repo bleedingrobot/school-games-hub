@@ -5,7 +5,8 @@
  * Finishing a stage stays finished. Answers after that can make the next pictures easier for a
  * while (stepping back) but never take a finished stage away.
  */
-import { STAGES, SUBITISING_CONFIG, slotOf, slotsOf, stageOf, type StageNumber, type SubitisingConfig } from './config';
+import { nzDay } from '../maths/leitner';
+import { STAGES, SUBITISING_CONFIG, TWO_DAY_FROM, slotOf, slotsOf, stageOf, type StageNumber, type SubitisingConfig } from './config';
 import { parseKey } from './keys';
 
 /** One saved answer, as far as Quick looks cares. Guided answers (picture stayed on screen with help) aren't counted. */
@@ -21,6 +22,10 @@ export interface SubAnswer {
 export interface StageProgress {
   id: StageNumber;
   finished: boolean;
+  /** Good enough to flower, but only looked at on one day so far. */
+  ready: boolean;
+  /** Ready, and that one day is today: it opens with the first good picture tomorrow. */
+  waiting: boolean;
   /** Counted answers in this stage, newest last. */
   answers: boolean[];
   /** Right answers with the picture kept on screen (practice): they grow the plant a little but never finish a stage. */
@@ -59,17 +64,22 @@ export function stageDone(
  * higher up), though they still come back as review.
  * `finishedBefore`: this many stages from the first are finished already (kept with the student, so a stage
  * finished long ago stays finished even when its old answers are no longer saved).
+ * From stage TWO_DAY_FROM a stage also needs answers on two different days. `today` (YYYY-MM-DD, New Zealand) only
+ * decides `waiting`: without it nothing is said to be waiting.
  */
 export function progressFrom(
   answers: readonly SubAnswer[],
   startStage: StageNumber = 1,
   config: SubitisingConfig = SUBITISING_CONFIG,
   finishedBefore = 0,
+  today = '',
 ): Progress {
   const finished = new Set<StageNumber>(STAGES.filter((s) => s.id < startStage || s.id <= finishedBefore).map((s) => s.id));
   const byStage = new Map<StageNumber, { correct: boolean; slot: string }[]>(STAGES.map((s) => [s.id, []]));
 
   const helpedRight = new Map<StageNumber, number>();
+  /** The first and newest day each two-day stage was looked at. */
+  const days = new Map<StageNumber, { first: string; last: string }>();
   for (const a of answers) {
     const key = parseKey(a.key);
     if (!key) continue;
@@ -79,14 +89,22 @@ export function progressFrom(
     }
     const list = byStage.get(key.stage)!;
     list.push({ correct: a.correct, slot: slotOf(key.activity, key.type) });
-    if (!finished.has(key.stage) && stageDone(key.stage, list, config)) finished.add(key.stage);
+    if (finished.has(key.stage)) continue;
+    if (key.stage >= TWO_DAY_FROM) {
+      const day = nzDay(a.at);
+      const seen = days.get(key.stage);
+      days.set(key.stage, { first: seen?.first ?? day, last: day });
+      if (!seen || seen.first === day) continue;
+    }
+    if (stageDone(key.stage, list, config)) finished.add(key.stage);
   }
 
   const stages: StageProgress[] = STAGES.map((s) => {
     const list = byStage.get(s.id)!;
     const seen: Record<string, number> = {};
     for (const a of list.slice(-config.typeLookback)) seen[a.slot] = (seen[a.slot] ?? 0) + 1;
-    return { id: s.id, finished: finished.has(s.id), answers: list.map((a) => a.correct), helpedRight: helpedRight.get(s.id) ?? 0, seen };
+    const ready = !finished.has(s.id) && s.id >= TWO_DAY_FROM && stageDone(s.id, list, config);
+    return { id: s.id, finished: finished.has(s.id), ready, waiting: ready && days.get(s.id)?.last === today, answers: list.map((a) => a.correct), helpedRight: helpedRight.get(s.id) ?? 0, seen };
   });
 
   const open = stages.find((s) => !s.finished);
@@ -113,6 +131,7 @@ export function flashMs(stage: StageNumber, stageAnswers: readonly boolean[], co
 /** How much each stage has grown, 0 (a seed) to 4 (in flower), for the garden. */
 export function growth(stage: StageProgress): 0 | 1 | 2 | 3 | 4 {
   if (stage.finished) return 4;
+  if (stage.ready) return 3;
   const right = stage.answers.filter(Boolean).length;
   // A right answer with the picture kept on is worth half a flashed one, and can never reach "in flower".
   return Math.min(3, Math.floor((2 * right + stage.helpedRight) / 8)) as 0 | 1 | 2 | 3;

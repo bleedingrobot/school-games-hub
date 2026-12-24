@@ -29,7 +29,7 @@ export const NEARLY_SHARE = 0.6;
 /** Alerts on Today: at most this many pupils' names in a line (made-up names only). */
 export const ALERT_NAMES = 3;
 
-/** Quick looks: stages finished (0 to 7) that make Learning (1 or more), Secure and Fluent. */
+/** Quick looks: stages finished (0 to 21; the first garden is 7, and the two after it are extra) that make Learning (1 or more), Secure and Fluent. */
 export const QUICK_SECURE_STAGES = 5;
 export const QUICK_FLUENT_STAGES = 7;
 

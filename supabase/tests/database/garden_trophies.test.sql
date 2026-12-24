@@ -4,7 +4,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(19);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -54,6 +54,14 @@ insert into public.training_students (player, typing) values ('00000000-0000-000
 select is(pg_temp.has('0a', 'quick-looks-gate'), 0, 'six stages grown: no Garden Gate yet');
 update public.training_students set typing = '{"q": {"f": 7}}' where player = '00000000-0000-0000-0000-00000000000a';
 select is(pg_temp.has('0a', 'quick-looks-gate'), 1, 'the whole garden (seven stages) opens the Garden Gate');
+
+-- ---- The pond and moonlight gardens, and garden friends (20261224173233_quick_looks_gardens.sql) ----
+update public.training_students set typing = '{"q": {"f": 14, "r": 21, "d": "2027-02-10"}}' where player = '00000000-0000-0000-0000-00000000000a';
+select is(pg_temp.has('0a', 'quick-looks-pond') + pg_temp.has('0a', 'quick-looks-visitors'), 2, 'fourteen stages win the Lotus Cup, and 21 friends the Garden Friends Cup');
+select is(pg_temp.has('0a', 'quick-looks-moon'), 0, '... but not the Moonlight Cup yet');
+update public.training_students set typing = '{"q": {"f": 21}}' where player = '00000000-0000-0000-0000-00000000000a';
+select is((select typing -> 'q' ->> 'r' from public.training_students where player = '00000000-0000-0000-0000-00000000000a') || pg_temp.has('0a', 'quick-looks-moon'),
+          '211', 'an older tab never takes friends away, and 21 stages win the Moonlight Cup');
 
 -- ---- The pupil ----
 select pg_temp.ana();

@@ -1,23 +1,40 @@
-/* The Quick looks garden scene (backdrop and thumbnails). No dependence on .sb-app so the hub can use the thumbnail. */
+/* The Quick looks garden scenes (backdrop and thumbnails). No dependence on .sb-app so the hub can use the thumbnail. */
 .sb-scene {
   position: absolute;
   inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sb-scene img {
+  display: block;
   width: 100%;
   height: 100%;
-  z-index: 0;
-  pointer-events: none;
-  display: block;
+  object-fit: cover;
+  object-position: center bottom;
 }
-.sb-scene--painted {
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+.sb-scene--1 {
+  background: linear-gradient(#a9d8f3, #e6f5fc 45%, #8ccf74 60%, #74bf5f);
 }
-.sb-scene--faint {
-  opacity: 0.3;
+.sb-scene--2 {
+  background: linear-gradient(#ffd9b8, #bfe9e4 45%, #5fb7c4 55%, #7cc06a 70%);
 }
-.sb-scene--nobeds .sb-scene-beds {
-  display: none;
+.sb-scene--3 {
+  background: linear-gradient(#1d2358, #3b4a8f 45%, #1f5a5c 65%, #17464a);
+}
+/* Behind a flashing picture nothing may pull the eye: the painting goes soft and pale. */
+.sb-scene--calm::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(238, 246, 250, 0.72);
+}
+.sb-scene--3.sb-scene--calm::after {
+  background: rgba(206, 214, 240, 0.7);
+}
+.sb-scene--calm img {
+  filter: blur(6px);
+  transform: scale(1.04);
 }
 .sb-thumb {
   position: relative;

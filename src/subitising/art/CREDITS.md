@@ -1,11 +1,6 @@
 # Quick looks pictures
 
-There are no painted pictures in this folder yet. It holds `README.md` (the names and sizes James can drop in) and
-`index.ts` (finds them by name). Until a picture exists the code draws a stand-in, so nothing here is third-party art.
-
-The one painted picture for Quick looks is the home page card, `src/assets/home/quick-looks.webp` and
-`quick-looks-small.webp`. It was painted in the clay style on James's gaming PC with ComfyUI by
-`scripts/quick-looks-card-art.py`, which borrows Weka's graph and style words from `scripts/weka-art.py` (so that script
-must stay). The card's prompt, a ladybird called Dot in a garden, is in the script. Repo history: card added 4 Nov 2026
-(#200), repainted in clay 5 Nov 2026 (#229). The repo does not record the licence terms of the image model, so they are
-not stated here.
+All painted in a clay style on James's gaming PC with ComfyUI; nothing here is third-party art. Stages 1 to 7, `scene-1`, `bed`,
+`seed` and Dot the ladybird: `scripts/quick-looks-art.py` (13 Nov 2026, #487). The pond and moonlight gardens and the garden
+friends: `docs/quick-looks-art/config.json` (24 Dec 2026). The home page card is `src/assets/home/quick-looks.webp`
+(`scripts/quick-looks-card-art.py`). The repo does not record the licence terms of the image model, so they are not stated here.

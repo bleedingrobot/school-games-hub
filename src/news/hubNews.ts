@@ -28,6 +28,14 @@ export interface NewsItem {
 /** Lines about the site itself and about games from before hub files. A game with a hub file keeps its lines there. */
 const OTHER_NEWS: NewsItem[] = [
   {
+    id: 'quick-looks-gardens-2026-12-24',
+    date: '2026-12-24',
+    emoji: '🪷',
+    title: 'Quick looks: two new gardens',
+    text: 'Grow a pond garden and a moonlight garden. A new friend moves in each day you play!',
+    to: '/training?quick=1',
+  },
+  {
     id: 'watch-a-lesson-2026-12-24',
     date: '2026-12-24',
     emoji: '🎬',
