@@ -1,0 +1,80 @@
+/* The Maths or Literacy choice, written against the hub theme's colours (src/styles.css). */
+.lit-pick {
+  max-width: 860px;
+  margin: 0 auto;
+  padding-top: clamp(8px, 6vh, 56px);
+  text-align: center;
+}
+.lit-pick .page-title:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.lit-pick__choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.lit-pick__card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: clamp(18px, 4vh, 40px) 20px;
+  border: 0;
+  border-radius: var(--h-r);
+  box-shadow: var(--h-shadow);
+  background: var(--h-box);
+  color: var(--h-box-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.lit-pick__card:hover {
+  transform: translateY(-3px);
+}
+.lit-pick__emoji {
+  font-size: 3.4rem;
+  line-height: 1.2;
+}
+.lit-pick__name {
+  font-family: var(--h-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+.lit-pick__line {
+  color: var(--h-box-soft);
+}
+.lit-bar {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--h-box);
+  box-shadow: var(--h-shadow-sm);
+}
+.lit-bar__pick {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--h-box-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lit-bar__pick[aria-pressed='true'] {
+  background: var(--h-brand);
+  color: #fff;
+}
+.lit-pick__card:focus-visible,
+.lit-bar__pick:focus-visible {
+  outline: 3px solid var(--h-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--h-focus-halo);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit-pick__card {
+    transition: none;
+  }
+}

@@ -1,0 +1,395 @@
+/* Word Wizards fills the window, above the hub's own bar. */
+.wz {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #14163f;
+  color: #1b1a3a;
+}
+.wz-valley {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wz-fade {
+  transition: opacity 0.9s, fill 0.6s, cy 0.9s;
+}
+.wz-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+}
+.wz-hub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1b1a3a;
+  font-weight: 700;
+  text-decoration: none;
+}
+.wz-stages {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 999px;
+  background: rgba(11, 16, 51, 0.82);
+}
+.wz-stage {
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: #d9d8ff;
+  font-weight: 700;
+}
+.wz-stage[aria-current] {
+  background: #ffd76a;
+  color: #1b1a3a;
+}
+.wz-stagearea {
+  position: relative;
+  flex: 1 0 auto;
+  display: grid;
+  place-items: start center;
+  padding: clamp(4px, 3vh, 36px) 12px 16px;
+}
+.wz-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.8vh, 16px);
+  width: min(720px, 100%);
+  padding: clamp(12px, 2.6vh, 28px) clamp(12px, 3vw, 32px);
+  border-radius: 24px;
+  background: rgba(255, 252, 242, 0.96);
+  box-shadow: 0 16px 40px rgba(5, 6, 30, 0.45);
+  text-align: center;
+}
+.wz-card p {
+  margin: 0;
+}
+.wz-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.3rem, 4vh, 2rem);
+  line-height: 1.2;
+  outline: none;
+}
+.wz-lead {
+  font-size: 1.15rem;
+}
+.wz-rule {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  font-size: 1.15rem;
+}
+.wz-warn {
+  color: #9a1525;
+  font-weight: 700;
+}
+.wz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.wz-go,
+.wz-hear,
+.wz-plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.wz-go {
+  min-width: 150px;
+  background: #4338ca;
+  color: #fff;
+  font-size: 1.15rem;
+}
+.wz-go:hover {
+  background: #3730a3;
+}
+.wz-go:disabled {
+  background: #dcdaec;
+  color: #56546f;
+  cursor: default;
+}
+.wz-hear,
+.wz-plain {
+  background: #e4e2ff;
+  color: #2a2380;
+}
+.wz-big {
+  font-size: clamp(2rem, 8vw, 3.6rem);
+}
+.wz-parts {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 0.12em;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.wz-part {
+  padding: 0 0.14em;
+  border-bottom: 0.1em solid #b9b6d6;
+}
+.wz-part--team {
+  border-color: #b45309;
+  border-radius: 0.15em 0.15em 0 0;
+  background: #ffe9b0;
+  color: #7c3a06;
+}
+.wz-part--gap {
+  border-bottom-style: dashed;
+  border-color: #b91c1c;
+  background: #fee2e2;
+  color: #991b1b;
+}
+.wz-slots,
+.wz-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.wz-slots {
+  gap: 6px;
+}
+.wz-slot,
+.wz-tile {
+  box-sizing: border-box;
+  min-width: 48px;
+  height: 56px;
+  border-radius: 12px;
+}
+.wz-slot {
+  border: 3px dashed #77749c;
+}
+.wz-tile {
+  padding: 0 12px;
+  border: 2px solid #4338ca;
+  background: #fff;
+  color: #1b1a3a;
+  box-shadow: 0 3px 0 #4338ca;
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wz-tiles .wz-tile:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.wz-tile--in:disabled {
+  border-color: #15803d;
+  box-shadow: 0 3px 0 #15803d;
+  cursor: default;
+}
+.wz-tile--team:disabled {
+  background: #ffe9b0;
+}
+.wz-tile--word {
+  font-size: 1.3rem;
+}
+.wz-tip {
+  min-height: 1.5em;
+  font-weight: 700;
+}
+.wz-spellrow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+.wz-typed {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 240px;
+  max-width: 380px;
+  height: 56px;
+  border: 3px solid #4338ca;
+  border-radius: 14px;
+  background: #fff;
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.wz-caret {
+  width: 3px;
+  height: 1.1em;
+  margin-left: 2px;
+  background: #4338ca;
+}
+.wz-spellrow .wz-hear {
+  min-height: 56px;
+}
+.wz-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 14px;
+  min-height: 2em;
+  font-weight: 700;
+}
+.wz-help .wz-parts {
+  font-size: 1.4rem;
+}
+.wz-keys {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+.wz-keyrow {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.wz-key {
+  flex: 0 1 56px;
+  min-width: 44px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid #77749c;
+  border-radius: 10px;
+  background: #fff;
+  color: #1b1a3a;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.wz-key:active,
+.wz-tile:active {
+  transform: translateY(2px);
+}
+.wz-key--rub {
+  flex-basis: 80px;
+  background: #e4e2ff;
+}
+.wz-key--check {
+  flex-basis: 120px;
+  border-color: #4338ca;
+  background: #4338ca;
+  color: #fff;
+}
+.wz-key--check:disabled {
+  border-color: #dcdaec;
+  background: #dcdaec;
+  color: #56546f;
+  cursor: default;
+}
+/* A phone is too narrow for ten keys side by side, so the letters go in a to z order, seven to a row. */
+@media (max-width: 540px) {
+  .wz-keys {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .wz-keyrow {
+    display: contents;
+  }
+  .wz-key {
+    order: var(--wz-abc);
+    min-width: 0;
+  }
+  .wz-key--rub {
+    order: 999;
+    grid-column: span 2;
+  }
+  .wz-key--check {
+    order: 1000;
+    grid-column: 1 / -1;
+  }
+  .wz-stage {
+    padding: 4px 8px;
+    font-size: 0.9rem;
+  }
+  .wz-hub {
+    padding: 0 10px;
+  }
+}
+/* A phone on its side. */
+@media (max-height: 460px) {
+  .wz-key {
+    height: 44px;
+  }
+  .wz-stagearea {
+    padding-top: 0;
+  }
+}
+.wz-sentence {
+  font-size: clamp(1.2rem, 3.4vw, 1.6rem);
+  line-height: 1.7;
+}
+.wz-gap {
+  display: inline-block;
+  min-width: 4.5em;
+  padding: 0 0.3em;
+  border-bottom: 3px solid #4338ca;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.wz-gap--done {
+  border-radius: 8px 8px 0 0;
+  background: #dcfce7;
+}
+.wz-words {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.4rem;
+}
+.wz-words li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+}
+.wz-note {
+  color: #7c3a06;
+  font-size: 0.95rem;
+}
+.wz :is(button, a):focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wz-fade {
+    transition: none;
+  }
+}
