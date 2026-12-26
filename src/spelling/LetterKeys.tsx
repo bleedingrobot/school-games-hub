@@ -2,7 +2,7 @@
  * Our own letter keys, not a text box: an iPad's own keyboard would offer the finished word above its keys, and a browser would
  * underline a wrong one. A laptop's keyboard types too. The keys are the same for every word, so they never give one away.
  */
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './letterKeys.css';
 
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
@@ -49,7 +49,6 @@ export function LetterKeys({ typed, onType, onEnter, enter, disabled = false }: 
       type="button"
       className="lk-key"
       disabled={disabled}
-      style={{ '--lk-abc': letter.charCodeAt(0) } as CSSProperties}
       aria-label={label}
       onClick={() => add(letter)}
     >
