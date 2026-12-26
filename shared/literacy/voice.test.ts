@@ -21,7 +21,8 @@ function allVoiceLines(): string[] {
     if (process.env.WRITE_VOICE_LINES !== 'all' && said.filter(([question]) => recorded(question)).length < said.length / 2) continue;
     for (const line of said.flat()) if (!lines.has(voiceSlug(line))) lines.set(voiceSlug(line), line);
   }
-  return [...lines.values()];
+  // In one order, so where a skill sits on the ladder doesn't change the list.
+  return [...lines].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, line]) => line);
 }
 
 voiceLinesSuite('literacy', allVoiceLines, { title: 'Literacy voice clips (recorded with scripts/literacy-voice.py)' });
