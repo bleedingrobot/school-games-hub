@@ -87,35 +87,38 @@
   margin-left: 2px;
   background: #4338ca;
 }
-/* A phone is too narrow for ten keys side by side, so the letters go in a to z order, seven to a row. */
+/* A phone: ten narrow, taller keys to a row, like the phone's own keyboard, reaching a little into the card's edges. */
 @media (max-width: 540px) {
   .lk {
-    grid-template-columns: repeat(7, 1fr);
-    gap: 5px;
+    width: calc(100% + 20px);
+    margin-inline: -10px;
   }
   .lk-row {
-    display: contents;
+    gap: 4px;
   }
   .lk-key {
-    order: var(--lk-abc);
+    flex: 0 0 calc((100% - 36px) / 10);
     min-width: 0;
-    height: 46px;
+    height: 52px;
+    border-radius: 8px;
+  }
+  .lk-key--capital,
+  .lk-key--rub {
+    flex: 1 1 0;
+  }
+  .lk-row--last {
+    flex-wrap: wrap;
+    row-gap: 6px;
   }
   .lk-row--last .lk-key {
-    order: 300;
+    flex: 1 1 0;
   }
-  .lk-key--capital {
-    order: 200;
+  .lk-row--last .lk-key--space {
+    flex: 4 1 0;
   }
-  .lk-key--rub {
-    order: 201;
-  }
-  .lk-key.lk-key--space {
-    grid-column: span 4;
-  }
-  .lk-key.lk-key--enter {
-    order: 301;
-    grid-column: 1 / -1;
+  .lk-row--last .lk-key--enter {
+    flex: 1 0 calc(100% - 20px);
+    margin-inline: 10px;
   }
 }
 @media (max-height: 460px) {
