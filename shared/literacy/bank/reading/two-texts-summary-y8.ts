@@ -21,20 +21,38 @@ export const TWO_TEXTS_SUMMARY_Y8: BankSkill = {
       'shade: Which idea is in both texts?|Streets need their trees|Big trees can be a danger|Leaves let out water',
       'language: Which idea is in both texts?|Languages live by being used|Languages are best from books|Shops should have more signs',
       'lemons: Which idea is in both texts?|Sharing food links people|Slugs ruin most gardens|Spare fruit should be sold',
+    ], whys: [
+      'The toaster was saved by a small repair, and patches gave the jacket more winters.',
+      'Good sleep helps students remember, and earlier bedtimes helped Jaya swim faster.',
+      'A leafy street is cooler, and life changed when the plane tree came down.',
+      'Using Tongan made it come easily, and te reo Māori grows when people use it.',
+      'Lettuces went to the food bank, and lemons are shared along the street.',
     ] },
-    { id: 'proof-in-text-a', ask: '', tip: 'Look only at Text A for this one.', lines: [
+    { id: 'proof-in-text-a', ask: '', tip: 'Say the point in the question. In Text A, find what happens or is said that fits it.', lines: [
       'nest: What in Text A shows people helping wildlife?|the boxes they built|the fluffy chicks|the check every Sunday',
       'thanks: What in Text A shows workers being overlooked?|Ninety people were not named|The engineer was in newspapers|The bridge took four years',
       'turnback: What in Text A proves that the captain chose well?|the torn-off flag|the groaning crew|the last kilometre',
       'mend: What in Text A shows that mending can be easy?|It took ten minutes|It was nearly thrown out|It was only a toaster',
       'rest: What does Text A say sleep helps with?|remembering|swimming|getting up early',
+    ], whys: [
+      'Text A says volunteers built boxes so penguins have a safe place to nest.',
+      'Text A says newspapers named the engineer but none of the ninety workers.',
+      'The wind tore the flag off the wharf, so it would have been risky at sea.',
+      'A toaster fixed in ten minutes shows the job was quick and simple.',
+      'Text A says students who sleep well often remember more.',
     ] },
-    { id: 'proof-in-text-b', ask: '', tip: 'Look only at Text B for this one.', lines: [
+    { id: 'proof-in-text-b', ask: '', tip: 'Say the point in the question. In Text B, find what happens or is said that fits it.', lines: [
       'shade: In Text B, why did the children cross the road?|to walk in the shade|to visit Mr Faleolo|to sit on the wall',
       'nest: What in Text B shows that the boxes work?|two fluffy chicks|the earlier empty checks|the grin on the way home',
       'language: In Text B, what makes a language fade?|being kept only in books|being used in songs|being sent in messages',
       'thanks: In Text B, who gets thanked?|the speakers|the one who set out chairs|the one who filled the urn',
       'lemons: What in Text B shows that sharing can go both ways?|the jam|the lemons|the sign',
+    ], whys: [
+      'The plane tree had come down, so they crossed the road for the shade of the library’s tree.',
+      'Chicks in box 14 show that penguins really are nesting there.',
+      'Text B says, “Shut up in a textbook, any language fades.”',
+      'The text says “The speeches thanked the speakers”.',
+      'Someone left lemon jam in return, so a giver got something back.',
     ] },
     { id: 'how-they-fit', ask: '', tip: 'Ask what one text does for the other.', lines: [
       'mend: What does Text B add to the idea in Text A?|A mend can look good too|A jacket is cheap to replace|A repair café is the best',
@@ -42,6 +60,12 @@ export const TWO_TEXTS_SUMMARY_Y8: BankSkill = {
       'language: How do the two texts fit together?|A is one case of B’s point|A shows that B is mistaken|A and B teach the same words',
       'turnback: How do the two texts fit together?|A shows why B’s rule is wise|A shows why B’s rule is silly|A and B are about one trip',
       'lemons: How do the two texts fit together?|Two places, same habit|Two views of one garden|A problem, then its cure',
+    ], whys: [
+      'The patches are different colours, and people ask where the jacket came from.',
+      'A tells of boxes being built, and B finds chicks living in one.',
+      'B says languages grow when used, and A shows one person’s Tongan growing that way.',
+      'The captain turned back before a wild wind, just as B advises setting a limit.',
+      'A school gives away lettuces and a street gives away lemons.',
     ] },
     { id: 'title-for-both', ask: '', tip: 'Test each title on Text A, then on Text B.', lines: [
       'nest: Which title would suit both texts?|A Safe Place to Nest|Two Fluffy Chicks|How to Build with Wood',
@@ -49,20 +73,38 @@ export const TWO_TEXTS_SUMMARY_Y8: BankSkill = {
       'turnback: Which title would suit both texts?|Knowing When to Stop|The Day We Reached the Top|A Windy Day on the Wharf',
       'shade: Which title would suit both texts?|Life Is Better Under Leaves|How Leaves Let Out Water|Mr Faleolo Moves His Chair',
       'rest: Which title would suit both texts?|Slow Down to Do Better|Train Till You Drop|How Memory Works',
+    ], whys: [
+      'A builds boxes to keep penguins safe, and B finds chicks in one of them.',
+      'Both tell of people who did the work but got no thanks.',
+      'A captain turns back, and the advice says to choose when to turn back.',
+      'Both show that trees and their leaves make a street a nicer place to be.',
+      'Sleeping more and training less helped people remember and swim better.',
     ] },
-    { id: 'how-they-differ', ask: '', tip: 'The idea is the same, so look at how each text tells it.', lines: [
+    { id: 'how-they-differ', ask: '', tip: 'Read each text for the thing asked about: how it is told, or what happens to things.', lines: [
       'shade: How do the two texts differ?|A explains, B tells a story|A tells a story, B explains|A likes trees, B doesn’t',
       'language: How do the two texts differ?|A is personal, B is general|A is general, B is personal|A is worried, B is joking',
       'thanks: How do the two texts differ?|A reports, B is a poem|A is a poem, B reports|A is about work, B isn’t',
       'turnback: How do the two texts differ?|A is an event, B is advice|A is advice, B is an event|A says stop, B says go on',
       'lemons: Who gets the spare food in each text?|A: a food bank, B: passers-by|A: passers-by, B: a food bank|A: Room 5, B: a jam shop',
+    ], whys: [
+      'A gives facts about cooling, and B tells what happened when one tree came down.',
+      'A says “My Tongan”, but B talks about any language and many people.',
+      'A states facts about a bridge. B is set out in short lines, as a poem.',
+      'A tells what Captain Ngata did, and B tells trampers what to do.',
+      'Room 5 sends lettuces to the food bank, and lemons hang on fences for anyone.',
     ] },
-    { id: 'too-narrow', ask: '', tip: 'Find the summary that only one of the texts could match.', lines: [
+    { id: 'too-narrow', ask: '', tip: 'This time, keep a point that only one text has. Test each choice on Text A, then Text B.', lines: [
       'mend: Which summary fits Text A but not Text B?|Loose wires can be fixed|Old things can last longer|Mending saves waste',
       'rest: Which summary fits Text A but not Text B?|Sleep helps your memory|Rest can make you better|More work isn’t always best',
       'shade: Which summary fits Text B but not Text A?|One lost tree was missed|Trees make streets pleasant|Trees keep a street cooler',
       'turnback: Which summary fits Text B but not Text A?|Set your limit before you go|Safety comes before the goal|It can be wise to turn back',
       'thanks: Which summary fits Text A but not Text B?|Builders were left out|Some helpers go unthanked|Praise goes to a few',
+    ], whys: [
+      'Only Text A is about a loose wire. The other choices fit the jacket too.',
+      'Only Text A is about memory. Text B is about swimming faster.',
+      'Only Text B tells of one tree that came down and was missed.',
+      'Only Text B is advice about choosing a limit before you leave.',
+      'Only Text A is about builders. Text B is about other helpers.',
     ] },
     { id: 'a-third-text', ask: '', tip: 'Hold on to the shared idea and look for it again.', lines: [
       'mend: Which would be the best third text for this idea?|a tale of a glued-up teapot|an ad for a cheap new toaster|a history of winter coats',
@@ -70,6 +112,12 @@ export const TWO_TEXTS_SUMMARY_Y8: BankSkill = {
       'nest: Which would be the best third text for this idea?|a hedge planted for lizards|a film about singing penguins|a guide to walking your dog',
       'language: Which would be the best third text for this idea?|a choir that sings in Samoan|a guide to baking Tongan bread|a list of the longest words',
       'lemons: Which would be the best third text for this idea?|neighbours swapping eggs|a shop that sells jam|a guide to beating slugs',
+    ], whys: [
+      'Gluing a teapot is mending something instead of throwing it away.',
+      'A player who naps is using rest to help them do well.',
+      'A hedge for lizards is people making wildlife a safe home, like the nest boxes.',
+      'A choir singing in Samoan is people using a language and keeping it strong.',
+      'Swapping eggs is neighbours sharing food with one another.',
     ] },
   ],
 };

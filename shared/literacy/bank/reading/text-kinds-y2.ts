@@ -23,6 +23,12 @@ export const TEXT_KINDS_Y2: BankSkill = {
       'crab: What kind of text is this?|a story|a poem|a fact text',
       'eels: What kind of text is this?|a fact text|a story|a poem',
       'kereru: What kind of text is this?|a fact text|a poem|a story',
+    ], whys: [
+      'It has short lines, and high rhymes with sky.',
+      'It has short lines, and tree rhymes with me.',
+      'It begins with Once and tells what a crab did.',
+      'It tells true things about eels.',
+      'It tells true things about kererū.',
     ] },
     { id: 'how-you-know', ask: '', tip: 'Look at how the words are set out and what they tell you.', lines: [
       'hat: How can you tell what kind of text this is?|Two lines end in a rhyme.|It tells true facts.|It gives steps to follow.',
@@ -30,6 +36,12 @@ export const TEXT_KINDS_Y2: BankSkill = {
       'kite: How can you tell what kind of text this is?|It tells what Tama did.|It has lines that rhyme.|It gives facts about tūī.',
       'cake: How can you tell what kind of text this is?|It tells what Ruby did.|It gives steps to follow.|It has lines that rhyme.',
       'eels: How can you tell what kind of text this is?|It tells true things.|It has lines that rhyme.|It tells what one eel did.',
+    ], whys: [
+      'Listen: red and bed sound the same at the end.',
+      'The lines are short, and go rhymes with slow.',
+      'It tells how Tama lost and looked for his kite.',
+      'It tells what Ruby and Nana did, in order.',
+      'Eels really do live in rivers and lakes.',
     ] },
     { id: 'rhyme', ask: '', tip: 'Say the words at the ends of the lines out loud.', lines: [
       'moon: Which word in the poem rhymes with “high”?|sky|sea|boat',
@@ -37,6 +49,12 @@ export const TEXT_KINDS_Y2: BankSkill = {
       'hat: Which word in the poem rhymes with “red”?|bed|hat|day',
       'snail: Which word in the poem rhymes with “go”?|slow|snail|leaf',
       'creek: Which word in the poem rhymes with “mud”?|thud|creek|boots',
+    ], whys: [
+      'Sky and high end with the same sound.',
+      'Me and tree end with the same sound.',
+      'Bed and red end with the same sound.',
+      'Slow and go end with the same sound.',
+      'Thud and mud end with the same sound.',
     ] },
     { id: 'title', ask: '', tip: 'A good title fits the whole text, not just one word.', lines: [
       'hat: Which title fits this poem best?|“A Cat’s Hat”|“The Red Bed”|“My Cat Is Lost”',
@@ -44,20 +62,38 @@ export const TEXT_KINDS_Y2: BankSkill = {
       'crab: Which title fits this story best?|“A Home for Crab”|“How Shells Are Made”|“The Cup of Tea”',
       'cake: Which title fits this story best?|“The Flat Cake”|“Nana’s New Oven”|“Ruby Makes Bread”',
       'kereru: Which title fits this text best?|“All About Kererū”|“How to Grow Fruit”|“My Pet Bird Swoosh”',
+    ], whys: [
+      'Every part of the poem is about the cat’s hat.',
+      'The poem is about mud and boots going home.',
+      'Crab looks for a shell to live in.',
+      'The cake went flat, and the story is about that.',
+      'Every sentence tells something about kererū.',
     ] },
-    { id: 'about', ask: '', tip: 'Ask who or what most of the words tell you about.', lines: [
+    { id: 'about', ask: '', tip: 'Read each choice. Check the text really says it.', lines: [
       'snail: Who is the poem talking to?|a snail|a leaf|a child',
       'crab: Who is the story about?|a crab|a fish|a snail',
       'kite: Who is the story mostly about?|Tama|a tūī|Tama’s dad',
       'eels: What does this text tell you about eels?|where they live|how long they live|how to catch them',
       'kereru: What is this text about?|a kind of bird|a kind of tree|a kind of fruit',
+    ], whys: [
+      'The poem says Little snail, where do you go?',
+      'The story tells what a small crab did.',
+      'Most of the story tells what Tama did.',
+      'It says eels live in rivers and lakes.',
+      'Kererū are birds, and every sentence is about them.',
     ] },
-    { id: 'where', ask: '', tip: 'Look for the words that name a place.', lines: [
+    { id: 'where', ask: '', tip: 'Read that whole part. Watch for no and not. Look for clues.', lines: [
       'moon: Where does the boat in the poem sail?|in the sky|on the sea|on a lake',
       'rain: Where does the rain fall last in the poem?|on the gumboots|on the roof|on the tree',
       'creek: Where does the child in the poem slip?|at the creek|at the beach|in the garden',
       'kite: Where does the story happen?|at a park|at a beach|at a school',
       'cake: Where does most of the story happen?|in a kitchen|in a cake shop|in a garden',
+    ], whys: [
+      'It sails up high. It needs no sea, as it has the sky.',
+      'The last rain line names the gumboots.',
+      'The poem starts with Down at the creek.',
+      'The story says Tama lost his kite at the park.',
+      'An oven is used, and ovens are in kitchens.',
     ] },
     { id: 'ending', ask: '', tip: 'Read the last part again.', lines: [
       'hat: What does the last line tell us about the hat?|It is worn in bed.|It is floppy.|It is red.',
@@ -65,13 +101,25 @@ export const TEXT_KINDS_Y2: BankSkill = {
       'crab: How does the story end?|The crab picks a cup.|The crab picks a big shell.|The crab has no home.',
       'kite: How does the story end?|Tama sees his kite.|Tama gets a new kite.|Tama goes down the slide.',
       'cake: How does the story end?|They eat the cake.|They make a new cake.|They throw the cake out.',
+    ], whys: [
+      'The last line says she wears it in bed.',
+      'The last line says ever so slow.',
+      'He found a tin cup and said Just right!',
+      'Tama looked up and saw a tūī beside the kite.',
+      'The story ends with They ate it all.',
     ] },
-    { id: 'opening', ask: '', tip: 'Read the first line again.', lines: [
+    { id: 'opening', ask: '', tip: 'Look at the start of the text again.', lines: [
       'moon: What does the first line say the moon is?|a boat|a ball|a lamp',
       'rain: Which word starts the first three lines?|rain|roof|me',
       'creek: What does the first line of the poem tell you?|where it happens|what day it is|who is there',
       'eels: What is the heading of this text?|Eels|Fish|Rivers and lakes',
       'kereru: What does the first sentence tell you?|Kererū are big.|Kererū eat fruit.|Kererū are loud.',
+    ], whys: [
+      'The first line is The moon is a boat.',
+      'Each of those lines begins Rain on the.',
+      'Down at the creek tells you the place.',
+      'The heading is the word at the top.',
+      'The first sentence says Kererū are big birds.',
     ] },
   ],
 };

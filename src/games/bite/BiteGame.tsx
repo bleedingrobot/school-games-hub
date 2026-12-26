@@ -246,7 +246,7 @@ export function BiteGame({ backend, trial = false }: { backend: BiteBackend; tri
         if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
       }
       return {
-        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, end: r.end,
         ...(r.correct ? { reward: REWARD[a.activity] } : {}),
       };
     } catch (e) {
@@ -366,6 +366,7 @@ export function BiteGame({ backend, trial = false }: { backend: BiteBackend; tri
           note={MOMENT_LINE[asking.activity]}
           spot="bite"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onShowMe={() => backend.show(asking.seed, asking.question.slot)}
           onClose={SELF_OPENS.includes(asking.activity) ? () => { notNow.current = true; finishAsk(false); } : undefined}
           closeLabel="Not now"
           closeIsSkip={false}

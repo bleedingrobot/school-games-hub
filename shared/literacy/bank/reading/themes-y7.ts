@@ -21,6 +21,12 @@ export const THEMES_Y7: BankSkill = {
       'river: What is the main theme?|gentle patience has power|rivers are risky in winter|families should share jobs',
       'bridge: What is the main theme?|mistakes can teach you|notebooks should be kept neat|it pays to copy a friend',
       'dive: What is the main theme?|you can be scared and brave|it is best to hide your fear|big kids don’t get scared',
+    ], whys: [
+      'Mere gives up racing to walk with Koro, and both of them gain from it.',
+      'Moss, then mānuka, then bigger trees return, one step at a time.',
+      'The calm river smooths stones, and the speaker stays calm with a brother.',
+      'Each broken bridge was drawn, and what Hana learned made the next one better.',
+      'Wiremu says he is scared and still jumps, and so does the cousin.',
     ] },
     { id: 'detail-that-builds', ask: '', tip: 'Test each detail: does it really show the idea in the question?', lines: [
       'name: Which detail best shows that a name matters?|Priya practised it at lunch|The gym was cold|Samuelu wrote to his aunty',
@@ -28,13 +34,25 @@ export const THEMES_Y7: BankSkill = {
       'curtain: Which detail best shows that hidden work matters?|Tom held the curtain shut|Ivy sang her solo|The lights came up at the end',
       'koro: Which detail best shows what Mere gained by going slowly?|She noticed a yellow rose|She raced him each Saturday|She handed over the letters',
       'slip: Which detail best shows one plant helping another?|mānuka shading the seedlings|moss growing on the bare clay|big trees standing there',
+    ], whys: [
+      'Priya took time to get it right, which shows the name is worth saying well.',
+      'Knowing names shows the families are now closer to each other.',
+      'Tom did a hard job unseen, and without it the show would have looked wrong.',
+      'Walking slowly let her see something she had passed many times.',
+      'The shade from one plant helps the young trees to grow.',
     ] },
-    { id: 'what-a-detail-adds', ask: '', tip: 'Ask what the text would lose if that detail were gone.', lines: [
+    { id: 'what-a-detail-adds', ask: '', tip: 'Think what would be missing without that detail. What does it help to show?', lines: [
       'river: Why does the poet bring in the brother?|to show patience with people|to show that rivers are noisy|to show that milk is healthy',
       'name: What does the practising at lunchtime add to the theme?|It shows real respect|It shows that she was bored|It shows the name is too hard',
       'bridge: Why are we told that the notebook was full of broken bridges?|to show how often she tried|to show that she drew badly|to show she wanted to give up',
       'mower: Why does the writer say that each mower “sleeps” most of the week?|to show what is wasted|to show that mowers are quiet|to show that lawns grow slowly',
       'dive: Why are we told that Wiremu’s legs shook?|to show his fear was real|to show the ladder was loose|to show he was cold and tired',
+    ], whys: [
+      'The speaker counts to ten, staying calm as the river does.',
+      'She cared enough to use her lunchtime to say it correctly.',
+      'Many broken bridges mean many tries before one worked.',
+      'Each mower is used one hour a week, so most are not needed.',
+      'Shaking legs show he truly was afraid, so jumping took courage.',
     ] },
     { id: 'what-the-ending-shows', ask: '', tip: 'Endings often point back to the theme.', lines: [
       'koro: What does Mere’s last line show?|She valued the slow walk|She wished she had raced|She was cross about losing',
@@ -42,6 +60,12 @@ export const THEMES_Y7: BankSkill = {
       'bridge: Why does Hana answer Leo by passing him the notebook?|Her mistakes are the answer|She wants him to draw for her|She has no more room in it',
       'curtain: What does Ivy’s pointing show?|She knew she’d had help|She wanted louder clapping|She had dropped something',
       'dive: What does the cousin’s jump show about Wiremu’s words?|His honesty gave her courage|His words made her want to win|His advice came too late',
+    ], whys: [
+      'She talks of the rose she saw, not of losing the race.',
+      'He uses his full name again instead of “Sam”.',
+      'The notebook holds the breaks that taught her how to build it.',
+      'She points to where Tom stood, so the crowd can thank him too.',
+      'She repeats “I’m scared” and then goes in, just as he did.',
     ] },
     { id: 'title-for-the-idea', ask: '', tip: 'A good title fits the big idea, not one small detail.', lines: [
       'name: Which title best fits the main idea?|Say My Name|My Netball Season|The Cold Gym',
@@ -49,6 +73,12 @@ export const THEMES_Y7: BankSkill = {
       'curtain: Which title best fits the main idea?|The Hands Behind the Show|The Day the Curtain Fell|How to Sing a Solo',
       'river: Which title best fits the main idea?|Soft Wins|The Flooded River|Too Much Milk',
       'slip: Which title best fits the main idea?|From Clay to Canopy|How Slips Are Cleared|A Walk in the Bush',
+    ], whys: [
+      'The letter is about a name going unsaid and then said properly.',
+      'The text tells of money, space and new friends that came from sharing.',
+      'The story is about Tom’s unseen help while Ivy sang.',
+      'The soft, patient river and the calm speaker get further than shouting.',
+      'It goes from bare clay to tall trees, whose tops make the canopy.',
     ] },
     { id: 'same-theme', ask: '', tip: 'Name the theme first, then find another event that shows it.', lines: [
       'river: Which event would show the same theme?|calming a pup by sitting still|winning a loud shouting game|skimming stones on a lake',
@@ -56,6 +86,12 @@ export const THEMES_Y7: BankSkill = {
       'mower: Which event would show the same theme?|a street sharing one trailer|a shop selling new trailers|a family painting its trailer',
       'curtain: Which event would show the same theme?|thanking the team’s bus driver|cheering for the top scorer|learning a song for a concert',
       'dive: Which event would show the same theme?|speaking up with shaky hands|teasing someone who is afraid|jumping in without a thought',
+    ], whys: [
+      'Like the river, the person is quiet and patient, and that works.',
+      'Hana learned from what broke, and so does a baker whose cake sinks.',
+      'Neighbours share one thing instead of each having their own.',
+      'The driver does useful work that often gets little notice, as Tom did.',
+      'It is being scared and doing the brave thing anyway.',
     ] },
     { id: 'linking-details', ask: '', tip: 'Ask what the details have in common.', lines: [
       'koro: What do the ten-minute walk and the yellow rose show together?|Slowing down has rewards|The letterbox is too far away|Koro is a skilled gardener',
@@ -63,13 +99,25 @@ export const THEMES_Y7: BankSkill = {
       'river: How are the river and the speaker alike?|Both stay calm and wait|Both shout to get their way|Both like to be left alone',
       'curtain: What links Tom’s job and the crowd’s second clap?|Few people knew of his work|The crowd wanted another song|Tom came out to take a bow',
       'mower: What do the cost, the shed and the names have in common?|All are gains from sharing|All are problems with mowers|All are reasons to move house',
+    ], whys: [
+      'The slow walk was good for Koro, and it let Mere see something new.',
+      'Moss holds on first, mānuka gives shade and birds drop seeds.',
+      'The river “waits” and the speaker counts to ten instead of shouting.',
+      'The crowd did not see him, so most did not know why they clapped.',
+      'Saving money, having room and knowing people all came from one shared mower.',
     ] },
-    { id: 'matters-least', ask: '', tip: 'Two choices push the theme along. Find the one that doesn’t.', lines: [
+    { id: 'matters-least', ask: '', tip: 'Think which one you could change and still have the same big idea.', lines: [
       'koro: Which detail matters least to the theme?|It was a Saturday|Mere walked beside Koro|Mere spotted a yellow rose',
       'slip: Which extra fact would help the main idea least?|how to drive past a slip|how mosses hold on to clay|how far birds carry seeds',
       'name: Which detail matters least to the theme?|the cold gym|the question Priya asked|answering to “Sam”',
       'bridge: Which detail matters least to the theme?|The sticks were for ice blocks|She drew every break|Bridge nine held eleven books',
       'dive: Which detail matters least to the theme?|The high board had a ladder|Wiremu said he was scared|The cousin went in after him',
+    ], whys: [
+      'The walk would mean the same on any day of the week.',
+      'Driving past has nothing to do with how the forest grows back.',
+      'A cold gym says nothing about names or being known.',
+      'What the sticks came from does not change how Hana learned from breaks.',
+      'The ladder only gets him up there. The idea is about fear and courage.',
     ] },
   ],
 };

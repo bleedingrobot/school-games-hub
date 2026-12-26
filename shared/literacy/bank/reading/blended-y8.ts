@@ -21,6 +21,12 @@ export const BLENDED_Y8: BankSkill = {
       'bread: What is this text?|a recipe with memories in it|a story with no instructions|a letter to a sister in Perth',
       'rail: What is this text?|fiction set in a real event|a real girl’s diary from 1908|a report on train times',
       'compost: What is this text?|facts dressed up as an ad|a real ad for a holiday resort|a story about a lost worm',
+    ], whys: [
+      'It has rhyme and lines like a poem, and it asks you to switch off the porch light.',
+      'It opens like a story, with rain and a watch, then gives the real date and journey.',
+      'It has numbered cooking steps, with stories about family tucked in.',
+      '“Elsie and her father are invented”, but the last spike really was driven in that day.',
+      'It says “Visit” and “Meet our friendly locals” like an ad, but teaches about compost.',
     ] },
     { id: 'second-job', ask: '', tip: 'Look past the form and ask what else the text is for.', lines: [
       'dog: This is written as a letter. What is its real job?|to find the dog a home|to explain how to train dogs|to thank the dog’s owner',
@@ -28,6 +34,12 @@ export const BLENDED_Y8: BankSkill = {
       'ramp: This begins with a memory. What is it really for?|to win votes for a ramp|to make people laugh|to teach water safety',
       'porch: Apart from painting a picture, what does this poem want?|a change in what you do|a prize for the ruru|a brighter porch at night',
       'jean: The first part builds excitement. What does the second part do?|gives the facts behind it|finishes the storm scene|persuades you to fly',
+    ], whys: [
+      'It tells of the shelter and the open day, hoping someone will take Biscuit home.',
+      'It gives true details, such as eight days and some 11,000 kilometres without landing.',
+      'It ends by asking, “Please vote for the ramp on Thursday.”',
+      'It says “Switch off the porch light”, asking you to do something different.',
+      'It gives the date, the name Jean Batten and how long the journey took.',
     ] },
     { id: 'clue-to-the-form', ask: '', tip: 'Look at the layout, greetings, numbers and tone.', lines: [
       'bread: Which clue shows that this gives instructions?|the numbered steps|the year 1971|the runaway horse',
@@ -35,6 +47,12 @@ export const BLENDED_Y8: BankSkill = {
       'rail: Which clue shows that the first part is set out as a diary?|the date at the top|the note at the end|the name Elsie',
       'godwit: Which words sound most like a sports commentary?|What a finish!|the mudflats of Aotearoa|some 11,000 kilometres',
       'compost: Which words copy a holiday brochure?|Meet our friendly locals|rich, dark soil|it attracts rats',
+    ], whys: [
+      'Numbers 1 to 4 put the cooking in order, one step at a time.',
+      'A letter often starts with “Dear” and the name of the reader.',
+      'Diary entries often begin with the date they were written.',
+      'A commentator shouts words like this when a race ends.',
+      'Holiday brochures often invite you to meet the friendly people who live there.',
     ] },
     { id: 'why-mix-them', ask: '', tip: 'Ask what the second form lets the author do.', lines: [
       'porch: Why might the author have put this message in a poem?|to make it stick in your mind|to prove it with numbers|to hide what is being asked',
@@ -42,13 +60,25 @@ export const BLENDED_Y8: BankSkill = {
       'rail: Why add an author’s note after the diary?|to say what is true|to say what Elsie did next|to say sorry for a mistake',
       'ramp: Why start with a memory from the pool?|It lets us feel the problem|It proves the pool is too deep|It shows the crutches were old',
       'compost: Why did the author dress the facts up as an ad?|to make them fun to read|to sell bags of soil|to bring in real tourists',
+    ], whys: [
+      'Rhyme and rhythm are easy to remember, so the message stays with you.',
+      'Hearing Biscuit’s own hopes makes you feel for the dog and want to help.',
+      'The note explains which parts are invented and which really happened.',
+      'Being unable to reach the crutches shows what it is like to have no ramp.',
+      'A cheerful advert makes facts about rotting scraps more fun to take in.',
     ] },
-    { id: 'fact-or-flourish', ask: '', tip: 'Decide which parts are true information and which are style.', lines: [
+    { id: 'fact-or-flourish', ask: '', tip: 'Sort each part: useful fact, good reason, memory or made-up touch. Which was asked for?', lines: [
       'dog: Which part is real information that a visitor needs?|Saturday, 10 till 2|talk of walks|pretending not to hope',
       'godwit: Which part is a true fact about kuaka?|They fly for days on end|They race another flock home|They stop for half-time',
       'ramp: Which fact helps the argument most?|A ramp is the cheaper buy|The crutches fell in the pool|The speaker was seven then',
       'bread: Which part is a memory, not part of the method?|the tale of the horse|the stirring of the flour|the covering of the dough',
       'jean: Which detail did the author most likely imagine?|the second look at the watch|the year of the flight|the days the journey took',
+    ], whys: [
+      'A visitor needs to know when to come. The rest shows the dog’s character.',
+      'The text says eight days with no stopping. Half time and crowds are just for fun.',
+      'People voting care about cost, and a ramp costs less than the new scoreboard.',
+      'The horse story is something Nana remembers. You don’t need it to make the bread.',
+      'The year and length of the trip are recorded, but nobody noted each glance at a watch.',
     ] },
     { id: 'whose-voice', ask: '', tip: 'Listen to how it is said, not just what is said.', lines: [
       'bread: Whose voice do we hear in the recipe?|Nana’s|Wai’s|a famous chef’s',
@@ -56,13 +86,25 @@ export const BLENDED_Y8: BankSkill = {
       'godwit: Who does the speaker sound like?|a sports commentator|a pilot about to land|a scientist giving a talk',
       'ramp: How does the speaker sound at the end?|firm and well prepared|shy and unsure|angry about the laughing',
       'compost: Who are the “locals”?|living things in the heap|neighbours with gardens|guests who bring leaves',
+    ], whys: [
+      'It is called Nana’s Fried Bread, and the speaker talks about “my sister Wai”.',
+      'Elsie tells of Father grinning, writes “at last” and vows never to wash her hands.',
+      'Short, excited shouts like “What a finish!” are how sports are called.',
+      '“I have checked” and “Please vote” sound sure and ready.',
+      'The text names them: worms, slaters and millions of bacteria.',
     ] },
-    { id: 'where-it-switches', ask: '', tip: 'Find the place where the form or the purpose changes.', lines: [
+    { id: 'where-it-switches', ask: '', tip: 'Look for what changes, such as who is spoken to, the time or the aim. What is really happening there?', lines: [
       'porch: Which words turn from the night to you, the reader?|One click costs you nothing|the ruru is hunting|the moths need it too',
       'jean: Where does the text switch from a scene to facts?|at “In October 1936”|at “Somewhere ahead”|at “Jean checked her watch”',
       'bread: Which step first brings in Nana’s sister?|step 3|step 2|step 4',
       'ramp: Where does the text switch from memory to argument?|at “Four years later”|at “Everyone laughed”|at “I was seven”',
       'godwit: In real life, what is the “finish”?|landing on the mudflats|leaving Alaska|eating a packed lunch',
+    ], whys: [
+      '“One click costs you nothing” speaks to “you” and the switch you can press.',
+      'The storm scene stops there, and a date and plain facts begin.',
+      'Step 3 says, “This is when my sister Wai would tell” a story.',
+      'Those words leave the childhood memory and move to the problem now.',
+      'The birds are flying a very long way, so their race ends when they land in Aotearoa.',
     ] },
     { id: 'if-it-changed', ask: '', tip: 'Imagine the text with one of its forms taken away.', lines: [
       'porch: If this became a list of rules, what would be lost?|its rhythm and pictures|its message about lights|its link to night animals',
@@ -70,6 +112,12 @@ export const BLENDED_Y8: BankSkill = {
       'dog: If this were a plain notice, what would be lost?|Biscuit’s funny voice|the time of the open day|the dog’s age',
       'rail: If the author’s note were cut, what might readers wrongly think?|that Elsie was a real girl|that the line was never built|that Father lost his hammer',
       'compost: If all the holiday talk were cut, what would be left?|how scraps become soil|where to go for a rest|what visitors like to eat',
+    ], whys: [
+      'A list could keep the message, but not the rhyme, the beat or the stars coming back.',
+      'The last part has facts, but not the rain, the checking or the worry.',
+      'A plain notice could give the facts, but it would not sound like a hopeful, funny dog.',
+      'Without the note, the diary could seem to be written by a real child.',
+      'Under the holiday talk are the facts about worms and others turning scraps into soil.',
     ] },
   ],
 };

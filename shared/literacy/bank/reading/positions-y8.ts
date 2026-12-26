@@ -21,6 +21,12 @@ export const POSITIONS_Y8: BankSkill = {
       'town: What does Kiri do to the blog’s view?|shows what it missed|agrees with most of it|adds more complaints',
       'gulls: “Yes, it steals chips.” What is Text B doing with Text A’s view here?|accepting part of it|refusing all of it|accepting all of it',
       'tama: What does Tama’s reply do to the news story?|corrects its picture of him|thanks it for its kind words|adds more proof of its view',
+    ], whys: [
+      'A says Rowe discovered the beach, but B says people had been fishing there long before.',
+      'A makes sharks frightening, but B says people are far more dangerous to rig.',
+      'A says there is nothing there, and Kiri lists people and places the blogger missed.',
+      '“Yes” agrees that gulls steal chips, but then B defends them.',
+      'He says the story left out his scoring and got his smile wrong.',
     ] },
     { id: 'the-view-in-text-a', ask: '', tip: 'Look only at Text A. How does it want you to see things?', lines: [
       'teens: How does Text A show teenagers?|as lazy|as helpful|as lonely',
@@ -28,6 +34,12 @@ export const POSITIONS_Y8: BankSkill = {
       'rain: How does Text A show rain?|as bad news|as a relief|as a mystery',
       'rowe: Where does the beach’s story begin in Text A?|with a captain’s arrival|with a hapū fishing there|with the name Te Ara Moana',
       'shark: How does Text A show sharks?|as hunters to fear|as small crab-eaters|as animals in danger',
+    ], whys: [
+      'It says they “do nothing but stare at their phones”.',
+      'It calls each line a road Grandma walked, so the lines hold memories.',
+      'The host says “awful” and “miserable”.',
+      'It says Captain Rowe discovered the beach, as if nothing came before.',
+      '“SILENT. HUNGRY. HUNTING” and “stay out of the water” make them sound dangerous.',
     ] },
     { id: 'the-view-in-text-b', ask: '', tip: 'Look only at Text B. How does it want you to see things?', lines: [
       'town: How does Text B show the town?|as a caring place|as an empty place|as a place to leave',
@@ -35,6 +47,12 @@ export const POSITIONS_Y8: BankSkill = {
       'gulls: How does Text B show the gulls?|as birds with troubles|as pests to get rid of|as pets to be fed',
       'hands: How does Text B show signs of age?|as something to hide|as something to honour|as something to laugh at',
       'tama: How does Tama want to be seen?|as a strong player|as a brave smiler|as an unlucky boy',
+    ], whys: [
+      'Kiri tells of a kind shop worker and neighbours who turned up to fix a roof.',
+      'The report says they plan their helping on phones and teach others to use them.',
+      'It says their numbers have dropped at several big colonies.',
+      'It asks if your hands give away your age and says not to let them.',
+      'He says “I’m my team’s top scorer” and asks to be asked about basketball.',
     ] },
     { id: 'words-that-take-sides', ask: '', tip: 'Find the word that does more than give a fact.', lines: [
       'rowe: Which word in Text A leaves out the people already there?|discovered|guidebook|beach',
@@ -42,6 +60,12 @@ export const POSITIONS_Y8: BankSkill = {
       'gulls: Which word in Text A makes the gulls sound like criminals?|thieves|nuisance|beware',
       'rain: Which words in Text B show joy?|The tank is singing|in the yard|the lambs',
       'tama: Which words from the news story bother Tama most?|in spite of|every day|top scorer',
+    ], whys: [
+      '“Discovered” means found for the first time, as if no one had known the beach.',
+      '“Nothing but” says they never do anything else, which is not fair.',
+      'Thieves are people who steal, so the word treats the birds like criminals.',
+      'A tank cannot really sing, so these words show how happy the farmer feels.',
+      'He says he does not smile “in spite of” the chair, as it helps him play.',
     ] },
     { id: 'why-they-differ', ask: '', tip: 'Ask who is speaking, and what they know, need or want.', lines: [
       'teens: Why do the two texts differ so much?|A glanced, B looked into it|A is about another age group|B is about a different town',
@@ -49,27 +73,51 @@ export const POSITIONS_Y8: BankSkill = {
       'rain: Why do the two speakers see the rain so differently?|One of them needs it|One is braver than the other|One lives in another country',
       'town: Why does Kiri see more in the town than the blogger does?|Kiri lives there|Kiri has a better phone|Kiri passed through slowly',
       'shark: Why does Text A make sharks seem frightening?|to sell a film|to keep swimmers safe|to protect the rig',
+    ], whys: [
+      'A only saw them outside a shop, but B knows what they do each week.',
+      'It is an advert, so it wants you to worry and then buy what it offers.',
+      'A farmer needs rain for the tank and grass, while the host sees a spoiled weekend.',
+      'Kiri knows the shop, the river and the neighbours from living among them.',
+      'It is a film poster, and a scary shark makes people want to see the film.',
     ] },
-    { id: 'what-is-left-out', ask: '', tip: 'What a text doesn’t say is part of its position.', lines: [
+    { id: 'what-is-left-out', ask: '', tip: 'Read the other text. What does it tell you that this one does not?', lines: [
       'town: What does Text A leave out?|the people|the shop|the phone signal',
       'gulls: What does Text A leave out about the problem?|our own part in it|the stealing|the harm to cafés',
       'hands: What does Text B leave out about lined hands?|the life behind them|the age they show|the way to change them',
       'rain: What does Text A leave out?|who might want the rain|when the rain will come|how the host feels about it',
       'tama: What did the news story leave out?|Tama’s skill|Tama’s wheelchair|Tama’s age',
+    ], whys: [
+      'The blog counts a shop and a pump but says nothing of who lives there.',
+      'Text A blames the gulls but not the people who leave chips lying about.',
+      'The advert only sees age, not the long roads that Grandma walked.',
+      'The host calls it bad news and never thinks of farmers who need water.',
+      'It praised his smile but left out that he is the top scorer.',
     ] },
-    { id: 'what-both-accept', ask: '', tip: 'Even texts that disagree can share a fact.', lines: [
+    { id: 'what-both-accept', ask: '', tip: 'Ask what both texts say, or want you to feel, about the same thing.', lines: [
       'rowe: Which fact would both texts accept?|Rowe came to the beach|Rowe was the first one there|Rowe named it Te Ara Moana',
       'shark: What are both texts trying to shape?|how we feel about sharks|how we cook lemon fish|how we dive in summer',
       'town: Which fact would both writers accept?|The town is small|The town is friendly|The town is boring',
       'rain: Which fact would both speakers accept?|It is a wet weekend|The rain is welcome|The weekend is ruined',
       'hands: Which fact would both texts accept?|Hands change as we get older|Lines on hands are beautiful|Lines on hands should go',
+    ], whys: [
+      'A says Rowe found it, and B says Rowe rowed ashore. Both agree Rowe came.',
+      'One makes sharks scary and one makes them less so, and both are about your feelings.',
+      'A counts just one shop, and Kiri speaks of “the shop”, so both show a small place.',
+      'Both say there is rain this weekend. They differ on whether that is good.',
+      'The poem and the advert both see that older hands look different.',
     ] },
-    { id: 'what-you-might-rethink', ask: '', tip: 'Let Text B send you back to Text A.', lines: [
+    { id: 'what-you-might-rethink', ask: '', tip: 'Find something new that Text B tells you. What would someone now question or do differently?', lines: [
       'rowe: Which question does Text B make you ask about Text A?|Who was really there first?|How big was the boat?|Is the beach safe?',
       'shark: After Text B, what might a reader of Text A rethink?|who should fear whom|what rig like to eat|where the film was made',
       'teens: After Text B, what might the letter writer rethink?|what the phones are for|where the supermarket is|who owns the van',
       'gulls: What might a café customer do after reading Text B?|clear away their chips|feed the gulls more often|chase the gulls away',
       'tama: How could the reporter write a better story next time?|begin with the basketball|say more about his smile|leave out Tama’s own words',
+    ], whys: [
+      'B says people fished and named the beach long before the captain came.',
+      'B says people are more dangerous to rig than rig are to people.',
+      'B shows the phones are used to plan food parcels and help others.',
+      'B says we are the ones who leave chips lying about.',
+      'He asks to be asked about basketball, so that is where to start.',
     ] },
   ],
 };

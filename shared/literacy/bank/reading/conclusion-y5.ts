@@ -17,40 +17,70 @@ export const CONCLUSION_Y5: BankSkill = {
     bruno: 'Nobody wanted Bruno. He had one ear and a growl like gravel. Tess sat by his cage every day and read to him. In week two, the growl stopped. In week three it was back, but only when strangers came too close to Tess.',
   },
   types: [
-    { id: 'the-message', ask: '', tip: 'The message is bigger than the story.', lines: [
+    { id: 'the-message', ask: '', tip: 'Ask what a reader could use in their own life. Check that the whole text shows it.', lines: [
       'totara: What is the author’s message?|Do good for those to come.|Plant trees that grow fast.|Listen to your neighbours.',
       'buttons: What is the author’s message?|Kindness can undo a quarrel.|Never fight in the kitchen.|Buttons are worth saving.',
       'sunset: What is the author’s message?|Stop and enjoy the moment.|Take more than one photo.|Let Dad go up the hill first.',
       'stars: What is the author’s message?|It’s fine not to know it all.|Learn the name of every star.|Always have an answer ready.',
       'park: What is the author’s message?|A park is there to be used.|A park needs lots of rules.|A park must be kept neat.',
+    ], whys: [
+      'Mr Paki’s work helps someone long after, so the story is about giving to the future.',
+      'Each kind act takes a button out, and by June the jar is empty.',
+      'Dad is so busy with the photo that he misses what is in front of him.',
+      'Dev admits he does not know, and that leads to the best night.',
+      'The park only comes alive once people are free to play in it.',
     ] },
-    { id: 'best-proof', ask: '', tip: 'Which words carry the message?', lines: [
+    { id: 'best-proof', ask: '', tip: 'Say each choice to yourself. Which one shows the very thing the question asks about?', lines: [
       'boots: Which words best show what really counts in the game?|“who had been to practice”|“the newest boots”|“told everyone the price”',
       'wrapper: Which words best show that small bits of litter add up?|“all one hundred of them”|“by the car park”|“forty steps away”',
       'sunset: Which words best show what the photo cost Dad?|“He missed the colours”|“He got it right”|“We climbed to see”',
       'tables: Which words best show that one person’s idea was spreading?|“there were three tables”|“ate her dinner there”|“nobody talked any more”',
       'rock: Which words best show why Koro kept only some of the fish?|“five of us for tea”|“big enough to keep”|“the same rock”',
+    ], whys: [
+      'Under the mud, practice is what shows, whatever boots you wear.',
+      'One hundred wrappers came from lots of people dropping just one each.',
+      'Because he was taking the shot, he did not really see the sunset.',
+      'One table became three, so others were copying Mrs Ioane.',
+      'He only needed enough to feed five, so he put the rest back.',
     ] },
-    { id: 'author-disagrees', ask: '', tip: 'Which idea does the text argue against?', lines: [
+    { id: 'author-disagrees', ask: '', tip: 'First work out what the author thinks. Then pick the idea that goes against it.', lines: [
       'boots: Which idea would the author disagree with?|You need costly gear to play.|Practice makes a difference.|Old boots can do the job.',
       'wrapper: Which idea would the author disagree with?|One wrapper does no harm.|Litter can hurt birds.|Using a bin is easy.',
       'sunset: Which idea would the author disagree with?|A photo beats really looking.|Memories are worth having.|Sunsets are worth a climb.',
       'park: Which idea would the author disagree with?|The neatest park is the best.|Children should have fun.|Too many rules can spoil fun.',
       'bruno: Which idea would the author disagree with?|A growly dog is a bad dog.|Trust takes time.|Quiet company can help.',
+    ], whys: [
+      'Mud hid all the boots and practice still showed, so costly gear did not matter.',
+      'The writer shows that one wrapper each soon adds up and can harm birds.',
+      'Dad got his photo but missed the colours, so the writer values looking.',
+      'The very neat park was empty, so the writer does not think neatest is best.',
+      'Bruno growled but became loving, so a growl does not make a dog bad.',
     ] },
-    { id: 'turning-point', ask: '', tip: 'Find the moment when things start to change.', lines: [
+    { id: 'turning-point', ask: '', tip: 'Think how things were before and after. Find the moment that makes them different.', lines: [
       'tables: Which moment starts the change?|Mrs Ioane eats outside.|The street grumbles.|Somebody brings a guitar.',
       'stars: Which moment shows that Dev has changed?|He says “I don’t know”.|He names all the stars.|He has his best night.',
       'park: Which moment starts the change?|The sign comes down.|The seats get scratched.|The park is neat and empty.',
       'rock: Which moment makes the child stop and question?|Koro puts four fish back.|They catch nine fish.|They go back in summer.',
       'bruno: Which moment starts the change in Bruno?|Tess begins to read to him.|Strangers come too close.|Nobody wants to take him.',
+    ], whys: [
+      'Her eating outside is the first thing that brings others out too.',
+      'Before, Dev showed off what he knew. Now he admits he does not know something.',
+      'Once the sign is gone, people start to use the park.',
+      'The child thinks the fish are big enough to keep, so speaks up when some go back.',
+      'Her daily reading comes first, and in week two the growl stops.',
     ] },
-    { id: 'what-they-learn', ask: '', tip: 'Look at how they are different by the end.', lines: [
+    { id: 'what-they-learn', ask: '', tip: 'Look at what happens to each one. What do they have or know by the end?', lines: [
       'buttons: What have the twins learned by June?|to help more and fight less|to put buttons in the jar|to make their own jam',
       'sunset: What does the speaker have that Dad doesn’t?|a clear memory of the sunset|a better camera than Dad’s|a photo of the whole sky',
       'stars: What does Dev find out?|Finding out together is fun.|Showing off wins friends.|Grace knows more than he does.',
       'rock: What does the child most likely understand by the end?|why Koro put fish back|how to catch bigger fish|how to find the best rock',
       'bruno: What has Bruno learned?|to trust Tess|to like strangers|to never growl',
+    ], whys: [
+      'The jar is washed out, so there are no buttons left for fighting.',
+      'Dad was busy with the camera, but the speaker watched and remembers it.',
+      'Saying “Let’s find out” led to the best night of the whole camp.',
+      'The fish were still there next summer because not all had been taken.',
+      'His growl stopped with Tess, and came back only at strangers who got near her.',
     ] },
     { id: 'what-the-ending-says', ask: '', tip: 'The last line often holds the message.', lines: [
       'totara: What does the ending suggest about Mr Paki’s work?|It helped a stranger.|It was finished by the girl.|It was a waste of his time.',
@@ -58,20 +88,38 @@ export const CONCLUSION_Y5: BankSkill = {
       'wrapper: What does “It is forty steps away” suggest?|You have no excuse.|The bin is too far to walk to.|The beach needs more bins.',
       'rock: What does “The fish were still there” suggest?|Taking less leaves more.|The fish were too small.|No one else goes fishing.',
       'bruno: What does the growl in week three suggest?|Bruno wants to protect Tess.|Bruno is tired of stories.|Bruno is cross with Tess.',
+    ], whys: [
+      'A girl leans on a trunk and wonders who to thank, sixty years after the planting.',
+      'The jar is free for jam because it no longer holds any buttons.',
+      'A short walk is easy, so the writer is saying you can use the bin.',
+      'They only took what they needed, so there were still fish a year later.',
+      'It comes back only when strangers get too close to Tess.',
     ] },
-    { id: 'author-admires', ask: '', tip: 'Think about who comes out best in the text.', lines: [
+    { id: 'author-admires', ask: '', tip: 'Think what the author wants people to do. Which person would do that?', lines: [
       'totara: Who would this author admire most?|someone who thinks ahead|someone who wants quick wins|someone who sits in the shade',
       'boots: Who would this author admire most?|a player who trains hard|a player with the best boots|a player who stays clean',
       'wrapper: Who would this author admire most?|someone who walks to the bin|someone who feeds the gulls|someone who drops only one',
       'tables: Who would this author admire most?|someone who goes first|someone who waits to be asked|someone who complains',
       'stars: Who would this author admire most?|someone who likes to wonder|someone who is always right|someone who hides a mistake',
+    ], whys: [
+      'Mr Paki planted shade for people in the future, and the story praises that.',
+      'You could only tell who had practised, which is what the story values.',
+      'The writer points to the bin, hoping people will take those forty steps.',
+      'Mrs Ioane took her table out first, and the street soon joined in.',
+      'The best night came when Dev wanted to find something out.',
     ] },
-    { id: 'stands-for', ask: '', tip: 'Ask what the thing means in this story.', lines: [
+    { id: 'stands-for', ask: '', tip: 'Look at what people do with it and what happens to it. What idea does that show?', lines: [
       'totara: What do the trees stand for in this story?|a gift to the future|a broken promise|an old argument',
       'boots: What does the mud do in this story?|It makes the boots look equal.|It makes Kauri play better.|It makes Sina’s boots split.',
       'buttons: What does a button in the jar stand for?|a fight|a kind act|a pot of jam',
       'tables: What does the long row of tables stand for?|neighbours coming together|neighbours trying to show off|neighbours moving away',
       'park: What does the worn grass stand for in this story?|a park people enjoy|a park nobody visits|a park with too many rules',
+    ], whys: [
+      'The trees are planted now and give shade to someone sixty years later.',
+      'Mud covers new and old boots alike, so the price no longer shows.',
+      'A button goes in for each fight, so each one stands for a quarrel.',
+      'More and more neighbours sit and share, after saying nobody talked any more.',
+      'Grass gets worn when lots of feet play on it.',
     ] },
   ],
 };

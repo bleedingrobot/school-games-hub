@@ -5,40 +5,100 @@ export const IDIOMS_Y6: BankSkill = {
   id: 'idioms-y6',
   help: { title: 'The words don’t mean just what they say', steps: ['Think about when someone would say it.', 'What do they really mean?', 'Sayings come from different places. If one is new to you, use the clue.'] },
   types: [
-    { id: 'kiwi', ask: '', tip: 'This is something people say in New Zealand.', lines: [
+    { id: 'kiwi', ask: '', tip: 'Picture who would say it and where. Which answer makes sense there?', lines: [
       '“Come at six, and bring a plate.” What should you bring?|food to share|an empty plate|a set of cups',
       '“She’ll be right.” What does this mean?|It will be fine.|She is correct.|Turn right.',
       '“It’s out in the wop-wops.” Where is it?|a long way from town|in the kitchen|under the sea',
       '“He’s a hard case.” What is he like?|funny|made of metal|very sick',
       '“The car packed a sad.” What happened to the car?|It stopped working.|It cried.|It was full of bags.',
+    ], whys: [
+      'The invitation is for a shared meal, where each guest helps to feed everyone.',
+      'People say it to mean there is no need to worry.',
+      'The wop-wops is a joking name for a far off place in the country.',
+      'A hard case is someone who makes people laugh.',
+      'When a machine packs a sad, it breaks down.',
+    ], clues: [
+      'It’s a shared lunch, so everyone bring a plate.',
+      'Don’t stress about the spilt paint, she’ll be right.',
+      'They live out in the wop-wops, an hour from the nearest shop.',
+      'Aunty is a hard case. She had us giggling all night.',
+      'The old mower packed a sad halfway across the lawn.',
     ] },
-    { id: 'animals', ask: '', tip: 'It is not really about an animal. What is it about?', lines: [
+    { id: 'animals', ask: '', tip: 'Picture the animal doing it. What might people be feeling or doing at a time like that?', lines: [
       '“It’s raining cats and dogs.” What is happening?|heavy rain|pets are falling|a pet show',
       '“Don’t let the cat out of the bag.” What should you do?|keep a secret|feed the cat|close the door',
       '“Hold your horses!” What should you do?|wait|ride faster|feed a horse',
       '“I smell a rat.” What does the speaker think?|Something is not right.|Dinner is ready.|A pet has died.',
       '“He was the black sheep of the family.” What was he?|different from the others|a farmer|covered in wool',
+    ], whys: [
+      'Cats and dogs don’t fall from the sky. It is a lively way to talk of a downpour.',
+      'A cat in a bag is hidden, and once it is out, everyone can see it.',
+      'You hold the reins to stop a horse going, so it means stop and be patient.',
+      'You may smell a hidden rat before you see it, so you sense something is wrong.',
+      'In a white flock, one black sheep stands out.',
+    ], clues: [
+      'Take a coat, because it’s raining cats and dogs out there.',
+      'I let the cat out of the bag and told Mum about her present.',
+      'Hold your horses, we haven’t finished packing yet.',
+      'He was being too nice, and I smelled a rat.',
+      'She was the black sheep, the only one in the family who hated sport.',
     ] },
-    { id: 'food', ask: '', tip: 'It is not really about food.', lines: [
+    { id: 'food', ask: '', tip: 'Picture someone saying this to you. What might have just happened?', lines: [
       '“The test was a piece of cake.” What was the test like?|easy|sweet|crumbly',
       '“She spilled the beans.” What did she do?|told a secret|made a mess|cooked lunch',
       '“He is a couch potato.” What does he do a lot?|sits about|grows vegetables|cooks chips',
       '“That car cost an arm and a leg.” What was the car like?|very expensive|very small|very fast',
       '“Take it with a pinch of salt.” What should you do?|not believe it fully|add salt|eat it quickly',
+    ], whys: [
+      'Eating cake is no trouble at all, so the test gave no trouble.',
+      'Beans that spill go everywhere, like a secret once it gets out.',
+      'A potato just sits there, like someone lazing on the couch.',
+      'Losing an arm and a leg is a huge price to pay.',
+      'The salt stands for a bit of doubt, so you don’t accept it all as true.',
+    ], clues: [
+      'Fixing the bike was a piece of cake and took one minute.',
+      'Who spilled the beans about the surprise party?',
+      'Don’t be a couch potato. Come for a walk.',
+      'The new boat cost an arm and a leg, so we saved for years.',
+      'He tells tall tales, so take them with a pinch of salt.',
     ] },
-    { id: 'body', ask: '', tip: 'It is not really about a body.', lines: [
+    { id: 'body', ask: '', tip: 'Picture the action. When might you do it or feel like that? What would you mean?', lines: [
       '“Can you give me a hand?” What is being asked?|for help|for a glove|for a clap',
       '“I’ve got cold feet about the show.” How do I feel?|nervous|chilly|excited',
       '“Keep your chin up.” What does this mean?|stay hopeful|look at the roof|stop talking',
       '“He was all ears.” What was he doing?|listening closely|growing|shouting',
       '“She has a sweet tooth.” What does she like?|sugary food|the dentist|clean teeth',
+    ], whys: [
+      'Lending a hand means joining in to get a job done.',
+      'People feel cold and shaky before something scary, such as a show.',
+      'A lifted chin looks brave, while a hanging head looks sad.',
+      'If you were nothing but ears, all you would do is hear.',
+      'It means you love the taste of things like lollies and cake.',
+    ], clues: [
+      'Give me a hand with these heavy boxes, please.',
+      'She got cold feet and did not want to jump.',
+      'Keep your chin up, you can try again next week.',
+      'Tell me the news. I’m all ears!',
+      'With his sweet tooth, he always saves room for dessert.',
     ] },
-    { id: 'weather-time', ask: '', tip: 'Think about the feeling behind it.', lines: [
+    { id: 'weather-time', ask: '', tip: 'Picture someone saying it. Is it about how you feel, how often, when, or how big?', lines: [
       '“I’m feeling under the weather.” How do I feel?|a bit sick|cold and wet|very happy',
       '“That happens once in a blue moon.” How often?|hardly ever|every night|once a month',
       '“We finished in the nick of time.” When did we finish?|just before it was too late|far too early|the next day',
       '“It was a storm in a teacup.” What was it?|a fuss over something small|a wild night|a hot drink',
       '“Better late than never.” What does this mean?|Doing it late is still good.|Never be late.|Lateness is funny.',
+    ], whys: [
+      'It is like bad weather is pressing on you, so you are not well.',
+      'A blue moon is very rare, so the thing is rare too.',
+      'A nick is a tiny cut, so there was only a tiny bit of time left.',
+      'A teacup is tiny, so the storm in it is not really a big deal.',
+      'It says that finishing late beats not doing it at all.',
+    ], clues: [
+      'I’m under the weather, so I’m staying in bed.',
+      'We only get snow here once in a blue moon.',
+      'She caught the glass in the nick of time.',
+      'Their quarrel was a storm in a teacup and soon forgotten.',
+      'Your card came a week after my birthday, but better late than never.',
     ] },
     { id: 'world', ask: '', tip: 'Picture the saying. What lesson does it teach?', lines: [
       '“Fall seven times, stand up eight” is from Japan. What does it teach?|keep trying|count your falls|sit down',
@@ -46,6 +106,18 @@ export const IDIOMS_Y6: BankSkill = {
       '“Many hands make light work.” What does it mean?|Sharing a job makes it easy.|Hands can glow.|Work at night.',
       '“Don’t count your chickens before they hatch.” What does it warn?|Don’t be sure too soon.|Don’t keep hens.|Don’t learn to count.',
       '“The early bird catches the worm.” What does it mean?|Starting early helps.|Worms wake early.|Birds are hungry.',
+    ], whys: [
+      'However many times you fall, you get up one more time.',
+      'A nest is made twig by twig, until the whole thing is done.',
+      'When lots of people help, each one has less to do.',
+      'Eggs may not all hatch, so wait before you count on them.',
+      'The bird that gets up first gets the food.',
+    ], clues: [
+      'Dad said “Fall seven times, stand up eight” when my bike tipped again.',
+      'She saved a dollar a week: little by little, the bird builds its nest.',
+      'We all carried chairs, and many hands made light work.',
+      'You haven’t won yet, so don’t count your chickens.',
+      'He got there at opening time: the early bird catches the worm.',
     ] },
     { id: 'maori', ask: '', tip: 'A whakataukī is a Māori saying. Picture it, then think about what it teaches.', lines: [
       '“Ehara taku toa i te toa takitahi” says success is not one person’s alone. What does it value?|working together|winning alone|being first',
@@ -53,6 +125,18 @@ export const IDIOMS_Y6: BankSkill = {
       '“Ka pū te ruha, ka hao te rangatahi”: an old net is put aside, a new one fishes. What is it about?|new people taking over|mending nets|cooking fish',
       '“Nāu te rourou, nāku te rourou”: with your basket and mine. What does it teach?|sharing helps everyone|weave more baskets|keep your food',
       '“Ahakoa he iti, he pounamu”: it is small, but it is greenstone. What does it say about small gifts?|They can be precious.|They are easy to lose.|They are not worth giving.',
+    ], whys: [
+      'The saying means my success comes from many people, not just from me.',
+      'Everyone in one canoe goes to the same place and faces the same waves.',
+      'The new net takes over the work, as young people take on roles from older ones.',
+      'When each person adds their basket of food, there is plenty for all.',
+      'Greenstone is treasured, so even a small thing can be a great treasure.',
+    ], clues: [
+      'The team captain said the win belonged to everyone who helped.',
+      'The whole town had no water, so it was he waka eke noa.',
+      'Koro stepped back and let his mokopuna lead the karakia.',
+      'We each brought some food, and together it made a feast.',
+      'Nan loved the tiny drawing and kept it for years.',
     ] },
     { id: 'in-context', ask: '', tip: 'Read the clue in the second sentence.', lines: [
       '“Tia hit the nail on the head. That was the exact answer.” What did Tia do?|got it exactly right|built a shelf|hurt herself',
@@ -60,6 +144,18 @@ export const IDIOMS_Y6: BankSkill = {
       '“Break the ice. Tell a joke!” What does break the ice mean?|help people feel relaxed|smash something|make a cold drink',
       '“He’s pulling your leg. It isn’t true!” What is he doing?|joking with you|tripping you|helping you walk',
       '“It’s back to square one. We must start over.” What does this mean?|begin again|draw a square|go home',
+    ], whys: [
+      'The second sentence says it was the exact answer.',
+      'The speaker forgot lunch too, so they share the trouble.',
+      'A joke helps shy people laugh and start talking.',
+      'The words “It isn’t true” show it was a trick for fun.',
+      'The words “start over” tell you to go to the beginning.',
+    ], clues: [
+      'You hit the nail on the head when you said we were all tired.',
+      'We’re in the same boat, because neither of us has a ride home.',
+      'A game helped to break the ice on the first day of camp.',
+      'I’m only pulling your leg. There’s no shark in the pool!',
+      'The tower fell, so it was back to square one.',
     ] },
   ],
 };

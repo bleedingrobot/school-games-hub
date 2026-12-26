@@ -11,55 +11,145 @@ export const ACADEMIC_Y7: BankSkill = {
       '“Collect evidence: facts, photos and dates.” What is evidence?|things that show it is true|a guess|a question',
       '“The two methods differ. One is quicker.” What does differ mean?|are not the same|are both slow|are finished',
       '“The sample was tiny: just four people.” What is a sample?|a small part of a group|a free gift|the whole town',
+    ], whys: [
+      'Every year being warmer shows things moving one way over time.',
+      'Each test gave the same answer, so the results did not change.',
+      'Facts, photos and dates are used to show something really happened.',
+      'One is quicker, so the two are not alike.',
+      'Just four people stand in for a much bigger group.',
+    ], clues: [
+      'There is a trend for people to buy smaller cars each year.',
+      'He is a consistent player who does well every week.',
+      'The muddy paw prints were evidence that the dog got in.',
+      'Our opinions differ: I like winter and you like summer.',
+      'We tasted a sample of the cheese before buying.',
     ] },
-    { id: 'task-words', ask: '', tip: 'This word tells you what to do.', lines: [
+    { id: 'task-words', ask: '', tip: 'Think when a teacher asked you to do this. Look for a word part, then picture each answer.', lines: [
       '“Compare the two poems.” What should you do?|say how they are alike or not|copy them out|learn them by heart',
       '“Summarise the article.” What should you do?|give the main points|write it all again|find spelling errors',
       '“Justify your answer.” What should you do?|give reasons for it|change it|hide it',
       '“Evaluate the plan.” What should you do?|judge how good it is|draw it|follow it',
       '“Identify the main character.” What should you do?|say who it is|describe the cover|write a new ending',
+    ], whys: [
+      'To compare is to look at two things side by side.',
+      'A summary is short, and it keeps only the big ideas.',
+      'Justify has just in it: you show why your answer is right.',
+      'Evaluate comes from value: you work out what something is worth.',
+      'Identify is linked to identity: you name who or what it is.',
+    ], clues: [
+      'Compare a cat and a dog: both have fur, but only one barks.',
+      'She summarised the whole film in two sentences.',
+      'You want a later bedtime? Justify that to me.',
+      'Taste both soups and evaluate which recipe worked better.',
+      'Can you identify the bird from its call?',
     ] },
-    { id: 'cause', ask: '', tip: 'Is it about what makes something happen, or what comes after?', lines: [
+    { id: 'cause', ask: '', tip: 'Ask what does something, and what it happens to. Then try each answer in place of the word.', lines: [
       '“Smoking is a factor in lung disease.” What is a factor here?|something that helps cause it|a cure|a number',
       '“The ban had consequences: shops closed.” What are consequences?|things that happen as a result|new rules|reasons before',
       '“The flood affected ten farms.” What does affected mean?|made a difference to|moved away from|was caused by',
       '“Rain contributed to the slip.” What did rain do?|helped cause it|stopped it|hid it',
       '“The outcome was a draw.” What is an outcome?|a result|a plan|a drawing',
+    ], whys: [
+      'A factor is one of the things that leads to a result.',
+      'The shops closed because of the ban, so this came after it.',
+      'The flood did something to the farms and changed things there.',
+      'To contribute is to add to what makes something happen.',
+      'The outcome is how something ends up.',
+    ], clues: [
+      'Sleep is a big factor in how well you learn.',
+      'He broke the rule and had to face the consequences.',
+      'The cold snap affected the fruit on our trees.',
+      'Loose gravel contributed to the crash.',
+      'We waited all night to hear the outcome of the vote.',
     ] },
-    { id: 'argument', ask: '', tip: 'Think about how people give opinions.', lines: [
+    { id: 'argument', ask: '', tip: 'Picture two people disagreeing. Try each answer in place of the word.', lines: [
       '“She has a valid point.” What does valid mean?|based on good reasons|silly|too long',
       '“From his perspective, it was unfair.” What is a perspective?|a point of view|a pair of glasses|a promise',
       '“It is a controversial plan.” What does controversial mean?|People argue about it.|Everyone likes it.|It is secret.',
       '“They reached a compromise.” What is a compromise?|each side gives up a little|one side wins it all|a long argument',
       '“He claims that it works.” What does claims mean?|says it is true|proves for sure|doubts',
+    ], whys: [
+      'A valid point has sound reasons behind it.',
+      'Perspective is the way things look from where someone stands.',
+      'A controversy is a public argument, with people on both sides.',
+      'In a compromise, both give way so they can agree.',
+      'A claim is something stated as true, but not yet proved.',
+    ], clues: [
+      'Rain is a valid reason to move the picnic indoors.',
+      'From a child’s perspective, an hour is a very long time.',
+      'The controversial new rule had the whole town arguing.',
+      'Our compromise was to watch her show first and then mine.',
+      'My brother claims he saw a shark, but no one else did.',
     ] },
-    { id: 'change', ask: '', tip: 'Did it go up, down, or into something new?', lines: [
+    { id: 'change', ask: '', tip: 'Look for a word part you know, or clues like “into” or “all year”.', lines: [
       '“Numbers declined after 1990.” What happened to them?|They went down.|They went up.|They stayed the same.',
       '“The law was modified.” What happened to it?|It was changed a little.|It was thrown out.|It was read aloud.',
       '“The town expanded.” What did it do?|grew larger|got smaller|moved',
       '“They converted the church into a café.” What does converted mean?|changed into something else|knocked down|cleaned',
       '“Sales fluctuated all year.” What did they do?|went up and down|stayed flat|stopped',
+    ], whys: [
+      'To decline is to drop, and “de” often means down.',
+      'Modify means to alter something, usually in small ways.',
+      'To expand is to spread out and take up more room.',
+      'The word into shows the building became a different thing.',
+      'To fluctuate is to keep rising and falling.',
+    ], clues: [
+      'The bird’s numbers declined as the forest was cut down.',
+      'We modified the game so younger players could join.',
+      'The club expanded from ten members to forty.',
+      'Dad converted the shed into a bedroom.',
+      'The temperature fluctuated, hot one hour and cool the next.',
     ] },
-    { id: 'science', ask: '', tip: 'Think about how a science report is written.', lines: [
+    { id: 'science', ask: '', tip: 'Remember doing an experiment. When would you use this word, and what were you doing?', lines: [
       '“Our hypothesis was that salt melts ice.” What is a hypothesis?|an idea to test|a final answer|a type of salt',
       '“Keep the other variables the same.” What are variables?|things that can change|people in the test|pieces of glass',
       '“We observed the ants for an hour.” What does observed mean?|watched carefully|fed|chased',
       '“The liquid is transparent.” What does transparent mean?|see-through|very thick|bright red',
       '“Repeat it to check that it is accurate.” What does accurate mean?|correct|fast|new',
+    ], whys: [
+      'A hypothesis is a sensible guess that an experiment can check.',
+      'Variable comes from vary, which means to change.',
+      'To observe is to look closely and notice what happens.',
+      '“trans” means across, so light goes right through it.',
+      'Accurate means exactly right, with no mistakes.',
+    ], clues: [
+      'My hypothesis is that plants grow faster in sunlight.',
+      'Light and water are variables that could affect the plant.',
+      'She observed the moon every night and drew its shape.',
+      'Glass is transparent, so you can look out the window.',
+      'An accurate clock shows exactly the right time.',
     ] },
-    { id: 'society', ask: '', tip: 'Think about people, places and history.', lines: [
+    { id: 'society', ask: '', tip: 'Look for clues like “such as” or a smaller word inside. Try each answer.', lines: [
       '“The region has many resources, such as coal.” What are resources?|useful things a place has|types of weather|people’s names',
       '“Rural schools are often small.” What does rural mean?|in the country|in a big city|online',
       '“The conflict lasted two years.” What is a conflict?|a fight or argument|a friendship|a drought',
       '“It was a significant event.” What does significant mean?|important|tiny|forgotten',
       '“They have diverse beliefs.” What does diverse mean?|of many kinds|all the same|very old',
+    ], whys: [
+      'Coal is one example of a thing from the land that people can use.',
+      'Rural describes farms and countryside, away from towns.',
+      'It lasted two years, as a war or a long quarrel might.',
+      'Significant has sign in it: it stands out and matters.',
+      'Diverse means varied, with lots of differences.',
+    ], clues: [
+      'Water and timber are two of our natural resources.',
+      'In rural areas you often see more sheep than people.',
+      'There was a conflict over who owned the land.',
+      'Winning the final was a significant moment for our school.',
+      'The diverse menu had food from ten countries.',
     ] },
-    { id: 'pick-word', ask: 'Which word fits best?', tip: 'Try each word in the sentence.', lines: [
+    { id: 'pick-word', ask: 'Which word fits best?', tip: 'Try each word in the gap. Think whether it needs a thing or a describing word.', lines: [
       'The graph shows a clear __ between sleep and mood.|relationship|relative|relatively',
       'Two sources gave the same date, so we can be __.|confident|confidence|confide',
       'The author’s __ is that zoos should close.|argument|arguing|arguable',
       'Give an __ of a mammal that lays eggs.|example|exact|exit',
       'The __ of the study was to test the water.|purpose|purple|purposely',
+    ], whys: [
+      'It needs a naming word for the link between two things.',
+      'It tells how we can feel: sure, because two sources agree.',
+      'It needs a naming word for what the author is trying to prove.',
+      'You are asked to give one case that shows the idea.',
+      'The gap needs a word for the reason the study was done.',
     ] },
   ],
 };

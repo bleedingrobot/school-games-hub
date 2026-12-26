@@ -5,40 +5,100 @@ export const AFFIX_Y5: BankSkill = {
   id: 'affix-y5',
   help: { title: 'Take off one part at a time', steps: ['Find the base word in the middle.', 'Add the ending, then the beginning.', 'Check your meaning in the sentence.'] },
   types: [
-    { id: 'un-able', ask: '', tip: 'un- means not, and -able means can be.', lines: [
+    { id: 'un-able', ask: '', tip: '“un” means not, and “able” means can be.', lines: [
       '“The unbreakable cup bounced on the floor.” What does unbreakable mean?|It cannot be broken.|It is already broken.|It breaks easily.',
       '“The ending was unpredictable.” What does unpredictable mean?|hard to guess|easy to guess|very sad',
       '“That noise is unbearable.” What does unbearable mean?|too much to put up with|made by bears|nice and soft',
       '“Her writing was unreadable.” What does unreadable mean?|could not be read|fun to read|was read twice',
       '“The team was unbeatable all year.” What does unbeatable mean?|No one could win against them.|They lost each game.|They never played.',
+    ], whys: [
+      '“un” means not and “able” means can be, with break in the middle.',
+      'Predict means to say what will happen, and here you can’t.',
+      'To bear is to put up with, and “un” means you can’t.',
+      '“un” means not and “able” means can be, with read in the middle.',
+      '“un” means not, so this team could not be beaten.',
+    ], clues: [
+      'The unbreakable ruler bent but stayed in one piece.',
+      'Spring weather is unpredictable. It may rain or shine.',
+      'The heat in the tin shed was unbearable, so we ran out.',
+      'The wet ink smudged and the note became unreadable.',
+      'The champion seemed unbeatable after twenty wins.',
     ] },
-    { id: 'un-ful-ly', ask: '', tip: 'Read the base word first, then each part.', lines: [
+    { id: 'un-ful-ly', ask: '', tip: '“un” means not, “ful” means full of, “less” means without, and “ly” tells how.', lines: [
       '“He looked at the mess unhappily.” What does unhappily mean?|in a sad way|in a joyful way|in a quick way',
       '“She was unsuccessful in the race.” What does unsuccessful mean?|did not do what she hoped|won easily|did not start',
       '“They were unfairly blamed.” What does unfairly mean?|in a way that is not right|in a kind way|a long time ago',
       '“The gate was carelessly left open.” What does carelessly mean?|without enough care|on purpose|very slowly',
       '“He thankfully took the towel.” What does thankfully mean here?|feeling glad to have it|feeling cross|without looking',
+    ], whys: [
+      'The base word is happy, “un” means not, and “ly” tells how.',
+      'The base word is success, and “un” means she did not have it.',
+      'Fair means right, “un” means not, and “ly” tells how.',
+      'The base word is care, “less” means without, and “ly” tells how.',
+      'The base word is thank, so he was grateful to get the towel.',
+    ], clues: [
+      'She trudged unhappily to bed with tears in her eyes.',
+      'The unsuccessful team went home without the cup.',
+      'He was unfairly sent off for something he did not do.',
+      'She carelessly dropped her jacket in a puddle.',
+      'I thankfully drank the water after the long hot walk.',
     ] },
-    { id: 're-ing-ed', ask: '', tip: 're- means again.', lines: [
+    { id: 're-ing-ed', ask: '', tip: '“re” means again.', lines: [
       '“We are repainting the fence.” What are we doing?|painting it again|taking it down|jumping over it',
       '“The lost dog reappeared.” What did it do?|came back into sight|ran further away|fell asleep',
       '“They rearranged the desks.” What did they do?|put them in a new order|broke them|sold them',
       '“She is retelling the legend.” What is she doing?|telling it again|forgetting it|writing the first one',
       '“The team regrouped at the hut.” What did they do?|came together again|split up|raced off',
+    ], whys: [
+      '“re” means again, and the fence had paint before.',
+      '“re” means again, and appear means to come into view.',
+      '“re” means again, and to arrange is to set things in order.',
+      '“re” means again, and a legend is a story that gets told.',
+      '“re” means again, and to group is to gather together.',
+    ], clues: [
+      'The shed looked new after repainting.',
+      'The sun reappeared from behind a cloud.',
+      'We rearranged my room so the bed is by the window.',
+      'Koro kept retelling his favourite fishing story.',
+      'The runners regrouped at the gate before going on.',
     ] },
-    { id: 'dis-ment', ask: '', tip: 'dis- can mean not. -ment names a feeling or a thing.', lines: [
+    { id: 'dis-ment', ask: '', tip: '“dis” can mean not. If the parts don’t help, think when you have heard the whole word.', lines: [
       '“There was a disagreement over the last pie.” What is a disagreement?|a time when people argue|a shared meal|a promise',
       '“His disappointment showed.” What is disappointment?|feeling let down|feeling proud|feeling sleepy',
       '“The disappearance of the cat worried us.” What happened to the cat?|It could not be found.|It came home.|It had kittens.',
       '“She was disrespectful to the coach.” What does disrespectful mean?|rude|polite|helpful',
       '“The room was disorganised.” What does disorganised mean?|not in order|brand new|very cold',
+    ], whys: [
+      'The base word is agree, and “dis” means people do not.',
+      'It is the sad feeling when things don’t go as you hoped.',
+      '“dis” turns appear into its opposite, so the cat could not be seen.',
+      'Respect is good manners, and “dis” means there were none.',
+      'Organised means tidy and sorted, and “dis” means not.',
+    ], clues: [
+      'We had a disagreement about which film to watch.',
+      'To her disappointment, the party was called off.',
+      'The disappearance of my sock is still a mystery.',
+      'It is disrespectful to talk while someone is giving a speech.',
+      'My disorganised bag had papers stuffed everywhere.',
     ] },
-    { id: 'ir-im-ly', ask: '', tip: 'ir-, im- and in- can mean not. -ly tells how.', lines: [
+    { id: 'ir-im-ly', ask: '', tip: '“ir”, “im” and “in” can mean not. “ly” tells how.', lines: [
       '“He waited impatiently.” What does impatiently mean?|in a way that hates waiting|in a calm way|in a quiet place',
       '“She answered incorrectly.” What does incorrectly mean?|with a mistake|with a smile|with a shout',
       '“They acted irresponsibly near the cliff.” What does irresponsibly mean?|without thinking of safety|with great care|with a teacher',
       '“The lines were drawn imperfectly.” What does imperfectly mean?|with some mistakes|exactly right|in pencil',
       '“The ants moved invisibly under the bark.” What does invisibly mean?|without being seen|in straight lines|very loudly',
+    ], whys: [
+      '“im” means not, and patient means able to wait calmly.',
+      '“in” means not, so the answer was not right.',
+      '“ir” means not, and responsible means careful about what you do.',
+      '“im” means not, and perfect means with nothing wrong.',
+      '“in” means not, and visible means able to be seen.',
+    ], clues: [
+      'She tapped her foot impatiently in the long queue.',
+      'He incorrectly wrote that two and three make six.',
+      'Lighting a fire in dry grass is acting irresponsibly.',
+      'The hem was imperfectly sewn and a bit wobbly.',
+      'The thief crept by invisibly in the dark.',
     ] },
     { id: 'split', ask: '', quiet: true, tip: 'Find the base word, then check that each part is a real word part.', lines: [
       'Which one shows the parts of “unhelpful”?|un + help + ful|unh + elp + ful|un + helpf + ul',
@@ -46,6 +106,12 @@ export const AFFIX_Y5: BankSkill = {
       'Which one shows the parts of “rebuilding”?|re + build + ing|reb + uild + ing|re + buil + ding',
       'Which one shows the parts of “unkindness”?|un + kind + ness|unk + ind + ness|un + kindn + ess',
       'Which one shows the parts of “carelessly”?|care + less + ly|car + eless + ly|care + les + sly',
+    ], whys: [
+      'The base word is help, with “un” in front and “ful” after it.',
+      'The base word is agree, with “dis” in front and “ment” after it.',
+      'The base word is build, with “re” in front and “ing” after it.',
+      'The base word is kind, with “un” in front and “ness” after it.',
+      'The base word is care, followed by two endings, “less” and “ly”.',
     ] },
     { id: 'base-word', ask: '', tip: 'Take off every part that was added. The spelling may change a little.', lines: [
       'What is the base word in “unhappily”?|happy|happen|unhappy',
@@ -53,13 +119,25 @@ export const AFFIX_Y5: BankSkill = {
       'What is the base word in “disrespectful”?|respect|special|full',
       'What is the base word in “unimaginable”?|imagine|magic|image',
       'What is the base word in “thoughtlessness”?|thought|though|less',
+    ], whys: [
+      'Take off “un” and “ly”, and change the “i” back to “y”.',
+      'Take off “ir”, “re” and “able”. The word left means to put something somewhere.',
+      'Take off “dis” and “ful”. The word left means to think highly of someone.',
+      'Take off “un” and “able”, and put back the “e”.',
+      'Take off two endings, “less” and “ness”, to find the word about thinking.',
     ] },
-    { id: 'pick-word', ask: 'Which word fits?', tip: 'Does the sentence need a not word? Which ending fits?', lines: [
+    { id: 'pick-word', ask: 'Which word fits?', tip: 'Does the sentence need a “not” word? Which ending fits the gap?', lines: [
       'I tried the lid all day, but the jar was __.|unopenable|openly|opened',
       'We were lost, and our old map was __.|unhelpful|helpfully|helped',
       'He left his coat behind __.|forgetfully|unforgettable|forgetting',
       'The trip was so good that it was __.|unforgettable|forgetful|forgotten',
       'The __ between the teams was settled with a coin toss.|disagreement|agreeable|disagreed',
+    ], whys: [
+      'You tried all day, so the jar could not be opened.',
+      'They were lost, so the map was no help.',
+      'The gap tells how he left it: he did not remember it.',
+      'A very good trip is one you will always remember.',
+      'A coin toss settles things when teams do not agree.',
     ] },
   ],
 };

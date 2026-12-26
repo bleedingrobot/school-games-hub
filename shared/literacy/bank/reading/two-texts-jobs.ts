@@ -22,6 +22,12 @@ export const TWO_TEXTS_JOBS: BankSkill = {
       'bike: Which one is trying to sell something?|one|two',
       'frog: Which one is teaching a science fact?|two|one',
       'soup: Which one is helping you cook?|one|two',
+    ], whys: [
+      '“Teeth! Rows of them!” shouts in short bursts to make you shiver.',
+      '“Keep your dog on a lead today!” tells you to do something.',
+      '“Grab yours now!” is what an advert says to make you buy.',
+      'It tells how a tadpole grows its legs, which is a fact.',
+      'One gives the steps to make the soup.',
     ] },
     { id: 'better-for', ask: '', tip: 'Think what the reader needs, and how fast.', lines: [
       'road: Which is better at a busy road?|the sign|the leaflet',
@@ -29,6 +35,12 @@ export const TWO_TEXTS_JOBS: BankSkill = {
       'fair: You will run a stall. Which do you need?|the email|the poster',
       'way: A visitor is lost. Which is more use?|one|two',
       'bike: You want to know the bike’s weak points. Which helps?|two|one',
+    ], whys: [
+      '“STOP!” can be read in a moment, before you step out.',
+      'A class has time to read, and the leaflet explains how to cross safely.',
+      'The email says who runs each stall and when to set up.',
+      'One gives clear steps to follow. Two only says “somewhere”.',
+      'Two tells that the seat is hard, but One only praises the bike.',
     ] },
     { id: 'audience', ask: 'Who is it mainly written for?', tip: 'Look at the words used and what they ask of the reader.', lines: [
       'frog: Text One|very young children|science teachers|pond builders',
@@ -36,6 +48,12 @@ export const TWO_TEXTS_JOBS: BankSkill = {
       'kiwi: Text Two|dog owners|pilots|bird scientists',
       'hut: Text Two|people about to cross|people baking at home|the writer alone',
       'bike: Text One|people who might buy|people who mend roads|the bike’s maker',
+    ], whys: [
+      '“Hop, hop, little frog” is a simple rhyme of the kind small children enjoy.',
+      'It lists who runs each stall and when to set up, which helpers need.',
+      'It asks readers to keep their dog on a lead.',
+      'It warns “Do not cross”, so it is for anyone who may try to cross the river.',
+      '“Grab yours now” asks the reader to get a bike.',
     ] },
     { id: 'main-job', ask: 'What is its main job?', tip: 'Is it telling, selling, warning, guiding or entertaining?', lines: [
       'soup: Text Two|to share a memory|to list what to buy|to sell some pumpkins',
@@ -43,6 +61,12 @@ export const TWO_TEXTS_JOBS: BankSkill = {
       'hut: Text One|to record a day|to give an order|to sell some socks',
       'fair: Text One|to invite people|to share out the jobs|to give a recipe',
       'way: Text One|to guide someone|to describe a feeling|to tell a made up tale',
+    ], whys: [
+      'The smell pulling the writer out of bed tells of a moment remembered.',
+      'It simply says something that is true about sharks.',
+      '“Day 2” with wet socks and a grin is a note about what happened.',
+      'It gives the day and time and says “Fun for all”, so people will come.',
+      'Numbered steps say where to walk and turn.',
     ] },
     { id: 'layout', ask: '', tip: 'Look for numbers, big letters, lines and lists.', lines: [
       'soup: Why does One use numbers?|to show the order of steps|to show how many eat|to rank the best soups',
@@ -50,13 +74,25 @@ export const TWO_TEXTS_JOBS: BankSkill = {
       'road: Why does the sign have just one word?|so drivers take it in fast|so the leaflet seems short|so people stop to study it',
       'way: Why is One easier to follow than Two?|it has clear, numbered steps|it has more describing words|it is a longer text',
       'fair: Why does the email use a list?|so helpers can find their job|so it catches passing eyes|so it sounds like a poem',
+    ], whys: [
+      '1, 2 and 3 show what to do first, next and last.',
+      'Bright colour and few words can be taken in while walking by.',
+      'One big word can be read in a flash.',
+      'Each step has a number and says just what to do.',
+      'A list lets each helper quickly find their own stall and time.',
     ] },
-    { id: 'language', ask: 'Which words do that job?', tip: 'Find the words that push, warn, or paint a picture.', lines: [
+    { id: 'language', ask: 'Which words do that job?', tip: 'Try out each choice. Does it push you, warn you, paint a picture or leave you unsure?', lines: [
       'bike: Which words in One hurry you to buy?|“Grab yours now!”|“to school”|“a shiny new bike”',
       'kiwi: Which words in Two tell you what to do?|“Keep your dog on a lead”|“OUR KIWI”|“today”',
       'soup: Which words in Two help you imagine a smell?|“drifted up the stairs”|“out of bed”|“Nana’s”',
       'way: Which words in Two are too vague to follow?|somewhere|shops|lovely',
       'hut: Which words in Two forbid an action?|“Do not cross”|“after rain”|“River rises”',
+    ], whys: [
+      '“Grab” and “now” push you to act straight away.',
+      '“Keep” is a command, telling you what to do with your dog.',
+      'A smell that “drifted up” seems to float to you.',
+      '“Somewhere” does not tell you which place to go to.',
+      '“Do not” tells the reader that crossing is not allowed.',
     ] },
     { id: 'why-works', ask: '', tip: 'Think what the writer wants and how this helps.', lines: [
       'shark: Why is Two more exciting?|short bursts and a shout|it gives more facts|it uses longer words',
@@ -64,6 +100,12 @@ export const TWO_TEXTS_JOBS: BankSkill = {
       'kiwi: Why does Two use capitals at the start?|to grab attention|to show it is a fact report|to whisper to the reader',
       'frog: Why does One use rhyme?|it is fun to say aloud|it explains how legs grow|it proves frogs are real',
       'hut: Why is Two so short and blunt?|readers must see the danger|the writer felt cheerful|it is part of a diary',
+    ], whys: [
+      'Tiny bursts with exclamation marks sound like someone shouting.',
+      'It tells what works well and what does not, so it seems honest.',
+      'Big capital letters stand out, so people stop to read.',
+      'Frog and bog rhyme, which makes the words bounce.',
+      'A few strong words warn people fast, before they try to cross.',
     ] },
     { id: 'improve', ask: 'What would help it do its job better?', tip: 'Add only what suits its purpose and reader.', lines: [
       'fair: Poster One|where the fair is|who washes the pots|a long history of fairs',
@@ -71,6 +113,12 @@ export const TWO_TEXTS_JOBS: BankSkill = {
       'soup: Recipe One|a list of what you need|a poem about pumpkins|a photo of the cook’s cat',
       'bike: Advert One|the price of the bike|a list of road rules|the writer’s diary',
       'kiwi: Text One|a labelled kiwi drawing|a shout to buy now|a made up talking kiwi',
+    ], whys: [
+      'People cannot come if the poster does not say where to go.',
+      'The walker needs to know which way to turn.',
+      'A cook needs to know what to get before chopping and boiling.',
+      'Someone thinking of buying a bike wants to know what it costs.',
+      'A drawing with labels helps explain what a kiwi is like.',
     ] },
   ],
 };

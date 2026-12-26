@@ -21,6 +21,12 @@ export const PURPOSE_EVIDENCE_Y7: BankSkill = {
       'film: What is the author’s main purpose?|to help you choose a film|to explain how films are made|to retell the whole story',
       'goat: What is the author’s main purpose?|to make you laugh|to explain how goats feed|to warn you about weddings',
       'hall: What is the author’s main purpose?|to thank families|to ask for money for the roof|to say practice is cancelled',
+    ], whys: [
+      'The heading says to save the dunes, then asks you to use the boardwalk and help plant.',
+      'The title names four steps, and each step tells you how to set up a worm farm.',
+      'It judges the film and ends with who should go, so a reader can decide about seeing it.',
+      'The goat eats a speech list and ends up in a hat. These silly events are there for fun.',
+      'It opens “Thank you for your patience” and ends “You have earned the pancakes.”',
     ] },
     { id: 'best-evidence', ask: '', tip: 'Pick the words that prove the point, not just words you remember.', lines: [
       'tui: Which words best show that the author wants you to pay attention?|keep watching|clicks, coughs and chimes|copy other birds',
@@ -28,6 +34,12 @@ export const PURPOSE_EVIDENCE_Y7: BankSkill = {
       'comics: Which words best show that the author wants a change?|put comics on the shelf|it looks like fun|I follow two voices',
       'dunes: Which words best show that the author wants you to act?|help us plant|crushes the pīngao|holds the sand in place',
       'worms: Which words best show that this text gives instructions?|Tear damp newspaper|A worm farm|worms dislike both',
+    ], whys: [
+      '“Keep watching” speaks straight to you and tells you to pay attention, even when you hear nothing.',
+      'So few places could fill up fast, which pushes you to book before they are gone.',
+      '“So, libraries, put comics on the shelf” asks for something to be done differently.',
+      '“Come along and help us plant” asks the reader to do something on a set day.',
+      '“Tear” is a command telling you what to do with the paper, as instructions do.',
     ] },
     { id: 'how-it-is-built', ask: '', tip: 'Look at the order, the layout and the ending.', lines: [
       'film: How do the last two sentences help the reader?|They give advice by age|They give away the ending|They list the best songs',
@@ -35,6 +47,12 @@ export const PURPOSE_EVIDENCE_Y7: BankSkill = {
       'goat: How is this story built?|The trouble keeps growing|The ending is told first|Two guests take turns to speak',
       'camp: Why might the pool news be inside brackets?|to make it easy to miss|to show that it is a joke|to make it stand out more',
       'hall: Which part shows you what form this text takes?|the greeting and the sign-off|the news about the roof|the pancakes near the end',
+    ], whys: [
+      '“If you are six, go. If you are twelve, wait” gives different advice for each age.',
+      'It starts with sounds we can hear, then moves to notes too high for our ears.',
+      'The goat eats the flowers, then the speech list, and later wears a hat. It gets worse and worse.',
+      'Brackets and “Please note” tuck the bad news aside, so a reader may skim past it.',
+      '“Dear families” and “Ngā mihi” with a name show that this is a letter.',
     ] },
     { id: 'author-view', ask: '', tip: 'The author may not say it straight out. Look at the words chosen.', lines: [
       'dunes: What does the author think of shortcuts over the dunes?|They do real harm|They save useful time|They are fine on a Sunday',
@@ -42,6 +60,12 @@ export const PURPOSE_EVIDENCE_Y7: BankSkill = {
       'goat: How does the author see the goat?|as a funny nuisance|as a danger to guests|as a sad, lost pet',
       'comics: What does the author think about reading comics?|It takes real thinking|It is just a bit of fun|It is better than novels',
       'hall: What does Ms Rangi think of the families?|They have put up with a lot|They should have helped more|They complain too much',
+    ], whys: [
+      'The author says each shortcut crushes the plant that holds the sand, and the beach could blow away.',
+      'The words “clever mimics” praise the bird for what it can do.',
+      'The goat causes trouble, but it is told as a joke, like the hat nobody can claim.',
+      '“That is hard work for a brain” shows the author thinks comics make readers think.',
+      '“Thank you for your patience” and “not easy” show Ms Rangi knows it was hard for them.',
     ] },
     { id: 'why-those-words', ask: '', tip: 'Ask what the words make you think or feel.', lines: [
       'tui: Why does the author list “clicks, coughs and chimes”?|to show the range of sounds|to show the bird is unwell|to show it is copying machines',
@@ -49,6 +73,12 @@ export const PURPOSE_EVIDENCE_Y7: BankSkill = {
       'comics: What does the question “Really?” do?|It challenges the adults|It asks the adults for facts|It shows the author is lost',
       'film: What is the effect of “I counted two”?|It pokes fun at the poster|It shows the film is short|It praises the two best songs',
       'worms: What do the words “Go easy on” tell you to do?|use only a little|use as much as you like|chop it up gently',
+    ], whys: [
+      'Three very different noises in a row show how many kinds of sound a tūī can make.',
+      'Adverts use words like “famous” to make a thing seem special, so that you want to try it.',
+      'The author asks “Really?” to doubt what some adults say, and then argues against it.',
+      'The poster promised endless laughs, and counting only two makes fun of that promise.',
+      '“Go easy on” is a saying that means do not use much of something.',
     ] },
     { id: 'what-it-wants-from-you', ask: '', tip: 'Think about what a reader would do or feel next.', lines: [
       'film: What would the reviewer tell a twelve-year-old?|Don’t pay to see it|See it on the first night|Go for the non-stop laughs',
@@ -56,6 +86,12 @@ export const PURPOSE_EVIDENCE_Y7: BankSkill = {
       'camp: What does the advert most want you to do?|book a place soon|wait for the pool to open|bring a packed lunch',
       'comics: What does the author want libraries to do?|treat comics like novels|buy fewer novels|keep comics for adults',
       'hall: What does Ms Rangi want families to do next?|visit the mended hall|help to fix the roof|meet in the car park',
+    ], whys: [
+      '“Wait until it is free at the library” tells a twelve-year-old it is not worth paying for.',
+      'The goat’s antics and the joke about the hat are meant to make you smile.',
+      '“Only twelve places are left” and “Book by Friday” push you to book quickly.',
+      '“Put comics on the shelf, right beside the novels” asks for them to sit as equals.',
+      '“Please come and see it at the whānau breakfast” is an invitation to the hall.',
     ] },
     { id: 'why-that-detail', ask: '', tip: 'Ask how the detail helps the author’s purpose.', lines: [
       'dunes: Why mention that the boardwalk is only fifty steps away?|It leaves people no excuse|It shows how big the dunes are|It shows the beach is tiny',
@@ -63,6 +99,12 @@ export const PURPOSE_EVIDENCE_Y7: BankSkill = {
       'film: Why does the reviewer mention the little sister?|to be fair to the film|to show that she is wrong|to explain the story',
       'comics: Why does the author describe reading one page?|to back up the argument|to teach you how to draw|to retell a funny comic',
       'camp: Why does the advert mention a cousin?|to bring in more campers|to show it is family-owned|to say who runs the mud slide',
+    ], whys: [
+      'If a boardwalk is so close, nobody has a good reason to take a shortcut over the dunes.',
+      'The step says worms dislike onion, so the warning is there to look after them.',
+      'Saying what the sister enjoyed gives the good side too, not just the complaints.',
+      'Showing all the thinking on one page proves the point that comics are real reading.',
+      '“Bring a cousin for half price” gives people a reason to bring another camper along.',
     ] },
     { id: 'what-they-would-add', ask: '', tip: 'Match the purpose and the tone.', lines: [
       'dunes: Which sentence would the author most likely add?|Feet can undo years of work.|The surf is best in the west.|Shortcuts save everyone time.',
@@ -70,6 +112,12 @@ export const PURPOSE_EVIDENCE_Y7: BankSkill = {
       'tui: Which sentence would the author most likely add?|Listen for one near you.|Stop feeding birds today!|Once, a tūī lost its hat.',
       'goat: Which sentence would the author most likely add?|The goat did not say sorry.|Goats eat grass and leaves.|Please fence in all goats.',
       'hall: Which sentence would the author most likely add?|You have been wonderful.|The roof cost us too much.|Practice must now stop.',
+    ], whys: [
+      'It matches the serious tone and the point that walking on the dunes does damage.',
+      'It is one more calm, useful tip on caring for worms, like the other steps.',
+      'It keeps the friendly, curious tone and invites the reader to notice tūī, as “keep watching” does.',
+      'It carries on the joke, telling what the goat did in the same playful way.',
+      'It is warm praise, like the thanks and “You have earned the pancakes.”',
     ] },
   ],
 };

@@ -24,13 +24,25 @@ export const WHAT_NEXT_Y1: BankSkill = {
       'fish: What might Tiger do next?|eat the fish|cook the fish|answer the phone',
       'togs: What might Eru do when he gets there?|swim|sleep|read',
       'sick: Who might Mum ring?|the doctor|a bus driver|the pie shop',
+    ], whys: [
+      'Toast is burning, so he needs to stop it fast.',
+      'The little duck is stuck and calling. Mum looked back.',
+      'A hungry cat and a fish left out. Snack time!',
+      'He packed togs and goggles. Those are for swimming.',
+      'Grace is sick. A doctor helps sick people.',
     ] },
-    { id: 'happen', ask: '', tip: 'Think what always happens to things like that.', lines: [
+    { id: 'happen', ask: '', tip: 'Think what usually happens to things like that.', lines: [
       'toast: What might the toast be like now?|black|wet|cold and white',
       'icecream: What might happen to the ice cream?|It will melt.|It will get bigger.|It will get colder.',
       'tooth: What might Jack’s smile have now?|a gap|a new tooth|a beard',
       'goal: What might the ball do next?|go in the goal|go flat|roll back to Losa',
       'fish: What might be gone when Dad gets back?|the fish|the phone|the bench',
+    ], whys: [
+      'Bread left cooking too long burns and turns dark.',
+      'Heat turns ice cream into a runny puddle.',
+      'A tooth fell out, so there is a space.',
+      'Losa kicked hard and nobody was in the way.',
+      'Tiger smells it and jumps up while Dad is away.',
     ] },
     { id: 'feel', ask: '', tip: 'Think how you would feel if it were you.', lines: [
       'ducklings: How will the last one feel next to Mum?|happy|cross|lonely',
@@ -38,41 +50,77 @@ export const WHAT_NEXT_Y1: BankSkill = {
       'pirate: How will Maia feel with a new pirate book?|happy|cross|scared',
       'goal: How might Losa’s team feel next?|happy|sad|lonely',
       'fish: How might Dad feel when he sees Tiger?|cross|proud|sleepy',
+    ], whys: [
+      'Being back beside Mum would help the little duckling feel safe and glad.',
+      'His ice cream has melted in the hot sun.',
+      'She loved the pirate and wants to read more.',
+      'A goal would put Losa’s team in front.',
+      'The cat has taken the fish Dad left out.',
     ] },
-    { id: 'say', ask: '', tip: 'Say each one in that person’s voice.', lines: [
+    { id: 'say', ask: '', tip: 'What has just happened? Think what you would say then.', lines: [
       'ducklings: What might the last duckling say?|Wait for me!|I am first!|Go away!',
       'icecream: What might Tai say when he gets back?|Oh no, it’s runny!|Oh no, it’s raining!|Oh no, I’m late!',
       'tooth: What might Jack say next?|My tooth came out!|This apple is soft!|I lost my shoe!',
       'storm: What might Mum say at the drawer?|Here is the torch!|Here is my lunch!|Here is the dog!',
       'goal: What might the crowd shout next?|Goal!|Happy birthday!|Good night!',
+    ], whys: [
+      'The last duckling is too small and is left behind.',
+      'Ice cream left in the hot sun turns runny.',
+      'Something white fell into his hand after he bit.',
+      'The lights went out, so Mum needs a torch.',
+      'People shout this when the ball goes in.',
     ] },
-    { id: 'go', ask: '', tip: 'Think where people go for that.', lines: [
+    { id: 'go', ask: '', tip: 'What do they need to do now? Where can they do it?', lines: [
       'toast: Where might Ari run next?|to the kitchen|to the park|to bed',
       'pirate: Where might Maia go next?|to the library|to the pool|to the doctor',
       'fish: Where might Tiger take the fish?|out the door|to the shop|to Dad',
       'togs: Where might Eru and Dad go?|to the pool|to the library|to the snow',
       'sick: Where might Grace go next?|back to bed|to a party|to the swings',
+    ], whys: [
+      'The toast is burning, and the toaster is there.',
+      'She wants another book. A library lends books.',
+      'The back door was open, so Tiger can slip out.',
+      'Togs and goggles are what you take to swim.',
+      'A sick person with a sore tummy needs to rest.',
     ] },
-    { id: 'need', ask: '', tip: 'Think what would help the most.', lines: [
+    { id: 'need', ask: '', tip: 'What do they want to do now? What would help them?', lines: [
       'pirate: What might Maia look for next?|a pirate book|a pirate hat|a cook book',
       'tooth: What might Jack look in next?|a mirror|the fridge|a shoe',
       'storm: What might Mum get out of the drawer?|a torch|a spoon|a sock',
       'togs: What might Eru use when he gets out?|his towel|his pyjamas|his raincoat',
       'sick: What might help Grace feel better?|a rest|a race|a big pie',
+    ], whys: [
+      'She wants to read another story about pirates.',
+      'A mirror lets him see where the tooth was.',
+      'It is dark, and a torch gives light.',
+      'A towel dries you when you are wet.',
+      'Resting helps your body get well.',
     ] },
-    { id: 'clue', ask: '', tip: 'Which part of the story helps you guess?', lines: [
+    { id: 'clue', ask: '', tip: 'Try each choice with I think so because. Which makes sense?', lines: [
       'toast: How can you tell the toast is burning?|He smells smoke.|He needs his shoes.|He likes toast.',
       'icecream: What tells you it will melt?|The day is hot.|It is very big.|Tai likes the swings.',
       'storm: What tells you it is dark now?|The lights went out.|Mum said to stay.|There is a drawer.',
       'togs: What tells you Eru might swim?|his goggles|his car seat|his dad',
       'sick: What tells you Grace might stay home?|Her tummy hurts.|Mum is up.|It is breakfast time.',
+    ], whys: [
+      'Burning things make smoke. His nose tells him.',
+      'Heat from the sun makes ice cream melt.',
+      'With no lights on, the house is dark.',
+      'People wear goggles to see under water.',
+      'A sore tummy means she does not feel well enough.',
     ] },
-    { id: 'not-next', ask: '', tip: 'Find the one that does not fit the story.', lines: [
+    { id: 'not-next', ask: '', tip: 'Try each one. Could it still happen now? Find the no.', lines: [
       'ducklings: What would Mum Duck not do now?|leave it behind|look at it|go back for it',
       'pirate: What would Maia not say about her book?|It was boring.|It was fun.|I want more.',
       'tooth: What can’t Jack do with that tooth now?|bite with it|hold it|show it to Mum',
       'storm: What can’t they do now?|watch TV|sit in the dark|tell a story',
       'goal: What can’t the goalie do in time?|stop the ball|sit on the grass|look at Losa',
+    ], whys: [
+      'She looked back for her duckling, so she cares.',
+      'Maia loved the pirate, so it was not boring.',
+      'The tooth is out of his mouth, so no biting.',
+      'The TV went off when the lights went out.',
+      'The goalie slipped over, so he is not ready.',
     ] },
   ],
 };

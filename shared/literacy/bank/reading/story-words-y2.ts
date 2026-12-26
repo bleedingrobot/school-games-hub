@@ -18,12 +18,24 @@ export const STORY_WORDS_Y2: BankSkill = {
   },
   readTexts: true,
   types: [
-    { id: 'action-words', ask: '', tip: 'Think what the person’s body is doing.', lines: [
+    { id: 'action-words', ask: '', tip: 'Listen to the words nearby. What is the person doing?', lines: [
       'net: What does “hauled” mean?|pulled hard|let go of|looked for',
       'race: What does “sprinted” mean?|ran very fast|fell over|slowed down',
       'palace: What does “halted” mean?|stopped|ran on|laughed',
       'loft: What does “rummaged” mean?|hunted about|sat down|tidied up',
       'secret: What does “blurted” mean?|said without thinking|kept quiet|asked in a whisper',
+    ], whys: [
+      'The net was so heavy that Tāmati’s arms ached.',
+      'Fetu had never gone so fast, and he won.',
+      'The guard was cross, and next we stood very still.',
+      'It took a search through box after box to find the train.',
+      'Ben told the secret, then covered his mouth.',
+    ], clues: [
+      'We hauled the heavy log up the hill.',
+      'She sprinted to catch the bus before it left.',
+      'The horse halted at the gate and would not move.',
+      'I rummaged in my bag for my lost key.',
+      'He blurted the answer before he could stop himself.',
     ] },
     { id: 'describing-words', ask: '', tip: 'Listen to the next sentence for help.', lines: [
       'net: What does “brimming” mean?|very full|very old|full of holes',
@@ -31,6 +43,18 @@ export const STORY_WORDS_Y2: BankSkill = {
       'palace: What does “immense” mean?|very big|very cold|very old',
       'loft: What does “filthy” mean?|very dirty|very dark|very high up',
       'heron: What does “motionless” mean?|very still|very hungry|very wet',
+    ], whys: [
+      'There was no room for even one more fish.',
+      'Grandma said one bump and it would crack.',
+      'You could walk all day and not see every room.',
+      'Hands went black with dust up there.',
+      'Not one feather stirred.',
+    ], clues: [
+      'The brimming cup spilled when I picked it up.',
+      'A bubble is fragile. It pops if you touch it.',
+      'The immense ship was as long as three fields.',
+      'His filthy boots left mud all over the floor.',
+      'The cat sat motionless, watching the bird.',
     ] },
     { id: 'thing-words', ask: '', tip: 'Think where it is and what it does.', lines: [
       'vase: What are “smithereens”?|tiny pieces|pretty flowers|big puddles',
@@ -38,34 +62,82 @@ export const STORY_WORDS_Y2: BankSkill = {
       'race: What is a “trophy”?|a winner’s prize|a running shoe|a kind of race',
       'loft: What is a “loft”?|a space up high|a hole underground|a kind of train',
       'heron: What is a “roost”?|a place to sleep|a place to swim|a kind of fish',
+    ], whys: [
+      'The vase went smash and was all over the floor.',
+      'It blew a hat away and tipped over a tent.',
+      'Fetu won it and put it up on his shelf.',
+      'They climbed a ladder to it, right under the roof.',
+      'The bird flew there at dusk and slept.',
+    ], clues: [
+      'The glass fell and broke into smithereens.',
+      'The gale was so wild that we could hardly stand.',
+      'Our team held the shiny trophy up high.',
+      'We keep old boxes up in the loft.',
+      'The hens went to their roost when it got dark.',
     ] },
-    { id: 'how-words', ask: '', tip: 'Think how it was done: fast, slowly, with a smile?', lines: [
+    { id: 'how-words', ask: '', tip: 'What else do they do nearby? That shows how.', lines: [
       'vase: How do you carry something “gingerly”?|with great care|in a big rush|with one finger',
       'sums: What does “eagerly” mean?|really wanting to|not wanting to|in a sleepy way',
       'palace: What does “sternly” mean?|in a serious way|in a funny way|in a kind way',
       'heron: What does “swiftly” mean?|very quickly|very loudly|very sadly',
       'coach: What does “glumly” mean?|sadly|happily|noisily',
+    ], whys: [
+      'Ollie took one slow step at a time.',
+      'Jaya waved and called, “Pick me!”',
+      'The guard did not smile as he told us off.',
+      'The fish had no time to turn away.',
+      'We sat with our heads down.',
+    ], clues: [
+      'She gingerly picked up the broken glass.',
+      'The puppy waited eagerly for its walk.',
+      '“Sit down,” said the teacher sternly, with a frown.',
+      'The rabbit ran swiftly to get away from the dog.',
+      'He glumly watched the rain spoil his picnic.',
     ] },
-    { id: 'phrases', ask: '', tip: 'The words mean something new when they go together.', lines: [
+    { id: 'phrases', ask: '', tip: 'Don’t take the words one at a time. What happens before and after?', lines: [
       'gale: What does “call it a day” mean here?|stop for now|ring someone up|start again',
       'race: What does “neck and neck” mean?|side by side|far apart|very tired',
       'sums: What does “a piece of cake” mean here?|very easy|good to eat|very hard',
       'secret: What is “let the cat out of the bag”?|tell the secret|lose a pet|open the present',
       'coach: What does “raining cats and dogs” mean?|raining very hard|pets are outside|raining a little',
+    ], whys: [
+      'The wind kept winning. They packed up and went home.',
+      'No one could tell who was in front.',
+      'Jaya did the sum in only two seconds.',
+      'Ana wanted the surprise kept from Mum.',
+      'The field was one big puddle. There was no game.',
+    ], clues: [
+      'It is late, so let’s call it a day.',
+      'The two horses ran neck and neck to the line.',
+      'Tying my shoes is a piece of cake now.',
+      'Shh! Don’t let the cat out of the bag.',
+      'It was raining cats and dogs, and we got soaked.',
     ] },
-    { id: 'clue', ask: '', tip: 'Which part would help someone who didn’t know the word?', lines: [
+    { id: 'clue', ask: '', tip: 'Think what the word means. Find the part that shows it.', lines: [
       'net: What helps you work out “brimming”?|no room for more|out of the sea|his arms ached',
       'gale: What helps you work out “gale”?|It bent the trees.|Mum packed up.|They had a tent.',
       'sums: What helps you with “a piece of cake”?|It took two seconds.|She likes cake.|She waved her hand.',
       'secret: Which part shows you what Ana meant?|It’s a surprise.|Mum came in.|Ben said he wouldn’t.',
       'coach: What helps you work out “glumly”?|Our heads were down.|We had a bench.|Coach was there.',
+    ], whys: [
+      'There is no room for more. The net is full.',
+      'Only a strong wind can bend trees.',
+      'A job done in two seconds was not hard.',
+      'A surprise is something you keep from someone.',
+      'People often hang their heads when they feel sad.',
     ] },
-    { id: 'kind-of-word', ask: '', tip: 'Listen to where the word sits in its sentence.', lines: [
+    { id: 'kind-of-word', ask: '', tip: 'Listen nearby. Is it doing, describing, how, or a thing?', lines: [
       'net: What does the word “hauled” tell you?|what Tāmati did|where Tāmati was|how Tāmati felt',
       'gale: What does the word “gale” tell us about?|the weather|a person|a place',
       'loft: What does the word “filthy” tell you?|what it is like|who is in it|how to get there',
       'secret: What does the word “blurted” tell you?|how Ben spoke|how Ben looked|where Ben was',
       'heron: What does the word “swiftly” tell you?|how it was done|where it was done|who did it',
+    ], whys: [
+      'Hauled is a doing word. Tāmati pulled the net up.',
+      'A gale blows hats and trees, so it is wind.',
+      'Filthy tells about the loft. It was covered in dust.',
+      'Blurted is a way of saying something. Ben said it.',
+      'Swiftly tells about the way the heron grabbed the fish.',
     ] },
     { id: 'another', ask: '', tip: 'Work out what it means first, then try it out.', lines: [
       'vase: What else is fragile?|an egg|a brick|a spoon',
@@ -73,6 +145,18 @@ export const STORY_WORDS_Y2: BankSkill = {
       'sums: What is a piece of cake for a fish?|swimming|walking|flying a kite',
       'palace: What else is immense?|a mountain|a marble|a teapot',
       'coach: When might you sit glumly?|when you lose|when you win|when you laugh',
+    ], whys: [
+      'An egg can crack with one bump.',
+      'You run very fast when you must get there soon.',
+      'A fish finds swimming very easy.',
+      'A mountain is very, very big.',
+      'Losing can make you feel sad.',
+    ], clues: [
+      'The fragile shell broke in my hand.',
+      'I sprinted so I would not miss the bell.',
+      'Riding my bike is a piece of cake.',
+      'The immense sea went on and on.',
+      'She sat glumly after her balloon popped.',
     ] },
   ],
 };

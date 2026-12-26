@@ -23,6 +23,12 @@ export const SUMMARY_Y5: BankSkill = {
       'song: Which is the best summary?|A family saved an old song.|Sixty people met on Saturday.|Great-gran likes to listen.',
       'play: Which is the best summary?|One plan suited both classes.|Room 5 and Room 6 argued.|Drums are too loud for some.',
       'van: Which is the best summary?|People need the library van.|Gran listens to talking books.|Six valleys have no library.',
+    ], whys: [
+      'It covers the quiet after the bridge closed and how selling to walkers helped.',
+      'It takes in how wetlands help, how they were drained and how some are returning.',
+      'The song was nearly lost, then recorded, written out and sung by the family.',
+      'The classes argued, and then Tūī’s map gave both what they wanted.',
+      'Every part of the letter gives a reason why people need the van.',
     ] },
     { id: 'missing-idea', ask: '', tip: 'What do you need to join the two ideas?', lines: [
       'wetland: “Wetlands slow floods. Farmers are bringing them back.” Which idea is missing?|Most of them were drained.|Sponges soak up water.|Heavy rain can fall on towns.',
@@ -30,6 +36,12 @@ export const SUMMARY_Y5: BankSkill = {
       'kiwi: “Stoats kill chicks. Rangers hatch eggs safely.” Which idea is missing?|Strong chicks go back.|Stoats live in the wild.|Some eggs are left behind.',
       'play: “Two classes argued. Now both are happy.” Which idea is missing?|a map with space for each|a slide next to the road|a week of arguing',
       'glass: “Sharp glass falls into the sea. Smooth glass washes up.” Which idea is missing?|what the waves do|who picks it up|what was in the bottle',
+    ], whys: [
+      'Farmers can only bring wetlands back because most were drained long ago.',
+      'The link is how Mele recorded it and a cousin wrote down the notes.',
+      'We need to hear that the chicks grow strong and return to the bush.',
+      'The map is what took the classes from arguing to being happy.',
+      'The waves rolling it over sand and stones are what make the glass smooth.',
     ] },
     { id: 'small-detail', ask: '', tip: 'Which one could go, and the big idea would stay?', lines: [
       'song: Which is only a small detail?|The canoe was red.|The song was recorded.|The family sang the song.',
@@ -37,13 +49,25 @@ export const SUMMARY_Y5: BankSkill = {
       'glass: Which is only a small detail?|Someone takes a piece home.|The waves roll the glass.|The edges wear away.',
       'van: Which is only a small detail?|Noa is ten years old.|The van may be stopped.|The valleys have no library.',
       'cards: Which is only a small detail?|The lights came on at nine.|The power went off.|They had fun with the cards.',
+    ], whys: [
+      'The canoe’s colour could change and the story of saving the song would stay.',
+      'Where the slide went is just one bit of the plan that solved the fight.',
+      'Who picks up the glass does not change how it became smooth.',
+      'Noa’s age is not one of the reasons for keeping the van.',
+      'The exact time matters less than the lost power and the fun it led to.',
     ] },
-    { id: 'wrong-join', ask: '', tip: 'Check how the ideas are joined, not just the words.', lines: [
+    { id: 'wrong-join', ask: '', tip: 'Check each choice against the text. Pick the one that mixes up what happened or why.', lines: [
       'cafe: Which summary joins the ideas in the wrong way?|The new bridge saved the café.|Losing cars changed the café.|Tables outside drew walkers.',
       'kiwi: Which summary joins the ideas in the wrong way?|Tiny chicks go to the bush.|Eggs hatch in a safe place.|Big chicks can fight stoats.',
       'run: Which summary joins the ideas in the wrong way?|Running got harder each week.|Each run was longer.|Practice led to a fun run.',
       'flax: Which summary joins the ideas in the wrong way?|Cutting the rito is best.|Leaving the rito is best.|Outer leaves can be taken.',
       'cards: Which summary joins the ideas in the wrong way?|Levi was glad to see TV again.|A power cut led to some fun.|Cards cheered Levi up.',
+    ], whys: [
+      'The text says the closed bridge stopped the cars. No new bridge saved the café.',
+      'Only chicks of about a kilogram go back. Tiny ones stay somewhere safe.',
+      'The runs got easier and longer, so by Week 8 the writer did not need a rest.',
+      'Weavers leave the rito in the middle and take only older, outer leaves.',
+      'Cards replaced the games and TV. Levi even switched the lights off to keep playing.',
     ] },
     { id: 'because', ask: '', tip: 'Find the idea in the text that gives the reason.', lines: [
       'cafe: Why does the café have customers now?|It began to serve walkers.|It moved across the bridge.|It cut its prices.',
@@ -51,6 +75,12 @@ export const SUMMARY_Y5: BankSkill = {
       'kiwi: Why do rangers wait until chicks weigh about a kilogram?|Then they can fight stoats.|Then they can lay eggs.|Then they are easy to carry.',
       'glass: Why is the glass smooth when it washes up?|Sand and stones wore it down.|Someone polished it at home.|It broke only a day ago.',
       'flax: Why do weavers leave the middle of the plant?|so the plant can live on|so the next weaver can cut it|so it is easy to find',
+    ], whys: [
+      'They put tables by the river path and sold ice blocks to people walking past.',
+      'Wetlands soak up heavy rain, so less water rushes into towns.',
+      'The text says that by then they are strong enough to fight off a stoat.',
+      'For years the waves rolled it over sand and stones until the edges wore away.',
+      'The text says that way the plant keeps growing.',
     ] },
     { id: 'start-to-end', ask: '', tip: 'Put the first idea beside the last one.', lines: [
       'cafe: How does the end join back to the start?|A loss led to something new.|A bridge was never fixed.|The cars all came back.',
@@ -58,6 +88,12 @@ export const SUMMARY_Y5: BankSkill = {
       'glass: How does the end join back to the start?|Something sharp became smooth.|Something smooth became sharp.|Something lost was mended.',
       'run: How does the end join back to the start?|A tiny run led to a big one.|A big race led to a walk.|A slow runner gave up.',
       'cards: How does the end join back to the start?|Levi now chooses the dark.|Levi still wants his games.|Levi is tired of the cards.',
+    ], whys: [
+      'Losing the cars was bad, but it led them to the walkers who still come.',
+      'At first only Great-gran sang it, and at the end sixty people did.',
+      'It begins with sharp edges and ends as smooth as a lolly.',
+      'Week 1 is a run to the letterbox, and by Week 10 there is a fun run.',
+      'Levi groaned about no TV, but at the end he turns the lights off himself.',
     ] },
     { id: 'job-of-a-part', ask: '', tip: 'Ask what you would lose if that part was gone.', lines: [
       'wetland: What is the job of the first two sentences?|to show why wetlands matter|to show who drained them|to show how to make a sponge',
@@ -65,6 +101,12 @@ export const SUMMARY_Y5: BankSkill = {
       'run: What is the job of the week numbers?|to show change over time|to show how far each run was|to show the days Dad came',
       'flax: What does the part about a child and its parents add?|a reason to leave the middle|a rule about who can weave|a way to tell a plant’s age',
       'van: What is the job of the part about the fireworks?|to show the van isn’t costly|to ask for more fireworks|to show what Gran enjoys',
+    ], whys: [
+      'They say wetlands soak up rain and help keep water out of towns.',
+      'Being strong enough to fight a stoat is why keeping them safe helps.',
+      'Weeks 1, 4, 8 and 10 let us see the running get better as time goes on.',
+      'Parents care for a child, so it shows why the middle should be left alone.',
+      'If it costs less than fireworks, the town can surely pay for the van.',
     ] },
     { id: 'big-idea', ask: '', tip: 'Which idea do all the parts point to?', lines: [
       'play: Which big idea runs through the text?|A good plan can suit everyone.|Quiet places are always best.|The loudest group should win.',
@@ -72,6 +114,12 @@ export const SUMMARY_Y5: BankSkill = {
       'flax: Which big idea runs through the text?|Take some, and leave some.|Take the middle first.|Leave every leaf alone.',
       'van: Which big idea runs through the text?|The van is worth its cost.|Homework is best at home.|Six valleys is too far to go.',
       'cards: Which big idea runs through the text?|Fun doesn’t need a screen.|Nobody likes a cheat.|Always keep a lamp ready.',
+    ], whys: [
+      'Both classes wanted different things, and one map made room for both.',
+      'Each week the runner does a bit more, until a fun run is possible.',
+      'Weavers take older outer leaves and leave the young middle so it lives on.',
+      'Every part shows the van helps many people and does not cost much.',
+      'With no games or TV, a pack of cards still gave them a great night.',
     ] },
   ],
 };

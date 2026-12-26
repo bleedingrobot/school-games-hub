@@ -23,13 +23,25 @@ export const CLUES_Y3: BankSkill = {
       'tent: Where is Dad?|at a campsite|at a zoo|at a food shop',
       'window: Where does this happen?|on a train|on a farm|on a boat',
       'boots: Where is Tavita?|at a sports field|at a swimming pool|at a shoe shop',
+    ], whys: [
+      'Open wide, a bright light and no holes are about teeth.',
+      'A curtain with people finding seats means a show is near.',
+      'A tent, a torch and a food box are things you use camping.',
+      'Tickets, tracks and things whizzing past are clues.',
+      'A team, a coach, a kick and mud point to a game outside.',
     ] },
-    { id: 'when', ask: '', tip: 'Look for light, dark, days and things that happen at one time.', lines: [
+    { id: 'when', ask: '', tip: 'Look for light or dark, names of days, and things done at certain times.', lines: [
       'bell: When does this happen?|on Friday afternoon|on Monday morning|on Friday at lunchtime',
       'frost: When does this happen?|a winter morning|a winter night|a summer morning',
       'candles: When does this happen?|on a birthday|on a sports day|on the first day of school',
       'tent: When does this happen?|at night|at lunchtime|in the afternoon',
       'boots: When does this happen?|just after a game|just before a game|on a day with no game',
+    ], whys: [
+      'The bell sends them home, and Ms Tau says weekend.',
+      'Frost is winter weather, and the sun is only just up.',
+      'Candles and singing to one child happen then.',
+      'Dad needs a torch, so it is dark.',
+      'The team is cheering and shaking hands, so it is over.',
     ] },
     { id: 'feeling', ask: '', tip: 'Look at what they do and say. When do you do that?', lines: [
       'chair: How does Finn feel at the start?|worried|sleepy|bored',
@@ -37,13 +49,25 @@ export const CLUES_Y3: BankSkill = {
       'curtain: How does Josh feel?|nervous|bored|cross',
       'boxes: How does Sela feel about her old room?|She will miss it.|She never liked it.|She is scared of it.',
       'boots: How does Tavita feel?|proud|sorry|shy',
+    ], whys: [
+      'He is holding on tight to the chair.',
+      'Biscuit is hiding and will not look at Mum.',
+      'A tummy doing flips is what happens before you perform.',
+      'Giving the door one last pat shows she cares about it.',
+      'He is grinning after people praise his kick.',
     ] },
-    { id: 'just-happened', ask: '', tip: 'Think back. What must have come before this?', lines: [
+    { id: 'just-happened', ask: '', tip: 'Look at what you can see or hear now. What would make that happen?', lines: [
       'biscuit: What had Biscuit done just before this?|come in from the mud|had a bath|gone to sleep on a mat',
       'tent: What had just happened?|An animal came near.|Dad cooked some food.|The tent fell down.',
       'boxes: What had just happened?|The house was packed up.|The new beds came.|Sela tidied her toys.',
       'window: What must the passengers have done before this?|got tickets|fed the cows|driven the train',
       'boots: What had just happened?|Tavita’s team won.|Tavita’s team lost.|Tavita lost his boots.',
+    ], whys: [
+      'Muddy paw prints show where Biscuit walked.',
+      'Something snuffled by the food, and eyes looked back.',
+      'The last box goes in the truck, and her bed is gone.',
+      'You need a ticket to ride, and they are being checked.',
+      'They are jumping, and the other team shakes their hands.',
     ] },
     { id: 'who', ask: '', tip: 'Look at what the person or animal does and says.', lines: [
       'chair: Who is Dr Lau?|a dentist|a vet|an eye doctor',
@@ -51,27 +75,51 @@ export const CLUES_Y3: BankSkill = {
       'biscuit: Who is Biscuit?|the family pet|the baby|Mum’s friend',
       'candles: Who is turning seven?|Mia|Mia’s friend|Mia’s mum',
       'window: Who is the woman in the cap?|someone who works there|a farmer with cows|a rider who is lost',
+    ], whys: [
+      'Dr Lau looks in Finn’s mouth for holes.',
+      'Ms Tau waves from a classroom door after the bell.',
+      'Biscuit has paws and goes on the couch at home.',
+      'Everyone sang to Mia with seven candles glowing.',
+      'She wears a cap and asks to see the tickets.',
     ] },
-    { id: 'why', ask: '', tip: 'Ask what you would be doing if you did that.', lines: [
+    { id: 'why', ask: '', tip: 'Find that part and look at the clues near it. What would make that happen?', lines: [
       'frost: Why were the puddles hard?|They had turned to ice.|They had dried up.|They were full of stones.',
       'curtain: Why did Josh say his words again?|so he would not forget them|so people would sit down|so his tummy would hurt',
       'candles: Why did Mia shut her eyes?|to make a wish|to go to sleep|to hide from her friends',
       'tent: Why did the animal come?|It could smell food.|It liked the torch.|It wanted to sleep.',
       'boxes: Why is there no bed in the room?|The family is moving.|The bed is broken.|The room is too small.',
+    ], whys: [
+      'It is frosty, and water freezes when it is very cold.',
+      'He is about to go on, and practising helps you remember.',
+      'People make one before blowing out birthday candles.',
+      'It went snuffling right by the food box.',
+      'A truck, boxes and an empty room are all signs.',
     ] },
-    { id: 'clue-words', ask: '', tip: 'Find the words that prove it.', lines: [
+    { id: 'clue-words', ask: '', tip: 'Read each choice by itself. If you saw only those words, would you know?', lines: [
       'chair: Which words tell you that Finn’s teeth are fine?|“No holes at all!”|“Open wide”|“A bright light”',
       'bell: Which words tell you that there is no school tomorrow?|“Have a good weekend!”|“The bell rang.”|“ran for the gate”',
       'frost: Which words tell you that the air is cold?|“breath made little clouds”|“only just coming up”|“Aroha’s boots”',
       'boxes: Which words tell you that Sela is saying goodbye?|“one last pat”|“looked so big”|“into the truck”',
       'window: Which words tell you that they are going fast?|“went whizzing past”|“cows and trees”|“The floor rocked.”',
+    ], whys: [
+      'A dentist says this when teeth need no fixing.',
+      'People say this on the last school day of the week.',
+      'You can see your breath when the air is cold.',
+      'A last pat is a way to say farewell.',
+      'Whizzing means rushing past very quickly.',
     ] },
-    { id: 'next', ask: '', tip: 'Use the clues to think about what fits next.', lines: [
+    { id: 'next', ask: '', tip: 'Ask what is happening now. Then think what usually comes after that.', lines: [
       'bell: What will most of the children do next?|go home|start a lesson|eat their lunch',
       'biscuit: What will Mum do next?|clean the floor|make a cake|play with Biscuit',
       'frost: What might happen to the puddles by lunchtime?|They might melt.|They might get harder.|They might turn into snow.',
       'curtain: What will Josh do next?|go out on the stage|find a seat to sit in|go home with his mum',
       'candles: What will Mia do next?|blow out the candles|light the candles|sing to her friends',
+    ], whys: [
+      'It is home time, and they are heading for the gate.',
+      'She has picked up the mop.',
+      'The sun will warm things up, and warmth melts ice.',
+      'He is waiting behind the curtain for people to sit.',
+      'She has made her wish and taken a big breath.',
     ] },
   ],
 };

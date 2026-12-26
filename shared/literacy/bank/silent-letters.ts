@@ -5,7 +5,7 @@ const DOOR = { ask: 'Which letters are missing?', sound: true, door: true } sati
 
 export const SILENT_LETTERS: BankSkill = {
   id: 'silent-letters',
-  help: { title: 'Some letters are written but not said', steps: ['kn says n, and wr says r.', 'mb says m, and sc can say s.'] },
+  help: { title: 'Some letters are written but not said', steps: ['“kn” says n, and “wr” says r.', '“mb” says m, and “sc” can say s.'] },
   types: [
     { id: 'kn', ...LETTERS, tip: 'The word starts with an n sound. Is there a silent letter in front?', lines: [
       'I scraped my __ee on the path.|kn|n|gn',
@@ -14,14 +14,27 @@ export const SILENT_LETTERS: BankSkill = {
       'Turn the door __ob to get in.|kn|n|gn',
       'I __ew the answer to the question.|kn|n|gn',
       'Tama was a brave __ight in our play.|kn|n|gn',
-    ] },
-    { id: 'kn-more', ...LETTERS, tip: 'Think about things hands and knees can do.', lines: [
+    ], whys: [
+      'A scraped knee starts with a quiet “k” before the “n”.',
+      'A knock on a door begins with a quiet “k” that we do not say.',
+      'A knot tied in rope is spelled with a quiet “k” in front.',
+      'A door knob has a quiet “k” before the n sound.',
+      '“Knew” comes from “know”, so it keeps the quiet “k”. “New” means not old.',
+      'A knight who fights has a quiet “k”. “Night” is the dark time.',
+    ], also: { title: 'Or try this', steps: ['Knitting, kneeling and knives belong to one family with a quiet “k”.'] } },
+    { id: 'kn-more', ...LETTERS, tip: 'Say the word. It starts with an n sound. Could a quiet letter be hiding in front?', lines: [
       'Nana likes to __it warm hats.|kn|n|gn',
       'Please __eel down on the mat.|kn|n|gn',
       'We __ead the dough to make bread.|kn|n|gn',
       'I bumped a __uckle on my hand.|kn|n|gn',
       'Dad spread jam with a butter __ife.|kn|n|gn',
-    ] },
+    ], whys: [
+      'To knit is to make things from wool, and it starts with a quiet “k”.',
+      'You kneel on your knees, so both words start with a quiet “k”.',
+      'To knead is to press dough. The quiet “k” tells it apart from “need”.',
+      'A knuckle is a joint in your hand, spelled with a quiet “k”.',
+      'A knife for spreading jam starts with a quiet “k”.',
+    ], also: { title: 'Or try this', steps: ['Knee, knock and knot all hide a quiet “k”.'] } },
     { id: 'wr', ...LETTERS, tip: 'The word starts with an r sound. Is there a silent letter in front?', lines: [
       'I hurt my __ist at netball.|wr|r|kn',
       'Please __ite your name at the top.|wr|r|kn',
@@ -29,21 +42,40 @@ export const SILENT_LETTERS: BankSkill = {
       'Worms wiggle and __iggle.|wr|r|kn',
       'A tiny __en hopped along the fence.|wr|r|kn',
       'Iron the shirt to remove each __inkle.|wr|r|kn',
-    ] },
-    { id: 'mb', ...DOOR, tip: 'The word ends with an m sound. Is another letter hiding after the m?', lines: [
+    ], whys: [
+      'Your wrist is where your hand twists. It starts with a quiet “w”.',
+      'To write words has a quiet “w”. “Right” means correct.',
+      'To wrap a present starts with a quiet “w”. “Rap” is a kind of music.',
+      'To wriggle is to twist about, and twisting words often start with “wr”.',
+      'A wren is a tiny bird, spelled with a quiet “w”.',
+      'A wrinkle is a twisted crease in cloth, so it starts with “wr”.',
+    ], also: { title: 'Or try this', steps: ['Wrong, wreck and wrench all start with a quiet “w”.'] } },
+    { id: 'mb', ...DOOR, tip: 'Take off any “s” on the end. The word ends in an m sound. Is another letter hiding there?', lines: [
       'Can you cli__ that tree?|mb|m|mm',
       'Mia gave me a big thu__s up.|mb|m|mm',
       'Tidy your hair with a co__.|mb|m|mm',
       'There is a cru__ on your chin.|mb|m|mm',
       'My toes were nu__ with cold.|mb|m|mm',
-    ] },
-    { id: 'mb-longer', ...LETTERS, tip: 'Find the short word inside, like climb or thumb.', lines: [
+    ], whys: [
+      'You climb a tree with a quiet “b” after the “m”.',
+      'A thumb has a quiet “b”, and it stays when we add “s”.',
+      'A comb for your hair ends with a quiet “b”.',
+      'A crumb is a tiny bit of food, with a quiet “b” on the end.',
+      'Toes that are numb cannot feel much. The word ends with a quiet “b”.',
+    ], also: { title: 'Or try this', steps: ['Lamb, limb and bomb end with a quiet “b”.'] } },
+    { id: 'mb-longer', ...LETTERS, tip: 'Each word grew from an older word. Could a quiet letter be hiding after the m sound?', lines: [
       'We cli__ed to the top of the hill.|mb|m|mm',
       'The plu__er fixed our tap.|mb|m|mm',
       'The rock cli__er wore a helmet.|mb|m|mm',
       'Babies often suck their thu__s.|mb|m|mm',
       'The sparrows ate our cru__s.|mb|m|mm',
-    ] },
+    ], whys: [
+      '“Climbed” is built on “climb”, so the quiet “b” stays.',
+      'A plumber fixes pipes and taps. The word keeps a quiet “b” in the middle.',
+      'A climber is someone who can climb, so the quiet “b” stays.',
+      '“Thumbs” is “thumb” with “s”, so the quiet “b” stays.',
+      '“Crumbs” is “crumb” with “s”, so the quiet “b” stays.',
+    ], also: { title: 'Or try this', steps: ['Lambing, combing and numbness keep the quiet “b” from their short word.'] } },
     { id: 'sc', ...LETTERS, tip: 'The gap makes an s sound, but it may take two letters.', lines: [
       'Cut the paper with __issors.|sc|s|c',
       'We made slime in __ience today.|sc|s|c',
@@ -51,7 +83,14 @@ export const SILENT_LETTERS: BankSkill = {
       'Our class acted out a __ene.|sc|s|c',
       'Swimming makes your mu__les strong.|sc|s|c',
       'We stopped to look at the __enery.|sc|s|c',
-    ] },
+    ], whys: [
+      'Scissors begin with an s sound spelled “sc”.',
+      'In “science”, the first s sound is spelled “sc”.',
+      'A scent is a smell. It starts with “sc”, and “sent” means posted off.',
+      'A scene is part of a play. It starts with “sc”, and “seen” means saw.',
+      'Muscles make you strong. The “c” after the “s” is quiet.',
+      'Scenery is the view. It grows from “scene”, so it starts with “sc”.',
+    ], also: { title: 'Or try this', steps: ['Words about going up or down, like ascend and descend, also use “sc”.'] } },
     { id: 'which', ask: '', tip: 'Say the word slowly. Which letter can you not hear?', lines: [
       'Which letter is silent in “knee”?|k|n',
       'Which letter is silent in “lamb”?|b|l|a',
@@ -59,14 +98,28 @@ export const SILENT_LETTERS: BankSkill = {
       'Which letter is silent in “wrist”?|w|r|s',
       'Which letter is silent in “scissors”?|c|i|o',
       'Which letter is silent in “thumb”?|b|m|u',
-    ] },
-    { id: 'meaning', ...LETTERS, ask: 'Which letters finish the word?', tip: 'Work out the word from the clue, then think how it looks.', lines: [
+    ], whys: [
+      'We say “knee” with an n sound first, so the “k” is quiet.',
+      '“Lamb” ends with an m sound, so the “b” is not said.',
+      '“Write” starts with an r sound, so the “w” is quiet.',
+      '“Wrist” starts with an r sound, so the “w” is quiet.',
+      'The start of “scissors” is just an s sound, so the “c” adds nothing.',
+      '“Thumb” ends with an m sound, so the “b” is not said.',
+    ], also: { title: 'Or try this', steps: ['Knit, wrong and crumb each have one letter you do not say.'] } },
+    { id: 'meaning', ...LETTERS, ask: 'Which letters finish the word?', tip: 'Work out the word. Say its sounds. Which quiet letter often goes with one of them?', lines: [
       'The joint in the middle of your leg is a __ee.|kn|n|gn',
       'The joint between hand and arm is a __ist.|wr|r|kn',
       'A baby sheep is called a la__.|mb|m|mm',
       'To put words on paper is to __ite.|wr|r|kn',
       'To go up a ladder is to cli__ it.|mb|m|mm',
       'A sweet smell from a flower is a __ent.|sc|s|c',
-    ] },
+    ], whys: [
+      'The joint in your leg is the knee, spelled with a quiet “k”.',
+      'The joint by your hand is the wrist, spelled with a quiet “w”.',
+      'A baby sheep is a lamb, with a quiet “b” after the “m”.',
+      'Putting words on paper is to write, with a quiet “w”.',
+      'Going up a ladder is to climb, with a quiet “b” on the end.',
+      'A sweet smell is a scent, with “sc” making the s sound.',
+    ], also: { title: 'Or try this', steps: ['Knock, wrap, comb and science each keep a quiet letter.'] } },
   ],
 };

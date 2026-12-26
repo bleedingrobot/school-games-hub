@@ -18,12 +18,18 @@ export const FEELING_WORDS_6M: BankSkill = {
   },
   readTexts: true,
   types: [
-    { id: 'happy', ask: '', tip: 'Think what your face or body does when you are happy.', lines: [
+    { id: 'happy', ask: '', tip: 'Think what a face, body or pet does when happy.', lines: [
       'pie: Which word tells you Tia was happy?|grinned|sobbed|fell',
       'cub: Which word tells you Cub was happy?|smiled|scowled|made',
       'pup: Which word tells you Pup was happy?|wagged|shook|under',
       'tower: Which word tells you they were happy?|giggled|cried|fell',
       'dough: Which word tells you Max was happy?|laughed|screamed|hands',
+    ], whys: [
+      'To grin is to give a big, wide smile.',
+      'A smile is what a happy face does.',
+      'A happy pup wags its tail.',
+      'To giggle is to laugh in a happy way.',
+      'People laugh when they are having fun.',
     ] },
     { id: 'sad', ask: '', tip: 'Think what you do when you are sad.', lines: [
       'pie: Which word tells you Tia was sad?|sobbed|grinned|gave',
@@ -31,6 +37,12 @@ export const FEELING_WORDS_6M: BankSkill = {
       'dragon: Which word tells you the dragon was sad?|wept|gave|king',
       'baby: Which word tells you Baby was sad?|wailed|sang|snoozing',
       'hat: Which word tells you Duck was sad?|cried|hat|fluffy',
+    ], whys: [
+      'To sob is to cry hard.',
+      'People often cry when they are sad.',
+      '“Wept” is another word for cried.',
+      'To wail is to give a long, sad cry.',
+      'People often cry when they are sad.',
     ] },
     { id: 'cross', ask: '', tip: 'Think how a cross person looks and sounds.', lines: [
       'troll: Which word tells you Nan was cross?|stamped|came|foot',
@@ -38,6 +50,12 @@ export const FEELING_WORDS_6M: BankSkill = {
       'tower: Which word tells you Ana was cross?|glared|giggled|lick',
       'baby: Which word tells you Zac was cross?|grumped|sang|soon',
       'hat: Which word tells you Duck was cross?|snapped|dozing|hat',
+    ], whys: [
+      'Stamping a foot hard can show someone is angry.',
+      'To scowl is to make an angry face.',
+      'To glare is to stare in an angry way.',
+      'To grump is to talk in a grumbly, cross way.',
+      'To snap is to speak in a sharp, angry way.',
     ] },
     { id: 'scared', ask: '', tip: 'Think what your body does when you get a fright.', lines: [
       'troll: Which word tells you Goat was scared?|trembled|came|cave',
@@ -45,13 +63,25 @@ export const FEELING_WORDS_6M: BankSkill = {
       'pup: Which word tells you Pup was scared?|shook|wagged|napped',
       'dragon: Which word tells you the king was scared?|gulped|gave|pat',
       'dough: Which word tells you Max was scared?|screamed|laughed|making',
+    ], whys: [
+      'To tremble is to shake, often with fear.',
+      'A gasp is a quick breath in, from a fright.',
+      'Pup shook because the thunder was so loud.',
+      'A gulp is a big swallow. People may gulp when scared.',
+      'A scream is a loud cry of fright.',
     ] },
-    { id: 'scary', ask: '', tip: 'Say each word in a big, scary voice.', lines: [
+    { id: 'scary', ask: '', tip: 'Act out each word. Which would make you hide?', lines: [
       'troll: Which word makes the troll scary?|snarled|then|came',
       'bed: Which word makes the noise sound scary?|growled|yawned|only',
       'pup: Which word makes the thunder scary?|boomed|wagged|lap',
       'dragon: Which word makes the dragon scary?|hissed|lost|pat',
       'dough: Which word makes the monster scary?|crept|laughed|bread',
+    ], whys: [
+      'A snarl is an angry noise with teeth showing.',
+      'A growl is a low, angry noise.',
+      'A boom is a very loud, deep bang.',
+      'A hiss is the sharp sound an angry snake makes.',
+      'To creep is to move slowly and quietly, sneaking up.',
     ] },
     { id: 'sleepy', ask: '', tip: 'Think what you do at bedtime.', lines: [
       'bed: Which word tells you Ben was sleepy?|yawned|gasped|outside',
@@ -59,20 +89,38 @@ export const FEELING_WORDS_6M: BankSkill = {
       'pup: Which word tells you Pup was sleepy?|napped|wagged|came',
       'baby: Which word tells you Baby was sleepy?|snoozing|wailed|sang',
       'hat: Which word tells you Goose was sleepy?|dozing|snapped|gone',
+    ], whys: [
+      'People yawn when they are tired.',
+      'To doze is to sleep lightly.',
+      'A nap is a short sleep.',
+      'Snoozing means having a little sleep.',
+      'Dozing means sleeping lightly.',
     ] },
-    { id: 'yucky', ask: '', tip: 'Which word makes you want to say “yuck”?', lines: [
+    { id: 'yucky', ask: '', tip: 'Which would you not want to smell or touch?', lines: [
       'troll: Which word makes the cave sound yucky?|stinky|cave|then',
       'pie: Which word makes the bin sound yucky?|smelly|warm|fell',
       'cub: Which word makes the soup sound yucky?|slimy|toast|made',
       'tower: Which word makes the lick sound yucky?|slobbery|tower|gave',
       'dough: Which word makes the hands sound yucky?|gooey|bread|making',
+    ], whys: [
+      'Stinky means it has a bad smell.',
+      'Smelly means it has a strong, bad smell.',
+      'Slimy means wet and slippery, like a slug.',
+      'Slobbery means wet with spit.',
+      'Gooey means soft and sticky.',
     ] },
-    { id: 'nice', ask: '', tip: 'Which word makes you feel good?', lines: [
+    { id: 'nice', ask: '', tip: 'Picture each word. Which would you like to feel or hear?', lines: [
       'bed: Which word makes the bed sound nice?|cosy|growled|outside',
       'pie: Which word makes the hug sound nice?|warm|smelly|fell',
       'dragon: Which word makes the pat sound nice?|gentle|hissed|lost',
       'baby: Which word makes the song sound nice?|sweet|loud|soon',
       'hat: Which word makes the hat sound nice?|fluffy|gone|snapped',
+    ], whys: [
+      'Cosy means warm and snug.',
+      'A warm hug feels good.',
+      'Gentle means soft and kind.',
+      'A sweet song is lovely to hear.',
+      'Fluffy means soft and light to touch.',
     ] },
   ],
 };

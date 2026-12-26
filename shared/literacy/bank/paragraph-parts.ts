@@ -2,7 +2,7 @@ import type { BankSkill } from './bank';
 
 export const PARAGRAPH_PARTS: BankSkill = {
   id: 'paragraph-parts',
-  help: { title: 'A paragraph sticks to one main idea', steps: ['The main idea says what it is all about.', 'The other sentences tell more about it.', 'A last sentence rounds it off.'] },
+  help: { title: 'A paragraph sticks to one main idea', steps: ['The main idea says what it is all about.', 'The other sentences tell more about it.', 'A last sentence finishes it off.'] },
   types: [
     { id: 'main-idea', ask: '', tip: 'Which sentence do all the others tell you more about?', lines: [
       '“Kererū help the forest. They eat fruit. They drop the seeds.” Which sentence tells you the main idea?|Kererū help the forest.|They eat fruit.|They drop the seeds.',
@@ -10,6 +10,12 @@ export const PARAGRAPH_PARTS: BankSkill = {
       '“Winter is cosy. We light the fire. We drink soup.” Which sentence tells you the main idea?|Winter is cosy.|We light the fire.|We drink soup.',
       '“We help at home. I set the table. Ben feeds the cat.” Which sentence tells you the main idea?|We help at home.|I set the table.|Ben feeds the cat.',
       '“The beach is fun. We build forts. We jump waves.” Which sentence tells you the main idea?|The beach is fun.|We build forts.|We jump waves.',
+    ], whys: [
+      'Eating fruit and dropping seeds are both ways that kererū help.',
+      'Sitting and shaking hands both show that the dog is clever.',
+      'The fire and the soup both show why winter is cosy.',
+      'Setting the table and feeding the cat are both ways we help.',
+      'Building forts and jumping waves both show why the beach is fun.',
     ] },
     { id: 'not-belong', ask: '', tip: 'What is most of it about? One sentence wanders off.', lines: [
       '“Bees are busy. They visit flowers. My bike is red. They make honey.” Which sentence does not belong?|My bike is red.|They visit flowers.|They make honey.',
@@ -17,13 +23,25 @@ export const PARAGRAPH_PARTS: BankSkill = {
       '“Our hens are funny. They chase bugs. I have new socks. They flap.” Which sentence does not belong?|I have new socks.|They chase bugs.|They flap.',
       '“Rugby is my sport. I pass the ball. Nan likes tea. I score tries.” Which sentence does not belong?|Nan likes tea.|I pass the ball.|I score tries.',
       '“The night sky is pretty. Stars twinkle. The moon glows. I ate toast.” Which sentence does not belong?|I ate toast.|Stars twinkle.|The moon glows.',
+    ], whys: [
+      'The rest is about bees, and this is about a bike.',
+      'The rest is about baking, and this is about fish.',
+      'The rest is about hens, and this is about socks.',
+      'The rest is about rugby, and this is about Nan and tea.',
+      'The rest is about the night sky, and this is about eating toast.',
     ] },
-    { id: 'last', ask: 'Which is the best last sentence?', tip: 'A good ending rounds off the whole idea, not one small part.', lines: [
+    { id: 'last', ask: 'Which is the best last sentence?', tip: 'A good ending finishes off the whole idea, not one small part of it.', lines: [
       '“Our zoo trip was fun. We saw lions. We fed the giraffes.”|It was a great day.|First, we got on a bus.|Lions have big teeth.',
       '“Camping was the best. We slept in a tent. We cooked outside.”|I want to go again!|First, we packed the car.|Tents have poles.',
       '“My garden is growing. The beans are tall. The peas are sweet.”|I am proud of my garden.|First, I dug the soil.|Some peas are frozen.',
       '“Sports day was exciting. We ran races. We threw beanbags.”|What a brilliant day!|To begin, we lined up.|Beanbags are small.',
       '“I like my library. It has comfy seats. It has lots of books.”|It is my favourite place.|First, I open the door.|Some seats are blue.',
+    ], whys: [
+      'It sums up the whole zoo trip, not just one animal.',
+      'It finishes by looking back on all of the camping.',
+      'It wraps up how the writer feels about the whole garden.',
+      'It sums up the whole sports day, not one event.',
+      'It gives a last thought about the whole library.',
     ] },
     { id: 'first', ask: 'Which is the best first sentence?', tip: 'The first sentence should fit every sentence that follows.', lines: [
       '“__ They have soft fur. They purr. They love naps.”|Cats make lovely pets.|Some cats are black.|My cat naps on my bed.',
@@ -31,6 +49,12 @@ export const PARAGRAPH_PARTS: BankSkill = {
       '“__ First wash the leaves. Then chop a carrot. Then mix them.”|You can make a salad.|Carrots are orange.|I washed my hands.',
       '“__ It has a slide. It has swings. It has a long flying fox.”|Our playground is awesome.|The swings are blue.|I fell off a swing once.',
       '“__ They swim fast. They leap high. They click to each other.”|Dolphins are amazing.|Dolphins click.|I saw a boat.',
+    ], whys: [
+      'Fur, purring and naps are all about why cats are nice pets.',
+      'Rolls, fruit and a rug are all things you get ready for a picnic.',
+      'Washing, chopping and mixing are the steps for making a salad.',
+      'A slide, swings and a flying fox all show the playground is great.',
+      'Swimming, leaping and clicking are all amazing things dolphins do.',
     ] },
     { id: 'detail', ask: 'Which sentence fits next?', tip: 'The next sentence should say more about the same idea.', lines: [
       '“Tūī are noisy birds. They click and cough.”|They also whistle.|My shoes are wet.|We had toast today.',
@@ -38,6 +62,12 @@ export const PARAGRAPH_PARTS: BankSkill = {
       '“Our class has jobs. Mia waters the plants.”|Sione stacks the chairs.|The moon is far away.|I have a loose tooth.',
       '“Snails are slow. They slide along on one foot.”|A short trip takes ages.|Planes fly fast.|My hat is new.',
       '“Kites need wind. A breeze lifts them up.”|With no wind, they drop.|Cake is sweet.|Frogs can jump.',
+    ], whys: [
+      'Whistling is one more noise that tūī make.',
+      'Soup is another food Nana cooks well.',
+      'Stacking chairs is another class job.',
+      'A short trip taking ages tells more about how slow snails are.',
+      'It tells more about why kites need wind.',
     ] },
     { id: 'job', ask: '', tip: 'Is it the big idea, one small fact about it, or a way to finish?', lines: [
       '“Trees are useful. They give shade. They give us fruit.” What is “Trees are useful”?|main idea|one detail|an ending',
@@ -46,6 +76,13 @@ export const PARAGRAPH_PARTS: BankSkill = {
       '“Ducks love water. They paddle. They dip for food.” What is “They dip for food”?|one detail|main idea|an ending',
       '“Reading is fun. You meet new friends. You visit new places.” What is “Reading is fun”?|main idea|one detail|an ending',
       '“Our hut is great. It has a flag. We will be back soon!” What is “We will be back soon”?|an ending|main idea|one detail',
+    ], whys: [
+      'Shade and fruit are both examples of how trees are useful.',
+      'It is one way that swimming keeps you fit.',
+      'It comes last and gives a feeling that finishes off the writing about the market.',
+      'It is one of the things ducks do in the water they love.',
+      'Meeting friends and visiting places both tell why reading is fun.',
+      'It comes last and looks ahead, which closes the writing.',
     ] },
     { id: 'about', ask: 'What is this paragraph about?', tip: 'Pick the idea that covers every sentence, not just one.', lines: [
       '“You brush them. You floss them. A dentist checks them.”|looking after teeth|buying a hairbrush|going to school',
@@ -53,6 +90,12 @@ export const PARAGRAPH_PARTS: BankSkill = {
       '“Pack a towel. Take your togs. Don’t forget goggles.”|getting ready to swim|washing the dishes|a day in the snow',
       '“The seed splits. A root grows down. A shoot pushes up.”|how a plant starts|how to dig a hole|why we eat fruit',
       '“We dug a pit. We heated stones. We lifted out the kai.”|a hāngī|a sandpit|a rock hunt',
+    ], whys: [
+      'Brushing, flossing and seeing a dentist all care for your teeth.',
+      'A long neck, eating leaves and a dark tongue all describe this animal.',
+      'A towel, togs and goggles are what you need for a swim.',
+      'A splitting seed, a root and a shoot show how a plant begins to grow.',
+      'A pit, hot stones and kai are how food is cooked in the ground.',
     ] },
     { id: 'order', ask: 'Which sentence comes first?', tip: 'Think about what has to happen before the other things can.', lines: [
       'These are steps for toast.|Put bread in the toaster.|Spread on the butter.|Eat the warm toast.',
@@ -60,6 +103,12 @@ export const PARAGRAPH_PARTS: BankSkill = {
       'These are steps for a seed.|Dig a little hole.|Pat the soil down.|Watch the shoot come up.',
       'These are steps for a swim.|Put on your togs.|Jump into the pool.|Dry off with a towel.',
       'These are steps for a tent.|Unroll the tent.|Climb inside the tent.|Fall asleep in the tent.',
+    ], whys: [
+      'The bread has to be in the toaster before it can be buttered or eaten.',
+      'A letter must be written before it can be sealed or posted.',
+      'A hole is needed before the soil can be patted down or a shoot can grow.',
+      'You change into togs before you jump in or need drying.',
+      'A tent has to be unrolled before anyone can get in it.',
     ] },
   ],
 };

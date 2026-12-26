@@ -4,13 +4,27 @@ export const STRONG_WORDS: BankSkill = {
   id: 'strong-words',
   help: { title: 'Pick the word that says it best', steps: ['Think about how big, fast or loud it is.', 'Try each word and picture it.', 'A strong word paints a clear picture.'] },
   types: [
-    { id: 'strongest', ask: '', tip: 'All the words are close. Which one means the most?', lines: [
+    { id: 'strongest', ask: '', tip: 'All the words are close. Picture each one. Which shows the very most of it?', lines: [
       'Which word is the strongest way to say “very cold”?|freezing|cool|chilly',
       'Which word is the strongest way to say “very hot”?|boiling|warm|mild',
       'Which word is the strongest way to say “very big”?|enormous|biggish|largish',
       'Which word is the strongest way to say “very hungry”?|starving|peckish|a bit hungry',
       'Which word is the strongest way to say “very tired”?|exhausted|sleepy|drowsy',
       'Which word is the strongest way to say “very happy”?|overjoyed|pleased|content',
+    ], whys: [
+      'Freezing is so cold that water turns to ice. Cool and chilly are milder.',
+      'Boiling is as hot as bubbling water. Warm and mild are gentle.',
+      'Enormous means far bigger than usual. The others are only a bit big.',
+      'Starving means desperate for food, much more than a bit hungry.',
+      'Exhausted means you have no energy left at all.',
+      'Overjoyed means full of so much joy you can hardly hold it in.',
+    ], clues: [
+      'A cool or chilly day might only need a light jersey.',
+      'A warm or mild day is quite comfy to play in.',
+      'Biggish and largish only mean a little bit big.',
+      'If you are peckish, a small snack will do.',
+      'A sleepy or drowsy person can still stay up a little longer.',
+      'When you are pleased or content, you might just smile quietly.',
     ] },
     { id: 'a-little', ask: '', tip: 'This time you want a gentle word, not a strong one.', lines: [
       'Which word means “only a little wet”?|damp|soaked|drenched',
@@ -18,6 +32,18 @@ export const STRONG_WORDS: BankSkill = {
       'Which word means “only a little hungry”?|peckish|starving|famished',
       'Which word means “only a little rain”?|drizzle|downpour|flood',
       'Which word means “only a little wind”?|breeze|gale|storm',
+    ], whys: [
+      'Damp means just slightly wet, like a towel that has nearly dried.',
+      'Lukewarm means only a bit warm. The other words are very hot.',
+      'Peckish means wanting just a small snack.',
+      'Drizzle is light rain in tiny drops.',
+      'A breeze is a soft, gentle wind.',
+    ], clues: [
+      'If you are soaked or drenched, water drips off your clothes.',
+      'Boiling and scorching things can burn you.',
+      'If you are starving or famished, you could eat a huge meal.',
+      'A downpour or flood brings lots and lots of water.',
+      'A gale or storm can blow branches off trees.',
     ] },
     { id: 'means-move', ask: '', tip: 'Picture someone moving in each way.', lines: [
       'Which word means “ran very fast”?|sprinted|jogged|strolled',
@@ -26,13 +52,39 @@ export const STRONG_WORDS: BankSkill = {
       'Which word means “moved on hands and knees”?|crawled|skipped|galloped',
       'Which word means “jumped on one foot”?|hopped|crawled|slid',
       'Which word means “walked with heavy, noisy steps”?|stomped|tiptoed|glided',
+    ], whys: [
+      'To sprint is to run at top speed, like at the end of a race.',
+      'To stroll is to walk along calmly with no rush.',
+      'The word starts with “tip toe”, so you walk softly on your toes.',
+      'To crawl is to move low down like a baby does.',
+      'To hop is to spring along on just one foot.',
+      'To stomp is to bang your feet down hard.',
+    ], clues: [
+      'To jog is to run gently, and to stroll is to take your time.',
+      'To sprint or dash is to move as fast as you can.',
+      'Stomping and marching both make loud footsteps.',
+      'Skipping and galloping are bouncy moves done on your feet.',
+      'A baby crawls, and a skater slides.',
+      'To tiptoe is to creep softly, and to glide is to move smoothly.',
     ] },
-    { id: 'means-say', ask: '', tip: 'Say each word the way it sounds. How loud or clear is it?', lines: [
+    { id: 'means-say', ask: '', tip: 'Picture someone doing each one. Is it loud or soft, clear or mumbly, happy or sad?', lines: [
       'Which word means “said very quietly”?|whispered|shouted|yelled',
       'Which word means “said in a very loud, deep voice”?|bellowed|whispered|mumbled',
       'Which word means “said in a way that is hard to hear”?|mumbled|announced|cheered',
       'Which word means “laughed in a light, silly way”?|giggled|yawned|sighed',
       'Which word means “shouted with joy”?|cheered|groaned|muttered',
+    ], whys: [
+      'To whisper is to speak very softly, often close to someone’s ear.',
+      'To bellow is to roar in a big deep voice, like a bull.',
+      'To mumble is to speak with your words all muddled together.',
+      'To giggle is to laugh in short, silly bursts.',
+      'To cheer is to shout because you are happy.',
+    ], clues: [
+      'We shout or yell to someone far away across a field.',
+      'People mumble or whisper when they do not want to be loud.',
+      'When someone announces or cheers, everyone can hear them.',
+      'We yawn when tired and sigh when sad or bored.',
+      'People groan or mutter when they are not happy.',
     ] },
     { id: 'fit-action', ask: 'Which word fits best?', tip: 'Read the whole sentence. Other words in it give a clue.', lines: [
       'The mouse __ quietly past the sleeping cat.|crept|stomped|crashed',
@@ -40,6 +92,12 @@ export const STRONG_WORDS: BankSkill = {
       'The snail __ slowly across the wet path.|slid|raced|zoomed',
       'The elephant __ noisily through the mud.|stomped|tiptoed|floated',
       'A feather __ gently down to the ground.|drifted|crashed|thumped',
+    ], whys: [
+      'The mouse is “quietly” passing a cat, and to creep is to move softly.',
+      'A rocket with a roar goes very fast, so it zooms.',
+      'A snail moves “slowly” and smoothly on a wet path.',
+      'An elephant is heavy and moving “noisily”, so its feet bang down.',
+      'A feather is light and falls “gently”, floating on the air.',
     ] },
     { id: 'fit-size', ask: 'Which word fits best?', tip: 'Look for a clue about size in the rest of the sentence.', lines: [
       'The __ giant could touch the clouds.|enormous|tiny|little',
@@ -47,6 +105,12 @@ export const STRONG_WORDS: BankSkill = {
       'It took ten people to hug the __ old tree.|massive|skinny|little',
       'An ant is so __ it can hide under a leaf.|small|tall|wide',
       'The __ giraffe peeped in the top window.|tall|short|flat',
+    ], whys: [
+      'To touch the clouds, the giant must be huge.',
+      'A kitten that fits in a teacup must be very small.',
+      'A tree that needs ten people to hug it has a very wide trunk.',
+      'Something that hides under a leaf must not be big.',
+      'To peep in a top window, the giraffe must reach up high.',
     ] },
     { id: 'fit-describe', ask: 'Which word fits best?', tip: 'What would it feel, look or sound like?', lines: [
       'After a week of rain, the grass was __.|soggy|dusty|crispy',
@@ -55,6 +119,13 @@ export const STRONG_WORDS: BankSkill = {
       'The kitten’s fur felt as __ as a cloud.|soft|rough|prickly',
       'The sun on the water was so __ I blinked.|dazzling|dull|dim',
       'The mud on my boots was thick and __.|sticky|fluffy|crispy',
+    ], whys: [
+      'A week of rain leaves the grass full of water.',
+      'Hearing a page turn means there was no other sound.',
+      'Golden hot chips are often crisp when you bite them.',
+      'A cloud looks light and fluffy, and fluffy fur is soft to stroke.',
+      'Something that makes you blink must be very bright.',
+      'Mud that is thick tends to cling to your boots.',
     ] },
     { id: 'fit-feeling', ask: 'Which word fits best?', tip: 'What just happened? Think how that would feel.', lines: [
       'Mia was __ when she won first prize.|thrilled|grumpy|bored',
@@ -62,6 +133,12 @@ export const STRONG_WORDS: BankSkill = {
       'Ana felt __ on her first day, so she hid behind Mum.|shy|proud|silly',
       'Tama felt __ when he finally tied his own laces.|proud|gloomy|cross',
       'Hana was so __ that she could not stop yawning.|sleepy|excited|jumpy',
+    ], whys: [
+      'Winning first prize is very exciting.',
+      'A whole day with nothing to do feels dull.',
+      'Hiding behind Mum on a first day shows Ana felt unsure of new people.',
+      'Managing something hard at last makes you pleased with yourself.',
+      'Yawning again and again is a sign of being tired.',
     ] },
   ],
 };

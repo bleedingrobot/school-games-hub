@@ -3,7 +3,7 @@ import type { BankSkill } from '../bank';
 /** RS.Y2.CMP.STR.P3: Using the picture */
 export const PICTURES_HELP_Y2: BankSkill = {
   id: 'pictures-help-y2',
-  help: { title: 'Look and read', steps: ['Read the words.', 'Look closely at the picture.', 'What does the picture tell you that the words don’t?'] },
+  help: { title: 'Look and read', steps: ['Read the words.', 'Look closely at the picture.', 'What extra thing does the picture show you?'] },
   texts: {
     lunch: 'Ben sat down for lunch. He opened his lunch box.',
     bike: 'It was Aroha’s birthday. Dad said, “Look by the door!”',
@@ -27,12 +27,18 @@ export const PICTURES_HELP_Y2: BankSkill = {
     nest: '“Shh,” said Mia.',
   },
   types: [
-    { id: 'feel', ask: '', tip: 'Look at the face and the body.', lines: [
+    { id: 'feel', ask: '', tip: 'Look at any face, and at what is happening.', lines: [
       '[a boy and his lunch box] lunch: How does Ben feel?|sad|proud|sleepy',
       '[a girl and a new bike] bike: How does Aroha feel?|very happy|scared|cross',
       '[a boy in bed at night] dark: How does Ben feel?|scared|silly|cross',
       '[a kitchen floor] mud: How does Mum feel?|cross|sleepy|scared',
       '[a boy on a swing] swing: How does Sam feel?|lonely|excited|cross',
+    ], whys: [
+      'His lunch box is empty, so he misses out.',
+      'A new bike is a great birthday surprise.',
+      'He is looking at a spooky shape on the wall.',
+      'Muddy marks on a clean floor upset people.',
+      'The others are far away, and he sits alone.',
     ] },
     { id: 'why', ask: '', tip: 'The picture shows the reason.', lines: [
       '[a boy and his lunch box] lunch: Why does Ben feel like that?|His lunch box is empty.|He has too much lunch.|He lost his bag.',
@@ -40,6 +46,12 @@ export const PICTURES_HELP_Y2: BankSkill = {
       '[a girl in bed] sick: Why did Aroha stay home?|She was sick.|It was the weekend.|She missed the bus.',
       '[a man and a ladder] kitten: Why did Tom need the ladder?|to get a kitten down|to pick some apples|to fix the roof',
       '[two children by a bush] nest: Why did Mia say “Shh”?|so the bird won’t fly off|so the baby will sleep|so they can hide from Dad',
+    ], whys: [
+      'The picture shows nothing inside to eat.',
+      'The picture shows rain falling on the beach.',
+      'She is in bed looking unwell, not playing.',
+      'The kitten is stuck up high and needs help.',
+      'A bird is close by, and noise could scare it.',
     ] },
     { id: 'what', ask: '', tip: 'Look for the thing the words don’t name.', lines: [
       '[a girl and a new bike] bike: What was by the door?|a bike|a kitten|a cake',
@@ -47,6 +59,12 @@ export const PICTURES_HELP_Y2: BankSkill = {
       '[a man in a garden] pumpkin: What did Koro want them to see?|a huge pumpkin|a tall sunflower|a lost cat',
       '[a boy and a puppy] puppy: What had Leo wanted?|a puppy|a bike|a ball',
       '[a dog and a jar] cookies: What was in the jar?|biscuits|pencils|flowers',
+    ], whys: [
+      'The picture shows the present that Dad meant.',
+      'The picture shows what is on her line.',
+      'The picture shows the giant thing he grew.',
+      'The picture shows what Leo has at last.',
+      'The picture shows what Pip got out to eat.',
     ] },
     { id: 'before', ask: '', tip: 'What do the clues in the picture say has happened?', lines: [
       '[a kitchen floor] mud: What did Max do?|He walked in with muddy boots.|He washed the floor.|He spilt his milk.',
@@ -54,27 +72,51 @@ export const PICTURES_HELP_Y2: BankSkill = {
       '[a girl and a wall] paint: What did Mia do?|She put her hands in paint.|She washed the wall.|She lost her brush.',
       '[a nana and a girl] cake: What went wrong?|Flour went all over Nana.|The cake was burnt.|They had no eggs.',
       '[a boy and his book] library: What happened to Sam?|He fell asleep.|He lost his book.|He went out to play.',
+    ], whys: [
+      'Muddy marks on the floor show where he walked.',
+      'The picture shows Pip has been at the jar.',
+      'Painty hand marks show what her hands did.',
+      'The picture shows Nana covered in flour.',
+      'His eyes are shut over his book.',
     ] },
-    { id: 'when', ask: '', tip: 'Look at the sky, the clothes and the light.', lines: [
+    { id: 'when', ask: '', tip: 'Look all around: sky, clothes, light and any shapes.', lines: [
       '[a boy at a window] snow: What is it like outside?|cold and snowy|hot and sunny|warm and rainy',
       '[two children in a tent] tent: When is this?|at night|at lunch time|in the morning',
       '[a boy and his book] library: When is this?|at night|at play time|at lunch time',
       '[a family at the beach] beach: What is the weather like?|wet|sunny|snowy',
       '[a boy in bed at night] dark: What made the shape on the wall?|a tree|a dog|a car',
+    ], whys: [
+      'The picture shows snow, and snow is cold.',
+      'The sky is dark outside the tent.',
+      'It is dark, and he has dozed off.',
+      'The picture shows rain coming down.',
+      'The shape on the wall has branches like a tree.',
     ] },
-    { id: 'next', ask: '', tip: 'Use the picture to think ahead.', lines: [
+    { id: 'next', ask: '', tip: 'Look at the picture. Why do that? What comes next?', lines: [
       '[a boy and a bus] bus: Why is Sam running?|He is late for the bus.|He is in a race.|He is scared of the bus.',
       '[a boy at a window] snow: What might Ben do next?|play in the snow|swim in the sea|pick some flowers',
       '[a man and a ladder] kitten: What might Tom do next?|bring the kitten down|paint the fence|read a book',
       '[a girl in a boat] fish: What might Aroha do next?|pull the fish in|go to sleep|put on her coat',
       '[a girl and a wall] paint: What might Mia need to do next?|wash her hands|feed the dog|blow out the candles',
+    ], whys: [
+      'The bus is leaving without him.',
+      'There is snow outside, and snow is fun.',
+      'He has a ladder to reach the stuck kitten.',
+      'She has something tugging on her line.',
+      'Her hands have paint all over them.',
     ] },
-    { id: 'clue', ask: '', tip: 'Which thing in the picture gives it away?', lines: [
+    { id: 'clue', ask: '', tip: 'Which thing in the picture shows you it is true?', lines: [
       '[a girl running] race: What shows that Aroha won?|She got to the ribbon first.|She has long hair.|The grass is green.',
       '[a boy and a bus] bus: What shows that Sam is late?|The bus is driving away.|The bus is yellow.|He has a bag.',
       '[a boy on a swing] swing: What shows that Sam is alone?|The others are far away.|The swing is red.|The sun is out.',
       '[a girl in bed] sick: What shows that Aroha is sick?|a thermometer|a blue bed|a pillow',
       '[a man in a garden] pumpkin: What shows that Koro is proud?|his big smile|his hat|his boots',
+    ], whys: [
+      'The first one to the ribbon wins the race.',
+      'If the bus is leaving, he has not made it.',
+      'Being alone means no one is near you.',
+      'It checks how hot your body is.',
+      'A big smile shows he is pleased with it.',
     ] },
     { id: 'true', ask: '', tip: 'Check each one with the picture.', lines: [
       '[a girl running] race: Which one is true?|Aroha came first.|Aroha fell over.|Aroha came last.',
@@ -82,6 +124,12 @@ export const PICTURES_HELP_Y2: BankSkill = {
       '[a nana and a girl] cake: Which one is true?|Nana thinks it is funny.|Nana is very cross.|Nana is asleep.',
       '[a boy and a puppy] puppy: Which one is true?|Leo loves the puppy.|Leo is scared of the puppy.|Leo wants a cat.',
       '[two children by a bush] nest: Which one is true?|They are near a nest.|They are lost.|They are picking fruit.',
+    ], whys: [
+      'The picture shows her reaching the ribbon first.',
+      'They are in a tent in the garden.',
+      'Her face shows she is laughing about the flour.',
+      'The picture shows him happy with his puppy.',
+      'The picture shows a bird’s nest close to them.',
     ] },
   ],
 };

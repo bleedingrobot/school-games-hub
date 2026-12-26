@@ -3,7 +3,7 @@ import type { BankSkill } from './bank';
 /** NZC English 2026 p. 68: your or you’re, we’re or where */
 export const YOUR_WERE: BankSkill = {
   id: 'your-were',
-  help: { title: 'The mark ’ shows letters are left out', steps: ['you’re means you are, and we’re means we are.', 'your shows something belongs to you. where is about a place.'] },
+  help: { title: 'The apostrophe shows that letters are left out', steps: ['“you’re” means “you are”, and “we’re” means “we are”.', '“your” shows something belongs to you. “where” is about a place.'] },
   types: [
     { id: 'your-gap', ask: 'Which word fits?', sound: true, tip: 'Try saying “you are” in the gap. If it sounds wrong, pick the other one.', lines: [
       'Is this __ hat?|your|you’re',
@@ -11,34 +11,82 @@ export const YOUR_WERE: BankSkill = {
       'I really like __ drawing of a kea.|your|you’re',
       'Did you bring __ lunch today?|your|you’re',
       '__ dog is digging in the garden!|Your|You’re',
-    ] },
+    ], whys: [
+      'The hat may belong to you, and “you are hat” makes no sense.',
+      'The wet coat belongs to you, and “you are wet coat” makes no sense.',
+      'The drawing belongs to you, so you need the owning word.',
+      'The lunch belongs to you, and “you are lunch” makes no sense.',
+      'The dog belongs to you, and “you are dog” makes no sense.',
+    ], clues: [
+      'A hat can belong to someone. Owning words here need no apostrophe.',
+      'Whose coat is it? You need the owning word.',
+      'Whose drawing is it? The owning word has no apostrophe.',
+      'Whose lunch is it? You need the owning word.',
+      'Whose dog is it? The owning word has no apostrophe.',
+    ], also: { title: 'Or try this', steps: ['“our” shows owning. The owning word for “you” ends the same way.'] } },
     { id: 'youre-gap', ask: 'Which word fits?', sound: true, tip: 'Try saying “you are” in the gap.', lines: [
       '__ very good at this game.|You’re|Your',
       'I think __ going to love it.|you’re|your',
       'If __ cold, put on a jersey.|you’re|your',
       '__ next in line for the slide.|You’re|Your',
       'Tell me when __ ready to start.|you’re|your',
-    ] },
+    ], whys: [
+      '“You are very good” makes sense, so use the short form of it.',
+      '“I think you are going to love it” makes sense.',
+      '“If you are cold” makes sense, so use the short form of it.',
+      '“You are next in line” makes sense.',
+      '“when you are ready” makes sense, so use the short form of it.',
+    ], clues: [
+      'Two words are squeezed into one, so look for an apostrophe.',
+      'It is “you are” made short. Look for the apostrophe.',
+      'The apostrophe takes the place of the “a” in “are”.',
+      'Two words are joined here, and an apostrophe shows the join.',
+      'It is “you are” made short. Look for the apostrophe.',
+    ], also: { title: 'Or try this', steps: ['“I’m” and “we’re” work the same way: two words joined with an apostrophe.'] } },
     { id: 'were-gap', ask: 'Which word fits?', sound: true, tip: 'Try saying “we are” in the gap.', lines: [
       '__ going to be late!|We’re|Where',
       '__ having soup for tea tonight.|We’re|Where',
       'Mum says __ moving to Nelson.|we’re|where',
       'Hurry up, because __ all waiting.|we’re|where',
       'I hope __ in the same team.|we’re|where',
-    ] },
+    ], whys: [
+      '“We are going to be late” makes sense.',
+      '“We are having soup” makes sense, so use the short form of it.',
+      '“we are moving to Nelson” makes sense.',
+      '“we are all waiting” makes sense, so use the short form of it.',
+      '“we are in the same team” makes sense.',
+    ], clues: [
+      'It is “we are” made short, with an apostrophe.',
+      'The apostrophe takes the place of the “a” in “are”.',
+      'Two words are squeezed into one, so look for an apostrophe.',
+      'It is “we are” made short. Look for the apostrophe.',
+      'Two words are joined here, and an apostrophe shows the join.',
+    ], also: { title: 'Or try this', steps: ['“they’re” and “you’re” work the same way: the apostrophe replaces the “a” in “are”.'] } },
     { id: 'where-gap', ask: 'Which word fits?', sound: true, tip: 'This word is often about a place.', lines: [
       '__ is my other sock?|Where|We’re',
       'Do you know __ the glue is?|where|we’re',
       'This is the park __ I learnt to bike.|where|we’re',
       '__ did you put the scissors?|Where|We’re',
       'I forgot __ I left my library book.|where|we’re',
-    ] },
-    { id: 'right-one', ask: '', sound: true, tip: 'Say the long form, two words, and see which sentence still works.', lines: [
+    ], why: 'The sentence is about a place, and “we are” does not make sense in the gap.', clues: [
+      'It asks about a place. The spelling has “here” inside it.',
+      'It is about the spot the glue is in. Look for “here” inside.',
+      'It is about a place, the park. Look for “here” inside the spelling.',
+      'It asks about a spot. The spelling has “here” inside it.',
+      'It is about the place the book is. Look for “here” inside.',
+    ], also: { title: 'Or try this', steps: ['“here” and “there” are place words. This one is spelled much like them.'] } },
+    { id: 'right-one', ask: '', sound: true, tip: 'Where you see an apostrophe, say the two long words. Does the sentence still work?', lines: [
       'Which one is right?|You’re in my team.|Your in my team.',
       'Which sentence uses the right word?|I found your pen.|I found you’re pen.',
       'Which one is written well?|We’re nearly there.|Where nearly there.',
       'Which one has the correct word?|Where is the cat?|We’re is the cat?',
       'Which sentence would a teacher tick?|Is that your bike?|Is that you’re bike?',
+    ], whys: [
+      '“You are in my team” makes sense, so the short form is right.',
+      'The pen belongs to you, so it needs the owning word.',
+      '“We are nearly there” makes sense, so the short form is right.',
+      'It asks about a place. “We are is the cat” makes no sense.',
+      'The bike belongs to someone. “Is that you are bike” makes no sense.',
     ] },
     { id: 'stands-for', ask: '', tip: 'The mark ’ takes the place of a missing letter.', lines: [
       '“You’re so funny.” What does “you’re” stand for?|you are|you were|yes you are',
@@ -46,13 +94,19 @@ export const YOUR_WERE: BankSkill = {
       'In “I hope you’re well”, what do the letters “you’re” stand for?|you are|you have|you will',
       '“I think we’re lost.” What could you say instead of “we’re”?|we are|we have|we will',
       '“Call me if you’re stuck.” What could you say instead of “you’re”?|you are|you have|you would',
-    ] },
-    { id: 'find-mistake', ask: 'Which one has a mistake?', quiet: true, tip: 'Test each one by saying the long form.', lines: [
+    ], why: 'The apostrophe stands where the “a” of “are” was left out.' },
+    { id: 'find-mistake', ask: 'Which one has a mistake?', quiet: true, tip: 'Try “you are” or “we are”. It should make sense for “you’re” and “we’re”, but not for “your” or “where”.', lines: [
       'Check the words with care.|Your my best friend.|You’re my best friend.|I am your best friend.',
       'One word is wrong in one of these.|Where going fishing.|We’re going fishing.|Where are we going?',
       'Look for the wrong word.|I like you’re shoes.|I like your shoes.|You’re wearing shoes.',
       'Which needs fixing?|Show me we’re you live.|Show me where you live.|We’re near where you live.',
       'Find the slip.|Thank you for you’re help.|Thank you for your help.|You’re a big help.',
+    ], whys: [
+      'It means “you are my best friend”, so it should say “you’re”.',
+      'It means “we are going fishing”, so it should say “we’re”.',
+      '“I like you are shoes” makes no sense. It should say “your”.',
+      'It is about a place, so it should say “where”, not “we’re”.',
+      '“Thank you for you are help” makes no sense. It should say “your”.',
     ] },
     { id: 'meaning', ask: '', sound: true, tip: 'Think about whether it is about owning, a place, or two words joined.', lines: [
       'Which word shows that something belongs to you?|your|you’re|where',
@@ -60,6 +114,18 @@ export const YOUR_WERE: BankSkill = {
       'Which word would you use to ask about a place?|where|we’re|you’re',
       'Which word is a short way to write “you are”?|you’re|your|we’re',
       'Which word goes with places, like here and there?|where|we’re|your',
+    ], whys: [
+      '“your” shows owning, as in “your bag”.',
+      '“we’re” squeezes “we are” together, with an apostrophe for the “a”.',
+      '“where” asks about a place, as in “Where is it?”',
+      '“you’re” is “you are” with the “a” left out.',
+      '“where” is a place word, and it has “here” inside it.',
+    ], clues: [
+      'Owning words like “my” and “our” need no apostrophe.',
+      'Two words are squeezed into one. A mark shows where a letter was left out.',
+      'Place words often share letters with “here”.',
+      '“you are” is squeezed into one word. A mark shows where the “a” was.',
+      '“here”, “there” and one more place word end the same way.',
     ] },
   ],
 };

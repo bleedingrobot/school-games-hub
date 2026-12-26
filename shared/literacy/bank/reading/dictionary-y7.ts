@@ -23,6 +23,12 @@ export const DICTIONARY_Y7: BankSkill = {
       'pitch: “She sang the last note at a lower pitch.” Which meaning is it?|meaning 4|meaning 1|meaning 3',
       'season: “Taste the soup before you season it.” Which meaning is it?|meaning 3|meaning 1|meaning 2',
       'ra: “The rā filled with wind and we sped across the bay.” Which meaning is it?|meaning 3|meaning 1|meaning 2',
+    ], whys: [
+      'Lambs are farm animals, so here it is about sorting them into groups.',
+      'It carried a raft, so it is water moving one way.',
+      'A note can be high or low, and the sentence is about singing.',
+      'Soup is food, so here it means adding flavour.',
+      'It filled with wind and moved a boat, so it is a sail.',
     ] },
     { id: 'pick-sentence', ask: '', tip: 'Read the numbered meaning first, then test it in each sentence.', lines: [
       'current: Which sentence uses meaning 1 of current?|Here is the current timetable.|The current is too strong.|Turn off the current first.',
@@ -30,6 +36,12 @@ export const DICTIONARY_Y7: BankSkill = {
       'sound: Which sentence uses meaning 3 of sound?|Dolphins swam into the sound.|A strange sound woke the dog.|That is a sound plan.',
       'reo: Which sentence uses meaning 2 of reo?|Her reo was soft and low.|Which reo do they speak there?|He is learning a new reo.',
       'waka: Which sentence uses meaning 1 of waka?|We paddled the waka home.|Park the waka by the shops.|The waka has a flat tyre.',
+    ], whys: [
+      'Meaning 1 is happening now, and a timetable can be the one in use now.',
+      'Meaning 2 is putting up a tent, and a tent is what goes up here.',
+      'Meaning 3 is a stretch of sea, and dolphins swim in the sea.',
+      'Meaning 2 is a voice, and a voice can be soft and low.',
+      'Meaning 1 is a canoe, and you paddle a canoe.',
     ] },
     { id: 'word-class', ask: '', tip: 'Is the word naming a thing, doing an action, describing, or asking?', lines: [
       'draft: “I will draft my speech tonight.” What kind of word is draft here?|verb|noun',
@@ -37,13 +49,25 @@ export const DICTIONARY_Y7: BankSkill = {
       'sound: “Nana always gives sound advice.” What kind of word is sound here?|adjective|noun',
       'kai: “There is plenty of kai on the table.” What kind of word is kai here?|noun|verb',
       'wai: “Ko wai tō hoa?” asks about a friend. What kind of word is wai here?|question word|noun',
-    ] },
-    { id: 'swap-in', ask: '', tip: 'Swap the word for each choice and see if the sentence still makes sense.', lines: [
+    ], whys: [
+      'It follows “I will” and says what the person will do.',
+      'It follows “The netball” and names a time of year.',
+      'It tells what kind of advice Nana gives.',
+      'It names food that is on the table.',
+      'It asks who, so it is used to ask about a person.',
+    ], also: { title: 'What the names mean', steps: ['A noun names a person, place or thing.', 'A verb is a doing or being word.', 'An adjective describes a noun. A question word, like who, asks something.'] } },
+    { id: 'swap-in', ask: '', tip: 'Find the meaning in the entry that fits this sentence. Then pick the choice that says the same.', lines: [
       'draft: “My draft still had no ending.” Which words could take the place of draft?|rough version|finished book|group of animals',
       'current: “Who is the current captain?” Which words mean the same as current here?|the one now|the fastest one|the first one ever',
       'pitch: “It is too windy to pitch it here,” said the camper. What does pitch mean?|put up|throw|play on',
       'sound: “The old boat is still sound.” Which words mean the same as sound here?|in good condition|easy to hear|out at sea',
       'waka: “Our waka broke down on the motorway.” What is waka most likely here?|a van|a canoe|an aeroplane',
+    ], whys: [
+      'It had no ending yet, so it was writing still being worked on.',
+      'A captain is a person, and meaning 1 is about what is happening now.',
+      'It was too windy for a camper, so this is about a tent.',
+      'It is about an old boat, and sound can mean sensible or in good shape.',
+      'It broke down on a motorway, which is a road for vehicles.',
     ] },
     { id: 'te-reo', ask: '', tip: 'Use the English words around it, or the example in the entry, to help.', lines: [
       'kai: “Kei te kai a Mere.” What is Mere doing?|eating|cooking|buying food',
@@ -51,6 +75,12 @@ export const DICTIONARY_Y7: BankSkill = {
       'reo: “Tongan is the reo that we speak at home.” What does reo mean here?|language|voice|radio',
       'waka: Which of these could be called a waka?|a school bus|a bus stop|a bus driver',
       'wai: “He makariri te wai.” What is this sentence about?|water|a person|the weather',
+    ], whys: [
+      'The entry shows “Kei te kai au” means I am eating.',
+      'You count the time until camp, and meaning 2 of rā is a day.',
+      'Tongan is named, and Tongan is something that people speak.',
+      'The entry says waka can be a vehicle, and a bus is one of those.',
+      'The entry says wai is water, and makariri is about being cold.',
     ] },
     { id: 'phrases', ask: '', tip: 'A phrase can have its own meaning, so look near the end of the entry.', lines: [
       'season: “Plums are out of season in July.” What does this tell you?|It’s the wrong time for them.|They need more salt.|They taste best that month.',
@@ -58,6 +88,12 @@ export const DICTIONARY_Y7: BankSkill = {
       'kai: What would you most likely do in a wharekai?|have a meal|catch a bus|borrow a book',
       'ra: “Today is Koro’s rā whānau.” What might you bring?|a present|a sun hat|a boat sail',
       'reo: “I heard it on the reo irirangi.” Where did the news come from?|the radio|a language class|a choir',
+    ], whys: [
+      'The entry says out of season means not ripe or ready then.',
+      'The entry says “sound asleep” means sleeping deeply.',
+      'Wharekai is given as a dining hall, a place for eating.',
+      'The entry says rā whānau is a birthday, when people often give gifts.',
+      'The entry gives reo irirangi as the words for radio.',
     ] },
     { id: 'entry-parts', ask: '', tip: 'Every part of an entry has a job. Ask what it helps you to do.', lines: [
       'current: Why does the entry mention a currant?|The words are easily mixed up.|The words mean the same thing.|One word comes from the other.',
@@ -65,13 +101,25 @@ export const DICTIONARY_Y7: BankSkill = {
       'reo: What are the last two lines of this entry for?|to show the word in phrases|to add two new spellings|to name people who speak it',
       'waka: In meaning 2, what does “such as” tell you?|Other vehicles count too.|Only those three count.|Those three are canoes.',
       'wai: Why is “Ko wai ia” in this entry?|to show the word in use|to give a third meaning|to show how it is spelled',
+    ], whys: [
+      'The entry says “Take care” because they sound alike but differ by one letter.',
+      'A noun names a thing and a verb is a doing word.',
+      'They are phrases that have reo in them, with their meanings.',
+      'The words “such as” give examples, not the whole list.',
+      'It is an example sentence showing wai used to mean who.',
     ] },
-    { id: 'not-this-one', ask: '', tip: 'Test the sentences one at a time and look for the one that breaks the rule.', lines: [
+    { id: 'not-this-one', ask: '', tip: 'Try the meaning from the question, or each meaning, in the sentences. Find the one that does not fit.', lines: [
       'draft: Which sentence does not use meaning 1 of draft?|They drafted the ewes.|This draft is very messy.|Read me your draft.',
       'pitch: Which sentence uses a meaning that is not in this entry?|He made a sales pitch.|Pitch it over the plate.|The pitch needs mowing.',
       'season: Which sentence does not use meaning 1 of season?|Rugby season is over.|Autumn is a cool season.|Which season is the wettest?',
       'ra: Which sentence does not use meaning 2 of rā?|The rā was hot on my back.|It rained for three rā.|I walk to school every rā.',
       'wai: Which sentence does not use meaning 1 of wai?|Ko wai tō ingoa?|The wai is too deep here.|Fill the jug with wai.',
+    ], whys: [
+      'Ewes are sheep, so that one is about sorting animals, not writing.',
+      'A sales pitch is a talk to sell something, and no meaning here says that.',
+      'That one is about when a sport is played, not a part of the year.',
+      'That one is about the sun’s heat, not about days.',
+      'That one asks someone’s name, so it is not about water.',
     ] },
   ],
 };

@@ -3,7 +3,7 @@ import type { BankSkill } from '../bank';
 /** RS.Y2.CMP.STR.P5: What does it help us understand? */
 export const HELPS_US_KNOW_Y2: BankSkill = {
   id: 'helps-us-know-y2',
-  help: { title: 'What does it help us know?', steps: ['Read all the details.', 'Ask what they tell you when you put them together.', 'Pick what fits them all.'] },
+  help: { title: 'What does it help us know?', steps: ['Read all the details.', 'Put them together. What do they tell you?', 'Pick what fits them all.'] },
   texts: {
     worms: 'Worms dig tunnels in the soil. Air and water go down the tunnels. Then plant roots can grow well.',
     patrol: 'Road patrol kids hold out big signs. The cars stop. Then everyone can walk over the road to school.',
@@ -23,20 +23,38 @@ export const HELPS_US_KNOW_Y2: BankSkill = {
       'lemons: What does this help us understand?|Sharing can spread.|Lemons are hard to grow.|Eggs cost a lot.',
       'kiwi: What does this help us understand?|how kiwi find food|how kiwi make nests|how kiwi stay safe',
       'compost: What does this help us understand?|Old food can help a garden.|Apples grow next to carrots.|Carrots can go in the bin.',
+    ], whys: [
+      'Worm tunnels let in air and water for roots.',
+      'Hemi’s tower fell twice. He changed things, and then it stayed up.',
+      'One box of lemons led others to share food.',
+      'It tells how a kiwi pokes and sniffs for food.',
+      'Rotten apple cores help the carrots grow big.',
     ] },
-    { id: 'proof', ask: '', tip: 'Find the words that show it is so.', lines: [
+    { id: 'proof', ask: '', tip: 'Read each one alone. Would just these words show it?', lines: [
       'patrol: Which words show that the signs work?|“The cars stop.”|“Road patrol kids”|“hold out big signs”',
       'tower: Which words show that Hemi did it in the end?|“it stayed up”|“It fell again.”|“made the bottom wide”',
       'lemons: Which words show that other people shared too?|“beans and eggs”|“too many lemons”|“at her gate”',
       'kiwi: Which words show that a kiwi uses its nose?|“sniffs for worms”|“can’t see very well”|“into the ground”',
       'hat: Which words show that Isla uses the hat a lot?|“each day”|“so cold here”|“Thank you”',
+    ], whys: [
+      'If cars stop, the drivers have seen the signs.',
+      'This says the tower did not fall down.',
+      'These are foods other people put in the box.',
+      'Sniffing is something you do with your nose.',
+      'Each day means she wears it again and again.',
     ] },
-    { id: 'why', ask: '', tip: 'Ask yourself what would go wrong if they did not do it.', lines: [
+    { id: 'why', ask: '', tip: 'What would go wrong if nobody did this?', lines: [
       'patrol: Why do the kids hold out signs?|to stop the cars|to say hello|to show where school is',
       'seals: Why should we stay back from seals?|so they don’t get scared|so they go back to sea|so our dogs can play',
       'guide: Why should we not pat a guide dog at work?|It has a job to do.|It may be asleep.|It does not like people.',
       'kiwi: Why does a kiwi poke its beak into the ground?|to get food|to make a home|to help it see',
       'teeth: Why should we brush our teeth?|to get bits of food off|to make them grow|to help us drink water',
+    ], whys: [
+      'The cars stop, so people can walk over safely.',
+      'The text says close people may scare them.',
+      'The dog is busy helping someone who can’t see well.',
+      'It sniffs there for worms and bugs to eat.',
+      'Stuck bits of food can make holes in teeth.',
     ] },
     { id: 'who', ask: '', tip: 'Think about who could use what the text says.', lines: [
       'patrol: Who would this text help most?|kids who walk to school|kids who ride horses|kids who make signs',
@@ -44,6 +62,12 @@ export const HELPS_US_KNOW_Y2: BankSkill = {
       'guide: Who would this text help most?|people who see a dog working|people who want a puppy|people who fix roads',
       'compost: Who would this text help most?|people who grow food|people who sell apples|people who cook cakes',
       'teeth: Who would this text help most?|someone who skips brushing|someone who likes cooking|someone who can’t sleep',
+    ], whys: [
+      'Road patrol helps children cross to school.',
+      'Seals rest on beaches, so people there need this.',
+      'It tells what not to do near a working dog.',
+      'It tells how to make carrots grow big.',
+      'It tells why brushing matters for your teeth.',
     ] },
     { id: 'what-to-do', ask: '', tip: 'Turn what you read into something you could do.', lines: [
       'worms: You dig up a worm. What does the text help you know to do?|put it back in the soil|keep it in a dry box|put it in the bin',
@@ -51,6 +75,12 @@ export const HELPS_US_KNOW_Y2: BankSkill = {
       'guide: What should you do if you see a guide dog working?|leave it alone|give it a pat|call it to you',
       'compost: What does the text help you know to do with an apple core?|let it rot, then use it|plant it with carrots|give it to the birds',
       'teeth: What does the text help you know to pick at lunch?|water|fizzy drink|a sweet, sticky bar',
+    ], whys: [
+      'Worms help the soil when they are in it.',
+      'Hemi changed his tower until it stayed up.',
+      'The text says not to pat it while it works.',
+      'Rotted cores turn into compost for the garden.',
+      'The text says to drink this, not fizzy drinks.',
     ] },
     { id: 'what-like', ask: '', tip: 'Look at what they do. What does that tell you?', lines: [
       'tower: What does the text help us know about Hemi?|He does not give up.|He gets cross fast.|He likes small blocks.',
@@ -58,13 +88,25 @@ export const HELPS_US_KNOW_Y2: BankSkill = {
       'lemons: What does the text help us know about Mrs Patel?|She is kind.|She is hungry.|She keeps hens.',
       'kiwi: What does the text help us know that kiwi are good at?|smelling|seeing|flying',
       'hat: What does the text help us know about Isla?|She likes her hat.|She made a hat.|She lives with Koro.',
+    ], whys: [
+      'His tower fell twice, and he still tried again.',
+      'They come out of the sea to rest.',
+      'She had too many lemons and shared them.',
+      'It can’t see well, but it sniffs out food.',
+      'She wears it each day and says thank you.',
     ] },
-    { id: 'because', ask: '', tip: 'Find what changed, then what made it change.', lines: [
+    { id: 'because', ask: '', tip: 'Find that part. Read on to see what happened next.', lines: [
       'worms: What happens because worms dig?|Air gets into the soil.|The soil gets hard.|The roots break.',
       'patrol: What can happen because the cars stop?|Kids can cross the road.|The cars can park.|Kids can hold the signs.',
       'lemons: What happened because Mrs Patel left out the box?|People gave food too.|The lemons went bad.|She got more lemons.',
       'compost: What happened because Mum dug in the compost?|The carrots grew big.|The apples grew back.|The bin got full.',
       'hat: What is different because Koro sent the hat?|Isla’s ears are warm.|The wind is not cold.|Isla stays at home.',
+    ], whys: [
+      'The tunnels let air and water go down.',
+      'Stopped cars make it safe to walk over.',
+      'Soon other people put food in the box too.',
+      'She digs compost in, and the carrots grow big.',
+      'Isla says Now my ears are warm.',
     ] },
     { id: 'title', ask: '', tip: 'Pick the title that tells what the whole text helps us know.', lines: [
       'worms: Which title fits best?|“How Worms Help”|“How to Catch Worms”|“A Drink of Water”',
@@ -72,6 +114,12 @@ export const HELPS_US_KNOW_Y2: BankSkill = {
       'guide: Which title fits best?|“A Dog with a Job”|“My New Puppy”|“How to Cross a Road”',
       'teeth: Which title fits best?|“Look After Your Teeth”|“My First Loose Tooth”|“Good Night, Good Morning”',
       'hat: Which title fits best?|“Thank You, Koro”|“A Trip to See Koro”|“How to Make a Hat”',
+    ], whys: [
+      'It is all about what worm tunnels do for plants.',
+      'It tells why and how to stay back from seals.',
+      'It tells about a dog and the work it does.',
+      'Every sentence is about keeping teeth well.',
+      'The letter is to thank Koro for a gift.',
     ] },
   ],
 };

@@ -13,6 +13,13 @@ export const SORT_NOTES: BankSkill = {
       'You are planning a report on tūī. Where does “eats small berries” go?|Food|Home|Size',
       'You are planning a report on tūī. Where does “lives in forests and gardens” go?|Home|Food|Size',
       'You are planning a report on tūī. Where does “bigger than a sparrow” go?|Size|Food|Home',
+    ], whys: [
+      'Nectar is something tūī drink, so it is about food.',
+      'A nest is where the bird lives.',
+      'Centimetres tell how long the bird is.',
+      'Eating berries is about food.',
+      'Forests and gardens are places where the bird lives.',
+      'Comparing it with a sparrow tells how big it is.',
     ] },
     { id: 'kea', ...UNDER, tip: 'Is the note about what the kea eats, where it lives or what it looks like?', lines: [
       'In a report on kea: “olive green feathers”|Looks|Food|Home',
@@ -21,6 +28,13 @@ export const SORT_NOTES: BankSkill = {
       'In a report on kea: “long curved beak”|Looks|Food|Home',
       'In a report on kea: “nests in holes among rocks”|Home|Food|Looks',
       'In a report on kea: “orange under its wings”|Looks|Food|Home',
+    ], whys: [
+      'Feather colour is something you see.',
+      'Mountains are the place where kea live.',
+      'Roots and berries are things kea eat.',
+      'A beak’s shape is something you see.',
+      'Holes among rocks are where kea make a home.',
+      'The orange colour is something you see.',
     ] },
     { id: 'bees', ...UNDER, tip: 'Is the note about a body part, a meal or the place bees live?', lines: [
       'In a report on honey bees: “six legs”|Body|Food|Home',
@@ -28,6 +42,12 @@ export const SORT_NOTES: BankSkill = {
       'In a report on honey bees: “eat pollen”|Food|Body|Home',
       'In a report on honey bees: “two pairs of wings”|Body|Food|Home',
       'In a report on honey bees: “build rooms out of wax”|Home|Body|Food',
+    ], whys: [
+      'Legs are parts of a bee’s body.',
+      'A hive is the place where bees live.',
+      'Pollen is something bees eat.',
+      'Wings are parts of a bee’s body.',
+      'The wax rooms are part of the hive where bees live.',
     ] },
     { id: 'odd-food', ask: '', tip: 'Two notes are about eating or drinking. Find the one that is not.', lines: [
       'Which note does not belong under Food?|has white throat feathers|eats insects|drinks nectar',
@@ -35,6 +55,12 @@ export const SORT_NOTES: BankSkill = {
       'In a report on penguins, which note does not belong under Food?|waddles on land|eats small fish|swallows krill',
       'In a report on rabbits, which note does not belong under Food?|has long ears|nibbles clover|munches carrots',
       'In a report on cows, which note does not belong under Food?|has a long tail|eats grass|chews its cud',
+    ], whys: [
+      'Feathers are about how a bird looks, not what it eats.',
+      'A woolly coat is about how sheep look.',
+      'Waddling is about how penguins move.',
+      'Long ears are about how rabbits look.',
+      'A long tail is about how cows look.',
     ] },
     { id: 'odd-other', ask: 'Which note does not belong?', tip: 'Read the heading first. Two notes match it and one does not.', lines: [
       'The heading is Home, in a report on rabbits.|eats lettuce|digs a burrow|sleeps underground',
@@ -42,6 +68,12 @@ export const SORT_NOTES: BankSkill = {
       'The heading is Weather, in a report on a trip.|we packed sandwiches|it was windy|rain fell at noon',
       'The heading is Size, in a report on whales.|sings long songs|longer than a bus|heavier than a truck',
       'The heading is Home, in a report on fish.|has shiny scales|lives in rivers|hides among weeds',
+    ], whys: [
+      'Eating lettuce is about food. The others are about where rabbits live.',
+      'Eating stems is about food. The others tell what a pūkeko looks like.',
+      'Sandwiches are not weather. Wind and rain are.',
+      'Singing is a sound. The others tell how big whales are.',
+      'Scales are about looks. The others tell where fish live.',
     ] },
     { id: 'heading', ask: 'Which heading fits all the notes?', tip: 'Ask what the three notes have in common.', lines: [
       '“roots, berries, seeds”|Food|Home|Size',
@@ -50,6 +82,13 @@ export const SORT_NOTES: BankSkill = {
       '“squawk, chirp, whistle”|Sounds|Colours|Homes',
       '“goggles, towel, togs”|Things to bring|Places to go|Times to start',
       '“flour, eggs, milk”|What you need|How to cook it|Who will eat it',
+    ], whys: [
+      'Roots, berries and seeds are all things that can be eaten.',
+      'A nest, a burrow and a cave are all places animals live.',
+      'Red, green and yellow are all colours.',
+      'Squawk, chirp and whistle are all noises.',
+      'Goggles, a towel and togs are things you take swimming.',
+      'Flour, eggs and milk are things you need for cooking.',
     ] },
     { id: 'belongs', ask: '', tip: 'Think about what the heading is asking. Which note answers it?', lines: [
       'Which note belongs under Food?|catches moths|has soft feathers|sleeps in a log',
@@ -58,14 +97,28 @@ export const SORT_NOTES: BankSkill = {
       'Which note belongs under Sounds?|croaks after rain|has webbed feet|eats flies',
       'Which note belongs under Size?|as long as my hand|likes damp places|eats insects',
       'Which note belongs under Movement?|hops on strong legs|has green skin|eats slugs',
+    ], whys: [
+      'Moths are something an animal eats.',
+      'A burrow is a place to live.',
+      'Spikes on a back are something you can see.',
+      'A croak is a sound.',
+      '“as long as my hand” tells how big it is.',
+      'Hopping is a way of moving.',
     ] },
-    { id: 'event', ...UNDER, tip: 'Does the note tell a time, a place or something to take with you?', lines: [
+    { id: 'event', ...UNDER, tip: 'Is the note about a time, a place or some things?', lines: [
       'In a plan for a picnic: “at the river park”|Where|When|What to bring',
       'In a plan for a picnic: “Sunday at noon”|When|Where|What to bring',
       'In a plan for a picnic: “a rug and cups”|What to bring|Where|When',
       'In a plan for a school fair: “in the hall”|Where|When|What to sell',
       'In a plan for a school fair: “the last Friday in May”|When|Where|What to sell',
       'In a plan for a school fair: “muffins and plants”|What to sell|Where|When',
+    ], whys: [
+      'A river park is a place.',
+      'Sunday at noon is a day and time.',
+      'A rug and cups are things to take.',
+      'The hall is a place.',
+      'The last Friday in May is a date.',
+      'Muffins and plants are things people can buy at a fair.',
     ] },
   ],
 };

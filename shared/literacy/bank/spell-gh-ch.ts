@@ -3,66 +3,111 @@ import type { BankSkill } from './bank';
 /** NZC English 2026 p. 80: Spell gh as f, and ch three ways */
 export const SPELL_GH_CH: BankSkill = {
   id: 'spell-gh-ch',
-  help: { title: 'Two letters, new sounds', steps: ['gh can say f, as in trough.', 'ch can sound as in chip, like sh, or like k.'] },
+  help: { title: 'Two letters, new sounds', steps: ['“gh” can sound like “f”, as in trough.', '“ch” can sound as in chip, as in ship, or like a “k”.'] },
   types: [
-    { id: 'ch-sounds-k', ask: '', quiet: true, tip: 'Say each word aloud. Listen to the sound that ch makes.', lines: [
+    { id: 'ch-sounds-k', ask: '', quiet: true, tip: 'Say each word aloud. Listen to the sound that “ch” makes.', lines: [
       'In which word does ch sound like k?|chemist|cheese|chef',
       'In which word does ch sound like k?|school|chips|chalet',
       'In which word does ch sound like k?|anchor|lunch|chute',
       'In which word does ch sound like k?|echo|peach|machine',
       'In which word does ch sound like k?|stomach|bench|brochure',
+    ], whys: [
+      'Chemist starts with a “k” sound. Cheese and chef do not.',
+      'School has a “k” sound. Chips and chalet do not.',
+      'Anchor has a “k” sound. Lunch and chute do not.',
+      'Echo has a “k” sound. Peach and machine do not.',
+      'Stomach ends in a “k” sound. Bench and brochure do not.',
     ] },
-    { id: 'gh-gap', ask: 'Which letters are missing?', sound: true, door: true, tip: 'You hear f, but the word may not use that letter. Picture it in a book.', lines: [
+    { id: 'gh-gap', ask: 'Which letters are missing?', sound: true, door: true, tip: 'These words end in an “f” sound. Think of the letters at the end of trough.', lines: [
       'That is enou__ cake for me.|gh|ph|ff',
       'The bark of the old tree felt rou__.|gh|ph|ff',
       'A tickly throat made me cou__.|gh|ph|ff',
       'Sione’s joke made us all lau__.|gh|ph|ff',
       'The crust was too tou__ to chew.|gh|ph|ff',
-    ] },
+    ], why: 'The letters “gh” can sound like “f”, as they do in trough.', also: { title: 'Or try this', steps: ['Words like trough and draughty belong to this family.'] } },
     { id: 'ch-sounds-sh', ask: '', quiet: true, tip: 'Listen for the soft sound you make to ask for quiet.', lines: [
       'In which word does ch sound like sh?|chef|cheese|chemist',
       'In which word does ch sound like sh?|machine|church|anchor',
       'In which word does ch sound like sh?|parachute|chicken|school',
       'In which word does ch sound like sh?|brochure|branch|choir',
       'In which word does ch sound like sh?|chalet|chimney|echo',
+    ], whys: [
+      'Chef starts like ship. Cheese and chemist do not.',
+      'Machine has the sound at the start of ship. Church and anchor do not.',
+      'Parachute has the sound at the start of ship. Chicken and school do not.',
+      'Brochure has the sound at the start of ship. Branch and choir do not.',
+      'Chalet starts like ship. Chimney and echo do not.',
     ] },
-    { id: 'gh-sounds-f', ask: '', quiet: true, tip: 'In some words gh is silent. In others you can hear it.', lines: [
+    { id: 'gh-sounds-f', ask: '', quiet: true, tip: 'Say each word aloud. In which one do your top teeth touch your bottom lip?', lines: [
       'In which word does gh sound like f?|laugh|light|high',
       'In which word does gh sound like f?|cough|night|sigh',
       'In which word does gh sound like f?|rough|though|weigh',
       'In which word does gh sound like f?|tough|through|eight',
       'In which word does gh sound like f?|enough|caught|bright',
+    ], whys: [
+      'Laugh ends with an “f” sound. In light and high, “gh” is silent.',
+      'Cough ends with an “f” sound. Night and sigh do not.',
+      'Rough ends with an “f” sound. Though and weigh do not.',
+      'Tough ends with an “f” sound. Through and eight do not.',
+      'Enough ends with an “f” sound. Caught and bright do not.',
     ] },
-    { id: 'k-gap', ask: 'Which letters are missing?', sound: true, door: true, tip: 'You hear k, but some of these words came from Greek.', lines: [
+    { id: 'k-gap', ask: 'Which letters are missing?', sound: true, door: true, tip: 'You hear “k”, but that letter may not be used. Think how Christmas is spelled.', lines: [
       'The s__ool bus was late today.|ch|k|ck',
       'My sore tooth began to a__e.|ch|k|ck',
       'The boat dropped its an__or.|ch|k|ck',
       'We heard an e__o in the cave.|ch|k|ck',
       'The or__estra began to play.|ch|k|ck',
       'Aroha sings in the school __oir.|ch|k|sh',
-    ] },
-    { id: 'sh-gap', ask: 'Which letters are missing?', sound: true, door: true, tip: 'You hear sh, but these words do not spell it the usual way.', lines: [
+    ], whys: [
+      'School spells its “k” sound with “ch”, just as scholar does.',
+      'Ache ends in a “k” sound that is spelled “ch”.',
+      'Anchor spells its “k” sound with “ch”, as Christmas does.',
+      'Echo spells its “k” sound with “ch”, as Christmas does.',
+      'Orchestra spells its “k” sound with “ch”, as chord does.',
+      'Choir starts with a “k” sound spelled “ch”, as chorus does.',
+    ], also: { title: 'Or try this', steps: ['Christmas, chord and character spell their “k” sound the same way.'] } },
+    { id: 'sh-gap', ask: 'Which letters are missing?', sound: true, door: true, tip: 'You hear the start of ship, spelled another way. Think of French words like chandelier.', lines: [
       'The __ef made a tasty soup.|ch|sh|s',
       'Dad fixed the washing ma__ine.|ch|sh|tch',
       'She floated down with a para__ute.|ch|sh|tch',
       'Read the bro__ure about the zoo.|ch|sh|s',
       'We stayed in a snowy __alet.|ch|sh|s',
       'Grandad has a bushy mousta__e.|ch|sh|tch',
-    ] },
-    { id: 'same-sound', ask: '', quiet: true, tip: 'Say the first word, find its ch sound, then try each choice.', lines: [
+    ], why: 'This word came from French, where “ch” often makes the sound at the start of ship.', also: { title: 'Or try this', steps: ['Champagne, chandelier and quiche are French words in the same family.'] } },
+    { id: 'same-sound', ask: '', quiet: true, tip: 'Say the first word, find its “ch” sound, then try each choice.', lines: [
       'Which word has the same ch sound as “school”?|echo|lunch|chef',
       'Which word has the same ch sound as “chef”?|machine|chess|ache',
       'Which word has the same ch sound as “chip”?|beach|chemist|chalet',
       'Which word has the same ch sound as “anchor”?|stomach|chimney|chute',
       'Which word has the same ch sound as “parachute”?|brochure|cheek|chorus',
+    ], whys: [
+      'School and echo both have a “k” sound.',
+      'Chef and machine both have the sound at the start of ship.',
+      'Chip and beach both have the sound at the start of chop.',
+      'Anchor and stomach both have a “k” sound.',
+      'Parachute and brochure both have the sound at the start of ship.',
     ] },
-    { id: 'clue', ask: '', tip: 'Think about what the clue means, then read every choice.', lines: [
+    { id: 'clue', ask: '', tip: 'Say each choice, remembering that “gh” can say “f” and “ch” can say “k”. Then match the meaning.', lines: [
       'Which word means hard to chew?|tough|laugh|cough',
       'Which word means as much as you need?|enough|rough|laugh',
       'Which word names a person who sells medicine?|chemist|chef|choir',
       'Which word names a group of singers?|choir|chef|anchor',
       'Which word means a sound that bounces back?|echo|ache|anchor',
       'Which word means bumpy, not smooth?|rough|cough|laugh',
+    ], whys: [
+      'Tough means hard to cut or chew.',
+      'Enough means as much as is needed, and no more.',
+      'A chemist gets medicines ready and sells them.',
+      'A choir is a group of people who sing together.',
+      'An echo is a sound that comes back to you.',
+      'Rough means bumpy or uneven.',
+    ], clues: [
+      'Old meat can be so hard that your teeth struggle with it.',
+      'If you have had plenty of food, you need no more.',
+      'Think of chemicals, which can be mixed to make medicines.',
+      'They stand together and sing, often at school or in a church.',
+      'Shout “hello” in a cave and you hear it again.',
+      'Sandpaper feels like this when you run a finger over it.',
     ] },
   ],
 };

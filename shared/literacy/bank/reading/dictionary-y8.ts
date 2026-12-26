@@ -3,7 +3,7 @@ import type { BankSkill } from '../bank';
 /** RS.Y8.CMP.VOC.P4: Dictionary meanings, harder words */
 export const DICTIONARY_Y8: BankSkill = {
   id: 'dictionary-y8',
-  help: { title: 'Choosing the right meaning', steps: ['Read every numbered meaning, not just the first.', 'Try each one in the sentence.', 'Check the label: is the word a thing or an action there?'] },
+  help: { title: 'Choosing the right meaning', steps: ['Read every numbered meaning, not just the first.', 'Try each one in the sentence.', 'Check the label: is the word a thing, an action or a describing word there?'] },
   texts: {
     sanction: 'sanction ¶ 1. (verb) to give official permission for something. ¶ 2. (noun) a penalty for breaking a rule. ¶ From a club newsletter: The committee has agreed to sanction the winter tramp. Walkers who leave the marked track will face a sanction, which last year meant washing every pot in the hut.',
     hoki: 'hoki ¶ 1. (verb) to return, to go back. ¶ 2. (particle) also, too. ¶ 3. (noun) a silvery fish that lives in deep sea water. ¶ Note on the fridge: Kua hoki a Pāpā ki te mahi, so he can’t cook tonight. There is some hoki for tea. Put the oven on at five.',
@@ -21,27 +21,51 @@ export const DICTIONARY_Y8: BankSkill = {
       'temper: In “temper a telling-off”, which meaning is it?|meaning 2|meaning 1|meaning 3',
       'yield: In “This year’s yield”, which meaning is it?|meaning 3|meaning 1|meaning 2',
       'draft: In “draft the ewes”, which meaning is it?|meaning 3|meaning 1|meaning 2',
+    ], whys: [
+      'The committee “has agreed to” it, so they are giving official permission for the tramp.',
+      'It is “for tea” and goes in the oven, so it is the silvery fish.',
+      'A biscuit makes a telling-off feel gentler, so here it means to make something less harsh.',
+      '“This year’s” yield was “four tonnes”, so it is the amount that was produced.',
+      'Ewes are sheep, and Ana is helping on the farm, so it means to sort animals into groups.',
     ] },
-    { id: 'meaning-in-a-new-sentence', ask: '', tip: 'Use the clues around the word in the new sentence.', lines: [
+    { id: 'meaning-in-a-new-sentence', ask: '', tip: 'Try each meaning from the entry in the new sentence. Check any macrons too.', lines: [
       'macron: “My mum and dad came to help.” Which word from the entries fits them?|mātua|matua|kēkē',
       'tau: The pilot smiles. “Kua tau te waka rererangi.” (The plane.) Which meaning fits?|meaning 3|meaning 1|meaning 2',
       'abstract: “Her abstract painting is all red squares.” Which meaning fits?|meaning 2|meaning 1|meaning 3',
       'sanction: “The sanction was a one-match ban.” Which meaning fits?|meaning 2|meaning 1',
       'hoki: “Kei te hoki au ki te kāinga.” (I’m off home.) Which meaning fits?|meaning 1|meaning 2|meaning 3',
+    ], whys: [
+      'Mum and dad are parents, and the word for parents has a macron on its first “a”.',
+      'A plane “kua tau” has come to rest, so it means to land.',
+      'The painting is “all red squares”, shapes and colours rather than real things.',
+      'A “one-match ban” is a punishment, so it is the penalty for breaking a rule.',
+      'The speaker is “off home”, so they are going back somewhere.',
     ] },
-    { id: 'find-the-sentence', ask: '', tip: 'Read the meaning first, then test it in each choice.', lines: [
+    { id: 'find-the-sentence', ask: '', tip: 'Check the entry for the meaning and spelling, macrons too. Then test each choice.', lines: [
       'temper: Which sentence uses meaning 1?|Aroha lost her temper.|They temper steel in the shed.|Temper your hopes a little.',
       'macron: What should the gala sign have said?|Keke: $2 a slice|Mātua: $2 a slice|Matua: $2 a slice',
       'yield: Which sentence uses meaning 2?|The gate began to yield.|The yield was very high.|These vines yield grapes.',
       'tau: Which English sentence has the idea of meaning 2 in it?|Eight is a lucky number.|It has been a long year.|The duck came down to land.',
       'draft: Which sentence uses meaning 2?|I’ll draft a letter tonight.|My draft was a real mess.|We draft the calves in March.',
+    ], whys: [
+      '“Lost her temper” is about how calm or angry she is, which is the noun meaning.',
+      'The gala was selling cake, and cake is spelled “keke”, with no macrons.',
+      'A gate that begins to yield is giving way, which is the second meaning.',
+      'Eight is a number, and the second meaning of “tau” is a number.',
+      'Here “draft” means to write a first version of a letter.',
     ] },
-    { id: 'swap-the-word', ask: '', tip: 'The swap must keep the sense of the sentence.', lines: [
+    { id: 'swap-the-word', ask: '', tip: 'Find those words in the text. Check the entry, macrons too, then test each choice.', lines: [
       'sanction: Which word could replace “sanction” in “face a sanction”?|punishment|permission|committee',
       'macron: What did the gala sign really say was for sale?|armpit|cake|parents',
       'yield: Which words could replace “yield to” in the part about the bull?|give way to|grow food for|be sold to',
       'abstract: In the advice, what does “too abstract to weigh” tell us about happiness?|It isn’t a solid thing|It is only a short report|It is a colourful picture',
       'draft: Which word could replace “draft” in “draft the ewes”?|sort|feed|write',
+    ], whys: [
+      'A sanction you “face” for leaving the track is a penalty, so it is a punishment.',
+      '“Kēkē” with macrons means armpit, though the school meant to write “keke”, cake.',
+      'The hungry bull was too much for the fence, so it had to give way.',
+      '“Abstract” means about ideas, not things you can touch, so there is nothing to weigh.',
+      'On a farm, to draft ewes is to sort them into groups.',
     ] },
     { id: 'reading-the-entry', ask: '', tip: 'Labels and spelling marks in an entry carry information.', lines: [
       'macron: What do these entries show about macrons?|They can change the meaning|They are only for decoration|They always show more than one',
@@ -49,6 +73,12 @@ export const DICTIONARY_Y8: BankSkill = {
       'abstract: In “read the abstract first”, what kind of word is it?|a noun|an adjective',
       'temper: What does the label “(verb)” tell you about meanings 2 and 3?|They are actions|They are feelings|They are names of tools',
       'hoki: Which meaning names something you could hold?|meaning 3|meaning 1|meaning 2',
+    ], whys: [
+      '“Keke” is cake but “kēkē” is armpit, so the macrons make a different word.',
+      'In “kua tau te manu” the bird is doing something, landing, so it is a verb.',
+      'It is a thing that judges read, a short summary, so it is a noun.',
+      'A verb is a doing word, so both meanings are things someone can do.',
+      'A fish is a real object you can hold, but returning and “also” are not.',
     ] },
     { id: 'what-it-tells-us', ask: '', tip: 'Put the right meaning in, then picture what is going on.', lines: [
       'temper: What did Grandad do when he told people off?|He softened it with a treat|He got angrier as he spoke|He made them work the forge',
@@ -56,6 +86,12 @@ export const DICTIONARY_Y8: BankSkill = {
       'tau: In the second sentence, what has the bird done?|settled in a tree|turned one year old|hatched from an egg',
       'abstract: What do the judges read first?|a short summary|the whole report|the list of results',
       'draft: Which thing had mud on it?|a rough version of a speech|a sheep that Ana had sorted|a diary from the farm',
+    ], whys: [
+      'He would “temper a telling-off with a biscuit”, which makes it less harsh.',
+      'The fence “had to yield” to a hungry bull, so it gave way to the animal.',
+      '“Kua tau te manu ki runga i te rākau” says the bird has landed on the tree.',
+      '“Judges read the abstract first”, and here an abstract is a short summary of a report.',
+      '“The first draft had mud on it”, and that draft is the first version of the speech.',
     ] },
     { id: 'fix-the-mix-up', ask: '', tip: 'Someone has used the wrong meaning. Find the one that fits.', lines: [
       'sanction: Kit thinks walkers who “face a sanction” get a reward. What do they get?|a job as a penalty|a place on the committee|permission to leave the track',
@@ -63,13 +99,25 @@ export const DICTIONARY_Y8: BankSkill = {
       'temper: Lee thinks “temper a blade” means getting cross with it. What does it mean?|to make it tough|to make it blunt|to put it away',
       'abstract: Max painted squares when asked for “the abstract”. What was wanted?|a few clear sentences|a brighter painting|something to count',
       'tau: Ali thinks “i te tau 2019” is about landing. What does “tau” mean there?|year|tree|bird',
+    ], whys: [
+      'Here a sanction is a penalty, and the note says it was washing every pot in the hut.',
+      'Here “hoki” means to return, and “ki te mahi” means to work.',
+      'Grandad worked at a forge, so he made metal tough by heating and cooling it.',
+      'In science fair advice, an abstract is a short summary of a report.',
+      '“I te tau 2019” is followed by a date, so “tau” means a year.',
     ] },
-    { id: 'turn-it-round', ask: '', tip: 'Be sure of the meaning first, then turn it round.', lines: [
+    { id: 'turn-it-round', ask: '', tip: 'Find the meaning in the entry first. For an opposite, think of the reverse. Check spellings closely.', lines: [
       'sanction: Which word is the opposite of “sanction”, meaning 1?|forbid|allow|agree',
       'hoki: Which is the opposite of “hoki”, meaning 1?|to set out|to come home|to join in',
       'macron: How do you turn “father” into “parents” in these entries?|add a macron to matua|add two macrons to keke|take the macrons off kēkē',
       'yield: Which is the opposite of “yield”, meaning 2?|to hold firm|to grow well|to give in',
       'draft: Which is the opposite of “draft”, meaning 3?|to mix the animals up|to sort the animals by age|to write a final copy',
+    ], whys: [
+      'Meaning 1 is to give permission, so the opposite is to refuse it, to forbid.',
+      'Meaning 1 is to return, so the opposite is to leave on a journey.',
+      '“Matua” is father or uncle, and “mātua”, with a macron, is parents.',
+      'Meaning 2 is to give way, so the opposite is to stay put.',
+      'Meaning 3 is to sort animals into groups, so the opposite is to jumble them.',
     ] },
   ],
 };

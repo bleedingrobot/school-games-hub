@@ -4,7 +4,7 @@
  * dropped in without touching game code.
  */
 import type { FactAnswer, FactStats } from './leitner';
-import type { LiteracyShow } from '../literacy/show';
+import type { LiteracyEnd, LiteracyShow } from '../literacy/show';
 import type { Figure } from './figure';
 import type { Band, QuestionContext } from './selector';
 
@@ -49,6 +49,8 @@ export interface Question {
   figure?: Figure;
   /** A literacy question (shared/literacy): what Hear it says and its Help me card. The box then uses none of its maths help. */
   literacy?: LiteracyShow;
+  /** A literacy question's answer and why. Kept by the server like `answer` (publicQuestion leaves it out). */
+  end?: LiteracyEnd;
   /** The numbers the question was made from, so the server can make it again and check it. */
   params?: number[];
   band: Band;

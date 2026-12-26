@@ -28,12 +28,29 @@ export interface BankType {
   /** The word with the gap is enough by itself (br__t: igh, ie or y), so Neon Jump may put it on its answer doors. */
   door?: boolean;
   lines: readonly string[];
+  /**
+   * Why the answer is right, shown with it by Show me and after a wrong answer: one for the whole type if it is true and to the
+   * point for every line, or else `whys`, one a line in the same order.
+   */
+  why?: string;
+  whys?: readonly string[];
+  /** One more step for Help me, a line each: the word in another sentence, or a way to remember which spelling. Never the answer. */
+  clues?: readonly string[];
+  also?: BankCard;
+}
+
+/** A help card. `also` ones stand under the first: another way to work it out ("Or try this"). */
+export interface BankCard {
+  title: string;
+  steps: readonly string[];
 }
 
 export interface BankSkill {
   id: string;
   /** The Help me card: the rule in a few words, then one to three short steps. */
-  help: { title: string; steps: readonly string[] };
+  help: BankCard & { also?: BankCard };
+  /** The choices are letters: Help me shows each with a picture (LETTER_PICTURES) and says its name when tapped. */
+  letters?: true;
   types: readonly BankType[];
   /**
    * Short texts to read, by name, with ¶ between lines or paragraphs. Every line then starts with the name of its text:

@@ -11,6 +11,18 @@ export const FIGURATIVE_Y4: BankSkill = {
       '“I’m so hungry I could eat a horse.”|I am very hungry.|I like horses.|I am full.',
       '“The queue went on forever.”|The queue was very long.|The queue never ended.|There was no queue.',
       '“My feet are killing me.”|My feet are very sore.|My feet are weapons.|My feet are cold.',
+    ], whys: [
+      'A real tonne is as heavy as a small car, so it is stretched.',
+      'Nobody says a thing that often. It shows they are fed up.',
+      'Nobody can eat a whole horse. It shows how big the hunger is.',
+      'Every queue ends. The words show how long the wait felt.',
+      'Feet can’t kill anyone. The words show how much they hurt.',
+    ], clues: [
+      'A truck can carry a few tonnes. Think what a tonne feels like.',
+      'People pick a huge number like this when they are fed up.',
+      'A horse is very big. Think who would want that much food.',
+      'Forever means with no end. Think how waiting can feel.',
+      'When a bad tooth “kills” you, what is it doing?',
     ] },
     { id: 'literal-or-not', ask: 'Is this literal or figurative?', tip: 'Could it really happen just like that?', lines: [
       'The moon was a silver coin.|figurative|literal',
@@ -18,6 +30,12 @@ export const FIGURATIVE_Y4: BankSkill = {
       'Her eyes were stars.|figurative|literal',
       'The jar is made of glass.|literal|figurative',
       'The classroom was a zoo.|figurative|literal',
+    ], whys: [
+      'The moon is not a real coin. It only looks like one.',
+      'The moon really can be full, when it looks round.',
+      'Eyes can’t be real stars. It means they shine.',
+      'A jar really can be made of glass.',
+      'A classroom is not a zoo. It means it was noisy and wild.',
     ] },
     { id: 'literal-or-not-more', ask: 'Is this literal or figurative?', tip: 'Could it really happen just like that?', lines: [
       'Dad filled the bath for the baby.|literal|figurative',
@@ -25,13 +43,31 @@ export const FIGURATIVE_Y4: BankSkill = {
       'The waves crashed on the rocks.|literal|figurative',
       'The waves clawed at the boat.|figurative|literal',
       'The bread is in the oven.|literal|figurative',
+    ], whys: [
+      'A person really can fill a bath with water.',
+      'He is not a real monster. It means he is grumpy or wild.',
+      'Real waves do hit rocks with a crash.',
+      'Waves have no claws. They are shown as a wild animal.',
+      'Bread really does go in an oven to bake.',
     ] },
-    { id: 'simile-meaning', ask: 'What does the writer mean?', tip: 'What are the two things both like?', lines: [
+    { id: 'simile-meaning', ask: 'What does the writer mean?', tip: 'Which two things are matched? How are they the same?', lines: [
       '“He was as quiet as a mouse.”|He made very little noise.|He had a tail.|He was tiny.',
       '“She swims like a fish.”|She swims very well.|She has fins.|She eats fish.',
       '“The blanket was as light as a feather.”|It weighed very little.|It was made of birds.|It was bright.',
       '“His hands were like ice.”|His hands were very cold.|His hands were clear.|His hands melted.',
       '“The road was like a ribbon.”|It was long and winding.|It was tied in a bow.|It was soft.',
+    ], whys: [
+      'A mouse makes hardly any noise, and so did he.',
+      'Fish move easily through water, and so does she.',
+      'A feather weighs almost nothing.',
+      'Ice is very cold, and his hands felt the same.',
+      'A ribbon is long and curvy, like the road.',
+    ], clues: [
+      'Think of a mouse creeping past you. What do you hear?',
+      'Think of how a fish moves through water.',
+      'Hold a feather in your hand. What do you notice?',
+      'Think how it feels to hold ice.',
+      'Drop a ribbon on the floor. Look at its shape.',
     ] },
     { id: 'metaphor-meaning', ask: 'What does the writer mean?', tip: 'What is it being compared to, and why?', lines: [
       '“Koro is a rock.”|He is strong and steady.|He is made of stone.|He is hard to lift.',
@@ -39,6 +75,18 @@ export const FIGURATIVE_Y4: BankSkill = {
       '“Her words were knives.”|Her words hurt.|She was cooking.|She spoke of metal.',
       '“The wind was a wolf at the door.”|It howled and sounded scary.|There was a wolf.|The door was furry.',
       '“Time is a thief.”|Time goes by too quickly.|Someone stole a clock.|The clock is broken.',
+    ], whys: [
+      'A rock is solid and stays put, so Koro can be relied on.',
+      'A mirror is smooth and shows things, like calm water.',
+      'Knives cut, and unkind words can hurt just as much.',
+      'Wolves howl, and so does a strong wind.',
+      'A thief takes things, and time seems to take our days.',
+    ], clues: [
+      'A big rock does not budge in a storm.',
+      'Think what a mirror looks like and what you see in it.',
+      'Think what a knife can do to you, then think of feelings.',
+      'Think of the noise a wolf makes at night.',
+      'A thief takes things before you notice.',
     ] },
     { id: 'mood', ask: 'What mood does this make?', tip: 'How do you feel when you read it?', lines: [
       '“Fog crept over the silent graves.”|spooky|cheerful|silly',
@@ -46,20 +94,38 @@ export const FIGURATIVE_Y4: BankSkill = {
       '“Rain wept down the empty windows.”|sad|funny|proud',
       '“The kettle sang and the cat purred.”|cosy|scary|sad',
       '“The black clouds growled above us.”|threatening|cheerful|sleepy',
+    ], whys: [
+      'Fog that creeps and silent graves make you feel uneasy.',
+      'Bright sun and dancing are cheerful things.',
+      'Wept means cried, and empty windows feel lonely.',
+      'A singing kettle and purring cat feel warm and safe.',
+      'A growl is a warning, and black clouds mean a storm.',
     ] },
-    { id: 'stronger', ask: 'Which one paints the strongest picture?', tip: 'Which one can you see, hear or feel?', lines: [
+    { id: 'stronger', ask: 'Which one paints the strongest picture?', tip: 'Which one makes the clearest picture? Look for a word that does more than name it.', lines: [
       'Tell about a fast runner.|She flew down the track.|She ran.|She was in a race.',
       'Tell about a loud crowd.|The crowd roared like the sea.|The crowd was loud.|There was a crowd.',
       'Tell about a cold morning.|The frost bit my fingers.|It was cold.|It was morning.',
       'Tell about an old house.|The stairs groaned.|The house was old.|There were stairs.',
       'Tell about a bright bird.|The bird was a blue spark.|The bird was blue.|It was a bird.',
+    ], whys: [
+      'Flew makes you see someone moving as fast as a bird.',
+      'You can hear it, like big waves crashing.',
+      'Bit lets you feel the sharp sting of the cold.',
+      'Groaned lets you hear the old wood under someone’s feet.',
+      'A spark makes you see a quick flash of bright blue.',
     ] },
-    { id: 'why', ask: 'Why does the writer say it this way?', tip: 'What idea does it make stronger?', lines: [
+    { id: 'why', ask: 'Why does the writer say it this way?', tip: 'First ask what really happened. Then think what the special word tells you about it.', lines: [
       '“The hill swallowed the sun.”|to show the sun going down|to show a hungry hill|to teach a fact',
       '“His stomach growled like a bear.”|to show he was very hungry|to show a bear was near|to show he was cross',
       '“The desk was drowning in paper.”|to show there was too much|to show it was wet|to show it was new',
       '“The leaves whispered.”|to show a soft sound|to show leaves can talk|to tell a secret',
       '“The bus crawled up the hill.”|to show it was slow|to show it had knees|to show it was small',
+    ], whys: [
+      'Swallowed shows the sun slowly going out of sight.',
+      'A bear’s growl is loud, so his tummy was rumbling for food.',
+      'Drowning means covered right over, so the pile was huge.',
+      'A whisper is very quiet, like leaves rubbing together.',
+      'Crawling is very slow, and hills slow a bus down.',
     ] },
   ],
 };

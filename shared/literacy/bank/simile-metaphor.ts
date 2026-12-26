@@ -11,7 +11,7 @@ export const SIMILE_METAPHOR: BankSkill = {
       'Which one is a simile?|loud like a drum|a very loud drum|the drum is loud',
       'Which one is a simile?|as light as a feather|a light feather|the feather fell',
       'Which one is a simile?|as cold as ice|icy cold drinks|the ice is cold',
-    ] },
+    ], why: 'It uses like or as to compare one thing with a different thing, which makes a simile.' },
     { id: 'pick-metaphor', ask: '', tip: 'A metaphor says it is that thing, without like or as.', lines: [
       'Which one is a metaphor?|The moon is a silver coin.|The moon is like a coin.|The moon is bright.',
       'Which one is a metaphor?|Our room is a beehive.|Our room is like a hive.|Our room is busy.',
@@ -19,6 +19,13 @@ export const SIMILE_METAPHOR: BankSkill = {
       'Which one is a metaphor?|My brother is a monkey.|He climbs like a monkey.|My brother can climb.',
       'Which one is a metaphor?|The stars are tiny lamps.|The stars shine like lamps.|The stars are far away.',
       'Which one is a metaphor?|My feet are ice blocks.|My feet are as cold as ice.|My feet are very cold.',
+    ], whys: [
+      'It says the moon is a coin, with no like or as.',
+      'It says the room is a beehive, not just like one.',
+      'It says the snow is a rug, with no like or as.',
+      'It says the brother is a monkey, not that he is like one.',
+      'It says the stars are lamps, with no like or as.',
+      'It says the feet are ice blocks, not just as cold as ice.',
     ] },
     { id: 'compared-simile', ask: '', tip: 'Find like or as. What comes after it?', lines: [
       '“Her smile was as bright as the sun.” What is her smile compared to?|the sun|a lamp|a star',
@@ -27,14 +34,14 @@ export const SIMILE_METAPHOR: BankSkill = {
       '“Tama swims like a dolphin.” What is Tama compared to?|a dolphin|a fish|a seal',
       '“The clouds looked like candyfloss.” What are the clouds compared to?|candyfloss|cotton wool|sheep',
       '“Nan’s hug is as warm as toast.” What is the hug compared to?|toast|a blanket|soup',
-    ] },
+    ], why: 'The thing named after like or as is what it is being compared to.' },
     { id: 'compared-metaphor', ask: '', tip: 'What does the sentence say the first thing is?', lines: [
       '“The moon is a silver coin.” What is the moon compared to?|a coin|a ball|a plate',
       '“The road was a black ribbon.” What is the road compared to?|a ribbon|a snake|a river',
       '“Dad is a big teddy bear.” What is Dad compared to?|a teddy bear|a giant|a pillow',
       '“The sun is a golden ball.” What is the sun compared to?|a ball|a coin|a lamp',
       '“The lake was a shiny mirror.” What is the lake compared to?|a mirror|a window|a plate',
-    ] },
+    ], why: 'The sentence says the first thing is this, so that is what it is compared to.' },
     { id: 'name-it', ask: 'What is this?', tip: 'Is it “like” something or “as” something, or does it say it “is” that thing?', lines: [
       '“The snow was like a soft blanket.”|a simile|a metaphor',
       '“The snow was a soft blanket.”|a metaphor|a simile',
@@ -42,21 +49,47 @@ export const SIMILE_METAPHOR: BankSkill = {
       '“The classroom was a zoo.”|a metaphor|a simile',
       '“The kite danced like a butterfly.”|a simile|a metaphor',
       '“Grandad’s shed is a treasure chest.”|a metaphor|a simile',
+    ], whys: [
+      'It says the snow was “like” a blanket, and like makes a simile.',
+      'It says the snow “was” a blanket, with no like or as.',
+      'It uses “as busy as”, and as makes a simile.',
+      'It says the classroom “was” a zoo, with no like or as.',
+      'It says the kite danced “like” a butterfly.',
+      'It says the shed “is” a chest, with no like or as.',
     ] },
-    { id: 'finish', ask: 'Which word finishes the simile?', tip: 'Which thing is well known for being like that?', lines: [
+    { id: 'finish', ask: 'Which word finishes the simile?', tip: 'Picture each choice. Which one is really like that, more than the others?', lines: [
       'as cold as __|ice|soup|toast',
       'as slow as a __|snail|rocket|hare',
       'as light as a __|feather|brick|truck',
       'as busy as a __|bee|log|rock',
       'as quiet as a __|mouse|drum|siren',
       'as flat as a __|pancake|ball|hill',
+    ], whys: [
+      'Ice is frozen water, so it is colder than soup or toast.',
+      'A snail creeps along. Rockets and hares are fast.',
+      'A feather is so light that a puff of air can lift it.',
+      'Bees are always flying about and working.',
+      'A mouse makes hardly any noise. Drums and sirens are loud.',
+      'A pancake is thin and level. A ball and a hill are not.',
     ] },
-    { id: 'meaning-simile', ask: 'What does this mean?', tip: 'Think about what the second thing is like.', lines: [
+    { id: 'meaning-simile', ask: 'What does this mean?', tip: 'What is the second thing like? Which meaning makes sense for the first thing here?', lines: [
       '“Sione ran like the wind.”|He ran very fast|He got very cold|He ran in a storm',
       '“Ana slept like a log.”|She slept very deeply|She slept on wood|She slept outside',
       '“The twins are like two peas in a pod.”|They look much the same|They like eating peas|They are small and green',
       '“The bath was like ice.”|It was very cold|It was very slippery|It was frozen solid',
       '“Rua was as still as a statue.”|Rua did not move|Rua was made of stone|Rua stood in a park',
+    ], whys: [
+      'The wind is fast, and this is about how Sione ran.',
+      'A log lies without moving, so this means a very sound sleep.',
+      'Peas in a pod look alike, so the twins look alike.',
+      'Ice is very cold, and that is what the bath shares with it.',
+      'A statue never moves, so Rua kept completely still.',
+    ], clues: [
+      'A strong wind rushes past you before you can catch it.',
+      'A log on the ground never stirs, even when you walk past.',
+      'Open a pod and the peas inside are hard to tell apart.',
+      'Holding ice makes your fingers ache and go numb.',
+      'A statue in a park stays in one pose all day and night.',
     ] },
     { id: 'meaning-metaphor', ask: 'What does this mean?', tip: 'It is not really that thing. What do the two share?', lines: [
       '“Mia is a fish in the water.”|She swims well|She has scales|She eats worms',
@@ -64,6 +97,18 @@ export const SIMILE_METAPHOR: BankSkill = {
       '“Koro is a walking library.”|He knows many things|He carries lots of books|He works in a library',
       '“The baby is a little angel.”|The baby is very good|The baby has wings|The baby can fly',
       '“My bag is a brick today.”|It is very heavy|It is red and square|It is made of clay',
+    ], whys: [
+      'A fish is at home in water, so Mia is good at swimming.',
+      'An oven is hot, so the hall was very hot inside.',
+      'A library holds lots of knowledge, and so does Koro.',
+      'Angels are thought of as good, so the baby behaves well.',
+      'A brick weighs a lot, so the bag is hard to carry.',
+    ], clues: [
+      'Fish move through water with no trouble at all.',
+      'Inside an oven, the air gets hot enough to cook food.',
+      'A library is a place full of facts you can learn from.',
+      'In stories, angels are kind and never naughty.',
+      'Try lifting a brick. Your arm will soon get tired.',
     ] },
   ],
 };

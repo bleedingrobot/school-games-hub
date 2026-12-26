@@ -4,7 +4,7 @@ const FITS = { ask: 'Which beginning fits?' } satisfies Partial<BankType>;
 
 export const NUMBER_PREFIXES: BankSkill = {
   id: 'number-prefixes',
-  help: { title: 'Some word beginnings stand for numbers', steps: ['uni is 1, bi is 2, tri is 3 and quad is 4.', 'pent is 5, hex is 6 and oct is 8.', 'dec is 10 and cent is 100.'] },
+  help: { title: 'Some word beginnings stand for numbers', steps: ['“uni” is 1, “bi” is 2, “tri” is 3 and “quad” is 4.', '“pent” is 5, “hex” is 6 and “oct” is 8.', '“dec” is 10 and “cent” is 100.'] },
   types: [
     { id: 'mean-small', ask: '', tip: 'Picture the things named. How many parts can you count?', lines: [
       'What does tri mean in triangle and tricycle?|three|two|ten',
@@ -12,6 +12,18 @@ export const NUMBER_PREFIXES: BankSkill = {
       'What does bi mean in bicycle and biplane?|two|three|one',
       'What does quad mean in quadrilateral and quad bike?|four|five|three',
       'What does tri mean in tripod and triathlon?|three|four|eight',
+    ], whys: [
+      'A triangle has 3 sides and a tricycle has 3 wheels.',
+      'A unicycle has 1 wheel and a unicorn has 1 horn.',
+      'A bicycle has 2 wheels and a biplane has 2 sets of wings.',
+      'A quadrilateral has 4 sides and a quad bike usually has 4 wheels.',
+      'A tripod has 3 legs and a triathlon has 3 sports.',
+    ], clues: [
+      'A trio is a group of singers. Count the corners of a triangle.',
+      'Count the wheels on a unicycle and the horns on a unicorn.',
+      'Count the wheels on a bicycle.',
+      'Count the sides of a square, which is one kind of quadrilateral.',
+      'Count the legs on a camera tripod.',
     ] },
     { id: 'mean-big', ask: '', tip: 'Think of a shape or a word you know with the same beginning.', lines: [
       'What does oct mean in octopus and octagon?|eight|six|ten',
@@ -19,6 +31,18 @@ export const NUMBER_PREFIXES: BankSkill = {
       'What does hex mean in hexagon?|six|five|eight',
       'What does dec mean in decade and decagon?|ten|twelve|a hundred',
       'What does cent mean in century and centimetre?|a hundred|ten|a thousand',
+    ], whys: [
+      'An octopus has 8 arms and an octagon has 8 sides.',
+      'A pentagon has 5 sides and a pentathlon has 5 events.',
+      'A hexagon has 6 sides.',
+      'A decade is 10 years and a decagon has 10 sides.',
+      'A century is 100 years and a metre has 100 centimetres.',
+    ], clues: [
+      'Count the arms on an octopus.',
+      'A pentagon is the shape with one more side than a square.',
+      'The cells in a bee’s honeycomb are hexagons. Count their sides.',
+      'Think how many years are in a decade.',
+      'Think how many centimetres make one metre.',
     ] },
     { id: 'shapes', ...FITS, tip: 'Count the sides or corners, then find the beginning for that number.', lines: [
       'A shape with eight sides is an __agon.|oct|hex|pent',
@@ -26,6 +50,12 @@ export const NUMBER_PREFIXES: BankSkill = {
       'A shape with six sides is a __agon.|hex|pent|oct',
       'A shape with ten sides is a __agon.|dec|oct|pent',
       'A shape with three corners is a __angle.|tri|quad|bi',
+    ], whys: [
+      'Eight sides needs the beginning for 8, which is “oct”, as in octopus.',
+      'Five sides needs “pent”, the beginning that means 5.',
+      'Six sides needs “hex”, the beginning that means 6.',
+      'Ten sides needs “dec”, the beginning that means 10, as in decade.',
+      'Three corners needs “tri”, the beginning that means 3.',
     ] },
     { id: 'wheels', ...FITS, tip: 'Count the wheels or wings in the sentence.', lines: [
       'A cycle with just one wheel is a __cycle.|uni|bi|tri',
@@ -33,6 +63,12 @@ export const NUMBER_PREFIXES: BankSkill = {
       'A little cycle with three wheels is a __cycle.|tri|bi|uni',
       'A farm bike with four wheels is a __ bike.|quad|tri|uni',
       'A plane with two sets of wings is a __plane.|bi|tri|uni',
+    ], whys: [
+      'There is just one wheel, and “uni” means one.',
+      'There are two wheels, and “bi” means two.',
+      'There are three wheels, and “tri” means three.',
+      'The farm bike has four wheels, and “quad” means four.',
+      'There are two sets of wings, and “bi” means two.',
     ] },
     { id: 'ten-hundred', ...FITS, tip: 'Is it about ten of something or a hundred of something?', lines: [
       'One hundred years is a __ury.|cent|dec|oct',
@@ -40,6 +76,12 @@ export const NUMBER_PREFIXES: BankSkill = {
       'The hundredth part of a metre is a __imetre.|cent|dec|tri',
       'A town’s hundredth birthday is its __enary.|cent|dec|oct',
       'An athletics contest with ten events is a __athlon.|dec|pent|tri',
+    ], whys: [
+      'The clue is one hundred years, and “cent” means a hundred.',
+      'The clue is ten years, and “dec” means ten.',
+      'A hundredth of a metre uses “cent”, the word part for a hundred.',
+      'A hundredth birthday uses “cent”, the word part for a hundred.',
+      'The contest has ten events, and “dec” means ten.',
     ] },
     { id: 'living', ...FITS, tip: 'Find the number in the sentence and match its beginning.', lines: [
       'A sea animal with eight arms is an __opus.|oct|hex|dec',
@@ -48,14 +90,28 @@ export const NUMBER_PREFIXES: BankSkill = {
       'A race with three sports is a __athlon.|tri|dec|pent',
       'A stand with three legs is a __pod.|tri|bi|oct',
       'A one-horned horse in a story is a __corn.|uni|bi|tri',
+    ], whys: [
+      'The animal has eight arms, and “oct” means eight.',
+      'Three babies are born, and “tri” means three.',
+      'Four babies are born, and “quad” means four.',
+      'The race has three sports, and “tri” means three.',
+      'The stand has three legs, and “tri” means three.',
+      'The horse has one horn, and “uni” means one.',
     ] },
-    { id: 'how-many', ask: '', tip: 'Look at the beginning of the shape or word. Which number is it?', lines: [
+    { id: 'how-many', ask: '', tip: 'Find the number the beginning means. Then check how many of them are asked about.', lines: [
       'How many sides does a hexagon have?|6|5|8',
       'How many sides does an octagon have?|8|6|10',
       'How many sides does a pentagon have?|5|6|4',
       'How many sides does a decagon have?|10|8|12',
       'How many sides does a quadrilateral have?|4|5|3',
       'How many years are in two centuries?|200|20|2000',
+    ], whys: [
+      '“hex” means six, so a hexagon has six sides.',
+      '“oct” means eight, so an octagon has eight sides.',
+      '“pent” means five, so a pentagon has five sides.',
+      '“dec” means ten, so a decagon has ten sides.',
+      '“quad” means four, so a quadrilateral has four sides.',
+      '“cent” means a hundred, and two lots of 100 years make 200.',
     ] },
     { id: 'which-word', ask: '', tip: 'Think of the beginning for that number, then look for it.', lines: [
       'Which word has a beginning that means two?|bicycle|tricycle|unicycle',
@@ -64,6 +120,13 @@ export const NUMBER_PREFIXES: BankSkill = {
       'Which word has a beginning that means four?|quadruple|biplane|tripod',
       'Which word has a beginning that means one?|uniform|bicycle|triangle',
       'Which word has a beginning that means a hundred?|century|decade|octagon',
+    ], whys: [
+      '“bi” in “bicycle” means two, for its two wheels.',
+      '“tri” in “triple” means three, so it is three times as much.',
+      '“oct” in “octopus” means eight, for its eight arms.',
+      '“quad” in “quadruple” means four, so it is four times as much.',
+      '“uni” in “uniform” means one. Everyone wears the one same style.',
+      '“cent” in “century” means a hundred, as it is 100 years.',
     ] },
   ],
 };

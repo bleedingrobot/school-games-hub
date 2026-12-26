@@ -23,13 +23,25 @@ export const SUMMARY_Y4: BankSkill = {
       'rats: Which is the best summary?|Traps helped birds come back.|Mr Tau taught Year 6 one day.|Rats like to eat birds’ eggs.',
       'pepper: Which is the best summary?|Pepper was lost, then found.|Ana put up lots of posters.|A shed door blew shut.',
       'waka: Which is the best summary?|Old sea skills are still used.|Long ago, nobody had a map.|Some waka have two hulls.',
+    ], whys: [
+      'It covers the problem and the fix that the text builds to.',
+      'It takes in both the problem and the happy ending.',
+      'It sums up the trapping and what happened afterwards.',
+      'It covers both the going missing and the coming home.',
+      'It links the old sailing to the crews of today.',
     ] },
-    { id: 'keep-it', ask: '', tip: 'Would the text still make sense without it?', lines: [
+    { id: 'keep-it', ask: '', tip: 'Take each one away in your head. If the story stops making sense, keep it.', lines: [
       'penguins: Which detail must a summary keep?|The birds had to cross a road.|The letter came from Room 6.|The birds come out at night.',
       'rats: Which detail must a summary keep?|There are fewer rats now.|Mr Tau showed them how.|The checks were on Fridays.',
       'worms: Which detail must a summary keep?|Worms turned scraps to food.|The soil food was black.|The club wrote to Room 4.',
       'losa: Which detail must a summary keep?|She learned bit by bit.|Lessons were on Saturdays.|Her cousins cheered.',
       'kite: Which detail must a summary keep?|The string snapped.|The kite was small.|The sky was blue.',
+    ], whys: [
+      'The road is the problem that the tunnel solves.',
+      'This is the result that the whole plan was for.',
+      'Without this, you can’t tell why the garden grew so well.',
+      'The story is about how she got braver over the weeks.',
+      'This is the big change: after it, the kite is gone.',
     ] },
     { id: 'leave-out', ask: '', tip: 'Look for a small extra that doesn’t change the story.', lines: [
       'pancakes: Which detail could a summary leave out?|the shape of the pancakes|the batter being too thin|the extra flour',
@@ -37,6 +49,12 @@ export const SUMMARY_Y4: BankSkill = {
       'butter: Which part could a summary leave out?|what to spread it on|when to stop shaking|what to put in the jar',
       'worms: Which detail could a summary leave out?|the colour of the soil food|where the scraps went|how the plants changed',
       'bike: Which detail could a summary leave out?|which shop Grandad rode to|that the bike was old|that the bike was mended',
+    ], whys: [
+      'The funny shape is a small extra that changes nothing.',
+      'The nap is a little detail after the story is solved.',
+      'Butter is already made before anyone spreads it.',
+      'The garden would still grow whatever shade it was.',
+      'What matters is that he rode, not where he went.',
     ] },
     { id: 'right-order', ask: '', tip: 'Go back to the text and check what came first.', lines: [
       'penguins: Which has the events in the right order?|letter, tunnel, safe birds|tunnel, letter, safe birds|safe birds, letter, tunnel',
@@ -44,6 +62,12 @@ export const SUMMARY_Y4: BankSkill = {
       'butter: Which has the steps in the right order?|shake, tip, rinse|rinse, shake, tip|shake, rinse, tip',
       'kite: Which has the events in the right order?|flew, snapped, got away|snapped, flew, got away|flew, got away, snapped',
       'losa: Which has the events in the right order?|sat out, floated, jumped in|floated, sat out, jumped in|sat out, jumped in, floated',
+    ], whys: [
+      'Room 6 wrote first, then the tunnel kept the birds safe.',
+      'Rats ate eggs, traps were set, and then chicks hatched.',
+      'You shake the jar, tip out the milk, then rinse.',
+      'It went up, the string broke, and it swam away.',
+      'She sat at the side, then floated, then jumped in.',
     ] },
     { id: 'missing-part', ask: '', tip: 'Read the short summary, then find the big gap.', lines: [
       'pancakes: “The batter was thin. Mum ate four pancakes.” Which key part is missing?|Jai added flour.|Jai got out the milk.|The pancakes looked funny.',
@@ -51,6 +75,12 @@ export const SUMMARY_Y4: BankSkill = {
       'butter: “Put cream in a jar. Tip out the milk.” Which key step goes in between?|Shake the jar.|Rinse the lump.|Stir in some salt.',
       'worms: “Room 4 gave scraps. The plants grew.” Which key part is missing?|what the worms did|who wrote the letter|which plants grew',
       'losa: “Losa sat out. Now she jumps in first.” Which key part is missing?|how she learned|who cheered for her|which day it was',
+    ], whys: [
+      'This is how the thin batter problem was solved.',
+      'It links her going missing with her being home.',
+      'Shaking is what turns the cream into a lump and milk.',
+      'The scraps must turn into soil food to help plants.',
+      'The lessons explain how she changed so much.',
     ] },
     { id: 'wrong-summary', ask: '', tip: 'Check each part of the summary against the text.', lines: [
       'pancakes: Which summary gets something wrong?|More milk fixed the batter.|Jai made breakfast for Mum.|Jai fixed his thin batter.',
@@ -58,13 +88,25 @@ export const SUMMARY_Y4: BankSkill = {
       'kite: Which summary gets something wrong?|A fish broke the kite string.|The kite broke free.|The kite flew high, then left.',
       'waka: Which summary gets something wrong?|Maps led sailors here.|Stars helped sailors steer.|Crews still learn old skills.',
       'bike: Which summary gets something wrong?|Grandad bought a new bike.|An old bike was mended.|Two people helped Grandad.',
+    ], whys: [
+      'More milk was the problem. Flour is what fixed it.',
+      'The man found Pepper. Ana did not.',
+      'The fish is just what the kite looked like.',
+      'The text says they had no maps.',
+      'The old bike from the shed was cleaned and fixed.',
     ] },
-    { id: 'shows-message', ask: '', tip: 'Pick the detail that does the job, not just any detail.', lines: [
+    { id: 'shows-message', ask: '', tip: 'Read what the question wants to show. Which detail would make you sure of it?', lines: [
       'penguins: Which detail shows that the class made a difference?|A tunnel was made.|Drivers couldn’t see.|The birds nest in spring.',
       'waka: Which detail shows that the old skills have lasted?|Crews still learn them.|People had no maps.|People came from islands.',
       'worms: Which detail shows that the scraps are helping?|The silverbeet has doubled.|The soil food is black.|The scraps came all term.',
       'losa: Which detail shows that Losa isn’t scared any more?|She jumped in first.|She got a kickboard.|Her cousins jumped in.',
       'bike: Which detail shows that the hard work paid off?|Grandad rode the bike.|The seat was missing.|The tyres were at the shop.',
+    ], whys: [
+      'The class wrote, and then this helped the penguins.',
+      'Today shows the skills have not been lost.',
+      'Bigger plants show the soil food is working.',
+      'Going first is what someone who feels brave does.',
+      'Riding it shows the bike works again.',
     ] },
     { id: 'best-title', ask: '', tip: 'A good title fits the whole text.', lines: [
       'rats: Which title fits best?|Bringing Back the Birds|Fridays with Mr Tau|How Rats Find Food',
@@ -72,6 +114,12 @@ export const SUMMARY_Y4: BankSkill = {
       'kite: Which title fits best?|The Kite That Got Away|My Pet Fish|How to Fly a Kite',
       'waka: Which title fits best?|Finding the Way by Stars|Birds of the Pacific|How to Read a Map',
       'bike: Which title fits best?|Grandad Rides Again|A Trip to the Dump Shop|The Lost Trike',
+    ], whys: [
+      'Trapping rats let the birds’ chicks hatch again.',
+      'Every step is about shaking cream into butter.',
+      'The poem is about a kite that broke free.',
+      'It tells how people steered across the sea without maps.',
+      'The story ends with him riding his old bike once more.',
     ] },
   ],
 };

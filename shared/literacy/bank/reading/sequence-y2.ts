@@ -17,12 +17,18 @@ export const SEQUENCE_Y2: BankSkill = {
     goat: 'The wind took Pita’s hat. It landed in a tree. A goat pulled it down and chewed it. Pita got it back with a hole in it!',
   },
   types: [
-    { id: 'first', ask: '', tip: 'The first thing is not always the first thing you read.', lines: [
+    { id: 'first', ask: '', tip: 'Find what had to happen before the others.', lines: [
       'bus: What did Dan do first?|fed his fish|got on the bus|read a book',
       'marae: What did we do first?|waited at the gate|heard the call|sat down',
       'bean: What do you do first?|fill the pot|make a hole|drop in a bean',
       'hens: What do you do first?|shut the gate|feed the hens|get the eggs',
       'beach: What did we do first?|dug for pipi|cooked the pipi|played cricket',
+    ], whys: [
+      'The text says that before Dan got on the bus, he fed his fish.',
+      'Waiting at the gate comes before the call.',
+      'You need soil in the pot before the hole.',
+      'The text says to shut the gate before you feed the hens.',
+      'We dug for pipi when the sun came up, before anything else.',
     ] },
     { id: 'last', ask: '', tip: 'Check that nothing else comes after it.', lines: [
       'sandwich: What did Ana do last?|cut it in half|added cheese|put on butter',
@@ -30,6 +36,12 @@ export const SEQUENCE_Y2: BankSkill = {
       'nan: What will Tūī do last?|swim|draw a lion|go to the zoo',
       'scooter: What happened last?|Rosa had a hug.|Rosa got a plaster.|Mum washed her knee.',
       'goat: What happened last?|Pita got his hat back.|The goat pulled the hat down.|The hat landed in a tree.',
+    ], whys: [
+      'The text says Last, she cut it in half.',
+      'The text ends with Then a butterfly comes out.',
+      'Today comes after Monday and Tuesday in the letter.',
+      'The story ends with Then Rosa had a hug.',
+      'The story ends with Pita getting it back.',
     ] },
     { id: 'after', ask: '', tip: 'Find the thing in the question, then read on.', lines: [
       'sandwich: What did Ana do just after she got the bread?|put on butter|added cheese|cut it in half',
@@ -37,13 +49,25 @@ export const SEQUENCE_Y2: BankSkill = {
       'bean: What do you do just after you make the hole?|drop in the bean|give it water|cover it up',
       'hens: What do you do just after you feed the hens?|get the eggs|wash your hands|shut the gate',
       'goat: What happened just after the wind took the hat?|It landed in a tree.|A goat chewed it.|Pita got it back.',
+    ], whys: [
+      'The text says Next, she put on butter.',
+      'We heard the call and walked on.',
+      'After the hole, the text says Drop in a bean.',
+      'The text says After you feed them, get the eggs.',
+      'The next sentence says It landed in a tree.',
     ] },
-    { id: 'before', ask: '', tip: 'Find the thing in the question, then look back.', lines: [
+    { id: 'before', ask: '', tip: 'Find that part. Read its sentence and the one before.', lines: [
       'bus: What did Dan do before he got on the bus?|fed his fish|read a book|hung up his bag',
       'monarch: What is there just before the butterfly?|a green case|an egg|a caterpillar',
       'nan: What did Tūī do the day before drawing the lion?|went to the zoo|went for a swim|stayed in from the rain',
       'scooter: What did Mum do just before she put on the plaster?|washed Rosa’s knee|gave Rosa a hug|got the scooter',
       'beach: What did we do just before we played cricket?|had a nap|cooked pipi|went home',
+    ], whys: [
+      'The text says that before Dan got on the bus, he fed his fish.',
+      'It makes a green case, and then comes the butterfly.',
+      'Monday was the zoo, and Tuesday was drawing.',
+      'Mum washed the knee, then put on a plaster.',
+      'The text says After a nap, we played cricket.',
     ] },
     { id: 'between', ask: '', tip: 'Find both things, then look in the middle.', lines: [
       'sandwich: What came between the butter and the cutting?|the cheese|the bread|the jam',
@@ -51,6 +75,12 @@ export const SEQUENCE_Y2: BankSkill = {
       'marae: What came between the speeches and the kai?|a song|a call|a walk',
       'bean: What do you do between making the hole and covering it?|drop in the bean|fill the pot|give it water',
       'beach: What did we do between digging and the nap?|cooked the pipi|played cricket|went home',
+    ], whys: [
+      'She put on butter, added cheese, then cut.',
+      'A caterpillar comes out of the egg and eats.',
+      'The text says After a song, we had kai.',
+      'Drop in a bean comes after the hole.',
+      'At lunch we cooked them, before the nap.',
     ] },
     { id: 'number', ask: '', tip: 'Count each thing as you read it.', lines: [
       'sandwich: What was the third thing Ana did?|added cheese|put on butter|cut it in half',
@@ -58,6 +88,12 @@ export const SEQUENCE_Y2: BankSkill = {
       'bean: What is the third thing you do?|drop in a bean|make a hole|cover it up',
       'scooter: What was the second thing that happened?|Her brother ran to Mum.|Rosa fell off.|Mum washed her knee.',
       'goat: What was the third thing that happened?|A goat got the hat.|Pita got the hat.|A tree got the hat.',
+    ], whys: [
+      'Bread is one, butter two, then this.',
+      'The egg is first, and this comes next.',
+      'Fill the pot, make a hole, then this.',
+      'First Rosa fell off, and then this happened.',
+      'The wind took it, it landed, then this.',
     ] },
     { id: 'when', ask: '', tip: 'Look for time words close to the thing in the question.', lines: [
       'bus: When did Dan read his book?|on the bus|before the bus|at school',
@@ -65,6 +101,12 @@ export const SEQUENCE_Y2: BankSkill = {
       'nan: When did Tūī draw a lion?|on Tuesday|on Monday|today',
       'hens: When do you wash your hands?|at the end|at the start|before you get the eggs',
       'beach: When did we cook the pipi?|at lunch|when the sun came up|after a nap',
+    ], whys: [
+      'The text says On the bus he read a book.',
+      'The text says After a song, we had kai.',
+      'The letter says On Tuesday it rained.',
+      'The text says Wash your hands last.',
+      'The text says At lunch we cooked them.',
     ] },
     { id: 'order', ask: '', tip: 'Check each part of the list with the text.', lines: [
       'bus: Which shows the right order?|fish, book, bag|book, fish, bag|bag, book, fish',
@@ -72,6 +114,12 @@ export const SEQUENCE_Y2: BankSkill = {
       'scooter: Which shows the right order?|fall, wash, plaster|fall, plaster, wash|wash, fall, plaster',
       'hens: Which shows the right order?|gate, feed, eggs|feed, gate, eggs|eggs, feed, gate',
       'goat: Which shows the right order?|wind, tree, goat|wind, goat, tree|tree, wind, goat',
+    ], whys: [
+      'Fish came first, then the book, then the bag.',
+      'Monday was the zoo, Tuesday the lion, today a swim.',
+      'She fell, Mum washed her knee, then the plaster.',
+      'Shut the gate, feed the hens, then get eggs.',
+      'First the wind, then the tree, then the goat.',
     ] },
   ],
 };

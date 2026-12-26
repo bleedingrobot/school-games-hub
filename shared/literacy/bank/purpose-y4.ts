@@ -2,7 +2,7 @@ import type { BankSkill } from './bank';
 
 export const PURPOSE_Y4: BankSkill = {
   id: 'purpose-y4',
-  help: { title: 'Who is it for, and why?', steps: ['To persuade: it wants you to do or think something.', 'To teach: it gives facts.', 'To tell a story: something happens to someone.'] },
+  help: { title: 'Who is it for, and why?', steps: ['To persuade: it tries to get you to want or believe something.', 'To teach: it gives facts.', 'To tell a story: something happens to someone.'] },
   types: [
     { id: 'persuade', ask: 'What is the writer trying to do?', tip: 'Is the writer asking you to do or believe something?', lines: [
       '“Come to our gala! You will love it!”|persuade you|teach you facts|tell a story',
@@ -11,6 +11,13 @@ export const PURPOSE_Y4: BankSkill = {
       '“Don’t drop litter! Put it in the bin and help our beach.”|persuade you|teach you facts|tell a story',
       '“Try our feijoa muffins today. You won’t be sorry!”|persuade you|teach you facts|tell a story',
       '“Everyone should read this book. You must try it!”|persuade you|teach you facts|tell a story',
+    ], whys: [
+      '“Come” and “You will love it” try to get you to go to the gala.',
+      '“You should join” and “the best” try to talk you into the club.',
+      '“Please vote” and “Pets are great” try to win your vote.',
+      '“Don’t drop” and “Put it in the bin” push you to act.',
+      '“Try” and “You won’t be sorry” try to get you to taste the muffins.',
+      '“should” and “must” push you to read the book.',
     ] },
     { id: 'facts', ask: 'What is the writer trying to do?', tip: 'Are these true things you could look up?', lines: [
       '“Kiwi are birds. They cannot fly.”|teach you facts|persuade you|tell a story',
@@ -19,6 +26,13 @@ export const PURPOSE_Y4: BankSkill = {
       '“Whales are mammals. They breathe air.”|teach you facts|persuade you|tell a story',
       '“Water freezes when it gets very cold. Then it is ice.”|teach you facts|persuade you|tell a story',
       '“Bees collect nectar from flowers. They use it to make honey.”|teach you facts|persuade you|tell a story',
+    ], whys: [
+      'It gives true things about kiwi and does not ask you to do anything.',
+      'It tells what tuatara are and where they live. You could look that up.',
+      'It gives true counts of legs, so you learn something.',
+      'It tells what whales are and how they breathe. These are facts.',
+      'It explains what happens to water in the cold. This is true information.',
+      'It explains what bees do and why, which is true information.',
     ] },
     { id: 'story', ask: 'What is the writer trying to do?', tip: 'Is there someone, and things that happen to them one after another?', lines: [
       '“One day, a tiny dragon found a magic sock. Off he flew!”|tell a story|teach you facts|persuade you',
@@ -27,13 +41,26 @@ export const PURPOSE_Y4: BankSkill = {
       '“Tama’s boat drifted to an island where the crabs wore hats.”|tell a story|teach you facts|persuade you',
       '“The robot blinked. ‘Where am I?’ it asked, and rolled outside.”|tell a story|teach you facts|persuade you',
       '“Ana heard a tap at the window. It was a penguin with a map.”|tell a story|teach you facts|persuade you',
+    ], whys: [
+      '“One day” starts it, and then things happen to a made up dragon.',
+      'Mia does something and then a talking frog jumps out, so events follow.',
+      '“Long ago” and a giant who wakes up pink make a made up tale.',
+      'Tama goes on a journey and finds crabs in hats, so it is a made up adventure.',
+      'A robot wakes, talks and moves, so things happen one after another.',
+      'Ana hears a tap and meets a penguin with a map. Something is happening to Ana.',
     ] },
-    { id: 'how-to', ask: 'What is the writer trying to do?', tip: 'Words like first and next can be a clue.', lines: [
+    { id: 'how-to', ask: 'What is the writer trying to do?', tip: 'Is it a set of steps to follow? Persuading is different: it tries to make you want something.', lines: [
       '“First, crack two eggs. Next, add some milk and stir.”|tell you how to do it|tell a story|persuade you',
       '“Fold the paper in half. Then fold down both corners.”|tell you how to do it|tell a story|persuade you',
       '“Dig a small hole. Drop in the seed. Cover it with soil.”|tell you how to do it|tell a story|persuade you',
       '“Wet your hands. Add soap. Rub for twenty seconds.”|tell you how to do it|tell a story|persuade you',
       '“Roll the dice. Move your counter that many squares.”|tell you how to do it|tell a story|persuade you',
+    ], whys: [
+      '“First” and “Next” give cooking steps in order.',
+      '“Fold” and “Then fold” are steps you follow to make something.',
+      'Dig, drop and cover are the steps for planting a seed.',
+      'Wet, add and rub are the steps for washing your hands.',
+      'Roll and then move are the steps for playing a game.',
     ] },
     { id: 'who-person', ask: 'Who is this written for?', tip: 'Look for a name, or a clue about who is being spoken to.', lines: [
       '“Thank you for my new book, Nana.”|Nana|the whole school|a shopkeeper',
@@ -41,14 +68,27 @@ export const PURPOSE_Y4: BankSkill = {
       '“Dear Koro, I can’t wait to go fishing with you.”|Koro|a baby|the whole town',
       '“Get well soon, Mia. Our class misses you.”|Mia|Mia’s class|a doctor',
       '“Sam, please feed the cat when you get home. Love, Mum.”|Sam|Mum|the cat',
+    ], whys: [
+      'The note says thank you to “Nana” by name.',
+      '“Happy birthday, Dad!” shows the card is for Dad.',
+      '“Dear Koro” names the person the letter is written to.',
+      '“Get well soon, Mia” is said to Mia. The class is sending it.',
+      '“Sam” is named at the start. “Love, Mum” shows who wrote it.',
     ] },
-    { id: 'who-group', ask: 'Who is this written for?', tip: 'Think about who would need to read this.', lines: [
+    { id: 'who-group', ask: 'Who is this written for?', tip: 'Find clue words about a place or a job to do. Who would be there, or have to do it?', lines: [
       '“Children, please hang your bags on the hooks.”|pupils|shoppers|bus drivers',
       '“Please do not feed the animals. Enjoy your visit to our zoo!”|zoo visitors|the animals|pupils in class',
       '“Fresh bread today! Buy two loaves and save.”|shoppers|bakers|farmers',
       '“Please stay in your seat until the bus has stopped.”|bus passengers|swimmers|shoppers',
       '“Swimmers, please shower before you get into the pool.”|people at the pool|people at the library|people on a bus',
       '“Parents, please sign the trip form by Friday.”|mums and dads|pupils|bus drivers',
+    ], whys: [
+      'It starts with “Children” and asks them to hang up bags at school.',
+      '“Enjoy your visit to our zoo” speaks to the people visiting.',
+      '“Buy two loaves” is said to people who are shopping.',
+      'A seat on a bus is for the people riding in it.',
+      'It is for “Swimmers” about to get into the pool.',
+      'It starts with “Parents”, and that means mums and dads.',
     ] },
     { id: 'which-persuades', ask: '', tip: 'Look for the one that wants you to do or think something.', lines: [
       'Which one is trying to persuade?|You must join our team!|Our team has ten players.|Tama joined a team.',
@@ -56,6 +96,12 @@ export const PURPOSE_Y4: BankSkill = {
       'Which one is trying to persuade?|Come and see our play!|The play has two acts.|Ana was in a play.',
       'Which one is trying to persuade?|Plant a tree this week!|Trees have roots.|Nan planted a tree.',
       'Which one is trying to persuade?|Walking is the best!|Some children walk.|Ben walked home.',
+    ], whys: [
+      '“You must join” pushes you to do something. The others only tell.',
+      '“Please adopt” asks you to do something for a kitten.',
+      '“Come and see” tries to get you to go to the play.',
+      '“Plant a tree this week!” urges you to act.',
+      '“the best” is an opinion that tries to win you over to walking.',
     ] },
     { id: 'start', ask: 'Which opening fits best?', tip: 'Think about who will read it. A grown-up you don’t know well needs polite words.', lines: [
       'You are writing to your principal.|Dear Ms Reed,|Yo, what’s up!|Hey you!',
@@ -63,6 +109,12 @@ export const PURPOSE_Y4: BankSkill = {
       'You are writing to a museum.|To the museum team,|Hey, old stuff people!|Sup, guys!',
       'You are asking a farmer for a visit.|Dear Mr Cooper,|Oi, farmer!|Hey there, dude!',
       'You are writing to your library.|Dear Librarian,|Hey, book boss!|Oi, you there!',
+    ], whys: [
+      'A principal is a grown up at school, so a polite “Dear” and name suit.',
+      'A mayor leads a town, so the greeting should be polite.',
+      'This is polite and speaks to everyone who works there.',
+      '“Dear” with a title and name is a polite way to ask for a visit.',
+      'This is a polite greeting for the person who runs the library.',
     ] },
   ],
 };

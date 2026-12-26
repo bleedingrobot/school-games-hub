@@ -3,7 +3,7 @@ import type { BankSkill } from '../bank';
 /** RS.Y2.CMP.STR.P1: When it stops making sense */
 export const FIX_MEANING: BankSkill = {
   id: 'fix-meaning',
-  help: { title: 'Stop and fix it', steps: ['Ask if it makes sense.', 'If it does not, stop and read that part again.', 'Check each word and who is doing what.'] },
+  help: { title: 'Stop and fix it', steps: ['Ask if it makes sense.', 'If not, stop and read that part again.', 'Check each word and who is doing what.'] },
   texts: {
     tia: 'Tia had bare feet. Then she tied her laces.',
     ice: 'Leo got an ice block. He blew on it because it was too hot. Then he ate it on the step.',
@@ -22,13 +22,25 @@ export const FIX_MEANING: BankSkill = {
       'night: What does not make sense?|the sun shining then|Mia having a hat|it being night',
       'swim: What does not make sense?|swimming in sand|wearing goggles|putting on togs',
       'kite: What does not make sense?|a kite up with no wind|a kite having a string|Ben having a kite',
+    ], whys: [
+      'Bare feet have no shoes, so no laces.',
+      'Ice is very cold, so it can’t be hot.',
+      'The sun does not shine at night.',
+      'You can’t swim in sand. You swim in water.',
+      'A kite needs wind to stay up.',
     ] },
-    { id: 'wrong-word', ask: 'Which word does not make sense here?', tip: 'Read it again and stop at each word.', lines: [
+    { id: 'wrong-word', ask: 'Which word does not make sense here?', tip: 'Read the whole story. Which word does not fit the rest?', lines: [
       'cake: She put the tin in the fridge to bake.|fridge|tin|bake',
       'swim: She dived into the sandpit and swam.|sandpit|dived|swam',
       'ice: He blew on it because it was too hot.|hot|blew|because',
       'night: The sun shone, so Mia put on her hat.|sun|hat|Mia',
       'tia: Then she tied her laces.|laces|Then|she',
+    ], whys: [
+      'A fridge makes things cold, so it can’t bake.',
+      'You can’t dive and swim in sand.',
+      'An ice block is frozen, so it can’t be hot.',
+      'It is night, so there is no sun.',
+      'Her feet are bare, so there are no laces.',
     ] },
     { id: 'fix-word', ask: 'Which word would fix it?', tip: 'Pick the word that fits the rest of the story.', lines: [
       'cake: She put the tin in the __ to bake.|oven|sink|cupboard',
@@ -36,6 +48,12 @@ export const FIX_MEANING: BankSkill = {
       'night: The __ shone brightly in the night.|moon|rain|cloud',
       'ice: He licked it slowly because it was too __.|cold|hot|loud',
       'kite: Ben’s kite flew high, as there was lots of __.|wind|mud|fog',
+    ], whys: [
+      'Cakes bake in an oven, and it gets hot.',
+      'She has togs on and swims lengths.',
+      'This is what shines in the night sky.',
+      'Ice blocks are frozen, and you lick them.',
+      'A kite needs moving air to fly high.',
     ] },
     { id: 'what-to-do', ask: '', tip: 'Good readers go back and check.', lines: [
       'talk: You lose track of who is talking. What helps most?|read that part again|skip to the end|shut the book',
@@ -43,6 +61,12 @@ export const FIX_MEANING: BankSkill = {
       'fish: You do not know what a tug is. What helps most?|read the words around it|count the letters in it|skip the whole story',
       'dog: You forget why Wiremu got wet. What should you do?|go back and reread|guess and move on|look at the back cover',
       'kite: A sentence does not sound right. What is a good first step?|read it again slowly|turn two pages|stop reading for good',
+    ], whys: [
+      'Reading it again shows who said each thing.',
+      'Stopping to check helps you make sense of it.',
+      'The other words give hints about what it means.',
+      'Looking back finds the reason you missed.',
+      'A slow second read helps you find the problem.',
     ] },
     { id: 'track-who', ask: '', tip: 'Go back and read who says or does each thing.', lines: [
       'talk: Who wants a turn?|Priya|Sione|Mum',
@@ -50,13 +74,25 @@ export const FIX_MEANING: BankSkill = {
       'dog: Who shook?|Max|Wiremu|the sea',
       'fish: Who felt the tug?|Hana|Koro|the fish',
       'dog: Who got wet last?|Wiremu|Max|a fish',
+    ], whys: [
+      'The words “asked Priya” come right after the question.',
+      'The words “said Sione” come just before “I will have one more go.”',
+      'Max ran in, got wet and then shook.',
+      'She threw in her line, and then she felt it.',
+      'Max shook, and then Wiremu was wet too.',
     ] },
-    { id: 'where-to-look', ask: 'Which part should you read again?', tip: 'Think where the story first told you that.', lines: [
+    { id: 'where-to-look', ask: 'Which part should you read again?', tip: 'Read the story again. Find what tells the thing you forgot.', lines: [
       'fish: You forget who went with Hana.|the first sentence|the last sentence|the part about the tug',
       'dog: You forget how Max got wet.|the start|the very end|the part about Wiremu',
       'cake: You forget what Aroha mixed.|the first sentence|the middle sentence|the last sentence',
       'talk: You forget who asked for a turn.|the first line|the last line|the part about one go',
       'ice: You forget where Leo ate it.|the last sentence|the first sentence|the part about blowing',
+    ], whys: [
+      'It starts with Hana went fishing with Koro.',
+      'The first lines tell how he ran into the sea.',
+      'Flour, eggs and milk are named at the start.',
+      'The first line says who asked.',
+      'The end says he ate it on the step.',
     ] },
     { id: 'change-it', ask: 'Which change makes it make sense?', tip: 'Change the part that cannot happen.', lines: [
       'tia: Tia had bare feet. Then she tied her laces.|She had shoes on.|She had no toes.|She sat on the mat.',
@@ -64,13 +100,25 @@ export const FIX_MEANING: BankSkill = {
       'kite: The kite flew with no wind.|It was a windy day.|The kite was red.|Ben was tall.',
       'swim: Ana swam in the sandpit.|She swam at the pool.|She wore a red cap.|She swam three lengths.',
       'ice: Leo blew on the hot ice block.|He had a hot pie.|He had two ice blocks.|He sat on a chair.',
+    ], whys: [
+      'Shoes can have laces to tie.',
+      'The sun shines in the middle of the day.',
+      'With wind, a kite can fly high.',
+      'A pool has water, so she can swim.',
+      'A pie can be hot, so blowing helps.',
     ] },
-    { id: 'odd-sentence', ask: '', tip: 'Go back to the story and check what it told you.', lines: [
+    { id: 'odd-sentence', ask: '', tip: 'Picture it in real life. Think what each thing is really like.', lines: [
       'tia: Why can Tia not tie her laces?|Her feet are bare.|She has lost her bag.|She is asleep.',
       'cake: Why is a fridge wrong for baking?|It is cold.|It is brown.|It is too small.',
       'ice: Why would Leo not need to blow on it?|It is cold already.|He is on the step.|It is all gone.',
       'swim: Why can Ana not swim there?|There is only sand.|She has no togs.|It is too deep.',
       'kite: Why would the kite not fly?|There is no wind.|It has no string.|It is too high.',
+    ], whys: [
+      'With no shoes on, there are no laces.',
+      'Baking needs heat, and a fridge has none.',
+      'You blow on hot food to cool it down.',
+      'Swimming needs water, and a sandpit has none.',
+      'Wind is what lifts a kite into the air.',
     ] },
   ],
 };

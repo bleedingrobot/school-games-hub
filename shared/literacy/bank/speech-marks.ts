@@ -2,7 +2,7 @@ import type { BankSkill } from './bank';
 
 export const SPEECH_MARKS: BankSkill = {
   id: 'speech-marks',
-  help: { title: 'Speech marks go around the words said', steps: ['“ goes just before the first word said.', '” goes just after the last word said and its mark.', 'Words like said Mia stay outside.'] },
+  help: { title: 'Speech marks go around the words said', steps: ['Open the speech marks just before the first word said.', 'Close them after the last word said and its end mark.', 'Words like “said Mia” stay outside.'] },
   types: [
     { id: 'said-after', ask: '', tip: 'Find the words that were said out loud. Only they go inside.', sound: true, lines: [
       'Which one is written correctly?|“Run!” yelled Mia.|“Run! yelled Mia.”|Run! “yelled Mia.”',
@@ -10,6 +10,12 @@ export const SPEECH_MARKS: BankSkill = {
       'Which one is written correctly?|“A whale!” cried Ana.|“A whale! cried Ana.”|A whale! “cried Ana.”',
       'Which one is written correctly?|“Is it lunch?” asked Tama.|“Is it lunch? asked Tama.”|Is it lunch? “asked Tama.”',
       'Which one is written correctly?|“Tea time,” called Nan.|“Tea time, called Nan.”|Tea time, “called Nan.”',
+    ], whys: [
+      'Mia only yelled “Run!”, so just that word and its mark go inside.',
+      'Ben only said “Help me”, so “said Ben” stays outside.',
+      'Ana only cried “A whale!”, so “cried Ana” stays outside.',
+      'Tama only asked “Is it lunch?”, so “asked Tama” stays outside.',
+      'Nan only called “Tea time”, so “called Nan” stays outside.',
     ] },
     { id: 'said-first', ask: '', tip: 'The name comes first here. Where do the spoken words start and stop?', sound: true, lines: [
       'Which one is written correctly?|Hana said, “Hello.”|“Hana said, Hello.”|Hana “said, Hello.”',
@@ -17,14 +23,21 @@ export const SPEECH_MARKS: BankSkill = {
       'Which one is written correctly?|Sione asked, “Who won?”|“Sione asked, Who won?”|Sione “asked, Who won?”',
       'Which one is written correctly?|Mum said, “Well done!”|“Mum said, Well done!”|Mum “said, Well done!”',
       'Which one is written correctly?|Coach yelled, “Go!”|“Coach yelled, Go!”|Coach “yelled, Go!”',
-    ] },
-    { id: 'which-words', ask: '', tip: 'The words said are the ones between the two speech marks.', lines: [
+    ], why: 'The name and doing word stay outside. Marks open before the first word said and close after the end mark.' },
+    { id: 'which-words', ask: '', tip: 'Words said start after an opening speech mark and stop at a closing one. Some sentences have two parts.', lines: [
       '“I am hungry,” said Sione. Which words did Sione say?|I am hungry|said Sione|hungry said',
       '“My boot is full of mud,” said Ana. Which words did Ana say?|My boot is full of mud|said Ana|mud, said Ana',
       'Mum said, “Feed the cat.” Which words did Mum say?|Feed the cat|Mum said|said, Feed',
       '“Can we go now?” asked Tama. Which words did Tama say?|Can we go now?|asked Tama|now? asked Tama',
       'Rua shouted, “I found it!” Which words did Rua shout?|I found it!|Rua shouted|shouted, I found',
       '“Yes,” said Hana, “I can come.” Which words did Hana say?|Yes, I can come|Yes, said Hana|said Hana, I can',
+    ], whys: [
+      'Those words sit inside the speech marks. “said Sione” is outside.',
+      'Those words sit inside the speech marks. “said Ana” is outside.',
+      'Only those words are inside the speech marks. “Mum said” is outside.',
+      'The question is inside the speech marks. “asked Tama” is outside.',
+      'Those words are inside the speech marks. “Rua shouted” is outside.',
+      'There are two spoken parts, “Yes” and “I can come”, with “said Hana” between them.',
     ] },
     { id: 'not-said', ask: 'Which words were not said out loud?', tip: 'Look outside the speech marks.', lines: [
       '“Let’s go,” said Rua.|said Rua|Let’s go|go',
@@ -33,6 +46,13 @@ export const SPEECH_MARKS: BankSkill = {
       '“Where is my hat?” asked Ben.|asked Ben|Where is|my hat',
       'Ana whispered, “The baby is asleep.”|Ana whispered|The baby|is asleep',
       '“Wait for me!” called Sione.|called Sione|Wait for|for me',
+    ], whys: [
+      '“said Rua” is outside the speech marks. It only tells who spoke.',
+      '“sang Mia” is outside the speech marks. It only tells who sang.',
+      '“Koro said” comes before the speech marks open, so those words were not said aloud.',
+      '“asked Ben” is outside the speech marks. It tells who asked.',
+      '“Ana whispered” comes before the speech marks open.',
+      '“called Sione” is outside the speech marks. It tells who called.',
     ] },
     { id: 'where-close', ask: 'Where does the closing speech mark go?', tip: 'Find the last word that was said out loud. Keep its mark with it.', lines: [
       '“Look at me! shouted Ben.|after me!|after shouted|after Ben',
@@ -40,6 +60,12 @@ export const SPEECH_MARKS: BankSkill = {
       '“Is this your bag? asked Tama.|after bag?|after asked|after Tama',
       '“The hens got out! yelled Hana.|after out!|after yelled|after Hana',
       '“My tooth is wobbly, said Rua.|after wobbly,|after said|after Rua',
+    ], whys: [
+      'The spoken words are “Look at me!”, so the mark closes after “me!”.',
+      'The spoken words are “I can swim,” so the mark closes after the comma.',
+      'The question ends at “bag?”, so the speech closes there.',
+      'The shout ends at “out!”, so the speech closes there.',
+      'Rua’s words end at “wobbly,” so the mark closes after the comma.',
     ] },
     { id: 'where-open', ask: 'Where does the opening speech mark go?', tip: 'Find the first word that was said out loud.', lines: [
       'Mum said, Time for bed.”|before Time|before said|before bed',
@@ -47,14 +73,27 @@ export const SPEECH_MARKS: BankSkill = {
       'Nan called, Come inside now!”|before Come|before called|before now',
       'Ana said, This pie is yummy.”|before This|before said|before yummy',
       'Koro laughed, You are so funny!”|before You|before laughed|before funny',
+    ], whys: [
+      'Mum’s spoken words begin with “Time”. “Mum said” was not said aloud.',
+      'Sione’s question begins with “May”.',
+      'Nan’s call begins with “Come”.',
+      'Ana’s spoken words begin with “This”.',
+      'Koro’s spoken words begin with “You”.',
     ] },
-    { id: 'gap-end', ask: 'What goes in the gap?', tip: 'The speech has been opened. What ends what was said, and then closes it?', sound: true, lines: [
+    { id: 'gap-end', ask: 'What goes in the gap?', tip: 'Is the talking starting or stopping at the gap? If it is stopping, is there an end mark yet?', sound: true, lines: [
       '“Wait for me__ called Tama.|!”|!“|”!',
       '“Can I have a turn__ asked Mia.|?”|?“|”?',
       '“I made this for you,__ said Ana.|”|“|,',
       '“Watch out for the puddle__ yelled Ben.|!”|!“|”!',
       '“Who ate my apple__ asked Dad.|?”|?“|”?',
       'Nan smiled and said, __Sit by me.”|“|”|,',
+    ], whys: [
+      'The shout stops here and has no end mark yet, so it needs one, then the closing mark.',
+      'A question stops here, so it needs a question mark, then the closing mark.',
+      'The comma is already there, so only the closing speech mark is missing.',
+      'The warning shout stops here, so it needs its end mark, then the closing mark.',
+      'Dad’s question stops here, so the question mark comes before the closing mark.',
+      'Nan’s words start at this gap, so an opening speech mark goes here.',
     ] },
     { id: 'question-said', ask: '', tip: 'The mark that ends the spoken words goes inside the speech marks.', sound: true, lines: [
       'Which one is written correctly?|“Is it late?” asked Mia.|“Is it late”? asked Mia.|“Is it late” asked Mia?',
@@ -62,6 +101,12 @@ export const SPEECH_MARKS: BankSkill = {
       'Which one is written correctly?|“We won!” said Hana.|“We won”! said Hana.|“We won” said Hana!',
       'Which one is written correctly?|“Look out!” said Tama.|“Look out”! said Tama.|“Look out” said Tama!',
       'Which one is written correctly?|“Who’s there?” asked Ana.|“Who’s there”? asked Ana.|“Who’s there” asked Ana?',
+    ], whys: [
+      'The spoken words are a question, so the question mark stays inside with them.',
+      'Ben’s words are a question, so the question mark stays inside with them.',
+      'Hana’s happy shout is what was said, so its mark stays inside.',
+      'Tama’s warning is what was said, so the exclamation mark stays inside.',
+      'Ana’s words are a question, so the question mark stays inside with them.',
     ] },
   ],
 };

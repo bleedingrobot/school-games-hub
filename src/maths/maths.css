@@ -1263,6 +1263,18 @@ html:not(.is-touch) .question__choices--pictures .question__choice.question__cho
 .help-card--show { margin-top: 6px; box-shadow: inset 0 0 0 2px #f5b800; }
 .help-card__line { margin: 0; }
 .help-card__line:last-child { font-weight: 800; }
+.help-card__why { margin: 0; }
+/* The letters to pick from, each with something that starts with it; a tap says its name. */
+.help-card__letters { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.help-card__letter { flex: 1 1 0; max-width: 96px; min-width: 0; padding: 4px; display: flex; flex-direction: column; align-items: center; border: 0; border-radius: 12px; background: #fff; color: #1c2340; box-shadow: inset 0 0 0 2px #f5b800; font: inherit; font-size: 13px; cursor: pointer; }
+.help-card__letter b { font-size: 26px; line-height: 1.1; }
+.help-card__letter img { width: 100%; height: 52px; object-fit: contain; }
+.help-card__letter:focus-visible { outline: 3px solid #f5b800; }
+/* Why, after a wrong literacy answer. */
+.question__why { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 420px; margin: 0 auto 10px; font-size: 16px; line-height: 1.35; }
+.question__why p { margin: 0; }
+.question__gotit { min-height: 44px; padding: 8px 28px; border: 0; border-radius: 999px; background: #f5b800; color: #1c2340; font: inherit; font-weight: 900; cursor: pointer; }
+.question__gotit:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 .help-card__or { margin: 0 0 2px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; text-align: center; opacity: 0.65; }
 
 /* "Help me" on a remainder question: what r means, with dots in groups and the left-overs in another colour. */

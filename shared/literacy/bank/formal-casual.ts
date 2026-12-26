@@ -10,6 +10,12 @@ export const FORMAL_CASUAL: BankSkill = {
       'You are writing to a museum. Which is the best start?|Dear Sir or Madam|Hiya, museum people|Heya!',
       'You are writing to a new neighbour, Mrs Ward. Which is the best start?|Dear Mrs Ward|Hey you|Hi Wardy',
       'You are writing to the library manager. Which is the best start?|Dear Library Manager|Hey, book boss!|Howdy!',
+    ], whys: [
+      '“Dear” with a title is polite, which suits a mayor.',
+      '“Dear Principal” is polite and careful. The others are for friends.',
+      'You do not know who will read it, so “Sir or Madam” is polite.',
+      'A new neighbour is not yet a friend, so use “Dear” with a title and last name.',
+      '“Dear” and the job title show respect to someone you do not know well.',
     ] },
     { id: 'most-formal', ask: '', tip: 'Look for full words and polite asking, with no slang.', lines: [
       'Which one is the most formal?|May I please ask a question?|Got a quick question!|Hey, can I ask you something?',
@@ -17,6 +23,12 @@ export const FORMAL_CASUAL: BankSkill = {
       'Which one is the most formal?|I am unable to attend.|Can’t make it, sorry!|Nah, I’m busy.',
       'Which one is the most formal?|Could you please reply soon?|Text me back!|Let me know, yeah?',
       'Which one is the most formal?|We were delighted to visit.|It was heaps of fun!|We had a blast!',
+    ], whys: [
+      '“May I please” is a very polite way to ask.',
+      'It uses full, polite words, with no slang like “Cheers”.',
+      '“I am unable to attend” uses careful words and no short forms.',
+      '“Could you please” asks politely instead of giving an order.',
+      '“We were delighted” is careful wording, not chatty.',
     ] },
     { id: 'most-casual', ask: '', tip: 'Which one sounds like chatting with a friend?', lines: [
       'Which one is the most casual?|Wanna come over?|Would you care to visit?|You are invited to visit.',
@@ -24,6 +36,12 @@ export const FORMAL_CASUAL: BankSkill = {
       'Which one is the most casual?|Catch you later!|I await our next meeting.|Goodbye for now.',
       'Which one is the most casual?|No worries!|You are most welcome.|It was my pleasure.',
       'Which one is the most casual?|I’m starving!|I am rather hungry.|May I have some food?',
+    ], whys: [
+      '“Wanna” is a chatty short way to say “want to”.',
+      '“awesome” is a relaxed word you would use with friends.',
+      '“Catch you later” is slang for goodbye.',
+      '“No worries” is a relaxed, everyday reply.',
+      '“I’m starving” is a short, chatty way to say you are hungry.',
     ] },
     { id: 'end-friend', ask: '', tip: 'You know this person well. Choose a warm, relaxed ending.', lines: [
       'You are writing to a good friend. Which is the best ending?|See you soon!|Yours faithfully|Kind regards',
@@ -31,6 +49,12 @@ export const FORMAL_CASUAL: BankSkill = {
       'You are sending a note to your best mate. Which is the best ending?|Catch ya!|Yours sincerely|With kind regards',
       'You are writing to your Nana. Which is the best ending?|Big hugs!|Yours faithfully|Respectfully yours',
       'You are writing to your pen pal and friend. Which is the best ending?|Write back soon!|Yours faithfully|I await your reply.',
+    ], whys: [
+      'A good friend gets a warm, relaxed ending. The others are very formal.',
+      'A cousin is family, so “Love from” suits.',
+      'Your best mate is very close, so relaxed words like “Catch ya” fit.',
+      'Nana is family, so a loving ending suits.',
+      'A friendly pen pal gets a warm, cheerful ending.',
     ] },
     { id: 'end-formal', ask: '', tip: 'This reader is not a close friend. Choose a polite ending.', lines: [
       'You are writing to the mayor. Which is the best ending?|Yours sincerely|Bye for now, mate|Love ya!',
@@ -38,13 +62,25 @@ export const FORMAL_CASUAL: BankSkill = {
       'You are writing to the zoo keeper to ask for facts. Which is the best ending?|Yours faithfully|Later, gator!|Heaps of love',
       'You are writing to your principal. Which is the best ending?|Thank you for reading.|See ya!|Gotta go now!',
       'You are writing to the council about a park. Which is the best ending?|Yours sincerely|Cheers, dudes|Hugs and kisses',
+    ], whys: [
+      'A mayor needs a polite ending, not slang or “Love ya”.',
+      '“Kind regards” is polite and suits work letters.',
+      '“Yours faithfully” is a polite ending for someone you do not know.',
+      'A thank you is polite, and suits your principal.',
+      '“Yours sincerely” is a careful ending for a council.',
     ] },
-    { id: 'formal-word', ask: 'Which word is the most formal?', tip: 'Picture the word in a letter to someone important.', lines: [
+    { id: 'formal-word', ask: 'Which word is the most formal?', tip: 'Would you say it when chatting with friends? Set those words aside.', lines: [
       'We hope the __ will enjoy it.|children|kids|littlies',
       'Please __ us if you can come.|inform|tell|buzz',
       'We would like to __ your help.|request|grab|bag',
       'Did you __ my letter?|receive|get|nab',
       'The show was __.|excellent|cool|choice',
+    ], whys: [
+      '“children” is the careful word. “kids” and “littlies” are chatty.',
+      '“inform” is the careful word for “tell”.',
+      '“request” is the polite word for asking for something.',
+      '“receive” is the careful word for “get”.',
+      '“excellent” is careful praise. “cool” and “choice” are slang.',
     ] },
     { id: 'reader', ask: 'Who is this most likely written to?', tip: 'Listen to how relaxed or careful the words are.', lines: [
       '“Hey! Wanna bike to the park after school?”|a close friend|the mayor|a museum manager',
@@ -52,6 +88,12 @@ export const FORMAL_CASUAL: BankSkill = {
       '“Night night! Love you heaps.”|someone in your family|the city council|a shop manager',
       '“We respectfully ask you to fix the crossing.”|the city council|your cousin|your pet rabbit',
       '“Yo, that goal was epic!”|a team mate|the principal|a new adult neighbour',
+    ], whys: [
+      '“Hey” and “Wanna” are very relaxed, so it is for a friend.',
+      '“I am writing to request” is careful, so it is for someone official.',
+      '“Love you heaps” is how you talk to family.',
+      '“We respectfully ask” is very formal, and councils look after crossings.',
+      '“Yo” and “epic” are slang you would use with a team mate.',
     ] },
     { id: 'fix', ask: 'Which is the best formal way to say it?', tip: 'Swap the chatty words for polite, full ones.', lines: [
       '“Gimme a reply.”|Please send me a reply.|Reply, will ya?|Hurry up and reply.',
@@ -59,6 +101,12 @@ export const FORMAL_CASUAL: BankSkill = {
       '“Sorry I’m late, eh.”|I apologise for being late.|Oops, my bad!|Late again, ha!',
       '“Can we pop in?”|May we visit you?|Can we swing by?|We’re coming over!',
       '“The food was yum.”|The meal was delicious.|That feed was mean!|Yummo, great feed!',
+    ], whys: [
+      '“Please send me” is polite, and it has no slang like “Gimme”.',
+      '“Thank you very much” uses full, polite words.',
+      '“I apologise” is the careful way to say sorry.',
+      '“May we” is a polite way to ask, and “visit” is a careful word.',
+      '“meal” and “delicious” are careful words for “food” and “yum”.',
     ] },
   ],
 };

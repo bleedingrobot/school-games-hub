@@ -11,55 +11,145 @@ export const ACADEMIC_Y8: BankSkill = {
       '“The rule is arbitrary. No one had a reason for it.” What does arbitrary mean?|not based on a reason|fair to all|very old',
       '“The link is tenuous. It could easily be wrong.” What does tenuous mean?|weak|strong|ten times bigger',
       '“Her reply was concise. It was only six words.” What does concise mean?|short and clear|long and dull|rude',
+    ], whys: [
+      'It could mean two things, so you can’t be sure which.',
+      'It could have happened, so it is easy enough to accept.',
+      'No one had a reason for it, so it was just picked.',
+      'It could easily be wrong, so there is not much holding it up.',
+      'It was only six words, so it said what was needed briefly.',
+    ], clues: [
+      '“I saw her duck” is ambiguous: a bird, or ducking down?',
+      'A flat tyre is a plausible reason for being late.',
+      'It seemed arbitrary that only blue pens were banned.',
+      'His tenuous grip on the rope was slipping.',
+      'Keep your answer concise, just two sentences.',
     ] },
-    { id: 'research', ask: '', tip: 'Think about how we judge information.', lines: [
+    { id: 'research', ask: '', tip: 'Is it about trust, fairness, facts or feelings? Look for a word part you know.', lines: [
       '“Is the website reliable?” What does reliable mean?|able to be trusted|new|popular',
       '“He was biased and chose his own team.” What does biased mean?|unfairly favouring one side|careful to be fair|bad at sport',
       '“The report is objective.” What does objective mean here?|based on facts, not feelings|full of opinions|a goal',
       '“That is a subjective view.” What does subjective mean?|based on personal feelings|proven by tests|about a school subject',
       '“Cite your sources.” What should you do?|say where it came from|delete them|visit them',
+    ], whys: [
+      'Reliable comes from rely: you can depend on it.',
+      'Choosing his own team shows he was not being fair.',
+      'An objective report sticks to what can be checked.',
+      'A subjective view comes from the person’s own likes and feelings.',
+      'To cite is to name the book or website you got it from.',
+    ], clues: [
+      'Our old car is reliable and starts every time.',
+      'A biased referee gives every close call to one side.',
+      'A judge must be objective and look only at what happened.',
+      'Which song is best is a subjective question.',
+      'Cite the book where you found that fact.',
     ] },
-    { id: 'argue', ask: '', tip: 'Think about how a writer builds an argument.', lines: [
+    { id: 'argue', ask: '', tip: 'Is this backing an idea, going against it, or saying it another way? Try each answer.', lines: [
       '“The evidence refutes his claim.” What does refutes mean?|shows that it is wrong|supports it|repeats it',
       '“She concedes that it costs more.” What does concedes mean?|admits|denies|forgets',
       '“The figures reinforce her argument.” What do they do?|make it stronger|make it weaker|make it longer',
       '“This implies that he knew.” What does implies mean?|suggests without saying|states clearly|asks',
       '“They advocate for clean rivers.” What does advocate mean?|speak up in support|work against|swim in',
+    ], whys: [
+      'To refute is to prove that something is not true.',
+      'To concede is to agree that a point is true, often unwillingly.',
+      'Reinforce has force in it, and “re” here adds more.',
+      'To imply is to hint, leaving the listener to work it out.',
+      'An advocate is someone who speaks out in favour of something.',
+    ], clues: [
+      'The photo refutes his story that he was never there.',
+      'She concedes that her brother was right this time.',
+      'Extra stitches reinforce the knees of the jeans.',
+      'Her yawn implies that she is bored.',
+      'Many doctors advocate walking every day.',
     ] },
-    { id: 'order-link', ask: '', tip: 'These words show how ideas are linked.', lines: [
+    { id: 'order-link', ask: '', tip: 'Read both parts. Is the second a result, a surprise, something extra, or about order?', lines: [
       '“He was ill. Nevertheless, he played.” What does nevertheless mean?|in spite of that|because of that|at the same time',
       '“It rained; consequently, we stayed in.” What does consequently mean?|as a result|by surprise|before that',
       '“She sings. Furthermore, she writes songs.” What does furthermore mean?|also|but|never',
       '“The former was red, the latter blue.” Which was blue?|the second one|the first one|both',
       '“Initially it failed.” What does initially mean?|at first|in the end|always',
+    ], whys: [
+      'Being ill should stop him, but he played anyway.',
+      'Staying in happened because of the rain.',
+      'The second part adds one more thing she does.',
+      'Latter points to the last of the two things named.',
+      'Initial means first, so initially points to the start.',
+    ], clues: [
+      'The hill was steep. Nevertheless, we reached the top.',
+      'He missed the bus; consequently, he was late.',
+      'The room is small. Furthermore, it is cold.',
+      'Of tea and juice, the former is hot and the latter cold.',
+      'Initially I was shy, but soon I made friends.',
     ] },
-    { id: 'system', ask: '', tip: 'Think about how parts work together.', lines: [
+    { id: 'system', ask: '', tip: 'Look for a word part you know. Then swap each answer into the sentence.', lines: [
       '“Water is an essential component.” What is a component?|one part of a whole|the whole thing|a compliment',
       '“The process is complex.” What does complex mean?|made of many linked parts|simple|quick',
       '“They allocated two hours for it.” What does allocated mean?|set aside|wasted|lost',
       '“The new rule supersedes the old one.” What does supersedes mean?|takes the place of|is the same as|came before',
       '“Exercise regulates your mood.” What does regulates mean?|helps control|ruins|hides',
+    ], whys: [
+      'A component is one of the pieces that make something up.',
+      'Complex things have lots of parts that connect, so they are harder to follow.',
+      'To allocate is to keep something for a certain use.',
+      'To supersede is to come in and replace what was there.',
+      'To regulate is to keep something steady and in order.',
+    ], clues: [
+      'The battery is a key component of a torch.',
+      'The complex machine had hundreds of gears and wires.',
+      'We allocated a room for the art display.',
+      'The new timetable supersedes last term’s one.',
+      'Sweating regulates your body temperature.',
     ] },
-    { id: 'society', ask: '', tip: 'Think about people and power.', lines: [
+    { id: 'society', ask: '', tip: 'Look for clue words near it. Then swap each answer into the sentence.', lines: [
       '“They were denied autonomy.” What is autonomy?|the power to run your own life|a type of car|a free lunch',
       '“The treaty was a catalyst for change.” What is a catalyst here?|something that sets off change|something that stops it|a list',
       '“The gap between rich and poor is a disparity.” What is a disparity?|a big difference|a sameness|a sadness',
       '“The tribe retained its land.” What does retained mean?|kept|sold|explored',
       '“It was a contemporary account.” It was written that year. What does contemporary mean here?|from the same time|from long after|made up',
+    ], whys: [
+      '“auto” means self, so it is about ruling yourself.',
+      'A catalyst speeds up or starts a change, as this treaty did.',
+      'It is about the gap between rich and poor, so they are far from equal.',
+      'To retain is to hold on to something.',
+      'It was written that year, so it belongs to the same time.',
+    ], clues: [
+      'The school gave students the autonomy to plan their own day.',
+      'The new road was a catalyst for the town’s growth.',
+      'There is a disparity in height between the toddler and the adult.',
+      'The sponge retained water long after the bath.',
+      'We read contemporary letters written during the event itself.',
     ] },
-    { id: 'author', ask: '', tip: 'Think about what a writer does and how it sounds.', lines: [
+    { id: 'author', ask: '', tip: 'Picture reading a story or poem. Look for a word part, then try each answer.', lines: [
       '“The tone is ironic.” What is irony?|saying the opposite on purpose|speaking loudly|using rhyme',
       '“The author alludes to an old myth.” What does alludes mean?|hints at|argues against|writes out in full',
       '“The poem evokes sadness.” What does evokes mean?|brings out a feeling|hides a feeling|cures',
       '“The narrator is unreliable.” What should a reader do?|question what they say|believe it all|stop reading',
       '“A recurring image of water runs through it.” What does recurring mean?|coming up again and again|seen once|very wet',
+    ], whys: [
+      'Irony is when the words mean something different from what they say.',
+      'To allude is to mention something indirectly.',
+      'To evoke is to call up a feeling or memory in the reader.',
+      'Unreliable means not to be trusted, so readers should be careful.',
+      '“re” means again, so the image keeps returning.',
+    ], clues: [
+      '“What lovely weather,” he said, as hail hit him. That was irony.',
+      'She alludes to the story of Māui when she mentions a fish hook.',
+      'The smell of sunscreen evokes memories of summer.',
+      'An unreliable narrator may forget, guess or fib.',
+      'He had a recurring dream about flying, night after night.',
     ] },
-    { id: 'pick-word', ask: 'Which word fits best?', tip: 'Try each word in the sentence. Check the ending too.', lines: [
+    { id: 'pick-word', ask: 'Which word fits best?', tip: 'Try each word in the gap. Check the ending too.', lines: [
       'There is not __ evidence to prove it.|sufficient|sufficiently|efficiency',
       'We can __ from the tracks that a deer passed by.|infer|inference|inferior',
       'The two theories are not __; both could be right.|contradictory|contradict|contradiction',
       'She gave a __ explanation, covering every step.|comprehensive|comprehend|comprehension',
       'The writer’s __ of the city is a gloomy one.|portrayal|portrayed|portray',
+    ], whys: [
+      'It describes the evidence, and there needs to be enough of it.',
+      'It follows “We can”, so it is a doing word meaning work out.',
+      'It describes the theories, and the ending “ory” makes a describing word.',
+      'It describes the explanation, which covered every step.',
+      'It follows “The writer’s”, so a naming word is needed.',
     ] },
   ],
 };
