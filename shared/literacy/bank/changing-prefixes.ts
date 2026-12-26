@@ -33,7 +33,7 @@ export const CHANGING_PREFIXES: BankSkill = {
       'Clap once for each __lable.|syl|sym|syn',
       'A blanket should __fice on a warm night.|suf|sup|suc',
     ] },
-    { id: 'which-form', ask: 'Which prefix joins this root?', tip: 'Say each one with the root and listen for a real word.', lines: [
+    { id: 'which-form', ask: 'Which prefix joins this root?', quiet: true, tip: 'Say each one with the root and listen for a real word.', lines: [
       '__ + mobile, meaning not able to move|im|in|il',
       '__ + responsible, meaning not responsible|ir|in|il',
       '__ + literate, meaning not able to read|il|in|ir',
@@ -47,7 +47,7 @@ export const CHANGING_PREFIXES: BankSkill = {
       'support, to hold up from below|sub (under)|in (not)|con (together)',
       'irregular, not regular|in (not)|con (together)|ad (to)',
     ] },
-    { id: 'why-change', ask: 'What does the prefix turn into?', tip: 'Say the join out loud. The prefix changes to suit the next letter.', lines: [
+    { id: 'why-change', ask: 'What does the prefix turn into?', quiet: true, tip: 'Say the join out loud. The prefix changes to suit the next letter.', lines: [
       'in + legible|il|im|ir',
       'in + rational|ir|il|im',
       'con + mit|com|col|cor',
