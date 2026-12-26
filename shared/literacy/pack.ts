@@ -11,6 +11,7 @@ import { BANK } from './bank';
 import { readLine, readText, type BankSkill, type BankType } from './bank/bank';
 import { fillGap, GAP, isLiteracyKey, literacyFact } from './show';
 import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS, type LadderId } from './skills';
+import { blankAloud, sayWords } from './voice';
 
 export const keyOf = (skill: string, type: string) => `lit:${skill}:${type}`;
 const keysOf = (skill: BankSkill) => skill.types.map((t) => keyOf(skill.id, t.id));
@@ -39,7 +40,7 @@ export function literacyQuestion(key: string, line: number, random: () => number
   const { text: whole, right, wrong } = readLine(type.lines[line]);
   const { passage, question: text } = readText(skill, whole);
   const labels = shuffled([right, ...wrong], random);
-  const heard = fillGap(text, type.sound && !type.quiet ? right : 'blank') ?? text;
+  const heard = type.sound && !type.quiet ? (fillGap(text, right) ?? text) : blankAloud(text);
   return {
     id: 0,
     skill: skill.id,
@@ -53,7 +54,7 @@ export function literacyQuestion(key: string, line: number, random: () => number
     choiceLabels: labels,
     literacy: {
       ...(passage ? { passage } : {}),
-      say: [heard, ...(type.ask ? [type.ask] : []), ...(type.sound || type.quiet ? [] : labels.map((l) => (/[.?!]$/.test(l) ? l : `${l}.`)))],
+      say: [sayWords(heard), ...(type.ask ? [sayWords(type.ask)] : []), ...(type.sound || type.quiet ? [] : labels.map((l) => sayWords(/[.?!]$/.test(l) ? l : `${l}.`, true)))],
       help: { title: skill.help.title, steps: [...skill.help.steps, type.tip] },
     },
     band: 'focus',

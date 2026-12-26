@@ -21,6 +21,7 @@ import { MaterialPicture } from './MaterialPicture';
 import { WatchIt } from './watch/WatchIt';
 import type { AnswerResult, Question } from '../../shared/maths/skillPack';
 import { fillGap, GAP, literacyFact } from '../../shared/literacy/show';
+import { sayWords } from '../../shared/literacy/voice';
 import { AngleNames, Figure } from './Figure';
 import { isFigure } from '../../shared/maths/figure';
 import { NumberPad } from './NumberPad';
@@ -32,7 +33,7 @@ import { FeedbackPanel } from './FeedbackPanel';
 import { TimingClock, type Timing } from './TimingClock';
 import { useFeedbackSink } from './questionFeedback';
 import { choiceLines, helpChunks, questionLine, readsHelpAloud } from './readAloud';
-import { canSpeak, speak, stopSpeaking } from '../speech';
+import { canSpeak, loadClips, speak, stopSpeaking } from '../speech';
 import { isKnownSkill } from '../../shared/maths/untimed';
 import { lessonSkillOf } from '../../shared/maths/lessons';
 import { LessonButton } from './LessonButton';
@@ -41,6 +42,8 @@ import './maths.css';
 
 /** How long the feedback shows, in milliseconds. */
 export const FEEDBACK_MS = { right: 800, wrong: 2000 };
+/** Bella reading the literacy questions (scripts/literacy-voice.py). */
+const LITERACY_CLIPS = `${import.meta.env.BASE_URL}voice/literacy/`;
 /** A finished sentence takes longer to read than a sum (literacy questions). */
 const LITERACY_WRONG_MS = 4000;
 const MAX_DIGITS = 3;
@@ -788,12 +791,15 @@ export function QuestionModal({
   const helpVoice = useMemo(() => voice && readsHelpAloud(), [voice]);
   const sayHelp = (text: string) => {
     heard.current = true;
-    speak(text);
+    speak(question.literacy ? sayWords(text) : text);
   };
   const hearIt = () => {
     heard.current = true;
     const lines = question.literacy?.say ?? [questionLine(question), ...choiceLines(question)];
-    const from = (i: number): void => speak(lines[i], undefined, i < lines.length - 1 ? () => from(i + 1) : undefined);
+    // Literacy is recorded (James, 26 Dec 2026): the device's voice reads "long a" as "long uh".
+    const clips = question.literacy ? LITERACY_CLIPS : undefined;
+    if (clips) loadClips(lines, clips);
+    const from = (i: number): void => speak(lines[i], clips, i < lines.length - 1 ? () => from(i + 1) : undefined);
     from(0);
   };
   // Stops only its own reading, so a game's voice line is never cut off.

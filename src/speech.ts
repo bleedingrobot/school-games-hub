@@ -184,6 +184,12 @@ export function speak(text: string, clipFolder?: string, onEnd?: () => void): vo
   }
 }
 
+/** Starts fetching clips that will be said one after another, so there is no wait between them. */
+export function loadClips(lines: readonly string[], clipFolder: string): void {
+  if (!canPlayClips()) return;
+  for (const line of lines) new Audio(`${clipFolder}${voiceSlug(line)}.mp3`).preload = 'auto';
+}
+
 export function stopSpeaking(): void {
   turn++;
   if (clip) {

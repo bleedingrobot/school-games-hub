@@ -1,0 +1,44 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { voiceLinesSuite } from '../../src/kit/voiceLinesSuite';
+import { voiceSlug } from '../../src/speech';
+import { BANK } from './bank';
+import { keyOf, literacyQuestion } from './pack';
+import { blankAloud, sayWords } from './voice';
+
+const recorded = (line: string) => existsSync(join(process.cwd(), 'public/voice/literacy', `${voiceSlug(line)}.mp3`));
+
+/**
+ * Every line Hear it can say, each once. Lines that differ only in marks ("Shh!" and "Shh.") share a clip. A skill nobody has
+ * recorded yet (under half its questions have clips) waits, so a new skill can merge first: the device's own voice reads it until then.
+ * WRITE_VOICE_LINES=all lists every skill, ready to record; =1 only the recorded ones.
+ */
+function allVoiceLines(): string[] {
+  const lines = new Map<string, string>();
+  for (const skill of BANK.values()) {
+    const said = skill.types.flatMap((type) => type.lines.map((_, n) => literacyQuestion(keyOf(skill.id, type.id), n, () => 0).literacy!.say));
+    if (process.env.WRITE_VOICE_LINES !== 'all' && said.filter(([question]) => recorded(question)).length < said.length / 2) continue;
+    for (const line of said.flat()) if (!lines.has(voiceSlug(line))) lines.set(voiceSlug(line), line);
+  }
+  return [...lines.values()];
+}
+
+voiceLinesSuite('literacy', allVoiceLines, { title: 'Literacy voice clips (recorded with scripts/literacy-voice.py)' });
+
+it('says letters by name, long vowels as long, and word parts and gaps as words', () => {
+  const said: [string, string, boolean?][] = [
+    ['In which word does “ey” sound like long a?', 'In which word does “E Y” sound like long A?'],
+    ['a.', 'A.', true],
+    ['igh.', 'I G H.', true],
+    ['It has a long tail.', 'It has a long tail.'],
+    ['“I c-can’t find it’s owner.”', '“I c-can’t find it’s owner.”'],
+    ['happy + ness. What happens to the y?', 'happy, plus ness. What happens to the Y?'],
+    ['Which word can take “ful” on the end?', 'Which word can take “full” on the end?'],
+    ['logy.', 'luh-jee.', true],
+  ];
+  for (const [shown, words, choice] of said) expect(sayWords(shown, choice)).toBe(words);
+  expect(blankAloud('Not happy is __happy.')).toBe('Not happy is blank happy.');
+  expect(blankAloud('A shape with six sides is a __agon.')).toBe('A shape with six sides is a blank.');
+  expect(blankAloud('Wait here. __ be back soon.')).toBe('Wait here. Blank be back soon.');
+});
