@@ -1,5 +1,8 @@
-/* Progress marker report (Maths > Progress markers). The same page is the printed A4 report. */
+/* Progress marker report (Progress markers, on the Maths and Literacy sides). The same page is the printed A4 report. */
 .markers__intro { margin: 0 0 12px; max-width: 70ch; color: var(--ink-soft); }
+.markers__subjects { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.markers__subjects button { min-height: 44px; padding: 0 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+.markers__subjects button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .markers__pick { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 16px; }
 .markers__pick label { font-weight: 800; }
 .markers__pick .markers__other { font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
@@ -13,6 +16,9 @@
 .mk-head__facts { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-soft); font-weight: 600; }
 .mk-head__right { display: flex; flex-direction: column; align-items: flex-end; color: var(--ink-soft); }
 .mk-head__right strong { color: var(--ink); font-size: 1.05rem; }
+.mk-subject { display: flex; flex-direction: column; gap: 12px; }
+.mk-subject + .mk-subject { border-top: 3px solid var(--ink); padding-top: 14px; margin-top: 6px; }
+.mk-subject__name { margin: 0; font-size: 1.35rem; }
 .mk-window { margin: 0; color: var(--ink-soft); }
 .mk-section { margin: 8px 0; font-size: 1.15rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .mk-section__count { font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); }
@@ -41,6 +47,8 @@
 .mk-level--some { color: #854d0e; background: #fef9c3; }
 .mk-level--started { color: #1e40af; background: #dbeafe; }
 .mk-level--none { color: #64748b; background: transparent; border-style: dashed; }
+.mk-level--tests { color: var(--ink); background: #f1f5f9; }
+.mk-step--tests { border-top: 1px dashed var(--line); padding-top: 6px; }
 .mk-step__body { display: flex; flex-direction: column; min-width: 0; }
 .mk-step__name { font-weight: 700; }
 .mk-step__link { margin-left: 8px; font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); }

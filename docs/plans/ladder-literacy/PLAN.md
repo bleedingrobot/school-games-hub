@@ -151,7 +151,8 @@ All 58 skills (26 Dec 2026; PR 1778), teachers only, in Bite, Paper Boat and Neo
 
 - `shared/literacy/skills.ts`: the ladder in order (what screens read). `shared/literacy/bank/`: the questions, one file a skill,
   8 types each with 5 or 6 questions; server only (a test keeps it out of `src/`). `pack.ts` picks and makes questions.
-- **Adding a skill**: a file in `bank/`, a line in `bank/index.ts`, a row in `skills.ts`. `npx vitest run shared/literacy`, then
+- **Adding a skill**: a file in `bank/`, a line in `bank/index.ts`, a row in `skills.ts`, and a row in `shared/report/writing-markers.json`
+  (../literacy-markers/PLAN.md). `npx vitest run shared/literacy`, then
   `LADDER_SHOTS=lit:<id> npm run ladder:shots` and look at every picture. Exactly one right answer; a choice has at most 30
   letters (22 or more use the smaller sentence size), so it stays on one line at 360px.
 - **Bella reads every question** (James, 26 Dec 2026: she said "long a" as "long uh"; that was the device's own voice). Hear it
