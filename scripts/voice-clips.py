@@ -25,6 +25,7 @@ SPEED = 0.9
 # Folders with their own voice: (voice, speed). The stories' narrator is am_michael, a little slow (James, 21 Nov 2026).
 VOICE_FOR = {'stories': ('am_michael', 0.85)}
 VOICE_FOR['word-wizards'] = ('bf_emma', 0.85)  # spelling words need "water" and "answer" said the British way, closer to ours than Bella's
+VOICE_FOR['word-battle'] = ('bf_emma', 0.85)  # spelling words again, so the same voice as Word Wizards
 VOICE_FOR['quest-zuzu'] = ('bf_isabella', 0.9)  # Star Trader quest givers, each in their own voice (James, 21 Nov 2026)
 VOICE_FOR['quest-sprocket'] = ('bf_lily', 0.9)
 VOICE_FOR['quest-nettle'] = ('am_puck', 0.9)
@@ -49,7 +50,7 @@ VOICE_FOR['quest-vega'] = ('af_aoede', 0.9)
 # twins' story, Pop (af_bella) pages 2 and 4. Same list as PAGE_READERS in src/games/trader/stories.ts (the voice test checks).
 LINE_VOICES = {'quest-pippop': ['af_nicole', 'af_bella', 'af_nicole', 'af_bella', 'af_nicole']}
 # Folders spoken with British sounds (a bf_ voice reading en-us says some words the American way).
-LANG_FOR = {'word-wizards': 'en-gb', 'quest-sable': 'en-gb', 'quest-marlo': 'en-gb', 'quest-hoot': 'en-gb', 'quest-coralia': 'en-gb', 'quest-pemberton': 'en-gb'}
+LANG_FOR = {'word-wizards': 'en-gb', 'word-battle': 'en-gb', 'quest-sable': 'en-gb', 'quest-marlo': 'en-gb', 'quest-hoot': 'en-gb', 'quest-coralia': 'en-gb', 'quest-pemberton': 'en-gb'}
 KOKORO = os.path.expanduser(os.environ.get('KOKORO_DIR', '~/kokoro'))
 VOICES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'voice')
 
