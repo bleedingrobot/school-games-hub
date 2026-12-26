@@ -133,9 +133,9 @@ def is_letter(tokens: list, i: int) -> bool:
     if tokens[i].text == 'A' and len(words) > 1:
         after = tokens[i + 1].text if i + 1 < len(tokens) else ''
         first_of_two = words[0] is tokens[i] and any(t.text.startswith('B') and lone(j) for j, t in enumerate(tokens))
-        if before.lower() in ('text', 'writer') or after in ('is', 'and') or first_of_two:
+        if before.lower() in ('text', 'writer') or after in ('is', 'and', 'to') or first_of_two:
             return True
-    return len(words) == 1 or before in ('long', 'the', 'to') or lone(i - 1) or lone(i + 1)
+    return len(words) == 1 or before in ('long', 'the', 'to', 'does', 'each') or lone(i - 1) or lone(i + 1)
 
 
 def tokens_of(text: str) -> list:
