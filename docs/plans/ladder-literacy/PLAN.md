@@ -168,9 +168,10 @@ All 58 skills (26 Dec 2026; PR 1778), teachers only, in Bite, Paper Boat and Neo
   doesn't count; Hear it reads the finished sentence and never the letters to pick; Neon Jump's doors show only a short word.
 - Not yet: teacher screens, ladder cheers for literacy, pupils.
 
-## 6. Parts of speech: proposed, NOT built (27 Dec 2026 NZ)
+## 6. Parts of speech: built (27 Dec 2026 NZ)
 
-**Build nothing until James has picked.** 14 skills that teach the names. Picks page: https://claude.ai/artifact/RdqdXkgAC9UcgQ7MJZsvs5
+James: "Go" to all 14, 27 Dec 2026. Teachers only, like the rest. Fable answered all 560 questions without the key and matched it every time;
+what it listed was fixed. 14 skills that teach the names (the examples below are from the plan; the bank files are what is asked). Picks page: https://claude.ai/artifact/RdqdXkgAC9UcgQ7MJZsvs5
 (slug `c78012a0-47f4-4751-a957-7f756ab99e3c`, collection `picks`). Source: `/mnt/project-files/parts-of-speech/`.
 
 The curriculum has no list of parts of speech; the names turn up inside other lines. It explains nouns and verbs in passing (pp. 47, 56),
