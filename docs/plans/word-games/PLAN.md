@@ -16,7 +16,12 @@ Make words from 16 tiles to beat nine monsters in three lands. Adapted from Lexi
 
 ## 2. Word Factory
 
-Build words from parts (un + break + able). To come.
+`src/literacy/word-factory/`. Customers order a word by its meaning; the pupil builds it from parts (un + break + able) and pulls the lever for how it joins (just join, drop the e, double the last letter, change y to i). The idea of a word factory comes from Word Builder Lab (MIT); the words, rules and screens are our own.
+
+- **Twelve shifts in four wings** (`WINGS` in `words.ts`): simple parts; drop the e and doubling; y to i; mis, dis, pre, able, ment. The last shift of each wing is a boss fight with sentence gaps instead of meanings. Every shift ends in a 45 second word rush.
+- **Mistakes:** the first one explains, the second shows the word and it comes round again at the end. Making a different real word is never a miss (`isReal`). No whole word is ever shown spelled wrong.
+- **New words:** add them to `WINGS`, use `KEEP_OFF` in `rules.ts` for parts that would make a second good answer, run a blind check (someone answers without the key), then record the clips (`scripts/voice-clips.py word-factory`).
+- **Coins** buy eight machines that change play a little (`MACHINES`).
 
 ## 3. Sentence builder
 
