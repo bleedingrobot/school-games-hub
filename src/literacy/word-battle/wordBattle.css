@@ -291,14 +291,13 @@
 .wb-foe__pic {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
   animation: wb-breathe 2.6s ease-in-out infinite;
 }
 .wb-foe__pic > *,
 .wb-you__pic > *,
 .wb-finish__pic > *,
 .wb-end__pic > * {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
