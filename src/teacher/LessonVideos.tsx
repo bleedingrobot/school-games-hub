@@ -9,7 +9,7 @@ import { hasLesson, lessonsForSkill } from '../../shared/maths/lessons';
 import { LADDER } from '../../shared/maths/ladder';
 import { skillShortLabel } from '../../shared/maths/focus';
 import { STAGES } from '../../shared/maths/skillMap';
-import { fetchClassDetail, type ClassDetail } from '../data/classes';
+import { fetchClassDetail, groupsFor, type ClassDetail } from '../data/classes';
 import type { FocusScope } from '../data/focus';
 import { fetchClassLessonVideos, setLessonVideo, takeBackLessonVideo, type SetVideo } from '../data/lessonVideos';
 import { FriendlyError } from '../data/profile';
@@ -132,6 +132,8 @@ function SetForm({ detail, classId, onSet, onError }: { detail: ClassDetail; cla
   const [students, setStudents] = useState<Set<string>>(new Set(asked ? [asked] : []));
   const [skill, setSkill] = useState(() => WITH_VIDEO.find((s) => s.id === params.get('skill'))?.id ?? '');
   const [busy, setBusy] = useState(false);
+  // Videos are maths lessons.
+  const groups = groupsFor(detail, 'maths');
   const targets = scope === 'group' ? (group ? [group] : []) : scope === 'student' ? [...students] : [];
   const missing = !skill ? 'Pick a skill.' : scope !== 'class' && !targets.length ? (scope === 'group' ? 'Pick a group.' : 'Pick at least one student.') : null;
 
@@ -152,7 +154,7 @@ function SetForm({ detail, classId, onSet, onError }: { detail: ClassDetail; cla
 
   const scopes: [FocusScope, string, boolean][] = [
     ['class', 'The whole class', false],
-    ['group', detail.groups.length ? 'A group' : 'A group (make a group on Class set-up first)', !detail.groups.length],
+    ['group', groups.length ? 'A group' : 'A group (make a maths group on Class set-up first)', !groups.length],
     ['student', 'Some students', !detail.members.length],
   ];
   return (
@@ -201,7 +203,7 @@ function SetForm({ detail, classId, onSet, onError }: { detail: ClassDetail; cla
               <span>Group</span>
               <select value={group} onChange={(e) => setGroup(e.target.value)}>
                 <option value="">Pick a group…</option>
-                {detail.groups.map((g) => (
+                {groups.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.name} ({g.members})
                   </option>
