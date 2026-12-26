@@ -3,9 +3,10 @@
  * calling `space_maths_context` itself; `subject_context` answers with the literacy records when the player picked Literacy and
  * may use it (teachers only for now, `literacy_open_to` in the database), and with exactly the maths context otherwise.
  */
-import { literacyFocus } from '../../../shared/literacy/pack';
+import { literacyFocus, refreshQuestions } from '../../../shared/literacy/pack';
 import { parseFocus, type MathsFocus } from '../../../shared/maths/focus';
 import type { FactStats } from '../../../shared/maths/leitner';
+import type { Question } from '../../../shared/maths/skillPack';
 import type { MathsQuestionSettings } from '../../../shared/space/mathsQuestion';
 
 type Call = <T>(name: string, args: Record<string, unknown>) => Promise<T | 'busy'>;
@@ -40,4 +41,11 @@ export async function subjectContext(call: Call, player: string): Promise<Subjec
 /** True when this player's questions are literacy now. If it can't be read, maths, as always. */
 export async function onLiteracy(call: Call, player: string): Promise<boolean> {
   return (await call<boolean>('literacy_on', { player })) === true;
+}
+
+/** The open visit with today's literacy words, or null (so a fresh one starts) if a question in it is gone from the bank. */
+export function freshVisit<V extends { questions: Question[] }>(visit: V | null | 'busy'): V | null | 'busy' {
+  if (!visit || visit === 'busy') return visit;
+  const questions = refreshQuestions(visit.questions);
+  return questions && { ...visit, questions };
 }

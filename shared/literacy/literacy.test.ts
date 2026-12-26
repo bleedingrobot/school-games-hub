@@ -10,7 +10,7 @@ import { isFocusKey } from '../maths/focus';
 import type { FactStats } from '../maths/leitner';
 import { BANK } from './bank';
 import { readLine, readText } from './bank/bank';
-import { keyOf, literacyFocus, literacyQuestion } from './pack';
+import { keyOf, literacyFocus, literacyQuestion, refreshQuestions } from './pack';
 import { GAP, isLiteracyKey, LETTER_PICTURES, pictureFile } from './show';
 import readingIds from '../report/reading-item-ids.json';
 import readingMarkers from '../report/reading-markers.json';
@@ -185,6 +185,11 @@ it('leaves an open maths set when Literacy is picked, records the answers as lit
   const good = (await call({ type: 'answer', seed, slot: 1, value: questions[1].choiceLabels.indexOf(next.answer), ms: 4000, activity: 'boost' })).body;
   expect(good.correct).toBe(true);
   expect(good).not.toHaveProperty('end');
+  // A visit kept from before the help was rewritten gets today's words, with its choices still in the same places.
+  const kept = LITERACY_SKILLS.flatMap((s) => BANK.get(s.id)!.types.map((t, i) => ({ ...literacyQuestion(keyOf(s.id, t.id), i % t.lines.length, seededRandom(t.id)), id: i })));
+  const old = kept.map((q) => ({ ...q, end: undefined, literacy: { ...q.literacy!, say: q.parts[0] ? ['Long a.'] : q.literacy!.say, help: { title: 'Long a can be ea', steps: [] } } }));
+  expect(refreshQuestions(old)).toEqual(kept);
+  expect(refreshQuestions([{ ...kept[0], parts: ['A question that is gone'] }])).toBeNull();
 });
 
 it('keeps the question bank, with its answers, out of the website', () => {
