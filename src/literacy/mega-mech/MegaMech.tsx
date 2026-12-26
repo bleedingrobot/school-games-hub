@@ -12,7 +12,7 @@ import { useKeepAwake } from '../../lib/keepAwake';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { BLASTS, canStart, goodAnswers, OFFERS, WHY, writeBlast, type Answer, type Mark } from './blasts';
-import { cardById, check, KIND_NAME, written, type Card, type Kind } from './cards';
+import { cardById, check, commaAfter, KIND_NAME, textsOf, written, type Card, type Kind } from './cards';
 import {
   CITIES, cityOf, fireBlast, goOn, hintFor, hitOf, MAX_HP, monsterOf, MONSTERS, newGame, play, powerOf, readGame, retry, saveGame, swap, takeCard, WEAK_NAME, type Game, type Turn,
 } from './engine';
@@ -88,7 +88,7 @@ function Home({ saved, onNew, onCarryOn }: { saved: Game | null; onNew: () => vo
 const sentence = (ids: string[]) => {
   const cards = ids.map(cardById);
   const done = check(cards);
-  return written(cards, done.ok ? done.shape : undefined);
+  return done.ok ? written(cards, done.shape) : '';
 };
 
 function Bar({ now, max, label, kind }: { now: number; max: number; label: string; kind: 'foe' | 'mech' }) {
@@ -110,6 +110,7 @@ function Fight({ game, sound, soundOn, onChange }: { game: Game; sound: Sound; s
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const monster = monsterOf(game);
   const cards = laid.map(cardById);
+  const texts = textsOf(cards);
   const done = check(cards);
   const power = done.ok ? powerOf(game, cards, done.shape) : null;
   const after = act?.turn.game;
@@ -181,8 +182,8 @@ function Fight({ game, sound, soundOn, onChange }: { game: Game; sound: Sound; s
             <p className="mm-empty">Tap cards to build your sentence</p>
           ) : (
             cards.map((c, i) => (
-              <button key={c.id} type="button" className={`mm-word mm-word--${c.kind}${i === bad ? ' mm-word--bad' : ''}`} onClick={() => tap(c.id)} aria-label={`${c.text}. Tap to take it out.`}>
-                {i === 0 ? c.text[0].toUpperCase() + c.text.slice(1) : c.text}{done.ok && done.shape.comma === i + 1 ? ',' : ''}{done.ok && i === cards.length - 1 ? '.' : ''}
+              <button key={c.id} type="button" className={`mm-word mm-word--${c.kind}${i === bad ? ' mm-word--bad' : ''}`} onClick={() => tap(c.id)} aria-label={`${texts[i]}. Tap to take it out.`}>
+                {i === 0 ? texts[0][0].toUpperCase() + texts[0].slice(1) : texts[i]}{done.ok && commaAfter(cards, done.shape, i) ? ',' : ''}{done.ok && i === cards.length - 1 ? '.' : ''}
               </button>
             ))
           )}

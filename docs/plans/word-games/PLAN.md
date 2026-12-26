@@ -23,6 +23,12 @@ Make words from 16 tiles to beat nine monsters in three lands. Adapted from Lexi
 - **New words:** add them to `WINGS`, use `KEEP_OFF` in `rules.ts` for parts that would make a second good answer, run a blind check (someone answers without the key), then record the clips (`scripts/voice-clips.py word-factory`).
 - **Coins** buy eight machines that change play a little (`MACHINES`).
 
-## 3. Sentence builder
+## 3. Sentence builder: Mega Mech (`src/literacy/mega-mech/`)
 
-Put sentence parts in order, then join two short sentences. More than one right answer. To come.
+- A giant robot does what your sentence says. Tap Who, Did what, Where, When, How and Joining word cards in any order that makes a proper sentence, then FIRE. Every proper order is taken; a wrong one says what it needs (`check` in `cards.ts`).
+- Joined sentences, a when/where/how starter, a shape not used yet in this fight and the monster's weak spot all hit harder, so the same short sentence gets weaker.
+- Every third turn is a Mega Blast (`blasts.ts`): join two short sentences. Every good joining word, place and order counts; a missed one comes back.
+- Twelve monsters in three cities, a new card after each, then they come back bigger. Losing keeps every card.
+- The finished sentence is read by the device's voice, since it could be any of thousands. No recorded clips.
+- To add a card: any Who must go with any Did what (past tense). Say "the monster" in a Did what card and the second one turns into "it", so the words must still read well with "it".
+- The Mega Blast pairs and cards had a blind check by Fable on 26 Dec 2026.

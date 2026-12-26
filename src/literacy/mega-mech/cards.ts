@@ -23,9 +23,9 @@ export const CARDS: Card[] = [
     ['a cloud of hungry seagulls', 9], ['the queen of the pirates', 10], ['a rocket-powered cow', 11], ['a ghost in gumboots', 11], ['a hundred-year-old dragon', 13], ['the captain of the moon', 13],
   ]),
   ...cards('did', [
-    ['kicked the monster', 6], ['punched the monster', 6], ['tripped up the monster', 5], ['threw a bus at the monster', 7], ['yelled at the monster', 5],
+    ['kicked the monster', 6], ['punched the monster', 6], ['tripped the monster up', 5], ['threw a bus at the monster', 7], ['yelled at the monster', 5],
     ['tickled the monster', 7], ['dropped a piano on the monster', 9], ['fired ten rockets', 9], ['sneezed on the monster', 8], ['spun the monster around', 9],
-    ['squirted sauce at the monster', 9], ['swung a lamp post', 10], ['zapped the monster with lightning', 12], ['burped a fireball', 12], ['bounced the monster like a ball', 12], ['froze the monster solid', 13],
+    ['squirted sauce at the monster', 9], ['swung a lamp post', 10], ['fired lightning at the monster', 12], ['burped a fireball', 12], ['bounced the monster off a cloud', 12], ['froze the monster solid', 13],
     ['launched the monster into space', 16], ['called in a meteor', 16],
   ]),
   ...cards('where', [
@@ -33,8 +33,8 @@ export const CARDS: Card[] = [
     ['inside a volcano', 7], ['at the swimming pool', 6], ['in front of the whole school', 7], ['on the back of a whale', 9], ['at the bottom of the sea', 9], ['on the moon', 10],
   ]),
   ...cards('when', [
-    ['last night', 3], ['at midnight', 3], ['after lunch', 3], ['on Monday morning', 4], ['during the storm', 5], ['before breakfast', 4],
-    ['at the end of the day', 5], ['in the blink of an eye', 8], ['a moment later', 6], ['on the last day of school', 7], ['during a full moon', 9], ['a thousand years ago', 9],
+    ['last night', 3], ['at midnight', 3], ['after lunch', 3], ['on Monday morning', 4], ['during the storm', 5], ['at breakfast time', 4],
+    ['at the end of the day', 5], ['in the blink of an eye', 8], ['just in time', 6], ['on the last day of school', 7], ['during a full moon', 9], ['a thousand years ago', 9],
   ]),
   ...cards('how', [
     ['bravely', 3], ['quickly', 3], ['loudly', 3], ['with a giant spoon', 5], ['angrily', 5], ['without a sound', 6],
@@ -94,6 +94,7 @@ function clause(cards: Card[], start: number, openerOk: boolean): { end: number;
   if (cards[i].kind !== 'did') return { say: `Say what happened first. Put “${cards[i].text}” ${cards[i].kind === 'join' ? 'after an action' : 'after the action, or right at the start'}.`, at: i };
   i++;
   while (extra(cards[i])) {
+    if (cards[i].text.endsWith('ly') && cards[i - 1].kind !== 'did') return { say: `Put “${cards[i].text}” right beside the action.`, at: i };
     if (seen.has(cards[i].kind)) return { say: `One ${KIND_NAME[cards[i].kind]} card is enough for each part.`, at: i };
     seen.add(cards[i].kind);
     i++;
@@ -129,12 +130,23 @@ export function check(cards: Card[]): { ok: true; shape: Shape } | { ok: false; 
   return { ok: true, shape: { shape: kinds, opener: one.opener, joined: true, comma } };
 }
 
-/** The sentence as it should be written: a capital, a comma after a starter or a first joined part, and a full stop. */
-export function written(cards: Card[], shape?: Shape): string {
-  const words = cards.map((c, i) => {
-    const next = cards[i + 1];
-    const comma = (shape?.comma === i + 1) || (shape?.joined && next?.kind === 'join' && ['but', 'so'].includes(next.text));
-    return c.text + (comma ? ',' : '');
-  }).join(' ');
-  return words ? `${words[0].toUpperCase()}${words.slice(1)}${shape ? '.' : ''}` : '';
+/** Whether a comma follows this card: after a starter or a first joined part, and before "and", "but" and "so". */
+export function commaAfter(cards: Card[], shape: Shape, i: number): boolean {
+  const next = cards[i + 1];
+  return shape.comma === i + 1 || (next?.kind === 'join' && ['and', 'but', 'so'].includes(next.text));
+}
+/** What each card says in this sentence: the second time, "the monster" is "it". */
+export function textsOf(cards: Card[]): string[] {
+  let named = false;
+  return cards.map(({ text }) => {
+    if (!text.includes('the monster')) return text;
+    const said = named ? text.replace('the monster', 'it') : text;
+    named = true;
+    return said;
+  });
+}
+/** The sentence as it should be written: a capital, its commas and a full stop. */
+export function written(cards: Card[], shape: Shape): string {
+  const words = textsOf(cards).map((text, i) => text + (commaAfter(cards, shape, i) ? ',' : '')).join(' ');
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}.`;
 }

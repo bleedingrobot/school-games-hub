@@ -144,7 +144,7 @@
 .mm-title {
   color: #fff;
   font-family: var(--display);
-  font-size: clamp(1.9rem, 7vh, 3.8rem);
+  font-size: clamp(1.6rem, min(7vh, 9vw), 3.8rem);
   line-height: 1.05;
   text-shadow: 0 3px 0 var(--ink), 0 0 16px rgba(12, 8, 34, 0.8);
 }
