@@ -159,7 +159,7 @@ function OnlineNowFact({ classId, members }: { classId: string; members: number 
 }
 
 /** Maths tab pages that literacy has too; the others are about maths only. */
-const BOTH_SUBJECTS = ['maths', 'maths/skills'];
+const BOTH_SUBJECTS = ['maths', 'maths/skills', 'maths/markers'];
 
 /** One switch for the whole teacher area: the same class screens, showing maths or literacy. */
 function SubjectSwitch({ classId }: { classId: string }) {
@@ -339,6 +339,9 @@ export function TeacherMaths() {
           </NavLink>
           <NavLink to={pathFor(classId, 'maths/skills')} className="teacher-subtabs__tab">
             Skill map
+          </NavLink>
+          <NavLink to={pathFor(classId, 'maths/markers')} className="teacher-subtabs__tab">
+            Progress markers
           </NavLink>
         </nav>
         <LiteracyOpen />

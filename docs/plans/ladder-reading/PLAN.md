@@ -19,7 +19,7 @@ take turns (`LiteracyPack.nextLadder`), and each has its own current skill, revi
 - `shared/literacy/reading.ts`: the steps in climbing order, each with its ladder and practice id. `skills.ts` has the ladder names.
 - `shared/literacy/bank/reading/`: the questions, one file a step (server only).
 - `shared/report/reading-item-ids.json`: all 532 item ids. `shared/report/reading-markers.json`: the markers each step is
-  practice towards, with the curriculum's own confidence, or why it has none. No report reads it yet.
+  practice towards, with the curriculum's own confidence, or why it has none. The progress marker report reads it (../literacy-markers/PLAN.md).
 - `quiet: true` on a question type: reading the choices is the skill, or they are only marks, so Hear it leaves them out.
 
 Adding a step: a file in `bank/reading/`, a line in its `index.ts`, a row in `reading.ts` and in `reading-markers.json`. Then
