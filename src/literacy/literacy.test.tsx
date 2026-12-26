@@ -2,12 +2,20 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthState } from '../auth/AuthContext';
-import LiteracyPage from './LiteracyPage';
+import { useSubject } from './subject';
 import { SubjectHome } from './SubjectHome';
+import { SubjectWords } from './SubjectWords';
 import { rightParts, sessionSteps, withSecondGo } from './word-wizards/rules';
 import { WORDS } from './word-wizards/words';
+import { literacyRoutes } from './WordGamePage';
 
+vi.mock('../data/literacy', () => ({ saveMySubject: vi.fn(async () => undefined) }));
 vi.mock('../speech', () => ({ speak: vi.fn(), stopSpeaking: vi.fn(), canReadAloud: () => true }));
+
+/** Stands in for the one home page. */
+function Home() {
+  return <h1>Home for {useSubject()}</h1>;
+}
 
 function open(role: 'student' | 'teacher', path = '/') {
   const auth = { status: 'signed-in', profile: { id: `made-up-${role}`, display_name: 'Calm Fox', avatar: {}, role }, message: null } as unknown as AuthState;
@@ -15,8 +23,9 @@ function open(role: 'student' | 'teacher', path = '/') {
     <AuthContext.Provider value={auth}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route index element={<SubjectHome maths={<h1>Maths home</h1>} />} />
-          <Route path="literacy/*" element={<LiteracyPage />} />
+          <Route index element={<SubjectHome><Home /></SubjectHome>} />
+          <Route path="bite" element={<p aria-label="Maths set">One maths answer in Maths Monsters<SubjectWords /></p>} />
+          {literacyRoutes()}
         </Routes>
       </MemoryRouter>
     </AuthContext.Provider>,
@@ -26,23 +35,29 @@ function open(role: 'student' | 'teacher', path = '/') {
 beforeEach(() => sessionStorage.clear());
 
 it('gives pupils the maths home page as before, from every address, while literacy is off', () => {
-  for (const path of ['/', '/literacy', '/literacy/word-wizards']) {
+  for (const path of ['/', '/literacy', '/literacy/word-wizards', '/word-battle']) {
     open('student', path);
-    expect(screen.getByRole('heading', { name: 'Maths home' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Home for maths' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     cleanup();
   }
 });
 
-it('asks a teacher once, remembers the pick for the visit, and lets them swap', () => {
+it('asks a teacher once, keeps one home page for both subjects, and says literacy where a game says maths', async () => {
   open('teacher');
   fireEvent.click(screen.getByRole('button', { name: /Literacy/ }));
-  expect(screen.getByRole('heading', { name: 'Literacy' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Home for literacy' })).toBeInTheDocument();
+  cleanup();
+  open('teacher', '/bite');
+  expect(screen.getByLabelText('Literacy set')).toHaveTextContent('One literacy answer in Maths Monsters');
   cleanup();
   open('teacher');
-  expect(screen.getByRole('heading', { name: 'Literacy' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Maths' }));
-  expect(screen.getByRole('heading', { name: 'Maths home' })).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('button', { name: 'Maths' }));
+  expect(screen.getByRole('heading', { name: 'Home for maths' })).toBeInTheDocument();
+  cleanup();
+  // The old address opens the same page with Literacy picked.
+  open('teacher', '/literacy');
+  expect(await screen.findByRole('heading', { name: 'Home for literacy' })).toBeInTheDocument();
 });
 
 it('marks a spelling by its sounds and gives a word that needed a look one second go', () => {
@@ -60,8 +75,9 @@ it('marks a spelling by its sounds and gives a word that needed a look one secon
   expect(withSecondGo(more, at + 3)).toBe(more);
 });
 
-it('plays a word from hearing it to spelling it, showing which part to fix', () => {
+it('plays a word from hearing it to spelling it, showing which part to fix', async () => {
   open('teacher', '/literacy/word-wizards');
+  await screen.findByRole('button', { name: 'Start' });
   const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
   press('Start');
   for (const w of WORDS.slice(0, 3)) {

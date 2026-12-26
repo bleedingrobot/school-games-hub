@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { expect, it } from 'vitest';
+import { OLDER_LITERACY_GAMES } from '../../src/literacy/games';
 import { makeVisitQuestions } from '../bite/server';
+import { HUB_GAMES } from '../hubGames';
 import { LEVELS, buildCourse } from '../neonjump/levels';
 import { buildCourse as buildToonCourse, ALL_LEVELS } from '../toonflap/levels';
 import { slotPlan as toonPlan } from '../toonflap/maths';
@@ -203,6 +205,10 @@ it('asks literacy in every game that keeps an open set, gives why only when aske
     expect(good).not.toHaveProperty('end');
     expect(saved.length === 2 && saved.every(isLiteracyKey), id).toBe(true);
   }
+  // The home page shows them all while Literacy is picked (src/literacy/games.ts).
+  const joined = readdirSync('supabase/functions').filter((id) => existsSync(`supabase/functions/${id}/entry.ts`) && readFileSync(`supabase/functions/${id}/entry.ts`, 'utf8').includes('subjectContext('));
+  const hubFiles = new Set(HUB_GAMES.map((g) => g.id));
+  expect(OLDER_LITERACY_GAMES).toEqual(joined.filter((id) => id !== 'duo' && !hubFiles.has(id)).sort());
   for (const [id, steps] of Object.entries(OWN_GAMES)) {
     expect(readFileSync(`supabase/functions/${id}/entry.ts`, 'utf8'), id).toContain('subjectContext(');
     const rules = (await import(existsSync(`shared/${id}/server.ts`) ? `../${id}/server.ts` : `../${id}/handle.ts`)) as Record<string, unknown>;

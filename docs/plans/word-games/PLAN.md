@@ -1,8 +1,8 @@
 # Three word games (James, 26 Dec 2026: "All three, in that order", teachers only at first)
 
-They live in `src/literacy/` and open from cards on `/literacy`, behind `literacyOpenTo` (`src/literacy/switch.ts`), so no pupil sees them until James says a class can try them. They are kept on the device only. Before they open to pupils each needs its own `shared/<id>/hub.ts`, server save, points, achievements, trophies and leaderboard bests (docs/game-guide).
+They live in `src/literacy/` and open from cards on the home page while Literacy is picked (`src/literacy/games.ts`; each has its own address, `/word-battle`), behind `literacyOpenTo` (`src/literacy/switch.ts`), so no pupil sees them until James says a class can try them. They are kept on the device only. Before they open to pupils each needs its own `shared/<id>/hub.ts`, server save, points, achievements, trophies and leaderboard bests (docs/game-guide).
 
-Try them without signing in: `PREVIEW=literacy npx vite --config vite.game-preview.config.ts`, then `/preview/literacy/index.html#/literacy/word-battle`.
+Try them without signing in: `PREVIEW=literacy npx vite --config vite.game-preview.config.ts`, then `/preview/literacy/index.html#/word-battle`.
 
 ## 1. Word Battle (`src/literacy/word-battle/`)
 

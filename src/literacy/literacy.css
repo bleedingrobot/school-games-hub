@@ -52,6 +52,9 @@
   background: var(--h-box);
   box-shadow: var(--h-shadow-sm);
 }
+.lit-home.is-waiting {
+  opacity: 0.6;
+}
 .lit-bar__pick {
   min-height: 44px;
   padding: 0 18px;
@@ -80,8 +83,6 @@
 }
 
 .lit-ladder {
-  max-width: 640px;
-  margin-top: 28px;
   padding: 16px 20px;
   border-radius: var(--h-r);
   background: var(--h-box);
