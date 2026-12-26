@@ -9,7 +9,7 @@ export const PRONOUNS: BankSkill = {
       'What does a pronoun do?|takes the place of a noun|describes a noun|joins two ideas',
       'Which word is a pronoun?|they|there|girl',
       'Which word is a pronoun?|he|boy|happy',
-      'Which word is a pronoun?|us|bus|use',
+      'Which word is a pronoun?|us|bus|up',
       'Why do writers use pronouns?|to avoid repeating a noun|to end a sentence|to show an action',
     ], whys: [
       '“she” can stand in for a name like Mia.',

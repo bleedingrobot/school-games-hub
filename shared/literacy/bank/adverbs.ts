@@ -8,7 +8,7 @@ export const ADVERBS: BankSkill = {
     { id: 'meaning', ask: '', tip: 'Think of slowly in the snail moved slowly.', lines: [
       'What can an adverb tell you?|how something is done|the name of a place|who owns something',
       'What sort of word does “slowly” tell more about in “walk slowly”?|a verb|a noun',
-      'Which two letters do many adverbs end in?|ly|ed|er',
+      'What ending do many adverbs have?|ly|ed|er',
       'Which question does “quietly” answer in “She sat quietly”?|How did she sit?|Who sat?|Where did she sit?',
       '“Speak softly.” Which word is the adverb?|softly|Speak',
     ], whys: [

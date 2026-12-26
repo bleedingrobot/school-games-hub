@@ -81,7 +81,7 @@ export const NAMING_DOING: BankSkill = {
       'You kick with your foot. The others are things.',
       'You sing with your voice. A song is a thing.',
       'You swim in a pool. The others are things.',
-      'You read a book. A page is a thing.',
+      'You can read a book. A page is a thing.',
     ] },
     { id: 'job', ask: '', tip: 'Is it a person, an animal or a thing, or is it what they do?', lines: [
       '“Ben hops.” What is “hops”?|a doing word|a naming word',
