@@ -4,6 +4,9 @@
     ~/kokoro/.venv/bin/python scripts/literacy-voice.py [--part 0/4]     (records the lines without a clip; run the parts side by side)
     ~/kokoro/.venv/bin/python scripts/literacy-voice.py --sounds         (only checks that every word has its sounds)
 
+The weekly spelling words (public/voice/spelling) are recorded the same way: add `--folder spelling`, and write the list with
+`WRITE_VOICE_LINES=1 npx vitest run shared/spelling` (docs/plans/spelling-tests/PLAN.md, "Recording a new word").
+
 The sounds of each line come from literacy_say.py, never from Kokoro's own guess. A word by itself comes out clipped ("she" as
 "see"), so short lines are said after "The word is" and cut out. Each take is then written down by Whisper, a listening program,
 and compared with the line; a take that sounds wrong is said again another way and the best is kept. What still doubted after
@@ -23,9 +26,10 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from literacy_say import sounds  # noqa: E402
+from literacy_say import sounds, sounds_alone  # noqa: E402
 
-FOLDER = os.path.join(HERE, '..', 'public', 'voice', 'literacy')
+NAME = sys.argv[sys.argv.index('--folder') + 1] if '--folder' in sys.argv else 'literacy'
+FOLDER = os.path.join(HERE, '..', 'public', 'voice', NAME)
 KOKORO = os.path.expanduser(os.environ.get('KOKORO_DIR', '~/kokoro'))
 WHISPER = os.path.expanduser(os.environ.get('WHISPER_DIR', '~/kokoro/sherpa-onnx-whisper-base.en'))
 VOICE = 'af_bella'
@@ -107,6 +111,11 @@ class Listener:
         return score
 
 
+def sounds_of(line: dict) -> str:
+    """A spelling word comes with its sentence ("from"), which shows how it is said."""
+    return sounds_alone(line['text'], line['from']) if 'from' in line else sounds(line['text'])
+
+
 def main() -> None:
     with open(os.path.join(FOLDER, 'lines.json')) as f:
         lines = json.load(f)
@@ -115,7 +124,7 @@ def main() -> None:
         part, parts = map(int, sys.argv[sys.argv.index('--part') + 1].split('/'))
     if '--sounds' in sys.argv:
         for line in lines:
-            sounds(line['text'])
+            sounds_of(line)
         print(f'{len(lines)} lines, every word has its sounds')
         return
     todo = [l for l in lines[part::parts] if not os.path.exists(os.path.join(FOLDER, l['slug'] + '.mp3'))]
@@ -130,7 +139,7 @@ def main() -> None:
     with open(os.path.join(FOLDER, f'doubts-{part}.txt'), 'a') as doubts:
         for n, line in enumerate(todo, 1):
             text = line['text']
-            said = sounds(text)
+            said = sounds_of(line)
             short = len(plain(said)) <= 14
             best = None
             for lead, speed in SHORT if short else LONG:

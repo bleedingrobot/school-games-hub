@@ -60,10 +60,10 @@ export function rightParts(parts: string[], typed: string): boolean[] {
 }
 
 /** What to say after a wrong spelling, given which parts were right. */
-export function spellingTip(parts: string[], right: boolean[], pattern: string): string {
+export function spellingTip(parts: string[], right: boolean[], pattern?: string): string {
   const wrong = right.filter((ok) => !ok).length;
   if (wrong === 0) return 'All the right letters are there, and an extra one got in. Try again without it.';
-  if (!right[parts.indexOf(pattern)]) return 'Nearly! Think about how this word spells its long i sound.';
+  if (pattern && !right[parts.indexOf(pattern)]) return 'Nearly! Think about how this word spells its long i sound.';
   return wrong === 1 ? 'So close! Only one part needs fixing.' : `Good start. ${wrong} parts need fixing.`;
 }
 

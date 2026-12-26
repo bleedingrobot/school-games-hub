@@ -54,6 +54,12 @@ morepork mˈɔɹpɔɹk|more-pork mˈɔɹpɔɹk|afternoon ˌɑːftəɹnˈuːn|pas
 napier nˈApiəɹ|centimetre sˈɛntɪmˌiːtəɹ|centimetres sˈɛntɪmˌiːtəɹz|kilometre kˈɪləmˌiːtəɹ|kilometres kˈɪləmˌiːtəɹz|metre mˈiːtəɹ|metres mˈiːtəɹz|litre lˈiːtəɹ|litres lˈiːtəɹz|colour kˈʌləɹ|colours kˈʌləɹz|flavour flˈAvəɹ|honour ˈɒnəɹ
 traveller tɹˈavələɹ|mayor mˈɛɹ|mayors mˈɛɹz|earlier ˈɜɹliəɹ|easier ˈiːziəɹ|jumpier ʤˈʌmpiəɹ|luckier lˈʌkiəɹ|sillier sˈɪliəɹ|inferior ɪnfˈɪɹiəɹ|gardener ɡˈɑɹdnəɹ|temperature tˈɛmpɹəʧəɹ|certain sˈɜɹtᵊn|forgotten fəɹɡˈɒtᵊn|towards təwˈɔɹdz|transported tɹɑːnspˈɔɹtɪd
 theatre θˈɪətəɹ|centre sˈɛntəɹ|neighbour nˈAbəɹ|neighbours nˈAbəɹz|harbour hˈɑɹbəɹ|humour hjˈuːməɹ|rumour ɹˈuːməɹ|five-metre fˈIv mˌiːtəɹ|controversial kˌɒntɹəvˈɜɹʃl
+# the weekly spelling lists
+tekapo tˈɛkʌpɔː|waiheke wˈIhˌɛkɛ|awa ˈʌwʌ|kupu kˈʊpuː|manaakitanga mˌʌnɑːkitˈʌŋʌ|maunga mˈWŋʌ|mātauranga mˌɑːtWɹˈʌŋʌ|pepeha pˈɛpɛhʌ|tūrangawaewae tˌuːɹʌŋʌwˈIwI
+ablest ˈAblɪst|bookshelves bˈʊkʃˌɛlvz|coalminer kˈQlmˌInəɹ|drier dɹˈIəɹ|generalisation ʤˌɛnəɹəlIzˈAʃən|gladdest ɡlˈadɪst|glowworms ɡlˈQwɜɹmz|multicolour mˈʌltikˌʌləɹ|multiplied mˈʌltɪplˌId|multistep mˈʌltistˌɛp
+multiuse mˈʌltijˌuːs|paddlers pˈadləɹz|saddest sˈadɪst|seatbelt sˈiːtbɛlt|shouldn't've ʃˈʊdᵊntəv|slimmest slˈɪmɪst|werewolves wˈɛɹwˌʊlvz|windiest wˈɪndiɪst
+wrestler ɹˈɛsləɹ|juggler ʤˈʌɡləɹ|counsellor kˈWnsələɹ|councillor kˈWnsələɹ|co-ordination kQˌɔɹdɪnˈAʃᵊn|steelworks stˈiːlwɜɹks|piecework pˈiːswɜɹk
+karo kˈʌɹɔː|kete kˈɛtɛ|kaitiakitanga kˌItiʌkitˈʌŋʌ|taonga tˈWŋʌ|tikanga tˈɪkʌŋʌ|rangatiratanga ɹˌʌŋʌtiːɹʌtˈʌŋʌ
 '''
 WORDS = {w.split(' ', 1)[0]: w.split(' ', 1)[1] for row in WORDS_TEXT.splitlines() if row and row[0] != '#' for w in row.split('|')}
 
@@ -150,3 +156,25 @@ def sounds(text: str) -> str:
     if '❓' in out:
         raise ValueError(f'No sounds for a word in: {text} ({out})')
     return out
+
+
+# Little words that are said quickly in a sentence, as they sound by themselves.
+ALONE = {'am': 'ˈam', 'an': 'ˈan', 'as': 'ˈaz', 'the': 'ðə', 'his': 'hˈɪz', 'been': 'bˈiːn', 'her': 'hˈɜɹ'}
+
+
+def sounds_alone(word: str, sentence: str) -> str:
+    """A spelling word by itself, said as it is in its sentence: "lives" in "nine lives", "use" in "you can use my ruler"."""
+    word = word.rstrip('.')
+    if word in ALONE:
+        return ALONE[word]
+    bare = word[:-1] if word.endswith("s'") else word  # "dogs'" sounds like "dogs"
+    alone = [t.text for t in tokens_of(bare)]
+    there = tokens_of(sentence)
+    for i in range(len(there)):
+        if [t.text for t in there[i:i + len(alone)]] == alone:
+            said = ''.join((t.phonemes or '') + t.whitespace for t in there[i:i + len(alone)]).strip()
+            if 'ˈ' in said and '❓' not in said:
+                return said
+    said = sounds(bare)
+    # A word with no beat of its own ("was", "their") gets one, so it is said in full.
+    return said if 'ˈ' in said else re.sub(NUCLEUS, lambda m: 'ˈ' + m.group(), said.replace('ˌ', ''), count=1)

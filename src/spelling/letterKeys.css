@@ -1,0 +1,125 @@
+.lk {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+.lk-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.lk-key {
+  flex: 0 1 56px;
+  min-width: 44px;
+  height: 50px;
+  padding: 0;
+  border: 1px solid #77749c;
+  border-radius: 10px;
+  background: #fff;
+  color: #1b1a3a;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.lk-key:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.lk-key:disabled {
+  color: #8f8dab;
+  cursor: default;
+}
+.lk-key--capital,
+.lk-key--rub {
+  flex-basis: 74px;
+  background: #e4e2ff;
+}
+.lk-key--capital[aria-pressed='true'] {
+  background: #4338ca;
+  color: #fff;
+}
+.lk-key--space {
+  flex: 0 1 220px;
+  font-size: 1rem;
+}
+.lk-key--enter {
+  flex: 0 1 170px;
+  border-color: #4338ca;
+  background: #4338ca;
+  color: #fff;
+  font-size: 1.15rem;
+}
+.lk-key--enter:disabled {
+  border-color: #dcdaec;
+  background: #dcdaec;
+  color: #56546f;
+}
+.lk-key:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 2px;
+}
+.lk-typed {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(520px, 100%);
+  min-height: 60px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 3px solid #4338ca;
+  border-radius: 14px;
+  background: #fff;
+  color: #1b1a3a;
+  font-family: var(--display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lk-caret {
+  flex: none;
+  width: 3px;
+  height: 1.1em;
+  margin-left: 2px;
+  background: #4338ca;
+}
+/* A phone is too narrow for ten keys side by side, so the letters go in a to z order, seven to a row. */
+@media (max-width: 540px) {
+  .lk {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .lk-row {
+    display: contents;
+  }
+  .lk-key {
+    order: var(--lk-abc);
+    min-width: 0;
+    height: 46px;
+  }
+  .lk-row--last .lk-key {
+    order: 300;
+  }
+  .lk-key--capital {
+    order: 200;
+  }
+  .lk-key--rub {
+    order: 201;
+  }
+  .lk-key.lk-key--space {
+    grid-column: span 4;
+  }
+  .lk-key.lk-key--enter {
+    order: 301;
+    grid-column: 1 / -1;
+  }
+}
+@media (max-height: 460px) {
+  .lk-key {
+    height: 42px;
+  }
+}

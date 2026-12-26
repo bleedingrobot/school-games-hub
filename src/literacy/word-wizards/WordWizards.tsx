@@ -1,22 +1,27 @@
 /**
  * Word Wizards: hear a word, build it from its sounds, spell it from memory, then use it in a sentence. Each word spelled
- * and used lights a house, and the valley goes from night to morning. A try-out: one week of words, nothing is saved.
+ * and used lights a house, and the valley goes from night to morning. This page is a try-out: one week of words, nothing is
+ * saved. The weekly spelling practice (src/spelling/Practice.tsx) plays the same session with a student's own words.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { MuteButton } from '../../components/MuteButton';
 import { playSound, type GameSound } from '../../games/sounds';
 import { useKeepAwake } from '../../lib/keepAwake';
 import { useSound } from '../../sound';
+import { LetterKeys, Typed } from '../../spelling/LetterKeys';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { choicesFor, rightParts, sessionSteps, spellingTip, tilesFor, withSecondGo, type Step } from './rules';
+import { slipLine } from '../../../shared/spelling/marks';
 import { Valley } from './Valley';
-import { PATTERN, RULE, WORDS, wordLine, type SpellingWord } from './words';
+import { PATTERN, RULE, WORDS, wordLine, type SpellingWord, type WizardSet } from './words';
 import './wordWizards.css';
 
 const CLIPS = `${import.meta.env.BASE_URL}voice/word-wizards/`;
 const say = (text: string, then?: () => void) => speak(text, CLIPS, then);
-const sayWord = (w: SpellingWord) => say(wordLine(w), () => say(w.heard));
+
+const TRY_OUT: WizardSet = { words: WORDS, say: (w) => say(wordLine(w), () => say(w.heard)), use: 'pick', back: { to: '/literacy', label: 'Back to Literacy' } };
+const Playing = createContext<WizardSet>(TRY_OUT);
 
 const STAGES = [
   { kind: 'hear', name: 'Hear' },
@@ -34,12 +39,20 @@ export function WordWizards() {
   return <Session key={session} onAgain={() => setSession((n) => n + 1)} />;
 }
 
+/** A session with somebody's own words. */
+export function WizardSession({ set }: { set: WizardSet }) {
+  useKeepAwake();
+  const [session, setSession] = useState(0);
+  return <Playing.Provider value={set}><Session key={session} onAgain={() => setSession((n) => n + 1)} /></Playing.Provider>;
+}
+
 function Shell({ lit, morning, step, children }: { lit: number; morning: number; step?: Step; children: ReactNode }) {
+  const { back } = useContext(Playing);
   return (
     <div className="wz" style={{ '--wz-morning': morning } as CSSProperties}>
       <Valley lit={lit} morning={morning} />
       <header className="wz-top">
-        <Link className="wz-hub" to="/literacy"><span aria-hidden="true">⌂</span> Hub</Link>
+        <Link className="wz-hub" to={back.to}><span aria-hidden="true">⌂</span> {back.to === '/literacy' ? 'Hub' : 'Spelling'}</Link>
         {step && (
           <ol className="wz-stages" aria-label="Steps">
             {STAGES.map((s) => (
@@ -69,6 +82,7 @@ function Next({ onClick, children = 'Next' }: { onClick: () => void; children?: 
 }
 
 function HearButton({ word }: { word: SpellingWord }) {
+  const { say: sayWord } = useContext(Playing);
   return (
     <button type="button" className="wz-hear" onClick={() => sayWord(word)}>
       <span aria-hidden="true">🔊</span> Hear it again
@@ -77,11 +91,11 @@ function HearButton({ word }: { word: SpellingWord }) {
 }
 
 /** A word in its sounds, with the week's pattern picked out. `right` marks each part after a try. */
-function Parts({ parts, right }: { parts: string[]; right?: boolean[] }) {
+function Parts({ parts, right, pattern }: { parts: string[]; right?: boolean[]; pattern?: string }) {
   return (
     <span className="wz-parts">
       {parts.map((part, i) => (
-        <span key={i} className={`wz-part${part === PATTERN ? ' wz-part--team' : ''}${right && !right[i] ? ' wz-part--gap' : ''}`}>
+        <span key={i} className={`wz-part${part === pattern ? ' wz-part--team' : ''}${right && !right[i] ? ' wz-part--gap' : ''}`}>
           {right && !right[i] ? <span aria-label="needs fixing">?</span> : part}
         </span>
       ))}
@@ -94,7 +108,7 @@ function Start({ onStart }: { onStart: () => void }) {
     <section className="wz-card">
       <Heading>Word Wizards</Heading>
       <p className="wz-lead">The valley has gone dark. Every word you learn lights a house and brings the morning closer.</p>
-      <p className="wz-rule"><span>This week:</span> <Parts parts={[PATTERN]} /> <span>as in n<strong>igh</strong>t</span></p>
+      <p className="wz-rule"><span>This week:</span> <Parts parts={[PATTERN]} pattern={PATTERN} /> <span>as in n<strong>igh</strong>t</span></p>
       <p>{RULE}</p>
       {!canReadAloud() && <p className="wz-warn">This device can’t play the words out loud, so try another one.</p>}
       <button type="button" className="wz-go" onClick={onStart}>Start</button>
@@ -104,7 +118,9 @@ function Start({ onStart }: { onStart: () => void }) {
 
 function Session({ onAgain }: { onAgain: () => void }) {
   const { soundOn } = useSound();
-  const [steps, setSteps] = useState(() => sessionSteps(WORDS.length));
+  const { words, use, back, onSpelled } = useContext(Playing);
+  useEffect(() => () => stopSpeaking(), []);
+  const [steps, setSteps] = useState(() => sessionSteps(words.length));
   const [at, setAt] = useState(0);
   const [needsPractice, setNeedsPractice] = useState<number[]>([]);
   const step = steps[at] as Step | undefined;
@@ -123,25 +139,25 @@ function Session({ onAgain }: { onAgain: () => void }) {
       <Shell lit={lit} morning={1}>
         <section className="wz-card">
           <Heading>Good morning, valley!</Heading>
-          <p className="wz-lead">You spelled all {WORDS.length} words and lit every house.</p>
+          <p className="wz-lead">{words.length === 1 ? 'You spelled your word and lit a house.' : `You spelled all ${words.length} words and lit every house.`}</p>
           <ul className="wz-words">
-            {WORDS.map((w, i) => (
+            {words.map((w, i) => (
               <li key={w.word}>
-                <Parts parts={w.parts} />
+                <Parts parts={w.parts} pattern={w.pattern} />
                 {needsPractice.includes(i) && <span className="wz-note">Practise this one again</span>}
               </li>
             ))}
           </ul>
           <div className="wz-row">
             <button type="button" className="wz-go" onClick={onAgain}>Play again</button>
-            <Link className="wz-plain" to="/literacy">Back to Literacy</Link>
+            <Link className="wz-plain" to={back.to}>{back.label}</Link>
           </div>
         </section>
       </Shell>
     );
   }
 
-  const word = WORDS[step.word];
+  const word = words[step.word];
   return (
     <Shell lit={lit} morning={morning} step={step}>
       <section className="wz-card" key={at}>
@@ -159,7 +175,8 @@ function Session({ onAgain }: { onAgain: () => void }) {
             onNext={next}
           />
         )}
-        {step.kind === 'use' && <Use word={word} at={step.word} sound={sound} onNext={next} />}
+        {step.kind === 'use' && use === 'pick' && <Use word={word} at={step.word} sound={sound} onNext={next} />}
+        {step.kind === 'use' && use === 'spell' && <SpellInSentence word={word} sound={sound} onNext={() => { onSpelled?.(word); next(); }} />}
       </section>
     </Shell>
   );
@@ -167,16 +184,18 @@ function Session({ onAgain }: { onAgain: () => void }) {
 
 /** Says the word once when a step opens. */
 function useSayOnce(word: SpellingWord, on = true) {
+  const { say: sayWord } = useContext(Playing);
   useEffect(() => { if (on) sayWord(word); }, [word, on]);
 }
 
 function Hear({ word, quiet, onNext }: { word: SpellingWord; quiet: boolean; onNext: () => void }) {
-  useSayOnce(word, !quiet); // the very first word waits, so it doesn't talk over the rule
+  const { say: sayWord, use } = useContext(Playing);
+  useSayOnce(word, use === 'spell' || !quiet); // the very first word waits, so it doesn't talk over the rule
   return (
     <>
       <Heading>Meet the word</Heading>
-      <p className="wz-big"><Parts parts={word.parts} /></p>
-      <p className="wz-lead"><strong>{word.word}</strong>: {word.meaning}</p>
+      <p className="wz-big"><Parts parts={word.parts} pattern={word.pattern} /></p>
+      {word.meaning && <p className="wz-lead"><strong>{word.word}</strong>: {word.meaning}</p>}
       <p>{word.heard}</p>
       <div className="wz-row">
         <button type="button" className="wz-hear" onClick={() => sayWord(word)}><span aria-hidden="true">🔊</span> Hear it</button>
@@ -220,7 +239,7 @@ function Build({ word, sound, onNext }: PlayProps) {
     }
     // Keep what is right and hand the rest back.
     sound('end');
-    const missedTeam = !ok[word.parts.indexOf(PATTERN)];
+    const missedTeam = !!word.pattern && !ok[word.parts.indexOf(word.pattern)];
     setPlaced(now.map((t, i) => (ok[i] ? t : null)));
     setTries(tries + 1);
     setTip(missedTeam ? 'The long i sound is spelled i, g, h in this word.' : 'The right tiles stayed. Listen again and fix the rest.');
@@ -238,12 +257,12 @@ function Build({ word, sound, onNext }: PlayProps) {
             <button
               key={i}
               type="button"
-              className={`wz-tile wz-tile--in${done && part === PATTERN ? ' wz-tile--team' : ''}`}
+              className={`wz-tile wz-tile--in${done && part === word.pattern ? ' wz-tile--team' : ''}`}
               disabled={done}
               aria-label={done ? part : `Take ${tiles[tile]} out`}
               onClick={() => setPlaced(placed.map((t, j) => (j === i ? null : t)))}
             >
-              {tiles[tile]}
+              {tiles[tile] === ' ' ? 'space' : tiles[tile]}
             </button>
           );
         })}
@@ -258,7 +277,7 @@ function Build({ word, sound, onNext }: PlayProps) {
         <>
           <div className="wz-tiles" role="group" aria-label="Letter tiles">
             {tiles.map((t, i) => (
-              <button key={i} type="button" className="wz-tile" disabled={placed.includes(i)} onClick={() => put(i)}>{t}</button>
+              <button key={i} type="button" className="wz-tile" disabled={placed.includes(i)} onClick={() => put(i)}>{t === ' ' ? 'space' : t}</button>
             ))}
           </div>
           <HearButton word={word} />
@@ -268,14 +287,11 @@ function Build({ word, sound, onNext }: PlayProps) {
   );
 }
 
-/**
- * Our own letter keys, not a text box: an iPad's own keyboard would offer the finished word above its keys. A laptop's
- * keyboard types too.
- */
-const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-const LONGEST = 14;
+/** The word is right: capitals only count in a word that needs one. */
+const matches = (word: string, typed: string) => (word === word.toLowerCase() ? typed.trim().toLowerCase() : typed.trim()) === word;
 
 function Spell({ word, again, sound, onLooked, onNext }: PlayProps & { again: boolean; onLooked: () => void }) {
+  const { say: sayWord } = useContext(Playing);
   useSayOnce(word);
   const [typed, setTyped] = useState('');
   const [tries, setTries] = useState(0);
@@ -285,15 +301,15 @@ function Spell({ word, again, sound, onLooked, onNext }: PlayProps & { again: bo
 
   const check = () => {
     if (!typed) return;
-    if (typed === word.word) {
+    if (matches(word.word, typed)) {
       sound('item');
       setStage('done');
       return;
     }
     sound('end');
-    const ok = rightParts(word.parts, typed);
+    const ok = rightParts(word.parts, word.word === word.word.toLowerCase() ? typed.trim().toLowerCase() : typed.trim());
     setRight(ok);
-    setTip(spellingTip(word.parts, ok, PATTERN));
+    setTip(slipLine(word.word, typed) || spellingTip(word.parts, ok, word.pattern));
     setTyped('');
     if (tries >= 1) {
       onLooked();
@@ -301,32 +317,12 @@ function Spell({ word, again, sound, onLooked, onNext }: PlayProps & { again: bo
     }
     setTries(tries + 1);
   };
-  const type = (letter: string) => setTyped((t) => (t.length < LONGEST ? t + letter : t));
-  const rub = () => setTyped((t) => t.slice(0, -1));
-
-  // The laptop's keyboard. The latest functions are kept in a ref so the listener is only added once.
-  const keys = useRef({ check, type, rub });
-  keys.current = { check, type, rub };
-  useEffect(() => {
-    if (stage !== 'type') return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const button = e.target instanceof Element ? e.target.closest('button, a') : null;
-      if (/^[a-z]$/i.test(e.key)) keys.current.type(e.key.toLowerCase());
-      else if (e.key === 'Backspace') keys.current.rub();
-      else if (e.key === 'Enter' && (!button || button.classList.contains('wz-key'))) keys.current.check();
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [stage]);
 
   if (stage === 'look') {
     return (
       <>
         <Heading>Take a good look</Heading>
-        <p className="wz-big"><Parts parts={word.parts} /></p>
+        <p className="wz-big"><Parts parts={word.parts} pattern={word.pattern} /></p>
         <p>Say each part. When you can see it in your mind, hide it and spell it.</p>
         <div className="wz-row">
           <HearButton word={word} />
@@ -339,7 +335,7 @@ function Spell({ word, again, sound, onLooked, onNext }: PlayProps & { again: bo
     return (
       <>
         <Heading>You spelled it!</Heading>
-        <p className="wz-big"><Parts parts={word.parts} /></p>
+        <p className="wz-big"><Parts parts={word.parts} pattern={word.pattern} /></p>
         <Next onClick={onNext} />
       </>
     );
@@ -348,30 +344,21 @@ function Spell({ word, again, sound, onLooked, onNext }: PlayProps & { again: bo
     <>
       <Heading>{again ? 'One more go at this word' : 'Spell the word you hear'}</Heading>
       <div className="wz-spellrow">
-        <p className="wz-typed" role="img" aria-label={typed ? `You have typed ${[...typed].join(' ')}` : 'Nothing typed yet'}>{typed}<span className="wz-caret" /></p>
+        <Typed typed={typed} />
         <HearButton word={word} />
       </div>
       <div className="wz-help" role="status">
-        {right?.some((ok) => !ok) && <Parts parts={word.parts} right={right} />}
+        {right?.some((ok) => !ok) && <Parts parts={word.parts} right={right} pattern={word.pattern} />}
         <span>{tip}</span>
       </div>
-      <div className="wz-keys" role="group" aria-label="Letters">
-        {KEY_ROWS.map((row, r) => (
-          <div className="wz-keyrow" key={row}>
-            {[...row].map((letter) => (
-              <button key={letter} type="button" className="wz-key" style={{ '--wz-abc': letter.charCodeAt(0) } as CSSProperties} onClick={() => type(letter)}>{letter}</button>
-            ))}
-            {r === 2 && <button type="button" className="wz-key wz-key--rub" onClick={rub} aria-label="Rub out the last letter">⌫</button>}
-            {r === 2 && <button type="button" className="wz-key wz-key--check" disabled={!typed} onClick={check}>Check</button>}
-          </div>
-        ))}
-      </div>
+      <LetterKeys typed={typed} onType={setTyped} onEnter={check} enter="Check" />
     </>
   );
 }
 
 function Use({ word, at, sound, onNext }: PlayProps & { at: number }) {
-  const choices = useMemo(() => choicesFor(WORDS, at), [at]);
+  const { words } = useContext(Playing);
+  const choices = useMemo(() => choicesFor(words, at), [words, at]);
   const [tried, setTried] = useState<string[]>([]);
   const done = tried.includes(word.word);
   const wrong = tried[tried.length - 1];
@@ -402,6 +389,41 @@ function Use({ word, at, sound, onNext }: PlayProps & { at: number }) {
             </button>
           ))}
         </div>
+      )}
+    </>
+  );
+}
+
+/** The last step with a student's own words: hear the sentence and spell the word into it. One wrong go shows the word. */
+function SpellInSentence({ word, sound, onNext }: PlayProps) {
+  useSayOnce(word);
+  const [typed, setTyped] = useState('');
+  const [missed, setMissed] = useState(false);
+  const [done, setDone] = useState(false);
+  const [before, after] = word.gap;
+  const check = () => {
+    if (!typed) return;
+    const ok = matches(word.word, typed);
+    sound(ok ? 'item' : 'end');
+    setDone(ok);
+    setMissed(!ok);
+    if (!ok) setTyped('');
+  };
+  return (
+    <>
+      <Heading>Write it in the sentence</Heading>
+      <p className="wz-sentence">
+        {before} <span className={`wz-gap${done ? ' wz-gap--done' : ''}`}>{done ? word.word : typed || <span aria-label="missing word">?</span>}</span>
+        {/^[.!?,]/.test(after) || !after ? '' : ' '}{after}
+      </p>
+      <p className="wz-tip" role="status">{done ? 'Yes! That’s it.' : missed ? <>Nearly. The word is <strong>{word.word}</strong>. Look at it, then write it.</> : ''}</p>
+      {done ? (
+        <Next onClick={onNext}>Light a house</Next>
+      ) : (
+        <>
+          <HearButton word={word} />
+          <LetterKeys typed={typed} onType={(t) => { setMissed(false); setTyped(t); }} onEnter={check} enter="Check" />
+        </>
       )}
     </>
   );

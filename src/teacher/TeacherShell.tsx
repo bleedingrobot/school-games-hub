@@ -166,6 +166,7 @@ function TeacherHeader({ isAdmin }: { isAdmin: boolean }) {
     { to: pathFor(classId, 'progress'), label: 'Progress' },
     { to: pathFor(classId, 'students'), label: 'Students' },
     { to: pathFor(classId, 'maths'), label: 'Maths' },
+    { to: pathFor(classId, 'spelling'), label: 'Spelling' },
     { to: pathFor(classId, 'games'), label: 'Games' },
     { to: pathFor(classId, 'quests'), label: 'Quests' },
     // Class Showdown is part of the Class Live page when that is on (James, 24 Nov 2026).

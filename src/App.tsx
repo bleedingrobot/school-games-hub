@@ -52,6 +52,8 @@ const TeacherShowdown = lazy(() => import('./pages/TeacherShowdown').then((m) =>
 const TeacherClassLive = lazy(() => import('./pages/TeacherClassLive').then((m) => ({ default: m.TeacherClassLive })));
 const TeacherQuests = lazy(() => import('./quests/TeacherQuests').then((m) => ({ default: m.TeacherQuests })));
 const LessonVideos = lazy(() => import('./teacher/LessonVideos'));
+const TeacherSpelling = lazy(() => import('./teacher/spelling/Spelling'));
+const SpellingPage = lazy(() => import('./spelling/SpellingPage'));
 const Year78Taught = lazy(() => import('./teacher/Year78').then((m) => ({ default: m.Year78Taught })));
 const ProgressMarkers = lazy(() => import('./markers/Markers').then((m) => ({ default: m.ProgressMarkers })));
 const AssessmentPreview = lazy(() => import('./assessments/AssessmentPreview').then((m) => ({ default: m.AssessmentPreview })));
@@ -109,6 +111,7 @@ export function teacherRoutes() {
       <Route path="classes" element={<TeacherEntry section="setup" />} />
       <Route path="focus" element={<TeacherEntry section="maths" />} />
       <Route path="skills" element={<TeacherEntry section="maths/skills" />} />
+      <Route path="teacher/spelling" element={<TeacherEntry section="spelling" />} />
       {showdownOn() && <Route path="teacher/showdown" element={<TeacherEntry section="showdown" />} />}
       {classliveOn() && <Route path="teacher/classlive" element={<TeacherEntry section="classlive" />} />}
       <Route path="teacher/admin" element={<TeacherShell />}>
@@ -152,6 +155,7 @@ export function teacherRoutes() {
           <Route path="assessments" element={<Suspense fallback={loading}><AssessmentPreview /></Suspense>} />
           <Route path="facts-check" element={<Suspense fallback={loading}><FactsCheckPage /></Suspense>} />
         </Route>
+        <Route path="spelling" element={<Suspense fallback={loading}><TeacherSpelling /></Suspense>} />
         <Route path="games" element={<TeacherGames />}>
           {/* A game's settings: a drawer over the table on a wide screen, its own page on a narrow one. */}
           <Route path=":gameId" element={null} />
@@ -181,6 +185,8 @@ export function AppRoutes() {
         <Route element={<Layout />}>
           <Route index element={<SubjectHome maths={<Dashboard />} />} />
           <Route path="literacy/*" element={<Suspense fallback={loading}><LiteracyPage /></Suspense>} />
+          {/* Weekly spelling (docs/plans/spelling-tests/PLAN.md): the database only gives a student words once their class is open. */}
+          <Route path="spelling" element={<Suspense fallback={loading}><SpellingPage /></Suspense>} />
           {GAMES.map((game) => (
             <Route key={game.id} path={game.id} element={<GamePage game={game} />} />
           ))}
