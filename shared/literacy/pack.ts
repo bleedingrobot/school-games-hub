@@ -12,7 +12,7 @@ import { readLine, readText, type BankCard, type BankSkill, type BankType } from
 import { fillGap, GAP, isLiteracyKey, literacyFact, unmarked, type LiteracyEnd } from './show';
 import type { LiteracyFocus } from './focus';
 import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS, SECURE, type LadderId } from './skills';
-import { blankAloud, letterNames, helpWords, sayWords } from './voice';
+import { blankAloud, joiningWords, letterNames, helpWords, sayWords } from './voice';
 
 export const keyOf = (skill: string, type: string) => `lit:${skill}:${type}`;
 const keysOf = (skill: BankSkill) => skill.types.map((t) => keyOf(skill.id, t.id));
@@ -36,12 +36,13 @@ function shuffled<T>(list: readonly T[], random: () => number): T[] {
   return out;
 }
 
-const spoken = (label: string) => sayWords(/[.?!]$/.test(label) ? label : `${label}.`, true);
+const spoken = (label: string, all: readonly string[]) => (label === 'or' && joiningWords(all) ? 'or.' : sayWords(/[.?!]$/.test(label) ? label : `${label}.`, true));
 /** The answer and why. A choice that is only a mark ("?") can't be said, so the speaker goes straight to why. */
-const endOf = (type: BankType, line: number, text: string, right: string): LiteracyEnd => {
+const endOf = (type: BankType, line: number, text: string, labels: readonly string[]): LiteracyEnd => {
+  const { right } = readLine(type.lines[line]);
   const why = type.why ?? type.whys![line];
   // Letters that finish a word ("br__t") are said by name.
-  const said = /[\p{L}’]__|__\p{L}/u.test(text) && right.length < 5 ? `${letterNames(right)}.` : /^[a-z]{2,4}$/.test(right) ? helpWords(`“${right}”.`) : spoken(right);
+  const said = /[\p{L}’]__|__\p{L}/u.test(text) && right.length < 5 ? `${letterNames(right)}.` : /^[a-z]{2,4}$/.test(right) && !(right === 'or' && joiningWords(labels)) ? helpWords(`“${right}”.`) : spoken(right, labels);
   return { answer: right, why, say: [...(/[\p{L}\d]/u.test(right) ? ['The answer is:', said] : []), helpWords(why)] };
 };
 const card = ({ title, steps }: BankCard, more: readonly string[] = []) => ({ title, steps: [...steps, ...more] });
@@ -73,12 +74,12 @@ export function literacyQuestion(key: string, line: number, random: () => number
       ...(picture ? { picture } : {}),
       ...(pictures ? { pictures } : {}),
       ...(type.hear ? { listen: true as const } : {}),
-      say: [...(skill.readTexts && passage ? [sayWords(passage.join(' '))] : []), ...(type.silent ? ask : type.hear ? [...ask, heard] : [heard, ...ask]), ...(type.sound || type.quiet || type.hear || type.silent ? [] : labels.map(spoken))],
+      say: [...(skill.readTexts && passage ? [sayWords(passage.join(' '))] : []), ...(type.silent ? ask : type.hear ? [...ask, heard] : [heard, ...ask]), ...(type.sound || type.quiet || type.hear || type.silent ? [] : labels.map((l) => spoken(l, labels)))],
       help: card(skill.help, [type.tip, ...(type.clues ? [type.clues[line]] : [])]),
       ...(more.length ? { more } : {}),
       ...(skill.letters ? { letters: true as const } : {}),
     },
-    end: endOf(type, line, text, right),
+    end: endOf(type, line, text, labels),
     band: 'focus',
   };
 }

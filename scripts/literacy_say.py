@@ -52,7 +52,7 @@ noisier nˈYziəɹ|prizegiving pɹˈIzɡˌɪvɪŋ|robbed ɹˈɒbd|tidied tˈIdid
 # from the 80 skills added on 26 Dec 2026
 cliché klˈiːʃA|tidier tˈIdiəɹ|al ˈal|begged bˈɛɡd|ap ˈap|thurs θˈɜɹzdA|sunburnt sˈʌnbɜɹnt|mit mˈɪt|glowworm ɡlˈQwɜɹm|glowworms ɡlˈQwɜɹmz|fri fɹˈIdA|sagged sˈaɡd|hungrier hˈʌŋɡɹiəɹ|wer wˈɜɹ
 takahē tˈʌkʌhˌɛː|kōkako kˈɔːkʌkˌɔː|tipu tˈɪpuː|pene pˈɛnɛ|houdini huːdˈiːni|reid ɹˈiːd|pinocchio pɪnˈQkiˌQ|pitter pˈɪtəɹ|rapunzel ɹəpˈʌnzᵊl|hohaia hˈɔːhIʌ|banned bˈand|mopped mˈɒpt|dipped dˈɪpt
-glacier ɡlˈasiəɹ|plip plˈɪp|kloze klˈQz|swimmable swˈɪməbᵊl|tahu tˈʌhuː|antislip ˌantislˈɪp|livelier lˈIvliəɹ
+glacier ɡlˈasiəɹ|plip plˈɪp|kloze klˈQz|swimmable swˈɪməbᵊl|tahu tˈʌhuː|antislip ˌantislˈɪp|livelier lˈIvliəɹ|lazier lˈAziəɹ|shorten ʃˈɔɹtᵊn
 # With their r, where the American list has no such word or splits it another way
 morepork mˈɔɹpɔɹk|more-pork mˈɔɹpɔɹk|afternoon ˌɑːftəɹnˈuːn|password pˈɑːswɜɹd
 napier nˈApiəɹ|centimetre sˈɛntɪmˌiːtəɹ|centimetres sˈɛntɪmˌiːtəɹz|kilometre kˈɪləmˌiːtəɹ|kilometres kˈɪləmˌiːtəɹz|metre mˈiːtəɹ|metres mˈiːtəɹz|litre lˈiːtəɹ|litres lˈiːtəɹz|colour kˈʌləɹ|colours kˈʌləɹz|flavour flˈAvəɹ|honour ˈɒnəɹ
