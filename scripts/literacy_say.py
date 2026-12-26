@@ -67,12 +67,24 @@ karo kˈʌɹɔː|kete kˈɛtɛ|kaitiakitanga kˌItiʌkitˈʌŋʌ|taonga tˈWŋʌ
 '''
 # Words that only the help says: names, and the beats of a word ("Pock, et makes two claps").
 WORDS_TEXT += '''
-roy ɹˈY|houdini huːdˈiːni|māui mˈWi|cliché klˈiːʃA|whakataukī fˌʌkʌtˈWkiː|tōtara tˈɔːtʌɹʌ|noncommercial nˌɒnkəmˈɜɹʃᵊl|noderivatives nˌQ dɪɹˈɪvətɪvz|sharealike ʃˌɛɹ əlˈIk
+roy ɹˈY|houdini huːdˈiːni|māui mˈWi|cliché klˈiːʃA|whakataukī fˌɑːkɑtˈWkiː|tōtara tˈɔːtʌɹʌ|noncommercial nˌɒnkəmˈɜɹʃᵊl|noderivatives nˌQ dɪɹˈɪvətɪvz|sharealike ʃˌɛɹ əlˈIk
 tinier tˈIniəɹ|busier bˈɪziəɹ|likelier lˈIkliəɹ|oddest ˈɒdɪst|banned bˈand|bouncily bˈWnsɪli|rotted ɹˈɒtɪd|begged bˈɛɡd|spelt spˈɛlt|non nˈɒn|ov ɒv
 kan kˈaŋ|di dˈI|saur sˈɔɹ|cil sᵊl|ap ˈap|ple pᵊl|nis nɪs|muf mˈʌf|blan blˈan|vel vˈɛl|mit mˈɪt|col kˈɒl|lect lˈɛkt|pu pjˈuː|tel tˈɛl|vi vɪ|sion ʒᵊn|hel hˈɛl|pil pˈɪl|lar ləɹ|mel mˈɛl
 der dəɹ|al ˈal|ga ɡˈA|tor təɹ|dar dəɹ|de dɪ|cious ʃəs|tion ʃᵊn|et ɪt|por pˈɔɹ|tant tᵊnt|ven vˈɛn|ture ʧəɹ|phant fᵊnt|tume ʧˈuːm|ic ɪk|cos kˈɒs
 ri ɹɪ|guh ɡə
 cos-tume kˈɒs, ʧˈuːm|el-e-phant ˈɛl, ɪ, fᵊnt|im-por-tant ɪm, pˈɔɹ, tᵊnt|ad-ven-ture əd, vˈɛn, ʧəɹ
+'''
+# Words that only the reasons after an answer say: more word parts, and more beats.
+WORDS_TEXT += '''
+im ˈɪm|ir ˈɪɹ|inter ˈɪntəɹ|hos hˈɒs|mot mˈQt|circum sˈɜɹkəm|amm ˈam|re-cord ɹɪkˈɔɹd
+ld ˈɛl dˈiː|ps pˈiː ˈɛs|ssion ʃˈʌn|iness ˈInɛs|ance ˈans|ation ˈAʃᵊn|ible ˈɪbᵊl|ory ˈɔɹi|pro pɹˈQ|gress ɡɹˈɛs|clude klˈuːd|vore vˈɔɹ|histor hˈɪstəɹ|claustro klˈɔːstɹQ|phon fˈɒn|oo ˈuː
+suc sˈʌk|suf sˈʌf|sym sˈɪm|syl sˈɪl|par pˈɑɹ|lec lˈɛk|logged lˈɒɡd|binned bˈɪnd|seaview sˈiːvjˌuː|ngā ŋˈɑː|mihi mˈihi|tau tˈW|runga ɹˈuːŋʌ|rākau ɹˈɑːkW
+e-lec-tric-i-ty ɪ, lˈɛk, tɹˈɪs, ˌɪ, ti|dis-cov-er-y dˈɪs, kˈʌv, əɹ, i|tem-per-a-ture tˈɛm, pəɹ, ə, ʧəɹ|al-pha-bet ˈal, fə, bˈɛt
+ke-re-rū kˈɛ, ɹˈɛ, ɹˈuː|ta-ma-ri-ki tˈʌ, mˈʌ, ɹˈiː, kˈiː|wai-a-ta wˈI, ˈʌ, tˈʌ|ta-nga-ta tˈʌ, ŋˈʌ, tˈʌ|kō-whai kˈɔː, fˈI|wha-ka-ro-ngo fˈɑː, kˈɑː, ɹˈɔː, ŋˈɔː|ma-nu-hi-ri mˈʌ, nˈuː, hˈiː, ɹˈiː
+kai-ti-a-ki kˈI, tˈiː, ˈʌ, kˈiː|wha-ka-pa-pa fˈɑː, kˈɑː, pˈɑː, pˈɑː|ra-nga-ti-ra ɹˈʌ, ŋˈʌ, tˈiː, ɹˈʌ|wha-nau-nga-ta-nga fˈʌ, nˈW, ŋˈʌ, tˈʌ, ŋˈʌ
+keh kˈɛ|reh ɹˈɛ|hehh hˈɛ|ruu ɹˈuː|taah tˈʌ|maah mˈʌ|rii ɹˈiː|kii kˈiː|aah ˈʌ|ngaah ŋˈʌ|kō kˈɔː|whai fˈI|whaah fˈɑː|kaah kˈɑː|roh ɹˈɔː|ngoh ŋˈɔː|nuu nˈuː|hii hˈiː|parr pˈɑː|raah ɹˈʌ|tii tˈiː
+kal kˈal|kyoo kjˈuː|ih ˈɪ|maa mˈa|jih ʤˈɪ|nay nˈA|shnn ʃᵊn|pih pˈɪ|tull tᵊl|neath nˈiːθ|comm kˈəm|myoo mjˈuː|nih nˈɪ|tee ti|ass ˈas|tro tɹˈQ|naut nˈɔːt|foh fˈQ|toh tˈQ|fuh fˈə|ruh ɹˈə|fee fi|uhh ˈə|perr pˈɜɹ|chur ʧəɹ
+rih ɹˈɪ|spon spˈɒn|sih sˈɪ|bil bˈɪl|sye sˈI|kloh klˈQ|pea pˈiː|dee dˈiː|seh sˈɛ|ayt ˈAt|ann ˈan
 '''
 WORDS = {w.split(' ', 1)[0]: w.split(' ', 1)[1] for row in WORDS_TEXT.splitlines() if row and row[0] != '#' for w in row.split('|')}
 
@@ -105,6 +117,47 @@ SWAP = {
     'He makariri': 'Heh makariri',
     'kai a Mere': 'kai ah Mere',
     'hoki a Pāpā': 'hoki ah Pāpā',
+    # The reasons
+    'After tea, Ana read.': 'After tea, Ana red.',
+    'then Sam read.': 'then Sam red.',
+    '“Mia read” and': '“Mia red” and',
+    '“Al read” stand': '“Al red” stand',
+    'to think and read on': 'to think and reed on',
+    'We read about the dark cave first': 'We reed about the dark cave first',
+    'which we read, and': 'which we reed, and',
+    'that judges read, a': 'that judges reed, a',
+    '“Judges read the abstract': '“Judges reed the abstract',
+    'Pleased and content are': 'Pleased and con-tent are',
+    'name and date record who': 'name and date re-cord who',
+    'record eggs and temp': 're-cord eggs and temp',
+    '“am”': '“amm”',
+    'letter of am is': 'letter of amm is',
+    'in am is': 'in amm is',
+    'Am, is, are': 'Amm, is, are',
+    # The beats of a word
+    'tem, per, a and ture': 'tem, perr, uhh and chur',
+    'ke, ree and rū': 'keh, reh and ruu',
+    'ta, ma, ri and ki': 'taah, maah, rii and kii',
+    'wai, a and ta.': 'wai, aah and taah.',
+    'ta, nga, ta.': 'taah, ngaah, taah.',
+    'cal, cu, la, tor': 'kal, kyoo, lay, tor',
+    'i, ma, gi, na, tion': 'ih, maa, jih, nay, shnn',
+    'com, mu, ni, ty': 'comm, myoo, nih, tee',
+    'as, tro, naut': 'ass, tro, naut',
+    'wha, ka, ro, ngo': 'whaah, kaah, roh, ngoh',
+    'ma, nu, hi, ri': 'maah, nuu, hii, rii',
+    'wha, ka, pa, pa': 'whaah, kaah, parr, parr',
+    'ra, nga, ti, ra': 'raah, ngaah, tii, raah',
+    'nga, he and ree': 'ngaah, hehh and reh',
+    'in, for, ma and tion': 'in, for, may and shnn',
+    'ree, spon, si, bil, i and ty': 'rih, spon, sih, bil, ih and tee',
+    'en, cy, clo, pe, di and a.': 'en, sye, kloh, pea, dee and uhh.',
+    'pho, to and graph': 'foh, toh and graph',
+    'pho, tog, ra and phy': 'fuh, tog, ruh and fee',
+    'se, par, ate': 'seh, par, ayt',
+    'hos, pi, tal': 'hos, pih, tull',
+    'runga i te rākau': 'runga iih te rākau',
+    'an, i, mal': 'ann, ih, mal',
 }
 # The same for a choice by itself, where there is no sentence to tell from.
 SWAP_CHOICE = {'tear.': 'tair.', 'read.': 'red.', 'content.': 'con-tent.'}
