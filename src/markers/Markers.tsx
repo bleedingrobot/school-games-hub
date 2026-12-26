@@ -1,14 +1,15 @@
 /**
- * Maths > Progress markers (/teacher/:classId/maths/markers?pupil=…): pick a pupil, see the evidence the maths ladder
- * gives towards each NZC progress marker, and print it. Any teacher may open any pupil at their own school (James,
+ * Progress markers (/teacher/:classId/maths/markers?pupil=…, on the Maths and the Literacy side): pick a pupil, see what the maths and
+ * literacy ladders give towards each NZC progress marker, in maths, reading, writing or all three, and print it. Any teacher may open any pupil at their own school (James,
  * 20 and 29 Nov 2026); the database logs a view of a pupil they don't teach. Pupils never see this page.
  */
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { fetchMarkerReport, fetchSchoolPupils, type SchoolPupil } from '../data/markerReport';
-import { markerReport, type ReportPupil } from '../../shared/report/markerEvidence';
+import type { ReportPupil } from '../../shared/report/markerEvidence';
 import { useTeacherClass } from '../teacher/TeacherClass';
-import { MarkerReportView, type AssessmentColumn } from './MarkerReportView';
+import { useTeacherSubject } from '../teacher/teacherSubject';
+import { MarkerReportView, SUBJECT_NAMES, type AssessmentColumn, type MarkerSubject } from './MarkerReportView';
 
 // Maths assessment reports and each pupil's assessment column (docs/ASSESSMENTS-PLAN.md stage 4): loaded only when used.
 const ReportScreen = lazy(() => import('../assessments/ReportScreen').then((m) => ({ default: m.ReportScreen })));
@@ -20,7 +21,16 @@ import './markers.css';
 
 const nzToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland' }).format(new Date());
 
+type Showing = MarkerSubject | 'all';
+const SHOWING: readonly Showing[] = ['maths', 'reading', 'writing', 'all'];
+const EVERY_SUBJECT: readonly MarkerSubject[] = ['maths', 'reading', 'writing'];
+
 export function ProgressMarkers() {
+  const [side] = useTeacherSubject();
+  // The page opens on the side the teacher is on; a pick here holds until they swap sides.
+  const [pick, setPick] = useState<{ side: string; show: Showing } | null>(null);
+  const showing: Showing = pick?.side === side ? pick.show : side === 'literacy' ? 'reading' : 'maths';
+  const subjects = useMemo(() => (showing === 'all' ? EVERY_SUBJECT : [showing]), [showing]);
   const { ready } = useTeacherClass();
   const [params, setParams] = useSearchParams();
   const picked = params.get('pupil');
@@ -85,7 +95,6 @@ export function ProgressMarkers() {
     };
   }, [ready, picked]);
 
-  const report = useMemo(() => (data ? markerReport(data) : null), [data]);
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (pupils ?? []).filter((p) => p.id === picked || !q || `${p.realName ?? ''} ${p.name} ${p.classes.join(' ')}`.toLowerCase().includes(q));
@@ -106,10 +115,10 @@ export function ProgressMarkers() {
         Progress markers
       </h2>
       <p className="markers__intro">
-        What a pupil’s maths ladder answers say about each progress marker. Pick any pupil in the school. Opening a pupil you don’t teach is noted in the school’s
-        log. A strong link means the skill is what the marker asks; a partial link is one part of it.
+        What a pupil’s maths and literacy answers say about each progress marker. Pick any pupil in the school. Opening a pupil you don’t teach is noted in the
+        school’s log. A strong link means the skill is what the marker asks; a partial link is one part of it.
       </p>
-      {sortedSittings.length > 0 && (
+      {subjects.includes('maths') && sortedSittings.length > 0 && (
         <details className="markers__assessments">
           <summary>Maths assessment reports ({sortedSittings.length})</summary>
           <p>Class grids, misconceptions and a report for each child from the Year 5 and Year 6 maths assessments.</p>
@@ -127,6 +136,13 @@ export function ProgressMarkers() {
           </ul>
         </details>
       )}
+      <div className="markers__subjects" role="group" aria-label="Show">
+        {SHOWING.map((s) => (
+          <button key={s} type="button" aria-pressed={s === showing} onClick={() => setPick({ side, show: s })}>
+            {s === 'all' ? 'All' : SUBJECT_NAMES[s]}
+          </button>
+        ))}
+      </div>
       <div className="markers__pick">
         <label htmlFor="markers-search">Find</label>
         <input id="markers-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name or class" autoComplete="off" />
@@ -143,7 +159,7 @@ export function ProgressMarkers() {
         <label className="markers__other">
           <input type="checkbox" checked={otherYears} onChange={(e) => setOtherYears(e.target.checked)} /> Show other years
         </label>
-        {report && (
+        {data && (
           <button type="button" className="button" onClick={() => window.print()}>
             Print
           </button>
@@ -154,12 +170,12 @@ export function ProgressMarkers() {
           {failed}
         </p>
       )}
-      {picked && !report && !failed && (
+      {picked && !data && !failed && (
         <p className="markers__loading" role="status">
           Loading…
         </p>
       )}
-      {report && <MarkerReportView report={report} today={nzToday()} otherYears={otherYears} assessments={column} />}
+      {data && <MarkerReportView pupil={data} subjects={subjects} today={nzToday()} otherYears={otherYears} assessments={column} />}
     </section>
   );
 }

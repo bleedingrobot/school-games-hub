@@ -23,7 +23,7 @@ One of everything. Only each student's literacy level and results stay apart fro
    the maths week leaves out), by a trigger on `literacy_facts`. The ladder pop-ups cheer for the literacy ladder while Literacy is picked
    (`src/literacy/cheers.ts`). A teacher's focus is an ordinary focus whose skills are `lit-<skill id>` (`shared/literacy/focus.ts`): the same table,
    screens and results, all maths or all literacy, and each subject only follows its own. Students can't pick their own literacy focus yet.
-5. **Teachers: a subject switch** in the class header (`src/teacher/teacherSubject.ts`). Built. This week, Focus, Skill map and the student's page show
+5. **Teachers: a subject switch** in the class header (`src/teacher/teacherSubject.ts`). Built. This week, Focus, Skill map, Progress markers and the student's page show
    literacy from one call, `teacher_class_literacy` (rules in `src/teacher/literacy/rules.ts`). Pages only maths has (Progress, Videos and so on)
    hide while it is on Literacy. The same tab has the switch that opens literacy to the class: school admins only, and **no class is open
    until James says so**.
