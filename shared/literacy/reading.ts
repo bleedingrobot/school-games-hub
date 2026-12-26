@@ -1,11 +1,12 @@
 /**
  * The reading ladders' skills in climbing order, Years 0 to 8 (James, 26 Dec 2026: "Do the 38, then the 72"). `practice` is the
- * reading curriculum's own practice id. Which progress marker each one is practice towards is in shared/report/reading-markers.json.
+ * reading curriculum's own item id: P is a practice, and K is a knowledge item no practice step covered. Which progress marker each one is practice towards is in shared/report/reading-markers.json.
  * Year 0 is the first six months of school (6M in the ids).
  */
 import type { LiteracySkill } from './skills';
 
 export const READING_SKILLS: readonly LiteracySkill[] = [
+  { id: 'vowel-letters', label: 'Vowels and consonants', year: 1, practice: 'RS.Y1.WRD.PHO.K2', types: 8, ladder: 'sounds' },
   { id: 'rare-spellings', label: 'Less common spellings', year: 3, practice: 'RS.Y3.WRD.PHO.P1', types: 8, ladder: 'sounds' },
   { id: 'ed-ing', label: 'Endings -ed and -ing', year: 1, practice: 'RS.Y1.WRD.DEC.P2', types: 8, ladder: 'words' },
   { id: 'beats', label: 'Counting beats', year: 1, practice: 'RS.Y1.WRD.DEC.P3', types: 8, ladder: 'words' },
@@ -41,12 +42,15 @@ export const READING_SKILLS: readonly LiteracySkill[] = [
   { id: 'punctuation-y2', label: 'What punctuation tells you', year: 2, practice: 'RS.Y2.WRD.PRT.P1', types: 8, ladder: 'sentences' },
   { id: 'because-when-if', label: 'Because, when, although and if', year: 2, practice: 'RS.Y2.CMP.SEN.P1', types: 8, ladder: 'sentences' },
   { id: 'who-is-he', label: 'Who does “he” mean?', year: 2, practice: 'RS.Y2.CMP.SEN.P2', types: 8, ladder: 'sentences' },
+  { id: 'paraphrase-y2', label: 'Say it another way', year: 2, practice: 'RS.Y2.CMP.SEN.K3', types: 8, ladder: 'sentences' },
   { id: 'punctuation-y3', label: 'Brackets and other punctuation', year: 3, practice: 'RS.Y3.WRD.PRT.P1', types: 8, ladder: 'sentences' },
   { id: 'across-sentences', label: 'Meaning across sentences', year: 3, practice: 'RS.Y3.CMP.SEN.P1', types: 8, ladder: 'sentences' },
+  { id: 'fact-opinion', label: 'Fact or opinion', year: 1, practice: 'RS.Y1.CRA.INT.K1', types: 8, ladder: 'texts' },
   { id: 'text-kinds-y2', label: 'Poem, story or facts?', year: 2, practice: 'RS.Y2.CMP.TXT.P1', types: 8, ladder: 'texts' },
   { id: 'what-next-y2', label: 'What might happen next? Year 2', year: 2, practice: 'RS.Y2.CMP.STR.P2', types: 8, ladder: 'texts' },
   { id: 'sequence-y2', label: 'First, next, last', year: 2, practice: 'RS.Y2.CMP.STR.P4', types: 8, ladder: 'texts' },
   { id: 'helps-us-know-y2', label: 'What does it help us understand?', year: 2, practice: 'RS.Y2.CMP.STR.P5', types: 8, ladder: 'texts' },
+  { id: 'fix-meaning', label: 'When it stops making sense', year: 2, practice: 'RS.Y2.CMP.STR.P1', types: 8, ladder: 'texts' },
   { id: 'text-features-y3', label: 'How texts are put together', year: 3, practice: 'RS.Y3.CMP.TXT.P1', types: 8, ladder: 'texts' },
   { id: 'clues-y3', label: 'Reading the clues', year: 3, practice: 'RS.Y3.CMP.STR.P2', types: 8, ladder: 'texts' },
   { id: 'paragraph-idea-y3', label: 'Main idea of a paragraph', year: 3, practice: 'RS.Y3.CMP.STR.P3', types: 8, ladder: 'texts' },
@@ -57,17 +61,21 @@ export const READING_SKILLS: readonly LiteracySkill[] = [
   { id: 'summary-y4', label: 'The best summary', year: 4, practice: 'RS.Y4.CMP.STR.P3', types: 8, ladder: 'texts' },
   { id: 'conclusion-y4', label: 'A conclusion the text supports', year: 4, practice: 'RS.Y4.CMP.STR.P4', types: 8, ladder: 'texts' },
   { id: 'shown-as-y4', label: 'How someone is shown', year: 4, practice: 'RS.Y4.CRA.CTX.P1', types: 8, ladder: 'texts' },
+  { id: 'find-in-book', label: 'Contents, index and glossary', year: 4, practice: 'RS.Y4.CMP.TXT.K7', types: 8, ladder: 'texts' },
   { id: 'purpose-y5', label: 'Structure and purpose', year: 5, practice: 'RS.Y5.CMP.TXT.P1', types: 8, ladder: 'texts' },
   { id: 'evidence-y5', label: 'Joining clues', year: 5, practice: 'RS.Y5.CMP.STR.P2', types: 8, ladder: 'texts' },
   { id: 'summary-y5', label: 'How the ideas join up', year: 5, practice: 'RS.Y5.CMP.STR.P3', types: 8, ladder: 'texts' },
   { id: 'conclusion-y5', label: 'The author’s message', year: 5, practice: 'RS.Y5.CMP.STR.P4', types: 8, ladder: 'texts' },
   { id: 'compare-two-y5', label: 'Two views of one place', year: 5, practice: 'RS.Y5.CRA.CTX.P1', types: 8, ladder: 'texts' },
+  { id: 'word-choice-effect', label: 'Why the writer chose that word', year: 5, practice: 'RS.Y5.CMP.TXT.P2', types: 8, ladder: 'texts' },
   { id: 'persuasion-y6', label: 'Persuasive techniques', year: 6, practice: 'RS.Y6.CMP.TXT.P5', types: 8, ladder: 'texts' },
   { id: 'evidence-y6', label: 'Proving an inference', year: 6, practice: 'RS.Y6.CMP.STR.P2', types: 8, ladder: 'texts' },
   { id: 'summary-y6', label: 'How an idea grows', year: 6, practice: 'RS.Y6.CMP.STR.P3', types: 8, ladder: 'texts' },
   { id: 'conclusion-y6', label: 'The bigger idea', year: 6, practice: 'RS.Y6.CMP.STR.P4', types: 8, ladder: 'texts' },
   { id: 'bias-y6', label: 'Only one side', year: 6, practice: 'RS.Y6.CRA.CTX.P1', types: 8, ladder: 'texts' },
   { id: 'trust-y6', label: 'Can I trust it?', year: 6, practice: 'RS.Y6.CRA.CTX.P2', types: 8, ladder: 'texts' },
+  { id: 'web-features', label: 'Web page features', year: 6, practice: 'RS.Y6.CMP.TXT.K3', types: 8, ladder: 'texts' },
+  { id: 'two-texts-jobs', label: 'Two texts, two jobs', year: 6, practice: 'RS.Y6.CMP.TXT.P1', types: 8, ladder: 'texts' },
   { id: 'text-forms-y7', label: 'Text forms and purpose', year: 7, practice: 'RS.Y7.CMP.TXT.P1', types: 8, ladder: 'texts' },
   { id: 'parts-y7', label: 'Structural parts', year: 7, practice: 'RS.Y7.CMP.TXT.P3', types: 8, ladder: 'texts' },
   { id: 'language-y7', label: 'Language features', year: 7, practice: 'RS.Y7.CMP.TXT.P4', types: 8, ladder: 'texts' },
@@ -75,6 +83,9 @@ export const READING_SKILLS: readonly LiteracySkill[] = [
   { id: 'themes-y7', label: 'Key ideas and themes', year: 7, practice: 'RS.Y7.CMP.STR.P3', types: 8, ladder: 'texts' },
   { id: 'purpose-evidence-y7', label: 'Purpose, with evidence', year: 7, practice: 'RS.Y7.CMP.STR.P4', types: 8, ladder: 'texts' },
   { id: 'perspective-y7', label: 'Whose view, and when?', year: 7, practice: 'RS.Y7.CRA.CTX.P3', types: 8, ladder: 'texts' },
+  { id: 'cliche-pun', label: 'Clichés, puns and allusions', year: 7, practice: 'RS.Y7.CMP.TXT.K6', types: 8, ladder: 'texts' },
+  { id: 'story-tools', label: 'How setting and plot build meaning', year: 7, practice: 'RS.Y7.CMP.TXT.P2', types: 8, ladder: 'texts' },
+  { id: 'two-posts', label: 'Two posts, one topic', year: 7, practice: 'RS.Y7.CRA.CTX.P5', types: 8, ladder: 'texts' },
   { id: 'blended-y8', label: 'Texts that mix forms', year: 8, practice: 'RS.Y8.CMP.TXT.P2', types: 8, ladder: 'texts' },
   { id: 'across-texts-y8', label: 'Clues across two texts', year: 8, practice: 'RS.Y8.CMP.STR.P2', types: 8, ladder: 'texts' },
   { id: 'two-texts-summary-y8', label: 'One idea in two texts', year: 8, practice: 'RS.Y8.CMP.STR.P3', types: 8, ladder: 'texts' },
