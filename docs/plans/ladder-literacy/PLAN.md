@@ -130,6 +130,11 @@ All 58 skills (26 Dec 2026; PR 1778), teachers only, in Bite, Paper Boat and Neo
 - **Adding a skill**: a file in `bank/`, a line in `bank/index.ts`, a row in `skills.ts`. `npx vitest run shared/literacy`, then
   `LADDER_SHOTS=lit:<id> npm run ladder:shots` and look at every picture. Exactly one right answer; a choice has at most 30
   letters (22 or more use the smaller sentence size), so it stays on one line at 360px.
+- **Bella reads every question** (James, 26 Dec 2026: she said "long a" as "long uh"; that was the device's own voice). Hear it
+  plays `public/voice/literacy/`. `shared/literacy/voice.ts` turns what is shown into what is said ("ey" as "E Y", `__happy` as
+  "blank happy"); `scripts/literacy_say.py` gives every word its exact sounds (British, te reo Māori by hand) and stops on a word
+  it doesn't know. After changing or adding questions: `WRITE_VOICE_LINES=all npx vitest run shared/literacy/voice.test.ts`, then
+  `scripts/literacy-voice.py`, which records only what is missing and listens back to each clip. Delete clips the test calls spare. A new skill may merge before its clips: the device’s voice reads it until then.
 - **Adding a game**: in its `entry.ts` use `subjectContext` (and `onLiteracy` if it keeps an open set) from
   `supabase/functions/_shared/subject.ts` in place of `space_maths_context`, pass `literacy: q.literacy` on to `QuestionModal`,
   take "maths" out of its question wording, and add its card in `src/literacy/LiteracyPage.tsx`. Previews: `?literacy`.

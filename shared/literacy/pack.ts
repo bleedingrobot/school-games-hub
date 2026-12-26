@@ -11,6 +11,7 @@ import { BANK } from './bank';
 import { readLine, readText, type BankSkill, type BankType } from './bank/bank';
 import { fillGap, GAP, isLiteracyKey, literacyFact, unmarked } from './show';
 import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS, type LadderId } from './skills';
+import { blankAloud, sayWords } from './voice';
 
 export const keyOf = (skill: string, type: string) => `lit:${skill}:${type}`;
 const keysOf = (skill: BankSkill) => skill.types.map((t) => keyOf(skill.id, t.id));
@@ -39,8 +40,8 @@ export function literacyQuestion(key: string, line: number, random: () => number
   const { text: whole, right, wrong, picture, pictures } = readLine(type.lines[line]);
   const { passage, question: text } = readText(skill, whole);
   const labels = shuffled([right, ...wrong], random);
-  const heard = unmarked(fillGap(text, type.sound && !type.quiet ? right : 'blank') ?? text);
-  const ask = type.ask ? [type.ask] : [];
+  const heard = sayWords(unmarked(type.sound && !type.quiet ? (fillGap(text, right) ?? text) : blankAloud(text)));
+  const ask = type.ask ? [sayWords(type.ask)] : [];
   return {
     id: 0,
     skill: skill.id,
@@ -57,7 +58,7 @@ export function literacyQuestion(key: string, line: number, random: () => number
       ...(picture ? { picture } : {}),
       ...(pictures ? { pictures } : {}),
       ...(type.hear ? { listen: true as const } : {}),
-      say: [...(skill.readTexts && passage ? [passage.join(' ')] : []), ...(type.silent ? ask : type.hear ? [...ask, heard] : [heard, ...ask]), ...(type.sound || type.quiet || type.hear || type.silent ? [] : labels.map((l) => (/[.?!]$/.test(l) ? l : `${l}.`)))],
+      say: [...(skill.readTexts && passage ? [sayWords(passage.join(' '))] : []), ...(type.silent ? ask : type.hear ? [...ask, heard] : [heard, ...ask]), ...(type.sound || type.quiet || type.hear || type.silent ? [] : labels.map((l) => sayWords(/[.?!]$/.test(l) ? l : `${l}.`, true)))],
       help: { title: skill.help.title, steps: [...skill.help.steps, type.tip] },
     },
     band: 'focus',

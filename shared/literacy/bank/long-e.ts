@@ -40,12 +40,12 @@ export const LONG_E: BankSkill = {
       'Tama was happ__ with his prize.|y|ey|ie',
     ] },
     { id: 'ly', ...LETTERS, tip: 'These words tell how something is done. They end like safely.', lines: [
-      'The snail moved slow__.|y|ey|ee',
-      'Hana crept quiet__ to the door.|y|ey|ee',
-      'We quick__ packed our bags.|y|ey|ee',
-      'The knight fought brave__.|y|ey|ee',
-      'Mia glad__ shared her lunch.|y|ey|ee',
-      'The bird sang sweet__.|y|ey|ee',
+      'The snail moved slowl__.|y|ey|ee',
+      'Hana crept quietl__ to the door.|y|ey|ee',
+      'We quickl__ packed our bags.|y|ey|ee',
+      'The knight fought bravel__.|y|ey|ee',
+      'Mia gladl__ shared her lunch.|y|ey|ee',
+      'The bird sang sweetl__.|y|ey|ee',
     ] },
     { id: 'numbers', ...LETTERS, tip: 'Think about how the word plenty ends.', lines: [
       'Ten and ten make twent__.|y|ey|ee',

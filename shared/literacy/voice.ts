@@ -1,0 +1,56 @@
+/**
+ * How a literacy question is said aloud. A voice reads "long a" as "long uh" and "ea" as a word, so what Hear it says is not
+ * always what the box shows: letters are said by name ("E Y"), long vowels as a letter name too ("long A") and word parts the way
+ * they sound in a word. Bella's clips (public/voice/literacy, made by scripts/voice-clips.py) are recorded from these words,
+ * and a device's own voice reads the same words when a clip can't play. Holds no questions, so any screen may use it.
+ */
+import { GAP } from './show';
+
+/** "ey" → "E Y". Capitals are read as letter names. */
+export const letterNames = (letters: string): string => [...letters.toUpperCase()].join(' ');
+
+/** Beginnings and endings that a voice would spell out or say wrong on their own. */
+const PART: Record<string, string> = {
+  re: 'ree', pre: 'pree', bi: 'bye', tri: 'try', uni: 'yoo-nee', quad: 'kwod', oct: 'okt', dec: 'deck', cent: 'sent', dis: 'diss', mis: 'miss',
+  multi: 'mul-tee', semi: 'semmee', ful: 'full', ism: 'izzum', logy: 'luh-jee', ly: 'lee', ed: 'E D', er: 'ur',
+};
+
+/** What is left of a word when its beginning or ending is missing, and isn't a word: "__agon" is just said "blank". */
+const NOT_A_WORD = new Set(['agon', 'ury', 'ade', 'imetre', 'enary', 'athlon', 'opus', 'plets', 'ruplets', 'bio', 'geo', 'zoo', 'eco', 'archaeo', 'optim']);
+
+/** The sentence with its gap said as the word "blank": "Not happy is __happy" → "Not happy is blank happy". */
+export function blankAloud(sentence: string): string {
+  return sentence.replace(new RegExp(`([\\p{L}’]*)${GAP}([\\p{L}’]*)`, 'u'), (_, before: string, after: string, at: number) => {
+    const said = !before && /(^|[.?!]) ?“?$/.test(sentence.slice(0, at)) ? 'Blank' : 'blank';
+    return [before, said, after].filter((part) => part && !NOT_A_WORD.has(part)).join(' ');
+  });
+}
+
+const LETTERS_ONLY = /^(?:[b-hj-z]|[aeiou]{2}|ey|oe|ay|igh|ear|augh|ough|eigh|aigh|aw|au|ew|ue|ie|dge|ge|ce|kn|wr|mb|sc|gn|le|el|al|il|ck|ch|sh|th|ph|wh|ng|ar|ir|ur|or|ow|oy|oi|ves|ies)$/;
+
+/** Text from a question, in words a voice says right. `label`: a choice by itself, so "a" there is the letter. */
+export function sayWords(text: string, label = false): string {
+  const bare = text.replace(/[.“”]/g, '');
+  if (label && (/^[a-z]$/.test(bare) || LETTERS_ONLY.test(bare))) return `${letterNames(bare)}.`;
+  return (
+    text
+      // y-to-i: "happy + ness" → "happy, plus ness"; a last lone s or ed is letters.
+      .replace(/(\p{L}+) \+ (\p{L}+)/gu, (_, word: string, end: string) => `${word}, plus ${end}`)
+      .replace(/\blong ([aeiou])\b/g, (_, v: string) => `long ${letterNames(v)}`)
+      .replace(/\boo sound\b/g, 'ooh sound')
+      .replace(/\bo sound\b/g, 'O sound')
+      .replace(/\bf to ves\b/g, 'F to V E S')
+      // "does ch sound like k?", "sound like ay", "how do you say the zz?"
+      .replace(/\bdoes ([a-z]{2,4}) (sound|make|say)\b/g, (_, letters: string, verb: string) => `does ${letterNames(letters)} ${verb}`)
+      .replace(/\ban ay sound\b/g, 'a long A sound')
+      .replace(/\b(like|a) sh\b/g, '$1 shh')
+      .replace(/\blike (ay|ee|oh)\b/g, (_, sound: string) => `like long ${sound[0].toUpperCase()}`)
+      .replace(/\b(like|the) (i in|ch|ts|wh)\b/g, (_, before: string, letters: string) => (letters === 'i in' ? `${before} the I in` : `${before} ${letterNames(letters)}`))
+      .replace(/\bzz\b/g, 'Z Z')
+      .replace(/“([a-z]+)”/g, (all, letters: string) => (LETTERS_ONLY.test(letters) ? `“${letterNames(letters)}”` : all))
+      // A letter by itself. Not a or I (nearly always words), nor the end of "it’s" or the start of "c-can’t".
+      .replace(/(?<![\p{L}’-])([b-hj-z])(?![\p{L}’-])/gu, letterNames)
+      .replace(/(?<![\p{L}’-])(\p{Ll}+)(?![\p{L}’-])/gu, (word) => PART[word] ?? word)
+      .replace(/\bcm\b/g, 'centimetres')
+  );
+}

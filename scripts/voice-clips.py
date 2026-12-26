@@ -144,6 +144,8 @@ def main() -> None:
         sys.exit('Which game? One of: ' + ', '.join(found))
     if games[0] not in found:
         sys.exit(f'No public/voice/{games[0]}/lines.json. Games with lines: ' + ', '.join(found))
+    if games[0] == 'literacy':
+        sys.exit('Use scripts/literacy-voice.py: spelling questions need every sound worked out and listened to.')
     folder = os.path.join(VOICES, games[0])
     redo = '--all' in sys.argv
     with open(os.path.join(folder, 'lines.json')) as f:
