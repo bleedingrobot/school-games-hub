@@ -1,0 +1,2141 @@
+{
+ "game": "reading",
+ "filename_prefix": "reading/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "young",
+ "styles": {
+  "young": "Bright, clean storybook painting for children, simple shapes, crisp edges, soft shading, cheerful colours. ",
+  "older": "Painterly storybook illustration for older children, strong clear composition, rich light and colour. "
+ },
+ "inbox": "/tmp/rart/in",
+ "picks": "/tmp/rart/picks.json",
+ "art_dir": "/tmp/rart/art",
+ "pictures": [
+  {
+   "name": "o-pig",
+   "prompt": "a cute pink pig standing side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "pig",
+   "max": 420
+  },
+  {
+   "name": "o-pin",
+   "prompt": "one safety pin made of shiny silver metal, very big and clear, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "pin",
+   "max": 420
+  },
+  {
+   "name": "o-wig",
+   "prompt": "a curly orange wig on a plain wig stand with no face, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "wig",
+   "max": 420
+  },
+  {
+   "name": "o-cat",
+   "prompt": "a ginger cat sitting, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "cat",
+   "max": 420
+  },
+  {
+   "name": "o-hat",
+   "prompt": "a blue sun hat with a wide brim, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "hat",
+   "max": 420
+  },
+  {
+   "name": "o-bat",
+   "prompt": "a small brown bat animal with its wings open, flying, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bat",
+   "max": 420
+  },
+  {
+   "name": "o-dog",
+   "prompt": "a brown and white dog sitting, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "dog",
+   "max": 420
+  },
+  {
+   "name": "o-log",
+   "prompt": "one long thick brown wooden log lying flat on its side, wide, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "log",
+   "max": 420
+  },
+  {
+   "name": "o-fox",
+   "prompt": "an orange fox sitting, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "fox",
+   "max": 420
+  },
+  {
+   "name": "o-box",
+   "prompt": "one open empty brown cardboard box, seen straight from the front, its front side flat, no writing, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "box",
+   "max": 420
+  },
+  {
+   "name": "o-hen",
+   "prompt": "a brown hen standing side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "hen",
+   "max": 420
+  },
+  {
+   "name": "o-pen",
+   "prompt": "one blue ink pen lying slantwise, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "pen",
+   "max": 420
+  },
+  {
+   "name": "o-bed",
+   "prompt": "a wooden child’s bed with a flat blue blanket and a pillow, seen from the side, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bed",
+   "max": 420
+  },
+  {
+   "name": "o-bus",
+   "prompt": "a yellow bus seen from the side, plain, no writing, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bus",
+   "max": 420
+  },
+  {
+   "name": "o-cup",
+   "prompt": "one plain red cup with a handle, seen straight from the front, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "cup",
+   "max": 420
+  },
+  {
+   "name": "o-cap",
+   "prompt": "a green baseball cap, plain, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "cap",
+   "max": 420
+  },
+  {
+   "name": "o-map",
+   "prompt": "an unfolded paper treasure map with a dotted path and an X, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "map",
+   "max": 420
+  },
+  {
+   "name": "o-van",
+   "prompt": "a white and blue van seen from the side, plain, no writing, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "van",
+   "max": 420
+  },
+  {
+   "name": "o-pan",
+   "prompt": "a black frying pan with a long handle, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "pan",
+   "max": 420
+  },
+  {
+   "name": "o-mop",
+   "prompt": "a floor mop with a long handle and white stringy head, standing upright, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "mop",
+   "max": 420
+  },
+  {
+   "name": "o-pot",
+   "prompt": "one big silver cooking pot with two side handles and no lid, seen straight from the front, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "pot",
+   "max": 420
+  },
+  {
+   "name": "o-jug",
+   "prompt": "a glass jug full of water with a handle and a spout, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "jug",
+   "max": 420
+  },
+  {
+   "name": "o-bug",
+   "prompt": "one round cute green beetle bug seen from the side, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bug",
+   "max": 420
+  },
+  {
+   "name": "o-rug",
+   "prompt": "a long flat red and yellow striped rug with fringes lying on the floor, seen from the front, wide and flat, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "rug",
+   "max": 420
+  },
+  {
+   "name": "o-nut",
+   "prompt": "one peanut in its shell, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "nut",
+   "max": 420
+  },
+  {
+   "name": "o-hut",
+   "prompt": "a small round straw hut with a door, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "hut",
+   "max": 420
+  },
+  {
+   "name": "o-sun",
+   "prompt": "a big bright yellow sun with rays, no face, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "sun",
+   "max": 420
+  },
+  {
+   "name": "o-bin",
+   "prompt": "one green wheelie rubbish bin without its lid, open at the top, seen straight from the front, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bin",
+   "max": 420
+  },
+  {
+   "name": "o-fan",
+   "prompt": "an electric table fan on a stand, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "fan",
+   "max": 420
+  },
+  {
+   "name": "o-net",
+   "prompt": "a butterfly net with a long handle, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "net",
+   "max": 420
+  },
+  {
+   "name": "o-web",
+   "prompt": "a big spider web with silver threads on two crossed brown twigs, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "web",
+   "max": 420
+  },
+  {
+   "name": "o-peg",
+   "prompt": "one wooden clothes peg, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "peg",
+   "max": 420
+  },
+  {
+   "name": "o-leg",
+   "prompt": "one child’s bent leg with a bare foot, from the knee down, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "leg",
+   "max": 420
+  },
+  {
+   "name": "o-lid",
+   "prompt": "one round silver pot lid with a black knob on top, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "lid",
+   "max": 420
+  },
+  {
+   "name": "o-bib",
+   "prompt": "a baby’s bib, pale blue with white dots, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bib",
+   "max": 420
+  },
+  {
+   "name": "o-zip",
+   "prompt": "one open metal zip with orange cloth sides, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "zip",
+   "max": 420
+  },
+  {
+   "name": "o-tap",
+   "prompt": "one silver water tap with a drip of water, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "tap",
+   "max": 420
+  },
+  {
+   "name": "o-tin",
+   "prompt": "one shiny silver food tin with no label, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "tin",
+   "max": 420
+  },
+  {
+   "name": "o-bun",
+   "prompt": "one round bread bun with sesame seeds on top, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bun",
+   "max": 420
+  },
+  {
+   "name": "o-rat",
+   "prompt": "a grey rat with a long pink tail standing side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "rat",
+   "max": 420
+  },
+  {
+   "name": "o-cub",
+   "prompt": "a small brown bear cub sitting, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "cub",
+   "max": 420
+  },
+  {
+   "name": "o-tub",
+   "prompt": "one wide round wooden wash tub with no water, seen straight from the front, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "tub",
+   "max": 420
+  },
+  {
+   "name": "o-jet",
+   "prompt": "a white and red jet plane flying, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "jet",
+   "max": 420
+  },
+  {
+   "name": "o-bag",
+   "prompt": "one open green school bag, a tote with two handles, seen straight from the front, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bag",
+   "max": 420
+  },
+  {
+   "name": "o-cot",
+   "prompt": "a baby’s wooden cot with tall bars on its sides, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "cot",
+   "max": 420
+  },
+  {
+   "name": "o-top",
+   "prompt": "a colourful spinning top toy, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "top",
+   "max": 420
+  },
+  {
+   "name": "o-ham",
+   "prompt": "a big pink ham with one slice cut, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "ham",
+   "max": 420
+  },
+  {
+   "name": "o-dot",
+   "prompt": "one big plain round red dot, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "dot",
+   "max": 420
+  },
+  {
+   "name": "o-pip",
+   "prompt": "one small brown apple seed, very close up, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "pip",
+   "max": 420
+  },
+  {
+   "name": "o-frog",
+   "prompt": "a green frog sitting, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "frog",
+   "max": 420
+  },
+  {
+   "name": "o-crab",
+   "prompt": "a red crab with two big claws, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "crab",
+   "max": 420
+  },
+  {
+   "name": "o-snail",
+   "prompt": "a snail with a big swirly brown shell, side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "snail",
+   "max": 420
+  },
+  {
+   "name": "o-swan",
+   "prompt": "a white swan standing side on with a long curved neck, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "swan",
+   "max": 420
+  },
+  {
+   "name": "o-duck",
+   "prompt": "a yellow and white duck standing side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "duck",
+   "max": 420
+  },
+  {
+   "name": "o-fish",
+   "prompt": "one orange fish side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "fish",
+   "max": 420
+  },
+  {
+   "name": "o-sheep",
+   "prompt": "a fluffy white sheep standing side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "sheep",
+   "max": 420
+  },
+  {
+   "name": "o-snake",
+   "prompt": "a green snake curled in a coil with its head up, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "snake",
+   "max": 420
+  },
+  {
+   "name": "o-chick",
+   "prompt": "a small fluffy yellow chick standing, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "chick",
+   "max": 420
+  },
+  {
+   "name": "o-goat",
+   "prompt": "a white goat with small horns standing side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "goat",
+   "max": 420
+  },
+  {
+   "name": "o-rock",
+   "prompt": "one big wide grey rock with a flat top, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "rock",
+   "max": 420
+  },
+  {
+   "name": "o-truck",
+   "prompt": "a red truck with an open empty tray at the back, seen from the side, plain, no writing, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "truck",
+   "max": 420
+  },
+  {
+   "name": "o-ship",
+   "prompt": "a big blue and white ship with funnels seen from the side, no writing, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "ship",
+   "max": 420
+  },
+  {
+   "name": "o-sled",
+   "prompt": "a wooden sled with a flat top, seen from the side, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "sled",
+   "max": 420
+  },
+  {
+   "name": "o-drum",
+   "prompt": "one red and gold drum with a flat top and two drumsticks lying on the floor in front, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "drum",
+   "max": 420
+  },
+  {
+   "name": "o-nest",
+   "prompt": "one empty round brown twig bird’s nest, wide, seen straight from the front, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "nest",
+   "max": 420
+  },
+  {
+   "name": "o-tree",
+   "prompt": "a leafy green tree with a brown trunk, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "tree",
+   "max": 420
+  },
+  {
+   "name": "o-plant",
+   "prompt": "a green leafy plant in a clay pot, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "plant",
+   "max": 420
+  },
+  {
+   "name": "o-clock",
+   "prompt": "a round wall clock with twelve plain marks and two hands, no numbers, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "clock",
+   "max": 420
+  },
+  {
+   "name": "o-flag",
+   "prompt": "a plain red flag on a pole, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "flag",
+   "max": 420
+  },
+  {
+   "name": "o-tent",
+   "prompt": "an orange camping tent with its door open, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "tent",
+   "max": 420
+  },
+  {
+   "name": "o-bench",
+   "prompt": "a long wooden park bench seen from the front, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bench",
+   "max": 420
+  },
+  {
+   "name": "o-lamp",
+   "prompt": "a table lamp with a yellow shade, switched on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "lamp",
+   "max": 420
+  },
+  {
+   "name": "o-brush",
+   "prompt": "a wooden hairbrush, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "brush",
+   "max": 420
+  },
+  {
+   "name": "o-train",
+   "prompt": "a green steam train engine seen from the side, no writing, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "train",
+   "max": 420
+  },
+  {
+   "name": "o-boat",
+   "prompt": "a small wooden rowing boat with an empty inside, seen from the side, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "boat",
+   "max": 420
+  },
+  {
+   "name": "o-shell",
+   "prompt": "one pink fan-shaped sea shell, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "shell",
+   "max": 420
+  },
+  {
+   "name": "o-star",
+   "prompt": "one plain yellow five-pointed star, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "star",
+   "max": 420
+  },
+  {
+   "name": "o-crown",
+   "prompt": "a gold crown with red jewels, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "crown",
+   "max": 420
+  },
+  {
+   "name": "o-spoon",
+   "prompt": "one silver spoon, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "spoon",
+   "max": 420
+  },
+  {
+   "name": "o-broom",
+   "prompt": "a broom with a long wooden handle and yellow bristles, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "broom",
+   "max": 420
+  },
+  {
+   "name": "o-stool",
+   "prompt": "a small three-legged wooden stool with a flat round top, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "stool",
+   "max": 420
+  },
+  {
+   "name": "o-penguin",
+   "prompt": "a small black and white penguin standing, seen from the front, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "penguin",
+   "max": 420
+  },
+  {
+   "name": "o-bee",
+   "prompt": "one fluffy bumblebee flying, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bee",
+   "max": 420
+  },
+  {
+   "name": "o-whale",
+   "prompt": "a big blue whale side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "whale",
+   "max": 420
+  },
+  {
+   "name": "o-apple",
+   "prompt": "one shiny red apple, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "apple",
+   "max": 420
+  },
+  {
+   "name": "o-bike",
+   "prompt": "a blue bicycle side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bike",
+   "max": 420
+  },
+  {
+   "name": "o-bottle",
+   "prompt": "one empty clear plastic drink bottle, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "bottle",
+   "max": 420
+  },
+  {
+   "name": "o-turtle",
+   "prompt": "a green sea turtle swimming, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "turtle",
+   "max": 420
+  },
+  {
+   "name": "o-kiwi",
+   "prompt": "a round brown New Zealand kiwi bird with a long thin beak, side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "kiwi",
+   "max": 420
+  },
+  {
+   "name": "o-kitten",
+   "prompt": "a small grey kitten looking up with big sad eyes, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "kitten",
+   "max": 420
+  },
+  {
+   "name": "o-icecream",
+   "prompt": "one ice cream in a cone with three round scoops: pink, white and brown, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "icecream",
+   "max": 420
+  },
+  {
+   "name": "o-mountain",
+   "prompt": "one tall snowy mountain, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "mountain",
+   "max": 420
+  },
+  {
+   "name": "planting-a-seed",
+   "prompt": "a child’s hand putting one seed into a small hole in brown garden soil. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "planting-a-seed",
+   "max": 360
+  },
+  {
+   "name": "a-small-shoot",
+   "prompt": "one tiny green shoot with two little leaves growing out of brown garden soil. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-small-shoot",
+   "max": 360
+  },
+  {
+   "name": "a-tall-flower",
+   "prompt": "one tall sunflower in full bloom growing from brown garden soil, blue sky. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-tall-flower",
+   "max": 360
+  },
+  {
+   "name": "an-egg-in-a-nest",
+   "prompt": "one whole smooth cream egg sitting in a straw nest. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "an-egg-in-a-nest",
+   "max": 360
+  },
+  {
+   "name": "an-egg-with-a-crack",
+   "prompt": "one cream egg in a straw nest with one big zigzag crack right across its shell, still closed. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "an-egg-with-a-crack",
+   "max": 360
+  },
+  {
+   "name": "a-chick-by-its-shell",
+   "prompt": "a fluffy yellow chick standing in a straw nest beside two halves of a broken eggshell. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-chick-by-its-shell",
+   "max": 360
+  },
+  {
+   "name": "a-big-ball-of-snow",
+   "prompt": "a boy with short black hair in a green top and a red scarf pushing one very big ball of snow in a snowy field. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-big-ball-of-snow",
+   "max": 360
+  },
+  {
+   "name": "a-snowman",
+   "prompt": "a tall snowman with a carrot nose, a black hat and a red scarf in a snowy field. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-snowman",
+   "max": 360
+  },
+  {
+   "name": "a-melted-snowman",
+   "prompt": "a puddle of water on green grass in bright sun with a black hat, a carrot, two sticks and a red scarf lying in it, the snowman has melted away. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-melted-snowman",
+   "max": 360
+  },
+  {
+   "name": "mixing-in-a-bowl",
+   "prompt": "a girl with dark curly hair in a yellow top stirring cake mix in a big bowl with a wooden spoon at a kitchen table. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "mixing-in-a-bowl",
+   "max": 360
+  },
+  {
+   "name": "a-cake-in-the-oven",
+   "prompt": "a plain round cake baking inside a glowing kitchen oven, seen through the oven door. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-cake-in-the-oven",
+   "max": 360
+  },
+  {
+   "name": "a-cake-with-candles",
+   "prompt": "a big round birthday cake with pink icing and lit candles on a plate. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-cake-with-candles",
+   "max": 360
+  },
+  {
+   "name": "a-caterpillar",
+   "prompt": "one fat green striped caterpillar eating a green leaf. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-caterpillar",
+   "max": 360
+  },
+  {
+   "name": "a-chrysalis",
+   "prompt": "one green chrysalis hanging still under a twig. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-chrysalis",
+   "max": 360
+  },
+  {
+   "name": "a-butterfly",
+   "prompt": "one orange and black butterfly with its wings wide open on a flower. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-butterfly",
+   "max": 360
+  },
+  {
+   "name": "a-muddy-dog",
+   "prompt": "a white dog covered all over in brown mud, muddy paw prints on the floor. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-muddy-dog",
+   "max": 360
+  },
+  {
+   "name": "a-dog-in-the-bath",
+   "prompt": "a white dog sitting in a bathtub full of bubbles. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-dog-in-the-bath",
+   "max": 360
+  },
+  {
+   "name": "a-clean-dog-in-a-towel",
+   "prompt": "a clean fluffy white dog wrapped in a blue towel, smiling. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-clean-dog-in-a-towel",
+   "max": 360
+  },
+  {
+   "name": "filling-a-bucket",
+   "prompt": "a boy with short black hair in a green top on a beach filling a red bucket with sand using a spade, no sandcastle. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "filling-a-bucket",
+   "max": 360
+  },
+  {
+   "name": "a-sandcastle",
+   "prompt": "a big finished sandcastle with four towers and a little flag on a dry sunny beach. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-sandcastle",
+   "max": 360
+  },
+  {
+   "name": "a-wave-on-the-sandcastle",
+   "prompt": "a big sea wave crashing over a sandcastle on the beach, the sandcastle breaking apart. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-wave-on-the-sandcastle",
+   "max": 360
+  },
+  {
+   "name": "a-whole-apple",
+   "prompt": "one whole shiny red apple on a white plate. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-whole-apple",
+   "max": 360
+  },
+  {
+   "name": "a-bitten-apple",
+   "prompt": "one red apple with one big bite taken out of it on a white plate. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-bitten-apple",
+   "max": 360
+  },
+  {
+   "name": "an-apple-core",
+   "prompt": "only a thin brown and white eaten apple core left on a white plate. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "an-apple-core",
+   "max": 360
+  },
+  {
+   "name": "two-blocks",
+   "prompt": "just two coloured toy blocks, one on top of the other, on a wooden floor. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "two-blocks",
+   "max": 360
+  },
+  {
+   "name": "a-tall-tower-of-blocks",
+   "prompt": "a very tall neat tower of ten coloured toy blocks on a wooden floor. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-tall-tower-of-blocks",
+   "max": 360
+  },
+  {
+   "name": "blocks-all-over-the-floor",
+   "prompt": "many coloured toy blocks fallen and scattered all over a wooden floor. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "blocks-all-over-the-floor",
+   "max": 360
+  },
+  {
+   "name": "a-flat-balloon",
+   "prompt": "one small flat empty red balloon lying on a table. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-flat-balloon",
+   "max": 360
+  },
+  {
+   "name": "a-big-round-balloon",
+   "prompt": "a girl with dark curly hair in a yellow top holding one big round full red balloon by its neck. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-big-round-balloon",
+   "max": 360
+  },
+  {
+   "name": "a-popped-balloon",
+   "prompt": "torn little scraps of a burst red balloon lying on a table with a small burst shape in the air. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-popped-balloon",
+   "max": 360
+  },
+  {
+   "name": "a-boy-asleep-in-bed",
+   "prompt": "a boy with short black hair in a green top fast asleep in bed at night, moon in the window. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-boy-asleep-in-bed",
+   "max": 360
+  },
+  {
+   "name": "a-girl-under-an-umbrella",
+   "prompt": "a girl with dark curly hair in a yellow top standing under a red umbrella in heavy rain. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-girl-under-an-umbrella",
+   "max": 360
+  },
+  {
+   "name": "a-broken-cup",
+   "prompt": "a blue cup broken into pieces on a kitchen floor. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-broken-cup",
+   "max": 360
+  },
+  {
+   "name": "a-cat-up-a-tree",
+   "prompt": "a ginger cat sitting high up on a tree branch. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-cat-up-a-tree",
+   "max": 360
+  },
+  {
+   "name": "a-dog-with-a-ball",
+   "prompt": "a brown and white dog running back over grass with a yellow ball in its mouth. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-dog-with-a-ball",
+   "max": 360
+  },
+  {
+   "name": "a-boy-with-a-plaster",
+   "prompt": "a boy with short black hair in a green top sitting with a sticking plaster on his knee. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-boy-with-a-plaster",
+   "max": 360
+  },
+  {
+   "name": "a-girl-opens-a-present",
+   "prompt": "a girl with dark curly hair in a yellow top happily pulling the paper off a big wrapped present. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-girl-opens-a-present",
+   "max": 360
+  },
+  {
+   "name": "a-flat-tyre",
+   "prompt": "a red car stopped at the side of the road with one flat tyre. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-flat-tyre",
+   "max": 360
+  },
+  {
+   "name": "a-bird-flies-away",
+   "prompt": "a small brown bird flying away up into the blue sky, leaving a garden fence. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-bird-flies-away",
+   "max": 360
+  },
+  {
+   "name": "ice-cream-on-the-ground",
+   "prompt": "an ice cream upside down on the footpath, its cone sticking up, melting, a child’s shoes beside it. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "ice-cream-on-the-ground",
+   "max": 360
+  },
+  {
+   "name": "children-in-a-pool",
+   "prompt": "three happy children splashing in a swimming pool. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "children-in-a-pool",
+   "max": 360
+  },
+  {
+   "name": "a-girl-puts-on-a-coat",
+   "prompt": "a girl with dark curly hair in a yellow top putting on a thick warm red coat by a door. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-girl-puts-on-a-coat",
+   "max": 360
+  },
+  {
+   "name": "a-boy-brushes-his-teeth",
+   "prompt": "a boy with short black hair in a green top brushing his teeth at a bathroom sink. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-boy-brushes-his-teeth",
+   "max": 360
+  },
+  {
+   "name": "a-hole-in-the-garden",
+   "prompt": "a brown and white dog beside a deep hole it has dug in a garden, holding a bone. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-hole-in-the-garden",
+   "max": 360
+  },
+  {
+   "name": "a-boy-eats-a-sandwich",
+   "prompt": "a boy with short black hair in a green top eating a big sandwich at a table. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-boy-eats-a-sandwich",
+   "max": 360
+  },
+  {
+   "name": "a-girl-reads-a-book",
+   "prompt": "a girl with dark curly hair in a yellow top sitting in a chair reading a big book. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-girl-reads-a-book",
+   "max": 360
+  },
+  {
+   "name": "children-on-a-bus",
+   "prompt": "happy children looking out of the windows of a yellow school bus. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "children-on-a-bus",
+   "max": 360
+  },
+  {
+   "name": "a-boy-flies-a-kite",
+   "prompt": "a boy with short black hair in a green top on a windy hill flying a red kite high in the sky. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-boy-flies-a-kite",
+   "max": 360
+  },
+  {
+   "name": "a-spilt-drink",
+   "prompt": "a glass lying on its side on a table with orange juice spilt all over the table. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-spilt-drink",
+   "max": 360
+  },
+  {
+   "name": "a-fire-engine",
+   "prompt": "a red fire engine with its ladder up beside a house, spraying water, no writing. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "a-fire-engine",
+   "max": 360
+  },
+  {
+   "name": "y2-lunch",
+   "prompt": "a boy with short black hair in a green top frowning sadly at an open completely empty lunch box at a school table. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-lunch",
+   "max": 720
+  },
+  {
+   "name": "y2-present",
+   "prompt": "a girl with dark curly hair in a yellow top jumping with joy beside a new blue bicycle with a big red ribbon on it. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-present",
+   "max": 720
+  },
+  {
+   "name": "y2-dark",
+   "prompt": "a boy with short black hair in a green top in bed holding his blanket up to his chin with wide scared eyes, a dark tree shadow on the wall. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-dark",
+   "max": 720
+  },
+  {
+   "name": "y2-mud",
+   "prompt": "a woman with her hands on her hips looking cross at muddy footprints across a clean white kitchen floor, a small boy in muddy boots looking down. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-mud",
+   "max": 720
+  },
+  {
+   "name": "y2-beach",
+   "prompt": "a family running to the car on a beach in heavy rain, carrying towels over their heads. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-beach",
+   "max": 720
+  },
+  {
+   "name": "y2-cookies",
+   "prompt": "a small brown dog with biscuit crumbs all over its nose, sitting beside an empty tipped-over biscuit jar, looking guilty. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-cookies",
+   "max": 720
+  },
+  {
+   "name": "y2-race",
+   "prompt": "a girl with dark curly hair in a yellow top crossing a finish ribbon first in a running race on grass, arms up, other children behind her. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-race",
+   "max": 720
+  },
+  {
+   "name": "y2-snow",
+   "prompt": "a boy with short black hair in a green top in a woolly hat, scarf and mittens looking out at deep snow in a garden. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-snow",
+   "max": 720
+  },
+  {
+   "name": "y2-sick",
+   "prompt": "a girl with dark curly hair in a yellow top lying in bed with a thermometer in her mouth and a red nose, a box of tissues beside her. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-sick",
+   "max": 720
+  },
+  {
+   "name": "y2-kitten",
+   "prompt": "a tiny grey kitten stuck high on a tree branch, a man climbing a ladder towards it. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-kitten",
+   "max": 720
+  },
+  {
+   "name": "y2-library",
+   "prompt": "a boy asleep in an armchair with an open book on his chest, a lamp on, dark night outside the window. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-library",
+   "max": 720
+  },
+  {
+   "name": "y2-cake",
+   "prompt": "a grandmother laughing with white flour all over her hair and face in a messy kitchen, a girl beside her holding a bowl. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-cake",
+   "max": 720
+  },
+  {
+   "name": "y2-bus",
+   "prompt": "a boy with a school bag running after a yellow bus that is driving away. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-bus",
+   "max": 720
+  },
+  {
+   "name": "y2-fish",
+   "prompt": "a girl in a boat pulling hard on a bent fishing rod, a huge fish jumping out of the water. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-fish",
+   "max": 720
+  },
+  {
+   "name": "y2-swing",
+   "prompt": "a lonely boy sitting still on a swing looking down, other children playing together far behind him. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-swing",
+   "max": 720
+  },
+  {
+   "name": "y2-garden",
+   "prompt": "an old man smiling proudly holding one enormous orange pumpkin in a vegetable garden. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-garden",
+   "max": 720
+  },
+  {
+   "name": "y2-tent",
+   "prompt": "two children inside a small orange tent at night, shining a torch, smiling, stars outside. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-tent",
+   "max": 720
+  },
+  {
+   "name": "y2-paint",
+   "prompt": "a small girl with paint on her hands standing beside a white wall covered in colourful painted handprints. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-paint",
+   "max": 720
+  },
+  {
+   "name": "y2-puppy",
+   "prompt": "a boy hugging a small puppy, a red bowl and a new dog bed beside them. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-puppy",
+   "max": 720
+  },
+  {
+   "name": "y2-nest",
+   "prompt": "two children crouching very still behind a bush, fingers on their lips, watching a bird on its nest. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y2-nest",
+   "max": 720
+  },
+  {
+   "name": "y7-penguin",
+   "style": "older",
+   "prompt": "one tiny penguin standing alone on a huge empty white snowy beach, seen from very far away, the penguin very small near the bottom corner, enormous empty pale space. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-penguin",
+   "max": 720
+  },
+  {
+   "name": "y7-storm",
+   "style": "older",
+   "prompt": "a very small wooden sailing boat under enormous towering dark black storm clouds and huge waves, seen from far away. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-storm",
+   "max": 720
+  },
+  {
+   "name": "y7-umbrella",
+   "style": "older",
+   "prompt": "a crowd of people in grey coats with grey umbrellas in a grey rainy street, seen from above, and one single bright red umbrella in the middle. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-umbrella",
+   "max": 720
+  },
+  {
+   "name": "y7-door",
+   "style": "older",
+   "prompt": "a long dark empty stone corridor with one open door at the far end glowing with warm golden light. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-door",
+   "max": 720
+  },
+  {
+   "name": "y7-split",
+   "style": "older",
+   "prompt": "a picture split down the middle: the left half a bare cold blue winter tree in snow, the right half the same tree green and gold in warm summer sun. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-split",
+   "max": 720
+  },
+  {
+   "name": "y7-shadow",
+   "style": "older",
+   "prompt": "a tiny brown mouse on a floor in front of a wall, with a gigantic dark shadow of a cat looming on the wall behind it. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-shadow",
+   "max": 720
+  },
+  {
+   "name": "y7-lookup",
+   "style": "older",
+   "prompt": "looking steeply up from the ground at a gigantic tall tree trunk rising to the sky, a small child standing at its foot looking up. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-lookup",
+   "max": 720
+  },
+  {
+   "name": "y7-window",
+   "style": "older",
+   "prompt": "a girl seen from behind, sitting alone inside a dark room, looking out of a bright window at children playing in the sunshine. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-window",
+   "max": 720
+  },
+  {
+   "name": "y7-eye",
+   "style": "older",
+   "prompt": "an extreme close-up of one wide open frightened human eye filling the whole picture, a tiny flame reflected in it. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-eye",
+   "max": 720
+  },
+  {
+   "name": "y7-path",
+   "style": "older",
+   "prompt": "a winding path that starts wide at the bottom of the picture and curves away through green hills to one small red house in the distance. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-path",
+   "max": 720
+  },
+  {
+   "name": "y7-table",
+   "style": "older",
+   "prompt": "a family dinner table seen from above with four people close together sharing food on one side, and one person sitting far away alone at the other end. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-table",
+   "max": 720
+  },
+  {
+   "name": "y7-rubbish",
+   "style": "older",
+   "prompt": "a beautiful blue ocean wave at sunset, but the curling wave is completely filled with plastic bottles and rubbish. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-rubbish",
+   "max": 720
+  },
+  {
+   "name": "y7-forest",
+   "style": "older",
+   "prompt": "the left half a thick green forest full of birds, the right half only bare brown stumps in dry dirt. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-forest",
+   "max": 720
+  },
+  {
+   "name": "y7-lighthouse",
+   "style": "older",
+   "prompt": "one lighthouse at night with a bright yellow beam of light cutting across a black sky and dark sea. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1216,
+    832
+   ],
+   "kind": "icon",
+   "folder": "p",
+   "file": "y7-lighthouse",
+   "max": 720
+  }
+ ]
+}
