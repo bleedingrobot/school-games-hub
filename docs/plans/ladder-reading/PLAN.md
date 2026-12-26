@@ -1,0 +1,31 @@
+# Reading ladders, Years 0 to 8
+
+Planned from James's own file of the NZ reading curriculum (52 RA markers, 532 RS items). The plan page with all 108 steps, what
+isn't suited and why: https://claude.ai/artifact/6xBGR81SuD4DD64fLDJhB5. James, 26 Dec 2026: "Do the 38, then the 72".
+
+## Rules
+
+- Years 0 to 8 only. Wording and ids stay exactly as in his file, never from memory or the web.
+- Never force a match: 79 practices (reading aloud, expression, discussion and so on) have no step.
+- A step is practice towards a marker, never proof that a student has met it. No report says otherwise.
+- Every student starts at the very first step of each ladder (James, by card).
+- Teachers only until James opens it to a class. Apart from maths, never timed, like the literacy ladder it sits beside.
+
+## Built: the 38 that needed nothing new
+
+Five reading ladders sit beside the 58 spelling and writing skills. A literacy player climbs all of them at once: the ladders
+take turns (`LiteracyPack.nextLadder`), and each has its own current skill, review and next step.
+
+- `shared/literacy/reading.ts`: the steps in climbing order, each with its ladder and practice id. `skills.ts` has the ladder names.
+- `shared/literacy/bank/reading/`: the questions, one file a step (server only).
+- `shared/report/reading-item-ids.json`: all 532 item ids. `shared/report/reading-markers.json`: the markers each step is
+  practice towards, with the curriculum's own confidence, or why it has none. No report reads it yet.
+- `quiet: true` on a question type: reading the choices is the skill, or they are only marks, so Hear it leaves them out.
+
+Adding a step: a file in `bank/reading/`, a line in its `index.ts`, a row in `reading.ts` and in `reading-markers.json`. Then
+`npx vitest run shared/literacy` and `LADDER_SHOTS=lit:<id> npm run ladder:shots`.
+
+## Next: the 72
+
+They need spoken words, recorded letter sounds, te reo Māori recordings, pictures, stories read aloud, or a screen for short
+texts. Steps already built keep their place by id, so new ones can go in between without touching saved progress.

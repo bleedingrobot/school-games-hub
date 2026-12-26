@@ -123,3 +123,32 @@
   color: inherit;
   font-weight: 700;
 }
+.lit-ladder__one > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  font-weight: 700;
+  cursor: pointer;
+}
+.lit-ladder__one > summary::before {
+  content: '▸';
+  width: 1em;
+}
+.lit-ladder__one[open] > summary::before {
+  content: '▾';
+}
+.lit-ladder__one > summary::-webkit-details-marker {
+  display: none;
+}
+.lit-ladder__one > summary:focus-visible {
+  outline: 3px solid var(--h-focus);
+  outline-offset: 2px;
+}
+.lit-ladder__next {
+  display: block;
+  color: var(--h-box-soft);
+  font-size: 0.95rem;
+  font-weight: 400;
+}

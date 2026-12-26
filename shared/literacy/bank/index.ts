@@ -1,5 +1,6 @@
 /** Every literacy question (server only, see bank.ts). One file per skill. */
 import type { BankSkill } from './bank';
+import { READING_BANK } from './reading';
 import { AIR_ARE_EAR } from './air-are-ear';
 import { APOSTROPHES_ALL } from './apostrophes-all';
 import { AUGH_AIGH } from './augh-aigh';
@@ -120,4 +121,4 @@ const ALL: readonly BankSkill[] = [
   MISTAKE_Y6,
 ];
 
-export const BANK: ReadonlyMap<string, BankSkill> = new Map(ALL.map((s) => [s.id, s]));
+export const BANK: ReadonlyMap<string, BankSkill> = new Map([...ALL, ...READING_BANK].map((s) => [s.id, s]));
