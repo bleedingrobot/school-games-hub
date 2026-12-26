@@ -9,7 +9,7 @@ export const DESCRIBING_WORDS: BankSkill = {
       '“The spotty dog ran.” Which word tells you how the dog looks?|spotty|ran|dog',
       '“A tall tree grew.” Which word tells you how the tree looks?|tall|grew|tree',
       '“I saw a red kite.” Which word tells you how the kite looks?|red|saw|kite',
-      '“The muddy boy sat.” Which word tells you how the boy looks?|muddy|sat|boy',
+      '“The tall boy sat.” Which word tells you how the boy looks?|tall|sat|boy',
       '“She has long hair.” Which word tells you how the hair looks?|long|has|hair',
     ] },
     { id: 'how-done', ask: '', tip: 'Find the word that tells the way it was done.', lines: [
@@ -35,7 +35,7 @@ export const DESCRIBING_WORDS: BankSkill = {
     ] },
     { id: 'sense', ask: '', tip: 'Do you find it out with your eyes, ears, nose, tongue or hands?', lines: [
       'Which word tells how something sounds?|noisy|yellow|round',
-      'Which word tells how something feels?|bumpy|green|loud',
+      'Which word tells how something feels?|rough|green|loud',
       'Which word tells what colour something is?|purple|narrow|sticky',
       'Which word tells the shape of something?|square|salty|quiet',
       'Which word tells the size of something?|tiny|wet|pink',

@@ -34,7 +34,7 @@ export const SPELL_SS_DGE_TCH: BankSkill = {
       'Please do not make a me__.|ss|s|se',
     ] },
     { id: 'fits', ask: 'Which word fits?', tip: 'Check the vowel sound in each word, then the ending.', lines: [
-      'The farmer keeps pigs in a __ pen.|muddy|much|match',
+      'The bird sat on the window __.|ledge|leg|less',
       'Dad will __ the hole with sand.|fill|fall|feel',
       'We lit the fire with a __.|match|mash|math',
       'Do not __ the wet paint.|touch|torch|teach',

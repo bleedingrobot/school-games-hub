@@ -58,7 +58,7 @@ export const SPELL_EI_OU_WA: BankSkill = {
       'These all start with w.|wasp|wave|wax',
       'These have sw in them.|swan|swam|sway',
       'Listen to the vowel in each.|watch|wake|wag',
-      'Only one vowel sounds like o.|swamp|swag|swam',
+      'Only one vowel sounds like o.|swap|swag|swam',
       'Try each a in turn.|wallet|waist|wagon',
     ] },
   ],

@@ -38,7 +38,7 @@ export const PARAPHRASE_Y2: BankSkill = {
       '“Priya was glad to help.” Which word could you use for glad?|happy|cross|slow',
       '“The boys began to dig.” Which word could you use for began?|started|stopped|liked',
       '“Wiremu shut the gate.” Which word could you use for shut?|closed|opened|painted',
-      '“The path was narrow.” Which word could you use for narrow?|thin|wide|muddy',
+      '“The path was narrow.” Which word could you use for narrow?|thin|wide|dirty',
     ] },
     { id: 'join-parts', ask: 'Which one says both parts?', tip: 'Think how the first part links to the second.', lines: [
       'It was cold. Ben put on a coat.|Ben got a coat as it was cold.|Ben was cold with no coat.|The coat made Ben cold.',
