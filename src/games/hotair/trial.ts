@@ -2,6 +2,7 @@
  * Hot Air without the school's server: the shared server rules (shared/hotair/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/hotair/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleHotAir } from '../../../shared/hotair/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/hotair/memoryServices';
 import { fromServer, type HotAirBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: HotAirBacken
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleHotAir(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleHotAir, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

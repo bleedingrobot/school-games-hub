@@ -19,7 +19,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MOMENT_LINE, MOMENT_TITLE, REWARD, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/shadow/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -53,11 +54,6 @@ export async function sendFinish(backend: ShadowBackend, level: number, wait = F
     }
   }
 }
-
-const shown = (q: PublicQuestion): ShownQuestion => ({
-  id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
-  maxLength: q.maxLength, input: q.input, figure: q.figure,
-});
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -289,7 +285,7 @@ export function ShadowGame({ backend, trial = false }: { backend: ShadowBackend;
         if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
       }
       return {
-        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...endOf(r),
         ...(r.correct ? { reward: REWARD[a.activity] } : {}),
       };
     } catch (e) {
@@ -394,6 +390,7 @@ export function ShadowGame({ backend, trial = false }: { backend: ShadowBackend;
           note={MOMENT_LINE[asking.activity]}
           spot="shadow"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onShowMe={() => backend.show(asking.seed, asking.question.slot)}
           onDone={(res) => finishAsk(res.correct)}
         />
       )}

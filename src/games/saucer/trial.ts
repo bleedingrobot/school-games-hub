@@ -2,6 +2,7 @@
  * Saucer Snatch without the school's server: the shared server rules (shared/saucer/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/saucer/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleSaucer } from '../../../shared/saucer/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/saucer/memoryServices';
 import { fromServer, type SaucerBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: SaucerBacken
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleSaucer(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleSaucer, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

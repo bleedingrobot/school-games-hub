@@ -2,6 +2,7 @@
  * CatDuck Pinball without the school's server: the shared server rules (shared/catduck/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/catduck/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleCatDuck } from '../../../shared/catduck/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/catduck/memoryServices';
 import { fromServer, type CatDuckBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: CatDuckBacke
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleCatDuck(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleCatDuck, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

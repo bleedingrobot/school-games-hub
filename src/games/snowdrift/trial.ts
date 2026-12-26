@@ -2,6 +2,7 @@
  * Snowdrift Valley without the school's server: the shared server rules (shared/snowdrift/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/snowdrift/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleSnowdrift } from '../../../shared/snowdrift/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/snowdrift/memoryServices';
 import { fromServer, type SnowdriftBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: SnowdriftBac
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleSnowdrift(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleSnowdrift, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

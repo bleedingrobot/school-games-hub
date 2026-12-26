@@ -2,6 +2,7 @@
  * Tiny Weather without the school's server: the shared server rules (shared/weather/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/weather/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleWeather } from '../../../shared/weather/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/weather/memoryServices';
 import { fromServer, type WeatherBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: WeatherBacke
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleWeather(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleWeather, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

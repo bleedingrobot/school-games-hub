@@ -49,6 +49,8 @@ export interface DuoMatchState {
   /** The pupil's next question (no answer in it), or null if it couldn't be fetched. Ask for it early: `warm()`. */
   question: () => Promise<{ set: string; question: SetReply['questions'][number] } | null>;
   warm: () => void;
+  /** Show me on a literacy question: its answer and why. */
+  show: DuoBackend['show'];
   /** Marks an answer on the server and hands it to the match. */
   answer: (q: { set: string; slot: number; value: number; ms: number; activity: string }) => Promise<AnswerReply>;
 }
@@ -170,6 +172,7 @@ export function useDuoMatch({ backend, rules, match, solo, onView, onCounted }: 
       const s = await fetchSet();
       return s ? { set: s.set, question: s.questions[s.answered] } : null;
     },
+    show: backend.show,
     answer: async (q) => {
       const l = link.current;
       let reply: AnswerReply | null = null;

@@ -2,6 +2,7 @@
  * Pom Patrol without the school's server: the shared server rules (shared/pom/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/pom/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handlePom } from '../../../shared/pom/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/pom/memoryServices';
 import { fromServer, type PomBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: PomBackend; 
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handlePom(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handlePom, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

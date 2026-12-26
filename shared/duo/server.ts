@@ -18,6 +18,7 @@
  */
 import { quickMsForPack } from '../maths/config';
 import { packIdOfKey, type MathsFocus } from '../maths/focus';
+import { isLiteracyKey } from '../literacy/show';
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
@@ -213,6 +214,7 @@ export function makeQuestions(context: MathsContext, random: () => number, count
 
 /** Quick, by the same time the pupil's maths records use (_shared/recordAnswers.ts). */
 export function wasQuick(key: string, ms: number): boolean {
+  if (isLiteracyKey(key)) return true; // Literacy is never timed.
   const pack = packIdOfKey(key);
   return isUntimed(key, pack) || ms <= quickMsForKey(key, quickMsForPack(pack));
 }

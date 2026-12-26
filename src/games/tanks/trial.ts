@@ -2,6 +2,7 @@
  * Battle Tank Arena without the school's server: the shared server rules (shared/tanks/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/tanks/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleTanks } from '../../../shared/tanks/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/tanks/memoryServices';
 import { fromServer, type TanksBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: TanksBackend
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleTanks(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleTanks, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

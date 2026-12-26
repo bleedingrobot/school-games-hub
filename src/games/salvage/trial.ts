@@ -2,6 +2,7 @@
  * Deep Salvage without the school's server: the shared server rules (shared/salvage/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/salvage/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleSalvage } from '../../../shared/salvage/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/salvage/memoryServices';
 import { fromServer, type SalvageBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: SalvageBacke
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleSalvage(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleSalvage, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

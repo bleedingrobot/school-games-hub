@@ -2,6 +2,7 @@
  * Rugby Goal Kick without the school's server: the shared server rules (shared/rugby/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/rugby/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleRugby } from '../../../shared/rugby/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/rugby/memoryServices';
 import { fromServer, type RugbyBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: RugbyBackend
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleRugby(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleRugby, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

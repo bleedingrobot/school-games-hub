@@ -1,11 +1,10 @@
 // Connects the skyway (Monster Skyway) handler to Supabase. Edit handler.ts (or shared/skyway/server.ts) for the logic; the
 // publish builds index.ts (the single file that gets deployed) from this file.
-import { parseFocus } from '../../../shared/maths/focus';
-import type { FactStats } from '../../../shared/maths/leitner';
 import type { Claimed, KeptVisit, Saved } from '../../../shared/skyway/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
 import { userIdFromToken } from '../_shared/signIn';
+import { openForSubject, subjectContext } from '../_shared/subject';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
 
@@ -28,18 +27,8 @@ Deno.serve(
       return row ? { enabled: row.skyway_enabled === true } : null;
     },
     load: (player) => call<Saved | null>('skyway_load', { player }),
-    async maths(player) {
-      const context = await call<{ facts: FactStats[]; settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean }; focus?: unknown } | null>('space_maths_context', { player });
-      if (context === 'busy' || !context) return 'busy';
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
-      return {
-        facts: context.facts ?? [],
-        // Anything odd counts as no focus: the questions are then the times-table step.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
-    },
-    openVisit: (player) => call<KeptVisit | null>('skyway_open_visit', { player }),
+    maths: (player) => subjectContext(call, player),
+    openVisit: (player) => openForSubject<KeptVisit>(call, player, 'skyway_open_visit'),
     startVisit: (player, seed, questions) => call<boolean>('skyway_start', { player, seed, questions }),
     claim: (player, seed, slot, right, activity) => call<Claimed | null>('skyway_claim', { player, seed, slot, right_answer: right, activity }),
     saveStash: (player, version, stash) => call<boolean>('skyway_save', { player, version, stash }),

@@ -2,6 +2,7 @@
  * Cozy Island without the school's server: the shared server rules (shared/cozy/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/cozy/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleCozy } from '../../../shared/cozy/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/cozy/memoryServices';
 import { fromServer, type CozyBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: CozyBackend;
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleCozy(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleCozy, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

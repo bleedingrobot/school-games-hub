@@ -3,6 +3,7 @@
  * (docs/game-guide/12-two-player-live.md). The real one is `liveDuo('<id>')` in src/data/duo.ts; previews use
  * `trialDuo('<id>')` (./trial.ts), which runs the same rules in the page.
  */
+import type { LiteracyEnd } from '../../shared/literacy/show';
 import type { AnswerReply, FinishReply, JoinReply, LoadReply, Reply, SetReply } from '../../shared/duo/server';
 
 export type { AnswerReply, FinishReply, JoinReply, LoadReply, SetReply };
@@ -13,6 +14,8 @@ export interface DuoBackend {
   /** The open set if it has questions left, else a new one. */
   questions(): Promise<SetReply>;
   answer(a: { set: string; slot: number; value: number; ms: number; activity: string; match?: number }): Promise<AnswerReply>;
+  /** Show me on a literacy question: its answer and why. */
+  show(set: string, slot: number): Promise<LiteracyEnd>;
   /** The way into a friend's match (asked again after a drop). */
   join(match: number): Promise<JoinReply>;
   /** A round is over: with the room's signed result (a friend's match), or without (the computer). */
@@ -41,6 +44,7 @@ export function fromServer(game: string, send: Send): DuoBackend {
     load: () => ask({ type: 'load' }),
     questions: () => ask({ type: 'questions' }),
     answer: (a) => ask({ type: 'answer', ...a }),
+    show: (set, slot) => ask({ type: 'show', set, slot }),
     join: (match) => ask({ type: 'join', match }),
     finish: (end) => ask({ type: 'finish', ...(end ? { end } : {}) }),
     save: async (version, stash) => {

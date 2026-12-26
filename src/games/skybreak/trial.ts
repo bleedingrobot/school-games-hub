@@ -2,6 +2,7 @@
  * Skybreak Protocol without the school's server: the shared server rules (shared/skybreak/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/skybreak/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleSkybreak } from '../../../shared/skybreak/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/skybreak/memoryServices';
 import { fromServer, type SkybreakBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: SkybreakBack
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleSkybreak(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleSkybreak, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

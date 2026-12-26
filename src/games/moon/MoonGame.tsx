@@ -16,7 +16,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MOMENT_LINE, MOMENT_TITLE, REWARD, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/moon/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { useFrameMusic } from '../frameMusic';
 import { speak, stopSpeaking } from '../../speech';
@@ -35,11 +36,6 @@ const FLIGHT_URL = `${import.meta.env.BASE_URL}moon/index.html`;
 const PREFIX = 'g499:moon-touchdown:';
 /** The longest wait between saves while the game keeps changing its save. */
 const SAVE_GAP_MS = 20_000;
-
-const shown = (q: PublicQuestion): ShownQuestion => ({
-  id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
-  maxLength: q.maxLength, input: q.input, figure: q.figure,
-});
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -243,7 +239,7 @@ export function MoonGame({ backend, trial = false }: { backend: MoonBackend; tri
         if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
       }
       return {
-        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...endOf(r),
         ...(r.correct ? { reward: REWARD[a.activity] } : {}),
       };
     } catch (e) {
@@ -357,6 +353,7 @@ export function MoonGame({ backend, trial = false }: { backend: MoonBackend; tri
           note={MOMENT_LINE[asking.activity]}
           spot="moon"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onShowMe={() => backend.show(asking.seed, asking.question.slot)}
           onClose={asking.activity === 'fuel' ? () => { closed.current = true; finishAsk(false); } : undefined}
           closeLabel="Not now"
           closeIsSkip={false}

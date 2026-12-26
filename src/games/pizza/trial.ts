@@ -2,6 +2,7 @@
  * Block City Pizza Dash without the school's server: the shared server rules (shared/pizza/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/pizza/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handlePizza } from '../../../shared/pizza/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/pizza/memoryServices';
 import { fromServer, type PizzaBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: PizzaBackend
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handlePizza(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handlePizza, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

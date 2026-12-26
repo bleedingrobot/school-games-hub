@@ -1,11 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { expect, it } from 'vitest';
-import { handleBite, makeVisitQuestions } from '../bite/server';
-import { memoryServices } from '../bite/memoryServices';
+import { makeVisitQuestions } from '../bite/server';
 import { LEVELS, buildCourse } from '../neonjump/levels';
 import { makeRunQuestions } from '../neonjump/server';
-import { markQuestion, otherSubject, publicQuestion, seededRandom } from '../maths/serverQuestions';
+import { markQuestion, publicQuestion, seededRandom } from '../maths/serverQuestions';
 import { isFocusKey } from '../maths/focus';
 import type { FactStats } from '../maths/leitner';
 import { BANK } from './bank';
@@ -15,6 +14,8 @@ import { GAP, isLiteracyKey, LETTER_PICTURES, pictureFile } from './show';
 import readingIds from '../report/reading-item-ids.json';
 import readingMarkers from '../report/reading-markers.json';
 import { READING_SKILLS } from './reading';
+import { withLiteracy } from './visit';
+import { openForSubject } from '../../supabase/functions/_shared/subject';
 import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS } from './skills';
 
 const context = (facts: FactStats[] = []) => ({ facts, focus: literacyFocus(), settings: {} });
@@ -147,44 +148,44 @@ it('fills a Neon Jump run, with only short words on its answer doors', () => {
   }
 });
 
-it('leaves an open maths set when Literacy is picked, records the answers as literacy, and gives why only when asked or after a wrong one', async () => {
-  let literacy = false;
-  const saved: string[] = [];
-  const base = memoryServices();
-  const services = {
-    ...base,
-    maths: async (player: string) => (literacy ? context() : base.maths(player)),
-    literacy: async () => literacy,
-    recordAnswers: async (_p: string, _o: string, answers: { key: string }[]) => void saved.push(...answers.map((a) => a.key)),
-  };
-  const start = async () => (await handleBite(services, 'p', { type: 'start' })).body as unknown as { seed: string; questions: { literacy?: unknown }[] };
-  const maths = await start();
-  expect(maths.questions[0].literacy).toBeUndefined();
-  literacy = true;
-  expect((await handleBite(services, 'p', { type: 'load' })).body.visit).toBeNull();
-  const lit = await start();
-  expect(lit.seed).not.toBe(maths.seed);
-  expect(lit.questions.every((q) => q.literacy)).toBe(true);
-  expect((await start()).seed).toBe(lit.seed);
-  await handleBite(services, 'p', { type: 'answer', seed: lit.seed, slot: 0, value: 0, ms: 4000, activity: 'boost' });
-  expect(saved.length).toBe(1);
-  expect(isLiteracyKey(saved[0])).toBe(true);
-  expect(otherSubject([], true)).toBe(false);
-  // Show me: only for the question they are on, and the same words come after a wrong answer.
-  const fresh = { ...memoryServices(), maths: async () => context(), literacy: async () => true };
-  const call = async (body: Record<string, unknown>) => (await handleBite(fresh, 'p', body)) as { status: number; body: Record<string, unknown> };
-  const { seed, questions } = (await call({ type: 'start' })).body as { seed: string; questions: { choiceLabels: string[] }[] };
-  const end = (await call({ type: 'show', seed, slot: 0 })).body as { answer: string; why: string; say: string[] };
-  expect(questions[0].choiceLabels).toContain(end.answer);
-  expect(end.why.length).toBeGreaterThan(5);
-  expect((await call({ type: 'show', seed, slot: 1 })).status).toBe(400);
-  const right = questions[0].choiceLabels.indexOf(end.answer);
-  const wrong = (await call({ type: 'answer', seed, slot: 0, value: right === 0 ? 1 : 0, ms: 4000, activity: 'boost' })).body;
-  expect(wrong).toMatchObject({ correct: false, answer: right, end });
-  const next = (await call({ type: 'show', seed, slot: 1 })).body as { answer: string };
-  const good = (await call({ type: 'answer', seed, slot: 1, value: questions[1].choiceLabels.indexOf(next.answer), ms: 4000, activity: 'boost' })).body;
-  expect(good.correct).toBe(true);
-  expect(good).not.toHaveProperty('end');
+/** Every game with an open set of questions of its own (`<id>_open_visit`), and the two-player games' shared rules. */
+const SET_GAMES = readdirSync('supabase/functions').filter((id) => existsSync(`supabase/functions/${id}/entry.ts`) && /_open_(visit|set)'/.test(readFileSync(`supabase/functions/${id}/entry.ts`, 'utf8')));
+
+it('asks literacy in every game that keeps an open set, gives why only when asked or after a wrong answer, and saves it as literacy', async () => {
+  expect(SET_GAMES.length).toBeGreaterThan(70);
+  for (const id of SET_GAMES) {
+    const entry = readFileSync(`supabase/functions/${id}/entry.ts`, 'utf8');
+    expect(entry.includes('openForSubject<') && entry.includes('subjectContext('), `${id}: read the open set with openForSubject and the context with subjectContext (docs/game-guide/4-maths.md)`).toBe(true);
+    expect(readFileSync(`supabase/functions/${id}/handler.ts`, 'utf8'), `${id}: handler.ts goes through withLiteracy`).toContain('await withLiteracy(');
+    const duo = id === 'duo';
+    const rules = (await import(`../${id}/server.ts`)) as Record<string, unknown>;
+    const { memoryServices } = (await import(`../${id}/memoryServices.ts`)) as { memoryServices: () => object };
+    const activities = duo ? ['mend'] : ((await import(`../${id}/config.ts`)) as { ACTIVITIES: string[] }).ACTIVITIES;
+    const handle = Object.entries(rules).find(([name]) => /^handle[A-Z]/.test(name))![1] as Parameters<typeof withLiteracy>[0];
+    const saved: string[] = [];
+    const services = { ...memoryServices(), maths: async () => context(), recordAnswers: async (...a: unknown[]) => void saved.push(...(a.at(-1) as { key: string }[]).map((x) => x.key)) };
+    const call = (body: Record<string, unknown>) => withLiteracy(handle, services, 'p', { ...(duo ? { game: 'capy' } : {}), ...body });
+    const started = (await call({ type: duo ? 'questions' : 'start' })).body as { seed: string; set: string; questions: { literacy?: unknown; choiceLabels: string[] }[] };
+    const at = duo ? { set: started.set } : { seed: started.seed };
+    expect(started.questions.every((q) => q.literacy), id).toBe(true);
+    const end = (await call({ type: 'show', ...at, slot: 0 })).body as { answer: string; why: string };
+    const right = started.questions[0].choiceLabels.indexOf(end.answer);
+    expect(right, id).toBeGreaterThanOrEqual(0);
+    expect((await call({ type: 'show', ...at, slot: 1 })).status, id).toBe(400);
+    const answer = { type: 'answer', ...at, slot: 0, ms: 1000, activity: activities[0] };
+    expect((await call({ ...answer, value: right === 0 ? 1 : 0 })).body, id).toMatchObject({ correct: false, answer: right, end });
+    const next = (await call({ type: 'show', ...at, slot: 1 })).body as { answer: string };
+    const good = (await call({ ...answer, slot: 1, value: started.questions[1].choiceLabels.indexOf(next.answer) })).body;
+    expect(good.correct, id).toBe(true);
+    expect(good).not.toHaveProperty('end');
+    expect(saved.length === 2 && saved.every(isLiteracyKey), id).toBe(true);
+  }
+  // Picking the other subject leaves an open set, and a subject that can't be read leaves it as it is.
+  const maths = { questions: [{ factKey: 'mul:6x7' }] };
+  const reads = (on: boolean | 'busy') => openForSubject((async (name: string) => (name === 'literacy_on' ? on : maths)) as never, 'p', 'x_open_visit');
+  expect(await reads(true)).toBeNull();
+  expect(await reads(false)).toEqual(maths);
+  expect(await reads('busy')).toEqual(maths);
   // A visit kept from before the help was rewritten gets today's words, with its choices still in the same places.
   const kept = LITERACY_SKILLS.flatMap((s) => BANK.get(s.id)!.types.map((t, i) => ({ ...literacyQuestion(keyOf(s.id, t.id), i % t.lines.length, seededRandom(t.id)), id: i })));
   const old = kept.map((q) => ({ ...q, end: undefined, literacy: { ...q.literacy!, say: q.parts[0] ? ['Long a.'] : q.literacy!.say, help: { title: 'Long a can be ea', steps: [] } } }));

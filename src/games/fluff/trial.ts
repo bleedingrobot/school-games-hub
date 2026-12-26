@@ -2,6 +2,7 @@
  * Fists of Fluff without the school's server: the shared server rules (shared/fluff/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/fluff/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleFluff } from '../../../shared/fluff/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/fluff/memoryServices';
 import { fromServer, type FluffBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: FluffBackend
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleFluff(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleFluff, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

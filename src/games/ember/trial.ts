@@ -2,6 +2,7 @@
  * Ember Rescue without the school's server: the shared server rules (shared/ember/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/ember/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleEmber } from '../../../shared/ember/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/ember/memoryServices';
 import { fromServer, type EmberBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: EmberBackend
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleEmber(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleEmber, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

@@ -2,6 +2,7 @@
  * Fruit Slice Party without the school's server: the shared server rules (shared/fruit/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/fruit/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleFruit } from '../../../shared/fruit/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/fruit/memoryServices';
 import { fromServer, type FruitBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: FruitBackend
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleFruit(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleFruit, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

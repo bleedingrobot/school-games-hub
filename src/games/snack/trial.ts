@@ -2,6 +2,7 @@
  * Snack Hole without the school's server: the shared server rules (shared/snack/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/snack/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleSnack } from '../../../shared/snack/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/snack/memoryServices';
 import { fromServer, type SnackBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: SnackBackend
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleSnack(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleSnack, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);
