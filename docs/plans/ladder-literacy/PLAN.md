@@ -7,6 +7,14 @@ to it and says go.**
 - Whole literacy plan (steps, reuse, games): https://claude.ai/artifact/4BmbynvCtCbHR8JN6e5gEL
 - Word Wizards detail: https://claude.ai/artifact/79V9mHb9LR3SxWCWPdDFe6
 
+## Starting point in the code (PR 1776, teachers only)
+
+- `src/literacy/SubjectHome.tsx`: Maths or Literacy after signing in, then a bar to swap. `subject.ts` keeps the pick for the visit (`readSubject`): the
+  thin slice reads it to decide which ladder a game asks from.
+- `src/literacy/switch.ts` `LITERACY_ON`: off, so pupils go straight to maths. It stays off until James says a class can try it.
+- `src/literacy/LiteracyPage.tsx`: the `/literacy` home, with only Word Wizards on it. Games that can ask literacy questions get listed here.
+- Word Wizards has its own words and screens and saves nothing yet.
+
 ## 1. Rules for the questions
 
 - One tap, two to four choices, a sentence a pupil can read. Not timed.
