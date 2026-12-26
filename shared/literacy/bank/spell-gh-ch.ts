@@ -74,7 +74,7 @@ export const SPELL_GH_CH: BankSkill = {
       'We stayed in a snowy __alet.|ch|sh|s',
       'Grandad has a bushy mousta__e.|ch|sh|tch',
     ], why: 'This word came from French, where “ch” often makes the sound at the start of ship.', also: { title: 'Or try this', steps: ['Champagne, chandelier and quiche are French words in the same family.'] } },
-    { id: 'same-sound', ask: '', quiet: true, tip: 'Say the first word, find its ch sound, then try each choice.', lines: [
+    { id: 'same-sound', ask: '', quiet: true, tip: 'Say the first word, find its “ch” sound, then try each choice.', lines: [
       'Which word has the same ch sound as “school”?|echo|lunch|chef',
       'Which word has the same ch sound as “chef”?|machine|chess|ache',
       'Which word has the same ch sound as “chip”?|beach|chemist|chalet',

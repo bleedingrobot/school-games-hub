@@ -77,7 +77,7 @@ export const MISTAKE_Y5: BankSkill = {
       '“umbrella” starts with a vowel sound, so it needs “an”.',
       '“egg” starts with a vowel sound, so it needs “an”.',
     ] },
-    { id: 'double-no', ...TAP, tip: 'Count the no words. The n’t in words like don’t counts too. Only one is needed.', lines: [
+    { id: 'double-no', ...TAP, tip: 'Count the no words. The “n’t” in words like don’t counts too. Only one is needed.', lines: [
       '“I don’t have no socks.”|no|I|socks',
       '“We didn’t see nothing there.”|nothing|We|there',
       '“She never told nobody the secret.”|nobody|She|the secret',

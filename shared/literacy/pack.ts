@@ -11,7 +11,7 @@ import { BANK } from './bank';
 import { readLine, readText, type BankCard, type BankSkill, type BankType } from './bank/bank';
 import { fillGap, GAP, isLiteracyKey, literacyFact, unmarked, type LiteracyEnd } from './show';
 import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS, type LadderId } from './skills';
-import { blankAloud, sayWords } from './voice';
+import { blankAloud, letterNames, helpWords, sayWords } from './voice';
 
 export const keyOf = (skill: string, type: string) => `lit:${skill}:${type}`;
 const keysOf = (skill: BankSkill) => skill.types.map((t) => keyOf(skill.id, t.id));
@@ -34,9 +34,11 @@ function shuffled<T>(list: readonly T[], random: () => number): T[] {
 
 const spoken = (label: string) => sayWords(/[.?!]$/.test(label) ? label : `${label}.`, true);
 /** The answer and why. A choice that is only a mark ("?") can't be said, so the speaker goes straight to why. */
-const endOf = (type: BankType, line: number, right: string): LiteracyEnd => {
+const endOf = (type: BankType, line: number, text: string, right: string): LiteracyEnd => {
   const why = type.why ?? type.whys![line];
-  return { answer: right, why, say: [...(/[\p{L}\d]/u.test(right) ? ['The answer is:', spoken(right)] : []), sayWords(why)] };
+  // Letters that finish a word ("br__t") are said by name.
+  const said = /[\p{L}’]__|__\p{L}/u.test(text) && right.length < 5 ? `${letterNames(right)}.` : /^[a-z]{2,4}$/.test(right) ? helpWords(`“${right}”.`) : spoken(right);
+  return { answer: right, why, say: [...(/[\p{L}\d]/u.test(right) ? ['The answer is:', said] : []), helpWords(why)] };
 };
 const card = ({ title, steps }: BankCard, more: readonly string[] = []) => ({ title, steps: [...steps, ...more] });
 
@@ -72,7 +74,7 @@ export function literacyQuestion(key: string, line: number, random: () => number
       ...(more.length ? { more } : {}),
       ...(skill.letters ? { letters: true as const } : {}),
     },
-    end: endOf(type, line, right),
+    end: endOf(type, line, text, right),
     band: 'focus',
   };
 }

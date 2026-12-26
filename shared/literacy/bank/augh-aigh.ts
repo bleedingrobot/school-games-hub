@@ -13,7 +13,7 @@ export const AUGH_AIGH: BankSkill = {
       'Koro t__t me how to fish.|augh|ough|or',
       'The n__ty puppy chewed my sock.|augh|ough|or',
     ], why: 'In this word the or sound is spelt “augh”, with a silent “gh”.', also: { title: 'Or try this', steps: ['Catch and teach change in the past.', 'Both then use the same four letters.'] } },
-    { id: 'augh-f', ...LETTERS, tip: 'The gap says af or arf, with no f. Picture the word for a ha ha sound. Use those letters.', lines: [
+    { id: 'augh-f', ...LETTERS, tip: 'The gap sounds like the end of half, but has no “f” in it. Picture the word for a ha ha sound.', lines: [
       'The clown always makes us l__.|augh|ough|af',
       'We l__ed at the silly joke.|augh|ough|af',
       'The room was full of l__ter.|augh|ough|af',
@@ -27,7 +27,7 @@ export const AUGH_AIGH: BankSkill = {
       'I had a c__ and a runny nose.|ough|off|augh',
       'It will take r__ly an hour.|ough|uff|augh',
     ], why: 'In this word “ough” makes a sound ending in f, though no f is written.', also: { title: 'Or try this', steps: ['A trough that pigs drink from ends the same way.', 'It has an f sound too.'] } },
-    { id: 'eigh', ...LETTERS, tip: 'The gap says ay. Think of the number after seven. How is it spelt?', lines: [
+    { id: 'eigh', ...LETTERS, tip: 'The gap sounds like the end of day. Think of the number after seven. How is it spelt?', lines: [
       'The box w__s ten kilograms.|eigh|aigh|ay',
       'A spider has __t legs.|eigh|aigh|ay',
       'We checked the w__t of the parcel.|eigh|aigh|ay',
@@ -49,7 +49,7 @@ export const AUGH_AIGH: BankSkill = {
       'The two pups f__t over a stick.|ough|augh|or',
       'We s__t help from the librarian.|ough|augh|or',
     ], why: 'In this word the or sound before “t” is spelt “ough”.', also: { title: 'Or try this', steps: ['Nought, meaning zero, belongs to this family.'] } },
-    { id: 'ough-other', ...LETTERS, tip: 'Which four letters can say oo, oh and ow in different words?', lines: [
+    { id: 'ough-other', ...LETTERS, tip: 'Which four letters can sound like the end of zoo, go or cow?', lines: [
       'We walked thr__ the gate.|ough|oo|ue',
       'The train went thr__ a long tunnel.|ough|oo|ue',
       'Roll the d__ out flat.|ough|ow|oa',

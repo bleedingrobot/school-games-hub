@@ -6,7 +6,7 @@ import { voiceSlug } from '../../src/speech';
 import { BANK } from './bank';
 import { keyOf, literacyQuestion } from './pack';
 import { LITERACY_SKILLS } from './skills';
-import { blankAloud, letterNames, sayWords } from './voice';
+import { blankAloud, letterNames, helpWords, sayWords } from './voice';
 
 const recorded = (line: string) => existsSync(join(process.cwd(), 'public/voice/literacy', `${voiceSlug(line)}.mp3`));
 
@@ -23,7 +23,7 @@ function allVoiceLines(): string[] {
     // The answer and why: Bella's for the first years, who can't read it yet. From Year 4 the device's own voice reads it (10,000 more clips).
     const whys = LITERACY_SKILLS.find((s) => s.id === skill.id)!.year <= 3 ? questions.map(({ end }) => [...end!.say].reverse()) : [];
     const help = questions.map(({ literacy, choiceLabels }) => [
-      ...[literacy!.help, ...(literacy!.more ?? [])].flatMap((c) => [c.title, ...c.steps]).map((line) => sayWords(line)),
+      ...[literacy!.help, ...(literacy!.more ?? [])].flatMap((c) => [c.title, ...c.steps]).map(helpWords),
       ...(literacy!.letters ? choiceLabels!.map(letterNames) : []),
     ]);
     for (const part of [said, help, whys]) {
@@ -49,6 +49,7 @@ it('says letters by name, long vowels as long, and word parts and gaps as words'
     ['logy.', 'luh-jee.', true],
   ];
   for (const [shown, words, choice] of said) expect(sayWords(shown, choice)).toBe(words);
+  expect(helpWords('Light ends in “ight”, and “n’t” is short for not.')).toBe('Light ends in “I G H T”, and “N, apostrophe T” is short for not.');
   expect(blankAloud('Not happy is __happy.')).toBe('Not happy is blank happy.');
   expect(blankAloud('A shape with six sides is a __agon.')).toBe('A shape with six sides is a blank.');
   expect(blankAloud('Wait here. __ be back soon.')).toBe('Wait here. Blank be back soon.');

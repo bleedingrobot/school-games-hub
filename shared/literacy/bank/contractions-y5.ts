@@ -19,7 +19,7 @@ export const CONTRACTIONS_Y5: BankSkill = {
       '“does” stays whole, and the apostrophe takes the place of “o” in “not”.',
       '“did” stays whole, and the apostrophe takes the place of “o” in “not”.',
     ] },
-    { id: 'not', ask: '', tip: 'Not turns into n’t. Keep the word before it.', lines: [
+    { id: 'not', ask: '', tip: '“not” turns into “n’t”. Keep the word before it.', lines: [
       'What is the short way to write “should not”?|shouldn’t|couldn’t|wouldn’t',
       'What is the short way to write “could not”?|couldn’t|can’t|shouldn’t',
       'What is the short way to write “must not”?|mustn’t|mightn’t|needn’t',

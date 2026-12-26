@@ -51,7 +51,7 @@ export const NAME_THE_SOURCE: BankSkill = {
       'No person is named as the one who drew it.',
       'It has a maker and licence, but the map has no title.',
     ] },
-    { id: 'letters', ask: '', tip: 'The letters stand for BY, NonCommercial, NoDerivatives and ShareAlike. What does each say?', lines: [
+    { id: 'letters', ask: '', tip: 'The letters stand for BY, NonCommercial, NoDerivatives and ShareAlike. Think what each one asks.', lines: [
       'In a Creative Commons licence, what does BY ask you to do?|name the maker|pay the maker|phone the maker',
       'In a Creative Commons licence, what does NC mean?|not for making money|no copies at all|no credit needed',
       'In a Creative Commons licence, what does ND mean?|share no changed copies|share it with nobody|name nobody at all',

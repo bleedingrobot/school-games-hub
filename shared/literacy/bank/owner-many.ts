@@ -23,7 +23,7 @@ export const OWNER_MANY: BankSkill = {
       'Five ducks swim in a pond. It is the __ pond.|ducks’|duck’s|ducks',
       'The bees built one hive. It is the __ hive.|bees’|bee’s|bees',
     ], why: 'More than one animal owns it. Make the plural with “s”, then put the apostrophe after it.' },
-    { id: 'ies', ...FITS, tip: 'The y changes to ies for more than one. Then where does the mark go?', lines: [
+    { id: 'ies', ...FITS, tip: 'The “y” changes to “ies” for more than one. Then where does the mark go?', lines: [
       'Two babies share one cot. It is the __ cot.|babies’|baby’s|babies',
       'Six puppies have one basket. It is the __ basket.|puppies’|puppy’s|puppies',
       'Some ladies have a club. It is the __ club.|ladies’|lady’s|ladies',

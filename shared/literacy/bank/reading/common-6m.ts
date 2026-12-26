@@ -94,7 +94,7 @@ export const COMMON_6M: BankSkill = {
       'It has “d” at both ends and “a” inside.',
       'It has “m” first, then “e” last.',
       'It starts with “th” and ends with “y”.',
-      'It starts with “a” and has two “l”s.',
+      'It starts with “a” and ends with two of the letter “l”.',
     ], also: { title: 'Words that belong together', steps: ['Ball, call and tall end the same.', 'He, we and be end in “e”.'] } },
     { id: 'little-words', ask: 'Tap the word you hear.', hear: true, tip: 'Check every letter, from first to last.', lines: [
       'to|to|so|go',

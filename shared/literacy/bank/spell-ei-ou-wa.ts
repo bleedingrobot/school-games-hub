@@ -33,7 +33,7 @@ export const SPELL_EI_OU_WA: BankSkill = {
       'A c__ple of ducks waddled in.|ou|oo|ow',
       'We drove out into the c__ntry.|ou|oo|ow',
     ], why: 'Here “ou” makes the vowel sound in cup, as it does in cousin.', also: { title: 'Or try this', steps: ['Words like trouble, cousin and southern belong to this family.'] } },
-    { id: 'ou-oo', ask: 'Which letters are missing?', sound: true, door: true, tip: 'The sound is a long oo, as in moon, spelled another way.', lines: [
+    { id: 'ou-oo', ask: 'Which letters are missing?', sound: true, door: true, tip: 'The sound is the one in the middle of moon, spelled another way.', lines: [
       'Nana made pumpkin s__p.|ou|oo|ue',
       'We worked in a small gr__p.|ou|oo|u',
       'The y__th club meets on Friday.|ou|oo|u',

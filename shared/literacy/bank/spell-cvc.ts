@@ -108,6 +108,6 @@ export const SPELL_CVC: BankSkill = {
       'Pot and box both have “o” in the middle.',
       'Cup and sun both have “u” in the middle.',
       'Web and ten both have “e” in the middle.',
-    ], also: { title: 'Stretch it', steps: ['Stretch the middle sound, like maaan.', 'Now stretch each choice and compare.'] } },
+    ], also: { title: 'Stretch it', steps: ['Say the word slowly. Stretch the middle sound.', 'Now stretch each choice and compare.'] } },
   ],
 };

@@ -6,14 +6,14 @@ export const F_TO_VES: BankSkill = {
   id: 'f-to-ves',
   help: { title: 'Many words change “f” or “fe” to “ves”', steps: ['For more than one, leaf becomes leaves and knife becomes knives.', 'Some words just add “s”, like chiefs and cliffs.'] },
   types: [
-    { id: 'fe', ...END, tip: 'The word for one ends in fe. What usually happens to it for more than one?', lines: [
+    { id: 'fe', ...END, tip: 'The word for one ends in “fe”. What usually happens to it for more than one?', lines: [
       'One knife, two kni__.|ves|fs|fes',
       'A cat is said to have nine li__.|ves|fs|fes',
       'The farmers and their wi__ came to the dance.|ves|fs|fes',
       'Two midwi__ helped at the clinic.|ves|fs|fes',
       'The scouts packed their pocket kni__.|ves|fs|fes',
     ], why: 'The word for one ends in “fe”, and for more than one the f sound turns into a v sound.', also: { title: 'Or try this', steps: ['The f sound turns into a buzzing v sound, as in half and halves.'] } },
-    { id: 'lf', ...END, tip: 'The word for one ends in lf. Say the word for more than one and listen.', lines: [
+    { id: 'lf', ...END, tip: 'The word for one ends in “lf”. Say the word for more than one and listen.', lines: [
       'Cut the orange into two hal__.|ves|fs|fes',
       'The cows are feeding their cal__.|ves|fs|fes',
       'Santa’s el__ wrapped the gifts.|ves|fs|fes',

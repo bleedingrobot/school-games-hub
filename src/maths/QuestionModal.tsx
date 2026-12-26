@@ -21,7 +21,7 @@ import { MaterialPicture } from './MaterialPicture';
 import { WatchIt } from './watch/WatchIt';
 import type { AnswerResult, Question } from '../../shared/maths/skillPack';
 import { fillGap, GAP, LETTER_PICTURES, literacyFact, markedRuns, pictureFile, type LiteracyEnd } from '../../shared/literacy/show';
-import { letterNames, sayWords } from '../../shared/literacy/voice';
+import { helpWords, letterNames } from '../../shared/literacy/voice';
 import { AngleNames, Figure } from './Figure';
 import { isFigure } from '../../shared/maths/figure';
 import { NumberPad } from './NumberPad';
@@ -1246,7 +1246,7 @@ export function QuestionModal({
                   {n > 0 && c.title !== 'Or try this' && <p className="help-card__or">Or try this</p>}
                   <p className="help-card__title">
                     {literacy && voice && (
-                      <button type="button" className="help-card__hear" onClick={() => sayLiteracy([c.title, ...c.steps].map((line) => sayWords(line)))} aria-label="Hear this help">
+                      <button type="button" className="help-card__hear" onClick={() => sayLiteracy([c.title, ...c.steps].map(helpWords))} aria-label="Hear this help">
                         🔊
                       </button>
                     )}

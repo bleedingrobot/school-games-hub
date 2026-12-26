@@ -55,10 +55,20 @@ napier nˈApiəɹ|centimetre sˈɛntɪmˌiːtəɹ|centimetres sˈɛntɪmˌiːtə
 traveller tɹˈavələɹ|mayor mˈɛɹ|mayors mˈɛɹz|earlier ˈɜɹliəɹ|easier ˈiːziəɹ|jumpier ʤˈʌmpiəɹ|luckier lˈʌkiəɹ|sillier sˈɪliəɹ|inferior ɪnfˈɪɹiəɹ|gardener ɡˈɑɹdnəɹ|temperature tˈɛmpɹəʧəɹ|certain sˈɜɹtᵊn|forgotten fəɹɡˈɒtᵊn|towards təwˈɔɹdz|transported tɹɑːnspˈɔɹtɪd
 theatre θˈɪətəɹ|centre sˈɛntəɹ|neighbour nˈAbəɹ|neighbours nˈAbəɹz|harbour hˈɑɹbəɹ|humour hjˈuːməɹ|rumour ɹˈuːməɹ|five-metre fˈIv mˌiːtəɹ|controversial kˌɒntɹəvˈɜɹʃl
 '''
+# Words that only the help says: names, and the beats of a word ("Pock, et makes two claps").
+WORDS_TEXT += '''
+roy ɹˈY|houdini huːdˈiːni|māui mˈWi|cliché klˈiːʃA|whakataukī fˌʌkʌtˈWkiː|tōtara tˈɔːtʌɹʌ|noncommercial nˌɒnkəmˈɜɹʃᵊl|noderivatives nˌQ dɪɹˈɪvətɪvz|sharealike ʃˌɛɹ əlˈIk
+tinier tˈIniəɹ|busier bˈɪziəɹ|likelier lˈIkliəɹ|oddest ˈɒdɪst|banned bˈand|bouncily bˈWnsɪli|rotted ɹˈɒtɪd|begged bˈɛɡd|spelt spˈɛlt|non nˈɒn|ov ɒv
+kan kˈaŋ|di dˈI|saur sˈɔɹ|cil sᵊl|ap ˈap|ple pᵊl|nis nɪs|muf mˈʌf|blan blˈan|vel vˈɛl|mit mˈɪt|col kˈɒl|lect lˈɛkt|pu pjˈuː|tel tˈɛl|vi vɪ|sion ʒᵊn|hel hˈɛl|pil pˈɪl|lar ləɹ|mel mˈɛl
+der dəɹ|al ˈal|ga ɡˈA|tor təɹ|dar dəɹ|de dɪ|cious ʃəs|tion ʃᵊn|et ɪt|por pˈɔɹ|tant tᵊnt|ven vˈɛn|ture ʧəɹ|phant fᵊnt|tume ʧˈuːm|ic ɪk|cos kˈɒs
+ri ɹɪ|guh ɡə
+cos-tume kˈɒs, ʧˈuːm|el-e-phant ˈɛl, ɪ, fᵊnt|im-por-tant ɪm, pˈɔɹ, tᵊnt|ad-ven-ture əd, vˈɛn, ʧəɹ
+'''
 WORDS = {w.split(' ', 1)[0]: w.split(' ', 1)[1] for row in WORDS_TEXT.splitlines() if row and row[0] != '#' for w in row.split('|')}
 
 # Words to swap before the sounds are worked out, where the same letters mean something else elsewhere.
 SWAP = {
+    'Kan, ga, roo': 'Kan, guh, roo',
     'or sound': 'orr sound',
     'He waka eke noa': 'Heh waka ekeh noa',
     'Ahakoa he iti, he pounamu': 'Ahakoa heh iti, heh pounamu',
