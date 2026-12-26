@@ -37,6 +37,10 @@ it('says letters by name, long vowels as long, and word parts and gaps as words'
     ['happy + ness. What happens to the y?', 'happy, plus ness. What happens to the Y?'],
     ['Which word can take “ful” on the end?', 'Which word can take “full” on the end?'],
     ['logy.', 'luh-jee.', true],
+    ['In which word does a say its name?', 'In which word does A say its name?'],
+    ['A sentence does not sound right.', 'A sentence does not sound right.'],
+    ['Year 8s run the desk.', 'Year 8s run the desk.'],
+    ['All begin with “bl”.', 'All begin with “B L”.'],
   ];
   for (const [shown, words, choice] of said) expect(sayWords(shown, choice)).toBe(words);
   expect(blankAloud('Not happy is __happy.')).toBe('Not happy is blank happy.');

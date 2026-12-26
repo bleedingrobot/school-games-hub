@@ -49,6 +49,10 @@ rererangi ɹˌɛɹɛɹˈʌŋi|au ˈQ|ki kiː|kāinga kˈɑːiŋʌ|keke kˈɛkɛ|
 nikhil nˈɪkɪl|pratt pɹˈat|hānau hˈɑːnW|arlo ˈɑɹlQ|kororā kˈɔːɹɔːɹˌɑː|hēmi hˈɛːmi|hapū hˈʌpuː|rowe ɹˈQ|pīngao pˈiːŋW|rangi ɹˈʌŋi|mele mˈɛlɛ|tamihana tˌʌmihˈʌnʌ|jonty ʤˈɒnti|losa lˈQsə|lin lˈɪn|rito ɹˈɪtɔː|rao ɹˈW
 samuelu sˌɑːmuːˈɛluː|mānuka mˈɑːnuːkʌ|wiremu wˈɪɹɛmˌuː|nīkau nˈiːkW|paki pˈʌki|hoki hˈɔːki
 noisier nˈYziəɹ|prizegiving pɹˈIzɡˌɪvɪŋ|robbed ɹˈɒbd|tidied tˈIdid|angrier ˈaŋɡɹiəɹ|scarier skˈɛɹiəɹ|organised ˈɔɹɡənˌIzd|silverbeet sˈɪlvəbˌiːt|kickboard kˈɪkbɔɹd|playscript plˈAskɹɪpt|answering ˈɑːnsəɹɪŋ|gasping ɡˈɑːspɪŋ|bough bˈW
+# from the 80 skills added on 26 Dec 2026
+cliché klˈiːʃA|tidier tˈIdiəɹ|al ˈal|begged bˈɛɡd|ap ˈap|thurs θˈɜɹzdA|sunburnt sˈʌnbɜɹnt|mit mˈɪt|glowworm ɡlˈQwɜɹm|glowworms ɡlˈQwɜɹmz|fri fɹˈIdA|sagged sˈaɡd|hungrier hˈʌŋɡɹiəɹ|wer wˈɜɹ
+takahē tˈʌkʌhˌɛː|kōkako kˈɔːkʌkˌɔː|tipu tˈɪpuː|pene pˈɛnɛ|houdini huːdˈiːni|reid ɹˈiːd|pinocchio pɪnˈQkiˌQ|pitter pˈɪtəɹ|rapunzel ɹəpˈʌnzᵊl|hohaia hˈɔːhIʌ|banned bˈand|mopped mˈɒpt|dipped dˈɪpt
+glacier ɡlˈasiəɹ|plip plˈɪp|kloze klˈQz|swimmable swˈɪməbᵊl|tahu tˈʌhuː|antislip ˌantislˈɪp|livelier lˈIvliəɹ
 # With their r, where the American list has no such word or splits it another way
 morepork mˈɔɹpɔɹk|more-pork mˈɔɹpɔɹk|afternoon ˌɑːftəɹnˈuːn|password pˈɑːswɜɹd
 napier nˈApiəɹ|centimetre sˈɛntɪmˌiːtəɹ|centimetres sˈɛntɪmˌiːtəɹz|kilometre kˈɪləmˌiːtəɹ|kilometres kˈɪləmˌiːtəɹz|metre mˈiːtəɹ|metres mˈiːtəɹz|litre lˈiːtəɹ|litres lˈiːtəɹz|colour kˈʌləɹ|colours kˈʌləɹz|flavour flˈAvəɹ|honour ˈɒnəɹ
@@ -74,6 +78,17 @@ SWAP = {
     'live alone': 'liv alone',
     'dancer bowed': 'dancer bowd',
     'take a bow': 'take a bough',
+    'took a bow': 'took a bough',
+    'Ana read. It': 'Ana red. It',
+    'Mei read. So Mei read,': 'Mei red. So Mei red,',
+    'Mum read in bed last night': 'Mum red in bed last night',
+    'We read more now': 'We reed more now',
+    'blank lives next door': 'blank livs next door',
+    'lives next door.': 'livs next door.',
+    'Use soap.': 'Yooz soap.',
+    'use lights': 'yooz lights',
+    'when views close': 'when views kloze',
+    'find some live': 'find some liv',
     'Tear damp': 'Tair damp',
     'where Beni lives': 'where Beni livs',
     'use dates': 'yooz dates',
@@ -124,9 +139,9 @@ def is_letter(tokens: list, i: int) -> bool:
     if tokens[i].text == 'A' and len(words) > 1:
         after = tokens[i + 1].text if i + 1 < len(tokens) else ''
         first_of_two = words[0] is tokens[i] and any(t.text.startswith('B') and lone(j) for j, t in enumerate(tokens))
-        if before.lower() in ('text', 'writer') or after in ('is', 'and') or first_of_two:
+        if before.lower() in ('text', 'writer') or after in ('is', 'and', 'to') or first_of_two:
             return True
-    return len(words) == 1 or before in ('long', 'the', 'to') or lone(i - 1) or lone(i + 1)
+    return len(words) == 1 or before in ('long', 'the', 'to', 'does', 'each') or lone(i - 1) or lone(i + 1)
 
 
 def tokens_of(text: str) -> list:

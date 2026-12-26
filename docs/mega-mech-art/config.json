@@ -1,0 +1,213 @@
+{
+ "game": "mega-mech",
+ "filename_prefix": "mega-mech/img",
+ "style": "c",
+ "styles": {
+  "c": "Bold bright children's video game character art, chunky rounded cartoon shapes, thick dark purple outlines, glossy cel shading, rich saturated colours. "
+ },
+ "inbox": "~/word-games-inbox/mega-mech",
+ "picks": "docs/mega-mech-art/picks.json",
+ "art_dir": "src/literacy/mega-mech",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "mech",
+   "prompt": "A heroic giant orange and red robot mech with a round glowing blue chest light, big chunky fists raised, a small cockpit dome on top, side view turned to the right, brave and friendly. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "mech",
+   "max": 640
+  },
+  {
+   "name": "crabzilla",
+   "prompt": "A gigantic red crab sea monster with huge claws, barnacles and a broken wooden jetty plank in one claw, funny grumpy face. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "crabzilla",
+   "max": 640
+  },
+  {
+   "name": "mothballs",
+   "prompt": "A gigantic fluffy brown moth monster with patterned wings, chewing a stripy knitted jersey, silly hungry face. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "mothballs",
+   "max": 640
+  },
+  {
+   "name": "gloopy",
+   "prompt": "A gigantic green slime monster with three eyes, a playground slide stuck in its goo, dripping, goofy grin. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "gloopy",
+   "max": 640
+  },
+  {
+   "name": "king-croak",
+   "prompt": "A gigantic warty green frog king with a golden crown, sitting on top of a small crushed town hall roof, smug face, long tongue out. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "king-croak",
+   "max": 640
+  },
+  {
+   "name": "beakasaurus",
+   "prompt": "A gigantic monster that is half chicken and half dinosaur, yellow feathers, red spiky back, big orange beak wide open squawking, long scaly tail. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "beakasaurus",
+   "max": 640
+  },
+  {
+   "name": "hedgehulk",
+   "prompt": "A gigantic muscly brown hedgehog monster with sharp spikes, flexing both arms, grumpy face. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "hedgehulk",
+   "max": 640
+  },
+  {
+   "name": "sky-squid",
+   "prompt": "A gigantic pink flying squid monster with small wings, holding a toy aeroplane in one tentacle, playful face. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "sky-squid",
+   "max": 640
+  },
+  {
+   "name": "thunder-yeti",
+   "prompt": "A gigantic white yeti with blue horns and a crown made of lightning bolts, stomping one foot, roaring. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "thunder-yeti",
+   "max": 640
+  },
+  {
+   "name": "robo-worm",
+   "prompt": "A gigantic silver robot worm with a spinning drill nose and one glowing red eye, metal rings along its body, curled up out of moon rock. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "robo-worm",
+   "max": 640
+  },
+  {
+   "name": "cheese-golem",
+   "prompt": "A gigantic golem made of yellow holey cheese blocks, crackers for shoulder armour, puzzled angry face. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "cheese-golem",
+   "max": 640
+  },
+  {
+   "name": "star-muncher",
+   "prompt": "A gigantic round dark blue space monster with three eyes and a huge mouth full of glowing yellow stars, tiny legs, crumbs of star dust. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "star-muncher",
+   "max": 640
+  },
+  {
+   "name": "galactopus",
+   "prompt": "A gigantic purple space octopus boss with a golden crown and a glass space helmet, each tentacle holding a toy ray gun, furious funny face. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "galactopus",
+   "max": 640
+  },
+  {
+   "name": "city-0",
+   "prompt": "A sunny harbour city with toy-like buildings, sailing boats and a long jetty, hills behind, a wide flat empty grey road across the bottom. Empty background scenery for a children's video game, the middle open, calm and uncluttered, no characters, no people, no signs, no letters. Wide landscape.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "scene",
+   "folder": "art",
+   "file": "city-0"
+  },
+  {
+   "name": "city-1",
+   "prompt": "A city floating in the clouds at sunset with pink sky, round towers and hanging gardens, a wide flat empty purple stone street across the bottom. Empty background scenery for a children's video game, the middle open, calm and uncluttered, no characters, no people, no signs, no letters. Wide landscape.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "scene",
+   "folder": "art",
+   "file": "city-1"
+  },
+  {
+   "name": "city-2",
+   "prompt": "A moon base with white domes and glowing windows, dark starry space and planet earth in the sky, a wide flat empty grey moon ground across the bottom. Empty background scenery for a children's video game, the middle open, calm and uncluttered, no characters, no people, no signs, no letters. Wide landscape.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "scene",
+   "folder": "art",
+   "file": "city-2"
+  },
+  {
+   "name": "card",
+   "prompt": "A giant orange and red robot mech with a glowing blue chest light punching a gigantic red crab sea monster in a colourful harbour city, blank glowing golden cards swirling around the robot fist, exciting funny action, calm sky at the top. Wide landscape picture for a game title card, no letters, no words.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "card",
+   "file": "mega-mech"
+  }
+ ]
+}
