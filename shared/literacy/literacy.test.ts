@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { expect, it } from 'vitest';
 import { handleBite, makeVisitQuestions } from '../bite/server';
@@ -11,7 +11,7 @@ import type { FactStats } from '../maths/leitner';
 import { BANK } from './bank';
 import { readLine, readText } from './bank/bank';
 import { keyOf, literacyFocus, literacyQuestion } from './pack';
-import { GAP, isLiteracyKey } from './show';
+import { GAP, isLiteracyKey, pictureFile } from './show';
 import readingIds from '../report/reading-item-ids.json';
 import readingMarkers from '../report/reading-markers.json';
 import { READING_SKILLS } from './reading';
@@ -65,9 +65,18 @@ it('marks every question, sends no answer or record to the browser, and never re
         const sent = publicQuestion(q, 0) as unknown as Record<string, unknown>;
         expect(sent).not.toHaveProperty('answer');
         expect(JSON.stringify(sent)).not.toContain('lit:');
-        expect(q.literacy!.say.length).toBe(1 + (type.ask ? 1 : 0) + (type.sound || type.quiet ? 0 : q.choices!.length));
-        expect(q.literacy!.say.join(' ')).not.toContain(GAP);
+        expect(q.literacy!.say.length).toBe(1 + (skill.readTexts ? 1 : 0) + (type.ask ? 1 : 0) + (type.sound || type.quiet || type.hear || type.silent ? 0 : q.choices!.length) - (type.silent ? 1 : 0));
+        // Where reading is the skill, Hear it never reads the words.
+        if (type.silent) expect(q.literacy!.say).toEqual([type.ask]);
+        expect(q.literacy!.say.join(' ')).not.toMatch(/__|\*/);
+        // What is only heard is never on the screen.
+        if (type.hear) expect([q.parts.join(''), q.literacy!.listen]).toEqual(['', true]);
       });
+});
+
+it('has every picture a question shows, and no spare ones', () => {
+  const shown = [...BANK.values()].flatMap((s) => s.types.flatMap((t) => t.lines.map(readLine))).flatMap((l) => [...(l.picture ? [l.picture] : []), ...(l.pictures ? [l.right, ...l.wrong] : [])]);
+  expect([...new Set(shown.map(pictureFile))].sort()).toEqual(readdirSync('public/literacy').map((f) => `literacy/${f}`).sort());
 });
 
 it('climbs every ladder from its first skill, moves on when it ticks, and mixes in review and the next one', () => {
