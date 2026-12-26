@@ -84,7 +84,7 @@ create function pg_temp.pos(which text, word text) returns integer language sql 
   where kept.k = which and x.item ->> 'clip' = 'c' || substr(md5(word), 1, 10) $$;
 create function pg_temp.go(which text) returns bigint language sql as $$ select (v ->> 'id')::bigint from kept where k = which $$;
 select is(public.spelling_save(pg_temp.go('first'), pg_temp.pos('first', 'knee'), 'knee'), 'ok', 'an answer saves without saying if it is right');
-select public.spelling_save(pg_temp.go('first'), pg_temp.pos('first', 'knight'), 'nite');
+select 'saved: ' || public.spelling_save(pg_temp.go('first'), pg_temp.pos('first', 'knight'), 'nite');
 select is(public.spelling_start(pg_temp.wk(), 'first') ->> 'id', (select v ->> 'id' from kept where k = 'first'), 'starting again carries on with the same one');
 select is((public.spelling_finish(pg_temp.go('first')) -> 'words' -> pg_temp.pos('first', 'knight') ->> 'right')::boolean, false, 'finishing shows the marks');
 select is(public.spelling_save(pg_temp.go('first'), 0, 'x'), 'done', 'and nothing changes after that');
@@ -100,7 +100,7 @@ select public.spelling_week_stage(pg_temp.wk(), 'test');
 select pg_temp.ana();
 select is(public.my_spelling() -> 'weeks' -> 0 -> 'practice', '[]'::jsonb, 'practice is shut while the test is open');
 insert into kept select 'test', public.spelling_start(pg_temp.wk(), 'test');
-select public.spelling_save(pg_temp.go('test'), pg_temp.pos('test', 'knee'), 'nee');
+select 'saved: ' || public.spelling_save(pg_temp.go('test'), pg_temp.pos('test', 'knee'), 'nee');
 select is(public.spelling_finish(pg_temp.go('test')) ->> 'done', 'true', 'a word never reached counts as left blank');
 select is(public.my_spelling() -> 'toWin', '["knee", "knight"]'::jsonb, 'missed words wait to be won back');
 
@@ -124,7 +124,7 @@ select public.spelling_week_stage((select (v #>> '{}')::bigint from kept where k
 select pg_temp.ana();
 insert into kept select 'test2', public.spelling_start((select (v #>> '{}')::bigint from kept where k = 'week2'), 'test');
 select is(jsonb_array_length((select v from kept where k = 'test2') -> 'words'), 2, 'the missed word is in the next test');
-select public.spelling_save(pg_temp.go('test2'), pg_temp.pos('test2', 'knight'), 'knight');
+select 'saved: ' || public.spelling_save(pg_temp.go('test2'), pg_temp.pos('test2', 'knight'), 'knight');
 select public.spelling_finish(pg_temp.go('test2'));
 reset role;
 select is((select due from public.spelling_comebacks('00000000-0000-0000-0000-00000000000a') where word = 'knight'), false, 'right once: it rests for three weeks');
