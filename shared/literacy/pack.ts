@@ -9,7 +9,7 @@ import { newMemory, pickFromPools, scheduleRepeat, type Pools, type SessionMemor
 import type { AnswerResult, Question, QuestionContext, SkillPack } from '../maths/skillPack';
 import { BANK } from './bank';
 import { readLine, readText, type BankSkill, type BankType } from './bank/bank';
-import { fillGap, GAP, isLiteracyKey, literacyFact } from './show';
+import { fillGap, GAP, isLiteracyKey, literacyFact, unmarked } from './show';
 import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS, type LadderId } from './skills';
 
 export const keyOf = (skill: string, type: string) => `lit:${skill}:${type}`;
@@ -39,21 +39,23 @@ export function literacyQuestion(key: string, line: number, random: () => number
   const { text: whole, right, wrong } = readLine(type.lines[line]);
   const { passage, question: text } = readText(skill, whole);
   const labels = shuffled([right, ...wrong], random);
-  const heard = fillGap(text, type.sound && !type.quiet ? right : 'blank') ?? text;
+  const heard = unmarked(fillGap(text, type.sound && !type.quiet ? right : 'blank') ?? text);
+  const ask = type.ask ? [type.ask] : [];
   return {
     id: 0,
     skill: skill.id,
     factKey: key,
     kind: 'literacy',
-    parts: [text],
-    spoken: heard,
+    parts: [type.hear ? '' : text],
+    spoken: type.hear ? type.ask : heard,
     ...(type.ask ? { prompt: type.ask } : {}),
     answer: labels.indexOf(right),
     choices: labels.map((_, i) => i),
     choiceLabels: labels,
     literacy: {
       ...(passage ? { passage } : {}),
-      say: [heard, ...(type.ask ? [type.ask] : []), ...(type.sound || type.quiet ? [] : labels.map((l) => (/[.?!]$/.test(l) ? l : `${l}.`)))],
+      ...(type.hear ? { listen: true as const } : {}),
+      say: [...(skill.readTexts && passage ? [passage.join(' ')] : []), ...(type.hear ? [...ask, heard] : [heard, ...ask]), ...(type.sound || type.quiet || type.hear ? [] : labels.map((l) => (/[.?!]$/.test(l) ? l : `${l}.`)))],
       help: { title: skill.help.title, steps: [...skill.help.steps, type.tip] },
     },
     band: 'focus',

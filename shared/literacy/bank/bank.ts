@@ -18,6 +18,8 @@ export interface BankType {
   sound?: boolean;
   /** Reading the choices is the skill itself (coat / cot / cut), or they can't be said (? / !): Hear it leaves them out and says "blank". */
   quiet?: boolean;
+  /** The child hears the line's text (a word or a letter's name) and finds it: it is said, and never shown. */
+  hear?: boolean;
   /** The word with the gap is enough by itself (br__t: igh, ie or y), so Neon Jump may put it on its answer doors. */
   door?: boolean;
   lines: readonly string[];
@@ -33,6 +35,8 @@ export interface BankSkill {
    * `kiwi: Where does it sleep?|in a burrow|in a nest`. Hear it reads the question, never the text: reading it is the skill.
    */
   texts?: Readonly<Record<string, string>>;
+  /** Stories for the first years, listened to rather than read: Hear it reads the text as well. */
+  readTexts?: boolean;
 }
 
 export interface BankLine {

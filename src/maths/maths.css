@@ -240,6 +240,33 @@
   text-align: center;
   text-wrap: balance;
 }
+/* A literacy question to listen to: the word is said, not shown. */
+.question__listen {
+  display: block;
+  min-height: 84px;
+  margin: 10px auto 8px;
+  padding: 10px 34px;
+  border: 0;
+  border-radius: 999px;
+  background: #f5b800;
+  color: #241a00;
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.question__listen:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: 3px;
+}
+/* Bold has to stand out from a sentence that is already heavy. */
+.question__sentence:has(.question__bold, i) {
+  font-weight: 450;
+}
+.question__bold {
+  font-weight: 900;
+}
+
 /* A short text to read, above the question about it. */
 .question__passage {
   margin: 6px 0 10px;

@@ -20,7 +20,7 @@ import { QuestionPicture } from './QuestionPicture';
 import { MaterialPicture } from './MaterialPicture';
 import { WatchIt } from './watch/WatchIt';
 import type { AnswerResult, Question } from '../../shared/maths/skillPack';
-import { fillGap, GAP, literacyFact } from '../../shared/literacy/show';
+import { fillGap, GAP, literacyFact, markedRuns } from '../../shared/literacy/show';
 import { AngleNames, Figure } from './Figure';
 import { isFigure } from '../../shared/maths/figure';
 import { NumberPad } from './NumberPad';
@@ -648,7 +648,7 @@ function choicesSize(labels: readonly string[] | undefined): string {
 
 /** A literacy sentence: the gap is a line to fill, and becomes the answer once marked. */
 function LiteracyLine({ text, filled }: { text: string; filled: string | null }) {
-  if (fillGap(text, '') === null) return <>{text}</>;
+  if (fillGap(text, '') === null) return <>{markedRuns(text).map((r, i) => (r.mark === 'bold' ? <b key={i} className="question__bold">{r.text}</b> : r.mark === 'italic' ? <i key={i}>{r.text}</i> : r.text))}</>;
   return (
     <>
       {text.split(' ').map((word, i) => {
@@ -796,6 +796,12 @@ export function QuestionModal({
     const from = (i: number): void => speak(lines[i], undefined, i < lines.length - 1 ? () => from(i + 1) : undefined);
     from(0);
   };
+  // A question to listen to says itself once when it opens; the big button says it again.
+  const sayOnOpen = useRef(hearIt);
+  sayOnOpen.current = hearIt;
+  useEffect(() => {
+    if (question.literacy?.listen) sayOnOpen.current();
+  }, [question]);
   // Stops only its own reading, so a game's voice line is never cut off.
   useEffect(
     () => () => {
@@ -1255,9 +1261,15 @@ export function QuestionModal({
                 {literacy.passage.map((p, i) => <p key={i}>{p}</p>)}
               </div>
             )}
+            {literacy.listen ? (
+              <button type="button" className="question__listen" onClick={hearIt}>
+                <span aria-hidden="true">🔊</span> Listen
+              </button>
+            ) : (
             <p className="question__sentence" data-about-text={literacy.passage ? true : undefined}>
               <LiteracyLine text={question.parts[0]} filled={result && pickedLabel ? pickedLabel : null} />
             </p>
+            )}
             {question.prompt && <p className="question__prompt">{question.prompt}</p>}
           </>
         ) : help === 'turns' ? (
@@ -1286,7 +1298,7 @@ export function QuestionModal({
             </p>
           </>
         )}
-        {voice && !result && (
+        {voice && !result && !literacy?.listen && (
           <button type="button" className="question__hear" onClick={hearIt} aria-label="Hear the question">
             <span aria-hidden="true">🔊</span> Hear it
           </button>

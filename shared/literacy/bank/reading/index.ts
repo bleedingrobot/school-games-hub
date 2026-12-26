@@ -11,7 +11,12 @@ import { BEATS } from './beats';
 import { BECAUSE_WHEN_IF } from './because-when-if';
 import { BIAS_Y6 } from './bias-y6';
 import { BLENDED_Y8 } from './blended-y8';
+import { BOLD_ITALICS } from './bold-italics';
+import { CLOSED_SYLLABLES } from './closed-syllables';
 import { CLUES_Y3 } from './clues-y3';
+import { COMMON_6M } from './common-6m';
+import { COMMON_Y1 } from './common-y1';
+import { COMMON_Y2 } from './common-y2';
 import { COMPARE_TWO_Y5 } from './compare-two-y5';
 import { CONCLUSION_Y4 } from './conclusion-y4';
 import { CONCLUSION_Y5 } from './conclusion-y5';
@@ -24,13 +29,17 @@ import { ED_ING } from './ed-ing';
 import { END_MARKS } from './end-marks';
 import { EVIDENCE_Y5 } from './evidence-y5';
 import { EVIDENCE_Y6 } from './evidence-y6';
+import { FEELING_WORDS_6M } from './feeling-words-6m';
+import { FEELING_WORDS_Y1 } from './feeling-words-y1';
 import { FIGURATIVE_Y4 } from './figurative-y4';
+import { FIRST_LAST_MIDDLE } from './first-last-middle';
 import { HELPS_US_KNOW_Y2 } from './helps-us-know-y2';
 import { IDIOMS_Y6 } from './idioms-y6';
 import { INFERENCE_Y4 } from './inference-y4';
 import { INFERENCE_Y7 } from './inference-y7';
 import { JOINED_SENTENCES } from './joined-sentences';
 import { LANGUAGE_Y7 } from './language-y7';
+import { LETTER_NAMES } from './letter-names';
 import { LONGER_WORDS_Y2 } from './longer-words-y2';
 import { MAKES_SENSE } from './makes-sense';
 import { MANY_BEATS } from './many-beats';
@@ -43,6 +52,8 @@ import { PARTS_Y3 } from './parts-y3';
 import { PARTS_Y7 } from './parts-y7';
 import { PERSPECTIVE_Y7 } from './perspective-y7';
 import { PERSUASION_Y6 } from './persuasion-y6';
+import { POEM_STORY_6M } from './poem-story-6m';
+import { POEM_STORY_Y1 } from './poem-story-y1';
 import { POSITIONS_Y8 } from './positions-y8';
 import { PUNCTUATION_Y2 } from './punctuation-y2';
 import { PUNCTUATION_Y3 } from './punctuation-y3';
@@ -54,7 +65,12 @@ import { ROOTS_Y7 } from './roots-y7';
 import { ROOTS_Y8 } from './roots-y8';
 import { SENTENCE_START_END } from './sentence-start-end';
 import { SEQUENCE_Y2 } from './sequence-y2';
+import { SHORT_LONG } from './short-long';
 import { SHOWN_AS_Y4 } from './shown-as-y4';
+import { STORY_DETAILS_Y1 } from './story-details-y1';
+import { STORY_QUESTIONS_6M } from './story-questions-6m';
+import { STORY_WORDS_Y1 } from './story-words-y1';
+import { STORY_WORDS_Y2 } from './story-words-y2';
 import { STRUCTURE_Y4 } from './structure-y4';
 import { SUMMARY_Y4 } from './summary-y4';
 import { SUMMARY_Y5 } from './summary-y5';
@@ -68,7 +84,9 @@ import { TOPIC_Y5 } from './topic-y5';
 import { TOPIC_Y6 } from './topic-y6';
 import { TRUST_Y6 } from './trust-y6';
 import { TWO_TEXTS_SUMMARY_Y8 } from './two-texts-summary-y8';
+import { VOWEL_TEAMS } from './vowel-teams';
 import { VOWEL_WORDS } from './vowel-words';
+import { WHAT_NEXT_Y1 } from './what-next-y1';
 import { WHAT_NEXT_Y2 } from './what-next-y2';
 import { WHO_IS_HE } from './who-is-he';
 import { WHO_SAID_IT } from './who-said-it';
@@ -88,7 +106,12 @@ export const READING_BANK: readonly BankSkill[] = [
   BECAUSE_WHEN_IF,
   BIAS_Y6,
   BLENDED_Y8,
+  BOLD_ITALICS,
+  CLOSED_SYLLABLES,
   CLUES_Y3,
+  COMMON_6M,
+  COMMON_Y1,
+  COMMON_Y2,
   COMPARE_TWO_Y5,
   CONCLUSION_Y4,
   CONCLUSION_Y5,
@@ -101,13 +124,17 @@ export const READING_BANK: readonly BankSkill[] = [
   END_MARKS,
   EVIDENCE_Y5,
   EVIDENCE_Y6,
+  FEELING_WORDS_6M,
+  FEELING_WORDS_Y1,
   FIGURATIVE_Y4,
+  FIRST_LAST_MIDDLE,
   HELPS_US_KNOW_Y2,
   IDIOMS_Y6,
   INFERENCE_Y4,
   INFERENCE_Y7,
   JOINED_SENTENCES,
   LANGUAGE_Y7,
+  LETTER_NAMES,
   LONGER_WORDS_Y2,
   MAKES_SENSE,
   MANY_BEATS,
@@ -120,6 +147,8 @@ export const READING_BANK: readonly BankSkill[] = [
   PARTS_Y7,
   PERSPECTIVE_Y7,
   PERSUASION_Y6,
+  POEM_STORY_6M,
+  POEM_STORY_Y1,
   POSITIONS_Y8,
   PUNCTUATION_Y2,
   PUNCTUATION_Y3,
@@ -131,7 +160,12 @@ export const READING_BANK: readonly BankSkill[] = [
   ROOTS_Y8,
   SENTENCE_START_END,
   SEQUENCE_Y2,
+  SHORT_LONG,
   SHOWN_AS_Y4,
+  STORY_DETAILS_Y1,
+  STORY_QUESTIONS_6M,
+  STORY_WORDS_Y1,
+  STORY_WORDS_Y2,
   STRUCTURE_Y4,
   SUMMARY_Y4,
   SUMMARY_Y5,
@@ -145,7 +179,9 @@ export const READING_BANK: readonly BankSkill[] = [
   TOPIC_Y6,
   TRUST_Y6,
   TWO_TEXTS_SUMMARY_Y8,
+  VOWEL_TEAMS,
   VOWEL_WORDS,
+  WHAT_NEXT_Y1,
   WHAT_NEXT_Y2,
   WHO_IS_HE,
   WHO_SAID_IT,

@@ -65,8 +65,10 @@ it('marks every question, sends no answer or record to the browser, and never re
         const sent = publicQuestion(q, 0) as unknown as Record<string, unknown>;
         expect(sent).not.toHaveProperty('answer');
         expect(JSON.stringify(sent)).not.toContain('lit:');
-        expect(q.literacy!.say.length).toBe(1 + (type.ask ? 1 : 0) + (type.sound || type.quiet ? 0 : q.choices!.length));
-        expect(q.literacy!.say.join(' ')).not.toContain(GAP);
+        expect(q.literacy!.say.length).toBe(1 + (skill.readTexts ? 1 : 0) + (type.ask ? 1 : 0) + (type.sound || type.quiet || type.hear ? 0 : q.choices!.length));
+        expect(q.literacy!.say.join(' ')).not.toMatch(/__|\*/);
+        // What is only heard is never on the screen.
+        if (type.hear) expect([q.parts.join(''), q.literacy!.listen]).toEqual(['', true]);
       });
 });
 

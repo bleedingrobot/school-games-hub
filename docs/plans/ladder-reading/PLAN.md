@@ -32,13 +32,21 @@ question box shows the text above the question (`literacy.passage`). Hear it rea
 reading it is the skill. A text is at most 160 letters in Year 2, 200 in Year 3, 280 in Years 4 and 5, 340 in Year 6 and 420 in
 Years 7 and 8, so it fits a phone with its question.
 
+## Built: 18 steps to hear, and bold text
+
+- `readTexts: true` on a step (Years 0 to 2 stories): Hear it reads the text as well as the question and choices.
+- `hear: true` on a question type: the line's text is a word or a letter's name that is said and never shown. The box has a big
+  Listen button, and says it once when it opens.
+- `**bold**` and `*italic*` in a line are drawn that way and left out of what is said.
+
 ## Quality check
 
 James, 26 Dec 2026: blind check every new question with Fable. It answers them all without the key, then lists anything weak.
-Both sets so far (3,000 questions) had it. A new step gets the same before it merges.
+Every set so far (3,720 questions) had it. A new step gets the same before it merges.
 
-## Next: 27 steps
+## Next: 9 picture steps
 
-They need spoken words, stories read aloud, pictures or bold text. Six more (letter sounds, blending and kupu Māori:
-`letter-sounds`, `blend-3`, `digraph-sounds`, `blend-6`, `kupu-y2`, `kupu-y3`) are left out until James says (card, 26 Dec 2026).
+`cvc`, `cvc-s`, `simple-sentences`, `joined-consonants`, `what-next-6m`, `story-order-6m`, `pictures-help-y2`, `features-y4` and
+`visual-y7`. Six more (letter sounds, blending and kupu Māori: `letter-sounds`, `blend-3`, `digraph-sounds`, `blend-6`, `kupu-y2`,
+`kupu-y3`) are left out until James says (card, 26 Dec 2026).
 Steps already built keep their place by id, so new ones can go in between without touching saved progress.
