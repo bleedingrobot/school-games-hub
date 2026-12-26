@@ -113,7 +113,8 @@ class Listener:
 
 def sounds_of(line: dict) -> str:
     """A spelling word comes with its sentence ("from"), which shows how it is said."""
-    return sounds_alone(line['text'], line['from']) if 'from' in line else sounds(line['text'])
+    # The full stop matters: without it the end of a short word is lost ("cage" came out as "kay").
+    return sounds_alone(line['text'], line['from']) + '.' if 'from' in line else sounds(line['text'])
 
 
 def main() -> None:

@@ -1,5 +1,5 @@
 -- Weekly spelling tests (docs/plans/spelling-tests/PLAN.md; James, 26 Dec 2026: "Build it, Years 4 to 6 first"). All new tables
--- and functions; nothing is changed, dropped or deleted, and the literacy ladder and the maths records are never touched.
+-- and functions; nothing is dropped or deleted, only my_home_page() gains one part, and the literacy ladder and the maths records are never touched.
 --   1. spelling_classes: may this class's students use spelling? Off for every class until a school admin turns it on.
 --   2. spelling_colours: each student's word list (green, blue, red). Its own, because maths groups are already in use. Only
 --      teachers ever get it.
@@ -516,7 +516,7 @@ begin
 end;
 $$;
 
--- Is there any spelling for me? Asked by the home page, so it is one small look-up.
+-- Is there any spelling for me? Part of the home page's one answer (section 6), so it is one small look-up.
 create function public.my_spelling_waiting()
 returns boolean
 language sql
@@ -678,3 +678,18 @@ grant execute on function public.spelling_class(uuid), public.spelling_week_save
   public.spelling_let_again(bigint, uuid), public.spelling_ask(text, text), public.spelling_unask(text), public.spelling_open_class(uuid, boolean),
   public.my_spelling(bigint, text), public.my_spelling_waiting(), public.spelling_start(bigint, text, text), public.spelling_save(bigint, integer, text),
   public.spelling_finish(bigint), public.spelling_practise(bigint, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 6. The home page's one answer says whether there is spelling (edited in place, as 20261224091543_lesson_videos.sql did)
+-- ---------------------------------------------------------------------------
+do $edit$
+declare
+  def text := pg_get_functiondef('public.my_home_page()'::regprocedure);
+  before constant text := $q$'seasonNote', public.my_season_note(),$q$;
+begin
+  if (length(def) - length(replace(def, before, ''))) / length(before) <> 1 then
+    raise exception 'my_home_page() has changed; nothing was changed';
+  end if;
+  execute replace(def, before, $q$'spelling', public.my_spelling_waiting(), $q$ || before);
+end;
+$edit$;

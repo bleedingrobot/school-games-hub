@@ -512,7 +512,7 @@ function DashboardPage() {
     <>
       <SeasonNote note={answer?.seasonNote} />
       <ClassWarpCard homePage={cardsFrom} answer={answer} />
-      {pupil && profile && <SpellingCard me={profile.id} />}
+      {pupil && answer?.spelling && <SpellingCard />}
       <Suspense fallback={null}>
         <SetLessonCard homePage={cardsFrom} />
       </Suspense>

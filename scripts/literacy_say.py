@@ -23,9 +23,9 @@ WORDS_TEXT = '''
 ahakoa ʌhʌkˈɔːʌ|ao ˈW|aoraki Wɹˈʌki|ari ˈɑːɹi|ehara ɛhˈʌɹʌ|hana hˈɑːnə|hao hˈW|hemi hˈɛmi|hāngī hˈɑːŋiː|iti ˈɪti|kapa kˈʌpʌ|haka hˈɑːkə|kererū kˈɛɹɛɹˌuː|kiri kˈɪɹi|kākā kˈɑːkɑː
 kākāpō kˈɑːkɑːpˌɔː|kōwhai kˈɔːfI|kūmara kˈuːməɹə|lani lˈɑːni|matariki mˌʌtʌɹˈiːki|mia mˈiːə|māori mˈWɹi|mātua mˈɑːtuːʌ|ngahere ŋˈʌhɛɹɛ|ngata ŋˈʌtʌ|ngeru ŋˈɛɹuː|nāku nˈɑːkuː|nāu nˈWuː
 pita pˈiːtə|pua pˈuːʌ|pukapuka pˈʊkʌpˌʊkʌ|pāua pˈWə|pū pˈuː|pūkeko pˈuːkɛkˌɔː|rangitoto ɹˌʌŋitˈɔːtɔː|reo ɹˈɛɔː|rewi ɹˈɛwi|roa ɹˈɔːʌ|rourou ɹˈQɹQ|ruapehu ɹˌuːʌpˈɛhuː|ruha ɹˈuːhʌ|ruru ɹˈuːɹuː
-sia sˈiːə|sina sˈiːnə|sione siːˈQnɛ|takitahi tˈʌkitˌʌhi|taku tˈʌkuː|tama tˈɑːmə|taupō tˈWpɔː|te tɛ|tia tˈiːə|toa tˈɔːʌ|tūī tˈuːiː|wai wˈI|wera wˈɛɹʌ|whakarongo fˌʌkʌɹˈɔŋɔ|wharekai fˈʌɹɛkˌI
+sia sˈiːə|sina sˈiːnə|sione siːˈQnɛ|takitahi tˈʌkitˌʌhi|taku tˈʌkuː|tama tˈɑːmə|taupō tˈWpɔː|te tɛ|tia tˈiːə|toa tˈɔːʌ|tūī tˈuːiː|wai wˈI|wera wˈɛɹʌ|whakarongo fˌɑːkɑɹˈɔŋɔ|wharekai fˈʌɹɛkˌI
 whare fˈʌɹɛ|whero fˈɛɹɔː|whānau fˈɑːnW|wētā wˈɛtə|ria ɹˈiːə|koro kˈɔːɹɔː|rua ɹˈuːʌ|aroha ˈʌɹɔːhʌ|moana mQˈɑːnə|kea kˈiːə|rangatahi ɹˌʌŋʌtˈʌhi|pounamu pˈQnʌmˌuː|marae mʌɹˈI|kai kˈI|ka kʌ|he hiː
-nana nˈanə|tamariki tˌʌmʌɹˈiki|waiata wˈIʌtʌ|tangata tˈʌŋʌtʌ|rangatira ɹˌʌŋʌtˈiːɹʌ|manuhiri mˌʌnuːhˈiɹi|kaitiaki kˌItiˈʌki|whakapapa fˌʌkʌpˈʌpʌ|whanaungatanga fˌʌnWŋʌtˈʌŋʌ|tangi tˈʌŋi|whenua fˈɛnuːʌ|waka wˈʌkʌ|noa nˈɔːʌ
+nana nˈanə|tamariki tˌʌmʌɹˈiki|waiata wˈIʌtʌ|tangata tˈʌŋʌtʌ|rangatira ɹˌʌŋʌtˈiːɹʌ|manuhiri mˌʌnuːhˈiɹi|kaitiaki kˌItiˈʌki|whakapapa fˌɑːkɑpˈɑpɑ|whanaungatanga fˌʌnWŋʌtˈʌŋʌ|tangi tˈʌŋi|whenua fˈɛnuːʌ|waka wˈʌkʌ|noa nˈɔːʌ
 # other names
 eru ˈɛɹuː|hoo hˈuː|hotdog hˈɒtdɒɡ|jaya ʤˈIə|kaur kˈWəɹ|kim kˈɪm|leilani lAlˈɑːni|mei mˈA|sefa sˈɛfə|spilt spˈɪlt|sunhat sˈʌnhat|tāmati tˈɑːmʌti
 bruno bɹˈuːnQ|eva ˈiːvə|isla ˈIlə|kerr kˈɜɹ|lina lˈiːnə|picton pˈɪktən|rosa ɹˈQzə|santa sˈantə|venn vˈɛn|wardy wˈɔɹdi|zoe zˈQi

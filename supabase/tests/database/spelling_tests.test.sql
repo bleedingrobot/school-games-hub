@@ -73,7 +73,7 @@ select lives_ok($$ select public.spelling_open_class((select id from made), true
 
 -- ---- The first try ----
 select pg_temp.ana();
-select is(public.my_spelling_waiting(), true, 'now the student has spelling');
+select ok(public.my_spelling_waiting() and (public.my_home_page() ->> 'spelling')::boolean, 'now the student has spelling, and the home page says so');
 insert into kept select 'first', public.spelling_start(pg_temp.wk(), 'first', 'red');
 select is(jsonb_array_length((select v from kept where k = 'first') -> 'words'), 2, 'a student gets their own list, whatever colour they ask for');
 select ok((select v from kept where k = 'first')::text !~ 'knee|knight|"parts"|blue', 'and is not sent the words, their parts or the colour');

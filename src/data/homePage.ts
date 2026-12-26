@@ -56,6 +56,8 @@ export interface HomePage {
   recentTrophies: RecentTrophy[];
   /** The once-only "new season" note (profile card P10), or null when there is none to show. */
   seasonNote: { season: number } | null;
+  /** Is there weekly spelling for me? (My class has it open and a week is set.) */
+  spelling: boolean;
   /**
    * The class's quests and my days in them (docs/CLASS-QUESTS-PLAN.md): up to one daily and one weekly, daily first. Empty
    * when there is none. From an older database (no 'classQuests'), its one 'classQuest'.
@@ -116,6 +118,7 @@ export async function fetchMyHomePage(): Promise<HomePage> {
     topGames: readTopGames(raw.topGames),
     trophyShelf: row<TrophyShelf>(raw, 'trophyShelf'),
     seasonNote: row<{ season: number }>(raw, 'seasonNote'),
+    spelling: raw.spelling === true,
     recentTrophies: readRecentTrophies(raw.recentTrophies),
     classQuests: Array.isArray(raw.classQuests) ? list<MyQuest>(raw, 'classQuests') : [row<MyQuest>(raw, 'classQuest')].filter((q): q is MyQuest => !!q),
     parts: Object.fromEntries(CARD_PARTS.filter((part) => part in raw).map((part) => [part, raw[part]])),

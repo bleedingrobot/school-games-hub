@@ -142,4 +142,3 @@ export const startGo = (week: number, kind: GoKind, trying: Trying | null) => ca
 export const saveWord = (go: number, pos: number, typed: string) => call<'ok' | 'closed' | 'done' | 'not-yours'>('spelling_save', { target: go, at_pos: pos, new_typed: typed }, SAVE);
 export const finishGo = (go: number) => call<Go>('spelling_finish', { target: go }, 'We couldn’t finish that. Your words are saved. Try again.');
 export const notePractised = (week: number, word: string) => call<void>('spelling_practise', { target: week, new_word: word }, SAVE);
-export const isSpellingWaiting = () => call<boolean>('my_spelling_waiting', {}, LOAD);

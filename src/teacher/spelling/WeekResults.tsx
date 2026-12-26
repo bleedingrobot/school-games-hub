@@ -1,6 +1,7 @@
 /** How a week went: who has done it, what they typed, the words the class missed most, and marks a teacher can change. */
 import { useCallback, useEffect, useState } from 'react';
 import { changeMark, fetchResults, letAgain, type GoKind, type ResultGo, type SpellingStudent, type StudentResult, type TeacherWeek } from '../../spelling/data';
+import { pollEvery } from '../../lib/calls';
 import { Fixed } from '../../spelling/SpellingGo';
 import { LIST_NAME } from './SetWeek';
 import { goOf, hardest, score } from './results';
@@ -27,8 +28,7 @@ export function WeekResults({ week, students, nameOf }: { week: TeacherWeek; stu
   useEffect(() => {
     void load();
     if (week.stage === 'closed') return;
-    const t = window.setInterval(() => !document.hidden && void load(), EVERY_MS);
-    return () => window.clearInterval(t);
+    return pollEvery(EVERY_MS, load, { now: false });
   }, [load, week.stage]);
 
   const act = async (what: Promise<void>) => {

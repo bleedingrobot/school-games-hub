@@ -256,7 +256,8 @@
 .tsp-words li > .button {
   margin-left: auto;
 }
-.tsp-who {
+.tsp ul.tsp-who {
+  gap: 8px 28px;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
 }
 .tsp-who label {
