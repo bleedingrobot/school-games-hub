@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { migrationIds } from '../../scripts/migrationRows';
 import { HUB_GAMES } from '../../shared/hubGames';
 import { isNewGame, NEW_AT_ONCE, NEW_GAMES } from '../data/newGames';
-import { ALL_GAMES, GAMES, POWER_CLASH_ON, findGame } from './registry';
+import { ALL_GAMES, GAMES, POWER_CLASH_ON, WORD_GAME_LIST, findGame } from './registry';
 import { BOT_LEVELS, isBotLevel, isRanked } from './types';
 
 describe('game registry', () => {
@@ -17,7 +17,7 @@ describe('game registry', () => {
     const inDatabase = migrationIds('hub_games').filter((id) => !NOT_GAMES.includes(id) && !BEFORE_HUB_GAMES.includes(id));
     expect(ALL_GAMES.map((g) => g.id).sort()).toEqual([...BEFORE_HUB_GAMES, ...inDatabase].sort());
     // A game whose code switch is off must be named here, so none goes missing from the home page by accident.
-    expect(ALL_GAMES.filter((g) => !GAMES.includes(g)).map((g) => g.id)).toEqual(['kingdom']);
+    expect(ALL_GAMES.filter((g) => !GAMES.includes(g)).map((g) => g.id)).toEqual(['kingdom', ...WORD_GAME_LIST.map((g) => g.id)]);
     // Home page order is `order`, then id (two games built side by side may pick the same `order`).
     expect(GAMES.slice(0, 6).map((g) => g.id)).toEqual(['chess', 'checkers', 'space', '101', 'gem-keep', 'power-clash']);
     expect(GAMES.every((g, i) => i === 0 || GAMES[i - 1].order <= g.order)).toBe(true);
@@ -74,6 +74,8 @@ describe('game registry', () => {
     expect(isNewGame('hivebound', on)).toBe(false);
     }
     {
+    // The word games are switched on with literacy, not one by one, and their teacher's view is the Literacy tab.
+    const words = WORD_GAME_LIST;
     const inGroup = (group: string) => ALL_GAMES.filter((g) => g.group === group).map((g) => g.id);
     expect(inGroup('no-maths')).toEqual(['chess', 'checkers', '101', 'power-clash']);
     expect(inGroup('foundational')).toEqual(['robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen']);
@@ -83,16 +85,16 @@ describe('game registry', () => {
     for (const hub of HUB_GAMES) expect([hub.id, findGame(hub.id)?.name, findGame(hub.id)?.group]).toEqual([hub.id, hub.name, `${hub.maths}-maths`]);
     expect(ALL_GAMES.filter((g) => g.group && !['no-maths', 'easy-maths', 'complex-maths', 'foundational'].includes(g.group))).toEqual([]);
     // Activities have no group: they are listed on the Activities page, not the home page.
-    expect(ALL_GAMES.filter((g) => !g.group).map((g) => g.id)).toEqual(['glyph', 'orderup']);
+    expect(ALL_GAMES.filter((g) => !g.group && !words.includes(g)).map((g) => g.id)).toEqual(['glyph', 'orderup']);
     expect(ALL_GAMES.filter((g) => g.activity).map((g) => g.id)).toEqual(['glyph', 'orderup']);
     // The games with a teacher switch and teacher parts say so themselves.
     // Every other game has them, so a new game that forgets its switch or its teacher parts fails here.
-    expect(ALL_GAMES.filter((g) => !g.teacherSwitch).map((g) => g.id)).toEqual(['chess', 'checkers', 'space', '101', 'gem-keep', 'power-clash', 'marble']);
+    expect(ALL_GAMES.filter((g) => !g.teacherSwitch && !words.includes(g)).map((g) => g.id)).toEqual(['chess', 'checkers', 'space', '101', 'gem-keep', 'power-clash', 'marble']);
     // Bot levels are Very Easy, Easy and Medium, and unknown levels are rejected.
     expect(BOT_LEVELS.map((l) => l.label)).toEqual(['Very Easy', 'Easy', 'Medium']);
     expect([isBotLevel('easy'), isBotLevel('impossible'), isBotLevel(null)]).toEqual([true, false, false]);
     // The teacher contract (docs/TEACHER-VIEW-PLAN.md, stage 3).
-    expect(ALL_GAMES.filter((g) => !g.teacher).map((g) => g.id)).toEqual(['chess', 'checkers', '101', 'power-clash']);
+    expect(ALL_GAMES.filter((g) => !g.teacher && !words.includes(g)).map((g) => g.id)).toEqual(['chess', 'checkers', '101', 'power-clash']);
     }
   });
 });

@@ -3,7 +3,7 @@
  * the "Next up" three, and the words on a badge card. No React here, so the page and its tests share one set of rules.
  */
 import type { Achievement } from '../data/progress';
-import { findGame, gameLabel } from '../games/registry';
+import { findGame, gameLabel, WORD_GAME_LIST } from '../games/registry';
 
 export type HallFilter = 'all' | 'earned' | 'nearly' | 'not-started';
 
@@ -47,7 +47,7 @@ export function shelvesOf(all: Achievement[], playedMost: string[]): Shelf[] {
   const byGame = new Map<string, Achievement[]>();
   for (const a of all) byGame.set(a.game, [...(byGame.get(a.game) ?? []), a]);
   const shelves = [...byGame].map(([id, achievements], order): Shelf & { order: number; started: number } => {
-    const game = findGame(id);
+    const game = findGame(id) ?? WORD_GAME_LIST.find((g) => g.id === id);
     return {
       id,
       name: gameLabel(id) ?? id,

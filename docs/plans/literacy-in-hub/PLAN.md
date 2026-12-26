@@ -27,7 +27,11 @@ One of everything. Only each student's literacy level and results stay apart fro
    literacy from one call, `teacher_class_literacy` (rules in `src/teacher/literacy/rules.ts`). Pages only maths has (Progress, Videos and so on)
    hide while it is on Literacy. The same tab has the switch that opens literacy to the class: school admins only, and **no class is open
    until James says so**.
-6. **Word games** save to accounts, with achievements and trophies.
+6. **Word games save to accounts.** Built. Word Battle, Word Factory, Mega Mech and Word Wizards share one table, `word_game_saves`, and one
+   client file, `src/literacy/wordSaves.ts`: each game still writes to the device as it is played, and a copy goes up a few seconds later (each
+   game's `SaveKind` says how to join two devices' saves). The server counts finished goes, and gives points (3 a go, first 5 a day),
+   achievements, a trophy each and leaderboards. `hub_games.literacy` marks a game as only for people literacy is open to, so
+   `hub_games_off()` hides its achievements and points rules from everybody else; in the browser they are `WORD_GAME_LIST` (`src/games/registry.ts`).
 
 ## Try a game with literacy questions
 

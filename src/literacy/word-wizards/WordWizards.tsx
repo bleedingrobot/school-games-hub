@@ -1,17 +1,20 @@
 /**
  * Word Wizards: hear a word, build it from its sounds, spell it from memory, then use it in a sentence. Each word spelled
- * and used lights a house, and the valley goes from night to morning. This page is a try-out: one week of words, nothing is
- * saved. The weekly spelling practice (src/spelling/Practice.tsx) plays the same session with a student's own words.
+ * and used lights a house, and the valley goes from night to morning. This page is one week of words, and its
+ * mornings are saved (record.ts). The weekly spelling practice (src/spelling/Practice.tsx) plays the same session with a student's own words.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { MuteButton } from '../../components/MuteButton';
 import { playSound, type GameSound } from '../../games/sounds';
+import { useAuth } from '../../auth/AuthContext';
 import { useKeepAwake } from '../../lib/keepAwake';
 import { useSound } from '../../sound';
 import { LetterKeys, Typed } from '../../spelling/LetterKeys';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { choicesFor, matches, rightParts, sessionSteps, spellingTip, tilesFor, withSecondGo, type Step } from './rules';
+import { wordSaved } from '../wordSaves';
+import { addMorning } from './record';
 import { slipLine } from '../../../shared/spelling/marks';
 import { Valley } from './Valley';
 import { PATTERN, RULE, WORDS, wordLine, type SpellingWord, type WizardSet } from './words';
@@ -20,7 +23,7 @@ import './wordWizards.css';
 const CLIPS = `${import.meta.env.BASE_URL}voice/word-wizards/`;
 const say = (text: string, then?: () => void) => speak(text, CLIPS, then);
 
-const TRY_OUT: WizardSet = { words: WORDS, say: (w) => say(wordLine(w), () => say(w.heard)), use: 'pick', back: { to: '/literacy', label: 'Back to Literacy' } };
+const TRY_OUT: WizardSet = { words: WORDS, say: (w) => say(wordLine(w), () => say(w.heard)), use: 'pick', back: { to: '/', label: 'Back to my games' } };
 const Playing = createContext<WizardSet>(TRY_OUT);
 
 const STAGES = [
@@ -32,11 +35,23 @@ const STAGES = [
 
 export function WordWizards() {
   useKeepAwake();
+  const me = useAuth().profile?.id ?? '';
+  const set = useMemo<WizardSet>(() => ({
+    ...TRY_OUT,
+    onFinished: (missed) => {
+      addMorning(me, WORDS.length, missed === 0);
+      wordSaved('word-wizards', me, true);
+    },
+  }), [me]);
   const [session, setSession] = useState(0);
   const [started, setStarted] = useState(false);
   useEffect(() => () => stopSpeaking(), []);
   if (!started) return <Shell lit={0} morning={0}><Start onStart={() => { setStarted(true); say(RULE); }} /></Shell>;
-  return <Session key={session} onAgain={() => setSession((n) => n + 1)} />;
+  return (
+    <Playing.Provider value={set}>
+      <Session key={session} onAgain={() => setSession((n) => n + 1)} />
+    </Playing.Provider>
+  );
 }
 
 /** A session with somebody's own words. */
@@ -67,7 +82,7 @@ function Shell({ lit, morning, step, children }: { lit: number; morning: number;
     <div className="wz" style={{ '--wz-morning': morning } as CSSProperties}>
       <Valley lit={lit} morning={morning} />
       <header className="wz-top">
-        <Link className="wz-hub" to={back.to}><span aria-hidden="true">⌂</span> {back.to === '/literacy' ? 'Hub' : 'Spelling'}</Link>
+        <Link className="wz-hub" to={back.to}><span aria-hidden="true">⌂</span> {back.to === '/' ? 'Hub' : 'Spelling'}</Link>
         {step && steps?.length !== 1 && (
           <ol className="wz-stages" aria-label="Steps">
             {STAGES.filter((s) => !steps || steps.includes(s.kind)).map((s) => (
@@ -133,7 +148,7 @@ function Start({ onStart }: { onStart: () => void }) {
 
 function Session({ onAgain }: { onAgain: () => void }) {
   const { soundOn } = useSound();
-  const { words, use, back, steps: kinds, after, onSpelled, onDone } = useContext(Playing);
+  const { words, use, back, steps: kinds, after, onSpelled, onDone, onFinished } = useContext(Playing);
   /** The step that finishes a word and lights its house. */
   const last = kinds?.[kinds.length - 1] ?? 'use';
   useEffect(() => () => stopSpeaking(), []);
@@ -147,7 +162,10 @@ function Session({ onAgain }: { onAgain: () => void }) {
   const sound = useCallback((name: GameSound) => { if (soundOn) playSound(name); }, [soundOn]);
   const next = () => {
     if (step?.kind === last && !step.again) onSpelled?.(words[step.word]);
-    if (at + 1 === steps.length) onDone?.();
+    if (at + 1 === steps.length) {
+      onDone?.();
+      onFinished?.(needsPractice.length);
+    }
     stopSpeaking();
     setAt(at + 1);
     if (at + 1 === steps.length) sound('win');

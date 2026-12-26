@@ -84,7 +84,7 @@ describe('trophy cabinet', () => {
       next: [],
       favourites: ['C', 'D'],
     };
-    render(<Cabinet start={start} />);
+    render(<AuthContext.Provider value={pupil()}><Cabinet start={start} /></AuthContext.Provider>);
     const slots = () => screen.getAllByRole('button', { name: /, (Bronze|Silver)/ }).map((b) => b.getAttribute('aria-label'));
     expect(slots()).toEqual(['C, Bronze, a favourite', 'D, Bronze, a favourite', 'A, Bronze', 'B, Silver ×2']);
 

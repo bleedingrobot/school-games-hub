@@ -1,6 +1,6 @@
 # Three word games (James, 26 Dec 2026: "All three, in that order", teachers only at first)
 
-They live in `src/literacy/` and open from cards on the home page while Literacy is picked (`src/literacy/games.ts`; each has its own address, `/word-battle`), behind `literacyOpenTo` (`src/literacy/switch.ts`), so no pupil sees them until James says a class can try them. They are kept on the device only. Before they open to pupils each needs its own `shared/<id>/hub.ts`, server save, points, achievements, trophies and leaderboard bests (docs/game-guide).
+They live in `src/literacy/` and open from cards on the home page while Literacy is picked (`src/literacy/games.ts`; each has its own address, `/word-battle`), for whoever literacy is open to: teachers, and a class once a school admin opens it. They save to accounts with points, achievements, a trophy each and leaderboards (`../literacy-in-hub/PLAN.md`, stage 6). A new word game needs an entry in `games.ts`, a `SaveKind` in `src/literacy/wordSaves.ts`, and a migration like `20261227080117_word_games.sql` for its row in `hub_games`, `word_game_saves`' list of games, its counts, measures and trophy.
 
 Try them without signing in: `PREVIEW=literacy npx vite --config vite.game-preview.config.ts`, then `/preview/literacy/index.html#/word-battle`.
 

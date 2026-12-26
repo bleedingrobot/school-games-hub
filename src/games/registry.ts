@@ -1,7 +1,9 @@
+import { createElement } from 'react';
 import type { GameDefinition } from './types';
 import { POWER_CLASH_ON } from './power-clash/switch';
 import { DRAGON_MATHS_ON } from './lord/switch';
 import { CLAN_QUEST_ON } from './clans/switch';
+import { WORD_GAMES } from '../literacy/games';
 
 export { POWER_CLASH_ON, DRAGON_MATHS_ON, CLAN_QUEST_ON };
 
@@ -21,8 +23,16 @@ const EVERY: GameDefinition[] = Object.values(FOUND)
 /** The games with a home page card: those whose code switch is on. */
 export const GAMES: GameDefinition[] = EVERY.filter((g) => g.on?.() ?? true);
 
-/** Every game that can have saved games: the home page's, then the ones whose code switch is off (so they still have a name). */
-export const ALL_GAMES: GameDefinition[] = [...GAMES, ...EVERY.filter((g) => !GAMES.includes(g))];
+/**
+ * The word games (src/literacy/games.ts), for the lists of achievements, trophies and boards. They are not in GAMES, which is
+ * the maths games: only somebody literacy is open to sees them (`useLiteracyOpen`; the database's hub_games.literacy).
+ */
+export const WORD_GAME_LIST: GameDefinition[] = WORD_GAMES.map(({ id, name, tagline, colours }, i) => ({
+  id, name, tagline, colours, order: 9000 + i * 10, ranked: false, noBots: true, noHomeCard: true, Icon: () => createElement('span', { 'aria-hidden': true }, '📚'),
+}));
+
+/** Every game that can have saved games: the home page's, the ones whose code switch is off, and the word games (so they all have a name). */
+export const ALL_GAMES: GameDefinition[] = [...GAMES, ...EVERY.filter((g) => !GAMES.includes(g)), ...WORD_GAME_LIST];
 
 /** The hub's own achievement groups that are not games and have no card (migration 20261113000100: homework). */
 export const HUB_ACHIEVEMENT_GROUPS: { id: string; name: string }[] = [

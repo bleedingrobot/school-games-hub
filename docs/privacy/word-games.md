@@ -1,0 +1,3 @@
+# Word Battle, Word Factory, Mega Mech and Word Wizards: what is stored
+
+For teachers since 27 December 2026, and for a class once a school admin opens literacy to it. Each game's own save (a battle to carry on with and the words made in it, best hits and longest word, heroes who have beaten the last boss, factory stars, coins and machines, sentences built from the game's own cards, houses lit), and how many goes were finished and on how many days. Words are made from the game's letters and cards; pupils type no name and nothing they write goes anywhere but the hub's own server. The bests are on each game's leaderboard. It stays until the pupil is removed. A copy is also kept on the device.

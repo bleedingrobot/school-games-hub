@@ -1,7 +1,7 @@
 /**
  * Word Factory: customers order a word by its meaning, and the pupil builds it from parts (un + break + able), then pulls
  * the lever for how it joins. Each shift ends with a word rush, and the last shift of each wing is a boss fight. A try-out
- * for teachers: it is kept on this device only.
+ * for teachers: the save is kept with the account too (wordSaves.ts).
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -12,6 +12,7 @@ import { playSound, type GameSound } from '../../games/sounds';
 import { useKeepAwake } from '../../lib/keepAwake';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
+import { wordSaved } from '../wordSaves';
 import { artFor, CUSTOMERS, Picture } from './Pictures';
 import {
   BOSS_HEARTS, buy, coinsFor, EMPTY, finishShift, isBoss, leversFor, MACHINES, markParts, needsLever, openShift, orderFor, ordersFor, readSave, rushCoins, rushOf, SHIFTS,
@@ -34,9 +35,12 @@ export function WordFactory() {
   const [shift, setShift] = useState<number | null>(null);
   const [run, setRun] = useState(0);
   useEffect(() => () => stopSpeaking(), []);
-  const keep = (next: Save) => {
+  /** Works from what is kept, which may have just been joined with another device's save. */
+  const keep = (change: (old: Save) => Save, finished = false) => {
+    const next = change(readSave(me));
     setSave(next);
     writeSave(me, next);
+    wordSaved('word-factory', me, finished);
   };
   const leave = () => {
     stopSpeaking();
@@ -49,7 +53,7 @@ export function WordFactory() {
         <Home
           save={save}
           onOpen={(n) => { sound('flash'); setRun((r) => r + 1); setShift(n); }}
-          onBuy={(id) => { sound('chest'); keep(buy(save, id)); }}
+          onBuy={(id) => { sound('chest'); keep((old) => buy(old, id)); }}
         />
       </Shell>
     );
@@ -61,7 +65,7 @@ export function WordFactory() {
         shift={shift}
         save={save}
         sound={sound}
-        onDone={(done) => keep(finishShift(save, shift, done))}
+        onDone={(done) => keep((old) => finishShift(old, shift, done), true)}
         onAgain={() => setRun((r) => r + 1)}
         onNext={shift + 1 < SHIFTS ? () => { setShift(shift + 1); setRun((r) => r + 1); } : undefined}
         onHome={leave}
@@ -130,7 +134,7 @@ function Home({ save, onOpen, onBuy }: { save: Save; onOpen: (shift: number) => 
           );
         })}
       </div>
-      <p className="wf-small">The idea comes from <a href="https://github.com/pjgarmon1313/word-builder-lab" target="_blank" rel="noreferrer">Word Builder Lab</a> (MIT). Only kept on this device.</p>
+      <p className="wf-small">The idea comes from <a href="https://github.com/pjgarmon1313/word-builder-lab" target="_blank" rel="noreferrer">Word Builder Lab</a> (MIT).</p>
     </main>
   );
 }
