@@ -3,6 +3,7 @@
  * function to start a set and mark answers.
  */
 import type { Mode, Pick } from '../../shared/century/config';
+import type { LiteracyEnd } from '../../shared/literacy/show';
 import type { PublicQuestion } from '../../shared/maths/serverQuestions';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
 import { supabase } from '../lib/supabase';
@@ -10,7 +11,9 @@ import { FriendlyError } from './profile';
 
 export interface CenturyDay {
   day?: string;
+  /** Counted answers in all; `literacy` of them were literacy. */
   answered: number;
+  literacy?: number;
   right_answers: number;
   speed: number;
   chill: number;
@@ -58,7 +61,7 @@ export interface StartedSet {
 }
 
 export interface MarkedReply {
-  results: { slot: number; right: boolean; answer: number; counted: boolean }[];
+  results: { slot: number; right: boolean; answer: number; counted: boolean; end?: LiteracyEnd }[];
   reached: number[];
   setDone: boolean;
   day: CenturyDay | null;
@@ -98,6 +101,9 @@ export const startSet = (mode: Mode, pick: Pick, skill?: string) => callCentury<
 
 export const sendAnswers = (seed: string, items: { slot: number; value: number; ms: number }[], flame: number) =>
   callCentury<MarkedReply>({ action: 'answers', seed, items, flame });
+
+/** Show me: a literacy question's answer and why, for the question they are on. */
+export const showQuestion = (seed: string, slot: number) => callCentury<LiteracyEnd>({ action: 'show', seed, slot });
 
 /** Daily 100s done, for the ladder-only looks in other games (shared/century/unlocks.ts). 0 if it can't load. */
 export async function fetchCenturyDays(): Promise<number> {

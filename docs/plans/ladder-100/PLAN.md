@@ -238,3 +238,17 @@ Each 🔒 item says on its card in the game: "Century Club reward: do your daily
 ## Art list (L7)
 
 Home card · Speed backdrop (neon sky) · Chill backdrop (garden) · Ladder Chest (closed/open) · 17 achievement medallions · 4 trophies · 4 frames · Rungo + shiny Rungo · Golden Ladder rope · Nugget 100 hat · Hundred Lantern · Ladder Tower shop front · Ladder Lark · rung trail · Abacus Bot · Ladder Lookout · Century Comet · Rung Knight · Ladder banner · Century Bow · Golden Rung hero · Hundred Marble · Ladder Stripe paint · Rung Racer · golden lamp · Ladder Legend sticker · "100" card back. About 45 paintings.
+
+## Literacy (27 Dec 2026)
+
+James: "Surely century club should work for literacy skills too?" One daily 100, filled with maths, literacy or both, so checkpoints, streaks,
+chests and games' looks don't double. For whoever literacy is open to (`docs/plans/literacy-in-hub/PLAN.md`); everyone else sees no change.
+
+- The set asks the subject picked (`subject_context`); the page has a Maths / Literacy switch (`src/century/Century.tsx`).
+- Literacy is never timed, so there is no Speed: always Chill and think, in the question box the games use, with Help me and Show me.
+- **My steps** is the current skill on each of the seven ladders, mixed or one picked; a teacher's literacy focus takes its place while it
+  runs. **Past steps** are the ticked skills (practice only, as in maths) and **Learn something new** is the next skill on each ladder.
+  Choices: `shared/century/literacy.ts`; the set: `shared/century/literacySet.ts` (server only, it holds the bank).
+- Answers go to `literacy_facts`, never the maths records. `century_days.literacy` says how many of the day's answers were literacy, on
+  the page and in the dots' words on the teacher's Progress tab. 25 answers in either subject open Training before games.
+- Try it: `PREVIEW=century npx vite --config vite.game-preview.config.ts`, then `?literacy=1`.

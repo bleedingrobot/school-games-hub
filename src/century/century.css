@@ -854,3 +854,21 @@
 }
 .cc-rewards__title { margin: 0 0 0.5rem; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .cc-rewards__count { font-size: 0.85rem; padding: 0.1rem 0.55rem; border-radius: 999px; background: #ffc93c; }
+
+/* ---- Maths or Literacy, for someone who has both ---- */
+.cc-subjects {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.cc-subjects .cc-btn[aria-pressed='true'] {
+  border-color: var(--cc-gold);
+  background: var(--cc-gold);
+  color: #3a2300;
+}
+.cc-chip__ladder {
+  display: block;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}

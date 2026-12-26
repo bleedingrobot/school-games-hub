@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh century, then scripts/scratch-test.sh century supabase/tests/database/century.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(34);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -55,6 +55,13 @@ select is((select count(*)::int from public.game_points p where p.player = pg_te
 select is((select days_100 from public.century_stats where player = pg_temp.id('0a')), 1, 'a daily 100 is counted');
 select ok((select done from public.century_sets where player = pg_temp.id('0a')), 'answering every slot finishes the set');
 select is(public.century_counts(pg_temp.id('0a')) -> 'century_days', '1'::jsonb, 'the achievements see the day');
+
+-- ---- Literacy fills the same day (20261227114659), and is counted apart as well ----
+select pg_temp.act_as_server();
+select public.century_store_set(pg_temp.id('0a'), 'bbbbbbbbbbbbbbbb', 'chill', 'new', array['lit-long-a'], pg_temp.ten(), 60);
+select is(public.century_record(pg_temp.id('0a'), 'bbbbbbbbbbbbbbbb', pg_temp.items(3), 0, '{"25":2,"50":2,"75":2,"100":4}', 200) -> 'day' ->> 'literacy', '3', 'literacy answers are noted');
+select is((select answered from public.century_days where player = pg_temp.id('0a')), 103, '... and count in the one daily 100');
+reset role;
 
 -- ---- The first 100 gives the Hundred Hero title and a Century Chest (20261203062940, 20261203063340) ----
 select ok(exists (select 1 from public.owned_titles where player = pg_temp.id('0a') and title = 'century-hero'), 'the first 100 gives Hundred Hero');
@@ -108,6 +115,8 @@ values (pg_temp.id('0b'), public.century_today() - (extract(isodow from public.c
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000f', 'fin@douglaspark.school.nz');
 select is(public.teacher_century_week(current_setting('test.class')::uuid) -> '00000000-0000-0000-0000-00000000000b' -> 'days',
   '[40, 0, 0, 0, 0]'::jsonb, 'a teacher sees the answers each day of this week, Monday first');
+select is(public.teacher_century_week(current_setting('test.class')::uuid) -> '00000000-0000-0000-0000-00000000000b' -> 'literacy',
+  '[0, 0, 0, 0, 0]'::jsonb, '... and how many were literacy');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');
 select throws_ok($$ select public.teacher_century_week(current_setting('test.class')::uuid) $$, '42501', null, 'a pupil cannot read the teacher''s week');
 

@@ -113,7 +113,8 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 function CenturyCell({ week, name }: { week: CenturyWeek | undefined; name: string }) {
   const w: CenturyWeek = week ?? { days: [0, 0, 0, 0, 0], done: [false, false, false, false, false] };
   const total = weekTotal(w);
-  const words = `${name}, Century Club this week: ${WEEKDAYS.map((d, i) => `${d} ${w.done[i] ? '100' : w.days[i] > 0 ? w.days[i] : 'none'}`).join(', ')}. ${total} question${total === 1 ? '' : 's'}`;
+  const literacy = (w.literacy ?? []).reduce((a, b) => a + b, 0);
+  const words = `${name}, Century Club this week: ${WEEKDAYS.map((d, i) => `${d} ${w.done[i] ? '100' : w.days[i] > 0 ? w.days[i] : 'none'}`).join(', ')}. ${total} question${total === 1 ? '' : 's'}${literacy ? `, ${literacy} of them literacy` : ''}`;
   return (
     <span className="progress__century" title={words} aria-label={words}>
       <span className="progress__century-dots" aria-hidden="true">
