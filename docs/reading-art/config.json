@@ -229,7 +229,7 @@
   },
   {
    "name": "o-pan",
-   "prompt": "a black frying pan with a long handle, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "one single black frying pan with one long handle, seen from the side and slightly above, empty, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -253,7 +253,7 @@
   },
   {
    "name": "o-pot",
-   "prompt": "one big silver cooking pot with two side handles and no lid, seen straight from the front, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "one big open silver cooking pot, empty, with no lid, two small side handles, seen from the front and slightly above so the open round top shows, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -361,7 +361,7 @@
   },
   {
    "name": "o-net",
-   "prompt": "a butterfly net with a long handle, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "a child’s fishing net: a long wooden handle with a round metal hoop holding an empty white mesh bag, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -433,7 +433,7 @@
   },
   {
    "name": "o-zip",
-   "prompt": "one open metal zip with orange cloth sides, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "a single long straight metal zip fastener on two straight strips of orange cloth tape, half open at the top in a V, a sewing supply, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -517,7 +517,7 @@
   },
   {
    "name": "o-jet",
-   "prompt": "a white and red jet plane flying, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "a sleek white jet airliner with two jet engines under its wings and a red tail, flying, seen from the side, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -529,7 +529,7 @@
   },
   {
    "name": "o-bag",
-   "prompt": "one open green school bag, a tote with two handles, seen straight from the front, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "one open empty green cloth shopping bag with two handles standing up by itself, seen from the front and slightly above so its open top shows, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -565,7 +565,7 @@
   },
   {
    "name": "o-ham",
-   "prompt": "a big pink ham with one slice cut, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "a big glazed roast ham joint on the bone, pink meat with a golden crust and a white bone sticking out of one end, food, not an animal, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -649,7 +649,7 @@
   },
   {
    "name": "o-duck",
-   "prompt": "a yellow and white duck standing side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "an adult mallard duck with a shiny green head, white neck ring, brown chest and grey body, standing side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -733,7 +733,7 @@
   },
   {
    "name": "o-truck",
-   "prompt": "a red truck with an open empty tray at the back, seen from the side, plain, no writing, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "a small red farm pickup truck with an open empty low-sided flat bed at the back, seen exactly from the side, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1213,7 +1213,7 @@
   },
   {
    "name": "a-melted-snowman",
-   "prompt": "a puddle of water on green grass in bright sun with a black hat, a carrot, two sticks and a red scarf lying in it, the snowman has melted away. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "one big puddle of water on sunny green grass with a black top hat, a carrot, two twigs, three black buttons and a red scarf lying in the water, nothing else, bright sun. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1297,7 +1297,7 @@
   },
   {
    "name": "a-muddy-dog",
-   "prompt": "a white dog covered all over in brown mud, muddy paw prints on the floor. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "a small white dog almost completely covered in thick wet brown mud, only its face partly white, standing in a mud puddle. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1333,7 +1333,7 @@
   },
   {
    "name": "filling-a-bucket",
-   "prompt": "a boy with short black hair in a green top on a beach filling a red bucket with sand using a spade, no sandcastle. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "close view of a boy with short black hair in a green top kneeling on flat empty beach sand, putting a spade of sand into a red bucket. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1441,7 +1441,7 @@
   },
   {
    "name": "a-flat-balloon",
-   "prompt": "one small flat empty red balloon lying on a table. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "one completely empty limp wrinkled red rubber balloon with no air in it, small and thin and flat like a little deflated rubber tube, lying on a wooden table. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1465,7 +1465,7 @@
   },
   {
    "name": "a-popped-balloon",
-   "prompt": "torn little scraps of a burst red balloon lying on a table with a small burst shape in the air. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "only small torn ragged scraps of red rubber scattered on a wooden table, the pieces of a balloon that has burst, no whole balloon anywhere. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1537,7 +1537,7 @@
   },
   {
    "name": "a-boy-with-a-plaster",
-   "prompt": "a boy with short black hair in a green top sitting with a sticking plaster on his knee. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "a boy with short black hair in a green top sitting with his knee up, one big bright blue sticking plaster on the middle of his bare knee. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1561,7 +1561,7 @@
   },
   {
    "name": "a-flat-tyre",
-   "prompt": "a red car stopped at the side of the road with one flat tyre. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "close view of the front of a red car stopped on a road, its front wheel with a completely flat squashed black rubber tyre spread out on the ground. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1609,7 +1609,7 @@
   },
   {
    "name": "a-girl-puts-on-a-coat",
-   "prompt": "a girl with dark curly hair in a yellow top putting on a thick warm red coat by a door. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "a girl with dark curly hair wearing a thick warm red coat with one arm in its sleeve and the other arm just going in, a woolly hat on her head. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1669,7 +1669,7 @@
   },
   {
    "name": "children-on-a-bus",
-   "prompt": "happy children looking out of the windows of a yellow school bus. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "three happy children sitting in bus seats inside a bus, seen through the big side windows of a plain yellow bus, close view. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1813,7 +1813,7 @@
   },
   {
    "name": "y2-sick",
-   "prompt": "a girl with dark curly hair in a yellow top lying in bed with a thermometer in her mouth and a red nose, a box of tissues beside her. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "prompt": "a girl with dark curly hair lying in bed with flushed red cheeks and a red nose, tired eyes, her mother holding a hand on her forehead and reading a glass thermometer, a box of tissues on the bed. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
    "size": [
     1216,
     832
@@ -1997,7 +1997,7 @@
   {
    "name": "y7-door",
    "style": "older",
-   "prompt": "a long dark empty stone corridor with one open door at the far end glowing with warm golden light. No letters, no numbers, no signs, no writing.",
+   "prompt": "a long dark empty stone corridor seen straight down the middle, plain solid walls on both sides with no openings, and at the very far end one single small open doorway glowing with warm golden light. No letters, no numbers, no signs, no writing.",
    "size": [
     1216,
     832
@@ -2036,7 +2036,7 @@
   {
    "name": "y7-lookup",
    "style": "older",
-   "prompt": "looking steeply up from the ground at a gigantic tall tree trunk rising to the sky, a small child standing at its foot looking up. No letters, no numbers, no signs, no writing.",
+   "prompt": "extreme low angle view from the ground looking straight up the gigantic trunk of a tree that narrows as it rises into the sky, branches spreading high overhead, a tiny child at its foot looking up. No letters, no numbers, no signs, no writing.",
    "size": [
     1216,
     832
@@ -2088,7 +2088,7 @@
   {
    "name": "y7-table",
    "style": "older",
-   "prompt": "a family dinner table seen from above with four people close together sharing food on one side, and one person sitting far away alone at the other end. No letters, no numbers, no signs, no writing.",
+   "prompt": "a very long dinner table seen from the side: at the left end four people sit close together laughing over plates of food, then a long bare empty stretch of table, and at the far right end one boy sits alone looking down at his plate. No letters, no numbers, no signs, no writing.",
    "size": [
     1216,
     832
