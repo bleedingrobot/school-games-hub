@@ -48,10 +48,15 @@ Years 7 and 8, so it fits a phone with its question.
   `scripts/game_art.py`). Scenes such as "a hen on a log" and the Year 4 posters are put together from those by `compose.py` and
   `posters.mjs` in the project files, `reading-ladders/pics/`, with the cut-outs.
 
+## Built: 11 steps a second check found
+
+From "Build it all" (26 Dec 2026; the other 69 skills are in ../ladder-literacy/PLAN.md). Six come from knowledge items (K ids), which
+the first plan never looked at; their markers are those of the practices the curriculum links them to (`alsoPractice`).
+
 ## Quality check
 
 James, 26 Dec 2026: blind check every new question with Fable. It answers them all without the key, then lists anything weak.
-Every set so far (4,080 questions) had it. A new step gets the same before it merges.
+Every set so far had it. A new step gets the same before it merges.
 
 ## Left out for now
 

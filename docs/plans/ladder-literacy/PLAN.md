@@ -111,7 +111,17 @@ Reading has its own ladders: [../ladder-reading/PLAN.md](../ladder-reading/PLAN.
 
 "Yes to all 58", by card, 26 Dec 2026. The first six go first, for teachers only, then the rest.
 
+"Build it all", 26 Dec 2026: the 80 skills a careful check found missing (69 writing and talking, 11 reading), picked from
+example questions on a page. The first plan covered Years 4 to 6 only, took reading steps from practices and not knowledge
+items, and never looked at Oral Language.
+
 ## 5. Built
+
+**The 80 missing skills (26 Dec 2026)**, teachers only: spelling and writing now runs from Year 1 to Year 8, "Talking and listening"
+(`talk`) is a new ladder, and 11 steps joined the reading ladders. The 2026 curriculum gives writing and talking no codes, so
+their `practice` is its page ("NZC English 2026 p. 54"); never make a code up. Fable answered all 3,211 questions without the
+key; everything valid it listed was fixed, and it checked the changed ones again.
+
 
 All 58 skills (26 Dec 2026; PR 1778), teachers only, in Bite, Paper Boat and Neon Jump.
 
