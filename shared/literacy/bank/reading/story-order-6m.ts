@@ -18,19 +18,31 @@ export const STORY_ORDER_6M: BankSkill = {
   },
   readTexts: true,
   types: [
-    { id: 'first', ask: '', tip: 'Think about how the story starts.', lines: [
+    { id: 'first', ask: '', tip: 'Listen to the first part again. Find that picture.', lines: [
       'seed: Which picture comes first?|[planting a seed]|[a small shoot]|[a tall flower]',
       'egg: Which picture comes first?|[an egg in a nest]|[an egg with a crack]|[a chick by its shell]',
       'snow: Which picture comes first?|[a big ball of snow]|[a snowman]|[a melted snowman]',
       'cake: Which picture comes first?|[mixing in a bowl]|[a cake in the oven]|[a cake with candles]',
       'fly: Which picture comes first?|[a caterpillar]|[a chrysalis]|[a butterfly]',
+    ], whys: [
+      'The story starts when Mia puts in a seed.',
+      'First, Hen has an egg in her nest.',
+      'Tama starts by making a big ball of snow.',
+      'First, Mia mixes the cake in a bowl.',
+      'The story starts with a caterpillar eating a leaf.',
     ] },
-    { id: 'last', ask: '', tip: 'Think about how the story ends.', lines: [
+    { id: 'last', ask: '', tip: 'Listen to the last part again. Find that picture.', lines: [
       'dog: Which picture comes last?|[a clean dog in a towel]|[a muddy dog]|[a dog in the bath]',
       'sand: Which picture comes last?|[a wave on the sandcastle]|[filling a bucket]|[a sandcastle]',
       'apple: Which picture comes last?|[an apple core]|[a whole apple]|[a bitten apple]',
       'blocks: Which picture comes last?|[blocks all over the floor]|[two blocks]|[a tall tower of blocks]',
       'pop: Which picture comes last?|[a popped balloon]|[a flat balloon]|[a big round balloon]',
+    ], whys: [
+      'At the end, Pip is clean in a towel.',
+      'Last, a big wave washes the castle away.',
+      'At last there is just the core.',
+      'The story ends with blocks all over the floor.',
+      'At the end, the balloon goes pop.',
     ] },
     { id: 'middle', ask: '', tip: 'What came after the start but before the end?', lines: [
       'seed: Which picture goes in the middle?|[a small shoot]|[planting a seed]|[a tall flower]',
@@ -38,6 +50,12 @@ export const STORY_ORDER_6M: BankSkill = {
       'snow: Which picture goes in the middle?|[a snowman]|[a big ball of snow]|[a melted snowman]',
       'cake: Which picture goes in the middle?|[a cake in the oven]|[mixing in a bowl]|[a cake with candles]',
       'fly: Which picture goes in the middle?|[a chrysalis]|[a caterpillar]|[a butterfly]',
+    ], whys: [
+      'The shoot comes after the seed, before the flower.',
+      'The egg cracks before the chick comes out.',
+      'The snowman is made before the sun melts it.',
+      'The cake bakes after mixing, before the candles.',
+      'The chrysalis comes before the butterfly.',
     ] },
     { id: 'after', ask: '', tip: 'Find that part of the story. What came next?', lines: [
       'seed: What came next, straight after Mia planted the seed?|[a small shoot]|[planting a seed]|[a tall flower]',
@@ -45,6 +63,12 @@ export const STORY_ORDER_6M: BankSkill = {
       'snow: What came next, straight after the sun came out?|[a melted snowman]|[a big ball of snow]|[a snowman]',
       'cake: What came next, straight after Mia mixed the cake?|[a cake in the oven]|[mixing in a bowl]|[a cake with candles]',
       'fly: What came next, straight after the caterpillar ate the leaf?|[a chrysalis]|[a caterpillar]|[a butterfly]',
+    ], whys: [
+      'The story says, “Soon a small shoot came up.”',
+      'Right after the crack, out came a chick.',
+      'The sun came out, and the snowman melted.',
+      'After mixing, Dad put it in the oven.',
+      'It turned into a chrysalis after eating.',
     ] },
     { id: 'before', ask: '', tip: 'Find that part of the story. What came just before it?', lines: [
       'dog: What happened just before Pip went in the bath?|[a muddy dog]|[a dog in the bath]|[a clean dog in a towel]',
@@ -52,6 +76,12 @@ export const STORY_ORDER_6M: BankSkill = {
       'apple: What happened just before Dad took a bite?|[a whole apple]|[a bitten apple]|[an apple core]',
       'blocks: What happened just before the crash?|[a tall tower of blocks]|[two blocks]|[blocks all over the floor]',
       'pop: What happened just before the pop?|[a big round balloon]|[a flat balloon]|[a popped balloon]',
+    ], whys: [
+      'Pip rolled in the mud, and then had a bath.',
+      'Tama made a sandcastle, then the wave came.',
+      'Dad had a whole apple before he bit it.',
+      'She made a tall tower, and then came the crash.',
+      'It was big and round, and then it popped.',
     ] },
     { id: 'starts', ask: '', tip: 'Listen to the first part again.', lines: [
       'dog: How does the story start?|[a muddy dog]|[a dog in the bath]|[a clean dog in a towel]',
@@ -59,6 +89,12 @@ export const STORY_ORDER_6M: BankSkill = {
       'apple: How does the story start?|[a whole apple]|[a bitten apple]|[an apple core]',
       'blocks: How does the story start?|[two blocks]|[a tall tower of blocks]|[blocks all over the floor]',
       'pop: How does the story start?|[a flat balloon]|[a big round balloon]|[a popped balloon]',
+    ], whys: [
+      'The first words say Pip rolled in the mud.',
+      'First, Tama fills his bucket with sand.',
+      'The story starts with Dad’s whole apple.',
+      'At the start, Mia has two blocks.',
+      'At the start, the balloon is flat.',
     ] },
     { id: 'ends', ask: '', tip: 'Listen to the last part again.', lines: [
       'seed: How does the story end?|[a tall flower]|[planting a seed]|[a small shoot]',
@@ -66,6 +102,12 @@ export const STORY_ORDER_6M: BankSkill = {
       'snow: How does the story end?|[a melted snowman]|[a big ball of snow]|[a snowman]',
       'cake: How does the story end?|[a cake with candles]|[mixing in a bowl]|[a cake in the oven]',
       'fly: How does the story end?|[a butterfly]|[a caterpillar]|[a chrysalis]',
+    ], whys: [
+      'It grew and grew into a tall flower.',
+      'At the end, out came a fluffy chick.',
+      'At the end, the snowman melted.',
+      'Last, they put candles on the cake.',
+      'At the end, out came a butterfly.',
     ] },
     { id: 'next', ask: '', tip: 'What came after the start but before the end?', lines: [
       'dog: Which picture comes second?|[a dog in the bath]|[a muddy dog]|[a clean dog in a towel]',
@@ -73,6 +115,12 @@ export const STORY_ORDER_6M: BankSkill = {
       'apple: Which picture comes second?|[a bitten apple]|[a whole apple]|[an apple core]',
       'blocks: Which picture comes second?|[a tall tower of blocks]|[two blocks]|[blocks all over the floor]',
       'pop: Which picture comes second?|[a big round balloon]|[a flat balloon]|[a popped balloon]',
+    ], whys: [
+      'After the mud, Dad put Pip in the bath.',
+      'After filling the bucket, Tama made a castle.',
+      'After getting the apple, Dad took a bite.',
+      'After two blocks, she built a tall tower.',
+      'Mia blew the flat balloon big and round.',
     ] },
   ],
 };

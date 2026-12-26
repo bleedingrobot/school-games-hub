@@ -5,61 +5,157 @@ export const TOPIC_Y6: BankSkill = {
   id: 'topic-y6',
   help: { title: 'Use what you know from other subjects', steps: ['Which subject is the word from?', 'Think what you learned about it.', 'Check that your meaning fits the sentence.'] },
   types: [
-    { id: 'government', ask: '', tip: 'Think about how groups make decisions.', lines: [
+    { id: 'government', ask: '', tip: 'Picture a class vote or a meeting. Where would this word come up, and what would people do?', lines: [
       '“The town held an election for mayor.” What did people do?|They voted.|They built a road.|They had a race.',
       '“The law was debated for hours.” What did people do?|gave reasons for each side|went to sleep|wrote a song',
       '“A petition was handed in.” What is on a petition?|names of people who agree|a map of the town|a shopping list',
       '“A majority of the council voted yes.” What is a majority?|more than half|exactly none|the oldest person',
       '“The minister resigned.” What did the minister do?|gave up the job|got a new car|won a vote',
+    ], whys: [
+      'An election is a time when people choose by voting.',
+      'In a debate, people argue for and against before deciding.',
+      'People sign a petition to show they all want the same change.',
+      'A majority is the bigger part of a group.',
+      'To resign is to choose to leave your job or role.',
+    ], clues: [
+      'The election for class captain is on Friday.',
+      'We debated whether homework should be banned.',
+      'Hundreds signed the petition to save the old tree.',
+      'A majority of us wanted the beach, so we went there.',
+      'The coach resigned at the end of the season.',
     ] },
-    { id: 'matter', ask: '', tip: 'Think about materials and changes in science.', lines: [
+    { id: 'matter', ask: '', tip: 'Picture doing it in a kitchen or lab. What could you see before and after?', lines: [
       '“The sugar dissolved in the tea.” What happened to it?|It mixed in, out of sight.|It floated on top.|It turned to ice.',
       '“The gas expanded when it got hot.” What does expanded mean?|took up more space|went solid|lost its colour',
       '“Steam condensed on the window.” What formed?|drops of water|sheets of rust|grains of sand',
       '“The change is reversible.” What does that mean?|It can be changed back.|It lasts forever.|It is dangerous.',
       '“Filter the muddy water.” What does a filter do?|catches the solid bits|adds more mud|heats it up',
+    ], whys: [
+      'When something dissolves, it spreads through the liquid and can’t be seen.',
+      'To expand is to get bigger and fill more room.',
+      'To condense is to turn from a gas back into a liquid.',
+      'Reversible comes from reverse, which means turn back.',
+      'A filter lets water through and holds back the dirt.',
+    ], clues: [
+      'Stir until the salt has dissolved and you can’t see it.',
+      'The balloon expanded as we blew into it.',
+      'Water condensed on the outside of my cold glass.',
+      'Melting ice is reversible, because you can freeze it again.',
+      'We filter the coffee so the grounds stay behind.',
     ] },
-    { id: 'ecosystem', ask: '', tip: 'Think about how living things fit together.', lines: [
+    { id: 'ecosystem', ask: '', tip: 'Picture a forest or farm. What job or change is the sentence talking about?', lines: [
       '“Removing one species upset the ecosystem.” What is an ecosystem?|living things and their place|a type of fish|a water pipe',
       '“Fungi are decomposers.” What do decomposers do?|break down dead things|hunt at night|make sunlight',
       '“Stoats are an introduced species.” What does introduced mean here?|brought in by people|always lived here|shy at first',
       '“The birds have adapted to the cold.” What does adapted mean?|changed to suit|flown away from|become ill in',
       '“Grass is a producer in the food chain.” What does a producer do?|makes its own food|eats meat|makes films',
+    ], whys: [
+      'The word joins eco, about where things live, with system.',
+      'Fungi rot dead wood and leaves, which puts goodness back in the soil.',
+      'Stoats were not here until people brought them to New Zealand.',
+      'To adapt is to change over time to cope with where you live.',
+      'Grass uses sunlight to make the food it needs.',
+    ], clues: [
+      'A rock pool is a small ecosystem of crabs, weed and fish.',
+      'Worms and other decomposers turn old leaves into soil.',
+      'Possums are an introduced animal that came from Australia.',
+      'Camels have adapted to living with little water.',
+      'In a pond, algae is a producer that small creatures eat.',
     ] },
-    { id: 'numbers', ask: '', tip: 'Think about maths and graphs.', lines: [
+    { id: 'numbers', ask: '', tip: 'Draw a small graph or try easy numbers. Which answer matches?', lines: [
       '“The average height was 140 cm.” How do you find an average?|add up, then divide|pick the tallest|measure one person',
       '“It is highly probable that it will rain.” What does probable mean?|likely|impossible|sunny',
       '“Prices rose by 10 percent.” What does percent mean?|out of every hundred|out of every ten|ten dollars each',
       '“The graph shows a steep increase.” What happened?|It went up quickly.|It stayed the same.|It went down slowly.',
       '“The ratio of red to blue is 2 to 1.” What do we know?|There is more red.|There is more blue.|There is no blue.',
+    ], whys: [
+      'An average shares the total evenly among all the things measured.',
+      'Probable means there is a good chance it will happen.',
+      '“per” means for each and “cent” means hundred.',
+      'A steep line on a graph climbs fast, and increase means go up.',
+      'The 2 is for red and the 1 is for blue.',
+    ], clues: [
+      'The average of 2, 4 and 6 is 4.',
+      'The sky is black, so a storm is probable.',
+      'If 50 percent of us walk, that is half the class.',
+      'A steep hill goes up sharply.',
+      'Mix in the ratio 3 to 1: three cups water, one cup juice.',
     ] },
-    { id: 'past', ask: '', tip: 'Think about history.', lines: [
+    { id: 'past', ask: '', tip: 'Look for a smaller word you know inside it. Then picture the scene from long ago.', lines: [
       '“The letter is a primary source.” Who wrote it?|someone who was there|someone in the future|a primary school',
       '“The invention changed daily life.” What is an invention?|something newly made|an old saying|a holiday',
       '“Many people emigrated that year.” What did they do?|left to live elsewhere|stayed home|became rich',
       '“The city was under siege.” What was happening?|An army had surrounded it.|It was having a party.|It was being painted.',
       '“They were allies in the war.” What are allies?|people on the same side|enemies|narrow streets',
+    ], whys: [
+      'A primary source comes straight from the time, not from later on.',
+      'Invent means to think up and make a thing for the first time.',
+      '“e” means out, so they moved out of their own country.',
+      'In a siege, soldiers surround a place so no one can get in or out.',
+      'Allies join together to help each other fight.',
+    ], clues: [
+      'Her diary from the war is a primary source.',
+      'The invention of the wheel changed how people moved things.',
+      'My family emigrated from Samoa to New Zealand.',
+      'During the siege, no food could get into the castle.',
+      'The two countries were allies and shared their ships.',
     ] },
-    { id: 'world', ask: '', tip: 'Think about places around the world.', lines: [
+    { id: 'world', ask: '', tip: 'Picture a globe or a map. Look at the other words, then test each answer.', lines: [
       '“The population doubled.” What is population?|how many people live there|how many cars there are|how hot it is',
       '“It lies near the equator.” What is it like there?|hot|icy|always dark',
       '“The climate is dry.” What does climate mean?|usual weather over years|today’s rain|a type of hill',
       '“It is an urban area.” What would you see?|lots of buildings|only farms|empty ice',
       '“The continent of Africa is huge.” What is a continent?|a very large area of land|a small island|a long river',
+    ], whys: [
+      'Population means the number of people living in a place.',
+      'The equator goes round the middle of Earth, where the Sun is strongest.',
+      'Climate is the pattern of weather over a long time, not one day.',
+      'Urban means to do with a town or city.',
+      'A continent is one of the huge land masses on Earth.',
+    ], clues: [
+      'The population of our village is about three hundred.',
+      'Countries on the equator have the Sun high overhead all year.',
+      'Palm trees grow well in a warm climate.',
+      'In urban places, many people live close together.',
+      'Asia is the largest continent.',
     ] },
-    { id: 'technology', ask: '', tip: 'Think about digital technology and design.', lines: [
+    { id: 'technology', ask: '', tip: 'Think of using or making things on a computer. When have you met this word?', lines: [
       '“Debug the program.” What should you do?|find and fix mistakes|add an insect|turn it off for good',
       '“The prototype broke in testing.” What is a prototype?|a first working try|the final product|a broken phone',
       '“The app stores your data.” What is data?|information|a password only|a battery',
       '“Follow the algorithm.” What is an algorithm?|a set of steps|a type of robot|a maths prize',
       '“Choose a strong password to stay secure.” What does secure mean?|safe|quick|online',
+    ], whys: [
+      'A bug is a fault in code, so “de” and bug means take faults out.',
+      'A prototype is an early model built to test an idea.',
+      'Data means facts and numbers that can be saved.',
+      'An algorithm is a list of instructions done in order.',
+      'A secure thing is well protected from people who should not get in.',
+    ], clues: [
+      'I had to debug my game because the score kept resetting.',
+      'We made a cardboard prototype before building the real one.',
+      'The data from our survey went into a chart.',
+      'A recipe is like an algorithm for making a cake.',
+      'Lock the gate so the dogs are secure.',
     ] },
-    { id: 'two-meanings', ask: '', tip: 'The word has more than one meaning. Which one fits here?', lines: [
+    { id: 'two-meanings', ask: '', tip: 'Find another word in the sentence that tells the topic. Pick the meaning that goes with it.', lines: [
       '“Plot the points on the grid.” What does plot mean here?|mark|a story’s events|a secret plan',
       '“The cell divided in two.” What is a cell here?|a tiny part of a living thing|a room in a jail|a phone',
       '“She chaired the meeting.” What did she do?|led it|sat on it|broke it',
       '“The plates under the land moved.” What are plates here?|huge pieces of Earth’s crust|dinner dishes|metal signs',
-      '“The solution was salty.” What is a solution here?|something mixed in liquid|an answer|a problem',
+      '“The solution was salty.” What is a solution here?|liquid with a solid mixed in|an answer|a problem',
+    ], whys: [
+      'Points and grid show this is maths, where you put dots on a graph.',
+      'It divided in two, as the small building blocks of living things do.',
+      'A meeting has a chair, the person in charge of it.',
+      'They are under the land and they moved, so this is about the Earth.',
+      'It was salty, so this is science, with salt stirred into water.',
+    ], clues: [
+      'Plot each number as a dot on the graph.',
+      'Your skin is made of millions of cells.',
+      'Who will chair our class meeting today?',
+      'When two plates push together, mountains can form.',
+      'Make a sugar solution by stirring sugar into warm water.',
     ] },
   ],
 };

@@ -23,6 +23,12 @@ export const COMPARE_TWO_Y5: BankSkill = {
       'dunmore: Who is happier in Dunmore?|writer B|writer A|both the same',
       'coach: Who thinks more of Coach Mere?|writer A|writer B|both the same',
       'library: Who is happier with the new library?|writer A|writer B|both the same',
+    ], whys: [
+      'Writer B enjoys the sizzling and sharing, but writer A talks of noise and bumps.',
+      'Writer A tells of sliding and singing, but writer B counted the hours to leave.',
+      'Writer B sleeps well there, but writer A says nothing ever happens.',
+      'Writer A praises her for dropping back to help. Writer B sounds fed up.',
+      'Writer A lists nice things only. Writer B is upset about finding no poetry.',
     ] },
     { id: 'how-one-shows-it', ask: '', tip: 'Read only the text named in the question.', lines: [
       'market: How does text A show the night market?|as crowded and tiring|as friendly and tasty|as quiet and empty',
@@ -30,6 +36,12 @@ export const COMPARE_TWO_Y5: BankSkill = {
       'kimi: How does text A show Kimi?|as a pupil who disturbs others|as a pupil who needs a friend|as a pupil who is shy',
       'coach: How does text B show Coach Mere?|as tough and cold|as warm and caring|as lazy and slow',
       'waves: How does text B show the sea?|as playful|as dangerous|as dull',
+    ], whys: [
+      'A wall of noise, queues and bumps make it sound crowded and hard work.',
+      'Stealing hats and slamming doors make the wind a pest.',
+      'Text A says she talks in lessons and is often out of her seat.',
+      'Text B says she never smiled and never let them stop.',
+      'Laughing giants who pick you up and set you down sound fun.',
     ] },
     { id: 'main-difference', ask: '', tip: 'Say what each text thinks, then compare.', lines: [
       'camp: What is the main difference between the two texts?|Only writer A had fun.|Only writer A got wet.|Only writer B went to camp.',
@@ -37,6 +49,12 @@ export const COMPARE_TWO_Y5: BankSkill = {
       'cottage: What is the main difference between the two texts?|A leaves out the problems.|B leaves out the problems.|They are about two cottages.',
       'dunmore: What is the main difference between the two texts?|A finds it dull, B restful.|A finds it noisy, B quiet.|A likes farms, B likes towns.',
       'katipo: What is the main difference between the two texts?|A is calm, B is in a panic.|A is a joke, B is serious.|A is scared, B is brave.',
+    ], whys: [
+      'Both had rain, but writer A had fun and writer B was miserable.',
+      'Text B liked that Kimi came over to talk. Text A wants her to settle down.',
+      'Text B tells of the roof, the possum and the tight room. Text A does not.',
+      'Both hear the far-off gate. A finds that boring, and B finds it restful.',
+      'A calmly gives facts, while B ran away very fast.',
     ] },
     { id: 'both-agree', ask: '', tip: 'Find it in text A, then check that it is in text B too.', lines: [
       'market: What do both texts show about the night market?|There are lots of people.|There is nowhere to sit.|The strangers are kind.',
@@ -44,13 +62,25 @@ export const COMPARE_TWO_Y5: BankSkill = {
       'wind: What do both texts show about Wellington’s wind?|It is strong.|It is good for kites.|It breaks umbrellas.',
       'coach: What do both texts say about Coach Mere?|She had the team run in hail.|She ran beside the slowest.|She never smiled.',
       'library: What do both texts say about the new library?|It has beanbags.|It is full of light.|It is missing some books.',
+    ], whys: [
+      'A has queues and bumps, and B has many strangers, so both show a crowd.',
+      'A says it rained all through camp, and B says even the toast was wet.',
+      'Stolen hats and slammed doors in A, and kites in B, show a strong wind.',
+      'A says she ran in the hail with them, and B says she made them run in it.',
+      'A lists beanbags, and B says there are beanbags too.',
     ] },
-    { id: 'which-words', ask: '', tip: 'Find the words in the text and hear how they sound.', lines: [
+    { id: 'which-words', ask: '', tip: 'Find the words. Then read what the other text says about the same place or thing.', lines: [
       'wind: Which word makes the wind sound bad-tempered?|“slams”|“dance”|“clean”',
       'cottage: After reading text B, what do you think “cosy” means in text A?|very small|nice and warm|full of animals',
       'dunmore: Which words show that writer B feels relaxed?|“sleep like a stone”|“three farms away”|“Nothing ever happens”',
       'coach: Which words make Coach Mere seem unkind?|“never smiled”|“dropped back”|“ran beside me”',
       'waves: Which words make the waves seem friendly?|“like laughing giants”|“pull you out fast”|“our fingers wrinkled”',
+    ], whys: [
+      'Slamming a door is what a cross person does. Dancing and cleaning sound happy.',
+      'Text B says you climb over the bed to reach the door, so it is tiny.',
+      'Sleeping like a stone means sleeping very well, as a relaxed person does.',
+      'Never smiling sounds cold. Dropping back and running beside someone are kind.',
+      'Laughing sounds friendly, as if the waves are playing with them.',
     ] },
     { id: 'only-one-tells', ask: '', tip: 'Cross off anything that is in both texts.', lines: [
       'camp: What does only text A tell you?|what the children did for fun|that camp was wet|what was wrong with the toast',
@@ -58,6 +88,12 @@ export const COMPARE_TWO_Y5: BankSkill = {
       'katipo: What does only text B tell you?|what colour the spider is|where the spider lives|how often the spider bites',
       'library: What does only text B tell you?|Some books are hard to find.|There is a place to eat.|There are robots.',
       'waves: What does only text A tell you?|how to stay safe|how the waves felt|how long they swam',
+    ], whys: [
+      'Sliding and singing are only in A. Both speak of the wet.',
+      'Only B tells of the leaking roof and possum. Only A says it is for sale.',
+      'Only B says it was black with a red stripe. A gives where it lives and if it bites.',
+      'Only B says the writer could not find the poetry books.',
+      'Only A gives safety rules, such as swimming between the flags.',
     ] },
     { id: 'who-would-say-it', ask: '', tip: 'Match the words to how each writer feels.', lines: [
       'market: Who would be more likely to say “Let’s eat at home tonight”?|writer A|writer B|both the same',
@@ -65,6 +101,12 @@ export const COMPARE_TWO_Y5: BankSkill = {
       'dunmore: Who would be more likely to say “When is the next bus out?”?|writer A|writer B|both the same',
       'katipo: Who would be more likely to say “Leave it alone and you’ll be fine”?|writer A|writer B|both the same',
       'library: Who would be more likely to say “Don’t forget the books!”?|writer B|writer A|both the same',
+    ], whys: [
+      'Writer A did not like the queues, bumps and eating standing up.',
+      'Writer B was lonely until Kimi came over, so B is glad she got up.',
+      'Writer A is bored in Dunmore, so is the one who might want to leave.',
+      'Writer A knows it is shy and hardly ever bites. B was too scared to stay.',
+      'Writer B went looking for poetry books and cares that they are hard to find.',
     ] },
     { id: 'what-each-is-for', ask: '', tip: 'Ask what each writer wants from the reader.', lines: [
       'wind: Which text wants you to go out and enjoy the wind?|text B|text A|both texts',
@@ -72,6 +114,12 @@ export const COMPARE_TWO_Y5: BankSkill = {
       'cottage: Which text wants you to buy the cottage?|text A|text B|both texts',
       'katipo: Which text tells about one scary moment?|text B|text A|both texts',
       'waves: Which text is there to keep swimmers safe?|text A|text B|both texts',
+    ], whys: [
+      '“Take a kite up the hill” invites you outside to have fun.',
+      'Writer B was in the room during maths, so is likely a classmate.',
+      'Text A is a sale notice with nice words to make buyers keen.',
+      'Text B tells of the one time a spider was under the writer’s towel.',
+      'Text A tells swimmers what to do to stay safe.',
     ] },
   ],
 };

@@ -18,26 +18,62 @@ export const STORY_WORDS_Y1: BankSkill = {
   },
   readTexts: true,
   types: [
-    { id: 'feel-words', ask: '', tip: 'Think what the person did, and how that feels.', lines: [
+    { id: 'feel-words', ask: '', tip: 'Think what they did in the story, and how that feels.', lines: [
       'koro: What does “famished” mean?|very hungry|very sleepy|very old',
       'hare: What does “impatient” mean?|sick of waiting|glad to wait|good at waiting',
       'hut: What does “petrified” mean?|very scared|very happy|very cold',
       'gull: What does “furious” mean?|very cross|very hungry|very shy',
       'lamb: What does “timid” mean?|shy|noisy|hungry',
+    ], whys: [
+      'Koro missed two meals. Then he ate three pies fast.',
+      'Hare said “Hurry up!” and tapped her foot.',
+      'The child hid behind Dad and shook. That is fear.',
+      'Ben’s face went red and he yelled. He was mad.',
+      'The lamb hid behind her mum when people came near.',
+    ], clues: [
+      'We had no food all day. We were famished!',
+      'I was impatient. The bus took so long!',
+      'The huge dog growled. I was petrified.',
+      'Mum was furious when the dog ate the cake.',
+      'The timid boy did not want to say hello.',
     ] },
-    { id: 'action-words', ask: '', tip: 'Act it out in your head.', lines: [
+    { id: 'action-words', ask: '', tip: 'Find the word. What happens near it? Act that out.', lines: [
       'koro: What does “gobbled” mean?|ate fast|cooked|gave away',
       'hare: What does “dawdled” mean?|went slowly|ran fast|swam',
       'gull: What does “snatched” mean?|grabbed|dropped|cooked',
       'ice: What does “shuffled” mean?|slid his feet|took big jumps|ran very fast',
       'lamb: What does “bolted” mean?|ran off fast|lay down|ate some grass',
+    ], whys: [
+      'The pies were gone in no time. Koro was eating.',
+      'Tortoise stopped at every flower, and Hare had to wait.',
+      'The gull took Ben’s chip and flew off with it.',
+      'Dad’s feet never left the ground as he went along.',
+      'No one could catch her, so she went very fast.',
+    ], clues: [
+      'The hungry dog gobbled its dinner and licked the bowl.',
+      'We were late because my brother dawdled on the way.',
+      'The cheeky bird snatched my sandwich and flew away.',
+      'Grandpa shuffled to the door in his big slippers.',
+      'The horse got a fright and bolted across the field.',
     ] },
-    { id: 'describing-words', ask: '', tip: 'Make a picture of it in your head.', lines: [
+    { id: 'describing-words', ask: '', tip: 'Read the words nearby. Picture what they tell you.', lines: [
       'pumpkin: What does “colossal” mean?|very big|very sweet|very old',
       'shawl: What does “tattered” mean?|full of holes|clean and new|soft and blue',
       'chest: What does “glittering” mean?|shiny|broken|heavy',
       'ice: What does “treacherous” mean?|not safe|very pretty|very long',
       'burrow: What does “snug” mean?|warm and cosy|cold and wet|big and noisy',
+    ], whys: [
+      'It took six people to lift it. That is huge.',
+      'The next sentence says it had holes all over it.',
+      'The beads shone like stars.',
+      'Two people fell over, and Dad went very carefully.',
+      'It was cold outside, but the rabbits curled up inside.',
+    ], clues: [
+      'A whale is colossal. It is longer than a bus.',
+      'My old tattered sock has threads hanging off it.',
+      'The glittering ring flashed in the sun.',
+      'The steep, loose track was treacherous. We turned back.',
+      'I was snug in bed while it rained.',
     ] },
     { id: 'thing-words', ask: '', tip: 'Think where it is and what it is used for.', lines: [
       'pumpkin: What is a “wheelbarrow”?|a cart you push|a small house|a big spoon',
@@ -45,13 +81,31 @@ export const STORY_WORDS_Y1: BankSkill = {
       'hut: What is a “lantern”?|a kind of light|a kind of door|a kind of hat',
       'chest: What is the “chest” in this story?|a big box|part of your body|a soft rug',
       'burrow: What is a “burrow”?|a rabbit’s home|a rabbit’s lunch|a rabbit’s ear',
+    ], whys: [
+      'They put the pumpkin in it. Aunty pushed it home.',
+      'Nan puts it round her shoulders to keep warm.',
+      'Dad lit it and held it up. Then they saw.',
+      'It had a lid, and it held beads.',
+      'The rabbits go down into it to sleep.',
+    ], clues: [
+      'Dad filled the wheelbarrow with dirt and pushed it.',
+      'She pulled her shawl round her because she was cold.',
+      'The lantern shone so we could find the tent.',
+      'The pirate opened the chest and found gold inside.',
+      'The fox came out of its burrow in the ground.',
     ] },
-    { id: 'clue', ask: '', tip: 'Which part of the story helps with the new word?', lines: [
+    { id: 'clue', ask: '', tip: 'Think what the word means. Which one would show that?', lines: [
       'pumpkin: What shows that it was colossal?|Six people lifted it.|It went home.|Aunty was there.',
       'hare: What shows that Hare was impatient?|She tapped her foot.|She saw the pond.|She liked flowers.',
       'hut: What shows that the child was petrified?|The child shook.|The child could see.|Dad had a light.',
       'gull: What shows that Ben was furious?|His face went red.|He had a chip.|The gull flew off.',
       'lamb: What shows that the lamb was timid?|She hid from people.|She had a mum.|She heard a dog.',
+    ], whys: [
+      'It needs six people to lift, so it’s huge.',
+      'Tapping your foot shows you are sick of waiting.',
+      'People often shake when they are very scared.',
+      'A red face can show that someone is very cross.',
+      'Hiding from people shows the lamb was shy.',
     ] },
     { id: 'opposite', ask: '', tip: 'First work out the word, then flip it round.', lines: [
       'koro: What is the opposite of “famished”?|full|hungry|fast',
@@ -59,6 +113,18 @@ export const STORY_WORDS_Y1: BankSkill = {
       'hut: What is the opposite of “petrified”?|brave|scared|dark',
       'ice: What is the opposite of “treacherous”?|safe|icy|slippery',
       'lamb: What is the opposite of “timid”?|bold|shy|little',
+    ], whys: [
+      'Famished means very hungry. The opposite is when you have had plenty to eat.',
+      'Tattered means full of holes. Something new has no holes yet.',
+      'Petrified means very scared. Someone brave is not scared like that.',
+      'Treacherous means not safe, so flip that round.',
+      'Timid means shy. Someone bold is not shy at all.',
+    ], clues: [
+      'The famished boy ate two lunches.',
+      'The tattered flag was ripped by the wind.',
+      'The petrified cat would not come down the tree.',
+      'The river was treacherous, so no one swam.',
+      'The timid puppy hid under the chair.',
     ] },
     { id: 'another', ask: '', tip: 'Work out the word, then try it on each one.', lines: [
       'pumpkin: What else could be colossal?|a whale|a mouse|a pea',
@@ -66,6 +132,18 @@ export const STORY_WORDS_Y1: BankSkill = {
       'chest: What else could be glittering?|the sea in sunshine|mud on a boot|an old brown sock',
       'ice: What else could be treacherous?|a slippery cliff|a soft bed|a warm bath',
       'burrow: What else could be snug?|a bed with blankets|a cold wet tent|a windy hill',
+    ], whys: [
+      'Colossal means very big, and a whale is huge.',
+      'Furious means very cross. A broken toy can upset you.',
+      'Glittering means shiny. Sun on the sea sparkles.',
+      'Treacherous means not safe. You could slip off a cliff.',
+      'Snug means warm and cosy, like being tucked in.',
+    ], clues: [
+      'The colossal tree was taller than our school.',
+      'Dad was furious when someone scratched his new car.',
+      'The glittering snow sparkled in the morning.',
+      'The icy road was treacherous for cars.',
+      'We felt snug by the fire in our pyjamas.',
     ] },
     { id: 'in-the-story', ask: '', tip: 'Listen for the new word, then think what it goes with.', lines: [
       'koro: What did Koro gobble?|pies|eggs|chips',
@@ -73,6 +151,12 @@ export const STORY_WORDS_Y1: BankSkill = {
       'hare: Who dawdled?|Tortoise|Hare|Tortoise and Hare',
       'chest: What was glittering?|the beads|the lid|the bed',
       'burrow: Where was it snug?|under the grass|on the grass|up in a tree',
+    ], whys: [
+      'The story says, “He gobbled three pies.”',
+      'The story says Nan’s old shawl was tattered.',
+      'The one who stopped at every flower was Tortoise.',
+      'The story says the chest was full of glittering beads.',
+      'The burrow was deep under the grass. It was snug.',
     ] },
   ],
 };

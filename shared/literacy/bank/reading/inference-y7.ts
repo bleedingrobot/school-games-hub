@@ -21,6 +21,12 @@ export const INFERENCE_Y7: BankSkill = {
       'gorge: What does keeping the drawing show about Ana?|She believed in her idea.|She wanted a better mark.|She was cross with herself.',
       'chess: What is Beau like after the games?|proud, and missing a clue|kind to a poor player|bored with chess',
       'chips: What is Zoe like?|a friend who acts fast|a person who gives up easily|a rival for the same part',
+    ], whys: [
+      'She gives another reason for opening the window, but claps for the boy.',
+      'Few people come, yet he keeps polishing and says it will pick up.',
+      'She saved it for years, and then really did design a bridge.',
+      'He boasts, not noticing that Koro looked away to let him win.',
+      'She does not wait to be asked. She is at the gate with chips.',
     ] },
     { id: 'setting', ask: '', tip: 'Gather the small details of place and ask what they have in common.', lines: [
       'violin: What sort of place do Miss Oduya and the boy live in?|a block of flats|a music school|a house on a farm',
@@ -28,6 +34,12 @@ export const INFERENCE_Y7: BankSkill = {
       'ridge: What is this place like most of the time?|windy|sheltered|crowded',
       'frame: What are the rooms like now?|bare|full of boxes|newly painted',
       'joe: Where is the bench most likely to be?|beside a pond|inside a café|at a bus stop',
+    ], whys: [
+      'One lives “Downstairs” in “flat two”, so their homes are in one building.',
+      'A big new store is busy lighting up across the road from a quiet shop.',
+      'Paint eaten by salt and trees all leaning show wind blows off the sea a lot.',
+      'Voices bounce off bare floorboards and pale squares show pictures are gone.',
+      'Ducks come near the bench, and ducks like to be by water.',
     ] },
     { id: 'theme', ask: '', tip: 'Ask what the whole text says about people, not just these people.', lines: [
       'violin: Which idea runs through the whole text?|Support can be quiet.|Hard work is rarely noticed.|Neighbours should complain.',
@@ -35,13 +47,25 @@ export const INFERENCE_Y7: BankSkill = {
       'chess: Which idea runs through the whole text?|Winning isn’t everything.|Old people forget the rules.|Cups make people boast.',
       'joe: Which idea runs through the whole poem?|Love goes on.|Rain can spoil a good day.|Old things need new paint.',
       'chips: Which idea runs through the whole text?|Friends hear what isn’t said.|Talent matters most of all.|Messages cause arguments.',
+    ], whys: [
+      'She helps him just by listening, and claps once when he gets it right.',
+      'A drawing made at eleven became a real crossing many years later.',
+      'Koro gives up a win so that Beau can enjoy himself.',
+      'Joe has died, yet the woman still brings two cups and shelters his seat.',
+      'Finn only says “Fine”, but Zoe knows something is wrong and comes.',
     ] },
-    { id: 'proof-character', ask: '', tip: 'Pick the words that would win the argument for you.', lines: [
+    { id: 'proof-character', ask: '', tip: 'Try each one alone. Would those words still show what the question says?', lines: [
       'shop: Which words best show that Mr Chen still hopes for customers?|lollies faced the street|Quiet today|buzzed all night',
       'ridge: Which words best show that Dad is careful?|checking the ropes again|He giggled and saluted|the colour of slate',
       'gorge: Which words best show that the teacher missed what was special?|but do the sums|on the back|asked to design',
       'chess: Which words best prove that Koro is a skilled player?|a row of small gold cups|lost his queen|looked out of the window',
       'chips: Which words best show that Finn is glad of the visit after all?|What flavour?|You don’t have to|Fine',
+    ], whys: [
+      'He turns the best lollies outward, getting ready for someone to see them.',
+      'Checking again shows he wants to be sure nothing blows away.',
+      'The teacher praised the drawing but cared only about the sums.',
+      'Many cups with his name on show he has won many times.',
+      'Asking about the chips shows Finn is now happy for Zoe to come in.',
     ] },
     { id: 'proof-setting', ask: '', tip: 'Picture the place, then find the words that put that picture there.', lines: [
       'violin: Which word best shows that the boy lives below Miss Oduya?|Downstairs|Thursday|stuffy',
@@ -49,6 +73,12 @@ export const INFERENCE_Y7: BankSkill = {
       'ridge: Which words best show that strong wind often blows here?|leaned the same way|Inside by dark|the lid of the woodbox',
       'frame: Which words best show that there is nothing left to soften the sound?|bounced off the floorboards|raced through every room|the truck’s waiting',
       'joe: Which words best show that the bench is near water?|The ducks come near|when it rains|two cups of tea',
+    ], whys: [
+      '“Downstairs” tells where he is: on a floor below hers.',
+      'If no one has leaned on the counter since Monday, no one has been in.',
+      'Trees only lean the same way when wind pushes them again and again.',
+      'With nothing soft in the rooms, sound hits the bare floor and comes back.',
+      'Ducks live by water, so their coming near tells us water is close.',
     ] },
     { id: 'relationship', ask: '', tip: 'Notice how they speak to each other, and what they leave unsaid.', lines: [
       'ridge: How do Moana and her brother get on?|They have fun together.|They quarrel over a hat.|They hardly speak.',
@@ -56,6 +86,12 @@ export const INFERENCE_Y7: BankSkill = {
       'chess: What do Nan’s raised eyebrows tell Koro?|She has guessed what he did.|She is cross about dinner.|She thinks he should practise.',
       'joe: Who was Joe, most likely?|someone the woman loved|the painter of the bench|a stranger to the woman',
       'chips: How can Zoe tell that “Fine” isn’t good news?|She knows Finn well.|She was at the audition too.|Finn told her the result.',
+    ], whys: [
+      'She ties on his hat laughing, and he giggles and salutes.',
+      'Kiri runs about happily, while Mum lingers and takes photos.',
+      'Nan knows how good Koro is, so her look says “You let him win”.',
+      'She still keeps him company each Sunday, so he mattered a great deal to her.',
+      'Zoe hears more in one short word, as a close friend can.',
     ] },
     { id: 'motive', ask: '', tip: 'The reason someone gives isn’t always the real one.', lines: [
       'violin: Why does Miss Oduya really open her window?|to listen to the violin|to cool down the room|to talk to the postie',
@@ -63,6 +99,12 @@ export const INFERENCE_Y7: BankSkill = {
       'frame: Why does Mum photograph the door frame?|to keep a memory|to show that it needs paint|to help sell the pictures',
       'chess: Why did Koro most likely lose his queen so soon?|He wanted Beau to win.|He had forgotten the rules.|He was in a hurry for dinner.',
       'joe: Why does the woman hold the umbrella over the empty half?|as if Joe were still there|to keep the ducks dry|to save the new paint',
+    ], whys: [
+      'She opens it at just the time the boy plays, and claps when he gets it right.',
+      'Her first bridge drawing is on its back, and it led to the real bridge.',
+      'Mum keeps looking at the marks that show Kiri growing up in that house.',
+      'Koro has many cups, yet says “Oh dear” and looks away while Beau pounces.',
+      'Joe liked to sit there, and she shelters his place and talks to him.',
     ] },
     { id: 'whole-text', ask: '', tip: 'Put the first clue and the last clue together.', lines: [
       'shop: What is happening to Mr Chen’s shop?|It is losing business.|It is moving across the road.|It is about to be painted.',
@@ -70,6 +112,12 @@ export const INFERENCE_Y7: BankSkill = {
       'gorge: What does the whole text suggest about the mark on the test?|It missed her real talent.|It put an end to her dream.|It was added up wrongly.',
       'frame: What is really going on?|The family is moving out.|The family is moving in.|The family is redecorating.',
       'chips: What does Finn most likely believe about the audition?|that it didn’t go well|that the part is certain|that it was unfair',
+    ], whys: [
+      'No customers since Monday and a big new store opposite show trade has gone.',
+      'They tie things down and check ropes as the sky turns dark.',
+      'The test got four out of ten, but its drawing became a real bridge.',
+      'Bare walls, an empty echoing house and a waiting truck show they are leaving.',
+      'Finn says others were really good, and does not sound pleased.',
     ] },
   ],
 };

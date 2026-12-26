@@ -4,13 +4,20 @@ export const WHEN_WHERE_HOW: BankSkill = {
   id: 'when-where-how',
   help: { title: 'Words for when, where and how', steps: ['When is about time.', 'Where is about place.', 'How is about the way something is done.'] },
   types: [
-    { id: 'when-start', ask: '', tip: 'Look for words about a time of day, a day or what happened first.', lines: [
+    { id: 'when-start', ask: '', tip: 'Ask when. The words might name a time, a day or a season, or say before or after.', lines: [
       '“After lunch, the class walked to the river.” Which words tell you when?|After lunch|the class|to the river',
       '“On Saturday, Tama baked a cake with Nan.” Which words tell you when?|On Saturday|with Nan|a cake',
       '“Before school, Mia fed the hens in the yard.” Which words tell you when?|Before school|in the yard|the hens',
       '“Last night, a morepork sat on our fence.” Which words tell you when?|Last night|on our fence|a morepork',
       '“In summer, we swim at the beach.” Which words tell you when?|In summer|at the beach|we swim',
       '“At midday, the boats came into the bay.” Which words tell you when?|At midday|into the bay|the boats',
+    ], whys: [
+      '“After lunch” gives the time. “to the river” tells where.',
+      '“On Saturday” names the day it happened.',
+      '“Before school” gives the time of day. “in the yard” tells where.',
+      '“Last night” gives the time. “on our fence” tells where.',
+      '“summer” is a season, so it tells the time of year.',
+      '“midday” is the middle of the day, so it tells the time.',
     ] },
     { id: 'when-end', ask: '', tip: 'The words for time can come last. Read right to the end.', lines: [
       '“The whānau had a picnic on Sunday.” Which words tell you when?|on Sunday|The whānau|a picnic',
@@ -19,6 +26,13 @@ export const WHEN_WHERE_HOW: BankSkill = {
       '“Ana reads to her little brother every night.” Which words tell you when?|every night|to her little brother|Ana',
       '“Our class will visit the museum next month.” Which words tell you when?|next month|the museum|Our class',
       '“The rooster crowed loudly at sunrise.” Which words tell you when?|at sunrise|The rooster|loudly',
+    ], whys: [
+      '“Sunday” is a day, so “on Sunday” tells when.',
+      '“after tea” gives the time the ride will happen.',
+      '“last week” gives the time the beans were planted.',
+      '“every night” tells how often and what time of day.',
+      '“next month” gives the time of the visit.',
+      '“sunrise” is the time when the sun comes up.',
     ] },
     { id: 'where', ask: '', tip: 'Look for words that name a place or a spot.', lines: [
       '“The cat slept under the table all day.” Which words tell you where?|under the table|all day|The cat',
@@ -27,6 +41,13 @@ export const WHEN_WHERE_HOW: BankSkill = {
       '“A fantail hopped along the branch very quickly.” Which words tell you where?|along the branch|very quickly|A fantail',
       '“Dad parked the van beside the shed at noon.” Which words tell you where?|beside the shed|at noon|the van',
       '“Hana proudly hung her painting on the wall.” Which words tell you where?|on the wall|proudly|her painting',
+    ], whys: [
+      '“under the table” names the spot where the cat slept.',
+      '“behind the door” names the spot where the shoes are.',
+      '“in the park” names the place. “After school” tells when.',
+      '“along the branch” names the place the fantail hopped.',
+      '“beside the shed” names the spot. “at noon” tells when.',
+      '“on the wall” names the place the painting went.',
     ] },
     { id: 'how', ask: '', tip: 'Look for words about the way it was done.', lines: [
       '“At bedtime, Moana shut the door with great care.” Which words tell you how?|with great care|At bedtime|the door',
@@ -35,6 +56,13 @@ export const WHEN_WHERE_HOW: BankSkill = {
       '“Mia waited at the gate without a sound.” Which words tell you how?|without a sound|at the gate|Mia waited',
       '“Nan stirred the soup with a big smile.” Which words tell you how?|with a big smile|the soup|Nan stirred',
       '“Sione ran to the letterbox as fast as he could.” Which words tell you how?|as fast as he could|to the letterbox|Sione ran',
+    ], whys: [
+      '“with great care” tells the way Moana shut the door.',
+      '“very slowly” tells the way Tama crossed.',
+      '“in a loud voice” tells the way the choir sang.',
+      '“without a sound” tells the way Mia waited.',
+      '“with a big smile” tells the way Nan looked while stirring.',
+      '“as fast as he could” tells the way Sione ran.',
     ] },
     { id: 'how-word', ask: '', tip: 'One word tells the way it was done. Many of these words end in ly.', lines: [
       '“Mia tiptoed softly down the hall.” Which word tells you how?|softly|hall|tiptoed',
@@ -43,6 +71,13 @@ export const WHEN_WHERE_HOW: BankSkill = {
       '“We happily shared the last orange.” Which word tells you how?|happily|shared|last',
       '“The kea cheekily pulled at my bag.” Which word tells you how?|cheekily|pulled|bag',
       '“Rua neatly folded the red towel.” Which word tells you how?|neatly|folded|towel',
+    ], whys: [
+      '“softly” tells the way Mia tiptoed.',
+      '“loudly” tells the way the puppy barked.',
+      '“carefully” tells the way Ana carried the eggs.',
+      '“happily” tells the way we shared.',
+      '“cheekily” tells the way the kea pulled.',
+      '“neatly” tells the way Rua folded the towel.',
     ] },
     { id: 'job', ask: '', tip: 'Do the words give a time, a place or a way of doing it?', lines: [
       '“The frog jumped into the pond.” What do the words “into the pond” tell you?|where|when|how',
@@ -51,6 +86,13 @@ export const WHEN_WHERE_HOW: BankSkill = {
       '“The bus stops outside our school.” What do the words “outside our school” tell you?|where|when|how',
       '“Before breakfast, Dad goes for a run.” What do the words “Before breakfast” tell you?|when|where|how',
       '“The waka glided smoothly past us.” What does the word “smoothly” tell you?|how|where|when',
+    ], whys: [
+      'A pond is a place, and the frog went into it.',
+      'Monday is a day, so the words tell the time.',
+      'The words tell the way Hana opened the box.',
+      'They name the place where the bus stops.',
+      'They tell the time of the run, before the first meal.',
+      '“smoothly” tells the way the waka moved.',
     ] },
     { id: 'pick-when', ask: 'Which words tell when?', tip: 'Only one choice is about time.', lines: [
       'The game starts __.|at two o’clock|on the top field|with a cheer',
@@ -59,6 +101,13 @@ export const WHEN_WHERE_HOW: BankSkill = {
       'The stars came out __.|after dark|over the hills|one by one',
       'Ana will ring Koro __.|this evening|from her room|in a happy voice',
       'The kōwhai tree flowers __.|in spring|by the gate|very brightly',
+    ], whys: [
+      '“two o’clock” is a time on the clock.',
+      '“tomorrow morning” names a time still to come.',
+      '“before school” names a time of day.',
+      '“after dark” names the time the stars showed.',
+      '“this evening” names a time of day.',
+      '“spring” is a season, which is a time of year.',
     ] },
     { id: 'pick-where', ask: 'Which words tell where?', tip: 'Only one choice names a place or a spot.', lines: [
       'The children sat __.|on the mat|after lunch|very quietly',
@@ -67,6 +116,13 @@ export const WHEN_WHERE_HOW: BankSkill = {
       'Mum left the keys __.|on the bench|an hour ago|by mistake',
       'We pitched our tent __.|beside the lake|at sunset|with some help',
       'The kite got stuck __.|up in a tree|on Saturday|very tightly',
+    ], whys: [
+      'A mat is a spot you can sit on.',
+      '“under a rock” names the spot where the shell was.',
+      '“across the pond” names the place the ducks swam.',
+      '“on the bench” names the spot the keys are.',
+      '“beside the lake” names the place of the tent.',
+      '“up in a tree” names the spot where the kite is.',
     ] },
   ],
 };

@@ -3,7 +3,7 @@ import type { BankSkill } from '../bank';
 /** RS.Y3.WRD.DEC.P1: Words with less common spellings */
 export const RARE_SPELLING_WORDS: BankSkill = {
   id: 'rare-spelling-words',
-  help: { title: 'Some spellings are rare', steps: ['Look for a team of letters, such as eigh, kn, wr, ph or dge.', 'Try its sound, and check that it makes sense.'] },
+  help: { title: 'Some spellings are rare', steps: ['Look for a team of letters, such as “eigh”, “kn”, “wr”, “ph” or “dge”.', 'Try its sound, and check that it makes sense.'] },
   types: [
     { id: 'rhyme', ask: '', quiet: true, tip: 'Say each word. Listen, and don’t trust the look.', lines: [
       'Which word rhymes with “play”?|weigh|key|high',
@@ -11,55 +11,127 @@ export const RARE_SPELLING_WORDS: BankSkill = {
       'Which word rhymes with “off”?|cough|though|bough',
       'Which word rhymes with “green”?|scene|when|sign',
       'Which word rhymes with “time”?|climb|limb|team',
-    ] },
+    ], whys: [
+      '“eigh” in weigh sounds like the “ay” in play.',
+      'Bread has “ea” that sounds like the “e” in red.',
+      'Cough ends with an “f” sound, so it rhymes with off.',
+      '“sc” says “s” in scene, and it ends like green.',
+      'In climb, “i” says its name and the “b” is silent.',
+    ], also: { title: 'Words that belong together', steps: ['Sleigh and neigh rhyme with day.', 'Head and spread rhyme with bed.', 'Lamb and comb end with a silent “b” too.'] } },
     { id: 'silent', ask: 'Which word fits?', quiet: true, tip: 'A letter at the start or end may be silent.', lines: [
       'Dad cut the bread with a __.|knife|kite|knit',
       'I hurt my __ when I fell on my hand.|wrist|wrest|worst',
       'The __ bleated for its mum.|lamb|lame|limb',
       'She tied a __ in the rope.|knot|not|note',
       'I will __ you a letter.|write|white|rite',
-    ] },
-    { id: 'eigh-ey', ask: 'Which word fits?', quiet: true, tip: 'eigh, ey and ei can say the long a sound.', lines: [
+    ], whys: [
+      'A knife cuts bread. Its “k” is silent.',
+      'Your wrist joins your hand to your arm. Its “w” is silent.',
+      'A lamb is a young sheep, and they bleat. The “b” is silent.',
+      'You tie a knot in rope. Not, without “k”, means no.',
+      'You write a letter with words. The “w” is silent.',
+    ], clues: [
+      'It is sharp. It starts with a silent letter.',
+      'It is the joint where you might wear a watch.',
+      'It is a baby sheep.',
+      'You tie this in your shoelaces. It starts with a silent “k”.',
+      'You do this with a pen. It starts with a silent “w”.',
+    ], also: { title: 'Words that belong together', steps: ['Knee, knock and gnome start with a silent letter.', 'Thumb and comb end with a silent “b”.', 'Wrap and wrong start with a silent “w”.'] } },
+    { id: 'eigh-ey', ask: 'Which word fits?', quiet: true, tip: '“eigh”, “ey” and “ei” can say long “a”.', lines: [
       'There are __ legs on a spider.|eight|height|night',
       'Santa rides in a __.|sleigh|slay|sly',
       'How much do you __?|weigh|way|high',
       'Did __ see the rainbow?|they|then|the',
       'Our __ lives next door.|neighbour|nature|number',
-    ] },
-    { id: 'ph-gh', ask: 'Which word fits?', quiet: true, tip: 'ph and gh can both say f.', lines: [
+    ], whys: [
+      'Spiders have eight legs. Height means how tall something is.',
+      'A sleigh slides on snow. Slay sounds the same, but knights slay dragons.',
+      'To weigh is to find how heavy. A way is a path.',
+      'They means those people. Then is about time.',
+      'A neighbour lives near you. Here “eigh” says long “a”.',
+    ], clues: [
+      'It is the number after seven. It has a silent “gh”.',
+      'It slides on snow. It has “eigh” like eight.',
+      'You do this on scales. It has “eigh” like eight.',
+      'This word means those people. It starts like the.',
+      'This person lives beside you. It starts with “neigh”.',
+    ], also: { title: 'Words that belong together', steps: ['Weight and freight use “eigh” for long “a”.', 'Hey, grey and obey use “ey” for long “a”.', 'Rein, vein and veil use “ei” for long “a”.'] } },
+    { id: 'ph-gh', ask: 'Which word fits?', quiet: true, tip: '“ph” and “gh” can both say “f”.', lines: [
       'I took a __ of the sunset.|photo|pilot|potato',
       'That joke made me __.|laugh|lag|light',
       'The sea was too __ for the boat.|rough|row|though',
       'The __ blew water with its trunk.|elephant|element|elegant',
       'I had a cold and a bad __.|cough|cuff|couch',
-    ] },
-    { id: 'dge-tch', ask: 'Which word fits?', quiet: true, tip: 'dge says j, and tch says ch.', lines: [
+    ], whys: [
+      'A photo is a picture from a camera. “ph” says “f”.',
+      'A joke makes you laugh. Here “gh” says “f”.',
+      'Rough seas have big waves. To row is to use oars.',
+      'An elephant has a trunk. “ph” says “f” in it.',
+      'A cold can give you a cough. Its “gh” says “f”.',
+    ], also: { title: 'Words that belong together', steps: ['Phone, graph and dolphin use “ph” for “f”.', 'Tough and enough end with “gh” saying “f”.'] } },
+    { id: 'dge-tch', ask: 'Which word fits?', quiet: true, tip: '“dge” says “j”, and “tch” says “ch”.', lines: [
       'We walked over the __.|bridge|bride|brick',
       'Put the milk in the __.|fridge|fringe|fright',
       'I will __ the ball.|catch|cash|cage',
       'My __ tells the time.|watch|wash|which',
       'There is a __ on my jeans where the hole was.|patch|path|page',
-    ] },
-    { id: 'scene', ask: '', quiet: true, tip: 'sc can say s. Read the whole word.', lines: [
+    ], whys: [
+      'A bridge takes you over water or a road. A bride gets married.',
+      'A fridge keeps milk cold. A fringe is hair or threads.',
+      'To catch a ball is to grab it. Cash is money.',
+      'A watch tells the time. “tch” says “ch”.',
+      'A patch is cloth that covers a hole.',
+    ], also: { title: 'Words that belong together', steps: ['Edge, badge and hedge end in “dge”.', 'Match, hutch and itch end in “tch”.'] } },
+    { id: 'scene', ask: '', quiet: true, tip: '“sc” can say “s”. Read the whole word.', lines: [
       'Which word means a smell?|scent|scant|sent',
       'Which word is a tool for cutting paper?|scissors|sisters|scoops',
       'Which word is part of a play?|scene|screen|seen',
       'Which school subject has tests with magnets?|science|silence|scarves',
       'Which word is part of the body that you flex?|muscle|mussel|mumble',
-    ] },
-    { id: 'ch-k', ask: '', quiet: true, tip: 'ch can say k in some words.', lines: [
+    ], whys: [
+      'A scent is a smell. Sent means posted off.',
+      'Scissors have two blades that cut paper.',
+      'Plays are split into scenes. Seen is what eyes have done.',
+      'Science is the subject where we test things like magnets.',
+      'You flex a muscle. A mussel is a shellfish.',
+    ], clues: [
+      'A rose has a sweet one. It has a quiet “c”.',
+      'You snip with them. The word starts with “sc”.',
+      'A play has parts, and this one starts with “sc”.',
+      'Testing magnets and plants belongs to this subject.',
+      'The one in your arm has a “c”. The shellfish has “ss”.',
+    ], also: { title: 'Words that belong together', steps: ['Scenery, ascend and descend have a quiet “c” too.'] } },
+    { id: 'ch-k', ask: '', quiet: true, tip: '“ch” can say “k” in some words.', lines: [
       'Which word is a pain that lasts?|ache|each|arch',
       'Which word is a group of singers?|choir|chair|chore',
       'Which word is a sound that bounces back?|echo|each|itch',
       'Which word keeps a boat in one place?|anchor|answer|archer',
       'Which word is a place to learn?|school|scowl|stool',
-    ] },
-    { id: 'our-ough', ask: 'Which word fits?', quiet: true, tip: 'Think of a word that makes sense, then check the letters.', lines: [
+    ], whys: [
+      'An ache is a pain that goes on. Each means every one.',
+      'A choir sings together. A chair is a seat.',
+      'An echo is a sound that bounces back to you.',
+      'An anchor is dropped to hold a boat still.',
+      'We learn at school. A stool is a small seat.',
+    ], clues: [
+      'A sore tooth that keeps hurting gives you this.',
+      'This group sings. It starts with the sound at the start of queen.',
+      'Shout in a cave and your voice comes back.',
+      'It is a heavy hook a boat drops into the sea.',
+      'Children go here on weekdays.',
+    ], also: { title: 'Words that belong together', steps: ['Christmas, stomach and chemist use “ch” for “k”.'] } },
+    { id: 'our-ough', ask: 'Which word fits?', quiet: true, tip: 'Pick a word that makes sense. Then check every letter around “ough”.', lines: [
       'I __ about it all night.|thought|though|through',
       'Dad __ us an ice cream.|bought|bout|boat',
       'We drove __ a tunnel.|through|though|tough',
       'The leaves on the __ were brown.|bough|bought|bout',
       'I have had __ to eat, thanks.|enough|engine|ending',
-    ] },
+    ], whys: [
+      'Thought comes from think. You can think about something all night.',
+      'Bought comes from buy. Dad paid for the ice cream.',
+      'Through means in one end and out the other.',
+      'A bough is a big branch, so it has leaves.',
+      'Enough means as much as you need.',
+    ], also: { title: 'Words that belong together', steps: ['Fought, brought and ought share “ought”.', 'Though, dough and rough use “ough” too.'] } },
   ],
 };

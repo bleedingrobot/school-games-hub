@@ -764,8 +764,9 @@ export function PlayScreen({ backend, start, progress, guide = false, firstTime 
           title={question.boss !== null ? 'Boss pad!' : 'Charging station'}
           note={question.boss !== null ? 'Right answer: the shield drops. The clock is stopped.' : `Right answer: ${sec(STATION_BONUS_STEPS)} seconds off. The clock is stopped.`}
           spot="neonjump"
+          onShowMe={() => backend.show(start.seed, q.slot)}
           onSubmit={async (value, ms): Promise<MarkedAnswer> => {
-            let r: { correct: boolean; answer: number };
+            let r: Awaited<ReturnType<typeof backend.answer>>;
             try {
               r = await backend.answer(start.seed, q.slot, value, ms);
             } catch {
@@ -774,7 +775,7 @@ export function PlayScreen({ backend, start, progress, guide = false, firstTime 
             }
             if (question.boss !== null) g.bossRight[question.boss] = r.correct;
             return {
-              correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+              correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, end: r.end,
               ...(r.correct ? { reward: question.boss !== null ? 'The shield is dropping!' : `${sec(STATION_BONUS_STEPS)} seconds off!` } : {}),
             };
           }}

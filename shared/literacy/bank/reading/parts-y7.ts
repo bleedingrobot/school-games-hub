@@ -21,6 +21,12 @@ export const PARTS_Y7: BankSkill = {
       'scones: What does the line under the title do?|tells you the time needed|lists what to buy|warns you about a mistake',
       'guitars: What does the first paragraph do?|begins with a small scene|explains why the lights fail|lists what the town built',
       'stairs: What does the first sentence do?|hints at trouble ahead|tells us how it all ends|shows what Arlo is like',
+    ], whys: [
+      '“The tin was empty” makes us ask what was in it and where it went.',
+      'It asks you to think about your own mornings, so you want to read on.',
+      '“Half an hour from bowl to butter” says how long the scones take.',
+      'It shows one moment: the lights go out and people fetch guitars.',
+      'If nobody used those stairs, we guess that something is wrong with them.',
     ] },
     { id: 'ending', ask: '', tip: 'Compare the ending with the beginning. What has it done?', lines: [
       'tin: What does the last sentence do?|explains the empty tin|goes further back in time|starts a new problem',
@@ -28,20 +34,38 @@ export const PARTS_Y7: BankSkill = {
       'ferry: What does the last line of speech do?|joins the two scenes|describes the weather|takes us back in time',
       'tide: What does the last line do?|breaks the pattern|repeats the first line|explains why tides happen',
       'guitars: What does the last paragraph do?|returns to the opening scene|explains how solar power works|lists the town’s buildings',
+    ], whys: [
+      'It tells us where the money went, which answers why the tin was empty.',
+      '“One hour” takes us back to the question about an extra hour.',
+      'The call is about the extra passenger, linking the captain to the farmer.',
+      'Each time before, they built a wall. Now they build a boat instead.',
+      'It comes back to the guitars that people fetched at the start.',
     ] },
-    { id: 'time', ask: '', tip: 'Watch for words that move the clock back, forward or sideways.', lines: [
+    { id: 'time', ask: '', tip: 'Ask when this part happens: before, after or at the same time as the part beside it.', lines: [
       'tin: What do the words “Two summers before” do?|take us back|jump us ahead|move us to a new place',
       'ferry: What does the word “Meanwhile” do?|shows two things at once|jumps to the next day|goes back to last week',
       'tide: What do the words “This time” signal?|a change of plan|a return to the first wall|the end of the tides',
       'guitars: What does the sentence “The lights will still go out sometimes” do?|looks ahead|looks back|describes that very night',
       'stairs: What does the word “yet” tell the reader?|Arlo will find out.|Arlo has forgotten.|Arlo is late.',
+    ], whys: [
+      '“Before” means earlier, so the story steps back to when the tin was full.',
+      '“Meanwhile” means at the same time, so the wharf and ferry happen together.',
+      '“This time” means something will be different from the times before.',
+      '“Will” is about what is still to come.',
+      '“Yet” means not so far, so he is going to learn about the stairs.',
     ] },
-    { id: 'signposts', ask: '', tip: 'Signposts are small words, numbers or headings that guide you through.', lines: [
+    { id: 'signposts', ask: '', tip: 'Read what comes before the signpost and after it. How does it link them or guide you?', lines: [
       'penguin: What job do the short lines such as “Dangers” do?|name the topic of each part|give the writer’s opinion|show the order of events',
       'ten: What does the word “However” signal?|an answer to a problem|one more problem|the end of the text',
       'ferry: What job do the clock times do?|show how the trip moves on|show where each scene is|show who is speaking',
       'scones: Why are the steps numbered?|Their order matters.|Some of them can be skipped.|They all take the same time.',
       'guitars: What does the word “So” signal at the start of paragraph three?|a result|an example|an opposite view',
+    ], whys: [
+      'Each short line is a heading that says what the next part is about.',
+      'A worry comes before “However”, and a way to fix it comes after.',
+      '6.00, 6.30 and 7.15 show the time moving as the ferry crosses.',
+      'You must heat, mix and then bake, so the numbers give the order.',
+      'Lots of power cuts come first, and building a solar station follows from that.',
     ] },
     { id: 'paragraph-job', ask: '', tip: 'Sum up the paragraph in a few words, then ask why the text needs it.', lines: [
       'tin: What does the second paragraph do?|shows how much was saved|tells us who took the money|describes the new bike',
@@ -49,6 +73,12 @@ export const PARTS_Y7: BankSkill = {
       'ten: What does the third paragraph do?|deals with the other side|gives the first reason|describes a school day',
       'guitars: What does the second paragraph do?|gives background facts|describes the music|offers a way to fix things',
       'stairs: What does the third paragraph do?|brings the trouble|introduces Arlo|explains about the sign',
+    ], whys: [
+      'It tells how full the tin was from mowing lawns.',
+      '“Keep your dog on a lead” and “Ask adults” tell the reader what to do.',
+      'It gives what some people say against the idea, and then answers it.',
+      'It tells about the valley’s power line and how often the lights went out.',
+      'One step groans and the next is missing, so this is where things go wrong.',
     ] },
     { id: 'find-part', ask: '', tip: 'Remember the job first, then hunt for the words that do it.', lines: [
       'penguin: You want to know about nests. Which heading should you go to first?|Where they live|Dangers|Little Penguins',
@@ -56,6 +86,12 @@ export const PARTS_Y7: BankSkill = {
       'tide: Which words begin the line that keeps coming back?|The tide comes in|We build a wall|This time',
       'scones: Which part gives a reason for its advice?|Tip|Steps|You need',
       'stairs: Which words show the moment when things start to go wrong?|Step nine groaned|two at a time|We did have a sign',
+    ], whys: [
+      'Nests are part of where penguins live.',
+      '“Some people say” shows that another view is coming.',
+      'This line is said at the start, in the middle and near the end.',
+      'The tip says to stop mixing early and tells you why.',
+      'A step that groans is the first sign that something is wrong.',
     ] },
     { id: 'cut-it', ask: '', tip: 'Cover that part with your hand. What don’t you know, or feel, any more?', lines: [
       'penguin: What would be harder without the headings?|finding one fact quickly|knowing the penguin’s size|saying the word kororā',
@@ -63,6 +99,12 @@ export const PARTS_Y7: BankSkill = {
       'tide: What would we lose if the repeated line were cut?|the feeling of waves returning|the shells and the towers|the plan to build a boat',
       'scones: What would a cook miss if the last line were cut?|why not to mix too much|how hot to make the oven|how many scones to cut',
       'stairs: What would we lose if the first paragraph were cut?|the early warning|Arlo’s whistling|the joke about the sign',
+    ], whys: [
+      'Headings show where each kind of fact is, so you can jump to it.',
+      'The farmer’s counting shows the goat on board is one of hers.',
+      'The line comes again and again, as the tide does.',
+      'The last line warns that too much stirring makes scones tough.',
+      'It tells us the stairs are not used before Arlo runs up them.',
     ] },
     { id: 'placement', ask: '', tip: 'Imagine the part somewhere else. What would be spoiled?', lines: [
       'tin: Why does the second paragraph come before the brother appears?|to make the loss feel bigger|to give away the surprise|to explain what he bought',
@@ -70,6 +112,12 @@ export const PARTS_Y7: BankSkill = {
       'ferry: Why do we hear about the goat before the captain gets the call?|so we know more than he does|so the ferry can turn back|so the farmer can catch up',
       'tide: Why does the boat come at the very end?|It solves the problem.|It was built first.|It is washed flat as well.',
       'scones: Why does “You need” come before “Steps”?|so you can get things ready|so you can skip the steps|so you know who the cook is',
+    ], whys: [
+      'Hearing how hard they saved makes an empty tin feel much worse.',
+      'First we learn the dangers, and then what we can do about them.',
+      'We know a goat is missing before the captain does, so we wait for the news.',
+      'The wall kept washing away, and a boat can float on the tide.',
+      'Cooks gather what they need before they start the steps.',
     ] },
   ],
 };

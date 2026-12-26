@@ -4,7 +4,7 @@ const TAP = { ask: 'Tap the part that is wrong.' } satisfies Partial<BankType>;
 
 export const MISTAKE_Y5: BankSkill = {
   id: 'mistake-y5',
-  help: { title: 'Read it aloud and listen for the part that is wrong', steps: ['Read the whole sentence slowly.', 'Check the doing words and the small words.', 'Try saying the part another way.'] },
+  help: { title: 'Check each part to find the one that is wrong', steps: ['Read the whole sentence slowly.', 'Check the doing words and the small words.', 'Try saying the part another way.'] },
   types: [
     { id: 'was-were', ...TAP, tip: 'Is it one, or more than one? Check the word was or is.', lines: [
       '“The boys was running.”|was|The boys|running',
@@ -13,13 +13,26 @@ export const MISTAKE_Y5: BankSkill = {
       '“My socks is wet.”|is|My socks|wet',
       '“The kittens was asleep.”|was|The kittens|asleep',
       '“They was baking a cake.”|was|They|baking a cake',
+    ], whys: [
+      'There is more than one boy, so it should be “were”.',
+      'Two ducks are more than one, so it should be “were”.',
+      '“We” means more than one person, so it should be “were”.',
+      'Socks are more than one, so it should be “are”.',
+      'There is more than one kitten, so it should be “were”.',
+      '“They” means more than one, so it should be “were”.',
     ] },
-    { id: 'of-have', ...TAP, tip: 'After could, would and should, which little word belongs?', lines: [
+    { id: 'of-have', ...TAP, tip: 'Your ears can trick you here. Find could, should, would, might or must. Check the next word.', lines: [
       '“She could of won.”|could of|She|won',
       '“You should of seen it.”|should of|You|seen it',
       '“I would of helped you.”|would of|helped|you',
       '“We might of missed the bus.”|might of|We|the bus',
       '“He must of gone home.”|must of|gone|home',
+    ], whys: [
+      'It sounds like “could’ve”, which is short for “could have”, not “of”.',
+      'It sounds like “should’ve”, which is short for “should have”.',
+      'It sounds like “would’ve”, which is short for “would have”.',
+      'It sounds like “might’ve”, which is short for “might have”.',
+      'It sounds like “must’ve”, which is short for “must have”.',
     ] },
     { id: 'past-time', ...TAP, tip: 'When did it happen? Check that the doing word matches.', lines: [
       '“Yesterday we walk to school.”|walk|Yesterday|to school',
@@ -28,44 +41,84 @@ export const MISTAKE_Y5: BankSkill = {
       '“An hour ago the rain stop.”|stop|An hour ago|the rain',
       '“Last summer we swim every day.”|swim|Last summer|every day',
       '“On Monday she bring her dog, and we all patted it.”|bring|On Monday|patted it',
+    ], whys: [
+      '“Yesterday” is in the past, so it should be “walked”.',
+      '“Last week” is in the past, so it should be “played”.',
+      '“Last night” is in the past, so it should be “cooked”.',
+      '“An hour ago” is in the past, so it should be “stopped”.',
+      '“Last summer” is in the past, so it should be “swam”.',
+      '“On Monday” is over, and “patted” shows that, so it should be “brought”.',
     ] },
-    { id: 'seen-done', ...TAP, tip: 'Listen to the doing word. Does it need have before it?', lines: [
+    { id: 'seen-done', ...TAP, tip: 'Try “have” before the doing word. Which form goes with “have”? Check what is really written.', lines: [
       '“I seen a whale today.”|seen|a whale|today',
       '“Tama done his jobs early.”|done|his jobs|early',
       '“We seen the fireworks.”|seen|We|the fireworks',
       '“I done my best in the race.”|done|my best|in the race',
       '“She has ate all the grapes.”|has ate|all|the grapes',
+    ], whys: [
+      '“seen” needs “have” with it. On its own it should be “saw”.',
+      '“done” needs “has” with it. On its own it should be “did”.',
+      '“seen” needs “have” with it. On its own it should be “saw”.',
+      '“done” needs “have” with it. On its own it should be “did”.',
+      'After “has” we say “eaten”, not “ate”.',
     ] },
-    { id: 'a-an', ...TAP, tip: 'Check a and an. What sound does the next word start with?', lines: [
+    { id: 'a-an', ...TAP, tip: 'Use “an” before a vowel sound and “a” before other sounds. Check what comes next.', lines: [
       '“I ate a apple at lunch.”|a apple|I ate|at lunch',
       '“Mia found an shell on the sand.”|an shell|Mia found|on the sand',
       '“We saw a eel in the creek.”|a eel|We saw|in the creek',
       '“Ben drew an dragon for me.”|an dragon|Ben drew|for me',
       '“She took a umbrella to school.”|a umbrella|She took|to school',
       '“Our hen laid a egg today.”|a egg|Our hen laid|today',
+    ], whys: [
+      '“apple” starts with a vowel sound, so it needs “an”.',
+      '“shell” does not start with a vowel sound, so it needs “a”.',
+      '“eel” starts with a vowel sound, so it needs “an”.',
+      '“dragon” does not start with a vowel sound, so it needs “a”.',
+      '“umbrella” starts with a vowel sound, so it needs “an”.',
+      '“egg” starts with a vowel sound, so it needs “an”.',
     ] },
-    { id: 'double-no', ...TAP, tip: 'Count the words that mean no. Only one is needed.', lines: [
+    { id: 'double-no', ...TAP, tip: 'Count the no words. The n’t in words like don’t counts too. Only one is needed.', lines: [
       '“I don’t have no socks.”|no|I|socks',
       '“We didn’t see nothing there.”|nothing|We|there',
       '“She never told nobody the secret.”|nobody|She|the secret',
       '“He can’t find his hat nowhere.”|nowhere|He|his hat',
       '“There isn’t no milk left.”|no|milk|left',
+    ], whys: [
+      '“don’t” already says no, so it should be “any socks”.',
+      '“didn’t” already says no, so it should be “anything”.',
+      '“never” already says no, so it should be “anybody”.',
+      '“can’t” already says no, so it should be “anywhere”.',
+      '“isn’t” already says no, so it should be “any milk”.',
     ] },
-    { id: 'them-those', ...TAP, tip: 'Look at the small words that point to things or people.', lines: [
+    { id: 'them-those', ...TAP, tip: 'Check them, us, me and him. Try each of a pair alone. Could a word like those, we or I go there?', lines: [
       '“Pass me them crayons, please.”|them|Pass me|please',
       '“I like them red boots.”|them|I like|boots',
       '“Them puppies are very cute.”|Them|puppies|very cute',
       '“Can you carry them chairs inside?”|them|Can you carry|inside',
       '“Us kids planted a tree.”|Us|planted|a tree',
       '“Me and him are going fishing.”|Me and him|are going|fishing',
+    ], whys: [
+      'To point out which crayons, say “those crayons”.',
+      'To point out which boots, say “those red boots”.',
+      'To point out which puppies, say “Those puppies”.',
+      'To point out which chairs, say “those chairs”.',
+      'The kids did the planting, so say “We kids”.',
+      'You would not say “me am” or “him is”, so say “He and I”.',
     ] },
-    { id: 'sound-alike', ...TAP, tip: 'Some words sound the same. Check the meaning of each one.', lines: [
+    { id: 'sound-alike', ...TAP, tip: 'You can’t hear this one. Find a word with a twin that sounds the same. What does each spelling mean?', lines: [
       '“The girls packed there bags.”|there|The girls|packed',
       '“Their going to the beach.”|Their|going|to the beach',
       '“I have to pairs of jandals.”|to|I have|of jandals',
       '“Your the best goalie we have.”|Your|the best goalie|we have',
       '“The dog licked it’s paw.”|it’s|The dog|paw',
       '“We can here the waves.”|here|We can|the waves',
+    ], whys: [
+      'The bags belong to the girls, so it should be “their”.',
+      'It means they are going, so it should be “They’re”.',
+      'It means the number after one, so it should be “two”.',
+      'It means you are, so it should be “You’re”.',
+      'The paw belongs to the dog, so it is “its” with no apostrophe.',
+      'This is about listening with your ears, so it should be “hear”.',
     ] },
   ],
 };

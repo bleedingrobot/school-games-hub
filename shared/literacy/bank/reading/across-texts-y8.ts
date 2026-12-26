@@ -21,6 +21,12 @@ export const ACROSS_TEXTS_Y8: BankSkill = {
       'race: Why did Grace stop near the finish?|to help Ben|to rest a sore ankle|to look after a dog',
       'birds: Why has the valley become noisier?|Birds have come back|Rats are in the trees|The traps clang at dawn',
       'koro: What were Koro’s classes most likely for?|learning te reo Māori|learning to use a calendar|teaching at Hine’s school',
+    ], whys: [
+      'The dish is on the floor and Smudge won’t eat, so the cat has likely had a feast.',
+      'Wiki has muddy jeans and plums, and Mr Ito gave plums to whoever weeds at night.',
+      'Ben says Grace half carried him to the first aid tent because of his ankle.',
+      'The log shows fewer rats and stoats, and the letter writer now hears bellbirds again.',
+      'Koro had a secret evening class, then surprised everyone with a speech in te reo Māori.',
     ] },
     { id: 'clue-that-links', ask: '', tip: 'Look for something that turns up, or makes sense, in both texts.', lines: [
       'pie: Which clue in Text B points to Smudge?|She won’t touch her biscuits|Kahu has just got home|Kahu sends Mum a message',
@@ -28,6 +34,12 @@ export const ACROSS_TEXTS_Y8: BankSkill = {
       'hut: Which clue in Text A tells you who filled the woodbox?|a promise to bring more|the snow at the door|the date of the visit',
       'theo: Which words in Text B show that Text A is untrue?|Stayed in tonight|Finn sent a message|so pleased for me',
       'birds: Which clue in Text A best explains the birds in Text B?|The catch kept shrinking|More traps were put out|Stoats outnumbered the rats',
+    ], whys: [
+      'A cat that ignores her food may already be full, perhaps with pie.',
+      'Mr Ito’s note gives plums, and Nan wonders where Wiki keeps getting them.',
+      'Ravi wrote, “I’ll carry some more up as soon as I can.”',
+      'Theo told Finn about a big party, but the diary says Theo stayed home.',
+      'Fewer rats and stoats were caught each month, so more birds could survive.',
     ] },
     { id: 'how-they-feel', ask: '', tip: 'People don’t always name their feelings. Use both texts.', lines: [
       'race: How does Ben feel when he writes to Grace?|thankful, and a bit guilty|cross that she didn’t win|jealous of Isla’s medal',
@@ -35,6 +47,12 @@ export const ACROSS_TEXTS_Y8: BankSkill = {
       'violin: How have Mrs Orr’s feelings about the music changed?|from annoyed to keen|from friendly to cross|from bored to jealous',
       'theo: How does Theo really feel at the new school?|lonely|popular|angry with Finn',
       'koro: Why was Mum most likely in tears?|She was proud and moved|She was cross with Koro|She missed the prizegiving',
+    ], whys: [
+      'He says Grace carried him and that he is sorry about the medal.',
+      'They arrived soaked and freezing, so finding dry wood would be a great comfort.',
+      'At first it was “that noise”, and a year later Mrs Orr has saved a front row seat.',
+      'Theo eats in the library, stays in and nearly tells Finn the truth.',
+      'Koro always said there was no chance to learn te reo, then gave a whole speech in it.',
     ] },
     { id: 'who-knows-what', ask: '', tip: 'Ask which text each person has not seen.', lines: [
       'weeds: What does Nan not know?|where Wiki goes at night|that Wiki seems tired|that Wiki’s jeans are muddy',
@@ -42,6 +60,12 @@ export const ACROSS_TEXTS_Y8: BankSkill = {
       'hut: What does the Moe family not know?|that Ravi brought the wood|that there was chocolate|that the hut was stocked',
       'theo: What does Finn believe?|that Theo is doing well|that Theo misses him|that Theo eats lunch alone',
       'koro: What do we know that Hine doesn’t?|Koro has been to classes|Koro can give a speech|Mum was in tears',
+    ], whys: [
+      'Nan sees a sleepy child, mud and plums, but has not seen Mr Ito’s note.',
+      'The news says Grace stopped, but says nothing about Ben or his ankle.',
+      'Their thank-you says “Whoever you are”, so they don’t know who filled the box.',
+      'Finn wrote “Have fun at the party!”, so Finn believes what Theo said.',
+      'The calendar shows the secret classes, and Hine asks when Koro learned.',
     ] },
     { id: 'what-they-are-like', ask: '', tip: 'Judge people by what they do in both texts.', lines: [
       'violin: What do the two notes suggest about Dev?|Dev kept on practising|Dev moved to a new flat|Dev gave up the violin',
@@ -49,13 +73,25 @@ export const ACROSS_TEXTS_Y8: BankSkill = {
       'weeds: What sort of person does Wiki seem to be?|kind, but quiet about it|lazy, and proud of it|greedy, but sorry for it',
       'race: What do the two texts together show about Grace?|She puts people first|She gives up easily|She cares most about winning',
       'birds: How does the letter writer really feel about the noise?|delighted|furious|frightened',
+    ], whys: [
+      'A year after the complaint, Dev is playing violin at a concert.',
+      'Mum asked for the pie to go in the fridge, yet the dish ended up on the floor.',
+      'Wiki weeds for someone with a sore back and just smiles when asked about it.',
+      'Grace gave up winning to help Ben.',
+      'The letter says “I’m not complaining” and happily remembers bellbirds from childhood.',
     ] },
-    { id: 'between-the-texts', ask: '', tip: 'Ask what must have happened in the gap.', lines: [
+    { id: 'between-the-texts', ask: '', tip: 'Find what changes from one text to the other. What event, or time passing, would explain it?', lines: [
       'violin: What probably happened in the year between the notes?|The neighbours got closer|Mrs Orr learned the violin|Flat 5 was left empty',
       'pie: What did Kahu do between the two messages?|went to training|fed the pie to Smudge|put the pie in the fridge',
       'hut: What most likely happened between 3 July and 9 July?|Ravi came back with wood|The Moe family cut some wood|The snow buried the hut',
       'birds: When was the letter written?|after the traps had worked|before any traps were set|when the rats were at a peak',
       'theo: Which text was written later, and how do you know?|B: the party night has come|A: it says Friday is coming|A: it mentions new friends',
+    ], whys: [
+      'Mrs Orr went from complaining to baking for Dev’s concert, so they must have become friendlier.',
+      'Mum mentioned training, and Kahu has “just got home” after it.',
+      'Ravi promised more wood, and by 9 July the woodbox was full.',
+      'The letter describes loud birdsong, which came after rat numbers had fallen.',
+      'A speaks of Friday as still to come, but B is the diary written on Friday night.',
     ] },
     { id: 'idea-in-both', ask: '', tip: 'Ask what the two texts say when you put them side by side.', lines: [
       'violin: Which idea do the two notes show together?|Opinions can change|Noise always ruins a home|Music is best kept private',
@@ -63,6 +99,12 @@ export const ACROSS_TEXTS_Y8: BankSkill = {
       'weeds: Which idea do the two texts show together?|Good deeds can be secret|Sleep matters more than work|Helpers should ask to be paid',
       'hut: Which idea do the two texts show together?|Kind acts can help strangers|Huts should be kept locked up|Careless people spoil huts',
       'koro: Which idea do the two texts show together?|Learning has no age limit|Speeches should be kept short|Secrets always hurt a family',
+    ], whys: [
+      'Mrs Orr first disliked the playing, then saved a front seat to hear it.',
+      'Grace stopped to help Ben, and came ninth instead of winning.',
+      'Wiki does the weeding at night and tells no one, not even Nan.',
+      'Ravi’s wood warmed a family Ravi did not know.',
+      'Koro is a grandparent, yet went to classes and learned enough te reo to give a speech.',
     ] },
     { id: 'what-comes-next', ask: '', tip: 'Use what you worked out to look ahead.', lines: [
       'violin: If Dev plays again next year, what will Mrs Orr most likely do?|come and listen|complain in the lift|ask Dev to move out',
@@ -70,6 +112,12 @@ export const ACROSS_TEXTS_Y8: BankSkill = {
       'birds: If the trapping stopped, what might the letter writer notice in time?|quieter mornings|louder mornings|fewer rats',
       'theo: What could Theo do that would most help Finn understand?|show him the diary|tell him about the party|send him more jokes',
       'koro: What would answer Hine’s last question?|Koro’s calendar|the prizegiving programme|a copy of the speech',
+    ], whys: [
+      'By the concert, Mrs Orr had come to enjoy it and saved a front seat.',
+      'The dish is on the floor, so it was left out where the cat could reach it.',
+      'With no trapping, rats and stoats could come back and harm the birds, so fewer would sing.',
+      'The diary shows how things really are, which Finn does not know.',
+      'It says “class” twice a week and “Do NOT tell the kids”, which hints at when Koro learned.',
     ] },
   ],
 };

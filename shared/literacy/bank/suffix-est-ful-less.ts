@@ -3,24 +3,24 @@ import type { BankSkill } from './bank';
 
 export const SUFFIX_EST_FUL_LESS: BankSkill = {
   id: 'suffix-est-ful-less',
-  help: { title: 'What the endings mean', steps: ['-est means the most.', '-ful means full of.', '-less means without.'] },
+  help: { title: 'What the endings mean', steps: ['“est” means the most.', '“ful” means full of.', '“less” means without.'] },
   types: [
-    { id: 'est', ask: 'Which ending fits?', tip: 'Is someone being compared with everyone else in a group?', lines: [
+    { id: 'est', ask: 'Which ending fits?', tip: 'Is one being compared with all the others in a group?', lines: [
       'Tama is the tall__ in our class.|est|ful|less',
       'The cheetah is the fast__ land animal.|est|ful|less',
       'Mia is the young__ in her family.|est|ful|less',
       'That is the long__ worm I have seen.|est|ful|less',
       'This is the high__ hill near our town.|est|ful|less',
       'Winter has the cold__ days of the year.|est|ful|less',
-    ] },
-    { id: 'less-means', ask: 'Which ending fits?', tip: 'Is something missing, or is there none of it?', lines: [
+    ], why: 'One is compared with all the rest, and “est” means the most.' },
+    { id: 'less-means', ask: 'Which ending fits?', tip: 'Each line says something is not there at all. Which ending means that?', lines: [
       'Someone with no fear is fear__.|less|ful|est',
       'A sky with no clouds is cloud__.|less|ful|est',
       'A shirt with no sleeves is sleeve__.|less|ful|est',
       'A grape with no seeds is seed__.|less|ful|est',
       'A story that has no end is end__.|less|ful|est',
       'A bug that can do no harm is harm__.|less|ful|est',
-    ] },
+    ], why: 'The words show there is none of something, and “less” means without.' },
     { id: 'ful-means', ask: 'Which ending fits?', tip: 'Is there a lot of something?', lines: [
       'Someone who helps a lot is help__.|ful|less|est',
       'A day full of joy is joy__.|ful|less|est',
@@ -28,6 +28,13 @@ export const SUFFIX_EST_FUL_LESS: BankSkill = {
       'A child who is full of cheer is cheer__.|ful|less|est',
       'Someone who shows thanks is thank__.|ful|less|est',
       'A person who takes great care is care__.|ful|less|est',
+    ], whys: [
+      'Helping a lot means being full of help.',
+      'The day is full of joy, and “ful” means full of.',
+      'The picture is full of colour, and “ful” means full of.',
+      'The child is full of cheer, and “ful” means full of.',
+      'Showing thanks means being full of thanks.',
+      'Taking great care means being full of care.',
     ] },
     { id: 'story', ask: 'Which ending fits?', tip: 'Read the whole line. Is there lots of it, or none at all?', lines: [
       'Do not spill the hot soup. Be care__!|ful|less|est',
@@ -36,6 +43,13 @@ export const SUFFIX_EST_FUL_LESS: BankSkill = {
       'The jab did not hurt a bit. It was pain__.|less|ful|est',
       'The bright flags made the hall colour__.|ful|less|est',
       'Nothing scares Ana. She is fear__.|less|ful|est',
+    ], whys: [
+      'Hot soup can burn, so you need to take lots of care.',
+      'With no ink, the pen is without any use.',
+      'The map helped a lot, so it had plenty of use.',
+      'The jab did not hurt, so it was without pain.',
+      'Bright flags fill the hall with lots of colour.',
+      'Nothing scares Ana, so Ana is without fear.',
     ] },
     { id: 'which-word', ask: '', tip: 'Think about what each ending means: most, full of, or without.', lines: [
       'Which word means “full of hope”?|hopeful|hopeless|hoping',
@@ -44,6 +58,20 @@ export const SUFFIX_EST_FUL_LESS: BankSkill = {
       'Which word means “without any use”?|useless|useful|using',
       'Which word means “full of play”?|playful|playing|played',
       'Which word means “without a cloud”?|cloudless|cloudy|clouds',
+    ], whys: [
+      '“hope” takes “ful”, which means full of.',
+      '“care” takes “less”, which means without.',
+      '“kind” takes “est”, which means the most.',
+      '“use” takes “less”, which means without.',
+      '“play” takes “ful”, which means full of.',
+      '“cloud” takes “less”, which means without.',
+    ], clues: [
+      'Find the ending that sounds like the word “full”.',
+      'Find the ending that sounds like having less of a thing.',
+      'The ending “est” puts one above all the rest.',
+      'A leafless tree has no leaves. Use that same ending.',
+      'A thankful person is full of thanks. Use that same ending.',
+      'A sleeveless top has no sleeves. Use that same ending.',
     ] },
     { id: 'meaning', ask: '', tip: 'Cover the ending and read the base word, then think what the ending adds.', lines: [
       'What does “fearless” mean?|without fear|full of fear|the most fear',
@@ -52,6 +80,20 @@ export const SUFFIX_EST_FUL_LESS: BankSkill = {
       'What does “spotless” mean?|without spots|full of spots|the most spots',
       'What does “peaceful” mean?|full of peace|without peace|the most peace',
       'What does “endless” mean?|without an end|full of ends|the very end',
+    ], whys: [
+      '“less” means without, so the fear is missing.',
+      '“ful” means full of, and the base word is “help”.',
+      '“est” means the most, and the base word is “small”.',
+      '“less” means without, so there are no spots.',
+      '“ful” means full of, and the base word is “peace”.',
+      '“less” means without, so it never stops.',
+    ], clues: [
+      'The fearless climber went right to the top without shaking.',
+      'A helpful friend carries your bags and tidies up.',
+      'The smallest kitten was tinier than all the others.',
+      'She scrubbed the bench until it was spotless and shiny.',
+      'It was peaceful by the lake, with no noise or fuss.',
+      'The road seemed endless, as it just went on and on.',
     ] },
     { id: 'compare', ask: 'Which word fits?', tip: 'One is being picked out from a whole group. Which word does that job?', lines: [
       'Of all three pups, Pip is the __.|smallest|smaller|small',
@@ -59,7 +101,7 @@ export const SUFFIX_EST_FUL_LESS: BankSkill = {
       'This is the __ day of my whole life!|happiest|happier|happy',
       'Of all ten cousins, Mia is the __.|oldest|older|old',
       'That was the __ joke I have ever heard.|funniest|funnier|funny',
-    ] },
+    ], why: 'One is picked out from a whole group, so the word needs “est”, meaning the most.' },
     { id: 'base', ask: '', tip: 'Try the ending on each word. Which one makes a word you know?', lines: [
       'Which word can take “ful” on the end?|help|jump|tall',
       'Which word can take “ful” on the end?|wonder|under|sit',
@@ -67,6 +109,13 @@ export const SUFFIX_EST_FUL_LESS: BankSkill = {
       'Which word can take “less” on the end?|cloud|swim|glad',
       'Which word can take “est” on the end?|soft|book|chair',
       'Which word can take “est” on the end?|cold|table|jump',
+    ], whys: [
+      '“helpful” is a real word, but the other two do not work with “ful”.',
+      '“wonderful” is a real word, meaning very good.',
+      '“fearless” is a real word, meaning without fear.',
+      '“cloudless” is a real word, meaning with no clouds.',
+      '“softest” is a real word, meaning the most soft.',
+      '“coldest” is a real word, meaning the most cold.',
     ] },
   ],
 };

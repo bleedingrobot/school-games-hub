@@ -191,7 +191,7 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
         if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
       }
       return {
-        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, end: r.end,
         ...(r.correct ? { reward: rewardLine(a.activity) } : {}),
       };
     } catch (e) {
@@ -666,6 +666,7 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
           note={storm && (asking.activity === 'lock' || asking.activity === 'bonus') ? STORM_LINE[asking.activity] : MOMENT_LINE[asking.activity]}
           spot="boat"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onShowMe={() => backend.show(asking.seed, asking.question.slot)}
           onDone={(res) => finishAsk(res.correct)}
         />
       )}

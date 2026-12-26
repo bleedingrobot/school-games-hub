@@ -2,15 +2,22 @@ import type { BankSkill } from './bank';
 
 export const CONTRACTIONS_Y5: BankSkill = {
   id: 'contractions-y5',
-  help: { title: 'The apostrophe stands where letters were left out', steps: ['Say the long way first.', 'Find which letters were dropped and put ’ there.', '’s and ’d can stand for two things, so read the whole sentence.'] },
+  help: { title: 'The apostrophe stands where letters were left out', steps: ['Say the long way first.', 'Find which letters were dropped and put ’ there.', '“’s” and “’d” can stand for two things, so read the whole sentence.'], also: { title: 'Or try this', steps: ['Say your choice the long way.', 'Does it match what the question says or means?'] } },
   types: [
-    { id: 'not-odd', ask: '', tip: 'Not turns into n’t, but some of these words change more than that.', lines: [
+    { id: 'not-odd', ask: '', tip: 'Some of these change their letters. Say each choice the long way. Which one matches the question?', lines: [
       'What is the short way to write “will not”?|won’t|wouldn’t|weren’t',
       'What is the short way to write “shall not”?|shan’t|shouldn’t|wasn’t',
       'What is the short way to write “cannot”?|can’t|couldn’t|won’t',
       'What is the short way to write “do not”?|don’t|doesn’t|didn’t',
       'What is the short way to write “does not”?|doesn’t|don’t|didn’t',
       'What is the short way to write “did not”?|didn’t|doesn’t|don’t',
+    ], whys: [
+      'This one changes “will” to “wo” and drops the “o” in “not”.',
+      'The “ll” in “shall” and the “o” in “not” are left out.',
+      'The “no” in the middle is left out, and the apostrophe takes its place.',
+      'The “o” in “not” is left out, and the apostrophe takes its place.',
+      '“does” stays whole, and the apostrophe takes the place of “o” in “not”.',
+      '“did” stays whole, and the apostrophe takes the place of “o” in “not”.',
     ] },
     { id: 'not', ask: '', tip: 'Not turns into n’t. Keep the word before it.', lines: [
       'What is the short way to write “should not”?|shouldn’t|couldn’t|wouldn’t',
@@ -19,13 +26,19 @@ export const CONTRACTIONS_Y5: BankSkill = {
       'What is the short way to write “need not”?|needn’t|mustn’t|mightn’t',
       'What is the short way to write “is not”?|isn’t|aren’t|wasn’t',
       'What is the short way to write “were not”?|weren’t|wasn’t|aren’t',
-    ] },
+    ], why: 'The first word stays the same. The apostrophe takes the place of “o” in “not”.' },
     { id: 'am-are', ask: '', tip: 'Think about am and are. Which letter is dropped?', lines: [
       'What is the short way to write “I am”?|I’m|I’ll|I’ve',
       'What is the short way to write “you are”?|you’re|your|you’ve',
       'What is the short way to write “we are”?|we’re|we’ve|were',
       'What is the short way to write “they are”?|they’re|their|there',
       'What is the short way to write “who are”?|who’re|who’ve|who’s',
+    ], whys: [
+      'The “a” in “am” is left out, and the apostrophe goes there.',
+      'The “a” in “are” is left out. “your” is about owning.',
+      'The “a” in “are” is left out. “were” has no apostrophe and is about the past.',
+      'The “a” in “are” is left out. “their” and “there” mean other things.',
+      'The “a” in “are” is left out, and the apostrophe goes there.',
     ] },
     { id: 'is-us', ask: '', tip: 'Look at the second word. Which letters drop out of it?', lines: [
       'What is the short way to write “that is”?|that’s|that’ll|that’d',
@@ -34,6 +47,13 @@ export const CONTRACTIONS_Y5: BankSkill = {
       'What is the short way to write “where is”?|where’s|where’d|where’ll',
       'What is the short way to write “who is”?|who’s|whose|who’d',
       'What is the short way to write “let us”?|let’s|lets|let',
+    ], whys: [
+      'The “i” in “is” is left out, and the apostrophe goes there.',
+      'The “i” in “is” is left out. “theirs” is about owning.',
+      'The “i” in “is” is left out, and the apostrophe goes there.',
+      'The “i” in “is” is left out, and the apostrophe goes there.',
+      'The “i” in “is” is left out. “whose” asks about owning.',
+      'The “u” in “us” is left out. “lets” means allows.',
     ] },
     { id: 'have', ask: '', tip: 'Which letters are left at the end of have?', lines: [
       'What is the short way to write “might have”?|might’ve|mightn’t|mustn’t',
@@ -41,7 +61,7 @@ export const CONTRACTIONS_Y5: BankSkill = {
       'What is the short way to write “would have”?|would’ve|wouldn’t|won’t',
       'What is the short way to write “who have”?|who’ve|who’s|who’re',
       'What is the short way to write “there have”?|there’ve|there’s|there’ll',
-    ] },
+    ], why: 'The “ha” in “have” is left out, so the first word is followed by “’ve”.' },
     { id: 's-means', ask: '', tip: '’s can mean is or has. Try each one in the sentence.', lines: [
       '“It’s raining.” What does It’s mean here?|It is|It has|It was',
       '“He’s eaten his lunch.” What does He’s mean here?|He has|He is|He was',
@@ -49,6 +69,13 @@ export const CONTRACTIONS_Y5: BankSkill = {
       '“What’s he got?” What does What’s mean here?|What has|What is|What was',
       '“It’s been a fun day.” What does It’s mean here?|It has|It is|It was',
       '“Where’s my hat?” What does Where’s mean here?|Where is|Where has|Where was',
+    ], whys: [
+      'Try the long way: rain is falling now, and “raining” goes with “is”.',
+      '“eaten” goes with “has”. You would not say he is eaten his lunch.',
+      '“reading” goes with “is”. She is doing it now.',
+      '“got” here goes with “has”, asking what he is holding.',
+      '“been” goes with “has”. You would not say it is been.',
+      'It asks where the hat is now, so “is” makes sense.',
     ] },
     { id: 'd-means', ask: '', tip: '’d can mean had or would. Try each one in the sentence.', lines: [
       '“I’d like a turn.” What does I’d mean here?|I would|I had|I did',
@@ -57,6 +84,13 @@ export const CONTRACTIONS_Y5: BankSkill = {
       '“She’d love a puppy.” What does She’d mean here?|She would|She had|She did',
       '“They’d finished tea.” What does They’d mean here?|They had|They would|They did',
       '“He’d be happy to help.” What does He’d mean here?|He would|He had|He did',
+    ], whys: [
+      '“like” goes with “would”. You would not say I had like.',
+      '“gone” goes with “had”. It happened before you came.',
+      '“We had better” is the saying used to mean we should.',
+      '“love” goes with “would”. You would not say she had love.',
+      '“finished” goes with “had”. It was already done.',
+      '“be” goes with “would”. You would not say he had be.',
     ] },
     { id: 'fit', ask: 'Which one fits?', tip: 'Say the long way for each choice in the gap.', lines: [
       '__ got a new puppy!|We’ve|We’re|We’ll',
@@ -65,6 +99,13 @@ export const CONTRACTIONS_Y5: BankSkill = {
       '__ been to Rotorua twice.|I’ve|I’m|I’ll',
       'Do you know __ coming to tea?|who’s|whose|who’ve',
       'If you hurry, __ catch the bus.|you’ll|you’ve|you’re',
+    ], whys: [
+      '“got” goes with “have”, so it is the short way of “we have”.',
+      '“going” goes with “are”, so it is the short way of “they are”.',
+      'Say “I think it is my turn”. That needs the short way of “it is”.',
+      '“been” goes with “have”, so it is the short way of “I have”.',
+      'Say “who is coming”. “whose” is about owning.',
+      '“catch” goes with “will”, so it is the short way of “you will”.',
     ] },
   ],
 };

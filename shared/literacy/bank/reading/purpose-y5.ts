@@ -23,6 +23,12 @@ export const PURPOSE_Y5: BankSkill = {
       'algae: Why is the first word in capital letters?|to make people notice it|to show it is a name|to show it is a title',
       'vote: Why does the first sentence give a year?|to show when it happened|to show how long it took|to show how old Kate was',
       'tap: Why does it start with just one word?|to make us wonder|to tell us what to do|to show us who is there',
+    ], whys: [
+      'The list says “You need”, so you gather everything before you begin step 1.',
+      '“Does your dog hate the rain?” makes people with dogs want to hear more.',
+      '“STOP!” in big letters catches your eye before you go near the water.',
+      '“In 1893” tells us when women won the vote.',
+      'One small word, “Tap”, makes us ask what made the noise.',
     ] },
     { id: 'main-purpose', ask: '', tip: 'What does the writer most want to happen?', lines: [
       'feeder: What is the main purpose of this text?|to teach you to make something|to warn you about cats|to sell you some bird seed',
@@ -30,20 +36,38 @@ export const PURPOSE_Y5: BankSkill = {
       'shade: What is the main purpose of this letter?|to ask for some help|to say thank you|to give news about a tree',
       'parrots: What is the main purpose of this text?|to help us tell them apart|to say which parrot is best|to ask people to save parrots',
       'algae: What is the main purpose of this sign?|to keep people safe|to get people to swim|to explain how algae grows',
+    ], whys: [
+      'The title says “Make a bird feeder”, and the steps show you how.',
+      'Each part answers a question with facts, such as what eels eat.',
+      'The letter ends “Will you help us”, so it is asking for something.',
+      'It tells where each bird lives, how it looks and how it sounds.',
+      '“Do not swim” and “Do not drink” are there to stop people getting sick.',
     ] },
-    { id: 'the-layout', ask: '', tip: 'How does it help to set it out this way?', lines: [
+    { id: 'the-layout', ask: '', tip: 'Picture it all squashed into one big block. What would be harder to do or feel?', lines: [
       'feeder: Why do the steps have numbers?|to show the order to work in|to show how long each takes|to show which step is hardest',
       'eels: Why does each question have its own line?|to make answers easy to find|to make it sound like a poem|to show who is speaking',
       'tap: Why are the paragraphs so short?|to build the suspense|to give facts quickly|to list the steps',
       'algae: Why is each rule short and on its own line?|so people can read it fast|so people can add more rules|so it sounds like a story',
       'lunchbox: Why are the details on separate lines?|to make each one easy to spot|to show what order to go in|to make it look like a poem',
+    ], whys: [
+      'Numbers 1 to 4 tell you which step to do first, next and last.',
+      'Each question stands out, so you can find the answer you want.',
+      'Each short piece makes us stop and wait to find out what is tapping.',
+      'A short rule on its own line can be read at a glance.',
+      'Where it was, what is on it and where to take it each stand out.',
     ] },
-    { id: 'word-choice', ask: '', tip: 'What do these words make you think or feel?', lines: [
+    { id: 'word-choice', ask: '', tip: 'Take the words out and read it again. What is harder to follow or feel now?', lines: [
       'coat: Why does the writer use the rhyme “light”, “bright” and “overnight”?|to make the ad catchy|to teach us to spell|to make the dog sound funny',
       'shade: Why does the writer use the word “squeeze”?|to show it is too crowded|to show they are good friends|to show the tree is weak',
       'tap: Why does the writer say “one slow centimetre at a time”?|to make us wait|to teach us to measure|to show the curtain is heavy',
       'vote: Why does the writer use “First”, “Next” and “At last”?|to show the order of events|to show who was the fastest|to list the winners',
       'homework: Why does the writer ask “When does she get to play?”?|to show there is a problem|to plan a game with Tia|to find out Tia’s bedtime',
+    ], whys: [
+      'Rhyming words are fun and easy to remember, so the ad sticks in your head.',
+      'Fifty people have to “squeeze” under one small tree, so there is not enough room.',
+      'Going so slowly makes us wait, wondering what is behind the curtain.',
+      'These words tell us what happened first, what came next and how it ended.',
+      'Tia is busy every day in the text, so the question shows she needs free time.',
     ] },
     { id: 'the-ending', ask: '', tip: 'What does the last part leave you thinking or doing?', lines: [
       'feeder: Why does it end with “Now sit very still and wait”?|to hint that birds will come|to let the lard go hard|to give you a rest',
@@ -51,6 +75,12 @@ export const PURPOSE_Y5: BankSkill = {
       'tap: Why does it end with Hana going back to sleep?|to show there was no danger|to show it was all a dream|to make us more scared',
       'homework: Why does the writer end with just “Let them”?|to make the point strongly|to show the writer is unsure|to ask Tia a question',
       'lunchbox: Why does the writer end with a joke?|to make people smile and help|to say who took the lunch|to show it isn’t really lost',
+    ], whys: [
+      'The feeder is ready, so sitting very still hints that birds may visit.',
+      '“By Friday” gives a time limit, and free booties reward people who hurry.',
+      'It was only a wet branch, so Hana feels safe enough to sleep.',
+      'After all the reasons, two short words say firmly that children should have time.',
+      'A funny line about a muffin makes readers like Ari and want to help.',
     ] },
     { id: 'why-that-detail', ask: '', tip: 'Ask what the reader gets from that detail.', lines: [
       'coat: Why does the writer tell us what Mele said?|to show that the coat works|to show where coats are made|to show that Rusty is naughty',
@@ -58,6 +88,12 @@ export const PURPOSE_Y5: BankSkill = {
       'parrots: Why does the writer tell us about the kea’s call?|to give us another clue|to show that kea are rude|to show that kākā are silent',
       'vote: Why does the writer say how long the petition was?|to show how many people signed|to show how heavy paper is|to show how far people walked',
       'lunchbox: Why does the writer mention the gecko?|to help people spot the box|to ask people to find a pet|to show where the box was lost',
+    ], whys: [
+      'Rusty used to hide and now wants to go out, which shows the coat helps.',
+      'They have “already raised $200”, so they are doing their share.',
+      'The call is one more way to tell which parrot you have found.',
+      'A petition over 200 metres long had a great many names on it.',
+      'A gecko sticker makes this box easy to tell apart from other blue ones.',
     ] },
     { id: 'how-its-built', ask: '', tip: 'Look at the job of each part, from first to last.', lines: [
       'eels: How is this text organised?|as questions and answers|as steps to follow|as a problem and a fix',
@@ -65,13 +101,25 @@ export const PURPOSE_Y5: BankSkill = {
       'parrots: How is this text organised?|It compares two birds.|It tells one parrot’s story.|It gives steps to follow.',
       'vote: How is this text organised?|in the order things happened|as two sides of an argument|as questions and answers',
       'homework: How is this text organised?|the other side, then a reply|steps, from first to last|a week, told in a diary',
+    ], whys: [
+      'Each part starts with a question about eels and then answers it.',
+      'First it says there is not enough shade. Then it asks for help to get a shade sail.',
+      'It tells how kea and kākā are alike and how they differ.',
+      'It goes from 1893 through “First”, “Next” and “At last”.',
+      'It starts with what “some people say”, then “But” gives the writer’s answer.',
     ] },
-    { id: 'who-its-for', ask: '', tip: 'Who would need or enjoy this most?', lines: [
+    { id: 'who-its-for', ask: '', tip: 'Who is the writer talking to? Think who could use it or do what the writer wants.', lines: [
       'eels: Who is this text mainly for?|people curious about eels|people who want a pet eel|people who cook eels',
       'parrots: Who would find this text the most useful?|a bird spotter|a pet shop owner|a sheep farmer',
       'algae: Who is this sign mainly for?|people out by the river|people at the council office|people who train dogs',
       'homework: Whose mind does the writer most want to change?|adults who set homework|kids who play netball|Tia’s little cousins',
       'lunchbox: Who is this notice mainly for?|children at Ari’s school|shops that sell lunch boxes|Ari’s family at home',
+    ], whys: [
+      'It asks and answers questions that a curious reader would have about eels.',
+      'Telling kea and kākā apart is handy for someone who watches birds.',
+      'The sign warns against swimming and walking dogs there, so it is for visitors.',
+      'The writer argues against homework, so wants the people who give it to think again.',
+      'It speaks of the top field and Room 3, which children at that school know.',
     ] },
   ],
 };

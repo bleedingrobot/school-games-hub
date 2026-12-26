@@ -3,7 +3,7 @@ import type { BankSkill } from '../bank';
 /** RS.Y7.CMP.TXT.P1: Text forms and purpose */
 export const TEXT_FORMS_Y7: BankSkill = {
   id: 'text-forms-y7',
-  help: { title: 'What is it, and what is it for?', steps: ['Look at how it is set out.', 'Notice who is speaking, and to whom.', 'Ask what the writer wants it to do.'] },
+  help: { title: 'What is it, and what is it for?', steps: ['Look at how it is set out.', 'Notice who is speaking, and to whom.', 'Ask what the writer wants it to do.'], also: { title: 'What the names mean', steps: ['A news report tells what happened. Minutes record what a meeting talked about and decided.', 'A review says what someone thinks of a book or show. A playscript is for acting.', 'A science report tells how a test went. A diary entry is a private note about your day.'] } },
   texts: {
     seal: 'SLEEPY SEAL STOPS TRAFFIC ¶ Drivers in Seaview waited forty minutes yesterday when a young seal fell asleep on the main road. ¶ “It looked very comfortable,” said bus driver Tina Moana. ¶ Rangers moved the seal to a quiet beach. It was not hurt, and neither was anyone else.',
     pantry: 'A kitchen. Night. A torch moves in the dark. ¶ JONAH: (whispering) Is it still there? ¶ PIP: It’s in the pantry. I can hear it crunching. ¶ (The light snaps on. GRAN steps out of the pantry, holding a biscuit.) ¶ GRAN: Can I help you two?',
@@ -22,13 +22,25 @@ export const TEXT_FORMS_Y7: BankSkill = {
       'ice: What form of text is this?|a science report|a recipe|a weather report',
       'cans: What form of text is this?|a letter to a newspaper|a letter to a friend|a warning sign',
       'frog: What form of text is this?|a traditional-style tale|a page from a nature guide|a news report',
+    ], whys: [
+      'It has a headline, says what happened yesterday and quotes a bus driver.',
+      'It lists who was there, numbered items, actions and the closing time.',
+      'It has an aim, equipment, a method and results, as a test does.',
+      'It starts “To the Editor” and is signed by a reader.',
+      'It starts “Long ago” and explains in a made-up way why frogs have no tails.',
     ] },
-    { id: 'purpose', ask: '', tip: 'Ask what would go wrong if nobody had written it.', lines: [
+    { id: 'purpose', ask: '', tip: 'Ask what the writer hopes the reader will do, know or feel after reading it.', lines: [
       'council: What is the main purpose of this text?|to record what was decided|to persuade people to come|to complain about prices',
       'bench: What is the main purpose of this text?|to win votes|to thank a helper|to teach a game',
       'lantern: What is the main purpose of this text?|to help people choose a book|to teach people about boats|to retell the whole story',
       'ice: What is the main purpose of this text?|to share what a test showed|to get people to buy salt|to tell an exciting story',
       'frog: What is the main purpose of this text?|to entertain|to give pet care tips|to report an accident',
+    ], whys: [
+      'It notes what was agreed and who will do what.',
+      'The speaker says “If you choose me on Friday”, so is asking for votes.',
+      'It gives stars, says what is good and weak, and says who should borrow it.',
+      'It gives the aim, what was done and what happened.',
+      'A talking frog and a funny ending are there to be enjoyed.',
     ] },
     { id: 'clue', ask: '', tip: 'Choose the clue that this form nearly always has.', lines: [
       'seal: Which clue best shows that this is a news report?|a headline above the facts|a sleepy animal|a quiet beach',
@@ -36,6 +48,12 @@ export const TEXT_FORMS_Y7: BankSkill = {
       'bench: Which words best show that this is spoken aloud to a group?|Put up your hand|the end of term two|here is my promise',
       'custard: Which clue best shows that this is a diary entry?|private thoughts under a date|a friend who can’t keep quiet|a surprise that goes wrong',
       'cans: Which clue best shows the form of this text?|the greeting and the name|the number of cans|the name of the track',
+    ], whys: [
+      'News reports start with a short, bold headline and then tell the facts.',
+      'In a playscript, each line of talk begins with who says it.',
+      'Asking listeners to do something shows the speaker is in front of them.',
+      'A diary has the date and then what the writer privately thinks and feels.',
+      '“To the Editor” and a signed name show it is a letter sent to a newspaper.',
     ] },
     { id: 'reader', ask: '', tip: 'Ask who would be holding this, and why.', lines: [
       'pantry: Who would use this text most?|actors learning their lines|shoppers buying biscuits|cooks tidying a pantry',
@@ -43,6 +61,12 @@ export const TEXT_FORMS_Y7: BankSkill = {
       'bench: Who is this text meant for?|pupils who can vote|builders who make benches|new teachers',
       'lantern: Who is the writer mainly speaking to?|readers who enjoy puzzles|people who shop at night|parents of very young children',
       'custard: Who did the writer most likely have in mind?|only the writer|everyone at school|the caretaker',
+    ], whys: [
+      'A playscript is written for actors, who need to know what to say and do.',
+      'Minutes tell people what was talked about, even if they were not there.',
+      'The speaker asks to be chosen, so is talking to those who can vote.',
+      'The writer says to borrow it if you “like puzzles”.',
+      'It is a diary, which is usually written just for yourself.',
     ] },
     { id: 'why-not', ask: '', tip: 'Two forms can look alike. Find the thing that only one of them does.', lines: [
       'seal: What makes this a news report and not a diary entry?|The writer stays out of it.|It tells what happened.|It has an animal in it.',
@@ -50,6 +74,12 @@ export const TEXT_FORMS_Y7: BankSkill = {
       'custard: What makes this a diary entry and not a letter?|It isn’t sent to anyone.|It has a date.|It mentions a friend.',
       'cans: What makes this a letter to the editor and not a news report?|It gives a personal opinion.|It names a real problem.|It has a number in it.',
       'frog: What makes this a tale and not an information text?|Its reason is made up.|It is about an animal.|It mentions a pond.',
+    ], whys: [
+      'It tells the facts without “I”. A diary tells the writer’s own day and feelings.',
+      'An advertisement would not admit the thief was too easy to guess.',
+      'A letter is written to someone else. This has only a date and private thoughts.',
+      '“Surely the council can spare two?” is what the writer thinks, not just news.',
+      'Frogs did not really lose tails this way. Information gives true facts.',
     ] },
     { id: 'next-part', ask: '', tip: 'Work out the form first, then ask what usually comes next in it.', lines: [
       'seal: What would fit best as the next part of this text?|a comment from a ranger|a list of what you need|a rhyme about the sea',
@@ -57,13 +87,25 @@ export const TEXT_FORMS_Y7: BankSkill = {
       'council: What would fit best in this text, before the closing time?|3. Lost property.|Once, there was a sail.|Yours sincerely, Dev',
       'bench: What would fit best just before the final “Thank you”?|So please, vote for me.|The bench is 2 metres long.|The End',
       'ice: Which heading would most likely come next?|Conclusion|Characters|Chapter Two',
+    ], whys: [
+      'News reports often go on with what another person there has to say.',
+      'Gran has just spoken, so a playscript would give Jonah’s name and reply.',
+      'Minutes go on with numbered items, and items 1 and 2 are already there.',
+      'The speech has made a promise, so it ends by asking people to vote.',
+      'After results, a science report says what they show: the conclusion.',
     ] },
-    { id: 'where-found', ask: '', tip: 'Picture the place where people would look for a text like this.', lines: [
+    { id: 'where-found', ask: '', tip: 'Work out what kind of text it is and who it was written for. Where would they see it?', lines: [
       'seal: Where would you most likely find this text?|in a local newspaper|in a book of fairy tales|in a road rules handbook',
       'lantern: Where would you most likely find this text?|in a library magazine|on page one of the book|in a guide to boat safety',
       'custard: Where would you most likely find this text?|in a private notebook|on the staffroom wall|in the school newsletter',
       'cans: Where would you most likely find this text?|on a newspaper’s opinion page|on a post beside Marsh Track|in the writer’s diary',
       'frog: Where would you most likely find this text?|in a book of folk tales|in a science magazine|in a pet shop leaflet',
+    ], whys: [
+      'It is news about something that happened in Seaview yesterday.',
+      'It is a review telling library users about a book they could borrow.',
+      'It is a diary with private thoughts, so it is not meant to be seen.',
+      'A letter “To the Editor” is printed where newspapers share readers’ views.',
+      'It is an old-style story about why an animal is the way it is.',
     ] },
     { id: 'change-form', ask: '', tip: 'Keep the same events, but think how the new form would say them.', lines: [
       'pantry: If Pip wrote this as a diary entry, which line would fit?|I could hear it crunching.|I was holding a biscuit.|PIP: (scared) What is it?',
@@ -71,6 +113,12 @@ export const TEXT_FORMS_Y7: BankSkill = {
       'custard: If this became a news report, which headline would fit best?|SURPRISE IS OUT BY LUNCHTIME|CARETAKER PLANS A PARTY|FRIENDS NEVER SPEAK AGAIN',
       'ice: If this became a set of instructions only, which part would be cut?|Results|Method|Equipment',
       'frog: If this became a playscript, which line would fit best?|FROG: What a fine tail I have!|Frog had a fine, long tail.|Aim: To measure Frog’s tail.',
+    ], whys: [
+      'A diary uses “I” and tells what the writer noticed.',
+      'A poster needs a short, lively line with what and when.',
+      'A headline gives the main news in a few words: the secret got out.',
+      'Instructions say what you need and do. They do not say what happened last time.',
+      'A playscript puts the speaker’s name first, then the words they say.',
     ] },
   ],
 };

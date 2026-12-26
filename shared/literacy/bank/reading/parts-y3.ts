@@ -3,35 +3,83 @@ import type { BankSkill } from '../bank';
 /** RS.Y3.WRD.DEC.P2: in-, dis-, -less and -ful */
 export const PARTS_Y3: BankSkill = {
   id: 'parts-y3',
-  help: { title: 'Beginnings and endings carry meaning', steps: ['in- and dis- can mean not, or the opposite.', '-less means without.', '-ful means full of.'] },
+  help: { title: 'Beginnings and endings carry meaning', steps: ['“in” and “dis” can mean not, or the opposite.', 'The ending “less” means without.', 'The ending “ful” means full of.'] },
   types: [
-    { id: 'less', ask: '', tip: '-less means without.', lines: [
+    { id: 'less', ask: '', tip: 'The ending “less” means without.', lines: [
       'What does “fearless” mean?|without fear|full of fear|a little afraid',
       'What does “homeless” mean?|without a home|near a home|full of homes',
       'What does “spotless” mean?|without any spots|with big spots|with one spot',
       'What does “cloudless” mean?|without clouds|full of clouds|under a cloud',
       'What does “painless” mean?|without pain|full of pain|with some pain',
+    ], whys: [
+      'Fear plus “less”: there is none of it at all.',
+      'Home plus “less”: there is nowhere of your own to live.',
+      'Spot plus “less”: there is not one mark on it.',
+      'Cloud plus “less”: the sky has none at all.',
+      'Pain plus “less”: it does not hurt.',
+    ], clues: [
+      'The fearless girl climbed to the top and grinned.',
+      'The homeless dog slept in an old shed.',
+      'Dad scrubbed the bench until it was spotless.',
+      'It was a cloudless day, with blue sky all around.',
+      'The jab was painless, so I did not even cry.',
     ] },
-    { id: 'ful', ask: '', tip: '-ful means full of, or having a lot of.', lines: [
+    { id: 'ful', ask: '', tip: 'The ending “ful” means full of, or having a lot of.', lines: [
       'What does “joyful” mean?|full of joy|without joy|not joy',
       'What does “colourful” mean?|with lots of colour|with no colour|with one colour',
       'What does “thankful” mean?|full of thanks|without thanks|not thanked',
       'What does “playful” mean?|likes to play|never plays|played again',
       'What does “powerful” mean?|having lots of power|having no power|losing power',
+    ], whys: [
+      'Joy plus “ful”: there is plenty of happiness.',
+      'Colour plus “ful”: there is plenty of it.',
+      'Thank plus “ful”: you feel very glad and grateful.',
+      'Play plus “ful”: full of play, always ready for fun.',
+      'Power plus “ful”: there is plenty of strength.',
+    ], clues: [
+      'The joyful crowd cheered and danced.',
+      'The colourful kite was red, green and gold.',
+      'I was thankful that someone found my bag.',
+      'The playful puppy kept bringing me its ball.',
+      'The powerful engine pulled the whole train.',
     ] },
-    { id: 'in-not', ask: '', tip: 'in- can mean not.', lines: [
+    { id: 'in-not', ask: '', tip: 'The beginning “in” can mean not.', lines: [
       'What does “incorrect” mean?|not correct|very correct|correct again',
       'What does “incomplete” mean?|not complete|complete again|very complete',
       'What does “invisible” mean?|not able to be seen|easy to see|seen again',
       'What does “inactive” mean?|not active|very active|active again',
       'What does “indirect” mean?|not direct|very direct|direct again',
+    ], whys: [
+      '“in” means not, so there is a mistake in it.',
+      '“in” means not, so some of it is still missing.',
+      '“in” means not, and visible means you can see it.',
+      '“in” means not, and active means busy and moving.',
+      '“in” means not, and direct means going straight there.',
+    ], clues: [
+      'My sum was incorrect, so I tried it again.',
+      'The puzzle is incomplete with one piece gone.',
+      'The glass wall was so clear it seemed invisible.',
+      'The volcano has been inactive for a very long time.',
+      'We took an indirect road that wound round the hills.',
     ] },
-    { id: 'dis-not', ask: '', tip: 'dis- can mean not, or that something is undone.', lines: [
+    { id: 'dis-not', ask: '', tip: 'The beginning “dis” can mean not, or that something is undone.', lines: [
       'What does “disagree” mean?|not agree|agree again|agree a lot',
       'What does “disconnect” mean?|undo a connection|connect again|connect quickly',
       'What does “disobey” mean?|not obey|obey again|obey first',
       'What does “disappear” mean?|go out of sight|come into sight|look the same',
       'What does “dishonest” mean?|not honest|very honest|honest again',
+    ], whys: [
+      '“dis” means not, so two people think different things.',
+      '“dis” undoes it, so the two things are no longer joined.',
+      '“dis” means not, and to obey is to do as you are told.',
+      '“dis” turns appear into its opposite, so you cannot see it any more.',
+      '“dis” means not, and honest means telling the truth.',
+    ], clues: [
+      'I disagree. I think cats are better than dogs.',
+      'Disconnect the hose from the tap when you finish.',
+      'If you disobey the rule, you may miss your turn.',
+      'We watched the sun disappear behind the hill.',
+      'It is dishonest to take money and say you did not.',
     ] },
     { id: 'pick-less-ful', ask: 'Which word fits?', tip: 'Does the sentence need full of, or without?', lines: [
       'The baby bird was __ without its mother.|helpless|helpful|helping',
@@ -39,13 +87,25 @@ export const PARTS_Y3: BankSkill = {
       'Be __ with that sharp knife.|careful|careless|caring',
       'He was __ and spilled paint everywhere.|careless|careful|cared',
       'The old phone was broken and __.|useless|useful|using',
+    ], whys: [
+      'Without its mother, the chick can’t look after itself.',
+      'A person doing the dishes is giving a lot of help.',
+      'A sharp knife needs you to take plenty of care.',
+      'Spilling paint everywhere shows he took no care.',
+      'A broken phone is no use to anyone.',
     ] },
-    { id: 'pick-in-dis', ask: 'Which word fits?', tip: 'Read the whole sentence. Which word makes sense in it?', lines: [
+    { id: 'pick-in-dis', ask: 'Which word fits?', tip: 'Does the sentence need a “not” or opposite word? Try each word in the gap.', lines: [
       'Seven is an __ answer to two plus two.|incorrect|correctly|incorrectly',
       'Shoes on the table? Mum will __ of that!|disapprove|approve|approval',
       'The magician made the coin __, and no one could see it.|disappear|appearing|appear',
       'The jigsaw is __ because a piece is lost.|incomplete|completely|complete',
       'They __ about which team is best, so they argue.|disagree|agree|agreement',
+    ], whys: [
+      'Two plus two is four, so seven is wrong.',
+      'Mum does not want shoes on the table.',
+      'No one could see it, so the coin had gone from sight.',
+      'A lost piece means the puzzle is not finished.',
+      'People who argue do not think the same.',
     ] },
     { id: 'base', ask: '', tip: 'Take off the beginning or the ending. What is left?', lines: [
       'What is the base word in “dislike”?|like|dis|lick',
@@ -53,6 +113,12 @@ export const PARTS_Y3: BankSkill = {
       'What is the base word in “harmless”?|harm|less|arm',
       'What is the base word in “incorrect”?|correct|collect|in',
       'What is the base word in “distrust”?|trust|rust|dis',
+    ], whys: [
+      'Take “dis” off the front, and a whole word is left.',
+      'Take “ful” off the end, and a whole word is left.',
+      'Take “less” off the end, and a whole word is left.',
+      'Take “in” off the front, and a whole word is left.',
+      'Take “dis” off the front, and a whole word is left.',
     ] },
     { id: 'opposites', ask: '', tip: 'Which word part turns it around?', lines: [
       'Which word is the opposite of “careful”?|careless|carefully|caring',
@@ -60,6 +126,12 @@ export const PARTS_Y3: BankSkill = {
       'Which word is the opposite of “connect”?|disconnect|connecting|reconnect',
       'Which word is the opposite of “obey”?|disobey|obeyed|obeying',
       'Which word is the opposite of “harmful”?|harmless|harming|harmed',
+    ], whys: [
+      '“less” means without, so it turns full of care into no care.',
+      '“in” means not, so this one can’t be seen.',
+      '“dis” undoes the joining, so things come apart.',
+      '“dis” means not, so this is not doing as you are told.',
+      '“less” means without, so this one does no harm.',
     ] },
   ],
 };

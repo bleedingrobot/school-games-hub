@@ -21,6 +21,12 @@ export const CONCLUSION_Y6: BankSkill = {
       'totara: What bigger idea does the whole poem show?|Some gifts are for the future.|Neighbours give good advice.|Children grow up too quickly.',
       'jacket: What bigger idea does the whole text show?|Mending can beat buying new.|New things last the longest.|A high price means quality.',
       'omar: What bigger idea does the whole story show?|Words aren’t the only way.|A loud voice is a clear voice.|Good rules never change.',
+    ], whys: [
+      'Every family gave a little, and together it made a whole bridge.',
+      'Switching off a light is quick, yet it helps more birds reach the sea.',
+      'Grandad knew he was watering a tree for people who came later.',
+      'The cheap fix gave a jacket the writer still wears and others admire.',
+      'Words failed, but drawing in the dirt let them all understand.',
     ] },
     { id: 'proof', ask: '', tip: 'Find the detail that would convince someone who wasn’t sure.', lines: [
       'snail: “If you rush, you miss things.” Which words best support this idea?|Green|teased a snail|in one minute',
@@ -28,6 +34,12 @@ export const CONCLUSION_Y6: BankSkill = {
       'plane: “Mistakes can teach us.” Which words best support this idea?|She wrote down why|dropped like a stone|over the hedge',
       'jacket: “Old things can still be admired.” Which detail best supports this idea?|People ask where it’s from.|A new one is sixty dollars.|Aunty had to buy a zip.',
       'omar: “A newcomer can teach the group.” Which detail best supports this idea?|They still play Omar’s way.|They said the rules louder.|Grace drew with a stick.',
+    ], whys: [
+      'Flying across in a minute, the kākā saw nothing but “Green”.',
+      'The drawing gets his best frame on the wall, while the medal sits in a drawer.',
+      'Noting why each plane failed is how Nia got better.',
+      'Three people wanting to know where it came from shows they like it.',
+      'The class now plays by the rules Omar drew, so they learned from him.',
     ] },
     { id: 'purpose', ask: '', tip: 'Ask what the writer hopes you will think, feel or do afterwards.', lines: [
       'snail: Why did the writer most likely tell this story?|to make us slow down and look|to explain how a snail moves|to prove that kākā are clever',
@@ -35,6 +47,12 @@ export const CONCLUSION_Y6: BankSkill = {
       'totara: Why might the poet have written this?|to honour a patient man|to show how to plant a tree|to complain about neighbours',
       'plane: Why does the writer tell us about the planes that failed?|to show how Nia learned|to show that Nia was careless|to make her brother look kind',
       'jacket: What does the writer most want readers to do?|think before throwing away|pay more for a warm jacket|go to more parties',
+    ], whys: [
+      'The kākā learns to walk and notice things, and the reader is meant to as well.',
+      'It explains the harm lights do and says how easy it is to flick a switch.',
+      'The poem shows Grandad’s care and how it still helps the family.',
+      'The wrecks and her notes show that failing was part of how she succeeded.',
+      'A fixed jacket works well, so think twice before putting one in the rubbish.',
     ] },
     { id: 'ending', ask: '', tip: 'Read the last sentence again. What does it add to everything before it?', lines: [
       'bridge: What does the ending suggest about the bridge?|It belongs to everyone.|It was the mayor’s gift.|It was built too quickly.',
@@ -42,6 +60,12 @@ export const CONCLUSION_Y6: BankSkill = {
       'medal: Why does the last sentence matter so much to Mr Lal?|A child followed in his path.|He wants his old job back.|The bus has been repaired.',
       'totara: What does the swing show us at the end?|Grandad’s care paid off.|The tree never grew.|Grandad had wanted a swing.',
       'omar: What does the ending suggest about Omar now?|He is part of the group.|He still can’t follow.|He has left the class.',
+    ], whys: [
+      'The board with everyone’s answer became part of the bridge itself.',
+      'She hears of dew and ferns, and knows she missed them by flying fast.',
+      'A child who once rode his bus and drew it now drives the bus.',
+      'The tree he watered is now strong enough to hold a swing for a child.',
+      '“We have played his way” shows the class took him in.',
     ] },
     { id: 'title', ask: '', tip: 'A good title points to the big idea, not to one small detail.', lines: [
       'bridge: Which title best fits the bigger idea?|Built by All of Us|The Mayor’s Big Day|How to Paint a Board',
@@ -49,6 +73,12 @@ export const CONCLUSION_Y6: BankSkill = {
       'medal: Which title best fits the bigger idea?|Worth More Than Gold|The Missing Keys|How to Frame a Picture',
       'plane: Which title best fits the bigger idea?|Nineteen Tries|Over the Hedge|The Boy Who Laughed',
       'omar: Which title best fits the bigger idea?|Drawn Together|The Loudest Class|Lost in the Dirt',
+    ], whys: [
+      'The whole story is about every family helping to make it.',
+      'It links switching off the lights with keeping the birds safe.',
+      'The drawing from children means more to him than his medal.',
+      'It took nineteen planes, with a note each time, to fly far.',
+      'Drawing in the dirt is what brought Omar and the class together.',
     ] },
     { id: 'stands-for', ask: '', tip: 'Ask why the writer chose this object and what it reminds us of.', lines: [
       'bridge: What does the long board stand for?|everyone who helped|the cost of the bridge|the power of the mayor',
@@ -56,13 +86,25 @@ export const CONCLUSION_Y6: BankSkill = {
       'totara: What does the thin young tree stand for at the start?|hope for later years|a quarrel next door|a job half done',
       'plane: What does the notebook stand for at the end?|learning from each try|a love of drawing|anger at a brother',
       'jacket: What does the blue zip come to stand for?|a second life|money badly spent|a mistake by the shop',
+    ], whys: [
+      'It holds the answer to whose name goes on the sign: all who gave.',
+      'Children he once drove made it, so it reminds him of them.',
+      'Grandad planted it expecting it to be of use long after.',
+      'Nia writes down why each plane failed, then shows the book as her secret.',
+      'The old jacket gets to be worn again, with something bright added.',
     ] },
     { id: 'too-far', ask: '', tip: 'Check each idea against the text. Which one can’t it prove?', lines: [
       'snail: Which idea goes further than the text does?|The kākā will stop flying.|A slow trip can show you more.|Being fast has a downside.',
       'lights: Which idea goes further than the text does?|Seabirds are safe from lights.|Not all lights are needed.|Lights can confuse birds.',
-      'medal: Which idea goes further than the text does?|He wishes he had no medal.|He never lost the drawing.|The drawing matters to him.',
+      'medal: Which idea goes further than the text does?|He wishes he had no medal.|The drawing is on his wall.|The drawing matters to him.',
       'jacket: Which idea goes further than the text does?|No one should buy clothes.|A repair can save money.|A mended jacket can look good.',
       'omar: Which idea goes further than the text does?|Grace is the best at drawing.|Saying it louder never helped.|New people can bring ideas.',
+    ], whys: [
+      'The kākā only walks the next day. Nothing says she will give up flying.',
+      'Switching lights off helps, but the text never says all danger is gone.',
+      'The medal is kept in a drawer, but he never says he wishes he had none.',
+      'The writer likes mending, but never says to stop buying clothes.',
+      'Grace’s drawing helped, but nobody compares it with anyone else’s.',
     ] },
     { id: 'same-idea', ask: '', tip: 'Forget the topic. Look for the same lesson in a new place.', lines: [
       'bridge: Which of these shows the same bigger idea?|a meal where all bring a dish|a prize for the best cook|a cook who works alone',
@@ -70,6 +112,12 @@ export const CONCLUSION_Y6: BankSkill = {
       'lights: Which of these shows the same bigger idea?|slowing the car for ducklings|buying a stronger torch|staying up late for a film',
       'totara: Which of these shows the same bigger idea?|saving photos for grandkids|picking the first ripe plum|asking neighbours for help',
       'plane: Which of these shows the same bigger idea?|fixing a recipe that flopped|buying a cake for the fair|hiding a drawing that failed',
+    ], whys: [
+      'Many people each giving a bit is just how the bridge was built.',
+      'Going slowly and looking is what the kākā learned to do.',
+      'It is a small, easy act that keeps young animals safe.',
+      'Saving something now for children later is like planting the tōtara.',
+      'Trying again after a flop is how Nia got her plane to fly.',
     ] },
   ],
 };

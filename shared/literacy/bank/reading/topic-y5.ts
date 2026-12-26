@@ -5,61 +5,157 @@ export const TOPIC_Y5: BankSkill = {
   id: 'topic-y5',
   help: { title: 'Use what you know from other subjects', steps: ['Which subject is the word from?', 'Think what you learned about it.', 'A word can mean something else in another subject, so check the sentence.'] },
   types: [
-    { id: 'measuring', ask: '', tip: 'Think about measuring in maths.', lines: [
+    { id: 'measuring', ask: '', tip: 'Picture the thing and draw it. What could you measure or show about it?', lines: [
       '“The tank has a capacity of 50 litres.” What does capacity mean here?|how much it can hold|how heavy it is|how old it is',
       '“Find the area of the wall.” What do you find?|the space it covers|its colour|its thickness',
       '“The two paths are parallel.” What do parallel paths do?|never meet|cross once|go in circles',
       '“The temperature dropped below zero.” What was the weather like?|freezing|warm|mild',
       '“Record the data in a table.” What is a table here?|rows and columns|a wooden desk|a list of times tables only',
+    ], whys: [
+      'The 50 litres tells how much can go inside the tank.',
+      'Area is the amount of flat space inside the edges of a shape.',
+      'Parallel lines stay the same distance apart, so they can’t cross.',
+      'Water freezes at zero, so anything colder is very cold.',
+      'A table sets out facts in lines across and down.',
+    ], clues: [
+      'The jug has a capacity of two litres.',
+      'We need to know the area of the floor to buy carpet.',
+      'Train tracks run parallel to each other.',
+      'Check the temperature to see if you need a jacket.',
+      'I wrote each name and score in a table.',
     ] },
-    { id: 'space', ask: '', tip: 'Think about Earth and space.', lines: [
+    { id: 'space', ask: '', tip: 'Picture or act out the Sun, Earth, Moon or thing named. See which answer matches.', lines: [
       '“Earth takes a year to orbit the Sun.” What does orbit mean?|travel around|crash into|shine on',
       '“Gravity pulled the ball down.” What is gravity?|a force that pulls|a strong wind|a heavy ball',
       '“The Moon reflects light.” What does reflects mean?|bounces light back|makes its own light|blocks all light',
       '“The axis of Earth is tilted.” What does Earth do around its axis?|spins|stops|melts',
       '“The telescope showed craters.” What is a crater?|a hole made by a hit|a bright star|a cloud',
+    ], whys: [
+      'To orbit is to keep circling something in space.',
+      'Gravity is what draws things down towards the Earth.',
+      'The Moon shines only because sunlight hits it and comes off again.',
+      'An axis is a line that something turns around.',
+      'A crater is a bowl shaped dent left where a space rock landed.',
+    ], clues: [
+      'Satellites orbit the Earth again and again.',
+      'Without gravity, you would float off the floor.',
+      'A mirror reflects your face.',
+      'A wheel turns on its axis.',
+      'The rock from space left a huge crater in the ground.',
     ] },
-    { id: 'earth', ask: '', tip: 'Think about rocks, rivers and weather.', lines: [
+    { id: 'earth', ask: '', tip: 'Picture the hill, river or land in the sentence. What could be happening there?', lines: [
       '“Erosion has worn the cliff away.” What causes erosion?|wind and water|birds singing|new paint',
       '“The volcano is dormant.” What does dormant mean?|quiet for now|erupting today|under the sea',
       '“Lava ran down the hill.” What is lava?|hot melted rock|cold river water|loose sand',
       '“A drought hit the farms.” What was missing?|rain|sun|wind',
       '“The river’s source is in the hills.” What is its source?|where it begins|where it ends|its deepest part',
+    ], whys: [
+      'Waves, rain and wind slowly wear rock and soil away.',
+      'A dormant volcano is like one that is asleep. It is quiet, but could wake.',
+      'Lava is rock so hot that it flows out of a volcano.',
+      'A drought is a long dry time, so crops have too little water.',
+      'The source is the place a river starts from.',
+    ], clues: [
+      'Planting trees helps stop erosion of the river bank.',
+      'The dormant seeds waited in the soil until spring.',
+      'The glowing lava burned everything it touched.',
+      'In the drought, the grass turned brown and the ponds dried up.',
+      'We followed the stream up to its source, a small spring.',
     ] },
-    { id: 'electricity', ask: '', tip: 'Think about forces and electricity.', lines: [
+    { id: 'electricity', ask: '', tip: 'Think about forces, electricity and heat. What does this thing do to what touches it?', lines: [
       '“Friction slowed the sledge.” What is friction?|rubbing that slows things|a push from behind|a type of ice',
       '“The circuit was broken, so the bulb went out.” What does a circuit carry?|electricity|water|sound',
       '“Copper is a good conductor.” What does it let through?|electricity|light|air',
       '“Wear an insulating layer.” What does it do?|keeps heat in|lets heat out|makes you wet',
       '“The magnet attracts the pin.” What happens to the pin?|It moves to the magnet.|It moves away.|It melts.',
+    ], whys: [
+      'Friction is the rub between two surfaces, and it works against movement.',
+      'A circuit is a loop that power flows round to light the bulb.',
+      'A conductor lets power pass through it easily, as copper wire does.',
+      'Here insulating means stopping heat from getting through.',
+      'Attracts means pulls towards itself.',
+    ], clues: [
+      'Friction makes your hands warm when you rub them together.',
+      'Press the switch to close the circuit and the fan starts.',
+      'Metal is a good conductor, so wires are made of it.',
+      'A woolly jersey is good insulating clothing on a cold day.',
+      'Sugar on the bench attracts ants.',
     ] },
-    { id: 'living', ask: '', tip: 'Think about living things.', lines: [
+    { id: 'living', ask: '', tip: 'Picture the living thing. Look for a smaller word you know, then test each answer.', lines: [
       '“The species is endangered.” What does endangered mean?|at risk of dying out|very dangerous|newly found',
       '“Whales migrate each year.” What do they do?|travel a long way|change colour|sleep all year',
       '“Bees pollinate the flowers.” What does this help the plant do?|make seeds|lose leaves|move',
       '“The leaf absorbs sunlight.” What does absorbs mean?|takes in|throws out|hides from',
       '“It is a nocturnal animal.” When is it awake?|at night|at noon|only in summer',
+    ], whys: [
+      'The word has danger in it: there are so few left they may all die.',
+      'To migrate is to make a long trip to another place and back.',
+      'Pollen carried from flower to flower lets the plant form seeds.',
+      'A leaf soaks up the light to make food for the plant.',
+      'Nocturnal animals, such as kiwi, are busy after dark.',
+    ], clues: [
+      'The kākāpō is endangered, so people work hard to protect it.',
+      'Some birds migrate north before winter comes.',
+      'Insects pollinate fruit trees as they visit each flower.',
+      'A sponge absorbs water.',
+      'The morepork is nocturnal, so we hear it after bedtime.',
     ] },
-    { id: 'government', ask: '', tip: 'Think about how a country is run.', lines: [
+    { id: 'government', ask: '', tip: 'Think of a vote, a meeting or the news with this word. What did people do?', lines: [
       '“Parliament passed a new law.” What does passed mean here?|agreed to|walked past|threw away',
       '“Every citizen has rights.” What is a right here?|something you are allowed|the opposite of left|a correct answer',
       '“The Treaty was signed in 1840.” What is a treaty?|an agreement between groups|a type of ship|a winter feast',
       '“People protested in the street.” What did they do?|showed they did not agree|cleaned it|had a race',
       '“She was elected leader.” How was she picked?|by votes|by age|by height',
+    ], whys: [
+      'When a law is passed, enough people in Parliament vote yes.',
+      'A right is a freedom or thing that the law says you can have.',
+      'A treaty is a promise made between nations or peoples.',
+      'To protest is to show in public that you think something is wrong.',
+      'To elect is to choose someone by voting.',
+    ], clues: [
+      'The bill was passed after most members voted for it.',
+      'Every child has a right to go to school.',
+      'The two countries signed a treaty to end the war.',
+      'The crowd protested with signs about the new rule.',
+      'Our class elected two people for the school council.',
     ] },
-    { id: 'trade', ask: '', tip: 'Think about money and trade.', lines: [
+    { id: 'trade', ask: '', tip: 'Picture a shop or market. Who has the money, who has the things, and what happens?', lines: [
       '“New Zealand exports milk.” What does exports mean?|sells to other countries|buys from other countries|throws away',
       '“The shop made a profit.” What did it make?|more than it spent|less than it spent|a new shelf',
       '“We set a budget for the camp.” What is a budget?|a plan for money|a tent|a list of names',
       '“The demand for umbrellas went up.” What happened?|More people wanted them.|Shops ran out of rain.|They cost nothing.',
       '“The goods came by ship.” What are goods here?|things to sell|kind people|well-behaved pets',
+    ], whys: [
+      '“ex” means out, so the milk goes out of the country to be sold.',
+      'A profit is the money left over after the costs are paid.',
+      'A budget sets out what money you have and how you will spend it.',
+      'Demand is how much people want to buy something.',
+      'In trade, goods are the items that people buy and sell.',
+    ], clues: [
+      'We export apples on big ships to other lands.',
+      'Our cake stall made a profit of twenty dollars.',
+      'My budget lets me spend five dollars and save the rest.',
+      'In summer there is a big demand for ice blocks.',
+      'The truck was loaded with goods for the shops.',
     ] },
-    { id: 'two-meanings', ask: '', tip: 'The word has more than one meaning. Which one fits the sentence?', lines: [
+    { id: 'two-meanings', ask: '', tip: 'Find another word in the sentence that tells the topic. Pick the meaning that goes with it.', lines: [
       '“The current pulled the boat along.” What is a current here?|moving water|happening now|a flow of electricity',
       '“The branch closed on Monday, so we used another bank.” What is a branch here?|an office of a bank|part of a tree|a stick',
       '“The key to the graph is on the left.” What is the key here?|what the colours mean|a piano note|a door opener',
       '“The scale of the map is small.” What does scale tell you?|how sizes compare|how fish are covered|how to climb',
       '“Mark the face of the cube.” What is a face here?|a flat side|a smile|a clock',
+    ], whys: [
+      'It pulled a boat along, so it is something flowing in the water.',
+      'It closed and there is another bank, so it is one place of business.',
+      'It helps you read a graph, so it explains the colours or signs.',
+      'On a map, the scale tells what a small length stands for on land.',
+      'A cube has six of them, and each is a flat square.',
+    ], clues: [
+      'The strong current carried the stick down the river.',
+      'I paid in my money at our local branch.',
+      'Look at the key to see what each bar stands for.',
+      'On this scale, one centimetre stands for one kilometre.',
+      'Each face of a dice has a number of dots.',
     ] },
   ],
 };

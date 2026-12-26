@@ -16,12 +16,18 @@ export const BIAS_Y6: BankSkill = {
     puppy: 'Dear Mum, ¶ Here is why we need a puppy. Puppies are loyal. They get you out of the house. They make people happy, and Zara’s puppy can even shake hands. There is not one single reason to say no. I have already picked a name. ¶ Love, Manaia',
   },
   types: [
-    { id: 'which-side', ask: '', tip: 'Ask what the writer would say if you met them.', lines: [
+    { id: 'which-side', ask: '', tip: 'Does the writer push you one way, or share what different people think?', lines: [
       'uniform: Which side does the writer of this text take?|neither side|the side against a uniform|the side that wants a uniform',
       'wind: Whose side is this writer on?|nobody’s|the company’s|the walkers’',
       'cats: Who would agree most with this writer?|people who protect birds|people who let cats roam|people who find wētā ugly',
       'scooter: What is the writer’s view of scooters?|They don’t belong here.|They are fine with a bell.|They need a wider path.',
       'mall: What does the writer want us to think about the mall?|It is good for the whole town.|It gets far too crowded.|It took too long to build.',
+    ], whys: [
+      'The writer gives what “some parents” say and what “others say”, and picks neither.',
+      'The writer tells both the hopes and the worries without saying who is right.',
+      'The writer says cats harm native wildlife and tells owners to keep them in.',
+      '“Ruined” and “ban every scooter” show the writer wants them gone.',
+      '“A gift to the town” and “something for everyone” praise the mall for all.',
     ] },
     { id: 'missing-view', ask: '', tip: 'Think of everyone the subject touches. Who doesn’t get a say?', lines: [
       'pool: Whose reasons does the writer never explain?|the council’s|the swimmers’|the children’s',
@@ -29,6 +35,12 @@ export const BIAS_Y6: BankSkill = {
       'match: Whose side of the game is left out?|Hilltop School’s|Kauri School’s|the writer’s',
       'mall: Whose view might be missing from this newsletter?|shops in the old main street|the people who run the mall|the crowds on opening day',
       'puppy: Whose worries does Manaia skip over?|Mum’s|Zara’s|Manaia’s',
+    ], whys: [
+      'The council is called heartless, but we never hear why it might close the pool.',
+      'Owners who let cats roam are blamed, and they get no chance to explain.',
+      'The report speaks for Kauri. We hear nothing about how Hilltop played.',
+      'It is written by the mall, and says nothing about shops that may lose out.',
+      'Mum may have to pay for and look after a puppy, yet the letter skips that.',
     ] },
     { id: 'left-out', ask: '', tip: 'Ask which fact would weaken what the writer wants you to believe.', lines: [
       'pool: If all of these are true, which one would the writer rather not mention?|The pool leaks badly.|The pool is good for fitness.|The pool runs swimming clubs.',
@@ -36,6 +48,12 @@ export const BIAS_Y6: BankSkill = {
       'scooter: If all of these are true, which one would the writer rather not mention?|Most riders slow down.|Two riders had a crash.|Some riders have no bell.',
       'mall: If all of these are true, which one would the writer rather not mention?|Six older shops have closed.|The slide is free to use.|Two new cafés are opening.',
       'puppy: If all of these are true, which one would the writer rather not mention?|Vet visits cost a lot.|Puppies love to play.|Zara’s puppy is well behaved.',
+    ], whys: [
+      'A bad leak gives the council a good reason to close the pool.',
+      'Cold showers would make the camp sound less than perfect.',
+      'If most riders slow down, it is not true that riders are all careless.',
+      'Closed shops suggest the mall is not good for everyone in the town.',
+      'A big cost is a reason to say no, and Manaia says there is none.',
     ] },
     { id: 'loaded-words', ask: '', tip: 'Look for words that push your feelings instead of giving a fact.', lines: [
       'bay: Which word is there to make the camp sound perfect?|golden|cabins|summer',
@@ -43,6 +61,12 @@ export const BIAS_Y6: BankSkill = {
       'scooter: Which word shows the writer’s dislike most strongly?|ruined|footpaths|neighbour',
       'match: Which word tells you that the writer thinks the result was unfair?|robbed|Saturday|penalty',
       'mall: Which words give an opinion and not a fact?|a gift to the town|fifty shops|free parking',
+    ], whys: [
+      '“Golden” makes the sand sound special and lovely, more than just sand.',
+      '“Terrible harm” is strong wording that makes you feel worried.',
+      '“Ruined” says scooters have spoiled the footpaths completely.',
+      'To be “robbed” is to have something taken from you unfairly.',
+      'Calling it “a gift” is an opinion. The number of shops and parking can be checked.',
     ] },
     { id: 'add-a-line', ask: '', tip: 'Read the text again with each new line in it. How does it change?', lines: [
       'wind: Which new line would make this text one-sided?|Only a fool would say no.|The hill is north of the town.|The meeting starts at seven.',
@@ -50,13 +74,25 @@ export const BIAS_Y6: BankSkill = {
       'cats: Which new line would make this text fairer?|Many cat owners do care.|Lizards are hunted as well.|Cats see well in the dark.',
       'scooter: Which new line would make this text fairer?|Some riders are polite.|Riders never say sorry.|My neighbour was very upset.',
       'mall: Which new line would make this text fairer?|Some miss the old shops.|The slide has three bends.|There are more shops to come.',
+    ], whys: [
+      'Calling people fools for saying no takes a side and puts others down.',
+      'It gives the council’s reason, which the text had left out.',
+      'It says something good about the owners that the writer had blamed.',
+      'It admits that not all riders are rude and careless.',
+      'It lets in people who are not happy about the mall.',
     ] },
-    { id: 'influence', ask: '', tip: 'Notice how the text makes you feel, then ask why the writer wants that.', lines: [
+    { id: 'influence', ask: '', tip: 'Look at what the text gives you. What could a reader do or feel after it?', lines: [
       'uniform: What does this text help readers to do?|weigh up both views|vote against a uniform|buy cheaper clothes',
       'pool: How does the writer want readers to feel about the council?|angry|grateful|sorry for it',
       'bay: What does the writer hope readers will do?|book without waiting|compare it with other camps|bring their own tent',
       'scooter: How does “before somebody gets hurt” try to make readers feel?|worried|amused|proud',
       'puppy: What does Manaia want Mum to believe?|There are no problems.|Zara’s puppy is for sale.|Names are hard to choose.',
+    ], whys: [
+      'It gives reasons for and against, so readers can think about both.',
+      'Calling the council “heartless” is meant to make readers cross with it.',
+      '“Book today” and “places go fast” push readers to book straight away.',
+      'Picturing someone getting hurt makes readers worry and want a ban.',
+      'Manaia says there is “not one single reason to say no”.',
     ] },
     { id: 'one-or-both', ask: '', tip: 'Count the views. Does anyone get to disagree?', lines: [
       'uniform: Does this text give one side or both sides?|both sides|one side',
@@ -64,13 +100,25 @@ export const BIAS_Y6: BankSkill = {
       'pool: Does this text give one side or both sides?|one side|both sides',
       'match: Does this report tell the game from one side or both?|one side|both sides',
       'puppy: Does this letter give one side or both sides?|one side|both sides',
+    ], whys: [
+      'It tells what some parents say for a uniform and what others say against.',
+      'It has the company, the farmers, the walkers and the neighbours.',
+      'Every line is for keeping the pool, and the council gets no say.',
+      'Only Kauri’s view is given. Hilltop School does not get to answer.',
+      'It lists only good things about puppies and says there is no reason against.',
     ] },
-    { id: 'how-tell', ask: '', tip: 'Point to the part of the text that gives it away.', lines: [
+    { id: 'how-tell', ask: '', tip: 'Fair writing gives more than one side. Unfair writing leaves things out or says things facts don’t back up.', lines: [
       'uniform: How can you tell that this text is trying to be fair?|the words “some” and “others”|It begins with a question.|It mentions saving time.',
       'wind: How can you tell that this text is trying to be fair?|It gives hopes and worries.|It says when the meeting is.|It names the hill.',
       'bay: How can you tell that this text is one-sided?|It has only good points.|It names the camp.|It talks about families.',
       'cats: Which part is most unfair to cat owners?|saying that they don’t care|asking them to shut a door|saying that cats hunt at night',
       'match: Which part of the report makes you doubt what the writer says?|the final score|the day of the game|the name of the school',
+    ], whys: [
+      '“Some” and “others” show that two different views are being shared.',
+      'Giving the good hopes and the worries lets each side be heard.',
+      'Every sentence praises the camp, with no problem mentioned at all.',
+      'The writer cannot know what all those owners care about.',
+      'Hilltop won 4 to 1, so it is hard to believe Kauri were the real winners.',
     ] },
   ],
 };

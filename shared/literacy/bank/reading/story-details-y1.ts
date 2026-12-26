@@ -24,13 +24,25 @@ export const STORY_DETAILS_Y1: BankSkill = {
       'ferry: Who gave them a hug?|Uncle Rob|Nan|Theo',
       'sparrow: Who opened the windows?|Miss Kaur|Mr Kaur|the children',
       'soup: Who made soup with Noah?|Dad|Mum|Nan',
+    ], whys: [
+      'The story says Leilani put the pies in bags.',
+      'The story says Hemi held the torch.',
+      'Uncle Rob hugged them when they got off the ferry.',
+      'Miss Kaur opened all the windows to let it out.',
+      'The story starts with Dad and Noah making soup.',
     ] },
-    { id: 'where', ask: '', tip: 'Listen for the place.', lines: [
+    { id: 'where', ask: '', tip: 'Find that part. Listen for words like in, at and under.', lines: [
       'market: Where did Aunty Sefa sell the pies?|at the market|at school|at the beach',
       'play: Where was the school play?|in the hall|in the library|on the field',
       'sparrow: Where did the sparrow fly in?|the library|the hall|the shop',
       'rubbish: Where did Pita and his sister go?|to the beach|to the park|to the creek',
       'biscuit: Where did Biscuit hide?|under the bed|under the table|in the bath',
+    ], whys: [
+      'The story says she sold pies at the market.',
+      'The first words say the play was in the hall.',
+      'The story says a sparrow flew into the library.',
+      'The story says they went to the beach.',
+      'The story says Biscuit hid under the bed.',
     ] },
     { id: 'when', ask: '', tip: 'Listen for the day or the time of day.', lines: [
       'market: When did Aunty Sefa sell pies?|on Saturday|on Sunday|on Monday',
@@ -38,6 +50,12 @@ export const STORY_DETAILS_Y1: BankSkill = {
       'sparrow: When did the sparrow fly in?|at lunchtime|at bedtime|before school',
       'shoes: When did Lucy wear two colours?|on Monday|on Friday|on Sunday',
       'rubbish: When did they pick up rubbish?|in the morning|at night|after dinner',
+    ], whys: [
+      'The story starts with the words On Saturday.',
+      'The story starts with the words After dinner.',
+      'The story starts with the words At lunchtime.',
+      'On Monday, Lucy wore one red and one blue shoe.',
+      'The story starts with Early in the morning.',
     ] },
     { id: 'first', ask: '', tip: 'What came before all the other things?', lines: [
       'eel: What did they see first?|a frog|an eel|a duck',
@@ -45,6 +63,12 @@ export const STORY_DETAILS_Y1: BankSkill = {
       'soup: What did they cut up?|carrots|corn|apples',
       'rubbish: What did they do first at the beach?|got the rubbish|had toast|sat on the sand',
       'biscuit: What did Mum do first?|stopped the vacuum|shook his bowl|made the bed',
+    ], whys: [
+      'The story says First they saw a frog.',
+      'Amy filled the pot before she did anything else.',
+      'The story says First, they cut up the carrots.',
+      'They picked up rubbish. Then they sat and ate.',
+      'The story says First, Mum turned off the vacuum.',
     ] },
     { id: 'next', ask: '', tip: 'Find that part of the story, then think what came after it.', lines: [
       'seeds: What did Amy do after she put in the seeds?|gave them water|filled the pot|went outside',
@@ -52,6 +76,12 @@ export const STORY_DETAILS_Y1: BankSkill = {
       'soup: What went in after the carrots?|corn|milk|rice',
       'shoes: What did Lucy’s friends do on Tuesday?|wore odd shoes|hid her shoes|got dressed late',
       'biscuit: What did Mum do after the vacuum stopped?|shook his bowl|went to bed|gave him a bath',
+    ], whys: [
+      'She pushed in the seeds. Then she watered them.',
+      'The story says Then out it went.',
+      'The story says Next, they put in the corn.',
+      'Her friends liked it, so they did it too.',
+      'After turning it off, she shook his food bowl.',
     ] },
     { id: 'how-many-what-colour', ask: '', tip: 'Listen for numbers and colours.', lines: [
       'seeds: How many seeds did Amy put in?|two|three|six',
@@ -59,13 +89,25 @@ export const STORY_DETAILS_Y1: BankSkill = {
       'ferry: How many boats did Theo count?|nine|five|two',
       'shoes: What colours were Lucy’s shoes?|red and blue|red and green|blue and yellow',
       'rubbish: How many bags did they fill?|six|two|nine',
+    ], whys: [
+      'The story says she pushed in two seeds.',
+      'The story says Josh was a purple dragon.',
+      'The story says Theo counted nine boats.',
+      'Lucy wore one red shoe and one blue shoe.',
+      'The story says they picked up six bags.',
     ] },
-    { id: 'why', ask: '', tip: 'Listen for the part that tells the reason.', lines: [
+    { id: 'why', ask: '', tip: 'Find that part of the story. Listen just before and after it.', lines: [
       'market: Why did they go home early?|The pies were gone.|It was raining.|Leilani was sick.',
       'play: Why did Josh roar?|He forgot his words.|He was cross.|He saw a dragon.',
       'ferry: Why did they sit inside?|It was windy.|It was dark.|Nan was sleepy.',
       'shoes: Why did Lucy’s shoes not match?|It was dark.|She lost a shoe.|It was a game.',
       'biscuit: Why did Biscuit hide?|It was too loud.|He was sleepy.|He was naughty.',
+    ], whys: [
+      'The pies were all gone, so there were none left to sell.',
+      'He forgot what to say, so he roared instead.',
+      'The story says It was windy, so they sat inside.',
+      'She got dressed in the dark and could not see.',
+      'The story says The vacuum was too loud.',
     ] },
     { id: 'last', ask: '', tip: 'Think about how the story ends.', lines: [
       'eel: What did they see last?|a duck|an eel|a frog',
@@ -73,6 +115,12 @@ export const STORY_DETAILS_Y1: BankSkill = {
       'play: What did everyone do at the end?|clapped|roared|went to sleep',
       'ferry: What happened after the ferry ride?|They got a hug.|They saw a shark.|They had a swim.',
       'soup: What went into the soup last?|milk|corn|carrots',
+    ], whys: [
+      'The story says Last, they saw a duck.',
+      'The story says Last, she put it by the window.',
+      'The story ends with Then everyone clapped.',
+      'At the end, Uncle Rob gave them a hug.',
+      'The story says Last of all, Noah stirred in milk.',
     ] },
   ],
 };

@@ -21,6 +21,12 @@ export const PERSPECTIVE_Y7: BankSkill = {
       'bog: Whose view does this give?|farmers wanting more grass|families who fish for eels|scientists who study swamps',
       'nan: Which two times does Nan compare?|her childhood and now|her childhood and her wedding|her grandson’s past and future',
       'sewing: Whose view does this blog post give?|a pupil looking back in time|a girl at school in 1962|a boy who took woodwork',
+    ], whys: [
+      'It is signed “A Husband”, and he argues against women voting and petitions.',
+      '“Mr Hale showed us” and “only he may touch it” sound like a pupil talking about a teacher.',
+      'The writer cheers that a “useless bog” is now good grass, as a grass farmer would.',
+      'Nan talks about being sent out in 1965, then about following her grandson’s bus “now”.',
+      '“Our teacher” shows a pupil today, looking back at a timetable from 1962.',
     ] },
     { id: 'clue-to-the-time', ask: '', tip: 'Find the detail that would not fit another time.', lines: [
       'sign: Which detail tells you that the sign is modern?|the drone|the path|the farming',
@@ -28,6 +34,12 @@ export const PERSPECTIVE_Y7: BankSkill = {
       'coach: Which detail fits 1874 much better than today?|the way they travelled|the kūmara they ate|the jokes they told',
       'vote: Which words show that women could not yet vote?|if women are given the vote|the dinner on election day|our farming district',
       'phone: Which clue shows that telephones were still unusual there?|A new one is school news|Jean lives on a farm|Shouting is not allowed',
+    ], whys: [
+      'Drones have only been common in recent years. Paths and farming were around long before.',
+      'It says “By the year 2000” things will happen, so that year had not come yet.',
+      'They went by horse and coach. People still eat kūmara and tell jokes today.',
+      '“If women are given the vote” means it had not happened yet.',
+      'Getting one telephone is told as news for the school magazine, so it was not an everyday thing.',
     ] },
     { id: 'what-has-changed', ask: '', tip: 'Compare what people did or thought then with now.', lines: [
       'bog: What does this show about the time?|Wet land was seen as waste|Farmers wanted to save swamps|Eels were kept on farms',
@@ -35,6 +47,12 @@ export const PERSPECTIVE_Y7: BankSkill = {
       'nan: What has changed since 1965, going by Nan’s talk?|how closely we track children|what time breakfast is served|when the street lights come on',
       'comic: What does the comic show about 1955?|Rockets seemed exciting|Families already had robots|Children feared the future',
       'sewing: What does the timetable show about 1962?|Girls and boys were split up|Pupils chose their own classes|Boys were better at sewing',
+    ], whys: [
+      'The writer calls the swamp “useless” and is glad it has been drained for grass.',
+      'It was drained for farming a century ago, but now people are working to bring it back.',
+      'As a child no one knew where Nan was, but now Nan follows a grandson’s bus by phone.',
+      'The comic cries “Hurry up, future!” and dreams of a rocket for every family.',
+      'Girls had sewing, boys had woodwork and nobody could swap.',
     ] },
     { id: 'writers-attitude', ask: '', tip: 'Listen for the feeling behind the words.', lines: [
       'vote: What does the writer think of women voting?|It is not needed|It is long overdue|It would make dinner cheaper',
@@ -42,6 +60,12 @@ export const PERSPECTIVE_Y7: BankSkill = {
       'nan: What does Nan think is the best way to bring up children?|She can’t decide|the way she was raised|the way she does it now',
       'coach: How does the traveller feel about the village?|pleasantly surprised|bored and let down|nervous of the host',
       'sewing: How does Arlo’s feeling change?|from amused to troubled|from cross to cheerful|from worried to proud',
+    ], whys: [
+      'He says a wife can whisper to her husband and that this “has served” them well enough.',
+      'It welcomes visitors and happily lists the good the wetland does now that it is coming back.',
+      'Nan says “I’m not sure which of us has got it right.”',
+      'The traveller was told to expect a wilderness, but found gardens, laws and jokes.',
+      'Arlo laughed out loud at first, then stopped and asked a worried question.',
     ] },
     { id: 'another-view', ask: '', tip: 'Ask who would see this differently, and why.', lines: [
       'sign: Who would be most likely to disagree with the sign?|those who once drained it|school groups who plant there|people who gather tuna',
@@ -49,6 +73,12 @@ export const PERSPECTIVE_Y7: BankSkill = {
       'coach: Which view does the diary prove wrong?|the one heard in London|the one Hēmi’s daughter holds|the one in the village jokes',
       'bog: Who would have had good reason to disagree with the writer?|families who caught eels|farmers who wanted more grass|settlers who drained swamps',
       'phone: Which view in this text would seem strangest today?|that one phone is enough|that shouting isn’t needed|that neighbours share news',
+    ], whys: [
+      'People who drained it for grass saw the swamp as waste, so they may not want it back.',
+      'Many people today think cooking is not just a job for mothers.',
+      'London talk said it was a wilderness, but the writer found gardens and laws.',
+      'Eels lived in the swamp, so draining it took away a place where families could catch them.',
+      'Today many people have their own phone, so one for a whole school sounds odd.',
     ] },
     { id: 'reading-it-today', ask: '', tip: 'Put yourself in today and look back at the text.', lines: [
       'bog: Which word would someone who loves wetlands be least likely to use?|useless|ducks|creek',
@@ -56,20 +86,38 @@ export const PERSPECTIVE_Y7: BankSkill = {
       'comic: What would a reader today notice about the comic?|Its guesses were mostly wrong|Its rockets are now common|Its robots do all our homework',
       'coach: What can a reader today learn from the diary?|how one visitor’s view changed|how everyone in London lived|how the village looks today',
       'sewing: Why could this post not have been written in 1962?|It looks back and compares|It is full of sewing tips|It says the rule was fair',
+    ], whys: [
+      '“Useless” says the bog was worth nothing, but someone who loves wetlands sees great value there.',
+      'Nan follows a bus on a phone, which people could not do in 1965.',
+      'The year 2000 has passed, and families do not fly their own rockets or live on the Moon.',
+      'The writer was told to expect a wilderness, then went there and saw that this was wrong.',
+      'It looks back at 1962 from today and compares the rule with what pupils think now.',
     ] },
-    { id: 'place-and-people', ask: '', tip: 'Where people live, and with whom, shapes what they think.', lines: [
+    { id: 'place-and-people', ask: '', tip: 'Look for words about places, work and jobs at home. What do they tell you about this life?', lines: [
       'vote: What kind of place does the writer live in?|a farming area|a crowded city|a fishing port',
       'phone: What does the shared line tell us about Jean’s home?|It is in the country|It is beside the school|It is in a big town',
       'bog: How does this writer judge whether land is good?|by the grass it grows|by the birds it shelters|by how pretty it looks',
       'coach: Where did the traveller’s first idea of the place come from?|talk in London|an earlier visit there|a letter from Hēmi',
       'comic: What kind of family does the comic imagine?|one where Mother makes dinner|one where the children cook|one where Father stays home',
+    ], whys: [
+      'The writer speaks of “our farming district”.',
+      'Jean’s family shares a line with five other farms, so they live out among farms.',
+      'The writer is pleased the bog is now “good grass” and calls wet idle land a waste.',
+      'The diary says “In London I had been told to expect a wilderness.”',
+      'In the comic, “Mother will cook the dinner” while Father reads.',
     ] },
-    { id: 'taken-for-granted', ask: '', tip: 'Find what the writer believes without stopping to prove it.', lines: [
+    { id: 'taken-for-granted', ask: '', tip: 'Read the words around it. What idea or feeling is there, even if nobody spells it out?', lines: [
       'vote: What does the writer take for granted?|that cooking is a wife’s job|that wives have no opinions|that husbands will not vote',
       'phone: What does the writer take for granted?|that one phone is enough|that every home has a phone|that farms should be quiet',
       'sign: What does the sign take for granted?|that clean water matters|that drones help the birds|that eels are a nuisance',
       'nan: What does Nan mean by “My mother thought it was Tuesday”?|It was quite normal then|Her mother mixed up the days|Her mother was very worried',
       'sewing: What does “No one liked the answer” tell us about the class?|They find the rule unfair|They think Arlo sews badly|They wish they had woodwork',
+    ], whys: [
+      'He asks who will cook if women vote, as if only a wife could do it.',
+      'The writer says one phone will do and cannot think why anyone would want more.',
+      'It praises plants that help clean water, without stopping to say why clean water is good.',
+      'Children then were often out all day, so it felt like any ordinary day to Nan’s mother.',
+      'Arlo wondered if he could have sewed then, and the class did not like that he could not.',
     ] },
   ],
 };

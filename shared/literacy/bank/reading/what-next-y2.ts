@@ -17,12 +17,18 @@ export const WHAT_NEXT_Y2: BankSkill = {
     bike: 'Dad’s car would not start. The bus had gone. School was not far. Ben looked at his bike by the door.',
   },
   types: [
-    { id: 'event', ask: '', tip: 'Think about what the last sentence could lead to.', lines: [
+    { id: 'event', ask: '', tip: 'Read it all again. What is happening? What will that lead to?', lines: [
       'iceblock: What might happen next?|The ice block melts.|The ice block gets harder.|The dog gets too cold.',
       'tower: What might happen next?|The blocks fall down.|The tower gets taller.|The baby builds a tower.',
       'ducks: What might happen on Thursday?|Four ducks are there.|Two ducks are there.|No ducks are there.',
       'drum: What might happen next?|Grandad wakes up.|Tess goes to sleep.|Nīkau hides the chair.',
       'seeds: What might happen next?|A plant grows.|The seeds dry up.|The dot turns into a bug.',
+    ], whys: [
+      'The sun is hot and Ella is very slow.',
+      'The tower was leaning, and then it got a push.',
+      'One more duck has come each day.',
+      'BOOM is very loud, and loud noises wake people.',
+      'Seeds with water and a green dot are growing.',
     ] },
     { id: 'action', ask: '', tip: 'Think about what you would do if you were there.', lines: [
       'washing: What might Sione do next?|bring in the washing|hang out more washing|read his book again',
@@ -30,34 +36,64 @@ export const WHAT_NEXT_Y2: BankSkill = {
       'cat: What might Arlo do next?|feed the cat|wash the cat|shut the cat out',
       'newgirl: What might Zara do next?|play with the girl|take the ball home|sit by herself',
       'bike: What might Ben do next?|ride to school|wait for the bus|get in the car',
+    ], whys: [
+      'Rain looks close, and the washing must stay dry.',
+      'The tower got a push, so blocks will fall.',
+      'The cat is meowing and her bowl is empty.',
+      'The girl smiled and brought a ball to share.',
+      'The car and bus are out. He has a bike.',
     ] },
-    { id: 'say', ask: '', tip: 'Think about what is going on, then what fits.', lines: [
+    { id: 'say', ask: '', tip: 'What has just happened, or keeps happening? What fits that?', lines: [
       'washing: What might Sione say next?|“I hope it stays dry!”|“This sun is so hot!”|“I like this book.”',
       'tower: What might Kahu say next?|“Oh no, my tower!”|“Look how tall it is!”|“Who made this tower?”',
       'cat: What might Arlo say next?|“Here is your dinner.”|“You are too full.”|“Get out of the fridge!”',
       'ducks: What might the ducks say on Thursday?|“Here comes one more!”|“Where did they all go?”|“There are just two of us.”',
       'newgirl: What might the girl say next?|“Do you want to play?”|“Can I have my ball back?”|“I want to be alone.”',
+    ], whys: [
+      'A dark sky and wind often mean rain is coming.',
+      'Kahu made the tower, and now it has been pushed.',
+      'The bowl is empty, so Arlo can fill it.',
+      'One more duck has arrived each day so far.',
+      'She has a ball and a smile, ready to play.',
     ] },
-    { id: 'feel', ask: '', tip: 'Put yourself in their place.', lines: [
+    { id: 'feel', ask: '', tip: 'Think: if this happened to you, how would you feel?', lines: [
       'iceblock: How might Ella feel when she looks at her ice block?|sad|proud|sleepy',
       'tower: How might Kahu feel next?|upset|proud|hungry',
       'togs: How might Moana feel in the car?|excited|scared|bored',
       'drum: How might Grandad feel next?|surprised|proud|lonely',
       'newgirl: How might Zara feel next?|happier|sadder|crosser',
+    ], whys: [
+      'A melted ice block is no good to eat.',
+      'Kahu worked to build it, and now it falls.',
+      'Trips to the beach are fun.',
+      'A sudden BOOM wakes you with a jump.',
+      'She was alone, and now someone wants to play.',
     ] },
-    { id: 'clue', ask: '', tip: 'Go back and find the words that helped you guess.', lines: [
+    { id: 'clue', ask: '', tip: 'Read each one by itself. Which makes you think of it?', lines: [
       'washing: Which words help you guess that it might rain?|“The sky went dark”|“He put down his book”|“out on the line”',
       'iceblock: Which words help you guess the ice block may melt?|“The sun was hot.”|“a big ice block”|“to pat a dog”',
       'togs: Which words help you guess they may go to the beach?|“the bucket and spade”|“the car keys”|“with a grin”',
       'drum: Which word helps you guess that Grandad may wake up?|“BOOM!”|“crept”|“asleep”',
       'seeds: Which words help you guess that a plant may come up?|“a tiny green dot”|“in a pot”|“Each day”',
+    ], whys: [
+      'Dark clouds often bring rain.',
+      'Heat is what makes ice melt.',
+      'People take these to play in the sand.',
+      'A very loud noise can wake someone.',
+      'A green dot is a new shoot poking up.',
     ] },
-    { id: 'place', ask: '', tip: 'Look for things that belong in one place.', lines: [
+    { id: 'place', ask: '', tip: 'Think what they need or keep doing. Where can that happen?', lines: [
       'washing: Where might Sione go next?|out to the line|off to bed|to the library',
       'togs: Where might Moana and Dad go next?|to the beach|to the shops|to school',
       'ducks: Where might the next duck go?|to the pond|to the sea|to the park',
       'newgirl: Where might the two girls go next?|out to play|home to bed|to a shop',
       'bike: Where might Ben go next?|to school|to the bus stop|to the shops',
+    ], whys: [
+      'His washing is on the line, and rain is near.',
+      'Togs, sunscreen, bucket and spade are beach things.',
+      'Each day a new duck has come to the pond.',
+      'The girl has a ball, so they can play.',
+      'School is not far, and Ben has a bike.',
     ] },
     { id: 'need', ask: '', tip: 'Ask what would help with what comes next.', lines: [
       'iceblock: What might Ella need soon?|a cloth for her hands|a coat to keep warm|a lead for her dog',
@@ -65,13 +101,25 @@ export const WHAT_NEXT_Y2: BankSkill = {
       'cat: What might Arlo need next?|some cat food|a cat brush|a ball for the cat',
       'seeds: What might Leo need tomorrow?|more water|more seeds|a new pot',
       'bike: What might Ben need next?|his helmet|the car keys|a bus card',
+    ], whys: [
+      'A melting ice block makes sticky hands.',
+      'You need to dry off after a swim.',
+      'Her bowl is empty and she is meowing.',
+      'Plants need water every day to grow.',
+      'A helmet keeps your head safe on a bike.',
     ] },
-    { id: 'what-if', ask: '', tip: 'Change one thing in the text, then think again.', lines: [
+    { id: 'what-if', ask: '', tip: 'Read the if part. Follow the pattern, or picture the change.', lines: [
       'cat: If Arlo walks away, what might the cat do?|meow again|go to sleep, full|fill the bowl',
       'ducks: If it goes on like this, how many ducks will be there on Friday?|five|four|three',
       'drum: If Nīkau had missed the drum, what might have happened?|Grandad would sleep on.|Grandad would jump up.|The drum would go boom.',
       'seeds: If Leo stops giving water, what might happen?|The plant may dry up.|The plant may grow faster.|The pot may fill up.',
       'bike: If the car had started, what might have happened?|Dad would drive Ben.|Ben would ride his bike.|Ben would miss school.',
+    ], whys: [
+      'The cat is still hungry, so she will ask again.',
+      'One more comes each day. Count on past Thursday.',
+      'The BOOM is what would wake him. With no BOOM, he sleeps.',
+      'Plants need water to stay alive.',
+      'Ben only needs his bike because the car will not start.',
     ] },
   ],
 };

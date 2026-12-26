@@ -47,7 +47,7 @@ export function sayWords(text: string, label = false): string {
       .replace(/\blike (ay|ee|oh)\b/g, (_, sound: string) => `like long ${sound[0].toUpperCase()}`)
       .replace(/\b(like|the) (i in|ch|ts|wh)\b/g, (_, before: string, letters: string) => (letters === 'i in' ? `${before} the I in` : `${before} ${letterNames(letters)}`))
       .replace(/\bzz\b/g, 'Z Z')
-      .replace(/“([a-z]+)”/g, (all, letters: string) => (LETTERS_ONLY.test(letters) ? `“${letterNames(letters)}”` : all))
+      .replace(/“([a-z]+)”/g, (all, letters: string) => (letters === 'a' || LETTERS_ONLY.test(letters) ? `“${letterNames(letters)}”` : all))
       // A letter by itself. Not a or I (nearly always words), nor the end of "it’s" or the start of "c-can’t".
       .replace(/(?<![\p{L}’-])([b-hj-z])(?![\p{L}’-])/gu, letterNames)
       .replace(/(?<![\p{L}’-])(\p{Ll}+)(?![\p{L}’-])/gu, (word) => PART[word] ?? word)

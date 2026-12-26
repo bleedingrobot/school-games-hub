@@ -4,15 +4,22 @@ const FITS = { ask: 'Which beginning fits?' } satisfies Partial<BankType>;
 
 export const PREFIX_Y5: BankSkill = {
   id: 'prefix-y5',
-  help: { title: 'A beginning changes what the word means', steps: ['semi- means half and sub- means under.', 'mis- means wrongly, multi- means many and pre- means before.'] },
+  help: { title: 'A beginning changes what the word means', steps: ['“semi” means half and “sub” means under.', '“mis” means wrongly, “multi” means many and “pre” means before.'] },
   types: [
-    { id: 'semi', ...FITS, tip: 'Which beginning is about half, or partly?', lines: [
+    { id: 'semi', ...FITS, tip: 'Think about half or partly. Try each beginning and listen for a word you have met.', lines: [
       'Half a circle is a __circle.|semi|sub|pre',
       'The game just before the final is a __-final.|semi|sub|mis',
       'A __-precious stone is pretty but not rare.|semi|sub|multi',
       'We sat in the __-darkness of the cave.|semi|mis|multi',
       'A __-detached house shares one wall.|semi|sub|multi',
       'A __colon looks like a dot over a comma.|semi|mis|multi',
+    ], whys: [
+      'A circle cut in two gives half circles, and “semi” means half.',
+      'The games just before the final are halfway to winning, and “semi” means half.',
+      'The stone is only partly precious, and “semi” can mean partly.',
+      'It was only partly dark in the cave, and “semi” can mean partly.',
+      'One wall is joined and the others are free, so it is only partly detached.',
+      'A semicolon is partly like a full stop. It pauses partway between a comma and a full stop.',
     ] },
     { id: 'sub', ...FITS, tip: 'Which beginning is about being under or below?', lines: [
       'A ship that goes under water is a __marine.|sub|multi|mis',
@@ -21,6 +28,13 @@ export const PREFIX_Y5: BankSkill = {
       'The __soil is under the top layer of soil.|sub|mis|multi',
       'The diver will __merge under the waves.|sub|mis|pre',
       'A small heading under the title is a __heading.|sub|semi|multi',
+    ], whys: [
+      'It travels under the water, and “sub” means under.',
+      'The path goes under the road, and “sub” means under.',
+      'It was so cold it went under zero, and “sub” means under.',
+      'This soil lies under the top layer, and “sub” means under.',
+      'The diver goes under the waves, and “sub” means under.',
+      'It sits under the main title, and “sub” means under.',
     ] },
     { id: 'mis', ...FITS, tip: 'Is something being done wrongly or badly?', lines: [
       'To spell a word wrong is to __spell it.|mis|pre|semi',
@@ -29,6 +43,13 @@ export const PREFIX_Y5: BankSkill = {
       'It is easy to __read a tiny map.|mis|sub|semi',
       'Please don’t __behave at the pool.|mis|sub|multi',
       'The __leading sign sent us the wrong way.|mis|multi|semi',
+    ], whys: [
+      'The word is spelt wrongly, and “mis” means wrongly.',
+      'A wrong total comes from counting wrongly, and “mis” means wrongly.',
+      'You heard hat when I said cat, so you heard wrongly.',
+      'Tiny words on a map are easy to read wrongly.',
+      'This is about behaving badly, and “mis” means badly or wrongly.',
+      'The sign sent us the wrong way, so it led us wrongly.',
     ] },
     { id: 'multi', ...FITS, tip: 'Is there more than one, or lots of something?', lines: [
       'A __coloured kite has many colours.|multi|semi|sub',
@@ -37,6 +58,13 @@ export const PREFIX_Y5: BankSkill = {
       'A __millionaire has many millions.|multi|semi|mis',
       'A __-tool can do lots of different jobs.|multi|sub|mis',
       'To __task is to do many jobs at once.|multi|mis|sub',
+    ], whys: [
+      'The kite has many colours, and “multi” means many.',
+      'The building has many floors, and “multi” means many.',
+      'The day shares many cultures, and “multi” means many.',
+      'This person has many millions, and “multi” means many.',
+      'The tool does lots of different jobs, and “multi” means many.',
+      'You are doing many jobs at once, and “multi” means many.',
     ] },
     { id: 'pre', ...FITS, tip: 'Does something happen ahead of time?', lines: [
       'Please __heat the oven before you bake.|pre|sub|semi',
@@ -45,6 +73,13 @@ export const PREFIX_Y5: BankSkill = {
       'Dinosaurs lived in __historic times.|pre|sub|mis',
       'You can __pay for the trip before you go.|pre|sub|semi',
       'We took __made sandwiches to the picnic.|pre|sub|multi',
+    ], whys: [
+      'The oven gets hot before you bake, and “pre” means before.',
+      'We saw it before the film came out, and “pre” means before.',
+      'It comes before real school, and “pre” means before.',
+      'Dinosaurs lived before history was written down, and “pre” means before.',
+      'You pay before you go, and “pre” means before.',
+      'The sandwiches were made before the picnic, and “pre” means before.',
     ] },
     { id: 'means', ask: '', tip: 'Think of a word you know with this beginning, like submarine.', lines: [
       'What does the beginning semi- mean?|half|under|many',
@@ -52,6 +87,18 @@ export const PREFIX_Y5: BankSkill = {
       'What does the beginning mis- mean?|wrongly|before|half',
       'What does the beginning multi- mean?|many|half|under',
       'What does the beginning pre- mean?|before|after|wrongly',
+    ], whys: [
+      'A semicircle is half a circle, so “semi” means half.',
+      'A submarine goes under the sea, so “sub” means under.',
+      'To misspell is to spell wrongly, so “mis” means wrongly.',
+      'Multicoloured things have many colours, so “multi” means many.',
+      'To preheat is to heat before cooking, so “pre” means before.',
+    ], clues: [
+      'A semicircle looks like a circle cut down the middle.',
+      'A subway takes you down below the road.',
+      'If you misplace your hat, you put it in the wrong spot.',
+      'A multi-tool can do lots of jobs.',
+      'A preschool is where you go ahead of starting big school.',
     ] },
     { id: 'word-means', ask: '', tip: 'Look at the beginning first, then the rest of the word.', lines: [
       '“Preheat the oven.” What does preheat mean?|heat before|heat wrongly|heat below',
@@ -60,6 +107,20 @@ export const PREFIX_Y5: BankSkill = {
       '“Sit in a semicircle.” What does semicircle mean?|half a circle|a full circle|many circles',
       '“Subzero weather.” What does subzero mean?|below zero|above zero|exactly zero',
       '“We had a preview.” What does preview mean?|an early look|a wrong look|a second look',
+    ], whys: [
+      '“pre” means before, so the oven is heated ahead of baking.',
+      '“mis” means wrongly, so the words were not heard right.',
+      '“multi” means many and the rest of the word is about colour.',
+      '“semi” means half, so the shape is half of a circle.',
+      '“sub” means under, so the number is under zero.',
+      '“pre” means before, so you get a look ahead of time.',
+    ], clues: [
+      'The beginning “pre” is also in preschool, which comes ahead of school.',
+      'The beginning “mis” is also in mistake.',
+      'The beginning “multi” is also in multiply, which makes more and more.',
+      'The beginning “semi” is also in semi-final, halfway to winning.',
+      'The beginning “sub” is also in submarine.',
+      'The beginning “pre” means ahead of time, and a view is a look.',
     ] },
     { id: 'which-word', ask: '', tip: 'Pick the beginning that matches the meaning, then check the whole word.', lines: [
       'Which word means “to count wrongly”?|miscount|recount|discount',
@@ -68,6 +129,13 @@ export const PREFIX_Y5: BankSkill = {
       'Which word means “half of a circle”?|semicircle|circus|circuit',
       'Which word means “to behave badly”?|misbehave|behave|belong',
       'Which word means “to heat before cooking”?|preheat|reheat|overheat',
+    ], whys: [
+      '“mis” means wrongly, so this word means to count wrongly.',
+      '“pre” means before, and view means a look.',
+      '“sub” means under and “marine” is about the sea.',
+      '“semi” means half, and it is joined to circle.',
+      '“mis” means badly or wrongly, joined to behave.',
+      '“pre” means before, so the heating comes before cooking.',
     ] },
   ],
 };

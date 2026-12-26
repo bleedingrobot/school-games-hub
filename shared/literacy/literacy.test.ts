@@ -11,7 +11,7 @@ import type { FactStats } from '../maths/leitner';
 import { BANK } from './bank';
 import { readLine, readText } from './bank/bank';
 import { keyOf, literacyFocus, literacyQuestion } from './pack';
-import { GAP, isLiteracyKey, pictureFile } from './show';
+import { GAP, isLiteracyKey, LETTER_PICTURES, pictureFile } from './show';
 import readingIds from '../report/reading-item-ids.json';
 import readingMarkers from '../report/reading-markers.json';
 import { READING_SKILLS } from './reading';
@@ -65,6 +65,7 @@ it('marks every question, sends no answer or record to the browser, and never re
         const sent = publicQuestion(q, 0) as unknown as Record<string, unknown>;
         expect(sent).not.toHaveProperty('answer');
         expect(JSON.stringify(sent)).not.toContain('lit:');
+        expect(sent).not.toHaveProperty('end');
         expect(q.literacy!.say.length).toBe(1 + (skill.readTexts ? 1 : 0) + (type.ask ? 1 : 0) + (type.sound || type.quiet || type.hear || type.silent ? 0 : q.choices!.length) - (type.silent ? 1 : 0));
         // Where reading is the skill, Hear it never reads the words.
         if (type.silent) expect(q.literacy!.say).toEqual([type.ask]);
@@ -74,9 +75,46 @@ it('marks every question, sends no answer or record to the browser, and never re
       });
 });
 
+it('has help that fits a phone, and a reason of its own for every question', () => {
+  const wrongs: string[] = [];
+  for (const skill of BANK.values())
+    for (const type of skill.types) {
+      const at = `${skill.id}/${type.id}`;
+      if (!!type.why === !!type.whys) wrongs.push(`${at}: give it a why or whys`);
+      for (const list of [type.whys, type.clues]) if (list && list.length !== type.lines.length) wrongs.push(`${at}: ${list.length} for ${type.lines.length} questions`);
+      const cards = [skill.help, skill.help.also, type.also].flatMap((c) => (c ? [c.title, ...c.steps] : []));
+      for (const words of [...cards, type.tip, type.why, ...(type.whys ?? []), ...(type.clues ?? [])])
+        if (words !== undefined && (!words || words.length > 130 || /['"*_]/.test(words))) wrongs.push(`${at}: ${words}`);
+      // A clue that says a word to pick gives it away. Letters to pick ("ai") may turn up inside one.
+      type.clues?.forEach((clue, n) => {
+        const right = readLine(type.lines[n]).right.toLowerCase();
+        if (right.length > 3 && ` ${clue.toLowerCase().replace(/[^\p{L}’]+/gu, ' ')} `.includes(` ${right} `)) wrongs.push(`${at}: “${clue}” says the answer`);
+      });
+    }
+  expect(wrongs).toEqual([]);
+});
+
+it('gives the answer and why only when asked, or after a wrong answer, and only for the question they are on', async () => {
+  const services = { ...memoryServices(), maths: async () => context(), literacy: async () => true };
+  const call = async (body: Record<string, unknown>) => (await handleBite(services, 'p', body)) as { status: number; body: Record<string, unknown> };
+  const { seed, questions } = (await call({ type: 'start' })).body as { seed: string; questions: { choiceLabels: string[] }[] };
+  const end = (await call({ type: 'show', seed, slot: 0 })).body as { answer: string; why: string; say: string[] };
+  expect(questions[0].choiceLabels).toContain(end.answer);
+  expect(end.why.length).toBeGreaterThan(5);
+  expect((await call({ type: 'show', seed, slot: 1 })).status).toBe(400);
+  const right = questions[0].choiceLabels.indexOf(end.answer);
+  const wrong = (await call({ type: 'answer', seed, slot: 0, value: right === 0 ? 1 : 0, ms: 4000, activity: 'boost' })).body;
+  expect(wrong).toMatchObject({ correct: false, answer: right, end });
+  const next = (await call({ type: 'show', seed, slot: 1 })).body as { answer: string };
+  const good = (await call({ type: 'answer', seed, slot: 1, value: questions[1].choiceLabels.indexOf(next.answer), ms: 4000, activity: 'boost' })).body;
+  expect(good.correct).toBe(true);
+  expect(good).not.toHaveProperty('end');
+});
+
 it('has every picture a question shows, and no spare ones', () => {
   const shown = [...BANK.values()].flatMap((s) => s.types.flatMap((t) => t.lines.map(readLine))).flatMap((l) => [...(l.picture ? [l.picture] : []), ...(l.pictures ? [l.right, ...l.wrong] : [])]);
-  expect([...new Set(shown.map(pictureFile))].sort()).toEqual(readdirSync('public/literacy').map((f) => `literacy/${f}`).sort());
+  const letters = Object.values(LETTER_PICTURES).map(([, picture]) => picture);
+  expect([...new Set([...shown, ...letters].map(pictureFile))].sort()).toEqual(readdirSync('public/literacy').map((f) => `literacy/${f}`).sort());
 });
 
 it('climbs every ladder from its first skill, moves on when it ticks, and mixes in review and the next one', () => {

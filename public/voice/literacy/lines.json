@@ -10340,10 +10340,6 @@
   "text": "Counter means against. What does “counteract” mean?"
  },
  {
-  "slug": "courage",
-  "text": "courage."
- },
- {
   "slug": "cover-it-up",
   "text": "cover it up."
  },
@@ -12290,6 +12286,10 @@
  {
   "slug": "encouragement",
   "text": "encouragement."
+ },
+ {
+  "slug": "encouraging",
+  "text": "encouraging."
  },
  {
   "slug": "enemies",
@@ -15882,10 +15882,6 @@
  {
   "slug": "he-needs-his-shoes",
   "text": "He needs his shoes."
- },
- {
-  "slug": "he-never-lost-the-drawing",
-  "text": "He never lost the drawing."
  },
  {
   "slug": "he-now-likes-being-called-sam",
@@ -25480,6 +25476,10 @@
   "text": "lip"
  },
  {
+  "slug": "liquid-with-a-solid-mixed-in",
+  "text": "liquid with a solid mixed in."
+ },
+ {
   "slug": "listen-and-don-t-trust-the-look",
   "text": "Listen, and don’t trust the look."
  },
@@ -32460,6 +32460,10 @@
   "text": "put things in."
  },
  {
+  "slug": "put-together",
+  "text": "put together."
+ },
+ {
   "slug": "put-up",
   "text": "put up."
  },
@@ -36764,10 +36768,6 @@
   "text": "Something lost was mended."
  },
  {
-  "slug": "something-mixed-in-liquid",
-  "text": "something mixed in liquid."
- },
- {
   "slug": "something-newly-made",
   "text": "something newly made."
  },
@@ -37256,8 +37256,8 @@
   "text": "steps in order."
  },
  {
-  "slug": "steps-that-take-you-upstairs-are-stairs",
-  "text": "Steps that take you upstairs are stairs."
+  "slug": "steps-that-take-you-up-to-bed-are-stairs",
+  "text": "Steps that take you up to bed are stairs."
  },
  {
   "slug": "steps-to-a-good-kick",
@@ -40884,6 +40884,10 @@
   "text": "The dot turns into a bug."
  },
  {
+  "slug": "the-drawing-is-on-his-wall",
+  "text": "The drawing is on his wall."
+ },
+ {
   "slug": "the-drawing-matters-to-him",
   "text": "The drawing matters to him."
  },
@@ -41722,10 +41726,6 @@
  {
   "slug": "the-heavy-rain-interrupted-the-game-what-does-interrupted-mean",
   "text": "“The heavy rain interrupted the game.” What does interrupted mean?"
- },
- {
-  "slug": "the-hedgehog-hid-under-the-hedge",
-  "text": "The hedgehog hid under the hedge."
  },
  {
   "slug": "the-help-from-a-cousin",
@@ -42798,6 +42798,10 @@
  {
   "slug": "the-mouse-blank-quietly-past-the-sleeping-cat",
   "text": "The mouse blank quietly past the sleeping cat."
+ },
+ {
+  "slug": "the-mouse-hid-under-the-hedge",
+  "text": "The mouse hid under the hedge."
  },
  {
   "slug": "the-movie-ended-everyone-clapped",

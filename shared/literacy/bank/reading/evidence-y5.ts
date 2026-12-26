@@ -23,6 +23,12 @@ export const EVIDENCE_Y5: BankSkill = {
       'ferry: Which words show that Jack feels sick?|“a pale shade of green”|“across the table”|“getting bigger”',
       'leaf: Which words show that the people on the ship are excited?|“looking and pointing”|“The biscuits are hard”|“a sloping floor”',
       'ferns: Which words show that Sam is amazed?|“forgot to breathe”|“held the torch low”|“No talking”',
+    ], whys: [
+      'A nervous person often looks down, and Ngaire reads to her shoes, not the people.',
+      'Trying not to laugh shows that Kere thinks the story is made up.',
+      'A face turning pale green is a sign of feeling sick.',
+      'They have all come on deck to look and point, as excited people do.',
+      'Sam is so amazed that he even forgets to breathe.',
     ] },
     { id: 'place-time-proof', ask: '', tip: 'Which words could only fit that place or time?', lines: [
       'shoes: Which clue shows that Ngaire has an audience?|“in the back row”|“her first line”|“her shoes”',
@@ -30,6 +36,12 @@ export const EVIDENCE_Y5: BankSkill = {
       'ferry: Which clue best shows that they are on the water?|“The floor tipped”|“across the table”|“didn’t want any juice”',
       'leaf: Which words show that the ship leans and rolls?|“a sloping floor”|“nine weeks”|“up on deck”',
       'ferns: Which clue shows that it is dark?|“held the torch”|“in the ferns”|“No talking”',
+    ], whys: [
+      'A back row means there are rows of people sitting and listening.',
+      'If she will see them at breakfast, she will be away until morning.',
+      'A floor that tips is something you feel on a boat moving on water.',
+      'A floor that slopes shows the ship is leaning over.',
+      'People need a torch when it is too dark to see well.',
     ] },
     { id: 'work-it-out', ask: '', tip: 'Pick the idea that fits every clue, not just one.', lines: [
       'moving: What can you work out about Fetu’s family?|They are leaving their home.|They are painting the walls.|They have just moved in.',
@@ -37,6 +49,12 @@ export const EVIDENCE_Y5: BankSkill = {
       'tank: What can you work out about the weather?|It hasn’t rained for weeks.|It has rained every day.|It has been cold and frosty.',
       'uniform: What can you work out about Mum?|She works at night.|She is going camping.|She has just come home.',
       'chess: What can you work out about Mr Lal?|He cares about the club.|He would rather watch TV.|He wants to close the club.',
+    ], whys: [
+      'The pictures are down, the house echoes and a truck waits, so they are moving.',
+      'They go quiet, hide things and Dad has icing on him, so they must have a secret.',
+      'Crackling grass and a hollow tank show dry weather for a long time.',
+      'She has her uniform, coffee and torch at bedtime, and will be back at breakfast.',
+      'He carves new pieces and learns new words, so the club matters to him.',
     ] },
     { id: 'join-the-clues', ask: '', tip: 'Think what could make both things true.', lines: [
       'moving: Join “pale squares” and “voice echoed”. What do they tell you?|The room is empty.|The house is brand new.|Fetu is shouting.',
@@ -44,6 +62,12 @@ export const EVIDENCE_Y5: BankSkill = {
       'shoes: Join “chin came up” and “outside the hall could hear”. What do they tell you?|Ngaire grew confident.|Ngaire got angry.|The hall was too small.',
       'ferry: Join “getting bigger” and “back to their cars”. What do they tell you?|The ferry is nearly there.|The ferry has just left.|The ferry is turning back.',
       'leaf: Join “a green leaf” and “up on deck”. What do they tell you?|Land may be close.|The ship is in danger.|The food has run out.',
+    ], whys: [
+      'Pictures are gone and sound bounces back, which happens when a room is emptied.',
+      'A nearly empty tank and no baths both show that water is short.',
+      'Her chin lifts and her voice carries far, so she is feeling braver.',
+      'Hills look bigger and drivers go to their cars, so they will soon land.',
+      'A green leaf has come from a plant, so there may be land nearby.',
     ] },
     { id: 'no-help', ask: '', tip: 'Two clues are proof. Find the one that isn’t.', lines: [
       'tank: Which words do not help to show that it has been dry?|“held out his hand”|“The grass crackled”|“a hollow sound”',
@@ -51,6 +75,12 @@ export const EVIDENCE_Y5: BankSkill = {
       'uniform: Which words do not help to show that Mum is off to work?|“warm from the dryer”|“torch and keys”|“filled her flask”',
       'ferns: Which words do not help to show that the animal is a kiwi?|“No talking”|“a long beak”|“a round body”',
       'chess: Which words do not help to show that Mr Lal cares?|“nothing on TV”|“carves a new one”|“drove Ioane home”',
+    ], whys: [
+      'Holding out a hand is about feeling for new rain, not about the dry time.',
+      'A metre apart is just how big he says the fish was. It proves nothing missing.',
+      'A warm uniform only shows it was in the dryer. The flask and torch show leaving.',
+      'The ranger’s “No talking” tells us nothing about what the animal looks like.',
+      'Saying there is nothing on TV sounds as if he does not care much.',
     ] },
     { id: 'what-it-tells-us', ask: '', tip: 'Look past the words to what they hint at.', lines: [
       'moving: What do the pencil lines on the door frame show?|how Fetu has grown|where the pictures hung|which door to paint',
@@ -58,13 +88,25 @@ export const EVIDENCE_Y5: BankSkill = {
       'fish: What does “It was this big” most likely tell us?|He is stretching the truth.|He has the fish at home.|He needs a bigger chilly bin.',
       'uniform: What does “Be good for Nan” tell us?|Nan is minding the children.|Nan is going out with Mum.|Nan is at her own house.',
       'chess: What does the way he grunts “No trouble” tell us?|He hides his kind side.|He was cross about the rain.|He won’t help again.',
+    ], whys: [
+      'Ten years of lines with his name beside them mark how tall he was.',
+      'Nobody asked him anything, so blurting “Nothing!” shows he has a secret.',
+      'The chilly bin holds only ice, so the big fish story is hard to believe.',
+      'She tells them to behave for Nan because Nan will look after them.',
+      'He does kind things but grunts, as if he does not want thanks.',
     ] },
-    { id: 'writer-wants', ask: '', tip: 'The writer chose these details for a reason.', lines: [
+    { id: 'writer-wants', ask: '', tip: 'Put the details side by side. What do they make you guess or feel?', lines: [
       'icing: What does the writer want us to guess before Priya does?|A party is coming.|A cushion is torn.|A secret has been told.',
       'shoes: What does the writer want us to see about Koro?|His support made her brave.|His talking put her off.|He wanted to be on stage.',
       'leaf: What does the writer want us to feel at the end?|hopeful|bored|angry',
       'ferns: Why doesn’t the writer name the animal?|so we can work it out|because Sam saw nothing|because it is a new animal',
       'chess: How does the writer want us to see Mr Lal?|as kind under a gruff voice|as lazy and fond of TV|as cross with the children',
+    ], whys: [
+      'A secret, something shiny and icing all point to a party being planned.',
+      'She sees Koro saying her words, and then her chin comes up.',
+      'The leaf and the people pointing suggest that land, and the end, may be near.',
+      'We get the beak, body and missing tail, so we can guess it ourselves.',
+      'He sounds grumpy, but what he does for others is kind.',
     ] },
     { id: 'action-proof', ask: '', tip: 'Which words show it happening, or show that it happened?', lines: [
       'moving: Which clue shows that Fetu has lived there for a long time?|the pencil lines|the pale squares|the truck outside',
@@ -72,6 +114,12 @@ export const EVIDENCE_Y5: BankSkill = {
       'tank: Which clue hints that rain might be starting?|“held out his hand”|“knocked on it”|“tipped our washing water”',
       'fish: Which clue hints that someone planned for him to catch nothing?|“the packet of fish fingers”|“The chilly bin”|“It was this big”',
       'ferry: Which clue shows that the trip is bumpy?|“juice slid”|“getting bigger”|“all drivers”',
+    ], whys: [
+      'The lines go back ten years, so he has been there all that time.',
+      'Cake has icing, so icing on Dad’s elbow hints that he has been decorating one.',
+      'People hold out a hand to feel for drops, and then they all look up.',
+      'Fish fingers ready on the bench suggest somebody did not expect fresh fish.',
+      'Juice slides when the floor tips, so the boat is rocking.',
     ] },
   ],
 };

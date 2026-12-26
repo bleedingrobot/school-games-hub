@@ -5,61 +5,157 @@ export const TOPIC_Y4: BankSkill = {
   id: 'topic-y4',
   help: { title: 'Use what you know from other subjects', steps: ['Which subject is the word from?', 'Think what you learned about it.', 'Check that it fits the sentence.'] },
   types: [
-    { id: 'heating', ask: '', tip: 'Think about heating and cooling in science.', lines: [
+    { id: 'heating', ask: '', tip: 'Is it getting hotter or colder? Picture what happens to the thing then, and test each answer.', lines: [
       '“The ice reached its melting point.” What happened next?|It turned to water.|It got colder.|It turned to rock.',
       '“The puddle evaporated in the sun.” Where did the water go?|into the air|into the drain|into a bucket',
       '“The water began to boil.” What would you see?|bubbles and steam|ice and snow|mud and leaves',
       '“The jelly set in the fridge.” What happened to it?|It went firm.|It went runny.|It caught fire.',
       '“The lake was frozen.” What was the top of the lake?|ice|steam|sand',
+    ], whys: [
+      'Melting is when heat turns a solid, like ice, into a liquid.',
+      'Evaporating is when heat turns water into a gas that rises.',
+      'Boiling water is very hot, so gas bubbles up and rises.',
+      'When jelly sets, it cools and stops being a liquid.',
+      'Freezing turns water into a solid.',
+    ], clues: [
+      'Butter has a low melting point, so it goes soft on warm toast.',
+      'Wet clothes dry because the water has evaporated.',
+      'Put the lid on the pot so the soup will boil faster.',
+      'Wait for the glue to set before you move your model.',
+      'The frozen peas rattled like little stones.',
     ] },
-    { id: 'living', ask: '', tip: 'Think about plants and animals.', lines: [
+    { id: 'living', ask: '', tip: 'Picture the plant or animal. Which answer makes sense in that sentence?', lines: [
       '“The kererū is a native bird.” What does native mean here?|from this place naturally|very colourful|kept as a pet',
       '“Hawks are predators.” What do predators do?|hunt other animals|eat only leaves|sleep all winter',
       '“The seeds began to germinate.” What did the seeds do?|start to grow|dry out|blow away',
       '“Its habitat is the forest floor.” What is a habitat?|where it lives|what it eats|how it moves',
       '“The moth used camouflage on the bark.” What did it do?|blended in|flew away|made a noise',
+    ], whys: [
+      'A native plant or animal belongs here and was not brought in.',
+      'A hawk is a predator, and it catches other creatures to eat.',
+      'To germinate is what a seed does when it sends out its first shoot.',
+      'A habitat is the natural home of a plant or animal.',
+      'Camouflage is colour or shape that makes a creature hard to see.',
+    ], clues: [
+      'The tūī is native to Aotearoa. People did not bring it here.',
+      'Sharks are predators that chase fish for their dinner.',
+      'Water the soil so the beans will germinate.',
+      'A pond is a good habitat for frogs.',
+      'The green gecko’s camouflage made it very hard to spot on the leaf.',
     ] },
-    { id: 'maths', ask: '', tip: 'Think about maths time.', lines: [
+    { id: 'maths', ask: '', tip: 'Draw or act out the sentence. Remember what you did in maths with this word.', lines: [
       '“Share the grapes equally.” How should you share them?|the same number each|most to the oldest|one person gets all',
       '“Measure the perimeter of the field.” What do you measure?|the distance around it|the grass height|how heavy it is',
       '“Estimate how many shells there are.” What should you do?|make a sensible guess|count every shell|draw a shell',
       '“The total was 40.” What does total mean?|all of it added up|the part left over|the smallest number',
       '“Cut the cake into quarters.” How many equal parts?|4|2|3',
+    ], whys: [
+      'Equally means everyone gets just as much as everyone else.',
+      'The perimeter is the length all the way round the edge.',
+      'To estimate is to give a close number without counting each one.',
+      'A total is what you get when you put all the amounts together.',
+      'A quarter is one of four parts that are the same size.',
+    ], clues: [
+      'We cut the pizza equally, so no one got more than anyone else.',
+      'We walked the perimeter of the court, right round the edge.',
+      'I estimate the jar holds about fifty lollies.',
+      'Three dollars and two dollars make a total of five.',
+      'Fold the paper in half, then in half again, to make quarters.',
     ] },
-    { id: 'maps', ask: '', tip: 'Think about maps and places.', lines: [
+    { id: 'maps', ask: '', tip: 'Picture a map. Where would you find this thing, or what would you use it for?', lines: [
       '“The village is on the coast.” What is it beside?|the sea|a desert|a volcano',
       '“Wellington is the capital of New Zealand.” What does capital mean here?|where the government is|a big letter|lots of money',
       '“The compass pointed north.” What does a compass help you find?|direction|time|weight',
       '“They crossed the border.” What is a border?|the line between places|a long bridge|a type of boat',
       '“Use the key to read the map.” What is the map’s key?|a list of what signs mean|something to open doors|the map’s title',
+    ], whys: [
+      'The coast is where the land meets the ocean.',
+      'Parliament sits in Wellington, the country’s main city for running things.',
+      'The needle of a compass points north, so you know which way to go.',
+      'A border marks where one country or area ends and another begins.',
+      'A map key tells you what each symbol and colour stands for.',
+    ], clues: [
+      'We live on the coast and can hear the waves at night.',
+      'Canberra is the capital of Australia.',
+      'Without a compass, the tramper did not know which way was south.',
+      'We showed our passports when we crossed the border.',
+      'The map’s key shows that a blue line is a river.',
     ] },
-    { id: 'body', ask: '', tip: 'Think about health and the body.', lines: [
+    { id: 'body', ask: '', tip: 'Act out the sentence or point to your body. Then see which answer matches.', lines: [
       '“Her pulse was fast after the race.” What was fast?|her heartbeat|her shoes|her voice',
       '“Milk helps your skeleton stay strong.” What is your skeleton?|your bones|your hair|your skin',
       '“Stretch each muscle before you run.” What do muscles help you do?|move|hear|taste',
       '“Eat a balanced diet.” What does a balanced diet have?|different healthy foods|only one food|food on a scale',
       '“The dentist checked for decay.” What was being checked?|teeth|ears|knees',
+    ], whys: [
+      'Your pulse is the beat you feel as your heart pumps blood.',
+      'The skeleton is the frame of hard parts inside you.',
+      'Muscles pull on your bones so your body can move.',
+      'Balanced means getting some of each kind of good food.',
+      'Decay is rot, and a dentist looks for it in your mouth.',
+    ], clues: [
+      'Put two fingers on your wrist and you can feel your pulse.',
+      'The museum has the skeleton of a huge moa.',
+      'My leg muscles were sore after all that running.',
+      'A balanced diet includes fruit, vegetables, bread and protein.',
+      'Brushing helps to stop tooth decay.',
     ] },
-    { id: 'past', ask: '', tip: 'Think about people and the past.', lines: [
+    { id: 'past', ask: '', tip: 'Think of a story about long ago with this word. What was happening?', lines: [
       '“Her ancestors came by waka.” Who are her ancestors?|family from long ago|her classmates|her children',
       '“The old tools are on display at the museum.” What is a museum for?|showing special things|selling food|playing sport',
       '“The settlers built a hut.” Who were the settlers?|people who came to live there|people passing by|people in a play',
       '“A century ago, there were few cars.” How long is a century?|100 years|10 years|1000 years',
       '“They kept the tradition.” What is a tradition?|something passed down|a brand new idea|a type of stairs',
+    ], whys: [
+      'Ancestors are the people in your family who lived before you.',
+      'A museum keeps old and special things for people to look at.',
+      'To settle is to move to a place and make your home there.',
+      'The word starts with “cent”, which means one hundred.',
+      'A tradition is handed on from older people to younger ones.',
+    ], clues: [
+      'My ancestors lived in this valley hundreds of years ago.',
+      'We saw a huge waka at the museum.',
+      'The settlers cleared the land and planted their first crops.',
+      'This tree is a century old, older than anyone I know.',
+      'It is our family tradition to have a hāngī at New Year.',
     ] },
-    { id: 'community', ask: '', tip: 'Think about how people live and work together.', lines: [
+    { id: 'community', ask: '', tip: 'Picture your own town or school. Who or what does this, and what would you see?', lines: [
       '“The council fixed the playground.” Who are the council?|people who run the town|children at the park|shop workers',
       '“She is a volunteer at the library.” What does a volunteer do?|helps without pay|borrows books|buys the library',
       '“We follow the rules so it is fair.” What do rules do?|say what we can do|tell us a story|show the time',
       '“The factory produces shoes.” What does it do with shoes?|makes them|wears them|loses them',
       '“Recycle the cans.” What happens to recycled cans?|They get used again.|They get buried.|They turn to dust.',
+    ], whys: [
+      'A council is a group chosen to look after a town or district.',
+      'A volunteer gives time to help and gets no money for it.',
+      'Rules tell people what is and is not allowed.',
+      'A factory is a place where things are made with machines.',
+      'To recycle is to turn old things into something new to use.',
+    ], clues: [
+      'The council is planning a new skate park for our town.',
+      'Dad is a volunteer firefighter. He is not paid.',
+      'The pool rules say no running.',
+      'The factory makes hundreds of chairs each day.',
+      'We recycle paper so it can be made into new paper.',
     ] },
-    { id: 'arts-tech', ask: '', tip: 'Think about music, art and technology.', lines: [
+    { id: 'arts-tech', ask: '', tip: 'Think of making music, art or robots. Act out each answer and see which fits.', lines: [
       '“The tempo of the song sped up.” What is the tempo?|how fast it goes|how loud it is|who sings it',
       '“The first design did not work.” What is a design?|a plan for making something|a finished song|a mistake',
       '“Sketch the bird first.” What should you do?|draw it quickly|paint a wall|feed it',
       '“The robot has a sensor.” What does a sensor do?|notices things|plays music|holds water',
       '“They sang in harmony.” What did they sing?|notes that fit together|no notes at all|a different song each',
+    ], whys: [
+      'Tempo is the speed of music, and this song sped up.',
+      'A design is the idea and drawing you make before you build.',
+      'A sketch is a fast, rough drawing.',
+      'A sensor picks up things like light, heat or touch.',
+      'Harmony is when different notes sound good together.',
+    ], clues: [
+      'Clap along to the slow tempo of this waiata.',
+      'Her design for the kite showed where each stick would go.',
+      'He did a quick sketch of the dog before it moved.',
+      'The sensor turns the light on when someone walks past.',
+      'The two singers sang in harmony, and it sounded lovely.',
     ] },
   ],
 };

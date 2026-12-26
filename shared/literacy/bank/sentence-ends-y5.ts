@@ -2,7 +2,7 @@ import type { BankSkill } from './bank';
 
 export const SENTENCE_ENDS_Y5: BankSkill = {
   id: 'sentence-ends-y5',
-  help: { title: 'Where does one sentence end?', steps: ['Each sentence is one full idea.', 'End it with a full stop, ? or !', 'Start the next one with a capital.'] },
+  help: { title: 'Where does one sentence end?', steps: ['Each sentence is one full idea.', 'End it with a full stop, question mark or exclamation mark.', 'Start the next one with a capital.'] },
   types: [
     { id: 'second-start', ask: 'Which word starts the second sentence?', tip: 'Read until the first idea is finished. The next word starts a new one.', lines: [
       '“The tide went out we looked for crabs.”|we|out|looked',
@@ -11,6 +11,13 @@ export const SENTENCE_ENDS_Y5: BankSkill = {
       '“We climbed the hill the view was amazing.”|the|hill|view',
       '“Tama lost a boot it was stuck in the mud.”|it|boot|stuck',
       '“The bell rang everyone went to class.”|everyone|rang|went',
+    ], whys: [
+      '“The tide went out” is a full idea, so the next word starts a new one.',
+      '“My sister has a drum” is a full idea, then a new one begins.',
+      '“The oven is hot” is a full idea, then comes a warning.',
+      '“We climbed the hill” is a full idea, then a new one begins.',
+      '“Tama lost a boot” is a full idea, then a new one begins.',
+      '“The bell rang” is a full idea, then a new one begins.',
     ] },
     { id: 'first-end', ask: 'Which word ends the first sentence?', tip: 'Find where the first full idea stops.', lines: [
       '“Our hen laid an egg Mum cooked it for me.”|egg|Mum|laid',
@@ -19,6 +26,13 @@ export const SENTENCE_ENDS_Y5: BankSkill = {
       '“Koro told a joke we all laughed.”|joke|we|told',
       '“The pool was closed we went to the park.”|closed|we|pool',
       '“Ana has a new puppy its name is Biscuit.”|puppy|its|new',
+    ], whys: [
+      '“Our hen laid an egg” is a full idea. Mum starts the next one.',
+      '“The ferry was late” is a full idea. “we waited” starts the next.',
+      '“I love feijoas” is a full idea. “they grow” starts the next.',
+      '“Koro told a joke” is a full idea. “we all laughed” starts the next.',
+      '“The pool was closed” is a full idea. “we went” starts the next.',
+      '“Ana has a new puppy” is a full idea. “its name” starts the next.',
     ] },
     { id: 'how-many', ask: 'How many sentences should this be?', tip: 'Stop after each full idea and count.', lines: [
       '“we saw a seal it was asleep we did not wake it”|3|2|1',
@@ -27,6 +41,13 @@ export const SENTENCE_ENDS_Y5: BankSkill = {
       '“the sun rose the birds sang we got up”|3|2|1',
       '“after a long walk in the bush we were very hungry”|1|2|3',
       '“Dad lit the fire Mum made soup”|2|3|1',
+    ], whys: [
+      'We saw a seal. It was asleep. We did not wake it.',
+      '“my pencil broke” is one full idea, and “I borrowed one” is another.',
+      'It is all one idea: the dog from next door ran across our lawn.',
+      'The sun rose. The birds sang. We got up.',
+      '“after a long walk” can’t stand alone, so it is all one idea.',
+      '“Dad lit the fire” is one idea, and “Mum made soup” is another.',
     ] },
     { id: 'question-mid', ask: '', tip: 'Is the first part asking or telling?', sound: true, lines: [
       '“Are you coming home we are having pie.” What goes after home?|?|.|,',
@@ -35,7 +56,7 @@ export const SENTENCE_ENDS_Y5: BankSkill = {
       '“Can you hear it there is a morepork outside.” What goes after it?|?|.|,',
       '“Who made this cake it is delicious.” What goes after cake?|?|.|,',
       '“Have you seen Rex his bowl is still full.” What goes after Rex?|?|.|,',
-    ] },
+    ], why: 'The first part asks something, so it ends with a question mark.' },
     { id: 'stop-mid', ask: '', tip: 'Is the first part asking or telling?', sound: true, lines: [
       '“I packed my bag can you check it?” What goes after bag?|.|?|,',
       '“We are nearly there can you see the sea?” What goes after there?|.|?|,',
@@ -43,7 +64,7 @@ export const SENTENCE_ENDS_Y5: BankSkill = {
       '“It is getting dark should we go in?” What goes after dark?|.|?|,',
       '“Nan is baking scones would you like one?” What goes after scones?|.|?|,',
       '“The gate is open did the lambs get out?” What goes after open?|.|?|,',
-    ] },
+    ], why: 'The first part just tells something, so it ends with a full stop. The question comes after.' },
     { id: 'gap-mark', ask: 'What goes in the gap?', tip: 'Read that sentence alone. Is it asking, telling or shouting?', sound: true, lines: [
       'We won the cup. Can you believe it__|?|.|,',
       'Look out__ The ball is coming your way.|!|?|,',
@@ -51,15 +72,22 @@ export const SENTENCE_ENDS_Y5: BankSkill = {
       'What a huge wave__ We all got soaked.|!|?|,',
       'The lamb is tiny__ It drinks from a bottle.|.|?|,',
       'Is this your coat__ I found it on the bus.|?|.|,',
+    ], whys: [
+      '“Can you believe it” asks something.',
+      '“Look out” is a shouted warning.',
+      '“I have a question” tells something. The question comes next.',
+      '“What a huge wave” bursts out with surprise.',
+      '“The lamb is tiny” simply tells us something.',
+      '“Is this your coat” asks something.',
     ] },
-    { id: 'correct', ask: '', tip: 'Look for an end mark and then a capital letter.', sound: true, lines: [
+    { id: 'correct', ask: '', tip: 'Look for an end mark and then a capital. Then check each mark: is that part asking or telling?', sound: true, lines: [
       'Which one is written correctly?|I ran. Ben hid.|I ran Ben hid.|I ran, Ben hid.',
       'Which one is written correctly?|Is it hot? I can’t tell.|Is it hot. I can’t tell.|Is it hot, I can’t tell.',
       'Which one is written correctly?|Mia sang. We clapped.|Mia sang we clapped.|Mia sang. we clapped.',
       'Which one is written correctly?|The cat woke. It purred.|The cat woke it purred.|The cat woke, it purred.',
       'Which one is written correctly?|Are you in? We can start.|Are you in we can start.|Are you in. We can start?',
       'Which one is written correctly?|It rained. We went in.|It rained we went in.|It rained, we went in.',
-    ] },
+    ], why: 'Each full idea ends with the right mark, and the next one starts with a capital.' },
     { id: 'capital', ask: 'Which word needs a capital letter?', tip: 'Find where a new sentence starts.', lines: [
       'The dog barked. then it wagged its tail.|then|barked|tail',
       'We made a fort. it fell down at lunch.|it|fort|fell',
@@ -67,6 +95,6 @@ export const SENTENCE_ENDS_Y5: BankSkill = {
       'The wind blew hard! our tent shook.|our|hard|tent',
       'Tama swam fast. he won a ribbon.|he|fast|ribbon',
       'I like plums. they are sweet and juicy.|they|plums|sweet',
-    ] },
+    ], why: 'A new sentence starts after the end mark, so its first word needs a capital.' },
   ],
 };

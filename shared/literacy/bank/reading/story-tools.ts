@@ -21,6 +21,12 @@ export const STORY_TOOLS: BankSkill = {
       'nan: The fog and the dark|The walk home feels lonely.|It is a bright, busy noon.|The town is having a fair.',
       'shed: The sun on the paddle|The paddle matters.|The shed is on fire.|The paddle is brand new.',
       'new: The laughing inside|Leo is outside the group.|The class is cross.|School has ended.',
+    ], whys: [
+      'A stopped clock and dust on every chair show the room has been left alone.',
+      'Black clouds are piling up and the washing snaps in the wind.',
+      'Being out late in fog, where it is hard to see, can feel like being alone.',
+      'The light falls right on the paddle, so the writer wants you to notice it.',
+      'Everyone inside is laughing together while Leo stands at the door.',
     ] },
     { id: 'character', ask: 'What do we learn about the person?', tip: 'Watch what they do, not just what they say.', lines: [
       'smile: Her shaking hands|She is hiding her fear.|She is about to laugh.|She is very happy.',
@@ -28,6 +34,12 @@ export const STORY_TOOLS: BankSkill = {
       'new: Leo checking his shoes and bag|He feels unsure.|He likes being tidy.|He is in a rush to leave.',
       'lift: Sione staying by the stairs|He is hiding some fear.|He loves high places.|He wants to go up higher.',
       'storm: Dad saying it will be perfect|He hasn’t noticed the clouds.|He is sad about the picnic.|He wants to stay inside.',
+    ], whys: [
+      'She smiles, “but” her hands shake, so the smile does not show all she feels.',
+      'Mei stops so close to the line to help Ana, giving up the chance to win.',
+      'He checks one thing and then another before going in, as a nervous person might.',
+      'He says he is not scared, yet he will not leave the stairs.',
+      'Dad calls it perfect while the black clouds are behind him.',
     ] },
     { id: 'mood', ask: 'What mood does the writer build?', tip: 'Think how you would feel reading it slowly.', lines: [
       'clock: The whole scene|still and forgotten|busy and joyful|silly and loud',
@@ -35,13 +47,25 @@ export const STORY_TOOLS: BankSkill = {
       'nan: The glowing light at the end|comfort|jealousy|boredom',
       'new: The pushed out chair|welcome|danger|gloom',
       'race: The cry near the line|sudden worry|calm rest|great joy',
+    ], whys: [
+      'The clock no longer ticks and dust has settled, so nothing seems to move or be used.',
+      'Black clouds and washing that snaps make you feel that trouble is coming.',
+      'The light Nan leaves on glows through the fog and makes Priya hurry towards home.',
+      'Someone pulls out a chair and pats it, asking Leo to sit with them.',
+      'A sudden cry breaks into the race and makes you fear someone is hurt.',
     ] },
-    { id: 'evidence', ask: '', tip: 'Find the words that prove it.', lines: [
+    { id: 'evidence', ask: '', tip: 'Say what you need to show. Test each set of words: on its own, does it show that?', lines: [
       'smile: Which words show she is not as calm as she looks?|“her hands shook”|“She smiled”|“She”',
       'clock: Which words show dirt has had time to settle?|“Dust lay”|“every chair”|“The clock”',
       'storm: Which words hint that Dad may be wrong?|“black clouds piled”|“a perfect picnic”|“said Dad”',
       'new: Which words show someone wants Leo to join?|“patted it”|“laughing together”|“checked his bag”',
       'nan: Which words show the light now helps Priya?|“walked faster”|“a waste”|“Every night”',
+    ], whys: [
+      'Shaking hands give away nerves, even while she smiles.',
+      'Dust takes a long time to build up, so these words show it has been settling.',
+      'Black clouds mean rain may be coming, which could spoil the picnic.',
+      'Patting the chair is a sign that means come and sit here.',
+      'Seeing the light makes her hurry, so it draws her safely home.',
     ] },
     { id: 'plot-turn', ask: 'Which moment changes the story?', tip: 'Look for where things start to go a new way.', lines: [
       'race: Mei’s race|Ana trips near the line.|Mei starts in the lead.|The ribbon is at the end.',
@@ -49,6 +73,12 @@ export const STORY_TOOLS: BankSkill = {
       'new: Leo’s first day|A chair is slid out.|He carries a bag.|He wears shoes.',
       'nan: Priya’s view of the light|She sees it through the fog.|Nan has a porch.|She calls it a waste.',
       'race: Mei’s choice|She looks, then turns back.|She hears the crowd cheer.|She crosses the line first.',
+    ], whys: [
+      'Until Ana trips, Mei is heading for the win. Her cry changes what happens next.',
+      'Behind the door is Koro’s paddle, and finding it sends Tama down to the river.',
+      'Leo is left at the door until the chair invites him in.',
+      'On the foggy night, seeing the glow changes how she feels about what she once called a waste.',
+      'When Mei turns back, winning is no longer the most important thing.',
     ] },
     { id: 'what-next', ask: 'What is the plot setting you up for?', tip: 'Writers plant clues about what is coming.', lines: [
       'storm: After the picnic plan|The picnic gets rained on.|The day stays hot and still.|Dad wins a race.',
@@ -56,6 +86,12 @@ export const STORY_TOOLS: BankSkill = {
       'new: After the chair|Leo starts to feel at home.|Leo goes home at once.|He is left out for good.',
       'race: After the hand is held out|The two finish together.|Mei sprints off alone.|The race starts again.',
       'lift: If friends ask him to climb higher|He will find an excuse.|He will race to the top.|He will climb the rail.',
+    ], whys: [
+      'Black clouds and flapping washing are clues that rain is on the way.',
+      'He carries the paddle down to the river, ready to use it.',
+      'Someone has made a place for him, which is a first step to fitting in.',
+      'Mei has left the ribbon to help, so they are likely to go on side by side.',
+      'He stayed by the stairs and made up a reason, so he is likely to do that again.',
     ] },
     { id: 'why-this-way', ask: 'Why does the writer do this?', tip: 'Ask what would be lost without it.', lines: [
       'storm: Putting clouds right after Dad’s words|to clash with his hopes|to prove Dad is right|to show what they will eat',
@@ -63,6 +99,12 @@ export const STORY_TOOLS: BankSkill = {
       'lift: Telling what Sione said first|to contrast words and actions|to describe the stairs|to show the view is poor',
       'race: Letting Mei lead the whole way|so turning back costs more|so Ana seems unkind|so the race seems short',
       'smile: Joining the smile and shaking with “but”|to show two feelings at odds|to show which came first|to show she is cold',
+    ], whys: [
+      'Dad says “perfect” just as we see black clouds, so his hope and the sky clash.',
+      'She once called it a waste, and now it helps her, so we see her mind change.',
+      'He says he is not scared, but what he does shows something else.',
+      'She is so close to winning that stopping to help means giving up a lot.',
+      '“But” sets the calm smile against the shaky hands, so they pull different ways.',
     ] },
     { id: 'big-idea', ask: 'What bigger idea is the story building?', tip: 'Think about what the person learns or shows.', lines: [
       'race: Mei’s story|Kindness can matter more.|Winning is all that counts.|Running is easy.',
@@ -70,6 +112,12 @@ export const STORY_TOOLS: BankSkill = {
       'new: Leo’s story|A small act can welcome.|Shoes should be clean.|Laughing is rude.',
       'shed: Tama’s story|Old joys can call us back.|Sheds should stay shut.|Summer is too hot.',
       'lift: Sione’s story|People may hide their fears.|Views are best from stairs.|Heights are never scary.',
+    ], whys: [
+      'Mei turns away from the ribbon to help someone who has tripped.',
+      'Nan leaves the light on every night, a quiet way of looking after Priya.',
+      'Just sliding out a chair and patting it shows Leo he can join.',
+      'Seeing the old paddle leads Tama to take it to the river again.',
+      'Sione says he is not scared, yet he stays by the stairs.',
     ] },
   ],
 };

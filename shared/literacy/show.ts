@@ -23,8 +23,34 @@ export interface LiteracyShow {
   /** What Hear it says, line by line. */
   say: string[];
   /** Its Help me card: how to work it out, never the answer. */
-  help: { title: string; steps: string[] };
+  help: LiteracyCard;
+  /** Other ways to work it out, each a card under the first ("Or try this"). */
+  more?: LiteracyCard[];
+  /** Help me also shows the letters to pick from, each with its picture. */
+  letters?: true;
 }
+
+export interface LiteracyCard {
+  title: string;
+  steps: string[];
+}
+
+/** The answer and why it is right. Kept by the server, which sends it when a child asks (Show me) or has answered wrongly. */
+export interface LiteracyEnd {
+  answer: string;
+  why: string;
+  /** What the speaker beside it says, line by line. */
+  say: string[];
+}
+
+/** A word that starts with each letter (or ends with it: fox) and its picture in public/literacy. */
+export const LETTER_PICTURES: Readonly<Record<string, readonly [word: string, picture: string]>> = {
+  a: ['apple', 'a whole apple'], b: ['bat', 'a bat'], c: ['cat', 'a cat'], d: ['dog', 'a dog'], e: ['egg', 'an egg with a crack'],
+  f: ['fish', 'a fish'], g: ['goat', 'a goat'], h: ['hat', 'a hat'], i: ['ice cream', 'ice cream on the ground'], j: ['jug', 'a jug'],
+  k: ['kiwi', 'a kiwi'], l: ['lamp', 'a lamp'], m: ['map', 'a map'], n: ['net', 'a net'], o: ['octopus', 'an octopus'],
+  p: ['pig', 'a pig'], q: ['quilt', 'a quilt'], r: ['rat', 'a rat'], s: ['sun', 'the sun'], t: ['tent', 'a tent'],
+  u: ['umbrella', 'a girl under an umbrella'], v: ['van', 'a van'], w: ['web', 'a web'], x: ['fox', 'a fox'], y: ['yo-yo', 'a yo-yo'], z: ['zip', 'a zip'],
+};
 
 /** Where a picture is kept (public/literacy/), from what it shows: "a dog in a box" is a-dog-in-a-box.webp. */
 export const pictureFile = (shows: string): string => `literacy/${shows.toLowerCase().replace(/’/g, '').replace(/[^a-z0-9]+/g, '-')}.webp`;

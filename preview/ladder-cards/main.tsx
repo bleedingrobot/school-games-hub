@@ -65,7 +65,10 @@ function questions(): Question[] {
 function App() {
   const list = questions();
   if (url.searchParams.get('modal') === '1') {
-    return <QuestionModal question={list[0]} title="Question" helpMe onSubmit={() => ({ correct: true, fact: '', boxBefore: 0, boxAfter: 0 })} onDone={() => {}} onClose={() => {}} />;
+    const q = list[0];
+    // Marked as a game's server would: a wrong literacy answer comes back with why.
+    const mark = (value: number) => ({ correct: value === q.answer, fact: '', boxBefore: 0, boxAfter: 0, answer: q.answer, ...(value === q.answer ? {} : { end: q.end }) });
+    return <QuestionModal question={q} title="Question" helpMe onSubmit={mark} onShowMe={q.end && (async () => q.end!)} onDone={() => {}} onClose={() => {}} />;
   }
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16 }}>

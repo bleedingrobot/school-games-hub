@@ -23,20 +23,38 @@ export const STRUCTURE_Y4: BankSkill = {
       'river: How is this text organised?|a cause and what it led to|steps to follow|two things compared',
       'purr: How is this text organised?|questions and answers|events in time order|a list of steps',
       'library: How is this text organised?|an opinion with reasons|questions and answers|events in time order',
+    ], whys: [
+      'Gulls spoil the bins first, then heavy lids fix it.',
+      'It keeps telling how netball and basketball match or differ.',
+      'Heavy rain happens, then Because of this shows the result.',
+      'Each part asks something and then answers it.',
+      'It says what should happen, then gives reasons why.',
     ] },
-    { id: 'signal-words', ask: '', tip: 'Signal words join ideas and show how they fit together.', lines: [
+    { id: 'signal-words', ask: '', tip: 'Try each one in its sentence. Does it show same, different, why, when or how strong?', lines: [
       'hoops: Which word shows that the two games are the same in some way?|“both”|“but”|“must”',
       'river: Which words show that one thing made another happen?|“As a result”|“in the hills”|“all night”',
       'school: Which words show that time has moved on?|“By 1960”|“one room”|“and a hall”',
       'library: Which words show you the strongest reason?|“Most of all”|“For a start”|“Also”',
       'flat: Which word shows a difference between the two homes?|“but”|“same”|“still”',
+    ], whys: [
+      'Both means the two games share this.',
+      'It means this happened because of what came before.',
+      'It jumps to a later year.',
+      'Most means this one matters more than the others.',
+      'But warns you that something different is coming.',
     ] },
-    { id: 'why-this-way', ask: '', tip: 'Think how it would be to read it another way.', lines: [
+    { id: 'why-this-way', ask: '', tip: 'Ask what this way of writing helps you see or do as you read.', lines: [
       'hoops: Why does the writer put the two games side by side?|to show how they compare|to show which came first|to show how to win',
       'dog: Why are the steps numbered?|so you do them in order|so you can pick just one|so you know how long it takes',
       'school: Why does the writer use dates in order?|to show how the school grew|to show which year was best|to show when the school shuts',
       'purr: Why does the writer start each part with a question?|to show what the part answers|to test the reader at the end|to show the writer is unsure',
       'wharenui: Why does the writer go through the building part by part?|to show what each part means|to show how to build one|to show which part is oldest',
+    ], whys: [
+      'Putting them together lets you see what matches and differs.',
+      'Washing goes in an order, such as wetting before rinsing.',
+      'Moving from 1926 to today shows the changes as they came.',
+      'Each question tells you what you will find out next.',
+      'Each sentence says which body part a beam or board is.',
     ] },
     { id: 'job-of-a-part', ask: '', tip: 'Ask what would be missing if that part was gone.', lines: [
       'gulls: What does the last sentence do?|shows that the idea worked|tells us about the problem|gives a new problem',
@@ -44,6 +62,12 @@ export const STRUCTURE_Y4: BankSkill = {
       'library: What does the first sentence do?|gives the writer’s opinion|gives the first reason|tells a story about a library',
       'wharenui: What does the first sentence do?|gives the main idea|gives one small detail|asks a question',
       'kakapo: What do the first two sentences do?|tell us the problem|tell us the answer|tell us how it ended',
+    ], whys: [
+      'The gulls stay away now, so the plan did its job.',
+      'It names the tub, towel and shampoo to get ready.',
+      'It says what should happen, and the rest says why.',
+      'The rest tells which part of the body each piece stands for.',
+      'They say what was going wrong before anyone helped.',
     ] },
     { id: 'what-could-be-added', ask: '', tip: 'Pick what suits the way the text is built.', lines: [
       'dog: What would fit best as step 6?|Rub the dog with the towel.|Dogs come in many sizes.|I think dogs are the best pet.',
@@ -51,6 +75,12 @@ export const STRUCTURE_Y4: BankSkill = {
       'purr: What would fit best as the next part?|a new question and its answer|a list of cat names|a story about a lost cat',
       'library: What would fit best before “Please open the doors!”?|one more reason|a list of the best books|a map of the school',
       'wharenui: What would fit best as the next part?|what the posts stand for|what we ate for lunch there|how to book a visit',
+    ], whys: [
+      'After the shake, drying is the next thing to do.',
+      'The dates go in order, and this year sits between them.',
+      'Every part so far is a question with its answer.',
+      'The writer is giving reasons and then asks for action.',
+      'The text goes through parts and says what each stands for.',
     ] },
     { id: 'same-shape', ask: '', tip: 'Forget the topic. Think about how the text is built.', lines: [
       'gulls: Which text would be organised in the same way?|“How We Fixed Our Leaky Tent”|“Cats and Dogs”|“My Week at Camp”',
@@ -58,6 +88,12 @@ export const STRUCTURE_Y4: BankSkill = {
       'wharenui: Which text would be organised in the same way?|“The Parts of a Waka”|“The Day We Got Lost”|“Why We Need a Pool”',
       'kakapo: Which text would be organised in the same way?|“Saving Our Dirty Stream”|“Steps to a Good Kick”|“Trains and Buses”',
       'flat: Which text would be organised in the same way?|“City Life and Farm Life”|“How to Pack a Box”|“What Made the Lights Go Out”',
+    ], whys: [
+      'Both tell about a problem and how it was fixed.',
+      'Both tell a cause and then what happened because of it.',
+      'Both go through one thing part by part.',
+      'Both show something in trouble and how people helped.',
+      'Both compare two ways of living.',
     ] },
     { id: 'find-the-piece', ask: '', tip: 'Use how it is organised to find the part you need.', lines: [
       'gulls: What was the answer to the problem?|heavy lids|fewer lunches|a clean field',
@@ -65,6 +101,12 @@ export const STRUCTURE_Y4: BankSkill = {
       'river: What was the first cause of it all?|the rain in the hills|the brown river|the climbing wall',
       'kakapo: Which of these was part of the answer?|moving the birds|catching the birds|teaching the birds to fly',
       'flat: What is the same in both homes?|where Eva’s bed is|how much noise there is|the space outside',
+    ], whys: [
+      'The student council asked for bins with these, and the gulls now stay away.',
+      'Both games have two teams and two hoops, but not this.',
+      'The text starts with it, then says Because of this.',
+      'To save them, workers took them somewhere safer.',
+      'Eva says one thing is the same, then names it.',
     ] },
     { id: 'title', ask: '', tip: 'Pick the title that hints at how the text is built.', lines: [
       'dog: Which other title would suit this text?|“Five Steps to a Clean Dog”|“Why Dogs Hate Baths”|“Big Dogs and Small Dogs”',
@@ -72,6 +114,12 @@ export const STRUCTURE_Y4: BankSkill = {
       'purr: Which title would suit this text?|“Your Cat Questions Answered”|“How to Teach a Cat to Purr”|“Cats Through the Years”',
       'kakapo: Which title would suit this text?|“Bringing Kākāpō Back”|“A Day in a Kākāpō’s Life”|“Stoats and Cats Compared”',
       'flat: Which title would suit this letter?|“Then and Now”|“Five Steps to a New Home”|“Why I Can’t Sleep”',
+    ], whys: [
+      'The text is a list of five numbered steps.',
+      'The dates show the school changing over many years.',
+      'Each part asks about cats and gives an answer.',
+      'It tells how the birds were saved and grew in number.',
+      'It compares the old home with the new one.',
     ] },
   ],
 };

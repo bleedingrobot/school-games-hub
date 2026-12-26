@@ -9,7 +9,7 @@
  * `seededRandom` gives exactly the same numbers as Marble Rush's own copy (shared/marble/maths.ts on its branch), so
  * Marble can switch to this one without any run changing.
  */
-import { isLiteracyKey, type LiteracyShow } from '../literacy/show';
+import { isLiteracyKey, type LiteracyEnd, type LiteracyShow } from '../literacy/show';
 import type { Figure } from './figure';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
 import { isFocusKey, solveParts, type MathsFocus } from './focus';
@@ -86,6 +86,9 @@ export function markQuestion(q: Question | undefined): { answer: number; key: st
   const solved = solveParts(q?.parts);
   return solved ? { answer: solved.answer, key: solved.keys[0] } : null;
 }
+
+/** For an answer's reply: after a wrong literacy answer, the answer and why it is right. */
+export const endIfWrong = (q: Question | undefined, right: boolean): { end?: LiteracyEnd } => (!right && q?.end ? { end: q.end } : {});
 
 /** True when a visit made earlier asks the other subject from the one picked now, so a game starts a fresh one. */
 export const otherSubject = (questions: readonly Question[], literacy: boolean): boolean => questions.some((q) => isLiteracyKey(q.factKey) !== literacy);

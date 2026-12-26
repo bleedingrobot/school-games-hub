@@ -21,6 +21,12 @@ export const EVIDENCE_Y6: BankSkill = {
       'camp: How does Ari really feel at camp?|homesick|angry with Koro|too busy to miss anyone',
       'burrow: How does the team feel about what the camera caught?|thrilled|worried|let down',
       'match: How does Sina feel about her own part in the game?|disappointed|worn out from playing|proud of her kick',
+    ], whys: [
+      'He says it is fine but hides the lopsided cake, so he is not sure about it.',
+      'Knowing nobody and counting doors show someone who is shy and alone.',
+      'Ari rings home, listens to a sea like Koro’s and counts the days to Friday.',
+      'Hemi danced, and they had waited three seasons for this.',
+      'Sina cheers for Jade, but looks at the bench where she sat all afternoon.',
     ] },
     { id: 'proof-feeling', ask: '', tip: 'Test each set of words: does it show the feeling, or only tell you a fact?', lines: [
       'cake: Which words best show that Tama feels proud by the end?|standing very straight|up since five|closed her eyes',
@@ -28,6 +34,12 @@ export const EVIDENCE_Y6: BankSkill = {
       'bus: Which words best show that the speaker is happier by the end?|we are laughing|I count the doors|My new shoes squeak',
       'note: Which words best show that Mrs Faleolo is thankful?|left something for you|her bus money|at number 6',
       'burrow: Which words best show that bad weather has not spoiled the mood?|Nobody minds|Rain again|a new puddle',
+    ], whys: [
+      'People stand tall when they are proud. The other words do not show that.',
+      'Speaking quietly, after what he did, suggests that Dad is sorry.',
+      'Laughing together shows the speaker is now at ease and happy.',
+      'Leaving him a gift is a way of saying thank you.',
+      '“Nobody minds” tells us the team is still cheerful despite the rain.',
     ] },
     { id: 'infer-happened', ask: '', tip: 'Join two or three clues to work out what the writer hasn’t told you.', lines: [
       'dog: What has most likely happened?|The dog has got out.|Dad has lost the mail.|The dog is too ill to eat.',
@@ -35,6 +47,12 @@ export const EVIDENCE_Y6: BankSkill = {
       'burrow: What did the camera most likely catch?|a chick looking out|Hemi beside the stove|a bird building a nest',
       'match: What most likely happened just before the hooter?|Jade scored.|Jade was hurt.|Sina came off the bench.',
       'curtains: Why were Mr Patel’s curtains shut at noon?|He was unwell.|He had gone away.|He was looking for his cat.',
+    ], whys: [
+      'The food is untouched, the gate is open and Mia is calling with the lead.',
+      'The notice says he handed in twenty dollars, so he must have found it.',
+      'It is a small fluffy shape with a beak, by the burrow they had watched.',
+      'The team is heaped on Jade and Sina calls “Great kick”, so Jade has scored.',
+      'A doctor came and he had soup and a blanket, so he had been ill.',
     ] },
     { id: 'proof-happened', ask: '', tip: 'Choose the words that point to this event and nothing else.', lines: [
       'cake: Which words best show that Tama began baking early?|up since five|sliding the lopsided cake|I want the recipe',
@@ -42,6 +60,12 @@ export const EVIDENCE_Y6: BankSkill = {
       'note: Which words best show that the boy gave the money back?|you handed in|her bus money|It is wrapped',
       'match: Which words best show that Sina never got to play?|the bench where she had sat|tied them again|piled on top of Jade',
       'curtains: Which words best show that Mr Patel had not been outside for a while?|Two newspapers|a very happy cat|the doctor drove away',
+    ], whys: [
+      'Being up since five shows how early he got started.',
+      'If Dad was getting the mail, he went through the gate that was left loose.',
+      '“You handed in” says that the boy gave the money to someone.',
+      'Sitting on the bench all afternoon means she was never on the field.',
+      'Two newspapers lying there means nobody has come out to pick them up.',
     ] },
     { id: 'infer-person', ask: '', tip: 'What a person does is a clue to what they are like.', lines: [
       'bus: What is the person with the bag like?|friendly|forgetful|bossy',
@@ -49,6 +73,12 @@ export const EVIDENCE_Y6: BankSkill = {
       'camp: What is Ari trying to do in this letter?|put on a brave face|make Koro feel guilty|get a lower bunk',
       'match: What sort of teammate is Sina?|glad when others do well|jealous of the best player|quick to give up',
       'curtains: What does the story show about Ruby?|She notices small things.|She is scared of doctors.|She is in a hurry to get home.',
+    ], whys: [
+      'They move a bag and pat the seat to invite someone new to sit.',
+      'He handed the money in when he could have kept it.',
+      'Ari says camp is great, though the other clues show a wish to be home.',
+      'Sina calls out praise and means it, even after sitting out.',
+      'She saw the curtains, papers and cat, and knew something was wrong.',
     ] },
     { id: 'proof-person', ask: '', tip: 'Find the action or words that only this kind of person would choose.', lines: [
       'cake: Which words best show that Nan thinks the baker did well?|I want the recipe|Who made this?|cut a slice',
@@ -56,6 +86,12 @@ export const EVIDENCE_Y6: BankSkill = {
       'burrow: Which words best show that the team puts the bird first?|We will not go near|danced around the stove|the tent has a new puddle',
       'match: Which words best show that Sina’s praise is real?|she meant it|piled on top of Jade|untied her clean boots',
       'curtains: Which words best show that Ruby cares about others?|ran to fetch her aunty|leaned her bike on the fence|still shut at noon',
+    ], whys: [
+      'Asking for the recipe shows Nan liked it enough to want to make it.',
+      'Ari listens for a long time because the sound is like the sea at Koro’s.',
+      'Staying away means they care more about the bird than a closer look.',
+      '“She meant it” tells us the praise was not just for show.',
+      'Running to get help is something done for another person.',
     ] },
     { id: 'where-when', ask: '', tip: 'Look for small details of time and place, then join them up.', lines: [
       'dog: Where had Dad been just before this?|at the letterbox|at the shops|in bed',
@@ -63,6 +99,12 @@ export const EVIDENCE_Y6: BankSkill = {
       'camp: Where does Koro most likely live?|near the beach|at the camp|next door to Ari',
       'burrow: What was it like outside when the camera clicked?|dark|bright|hot',
       'curtains: When does Ruby stop at the house?|in the middle of the day|just before school|as it gets dark',
+    ], whys: [
+      'He says he was getting the mail, so he had been at the letterbox.',
+      'New shoes and knowing nobody point to the first day somewhere new.',
+      'Ari says the sea at camp sounds just like the sea at Koro’s place.',
+      'It was 4 a.m., which is before the sun is up.',
+      'The curtains were still shut at noon, when Ruby came riding by.',
     ] },
     { id: 'why-proof', ask: '', tip: 'Say it to yourself: “This clue proves it because …”', lines: [
       'cake: Why does hiding the cake behind the bowls help to show how Tama feels?|He hopes it won’t be seen.|He is saving it for later.|He wants to eat it alone.',
@@ -70,6 +112,12 @@ export const EVIDENCE_Y6: BankSkill = {
       'bus: Why is “I count the doors” a clue that the speaker feels alone?|There is no one to talk to.|The doors are all shut.|The bus is nearly there.',
       'note: Why does “still warm” help us to work out what the gift is?|It hints at home baking.|It shows that it is a jacket.|It proves that it was costly.',
       'camp: Why is “only rung Mum four times” a clue to Ari’s feelings?|Four calls is a lot.|Mum never picks up.|Ari’s phone is broken.',
+    ], whys: [
+      'People hide things when they do not want others to notice them.',
+      'Gumboots are for going outside, and the dog is missing.',
+      'Counting doors is something to do when you have nobody to chat with.',
+      'Baking is warm when it has just come out of the oven.',
+      'Ringing home that often shows Ari is missing Mum, even while saying “only”.',
     ] },
   ],
 };

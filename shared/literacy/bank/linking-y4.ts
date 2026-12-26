@@ -4,7 +4,7 @@ const FITS = { ask: 'Which linking word fits?' } satisfies Partial<BankType>;
 
 export const LINKING_Y4: BankSkill = {
   id: 'linking-y4',
-  help: { title: 'What job does the linking word do?', steps: ['because gives the reason.', 'but shows a problem or a surprise.', 'or gives another choice.'] },
+  help: { title: 'What job does the linking word do?', steps: ['because gives the reason.', 'but shows a problem or a surprise.', 'or gives another choice. It can also give a warning.'] },
   types: [
     { id: 'because', ...FITS, tip: 'Ask “why?” Does the last part tell you the reason?', lines: [
       'I wore a coat __ it was cold.|because|but|or',
@@ -13,6 +13,13 @@ export const LINKING_Y4: BankSkill = {
       'The plant died __ nobody watered it.|because|but|or',
       'I like summer __ we go camping.|because|but|or',
       'She was tired __ she had not slept.|because|but|or',
+    ], whys: [
+      'The cold is why the coat went on.',
+      'The rain is why we stayed inside.',
+      'Missing the bus is why Tama was late.',
+      'Having no water is why the plant died.',
+      'Going camping is why summer is a favourite.',
+      'Not sleeping is why she was tired.',
     ] },
     { id: 'because-first', ...FITS, tip: 'Which word tells you the reason is coming next?', lines: [
       '__ it was hot, we went for a swim.|Because|But|Or',
@@ -20,6 +27,12 @@ export const LINKING_Y4: BankSkill = {
       '__ I was sick, I missed the trip.|Because|But|Or',
       '__ the shop was closed, we had no milk.|Because|But|Or',
       '__ the dog was muddy, Dad washed him.|Because|But|Or',
+    ], whys: [
+      'The heat is the reason for the swim, even though it comes first.',
+      'The shut road is the reason we went home.',
+      'Being sick is the reason for missing the trip.',
+      'The closed shop is the reason there was no milk.',
+      'The mud is the reason Dad washed the dog.',
     ] },
     { id: 'but', ...FITS, tip: 'Is the last part a problem, or not what you hoped for?', lines: [
       'I wanted to swim, __ the pool was shut.|but|because|or',
@@ -28,6 +41,13 @@ export const LINKING_Y4: BankSkill = {
       'Mum planted seeds, __ nothing grew.|but|because|or',
       'He tried to lift the box, __ it was too heavy.|but|because|or',
       'We knocked on the door, __ nobody was home.|but|because|or',
+    ], whys: [
+      'A shut pool gets in the way of wanting to swim.',
+      'An alarm that does not ring is a problem you did not expect.',
+      'The dog eating the saved cake spoils the plan.',
+      'Planting seeds should grow something, so nothing growing is a let down.',
+      'Being too heavy stopped him from doing what he tried.',
+      'Finding nobody home was not what we hoped for.',
     ] },
     { id: 'but-surprise', ...FITS, tip: 'Are the two parts different from each other?', lines: [
       'The dog is small, __ his bark is loud.|but|because|or',
@@ -36,6 +56,13 @@ export const LINKING_Y4: BankSkill = {
       'The car is old, __ it still goes fast.|but|because|or',
       'It was sunny, __ the wind was cold.|but|because|or',
       'The test looked hard, __ it was easy.|but|because|or',
+    ], whys: [
+      'You might expect a small dog to bark softly, so this is a surprise.',
+      'You might think a family likes the same food, but these two differ about peas.',
+      'An odd smell and a great taste do not seem to go together.',
+      'You might expect an old car to be slow.',
+      'A sunny day sounds warm, so a cold wind is not expected.',
+      'It looked hard and was not, which is a surprise.',
     ] },
     { id: 'or-question', ...FITS, tip: 'Is someone being asked to choose?', lines: [
       'Do you want milk __ juice?|or|but|because',
@@ -44,13 +71,19 @@ export const LINKING_Y4: BankSkill = {
       'Would you like to read __ draw?|or|but|because',
       'Did you win __ lose?|or|but|because',
       'Is it Monday __ Tuesday today?|or|but|because',
-    ] },
-    { id: 'or-else', ...FITS, tip: 'Does the last part say what will go wrong if you do not do it?', lines: [
+    ], why: 'The question asks someone to pick one of two things, and that is the job of this word.' },
+    { id: 'or-else', ...FITS, tip: 'It is a warning: if you don’t do the first thing, something happens. Which word gives that other path?', lines: [
       'Hurry up, __ we will miss the bus.|or|but|so',
       'Wear a hat, __ you will get burnt.|or|but|so',
       'Shut the gate, __ the sheep will get out.|or|but|so',
       'Eat your ice cream now, __ it will melt.|or|but|so',
       'Hold on tight, __ you will fall.|or|but|so',
+    ], whys: [
+      'This is a warning. If you don’t hurry, you will miss the bus.',
+      'This is a warning. If you don’t wear a hat, the sun will burn you.',
+      'Either the gate gets shut, or the sheep escape.',
+      'Either you eat it now, or it turns to a puddle.',
+      'Either you hold on, or you fall.',
     ] },
     { id: 'finish', ask: 'Which ending fits?', tip: 'Look at the linking word. Does it want a reason, a problem or a choice?', lines: [
       'I was happy because __.|we won the game|I lost my lunch',
@@ -59,6 +92,13 @@ export const LINKING_Y4: BankSkill = {
       'Ana put on boots because __.|the ground was muddy|she went barefoot',
       'The kite went up, but __.|it soon fell down|it flew very well',
       'You can have an apple, or __.|you can have a pear|apples are red',
+    ], whys: [
+      'Winning is a reason to be happy. Losing lunch is not.',
+      'An empty cupboard is a problem when you are hungry.',
+      'Going to the park is another choice besides playing inside.',
+      'Muddy ground is a good reason to wear boots.',
+      'Falling down is a problem after the kite went up.',
+      'A pear is another choice you could have instead of an apple.',
     ] },
     { id: 'job', ask: '', tip: 'Read the part after the linking word. What is it telling you?', lines: [
       '“I stayed home because I was sick.” What does because tell you?|the reason|a choice|a surprise',
@@ -67,6 +107,13 @@ export const LINKING_Y4: BankSkill = {
       '“We cheered because our team won.” What does because tell you?|the reason|a choice|a problem',
       '“Swim or stay on the sand.” What does or give you?|a choice|a reason|a problem',
       '“I called you, but you were out.” What does but show?|a problem|a reason|a choice',
+    ], whys: [
+      'Being sick is why the person stayed home.',
+      'You are being asked to pick tea or coffee.',
+      'Running after a fall is not what you would expect.',
+      'The team winning is why we cheered.',
+      'You can do one thing or the other.',
+      'You were out, so the call did not work.',
     ] },
   ],
 };

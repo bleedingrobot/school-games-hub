@@ -5,47 +5,119 @@ export const AFFIX_Y4: BankSkill = {
   id: 'affix-y4',
   help: { title: 'Take the word apart', steps: ['Find the base word.', 'Think what the beginning or ending adds.', 'Check your meaning in the sentence.'] },
   types: [
-    { id: 'im-ir-il', ask: '', tip: 'im-, ir- and il- can all mean not.', lines: [
+    { id: 'im-ir-il', ask: '', tip: 'The beginnings “im”, “ir” and “il” can all mean not.', lines: [
       '“The road was impassable after the slip.” What does impassable mean?|no one can get through|wide and smooth|open to everyone',
       '“It is impolite to push in.” What does impolite mean?|rude|kind|clever',
       '“Parking on the footpath is illegal.” What does illegal mean?|against the law|free of charge|very common',
       '“His irregular heartbeat worried the doctor.” What does irregular mean?|not steady|very loud|just right',
       '“She was impatient and kept asking if it was time.” What does impatient mean?|not good at waiting|happy to wait|fast asleep',
+    ], whys: [
+      '“im” means not, and a slip can block a road so nothing gets past.',
+      '“im” means not, and pushing in is bad manners.',
+      '“il” means not, and legal means allowed by law.',
+      '“ir” means not, and regular means even, so this beat was uneven.',
+      '“im” means not, and asking again and again shows she could not wait.',
+    ], clues: [
+      'The thick bush was impassable, so we turned back.',
+      'It is impolite to talk with your mouth full.',
+      'It is illegal to drive without a licence.',
+      'The irregular drumming kept speeding up and slowing down.',
+      'The impatient boy kept tapping his fingers in the queue.',
     ] },
-    { id: 'able', ask: '', tip: '-able means can be, or easy to.', lines: [
+    { id: 'able', ask: '', tip: 'The ending “able” means can be, or easy to.', lines: [
       '“This jacket is washable.” What does washable mean?|can be washed|needs no washing|was washed today',
       '“The old bike was still rideable.” What does rideable mean?|could be ridden|too broken to ride|never ridden',
       '“Bring a drink bottle that is refillable.” What does refillable mean?|can be filled again|is always full|cannot be opened',
       '“The sign was readable from the road.” What does readable mean?|could be read|was too small|was upside down',
       '“The chair is foldable, so it fits in the car.” What does foldable mean?|can be folded|is very heavy|has soft arms',
+    ], whys: [
+      'Wash plus “able”: water will not spoil it.',
+      'Ride plus “able”: the old bike still worked.',
+      '“re” means again and “able” means can be, so you fill it over and over.',
+      'Read plus “able”: the words were clear enough from the road.',
+      'Fold plus “able”: it bends up small to fit in the car.',
+    ], clues: [
+      'Washable paint comes off your hands with water.',
+      'The track is rideable again now the mud has dried.',
+      'A refillable pen lets you put more ink in.',
+      'Her neat writing is very readable.',
+      'The foldable table goes flat under the bed.',
     ] },
-    { id: 'ness-ment', ask: '', tip: '-ness and -ment turn a word into the name of a feeling, a state or a thing.', lines: [
+    { id: 'ness-ment', ask: '', tip: 'Cover the “ness” or “ment” and read what is left. The ending makes it a naming word.', lines: [
       '“Her kindness helped me settle in.” What is kindness?|being kind|a kind of food|a new friend',
       '“The darkness made it hard to see.” What is darkness?|having no light|a black cat|a deep hole',
       '“We felt great excitement before the match.” What is excitement?|being excited|being bored|being late',
       '“His sadness lasted all day.” What is sadness?|being sad|a sad song|a rainy day',
       '“They signed an agreement about sharing the field.” What is an agreement?|something both sides agree to|a loud argument|a type of field',
+    ], whys: [
+      'Kind plus “ness” names the way a kind person acts.',
+      'Dark plus “ness” names what it is like when there is no light.',
+      'Excite plus “ment” names the thrilled feeling.',
+      'Sad plus “ness” names the unhappy feeling.',
+      'Agree plus “ment” names what people have agreed on.',
+    ], clues: [
+      'She showed kindness by sharing her lunch.',
+      'We used a torch to find our way in the darkness.',
+      'The children jumped with excitement on the first day of holidays.',
+      'His sadness showed when his friend moved away.',
+      'We made an agreement to take turns on the swing.',
     ] },
-    { id: 'over-under', ask: '', tip: 'over- can mean too much. under- can mean not enough.', lines: [
+    { id: 'over-under', ask: '', tip: '“over” can mean too much. “under” can mean not enough.', lines: [
       '“The pie was overcooked and black.” What does overcooked mean?|cooked too much|cooked too little|cooked outside',
       '“The kitten was underfed and thin.” What does underfed mean?|not given enough food|given too much food|fed at night',
       '“I overslept and missed the bus.” What does overslept mean?|slept too long|did not sleep|slept on top',
       '“We underestimated the hill and got tired.” What does underestimated mean?|thought it was easier|measured it exactly|walked beneath it',
       '“The bus was overcrowded, so we stood.” What does overcrowded mean?|too full of people|nearly empty|running late',
+    ], whys: [
+      'The pie was black, so it was in the oven too long.',
+      'The kitten was thin, so it had too little to eat.',
+      'Missing the bus shows the sleep went on too long.',
+      'They got tired because the hill was harder than they expected.',
+      'People had to stand, so there were more than the seats could hold.',
+    ], clues: [
+      'The overcooked peas had turned to mush.',
+      'The underfed dog had ribs you could count.',
+      'Dad overslept and was late for work.',
+      'I underestimated the puzzle, and it took all day.',
+      'The overcrowded pool had no room to swim.',
     ] },
-    { id: 'ous-y', ask: '', tip: '-ous and -y can mean full of, or like.', lines: [
+    { id: 'ous-y', ask: '', tip: 'The endings “ous” and “y” can mean full of, or like.', lines: [
       '“It was a dangerous river to cross.” What does dangerous mean?|full of danger|free of danger|near danger',
       '“The famous singer waved.” What does famous mean?|known by many people|known by no one|very young',
       '“We walked on the rocky shore.” What does rocky mean?|covered in rocks|made of sand|next to a rock pool',
       '“The poisonous berries were bright red.” What does poisonous mean?|containing poison|good to eat|easy to pick',
       '“It was a stormy night.” What does stormy mean?|with storms|with stars|with visitors',
+    ], whys: [
+      'Danger plus “ous” means a river that could hurt you.',
+      'Fame plus “ous” means lots of people have heard of them.',
+      'Rock plus “y” means there are lots of rocks on it.',
+      'Poison plus “ous” means they could make you very sick.',
+      'Storm plus “y” means wild wind and rain.',
+    ], clues: [
+      'It is dangerous to play near the road.',
+      'The famous player was asked for photos everywhere.',
+      'The rocky path was hard to walk on in jandals.',
+      'Some poisonous mushrooms can make you very ill.',
+      'The stormy sea threw big waves at the wharf.',
     ] },
-    { id: 'non-anti', ask: '', tip: 'non- means not. anti- means against.', lines: [
+    { id: 'non-anti', ask: '', tip: '“non” means not. “anti” means against.', lines: [
       '“They sell non-fiction books.” What is non-fiction?|writing about real things|made-up stories|picture puzzles',
       '“Use the non-slip mat.” What does non-slip mean?|stops you sliding|helps you slide|is easy to lose',
       '“Dad put antifreeze in the car.” What does antifreeze do?|stops freezing|makes ice|cleans windows',
       '“The rain was non-stop all day.” What does non-stop mean?|never ending|very short|very light',
       '“The antiseptic cream kept the cut clean.” What does antiseptic cream work against?|germs|sunburn|water',
+    ], whys: [
+      'Fiction is made up, and “non” means not.',
+      '“non” means not, so the mat does not let you slip.',
+      '“anti” means against, so it works against water turning to ice.',
+      '“non” means not, so the rain did not stop all day.',
+      '“anti” means against, and the cream fights what could infect a cut.',
+    ], clues: [
+      'My non-fiction book has true facts about sharks.',
+      'The non-slip shoes gripped the wet floor.',
+      'With antifreeze in it, the water stayed liquid on frosty nights.',
+      'The baby cried non-stop for an hour.',
+      'We used an antiseptic wipe so the graze would not get infected.',
     ] },
     { id: 'base-word', ask: '', tip: 'Take off the beginning or ending. The spelling may change a little.', lines: [
       'What is the base word in “happiness”?|happy|happen|ness',
@@ -53,13 +125,25 @@ export const AFFIX_Y4: BankSkill = {
       'What is the base word in “enjoyment”?|enjoy|join|meant',
       'What is the base word in “adventurous”?|adventure|advert|venue',
       'What is the base word in “valuable”?|value|valley|able',
+    ], whys: [
+      'Take off “ness”, and the “i” turns back into “y”.',
+      'Take off “im”, and a whole word meaning can be done is left.',
+      'Take off “ment”, and a word meaning to like doing something is left.',
+      'Take off “ous”, and put back the “e” to get the whole word.',
+      'Take off “able”, and put back the “e” to get the whole word.',
     ] },
-    { id: 'pick-word', ask: 'Which word fits?', tip: 'Which ending or beginning does the sentence need?', lines: [
+    { id: 'pick-word', ask: 'Which word fits?', tip: 'Try each word in the gap. Which beginning or ending makes sense?', lines: [
       'The bridge was __, so we found another way.|impassable|passing|passed',
       'Her __ made everyone laugh.|silliness|sillier|silliest',
       'The glue is __ if it touches your eyes.|harmful|harmless|unharmed',
       'It is __ to swim up a waterfall.|impossible|possible|possibly',
-      'The teacher gave us __ when we got stuck.|encouragement|encouraged|courage',
+      'The teacher gave us __ when we got stuck.|encouragement|encouraged|encouraging',
+    ], whys: [
+      'They had to find another way, so no one could cross.',
+      'The gap needs a name for being silly, and “ness” does that.',
+      'Glue in your eyes can hurt you, so it is full of harm.',
+      'No one can do that, so it needs “im” for not.',
+      'The gap needs a naming word, and “ment” makes one.',
     ] },
   ],
 };

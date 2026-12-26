@@ -234,5 +234,25 @@ describe('question box', () => {
     await user.click(screen.getByRole('button', { name: '8' }));
     expect(box).toHaveTextContent('8');
   });
+
+  it('asks the server for a literacy answer and why, and gives time to read why after a wrong one', async () => {
+    const end = { answer: 'igh', why: 'Night, light and right belong together.', say: ['Night, light and right belong together.'] };
+    const q = question({
+      factKey: 'lit:long-i:igh', parts: ['The br__t sun'], choices: [0, 1], choiceLabels: ['ie', 'igh'], answer: undefined as unknown as number,
+      literacy: { say: ['The blank sun'], help: { title: 'Three ways to spell long i', steps: ['Say the word.'] }, more: [{ title: 'Word families', steps: ['Think of night.'] }] },
+    });
+    const onShowMe = vi.fn(async () => end);
+    const onDone = vi.fn();
+    render(<QuestionModal question={q} title="Boost" onShowMe={onShowMe} onSubmit={() => ({ correct: false, fact: '', boxBefore: 0, boxAfter: 0, answer: 1, end })} onDone={onDone} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Help me' }));
+    expect(screen.getByText('Think of night.')).toBeInTheDocument();
+    expect(screen.queryByText(end.why)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Still stuck? Show me' }));
+    expect(await screen.findByText(end.why)).toBeInTheDocument();
+    expect(screen.getByText('The answer is: igh')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /ie/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Got it' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
 });
 

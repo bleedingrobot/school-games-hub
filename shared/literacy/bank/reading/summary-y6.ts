@@ -21,6 +21,12 @@ export const SUMMARY_Y6: BankSkill = {
       'phone: What does the writer think of the ban at first?|It isn’t fair.|It makes lunch more fun.|It should cover the bus too.',
       'rooster: How did the writer feel when the roosters arrived?|bothered|amused|lonely',
       'race: What did people believe about Lupe at the start?|Her height made her fast.|She would never give up.|She was best at long races.',
+    ], whys: [
+      'It was “a place for old tyres”, so people had been dumping things there.',
+      'The council liked its parks “short and tidy”.',
+      'The writer says they used to think the ban was unfair.',
+      'The writer wrote a grumpy note about the noise.',
+      'Everyone said that because Lupe was tall, “she must be fast”.',
     ] },
     { id: 'turning-point', ask: '', tip: 'Find the first event that starts things moving a new way.', lines: [
       'stream: What starts the change at the stream?|Room 9 clears the tyres.|Someone puts up a sign.|Families come for lunch.',
@@ -28,6 +34,12 @@ export const SUMMARY_Y6: BankSkill = {
       'grass: What makes the council think again?|an insect count|grumbles from neighbours|a broken mower',
       'phone: What starts to make lunchtimes better?|People begin to play.|The phones are given back.|The bus comes earlier.',
       'rooster: What starts to change the writer’s mind?|a gift of eggs|a grumpy note|a quiet week',
+    ], whys: [
+      'Pulling out the tyres comes first, and the flax, eel and families follow.',
+      'Learning to float on Monday is the first step toward going in the sea.',
+      'Dr Rao found five times as many insects in the patch the mower missed.',
+      'Finding a ball and starting cards ends the quiet, awkward lunches.',
+      'The eggs on the step are the first friendly thing to happen after the note.',
     ] },
     { id: 'end-idea', ask: '', tip: 'Read the last sentence again and ask where the idea has got to.', lines: [
       'swim: What is Ioane doing by the end?|leading the way|watching from the sand|looking for his towel',
@@ -35,6 +47,12 @@ export const SUMMARY_Y6: BankSkill = {
       'bread: What does the text help us to understand by the end?|what made the holes|why bread goes stale|who first baked bread',
       'rooster: What does the writer think of the crowing by the end?|It is worth having.|It should begin much later.|It is worse than ever.',
       'race: What do people know about Lupe by the end?|She can keep going.|She is a sprinter after all.|She doesn’t enjoy running.',
+    ], whys: [
+      'He is in the water calling his cousin to come in.',
+      'Dad leaves it open and strums along, so he now enjoys the sound.',
+      'The last lines say each hole is a room that the yeast built.',
+      'The writer misses the noise and says Captain is welcome to start at six.',
+      'Lupe got in front in the long race, and says she just does not stop.',
     ] },
     { id: 'shift', ask: '', tip: 'Put the start and the end side by side. What is different?', lines: [
       'stream: How does the stream change across the whole text?|from neglected to cared for|from busy to forgotten|from clean to dirty',
@@ -42,6 +60,12 @@ export const SUMMARY_Y6: BankSkill = {
       'drum: What changes from week one to tonight?|Noise turns into music.|Dad grows more annoyed.|The drummer loses interest.',
       'bread: How does the idea grow across this text?|Plain things make a new thing.|A good loaf slowly goes bad.|One hard job gets easier.',
       'race: What really changes from start to end?|what people think of Lupe|how tall Lupe is|how fast Lupe can sprint',
+    ], whys: [
+      'It goes from holding old tyres to having flax, eels, picnics and carers.',
+      'At the start he stays on the sand, and at the end he calls others in.',
+      'Falling sticks become a beat that Dad can play along with.',
+      'Flour, water, salt and yeast end up as something quite different: bread.',
+      'They thought she was a sprinter, then learned that she can keep going.',
     ] },
     { id: 'best-summary', ask: '', tip: 'A good summary covers the beginning, the change and the end.', lines: [
       'grass: Which is the best summary of the whole text?|A fact changed people’s minds.|Neighbours like tidy parks.|Dr Rao mows three parks.',
@@ -49,13 +73,25 @@ export const SUMMARY_Y6: BankSkill = {
       'phone: Which is the best summary of the whole text?|A doubter sees a good side.|A ban makes a writer angrier.|Friends stop talking at lunch.',
       'bread: Which is the best summary of the whole text?|Small parts make a loaf rise.|Salt makes the dough swell.|Bread is best cut thin.',
       'race: Which is the best summary of the whole story?|People judged Lupe too soon.|Lupe trained and got quicker.|Tall runners win every race.',
+    ], whys: [
+      'An insect count made the council and others rethink what a good park is.',
+      'The poem goes from dropped sticks, week by week, to playing with Dad.',
+      'The writer disliked the ban, then found games at lunch a good thing.',
+      'It tells how yeast and dough work together to make a loaf swell.',
+      'They guessed from her height and were wrong about what she could do.',
     ] },
-    { id: 'connect', ask: '', tip: 'Ask what the later part does to the earlier part: add, answer or turn it around?', lines: [
+    { id: 'connect', ask: '', tip: 'Ask what the later part does to the earlier part. Does it add, answer or turn it around?', lines: [
       'grass: How does the insect count connect to the first sentence?|It challenges it.|It repeats it.|It gives an example of it.',
       'drum: How does Dad’s door tonight connect to his door in week two?|It shows a new feeling.|It shows the same feeling.|It shows that he forgot.',
       'phone: Why does the writer still mention the bus near the end?|to show that some loss remains|to show that the ban failed|to complain about the driver',
       'bread: How does the last sentence connect to the bubbles?|It shows what they became.|It warns that they do harm.|It says how to stop them.',
       'rooster: How does the quiet week connect to the grumpy note?|It turns the complaint around.|It adds one more complaint.|It shows that the note worked.',
+    ], whys: [
+      'The council thought tidy was good, but long grass held far more insects.',
+      'In week two he shut the door. Tonight he leaves it open and joins in.',
+      '“I still miss my phone on the bus” shows the ban still has a downside.',
+      'The bubbles trapped in the dough are set by heat and become the holes.',
+      'The writer first moaned about noise, then missed it when it was gone.',
     ] },
     { id: 'message', ask: '', tip: 'Ask what the whole text, not one sentence, has been building up to.', lines: [
       'stream: What message has built up by the end?|Shared care changes a place.|Signs stop people littering.|Only experts can fix a stream.',
@@ -63,6 +99,12 @@ export const SUMMARY_Y6: BankSkill = {
       'drum: What message has built up by the end?|Keep at it.|Play more quietly.|Choose an easier hobby.',
       'phone: What message has built up by the end?|A loss can bring a gain.|Rules never suit anybody.|Friends need phones to talk.',
       'race: What message has built up by the end?|Don’t judge by looks.|Always aim for first place.|Tall people should sprint.',
+    ], whys: [
+      'Room 9 and families cared for it, and the sign says it is everyone’s job.',
+      'Ioane floats, then puts his face under, and at last swims happily.',
+      'Week after week of playing turned dropped sticks into music.',
+      'The writer lost the phone at lunch but gained games.',
+      'Her height fooled everyone about what she was good at.',
     ] },
     { id: 'leave-out', ask: '', tip: 'Take the detail away. If the main idea still stands, a summary can skip it.', lines: [
       'stream: Which detail could a short summary best leave out?|the number of tyres|the class clean-up|the way people use it now',
@@ -70,6 +112,12 @@ export const SUMMARY_Y6: BankSkill = {
       'grass: Which detail could a short summary best leave out?|Dr Rao’s name|the insect count|the strips of long grass',
       'bread: Which detail could a short summary best leave out?|that there is salt in it|that the yeast makes gas|that the dough traps bubbles',
       'rooster: Which detail could a short summary best leave out?|the rooster’s name|the first complaint|the change of heart',
+    ], whys: [
+      'Whether there were eleven tyres or five, the stream was still cleaned up.',
+      'The towel is a small joke at the end. The change in Ioane stays without it.',
+      'The idea is what the count showed, whoever did the counting.',
+      'Salt is in the list, but the text is about how yeast makes bread rise.',
+      'The writer’s change of mind would be the same whatever the bird was called.',
     ] },
   ],
 };

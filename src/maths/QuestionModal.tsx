@@ -10,18 +10,18 @@
  * Parts like '3/4' are drawn as fractions ('?/8' has the blank on top), parts with words are
  * drawn smaller, and decimal questions get a point key.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { show, spokenLabel } from '../../shared/maths/banded';
 import { fractionSteps, helpKind, hintFor, unitSteps } from '../../shared/maths/hint';
-import { helpCardsFor } from '../../shared/maths/help';
+import { helpCardsFor, type HelpCard } from '../../shared/maths/help';
 import { lessonFor } from '../../shared/maths/watch/lessons';
 import { pictureFor } from '../../shared/maths/pictures';
 import { QuestionPicture } from './QuestionPicture';
 import { MaterialPicture } from './MaterialPicture';
 import { WatchIt } from './watch/WatchIt';
 import type { AnswerResult, Question } from '../../shared/maths/skillPack';
-import { fillGap, GAP, literacyFact, markedRuns, pictureFile } from '../../shared/literacy/show';
-import { sayWords } from '../../shared/literacy/voice';
+import { fillGap, GAP, LETTER_PICTURES, literacyFact, markedRuns, pictureFile, type LiteracyEnd } from '../../shared/literacy/show';
+import { letterNames, sayWords } from '../../shared/literacy/voice';
 import { AngleNames, Figure } from './Figure';
 import { isFigure } from '../../shared/maths/figure';
 import { NumberPad } from './NumberPad';
@@ -46,6 +46,8 @@ export const FEEDBACK_MS = { right: 800, wrong: 2000 };
 const LITERACY_CLIPS = `${import.meta.env.BASE_URL}voice/literacy/`;
 /** A finished sentence takes longer to read than a sum (literacy questions). */
 const LITERACY_WRONG_MS = 4000;
+/** With a reason to read as well, it waits for "Got it", or this long. */
+const LITERACY_WHY_MS = 20000;
 const MAX_DIGITS = 3;
 
 const PAD_KEY = 'sgh-scribble-open';
@@ -703,9 +705,10 @@ export type ShownQuestion = Pick<Question, 'id' | 'parts' | 'spoken' | 'prompt' 
 
 /**
  * A marked answer, plus what it earned, e.g. "+15 mana" (shown under "Correct!"). `answer` is
- * the right answer, for when the game's server marked it (so the box didn't know it before).
+ * the right answer, for when the game's server marked it (so the box didn't know it before). `end` is why, after a wrong
+ * literacy answer.
  */
-export type MarkedAnswer = AnswerResult & { reward?: string; answer?: number };
+export type MarkedAnswer = AnswerResult & { reward?: string; answer?: number; end?: LiteracyEnd };
 
 export function QuestionModal({
   question,
@@ -719,6 +722,7 @@ export function QuestionModal({
   inline = false,
   secondsLeft = null,
   onHint,
+  onShowMe,
   scribble = true,
   spot,
   closeIsSkip = true,
@@ -747,6 +751,8 @@ export function QuestionModal({
    * a right answer after a hint earns. The box only knows the answer if the game gave it (`question.answer`).
    */
   onHint?: () => void;
+  /** Asks the game's server for a literacy question's answer and why, for Show me: the box doesn't know them (no button without this). */
+  onShowMe?: () => Promise<LiteracyEnd>;
   /** A scribble pad beside the box, for working out. On by default; never shown for an inline card. */
   scribble?: boolean;
   /** The kind of question, for the teacher's skip counts (questionLog.ts). Taken from the title if not given. */
@@ -789,17 +795,22 @@ export function QuestionModal({
   const heard = useRef(false);
   // Help me read aloud, in parts, for Years 1-3 pupils (James, 4 Dec 2026).
   const helpVoice = useMemo(() => voice && readsHelpAloud(), [voice]);
+  /** Literacy says what is recorded, line by line: letters by name, and Bella rather than the device's voice (James, 26 Dec 2026). */
+  const sayLiteracy = (lines: readonly string[]) => {
+    heard.current = true;
+    loadClips(lines, LITERACY_CLIPS);
+    const from = (i: number): void => speak(lines[i], LITERACY_CLIPS, i < lines.length - 1 ? () => from(i + 1) : undefined);
+    from(0);
+  };
   const sayHelp = (text: string) => {
     heard.current = true;
-    speak(question.literacy ? sayWords(text) : text);
+    speak(text);
   };
   const hearIt = () => {
+    if (question.literacy) return sayLiteracy(question.literacy.say);
     heard.current = true;
-    const lines = question.literacy?.say ?? [questionLine(question), ...choiceLines(question)];
-    // Literacy is recorded (James, 26 Dec 2026): the device's voice reads "long a" as "long uh".
-    const clips = question.literacy ? LITERACY_CLIPS : undefined;
-    if (clips) loadClips(lines, clips);
-    const from = (i: number): void => speak(lines[i], clips, i < lines.length - 1 ? () => from(i + 1) : undefined);
+    const lines = [questionLine(question), ...choiceLines(question)];
+    const from = (i: number): void => speak(lines[i], undefined, i < lines.length - 1 ? () => from(i + 1) : undefined);
     from(0);
   };
   // A question to listen to says itself once when it opens; the big button says it again.
@@ -833,7 +844,7 @@ export function QuestionModal({
   // Every kind of help, best first (James, 26 Nov 2026): the one that matches the picture, then other strategies (a fact
   // they know, doubling or halving), and counting in lots last.
   const cards = useMemo(
-    () => (question.literacy ? [{ kind: 'literacy', ...question.literacy.help }] : helpCardsFor(question, known ? { known: (key) => known.has(key) } : {})),
+    () => (question.literacy ? [question.literacy.help, ...(question.literacy.more ?? [])].map((c): HelpCard => ({ kind: 'literacy', ...c })) : helpCardsFor(question, known ? { known: (key) => known.has(key) } : {})),
     [question, known],
   );
   const card = cards[0] ?? null;
@@ -846,6 +857,8 @@ export function QuestionModal({
   // Help me was already opened, so the answer doesn't count either way. The first card's ending that has one.
   const showMe = cards.find((c) => c.show?.length)?.show ?? null;
   const [showing, setShowing] = useState(false);
+  // A literacy question's ending comes from the game's server when it is asked for.
+  const [end, setEnd] = useState<LiteracyEnd | 'asking' | 'failed' | null>(null);
   // Help me was opened on this question (H1): the answer then doesn't count. Holds the call telling the database, so the
   // answer waits for it.
   const helped = useRef<{ id: ShownQuestion['id']; sent: Promise<void> } | null>(null);
@@ -855,9 +868,19 @@ export function QuestionModal({
     if (helped.current?.id !== question.id && !result) helped.current = { id: question.id, sent: helpOpened(card?.kind ?? help ?? 'help') };
   };
   // Show me taps are counted for the teacher's Help me panel, once per question and only before it is answered.
+  const shownNow = useRef(question.id);
+  shownNow.current = question.id;
   const shownFor = useRef<ShownQuestion['id'] | null>(null);
   const showAnswer = () => {
-    setShowing(true);
+    if (literacy) {
+      if (!onShowMe) return;
+      const id = question.id;
+      setEnd('asking');
+      // The database hears that Help me is open first, so this answer can't count. A late reply never lands on the next question.
+      void Promise.resolve(helped.current?.sent)
+        .then(onShowMe)
+        .then((e) => shownNow.current === id && setEnd(e), () => shownNow.current === id && setEnd('failed'));
+    } else setShowing(true);
     if (shownFor.current !== question.id && !result) {
       shownFor.current = question.id;
       helpShown(card?.kind ?? help ?? 'help');
@@ -886,6 +909,7 @@ export function QuestionModal({
     setHint(null);
     setHelpOpen(false);
     setShowing(false);
+    setEnd(null);
     shownAt.current = performance.now();
     if (!inline) box.current?.focus({ preventScroll: true });
   }, [question.id, inline]);
@@ -953,11 +977,17 @@ export function QuestionModal({
   // Each answer is reported exactly once, however often the parent re-renders.
   const reportDone = useRef(onDone);
   reportDone.current = onDone;
+  const moved = useRef<MarkedAnswer | null>(null);
+  const moveOn = useCallback(() => {
+    if (!result || moved.current === result) return;
+    moved.current = result;
+    reportDone.current(result);
+  }, [result]);
   useEffect(() => {
     if (!result) return;
-    const timer = window.setTimeout(() => reportDone.current(result), (result.correct ? FEEDBACK_MS.right : literacy ? LITERACY_WRONG_MS : FEEDBACK_MS.wrong) * timeScale);
+    const timer = window.setTimeout(moveOn, (result.correct ? FEEDBACK_MS.right : result.end ? LITERACY_WHY_MS : literacy ? LITERACY_WRONG_MS : FEEDBACK_MS.wrong) * timeScale);
     return () => window.clearTimeout(timer);
-  }, [result, timeScale, literacy]);
+  }, [result, timeScale, literacy, moveOn]);
 
   function submit(answer: number) {
     if (result || checking) return;
@@ -1213,8 +1243,15 @@ export function QuestionModal({
             {helpOpen &&
               cards.map((c, n) => (
                 <div key={`${n}-${c.title}`} className="help-card" data-more={n > 0 || undefined}>
-                  {n > 0 && <p className="help-card__or">Or try this</p>}
-                  <p className="help-card__title">{c.title}</p>
+                  {n > 0 && c.title !== 'Or try this' && <p className="help-card__or">Or try this</p>}
+                  <p className="help-card__title">
+                    {literacy && voice && (
+                      <button type="button" className="help-card__hear" onClick={() => sayLiteracy([c.title, ...c.steps].map((line) => sayWords(line)))} aria-label="Hear this help">
+                        🔊
+                      </button>
+                    )}
+                    {c.title}
+                  </p>
                   {c.material && (
                     <div className="help-card__material">
                       <MaterialPicture material={c.material} />
@@ -1222,7 +1259,7 @@ export function QuestionModal({
                   )}
                   <ol className="help-card__steps">
                     {c.steps.map((step, i) => {
-                      const part = helpVoice ? helpChunks(c).findIndex((h) => h.from === i) : -1;
+                      const part = helpVoice && !literacy ? helpChunks(c).findIndex((h) => h.from === i) : -1;
                       return (
                         <li key={i}>
                           {part >= 0 && (
@@ -1235,8 +1272,35 @@ export function QuestionModal({
                       );
                     })}
                   </ol>
+                  {n === 0 && literacy?.letters && question.choiceLabels && (
+                    <div className="help-card__letters">
+                      {question.choiceLabels.map((l) => {
+                        const [word, shows] = LETTER_PICTURES[l.toLowerCase()] ?? [];
+                        return word && shows && (
+                          <button key={l} type="button" className="help-card__letter" onClick={() => sayLiteracy([letterNames(l)])} aria-label={`Hear the name of ${l}, as in ${word}`}>
+                            <b>{l}</b>
+                            <img src={`${import.meta.env.BASE_URL}${pictureFile(shows)}`} alt="" />
+                            {word}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               ))}
+            {helpOpen && literacy && onShowMe && !result && (end && typeof end === 'object' ? (
+              <div className="help-card help-card--show" aria-live="polite">
+                <p className="help-card__title">
+                  {voice && <button type="button" className="help-card__hear" onClick={() => sayLiteracy(end.say)} aria-label="Hear the answer and why">🔊</button>}
+                  {literacyFact('', end.answer)}
+                </p>
+                <p className="help-card__why">{end.why}</p>
+              </div>
+            ) : (
+              <button type="button" className="question__hintbtn help-card__showbtn" onClick={showAnswer} disabled={end === 'asking'}>
+                {end === 'asking' ? 'Just a moment…' : end === 'failed' ? 'That didn’t work. Try again' : 'Still stuck? Show me'}
+              </button>
+            ))}
             {helpOpen && showMe && !result && (showing ? (
               <div className="help-card help-card--show" aria-live="polite">
                 <p className="help-card__title">
@@ -1345,6 +1409,15 @@ export function QuestionModal({
           {/* A literacy answer's number means nothing to read: say the finished sentence (none if it couldn't be marked). */}
           {result && !result.correct && <>{literacy ? (result.answer !== undefined && pickedLabel ? literacyFact(question.parts[0], pickedLabel) : result.fact) : result.fact}</>}
         </p>
+        {result?.end && !result.correct && (
+          <div className="question__why">
+            <p>
+              {voice && <button type="button" className="help-card__hear" onClick={() => sayLiteracy(result.end!.say)} aria-label="Hear the answer and why">🔊</button>}
+              {result.end.why}
+            </p>
+            <button type="button" className="question__gotit" autoFocus onClick={moveOn}>Got it</button>
+          </div>
+        )}
         {question.choices ? (
           <div className={`question__choices${literacy?.pictures ? ' question__choices--pictures' : literacy && question.choiceLabels?.some((l) => l.includes(' ')) ? ` question__choices--one question__choices--${question.choiceLabels.some((l) => l.length >= 22) ? 'sentence' : 'long'}${question.choiceLabels.some((l) => l.length >= 28) ? ' question__choices--tight' : ''}` : choicesSize(question.choiceLabels ?? question.choices.map((c) => choiceShown(question.parts, c)))}`} role="group" aria-label="Choose an answer">
             {question.choices.map((choice, i) => (
