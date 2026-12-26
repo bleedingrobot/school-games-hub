@@ -421,3 +421,30 @@ html.teacher-ui .class-panel h3 {
     order: 4;
   }
 }
+
+/* Maths or Literacy: which subject the class screens show. */
+.teacher-subject {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--line);
+}
+.teacher-subject button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.teacher-subject button[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--ink);
+}
+.teacher-subject + * {
+  margin-left: 0;
+}

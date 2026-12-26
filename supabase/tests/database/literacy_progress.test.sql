@@ -1,7 +1,7 @@
 -- Literacy progress (migration 20261226143730): the subject picked, the separate records, and that maths is never touched.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(41);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -64,5 +64,46 @@ select is(pg_temp.answer(true), 1, 'the next one counts again');
 select pg_temp.fin();
 select is(jsonb_array_length(public.my_literacy()), 2, 'a teacher sees their own records');
 select lives_ok($$ select public.set_my_subject('maths') $$, 'and can go back to maths');
+
+-- ---- Inside the pages maths has (migration 20261227073900) ----
+create temp table made as select public.teacher_create_class('Room 12', 2026, null) as id;
+grant all on made to authenticated;
+select throws_ok($$ select public.literacy_open_class((select id from made), true) $$, '42501', null, 'only a school admin opens literacy to a class');
+select pg_temp.reset();
+delete from public.class_members where student_id = pg_temp.id('0a');
+insert into public.class_members (class_id, student_id) select id, pg_temp.id('0a') from made;
+update public.profiles set school_admin = true where id = pg_temp.id('0f');
+select pg_temp.ana();
+select throws_ok($$ select public.teacher_class_literacy((select id from made)) $$, '42501', null, 'a pupil cannot open the class''s literacy');
+select throws_ok($$ select public.literacy_open_class((select id from made), true) $$, '42501', null, 'nor turn it on');
+select is(public.my_literacy_ladder(), null, 'nor have a ladder while it is off');
+select is(public.my_home_page() -> 'literacy', 'false'::jsonb, 'the home page says it is off');
+select pg_temp.fin();
+select is(public.teacher_class_literacy((select id from made)) -> 'open', 'false'::jsonb, 'off until someone turns it on');
+select lives_ok($$ select public.literacy_open_class((select id from made), true) $$, 'a school admin can turn it on');
+select pg_temp.ana();
+select is(public.my_home_page() -> 'literacy', 'true'::jsonb, 'then the home page says so');
+select lives_ok($$ select public.set_my_subject('literacy') $$, 'and the pupil can pick it');
+
+-- A literacy focus and a maths focus side by side: each subject follows its own.
+select pg_temp.fin();
+select is(public.teacher_set_maths_focus((select id from made), 'class', null, array['tables-3'], false, 'week'), 1, 'a maths focus');
+select is(public.teacher_set_maths_focus((select id from made), 'class', null, array['lit-long-i'], true, 'week'), 1, 'and a later literacy one');
+select throws_ok($$ select public.teacher_set_maths_focus((select id from made), 'class', null, array['tables-3', 'lit-long-i'], false, 'week') $$, '23514', null, 'never both in one');
+select pg_temp.reset();
+select is(public.maths_focus_of(pg_temp.id('0a')) -> 'skills', '["tables-3"]'::jsonb, 'maths keeps its own focus');
+select is(public.subject_context(pg_temp.id('0a')) -> 'focus' -> 'skills', '["lit-long-i"]'::jsonb, 'literacy games follow theirs');
+
+-- Counted, but never as maths.
+select public.record_literacy_answers(pg_temp.id('0a'), gen_random_uuid(), (select jsonb_agg(jsonb_build_object('key', 'lit:long-i:ight', 'correct', true, 'at', (extract(epoch from now()) * 1000)::bigint)) from generate_series(1, 3)));
+select is((select answered || '/' || correct from public.answer_totals where source = 'literacy'), '3/3', 'a pupil''s answers join the school total');
+select is(public.space_maths_context(pg_temp.id('0a')) -> 'facts', '[]'::jsonb, 'and their maths records stay empty');
+select pg_temp.fin();
+select is(public.teacher_class_literacy((select id from made)) #> '{students,0,week}', '[["lit:long-i:ight", 3, 3]]'::jsonb, 'the teacher sees the week');
+select is(public.teacher_class_literacy((select id from made)) #> '{students,0,secured}', '["lit:long-i:ight"]'::jsonb, 'and what became secure');
+select is(public.teacher_maths_week((select id from made)) -> '00000000-0000-0000-0000-00000000000a' -> 'answers', null, 'the maths week does not count it');
+select public.literacy_open_class((select id from made), false);
+select pg_temp.reset();
+select is(public.subject_context(pg_temp.id('0a')), public.space_maths_context(pg_temp.id('0a')), 'turned off, games ask maths again');
 select * from finish();
 rollback;

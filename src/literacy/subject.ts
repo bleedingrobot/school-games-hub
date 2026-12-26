@@ -4,7 +4,6 @@
  */
 import { useSyncExternalStore } from 'react';
 import { useAuth } from '../auth/AuthContext';
-import { literacyOpenTo } from './switch';
 
 export type Subject = 'maths' | 'literacy';
 
@@ -44,9 +43,44 @@ export function usePickedSubject(): Subject | null {
   return useSyncExternalStore(watch, () => (me ? readSubject(me) : null));
 }
 
+const OPEN_KEY = 'sgh-literacy-open:';
+const openNow = new Map<string, boolean>();
+
+function readOpen(me: string): boolean {
+  try {
+    return openNow.get(me) ?? localStorage.getItem(OPEN_KEY + me) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** The home page's answer says whether this student's class has literacy open; the device remembers it for the next visit. */
+export function noteLiteracyOpen(me: string, open: boolean): void {
+  if (readOpen(me) === open) return;
+  openNow.set(me, open);
+  try {
+    if (open) localStorage.setItem(OPEN_KEY + me, '1');
+    else localStorage.removeItem(OPEN_KEY + me);
+  } catch {
+    // Storage blocked: it holds until the page is reloaded.
+  }
+  watchers.forEach((changed) => changed());
+}
+
+/**
+ * May this person use literacy? Teachers always; a student once a school admin has opened it to their class (the teacher area's
+ * Literacy tab). The database checks it again for every question, so this only decides what the page shows.
+ */
+export function useLiteracyOpen(): boolean {
+  const { profile } = useAuth();
+  const me = profile?.id;
+  const student = useSyncExternalStore(watch, () => !!me && readOpen(me));
+  return !!me && (profile.role === 'teacher' || student);
+}
+
 /** The subject any page is for: maths unless this person may use literacy and picked it. */
 export function useSubject(): Subject {
-  const role = useAuth().profile?.role;
+  const open = useLiteracyOpen();
   const picked = usePickedSubject();
-  return picked === 'literacy' && literacyOpenTo(role) ? 'literacy' : 'maths';
+  return picked === 'literacy' && open ? 'literacy' : 'maths';
 }

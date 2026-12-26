@@ -11,7 +11,7 @@ to it and says go.**
 
 - `src/literacy/SubjectHome.tsx`: Maths or Literacy after signing in, then a bar to swap. `subject.ts` keeps the pick for the visit (`readSubject`): the
   thin slice reads it to decide which ladder a game asks from.
-- `src/literacy/switch.ts` `LITERACY_ON`: off, so pupils go straight to maths. It stays off until James says a class can try it.
+- Pupils go straight to maths until a school admin opens literacy to their class (the teacher area's Literacy tab, table `literacy_classes`). No class is open until James says so.
 - There is no literacy page: the home page does both subjects (docs/plans/literacy-in-hub/PLAN.md, stage 3).
 - Word Wizards has its own words and screens and saves nothing yet.
 

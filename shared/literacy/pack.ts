@@ -10,7 +10,8 @@ import type { AnswerResult, Question, QuestionContext, SkillPack } from '../math
 import { BANK } from './bank';
 import { readLine, readText, type BankCard, type BankSkill, type BankType } from './bank/bank';
 import { fillGap, GAP, isLiteracyKey, literacyFact, unmarked, type LiteracyEnd } from './show';
-import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS, type LadderId } from './skills';
+import type { LiteracyFocus } from './focus';
+import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS, SECURE, type LadderId } from './skills';
 import { blankAloud, letterNames, helpWords, sayWords } from './voice';
 
 export const keyOf = (skill: string, type: string) => `lit:${skill}:${type}`;
@@ -18,6 +19,9 @@ const keysOf = (skill: BankSkill) => skill.types.map((t) => keyOf(skill.id, t.id
 
 /** The ladders with something to climb, and which one a question type is on. */
 const LADDERS = LITERACY_LADDERS.map((l) => l.id).filter((id) => LITERACY_SKILLS.some((s) => ladderOf(s) === id && BANK.has(s.id)));
+/** With a teacher's focus that isn't "only these", this share of the questions is on it; the rest come from the ladders. */
+const FOCUS_SHARE = 0.7;
+
 const LADDER_OF = new Map(LITERACY_SKILLS.flatMap((s) => (BANK.has(s.id) ? keysOf(BANK.get(s.id)!) : []).map((key) => [key, ladderOf(s)] as const)));
 
 const FOUND = new Map<string, { skill: BankSkill; type: BankType }>();
@@ -118,13 +122,19 @@ export class LiteracyPack implements SkillPack {
   /** The ladders still to have a turn this time round. */
   private turns: LadderId[] = [];
   private asked = 0;
+  /** The question types of a teacher's focus; empty when there is none. */
+  private focusKeys: string[];
+  private onlyFocus: boolean;
   private listeners = new Set<(answer: FactAnswer) => void>();
 
   constructor(
     saved: readonly FactStats[] = [],
     private random: () => number = Math.random,
+    focus: Pick<LiteracyFocus, 'skills' | 'onlyThese'> | null = null,
   ) {
     this.byKey = new Map(saved.filter((s) => isLiteracyKey(s.key)).map((s) => [s.key, s]));
+    this.focusKeys = (focus?.skills ?? []).flatMap((id) => (BANK.has(id) ? keysOf(BANK.get(id)!) : []));
+    this.onlyFocus = focus?.onlyThese === true;
   }
 
   onAnswer(listener: (answer: FactAnswer) => void): () => void {
@@ -152,6 +162,18 @@ export class LiteracyPack implements SkillPack {
     return { focus: todo[0] ? keys(todo[0]) : [], review: progress.filter((p) => p.done).flatMap(keys), stretch: todo[1] ? keys(todo[1]) : [] };
   }
 
+  /** Is the next question from the teacher's focus? A missed question that is due comes from wherever it was asked. */
+  private focusTurn(): boolean {
+    if (!this.focusKeys.length || this.onlyFocus) return this.focusKeys.length > 0;
+    const due = this.memory.repeats.find((r) => r.due <= this.memory.asked + 1);
+    return due ? this.focusKeys.includes(due.key) : this.random() < FOCUS_SHARE;
+  }
+
+  private focusPools(): Pools {
+    const secure = (key: string) => (this.byKey.get(key)?.box ?? 0) >= SECURE;
+    return { focus: this.focusKeys.filter((k) => !secure(k)), review: this.focusKeys.filter(secure), stretch: [] };
+  }
+
   private ask(key: string, band: Question['band']): Question {
     // A line not asked yet this visit, while there is one.
     const all = FOUND.get(key)!.type.lines.map((_, i) => i);
@@ -166,7 +188,7 @@ export class LiteracyPack implements SkillPack {
   }
 
   nextQuestion(ctx: QuestionContext = {}): Question | null {
-    const picked = pickFromPools(this.pools(this.nextLadder()), ctx, this.byKey, this.memory, this.random);
+    const picked = pickFromPools(this.focusTurn() ? this.focusPools() : this.pools(this.nextLadder()), ctx, this.byKey, this.memory, this.random);
     return picked && this.ask(picked.key, picked.band);
   }
 
@@ -194,4 +216,4 @@ export class LiteracyPack implements SkillPack {
 }
 
 /** What a game's server uses in place of a maths focus when the player has picked Literacy: every question then comes from here. */
-export const literacyFocus = (): MathsFocus => ({ ...AUTO_FOCUS, makePack: (stats, random) => new LiteracyPack(stats, random) });
+export const literacyFocus = (focus: LiteracyFocus | null = null): MathsFocus => ({ ...AUTO_FOCUS, makePack: (stats, random) => new LiteracyPack(stats, random, focus) });

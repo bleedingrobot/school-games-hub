@@ -7,7 +7,8 @@ import { useEffect, useState } from 'react';
 import { fetchFocusHistory, fetchClassMap, type ClassMap, type HistoryBatch } from '../data/skillMap';
 import type { ClassDetail } from '../data/classes';
 import { FriendlyError } from '../data/profile';
-import { skillList, skillShortLabel } from '../../shared/maths/focus';
+import { focusSkillNames, isLiteracyFocus } from '../../shared/literacy/focus';
+import { skillShortLabel } from '../../shared/maths/focus';
 import { focusSkills } from '../../shared/maths/ladder';
 import { cellFor, LEVELS, studentMap } from '../../shared/maths/skillMap';
 import { FocusResults } from './FocusResults';
@@ -31,7 +32,7 @@ export function studentsOf(batch: Pick<HistoryBatch, 'scope' | 'targets'>, detai
   return detail.members.filter((m) => m.group !== null && groups.has(m.group)).map((m) => m.id);
 }
 
-export function FocusHistory({ classId, detail, now }: { classId: string; detail: ClassDetail | null; now?: Date }) {
+export function FocusHistory({ classId, detail, now, subject = 'maths' }: { classId: string; detail: ClassDetail | null; now?: Date; subject?: 'maths' | 'literacy' }) {
   const [all, setAll] = useState(false);
   const [items, setItems] = useState<HistoryBatch[] | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -43,12 +44,12 @@ export function FocusHistory({ classId, detail, now }: { classId: string; detail
     setItems(null);
     setFailed(null);
     fetchFocusHistory(classId, all ? null : since)
-      .then((list) => current && setItems(list))
+      .then((list) => current && setItems(list.filter((b) => isLiteracyFocus(b.skills) === (subject === 'literacy'))))
       .catch((error) => current && setFailed(errorText(error)));
     return () => {
       current = false;
     };
-  }, [classId, all, since]);
+  }, [classId, all, since, subject]);
 
   return (
     <section className="panel" aria-labelledby="history-title">
@@ -77,7 +78,8 @@ export function FocusHistory({ classId, detail, now }: { classId: string; detail
         </ul>
       )}
       <p className="class-panel__hint">
-        “How they did” counts the answers students gave on a focus’s skills while it ran. “Where they are now” is each student’s record today.
+        “How they did” counts the answers students gave on a focus’s skills while it ran.
+        {subject === 'maths' && ' “Where they are now” is each student’s record today.'}
       </p>
     </section>
   );
@@ -106,15 +108,16 @@ function HistoryItem({ batch, classId, detail }: { batch: HistoryBatch; classId:
   return (
     <li>
       <span>
-        <strong>{whoFor(batch)}</strong>: {skillList(batch.skills)}
+        <strong>{whoFor(batch)}</strong>: {focusSkillNames(batch.skills)}
         {batch.onlyThese && ' (only these)'}
         {by && <span className="focus-history__by"> · set by {by}</span>}
       </span>
       <span className="class-panel__when">
         {day(batch.startsAt)} to {day(batch.endsAt)}
       </span>
-      <FocusResults batch={batch.batch} startsAt={batch.startsAt} endsAt={batch.endsAt} running={false} />
-      <details className="focus-history__now" onToggle={(e) => setOpened((e.currentTarget as HTMLDetailsElement).open)}>
+      <FocusResults batch={batch.batch} startsAt={batch.startsAt} endsAt={batch.endsAt} running={false} timed={!isLiteracyFocus(batch.skills)} />
+      {/* Where a class is in literacy now is on its Skill map. */}
+      {!isLiteracyFocus(batch.skills) && <details className="focus-history__now" onToggle={(e) => setOpened((e.currentTarget as HTMLDetailsElement).open)}>
         <summary>Where they are now on these skills</summary>
         {failed ? (
           <p role="alert">{failed}</p>
@@ -161,7 +164,7 @@ function HistoryItem({ batch, classId, detail }: { batch: HistoryBatch; classId:
             </tbody>
           </table>
         )}
-      </details>
+      </details>}
     </li>
   );
 }

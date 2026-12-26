@@ -27,7 +27,12 @@ export interface LadderCopy {
   ladder: LadderInfo | undefined;
 }
 
-type Source = { player: string; read: () => Promise<LadderCopy | null> };
+interface Source {
+  player: string;
+  read: () => Promise<LadderCopy | null>;
+  /** The literacy ladder (src/literacy/cheers.ts): the server marks every answer, so its cheers come from two reads compared. */
+  compare?: (before: readonly FactStats[], after: readonly FactStats[]) => Cheer[];
+}
 
 /** A copy older than this is read again when the next question box opens. */
 export const STALE_MS = 10 * 60_000;
@@ -54,7 +59,7 @@ const changed = () => watchers.forEach((w) => w());
 
 /** Set by the website for whoever is signed in (null for no one). */
 export function setLadderSource(next: Source | null): void {
-  if (next?.player === source?.player && !!next === !!source) {
+  if (next?.player === source?.player && !!next === !!source && !!next?.compare === !!source?.compare) {
     source = next;
     return;
   }
@@ -88,11 +93,14 @@ function readLadder(now: number, cheer: boolean): Promise<void> {
       (got) => {
         if (source !== from) return;
         const before = map;
+        const known = facts;
         copy = got;
         facts = got ? new Map(got.facts.map((f) => [f.key, f])) : null;
         map = mapOf();
         readAt = now;
-        if (cheer && before && map) addCheers(cheersBetween(before, map));
+        if (from.compare) {
+          if (cheer && known && got) addCheers(from.compare([...known.values()], got.facts));
+        } else if (cheer && before && map) addCheers(cheersBetween(before, map));
       },
       () => {
         readAt = now; // try again later, not on every question
@@ -162,6 +170,11 @@ export function noteLadderAnswer(
 ): void {
   try {
     const { key } = answer;
+    if (source?.compare && facts && !answer.helped) {
+      unseen += 1;
+      recheckSoon();
+      return;
+    }
     if (!source || !facts || !map || answer.helped) return;
     // The placement check is saved its own way and never moves the boxes.
     if (typeof window !== 'undefined' && /placement/i.test(window.location.hash)) return;

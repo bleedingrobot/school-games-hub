@@ -1,6 +1,6 @@
 /**
  * This week (/teacher/:classId/week): one page, to read or print, with who moved up the maths ladder in the last 7 days, who is
- * stuck and what to teach next (James, 25 Dec 2026). The rules are in ./snapshot.ts. Real names can be hidden for a projector.
+ * stuck and what to teach next (James, 25 Dec 2026), or the same for literacy (LiteracyWeek.tsx). The rules are in ./snapshot.ts. Real names can be hidden for a projector.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
@@ -12,17 +12,15 @@ import { fetchLadderWeek, fetchMathsWeek, type LadderWeek, type MapStudent } fro
 import { factName } from '../../pages/factName';
 import { why } from '../MathsHelp';
 import { nameFromLogin } from '../ParentReport';
-import { HideRealNamesBox, useMyHideRealNames } from '../Students';
+import { useMyHideRealNames } from '../Students';
 import { useTeacherClass } from '../TeacherClass';
+import { useTeacherSubject } from '../teacherSubject';
+import { LiteracyWeek } from './LiteracyWeek';
+import { Numbers, shortDay, WEEK_MS, WeekSheet } from './WeekSheet';
 import { snapshot, type Lesson, type Snapshot } from './snapshot';
-import './week.css';
 
 /** Moves up the ladder are only known from this day (migration 20261225061830). */
 const MOVES_KEPT_FROM = Date.parse('2026-12-25T00:00:00+13:00');
-const DAY_MS = 86_400_000;
-const WEEK_MS = 7 * DAY_MS;
-
-const shortDay = (at: number) => new Date(at).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', timeZone: 'Pacific/Auckland' });
 const pupils = (n: number) => `${n} pupil${n === 1 ? '' : 's'}`;
 
 interface Loaded {
@@ -33,7 +31,9 @@ interface Loaded {
 
 export default function WeekSnapshot() {
   const { classId, current } = useTeacherClass();
+  const [subject] = useTeacherSubject();
   if (!classId || !current) return null;
+  if (subject === 'literacy') return <LiteracyWeek key={classId} classId={classId} className={current.name} />;
   return <Page key={classId} classId={classId} className={current.name} />;
 }
 
@@ -65,50 +65,20 @@ function Page({ classId, className }: { classId: string; className: string }) {
     );
   }
   return (
-    <div className="week-page">
-      <div className="week-page__tools">
-        {data.students.some((s) => s.realName) && <HideRealNamesBox hide={hideReal} onChange={setHideReal} />}
-        <button type="button" className="button button--primary" onClick={() => window.print()}>
-          Print
-        </button>
-      </div>
-      <article className="panel week-sheet" aria-labelledby="week-sheet-title">
-        <header>
-          <h2 id="week-sheet-title">{className}: this week in maths</h2>
-          <p className="week-sheet__when">
-            {shortDay(now - WEEK_MS + DAY_MS)} to {shortDay(now)}
-          </p>
-          <Numbers week={week} total={data.students.length} />
-        </header>
-        <Moved week={week} names={names} classId={classId} now={now} />
-        <Stuck week={week} names={names} classId={classId} />
-        <TeachNext lessons={week.lessons} names={names} classId={classId} />
-      </article>
-    </div>
+    <WeekSheet
+      title={`${className}: this week in maths`}
+      now={now}
+      hide={data.students.some((s) => s.realName) ? { on: hideReal, set: setHideReal } : null}
+      numbers={<Numbers what="maths" away={week.away} answers={week.answers} total={data.students.length} />}
+    >
+      <Moved week={week} names={names} classId={classId} now={now} />
+      <Stuck week={week} names={names} classId={classId} />
+      <TeachNext lessons={week.lessons} names={names} classId={classId} />
+    </WeekSheet>
   );
 }
 
 type Names = ReadonlyMap<string, string>;
-
-function Numbers({ week, total }: { week: Snapshot; total: number }) {
-  const { answers, away } = week;
-  return (
-    <dl className="week-sheet__numbers">
-      <div>
-        <dt>did maths</dt>
-        <dd>{away ? `${total - away.length} of ${total}` : '–'}</dd>
-      </div>
-      <div>
-        <dt>answers on their own</dt>
-        <dd>{answers ? answers.all.toLocaleString('en-NZ') : '–'}</dd>
-      </div>
-      <div>
-        <dt>right</dt>
-        <dd>{answers?.all ? `${Math.round((answers.right / answers.all) * 100)}%` : '–'}</dd>
-      </div>
-    </dl>
-  );
-}
 
 function Moved({ week, names, classId, now }: { week: Snapshot; names: Names; classId: string; now: number }) {
   return (

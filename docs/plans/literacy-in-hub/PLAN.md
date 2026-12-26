@@ -19,8 +19,14 @@ One of everything. Only each student's literacy level and results stay apart fro
    show (`src/literacy/games.ts`; a game with a hub file shows by itself) and which ladder is under them. The word games are cards like any
    other, each with its own address. `/literacy` goes to the home page. `src/literacy/SubjectWords.tsx` shows "literacy" where a game's
    words say "maths"; recorded voice lines still say maths.
-4. **Students: ladder, cheers, answers counted.**
-5. **Teachers: a subject switch** on the class screens, and one switch that opens literacy to a class.
+4. **Students: ladder, cheers, answers counted.** Built. Literacy answers count in `answer_totals` ("literacy") and `maths_days` (`lit:` keys, which
+   the maths week leaves out), by a trigger on `literacy_facts`. The ladder pop-ups cheer for the literacy ladder while Literacy is picked
+   (`src/literacy/cheers.ts`). A teacher's focus is an ordinary focus whose skills are `lit-<skill id>` (`shared/literacy/focus.ts`): the same table,
+   screens and results, all maths or all literacy, and each subject only follows its own. Students can't pick their own literacy focus yet.
+5. **Teachers: a subject switch** in the class header (`src/teacher/teacherSubject.ts`). Built. This week, Focus, Skill map and the student's page show
+   literacy from one call, `teacher_class_literacy` (rules in `src/teacher/literacy/rules.ts`). Pages only maths has (Progress, Videos and so on)
+   hide while it is on Literacy. The same tab has the switch that opens literacy to the class: school admins only, and **no class is open
+   until James says so**.
 6. **Word games** save to accounts, with achievements and trophies.
 
 ## Try a game with literacy questions

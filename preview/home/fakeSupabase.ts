@@ -203,7 +203,8 @@ export const supabase = {
   rpc: (name: string, args?: Record<string, unknown>) => {
     // Literacy (?pupil=teacher shows the subject switch): the pick is taken, and nothing answered yet.
     if (name === 'set_my_subject') return Promise.resolve({ data: null, error: null });
-    if (name === 'my_literacy') return Promise.resolve({ data: [], error: null });
+    if (name === 'my_literacy_ladder')
+      return Promise.resolve({ data: { facts: [], focus: { skills: ['lit-soft-c-g'], onlyThese: false, endsAt: new Date(Date.now() + 3 * 86_400_000).toISOString() } }, error: null });
     if (name === 'save_my_avatar') {
       const avatar = { ...(args?.avatar as Record<string, string>) };
       // The server writes the ring itself.

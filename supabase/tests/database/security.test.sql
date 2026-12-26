@@ -155,7 +155,7 @@ $$, array[
   'assessment_report', 'assessment_school_sittings', 'teacher_assessment_results',
   'school_terms', 'admin_school_terms', 'admin_set_school_terms', 'admin_pulse_edges',
   'facts_check_open', 'facts_check_class_sittings', 'facts_check_teacher_view', 'facts_check_end', 'facts_check_pupil_state', 'facts_check_join',
-  'set_my_subject', 'my_literacy',
+  'set_my_subject', 'my_literacy', 'my_literacy_ladder', 'my_literacy_open', 'literacy_open_class', 'teacher_class_literacy',
   -- Weekly spelling tests (docs/plans/spelling-tests/PLAN.md).
   'spelling_class', 'spelling_week_save', 'spelling_week_stage', 'spelling_set_colour', 'spelling_results', 'spelling_change_mark', 'spelling_let_again', 'spelling_ask', 'spelling_unask', 'spelling_open_class',
   'my_spelling', 'my_spelling_waiting', 'spelling_start', 'spelling_save', 'spelling_finish', 'spelling_practise', 'spelling_week_days', 'spelling_day_done'

@@ -1,12 +1,11 @@
 /**
  * What the hub's own address (`/`) shows: the one home page, for both subjects (docs/plans/literacy-in-hub/PLAN.md). Someone with
  * literacy open picks Maths or Literacy once per visit and can swap with the bar at the top; the pick only changes what the games
- * ask and which games show (`useSubject`). Everyone else gets the home page exactly as before (switch.ts).
+ * ask and which games show (`useSubject`). Everyone else gets the home page exactly as before.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAuth } from '../auth/AuthContext';
-import { saveSubject, usePickedSubject, type Subject } from './subject';
-import { literacyOpenTo } from './switch';
+import { saveSubject, useLiteracyOpen, usePickedSubject, type Subject } from './subject';
 import { useSubjectSaved } from './useSubjectSaved';
 import './literacy.css';
 
@@ -19,9 +18,9 @@ export function SubjectHome({ children }: { children: ReactNode }) {
   const { profile } = useAuth();
   const subject = usePickedSubject();
   const [swapped, setSwapped] = useState(false);
-  const open = !!profile && literacyOpenTo(profile.role);
+  const open = useLiteracyOpen();
   const { saved, failed, retry } = useSubjectSaved(open ? subject : null);
-  if (!open) return children;
+  if (!open || !profile) return children;
 
   const pick = (next: Subject) => saveSubject(profile.id, next);
   if (subject === null) return <SubjectPicker onPick={pick} />;

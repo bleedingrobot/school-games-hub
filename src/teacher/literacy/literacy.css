@@ -1,0 +1,61 @@
+.lit-open,
+.lit-open__sure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.lit-open p {
+  margin: 0;
+}
+.lit-map__scroll {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+.lit-map {
+  min-width: 900px;
+}
+.lit-map :is(th, td) {
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+}
+.lit-map tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--card);
+}
+.lit-map td:not([data-started]) {
+  color: var(--ink-soft);
+}
+.lit-map__name {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-dark);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.lit-map__how {
+  display: block;
+  color: var(--ink-soft);
+}
+/* The student's own ladders on a teacher page: no second box inside the panel. */
+.lit-ladder--teacher {
+  --h-box: transparent;
+  --h-box-ink: var(--ink);
+  --h-box-soft: var(--ink-soft);
+  --h-shadow-sm: none;
+  --h-focus: var(--focus, #1d4ed8);
+  padding: 0;
+}
+.lit-map td {
+  font-weight: 400;
+}
+.lit-map td a {
+  font-weight: 700;
+}
