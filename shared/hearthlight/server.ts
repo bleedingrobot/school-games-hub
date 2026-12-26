@@ -18,9 +18,10 @@
  * Exports (keep stable): handleHearthlight, HearthlightServices, Settings, MathsContext, KeptLantern, Tallies, Claimed, Reply,
  * LoadReply, LanternReply, AnswerReply, SaveReply, makeLanternQuestions, emptyTallies, saveTooBig.
  */
+import type { LiteracyEnd } from '../literacy/show';
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
-import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
+import { endIfWrong, markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
@@ -129,6 +130,8 @@ export interface AnswerReply {
   points: number;
   /** Already marked before (sent twice): the first mark. */
   again?: true;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 export interface SaveReply {
@@ -213,7 +216,7 @@ export async function handleHearthlight(services: HearthlightServices, player: s
     const marked = markQuestion(lantern.questions[n]);
     if (!marked) return bad();
     if (String(n) in lantern.marks) {
-      const again: AnswerReply = { correct: lantern.marks[String(n)], answer: marked.answer, finished: false, points: 0, again: true };
+      const again: AnswerReply = { correct: lantern.marks[String(n)], answer: marked.answer, finished: false, points: 0, again: true, ...endIfWrong(lantern.questions[n], lantern.marks[String(n)]) };
       return ok(again);
     }
     // Questions come in order: a pupil can't skip to an easier one.
@@ -222,7 +225,7 @@ export async function handleHearthlight(services: HearthlightServices, player: s
     const claimed = await services.claim(player, seed, n, right, activity);
     if (claimed === 'busy') return busy();
     if (!claimed) {
-      const again: AnswerReply = { correct: right, answer: marked.answer, finished: false, points: 0, again: true };
+      const again: AnswerReply = { correct: right, answer: marked.answer, finished: false, points: 0, again: true, ...endIfWrong(lantern.questions[n], right) };
       return ok(again);
     }
     const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
@@ -233,7 +236,7 @@ export async function handleHearthlight(services: HearthlightServices, player: s
       await services.awardPoints(player, points, `hearthlight:${seed}`);
     }
     if (right || claimed.finished) await services.progressChanged(player);
-    const reply: AnswerReply = { correct: right, answer: marked.answer, finished: claimed.finished, points };
+    const reply: AnswerReply = { correct: right, answer: marked.answer, finished: claimed.finished, points, ...endIfWrong(lantern.questions[n], right) };
     return ok(reply);
   }
 

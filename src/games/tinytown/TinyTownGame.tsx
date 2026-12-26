@@ -11,6 +11,7 @@ import { CART_QUESTIONS } from '../../../shared/tinytown/config';
 import { nextStep, type Progress } from '../../../shared/tinytown/progress';
 import { goalText, mapInfo, MAPS } from '../../../shared/tinytown/maps';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { speak, stopSpeaking, useReadAloud } from '../../speech';
 import { gated } from '../../lib/calls';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
@@ -313,7 +314,7 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
       {cart && q && (
         <QuestionModal
           key={`${cart.reply.seed}:${cart.slot}`}
-          question={{ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure }}
+          question={shown(q)}
           title={`Brick cart: question ${cart.slot + 1} of ${CART_QUESTIONS}`}
           note={`${cart.right} right so far. Each right answer gives bricks.`}
           spot="tinytown"
@@ -322,7 +323,7 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
           onSubmit={async (value, ms): Promise<MarkedAnswer> => {
             try {
               const r = await backend.answer(cart.reply.seed, q.slot, value, ms);
-              return { correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: '+ bricks!' } : {}) };
+              return { ...endOf(r), correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: '+ bricks!' } : {}) };
             } catch {
               return { correct: false, fact: '', boxBefore: 0, boxAfter: 0 };
             }

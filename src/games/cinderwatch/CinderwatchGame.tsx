@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { LANDS, MAX_FLAMES, WAVES_PER_BATTLE, type Land } from '../../../shared/cinderwatch/config';
 import { furthestOpen, landOpen, landsWon, opensTomorrow, type Progress } from '../../../shared/cinderwatch/progress';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { AchievementPop } from '../../achievements/AchievementPop';
@@ -286,7 +287,7 @@ function Battle({ server, start, land, onMap, onAgain }: {
       )}
       {asking && (
         <QuestionModal
-          question={{ id: asking.slot, ...pick(start.questions[asking.slot]) }}
+          question={shown(start.questions[asking.slot])}
           title={asking.what === 'upgrade' ? `${SHORT.askUp}: ${asking.name}` : `${SHORT.ask}: ${asking.name}`}
           note={SHORT.noteBuild}
           spot="cinderwatch"
@@ -299,7 +300,7 @@ function Battle({ server, start, land, onMap, onAgain }: {
             try {
               const r = await server.answer(start.seed, asking.slot, value, ms);
               return {
-                correct: r.correct, fact: factText(start.questions[asking.slot].parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+                ...endOf(r), correct: r.correct, fact: factText(start.questions[asking.slot].parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
                 ...(r.correct ? { reward: asking.what === 'upgrade' ? SHORT.rightUp : SHORT.right } : {}),
               };
             } catch (e) {
@@ -358,9 +359,4 @@ function Battle({ server, start, land, onMap, onAgain }: {
       )}
     </div>
   );
-}
-
-/** What the question box shows (the server keeps the answer). */
-function pick(q: StartReply['questions'][number]) {
-  return { parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure };
 }

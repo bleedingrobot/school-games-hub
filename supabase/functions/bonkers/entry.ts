@@ -1,10 +1,9 @@
 // Connects the bonkers (Smash Quest) handler to Supabase. Edit handler.ts (or shared/bonkers/server.ts) for the logic, then
 // run `npm run build:functions -- bonkers` to rebuild index.ts, the single file that actually gets deployed (never committed).
-import { parseFocus } from '../../../shared/maths/focus';
-import type { FactStats } from '../../../shared/maths/leitner';
 import { unplayed, type BossState, type KeptAdventure, type Saved } from '../../../shared/bonkers/server';
 import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -45,18 +44,7 @@ Deno.serve(
       const saved = await call<Saved | null>('bonkers_load', { player });
       return saved === 'busy' ? 'busy' : (saved ?? unplayed());
     },
-    async maths(player) {
-      const context = await call<{ facts: FactStats[]; settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null }; focus?: unknown } | null>('space_maths_context', { player });
-      if (context === 'busy' || !context) return 'busy';
-      const { enabledTables, division, missingFactor } = context.settings ?? {};
-      const focus = parseFocus(context.focus);
-      return {
-        facts: context.facts ?? [],
-        // Anything odd counts as no focus: the questions are then the times-table step.
-        ...(focus ? { focus } : {}),
-        settings: { enabledTables, division, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
-    },
+    maths: (player) => subjectContext(call, player),
     current: (player) => call<KeptAdventure | null>('bonkers_current', { player }),
     saveHero: (player, version, progress) => call<boolean>('bonkers_save', { player, version, progress }),
     start: (player, version, progress, kept) =>

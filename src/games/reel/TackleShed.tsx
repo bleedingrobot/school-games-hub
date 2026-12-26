@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GEAR, GEAR_IDS, gearById, nextLevel, pearlsOf, priceOf, shelfOf, type GearId, type Shelf } from '../../../shared/reel/gear';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import { FirstTimeTip } from '../../kit';
 import { ReelError, type PublicProgress, type ReelBackend, type ShopReply } from './api';
 import { factText } from './FishingScreen';
@@ -167,7 +168,7 @@ export function TackleShed({ progress, backend, firstTime, onProgress, onBack, o
 
       {asked && (
         <QuestionModal
-          question={{ id: asked.q.slot, parts: asked.q.parts, spoken: asked.q.spoken, prompt: asked.q.prompt, choices: asked.q.choices, choiceLabels: asked.q.choiceLabels, maxLength: asked.q.maxLength, input: asked.q.input, figure: asked.q.figure }}
+          question={shown(asked.q)}
           title={`Buy ${nextLevel(gear, asked.item)?.label ?? gearById(asked.item)?.name ?? 'it'}?`}
           note={`A right answer buys it for ${[priceOf(gear, asked.item) ? `${priceOf(gear, asked.item)} coins` : '', pearlsOf(gear, asked.item) ? `${pearlsOf(gear, asked.item)} pearls` : ''].filter(Boolean).join(' and ')}.`}
           spot="reel"
@@ -188,7 +189,7 @@ export function TackleShed({ progress, backend, firstTime, onProgress, onBack, o
               if (r.correct) boughtLevel.current = r.progress.gear[asked.item];
             }
             const answer = r?.answer ?? NaN;
-            return { correct: r?.correct === true, fact: factText(asked.q.parts, answer), boxBefore: 0, boxAfter: 0, answer, ...(r?.correct ? { reward: 'Bought!' } : {}) };
+            return { ...(r ? endOf(r) : {}), correct: r?.correct === true, fact: factOr(asked.q, answer, factText(asked.q.parts, answer)), boxBefore: 0, boxAfter: 0, answer, ...(r?.correct ? { reward: 'Bought!' } : {}) };
           }}
           onDone={(res) => {
             const item = asked.item;

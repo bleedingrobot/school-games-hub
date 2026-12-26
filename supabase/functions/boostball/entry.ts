@@ -1,11 +1,10 @@
 // Connects the boostball (Boost Ball) handler to Supabase. Edit handler.ts (or shared/boostball/server.ts) for the logic, then run
 // `npm run build:functions -- boostball` to rebuild index.ts, the single file that actually gets deployed (never commit it).
-import { parseFocus } from '../../../shared/maths/focus';
-import type { FactStats } from '../../../shared/maths/leitner';
 import { unplayed, type KeptMatch, type MatchesToday, type Saved } from '../../../shared/boostball/server';
 import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -36,17 +35,7 @@ Deno.serve(
       const saved = await call<Saved | null>('boostball_load', { player });
       return saved === 'busy' ? 'busy' : (saved ?? unplayed());
     },
-    async maths(player) {
-      const context = await call<{ facts: FactStats[]; settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean }; focus?: unknown } | null>('space_maths_context', { player });
-      if (context === 'busy' || !context) return 'busy';
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
-      return {
-        facts: context.facts ?? [],
-        // Anything odd counts as no focus: the questions are then the times-table step.
-        focus: parseFocus(context.focus) ?? undefined,
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
-    },
+    maths: (player) => subjectContext(call, player),
     async matchesToday(player, day) {
       const r = await call<Partial<MatchesToday> | null>('boostball_matches_today', { player, day });
       if (r === 'busy') return 'busy';

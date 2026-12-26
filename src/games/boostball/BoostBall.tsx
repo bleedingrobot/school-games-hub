@@ -5,12 +5,12 @@
  * the school's server in the hub (./backend.ts), the trial one in the preview (./trial.ts).
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { speak, stopSpeaking, useReadAloud } from '../../speech';
 import { useSound } from '../../sound';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { AchievementPop } from '../../achievements/AchievementPop';
-import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import {
   CUPS, FULL_BOOST, GARAGE, KICKOFF_SLOTS, MATCH_SECONDS, OVERTIME_SECONDS, PAD_SLOTS, PAD_TIMES, QUICK_LEVELS, TURBO_SECONDS,
 } from '../../../shared/boostball/config';
@@ -28,10 +28,6 @@ import { TurnPhoneCard, useTouchScreen as useTouchClass } from '../../components
 import './boostball.css';
 
 type Screen = 'home' | 'quick' | 'garage' | 'howto' | 'guide' | 'match' | 'results' | 'freeplay';
-
-const shown = (q: PublicQuestion): ShownQuestion => ({
-  id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure,
-});
 
 interface Asking {
   slot: number;
@@ -270,7 +266,7 @@ export function BoostBall({ backend, onServer = false, extra }: { backend: Backe
     if (mark.correct) rightRef.current++;
     const q = r?.questions[slot];
     return {
-      correct: mark.correct, fact: q ? factText(q.parts, mark.answer) : '', boxBefore: 0, boxAfter: 0, answer: mark.answer,
+      ...endOf(mark), correct: mark.correct, fact: q ? factText(q.parts, mark.answer) : '', boxBefore: 0, boxAfter: 0, answer: mark.answer,
       ...(mark.correct ? { reward: kind === 'kickoff' ? 'Full boost!' : `Turbo for ${TURBO_SECONDS} seconds!` } : {}),
     };
   };
