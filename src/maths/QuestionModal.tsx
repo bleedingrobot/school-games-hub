@@ -1250,7 +1250,12 @@ export function QuestionModal({
         {literacy ? (
           // A sentence to read, with its gap, then what to do. It wraps like any sentence; a word never splits at its gap.
           <>
-            <p className="question__sentence">
+            {literacy.passage && (
+              <div className="question__passage" role="group" aria-label="Read this first">
+                {literacy.passage.map((p, i) => <p key={i}>{p}</p>)}
+              </div>
+            )}
+            <p className="question__sentence" data-about-text={literacy.passage ? true : undefined}>
               <LiteracyLine text={question.parts[0]} filled={result && pickedLabel ? pickedLabel : null} />
             </p>
             {question.prompt && <p className="question__prompt">{question.prompt}</p>}
@@ -1322,7 +1327,7 @@ export function QuestionModal({
           {result && !result.correct && <>{literacy ? (result.answer !== undefined && pickedLabel ? literacyFact(question.parts[0], pickedLabel) : result.fact) : result.fact}</>}
         </p>
         {question.choices ? (
-          <div className={`question__choices${literacy && question.choiceLabels?.some((l) => l.includes(' ')) ? ` question__choices--one question__choices--${question.choiceLabels.some((l) => l.length >= 22) ? 'sentence' : 'long'}` : choicesSize(question.choiceLabels ?? question.choices.map((c) => choiceShown(question.parts, c)))}`} role="group" aria-label="Choose an answer">
+          <div className={`question__choices${literacy && question.choiceLabels?.some((l) => l.includes(' ')) ? ` question__choices--one question__choices--${question.choiceLabels.some((l) => l.length >= 22) ? 'sentence' : 'long'}${question.choiceLabels.some((l) => l.length >= 28) ? ' question__choices--tight' : ''}` : choicesSize(question.choiceLabels ?? question.choices.map((c) => choiceShown(question.parts, c)))}`} role="group" aria-label="Choose an answer">
             {question.choices.map((choice, i) => (
               <button
                 key={choice}

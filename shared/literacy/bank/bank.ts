@@ -28,12 +28,24 @@ export interface BankSkill {
   /** The Help me card: the rule in a few words, then one to three short steps. */
   help: { title: string; steps: readonly string[] };
   types: readonly BankType[];
+  /**
+   * Short texts to read, by name, with ¶ between lines or paragraphs. Every line then starts with the name of its text:
+   * `kiwi: Where does it sleep?|in a burrow|in a nest`. Hear it reads the question, never the text: reading it is the skill.
+   */
+  texts?: Readonly<Record<string, string>>;
 }
 
 export interface BankLine {
   text: string;
   right: string;
   wrong: string[];
+}
+
+/** A line about one of the skill's short texts, taken apart. A skill without texts has only the question. */
+export function readText(skill: BankSkill, text: string): { passage?: string[]; question: string } {
+  if (!skill.texts) return { question: text };
+  const at = text.indexOf(': ');
+  return { passage: skill.texts[text.slice(0, at)]?.split('¶').map((p) => p.trim()), question: text.slice(at + 2) };
 }
 
 export function readLine(line: string): BankLine {

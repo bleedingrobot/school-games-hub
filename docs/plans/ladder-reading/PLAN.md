@@ -25,7 +25,20 @@ take turns (`LiteracyPack.nextLadder`), and each has its own current skill, revi
 Adding a step: a file in `bank/reading/`, a line in its `index.ts`, a row in `reading.ts` and in `reading-markers.json`. Then
 `npx vitest run shared/literacy` and `LADDER_SHOTS=lit:<id> npm run ladder:shots`.
 
-## Next: the 72
+## Built: 37 short-text steps
 
-They need spoken words, recorded letter sounds, te reo Māori recordings, pictures, stories read aloud, or a screen for short
-texts. Steps already built keep their place by id, so new ones can go in between without touching saved progress.
+A step can carry `texts` (8 to 10 short texts, each used by 4 or 5 questions); its lines start with the name of their text. The
+question box shows the text above the question (`literacy.passage`). Hear it reads the question and never the text, because
+reading it is the skill. A text is at most 160 letters in Year 2, 200 in Year 3, 280 in Years 4 and 5, 340 in Year 6 and 420 in
+Years 7 and 8, so it fits a phone with its question.
+
+## Quality check
+
+James, 26 Dec 2026: blind check every new question with Fable. It answers them all without the key, then lists anything weak.
+Both sets so far (3,000 questions) had it. A new step gets the same before it merges.
+
+## Next: 27 steps
+
+They need spoken words, stories read aloud, pictures or bold text. Six more (letter sounds, blending and kupu Māori:
+`letter-sounds`, `blend-3`, `digraph-sounds`, `blend-6`, `kupu-y2`, `kupu-y3`) are left out until James says (card, 26 Dec 2026).
+Steps already built keep their place by id, so new ones can go in between without touching saved progress.

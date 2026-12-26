@@ -14,7 +14,7 @@ import { LADDER, questionForKey } from '../../shared/maths/ladder';
 import { seededRandom } from '../../shared/maths/serverQuestions';
 import type { Question } from '../../shared/maths/skillPack';
 import { BANK } from '../../shared/literacy/bank';
-import { readLine } from '../../shared/literacy/bank/bank';
+import { readLine, readText } from '../../shared/literacy/bank/bank';
 import { keyOf, literacyQuestion } from '../../shared/literacy/pack';
 import { QuestionModal } from '../../src/maths/QuestionModal';
 import '../../src/styles.css';
@@ -27,7 +27,10 @@ const literacy = [...BANK.values()]
   .filter((s) => skillIds.includes(`lit:${s.id}`) || skillIds.includes('lit:all'))
   .flatMap((s) => s.types.flatMap((t) => {
     const choices = longest(t.lines, (l) => Math.max(...[readLine(l).right, ...readLine(l).wrong].map((c) => c.length)));
-    const text = longest(t.lines, (l) => readLine(l).text.length);
+    const text = longest(t.lines, (l) => {
+      const { passage, question } = readText(s, readLine(l).text);
+      return (passage?.join(' ').length ?? 0) + question.length;
+    });
     return [...new Set([choices, text])].map((line) => ({ key: keyOf(s.id, t.id), line }));
   }));
 const width = Number(url.searchParams.get('w')) || 400;
