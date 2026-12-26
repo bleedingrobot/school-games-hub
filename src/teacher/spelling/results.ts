@@ -1,9 +1,13 @@
 /** Working out a week's results for the teacher from what the database sends. */
+import type { Activity } from '../../../shared/spelling/days';
 import type { GoKind, ResultGo, StudentResult } from '../../spelling/data';
 
 export const score = (go: ResultGo) => go.words.filter((w) => w.right).length;
 /** The go that counts: the first one. A second go at a test is shown beside it. */
 export const goOf = (r: StudentResult | undefined, kind: GoKind, again = false) => r?.goes.find((g) => g.kind === kind && g.again === again);
+
+/** Has this student done what is on this day of the plan? */
+export const didDay = (r: StudentResult | undefined, day: number, activity: Activity) => (activity === 'first' || activity === 'test' ? goOf(r, activity)?.done === true : r?.days.includes(day) === true);
 
 export interface HardWord {
   word: string;

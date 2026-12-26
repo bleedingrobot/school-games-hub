@@ -1,13 +1,16 @@
 /** Setting a week of spelling: pick one of the school's weeks or type your own words, and choose who gets which. */
 import { useState } from 'react';
+import { mondays, planProblem, USUAL_PLAN } from '../../../shared/spelling/days';
 import { wordsIn } from '../../../shared/spelling/marks';
 import { COLOURS, SCHOOL_WEEKS, SPELLING_YEARS, type Colour, type SpellingYear } from '../../../shared/spelling/weeks';
 import { bankWord } from '../../../shared/spelling/words';
+import { nzToday } from '../../../shared/unlimited';
 import { askForWord, saveWeek, type TeacherWeek, type WeekDraft } from '../../spelling/data';
+import { DayPicker } from './DayPicker';
 import { check, schoolWeek, without, withWord, type Checked } from './items';
 
 export const LIST_NAME: Record<Colour, string> = { green: 'Green', blue: 'Blue', red: 'Red' };
-const EMPTY: WeekDraft = { title: '', rule: '', practice: null, year: null, week: null, items: [], firstTry: true };
+const EMPTY: WeekDraft = { title: '', rule: '', practice: null, year: null, week: null, items: [], firstTry: true, days: USUAL_PLAN, starts: null };
 type NotIn = Exclude<Checked, { bank: object }>;
 
 interface Props {
@@ -24,6 +27,8 @@ interface Props {
 
 export function SetWeek({ classId, yearLevel, editing, used, onSaved, onAsked, onCancel }: Props) {
   const [draft, setDraft] = useState<WeekDraft | null>(editing);
+  const starts = draft?.starts ?? mondays(nzToday()).usual;
+  const problem = draft?.days ? planProblem(draft.days) : '';
   const [year, setYear] = useState<SpellingYear>(() => SPELLING_YEARS.find((y) => y === (editing?.year ?? yearLevel)) ?? 4);
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState('');
@@ -34,7 +39,7 @@ export function SetWeek({ classId, yearLevel, editing, used, onSaved, onAsked, o
     setBusy(true);
     setBad('');
     try {
-      onSaved(await saveWeek(classId, editing?.id ?? null, draft));
+      onSaved(await saveWeek(classId, editing?.id ?? null, { ...draft, starts: draft.days ? starts : null }));
     } catch (e) {
       setBad((e as Error).message);
       setBusy(false);
@@ -50,7 +55,7 @@ export function SetWeek({ classId, yearLevel, editing, used, onSaved, onAsked, o
           </div>
           <label className="tsp-field">
             Pick one of the school’s weeks
-            <select value={draft?.year === year ? String(draft.week) : ''} onChange={(e) => e.target.value && setDraft(schoolWeek(year, Number(e.target.value)))}>
+            <select value={draft?.year === year ? String(draft.week) : ''} onChange={(e) => e.target.value && setDraft((d) => ({ ...schoolWeek(year, Number(e.target.value)), ...(d && { days: d.days, starts: d.starts, firstTry: d.firstTry }) }))}>
               <option value="">Choose a week</option>
               {SCHOOL_WEEKS[year].map((w) => <option key={w.week} value={w.week}>Week {w.week}: {w.focus}{used.has(`${year}-${w.week}`) ? ' (already set)' : ''}</option>)}
             </select>
@@ -81,10 +86,15 @@ export function SetWeek({ classId, yearLevel, editing, used, onSaved, onAsked, o
             })}
           </div>
           <AddWords draft={draft} onItems={(items) => change({ items })} onAsked={onAsked} />
-          <label className="tsp-tick"><input type="checkbox" checked={draft.firstTry} onChange={(e) => change({ firstTry: e.target.checked })} /> Start with a first try, so each student only practises the words they miss</label>
+          <label className="tsp-tick"><input type="checkbox" checked={draft.days !== null} onChange={(e) => change({ days: e.target.checked ? USUAL_PLAN : null })} /> Give students a short activity each day</label>
+          {draft.days ? (
+            <DayPicker days={draft.days} starts={starts} onChange={(days, from) => change({ days, starts: from })} />
+          ) : (
+            <label className="tsp-tick"><input type="checkbox" checked={draft.firstTry} onChange={(e) => change({ firstTry: e.target.checked })} /> Start with a first try, so each student only practises the words they miss</label>
+          )}
           {bad && <p className="tsp-bad" role="alert">{bad}</p>}
           <p className="tsp-row">
-            <button type="button" className="button button--primary" disabled={busy || !draft.title.trim() || draft.items.length === 0} onClick={() => void save()}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Set this week'}</button>
+            <button type="button" className="button button--primary" disabled={busy || !draft.title.trim() || draft.items.length === 0 || problem !== ''} onClick={() => void save()}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Set this week'}</button>
             <button type="button" className="button" onClick={onCancel}>Cancel</button>
           </p>
         </>

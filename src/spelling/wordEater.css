@@ -1,0 +1,217 @@
+.we {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #4b2a86 var(--we-land) center 0 / max(100%, 900px) auto no-repeat;
+  color: #1b1a3a;
+}
+.we::after {
+  content: '';
+  position: fixed;
+  inset: 45vh 0 0;
+  z-index: -1;
+  background: #e8a964;
+}
+.we p {
+  margin: 0;
+}
+.we-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
+}
+.we-stars {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #1b1a3a;
+  color: #ffe08a;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.we-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.we-scene {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  height: clamp(92px, 24vh, 230px);
+}
+/* Smaller while the letter keys are up, so the Check button fits on a phone. */
+.we-scene--small {
+  height: clamp(56px, 13vh, 150px);
+}
+.we-beast {
+  height: 100%;
+  transform: scale(var(--we-size));
+  transform-origin: 50% 100%;
+}
+.we-picture {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+.we-scene--hit .we-picture {
+  animation: we-hit 0.5s;
+}
+.we-scene--laugh .we-picture {
+  animation: we-laugh 0.6s;
+}
+.we-scene--beaten .we-picture {
+  transform: translateY(16%) rotate(82deg) scale(0.8);
+  filter: grayscale(0.5);
+}
+@keyframes we-hit {
+  0% { filter: brightness(2.4); transform: translateX(0); }
+  25% { transform: translateX(16px) rotate(8deg); }
+  50% { filter: none; transform: translateX(-10px) rotate(-5deg); }
+}
+@keyframes we-laugh {
+  25%, 75% { transform: translateY(-10px) scale(1.04, 0.98); }
+  50% { transform: translateY(0) scale(0.98, 1.03); }
+}
+.we-power {
+  flex: none;
+  width: min(320px, 70%);
+  height: 14px;
+  margin: 4px 0 8px;
+  border: 3px solid #1b1a3a;
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+  background: #1b1a3a;
+}
+.we-power::-webkit-progress-bar {
+  background: #1b1a3a;
+}
+.we-power::-webkit-progress-value {
+  border-radius: 999px;
+  background: #ff5f7a;
+  transition: inline-size 0.4s;
+}
+.we-power::-moz-progress-bar {
+  background: #ff5f7a;
+}
+.we-main {
+  display: grid;
+  place-items: start center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 12px max(12px, env(safe-area-inset-bottom));
+}
+.we-card {
+  gap: 10px;
+}
+.we-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 3.6vh, 1.8rem);
+  line-height: 1.2;
+  outline: none;
+}
+.we-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--display);
+  font-size: clamp(2rem, 8vw, 3rem);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: pre;
+}
+.we-word mark {
+  border-radius: 0.15em;
+  background: #bbf7d0;
+  color: #14532d;
+}
+.we-bite {
+  width: 1.7em;
+  height: 1.05em;
+  margin: 0 0.08em;
+  border: 3px dashed #7e3ff2;
+  border-radius: 0.3em;
+  background: #ede4ff;
+}
+.we-tip {
+  min-height: 1.5em;
+  font-weight: 700;
+}
+.we-parts {
+  display: inline-flex;
+  gap: 2px;
+  margin-right: 10px;
+  font-family: var(--display);
+  font-size: 1.3rem;
+}
+.we-parts > span {
+  padding: 0 3px;
+  border-bottom: 3px solid #b9b6d6;
+}
+.we-parts > .is-gap {
+  border-bottom: 3px dashed #b91c1c;
+  background: #fee2e2;
+  color: #991b1b;
+}
+.we-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.we-row .sp-go {
+  text-decoration: none;
+}
+.we-tile {
+  min-width: 76px;
+  height: 60px;
+  padding: 0 16px;
+  border: 2px solid #7e3ff2;
+  border-radius: 14px;
+  background: #fff;
+  color: #1b1a3a;
+  box-shadow: 0 4px 0 #7e3ff2;
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.we-tile:active:not(:disabled) {
+  transform: translateY(3px);
+}
+.we-tile:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.we :is(button, a):focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 3px;
+}
+@media (max-height: 700px) {
+  .we-scene--small {
+    height: 56px;
+  }
+}
+@media (max-height: 460px) {
+  .we-scene {
+    height: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .we-scene .we-picture {
+    animation: none;
+  }
+}

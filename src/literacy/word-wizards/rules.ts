@@ -12,8 +12,11 @@ export interface Step {
 /** How many words are met before they are spelled from memory. */
 const SET = 3;
 
-/** The whole session: hear and build three words, then spell those three from memory, and so on. Last, use every word. */
-export function sessionSteps(count: number): Step[] {
+/**
+ * The whole session: hear and build three words, then spell those three from memory, and so on. Last, use every word. `kinds` leaves
+ * some of it out (a spelling week's daily activities).
+ */
+export function sessionSteps(count: number, kinds: StepKind[] = ['hear', 'build', 'spell', 'use']): Step[] {
   const steps: Step[] = [];
   for (let from = 0; from < count; from += SET) {
     const set = Array.from({ length: Math.min(SET, count - from) }, (_, i) => from + i);
@@ -21,7 +24,7 @@ export function sessionSteps(count: number): Step[] {
     for (const word of set) steps.push({ kind: 'spell', word });
   }
   for (let word = 0; word < count; word++) steps.push({ kind: 'use', word });
-  return steps;
+  return steps.filter((s) => kinds.includes(s.kind));
 }
 
 /** Puts a second go after the spelling words still to come in this set. Each word gets one second go at most. */
@@ -88,3 +91,6 @@ export function choicesFor(words: SpellingWord[], word: number, random: () => nu
   const others = shuffled(words.filter((_, i) => i !== word), random).slice(0, 2);
   return shuffled([words[word], ...others], random).map((w) => w.word);
 }
+
+/** The word is right: capitals only count in a word that needs one. */
+export const matches = (word: string, typed: string) => (word === word.toLowerCase() ? typed.trim().toLowerCase() : typed.trim()) === word;
