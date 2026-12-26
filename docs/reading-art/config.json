@@ -25,7 +25,7 @@
   },
   {
    "name": "o-pin",
-   "prompt": "one safety pin made of shiny silver metal, very big and clear, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "one single sewing pin, a long thin straight silver needle with one big round red ball on the end, lying slantwise, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -481,7 +481,7 @@
   },
   {
    "name": "o-rat",
-   "prompt": "a grey rat with a long pink tail standing side on, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "one big brown rat standing side on, long pointed nose, long thick bare pink tail, small ears, brown fur, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -493,7 +493,7 @@
   },
   {
    "name": "o-cub",
-   "prompt": "a small brown bear cub sitting, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "prompt": "a real baby brown bear cub standing on all four legs, side on, small round ears, soft fur, a wild animal, not a toy, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1152,6 +1152,30 @@
    "max": 420
   },
   {
+   "name": "o-jam",
+   "prompt": "one glass jar of red strawberry jam with a red checked cloth lid and a plain blank front, a spoonful of jam beside it, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "jam",
+   "max": 420
+  },
+  {
+   "name": "o-hand",
+   "prompt": "one open child’s hand held up with its palm facing the viewer, five fingers spread, cut off at the wrist, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "hand",
+   "max": 420
+  },
+  {
    "name": "planting-a-seed",
    "prompt": "a child’s hand putting one seed into a small hole in brown garden soil. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
@@ -1393,7 +1417,7 @@
   },
   {
    "name": "a-wave-on-the-sandcastle",
-   "prompt": "a big sea wave crashing over a sandcastle on the beach, the sandcastle breaking apart. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "a sea wave washing right over a crumbling half-melted sandcastle on the beach, water all around it, only one broken tower left standing. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1453,7 +1477,7 @@
   },
   {
    "name": "a-tall-tower-of-blocks",
-   "prompt": "a very tall neat tower of ten coloured toy blocks on a wooden floor. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "a tall neat tower of ten plain smooth coloured wooden cube blocks, one on top of the other, on a wooden floor. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1465,7 +1489,7 @@
   },
   {
    "name": "blocks-all-over-the-floor",
-   "prompt": "many coloured toy blocks fallen and scattered all over a wooden floor. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "ten plain smooth coloured wooden cube blocks tumbled and scattered all over a wooden floor. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1477,7 +1501,7 @@
   },
   {
    "name": "a-flat-balloon",
-   "prompt": "one completely empty limp wrinkled red rubber balloon with no air in it, small and thin and flat like a little deflated rubber tube, lying on a wooden table. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "a girl with dark curly hair in a yellow top holding up one small floppy empty limp red balloon by its end, the balloon hanging down thin and flat with no air in it. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1489,7 +1513,7 @@
   },
   {
    "name": "a-big-round-balloon",
-   "prompt": "a girl with dark curly hair in a yellow top holding one big round full red balloon by its neck. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "a girl with dark curly hair in a yellow top with puffed cheeks blowing into the end of one very big round red balloon she holds to her mouth. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1501,7 +1525,7 @@
   },
   {
    "name": "a-popped-balloon",
-   "prompt": "only small torn ragged scraps of red rubber scattered on a wooden table, the pieces of a balloon that has burst, no whole balloon anywhere. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
+   "prompt": "a surprised girl with dark curly hair in a yellow top with wide eyes and open mouth and both empty hands up, small torn scraps of red rubber flying in the air around a white starburst. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
     1024,
     1024
@@ -1789,7 +1813,7 @@
   },
   {
    "name": "y2-mud",
-   "prompt": "a woman with her hands on her hips looking cross at muddy footprints across a clean white kitchen floor, a small boy in muddy boots looking down. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
+   "prompt": "a very cross mother with an angry frown, eyebrows pulled down and her hands on her hips, looking at muddy footprints across a clean white kitchen floor, a small boy in muddy boots looking down. Faces and feelings easy to see. No letters, no numbers, no signs, no writing.",
    "size": [
     1216,
     832
@@ -2046,7 +2070,7 @@
   {
    "name": "y7-split",
    "style": "older",
-   "prompt": "a picture split down the middle: the left half a bare cold blue winter tree in snow, the right half the same tree green and gold in warm summer sun. No letters, no numbers, no signs, no writing.",
+   "prompt": "one single big tree in the middle of the picture, the picture split exactly down the middle of its trunk: the left half of the tree is bare black branches in cold blue winter snow, the right half of the same tree is covered in golden green leaves in warm summer sun. No letters, no numbers, no signs, no writing.",
    "size": [
     1216,
     832
@@ -2072,7 +2096,7 @@
   {
    "name": "y7-lookup",
    "style": "older",
-   "prompt": "extreme low angle view from the ground looking straight up the gigantic trunk of a tree that narrows as it rises into the sky, branches spreading high overhead, a tiny child at its foot looking up. No letters, no numbers, no signs, no writing.",
+   "prompt": "worm’s-eye view lying on the ground at the foot of one gigantic tree, looking steeply up along its huge trunk which gets narrower and narrower towards the far-off leaves and sky at the top, a small child beside the roots seen from below looking up. No letters, no numbers, no signs, no writing.",
    "size": [
     1216,
     832
