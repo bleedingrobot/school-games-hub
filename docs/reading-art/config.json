@@ -1116,6 +1116,42 @@
    "max": 420
   },
   {
+   "name": "o-boxshut",
+   "prompt": "one closed brown cardboard box, all its flaps shut and taped flat, seen from the front and slightly above so its flat top shows, no writing, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "boxshut",
+   "max": 420
+  },
+  {
+   "name": "o-binshut",
+   "prompt": "one green wheelie rubbish bin with its flat lid shut, seen from the front and slightly above so its flat lid shows, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "binshut",
+   "max": 420
+  },
+  {
+   "name": "o-rockflat",
+   "prompt": "one wide low grey rock with a big flat level top like a table, seen from the front and slightly above, the whole thing in view, large and centred, alone on a plain pure white background, no shadow, no floor. No letters, no numbers, no signs, no writing.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "o",
+   "file": "rockflat",
+   "max": 420
+  },
+  {
    "name": "planting-a-seed",
    "prompt": "a child’s hand putting one seed into a small hole in brown garden soil. Close, simple and very clear, one plain soft background. No letters, no numbers, no signs, no writing.",
    "size": [
