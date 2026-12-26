@@ -126,5 +126,17 @@
  {
   "slug": "golden-beach-ball-trophy-finish-a-match-on-20-different-days",
   "text": "Golden Beach Ball Trophy. Finish a match on 20 different days."
+ },
+ {
+  "slug": "every-few-points-you-both-get-two-literacy-questions-right-answers-win-stars-a-star-buys-a-super-smash-or-a-big-blob",
+  "text": "Every few points you both get two literacy questions. Right answers win stars. A star buys a Super Smash or a Big Blob."
+ },
+ {
+  "slug": "after-three-points-and-then-every-5-points-you-both-get-two-literacy-questions-one-right-wins-two-stars-two-right-wins-three",
+  "text": "After three points, and then every 5 points, you both get two literacy questions. One right wins two stars. Two right wins three."
+ },
+ {
+  "slug": "every-5-literacy-questions-make-a-set-finish-one-for-2-points-plus-1-for-each-right-answer",
+  "text": "Every 5 literacy questions make a set. Finish one for 2 points, plus 1 for each right answer."
  }
 ]

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -7,7 +7,9 @@ import { LITERACY_SKILLS } from '../../../shared/literacy/skills';
 import { teacherRoutes } from '../../App';
 import { AuthContext, type AuthState } from '../../auth/AuthContext';
 import type { ClassLiteracy } from '../../data/literacy';
+import { LiteracyHelp } from '../MathsHelp';
 import { setTeacherSubject } from '../teacherSubject';
+import { LiteracyWeekLines } from './LiteracyWeekLines';
 
 const [first, second] = LITERACY_SKILLS;
 const data = vi.hoisted(() => ({ literacy: vi.fn(), openToClass: vi.fn(), focuses: vi.fn(), history: vi.fn(), setFocus: vi.fn(), detail: vi.fn() }));
@@ -85,4 +87,13 @@ it('shows a class’s literacy on the maths screens: the week, the map, a focus 
   expect(data.openToClass).not.toHaveBeenCalled();
   await user.click(screen.getByRole('button', { name: 'Yes, open it' }));
   expect(data.openToClass).toHaveBeenCalledWith('c1', true);
+
+  // Today's two literacy parts: who needs help, and counts only (it may be on a projector).
+  cleanup();
+  render(<MemoryRouter><LiteracyHelp classId="c1" /><section aria-label="counts"><LiteracyWeekLines classId="c1" members={3} /></section></MemoryRouter>);
+  expect(await screen.findByText('30% right (3 of 10)')).toBeInTheDocument();
+  const counts = screen.getByRole('region', { name: 'counts' });
+  expect(counts).toHaveTextContent('2 of 3 students answered literacy questions · 20 questions · 60% right');
+  expect(counts).toHaveTextContent(`Hardest this week: ${second.label} (60%)`);
+  expect(counts).not.toHaveTextContent('Calm Fox');
 });

@@ -5,6 +5,7 @@
  * the same way the sound setting is. A page may never speak an answer before it has been given.
  */
 import { useCallback, useState } from 'react';
+import { LITERACY_CLIPS } from './literacy/words';
 
 const STORAGE_KEY = 'sgh-read-aloud';
 
@@ -35,6 +36,18 @@ export function voiceSlug(text: string): string {
 
 /** Can this device read aloud at all, with clips or its own voice? */
 export const canReadAloud = (): boolean => canSpeak() || canPlayClips();
+
+/** A game's lines as they are said now: "literacy" for "maths" while Literacy is picked (src/literacy/SubjectWords.tsx). */
+let gameWords: (line: string) => string = (line) => line;
+/** Returns the way to put the lines back as they were. */
+export function setGameWords(words: (line: string) => string): () => void {
+  gameWords = words;
+  return () => {
+    if (gameWords === words) gameWords = (line) => line;
+  };
+}
+/** Only a game's own recorded lines change, never a question's. */
+const said = (line: string, clipFolder?: string): string => (clipFolder && clipFolder !== LITERACY_CLIPS ? gameWords(line) : line);
 
 let clip: HTMLAudioElement | null = null;
 /** Goes up each time something new is said or speech is stopped, so a line that was cut off never reports "finished". */
@@ -141,8 +154,9 @@ function browserVoice(text: string, finished: () => void): void {
  * `onEnd` runs once when the line has finished (or failed, or there is no voice to say it), and never if it was
  * stopped or replaced by newer speech, so a game can start an answer clock after the question has been heard.
  */
-export function speak(text: string, clipFolder?: string, onEnd?: () => void): void {
+export function speak(line: string, clipFolder?: string, onEnd?: () => void): void {
   stopSpeaking();
+  const text = said(line, clipFolder);
   const finished = finisher(onEnd);
   if (!text) {
     finished();
@@ -191,7 +205,7 @@ export function speak(text: string, clipFolder?: string, onEnd?: () => void): vo
 /** Starts fetching clips that will be said one after another, so there is no wait between them. */
 export function loadClips(lines: readonly string[], clipFolder: string): void {
   if (!canPlayClips()) return;
-  for (const line of lines) new Audio(`${clipFolder}${voiceSlug(line)}.mp3`).preload = 'auto';
+  for (const line of lines) new Audio(`${clipFolder}${voiceSlug(said(line, clipFolder))}.mp3`).preload = 'auto';
 }
 
 export function stopSpeaking(): void {

@@ -99,6 +99,7 @@ const classLiteracy = () => ({
       id, name, realName: real, facts,
       secured: facts.filter((f) => f.box > 0).slice(-12).map((f) => f.key),
       week: facts.slice(-10).map((f) => [f.key, 2, i % 3 === 2 ? 0 : 2]),
+      month: facts.length * 4,
     };
   }),
 });

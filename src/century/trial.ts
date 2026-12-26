@@ -44,7 +44,7 @@ export function trialBackend(start: { answered?: number; placement?: string; lit
         counted: day.answered,
       };
     },
-    fetchMyLiteracyLadder: async () => ({ facts: [], focus: null }),
+    fetchMyLiteracyLadder: async () => ({ facts: [], focus: null, canChoose: true, own: null }),
     showQuestion: async (seed, slot) => sets.get(seed)!.questions[slot].end!,
     async sendAnswers(seed, items) {
       const set = sets.get(seed);

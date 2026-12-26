@@ -185,9 +185,13 @@ export function nzLocalToIso(local: string): string | null {
 /** The note a student sees: why their questions are what they are. */
 export function focusNote(focus: MathsFocus | null | undefined, now: Date = new Date()): string | null {
   if (!hasFocus(focus)) return null;
-  const what = skillList(focus.skills);
-  if (isTeacherFocus(focus)) return `Your teacher picked ${what} ${focus.endsAt ? describeEnd(focus.endsAt, now) : ''}`.trim();
-  return `You picked ${what}`;
+  return whoPicked(focus, skillList(focus.skills), now);
+}
+
+/** Who picked it, and until when, for a focus in either subject. `what`: its skills in words. */
+export function whoPicked(focus: Pick<MathsFocus, 'source' | 'endsAt'>, what: string, now: Date = new Date()): string {
+  if (focus.source === 'student') return `You picked ${what}`;
+  return `Your teacher picked ${what} ${focus.endsAt ? describeEnd(focus.endsAt, now) : ''}`.trim();
 }
 
 // ---------------------------------------------------------------- the pack a game asks from

@@ -66,5 +66,33 @@
  {
   "slug": "a-maths-set-is-5-maths-moments-finish-one-for-2-points-plus-1-for-each-right-answer",
   "text": "A maths set is 5 maths moments. Finish one for 2 points, plus 1 for each right answer."
+ },
+ {
+  "slug": "don-t-slice-the-black-bombs-a-bomb-ends-your-round-unless-you-answer-a-literacy-question-right",
+  "text": "Don’t slice the black bombs! A bomb ends your round, unless you answer a literacy question right."
+ },
+ {
+  "slug": "answer-literacy-questions-to-keep-going-after-a-bomb-win-extra-time-get-a-juice-boost-and-try-new-blades",
+  "text": "Answer literacy questions to keep going after a bomb, win extra time, get a juice boost, and try new blades."
+ },
+ {
+  "slug": "literacy-set-done-well-done",
+  "text": "Literacy set done! Well done."
+ },
+ {
+  "slug": "slice-a-bomb-and-you-get-one-literacy-question-a-round-answer-right-to-keep-your-score-and-carry-on",
+  "text": "Slice a bomb, and you get one literacy question a round. Answer right to keep your score and carry on."
+ },
+ {
+  "slug": "when-the-time-runs-out-answer-a-literacy-question-right-for-20-more-seconds-once-a-round",
+  "text": "When the time runs out, answer a literacy question right for 20 more seconds. Once a round."
+ },
+ {
+  "slug": "new-blades-unlock-as-you-win-more-levels-the-first-time-you-pick-one-answer-a-literacy-question-to-try-it",
+  "text": "New blades unlock as you win more levels. The first time you pick one, answer a literacy question to try it."
+ },
+ {
+  "slug": "a-literacy-set-is-5-literacy-moments-finish-one-for-2-points-plus-1-for-each-right-answer",
+  "text": "A literacy set is 5 literacy moments. Finish one for 2 points, plus 1 for each right answer."
  }
 ]

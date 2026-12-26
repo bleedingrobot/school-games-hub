@@ -21,9 +21,11 @@ const choice = (p: SkillProgress): SkillChoice => ({
 export function literacyView(facts: Iterable<Pick<LiteracyFact, 'key' | 'box' | 'attempts'>>, focus: LiteracyFocus | null): CenturyView {
   const progress = literacyProgress(facts);
   const todo = LITERACY_LADDERS.map((l) => progress.filter((p) => !p.done && ladderOf(p.skill) === l.id));
+  // As in maths: a teacher's focus is "My step"; a student's own pick is for the games.
+  const teacher = focus && focus.source !== 'student' ? focus : null;
   return {
-    step: (focus ? progress.filter((p) => focus.skills.includes(p.skill.id)) : todo.flatMap(([now]) => now ?? [])).map(choice),
-    teacherFocus: !!focus,
+    step: (teacher ? progress.filter((p) => teacher.skills.includes(p.skill.id)) : todo.flatMap(([now]) => now ?? [])).map(choice),
+    teacherFocus: !!teacher,
     past: progress.filter((p) => p.done).map(choice).sort((a, b) => a.share - b.share),
     next: todo.flatMap(([, next]) => next ?? []).map(choice),
   };

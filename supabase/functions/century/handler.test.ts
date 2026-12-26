@@ -105,7 +105,7 @@ describe('the Century Club server function', () => {
     // A maths step, or a literacy skill that isn't theirs yet, is refused.
     for (const skill of ['tables-7', 'lit-homophones-y8']) expect((await send(s, { action: 'start', mode: 'chill', pick: 'step', skill })).body.code).toBe('not-allowed');
 
-    const t = services({ context: async () => ({ literacy: { facts, focus: { skills: ['long-a'], onlyThese: false, endsAt: null } } }) });
+    const t = services({ context: async () => ({ literacy: { facts, focus: { source: 'teacher-class', skills: ['long-a'], onlyThese: false, endsAt: null } } }) });
     const set = (await send(t, { action: 'start', mode: 'chill', pick: 'step' })).body;
     expect(set.skills).toEqual(['lit-long-a']);
     const kept = t.sets.get(`pupil-1:${set.seed}`)!.questions;

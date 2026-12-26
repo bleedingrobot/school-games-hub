@@ -98,6 +98,12 @@
   color: var(--h-box-ink);
   box-shadow: var(--h-shadow-sm);
 }
+/* In the home page's "My literacy" box, which has its own padding and colours. */
+.lit-ladder--inside {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
 .lit-ladder h2 {
   margin: 0 0 8px;
   font-size: 1.3rem;

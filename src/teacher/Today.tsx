@@ -1,7 +1,7 @@
 /**
  * Today (/teacher/:classId), the teacher's landing screen (docs/TEACHER-VIEW-PLAN.md, section 4.2): what needs the teacher, the
  * class switches flipped mid-lesson, and this week's focus and counts. "This week" shows counts only, never names, so it is
- * safe on a projector.
+ * safe on a projector. Who needs help and this week's numbers are for the subject the header's switch is on (maths or literacy).
  */
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -31,6 +31,7 @@ import { describeEnd, nzLocalToIso, timeLeft } from '../../shared/maths/focus';
 import { PUPILS_SEE_IT, SettingChoice, SettingToggle, useSetting } from './Settings';
 import type { SettingsTarget } from './Games';
 import { useTeacherClass } from './TeacherClass';
+import { useTeacherSubject } from './teacherSubject';
 import { ClassLiveCard } from './ClassLiveCard';
 import { FactsCheckReminder } from '../factscheck/FactsCheckReminder';
 import { GameSets } from './GameSets';
@@ -43,11 +44,14 @@ import '../maths/focus.css';
 
 // Brings the maths ladder with it, so it loads after Today is up.
 const MathsHelp = lazy(() => import('./MathsHelp').then((m) => ({ default: m.MathsHelp })));
+const LiteracyHelp = lazy(() => import('./MathsHelp').then((m) => ({ default: m.LiteracyHelp })));
+const LiteracyWeekLines = lazy(() => import('./literacy/LiteracyWeekLines').then((m) => ({ default: m.LiteracyWeekLines })));
 
 const errorText = (error: unknown) => (error instanceof FriendlyError ? error.message : 'Something went wrong. Please try again.');
 
 export function Today() {
   const { classId, current } = useTeacherClass();
+  const [subject] = useTeacherSubject();
   // A game set changes Non-maths games too, so Lesson controls read their switches again after one is used.
   const [setsUsed, setSetsUsed] = useState(0);
   if (!classId || !current) return null;
@@ -60,7 +64,7 @@ export function Today() {
         <div>
           <ClassNeedsYou key={`needs-${classId}`} classId={classId} />
           <Suspense fallback={null}>
-            <MathsHelp key={`maths-help-${classId}`} classId={classId} />
+            {subject === 'maths' ? <MathsHelp key={`maths-help-${classId}`} classId={classId} /> : <LiteracyHelp key={`literacy-help-${classId}`} classId={classId} />}
           </Suspense>
           <ClassLiveCard classId={classId} />
           <GameSets key={`sets-${classId}`} classId={classId} name={current.name} onChanged={() => setSetsUsed((n) => n + 1)} />
@@ -290,8 +294,8 @@ function whoCount(b: FocusBatch): string {
 const ACTIVE_NOW_MINUTES = 15;
 
 function ThisWeek({ classId, name, members }: { classId: string; name: string; members: number }) {
+  const [subject] = useTeacherSubject();
   const [batches, setBatches] = useState<FocusBatch[] | null>(null);
-  const [counts, setCounts] = useState<{ played: number; shown: number; skipped: number } | null>(null);
   const [activity, setActivity] = useState<{ now: number; quiet: number } | null>(null);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -307,16 +311,6 @@ function ThisWeek({ classId, name, members }: { classId: string; name: string; m
   useEffect(() => {
     void refresh();
     let current = true;
-    fetchQuestionSkips(classId, 7).then(
-      (d) =>
-        current &&
-        setCounts({
-          played: d.students.filter((s) => s.shown > 0).length,
-          shown: d.students.reduce((n, s) => n + s.shown, 0),
-          skipped: d.students.reduce((n, s) => n + s.skipped, 0),
-        }),
-      () => current && setCounts(null),
-    );
     // Counts only, no names: this screen may be on a projector. Names are one click away on the Students tab.
     classOverview(classId).then(
       (students) => {
@@ -336,8 +330,6 @@ function ThisWeek({ classId, name, members }: { classId: string; name: string; m
   }, [classId, refresh]);
 
   const maths = `/teacher/${classId}/maths`;
-  const hardest = useHardest(classId);
-  const top = hardest?.rows.slice(0, 3) ?? [];
   return (
     <section className="panel this-week" aria-labelledby="week-title">
       <h2 id="week-title" className="panel__title">
@@ -364,13 +356,9 @@ function ThisWeek({ classId, name, members }: { classId: string; name: string; m
           ))}
         </ul>
       )}
-      {counts && (
-        <p className="this-week__line">
-          Last 7 days: <strong>{counts.played}</strong> of {members} student{members === 1 ? '' : 's'} answered maths questions ·{' '}
-          <strong>{counts.shown.toLocaleString('en-NZ')}</strong> question{counts.shown === 1 ? '' : 's'} ·{' '}
-          <strong>{share(counts.skipped, counts.shown)}</strong> skipped
-        </p>
-      )}
+      <Suspense fallback={null}>
+        {subject === 'maths' ? <MathsWeekLines classId={classId} members={members} /> : <LiteracyWeekLines classId={classId} members={members} />}
+      </Suspense>
       {activity && (
         <p className="this-week__line">
           Right now: <strong>{activity.now}</strong> active in the last {ACTIVE_NOW_MINUTES} minutes ·{' '}
@@ -384,12 +372,6 @@ function ThisWeek({ classId, name, members }: { classId: string; name: string; m
           )}
         </p>
       )}
-      {top.length > 0 && (
-        <p className="this-week__line">
-          Hardest right now: {top.map((r) => `${r.question} (${percentRight(r)})`).join(', ')}{' '}
-          <Link to={`${maths}/hardest`}>Maths ›</Link>
-        </p>
-      )}
       <p className="this-week__links">
         {batches && batches.length > 0 && <Link to={maths}>Set a new focus</Link>}
         <Link to={`/teacher/${classId}/week`}>Week snapshot: who moved up, who is stuck, what to teach next ›</Link>
@@ -399,6 +381,45 @@ function ThisWeek({ classId, name, members }: { classId: string; name: string; m
         {status}
       </p>
     </section>
+  );
+}
+
+/** The maths questions of the last 7 days, and the hardest ones. Literacy's are in literacy/LiteracyWeekLines.tsx. */
+function MathsWeekLines({ classId, members }: { classId: string; members: number }) {
+  const [counts, setCounts] = useState<{ played: number; shown: number; skipped: number } | null>(null);
+  useEffect(() => {
+    let current = true;
+    fetchQuestionSkips(classId, 7).then(
+      (d) =>
+        current &&
+        setCounts({
+          played: d.students.filter((s) => s.shown > 0).length,
+          shown: d.students.reduce((n, s) => n + s.shown, 0),
+          skipped: d.students.reduce((n, s) => n + s.skipped, 0),
+        }),
+      () => current && setCounts(null),
+    );
+    return () => {
+      current = false;
+    };
+  }, [classId]);
+  const top = useHardest(classId)?.rows.slice(0, 3) ?? [];
+  return (
+    <>
+      {counts && (
+        <p className="this-week__line">
+          Last 7 days: <strong>{counts.played}</strong> of {members} student{members === 1 ? '' : 's'} answered maths questions ·{' '}
+          <strong>{counts.shown.toLocaleString('en-NZ')}</strong> question{counts.shown === 1 ? '' : 's'} ·{' '}
+          <strong>{share(counts.skipped, counts.shown)}</strong> skipped
+        </p>
+      )}
+      {top.length > 0 && (
+        <p className="this-week__line">
+          Hardest right now: {top.map((r) => `${r.question} (${percentRight(r)})`).join(', ')}{' '}
+          <Link to={`/teacher/${classId}/maths/hardest`}>Maths ›</Link>
+        </p>
+      )}
+    </>
   );
 }
 

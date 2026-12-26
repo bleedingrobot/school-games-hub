@@ -17,6 +17,11 @@
   gap: 12px;
   margin-top: 8px;
 }
+/* A student's list scrolls in its own box, so Save stays near (one literacy ladder has over 130 skills). */
+.focus-card__form .skill-picker__stage {
+  max-height: min(380px, 50vh);
+  overflow-y: auto;
+}
 .focus-card__actions {
   display: flex;
   flex-wrap: wrap;
