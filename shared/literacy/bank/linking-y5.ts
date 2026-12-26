@@ -90,7 +90,7 @@ export const LINKING_Y5: BankSkill = {
       '“As a result” needs what happens next, and a leak makes the floor wet.',
       '“However” needs the other side, a worry about zoos.',
     ] },
-    { id: 'job', ask: 'What job do the linking words do?', tip: 'Make up a sentence to go before it. Read both. What are the linking words doing between them?', lines: [
+    { id: 'job', ask: 'What does this sentence do?', tip: 'Make up a sentence to go before it. Read both. What are the linking words doing between them?', lines: [
       '“For instance, we could plant herbs.”|gives an example|sums it all up|shows the other side',
       '“In addition, it is free.”|adds a reason|gives an example|shows the other side',
       '“However, it may be noisy.”|shows the other side|adds a reason|gives an example',

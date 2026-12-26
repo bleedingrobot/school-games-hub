@@ -193,7 +193,7 @@ function StudentDetail({ card, classId }: { card: StudentCard; classId: string }
                 </>
               )}
             </dd>
-            <dt>Focus</dt>
+            <dt>Maths focus</dt>
             <dd>{focusText(card.focus)}</dd>
             <dt>Last 7 days</dt>
             <dd>

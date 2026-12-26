@@ -5,7 +5,7 @@ export const VOWEL_WORDS: BankSkill = {
   id: 'vowel-words',
   help: { title: 'Look at the vowel team', steps: ['Two letters can make one sound, like “oa”.', 'Say the sound, then blend the word.', 'Does it make sense in the sentence?'] },
   types: [
-    { id: 'long-a', ask: 'Which word fits?', quiet: true, tip: '“ai” and “ay” can say long “a”. So can “a”, letter, “e”.', lines: [
+    { id: 'long-a', ask: 'Which word fits?', quiet: true, tip: '“ai” and “ay” can say long “a”. So can “a” with an “e” on the end, as in gate.', lines: [
       'The __ fell and we got wet.|rain|ran|run',
       'We made a big __ for Dad.|cake|cap|cat',
       'We went to town on the __.|train|trap|trot',
@@ -57,7 +57,7 @@ export const VOWEL_WORDS: BankSkill = {
       'You can stub a toe. It has “oe”.',
       'You can dig a hole. The “e” helps “o”.',
     ], also: { title: 'Words that belong together', steps: ['Goat, road and soap share “oa”.', 'Grow, blow and slow end in “ow”.', 'Home, rope and bone end in “e”.'] } },
-    { id: 'oo-ue', ask: 'Which word fits?', quiet: true, tip: '“oo”, “ew”, “ue” and “u”, letter, “e” can sound alike.', lines: [
+    { id: 'oo-ue', ask: 'Which word fits?', quiet: true, tip: '“oo”, “ew” and “ue” can sound alike. So can “u” in rude.', lines: [
       'The __ is out tonight, big and round.|moon|man|main',
       'Stick it down with __.|glue|glow|glad',
       'The wind __ my hat off.|blew|blow|black',

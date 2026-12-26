@@ -14,7 +14,7 @@ export const EIGH_IE: BankSkill = {
       'Our class is on the __th floor.|eigh|ay|ai',
       'Ten take away two is __t.|eigh|ay|ai',
     ], why: 'This word is built on the number after seven, so it keeps that number’s spelling, “eigh”.', also: { title: 'Or try this', steps: ['Sleigh, weigh and neighbour share the same four letters for this sound.'] } },
-    { id: 'weigh', ...LETTERS, tip: 'These words are about how heavy something is.', lines: [
+    { id: 'weigh', ...LETTERS, tip: 'This word is about how heavy something is.', lines: [
       'Can you w__ the flour for the cake?|eigh|ay|ai',
       'The vet will w__ our puppy.|eigh|ay|ai',
       'What is the w__t of that huge pumpkin?|eigh|ay|ai',

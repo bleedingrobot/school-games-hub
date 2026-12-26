@@ -83,7 +83,7 @@ export const PUNCTUATION_Y3: BankSkill = {
       'The mark at the very end is the question mark.',
       'A warning needs to be heard fast, so say it loud.',
     ] },
-    { id: 'pick-mark', ask: 'Which marks fit in the gap?', quiet: true, tip: 'Is it asking, shouting, listing, adding extra, or ending a telling?', lines: [
+    { id: 'pick-mark', ask: 'Which mark fits in the gap?', quiet: true, tip: 'Is it asking, shouting, listing, adding extra, or ending a telling?', lines: [
       'Our cat, Socks__ is grey.|,|?|!',
       '“Can I come__” asked Rosa.|?|,|.',
       '“Look at that__” shouted Kahu.|!|,|?',

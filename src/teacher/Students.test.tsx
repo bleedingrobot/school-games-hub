@@ -180,7 +180,7 @@ describe('the class roster', () => {
     expect(order(table)).toEqual(['Brave Kiwi 7', 'Calm Fox 9', 'Lucky Tui 12']);
     expect(screen.queryByText('Zippy Meerkat 79')).not.toBeInTheDocument();
     expect(within(table).getAllByRole('columnheader').map((h) => h.textContent?.replace(/[▲▼↕]/g, '').trim())).toEqual([
-      'Student', 'Real name', 'Last active', 'Today: games (questions)', 'Questions (7 days)', 'Skipped', 'Maths ladder', 'Focus', 'Year',
+      'Student', 'Real name', 'Last active', 'Today: games (questions)', 'Questions (7 days)', 'Skipped', 'Maths ladder', 'Maths focus', 'Year',
     ]);
     expect(cells(table, 'Brave Kiwi 7')).toEqual(['jane.smith', 'Today', 'Dragon Maths 12Clan Quest 3', '20', '10%', '×6', 'Class: Number facts to 10', 'Year 4']);
     expect(cells(table, 'Calm Fox 9')).toEqual(['–', 'Not yet', '–', '5', '100%', 'No warm-up yet', 'None', 'Not set']);

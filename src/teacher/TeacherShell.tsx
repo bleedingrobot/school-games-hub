@@ -167,6 +167,10 @@ function SubjectSwitch({ classId }: { classId: string }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const section = sectionOf(pathname);
+  // Progress is only about maths: a link to it turns the switch, as on the Maths tab's own pages (TeacherMaths).
+  useEffect(() => {
+    if (section === 'progress') setSubject('maths');
+  }, [section, setSubject]);
   const show = (next: Subject) => {
     // A page only maths has makes way for one that both have.
     if (next === 'literacy' && section === 'progress') navigate(pathFor(classId, 'maths/skills'));

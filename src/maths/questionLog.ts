@@ -16,6 +16,8 @@ export interface QuestionNote {
   skipped: boolean;
   /** How long the question was on screen. */
   ms: number;
+  /** A literacy question: left out of the maths reports. */
+  literacy?: true;
 }
 
 export type QuestionSink = (note: QuestionNote & { at: number }) => void;
@@ -69,7 +71,7 @@ export function noteQuestion(note: QuestionNote): void {
   if (note.skipped && note.ms >= MIN_SHOWN_MS) inARow = 0;
   if (!sink || (note.skipped && note.ms < MIN_SHOWN_MS)) return;
   try {
-    sink({ spot: note.spot, skipped: note.skipped, ms: Math.round(note.ms), at: Date.now() });
+    sink({ spot: note.spot, skipped: note.skipped, ms: Math.round(note.ms), ...(note.literacy && { literacy: true as const }), at: Date.now() });
   } catch {
     // A note is never worth breaking a game.
   }

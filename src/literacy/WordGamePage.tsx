@@ -10,7 +10,7 @@ import { useKeepAwake } from '../lib/keepAwake';
 import { GameGate } from '../training/TrainFirst';
 import { TrophyWonLine } from '../trophies/TrophyWonLine';
 import { WORD_GAMES } from './games';
-import { saveSubject, useLiteracyOpen } from './subject';
+import { saveSubject, useLiteracyKnown, useLiteracyOpen } from './subject';
 import { openWordSave, sendWordSave, useWordNews } from './wordSaves';
 
 const PAGES = WORD_GAMES.map((g) => ({ id: g.id, Play: lazy(g.load) }));
@@ -19,6 +19,7 @@ function WordGamePage({ id, Play }: (typeof PAGES)[number]) {
   const { profile } = useAuth();
   const me = profile?.id;
   const open = useLiteracyOpen();
+  const known = useLiteracyKnown();
   useKeepAwake();
   useAutoFullScreen();
   useTouchScreen();
@@ -45,9 +46,9 @@ function WordGamePage({ id, Play }: (typeof PAGES)[number]) {
     };
   }, [me, id, open]);
   if (!profile) return null;
-  if (!open) return <Navigate to="/" replace />;
+  if (!open) return known ? <Navigate to="/" replace /> : <p className="loading" role="status">Loading…</p>;
   return (
-    <GameGate>
+    <GameGate bothSubjects>
       <Suspense fallback={<p className="loading" role="status">Loading…</p>}>
         {ready ? <Play /> : <p className="loading" role="status">Loading…</p>}
         <AchievementPop games={[id]} watch={news} />
@@ -61,11 +62,13 @@ function OldLiteracyAddress() {
   const { profile } = useAuth();
   const { pathname } = useLocation();
   const open = useLiteracyOpen();
+  const known = useLiteracyKnown();
   const me = open && profile ? profile.id : null;
   useEffect(() => {
     if (me) saveSubject(me, 'literacy');
   }, [me]);
   const game = WORD_GAMES.find((g) => pathname === `/literacy/${g.id}`);
+  if (!open && !known) return <p className="loading" role="status">Loading…</p>;
   return <Navigate to={me && game ? `/${game.id}` : '/'} replace />;
 }
 

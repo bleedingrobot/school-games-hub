@@ -127,7 +127,7 @@ function OpenSwitch({ data, className, onOpen }: { data: ClassSpelling; classNam
       {data.mayOpen && !sure && <button type="button" className="button" onClick={() => setSure(true)}>{data.open ? 'Close it to students' : 'Open it to this class'}</button>}
       {sure && (
         <p className="tsp-row">
-          <span>{data.open ? 'Students won’t see spelling. Nothing is lost.' : 'Every student in this class will see the weeks below. Are you sure?'}</span>
+          <span>{data.open ? 'Students won’t see spelling. Nothing is lost.' : 'Every student in this class will see the weeks below (a week with a daily plan from the Monday it starts). Are you sure?'}</span>
           <button type="button" className="button button--primary" onClick={flip}>{data.open ? 'Yes, close it' : 'Yes, open it'}</button>
           <button type="button" className="button" onClick={() => setSure(false)}>Cancel</button>
         </p>

@@ -11,7 +11,10 @@ import { useAutoFullScreen } from '../components/phoneFullScreen';
 import { useAuth } from '../auth/AuthContext';
 import { noteOpened } from '../data/homeLayout';
 import { useTouchScreen } from '../components/PhoneKit';
+import { asksLiteracy } from '../literacy/games';
+import { MathsOnlyNote, SubjectGate } from '../literacy/SubjectGate';
 import { SubjectWords } from '../literacy/SubjectWords';
+import '../literacy/literacy.css';
 
 const EMOJI: Record<string, string> = { chess: '♟️', checkers: '🔴', space: '🚀', '101': '🃏' };
 
@@ -24,11 +27,13 @@ export function GamePage({ game }: { game: GameDefinition }) {
   useKeepAwake();
   useAutoFullScreen();
   useTouchScreen();
+  const both = asksLiteracy(game.id);
   return (
     <NonMathsGate on={game.group === 'no-maths'}>
-      <GameGate>
-        <GameScreen game={game} />
-        <SubjectWords />
+      <GameGate bothSubjects={both}>
+        {!both && game.group !== 'no-maths' && <MathsOnlyNote />}
+        {both ? <SubjectGate><GameScreen game={game} /></SubjectGate> : <GameScreen game={game} />}
+        {both && <SubjectWords />}
         {(game.group === 'easy-maths' || game.group === 'complex-maths') && <GameMusic id={game.id} />}
       </GameGate>
     </NonMathsGate>

@@ -1,7 +1,7 @@
 -- Literacy progress (migration 20261226143730): the subject picked, the separate records, and that maths is never touched.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(45);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -105,5 +105,21 @@ select is(public.teacher_maths_week((select id from made)) -> '00000000-0000-000
 select public.literacy_open_class((select id from made), false);
 select pg_temp.reset();
 select is(public.subject_context(pg_temp.id('0a')), public.space_maths_context(pg_temp.id('0a')), 'turned off, games ask maths again');
+-- ---- Apart from maths in the teacher's reports, and in Help me (migration 20261227110144) ----
+select pg_temp.reset();
+delete from public.maths_help_pending;
+select pg_temp.ana();
+select is(public.log_questions(jsonb_build_array(
+  jsonb_build_object('game', 'bite', 'spot', 'Pit stop', 'skipped', false, 'ms', 900, 'at', (extract(epoch from now()) * 1000)::bigint, 'literacy', true),
+  jsonb_build_object('game', 'bite', 'spot', 'Pit stop', 'skipped', false, 'ms', 900, 'at', (extract(epoch from now()) * 1000)::bigint))), 2, 'both questions are noted');
+select pg_temp.reset();
+select is((select count(*)::integer from public.question_log where player = pg_temp.id('0a') and literacy), 1, '... one of them as literacy');
+insert into public.maths_help_pending (player, kind) values (pg_temp.id('0a'), 'literacy');
+select is(public.record_fact_answers(pg_temp.id('0a'), 'mul', gen_random_uuid(),
+  jsonb_build_array(jsonb_build_object('key', 'mul:6x7', 'correct', true, 'ms', 900, 'at', (extract(epoch from now()) * 1000)::bigint)), 3000, 3, 4), 1, 'help on a literacy question leaves the next maths answer to count');
+update public.maths_help_pending set kind = 'array' where player = pg_temp.id('0a');
+select is(public.record_literacy_answers(pg_temp.id('0a'), gen_random_uuid(),
+  jsonb_build_array(jsonb_build_object('key', 'lit:long-i:ight', 'correct', true, 'at', (extract(epoch from now()) * 1000)::bigint))), 1, '... and the other way round');
+
 select * from finish();
 rollback;

@@ -13,7 +13,7 @@ export const SUFFIX_EST_FUL_LESS: BankSkill = {
       'This is the high__ hill near our town.|est|ful|less',
       'Winter has the cold__ days of the year.|est|ful|less',
     ], why: 'One is compared with all the rest, and “est” means the most.' },
-    { id: 'less-means', ask: 'Which ending fits?', tip: 'Each line says something is not there at all. Which ending means that?', lines: [
+    { id: 'less-means', ask: 'Which ending fits?', tip: 'Is something not there at all? Which ending means that?', lines: [
       'Someone with no fear is fear__.|less|ful|est',
       'A sky with no clouds is cloud__.|less|ful|est',
       'A shirt with no sleeves is sleeve__.|less|ful|est',

@@ -6,7 +6,7 @@ export const AUGH_AIGH: BankSkill = {
   id: 'augh-aigh',
   help: { title: 'Spelling with “ough”, “eigh”, “aigh” and “augh”', steps: ['These letters go together in groups of four.', 'Say the word, then picture which group looks right.'] },
   types: [
-    { id: 'augh-or', ...LETTERS, tip: 'The gap says or. It starts like the first sound in August, and has a silent “gh”.', lines: [
+    { id: 'augh-or', ...LETTERS, tip: 'The gap starts like August, and has a silent “gh”.', lines: [
       'They have a son and a d__ter.|augh|ough|or',
       'Nana has one d__ter, and that is Mum.|augh|ough|or',
       'Rua c__t the ball with one hand.|augh|ough|or',
@@ -20,7 +20,7 @@ export const AUGH_AIGH: BankSkill = {
       'Stop l__ing and listen!|augh|ough|af',
       'Koro and I like to play dr__ts.|augh|ough|af',
     ], why: 'In this word “augh” makes the sound with an f, even though no f is written.', also: { title: 'Or try this', steps: ['A draught is cold air sneaking into a room.', 'It has the same four letters and sound.'] } },
-    { id: 'ough-f', ...LETTERS, tip: 'No f is written. Two groups of four can say f, and one is for ha ha words. Is this one of those?', lines: [
+    { id: 'ough-f', ...LETTERS, tip: 'You hear an f, but no f is written. “augh” is in the ha ha word. Is this that word?', lines: [
       'The sea was r__ and wavy today.|ough|uff|augh',
       'We have en__ chairs for everyone.|ough|uff|augh',
       'These boots are t__ and strong.|ough|uff|augh',
@@ -42,7 +42,7 @@ export const AUGH_AIGH: BankSkill = {
       'Draw a str__t line with your ruler.|aigh|eigh|ay',
       'My sister has long, str__t hair.|aigh|eigh|ay',
     ], why: 'It comes from the word for not bent, which spells that sound “aigh”.', also: { title: 'Or try this', steps: ['Picture a ruler line that does not bend.', 'Is its word spelt like “eight”, or another way?'] } },
-    { id: 'ough-or', ...LETTERS, tip: 'The gap says or, then t. Think of ought, as in you ought to go.', lines: [
+    { id: 'ough-or', ...LETTERS, tip: 'The gap has a silent “gh”. Think of ought, as in you ought to go.', lines: [
       'I b__t a ticket for the raffle.|ough|augh|or',
       'Hemi th__t it was Friday.|ough|augh|or',
       'We br__t togs to the beach.|ough|augh|or',

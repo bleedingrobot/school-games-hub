@@ -87,7 +87,7 @@ export const WHAT_NEXT_Y1: BankSkill = {
       'pirate: What might Maia look for next?|a pirate book|a pirate hat|a cook book',
       'tooth: What might Jack look in next?|a mirror|the fridge|a shoe',
       'storm: What might Mum get out of the drawer?|a torch|a spoon|a sock',
-      'togs: What might Eru use when he gets out?|his towel|his pyjamas|his raincoat',
+      'togs: What might Eru use after his swim?|his towel|his pyjamas|his raincoat',
       'sick: What might help Grace feel better?|a rest|a race|a big pie',
     ], whys: [
       'She wants to read another story about pirates.',

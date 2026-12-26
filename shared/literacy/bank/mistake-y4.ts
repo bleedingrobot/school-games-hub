@@ -129,14 +129,14 @@ export const MISTAKE_Y4: BankSkill = {
       '“Five boat sailed into the bay.”|boat|sailed|into|the bay',
       '“Our class planted ten tree today.”|tree|Our class|planted|today',
       '“There are lots of star in the sky.”|star|There are|lots of|in the sky',
-      '“Dad bought one eggs at the market.”|eggs|Dad bought|at|the market',
+      '“Dad bought six egg at the market.”|egg|Dad bought|at|the market',
     ], whys: [
       'There are two of them, so it should be “cats”.',
       'Three of them means more than one, so it should be “plums”.',
       'Five of them means more than one, so it should be “boats”.',
       'Ten of them means more than one, so it should be “trees”.',
       '“lots of” means many, so it should be “stars”.',
-      'Only one was bought, so it should be “egg”.',
+      'Six of them means more than one, so it should be “eggs”.',
     ] },
   ],
 };

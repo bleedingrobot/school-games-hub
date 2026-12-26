@@ -83,7 +83,7 @@ export const DESCRIBING_WORDS: BankSkill = {
       '“hot” and “windy” tell what the day felt like.',
       '“shiny” and “blue” tell how the bike looks.',
     ] },
-    { id: 'stronger', ask: 'Which word means this?', tip: 'Read the words at the top. Which one word means that?', lines: [
+    { id: 'stronger', ask: 'Which one means this?', tip: 'Read the words at the top. Which one means the same?', lines: [
       'very big|huge|tiny|flat',
       'very small|tiny|tall|wide',
       'very cold|freezing|steaming|sunny',

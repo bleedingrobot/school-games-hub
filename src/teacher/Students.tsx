@@ -16,6 +16,10 @@ import { fetchPeople, type Person } from '../data/teacher';
 import { fetchLadderCaps, fetchStudentYears, fetchTrainingExcused, setLadderCap, setStudentYear, setTrainingExcused, TEACHER_YEARS, yearName, type StudentYear } from '../data/years';
 import { ALL_GAMES } from '../games/registry';
 import { gameName, share } from '../pages/TeacherQuestionSkips';
+import type { LiteracyStudent } from '../data/literacy';
+import { literacyFocusText, literacyTicked } from './literacy/rules';
+import { useClassLiteracy } from './literacy/useClassLiteracy';
+import { useTeacherSubject } from './teacherSubject';
 import { isTeacherFocus, skillList, skillShortLabel, type MathsFocus } from '../../shared/maths/focus';
 import { trainingOn } from '../training/switch';
 import { useTeacherClass } from './TeacherClass';
@@ -165,13 +169,15 @@ export function TeacherStudents() {
 type SortKey = 'name' | 'real' | 'year' | 'active' | 'today' | 'shown' | 'skipped' | 'ladder' | 'focus';
 const SORT_KEYS: readonly SortKey[] = ['name', 'real', 'year', 'active', 'today', 'shown', 'skipped', 'ladder', 'focus'];
 type Years = Record<string, StudentYear>;
+/** Each student's literacy, while the class screens are on Literacy. */
+type Literacy = Map<string, LiteracyStudent>;
 
 /** Questions shown today, across every game. */
 export const todayTotal = (s: RosterStudent) => s.today.reduce((sum, g) => sum + g.shown, 0);
 const skipShare = (s: RosterStudent) => (s.shown > 0 ? s.skipped / s.shown : -1);
 const byText = (a: string, b: string) => a.localeCompare(b, 'en-NZ', { sensitivity: 'base', numeric: true });
 
-function compare(key: SortKey, a: RosterStudent, b: RosterStudent, years: Years): number {
+function compare(key: SortKey, a: RosterStudent, b: RosterStudent, years: Years, literacy: Literacy | null): number {
   switch (key) {
     case 'year':
       // Not set sorts first, so the gaps are easy to fill.
@@ -190,8 +196,10 @@ function compare(key: SortKey, a: RosterStudent, b: RosterStudent, years: Years)
     case 'skipped':
       return skipShare(a) - skipShare(b);
     case 'ladder':
+      if (literacy) return literacyTicked(literacy.get(a.id)) - literacyTicked(literacy.get(b.id));
       return byText(ladderText(a.focus), ladderText(b.focus));
     case 'focus':
+      if (literacy) return byText(literacyFocusText(literacy.get(a.id)), literacyFocusText(literacy.get(b.id)));
       return byText(focusText(a.focus), focusText(b.focus));
   }
 }
@@ -199,7 +207,19 @@ function compare(key: SortKey, a: RosterStudent, b: RosterStudent, years: Years)
 /** Numbers and dates start with the biggest (newest) first; words start at A. */
 const firstWay = (key: SortKey): 'ascending' | 'descending' => (['active', 'today', 'shown', 'skipped'].includes(key) ? 'descending' : 'ascending');
 
-function ClassRoster({ classId, name, hideReal }: { classId: string; name: string; hideReal: boolean }) {
+/** The same table for both subjects: the switch in the class header changes its ladder and focus columns. */
+function ClassRoster(props: { classId: string; name: string; hideReal: boolean }) {
+  return useTeacherSubject()[0] === 'literacy' ? <LiteracyRoster {...props} /> : <Roster {...props} literacy={null} />;
+}
+
+function LiteracyRoster(props: { classId: string; name: string; hideReal: boolean }) {
+  const { data, failed } = useClassLiteracy(props.classId);
+  const literacy = useMemo(() => new Map((data?.students ?? []).map((s) => [s.id, s])), [data]);
+  if (!data) return <p className="panel__empty" role="status">{failed ?? 'Loading…'}</p>;
+  return <Roster {...props} literacy={literacy} />;
+}
+
+function Roster({ classId, name, hideReal, literacy }: { classId: string; name: string; hideReal: boolean; literacy: Literacy | null }) {
   const [students, setStudents] = useState<RosterStudent[] | null>(null);
   const [years, setYears] = useState<Years>({});
   const [yearNote, setYearNote] = useState<string | null>(null);
@@ -308,8 +328,8 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
       (s) => s.name.toLowerCase().includes(wanted) || (!hideReal && (s.realName ?? '').toLowerCase().includes(wanted)),
     );
     const sign = way === 'ascending' ? 1 : -1;
-    return list.sort((a, b) => sign * compare(key, a, b, years) || byText(a.name, b.name));
-  }, [students, wanted, hideReal, key, way, years]);
+    return list.sort((a, b) => sign * compare(key, a, b, years, literacy) || byText(a.name, b.name));
+  }, [students, wanted, hideReal, key, way, years, literacy]);
 
   const head = (k: SortKey, label: string) => (
     <th scope="col" aria-sort={k === key ? way : undefined}>
@@ -360,8 +380,8 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
                 {head('today', 'Today: games (questions)')}
                 {head('shown', 'Questions (7 days)')}
                 {head('skipped', 'Skipped')}
-                {head('ladder', 'Maths ladder')}
-                {head('focus', 'Focus')}
+                {head('ladder', literacy ? 'Literacy skills ticked' : 'Maths ladder')}
+                {head('focus', literacy ? 'Literacy focus' : 'Maths focus')}
                 {head('year', 'Year')}
               </tr>
             </thead>
@@ -397,7 +417,11 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
                     {share(s.skipped, s.shown)}
                   </td>
                   <td>
-                    {s.focus.ladder?.furthest ? (
+                    {literacy ? (
+                      <Link to={`/teacher/${classId}/maths/skills?pupil=${s.id}`} title="See on the Skill map">
+                        {literacyTicked(literacy.get(s.id))}
+                      </Link>
+                    ) : s.focus.ladder?.furthest ? (
                       <Link to={`/teacher/${classId}/maths/skills?pupil=${s.id}`} title="See on the Skill map">
                         {ladderText(s.focus)}
                       </Link>
@@ -405,7 +429,7 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
                       ladderText(s.focus)
                     )}
                   </td>
-                  <td className="roster__focus">{focusText(s.focus)}</td>
+                  <td className="roster__focus">{literacy ? literacyFocusText(literacy.get(s.id)) : focusText(s.focus)}</td>
                   <td>
                     <select
                       className="roster__year"

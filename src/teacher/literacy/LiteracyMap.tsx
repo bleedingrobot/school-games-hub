@@ -11,7 +11,7 @@ import { LadderLists } from '../../literacy/LiteracyLadder';
 import { nameFromLogin } from '../ParentReport';
 import { HideRealNamesBox, useMyHideRealNames } from '../Students';
 import { useTeacherClass } from '../TeacherClass';
-import { placesOf } from './rules';
+import { literacyFocusText, placesOf } from './rules';
 import { useClassLiteracy } from './useClassLiteracy';
 import './literacy.css';
 
@@ -84,12 +84,13 @@ function ClassMap({ classId }: { classId: string }) {
 export function StudentLiteracy({ classId, studentId }: { classId: string; studentId: string }) {
   const { data } = useClassLiteracy(classId);
   const student = data?.students.find((s) => s.id === studentId);
-  if (!student?.facts.length) return null;
+  if (!student || !(student.facts.length || student.focus || data?.open)) return null;
   const answers = student.week.reduce((n, r) => n + r[1], 0);
   return (
     <section className="panel" aria-labelledby="student-literacy">
       <h2 id="student-literacy" className="panel__title">Literacy</h2>
       <p>Last 7 days: {answers} question{answers === 1 ? '' : 's'}{answers > 0 && `, ${Math.round((student.week.reduce((n, r) => n + r[2], 0) / answers) * 100)}% right`}</p>
+      <p>Literacy focus: {literacyFocusText(student)}</p>
       <div className="lit-ladder lit-ladder--teacher"><LadderLists facts={student.facts} /></div>
     </section>
   );

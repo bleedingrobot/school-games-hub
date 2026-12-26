@@ -110,7 +110,7 @@ export const ACROSS_TEXTS_Y8: BankSkill = {
       'violin: If Dev plays again next year, what will Mrs Orr most likely do?|come and listen|complain in the lift|ask Dev to move out',
       'pie: What will Mum most likely work out from Text B?|Kahu forgot the fridge|Kahu missed training|Smudge is off her food',
       'birds: If the trapping stopped, what might the letter writer notice in time?|quieter mornings|louder mornings|fewer rats',
-      'theo: What could Theo do that would most help Finn understand?|show him the diary|tell him about the party|send him more jokes',
+      'theo: What could Theo do that would most help Finn understand?|show him the diary|say the party was great|send him more jokes',
       'koro: What would answer Hine’s last question?|Koro’s calendar|the prizegiving programme|a copy of the speech',
     ], whys: [
       'By the concert, Mrs Orr had come to enjoy it and saved a front seat.',

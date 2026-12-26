@@ -81,7 +81,7 @@ export const TWO_TEXTS_JOBS: BankSkill = {
       'Each step has a number and says just what to do.',
       'A list lets each helper quickly find their own stall and time.',
     ] },
-    { id: 'language', ask: 'Which words do that job?', tip: 'Try out each choice. Does it push you, warn you, paint a picture or leave you unsure?', lines: [
+    { id: 'language', ask: '', tip: 'Try out each choice. Does it push you, warn you, paint a picture or leave you unsure?', lines: [
       'bike: Which words in One hurry you to buy?|“Grab yours now!”|“to school”|“a shiny new bike”',
       'kiwi: Which words in Two tell you what to do?|“Keep your dog on a lead”|“OUR KIWI”|“today”',
       'soup: Which words in Two help you imagine a smell?|“drifted up the stairs”|“out of bed”|“Nana’s”',

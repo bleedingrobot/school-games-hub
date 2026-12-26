@@ -703,6 +703,26 @@ function SymbolHelp({ shown }: { shown: string }) {
   );
 }
 
+/** A text to read first. A long one scrolls by itself, so the question and its choices stay on the screen; it fades at the bottom while there is more. */
+function Passage({ text }: { text: readonly string[] }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  const look = () => {
+    const el = box.current;
+    if (el) setMore(el.scrollHeight - el.clientHeight - el.scrollTop > 6);
+  };
+  useEffect(() => {
+    look();
+    window.addEventListener('resize', look);
+    return () => window.removeEventListener('resize', look);
+  });
+  return (
+    <div ref={box} className="question__passage" role="group" aria-label="Read this first" data-more={more || undefined} onScroll={look}>
+      {text.map((p, i) => <p key={i}>{p}</p>)}
+    </div>
+  );
+}
+
 export type ShownQuestion = Pick<Question, 'id' | 'parts' | 'spoken' | 'prompt' | 'choices' | 'choiceLabels' | 'maxLength' | 'input' | 'figure' | 'literacy'> & { answer?: number };
 
 /**
@@ -962,6 +982,8 @@ export function QuestionModal({
   const answeredId = useRef<ShownQuestion['id'] | null>(null);
   const spotName = useRef('');
   spotName.current = spot ?? spotFromTitle(title);
+  const subjectOf = useRef<{ literacy?: true }>({});
+  subjectOf.current = literacy ? { literacy: true } : {};
   useEffect(() => {
     const id = question.id;
     const started = performance.now();
@@ -970,7 +992,7 @@ export function QuestionModal({
     return () => {
       close();
       if (answeredId.current !== id) {
-        noteQuestion({ spot: spotName.current, skipped: true, ms: performance.now() - started });
+        noteQuestion({ spot: spotName.current, skipped: true, ms: performance.now() - started, ...subjectOf.current });
         if (helped.current?.id === id) helpCancelled();
       }
     };
@@ -996,7 +1018,7 @@ export function QuestionModal({
     const ms = Math.round(performance.now() - shownAt.current);
     if (answeredId.current !== question.id) {
       answeredId.current = question.id;
-      noteQuestion({ spot: spotName.current, skipped: false, ms });
+      noteQuestion({ spot: spotName.current, skipped: false, ms, ...subjectOf.current });
     }
     const wasHelped = helped.current?.id === question.id ? helped.current.sent : null;
     if (wasHelped) {
@@ -1190,6 +1212,7 @@ export function QuestionModal({
         tabIndex={-1}
         data-result={result ? (result.correct ? 'right' : 'wrong') : undefined}
         data-help={helpOpen && (card || help) ? 'open' : undefined}
+        data-read={!inline && !helpOpen && (literacy?.passage || literacy?.picture) ? true : undefined}
         data-side={!inline && (isFigure(question.figure) || picture || (helpOpen && (card || help))) ? true : undefined}
       >
         <h2 id={titleId} className="question__title">
@@ -1331,9 +1354,7 @@ export function QuestionModal({
           <>
             {literacy.picture && <img className="question__picture" src={`${import.meta.env.BASE_URL}${pictureFile(literacy.picture)}`} alt={literacy.picture} />}
             {literacy.passage && (
-              <div className="question__passage" role="group" aria-label="Read this first">
-                {literacy.passage.map((p, i) => <p key={i}>{p}</p>)}
-              </div>
+              <Passage text={literacy.passage} />
             )}
             {literacy.listen ? (
               <button type="button" className="question__listen" onClick={hearIt}>

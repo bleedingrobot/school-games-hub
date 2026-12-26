@@ -58,7 +58,7 @@ export const SPELL_TWO_TOGETHER: BankSkill = {
       'Fist ends like list.',
     ], also: { title: 'End families', steps: ['Fast, ask and crisp all have a hiss.', 'Listen to the pop or click after it.'] } },
     { id: 'riddle', ask: 'Which word is it?', tip: 'Stretch each word out and listen for every sound.', lines: [
-      'It hops and it says croak.|frog|fog|flog',
+      'It hops and it says croak.|frog|fog|frost',
       'A bird lays eggs in it.|nest|next|neck',
       'It shows the time.|clock|click|lock',
       'You bang it to make a beat.|drum|gum|drip',

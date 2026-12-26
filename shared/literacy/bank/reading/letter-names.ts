@@ -6,7 +6,7 @@ export const LETTER_NAMES: BankSkill = {
   letters: true,
   help: { title: 'Hear it, then find it', steps: ['Listen to the letter’s name.', 'Say the name yourself.', 'Tap a letter to hear its name.'] },
   types: [
-    { id: 'lower-1', ask: 'Tap the letter you hear.', hear: true, tip: 'Say the name you heard. Is it in your name?', lines: [
+    { id: 'lower-1', ask: 'Tap the letter you hear.', hear: true, tip: 'Say the name you heard. Look at each letter slowly.', lines: [
       'm|m|s|t',
       'a|a|o|e',
       'f|f|h|l',
@@ -19,7 +19,7 @@ export const LETTER_NAMES: BankSkill = {
       '“c” is a curve with an open side.',
       '“r” is a short stick with one arm.',
     ] },
-    { id: 'lower-2', ask: 'Tap the letter you hear.', hear: true, tip: 'Say the name you heard. Is it in your name?', lines: [
+    { id: 'lower-2', ask: 'Tap the letter you hear.', hear: true, tip: 'Say the name you heard. Look at each letter slowly.', lines: [
       'i|i|u|a',
       'v|v|y|x',
       'j|j|g|i',

@@ -2,7 +2,8 @@
  * A class's literacy in the last 7 days, from the numbers the hub already keeps: the same questions the maths snapshot answers
  * (src/teacher/week/snapshot.ts). "Stuck" is the focus results' own rule (src/maths/focusHelp.ts).
  */
-import { literacySkillOf } from '../../../shared/literacy/show';
+import { focusSkillNames, parseLiteracyFocus } from '../../../shared/literacy/focus';
+import { focusIdOf, literacySkillOf } from '../../../shared/literacy/show';
 import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS, type LadderId, type LiteracySkill, type SkillProgress } from '../../../shared/literacy/skills';
 import type { LiteracyStudent } from '../../data/literacy';
 import { needsHelp } from '../../maths/focusHelp';
@@ -98,3 +99,14 @@ export function literacyWeek(students: readonly LiteracyStudent[]): LiteracyWeek
     answers: { all: all.reduce((n, r) => n + r[1], 0), right: all.reduce((n, r) => n + r[2], 0) },
   };
 }
+
+/** Their literacy focus now, in the words the Students tab uses for maths. */
+export function literacyFocusText(student: Pick<LiteracyStudent, 'focus'> | undefined): string {
+  const focus = parseLiteracyFocus(student?.focus);
+  if (!focus) return 'Auto (ladder)';
+  const source = (student!.focus as { source?: unknown }).source;
+  return `${source === 'teacher-class' ? 'Class' : source === 'teacher-group' ? 'Group' : 'Just them'}: ${focusSkillNames(focus.skills.map(focusIdOf))}`;
+}
+
+/** How far up the literacy ladders they are: "12 skills ticked". */
+export const literacyTicked = (student: Pick<LiteracyStudent, 'facts'> | undefined): number => literacyProgress(student?.facts ?? []).filter((p) => p.done).length;

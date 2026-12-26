@@ -86,13 +86,13 @@ export const ED_ING: BankSkill = {
     ] },
     { id: 'meaning', ask: '', quiet: true, tip: 'Find the action word. Look at its ending.', lines: [
       '“Sam kicked the ball.” Has Sam kicked it yet?|yes|no',
-      '“The bus is stopping.” Has the bus gone past?|no|yes',
+      '“The bus is stopping.” Has the bus stopped yet?|no|yes',
       '“Dad mixed the cake.” Is the mix done?|yes|no',
       '“She is packing her bag.” Is she still packing?|yes|no',
       '“They fixed the bike.” Is the bike still broken?|no|yes',
     ], whys: [
       'Kicked ends in “ed”, so it has happened.',
-      'Stopping ends in “ing”. The bus is still there.',
+      'Stopping ends in “ing”, so it’s not done yet.',
       'Mixed ends in “ed”, so that job’s done.',
       'Packing ends in “ing”, so she’s still busy.',
       'Fixed ends in “ed”, so the bike works.',

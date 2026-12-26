@@ -11,6 +11,13 @@ export async function saveMySubject(subject: 'maths' | 'literacy'): Promise<void
   if (error) throw new FriendlyError('We couldn’t save your pick.');
 }
 
+/** Is literacy open to me? */
+export async function fetchLiteracyOpen(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('my_literacy_open' as never);
+  if (error) throw new FriendlyError('We couldn’t check that.');
+  return (data as unknown) === true;
+}
+
 /** A literacy record in the shape every ladder's code takes (never timed). */
 export type LiteracyRecord = FactStats & LiteracyFact;
 
@@ -35,6 +42,8 @@ export interface LiteracyStudent {
   /** The part of their school email before the @, as on the maths Skill map. */
   realName: string | null;
   facts: LiteracyRecord[];
+  /** The teacher's literacy focus running for them, as the database sends it (parseLiteracyFocus reads it). */
+  focus?: unknown;
   /** The question types that became secure in the last 7 days. */
   secured: string[];
   /** The last 7 days: question type, answers, right. */

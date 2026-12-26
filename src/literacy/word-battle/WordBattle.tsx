@@ -170,7 +170,7 @@ function Home({ me, ready, failed, onRetry, onStart, onCarryOn }: {
           Biggest hit: <strong>{bests.bestWord}</strong> for {bests.bestHit}. Longest word: <strong>{bests.longest}</strong>. Furthest: fight {bests.furthest}.
         </p>
       )}
-      <p className="wb-home__small">Based on <a href="https://github.com/dtammam/lexicell" target="_blank" rel="noreferrer">Lexicell</a> by Dean Tammam (MIT). Only kept on this device.</p>
+      <p className="wb-home__small">Based on <a href="https://github.com/dtammam/lexicell" target="_blank" rel="noreferrer">Lexicell</a> by Dean Tammam (MIT).</p>
     </main>
   );
 }

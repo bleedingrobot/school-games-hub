@@ -60,7 +60,7 @@ export const TOPIC_Y6: BankSkill = {
       'Worms and other decomposers turn old leaves into soil.',
       'Possums are an introduced animal that came from Australia.',
       'Camels have adapted to living with little water.',
-      'In a pond, algae is a producer that small creatures eat.',
+      'In a pond, algae are producers that small creatures eat.',
     ] },
     { id: 'numbers', ask: '', tip: 'Draw a small graph or try easy numbers. Which answer matches?', lines: [
       '“The average height was 140 cm.” How do you find an average?|add up, then divide|pick the tallest|measure one person',

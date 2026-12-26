@@ -43,7 +43,7 @@ export const HELPS_US_KNOW_Y2: BankSkill = {
       'Sniffing is something you do with your nose.',
       'Each day means she wears it again and again.',
     ] },
-    { id: 'why', ask: '', tip: 'What would go wrong if nobody did this?', lines: [
+    { id: 'why', ask: '', tip: 'Find that part and read on. What does it say next?', lines: [
       'patrol: Why do the kids hold out signs?|to stop the cars|to say hello|to show where school is',
       'seals: Why should we stay back from seals?|so they don’t get scared|so they go back to sea|so our dogs can play',
       'guide: Why should we not pat a guide dog at work?|It has a job to do.|It may be asleep.|It does not like people.',

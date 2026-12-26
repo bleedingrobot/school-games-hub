@@ -210,6 +210,9 @@ it('asks literacy in every game that keeps an open set, gives why only when aske
   // The home page shows them all while Literacy is picked (src/literacy/games.ts).
   const joined = readdirSync('supabase/functions').filter((id) => existsSync(`supabase/functions/${id}/entry.ts`) && readFileSync(`supabase/functions/${id}/entry.ts`, 'utf8').includes('subjectContext('));
   const hubFiles = new Set(HUB_GAMES.map((g) => g.id));
+  // A game with a hub file is shown under Literacy, so one that asks its own questions has to ask it (the two-player ones ask through duo).
+  const asksItself = (id: string) => existsSync(`supabase/functions/${id}/entry.ts`) && /\bmaths:/.test(readFileSync(`supabase/functions/${id}/entry.ts`, 'utf8'));
+  expect([...hubFiles].filter((id) => asksItself(id) && !joined.includes(id))).toEqual([]);
   expect(OLDER_LITERACY_GAMES).toEqual(joined.filter((id) => id !== 'duo' && !hubFiles.has(id)).sort());
   for (const [id, steps] of Object.entries(OWN_GAMES)) {
     expect(readFileSync(`supabase/functions/${id}/entry.ts`, 'utf8'), id).toContain('subjectContext(');

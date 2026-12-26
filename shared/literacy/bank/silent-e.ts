@@ -70,7 +70,7 @@ export const SILENT_E: BankSkill = {
       'The quiet “e” in lake lets “a” say its name.',
       'The quiet “e” in slide lets “i” say its name.',
     ], also: { title: 'Look for “e”', steps: ['Find a word that ends with “e”.', 'Say its vowel by name. Does it work?'] } },
-    { id: 'riddle', ask: 'Which word is it?', tip: 'Each answer ends with a quiet letter.', lines: [
+    { id: 'riddle', ask: 'Which word is it?', tip: 'Say the thing. Does its vowel say its name?', lines: [
       'You use it to smell.|nose|nod|knot',
       'It is how many toes are on one foot.|five|fin|fix',
       'It is a long pipe you water plants with.|hose|hoot|hop',

@@ -52,6 +52,15 @@
   background: var(--h-box);
   box-shadow: var(--h-shadow-sm);
 }
+.lit-maths-only {
+  margin: 0 auto 10px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--h-box);
+  color: var(--h-box-ink);
+  font-weight: 700;
+  text-align: center;
+}
 .lit-home.is-waiting {
   opacity: 0.6;
 }

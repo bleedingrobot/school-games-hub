@@ -36,3 +36,17 @@ One of everything. Only each student's literacy level and results stay apart fro
 ## Try a game with literacy questions
 
 `PREVIEW=<id> PREVIEW_LITERACY=1 npx vite --config vite.game-preview.config.ts`
+
+## Review (27 Dec 2026)
+
+Reviewers who hadn't seen the build checked a running copy, and answered 1,960 questions without the answers (one of every kind). No progress was
+lost, and maths asked, marked and saved the same as before. Fixed: literacy answers and skips counted in the maths reports; Help me in one subject
+switching off the other's next answer (migration `20261227110144_literacy_review.sql`); a game opened by a link or in a second tab asking
+the wrong subject (`src/literacy/SubjectGate.tsx`); a new student on Literacy sent to the maths warm-up; the Students tab showing maths under
+Literacy; long texts and pictures pushing the choices off the screen (`data-read` in `src/maths/maths.css`; all 10,057 questions measured at
+five sizes); about 40 tips and wordings.
+
+Left as they are: students can't pick their own literacy focus; literacy isn't in the parents' report or on the Today tab; recorded voice lines in
+the games still say maths; 14 maths-only games could ask literacy later (Archery, Circuit, Potion, Star Trader and others: they say so when
+opened under Literacy); the 12 older games have no Show me; Spelling has its own class switch. Not used any more, not deleted:
+`public.my_literacy()`, and `preview/literacy` overlaps `preview/word-wizards`.

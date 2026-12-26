@@ -63,7 +63,7 @@ export const SILENT_LETTERS: BankSkill = {
       'A crumb is a tiny bit of food, with a quiet “b” on the end.',
       'Toes that are numb cannot feel much. The word ends with a quiet “b”.',
     ], also: { title: 'Or try this', steps: ['Lamb, limb and bomb end with a quiet “b”.'] } },
-    { id: 'mb-longer', ...LETTERS, tip: 'Each word grew from an older word. Could a quiet letter be hiding after the m sound?', lines: [
+    { id: 'mb-longer', ...LETTERS, tip: 'Say the word. You hear an m sound. Could a quiet letter be hiding after it?', lines: [
       'We cli__ed to the top of the hill.|mb|m|mm',
       'The plu__er fixed our tap.|mb|m|mm',
       'The rock cli__er wore a helmet.|mb|m|mm',
