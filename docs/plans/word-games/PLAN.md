@@ -1,0 +1,23 @@
+# Three word games (James, 26 Dec 2026: "All three, in that order", teachers only at first)
+
+They live in `src/literacy/` and open from cards on `/literacy`, behind `literacyOpenTo` (`src/literacy/switch.ts`), so no pupil sees them until James says a class can try them. They are kept on the device only. Before they open to pupils each needs its own `shared/<id>/hub.ts`, server save, points, achievements, trophies and leaderboard bests (docs/game-guide).
+
+Try them without signing in: `PREVIEW=literacy npx vite --config vite.game-preview.config.ts`, then `/preview/literacy/index.html#/literacy/word-battle`.
+
+## 1. Word Battle (`src/literacy/word-battle/`)
+
+Make words from 16 tiles to beat nine monsters in three lands. Adapted from Lexicell (MIT) in shape, with our own monsters, powers and rules.
+
+- **Letter teams** are the learning: each land has one (igh, tch, tion…), its gold tile is always joined up, and words with it hit twice as hard. A boss only goes once the pupil hears a team word and spells it from memory; a miss shows the word, and the same word is asked again after the boss is knocked down a second time.
+- **Words that count:** `words.txt`, SCOWL's British and Australian lists up to size 60, 3 to 10 letters, rude words taken out, a few kupu Māori and Kiwi words added. Edit it by hand from now on (first line: everyday words, used for hints; second: the rest). Kupu that need a macron are left out because the tiles have none.
+- **How hard:** `node scripts/word-battle-sim.mjs 60 easy|normal|hard` plays whole games with three kinds of speller. Aim: on Normal a pupil who only finds 3 and 4 letter words wins now and then, one who finds 5 letter words mostly wins.
+- **Voice:** `finishLine` in `teams.ts`, recorded with `scripts/voice-clips.py word-battle` (the Word Wizards voice).
+- **Art:** drawn in `Beast.tsx`; a painting dropped in `art/<id>.webp` (or `art/land-<land>.webp`) takes over by its file name.
+
+## 2. Word Factory
+
+Build words from parts (un + break + able). To come.
+
+## 3. Sentence builder
+
+Put sentence parts in order, then join two short sentences. More than one right answer. To come.
