@@ -26,7 +26,7 @@ export function blankAloud(sentence: string): string {
   });
 }
 
-const LETTERS_ONLY = /^(?:[b-hj-z]|[aeiou]{2}|ey|oe|ay|igh|ear|augh|ough|eigh|aigh|aw|au|ew|ue|ie|dge|ge|ce|kn|wr|mb|sc|gn|le|el|al|il|ck|ch|sh|th|ph|wh|ng|ar|ir|ur|or|ow|oy|oi|ves|ies)$/;
+const LETTERS_ONLY = /^(?:[b-hj-z]|[aeiou]{2}|ey|oe|ay|igh|ear|augh|ough|eigh|aigh|aw|au|ew|ue|ie|dge|ge|ce|kn|wr|mb|sc|gn|le|el|al|il|ck|ch|sh|th|ph|wh|ng|ar|ir|ur|or|ow|oy|oi|ves|ies|bl|sp|st|tr|sw|ss|ei|ure|wor)$/;
 
 /** Text from a question, in words a voice says right. `label`: a choice by itself, so "a" there is the letter. */
 export function sayWords(text: string, label = false): string {
@@ -41,15 +41,22 @@ export function sayWords(text: string, label = false): string {
       .replace(/\bo sound\b/g, 'O sound')
       .replace(/\bf to ves\b/g, 'F to V E S')
       // "does ch sound like k?", "sound like ay", "how do you say the zz?"
-      .replace(/\bdoes ([a-z]{2,4}) (sound|make|say)\b/g, (_, letters: string, verb: string) => `does ${letterNames(letters)} ${verb}`)
+      .replace(/\bdoes (?!(?:not|it|he|she|they|one|this|that)\b)([ai]|[a-z]{2,4}) (sound|make|say)\b/g, (_, letters: string, verb: string) => `does ${letterNames(letters)} ${verb}`)
       .replace(/\ban ay sound\b/g, 'a long A sound')
       .replace(/\b(like|a) sh\b/g, '$1 shh')
       .replace(/\blike (ay|ee|oh)\b/g, (_, sound: string) => `like long ${sound[0].toUpperCase()}`)
       .replace(/\b(like|the) (i in|ch|ts|wh)\b/g, (_, before: string, letters: string) => (letters === 'i in' ? `${before} the I in` : `${before} ${letterNames(letters)}`))
       .replace(/\bzz\b/g, 'Z Z')
+      // "the same ch sound as", "F becomes ph", "its ei".
+      .replace(/\bsame ch sound\b/g, 'same C H sound')
+      .replace(/\b(ph|ss|ei|sw)\b(?!”)/g, letterNames)
+      .replace(/\beach a in\b/g, 'each A in')
+      // The end of a line of a poem; twice a day.
+      .replace(/ \/ /g, ', ')
+      .replace(/\b2x\b/g, 'two times')
       .replace(/“([a-z]+)”/g, (all, letters: string) => (letters === 'a' || LETTERS_ONLY.test(letters) ? `“${letterNames(letters)}”` : all))
-      // A letter by itself. Not a or I (nearly always words), nor the end of "it’s" or the start of "c-can’t".
-      .replace(/(?<![\p{L}’-])([b-hj-z])(?![\p{L}’-])/gu, letterNames)
+      // A letter by itself. Not a or I (nearly always words), nor the end of "it’s" or "Year 8s" or the start of "c-can’t".
+      .replace(/(?<![\p{L}\d’-])([b-hj-z])(?![\p{L}’-])/gu, letterNames)
       .replace(/(?<![\p{L}’-])(\p{Ll}+)(?![\p{L}’-])/gu, (word) => PART[word] ?? word)
       .replace(/\bcm\b/g, 'centimetres')
   );
