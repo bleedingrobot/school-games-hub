@@ -132,8 +132,9 @@ James, after the help review: "Fix it all". Every literacy question now has:
 - After a wrong answer the box waits for "Got it" (or 20 seconds).
 - **Letter names** (`letters: true`): each letter to pick from with its picture; a tap says its name.
 - A speaker beside each card and reason, for every year (not only Years 1 to 3).
-- Bella reads every help card, and the answers and reasons for skills up to Year 3. From Year 4 the device's voice reads the answers and
-  reasons (about 6,000 more clips, and Cloudflare allows 100,000 files).
+- Bella reads every help card, and every answer and reason (27 Dec 2026, James: "Yes, record them"). A reason says word parts and te reo
+  beats too, so give new ones their sounds in `scripts/literacy_say.py`, and listen to anything with "whaka" in it: a short "a" there
+  sounds like a swear word.
 
 A new type needs a `why` or `whys` (literacy.test.ts checks). Write reasons that say what in this question makes the answer right, read
 well after "The answer is: …", stay under 130 letters, and put letters talked about in curly quotes so the voice spells them out.

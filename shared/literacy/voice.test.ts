@@ -5,13 +5,12 @@ import { voiceLinesSuite } from '../../src/kit/voiceLinesSuite';
 import { voiceSlug } from '../../src/speech';
 import { BANK } from './bank';
 import { keyOf, literacyQuestion } from './pack';
-import { LITERACY_SKILLS } from './skills';
 import { blankAloud, letterNames, helpWords, sayWords } from './voice';
 
 const recorded = (line: string) => existsSync(join(process.cwd(), 'public/voice/literacy', `${voiceSlug(line)}.mp3`));
 
 /**
- * Every line Hear it can say, then the help (its cards, and the first years' answers with their reasons), each once. Lines that differ only in marks ("Shh!" and "Shh.") share a clip. A skill nobody has
+ * Every line Hear it can say, then the help (its cards, and the answers with their reasons), each once. Lines that differ only in marks ("Shh!" and "Shh.") share a clip. A skill nobody has
  * recorded yet (under half its questions have clips) waits, so a new skill can merge first: the device's own voice reads it until then.
  * WRITE_VOICE_LINES=all lists every skill, ready to record; =1 only the recorded ones.
  */
@@ -20,8 +19,7 @@ function allVoiceLines(): string[] {
   for (const skill of BANK.values()) {
     const questions = skill.types.flatMap((type) => type.lines.map((_, n) => literacyQuestion(keyOf(skill.id, type.id), n, () => 0)));
     const said = questions.map((q) => q.literacy!.say);
-    // The answer and why: Bella's for the first years, who can't read it yet. From Year 4 the device's own voice reads it (10,000 more clips).
-    const whys = LITERACY_SKILLS.find((s) => s.id === skill.id)!.year <= 3 ? questions.map(({ end }) => [...end!.say].reverse()) : [];
+    const whys = questions.map(({ end }) => [...end!.say].reverse());
     const help = questions.map(({ literacy, choiceLabels }) => [
       ...[literacy!.help, ...(literacy!.more ?? [])].flatMap((c) => [c.title, ...c.steps]).map(helpWords),
       ...(literacy!.letters ? choiceLabels!.map(letterNames) : []),
