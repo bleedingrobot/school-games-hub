@@ -1322,7 +1322,7 @@ export function QuestionModal({
           {result && !result.correct && <>{literacy ? (result.answer !== undefined && pickedLabel ? literacyFact(question.parts[0], pickedLabel) : result.fact) : result.fact}</>}
         </p>
         {question.choices ? (
-          <div className={`question__choices${literacy && question.choiceLabels?.some((l) => l.includes(' ')) ? ' question__choices--one question__choices--long' : choicesSize(question.choiceLabels ?? question.choices.map((c) => choiceShown(question.parts, c)))}`} role="group" aria-label="Choose an answer">
+          <div className={`question__choices${literacy && question.choiceLabels?.some((l) => l.includes(' ')) ? ` question__choices--one question__choices--${question.choiceLabels.some((l) => l.length >= 22) ? 'sentence' : 'long'}` : choicesSize(question.choiceLabels ?? question.choices.map((c) => choiceShown(question.parts, c)))}`} role="group" aria-label="Choose an answer">
             {question.choices.map((choice, i) => (
               <button
                 key={choice}

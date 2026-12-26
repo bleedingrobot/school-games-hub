@@ -450,6 +450,13 @@
   font-size: 1rem;
   padding: 6px 6px 6px 30px;
 }
+/* Whole sentences to pick from (literacy): 30 letters stay on one line on a phone 360px wide. */
+.question__choices--sentence .question__choice {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  padding: 6px 6px 6px 30px;
+}
 /* A long word or number list gets the whole row, so it fits a phone (ladder phone check, 5 Dec 2026). */
 .question__choices--one {
   grid-template-columns: minmax(0, 1fr);

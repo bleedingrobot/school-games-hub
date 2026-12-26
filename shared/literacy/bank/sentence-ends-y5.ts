@@ -1,0 +1,72 @@
+import type { BankSkill } from './bank';
+
+export const SENTENCE_ENDS_Y5: BankSkill = {
+  id: 'sentence-ends-y5',
+  help: { title: 'Where does one sentence end?', steps: ['Each sentence is one full idea.', 'End it with a full stop, ? or !', 'Start the next one with a capital.'] },
+  types: [
+    { id: 'second-start', ask: 'Which word starts the second sentence?', tip: 'Read until the first idea is finished. The next word starts a new one.', lines: [
+      '“The tide went out we looked for crabs.”|we|out|looked',
+      '“My sister has a drum she plays it daily.”|she|drum|plays',
+      '“The oven is hot do not touch it.”|do|hot|touch',
+      '“We climbed the hill the view was amazing.”|the|hill|view',
+      '“Tama lost a boot it was stuck in the mud.”|it|boot|stuck',
+      '“The bell rang everyone went to class.”|everyone|rang|went',
+    ] },
+    { id: 'first-end', ask: 'Which word ends the first sentence?', tip: 'Find where the first full idea stops.', lines: [
+      '“Our hen laid an egg Mum cooked it for me.”|egg|Mum|laid',
+      '“The ferry was late we waited on the wharf.”|late|we|ferry',
+      '“I love feijoas they grow by our shed.”|feijoas|they|love',
+      '“Koro told a joke we all laughed.”|joke|we|told',
+      '“The pool was closed we went to the park.”|closed|we|pool',
+      '“Ana has a new puppy its name is Biscuit.”|puppy|its|new',
+    ] },
+    { id: 'how-many', ask: 'How many sentences should this be?', tip: 'Stop after each full idea and count.', lines: [
+      '“we saw a seal it was asleep we did not wake it”|3|2|1',
+      '“my pencil broke I borrowed one from Mia”|2|3|1',
+      '“the big brown dog from next door ran across our lawn”|1|2|3',
+      '“the sun rose the birds sang we got up”|3|2|1',
+      '“after a long walk in the bush we were very hungry”|1|2|3',
+      '“Dad lit the fire Mum made soup”|2|3|1',
+    ] },
+    { id: 'question-mid', ask: '', tip: 'Is the first part asking or telling?', sound: true, lines: [
+      '“Are you coming home we are having pie.” What goes after home?|?|.|,',
+      '“Can you swim we are going to the pool.” What goes after swim?|?|.|,',
+      '“Where is my hat I need it for camp.” What goes after hat?|?|.|,',
+      '“Can you hear it there is a morepork outside.” What goes after it?|?|.|,',
+      '“Who made this cake it is delicious.” What goes after cake?|?|.|,',
+      '“Have you seen Rex his bowl is still full.” What goes after Rex?|?|.|,',
+    ] },
+    { id: 'stop-mid', ask: '', tip: 'Is the first part asking or telling?', sound: true, lines: [
+      '“I packed my bag can you check it?” What goes after bag?|.|?|,',
+      '“We are nearly there can you see the sea?” What goes after there?|.|?|,',
+      '“My tooth fell out do you want to see?” What goes after out?|.|?|,',
+      '“It is getting dark should we go in?” What goes after dark?|.|?|,',
+      '“Nan is baking scones would you like one?” What goes after scones?|.|?|,',
+      '“The gate is open did the lambs get out?” What goes after open?|.|?|,',
+    ] },
+    { id: 'gap-mark', ask: 'What goes in the gap?', tip: 'Read that sentence alone. Is it asking, telling or shouting?', sound: true, lines: [
+      'We won the cup. Can you believe it__|?|.|,',
+      'Look out__ The ball is coming your way.|!|?|,',
+      'I have a question__ Can we play now?|.|?|,',
+      'What a huge wave__ We all got soaked.|!|?|,',
+      'The lamb is tiny__ It drinks from a bottle.|.|?|,',
+      'Is this your coat__ I found it on the bus.|?|.|,',
+    ] },
+    { id: 'correct', ask: '', tip: 'Look for an end mark and then a capital letter.', sound: true, lines: [
+      'Which one is written correctly?|I ran. Ben hid.|I ran Ben hid.|I ran, Ben hid.',
+      'Which one is written correctly?|Is it hot? I can’t tell.|Is it hot. I can’t tell.|Is it hot, I can’t tell.',
+      'Which one is written correctly?|Mia sang. We clapped.|Mia sang we clapped.|Mia sang. we clapped.',
+      'Which one is written correctly?|The cat woke. It purred.|The cat woke it purred.|The cat woke, it purred.',
+      'Which one is written correctly?|Are you in? We can start.|Are you in we can start.|Are you in. We can start?',
+      'Which one is written correctly?|It rained. We went in.|It rained we went in.|It rained, we went in.',
+    ] },
+    { id: 'capital', ask: 'Which word needs a capital letter?', tip: 'Find where a new sentence starts.', lines: [
+      'The dog barked. then it wagged its tail.|then|barked|tail',
+      'We made a fort. it fell down at lunch.|it|fort|fell',
+      'Can we go now? my legs are tired.|my|go|legs',
+      'The wind blew hard! our tent shook.|our|hard|tent',
+      'Tama swam fast. he won a ribbon.|he|fast|ribbon',
+      'I like plums. they are sweet and juicy.|they|plums|sweet',
+    ] },
+  ],
+};

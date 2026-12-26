@@ -1,0 +1,72 @@
+import type { BankSkill } from './bank';
+
+export const WHEN_WHERE_HOW: BankSkill = {
+  id: 'when-where-how',
+  help: { title: 'Words for when, where and how', steps: ['When is about time.', 'Where is about place.', 'How is about the way something is done.'] },
+  types: [
+    { id: 'when-start', ask: '', tip: 'Look for words about a time of day, a day or what happened first.', lines: [
+      '“After lunch, the class walked to the river.” Which words tell you when?|After lunch|the class|to the river',
+      '“On Saturday, Tama baked a cake with Nan.” Which words tell you when?|On Saturday|with Nan|a cake',
+      '“Before school, Mia fed the hens in the yard.” Which words tell you when?|Before school|in the yard|the hens',
+      '“Last night, a morepork sat on our fence.” Which words tell you when?|Last night|on our fence|a morepork',
+      '“In summer, we swim at the beach.” Which words tell you when?|In summer|at the beach|we swim',
+      '“At midday, the boats came into the bay.” Which words tell you when?|At midday|into the bay|the boats',
+    ] },
+    { id: 'when-end', ask: '', tip: 'The words for time can come last. Read right to the end.', lines: [
+      '“The whānau had a picnic on Sunday.” Which words tell you when?|on Sunday|The whānau|a picnic',
+      '“Sione will ride his bike after tea.” Which words tell you when?|after tea|his bike|Sione',
+      '“We planted beans in the garden last week.” Which words tell you when?|last week|in the garden|beans',
+      '“Ana reads to her little brother every night.” Which words tell you when?|every night|to her little brother|Ana',
+      '“Our class will visit the museum next month.” Which words tell you when?|next month|the museum|Our class',
+      '“The rooster crowed loudly at sunrise.” Which words tell you when?|at sunrise|The rooster|loudly',
+    ] },
+    { id: 'where', ask: '', tip: 'Look for words that name a place or a spot.', lines: [
+      '“The cat slept under the table all day.” Which words tell you where?|under the table|all day|The cat',
+      '“Rua hid his shoes behind the door this morning.” Which words tell you where?|behind the door|this morning|his shoes',
+      '“After school, we played in the park.” Which words tell you where?|in the park|After school|we played',
+      '“A fantail hopped along the branch very quickly.” Which words tell you where?|along the branch|very quickly|A fantail',
+      '“Dad parked the van beside the shed at noon.” Which words tell you where?|beside the shed|at noon|the van',
+      '“Hana proudly hung her painting on the wall.” Which words tell you where?|on the wall|proudly|her painting',
+    ] },
+    { id: 'how', ask: '', tip: 'Look for words about the way it was done.', lines: [
+      '“At bedtime, Moana shut the door with great care.” Which words tell you how?|with great care|At bedtime|the door',
+      '“Tama crossed the log very slowly after lunch.” Which words tell you how?|very slowly|after lunch|the log',
+      '“The choir sang in a loud voice on Friday.” Which words tell you how?|in a loud voice|on Friday|The choir',
+      '“Mia waited at the gate without a sound.” Which words tell you how?|without a sound|at the gate|Mia waited',
+      '“Nan stirred the soup with a big smile.” Which words tell you how?|with a big smile|the soup|Nan stirred',
+      '“Sione ran to the letterbox as fast as he could.” Which words tell you how?|as fast as he could|to the letterbox|Sione ran',
+    ] },
+    { id: 'how-word', ask: '', tip: 'One word tells the way it was done. Many of these words end in ly.', lines: [
+      '“Mia tiptoed softly down the hall.” Which word tells you how?|softly|hall|tiptoed',
+      '“The puppy barked loudly at the postie.” Which word tells you how?|loudly|puppy|postie',
+      '“Ana carefully carried the eggs inside.” Which word tells you how?|carefully|eggs|inside',
+      '“We happily shared the last orange.” Which word tells you how?|happily|shared|last',
+      '“The kea cheekily pulled at my bag.” Which word tells you how?|cheekily|pulled|bag',
+      '“Rua neatly folded the red towel.” Which word tells you how?|neatly|folded|towel',
+    ] },
+    { id: 'job', ask: '', tip: 'Do the words give a time, a place or a way of doing it?', lines: [
+      '“The frog jumped into the pond.” What do the words “into the pond” tell you?|where|when|how',
+      '“We leave for camp on Monday.” What do the words “on Monday” tell you?|when|where|how',
+      '“Hana opened the box with shaking hands.” What do the words “with shaking hands” tell you?|how|where|when',
+      '“The bus stops outside our school.” What do the words “outside our school” tell you?|where|when|how',
+      '“Before breakfast, Dad goes for a run.” What do the words “Before breakfast” tell you?|when|where|how',
+      '“The waka glided smoothly past us.” What does the word “smoothly” tell you?|how|where|when',
+    ] },
+    { id: 'pick-when', ask: 'Which words tell when?', tip: 'Only one choice is about time.', lines: [
+      'The game starts __.|at two o’clock|on the top field|with a cheer',
+      'We will bake scones __.|tomorrow morning|in our kitchen|with great care',
+      'Tama fed the lambs __.|before school|near the barn|very gently',
+      'The stars came out __.|after dark|over the hills|one by one',
+      'Ana will ring Koro __.|this evening|from her room|in a happy voice',
+      'The kōwhai tree flowers __.|in spring|by the gate|very brightly',
+    ] },
+    { id: 'pick-where', ask: 'Which words tell where?', tip: 'Only one choice names a place or a spot.', lines: [
+      'The children sat __.|on the mat|after lunch|very quietly',
+      'Sione found a shell __.|under a rock|last Sunday|by luck',
+      'The ducks swam __.|across the pond|all morning|in a neat line',
+      'Mum left the keys __.|on the bench|an hour ago|by mistake',
+      'We pitched our tent __.|beside the lake|at sunset|with some help',
+      'The kite got stuck __.|up in a tree|on Saturday|very tightly',
+    ] },
+  ],
+};

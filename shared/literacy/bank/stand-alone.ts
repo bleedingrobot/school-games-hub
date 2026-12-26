@@ -1,0 +1,70 @@
+import type { BankSkill } from './bank';
+
+export const STAND_ALONE: BankSkill = {
+  id: 'stand-alone',
+  help: { title: 'Can it be a sentence by itself?', steps: ['A part that stands alone is a full idea.', 'Words like when, because and if leave you waiting.', 'Cover the other part and read what is left.'] },
+  types: [
+    { id: 'pick-one', ask: '', tip: 'One choice does not leave you waiting for more.', lines: [
+      'Which one can be a sentence by itself?|the dog barked|when the dog barked|because the dog barked',
+      'Which one can be a sentence by itself?|the rain fell|if the rain fell|after the rain fell',
+      'Which one can be a sentence by itself?|Mia sang a song|while Mia sang a song|when Mia sang a song',
+      'Which one can be a sentence by itself?|the bus stopped|until the bus stopped|before the bus stopped',
+      'Which one can be a sentence by itself?|the kite flew high|as the kite flew high|if the kite flew high',
+      'Which one can be a sentence by itself?|Dad made pancakes|because Dad made pancakes|after Dad made pancakes',
+    ] },
+    { id: 'front', ask: 'Which part can stand alone?', tip: 'Try each part on its own. Which one is finished?', lines: [
+      '“When the bell rang, we ran outside.”|we ran outside|When the bell rang',
+      '“Because it was hot, we swam.”|we swam|Because it was hot',
+      '“If you are ready, we can start.”|we can start|If you are ready',
+      '“After we had tea, Nan told a story.”|Nan told a story|After we had tea',
+      '“While Tama slept, the cat crept in.”|the cat crept in|While Tama slept',
+      '“Although it was small, the pup was loud.”|the pup was loud|Although it was small',
+    ] },
+    { id: 'back', ask: 'Which part can stand alone?', tip: 'The joining word can be in the middle. Look at both sides.', lines: [
+      '“We wore coats because it was cold.”|We wore coats|because it was cold',
+      '“Ana waved when she saw the ferry.”|Ana waved|when she saw the ferry',
+      '“I will help you if you ask me.”|I will help you|if you ask me',
+      '“Ben washed up before he went out.”|Ben washed up|before he went out',
+      '“The hens clucked while we fed them.”|The hens clucked|while we fed them',
+      '“We stayed until the sun went down.”|We stayed|until the sun went down',
+    ] },
+    { id: 'cannot', ask: 'Which part cannot stand alone?', tip: 'Look for the part that starts with a word that leaves you waiting.', lines: [
+      '“Since it is sunny, we will walk.”|Since it is sunny|we will walk',
+      '“Hana smiled because she won.”|because she won|Hana smiled',
+      '“When the oven beeped, Dad got up.”|When the oven beeped|Dad got up',
+      '“The frog jumped as I came near.”|as I came near|The frog jumped',
+      '“Unless it rains, we will go camping.”|Unless it rains|we will go camping',
+      '“Koro rested after he mowed the lawn.”|after he mowed the lawn|Koro rested',
+    ] },
+    { id: 'finish-end', ask: 'Which words finish the sentence?', tip: 'You need a full idea with someone or something doing or being.', lines: [
+      '“When the rain stopped, __.”|we went outside|in the garden|and the sun',
+      '“If you feel cold, __.”|put on a jumper|a warm jumper|with a jumper',
+      '“Because the gate was open, __.”|the lamb got out|the little lamb|out of the gate',
+      '“After the game ended, __.”|we had oranges|some oranges|and oranges',
+      '“While Mum was painting, __.”|I washed the brushes|the wet brushes|with the brushes',
+    ] },
+    { id: 'finish-start', ask: 'Which words make a whole sentence?', tip: 'Put each choice in. Is there a full idea before the joining word?', lines: [
+      '“__ because it was late.”|We went home|Going home|Our home',
+      '“__ when the siren rang.”|Everyone lined up|Lining up|A long line',
+      '“__ if it snows.”|I will make a snowman|A big snowman|Making a snowman',
+      '“__ before the movie began.”|Tama got popcorn|Some popcorn|With his popcorn',
+      '“__ while the baby slept.”|We read quietly|Reading quietly|A quiet book',
+    ] },
+    { id: 'how-many', ask: 'How many parts can stand alone?', tip: 'Test each side of the joining word on its own.', lines: [
+      '“When I woke up, it was still dark.”|1|2',
+      '“I woke up and it was still dark.”|2|1',
+      '“The sun set, but the air stayed warm.”|2|1',
+      '“Because the air was warm, we sat out.”|1|2',
+      '“Mia can sing and her brother can drum.”|2|1',
+      '“Mia sings while her brother drums.”|1|2',
+    ] },
+    { id: 'starter', ask: 'Which word stops it standing alone?', tip: 'Which word, if you take it away, leaves a full sentence?', lines: [
+      '“because the dog barked”|because|dog|barked',
+      '“when the waka landed”|when|waka|landed',
+      '“if my seeds grow”|if|my|grow',
+      '“after Nan made scones”|after|Nan|scones',
+      '“while the kettle boiled”|while|kettle|boiled',
+      '“until the whistle blew”|until|whistle|blew',
+    ] },
+  ],
+};
