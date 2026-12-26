@@ -78,7 +78,7 @@ function Shell({ wing, coins, onHome, children }: { wing: number; coins: number;
         {onHome ? (
           <button type="button" className="wf-chip" onClick={onHome}><span aria-hidden="true">←</span> <span className="wf-chip__label">Factory</span></button>
         ) : (
-          <Link className="wf-chip" to="/literacy"><span aria-hidden="true">⌂</span> Hub</Link>
+          <Link className="wf-chip" to="/"><span aria-hidden="true">⌂</span> Hub</Link>
         )}
         <span className="wf-coins"><span aria-hidden="true">🪙</span> {coins}<span className="sr-only"> coins</span></span>
         <span className="wf-top__right"><PhoneFullScreenButton className="wf-chip" /><MuteButton /></span>

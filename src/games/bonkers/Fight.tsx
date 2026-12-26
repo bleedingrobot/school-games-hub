@@ -14,13 +14,11 @@ import { ALL_BOSSES } from '../../../shared/bonkers/season';
 import { CLASS_INFO, QUIRKS, WANDERS, trainerFor, zoneById, type MonsterInfo } from '../../../shared/bonkers/content';
 import { autoSmash, momentFor, monsterSwings, replay, startHearts, type Blow, type Foe, type Progress } from '../../../shared/bonkers/engine';
 import { BOOSTS, FOE_HEARTS, POINTS, STARS, STICKERS_A_BONK, STICKERS_A_WIN, SURPRISES } from '../../../shared/bonkers/config';
-import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import type { AdventureView, AnswerReply, BonkersBackend } from './backend';
 import { GRANNY, questWords, xp } from './words';
 import { Granny } from './Granny';
-
-const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -342,7 +340,7 @@ export function Fight({ backend, progress, start, onDone }: {
     try {
       const a = await backend.answer(view.seed, q.slot, value, ms, asking.special);
       pending.current = a;
-      return { correct: a.correct, fact: factText(q.parts, a.answer), boxBefore: 0, boxAfter: 0, answer: a.answer, ...(a.correct ? { reward: 'SMASH!' } : {}) };
+      return { ...endOf(a), correct: a.correct, fact: factText(q.parts, a.answer), boxBefore: 0, boxAfter: 0, answer: a.answer, ...(a.correct ? { reward: 'SMASH!' } : {}) };
     } catch (e) {
       setError(e instanceof Error ? e.message : 'That couldn’t be marked. Try again.');
       setAsking(null);

@@ -1,11 +1,10 @@
 // Connects the cinderwatch handler to Supabase. Edit handler.ts (or shared/cinderwatch/server.ts) for the logic; the publish
 // builds index.ts, the single file that gets deployed (never commit it).
-import { parseFocus } from '../../../shared/maths/focus';
-import type { FactStats } from '../../../shared/maths/leitner';
 import { unplayed, type KeptBattle, type Saved } from '../../../shared/cinderwatch/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { turnDay } from '../../../shared/unlimited';
 import { settingsReader } from '../_shared/settingsOf';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -35,16 +34,7 @@ Deno.serve(
       const saved = await call<Saved | null>('cinderwatch_load', { player });
       return saved === 'busy' ? 'busy' : (saved ?? unplayed());
     },
-    async maths(player) {
-      const context = await call<{ facts: FactStats[]; settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean }; focus?: unknown } | null>('space_maths_context', { player });
-      if (context === 'busy' || !context) return 'busy';
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
-      return {
-        facts: context.facts ?? [],
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
-    },
+    maths: (player) => subjectContext(call, player),
     async finishedToday(player, day) {
       const n = await call<number | null>('cinderwatch_finished_today', { player, day });
       return n === 'busy' ? 'busy' : Number(n ?? 0);

@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { GARAGE, type GarageItem, type GarageKind } from '../../../shared/boostball/config';
 import { BoostballError, type Backend, type PublicProgress } from './backend';
@@ -72,7 +73,7 @@ export function Garage({ backend, progress, talk, onProgress, onBack }: {
       const r = await backend.shopAnswer(value, ms);
       onProgress(r.progress);
       const answer = r.answer ?? NaN;
-      return { correct: !!r.correct, fact: ask && Number.isFinite(answer) ? factText(ask.q.parts, answer) : '', boxBefore: 0, boxAfter: 0, answer, ...(r.bought && ask ? { reward: `${ask.item.name} is yours!` } : {}) };
+      return { ...endOf(r), correct: !!r.correct, fact: ask && Number.isFinite(answer) ? factText(ask.q.parts, answer) : '', boxBefore: 0, boxAfter: 0, answer, ...(r.bought && ask ? { reward: `${ask.item.name} is yours!` } : {}) };
     } catch (e) {
       setError(e instanceof BoostballError ? e.message : 'That didn’t work. Try again in a moment.');
       return { correct: false, fact: '', boxBefore: 0, boxAfter: 0 };
@@ -113,7 +114,7 @@ export function Garage({ backend, progress, talk, onProgress, onBack }: {
       ))}
       {ask && (
         <QuestionModal
-          question={{ id: 0, parts: ask.q.parts, spoken: ask.q.spoken, prompt: ask.q.prompt, choices: ask.q.choices, choiceLabels: ask.q.choiceLabels, maxLength: ask.q.maxLength, input: ask.q.input, figure: ask.q.figure }}
+          question={shown(ask.q)}
           title={`Buy ${ask.item.name}`}
           note="Right answer: it’s yours!"
           spot="boostball-garage"

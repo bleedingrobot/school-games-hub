@@ -1,10 +1,9 @@
 // Connects the hollow (Harvest Hollow) handler to Supabase. Edit handler.ts (or shared/hollow/handle.ts) for the logic, then
 // run `npm run build:functions -- hollow` to rebuild index.ts, the single file that actually gets deployed (never commit it).
-import { parseFocus } from '../../../shared/maths/focus';
-import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import { parseSaved, toRow } from '../../../shared/hollow/handle';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -38,19 +37,9 @@ Deno.serve(
       const data = await call<boolean>('hollow_save', { player, version, data: toRow(saved) });
       return data === 'busy' ? 'busy' : data === true;
     },
-    async maths(player): Promise<MathsContext | null> {
-      const data = await call<{
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      } | null>('space_maths_context', { player });
-      if (data === 'busy' || !data) return null;
-      const { enabledTables, division, missingFactor, multipleChoice } = data.settings ?? {};
-      return {
-        facts: data.facts ?? [],
-        focus: parseFocus(data.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
+    async maths(player) {
+      const context = await subjectContext(call, player);
+      return context === 'busy' ? null : context;
     },
     async recordAnswers(player, once, answers) {
       try {

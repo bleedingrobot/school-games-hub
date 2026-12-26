@@ -1,8 +1,8 @@
-/** The literacy games as a teacher sees them, with a made-up teacher and no server: /#/literacy/word-battle and so on. */
+/** The literacy games as a teacher sees them, with a made-up teacher and no server: /#/word-battle and so on. */
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthContext, type AuthState } from '../../src/auth/AuthContext';
-import LiteracyPage from '../../src/literacy/LiteracyPage';
+import { literacyRoutes } from '../../src/literacy/WordGamePage';
 import { SoundProvider } from '../../src/sound';
 import '../../src/styles.css';
 
@@ -13,8 +13,8 @@ createRoot(document.getElementById('root')!).render(
     <SoundProvider>
       <HashRouter>
         <Routes>
-          <Route path="literacy/*" element={<LiteracyPage />} />
-          <Route path="*" element={<Navigate to="/literacy" replace />} />
+          {literacyRoutes()}
+          <Route path="*" element={<Navigate to="/word-battle" replace />} />
         </Routes>
       </HashRouter>
     </SoundProvider>

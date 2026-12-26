@@ -5,8 +5,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FISH, type FishId } from '../../../shared/reel/fish';
-import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import type { FinishReply, ReelBackend, StartReply } from './api';
 import { useAmbience } from './ambience';
@@ -17,7 +17,6 @@ import './pools.css';
 
 type RockState = 'idle' | 'peek' | 'caught' | 'gone';
 
-const shownQ = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
 const factOf = (parts: readonly string[], answer: number): string => {
   if (!Number.isFinite(answer)) return '';
   return parts.some((p) => p.includes('?')) ? parts.map((p) => p.replace('?', String(answer))).join(' ') : `${parts.join(' ')} = ${answer}`;
@@ -193,7 +192,7 @@ export function PoolTrip({ backend, start, talk, onFinished, onLeave }: {
 
       {q && asking !== null && (
         <QuestionModal
-          question={shownQ(q)}
+          question={shown(q)}
           title="Who is under the rock?"
           note="A right answer scoops it up. A wrong answer and it scuttles away. Nothing is lost."
           spot="reel"
@@ -204,7 +203,7 @@ export function PoolTrip({ backend, start, talk, onFinished, onLeave }: {
             } catch {
               r = { correct: false, answer: NaN };
             }
-            return { correct: r.correct, fact: factOf(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: 'Scooped!' } : {}) };
+            return { ...endOf(r), correct: r.correct, fact: factOf(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: 'Scooped!' } : {}) };
           }}
           onDone={(res) => settle(asking, res.correct)}
         />

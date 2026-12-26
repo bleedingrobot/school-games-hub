@@ -1,8 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { expect, it } from 'vitest';
+import { OLDER_LITERACY_GAMES } from '../../src/literacy/games';
 import { makeVisitQuestions } from '../bite/server';
+import { HUB_GAMES } from '../hubGames';
 import { LEVELS, buildCourse } from '../neonjump/levels';
+import { buildCourse as buildToonCourse, ALL_LEVELS } from '../toonflap/levels';
+import { slotPlan as toonPlan } from '../toonflap/maths';
+import { makeRunQuestions as makeToonQuestions } from '../toonflap/server';
+import { CLASSES } from '../bonkers/content';
+import { QUICK_LEVELS } from '../boostball/config';
 import { makeRunQuestions } from '../neonjump/server';
 import { markQuestion, publicQuestion, seededRandom } from '../maths/serverQuestions';
 import { isFocusKey } from '../maths/focus';
@@ -134,7 +141,7 @@ it('links every reading step to real curriculum items, near its own year', () =>
   }
 });
 
-it('fills a Neon Jump run, with only short words on its answer doors', () => {
+it('fills a Neon Jump run and a Toon Flap flight, with only short words on their answer doors and gaps', () => {
   for (const level of LEVELS) {
     const course = buildCourse(level, false);
     const qs = makeRunQuestions(context(), course, seededRandom(level.id));
@@ -146,7 +153,25 @@ it('fills a Neon Jump run, with only short words on its answer doors', () => {
       expect(q.choiceLabels!.every((l) => l.length <= 5)).toBe(true);
     });
   }
+  for (const level of ALL_LEVELS) {
+    const course = buildToonCourse(level, false);
+    const signs = makeToonQuestions(context(), course, seededRandom(level.id)).slice(toonPlan(course).checks);
+    expect(signs.length, level.id).toBe(course.signs.length);
+    signs.forEach((q, i) => {
+      expect(q.parts[0]).toMatch(/^\S{3,14}$/);
+      expect(q.choiceLabels!.length).toBeGreaterThanOrEqual(course.walls[course.signs[i].wall].gaps.length);
+      expect(q.choiceLabels!.every((l) => l.length <= 5)).toBe(true);
+    });
+  }
 });
+
+/** Older games that keep their questions their own way: what starts a go, after anything it needs first. */
+const OWN_GAMES: Record<string, Record<string, unknown>[]> = {
+  bonkers: [{ action: 'hero', cls: CLASSES[0], look: 'boy' }, { action: 'load' }, { action: 'start' }],
+  boostball: [{ type: 'start', kind: 'quick', level: QUICK_LEVELS[0].id, size: 1 }], brawl: [{ type: 'start', rival: 1 }], cinderwatch: [{ type: 'start', land: 1 }], deepglow: [{ type: 'start', floor: 1 }],
+  falcon: [{ type: 'start', wave: 1 }], hearthlight: [{ type: 'start' }], reel: [{ type: 'start', spot: 'wharf', time: 'day' }], thrill: [{ type: 'grant' }], tinytown: [{ type: 'cart' }],
+  toonflap: [{ action: 'start', level: ALL_LEVELS[0].id }], hollow: [{ type: 'load' }],
+};
 
 /** Every game with an open set of questions of its own (`<id>_open_visit`), and the two-player games' shared rules. */
 const SET_GAMES = readdirSync('supabase/functions').filter((id) => existsSync(`supabase/functions/${id}/entry.ts`) && /_open_(visit|set)'/.test(readFileSync(`supabase/functions/${id}/entry.ts`, 'utf8')));
@@ -179,6 +204,37 @@ it('asks literacy in every game that keeps an open set, gives why only when aske
     expect(good.correct, id).toBe(true);
     expect(good).not.toHaveProperty('end');
     expect(saved.length === 2 && saved.every(isLiteracyKey), id).toBe(true);
+  }
+  // The home page shows them all while Literacy is picked (src/literacy/games.ts).
+  const joined = readdirSync('supabase/functions').filter((id) => existsSync(`supabase/functions/${id}/entry.ts`) && readFileSync(`supabase/functions/${id}/entry.ts`, 'utf8').includes('subjectContext('));
+  const hubFiles = new Set(HUB_GAMES.map((g) => g.id));
+  expect(OLDER_LITERACY_GAMES).toEqual(joined.filter((id) => id !== 'duo' && !hubFiles.has(id)).sort());
+  for (const [id, steps] of Object.entries(OWN_GAMES)) {
+    expect(readFileSync(`supabase/functions/${id}/entry.ts`, 'utf8'), id).toContain('subjectContext(');
+    const rules = (await import(existsSync(`shared/${id}/server.ts`) ? `../${id}/server.ts` : `../${id}/handle.ts`)) as Record<string, unknown>;
+    const { memoryServices } = (await import(`../${id}/memoryServices.ts`)) as { memoryServices: (o: object) => object };
+    const handle = Object.entries(rules).find(([name]) => /^handle[A-Z]/.test(name))![1] as Parameters<typeof withLiteracy>[0];
+    const saved: string[] = [];
+    let subject: object = context();
+    const services = { ...memoryServices({ now: () => Date.UTC(2026, 11, 1), random: seededRandom(id) }), maths: async () => subject, recordAnswers: async (...a: unknown[]) => void saved.push(...(a.at(-1) as { key: string }[]).map((x) => x.key)) };
+    let body: Record<string, any> = {};
+    for (const step of steps) {
+      const reply = await handle(services, 'p', { ...step, ...(body.quests ? { quest: body.quests[0].id } : {}) });
+      expect(reply.status, `${id}: ${JSON.stringify(reply.body)}`).toBe(200);
+      body = reply.body;
+    }
+    const q = (body.questions ?? body.supers ?? body.crates ?? body.checks ?? [body.current?.question ?? body.question])[0];
+    expect(q?.literacy, `${id}: ${JSON.stringify(body).slice(0, 200)}`).toBeTruthy();
+    for (const sign of body.signs ?? []) expect(sign.names.every((n: string) => n.length >= 1 && n.length <= 5) && /^\S{3,14}$/.test(sign.parts[0]), id).toBe(true);
+    const answer = { slot: q.slot, value: 99, ms: 5000 };
+    const marked = (await handle(services, 'p', id === 'hollow' ? { type: 'act', version: body.version, answer } : { type: 'answer', action: 'answer', seed: body.seed ?? body.current?.seed, activity: 'shop', ...answer })).body as Record<string, any>;
+    const reply = marked.marked ?? marked;
+    expect(reply, `${id}: ${JSON.stringify(marked).slice(0, 200)}`).toMatchObject({ correct: false, end: { answer: q.choiceLabels[reply.answer] } });
+    expect(saved.length === 1 && saved.every(isLiteracyKey), id).toBe(true);
+    if (id !== 'hollow') continue;
+    // Harvest Hollow keeps a batch for days: opening it after the other subject is picked starts a new one.
+    subject = { facts: [], settings: {} };
+    expect((await handle(services, 'p', { type: 'load' })).body.question, id).not.toHaveProperty('literacy');
   }
   // Picking the other subject leaves an open set, and a subject that can't be read leaves it as it is.
   const maths = { questions: [{ factKey: 'mul:6x7' }] };

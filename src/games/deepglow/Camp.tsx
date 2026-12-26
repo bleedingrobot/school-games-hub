@@ -12,6 +12,7 @@ import { HERO_IDS, HEROES, type HeroId } from '../../../shared/deepglow/heroes';
 import { salvageValue, SLOTS, type Item, type Slot } from '../../../shared/deepglow/loot';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import { FirstTimeTip } from '../../kit';
 import type { DeepglowBackend, PublicProgress, ShopReply } from './api';
 import { screenUrl } from './art';
@@ -319,7 +320,7 @@ export function Camp({ progress, backend, firstTime, onProgress, onBack, onGoDow
 
       {asked && (
         <QuestionModal
-          question={{ id: asked.q.slot, parts: asked.q.parts, spoken: asked.q.spoken, prompt: asked.q.prompt, choices: asked.q.choices, choiceLabels: asked.q.choiceLabels, maxLength: asked.q.maxLength, input: asked.q.input, figure: asked.q.figure }}
+          question={shown(asked.q)}
           title={`Buy ${UPGRADES.find((u) => u.id === asked.upgrade)?.name ?? 'it'}?`}
           note={`A right answer buys it for ${priceOf(camp, asked.upgrade) ?? ''} gems.`}
           spot="deepglow"
@@ -337,7 +338,7 @@ export function Camp({ progress, backend, firstTime, onProgress, onBack, onGoDow
             }
             if (r?.progress) onProgress(r.progress);
             const answer = r?.answer ?? NaN;
-            return { correct: r?.correct === true, fact: factText(asked.q.parts, answer), boxBefore: 0, boxAfter: 0, answer, ...(r?.correct ? { reward: 'Bought!' } : {}) };
+            return { ...(r ? endOf(r) : {}), correct: r?.correct === true, fact: factOr(asked.q, answer, factText(asked.q.parts, answer)), boxBefore: 0, boxAfter: 0, answer, ...(r?.correct ? { reward: 'Bought!' } : {}) };
           }}
           onDone={(res) => {
             const id = asked.upgrade;

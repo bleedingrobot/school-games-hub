@@ -96,7 +96,7 @@ export function ResultsScreen({ reply, today, level, gentle, maths, onNext, onAg
               const ok = s.picked !== null && s.picked === s.right;
               return (
                 <li key={i} className={ok ? 'tf-sign-row tf-sign-row--ok' : 'tf-sign-row'}>
-                  <span className="tf-sign-row__sum">{factText(s.parts, s.answer)}</span>
+                  <span className="tf-sign-row__sum">{s.text ?? factText(s.parts, s.answer)}</span>
                   <span>{ok ? '✓ Right gap. Tailwind!' : s.picked === null ? 'No gap picked' : 'Different gap this time'}</span>
                 </li>
               );

@@ -1,12 +1,11 @@
 // Connects the tinytown (Tiny Town) handler to Supabase. Edit handler.ts (or shared/tinytown/server.ts) for the logic, then run
 // `npm run build:functions -- tinytown` to rebuild index.ts, the single file that actually gets deployed (never commit it).
-import { parseFocus } from '../../../shared/maths/focus';
-import type { FactStats } from '../../../shared/maths/leitner';
 import { unplayed, type CartsToday, type KeptCart, type Saved } from '../../../shared/tinytown/server';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
 import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -39,16 +38,7 @@ Deno.serve(
       const saved = await call<Saved | null>('tinytown_load', { player });
       return saved === 'busy' ? 'busy' : (saved ?? unplayed());
     },
-    async maths(player) {
-      const context = await call<{ facts: FactStats[]; settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean }; focus?: unknown } | null>('space_maths_context', { player });
-      if (context === 'busy' || !context) return 'busy';
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
-      return {
-        facts: context.facts ?? [],
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
-    },
+    maths: (player) => subjectContext(call, player),
     async cartsToday(player, day) {
       const r = await call<Partial<CartsToday> | null>('tinytown_carts_today', { player, day });
       if (r === 'busy') return 'busy';

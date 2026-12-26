@@ -16,8 +16,9 @@
  *
  * Nothing that counts comes from the browser: not the marks, the damage, the stars or the chest.
  */
+import type { LiteracyEnd } from '../literacy/show';
 import type { FactAnswer } from '../maths/leitner';
-import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
+import { endIfWrong, makeRunQuestions, markQuestion, publicQuestion, sameAnswer, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
 import { bossIndex, seasonView, type SeasonClock, type SeasonView } from './season';
@@ -160,6 +161,8 @@ export interface AnswerReply {
   question: PublicQuestion | null;
   /** Asked again: the first mark stands. */
   again?: boolean;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 export interface FinishReply extends Rewards {
@@ -315,7 +318,7 @@ export async function handleBonkers(services: BonkersServices, player: string, b
     // Asked again (a retry): the first mark stands and nothing is recorded twice.
     if (n < kept.marks.length) {
       const v = view(kept);
-      return ok({ correct: kept.marks[n].right, answer: marked.answer, marks: kept.marks, question: v.question, again: true } satisfies AnswerReply);
+      return ok({ correct: kept.marks[n].right, answer: marked.answer, marks: kept.marks, question: v.question, again: true, ...endIfWrong(q, kept.marks[n].right) } satisfies AnswerReply);
     }
     if (n !== kept.marks.length || !kept.open) return { status: 409, body: { error: 'That question has gone.', code: 'order' } };
     if (replay(kept.adventure, kept.marks).phase === 'done') return { status: 409, body: { error: 'That adventure is finished.', code: 'ended' } };
@@ -327,7 +330,7 @@ export async function handleBonkers(services: BonkersServices, player: string, b
     const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
     await services.recordAnswers(player, `${seed}:${n}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value }) }]);
     const next = view({ ...kept, marks: [...kept.marks, mark] });
-    return ok({ correct: right, answer: marked.answer, marks: next.marks, question: next.question } satisfies AnswerReply);
+    return ok({ correct: right, answer: marked.answer, marks: next.marks, question: next.question, ...endIfWrong(q, right) } satisfies AnswerReply);
   }
 
   if (action === 'finish') {

@@ -18,7 +18,8 @@ import type { FishId } from '../../../shared/reel/fish';
 import { FISH, fishCoins, fishLengthCm, sizeMedal, type Medal } from '../../../shared/reel/fish';
 import { LEGEND_MOVES, encodeInputs, newFight, stepFight, type FightState } from '../../../shared/reel/fight';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { FirstTimeTip } from '../../kit';
 import { useSound } from '../../sound';
 import type { PublicProgress, ReelBackend, FinishReply, StartReply } from './api';
@@ -38,8 +39,6 @@ export function factText(parts: readonly string[], answer: number): string {
   if (!Number.isFinite(answer)) return '';
   return parts.some((p) => p.includes('?')) ? parts.map((p) => p.replace('?', String(answer))).join(' ') : `${parts.join(' ')} = ${answer}`;
 }
-
-const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
 
 const STEP_MS = 1000 / STEPS_PER_SECOND;
 const MAX_STEPS_A_FRAME = 6;
@@ -867,7 +866,7 @@ function LineTrip({ backend, start, log, guide = false, talk = () => undefined, 
               // Not marked: it counts as not right (the server's replay sees no mark either).
               r = { correct: false, answer: NaN };
             }
-            return { correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: SHORT.fishOn } : {}) };
+            return { ...endOf(r), correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: SHORT.fishOn } : {}) };
           }}
           onDone={(res) => {
             g.paused = null;

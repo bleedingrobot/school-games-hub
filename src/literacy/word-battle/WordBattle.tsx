@@ -93,7 +93,7 @@ function Shell({ land, fight, onHome, children }: { land: number; fight?: number
         {onHome ? (
           <button type="button" className="wb-chip" onClick={onHome}><span aria-hidden="true">←</span> <span className="wb-chip__label">Heroes</span></button>
         ) : (
-          <Link className="wb-chip" to="/literacy"><span aria-hidden="true">⌂</span> Hub</Link>
+          <Link className="wb-chip" to="/"><span aria-hidden="true">⌂</span> Hub</Link>
         )}
         {fight !== undefined && <Trail fight={fight} />}
         <span className="wb-top__right"><PhoneFullScreenButton className="wb-chip" /><MuteButton /></span>

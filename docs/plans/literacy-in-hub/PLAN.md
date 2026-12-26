@@ -12,8 +12,13 @@ One of everything. Only each student's literacy level and results stay apart fro
    Show me and the reason after a wrong answer; `openForSubject` and `subjectContext` (`supabase/functions/_shared/subject.ts`) pick the
    subject. The game's own `shared/<id>/server.ts` knows nothing about literacy. 76 games with an open set, the 21 two-player games
    (`duo`) and Neon Jump. A test in `shared/literacy/literacy.test.ts` plays every one and fails for a new game that isn't joined up.
-2. **Older games** that keep questions their own way.
-3. **Students: one home page.** Maths or Literacy only changes what is asked and which games show. `/literacy` goes to the home page.
+2. **Older games** that keep questions their own way. Joined: Smash Quest, Boost Ball, Bolt Brawlers, Cinderwatch, Deepglow, Falcon Flight,
+   Hearthlight, Reel, Thrill Park, Tiny Town, Toon Flap (short words on its answer gaps) and Harvest Hollow. No Show me in these; a Smash Quest
+   adventure already going finishes on its old subject. Not Star Web: it asks no questions (times-table facts are the game).
+3. **Students: one home page.** Done. Maths or Literacy (`useSubject`, `src/literacy/subject.ts`) only changes what is asked, which games
+   show (`src/literacy/games.ts`; a game with a hub file shows by itself) and which ladder is under them. The word games are cards like any
+   other, each with its own address. `/literacy` goes to the home page. `src/literacy/SubjectWords.tsx` shows "literacy" where a game's
+   words say "maths"; recorded voice lines still say maths.
 4. **Students: ladder, cheers, answers counted.**
 5. **Teachers: a subject switch** on the class screens, and one switch that opens literacy to a class.
 6. **Word games** save to accounts, with achievements and trophies.

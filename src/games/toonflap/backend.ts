@@ -4,6 +4,8 @@
  * for the preview (./trial.ts, kept apart so the home page doesn't download the rules), with a pretend pupil kept in localStorage.
  * Built like Robin's Berry Basket.
  */
+import type { LiteracyEnd } from '../../../shared/literacy/show';
+import { endOf } from '../../maths/shownQuestion';
 import type { DashBoard, DashFinishReply, FinishReply, GapSign, Picks, Reply, StartReply } from '../../../shared/toonflap/server';
 import type { Progress } from '../../../shared/toonflap/collection';
 import type { CupBoard } from '../../../shared/toonflap/cup';
@@ -27,6 +29,8 @@ export interface Loaded {
 export interface CheckMark {
   correct: boolean;
   answer: number;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 export interface ToonFlapBackend {
@@ -74,7 +78,7 @@ export function fromServer(send: Send): ToonFlapBackend {
     start: async (level, gentle) => (await ask({ action: 'start', level, gentle })) as unknown as StartReply,
     answer: async (seed, slot, value, ms) => {
       const r = await ask({ action: 'answer', seed, slot, value, ms });
-      return { correct: r.correct === true, answer: Number(r.answer) };
+      return { correct: r.correct === true, answer: Number(r.answer), ...endOf(r) };
     },
     gap: async (seed, sign, pick) => (await ask({ action: 'gap', seed, sign, pick })).right === true,
     finish: async (seed, flaps, potion) => {

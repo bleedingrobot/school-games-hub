@@ -17,9 +17,10 @@
  *
  * Nothing that counts is decided by the browser alone: answers are marked here, and points come from the checked battle.
  */
+import type { LiteracyEnd } from '../literacy/show';
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
-import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
+import { endIfWrong, markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { nzDate } from '../kit/dayArc';
@@ -135,6 +136,8 @@ export interface AnswerReply {
   answer: number;
   /** Sent again: the first mark stands. */
   again?: boolean;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 export interface FinishReply {
@@ -251,12 +254,12 @@ export async function handleCinderwatch(services: CinderwatchServices, player: s
     const claimed = await services.claim(player, seed, slot, right);
     if (claimed === 'busy') return busy();
     if (!claimed) {
-      const second: AnswerReply = { correct: battle.marks[String(slot)] ?? false, answer: marked.answer, again: true };
+      const second: AnswerReply = { correct: battle.marks[String(slot)] ?? false, answer: marked.answer, again: true, ...endIfWrong(battle.questions[slot], battle.marks[String(slot)] ?? false) };
       return ok(second);
     }
     const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
     await services.recordAnswers(player, `${seed}:${slot}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value }) }]);
-    const reply: AnswerReply = { correct: right, answer: marked.answer };
+    const reply: AnswerReply = { correct: right, answer: marked.answer, ...endIfWrong(battle.questions[slot], right) };
     return ok(reply);
   }
 
