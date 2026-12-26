@@ -2,6 +2,7 @@
  * Wobble Rush without the school's server: the shared server rules (shared/wobble/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/wobble/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleWobble } from '../../../shared/wobble/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/wobble/memoryServices';
 import { fromServer, type WobbleBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: WobbleBacken
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleWobble(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleWobble, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

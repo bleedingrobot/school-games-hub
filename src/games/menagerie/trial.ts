@@ -2,6 +2,7 @@
  * Menagerie without the school's server: the shared server rules (shared/menagerie/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/menagerie/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleMenagerie } from '../../../shared/menagerie/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/menagerie/memoryServices';
 import { fromServer, type MenagerieBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: MenagerieBac
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleMenagerie(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleMenagerie, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

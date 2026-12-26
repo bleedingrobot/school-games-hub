@@ -2,6 +2,7 @@
  * Paper Plane without the school's server: the shared server rules (shared/plane/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/plane/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handlePlane } from '../../../shared/plane/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/plane/memoryServices';
 import { fromServer, type PlaneBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: PlaneBackend
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handlePlane(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handlePlane, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

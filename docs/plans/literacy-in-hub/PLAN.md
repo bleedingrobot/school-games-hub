@@ -1,0 +1,23 @@
+# Literacy inside the hub maths already uses (27 Dec 2026 NZ)
+
+James: "Get ready for a class, but I want to use as much of games hub maths stuff as possible. I didn't really want a second whole
+page with two things to update all the time, this should be fully integrated as much as possible."
+
+One of everything. Only each student's literacy level and results stay apart from their maths ones (`literacy_facts`, and
+`shared/literacy/`). Literacy stays teachers only until James opens it to a class. Maths must keep working exactly as it did.
+
+## Stages
+
+1. **Games ask literacy through one shared piece.** `shared/literacy/visit.ts` `withLiteracy` goes round a game's server rules and adds
+   Show me and the reason after a wrong answer; `openForSubject` and `subjectContext` (`supabase/functions/_shared/subject.ts`) pick the
+   subject. The game's own `shared/<id>/server.ts` knows nothing about literacy. 76 games with an open set, the 21 two-player games
+   (`duo`) and Neon Jump. A test in `shared/literacy/literacy.test.ts` plays every one and fails for a new game that isn't joined up.
+2. **Older games** that keep questions their own way.
+3. **Students: one home page.** Maths or Literacy only changes what is asked and which games show. `/literacy` goes to the home page.
+4. **Students: ladder, cheers, answers counted.**
+5. **Teachers: a subject switch** on the class screens, and one switch that opens literacy to a class.
+6. **Word games** save to accounts, with achievements and trophies.
+
+## Try a game with literacy questions
+
+`PREVIEW=<id> PREVIEW_LITERACY=1 npx vite --config vite.game-preview.config.ts`

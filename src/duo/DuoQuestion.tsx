@@ -7,14 +7,10 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { PublicQuestion } from '../../shared/maths/serverQuestions';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../maths/QuestionModal';
+import { endOf, shown } from '../maths/shownQuestion';
 import type { AnswerReply } from './backend';
 import type { DuoMatchState } from './useDuoMatch';
-
-const shown = (q: PublicQuestion): ShownQuestion => ({
-  id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
-  maxLength: q.maxLength, input: q.input, figure: q.figure,
-});
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -24,7 +20,7 @@ export function factText(parts: readonly string[], answer: number): string {
 
 export function DuoQuestion({ duo, game, activity, title, note, reward, secondsLeft, onDone }: {
   /** The match, or anything else that can ask and mark a question (a class table: src/games/booster/useTable.ts). */
-  duo: Pick<DuoMatchState, 'question' | 'answer'>;
+  duo: Pick<DuoMatchState, 'question' | 'answer' | 'show'>;
   /** The game's id (for the teacher's question counts). */
   game: string;
   /** Which moment of the game it is, a-z up to 12 letters: right answers are tallied by it. */
@@ -71,11 +67,12 @@ export function DuoQuestion({ duo, game, activity, title, note, reward, secondsL
         try {
           const r = await duo.answer({ set, slot: question.slot, value, ms, activity });
           reply.current = r;
-          return { correct: r.correct, fact: factText(question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct && reward ? { reward } : {}) };
+          return { correct: r.correct, fact: factText(question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...endOf(r), ...(r.correct && reward ? { reward } : {}) };
         } catch {
           return { correct: false, fact: '', boxBefore: 0, boxAfter: 0 };
         }
       }}
+      onShowMe={() => duo.show(set, question.slot)}
       onDone={() => onDone(reply.current)}
     />
   );

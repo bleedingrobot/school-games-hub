@@ -2,6 +2,7 @@
  * Cranky Coop without the school's server: the shared server rules (shared/cranky/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/cranky/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleCranky } from '../../../shared/cranky/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/cranky/memoryServices';
 import { fromServer, type CrankyBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: CrankyBacken
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleCranky(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleCranky, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

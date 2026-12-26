@@ -2,6 +2,7 @@
  * Marble Mist without the school's server: the shared server rules (shared/mist/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/mist/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleMist } from '../../../shared/mist/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/mist/memoryServices';
 import { fromServer, type MistBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: MistBackend;
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleMist(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleMist, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

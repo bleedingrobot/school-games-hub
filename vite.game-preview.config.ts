@@ -9,6 +9,8 @@ import react from '@vitejs/plugin-react';
  *   PREVIEW=weka npx vite --config vite.game-preview.config.ts         (try it locally)
  *   PREVIEW=weka npx vite build --config vite.game-preview.config.ts   (build it)
  *
+ * With PREVIEW_LITERACY=1 the pretend pupil has picked Literacy, so the game asks from the literacy ladder.
+ *
  * With PREVIEW_INLINE=1 every picture goes inside the script and the script stays in one piece, so
  * scripts/inline-monsters-preview.mjs can wrap the page into one HTML file (`npm run <name>:single`).
  *
@@ -41,11 +43,18 @@ const special = SPECIAL[name] ?? {};
 const withPublic = special.voice ?? (existsSync(`public/voice/${name}`) && !WITHOUT_PUBLIC.includes(name));
 const inline = !!process.env.PREVIEW_INLINE;
 
+/** The pretend server's questions (shared/<game>/memoryServices.ts) from the literacy ladder instead of maths. */
+const askLiteracy = {
+  name: 'ask-literacy',
+  transform: (code: string, id: string) =>
+    /\/shared\/[a-z0-9-]+\/memoryServices\.ts$/.test(id) ? `import { literacyFocus } from '../literacy/pack';\n${code.replace('focus: null', 'focus: literacyFocus()')}` : undefined,
+};
+
 export default defineConfig({
   root: `preview/${name}`,
   ...(withPublic ? { publicDir: '../../public' } : {}),
   base: './',
-  plugins: [react()],
+  plugins: [react(), ...(process.env.PREVIEW_LITERACY ? [askLiteracy] : [])],
   build: {
     outDir: `../../${special.outDir ?? `dist-preview-${name}`}`,
     emptyOutDir: true,

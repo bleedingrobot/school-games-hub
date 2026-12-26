@@ -10,7 +10,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BONUS_MULTIPLIER, LOCK_LANTERNS, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, type Activity } from '../../../shared/boat/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -32,11 +33,6 @@ const LOOK_ART: Record<string, string> = Object.fromEntries(
     url,
   ]),
 );
-
-const shown = (q: PublicQuestion): ShownQuestion => ({
-  id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
-  maxLength: q.maxLength, input: q.input, figure: q.figure, literacy: q.literacy,
-});
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -191,7 +187,7 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
         if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
       }
       return {
-        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, end: r.end,
+        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...endOf(r),
         ...(r.correct ? { reward: rewardLine(a.activity) } : {}),
       };
     } catch (e) {

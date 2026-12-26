@@ -2,6 +2,7 @@
  * Extreme Ski Jumping without the school's server: the shared server rules (shared/skijump/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/skijump/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleSkiJump } from '../../../shared/skijump/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/skijump/memoryServices';
 import { fromServer, type SkiJumpBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: SkiJumpBacke
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleSkiJump(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleSkiJump, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

@@ -21,7 +21,8 @@ import {
 } from '../../../shared/merry/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -40,11 +41,6 @@ const ENGINE_URL = `${import.meta.env.BASE_URL}merry/index.html`;
 const PREFIX = 'merry.';
 /** The longest wait between saves while the game keeps changing its save. */
 const SAVE_GAP_MS = 30_000;
-
-const shown = (q: PublicQuestion): ShownQuestion => ({
-  id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
-  maxLength: q.maxLength, input: q.input, figure: q.figure,
-});
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -261,7 +257,7 @@ export function MerryGame({ backend, trial = false }: { backend: MerryBackend; t
         if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
       }
       return {
-        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...endOf(r),
         ...(r.correct ? { reward: REWARD[a.activity] } : {}),
       };
     } catch (e) {
@@ -432,6 +428,7 @@ export function MerryGame({ backend, trial = false }: { backend: MerryBackend; t
           note={MOMENT_LINE[asking.activity]}
           spot="merry"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onShowMe={() => backend.show(asking.seed, asking.question.slot)}
           onClose={SELF_OPENS.includes(asking.activity) ? () => { notNow.current = true; finishAsk(false); } : undefined}
           closeLabel="Not now"
           closeIsSkip={false}

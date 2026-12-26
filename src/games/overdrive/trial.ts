@@ -2,6 +2,7 @@
  * Overdrive Riot without the school's server: the shared server rules (shared/overdrive/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/overdrive/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleOverdrive } from '../../../shared/overdrive/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/overdrive/memoryServices';
 import { fromServer, type OverdriveBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: OverdriveBac
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleOverdrive(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleOverdrive, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

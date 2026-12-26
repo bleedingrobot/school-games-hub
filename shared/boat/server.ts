@@ -12,7 +12,6 @@
  *   answer  {seed, slot, value, ms, activity} -> AnswerReply   marks the next unanswered question of the open visit, once,
  *                            and records it. A right answer adds one to the tally for that moment (bail, lock, bonus,
  *                            shop). The last answer finishes the visit: points (VISIT_POINTS + one per right answer).
- *   show    {seed, slot} -> LiteracyEnd   Show me on a literacy question: the answer and why, for the question they are on
  *   save    {version, stash} -> SaveReply   keeps the game's own save ({ text }: lanterns, looks, best score). It decides nothing
  *                            that counts: points, achievements and quests come only from the marked answers above.
  *
@@ -21,8 +20,7 @@
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
-import { endIfWrong, markQuestion, otherSubject, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
-import type { LiteracyEnd } from '../literacy/show';
+import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
@@ -82,8 +80,6 @@ export interface BoatServices {
   /** Null: never played. */
   load(player: string): Promise<Saved | null | 'busy'>;
   maths(player: string): Promise<MathsContext | 'busy'>;
-  /** True when this player picked Literacy (left out: always maths). A set of the other subject is then left and a new one made. */
-  literacy?(player: string): Promise<boolean>;
   /** The pupil's open visit, or null. */
   openVisit(player: string): Promise<KeptVisit | null | 'busy'>;
   /** Keeps a new visit (closing any other open one). False if the seed was used before. */
@@ -129,8 +125,6 @@ export interface AnswerReply {
   points: number;
   /** Already marked before (sent twice): the first mark. */
   again?: true;
-  /** A wrong literacy answer: the answer and why. */
-  end?: LiteracyEnd;
 }
 
 export interface SaveReply {
@@ -186,22 +180,22 @@ export async function handleBoat(services: BoatServices, player: string, body: R
   if (!settings.enabled) return action === 'load' ? ok({ enabled: false, stash: null, version: 0, tallies: emptyTallies(), visit: null }) : off();
 
   if (action === 'load') {
-    const [saved, visit, literacy] = await Promise.all([services.load(player), services.openVisit(player), services.literacy?.(player) ?? false]);
+    const [saved, visit] = await Promise.all([services.load(player), services.openVisit(player)]);
     if (saved === 'busy' || visit === 'busy') return busy();
     const reply: LoadReply = {
       enabled: true,
       stash: saved?.stash ?? null,
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
-      visit: hasRoom(visit) && !otherSubject(visit.questions, literacy) ? visitReply(visit) : null,
+      visit: hasRoom(visit) ? visitReply(visit) : null,
     };
     return ok(reply);
   }
 
   if (action === 'start') {
-    const [open, literacy] = await Promise.all([services.openVisit(player), services.literacy?.(player) ?? false]);
+    const open = await services.openVisit(player);
     if (open === 'busy') return busy();
-    if (hasRoom(open) && !otherSubject(open.questions, literacy)) return ok(visitReply(open));
+    if (hasRoom(open)) return ok(visitReply(open));
     const context = await services.maths(player);
     if (context === 'busy') return busy();
     for (let tries = 0; tries < 3; tries++) {
@@ -212,17 +206,6 @@ export async function handleBoat(services: BoatServices, player: string, body: R
       if (kept) return ok(visitReply({ seed, questions, marks: {}, open: true }));
     }
     return busy();
-  }
-
-  if (action === 'show') {
-    const { seed, slot } = body;
-    if (!isSeed(seed) || !Number.isInteger(slot)) return bad();
-    const visit = await services.openVisit(player);
-    if (visit === 'busy') return busy();
-    if (!visit || visit.seed !== seed) return { status: 409, body: { error: 'That voyage has finished. Here comes a new one!', code: 'ended' } };
-    const end = visit.questions[slot as number]?.end;
-    // Only the question they are on: never a look at the ones to come.
-    return end && slot === answeredCount(visit) ? ok({ ...end }) : bad();
   }
 
   if (action === 'answer') {
@@ -238,7 +221,7 @@ export async function handleBoat(services: BoatServices, player: string, body: R
     const marked = markQuestion(visit.questions[n]);
     if (!marked) return bad();
     if (String(n) in visit.marks) {
-      const again: AnswerReply = { correct: visit.marks[String(n)], answer: marked.answer, finished: false, points: 0, again: true, ...endIfWrong(visit.questions[n], visit.marks[String(n)]) };
+      const again: AnswerReply = { correct: visit.marks[String(n)], answer: marked.answer, finished: false, points: 0, again: true };
       return ok(again);
     }
     // Questions come in order: a pupil can't skip to an easier one.
@@ -247,7 +230,7 @@ export async function handleBoat(services: BoatServices, player: string, body: R
     const claimed = await services.claim(player, seed, n, right, activity);
     if (claimed === 'busy') return busy();
     if (!claimed) {
-      const again: AnswerReply = { correct: right, answer: marked.answer, finished: false, points: 0, again: true, ...endIfWrong(visit.questions[n], right) };
+      const again: AnswerReply = { correct: right, answer: marked.answer, finished: false, points: 0, again: true };
       return ok(again);
     }
     const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
@@ -258,7 +241,7 @@ export async function handleBoat(services: BoatServices, player: string, body: R
       await services.awardPoints(player, points, `boat:${seed}`);
     }
     if (right || claimed.finished) await services.progressChanged(player);
-    const reply: AnswerReply = { correct: right, answer: marked.answer, finished: claimed.finished, points, ...endIfWrong(visit.questions[n], right) };
+    const reply: AnswerReply = { correct: right, answer: marked.answer, finished: claimed.finished, points };
     return ok(reply);
   }
 

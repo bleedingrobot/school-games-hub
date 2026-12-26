@@ -2,6 +2,7 @@
  * Magic Star Adventure without the school's server: the shared server rules (shared/magicstar/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/magicstar/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleMagicStar } from '../../../shared/magicstar/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/magicstar/memoryServices';
 import { fromServer, type MagicStarBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: MagicStarBac
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleMagicStar(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleMagicStar, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

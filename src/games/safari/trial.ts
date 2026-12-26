@@ -2,6 +2,7 @@
  * Snap Safari without the school's server: the shared server rules (shared/safari/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/safari/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleSafari } from '../../../shared/safari/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/safari/memoryServices';
 import { fromServer, type SafariBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: SafariBacken
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleSafari(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleSafari, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

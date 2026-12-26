@@ -2,6 +2,7 @@
  * KleptoKitty without the school's server: the shared server rules (shared/klepto/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/klepto/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleKlepto } from '../../../shared/klepto/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/klepto/memoryServices';
 import { fromServer, type KleptoBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: KleptoBacken
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleKlepto(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleKlepto, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

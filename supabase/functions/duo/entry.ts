@@ -1,12 +1,11 @@
 // Connects the duo (two-player and co-op games) handler to Supabase. Edit handler.ts (or shared/duo/server.ts) for the
 // logic; the publish builds index.ts (the single file that gets deployed) from this file.
-import { parseFocus } from '../../../shared/maths/focus';
-import type { FactStats } from '../../../shared/maths/leitner';
 import { turnDay } from '../../../shared/unlimited';
 import type { KeptMatch, KeptSet, Saved } from '../../../shared/duo/server';
 import { loadTiming, recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
 import { userIdFromToken } from '../_shared/signIn';
+import { openForSubject, subjectContext } from '../_shared/subject';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
 
@@ -36,17 +35,9 @@ Deno.serve(
     async maths(player) {
       // Which skills are untimed, so "quick" here matches the pupil's records.
       await loadTiming((name, args) => admin.rpc(name, args));
-      const context = await call<{ facts: FactStats[]; settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean }; focus?: unknown } | null>('space_maths_context', { player });
-      if (context === 'busy' || !context) return 'busy';
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
-      return {
-        facts: context.facts ?? [],
-        // Anything odd counts as no focus: the questions are then the times-table step.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
+      return subjectContext(call, player);
     },
-    openSet: (player, game) => call<KeptSet | null>('duo_open_set', { player, game }),
+    openSet: (player, game) => openForSubject<KeptSet>(call, player, 'duo_open_set', { player, game }),
     keepSet: (player, game, id, questions) => call<boolean>('duo_keep_set', { player, game, set_id: id, questions }),
     mark: (player, game, set, slot, right, activity) => call<{ finished: boolean; right: number } | null>('duo_mark', { player, game, set_id: set, slot, right_answer: right, activity }),
     save: (player, game, version, stash) => call<boolean>('duo_save', { player, game, version, stash }),

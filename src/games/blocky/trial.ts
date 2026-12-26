@@ -2,6 +2,7 @@
  * Blocky Survivors without the school's server: the shared server rules (shared/blocky/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/blocky/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleBlocky } from '../../../shared/blocky/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/blocky/memoryServices';
 import { fromServer, type BlockyBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: BlockyBacken
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleBlocky(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleBlocky, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

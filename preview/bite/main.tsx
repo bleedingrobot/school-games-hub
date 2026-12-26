@@ -12,7 +12,7 @@ import { literacyFocus } from '../../shared/literacy/pack';
 import '../../src/styles.css';
 
 // ?literacy asks from the literacy ladder (shared/literacy), as after picking Literacy on the hub.
-const asks = new URLSearchParams(location.search).has('literacy') ? { maths: async () => ({ facts: [], focus: literacyFocus(), settings: {} }), literacy: async () => true } : undefined;
+const asks = new URLSearchParams(location.search).has('literacy') ? { maths: async () => ({ facts: [], focus: literacyFocus(), settings: {} }) } : undefined;
 const trial = trialBackend({ storageKey: 'bite-preview', asks });
 if (new URLSearchParams(location.search).has('restart')) trial.restart();
 

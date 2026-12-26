@@ -2,6 +2,7 @@
  * Merry’s Big Escape without the school's server: the shared server rules (shared/merry/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/merry/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleMerry } from '../../../shared/merry/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/merry/memoryServices';
 import { fromServer, type MerryBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: MerryBackend
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleMerry(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleMerry, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

@@ -12,7 +12,8 @@ import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { Tallies } from '../../../shared/claw/server';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -28,11 +29,6 @@ import './claw.css';
 
 /** The painted home card behind "Opening the Claw Machine…" (docs/claw-art/config.json), if it's painted yet. */
 const COVER = Object.values(import.meta.glob<string>('../../assets/home/claw-small.webp', { eager: true, query: '?url', import: 'default' }))[0] ?? null;
-
-const shown = (q: PublicQuestion): ShownQuestion => ({
-  id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
-  maxLength: q.maxLength, input: q.input, figure: q.figure,
-});
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 function factText(parts: readonly string[], answer: number): string {
@@ -294,7 +290,7 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
       }
       const reward = r.correct ? REWARD[a.activity] : a.activity === 'coins' ? 'Here’s 1 coin to keep going.' : undefined;
       return {
-        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...endOf(r),
         ...(reward ? { reward } : {}),
       };
     } catch (e) {
@@ -419,6 +415,7 @@ export function ClawGame({ backend, trial = false }: { backend: ClawBackend; tri
           note={MOMENT_LINE[asking.activity]}
           spot="claw"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onShowMe={() => backend.show(asking.seed, asking.question.slot)}
           onDone={(res) => finishAsk(res.correct)}
         />
       )}

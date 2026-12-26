@@ -2,6 +2,7 @@
  * Dungeon Scoundrel without the school's server: the shared server rules (shared/scoundrel/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/scoundrel/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleScoundrel } from '../../../shared/scoundrel/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/scoundrel/memoryServices';
 import { fromServer, type ScoundrelBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: ScoundrelBac
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleScoundrel(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleScoundrel, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

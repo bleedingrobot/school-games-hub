@@ -3,6 +3,7 @@
  * what each action does is in shared/shadow/server.ts, which the preview runs too.
  */
 import { handleShadow, type ShadowServices } from '../../../shared/shadow/server';
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { bearerToken, corsHeaders, readJsonBody } from '../_shared/http';
 import { RateLimiter } from '../_shared/limits';
 
@@ -32,7 +33,7 @@ export function makeHandler(services: Services) {
 
     const raw = await readJsonBody(request);
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return reply(400, { error: 'That couldn’t be read.' });
-    const r = await handleShadow(services, player, raw as Record<string, unknown>);
+    const r = await withLiteracy(handleShadow, services, player, raw as Record<string, unknown>);
     return reply(r.status, r.body);
   };
 }

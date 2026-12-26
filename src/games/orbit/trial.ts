@@ -2,6 +2,7 @@
  * Spellbound Orbit without the school's server: the shared server rules (shared/orbit/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/orbit/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleOrbit } from '../../../shared/orbit/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/orbit/memoryServices';
 import { fromServer, type OrbitBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: OrbitBackend
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleOrbit(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleOrbit, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

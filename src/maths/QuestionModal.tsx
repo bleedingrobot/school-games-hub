@@ -46,6 +46,8 @@ export const FEEDBACK_MS = { right: 800, wrong: 2000 };
 const LITERACY_CLIPS = `${import.meta.env.BASE_URL}voice/literacy/`;
 /** A finished sentence takes longer to read than a sum (literacy questions). */
 const LITERACY_WRONG_MS = 4000;
+/** How long a literacy answer is said to have taken, at most. */
+const LITERACY_MS = 1000;
 /** With a reason to read as well, it waits for "Got it", or this long. */
 const LITERACY_WHY_MS = 20000;
 const MAX_DIGITS = 3;
@@ -1010,7 +1012,8 @@ export function QuestionModal({
   }
 
   function send(answer: number, ms: number, wasHelped: boolean) {
-    const marked = onSubmit(answer, ms);
+    // Literacy is never timed, so a game that gives more for a quick answer gives it for any right one.
+    const marked = onSubmit(answer, literacy ? Math.min(ms, LITERACY_MS) : ms);
     const show = (done: MarkedAnswer) => {
       setStreak(countAnswer(done.correct));
       noteLadderAnswer({ key: shownKeys.factKey, ladderSkill: shownKeys.ladderSkill, correct: done.correct, ms, helped: wasHelped });

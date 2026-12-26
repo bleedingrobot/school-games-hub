@@ -90,9 +90,6 @@ export function markQuestion(q: Question | undefined): { answer: number; key: st
 /** For an answer's reply: after a wrong literacy answer, the answer and why it is right. */
 export const endIfWrong = (q: Question | undefined, right: boolean): { end?: LiteracyEnd } => (!right && q?.end ? { end: q.end } : {});
 
-/** True when a visit made earlier asks the other subject from the one picked now, so a game starts a fresh one. */
-export const otherSubject = (questions: readonly Question[], literacy: boolean): boolean => questions.some((q) => isLiteracyKey(q.factKey) !== literacy);
-
 /** Decimal answers are typed as text, so compare with a hair of room. */
 export const sameAnswer = (typed: number, answer: number): boolean => Math.abs(typed - answer) < 1e-9;
 
