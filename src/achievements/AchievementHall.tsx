@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { fetchMyHomePage } from '../data/homePage';
 import { fetchRules, type Achievement } from '../data/progress';
 import { gameCardArt } from '../components/gameCardArt';
-import { findGame } from '../games/registry';
+import { ALL_GAMES } from '../games/registry';
 import { playSound } from '../games/sounds';
 import { useSound } from '../sound';
 import { earnedWords, FILTERS, matches, nextUp, progressWords, readChoice, saveChoice, share, shelvesOf, type HallFilter, type Shelf } from './hall';
@@ -247,7 +247,7 @@ const CELL = 116;
 function ShelfView({ shelf, picked, index, onOpen }: { shelf: Shelf; picked: Achievement[]; index: number; onOpen: (a: Achievement, el: HTMLElement) => void }) {
   const [ref, cols] = useColumns(CELL);
   const art = gameCardArt(shelf.id);
-  const colours = findGame(shelf.id)?.colours ?? ['#5b3a8c', '#2b1b4a'];
+  const colours = ALL_GAMES.find((g) => g.id === shelf.id)?.colours ?? ['#5b3a8c', '#2b1b4a'];
   const rows: Achievement[][] = [];
   for (let i = 0; i < picked.length; i += cols) rows.push(picked.slice(i, i + cols));
   const style = {

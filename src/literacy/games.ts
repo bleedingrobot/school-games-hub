@@ -28,7 +28,10 @@ export interface WordGame {
   load: () => Promise<{ default: ComponentType }>;
 }
 
-/** The games that are only about words. Teachers only, and nothing saved to accounts yet (docs/plans/word-games/PLAN.md). */
+/**
+ * The games that are only about words, for whoever literacy is open to. They save to accounts (wordSaves.ts); a new one also needs a
+ * row in the database's hub_games and word_game_saves (docs/plans/word-games/PLAN.md).
+ */
 export const WORD_GAMES: WordGame[] = [
   {
     id: 'word-wizards',

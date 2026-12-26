@@ -64,15 +64,11 @@
   cursor: pointer;
 }
 .mm-where,
-.mm-line,
-.mm-small {
+.mm-line {
   padding: 4px 14px;
   border-radius: 12px;
   background: rgba(16, 12, 40, 0.82);
   color: #fff;
-}
-.mm-small {
-  font-size: 0.85rem;
 }
 .mm-btn {
   display: inline-flex;

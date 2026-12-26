@@ -3,7 +3,7 @@
  * the "next to win" spots, and the words for each win. No screens here, so they are easy to test.
  */
 import type { MyTrophy, TrophyPair, TrophyType, TrophyWin } from '../data/trophies';
-import { ALL_GAMES, GAMES } from '../games/registry';
+import { ALL_GAMES, GAMES, WORD_GAME_LIST } from '../games/registry';
 import type { GameDefinition } from '../games/types';
 
 /** How many favourites a pupil can pick (the server keeps to the same number). */
@@ -34,13 +34,15 @@ export function shelfOrder(trophies: MyTrophy[], favourites: string[]): MyTrophy
 /**
  * Up to three grey spots, from games the pupil can see: hub-wide trophies, games with no teacher switch, and switched games
  * the class has on. `switchedOn` is null while the class's switches load (switched games wait, so nothing flashes up).
+ * `words`: literacy is open to them, so the word games count too.
  */
-export function nextSpots(next: TrophyType[], switchedOn: ReadonlySet<string> | null): TrophyType[] {
+export function nextSpots(next: TrophyType[], switchedOn: ReadonlySet<string> | null, words = false): TrophyType[] {
   return next
     .filter((t) => {
       if (t.game === 'hub') return true;
       const game = trophyGame(t.game);
       if (!game) return false;
+      if (WORD_GAME_LIST.includes(game)) return words;
       if (!GAMES.includes(game)) return false;
       return !game.teacherSwitch || (switchedOn?.has(game.id) ?? false);
     })

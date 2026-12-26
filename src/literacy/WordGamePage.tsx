@@ -1,14 +1,17 @@
 /** A word game's own page (`/word-battle`), and the old `/literacy` addresses, which now open the home page with Literacy picked. */
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, useLocation } from 'react-router';
+import { AchievementPop } from '../achievements/AchievementPop';
 import { useAuth } from '../auth/AuthContext';
 import { useAutoFullScreen } from '../components/phoneFullScreen';
 import { useTouchScreen } from '../components/PhoneKit';
 import { noteOpened } from '../data/homeLayout';
 import { useKeepAwake } from '../lib/keepAwake';
 import { GameGate } from '../training/TrainFirst';
+import { TrophyWonLine } from '../trophies/TrophyWonLine';
 import { WORD_GAMES } from './games';
 import { saveSubject, useLiteracyOpen } from './subject';
+import { openWordSave, sendWordSave, useWordNews } from './wordSaves';
 
 const PAGES = WORD_GAMES.map((g) => ({ id: g.id, Play: lazy(g.load) }));
 
@@ -25,12 +28,30 @@ function WordGamePage({ id, Play }: (typeof PAGES)[number]) {
     saveSubject(me, 'literacy');
     void noteOpened(me, id);
   }, [me, id, open]);
+  // Their save first, from whichever device they last played on. After 4 seconds without it, the game opens with this device's.
+  const [ready, setReady] = useState(false);
+  const news = useWordNews();
+  useEffect(() => {
+    if (!me || !open) return;
+    const go = () => setReady(true);
+    const late = setTimeout(go, 4000);
+    void openWordSave(id, me).then(go, go);
+    const away = () => document.visibilityState === 'hidden' && sendWordSave();
+    document.addEventListener('visibilitychange', away);
+    return () => {
+      clearTimeout(late);
+      document.removeEventListener('visibilitychange', away);
+      sendWordSave();
+    };
+  }, [me, id, open]);
   if (!profile) return null;
   if (!open) return <Navigate to="/" replace />;
   return (
     <GameGate>
       <Suspense fallback={<p className="loading" role="status">Loading…</p>}>
-        <Play />
+        {ready ? <Play /> : <p className="loading" role="status">Loading…</p>}
+        <AchievementPop games={[id]} watch={news} />
+        <TrophyWonLine games={[id]} watch={news} />
       </Suspense>
     </GameGate>
   );

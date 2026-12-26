@@ -33,6 +33,8 @@ export interface WizardSet {
   onSpelled?: (w: SpellingWord) => void;
   /** Every word has. */
   onDone?: () => void;
+  /** The end of a go, with how many words needed another look. Unlike onDone, it changes nothing on the last screen. */
+  onFinished?: (missed: number) => void;
 }
 
 export const PATTERN = 'igh';

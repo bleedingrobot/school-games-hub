@@ -59,3 +59,19 @@ export async function openLiteracyToClass(classId: string, open: boolean): Promi
   const { error } = await supabase.rpc('literacy_open_class' as never, { target_class: classId, now_open: open } as never);
   if (error) throw new FriendlyError('We couldn’t change that. Please try again.');
 }
+
+// ---------------------------------------------------------------- the word games' saves (migration 20261227080117)
+
+/** This player's save of one word game, or null before the first. `won`: how many of its achievements and trophies they have. */
+export async function loadWordGame(game: string): Promise<{ stash: unknown; version: number; won: number } | null> {
+  const { data, error } = await supabase.rpc('my_word_game' as never, { game } as never);
+  if (error) throw new FriendlyError('We couldn’t load your game.');
+  return data as { stash: unknown; version: number; won: number } | null;
+}
+
+type WordGameSaved = { saved: true; version: number; won: number; counted: boolean } | { saved: false; version: number; stash: unknown };
+export async function saveWordGame(game: string, version: number, stash: unknown, finished: boolean): Promise<WordGameSaved> {
+  const { data, error } = await supabase.rpc('save_word_game' as never, { game, version, stash, finished } as never);
+  if (error || !data) throw new FriendlyError('We couldn’t save your game.');
+  return data as WordGameSaved;
+}

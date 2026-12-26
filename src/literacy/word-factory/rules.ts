@@ -1,4 +1,5 @@
 /** Word Factory's rules, with no screen in them: the orders of a shift, marking a word, coins, stars and machines. */
+import type { SaveKind } from '../wordSaves';
 import { isReal, joined, RUSHES, rushWord, WINGS, type FactoryWord, type Join, type Rush } from './words';
 
 export interface Order {
@@ -140,13 +141,15 @@ export function buy(save: Save, id: string): Save {
 }
 
 const key = (me: string) => `sgh-word-factory-${me}`;
-export function readSave(me: string): Save {
+function readKept(me: string): Save | null {
   try {
-    return { ...NEW_SAVE, ...(JSON.parse(localStorage.getItem(key(me)) ?? '{}') as Partial<Save>) };
+    const kept = JSON.parse(localStorage.getItem(key(me)) ?? 'null') as Partial<Save> | null;
+    return kept && { ...NEW_SAVE, ...kept };
   } catch {
-    return NEW_SAVE;
+    return null;
   }
 }
+export const readSave = (me: string): Save => readKept(me) ?? NEW_SAVE;
 export function writeSave(me: string, save: Save) {
   try {
     localStorage.setItem(key(me), JSON.stringify(save));
@@ -154,3 +157,20 @@ export function writeSave(me: string, save: Save) {
     // Storage is full or blocked: the game still plays.
   }
 }
+
+const mostOf = (a: number[], b: number[]) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => Math.max(a[i] ?? 0, b[i] ?? 0));
+/** For wordSaves.ts, which keeps a copy with the account. */
+export const factorySave: SaveKind<Save> = {
+  read: readKept,
+  write: writeSave,
+  merge: (mine, other) => {
+    const kept = { ...NEW_SAVE, ...other };
+    return {
+      coins: Math.max(mine.coins, kept.coins),
+      stars: mostOf(mine.stars, kept.stars),
+      rush: mostOf(mine.rush, kept.rush),
+      machines: [...new Set([...mine.machines, ...kept.machines])],
+      bestStreak: Math.max(mine.bestStreak, kept.bestStreak),
+    };
+  },
+};

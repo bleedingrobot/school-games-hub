@@ -4,6 +4,7 @@
  * again and again gets weaker. Every third turn is a Mega Blast (blasts.ts). A state is never changed: each move gives a
  * new one, and the same seed and moves always give the same game.
  */
+import { wordSaved, type SaveKind } from '../wordSaves';
 import { BLASTS, markBlast, type Answer, type Mark } from './blasts';
 import { cardById, CARDS, check, STARTERS, type Card, type Kind, type Shape } from './cards';
 
@@ -282,10 +283,70 @@ export function readGame(me: string): Game | null {
     return null;
   }
 }
-export function saveGame(me: string, game: Game) {
+/** The most this player has ever done, over every game. Sentences and blasts are totals. */
+export interface MechBests {
+  hit: number;
+  monsters: number;
+  sentences: number;
+  blasts: number;
+}
+interface Kept {
+  bests: MechBests;
+  game: { version: number; game: Game } | null;
+}
+const NO_BESTS: MechBests = { hit: 0, monsters: 0, sentences: 0, blasts: 0 };
+const bestsKey = (me: string) => `sgh-mega-mech-bests-${me}`;
+const readBests = (me: string): MechBests | null => {
   try {
-    localStorage.setItem(key(me), JSON.stringify({ version: VERSION, game }));
+    return JSON.parse(localStorage.getItem(bestsKey(me)) ?? 'null') as MechBests | null;
+  } catch {
+    return null;
+  }
+};
+function put(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // Storage is full or blocked: the game still plays.
   }
 }
+const over = (g: Game) => g.phase === 'won' || g.phase === 'lost';
+const beaten = (g: Game) => g.battle + (g.phase === 'won' || g.phase === 'card' ? 1 : 0);
+const topped = (old: MechBests, g: Game, sentences: number, blasts: number): MechBests => ({
+  hit: Math.max(old.hit, g.stats.bestHit),
+  monsters: Math.max(old.monsters, beaten(g)),
+  sentences: old.sentences + Math.max(0, sentences),
+  blasts: old.blasts + Math.max(0, blasts),
+});
+
+export function saveGame(me: string, game: Game) {
+  const before = readGame(me);
+  // A saved game from before bests were kept counts first.
+  const old = readBests(me) ?? (before ? topped(NO_BESTS, before, before.stats.sentences, before.stats.blasts) : NO_BESTS);
+  // A new game starts its counts again from 0.
+  const same = before && before.stats.sentences <= game.stats.sentences && before.battle <= game.battle ? before.stats : { sentences: 0, blasts: 0 };
+  put(bestsKey(me), topped(old, game, game.stats.sentences - same.sentences, game.stats.blasts - same.blasts));
+  put(key(me), { version: VERSION, game });
+  wordSaved('mega-mech', me, over(game) && !(before && over(before)));
+}
+
+/** For wordSaves.ts, which keeps a copy with the account. */
+export const mechSave: SaveKind<Kept> = {
+  read: (me) => {
+    const game = readGame(me);
+    const bests = readBests(me) ?? (game && topped(NO_BESTS, game, game.stats.sentences, game.stats.blasts));
+    return bests && { bests, game: game && { version: VERSION, game } };
+  },
+  write: (me, stash) => {
+    put(bestsKey(me), { ...NO_BESTS, ...stash.bests });
+    put(key(me), stash.game ?? null);
+  },
+  merge: (mine, kept) => {
+    const b = { ...NO_BESTS, ...kept.bests };
+    const a = mine.bests;
+    return {
+      bests: { hit: Math.max(a.hit, b.hit), monsters: Math.max(a.monsters, b.monsters), sentences: Math.max(a.sentences, b.sentences), blasts: Math.max(a.blasts, b.blasts) },
+      game: mine.game ?? kept.game ?? null,
+    };
+  },
+};

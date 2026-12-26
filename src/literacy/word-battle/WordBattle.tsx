@@ -1,6 +1,6 @@
 /**
  * Word Battle: make words from 16 letter tiles to beat monsters. Words with the land's letter team hit twice as hard, and a
- * boss is only gone once you hear its word and spell it. A try-out for teachers: it is kept on this device only.
+ * boss is only gone once you hear its word and spell it. The save is kept with the account too (wordSaves.ts).
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';

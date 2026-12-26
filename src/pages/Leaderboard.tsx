@@ -17,7 +17,8 @@ import { fetchIronBoard, IRON_BOARD_TRACKS, lapWords, type IronBoardRow } from '
 import { coinWords, rateWords } from '../../shared/potion/engine';
 import { useClassSwitches } from '../data/classSwitches';
 import { fetchLeaderboard, type Board, type BoardRow } from '../data/progress';
-import { GAMES, gameLabel } from '../games/registry';
+import { GAMES, gameLabel, WORD_GAME_LIST } from '../games/registry';
+import { useLiteracyOpen } from '../literacy/subject';
 import {
   bestWords,
   fetchAchievementsBoard,
@@ -185,7 +186,11 @@ function GameBoards({ scope, scopeRow }: { scope: BoardScope; scopeRow: ReactNod
   const { profile } = useAuth();
   const teacher = profile?.role === 'teacher';
   const switchedOn = useClassSwitches(SWITCHED);
-  const boardGames = GAMES.filter((g) => !NO_BOARD.has(g.id) && (!g.teacherSwitch || teacher || (switchedOn?.has(g.id) ?? false)));
+  const words = useLiteracyOpen();
+  const boardGames = [
+    ...GAMES.filter((g) => !NO_BOARD.has(g.id) && (!g.teacherSwitch || teacher || (switchedOn?.has(g.id) ?? false))),
+    ...(words ? WORD_GAME_LIST : []),
+  ];
   const [game, setGame] = useState(GAMES[0].id);
   const special = BOARD_GAMES.some((g) => g.id === game);
   return (
@@ -292,7 +297,7 @@ function OneGameBoard({ game, scope }: { game: string; scope: BoardScope }) {
 
 function BestsList({ game, scope, rows, measure }: { game: string; scope: BoardScope; rows: GameBestRow[]; measure: GameMeasure }) {
   const { profile } = useAuth();
-  const name = GAMES.find((g) => g.id === game)?.name ?? 'this game';
+  const name = gameLabel(game) ?? 'this game';
   const top = rows.slice(0, 10);
   const meBelow = rows.slice(10).find((r) => r.is_me);
   const shelves = useTrophyShelves([...top, meBelow].map((r) => r?.name));
@@ -380,7 +385,7 @@ function AchievementsInGame({ game, scope }: { game: string; scope: BoardScope }
       </span>
     </li>
   );
-  const name = GAMES.find((g) => g.id === game)?.name ?? 'this game';
+  const name = gameLabel(game) ?? 'this game';
 
   return (
     <>

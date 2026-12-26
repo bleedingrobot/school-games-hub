@@ -1,4 +1,5 @@
-/** What Word Battle remembers, on this device only: a battle to carry on with, and bests. */
+/** What Word Battle remembers: a battle to carry on with, and bests. Kept on the device and with the account (wordSaves.ts). */
+import { wordSaved, type SaveKind } from '../wordSaves';
 import type { Battle, Level } from './engine';
 
 export interface Bests {
@@ -36,6 +37,8 @@ export function readBattle(me: string): Battle | null {
   return saved?.version === VERSION && saved.battle.phase !== 'lost' ? saved.battle : null;
 }
 export function saveBattle(me: string, battle: Battle | null) {
+  const over = (b: Battle | null | undefined) => b?.phase === 'won' || b?.phase === 'lost';
+  const before = read<Kept>(key(me, 'battle'))?.battle;
   write(key(me, 'battle'), battle && { version: VERSION, battle });
   if (!battle) return;
   const old = readBests(me);
@@ -48,4 +51,38 @@ export function saveBattle(me: string, battle: Battle | null) {
     if (!had || RANK.indexOf(battle.level) > RANK.indexOf(had)) next.crowns = { ...old.crowns, [battle.hero]: battle.level };
   }
   write(key(me, 'bests'), next);
+  wordSaved('word-battle', me, over(battle) && !over(before));
 }
+
+type Kept = { version: number; battle: Battle };
+/** For each hero, the hardest level either save has. */
+function crownsOf(a: Bests['crowns'], b: Bests['crowns']): Bests['crowns'] {
+  const out = { ...a };
+  for (const [hero, level] of Object.entries(b)) if (!out[hero] || RANK.indexOf(level) > RANK.indexOf(out[hero])) out[hero] = level;
+  return out;
+}
+export const battleSave: SaveKind<{ bests: Bests; battle: Kept | null }> = {
+  read: (me) => {
+    const bests = read<Bests>(key(me, 'bests'));
+    return bests && { bests: { ...NONE, ...bests }, battle: read<Kept>(key(me, 'battle')) };
+  },
+  write: (me, stash) => {
+    write(key(me, 'bests'), { ...NONE, ...stash.bests });
+    write(key(me, 'battle'), stash.battle ?? null);
+  },
+  merge: (mine, kept) => {
+    const a = mine.bests;
+    const b = { ...NONE, ...kept.bests };
+    const hit = a.bestHit >= b.bestHit ? a : b;
+    return {
+      bests: {
+        bestHit: hit.bestHit,
+        bestWord: hit.bestWord,
+        longest: a.longest.length >= b.longest.length ? a.longest : b.longest,
+        furthest: Math.max(a.furthest, b.furthest),
+        crowns: crownsOf(a.crowns, b.crowns),
+      },
+      battle: mine.battle ?? kept.battle ?? null,
+    };
+  },
+};

@@ -20,8 +20,9 @@ select set_config('test.cls', (select default_class::text from public.schools wh
 insert into public.class_teachers (class_id, teacher_id) values (current_setting('test.cls')::uuid, '00000000-0000-0000-0000-00000000000e') on conflict do nothing;
 
 -- How many achievements there are, and how many belong to games the class has on (worked out from the switches themselves).
+-- The word games' wait until literacy is open to the class.
 create temp table t_all as
-  select count(*)::int as n, count(*) filter (where coalesce((on_off.row ->> sw.col)::boolean, true))::int as shown
+  select count(*)::int as n, count(*) filter (where coalesce((on_off.row ->> sw.col)::boolean, true) and not coalesce(h.literacy, false))::int as shown
   from public.achievement_types t
   left join public.hub_games h on h.id = t.game
   cross join lateral (select coalesce(h.switch_column,

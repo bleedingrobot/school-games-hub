@@ -1,6 +1,6 @@
 /**
  * Mega Mech: a giant robot does whatever your sentence says. Lay out who, did what, where, when and how cards in any order
- * that makes a proper sentence, and join two parts for a bigger hit. A try-out for teachers: it is kept on this device only.
+ * that makes a proper sentence, and join two parts for a bigger hit. The save is kept with the account too (wordSaves.ts).
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -81,7 +81,6 @@ function Home({ saved, onNew, onCarryOn }: { saved: Game | null; onNew: () => vo
       {saved && <button type="button" className="mm-btn mm-btn--gold mm-btn--big" onClick={onCarryOn}>Carry on: {saved.phase === 'won' ? 'you won!' : monsterOf(saved).name}</button>}
       <button type="button" className={`mm-btn${saved ? '' : ' mm-btn--gold mm-btn--big'}`} onClick={onNew}>{saved ? 'Start again from the beginning' : 'Launch the mech!'}</button>
       {stats && stats.bestHit > 0 && <p className="mm-line">Best hit, {stats.bestHit}: “{sentence(stats.best.split('|'))}”</p>}
-      <p className="mm-small">Only kept on this device.</p>
     </main>
   );
 }

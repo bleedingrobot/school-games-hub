@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useClassSwitches } from '../data/classSwitches';
 import { fetchMyTrophies, fetchMyTrophyPairs, saveMyFavouriteTrophies, type MyTrophies, type MyTrophy, type TrophyPair } from '../data/trophies';
 import { GAMES } from '../games/registry';
+import { useLiteracyOpen } from '../literacy/subject';
 import { SHELF_ART } from '../avatar/paintedArt';
 import { MAX_FAVOURITES, halfLitPairs, metalLabel, nextMetalLine, nextSpots, shelfOrder, trophyPlace, winLine } from './cabinet';
 import { TrophyArt } from './TrophyArt';
@@ -40,6 +41,7 @@ export function useMyTrophies(me: string | undefined): MyCabinet {
 export function TrophyCabinet({ cabinet }: { cabinet: MyCabinet }) {
   const { data, failed } = cabinet;
   const switchedOn = useClassSwitches(SWITCHED_GAMES);
+  const words = useLiteracyOpen();
   const [chosen, setChosen] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [pairs, setPairs] = useState<TrophyPair[]>([]);
@@ -59,7 +61,7 @@ export function TrophyCabinet({ cabinet }: { cabinet: MyCabinet }) {
   if (!data) return <p className="panel__empty">{failed ? 'We couldn’t load your trophies just now.' : 'Loading…'}</p>;
 
   const shelf = shelfOrder(data.trophies, data.favourites);
-  const next = nextSpots(data.next, switchedOn);
+  const next = nextSpots(data.next, switchedOn, words);
   const picked = shelf.find((t) => t.id === chosen) ?? null;
   const halfLit = halfLitPairs(pairs, switchedOn);
 
