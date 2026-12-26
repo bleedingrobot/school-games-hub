@@ -515,6 +515,30 @@
 .question__choices--one .question__choice {
   min-height: 56px;
 }
+/* Pictures to pick from, and a picture to look at first (literacy). */
+.question__choices--pictures {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.question__choices--pictures .question__choice {
+  padding: 4px;
+  background: #fff;
+  overflow: hidden;
+}
+.question__choices--pictures img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.question__picture {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(34vh, 300px);
+  margin: 0 auto 10px;
+  border-radius: 12px;
+}
 /* Numbers stay on one line (Years 4-6 review): the size classes above keep them inside the button. */
 .question__choices--nums .question__choice {
   white-space: nowrap;

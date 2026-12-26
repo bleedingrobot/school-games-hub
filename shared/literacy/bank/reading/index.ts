@@ -23,12 +23,15 @@ import { CONCLUSION_Y5 } from './conclusion-y5';
 import { CONCLUSION_Y6 } from './conclusion-y6';
 import { CONCLUSION_Y8 } from './conclusion-y8';
 import { CONTEXT_Y3 } from './context-y3';
+import { CVC } from './cvc';
+import { CVC_S } from './cvc-s';
 import { DICTIONARY_Y7 } from './dictionary-y7';
 import { DICTIONARY_Y8 } from './dictionary-y8';
 import { ED_ING } from './ed-ing';
 import { END_MARKS } from './end-marks';
 import { EVIDENCE_Y5 } from './evidence-y5';
 import { EVIDENCE_Y6 } from './evidence-y6';
+import { FEATURES_Y4 } from './features-y4';
 import { FEELING_WORDS_6M } from './feeling-words-6m';
 import { FEELING_WORDS_Y1 } from './feeling-words-y1';
 import { FIGURATIVE_Y4 } from './figurative-y4';
@@ -37,6 +40,7 @@ import { HELPS_US_KNOW_Y2 } from './helps-us-know-y2';
 import { IDIOMS_Y6 } from './idioms-y6';
 import { INFERENCE_Y4 } from './inference-y4';
 import { INFERENCE_Y7 } from './inference-y7';
+import { JOINED_CONSONANTS } from './joined-consonants';
 import { JOINED_SENTENCES } from './joined-sentences';
 import { LANGUAGE_Y7 } from './language-y7';
 import { LETTER_NAMES } from './letter-names';
@@ -52,6 +56,7 @@ import { PARTS_Y3 } from './parts-y3';
 import { PARTS_Y7 } from './parts-y7';
 import { PERSPECTIVE_Y7 } from './perspective-y7';
 import { PERSUASION_Y6 } from './persuasion-y6';
+import { PICTURES_HELP_Y2 } from './pictures-help-y2';
 import { POEM_STORY_6M } from './poem-story-6m';
 import { POEM_STORY_Y1 } from './poem-story-y1';
 import { POSITIONS_Y8 } from './positions-y8';
@@ -67,7 +72,9 @@ import { SENTENCE_START_END } from './sentence-start-end';
 import { SEQUENCE_Y2 } from './sequence-y2';
 import { SHORT_LONG } from './short-long';
 import { SHOWN_AS_Y4 } from './shown-as-y4';
+import { SIMPLE_SENTENCES } from './simple-sentences';
 import { STORY_DETAILS_Y1 } from './story-details-y1';
+import { STORY_ORDER_6M } from './story-order-6m';
 import { STORY_QUESTIONS_6M } from './story-questions-6m';
 import { STORY_WORDS_Y1 } from './story-words-y1';
 import { STORY_WORDS_Y2 } from './story-words-y2';
@@ -84,8 +91,10 @@ import { TOPIC_Y5 } from './topic-y5';
 import { TOPIC_Y6 } from './topic-y6';
 import { TRUST_Y6 } from './trust-y6';
 import { TWO_TEXTS_SUMMARY_Y8 } from './two-texts-summary-y8';
+import { VISUAL_Y7 } from './visual-y7';
 import { VOWEL_TEAMS } from './vowel-teams';
 import { VOWEL_WORDS } from './vowel-words';
+import { WHAT_NEXT_6M } from './what-next-6m';
 import { WHAT_NEXT_Y1 } from './what-next-y1';
 import { WHAT_NEXT_Y2 } from './what-next-y2';
 import { WHO_IS_HE } from './who-is-he';
@@ -118,12 +127,15 @@ export const READING_BANK: readonly BankSkill[] = [
   CONCLUSION_Y6,
   CONCLUSION_Y8,
   CONTEXT_Y3,
+  CVC,
+  CVC_S,
   DICTIONARY_Y7,
   DICTIONARY_Y8,
   ED_ING,
   END_MARKS,
   EVIDENCE_Y5,
   EVIDENCE_Y6,
+  FEATURES_Y4,
   FEELING_WORDS_6M,
   FEELING_WORDS_Y1,
   FIGURATIVE_Y4,
@@ -132,6 +144,7 @@ export const READING_BANK: readonly BankSkill[] = [
   IDIOMS_Y6,
   INFERENCE_Y4,
   INFERENCE_Y7,
+  JOINED_CONSONANTS,
   JOINED_SENTENCES,
   LANGUAGE_Y7,
   LETTER_NAMES,
@@ -147,6 +160,7 @@ export const READING_BANK: readonly BankSkill[] = [
   PARTS_Y7,
   PERSPECTIVE_Y7,
   PERSUASION_Y6,
+  PICTURES_HELP_Y2,
   POEM_STORY_6M,
   POEM_STORY_Y1,
   POSITIONS_Y8,
@@ -162,7 +176,9 @@ export const READING_BANK: readonly BankSkill[] = [
   SEQUENCE_Y2,
   SHORT_LONG,
   SHOWN_AS_Y4,
+  SIMPLE_SENTENCES,
   STORY_DETAILS_Y1,
+  STORY_ORDER_6M,
   STORY_QUESTIONS_6M,
   STORY_WORDS_Y1,
   STORY_WORDS_Y2,
@@ -179,8 +195,10 @@ export const READING_BANK: readonly BankSkill[] = [
   TOPIC_Y6,
   TRUST_Y6,
   TWO_TEXTS_SUMMARY_Y8,
+  VISUAL_Y7,
   VOWEL_TEAMS,
   VOWEL_WORDS,
+  WHAT_NEXT_6M,
   WHAT_NEXT_Y1,
   WHAT_NEXT_Y2,
   WHO_IS_HE,

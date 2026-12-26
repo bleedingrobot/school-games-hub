@@ -36,7 +36,7 @@ export function literacyQuestion(key: string, line: number, random: () => number
   const found = FOUND.get(key);
   if (!found) throw new Error(`literacy: no question type "${key}"`);
   const { skill, type } = found;
-  const { text: whole, right, wrong } = readLine(type.lines[line]);
+  const { text: whole, right, wrong, picture, pictures } = readLine(type.lines[line]);
   const { passage, question: text } = readText(skill, whole);
   const labels = shuffled([right, ...wrong], random);
   const heard = unmarked(fillGap(text, type.sound && !type.quiet ? right : 'blank') ?? text);
@@ -47,15 +47,17 @@ export function literacyQuestion(key: string, line: number, random: () => number
     factKey: key,
     kind: 'literacy',
     parts: [type.hear ? '' : text],
-    spoken: type.hear ? type.ask : heard,
+    spoken: type.hear || type.silent ? type.ask : heard,
     ...(type.ask ? { prompt: type.ask } : {}),
     answer: labels.indexOf(right),
     choices: labels.map((_, i) => i),
     choiceLabels: labels,
     literacy: {
       ...(passage ? { passage } : {}),
+      ...(picture ? { picture } : {}),
+      ...(pictures ? { pictures } : {}),
       ...(type.hear ? { listen: true as const } : {}),
-      say: [...(skill.readTexts && passage ? [passage.join(' ')] : []), ...(type.hear ? [...ask, heard] : [heard, ...ask]), ...(type.sound || type.quiet || type.hear ? [] : labels.map((l) => (/[.?!]$/.test(l) ? l : `${l}.`)))],
+      say: [...(skill.readTexts && passage ? [passage.join(' ')] : []), ...(type.silent ? ask : type.hear ? [...ask, heard] : [heard, ...ask]), ...(type.sound || type.quiet || type.hear || type.silent ? [] : labels.map((l) => (/[.?!]$/.test(l) ? l : `${l}.`)))],
       help: { title: skill.help.title, steps: [...skill.help.steps, type.tip] },
     },
     band: 'focus',

@@ -14,6 +14,10 @@ export const literacySkillOf = (key: string): string | null => LITERACY_KEY.exec
 export interface LiteracyShow {
   /** A short text to read first, a line or paragraph each; the question is then about it. */
   passage?: string[];
+  /** A picture to look at first, by what it shows. */
+  picture?: string;
+  /** The choices are pictures: each choice's label says what its picture shows. */
+  pictures?: true;
   /** The question is to listen first: the box shows a big button in place of a sentence, and says it when it opens. */
   listen?: true;
   /** What Hear it says, line by line. */
@@ -21,6 +25,9 @@ export interface LiteracyShow {
   /** Its Help me card: how to work it out, never the answer. */
   help: { title: string; steps: string[] };
 }
+
+/** Where a picture is kept (public/literacy/), from what it shows: "a dog in a box" is a-dog-in-a-box.webp. */
+export const pictureFile = (shows: string): string => `literacy/${shows.toLowerCase().replace(/’/g, '').replace(/[^a-z0-9]+/g, '-')}.webp`;
 
 /** The sentence with its gap filled, or null when it has no gap. */
 export const fillGap = (sentence: string, label: string): string | null => (sentence.includes(GAP) ? sentence.replace(GAP, label) : null);
