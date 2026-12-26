@@ -171,7 +171,8 @@ All 58 skills (26 Dec 2026; PR 1778), teachers only, in Bite, Paper Boat and Neo
 
 ## 6. Parts of speech: built (27 Dec 2026 NZ)
 
-James: "Go" to all 14, 27 Dec 2026. Teachers only, like the rest. Fable answered all 560 questions without the key and matched it every time;
+James: "Go" to all 14, 27 Dec 2026. Teachers only, like the rest. Bella has recorded every line. “or” is read as the word when the line is about joining
+words, and letter by letter when it is about spelling (`joiningWords` in `shared/literacy/voice.ts`). Fable answered all 560 questions without the key and matched it every time;
 what it listed was fixed. 14 skills that teach the names (the examples below are from the plan; the bank files are what is asked). Picks page: https://claude.ai/artifact/RdqdXkgAC9UcgQ7MJZsvs5
 (slug `c78012a0-47f4-4751-a957-7f756ab99e3c`, collection `picks`). Source: `/mnt/project-files/parts-of-speech/`.
 

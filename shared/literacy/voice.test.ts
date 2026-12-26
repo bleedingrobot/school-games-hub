@@ -46,6 +46,8 @@ it('says letters by name, long vowels as long, and word parts and gaps as words'
     ['happy + ness. What happens to the y?', 'happy, plus ness. What happens to the Y?'],
     ['Which word can take “ful” on the end?', 'Which word can take “full” on the end?'],
     ['logy.', 'luh-jee.', true],
+    ['What does “or” show?', 'What does “or” show?'],
+    ['In which word does “or” sound like “er”?', 'In which word does “O R” sound like “ur”?'],
     ['In which word does a say its name?', 'In which word does A say its name?'],
     ['A sentence does not sound right.', 'A sentence does not sound right.'],
     ['Year 8s run the desk.', 'Year 8s run the desk.'],

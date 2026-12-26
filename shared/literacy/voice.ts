@@ -28,6 +28,11 @@ export function blankAloud(sentence: string): string {
 
 const LETTERS_ONLY = /^(?:[b-hj-z]|[aeiou]{2}|ey|oe|ay|igh|ear|augh|ough|eigh|aigh|aw|au|ew|ue|ie|dge|ge|ce|kn|wr|mb|sc|gn|le|el|al|il|ck|ch|sh|th|ph|wh|ng|ar|ir|ur|or|ow|oy|oi|ves|ies|bl|sp|st|tr|sw|ss|ei|ure|wor)$/;
 
+/** What a line says when its “or” is the joining word, and not the letters in "fork". */
+const JOINING = /\b(?:join|link|comma|choice|means|shows?|sets|sits)|“(?:and|but|so)”/i;
+/** Choices to pick from that are joining words: "or" beside them is the word. */
+export const joiningWords = (labels: readonly string[]): boolean => labels.some((l) => /^(?:and|but|so|because|if|when|while)$/i.test(l));
+
 /** Text from a question, in words a voice says right. `label`: a choice by itself, so "a" there is the letter. */
 export function sayWords(text: string, label = false): string {
   const bare = text.replace(/[.“”]/g, '');
@@ -54,7 +59,7 @@ export function sayWords(text: string, label = false): string {
       // The end of a line of a poem; twice a day.
       .replace(/ \/ /g, ', ')
       .replace(/\b2x\b/g, 'two times')
-      .replace(/“([a-z]+)”/g, (all, letters: string) => (letters === 'a' || LETTERS_ONLY.test(letters) ? `“${letterNames(letters)}”` : all))
+      .replace(/“([a-z]+)”/g, (all, letters: string) => (letters === 'a' || (LETTERS_ONLY.test(letters) && !(letters === 'or' && JOINING.test(text))) ? `“${letterNames(letters)}”` : all))
       // A letter by itself. Not a or I (nearly always words), nor the end of "it’s" or "Year 8s" or the start of "c-can’t".
       .replace(/(?<![\p{L}\d’-])([b-hj-z])(?![\p{L}’-])/gu, letterNames)
       .replace(/(?<![\p{L}’-])(\p{Ll}+)(?![\p{L}’-])/gu, (word) => PART[word] ?? word)
