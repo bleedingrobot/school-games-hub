@@ -17,6 +17,8 @@ import {
   fetchSchoolTeachers,
   fetchUnassigned,
   fetchWarpRequests,
+  groupOf,
+  groupsFor,
   moveStudent,
   removeCoTeacher,
   removeFromClass,
@@ -39,6 +41,7 @@ import { fetchClassYears, yearsText, type ClassYears } from '../data/years';
 import { prettyCode } from '../../shared/multiplayer';
 import { RecentChanges } from '../teacher/RecentChanges';
 import { useTeacherClass } from '../teacher/TeacherClass';
+import { useTeacherSubject, type Subject } from '../teacher/teacherSubject';
 import './classes.css';
 import { ago, LIVE_MS } from '../data/ago';
 import { pollEvery } from '../lib/calls';
@@ -76,6 +79,11 @@ const MODES: { value: WarpMode; label: string; detail: string }[] = [
   { value: 'on', label: 'On', detail: 'Anyone with the code joins at once.' },
   { value: 'ask', label: 'Ask me first', detail: 'Students wait until you say yes.' },
   { value: 'off', label: 'Off', detail: 'The code does nothing.' },
+];
+
+const SUBJECTS: { id: Subject; label: string }[] = [
+  { id: 'maths', label: 'Maths' },
+  { id: 'literacy', label: 'Literacy' },
 ];
 
 /**
@@ -382,6 +390,10 @@ function ClassPanel({
   const [confirming, setConfirming] = useState<'reset' | 'archive' | `reset-group:${string}` | `delete-group:${string}` | null>(null);
   const [rename, setRename] = useState<string | null>(null);
   const [newGroup, setNewGroup] = useState('');
+  // A new group is for the subject the header's switch is on, until the teacher picks here.
+  const [headerSubject] = useTeacherSubject();
+  const [pickedSubject, setPickedSubject] = useState<Subject | null>(null);
+  const newSubject = pickedSubject ?? headerSubject;
   const [groupNames, setGroupNames] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<string | null>(null);
 
@@ -579,8 +591,8 @@ function ClassPanel({
       <section aria-labelledby={`groups-${id}`} className="class-panel__section">
         <h3 id={`groups-${id}`}>Groups</h3>
         <p className="class-panel__hint">
-          A group is a smaller set of students inside this class, for example a maths group. Each group has its own Class Warp code
-          and can have its own maths focus. A student is in one group at a time.
+          A group is a smaller set of students inside this class, for maths or for literacy. Each group has its own Class Warp code
+          and can have its own focus. A student can be in one maths group and one literacy group.
         </p>
         {editable && (
           <form
@@ -589,9 +601,9 @@ function ClassPanel({
               e.preventDefault();
               const name = newGroup.trim();
               void act(async () => {
-                await createGroup(id, name);
+                await createGroup(id, name, newSubject);
                 setNewGroup('');
-                return `The ${name} group is made. Pick its students below.`;
+                return `The ${name} ${newSubject} group is made. Pick its students below.`;
               });
             }}
           >
@@ -599,94 +611,113 @@ function ClassPanel({
               <span>New group name</span>
               <input value={newGroup} onChange={(e) => setNewGroup(e.target.value)} maxLength={30} placeholder="Kea" />
             </label>
+            <label className="teacher__type">
+              <span>For</span>
+              <select value={newSubject} onChange={(e) => setPickedSubject(e.target.value as Subject)}>
+                {SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button type="submit" className="button button--light-outline" disabled={newGroup.trim() === ''}>
               Make group
             </button>
           </form>
         )}
-        {detail.groups.length === 0 ? (
-          <p className="panel__empty">No groups yet.</p>
-        ) : (
-          <ul className="class-panel__list">
-            {detail.groups.map((g) => (
-              <li key={g.id} className="class-panel__group">
-                <span>
-                  <strong>{g.name}</strong> · {g.members} student{g.members === 1 ? '' : 's'} · code{' '}
-                  <span className="class-panel__code-inline">{prettyCode(g.warpCode)}</span>
-                </span>
-                <ModePicker
-                  name={`mode-${g.id}`}
-                  label={`What the ${g.name} code does`}
-                  value={g.warpMode}
-                  disabled={!editable}
-                  compact
-                  onChange={(mode) =>
-                    void act(async () => {
-                      await setWarpMode(id, mode, g.id);
-                      return `The ${g.name} code is now ${MODES.find((m) => m.value === mode)?.label.toLowerCase()}.`;
-                    })
-                  }
-                />
-                {editable && (
-                  <span className="class-panel__row-actions">
-                    <input
-                      aria-label={`Name of the ${g.name} group`}
-                      value={groupNames[g.id] ?? g.name}
-                      maxLength={30}
-                      onChange={(e) => setGroupNames({ ...groupNames, [g.id]: e.target.value })}
-                    />
-                    <button
-                      type="button"
-                      className="button button--light-outline"
-                      aria-label={`Rename ${g.name}`}
-                      disabled={(groupNames[g.id] ?? g.name).trim() === '' || (groupNames[g.id] ?? g.name).trim() === g.name}
-                      onClick={() =>
+        {SUBJECTS.map(({ id: subject, label }) => (
+          <div key={subject}>
+            <h4>{label} groups</h4>
+            {groupsFor(detail, subject).length === 0 ? (
+              <p className="panel__empty">No {subject} groups yet.</p>
+            ) : (
+              <ul className="class-panel__list">
+                {groupsFor(detail, subject).map((g) => {
+                  // The two subjects can both have a Kea group, so a literacy one says so.
+                  const called = subject === 'literacy' ? `${g.name} literacy` : g.name;
+                  return (
+                  <li key={g.id} className="class-panel__group">
+                    <span>
+                      <strong>{g.name}</strong> · {g.members} student{g.members === 1 ? '' : 's'} · code{' '}
+                      <span className="class-panel__code-inline">{prettyCode(g.warpCode)}</span>
+                    </span>
+                    <ModePicker
+                      name={`mode-${g.id}`}
+                      label={`What the ${called} code does`}
+                      value={g.warpMode}
+                      disabled={!editable}
+                      compact
+                      onChange={(mode) =>
                         void act(async () => {
-                          const name = (groupNames[g.id] ?? g.name).trim();
-                          await renameGroup(g.id, name);
-                          setGroupNames((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== g.id)));
-                          return `The group is now called ${name}.`;
+                          await setWarpMode(id, mode, g.id);
+                          return `The ${called} code is now ${MODES.find((m) => m.value === mode)?.label.toLowerCase()}.`;
                         })
                       }
-                    >
-                      Rename
-                    </button>
-                    {confirming === `delete-group:${g.id}` ? (
-                      <>
+                    />
+                    {editable && (
+                      <span className="class-panel__row-actions">
+                        <input
+                          aria-label={`Name of the ${called} group`}
+                          value={groupNames[g.id] ?? g.name}
+                          maxLength={30}
+                          onChange={(e) => setGroupNames({ ...groupNames, [g.id]: e.target.value })}
+                        />
                         <button
                           type="button"
-                          className="button button--primary"
-                          onClick={() => void act(async () => { await deleteGroup(g.id); return `The ${g.name} group is gone. Its students are still in the class.`; })}
+                          className="button button--light-outline"
+                          aria-label={`Rename ${called}`}
+                          disabled={(groupNames[g.id] ?? g.name).trim() === '' || (groupNames[g.id] ?? g.name).trim() === g.name}
+                          onClick={() =>
+                            void act(async () => {
+                              const name = (groupNames[g.id] ?? g.name).trim();
+                              await renameGroup(g.id, name);
+                              setGroupNames((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== g.id)));
+                              return `The group is now called ${name}.`;
+                            })
+                          }
                         >
-                          Yes, delete {g.name}
+                          Rename
                         </button>
-                        <button type="button" className="button button--light-outline" onClick={() => setConfirming(null)}>
-                          Keep it
-                        </button>
-                      </>
-                    ) : (
-                      <button type="button" className="button button--light-outline" aria-label={`Delete ${g.name}`} onClick={() => setConfirming(`delete-group:${g.id}`)}>
-                        Delete
+                        {confirming === `delete-group:${g.id}` ? (
+                          <>
+                            <button
+                              type="button"
+                              className="button button--primary"
+                              onClick={() => void act(async () => { await deleteGroup(g.id); return `The ${called} group is gone. Its students are still in the class.`; })}
+                            >
+                              Yes, delete {called}
+                            </button>
+                            <button type="button" className="button button--light-outline" onClick={() => setConfirming(null)}>
+                              Keep it
+                            </button>
+                          </>
+                        ) : (
+                          <button type="button" className="button button--light-outline" aria-label={`Delete ${called}`} onClick={() => setConfirming(`delete-group:${g.id}`)}>
+                            Delete
+                          </button>
+                        )}
+                      </span>
+                    )}
+                    {editable && (
+                      <button
+                        type="button"
+                        className="button button--light-outline"
+                        aria-label={`New code for ${called}`}
+                        onClick={() =>
+                          void act(async () => `The new ${called} code is ${prettyCode(await resetWarpCode(id, g.id))}.`)
+                        }
+                      >
+                        🔀 New code
                       </button>
                     )}
-                  </span>
-                )}
-                {editable && (
-                  <button
-                    type="button"
-                    className="button button--light-outline"
-                    aria-label={`New code for ${g.name}`}
-                    onClick={() =>
-                      void act(async () => `The new ${g.name} code is ${prettyCode(await resetWarpCode(id, g.id))}.`)
-                    }
-                  >
-                    🔀 New code
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+                  </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        ))}
       </section>
 
       <section aria-labelledby={`members-${id}`} className="class-panel__section">
@@ -704,36 +735,43 @@ function ClassPanel({
                   <span>
                     {m.name}
                     {m.group && <span className="tag">{m.group}</span>}
+                    {m.literacyGroup && <span className="tag">{m.literacyGroup} (literacy)</span>}
                     {m.hidden && <span className="tag tag--hidden">Hidden</span>}
                     {m.realName && <span className="people-list__real">{m.realName}</span>}
                   </span>
                 </span>
                 {editable && (
                   <span className="class-panel__row-actions">
-                    {detail.groups.length > 0 && (
-                      <select
-                        aria-label={`Group for ${m.name}`}
-                        value={m.groupId ?? ''}
-                        onChange={(e) => {
-                          const to = e.target.value;
-                          void act(async () => {
-                            if (to === '') {
-                              if (m.groupId) await setGroupMember(m.groupId, m.id, false);
-                              return `${m.name} is in no group.`;
-                            }
-                            await setGroupMember(to, m.id, true);
-                            return `${m.name} is in ${detail.groups.find((g) => g.id === to)?.name ?? 'the group'}.`;
-                          });
-                        }}
-                      >
-                        <option value="">No group</option>
-                        {detail.groups.map((g) => (
-                          <option key={g.id} value={g.id}>
-                            {g.name}
-                          </option>
-                        ))}
-                      </select>
-                    )}
+                    {SUBJECTS.map(({ id: subject, label }) => {
+                      const groups = groupsFor(detail, subject);
+                      const now = groupOf(m, subject).id;
+                      if (groups.length === 0) return null;
+                      return (
+                        <select
+                          key={subject}
+                          aria-label={`${label} group for ${m.name}`}
+                          value={now ?? ''}
+                          onChange={(e) => {
+                            const to = e.target.value;
+                            void act(async () => {
+                              if (to === '') {
+                                if (now) await setGroupMember(now, m.id, false);
+                                return `${m.name} is in no ${subject} group.`;
+                              }
+                              await setGroupMember(to, m.id, true);
+                              return `${m.name} is in the ${groups.find((g) => g.id === to)?.name ?? ''} ${subject} group.`;
+                            });
+                          }}
+                        >
+                          <option value="">{label}: no group</option>
+                          {groups.map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {label}: {g.name}
+                            </option>
+                          ))}
+                        </select>
+                      );
+                    })}
                     {others.length > 0 && (
                       <>
                         <select
