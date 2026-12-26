@@ -113,7 +113,7 @@ Reading passages wait for the reading curriculum, which James's curriculum proje
 
 ## 5. Built
 
-All 58 skills (26 Dec 2026; the first six in PR 1778, the rest straight after), teachers only, in Bite, Paper Boat and Neon Jump.
+All 58 skills (26 Dec 2026; PR 1778), teachers only, in Bite, Paper Boat and Neon Jump.
 
 - `shared/literacy/skills.ts`: the ladder in order (what screens read). `shared/literacy/bank/`: the questions, one file a skill,
   8 types each with 5 or 6 questions; server only (a test keeps it out of `src/`). `pack.ts` picks and makes questions.
