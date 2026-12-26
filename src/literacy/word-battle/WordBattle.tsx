@@ -357,9 +357,12 @@ function Fight({ battle, dictionary, sound, onChange }: { battle: Battle; dictio
       </section>
       <section className="wb-play" aria-label="Your letters">
         <p className="wb-teamline"><span className="wb-teamtag">{team.id}</span> words hit twice as hard</p>
-        <button type="button" className={`wb-word${hit?.team ? ' wb-word--team' : ''}`} onClick={rub} disabled={busy || (!word && !half)} aria-label={word ? `Your word: ${word}. Tap to rub out the last letter.` : 'Your word goes here'}>
-          {word || half ? <>{word}<span className="wb-word__half">{half}</span></> : <span className="wb-word__empty">Tap letters to make a word</span>}
-        </button>
+        <div className="wb-wordrow">
+          <p className={`wb-word${hit?.team ? ' wb-word--team' : ''}`}>
+            {word || half ? <span>{word}<span className="wb-word__half">{half}</span></span> : <span className="wb-word__empty">Tap letters to make a word</span>}
+          </p>
+          <button type="button" className="wb-btn wb-delete" onClick={() => { sound('tap'); rub(); }} disabled={busy || (!word && !half)}><span aria-hidden="true">⌫</span> Delete</button>
+        </div>
         <p className="wb-note" role="status">
           {note || (hit ? <>If it’s a word, it hits for <strong>{hit.damage}</strong>{hit.halved ? ' (half: too short for this one)' : ''}</> : null)}
         </p>
