@@ -23,6 +23,7 @@ import { COMMAS_Y4 } from './commas-y4';
 import { COMMAS_Y5 } from './commas-y5';
 import { COMMAS_Y6 } from './commas-y6';
 import { COMMA_JOINER } from './comma-joiner';
+import { COMPLEX_SENTENCES } from './complex-sentences';
 import { CONTRACTIONS_Y4 } from './contractions-y4';
 import { CONTRACTIONS_Y5 } from './contractions-y5';
 import { DESCRIBING_PHRASES } from './describing-phrases';
@@ -79,6 +80,7 @@ import { OWNER_MANY } from './owner-many';
 import { OWNER_ONE } from './owner-one';
 import { PARAGRAPH_PARTS } from './paragraph-parts';
 import { PERSONIFICATION } from './personification';
+import { PICK_SENTENCE_KIND } from './pick-sentence-kind';
 import { PREFIX_UN_DIS_RE } from './prefix-un-dis-re';
 import { PREFIX_Y5 } from './prefix-y5';
 import { PREFIX_Y7 } from './prefix-y7';
@@ -89,11 +91,14 @@ import { SENSES } from './senses';
 import { SENTENCE_ENDS_Y5 } from './sentence-ends-y5';
 import { SENTENCE_ENDS_Y6 } from './sentence-ends-y6';
 import { SENTENCE_FRAGMENT } from './sentence-fragment';
+import { SENTENCE_KINDS } from './sentence-kinds';
+import { SENTENCE_TYPES } from './sentence-types';
 import { SHOW_FEELINGS } from './show-feelings';
 import { SILENT_E } from './silent-e';
 import { SILENT_LETTERS } from './silent-letters';
 import { SILENT_LETTERS_Y7 } from './silent-letters-y7';
 import { SIMILE_METAPHOR } from './simile-metaphor';
+import { SIMPLE_COMPOUND } from './simple-compound';
 import { SOFT_C_G } from './soft-c-g';
 import { SORT_NOTES } from './sort-notes';
 import { SOUND_WORDS } from './sound-words';
@@ -168,6 +173,8 @@ const ALL: readonly BankSkill[] = [
   ENDS_LE,
   FIND_IN_DICTIONARY,
   SENTENCE_FRAGMENT,
+  SENTENCE_KINDS,
+  SIMPLE_COMPOUND,
   WHEN_WHERE_HOW,
   COMBINE_Y4,
   START_END,
@@ -196,6 +203,8 @@ const ALL: readonly BankSkill[] = [
   HOMOPHONES_Y5,
   Y_TO_I,
   STAND_ALONE,
+  COMPLEX_SENTENCES,
+  PICK_SENTENCE_KIND,
   EXTRA_DETAIL,
   COMBINE_Y5,
   SENTENCE_ENDS_Y5,
@@ -215,6 +224,7 @@ const ALL: readonly BankSkill[] = [
   APOSTROPHES_ALL,
   F_TO_VES,
   CLAUSE_PHRASE,
+  SENTENCE_TYPES,
   DESCRIBING_PHRASES,
   COMBINE_Y6,
   SENTENCE_ENDS_Y6,
