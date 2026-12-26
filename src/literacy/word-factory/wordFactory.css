@@ -654,7 +654,6 @@
 .wf-hit > * { animation: wf-jolt 0.4s 2; }
 .wf-jolt { animation: wf-jolt 0.45s; }
 .wf-stamped { animation: wf-stamp 0.35s; }
-.wf-gone { animation: wf-gone 1s ease-in both; }
 @keyframes wf-arrive { from { transform: translateX(-60%); opacity: 0; } }
 @keyframes wf-happy { 50% { transform: translateY(-10%) rotate(5deg); } }
 @keyframes wf-jolt {
@@ -664,7 +663,6 @@
 }
 @keyframes wf-stamp { 40% { transform: scale(1.04, 0.88); } }
 @keyframes wf-pop { from { transform: scale(0.3); } 60% { transform: scale(1.2); } }
-@keyframes wf-gone { 30% { transform: scale(1.2) rotate(-8deg); } to { transform: scale(0) rotate(220deg); } }
 @media (prefers-reduced-motion: reduce) {
   .wf *,
   .wf-jolt {

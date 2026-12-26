@@ -296,7 +296,7 @@ function Shift({ shift, save, sound, onDone, onAgain, onNext, onHome }: {
     return (
       <main className="wf-middle">
         <div className="wf-card">
-          {boss && <Picture id="jam-monster" className="wf-card__pic wf-gone" />}
+          {boss && <span className="wf-happy"><Picture id={CUSTOMERS[shift % CUSTOMERS.length]} className="wf-card__pic" /></span>}
           <h1>{boss ? 'Jam Monster blasted!' : 'Shift done!'}</h1>
           <p className="wf-bigstars"><Stars n={stars} /></p>
           <p className="wf-paid">🪙 {coins} coins</p>

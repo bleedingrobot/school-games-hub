@@ -36,7 +36,7 @@
   },
   {
    "name": "buzz-pirate",
-   "prompt": "A round giant mosquito dressed as a pirate, tricorn hat, eye patch, long pointy nose, buzzing wings. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "prompt": "A thin grey mosquito with long skinny legs, a long needle nose and see-through wings, no stripes, not a bee, wearing a black pirate hat and an eye patch. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
    "size": [
     1024,
     1024
@@ -84,7 +84,7 @@
   },
   {
    "name": "lava-slug",
-   "prompt": "A fat slug made of glowing orange lava with a cracked black rock shell and two eyes on stalks, dripping lava. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "prompt": "A garden snail made of glowing orange lava with a round black cracked rock shell, long flat body on its belly, no arms, no legs, two eyes on tall stalks, dripping lava. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
    "size": [
     1024,
     1024
@@ -240,7 +240,7 @@
   },
   {
    "name": "shelly",
-   "prompt": "A cheerful young turtle hero with teal skin, holding a big round shiny shell shield in front, wearing a blue headband. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "prompt": "A cheerful young tortoise hero with yellow-brown skin, a tall domed purple patterned shell on its back, a long yellow scarf and round glasses, holding a big round wooden shield. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
    "size": [
     1024,
     1024
