@@ -1,4 +1,5 @@
 /** Making a week's words for a class: from the school's lists, or typed in (SetWeek.tsx). */
+import { USUAL_PLAN } from '../../../shared/spelling/days';
 import { CAN_BE_TYPED, nzSpelling } from '../../../shared/spelling/marks';
 import { clipId } from '../../../shared/spelling/voice';
 import { COLOURS, SCHOOL_WEEKS, type Colour, type SpellingYear } from '../../../shared/spelling/weeks';
@@ -22,7 +23,7 @@ export function schoolWeek(year: SpellingYear, week: number): WeekDraft {
   let items: Item[] = [];
   for (const colour of COLOURS) for (const word of w[colour]) items = withWord(items, bankWord(word)!, [colour]);
   for (const word of w.tricky) items = withWord(items, bankWord(word)!, COLOURS);
-  return { title: w.focus, rule: w.rule, practice: w.practice, year, week, items, firstTry: true };
+  return { title: w.focus, rule: w.rule, practice: w.practice, year, week, items, firstTry: true, days: USUAL_PLAN, starts: null };
 }
 
 const plain = (word: string) => word.toLowerCase().normalize('NFD').replace(/\u0304/g, '').normalize('NFC');

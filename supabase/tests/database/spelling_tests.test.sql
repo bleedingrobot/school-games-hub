@@ -3,7 +3,7 @@
 -- Run with: npm run test:db, or scripts/plain-db.sh test supabase/tests/database/spelling_tests.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(35);
+select plan(53);
 
 select setval(pg_get_serial_sequence('public.schools', 'id'), 1);
 insert into auth.users (id, email) values
@@ -130,6 +130,47 @@ reset role;
 select is((select due from public.spelling_comebacks('00000000-0000-0000-0000-00000000000a') where word = 'knight'), false, 'right once: it rests for three weeks');
 update public.spelling_goes set finished_at = finished_at - interval '22 days' where student = '00000000-0000-0000-0000-00000000000a' and kind = 'test' and finished_at is not null;
 select is((select due from public.spelling_comebacks('00000000-0000-0000-0000-00000000000a') where word = 'knight'), true, 'then it comes back once more');
+
+-- ---- The daily plan ----
+-- Last Monday: all five days are open whatever day this runs on. Next Monday: none is.
+create function pg_temp.monday(weeks integer) returns text language sql as $$
+  select (date_trunc('week', now() at time zone 'Pacific/Auckland')::date + 7 * weeks)::text $$;
+select pg_temp.teacher();
+select throws_ok($$ select public.spelling_week_save((select id from made), null, jsonb_build_object('title', 'x', 'items', jsonb_build_array(pg_temp.w('a', 'blue')),
+  'days', '["build", "first", null, null, "test"]'::jsonb, 'starts', '2026-12-28')) $$, '22023', null, 'the first try cannot come after another day');
+select throws_ok($$ select public.spelling_week_save((select id from made), null, jsonb_build_object('title', 'x', 'items', jsonb_build_array(pg_temp.w('a', 'blue')),
+  'days', '["build", null, null, null, "test"]'::jsonb, 'starts', (pg_temp.monday(0)::date + 1)::text)) $$, '22023', null, 'a plan starts on a Monday');
+insert into kept select 'week3', to_jsonb(public.spelling_week_save((select id from made), null, jsonb_build_object('title', 'Planned', 'firstTry', false,
+  'days', '["first", "build", "game", null, "test"]'::jsonb, 'starts', pg_temp.monday(-1),
+  'items', jsonb_build_array(pg_temp.w('ghost', 'blue'), pg_temp.w('gnome', 'blue')))));
+insert into kept select 'week4', to_jsonb(public.spelling_week_save((select id from made), null, jsonb_build_object('title', 'Later',
+  'days', '["first", "build", "game", "sentence", "test"]'::jsonb, 'starts', pg_temp.monday(1), 'items', jsonb_build_array(pg_temp.w('ghost', 'blue')))));
+create function pg_temp.wk(which text) returns bigint language sql as $$ select (v #>> '{}')::bigint from kept where k = which $$;
+create function pg_temp.mine(which text) returns jsonb language sql as $$
+  select x from jsonb_array_elements(public.my_spelling() -> 'weeks') x where (x ->> 'id')::bigint = pg_temp.wk(which) $$;
+select pg_temp.ana();
+select is(pg_temp.mine('week4'), null, 'a week is not shown before its Monday');
+select is(jsonb_path_query_array(pg_temp.mine('week3'), '$.days[*].activity'), '["first", "build", "game", "test"]'::jsonb, 'a student sees the days that have something on them');
+select is(pg_temp.mine('week3') -> 'practice', '[]'::jsonb, 'and no words before the first try');
+insert into kept select 'first3', public.spelling_start(pg_temp.wk('week3'), 'first');
+select 'saved: ' || public.spelling_save(pg_temp.go('first3'), pg_temp.pos('first3', 'ghost'), 'ghost');
+select 'finished: ' || (public.spelling_finish(pg_temp.go('first3')) ->> 'done');
+select is(jsonb_path_query_array(pg_temp.mine('week3'), '$.practice[*] ? (@.missed == true).word'), '["gnome"]'::jsonb, 'the missed word is marked');
+select is(jsonb_array_length(pg_temp.mine('week3') -> 'practice'), 2, 'and the rest of the list comes too');
+select lives_ok($$ select public.spelling_day_done(pg_temp.wk('week3'), 1) $$, 'a day can be finished late');
+select throws_ok($$ select public.spelling_day_done(pg_temp.wk('week3'), 3) $$, '22023', null, 'a day with nothing on it cannot');
+select throws_ok($$ select public.spelling_day_done(pg_temp.wk('week3'), 4) $$, '22023', null, 'nor can the test');
+select throws_ok($$ select public.spelling_day_done(pg_temp.wk('week4'), 1) $$, '22023', null, 'nor a day that has not come yet');
+select is(jsonb_path_query_array(pg_temp.mine('week3'), '$.days[*].done'), '[true, true, false, false]'::jsonb, 'done days are ticked');
+select throws_ok($$ select public.spelling_week_days(pg_temp.wk('week3'), null, null) $$, '42501', null, 'a student cannot change the plan');
+select pg_temp.ben();
+select throws_ok($$ select public.spelling_day_done(pg_temp.wk('week3'), 1) $$, '42501', null, 'someone outside the class cannot finish a day');
+select pg_temp.teacher();
+select lives_ok($$ select public.spelling_day_done(pg_temp.wk('week3'), 2) $$, 'a teacher trying a day out is let through');
+select is(jsonb_path_query_array(public.spelling_results(pg_temp.wk('week3')), '$[*].days'), '[[1]]'::jsonb, 'and leaves no mark: the teacher sees who did what');
+select lives_ok($$ select public.spelling_week_days(pg_temp.wk('week3'), '[null, "sentence", "practice", "build", null]', pg_temp.monday(-1)) $$, 'days can be swapped after students have started');
+select pg_temp.ana();
+select is(jsonb_path_query_array(pg_temp.mine('week3'), '$.days[*].done'), '[true, false, false]'::jsonb, 'and a day already done stays done');
 
 select * from finish();
 rollback;

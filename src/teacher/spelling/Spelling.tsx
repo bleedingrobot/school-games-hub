@@ -4,13 +4,16 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { ACTIVITIES, dayAndMonth, DAYS, mondays, planProblem, USUAL_PLAN, type DayPlan } from '../../../shared/spelling/days';
 import { COLOURS, type Colour } from '../../../shared/spelling/weeks';
 import { bankWord } from '../../../shared/spelling/words';
-import { fetchClassSpelling, openToClass, setColour, setStage, unaskWord, type ClassSpelling, type SpellingStudent, type Stage, type TeacherWeek } from '../../spelling/data';
+import { nzToday } from '../../../shared/unlimited';
+import { fetchClassSpelling, openToClass, setColour, setDays, setStage, unaskWord, type ClassSpelling, type SpellingStudent, type Stage, type TeacherWeek } from '../../spelling/data';
 import '../../spelling/spelling.css';
 import { nameFromLogin } from '../ParentReport';
 import { HideRealNamesBox, useMyHideRealNames } from '../Students';
 import { useTeacherClass } from '../TeacherClass';
+import { DayPicker } from './DayPicker';
 import { LIST_NAME, SetWeek } from './SetWeek';
 import './teacher-spelling.css';
 import { WeekResults } from './WeekResults';
@@ -88,6 +91,7 @@ function Page({ classId, className, yearLevel }: { classId: string; className: s
           nameOf={nameOf}
           onStage={(stage) => void act(setStage(w.id, stage))}
           onEdit={() => setSetting(w)}
+          onDays={(days, starts) => act(setDays(w.id, days, starts))}
         />
       ))}
       {data.asks.length > 0 && (
@@ -141,8 +145,9 @@ interface WeekProps {
   nameOf: (s: SpellingStudent) => string;
   onStage: (stage: Stage | 'away') => void;
   onEdit: () => void;
+  onDays: (days: DayPlan | null, starts: string | null) => Promise<void>;
 }
-function Week({ week: w, open, onToggle, classId, students, nameOf, onStage, onEdit }: WeekProps) {
+function Week({ week: w, open, onToggle, classId, students, nameOf, onStage, onEdit, onDays }: WeekProps) {
   const [sure, setSure] = useState(false);
   const id = `tsp-week-${w.id}`;
   return (
@@ -173,6 +178,7 @@ function Week({ week: w, open, onToggle, classId, students, nameOf, onStage, onE
               <button type="button" className="button" onClick={() => setSure(true)}>Put this week away</button>
             )}
           </div>
+          <Days week={w} onDays={onDays} />
           <p className="tsp-row">
             Try it as a student:
             {COLOURS.filter((c) => w.items.some((i) => i.colours.includes(c))).map((c) => <Link key={c} className="button" to={`/spelling?week=${w.id}&colour=${c}&class=${classId}`}>{LIST_NAME[c]} list</Link>)}
@@ -188,6 +194,43 @@ function Week({ week: w, open, onToggle, classId, students, nameOf, onStage, onE
         </>
       )}
     </section>
+  );
+}
+
+/** The week's daily plan, and changing it: any time until the test opens, also once students have started. */
+function Days({ week: w, onDays }: { week: TeacherWeek; onDays: WeekProps['onDays'] }) {
+  const [draft, setDraft] = useState<{ days: DayPlan; starts: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const save = async (days: DayPlan | null, starts: string | null) => {
+    setBusy(true);
+    await onDays(days, starts);
+    setBusy(false);
+    setDraft(null);
+  };
+  if (draft) {
+    return (
+      <div className="tsp-change">
+        <DayPicker days={draft.days} starts={draft.starts} onChange={(days, starts) => setDraft({ days, starts })} />
+        <p className="tsp-row">
+          <button type="button" className="button button--primary" disabled={busy || planProblem(draft.days) !== ''} onClick={() => void save(draft.days, draft.starts)}>{busy ? 'Saving…' : 'Save the days'}</button>
+          {w.days && <button type="button" className="button" disabled={busy} onClick={() => void save(null, null)}>Stop the daily plan</button>}
+          <button type="button" className="button" onClick={() => setDraft(null)}>Cancel</button>
+        </p>
+      </div>
+    );
+  }
+  const change = w.stage === 'practice' && (
+    <button type="button" className="button" onClick={() => setDraft({ days: w.days ?? USUAL_PLAN, starts: w.starts ?? mondays(nzToday()).usual })}>{w.days ? 'Change the days' : 'Add a daily plan'}</button>
+  );
+  if (!w.days) return change ? <p>{change}</p> : null;
+  return (
+    <div className="tsp-change">
+      <p><strong>Daily plan</strong>, from Monday {dayAndMonth(w.starts!)}</p>
+      <ol className="tsp-daylist">
+        {w.days.map((a, i) => <li key={i} className={a ? undefined : 'is-off'}><span>{DAYS[i]}</span> {a ? ACTIVITIES[a].name : 'Nothing'}</li>)}
+      </ol>
+      {change && <p>{change}</p>}
+    </div>
   );
 }
 

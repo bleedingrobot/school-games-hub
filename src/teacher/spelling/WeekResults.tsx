@@ -1,10 +1,11 @@
 /** How a week went: who has done it, what they typed, the words the class missed most, and marks a teacher can change. */
 import { useCallback, useEffect, useState } from 'react';
+import { ACTIVITIES, DAYS } from '../../../shared/spelling/days';
 import { changeMark, fetchResults, letAgain, type GoKind, type ResultGo, type SpellingStudent, type StudentResult, type TeacherWeek } from '../../spelling/data';
 import { pollEvery } from '../../lib/calls';
 import { Fixed } from '../../spelling/SpellingGo';
 import { LIST_NAME } from './SetWeek';
-import { goOf, hardest, score } from './results';
+import { didDay, goOf, hardest, score } from './results';
 
 /** While a test is open the page keeps itself up to date. */
 const EVERY_MS = 30_000;
@@ -12,7 +13,8 @@ const EVERY_MS = 30_000;
 export function WeekResults({ week, students, nameOf }: { week: TeacherWeek; students: SpellingStudent[]; nameOf: (s: SpellingStudent) => string }) {
   const [results, setResults] = useState<StudentResult[] | null>(null);
   const [bad, setBad] = useState('');
-  const [kind, setKind] = useState<GoKind>(week.stage === 'practice' && week.firstTry ? 'first' : 'test');
+  const [show, setShow] = useState<GoKind | 'days'>(week.stage !== 'practice' ? 'test' : week.days ? 'days' : week.firstTry ? 'first' : 'test');
+  const kinds = [...(week.days ? (['days'] as const) : []), ...(week.firstTry ? (['first'] as const) : []), 'test' as const];
   const [open, setOpen] = useState<string | null>(null);
   const load = useCallback(
     () =>
@@ -41,16 +43,19 @@ export function WeekResults({ week, students, nameOf }: { week: TeacherWeek; stu
   };
   if (!results) return bad ? <p className="tsp-bad" role="alert">{bad}</p> : <p role="status">Loading…</p>;
   const by = new Map(results.map((r) => [r.student, r]));
+  const tabs = kinds.length > 1 && (
+    <div className="tsp-row" role="group" aria-label="Show">
+      {kinds.map((k) => <button key={k} type="button" className={`button${k === show ? ' button--primary' : ''}`} aria-pressed={k === show} onClick={() => setShow(k)}>{k === 'days' ? 'Each day' : k === 'first' ? 'First try' : 'Test'}</button>)}
+    </div>
+  );
+  if (show === 'days') return <div className="tsp-results">{tabs}{bad && <p className="tsp-bad" role="alert">{bad}</p>}<EachDay week={week} students={students} nameOf={nameOf} by={by} /></div>;
+  const kind = show;
   const done = students.filter((s) => goOf(by.get(s.id), kind)?.done);
   const notDone = students.filter((s) => !goOf(by.get(s.id), kind)?.done);
   const hard = hardest(results, kind).slice(0, 8);
   return (
     <div className="tsp-results">
-      {week.firstTry && (
-        <div className="tsp-row" role="group" aria-label="Show">
-          {(['first', 'test'] as const).map((k) => <button key={k} type="button" className={`button${k === kind ? ' button--primary' : ''}`} aria-pressed={k === kind} onClick={() => setKind(k)}>{k === 'first' ? 'First try' : 'Test'}</button>)}
-        </div>
-      )}
+      {tabs}
       {bad && <p className="tsp-bad" role="alert">{bad}</p>}
       <p><strong>{done.length} of {students.length}</strong> {students.length === 1 ? 'student has' : 'students have'} finished.{notDone.length > 0 && done.length > 0 && <> Not yet: {notDone.map(nameOf).join(', ')}.</>}</p>
       {hard.length > 0 && (
@@ -97,6 +102,36 @@ export function WeekResults({ week, students, nameOf }: { week: TeacherWeek; stu
         </ul>
       )}
       {kind === 'test' && week.practice && done.length > 0 && <p className="tsp-soft">This week gives evidence for {week.practice}. One test doesn’t show that a student has achieved it.</p>}
+    </div>
+  );
+}
+
+function EachDay({ week, students, nameOf, by }: { week: TeacherWeek; students: SpellingStudent[]; nameOf: (s: SpellingStudent) => string; by: Map<string, StudentResult> }) {
+  const days = (week.days ?? []).flatMap((activity, day) => (activity ? [{ activity, day }] : []));
+  return (
+    <div className="tsp-grid">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Student</th>
+            {days.map((d) => <th key={d.day} scope="col">{DAYS[d.day]}<span>{ACTIVITIES[d.activity].name}</span></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {students.map((s) => (
+            <tr key={s.id}>
+              <th scope="row">{nameOf(s)}</th>
+              {days.map((d) => (didDay(by.get(s.id), d.day, d.activity) ? <td key={d.day} className="is-done">✓<span className="tsp-hidden"> done</span></td> : <td key={d.day}><span aria-hidden="true">–</span><span className="tsp-hidden">not yet</span></td>))}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Done</th>
+            {days.map((d) => <td key={d.day}>{students.filter((s) => didDay(by.get(s.id), d.day, d.activity)).length} of {students.length}</td>)}
+          </tr>
+        </tfoot>
+      </table>
     </div>
   );
 }

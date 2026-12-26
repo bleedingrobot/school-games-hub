@@ -158,7 +158,7 @@ $$, array[
   'set_my_subject', 'my_literacy',
   -- Weekly spelling tests (docs/plans/spelling-tests/PLAN.md).
   'spelling_class', 'spelling_week_save', 'spelling_week_stage', 'spelling_set_colour', 'spelling_results', 'spelling_change_mark', 'spelling_let_again', 'spelling_ask', 'spelling_unask', 'spelling_open_class',
-  'my_spelling', 'my_spelling_waiting', 'spelling_start', 'spelling_save', 'spelling_finish', 'spelling_practise'
+  'my_spelling', 'my_spelling_waiting', 'spelling_start', 'spelling_save', 'spelling_finish', 'spelling_practise', 'spelling_week_days', 'spelling_day_done'
 ] || (select array_agg(name) from t_game_functions),
   'signed-in users can call only this list of functions, and each game''s own two (each checks who is asking)');
 

@@ -11,7 +11,7 @@ import { useKeepAwake } from '../../lib/keepAwake';
 import { useSound } from '../../sound';
 import { LetterKeys, Typed } from '../../spelling/LetterKeys';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
-import { choicesFor, rightParts, sessionSteps, spellingTip, tilesFor, withSecondGo, type Step } from './rules';
+import { choicesFor, matches, rightParts, sessionSteps, spellingTip, tilesFor, withSecondGo, type Step } from './rules';
 import { slipLine } from '../../../shared/spelling/marks';
 import { Valley } from './Valley';
 import { PATTERN, RULE, WORDS, wordLine, type SpellingWord, type WizardSet } from './words';
@@ -43,19 +43,34 @@ export function WordWizards() {
 export function WizardSession({ set }: { set: WizardSet }) {
   useKeepAwake();
   const [session, setSession] = useState(0);
-  return <Playing.Provider value={set}><Session key={session} onAgain={() => setSession((n) => n + 1)} /></Playing.Provider>;
+  const [started, setStarted] = useState(!set.intro);
+  return (
+    <Playing.Provider value={set}>
+      {started ? (
+        <Session key={session} onAgain={() => setSession((n) => n + 1)} />
+      ) : (
+        <Shell lit={0} morning={0}>
+          <section className="wz-card">
+            <Heading>{set.intro!.title}</Heading>
+            <p className="wz-lead">{set.intro!.text}</p>
+            <Next onClick={() => setStarted(true)}>Start</Next>
+          </section>
+        </Shell>
+      )}
+    </Playing.Provider>
+  );
 }
 
 function Shell({ lit, morning, step, children }: { lit: number; morning: number; step?: Step; children: ReactNode }) {
-  const { back } = useContext(Playing);
+  const { back, steps } = useContext(Playing);
   return (
     <div className="wz" style={{ '--wz-morning': morning } as CSSProperties}>
       <Valley lit={lit} morning={morning} />
       <header className="wz-top">
         <Link className="wz-hub" to={back.to}><span aria-hidden="true">⌂</span> {back.to === '/literacy' ? 'Hub' : 'Spelling'}</Link>
-        {step && (
+        {step && steps?.length !== 1 && (
           <ol className="wz-stages" aria-label="Steps">
-            {STAGES.map((s) => (
+            {STAGES.filter((s) => !steps || steps.includes(s.kind)).map((s) => (
               <li key={s.kind} className="wz-stage" aria-current={s.kind === step.kind ? 'step' : undefined}>{s.name}</li>
             ))}
           </ol>
@@ -118,17 +133,21 @@ function Start({ onStart }: { onStart: () => void }) {
 
 function Session({ onAgain }: { onAgain: () => void }) {
   const { soundOn } = useSound();
-  const { words, use, back, onSpelled } = useContext(Playing);
+  const { words, use, back, steps: kinds, after, onSpelled, onDone } = useContext(Playing);
+  /** The step that finishes a word and lights its house. */
+  const last = kinds?.[kinds.length - 1] ?? 'use';
   useEffect(() => () => stopSpeaking(), []);
-  const [steps, setSteps] = useState(() => sessionSteps(words.length));
+  const [steps, setSteps] = useState(() => sessionSteps(words.length, kinds));
   const [at, setAt] = useState(0);
   const [needsPractice, setNeedsPractice] = useState<number[]>([]);
   const step = steps[at] as Step | undefined;
-  const lit = steps.slice(0, at).filter((s) => s.kind === 'use').length;
+  const lit = steps.slice(0, at).filter((s) => s.kind === last && !s.again).length;
   const morning = at / steps.length;
 
   const sound = useCallback((name: GameSound) => { if (soundOn) playSound(name); }, [soundOn]);
   const next = () => {
+    if (step?.kind === last && !step.again) onSpelled?.(words[step.word]);
+    if (at + 1 === steps.length) onDone?.();
     stopSpeaking();
     setAt(at + 1);
     if (at + 1 === steps.length) sound('win');
@@ -148,9 +167,11 @@ function Session({ onAgain }: { onAgain: () => void }) {
               </li>
             ))}
           </ul>
+          {after && <p className="wz-lead">{after}</p>}
           <div className="wz-row">
-            <button type="button" className="wz-go" onClick={onAgain}>Play again</button>
-            <Link className="wz-plain" to={back.to}>{back.label}</Link>
+            {onDone && <Link className="wz-go" to={back.to}>{back.label}</Link>}
+            <button type="button" className={onDone ? 'wz-plain' : 'wz-go'} onClick={onAgain}>Play again</button>
+            {!onDone && <Link className="wz-plain" to={back.to}>{back.label}</Link>}
           </div>
         </section>
       </Shell>
@@ -176,7 +197,7 @@ function Session({ onAgain }: { onAgain: () => void }) {
           />
         )}
         {step.kind === 'use' && use === 'pick' && <Use word={word} at={step.word} sound={sound} onNext={next} />}
-        {step.kind === 'use' && use === 'spell' && <SpellInSentence word={word} sound={sound} onNext={() => { onSpelled?.(word); next(); }} />}
+        {step.kind === 'use' && use === 'spell' && <SpellInSentence word={word} sound={sound} onNext={next} />}
       </section>
     </Shell>
   );
@@ -286,9 +307,6 @@ function Build({ word, sound, onNext }: PlayProps) {
     </>
   );
 }
-
-/** The word is right: capitals only count in a word that needs one. */
-const matches = (word: string, typed: string) => (word === word.toLowerCase() ? typed.trim().toLowerCase() : typed.trim()) === word;
 
 function Spell({ word, again, sound, onLooked, onNext }: PlayProps & { again: boolean; onLooked: () => void }) {
   const { say: sayWord } = useContext(Playing);
