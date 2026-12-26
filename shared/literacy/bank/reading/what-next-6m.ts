@@ -6,7 +6,7 @@ export const WHAT_NEXT_6M: BankSkill = {
   help: { title: 'Think ahead', steps: ['What is happening now?', 'What do you know about that?', 'What could come next?'] },
   types: [
     { id: 'animals', ask: 'What might happen next?', tip: 'Think about what animals do.', lines: [
-      'The egg began to crack.|[a chick by its shell]|[a cake with candles]|[a flat tyre]',
+      'The egg began to crack.|[a chick by its shell]|[a cake with candles]|[a sandcastle]',
       'Mia threw the ball. The dog ran after it.|[a dog with a ball]|[a cat up a tree]|[a boy asleep in bed]',
       'A big dog barked at the cat. The cat ran to a tree.|[a cat up a tree]|[a girl reads a book]|[a dog in the bath]',
       'The bird saw the cat creep up to the fence.|[a bird flies away]|[a snowman]|[a boy brushes his teeth]',
@@ -24,14 +24,14 @@ export const WHAT_NEXT_6M: BankSkill = {
       'Tama ran too fast. He fell and cut his knee.|[a boy with a plaster]|[a cake with candles]|[a bird flies away]',
       'The balloon got bigger and bigger. It touched a pin.|[a popped balloon]|[a whole apple]|[a muddy dog]',
       'Mia reached for the salt. Her arm hit her glass.|[a spilt drink]|[a boy flies a kite]|[a snowman]',
-      'Dad’s car went over a sharp nail. Hiss!|[a flat tyre]|[a sandcastle]|[a cake in the oven]',
+      'Tama tripped with his ice cream in his hand.|[ice cream on the ground]|[a sandcastle]|[a cake in the oven]',
     ] },
     { id: 'home', ask: 'What might happen next?', tip: 'Think about what you do at home.', lines: [
       'Tama yawned. He got into his bed.|[a boy asleep in bed]|[a boy flies a kite]|[children on a bus]',
-      'Tama had his tea. Now he needs clean teeth.|[a boy brushes his teeth]|[filling a bucket]|[a big ball of snow]',
+      'Tama had his tea. Soon it was time for bed.|[a boy brushes his teeth]|[filling a bucket]|[a big ball of snow]',
       'Tama was very hungry. He got out the bread.|[a boy eats a sandwich]|[a boy with a plaster]|[a flat balloon]',
-      'Mia found her new book. She sat down in the big chair.|[a girl reads a book]|[a girl under an umbrella]|[a girl puts on a coat]',
-      'It was Mia’s birthday. Nana gave her a big box.|[a girl opens a present]|[a flat tyre]|[a fire engine]',
+      'Mia found her new book. She sat down in her chair.|[a girl reads a book]|[a girl under an umbrella]|[a girl puts on a coat]',
+      'It was Mia’s birthday. Nana gave her a big box.|[a girl opens a present]|[a sandcastle]|[a fire engine]',
     ] },
     { id: 'grow', ask: 'What might happen next?', tip: 'Think about how things grow and change.', lines: [
       'The seed was in the soil. Mia gave it water every day.|[a small shoot]|[a popped balloon]|[a fire engine]',
@@ -50,9 +50,9 @@ export const WHAT_NEXT_6M: BankSkill = {
     { id: 'out', ask: 'What might happen next?', tip: 'Think about where they are.', lines: [
       'The children stood at the bus stop. A bus came.|[children on a bus]|[a cake in the oven]|[a boy asleep in bed]',
       'There was smoke at the old house. Dad rang for help.|[a fire engine]|[a girl opens a present]|[a snowman]',
-      'The tide came in. A big wave rolled up the beach.|[a wave on the sandcastle]|[a cat up a tree]|[a spilt drink]',
+      'Tama’s sandcastle was by the sea. A big wave came.|[a wave on the sandcastle]|[a cat up a tree]|[a spilt drink]',
       'Tama had an ice cream. The top began to tip.|[ice cream on the ground]|[a boy flies a kite]|[a chrysalis]',
-      'The dog jumped in the mud. He rolled and rolled.|[a muddy dog]|[a clean dog in a towel]|[a girl reads a book]',
+      'The dog jumped in the mud. He rolled and rolled.|[a muddy dog]|[a boy flies a kite]|[a girl reads a book]',
     ] },
     { id: 'after', ask: 'What might happen next?', tip: 'Think about what comes after that.', lines: [
       'The dog was muddy. Dad filled the bath.|[a dog in the bath]|[a flat balloon]|[a cat up a tree]',

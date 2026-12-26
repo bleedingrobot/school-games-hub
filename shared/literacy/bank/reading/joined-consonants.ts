@@ -14,16 +14,16 @@ export const JOINED_CONSONANTS: BankSkill = {
     ] },
     { id: 'end-two', ask: 'Which picture is it?', silent: true, tip: 'Say both sounds at the end of the last word.', lines: [
       'I can see a tent.|[a tent]|[a tin]|[a nest]',
-      'I can see a nest.|[a nest]|[a net]|[a hent]',
+      'I can see a nest.|[a nest]|[a net]|[a tent]',
       'I can see a lamp.|[a lamp]|[a lid]|[a map]',
       'I can see a plant.|[a plant]|[a pan]|[a lamp]',
-      'I can see a tent.|[a tent]|[a net]|[a hen]',
+      'I can see a hand.|[a hand]|[a hat]|[a hen]',
     ] },
     { id: 'sh-ch-ck', ask: 'Which picture is it?', silent: true, tip: 'Two letters make one sound: sh, ch, ck.', lines: [
       'I can see a ship.|[a ship]|[a chick]|[a hut]',
       'I can see a fish.|[a fish]|[a fan]|[a flag]',
       'I can see a duck.|[a duck]|[a dog]|[a truck]',
-      'I can see a shell.|[a shell]|[a bed]|[a snail]',
+      'I can see a shell.|[a shell]|[a bed]|[a sheep]',
       'I can see a chick.|[a chick]|[a ship]|[a duck]',
     ] },
     { id: 'team-vowels', ask: 'Which picture is it?', silent: true, tip: 'Two vowels together make one sound.', lines: [
@@ -33,10 +33,10 @@ export const JOINED_CONSONANTS: BankSkill = {
       'I can see a snail.|[a snail]|[a snake]|[a train]',
       'I can see a tree.|[a tree]|[a train]|[a star]',
     ] },
-    { id: 'who', ask: 'Which picture is it?', silent: true, tip: 'Who is it? Look at the first name in the sentence.', lines: [
+    { id: 'who', ask: 'Which picture is it?', silent: true, tip: 'Who is it? Look for the animal in the sentence.', lines: [
       'The frog is on the log.|[a frog on a log]|[a dog on a log]|[a snail on a log]',
       'The crab is on the rock.|[a crab on a rock]|[a goat on a rock]|[a snake on a rock]',
-      'The duck is in the boat.|[a duck in a boat]|[a sheep in a boat]|[a snail in a boat]',
+      'The duck is in the boat.|[a duck in a boat]|[a sheep in a boat]|[a goat in a boat]',
       'The chick is in the nest.|[a chick in a nest]|[a frog in a nest]|[a duck in a nest]',
       'The goat is on the truck.|[a goat on a truck]|[a sheep on a truck]|[a swan on a truck]',
     ] },
@@ -48,7 +48,7 @@ export const JOINED_CONSONANTS: BankSkill = {
       'The snake is in the nest.|[a snake in a nest]|[a snake in a boat]|[a snake in a box]',
     ] },
     { id: 'next-to', ask: 'Which picture is it?', silent: true, tip: 'Read to the end. Find the picture with both.', lines: [
-      'The swan is next to the boat.|[a swan next to a boat]|[a sheep next to a boat]|[a swan next to a tent]',
+      'The crab is next to the boat.|[a crab next to a boat]|[a sheep next to a boat]|[a crab next to a tent]',
       'The broom is next to the plant.|[a broom next to a plant]|[a spoon next to a plant]|[a broom next to a clock]',
       'The snail is next to the shell.|[a snail next to a shell]|[a crab next to a shell]|[a snail next to a rock]',
       'The sheep is next to the tree.|[a sheep next to a tree]|[a goat next to a tree]|[a sheep next to a train]',

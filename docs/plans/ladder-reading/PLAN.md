@@ -39,14 +39,22 @@ Years 7 and 8, so it fits a phone with its question.
   Listen button, and says it once when it opens.
 - `**bold**` and `*italic*` in a line are drawn that way and left out of what is said.
 
+## Built: 9 picture steps
+
+- `[a dog in a box]` in a line is a picture, named by what it shows: every choice of the line, or one at the start of the question
+  to look at first. The file is `public/literacy/a-dog-in-a-box.webp`; the test fails on a missing or a spare one.
+- `silent: true` on a question type: reading the line is the skill itself, so Hear it says only what to do.
+- The things, story pictures and Year 2 and Year 7 pictures were painted on James's PC (`docs/reading-art/config.json`,
+  `scripts/game_art.py`). Scenes such as "a hen on a log" and the Year 4 posters are put together from those by `compose.py` and
+  `posters.mjs` in the project files, `reading-ladders/pics/`, with the cut-outs.
+
 ## Quality check
 
 James, 26 Dec 2026: blind check every new question with Fable. It answers them all without the key, then lists anything weak.
-Every set so far (3,720 questions) had it. A new step gets the same before it merges.
+Every set so far (4,080 questions) had it. A new step gets the same before it merges.
 
-## Next: 9 picture steps
+## Left out for now
 
-`cvc`, `cvc-s`, `simple-sentences`, `joined-consonants`, `what-next-6m`, `story-order-6m`, `pictures-help-y2`, `features-y4` and
-`visual-y7`. Six more (letter sounds, blending and kupu Māori: `letter-sounds`, `blend-3`, `digraph-sounds`, `blend-6`, `kupu-y2`,
-`kupu-y3`) are left out until James says (card, 26 Dec 2026).
+Six steps (letter sounds, blending and kupu Māori: `letter-sounds`, `blend-3`, `digraph-sounds`, `blend-6`, `kupu-y2`,
+`kupu-y3`) wait until James says (card, 26 Dec 2026).
 Steps already built keep their place by id, so new ones can go in between without touching saved progress.

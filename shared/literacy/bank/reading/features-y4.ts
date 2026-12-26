@@ -41,7 +41,7 @@ export const FEATURES_Y4: BankSkill = {
       '[a poster about a reading corner] Why does it use the word “you”?|to talk to the reader|to talk about the writer|to name the book',
     ] },
     { id: 'picture', ask: '', tip: 'Think about why they chose that picture.', lines: [
-      '[a poster about a lost kitten] Why show the kitten’s face up close?|so you know what to look for|to show it is far away|to show that it is big',
+      '[a poster about a lost kitten] Why put a picture of the kitten on it?|so you know what to look for|to show it is far away|to show that it is big',
       '[a poster about the ocean] Why show a turtle next to a bottle?|to make you care|to sell bottles|to show turtles are thirsty',
       '[a poster for ice cream] Why make the ice cream so big?|to make you want one|to show it is cold outside|to show the shop is small',
       '[a poster about the hot sun] Why put a hat in the picture?|to show what to wear|to show it is raining|to show a hat for sale',
@@ -57,9 +57,9 @@ export const FEATURES_Y4: BankSkill = {
     { id: 'feel', ask: '', tip: 'Put the words, colours and picture together.', lines: [
       '[a poster about a scary story] How does it want you to feel?|a little bit scared|very sleepy|proud',
       '[a poster about the night sky] How does it want you to feel?|calm|cross|hungry',
-      '[a poster about danger] What does it want you to do?|stay away|come and play|bring your lunch',
+      '[a poster about danger] How does it want you to feel?|careful|sleepy|hungry',
       '[a poster for a bike shop] How does it want you to feel?|excited|sad|worried',
-      '[a poster about a scary story] Why do the letters look shaky?|to make them feel spooky|to look neat and tidy|to make them easy to read',
+      '[a poster about a scary story] Why do the letters look shaky?|to make it feel spooky|to look neat and tidy|to make them easy to read',
     ] },
   ],
 };

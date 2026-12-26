@@ -10,7 +10,7 @@ export const CVC: BankSkill = {
       'van|[a van]|[a pan]|[a fan]',
       'bag|[a bag]|[a bat]|[a rat]',
       'map|[a map]|[a cap]|[a tap]',
-      'ham|[a ham]|[a pan]|[a hat]',
+      'jam|[jam]|[a pan]|[a hat]',
     ] },
     { id: 'short-e', ask: 'Which picture is it?', silent: true, tip: 'The middle letter says e, like in “egg”.', lines: [
       'hen|[a hen]|[a pen]|[a peg]',
@@ -23,7 +23,7 @@ export const CVC: BankSkill = {
       'pig|[a pig]|[a pin]|[a wig]',
       'bin|[a bin]|[a bib]|[a tin]',
       'lid|[a lid]|[a leg]|[a log]',
-      'zip|[a zip]|[a pip]|[a pin]',
+      'zip|[a zip]|[a lid]|[a pin]',
       'wig|[a wig]|[a pig]|[a web]',
     ] },
     { id: 'short-o', ask: 'Which picture is it?', silent: true, tip: 'The middle letter says o, like in “orange”.', lines: [
@@ -48,7 +48,7 @@ export const CVC: BankSkill = {
       'bin|[a bin]|[a pin]|[a tin]',
     ] },
     { id: 'last', ask: 'Which picture is it?', silent: true, tip: 'Look hard at the last letter.', lines: [
-      'pin|[a pin]|[a pig]|[a pip]',
+      'pin|[a pin]|[a pig]|[a bin]',
       'cub|[a cub]|[a cup]|[a cat]',
       'bat|[a bat]|[a bag]|[a van]',
       'bib|[a bib]|[a bin]|[a pig]',

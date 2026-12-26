@@ -5,7 +5,7 @@ export const STORY_ORDER_6M: BankSkill = {
   id: 'story-order-6m',
   help: { title: 'First, next, last', steps: ['Listen to the whole story.', 'What came first? What came next?', 'How did it end?'] },
   texts: {
-    seed: 'Mia put a seed in the soil. She gave it water. Soon a small shoot came up. It grew and grew into a tall flower!',
+    seed: 'Mia put a seed in the soil. Soon a small shoot came up. It grew and grew into a tall flower!',
     egg: 'Hen had an egg in her nest. One day the egg went crack! Out came a fluffy chick.',
     snow: 'Tama made a big ball of snow. He made a snowman with a hat. Then the sun came out, and the snowman melted.',
     cake: 'Mia mixed the cake in a bowl. Dad put it in the oven. Then they put candles on it and sang.',
@@ -40,11 +40,11 @@ export const STORY_ORDER_6M: BankSkill = {
       'fly: Which picture goes in the middle?|[a chrysalis]|[a caterpillar]|[a butterfly]',
     ] },
     { id: 'after', ask: '', tip: 'Find that part of the story. What came next?', lines: [
-      'seed: What happened after Mia planted the seed?|[a small shoot]|[planting a seed]|[a tall flower]',
-      'egg: What happened after the egg went crack?|[a chick by its shell]|[an egg in a nest]|[an egg with a crack]',
-      'snow: What happened after the sun came out?|[a melted snowman]|[a big ball of snow]|[a snowman]',
-      'cake: What happened after Mia mixed the cake?|[a cake in the oven]|[mixing in a bowl]|[a cake with candles]',
-      'fly: What happened after the caterpillar ate the leaf?|[a chrysalis]|[a caterpillar]|[a butterfly]',
+      'seed: What came next, straight after Mia planted the seed?|[a small shoot]|[planting a seed]|[a tall flower]',
+      'egg: What came next, straight after the egg went crack?|[a chick by its shell]|[an egg in a nest]|[an egg with a crack]',
+      'snow: What came next, straight after the sun came out?|[a melted snowman]|[a big ball of snow]|[a snowman]',
+      'cake: What came next, straight after Mia mixed the cake?|[a cake in the oven]|[mixing in a bowl]|[a cake with candles]',
+      'fly: What came next, straight after the caterpillar ate the leaf?|[a chrysalis]|[a caterpillar]|[a butterfly]',
     ] },
     { id: 'before', ask: '', tip: 'Find that part of the story. What came just before it?', lines: [
       'dog: What happened just before Pip went in the bath?|[a muddy dog]|[a dog in the bath]|[a clean dog in a towel]',

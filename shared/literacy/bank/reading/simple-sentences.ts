@@ -12,7 +12,7 @@ export const SIMPLE_SENTENCES: BankSkill = {
       'The hen is on the tub.|[a hen on a tub]|[a hen in a tub]|[a fox on a tub]',
       'The pig is in the tub.|[a pig in a tub]|[a pig on a tub]|[a dog in a tub]',
     ] },
-    { id: 'who', ask: 'Which picture is it?', silent: true, tip: 'Who is it? Look at the first name in the sentence.', lines: [
+    { id: 'who', ask: 'Which picture is it?', silent: true, tip: 'Who is it? Look for the animal in the sentence.', lines: [
       'The pig is on the log.|[a pig on a log]|[a dog on a log]|[a hen on a log]',
       'The fox is on the bed.|[a fox on a bed]|[a cat on a bed]|[a pig on a bed]',
       'The bug is on the cup.|[a bug on a cup]|[a rat on a cup]|[a cub on a cup]',
@@ -42,9 +42,9 @@ export const SIMPLE_SENTENCES: BankSkill = {
     ] },
     { id: 'i-can-see', ask: 'Which picture is it?', silent: true, tip: 'Look for the one that fits every word.', lines: [
       'I can see a bug in the cup.|[a bug in a cup]|[a bug on a cup]|[a rat in a cup]',
-      'I can see a cat in the bag.|[a cat in a bag]|[a dog in a bag]|[a cat on a bag]',
+      'I can see a cat in the bag.|[a cat in a bag]|[a dog in a bag]|[a cat in a bin]',
       'I can see a rat on the bun.|[a rat on a bun]|[a bug on a bun]|[a rat on a bus]',
-      'I can see a hen on the bus.|[a hen on a bus]|[a hen on a bed]|[a pig on a bus]',
+      'I can see a hen on the hut.|[a hen on a hut]|[a hen on a bed]|[a pig on a hut]',
       'I can see a cub in the bin.|[a cub in a bin]|[a cub on a bin]|[a cub in a tub]',
     ] },
     { id: 'not', ask: 'Which picture is it?', silent: true, tip: 'Read both sentences. Where is it now?', lines: [
@@ -57,7 +57,7 @@ export const SIMPLE_SENTENCES: BankSkill = {
     { id: 'more', ask: 'Which picture is it?', silent: true, tip: 'Are there two or just one? Look for the s.', lines: [
       'The pigs are on the log.|[two pigs on a log]|[a pig on a log]|[two dogs on a log]',
       'The cats are in the box.|[two cats in a box]|[a cat in a box]|[two rats in a box]',
-      'The hens are on the bed.|[two hens on a bed]|[a hen on a bed]|[two foxs on a bed]',
+      'The hens are on the bed.|[two hens on a bed]|[a hen on a bed]|[two cats on a bed]',
       'The bugs are in the pan.|[two bugs in a pan]|[a bug in a pan]|[two rats in a pan]',
       'The dogs are on the rug.|[two dogs on a rug]|[a dog on a rug]|[two cats on a rug]',
     ] },

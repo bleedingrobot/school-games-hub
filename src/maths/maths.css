@@ -525,6 +525,10 @@
   background: #fff;
   overflow: hidden;
 }
+/* Room for the key's number above the picture, where there is a keyboard. */
+html:not(.is-touch) .question__choices--pictures .question__choice.question__choice {
+  padding-top: 30px;
+}
 .question__choices--pictures img {
   display: block;
   width: 100%;
