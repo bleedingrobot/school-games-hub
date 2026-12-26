@@ -16,6 +16,8 @@ export interface BankType {
    * and leaves the choices out. Otherwise it says "blank" for the gap and reads the choices.
    */
   sound?: boolean;
+  /** Reading the choices is the skill itself (coat / cot / cut), or they can't be said (? / !): Hear it leaves them out and says "blank". */
+  quiet?: boolean;
   /** The word with the gap is enough by itself (br__t: igh, ie or y), so Neon Jump may put it on its answer doors. */
   door?: boolean;
   lines: readonly string[];

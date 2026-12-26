@@ -12,7 +12,10 @@ import { BANK } from './bank';
 import { readLine } from './bank/bank';
 import { keyOf, literacyFocus, literacyQuestion } from './pack';
 import { GAP, isLiteracyKey } from './show';
-import { literacyProgress, LITERACY_SKILLS } from './skills';
+import readingIds from '../report/reading-item-ids.json';
+import readingMarkers from '../report/reading-markers.json';
+import { READING_SKILLS } from './reading';
+import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS } from './skills';
 
 const context = (facts: FactStats[] = []) => ({ facts, focus: literacyFocus(), settings: {} });
 const known = (skill: string): FactStats[] =>
@@ -58,28 +61,46 @@ it('marks every question, sends no answer or record to the browser, and never re
         const sent = publicQuestion(q, 0) as unknown as Record<string, unknown>;
         expect(sent).not.toHaveProperty('answer');
         expect(JSON.stringify(sent)).not.toContain('lit:');
-        expect(q.literacy!.say.length).toBe(1 + (type.ask ? 1 : 0) + (type.sound ? 0 : q.choices!.length));
+        expect(q.literacy!.say.length).toBe(1 + (type.ask ? 1 : 0) + (type.sound || type.quiet ? 0 : q.choices!.length));
         expect(q.literacy!.say.join(' ')).not.toContain(GAP);
       });
 });
 
-it('climbs from the first skill, moves on when it ticks, and mixes in review and the next one', () => {
+it('climbs every ladder from its first skill, moves on when it ticks, and mixes in review and the next one', () => {
   const skills = (facts: FactStats[], seed: string) => {
     const counts: Record<string, number> = {};
     for (let i = 0; i < 40; i++) for (const q of makeVisitQuestions(context(facts), seededRandom(`${seed}${i}`))) counts[q.skill] = (counts[q.skill] ?? 0) + 1;
     return counts;
   };
-  const [first, second, third] = LITERACY_SKILLS.map((s) => s.id);
+  const ladders = LITERACY_LADDERS.map((l) => LITERACY_SKILLS.filter((s) => ladderOf(s) === l.id).map((s) => s.id)).filter((l) => l.length);
+  const [first, second, third] = ladders[0];
+  const others = ladders.slice(1).flatMap((l) => l.slice(0, 2));
   const start = skills([], 'a');
-  expect(Object.keys(start).sort()).toEqual([first, second].sort());
+  expect(Object.keys(start).sort()).toEqual([first, second, ...others].sort());
   expect(start[first]).toBeGreaterThan(start[second] * 3);
   const next = skills(known(first), 'b');
-  expect(Object.keys(next).sort()).toEqual([first, second, third].sort());
+  expect(Object.keys(next).sort()).toEqual([first, second, third, ...others].sort());
   expect(next[second]).toBeGreaterThan(next[first]);
   expect(literacyProgress(known(first))[0].done).toBe(true);
   expect(literacyProgress(known(first).slice(0, 5))[0].done).toBe(false);
   // Everything ticked: it is all review, and a question still comes.
   expect(Object.keys(skills(LITERACY_SKILLS.flatMap((s) => known(s.id)), 'c')).length).toBeGreaterThan(4);
+});
+
+it('links every reading step to real curriculum items, near its own year', () => {
+  const ids = new Set(readingIds.ids);
+  const markers = new Set(readingMarkers.markers.map((m) => m.id));
+  const steps = new Map(readingMarkers.steps.map((s) => [s.id, s]));
+  expect([...steps.keys()]).toEqual(READING_SKILLS.map((s) => s.id));
+  for (const skill of READING_SKILLS) {
+    const step = steps.get(skill.id)!;
+    expect(step.practice).toBe(skill.practice);
+    expect(ids).toContain(skill.practice);
+    expect(skill.practice.split('.')[1]).toBe(skill.year === 0 ? '6M' : `Y${skill.year}`);
+    // A step with no marker says why.
+    expect(step.markers.length > 0 || !!step.note).toBe(true);
+    step.markers.forEach((m) => expect(markers).toContain(m.id));
+  }
 });
 
 it('fills a Neon Jump run, with only short words on its answer doors', () => {

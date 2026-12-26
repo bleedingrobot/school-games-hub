@@ -3,18 +3,33 @@
  * its own records, never mixed with the maths ladder. The questions are in bank/ (server only); `types` is how many question
  * types a skill has there, so a screen can work out progress without loading them (literacy.test.ts checks they agree).
  */
+import { READING_SKILLS } from './reading';
 import { literacySkillOf } from './show';
+
+/** The ladders a player climbs side by side, each with its own current skill. */
+export type LadderId = 'writing' | 'sounds' | 'words' | 'vocab' | 'sentences' | 'texts';
+export const LITERACY_LADDERS: readonly { id: LadderId; name: string }[] = [
+  { id: 'writing', name: 'Spelling and writing' },
+  { id: 'sounds', name: 'Sounds and letters' },
+  { id: 'words', name: 'Reading words' },
+  { id: 'vocab', name: 'Word parts and vocabulary' },
+  { id: 'sentences', name: 'Punctuation and sentences' },
+  { id: 'texts', name: 'Short texts' },
+];
 
 export interface LiteracySkill {
   id: string;
   label: string;
-  year: 4 | 5 | 6;
-  /** The writing curriculum practice codes it covers, without "WS." and "TRA." */
+  /** 0 is the first six months of school. */
+  year: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  /** The writing practice codes it covers, without "WS." and "TRA.", or a reading practice's whole id ("RS.Y2.WRD.DEC.P2"). */
   practice: string;
   types: number;
+  /** Left out: the writing ladder. */
+  ladder?: LadderId;
 }
 
-export const LITERACY_SKILLS: readonly LiteracySkill[] = [
+const WRITING_SKILLS: readonly LiteracySkill[] = [
   { id: 'long-a', label: 'Long a: ea and ey', year: 4, practice: 'Y4 SPL.P1', types: 8 },
   { id: 'long-e', label: 'Long e at the end: y and ey', year: 4, practice: 'Y4 SPL.P1', types: 8 },
   { id: 'long-i', label: 'Long i: igh, y and ie', year: 4, practice: 'Y4 SPL.P1', types: 8 },
@@ -74,6 +89,11 @@ export const LITERACY_SKILLS: readonly LiteracySkill[] = [
   { id: 'best-planner', label: 'The best planner for the job', year: 6, practice: 'Y6 PLN.P1', types: 8 },
   { id: 'mistake-y6', label: 'Find the mistake', year: 6, practice: 'Y6 REV.P3', types: 8 },
 ];
+
+/** Every literacy skill: the writing ladder, then the reading ones. */
+export const LITERACY_SKILLS: readonly LiteracySkill[] = [...WRITING_SKILLS, ...READING_SKILLS];
+
+export const ladderOf = (skill: LiteracySkill): LadderId => skill.ladder ?? 'writing';
 
 /** One question type's record, as the database keeps it. Literacy is never timed. */
 export interface LiteracyFact {

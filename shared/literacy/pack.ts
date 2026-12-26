@@ -1,5 +1,5 @@
 /**
- * The literacy ladder as a game asks it: about 60% from the first skill that isn't ticked, 30% review of the skills before it and
+ * The literacy ladders as a game asks them: they take turns, and within each about 60% from the first skill that isn't ticked, 30% review of the skills before it and
  * 10% a look at the next one, weaker question types more often, and a type missed comes back a few questions later (the maths
  * ladder's own picking rules, shared/maths/selector.ts). Server only: it holds the question bank.
  */
@@ -10,10 +10,14 @@ import type { AnswerResult, Question, QuestionContext, SkillPack } from '../math
 import { BANK } from './bank';
 import { readLine, type BankSkill, type BankType } from './bank/bank';
 import { fillGap, GAP, isLiteracyKey, literacyFact } from './show';
-import { literacyProgress, LITERACY_SKILLS } from './skills';
+import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS, type LadderId } from './skills';
 
 export const keyOf = (skill: string, type: string) => `lit:${skill}:${type}`;
 const keysOf = (skill: BankSkill) => skill.types.map((t) => keyOf(skill.id, t.id));
+
+/** The ladders with something to climb, and which one a question type is on. */
+const LADDERS = LITERACY_LADDERS.map((l) => l.id).filter((id) => LITERACY_SKILLS.some((s) => ladderOf(s) === id && BANK.has(s.id)));
+const LADDER_OF = new Map(LITERACY_SKILLS.flatMap((s) => (BANK.has(s.id) ? keysOf(BANK.get(s.id)!) : []).map((key) => [key, ladderOf(s)] as const)));
 
 const FOUND = new Map<string, { skill: BankSkill; type: BankType }>();
 for (const skill of BANK.values()) for (const type of skill.types) FOUND.set(keyOf(skill.id, type.id), { skill, type });
@@ -34,7 +38,7 @@ export function literacyQuestion(key: string, line: number, random: () => number
   const { skill, type } = found;
   const { text, right, wrong } = readLine(type.lines[line]);
   const labels = shuffled([right, ...wrong], random);
-  const heard = fillGap(text, type.sound ? right : 'blank') ?? text;
+  const heard = fillGap(text, type.sound && !type.quiet ? right : 'blank') ?? text;
   return {
     id: 0,
     skill: skill.id,
@@ -47,7 +51,7 @@ export function literacyQuestion(key: string, line: number, random: () => number
     choices: labels.map((_, i) => i),
     choiceLabels: labels,
     literacy: {
-      say: [heard, ...(type.ask ? [type.ask] : []), ...(type.sound ? [] : labels.map((l) => (/[.?!]$/.test(l) ? l : `${l}.`)))],
+      say: [heard, ...(type.ask ? [type.ask] : []), ...(type.sound || type.quiet ? [] : labels.map((l) => (/[.?!]$/.test(l) ? l : `${l}.`)))],
       help: { title: skill.help.title, steps: [...skill.help.steps, type.tip] },
     },
     band: 'focus',
@@ -61,6 +65,8 @@ export class LiteracyPack implements SkillPack {
   private byKey: Map<string, FactStats>;
   private memory: SessionMemory = newMemory();
   private used = new Set<string>();
+  /** The ladders still to have a turn this time round. */
+  private turns: LadderId[] = [];
   private asked = 0;
   private listeners = new Set<(answer: FactAnswer) => void>();
 
@@ -80,9 +86,17 @@ export class LiteracyPack implements SkillPack {
     return [...this.byKey.values()];
   }
 
-  /** The question types to draw from: the first skill without its tick, the ones ticked before it, and the next one up. */
-  private pools(): Pools {
-    const progress = literacyProgress(this.byKey.values()).filter((p) => BANK.has(p.skill.id));
+  /** Whose turn it is: every ladder once, in a mixed order, before any comes up again. A missed question that is due goes first. */
+  private nextLadder(): LadderId {
+    const due = this.memory.repeats.find((r) => r.due <= this.memory.asked + 1);
+    if (due) return LADDER_OF.get(due.key)!;
+    if (!this.turns.length) this.turns = shuffled(LADDERS, this.random);
+    return this.turns.pop()!;
+  }
+
+  /** One ladder's question types to draw from: the first skill without its tick, the ones ticked before it, and the next one up. */
+  private pools(ladder: LadderId): Pools {
+    const progress = literacyProgress(this.byKey.values()).filter((p) => ladderOf(p.skill) === ladder && BANK.has(p.skill.id));
     const keys = (p: (typeof progress)[number]) => keysOf(BANK.get(p.skill.id)!);
     const todo = progress.filter((p) => !p.done);
     return { focus: todo[0] ? keys(todo[0]) : [], review: progress.filter((p) => p.done).flatMap(keys), stretch: todo[1] ? keys(todo[1]) : [] };
@@ -102,7 +116,7 @@ export class LiteracyPack implements SkillPack {
   }
 
   nextQuestion(ctx: QuestionContext = {}): Question | null {
-    const picked = pickFromPools(this.pools(), ctx, this.byKey, this.memory, this.random);
+    const picked = pickFromPools(this.pools(this.nextLadder()), ctx, this.byKey, this.memory, this.random);
     return picked && this.ask(picked.key, picked.band);
   }
 
@@ -112,8 +126,7 @@ export class LiteracyPack implements SkillPack {
    */
   doorQuestion(lanes: number): Question {
     const fits = (keys: string[]) => keys.filter((k) => FOUND.get(k)!.type.door && FOUND.get(k)!.type.lines.every((l) => l.split('|').length > lanes));
-    const { focus, review } = this.pools();
-    let keys = fits([...review, ...focus]);
+    let keys = fits(LADDERS.map((l) => this.pools(l)).flatMap((p) => [...p.review, ...p.focus]));
     if (!keys.length) keys = fits([...FOUND.keys()]);
     const q = this.ask(keys[Math.floor(this.random() * keys.length)], 'review');
     const word = q.parts[0].split(' ').find((w) => w.includes(GAP)) ?? q.parts[0];

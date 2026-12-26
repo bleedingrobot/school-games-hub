@@ -105,7 +105,7 @@ curriculum tool before tagging. "First six" is Claude's suggestion for the thin 
 ## 3. Not ladder material
 
 Spelling from memory (Word Wizards), rearranging sentences, keyboarding, handwriting, writing whole texts, goals and feedback.
-Reading passages wait for the reading curriculum, which James's curriculum project maps.
+Reading has its own ladders: [../ladder-reading/PLAN.md](../ladder-reading/PLAN.md).
 
 ## 4. James's choices
 
