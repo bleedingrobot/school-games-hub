@@ -20,7 +20,7 @@
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
-import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
+import { markQuestion, otherSubject, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
@@ -80,6 +80,8 @@ export interface BoatServices {
   /** Null: never played. */
   load(player: string): Promise<Saved | null | 'busy'>;
   maths(player: string): Promise<MathsContext | 'busy'>;
+  /** True when this player picked Literacy (left out: always maths). A set of the other subject is then left and a new one made. */
+  literacy?(player: string): Promise<boolean>;
   /** The pupil's open visit, or null. */
   openVisit(player: string): Promise<KeptVisit | null | 'busy'>;
   /** Keeps a new visit (closing any other open one). False if the seed was used before. */
@@ -180,22 +182,22 @@ export async function handleBoat(services: BoatServices, player: string, body: R
   if (!settings.enabled) return action === 'load' ? ok({ enabled: false, stash: null, version: 0, tallies: emptyTallies(), visit: null }) : off();
 
   if (action === 'load') {
-    const [saved, visit] = await Promise.all([services.load(player), services.openVisit(player)]);
+    const [saved, visit, literacy] = await Promise.all([services.load(player), services.openVisit(player), services.literacy?.(player) ?? false]);
     if (saved === 'busy' || visit === 'busy') return busy();
     const reply: LoadReply = {
       enabled: true,
       stash: saved?.stash ?? null,
       version: saved?.version ?? 0,
       tallies: saved?.tallies ?? emptyTallies(),
-      visit: hasRoom(visit) ? visitReply(visit) : null,
+      visit: hasRoom(visit) && !otherSubject(visit.questions, literacy) ? visitReply(visit) : null,
     };
     return ok(reply);
   }
 
   if (action === 'start') {
-    const open = await services.openVisit(player);
+    const [open, literacy] = await Promise.all([services.openVisit(player), services.literacy?.(player) ?? false]);
     if (open === 'busy') return busy();
-    if (hasRoom(open)) return ok(visitReply(open));
+    if (hasRoom(open) && !otherSubject(open.questions, literacy)) return ok(visitReply(open));
     const context = await services.maths(player);
     if (context === 'busy') return busy();
     for (let tries = 0; tries < 3; tries++) {

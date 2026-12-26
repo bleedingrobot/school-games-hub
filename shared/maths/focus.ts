@@ -32,6 +32,8 @@ export interface MathsFocus {
   own: { skills: string[]; onlyThese: boolean } | null;
   /** The ladder: whether the class has auto on, and where the student starts. Present whatever the source, so a teacher's focus doesn't hide the student's place. */
   ladder?: LadderInfo;
+  /** The player picked Literacy, in a game that has it: questions come from this pack instead (shared/literacy/pack.ts, server only). */
+  makePack?: (stats: FactStats[], random?: () => number) => SkillPack;
 }
 
 export const AUTO_FOCUS: MathsFocus = { source: 'auto', skills: [], onlyThese: false, endsAt: null, canChoose: true, own: null, ladder: NO_LADDER };
@@ -202,6 +204,7 @@ export interface FocusOptions {
  * pack, asking only that focus. `stats` is every record the student has, whatever pack kept it.
  */
 export function makeFocusPack(stats: FactStats[], focus: MathsFocus | null | undefined, opts: FocusOptions = {}, random?: () => number, now?: () => number): SkillPack {
+  if (focus?.makePack) return focus.makePack(stats, random);
   if (usesLadder(focus))
     return new AutoPack(stats, random, now, {
       enabledTables: opts.enabledTables,

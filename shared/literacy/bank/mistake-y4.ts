@@ -1,0 +1,72 @@
+import type { BankSkill } from './bank';
+
+export const MISTAKE_Y4: BankSkill = {
+  id: 'mistake-y4',
+  help: { title: 'Read it slowly and hunt for one slip', steps: ['Read the whole sentence aloud.', 'Check capitals and words that sound alike.', 'Check that the words match each other.'] },
+  types: [
+    { id: 'to-too-two', ask: 'Tap the part that is wrong.', tip: 'Check any word that sounds like “two”.', lines: [
+      '“We went too the shop.”|too|We|went|the shop',
+      '“I have to eyes and one nose.”|to|I have|eyes|one nose',
+      '“This soup is to hot for me.”|to|This soup|hot|for me',
+      '“Can I come two the park?”|two|Can I|come|the park',
+      '“Mia has too hens and a duck.”|too|Mia has|hens|a duck',
+      '“Sione went to bed to early.”|to early|Sione|went|to bed',
+    ] },
+    { id: 'there-their', ask: 'Tap the part that is wrong.', tip: 'Check the words that sound alike. Is it about a place or who owns it?', lines: [
+      '“The boys packed there bags.”|there|The boys|packed|bags',
+      '“Put the box over their.”|their|Put|the box|over',
+      '“Their going to the pool today.”|Their|going|to the pool|today',
+      '“The kids fed they’re lambs.”|they’re|The kids|fed|lambs',
+      '“I can see a nest up their.”|their|I can see|a nest|up',
+      '“There dog likes to dig.”|There|dog|likes|to dig',
+    ] },
+    { id: 'was-were', ask: 'Tap the part that is wrong.', tip: 'Check was and were. Is it about one, or more than one?', lines: [
+      '“They was playing tag.”|was|They|playing|tag',
+      '“We was at the beach all day.”|was|at the beach|all|day',
+      '“The girls was singing a song.”|was|singing|a|song',
+      '“My dad were cooking tea.”|were|cooking|tea',
+      '“You was very kind to me.”|was|very|kind|to me',
+      '“The puppy were asleep on my bed.”|were|asleep|my bed',
+    ] },
+    { id: 'is-are', ask: 'Tap the part that is wrong.', tip: 'Check is and are. Count who or what it is about.', lines: [
+      '“The ducks is in the pond.”|is|in|the pond',
+      '“My shoes is under the bed.”|is|under|the bed',
+      '“Our cat are very fluffy.”|are|very|fluffy',
+      '“Those apples is nice and red.”|is|nice|and red',
+      '“This book are about whales.”|are|about|whales',
+      '“Ana and Ben is in my team.”|is|in|my team',
+    ] },
+    { id: 'capitals', ask: 'Tap the part that is wrong.', tip: 'Look for names, days, months and places.', lines: [
+      '“On monday we had a swim.”|monday|On|we had|a swim',
+      '“My friend hana has a new bike.”|hana|My friend|a new|bike',
+      '“We drove to napier for the holidays.”|napier|We drove|for the|holidays',
+      '“My birthday is in june this year.”|june|My birthday|is in|this year',
+      '“Next week i am going camping.”|i|Next week|am going|camping',
+      '“On sunday, Koro took us fishing.”|sunday|Koro|took us|fishing',
+    ] },
+    { id: 'past', ask: 'Tap the part that is wrong.', tip: 'It happened already. Does every doing word say so?', lines: [
+      '“Yesterday we go to the farm.”|go|we|to|the farm',
+      '“Last night I see a morepork.”|see|I|a|morepork',
+      '“Last week Tama wins the race.”|wins|Tama|the|race',
+      '“Yesterday Mum bakes a big cake.”|bakes|Mum|a big|cake',
+      '“Last Friday we play in the final.”|play|we|in|the final',
+      '“Last summer we swim every day.”|swim|we|every|day',
+    ] },
+    { id: 'a-an', ask: 'Tap the part that is wrong.', tip: 'Check a and an. Listen to the sound that comes next.', lines: [
+      '“I ate a apple at lunch.”|a apple|I ate|at|lunch',
+      '“We saw an kiwi at the zoo.”|an kiwi|We saw|at|the zoo',
+      '“Ben found a egg in the grass.”|a egg|Ben found|in|the grass',
+      '“Mia drew an house with a red roof.”|an house|Mia drew|with|a red roof',
+      '“The farmer has a old truck.”|a old|The farmer|has|truck',
+      '“Nan gave me an banana for later.”|an banana|Nan gave me|for|later',
+    ] },
+    { id: 'more-than-one', ask: 'Tap the part that is wrong.', tip: 'Check the things being counted. Is the ending right?', lines: [
+      '“I have two cat at home.”|cat|I have|at|home',
+      '“Rua ate three plum after school.”|plum|Rua ate|after|school',
+      '“Five boat sailed into the bay.”|boat|sailed|into|the bay',
+      '“Our class planted ten tree today.”|tree|Our class|planted|today',
+      '“There are lots of star in the sky.”|star|There are|lots of|in the sky',
+      '“Dad bought one eggs at the market.”|eggs|Dad bought|at|the market',
+    ] },
+  ],
+};

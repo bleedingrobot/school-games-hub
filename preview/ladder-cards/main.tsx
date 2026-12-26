@@ -3,6 +3,7 @@
  * ?keys=a,b,c shows one question per generated question type (?mc=1 as choices); ?demo=y1 shows Card Y1's sample questions.
  * ?skills=a,b shows every question type of those ladder skills; ?w=360 sets each box's width (a phone is about 360-390).
  * ?modal=1 shows only the first one, as the full question box over the page (for checking phone and iPad heights).
+ * ?skills=lit:long-i,lit:all shows literacy skills (shared/literacy): each question type's longest choices and longest sentence.
  * Each question is in its own box with data-shot="<key>" so a script can take one picture per question.
  *   npx vite --config vite.ladder-cards-preview.config.ts
  * `npm run ladder:shots` (scripts/ladder-shots.mjs) uses this page for the phone check before a ladder PR merges.
@@ -12,17 +13,28 @@ import { generatedPack } from '../../shared/maths/skillPacks/generated';
 import { LADDER, questionForKey } from '../../shared/maths/ladder';
 import { seededRandom } from '../../shared/maths/serverQuestions';
 import type { Question } from '../../shared/maths/skillPack';
+import { BANK } from '../../shared/literacy/bank';
+import { readLine } from '../../shared/literacy/bank/bank';
+import { keyOf, literacyQuestion } from '../../shared/literacy/pack';
 import { QuestionModal } from '../../src/maths/QuestionModal';
 import '../../src/styles.css';
 
 const url = new URL(location.href);
 const skillIds = (url.searchParams.get('skills') ?? '').split(',').filter(Boolean);
 const keys = [...(url.searchParams.get('keys') ?? '').split(',').filter(Boolean), ...LADDER.filter((s) => skillIds.includes(s.id) || (skillIds.includes('all') && s.inAuto !== false)).flatMap((s) => s.keys)];
+const longest = (lines: readonly string[], size: (line: string) => number) => lines.reduce((best, l, i) => (size(l) > size(lines[best]) ? i : best), 0);
+const literacy = [...BANK.values()]
+  .filter((s) => skillIds.includes(`lit:${s.id}`) || skillIds.includes('lit:all'))
+  .flatMap((s) => s.types.flatMap((t) => {
+    const choices = longest(t.lines, (l) => Math.max(...[readLine(l).right, ...readLine(l).wrong].map((c) => c.length)));
+    const text = longest(t.lines, (l) => readLine(l).text.length);
+    return [...new Set([choices, text])].map((line) => ({ key: keyOf(s.id, t.id), line }));
+  }));
 const width = Number(url.searchParams.get('w')) || 400;
 // ?from=0&count=25 shows a slice (a page of 900 question boxes is too slow); the full count is on <body data-total>.
 const from = Number(url.searchParams.get('from')) || 0;
 const count = Number(url.searchParams.get('count')) || Infinity;
-document.body.dataset.total = String(keys.length);
+document.body.dataset.total = String(keys.length + literacy.length);
 const mc = url.searchParams.get('mc') === '1';
 const seed = url.searchParams.get('seed') ?? 'gallery';
 
@@ -43,6 +55,7 @@ function questions(): Question[] {
   if (url.searchParams.get('demo') === 'y1') return Y1;
   const pack = generatedPack([], seededRandom(seed));
   // Keys the generated pack doesn't make (the early facts, place value, times tables) come from their own ladder pack.
+  if (literacy.length) return literacy.slice(from, from + count).map(({ key, line }, i) => ({ ...literacyQuestion(key, line, seededRandom(`${seed}:${key}`)), id: i + 1 }));
   return keys.slice(from, from + count).map((key, i) => (pack.owns(key) ? { ...pack.questionFor(key, 'focus', { multipleChoice: mc }), id: i + 1 } : questionForKey(key, i + 1, seededRandom(`${seed}:${key}`)))).filter((q): q is Question => q !== null);
 }
 

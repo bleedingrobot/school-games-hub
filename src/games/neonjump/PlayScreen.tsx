@@ -19,7 +19,7 @@ import { useSound } from '../../sound';
 import { playSound, type GameSound } from '../sounds';
 import { useMusic } from '../classlive/music';
 import { preload } from './art';
-import type { FinishReply, NeonJumpBackend, StartReply } from './backend';
+import type { DoorSign, FinishReply, NeonJumpBackend, StartReply } from './backend';
 import { Fx } from './effects';
 import { TRAIL, abacusWorn, rainbow } from './look';
 import { PixelFace, PixelSays } from './Pixel';
@@ -50,13 +50,18 @@ export function advance(course: Course, state: RunState, mask: number, masks: nu
   return stepRun(course, state, mask, ctx);
 }
 
-const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
+const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure, literacy: q.literacy });
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
   if (!Number.isFinite(answer)) return '';
   return parts.some((p) => p.includes('?')) ? parts.map((p) => p.replace('?', String(answer))).join(' ') : `${parts.join(' ')} = ${answer}`;
 }
+
+/** A door group's sign: the sum, or in literacy the word with its gap ("br__t"). */
+const doorSign = (d: DoorSign | undefined): string | null => d?.parts.join(' ') ?? null;
+/** What its doors show: numbers, or in literacy the letters to pick. */
+const doorShows = (d: DoorSign | undefined): readonly (number | string)[] => d?.names ?? d?.labels ?? [];
 
 type Pause = 'question' | 'leave' | 'end' | null;
 
@@ -593,8 +598,8 @@ export function PlayScreen({ backend, start, progress, guide = false, firstTime 
         state: s, time: g.time, camX: g.camX, zoom,
         shakeX: shakeAmt ? (Math.random() - 0.5) * shakeAmt : 0, shakeY: shakeAmt ? (Math.random() - 0.5) * shakeAmt : 0,
         bot: { pose: air ? 'jump' : 'run', sx, sy, alpha: 1, scale, spin, x: botX, y: botY, hidden: scale <= 0.02, beam: g.beam },
-        look, labels: start.maths ? course.doors.map((d) => start.doors.find((x) => x.group === d.i)?.labels ?? []) : null,
-        signs: course.doors.map((d) => (start.maths ? start.doors.find((x) => x.group === d.i)?.parts.join(' ') ?? null : null)),
+        look, labels: start.maths ? course.doors.map((d) => doorShows(start.doors.find((x) => x.group === d.i))) : null,
+        signs: course.doors.map((d) => (start.maths ? doorSign(start.doors.find((x) => x.group === d.i)) : null)),
         doorRight: g.doorRight, charge: s.mode === 'docked' ? g.docked : null,
         arrow: guidingRef.current && (g.guideStep === 'gap' || g.guideStep === 'run') ? gapAt : null,
         bossFlash: g.bossFlash, fx, reduced, flash: g.flash, pulse: g.pulse,
@@ -604,7 +609,7 @@ export function PlayScreen({ backend, start, progress, guide = false, firstTime 
       const steps = s.t + s.bumps * BUMP_PENALTY_STEPS - g.stationsRight * STATION_BONUS_STEPS - g.doorsRight * DOOR_BONUS_STEPS;
       const tenths = Math.max(0, Math.floor(steps / (STEPS_PER_SECOND / 10)));
       const near = start.maths ? course.doors.find((d) => s.doors[d.i] === null && s.x > d.signX - 4 && s.x < d.c + 1) : undefined;
-      const sign = near ? start.doors.find((x) => x.group === near.i)?.parts.join(' ') ?? null : null;
+      const sign = near ? doorSign(start.doors.find((x) => x.group === near.i)) : null;
       const shield = s.t < s.shieldUntil;
       const docked = s.mode === 'docked';
       const ready = s.mode === 'ready';

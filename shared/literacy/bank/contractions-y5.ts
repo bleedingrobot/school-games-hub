@@ -1,0 +1,70 @@
+import type { BankSkill } from './bank';
+
+export const CONTRACTIONS_Y5: BankSkill = {
+  id: 'contractions-y5',
+  help: { title: 'The apostrophe stands where letters were left out', steps: ['Say the long way first.', 'Find which letters were dropped and put ’ there.', '’s and ’d can stand for two things, so read the whole sentence.'] },
+  types: [
+    { id: 'not-odd', ask: '', tip: 'Not turns into n’t, but some of these words change more than that.', lines: [
+      'What is the short way to write “will not”?|won’t|wouldn’t|weren’t',
+      'What is the short way to write “shall not”?|shan’t|shouldn’t|wasn’t',
+      'What is the short way to write “cannot”?|can’t|couldn’t|won’t',
+      'What is the short way to write “do not”?|don’t|doesn’t|didn’t',
+      'What is the short way to write “does not”?|doesn’t|don’t|didn’t',
+      'What is the short way to write “did not”?|didn’t|doesn’t|don’t',
+    ] },
+    { id: 'not', ask: '', tip: 'Not turns into n’t. Keep the word before it.', lines: [
+      'What is the short way to write “should not”?|shouldn’t|couldn’t|wouldn’t',
+      'What is the short way to write “could not”?|couldn’t|can’t|shouldn’t',
+      'What is the short way to write “must not”?|mustn’t|mightn’t|needn’t',
+      'What is the short way to write “need not”?|needn’t|mustn’t|mightn’t',
+      'What is the short way to write “is not”?|isn’t|aren’t|wasn’t',
+      'What is the short way to write “were not”?|weren’t|wasn’t|aren’t',
+    ] },
+    { id: 'am-are', ask: '', tip: 'Think about am and are. Which letter is dropped?', lines: [
+      'What is the short way to write “I am”?|I’m|I’ll|I’ve',
+      'What is the short way to write “you are”?|you’re|your|you’ve',
+      'What is the short way to write “we are”?|we’re|we’ve|were',
+      'What is the short way to write “they are”?|they’re|their|there',
+      'What is the short way to write “who are”?|who’re|who’ve|who’s',
+    ] },
+    { id: 'is-us', ask: '', tip: 'Look at the second word. Which letters drop out of it?', lines: [
+      'What is the short way to write “that is”?|that’s|that’ll|that’d',
+      'What is the short way to write “there is”?|there’s|theirs|there’ll',
+      'What is the short way to write “here is”?|here’s|here’ll|here’d',
+      'What is the short way to write “where is”?|where’s|where’d|where’ll',
+      'What is the short way to write “who is”?|who’s|whose|who’d',
+      'What is the short way to write “let us”?|let’s|lets|let',
+    ] },
+    { id: 'have', ask: '', tip: 'Which letters are left at the end of have?', lines: [
+      'What is the short way to write “might have”?|might’ve|mightn’t|mustn’t',
+      'What is the short way to write “must have”?|must’ve|mustn’t|mightn’t',
+      'What is the short way to write “would have”?|would’ve|wouldn’t|won’t',
+      'What is the short way to write “who have”?|who’ve|who’s|who’re',
+      'What is the short way to write “there have”?|there’ve|there’s|there’ll',
+    ] },
+    { id: 's-means', ask: '', tip: '’s can mean is or has. Try each one in the sentence.', lines: [
+      '“It’s raining.” What does It’s mean here?|It is|It has|It was',
+      '“He’s eaten his lunch.” What does He’s mean here?|He has|He is|He was',
+      '“She’s reading a book.” What does She’s mean here?|She is|She has|She was',
+      '“What’s he got?” What does What’s mean here?|What has|What is|What was',
+      '“It’s been a fun day.” What does It’s mean here?|It has|It is|It was',
+      '“Where’s my hat?” What does Where’s mean here?|Where is|Where has|Where was',
+    ] },
+    { id: 'd-means', ask: '', tip: '’d can mean had or would. Try each one in the sentence.', lines: [
+      '“I’d like a turn.” What does I’d mean here?|I would|I had|I did',
+      '“I’d gone before you came.” What does I’d mean here?|I had|I would|I did',
+      '“We’d better go.” What does We’d mean here?|We had|We would|We did',
+      '“She’d love a puppy.” What does She’d mean here?|She would|She had|She did',
+      '“They’d finished tea.” What does They’d mean here?|They had|They would|They did',
+      '“He’d be happy to help.” What does He’d mean here?|He would|He had|He did',
+    ] },
+    { id: 'fit', ask: 'Which one fits?', tip: 'Say the long way for each choice in the gap.', lines: [
+      '__ got a new puppy!|We’ve|We’re|We’ll',
+      '__ going to the pool after school.|They’re|They’ve|Their',
+      'I think __ my turn now.|it’s|its|it',
+      '__ been to Rotorua twice.|I’ve|I’m|I’ll',
+      'Do you know __ coming to tea?|who’s|whose|who’ve',
+      'If you hurry, __ catch the bus.|you’ll|you’ve|you’re',
+    ] },
+  ],
+};

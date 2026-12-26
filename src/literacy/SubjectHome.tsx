@@ -7,6 +7,7 @@ import { Navigate, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { readSubject, saveSubject, type Subject } from './subject';
 import { literacyOpenTo } from './switch';
+import { useSubjectSaved } from './useSubjectSaved';
 import './literacy.css';
 
 const SUBJECTS: { id: Subject; name: string; emoji: string; line: string }[] = [
@@ -18,7 +19,9 @@ export function SubjectHome({ maths }: { maths: ReactNode }) {
   const { profile } = useAuth();
   const navigate = useNavigate();
   const [subject, setSubject] = useState(() => (profile ? readSubject(profile.id) : null));
-  if (!profile || !literacyOpenTo(profile.role)) return maths;
+  const open = !!profile && literacyOpenTo(profile.role);
+  useSubjectSaved(open && subject === 'maths' ? 'maths' : null);
+  if (!open) return maths;
   if (subject === 'literacy') return <Navigate to="/literacy" replace />;
 
   const pick = (next: Subject) => {

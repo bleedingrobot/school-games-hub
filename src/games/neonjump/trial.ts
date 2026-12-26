@@ -1,6 +1,6 @@
 /** Neon Jump's trial backend: the whole game in this browser, for the preview. Never talks to the school's server. */
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/neonjump/memoryServices';
-import { handleNeonJump, unplayed } from '../../../shared/neonjump/server';
+import { handleNeonJump, unplayed, type NeonJumpServices } from '../../../shared/neonjump/server';
 import { emptyProgress, LOOKS, type Progress } from '../../../shared/neonjump/collection';
 import { LEVELS } from '../../../shared/neonjump/levels';
 import { fromServer } from './backend';
@@ -16,7 +16,7 @@ interface TrialSave {
 const PUPIL = 'preview-pupil';
 
 /** The whole game in this browser, kept under `storageKey`, plus the preview's tools. */
-export function trialBackend({ storageKey }: { storageKey: string }) {
+export function trialBackend({ storageKey, asks }: { storageKey: string; asks?: Pick<NeonJumpServices, 'maths'> }) {
   const fresh = (): TrialSave => ({ data: emptyData(), maths: true, ahead: 0 });
   const read = (): TrialSave => {
     try {
@@ -37,7 +37,7 @@ export function trialBackend({ storageKey }: { storageKey: string }) {
   };
   // The server refuses a run finished faster than real time; the preview plays in real time, so only a skip needs it.
   const services = () =>
-    memoryServices({ data: save.data, settings: () => ({ enabled: true, maths: save.maths, unlimited: false }), now: () => Date.now() + save.ahead, changed: write });
+    ({ ...memoryServices({ data: save.data, settings: () => ({ enabled: true, maths: save.maths, unlimited: false }), now: () => Date.now() + save.ahead, changed: write }), ...asks });
 
   const backend = fromServer(async (body) => {
     save = read();

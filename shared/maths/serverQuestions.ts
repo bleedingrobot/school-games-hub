@@ -9,6 +9,7 @@
  * `seededRandom` gives exactly the same numbers as Marble Rush's own copy (shared/marble/maths.ts on its branch), so
  * Marble can switch to this one without any run changing.
  */
+import { isLiteracyKey, type LiteracyShow } from '../literacy/show';
 import type { Figure } from './figure';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
 import { isFocusKey, solveParts, type MathsFocus } from './focus';
@@ -50,6 +51,8 @@ export interface PublicQuestion {
   figure?: Figure;
   /** The ladder skill (not the key, which could give the answer away), so the question box shows timed or untimed. */
   ladderSkill?: string;
+  /** A literacy question: what Hear it says and its Help me card. */
+  literacy?: LiteracyShow;
 }
 
 export function publicQuestion(q: Question, slot: number): PublicQuestion {
@@ -64,6 +67,7 @@ export function publicQuestion(q: Question, slot: number): PublicQuestion {
     ...(q.maxLength ? { maxLength: q.maxLength } : {}),
     ...(q.figure ? { figure: q.figure } : {}),
     ...(ladderSkillOf(q.factKey) ? { ladderSkill: ladderSkillOf(q.factKey) } : {}),
+    ...(q.literacy ? { literacy: q.literacy } : {}),
   };
 }
 
@@ -76,12 +80,15 @@ export interface MathsContext {
 
 /** The answer and the mastery record of a stored question. Null if it can't be marked. */
 export function markQuestion(q: Question | undefined): { answer: number; key: string } | null {
-  if (q && typeof q.answer === 'number' && Number.isFinite(q.answer) && typeof q.factKey === 'string' && isFocusKey(q.factKey)) {
+  if (q && typeof q.answer === 'number' && Number.isFinite(q.answer) && typeof q.factKey === 'string' && (isFocusKey(q.factKey) || isLiteracyKey(q.factKey))) {
     return { answer: q.answer, key: q.factKey };
   }
   const solved = solveParts(q?.parts);
   return solved ? { answer: solved.answer, key: solved.keys[0] } : null;
 }
+
+/** True when a visit made earlier asks the other subject from the one picked now, so a game starts a fresh one. */
+export const otherSubject = (questions: readonly Question[], literacy: boolean): boolean => questions.some((q) => isLiteracyKey(q.factKey) !== literacy);
 
 /** Decimal answers are typed as text, so compare with a hair of room. */
 export const sameAnswer = (typed: number, answer: number): boolean => Math.abs(typed - answer) < 1e-9;

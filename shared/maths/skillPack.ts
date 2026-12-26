@@ -4,6 +4,7 @@
  * dropped in without touching game code.
  */
 import type { FactAnswer, FactStats } from './leitner';
+import type { LiteracyShow } from '../literacy/show';
 import type { Figure } from './figure';
 import type { Band, QuestionContext } from './selector';
 
@@ -46,6 +47,8 @@ export interface Question {
    * `spoken` still say everything needed to answer, so a game that doesn't draw it still works.
    */
   figure?: Figure;
+  /** A literacy question (shared/literacy): what Hear it says and its Help me card. The box then uses none of its maths help. */
+  literacy?: LiteracyShow;
   /** The numbers the question was made from, so the server can make it again and check it. */
   params?: number[];
   band: Band;
@@ -72,4 +75,6 @@ export interface SkillPack {
   stats(): FactStats[];
   /** Hears every answer as it's recorded (for saving). Returns a function that stops listening. */
   onAnswer(listener: (answer: FactAnswer) => void): () => void;
+  /** Literacy only: a question short enough for Neon Jump's answer doors, with at least this many choices. */
+  doorQuestion?(lanes: number): Question;
 }

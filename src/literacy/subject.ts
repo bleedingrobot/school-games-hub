@@ -1,4 +1,7 @@
-/** The subject picked after signing in, kept for this visit only (this browser tab) and for this person only. */
+/**
+ * The subject picked after signing in, kept for this visit only (this browser tab) and for this person only. The games' server
+ * is told separately (useSubjectSaved.ts).
+ */
 export type Subject = 'maths' | 'literacy';
 
 const KEY = 'sgh-subject';

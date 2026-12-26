@@ -154,7 +154,8 @@ $$, array[
   'assessment_class_marking', 'assessment_review', 'assessment_record_auto', 'assessment_set_mark',
   'assessment_report', 'assessment_school_sittings', 'teacher_assessment_results',
   'school_terms', 'admin_school_terms', 'admin_set_school_terms', 'admin_pulse_edges',
-  'facts_check_open', 'facts_check_class_sittings', 'facts_check_teacher_view', 'facts_check_end', 'facts_check_pupil_state', 'facts_check_join'
+  'facts_check_open', 'facts_check_class_sittings', 'facts_check_teacher_view', 'facts_check_end', 'facts_check_pupil_state', 'facts_check_join',
+  'set_my_subject', 'my_literacy'
 ] || (select array_agg(name) from t_game_functions),
   'signed-in users can call only this list of functions, and each game''s own two (each checks who is asking)');
 

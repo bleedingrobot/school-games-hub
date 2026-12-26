@@ -5,6 +5,8 @@
  *
  *   LADDER_SHOTS=skill-a,skill-b npm run ladder:shots     (or LADDER_SHOTS_KEYS=key1,key2, or LADDER_SHOTS=all)
  *
+ * Literacy skills are named with lit: in front (LADDER_SHOTS=lit:long-i, or lit:all).
+ *
  * Writes ladder-shots/ (gitignored): index.html + img/*.png. Look at every picture before merging, and put the page in
  * front of James (an artifact, like the PAT questions page) before a ladder PR merges.
  */
@@ -85,7 +87,7 @@ async function shoot(box) {
 
 try {
   for (let from = start, total = start + 1; from < total; from += 25) {
-    await page.goto(`${base}?skills=${skills}&keys=${encodeURIComponent(keys)}&w=${WIDTH}&seed=phone&from=${from}&count=25`);
+    await page.goto(`${base}?skills=${encodeURIComponent(skills)}&keys=${encodeURIComponent(keys)}&w=${WIDTH}&seed=phone&from=${from}&count=25`);
     await page.waitForFunction(() => document.body.dataset.total !== undefined, null, { timeout: 30000 });
     total = Number(await page.evaluate(() => document.body.dataset.total));
     await page.waitForTimeout(800);
