@@ -1,3 +1,4 @@
+import { isLiteracyKey } from '../../../shared/literacy/show';
 import { FLUENT_DAYS, TOP_BOX, keptMs, quickMsForPack } from '../../../shared/maths/config';
 import { groupByPack } from '../../../shared/maths/focus';
 import type { FactAnswer } from '../../../shared/maths/leitner';
@@ -119,6 +120,25 @@ export async function recordMathsAnswers(
 ): Promise<Recorded> {
   await loadTiming(rpc);
   const result: Recorded = { saved: 0, failed: 0 };
+  // Literacy answers (shared/literacy) go to their own records and never touch the maths ones, a maths focus or the maths ladder.
+  const literacy = answers.filter((a) => isLiteracyKey(a.key));
+  if (literacy.length) {
+    try {
+      const { data, error } = await rpc('record_literacy_answers', {
+        player,
+        batch_id: await batchIdFor(`${from}:${once}:literacy`),
+        answers: literacy.map(({ key, correct, at }) => ({ key, correct, at })),
+      });
+      if (error) {
+        result.failed++;
+        console.error(`${from}: record literacy failed (${error.code ?? 'unknown'})`);
+      } else result.saved += typeof data === 'number' ? data : 0;
+    } catch {
+      result.failed++;
+      console.error(`${from}: record literacy failed`);
+    }
+    if (literacy.length === answers.length) return result;
+  }
   for (const [pack, all] of groupByPack(answers)) {
     for (const { kind, answers: group, quickMs: groupQuick } of quickGroups(pack, all, quickMs)) {
       try {

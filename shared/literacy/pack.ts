@@ -1,0 +1,134 @@
+/**
+ * The literacy ladder as a game asks it: about 60% from the first skill that isn't ticked, 30% review of the skills before it and
+ * 10% a look at the next one, weaker question types more often, and a type missed comes back a few questions later (the maths
+ * ladder's own picking rules, shared/maths/selector.ts). Server only: it holds the question bank.
+ */
+import { AUTO_FOCUS, type MathsFocus } from '../maths/focus';
+import { newStats, type FactAnswer, type FactStats } from '../maths/leitner';
+import { newMemory, pickFromPools, scheduleRepeat, type Pools, type SessionMemory } from '../maths/selector';
+import type { AnswerResult, Question, QuestionContext, SkillPack } from '../maths/skillPack';
+import { BANK } from './bank';
+import { readLine, type BankSkill, type BankType } from './bank/bank';
+import { fillGap, GAP, isLiteracyKey, literacyFact } from './show';
+import { literacyProgress, LITERACY_SKILLS } from './skills';
+
+export const keyOf = (skill: string, type: string) => `lit:${skill}:${type}`;
+const keysOf = (skill: BankSkill) => skill.types.map((t) => keyOf(skill.id, t.id));
+
+const FOUND = new Map<string, { skill: BankSkill; type: BankType }>();
+for (const skill of BANK.values()) for (const type of skill.types) FOUND.set(keyOf(skill.id, type.id), { skill, type });
+
+function shuffled<T>(list: readonly T[], random: () => number): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** One line of the bank as a question. Its choices are numbered as shown, like every pick-one question on the hub. */
+export function literacyQuestion(key: string, line: number, random: () => number): Question {
+  const found = FOUND.get(key);
+  if (!found) throw new Error(`literacy: no question type "${key}"`);
+  const { skill, type } = found;
+  const { text, right, wrong } = readLine(type.lines[line]);
+  const labels = shuffled([right, ...wrong], random);
+  const heard = fillGap(text, type.sound ? right : 'blank') ?? text;
+  return {
+    id: 0,
+    skill: skill.id,
+    factKey: key,
+    kind: 'literacy',
+    parts: [text],
+    spoken: heard,
+    ...(type.ask ? { prompt: type.ask } : {}),
+    answer: labels.indexOf(right),
+    choices: labels.map((_, i) => i),
+    choiceLabels: labels,
+    literacy: {
+      say: [heard, ...(type.ask ? [type.ask] : []), ...(type.sound ? [] : labels.map((l) => (/[.?!]$/.test(l) ? l : `${l}.`)))],
+      help: { title: skill.help.title, steps: [...skill.help.steps, type.tip] },
+    },
+    band: 'focus',
+  };
+}
+
+export class LiteracyPack implements SkillPack {
+  readonly id = 'literacy';
+  readonly label = 'Literacy';
+  readonly curriculumTags = LITERACY_SKILLS.map((s) => s.practice);
+  private byKey: Map<string, FactStats>;
+  private memory: SessionMemory = newMemory();
+  private used = new Set<string>();
+  private asked = 0;
+  private listeners = new Set<(answer: FactAnswer) => void>();
+
+  constructor(
+    saved: readonly FactStats[] = [],
+    private random: () => number = Math.random,
+  ) {
+    this.byKey = new Map(saved.filter((s) => isLiteracyKey(s.key)).map((s) => [s.key, s]));
+  }
+
+  onAnswer(listener: (answer: FactAnswer) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  stats(): FactStats[] {
+    return [...this.byKey.values()];
+  }
+
+  /** The question types to draw from: the first skill without its tick, the ones ticked before it, and the next one up. */
+  private pools(): Pools {
+    const progress = literacyProgress(this.byKey.values()).filter((p) => BANK.has(p.skill.id));
+    const keys = (p: (typeof progress)[number]) => keysOf(BANK.get(p.skill.id)!);
+    const todo = progress.filter((p) => !p.done);
+    return { focus: todo[0] ? keys(todo[0]) : [], review: progress.filter((p) => p.done).flatMap(keys), stretch: todo[1] ? keys(todo[1]) : [] };
+  }
+
+  private ask(key: string, band: Question['band']): Question {
+    // A line not asked yet this visit, while there is one.
+    const all = FOUND.get(key)!.type.lines.map((_, i) => i);
+    let left = all.filter((i) => !this.used.has(`${key}:${i}`));
+    if (!left.length) {
+      all.forEach((i) => this.used.delete(`${key}:${i}`));
+      left = all;
+    }
+    const line = left[Math.floor(this.random() * left.length)];
+    this.used.add(`${key}:${line}`);
+    return { ...literacyQuestion(key, line, this.random), band, id: ++this.asked };
+  }
+
+  nextQuestion(ctx: QuestionContext = {}): Question | null {
+    const picked = pickFromPools(this.pools(), ctx, this.byKey, this.memory, this.random);
+    return picked && this.ask(picked.key, picked.band);
+  }
+
+  /**
+   * A question for a Neon Jump answer door, read while running: only a word with a gap ("br__t") on the sign, so only the types
+   * marked for it. From skills they have started or ticked where there are any, or else the lowest skill that has some.
+   */
+  doorQuestion(lanes: number): Question {
+    const fits = (keys: string[]) => keys.filter((k) => FOUND.get(k)!.type.door && FOUND.get(k)!.type.lines.every((l) => l.split('|').length > lanes));
+    const { focus, review } = this.pools();
+    let keys = fits([...review, ...focus]);
+    if (!keys.length) keys = fits([...FOUND.keys()]);
+    const q = this.ask(keys[Math.floor(this.random() * keys.length)], 'review');
+    const word = q.parts[0].split(' ').find((w) => w.includes(GAP)) ?? q.parts[0];
+    return { ...q, parts: [word.replace(/[.,?!“”]/g, '')], prompt: undefined };
+  }
+
+  recordAnswer(q: Question, answer: number): AnswerResult {
+    const correct = answer === q.answer;
+    const stats = this.byKey.get(q.factKey) ?? newStats(q.factKey);
+    this.byKey.set(q.factKey, { ...stats, attempts: stats.attempts + 1, correct: stats.correct + (correct ? 1 : 0) });
+    if (!correct) scheduleRepeat(this.memory, q.factKey, this.random);
+    this.listeners.forEach((l) => l({ key: q.factKey, correct, ms: 0, at: Date.now() }));
+    return { correct, fact: literacyFact(q.parts[0], q.choiceLabels?.[q.answer] ?? ''), boxBefore: stats.box, boxAfter: stats.box };
+  }
+}
+
+/** What a game's server uses in place of a maths focus when the player has picked Literacy: every question then comes from here. */
+export const literacyFocus = (): MathsFocus => ({ ...AUTO_FOCUS, makePack: (stats, random) => new LiteracyPack(stats, random) });

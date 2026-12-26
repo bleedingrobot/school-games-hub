@@ -58,7 +58,7 @@ export interface SceneInput {
   bot: BotDraw;
   look: BotLook;
   /** Each door group's numbers (top lane first), or null when maths is off (the doors show arrows). */
-  labels: number[][] | null;
+  labels: ReadonlyArray<readonly (number | string)[]> | null;
   /** Each door group's question, shown on its floating sign. */
   signs: Array<string | null>;
   /** Right (true), wrong (false) or not known yet (null) for each picked door group. */

@@ -1,0 +1,25 @@
+/**
+ * What a literacy question carries to the question box besides a normal question (docs/plans/ladder-literacy/PLAN.md). Kept
+ * apart from the question bank so the bank, with its answers, never reaches the browser.
+ */
+
+/** Where the missing letters or words go in a sentence. */
+export const GAP = '__';
+
+/** Every literacy record's key: "lit:long-i:igh-end" (the skill, then the question type). */
+export const LITERACY_KEY = /^lit:([a-z0-9-]{1,40}):([a-z0-9-]{1,40})$/;
+export const isLiteracyKey = (key: string | undefined): boolean => !!key && LITERACY_KEY.test(key);
+export const literacySkillOf = (key: string): string | null => LITERACY_KEY.exec(key)?.[1] ?? null;
+
+export interface LiteracyShow {
+  /** What Hear it says, line by line. */
+  say: string[];
+  /** Its Help me card: how to work it out, never the answer. */
+  help: { title: string; steps: string[] };
+}
+
+/** The sentence with its gap filled, or null when it has no gap. */
+export const fillGap = (sentence: string, label: string): string | null => (sentence.includes(GAP) ? sentence.replace(GAP, label) : null);
+
+/** What the box says after a wrong answer: the finished sentence, or the answer on its own. */
+export const literacyFact = (sentence: string, label: string): string => fillGap(sentence, label) ?? `The answer is: ${label}`;

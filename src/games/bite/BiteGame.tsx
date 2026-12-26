@@ -39,7 +39,7 @@ const SAVE_GAP_MS = 20_000;
 
 const shown = (q: PublicQuestion): ShownQuestion => ({
   id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
-  maxLength: q.maxLength, input: q.input, figure: q.figure,
+  maxLength: q.maxLength, input: q.input, figure: q.figure, literacy: q.literacy,
 });
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */

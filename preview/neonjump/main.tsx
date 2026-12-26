@@ -12,10 +12,13 @@ import { GameMusic } from '../../src/games/GameMusic';
 import { SoundProvider } from '../../src/sound';
 import { BOT_RUNS } from '../../shared/neonjump/medals';
 import { unpackInputs } from '../../shared/neonjump/bot';
+import { literacyFocus } from '../../shared/literacy/pack';
 import '../../src/styles.css';
 import './preview.css';
 
-const trial = trialBackend({ storageKey: 'neonjump-preview' });
+// ?literacy asks from the literacy ladder (shared/literacy), as after picking Literacy on the hub.
+const asks = new URLSearchParams(location.search).has('literacy') ? { maths: async () => ({ facts: [], focus: literacyFocus(), settings: {} }) } : undefined;
+const trial = trialBackend({ storageKey: 'neonjump-preview', asks });
 
 // ?watch (or ?watch=3 for three times as fast): the robot plays each level by itself (the bot's run that set the medals);
 // stations and the boss pad still wait for an answer.

@@ -109,4 +109,21 @@ Reading passages wait for the reading curriculum, which James's curriculum proje
 
 ## 4. James's choices
 
-Waiting for his picks (26 Dec 2026).
+"Yes to all 58", by card, 26 Dec 2026. The first six go first, for teachers only, then the rest.
+
+## 5. Built
+
+First six skills (26 Dec 2026), teachers only, in Bite, Paper Boat and Neon Jump.
+
+- `shared/literacy/skills.ts`: the ladder in order (what screens read). `shared/literacy/bank/`: the questions, one file a skill,
+  8 types each with 5 or 6 questions; server only (a test keeps it out of `src/`). `pack.ts` picks and makes questions.
+- **Adding a skill**: a file in `bank/`, a line in `bank/index.ts`, a row in `skills.ts`. `npx vitest run shared/literacy`, then
+  `LADDER_SHOTS=lit:<id> npm run ladder:shots` and look at every picture.
+- **Adding a game**: in its `entry.ts` use `subjectContext` (and `onLiteracy` if it keeps an open set) from
+  `supabase/functions/_shared/subject.ts` in place of `space_maths_context`, pass `literacy: q.literacy` on to `QuestionModal`,
+  take "maths" out of its question wording, and add its card in `src/literacy/LiteracyPage.tsx`. Previews: `?literacy`.
+- Database (`20261226143730_literacy_progress.sql`): the subject picked, and the records, apart from maths. `literacy_open_to()`
+  says who may use it; opening it to pupils means changing that and `src/literacy/switch.ts`.
+- Rules: never timed; a type is secure after three right in a row; a skill ticks at 70% of its types; an answer after Help me
+  doesn't count; Hear it reads the finished sentence and never the letters to pick; Neon Jump's doors show only a short word.
+- Not yet: teacher screens, ladder cheers for literacy, pupils.

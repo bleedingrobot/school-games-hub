@@ -20,6 +20,7 @@ import { QuestionPicture } from './QuestionPicture';
 import { MaterialPicture } from './MaterialPicture';
 import { WatchIt } from './watch/WatchIt';
 import type { AnswerResult, Question } from '../../shared/maths/skillPack';
+import { fillGap, GAP, literacyFact } from '../../shared/literacy/show';
 import { AngleNames, Figure } from './Figure';
 import { isFigure } from '../../shared/maths/figure';
 import { NumberPad } from './NumberPad';
@@ -40,6 +41,8 @@ import './maths.css';
 
 /** How long the feedback shows, in milliseconds. */
 export const FEEDBACK_MS = { right: 800, wrong: 2000 };
+/** A finished sentence takes longer to read than a sum (literacy questions). */
+const LITERACY_WRONG_MS = 4000;
 const MAX_DIGITS = 3;
 
 const PAD_KEY = 'sgh-scribble-open';
@@ -643,6 +646,30 @@ function choicesSize(labels: readonly string[] | undefined): string {
   return longest >= 11 || longestWord >= 9 ? ' question__choices--xlong' : longest >= 9 || longestWord >= 8 ? ' question__choices--long' : longest >= 6 ? ' question__choices--mid' : '';
 }
 
+/** A literacy sentence: the gap is a line to fill, and becomes the answer once marked. */
+function LiteracyLine({ text, filled }: { text: string; filled: string | null }) {
+  if (fillGap(text, '') === null) return <>{text}</>;
+  return (
+    <>
+      {text.split(' ').map((word, i) => {
+        const [before, after] = word.split(GAP);
+        return (
+          <span key={i}>
+            {i > 0 && ' '}
+            {after === undefined ? word : (
+              <span className="question__gapword">
+                {before}
+                <span className="question__gap" data-filled={filled !== null || undefined}>{filled ?? <span className="sr-only">blank</span>}</span>
+                {after}
+              </span>
+            )}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 /** What the comparison signs mean, with the "or equal to" signs spelled out (James, 26 Nov 2026). Only the signs on screen. */
 function SymbolHelp({ shown }: { shown: string }) {
   const has = (c: string) => shown.includes(c);
@@ -669,7 +696,7 @@ function SymbolHelp({ shown }: { shown: string }) {
   );
 }
 
-export type ShownQuestion = Pick<Question, 'id' | 'parts' | 'spoken' | 'prompt' | 'choices' | 'choiceLabels' | 'maxLength' | 'input' | 'figure'> & { answer?: number };
+export type ShownQuestion = Pick<Question, 'id' | 'parts' | 'spoken' | 'prompt' | 'choices' | 'choiceLabels' | 'maxLength' | 'input' | 'figure' | 'literacy'> & { answer?: number };
 
 /**
  * A marked answer, plus what it earned, e.g. "+15 mana" (shown under "Correct!"). `answer` is
@@ -765,7 +792,7 @@ export function QuestionModal({
   };
   const hearIt = () => {
     heard.current = true;
-    const lines = [questionLine(question), ...choiceLines(question)];
+    const lines = question.literacy?.say ?? [questionLine(question), ...choiceLines(question)];
     const from = (i: number): void => speak(lines[i], undefined, i < lines.length - 1 ? () => from(i + 1) : undefined);
     from(0);
   };
@@ -777,11 +804,13 @@ export function QuestionModal({
     },
     [question.id],
   );
-  const help = helpKind(question);
+  const literacy = question.literacy;
+  const help = literacy ? null : helpKind(question);
   // "Less than 90° is ?": the picture names must not come with the same words as the clue.
   const clueQuestion = /^(Between|Less|More|Exactly)/.test(question.parts[0] ?? '') && /kind of angle/i.test(question.prompt ?? '');
   // A picture of the numbers (ten-frames, a number line, fraction bars...) when the question has no figure of its own (H8).
   const picture = useMemo(() => {
+    if (question.literacy) return null;
     const made = pictureFor(question);
     // A sharing question's finished groups are only drawn once Help me is open (`heap`, below).
     // Bars kept for Help me (they would show the answer) are not drawn above the question.
@@ -792,12 +821,12 @@ export function QuestionModal({
   // Every kind of help, best first (James, 26 Nov 2026): the one that matches the picture, then other strategies (a fact
   // they know, doubling or halving), and counting in lots last.
   const cards = useMemo(
-    () => helpCardsFor(question, known ? { known: (key) => known.has(key) } : {}),
+    () => (question.literacy ? [{ kind: 'literacy', ...question.literacy.help }] : helpCardsFor(question, known ? { known: (key) => known.has(key) } : {})),
     [question, known],
   );
   const card = cards[0] ?? null;
   // "Watch it with Pip" (James, 24 Dec 2026): a moving, spoken lesson with this question's numbers, for the skills that have one.
-  const lesson = useMemo(() => lessonFor(question), [question]);
+  const lesson = useMemo(() => (question.literacy ? null : lessonFor(question)), [question]);
   const [watching, setWatching] = useState(false);
   // A Khan Academy video for this skill, if there is a good one. Not while a clock is running: watching would run it out.
   const lessonSkill = useMemo(() => lessonSkillOf(question as { factKey?: string; ladderSkill?: string }), [question]);
@@ -810,7 +839,7 @@ export function QuestionModal({
   const helped = useRef<{ id: ShownQuestion['id']; sent: Promise<void> } | null>(null);
   const openHelp = () => {
     setHelpOpen((o) => !o);
-    if (!known) void helpKnownFacts().then(setKnown);
+    if (!known && !literacy) void helpKnownFacts().then(setKnown);
     if (helped.current?.id !== question.id && !result) helped.current = { id: question.id, sent: helpOpened(card?.kind ?? help ?? 'help') };
   };
   // Show me taps are counted for the teacher's Help me panel, once per question and only before it is answered.
@@ -854,7 +883,7 @@ export function QuestionModal({
   // question with words stops shrinking while they can still be read, and only then wraps. Re-fitted when the answer
   // typed in the blank grows, and when the window resizes.
   const fact = useRef<HTMLParagraphElement>(null);
-  const shownParts = useMemo(() => friendlyParts(question.parts), [question.parts]);
+  const shownParts = useMemo(() => (question.literacy ? question.parts : friendlyParts(question.parts)), [question]);
   const hasWords = question.parts.some((part) => /[a-z]/i.test(part));
   const shownAnswer = result ? 'done' : typed;
   useLayoutEffect(() => {
@@ -914,9 +943,9 @@ export function QuestionModal({
   reportDone.current = onDone;
   useEffect(() => {
     if (!result) return;
-    const timer = window.setTimeout(() => reportDone.current(result), (result.correct ? FEEDBACK_MS.right : FEEDBACK_MS.wrong) * timeScale);
+    const timer = window.setTimeout(() => reportDone.current(result), (result.correct ? FEEDBACK_MS.right : literacy ? LITERACY_WRONG_MS : FEEDBACK_MS.wrong) * timeScale);
     return () => window.clearTimeout(timer);
-  }, [result, timeScale]);
+  }, [result, timeScale, literacy]);
 
   function submit(answer: number) {
     if (result || checking) return;
@@ -1034,7 +1063,7 @@ export function QuestionModal({
     return true;
   });
 
-  const showPad = scribble && !inline;
+  const showPad = scribble && !inline && !literacy;
   // "Feedback on this question" (questionFeedback.ts): teachers only, on the left, the mirror of the scribble pad.
   const feedbackSink = useFeedbackSink();
   const showFeedback = !!feedbackSink && !inline;
@@ -1218,7 +1247,15 @@ export function QuestionModal({
         )}
         </div>
         <div className="question__main">
-        {help === 'turns' ? (
+        {literacy ? (
+          // A sentence to read, with its gap, then what to do. It wraps like any sentence; a word never splits at its gap.
+          <>
+            <p className="question__sentence">
+              <LiteracyLine text={question.parts[0]} filled={result && pickedLabel ? pickedLabel : null} />
+            </p>
+            {question.prompt && <p className="question__prompt">{question.prompt}</p>}
+          </>
+        ) : help === 'turns' ? (
           // Turning questions read as a little story first, then the question, all the same size (James, 27 Nov 2026).
           <>
             <p className="question__prompt question__story" aria-label={question.spoken}>
@@ -1281,10 +1318,11 @@ export function QuestionModal({
               {streak >= STREAK_FROM && <span className="question__streak"> 🔥 {streak} in a row!</span>}
             </>
           )}
-          {result && !result.correct && <>{result.fact}</>}
+          {/* A literacy answer's number means nothing to read: say the finished sentence (none if it couldn't be marked). */}
+          {result && !result.correct && <>{literacy ? (result.answer !== undefined && pickedLabel ? literacyFact(question.parts[0], pickedLabel) : result.fact) : result.fact}</>}
         </p>
         {question.choices ? (
-          <div className={`question__choices${choicesSize(question.choiceLabels ?? question.choices.map((c) => choiceShown(question.parts, c)))}`} role="group" aria-label="Choose an answer">
+          <div className={`question__choices${literacy && question.choiceLabels?.some((l) => l.includes(' ')) ? ' question__choices--one question__choices--long' : choicesSize(question.choiceLabels ?? question.choices.map((c) => choiceShown(question.parts, c)))}`} role="group" aria-label="Choose an answer">
             {question.choices.map((choice, i) => (
               <button
                 key={choice}

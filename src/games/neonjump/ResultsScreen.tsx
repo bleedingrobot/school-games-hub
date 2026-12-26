@@ -135,7 +135,7 @@ export function ResultsScreen({ reply, level, gentle, maths, today, unlimited, d
                 const ok = d.picked !== null && d.picked === d.right;
                 return (
                   <li key={i} className={ok ? 'nj-doorrow nj-doorrow--ok' : 'nj-doorrow'}>
-                    <span className="nj-doorrow__sum">{factText(d.parts, d.answer)}</span>
+                    <span className="nj-doorrow__sum">{d.text ?? factText(d.parts, d.answer)}</span>
                     <span>{ok ? '✓ Shortcut!' : d.picked === null ? 'No door picked' : 'The long way this time'}</span>
                   </li>
                 );

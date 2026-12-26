@@ -174,7 +174,7 @@ to Year 8:
 ### 5b. Phone check: look at every new question on a phone screen, with Help me open
 
 `LADDER_SHOTS=skill-a,skill-b npm run ladder:shots` (or `LADDER_SHOTS_KEYS=key1,key2`, or `LADDER_SHOTS=all`) draws every
-question type of those skills in the real question box at 360px wide, taps Help me and every Show me, and writes
+question type of those skills (literacy ones as `lit:long-i` or `lit:all`) in the real question box at 360px wide, taps Help me and every Show me, and writes
 `ladder-shots/index.html` with one picture each (about 1 s a question; `all` takes ~10 min). It lists, and exits 1 on, anything
 that runs out of its box, a choice on two lines, or a type with no Help me button. Then:
 

@@ -231,6 +231,31 @@
   text-align: center;
 }
 
+/* A literacy question: a sentence to read, with a line for the missing letters or word. */
+.question__sentence {
+  margin: 6px 0 2px;
+  font-size: clamp(1.45rem, 6vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+.question__gapword {
+  white-space: nowrap;
+}
+.question__gap {
+  display: inline-block;
+  min-width: 1.7em;
+  margin-inline: 0.05em;
+  border-bottom: 4px solid #f5b800;
+  line-height: 1.1;
+}
+.question__gap[data-filled] {
+  min-width: 0;
+  border-bottom-color: var(--q-right);
+  font-weight: 900;
+}
+
 .question__fact {
   display: flex;
   align-items: center;

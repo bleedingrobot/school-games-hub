@@ -28,6 +28,7 @@
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
+import { literacyFact } from '../literacy/show';
 import { readyLevel } from '../maths/selector';
 import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question, SkillPack } from '../maths/skillPack';
@@ -159,6 +160,8 @@ export interface DoorSign {
   parts: string[];
   spoken: string;
   labels: number[];
+  /** Literacy: what each door shows ("igh"), as its labels are then the numbers of the choices. */
+  names?: string[];
 }
 
 export interface StartReply {
@@ -192,7 +195,8 @@ export interface FinishReply {
   items: { bits: number; bitsOf: number; chips: boolean[]; chipsOf: number; gear: boolean; cores: number; stomps: number };
   /** Each station reached: was its answer right. */
   stations: boolean[];
-  doors: Array<{ parts: string[]; answer: number; right: number; picked: number | null }>;
+  /** `text`: a literacy door's finished word. */
+  doors: Array<{ parts: string[]; answer: number; right: number; picked: number | null; text?: string }>;
   boss: { hits: number; beaten: boolean } | null;
   unlocks: Unlocks;
   progress: Progress;
@@ -243,6 +247,10 @@ export function makeRunQuestions(context: MathsContext, course: Course, random: 
   const out: Question[] = [];
   fromPack(plan.stations, out);
   for (let g = 0; g < plan.doors; g++) {
+    if (pack.doorQuestion) {
+      out.push({ ...pack.doorQuestion(course.doors[g].lanes.length), id: out.length });
+      continue;
+    }
     let q: Question | null = null;
     for (let tries = 0; tries < 12 && !fitsSign(q); tries++) q = tries < 6 ? confidence(pack, context.settings) : pickSpaceQuestion(pack, context.settings);
     if (!fitsSign(q)) q = new TimesTables().nextQuestion({ level: 1, multipleChoice: false });
@@ -361,7 +369,7 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
       doors: settings.maths
         ? course.doors.map((d, i) => {
           const q = questions[plan.stations + i];
-          return { slot: d.slot, group: d.i, parts: q?.parts ?? [], spoken: q?.spoken ?? '', labels: labels[i] };
+          return { slot: d.slot, group: d.i, parts: q?.parts ?? [], spoken: q?.spoken ?? '', labels: labels[i], ...(q?.literacy ? { names: labels[i].map((l) => q.choiceLabels?.[l] ?? '') } : {}) };
         })
         : [],
       boss: questions.slice(plan.bossBase).map((q, i) => publicQuestion(q, plan.bossBase + i)),
@@ -509,7 +517,13 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
       medal,
       items: { bits: s.bits, bitsOf: course.bitsOf, chips: [...s.chips], chipsOf: course.chipsOf, gear: s.gear, cores: s.cores, stomps: s.stomps },
       stations,
-      doors: course.doors.map((d, i) => ({ parts: run.questions[d.slot]?.parts ?? [], answer: run.questions[d.slot]?.answer ?? NaN, right: right[i], picked: s.doors[i] })),
+      doors: course.doors.map((d, i) => {
+        const q = run.questions[d.slot];
+        return {
+          parts: q?.parts ?? [], answer: q?.answer ?? NaN, right: right[i], picked: s.doors[i],
+          ...(q?.literacy ? { text: literacyFact(q.parts[0], q.choiceLabels?.[q.answer] ?? '') } : {}),
+        };
+      }),
       boss: s.boss ? { hits: s.boss.hits, beaten: s.boss.beaten } : null,
       unlocks: added.unlocks,
       progress: added.progress,

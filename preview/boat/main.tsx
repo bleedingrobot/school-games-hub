@@ -8,9 +8,12 @@ import { createRoot } from 'react-dom/client';
 import { SoundProvider } from '../../src/sound';
 import { BoatGame } from '../../src/games/boat/BoatGame';
 import { trialBackend } from '../../src/games/boat/trial';
+import { literacyFocus } from '../../shared/literacy/pack';
 import '../../src/styles.css';
 
-const trial = trialBackend({ storageKey: 'boat-preview' });
+// ?literacy asks from the literacy ladder (shared/literacy), as after picking Literacy on the hub.
+const asks = new URLSearchParams(location.search).has('literacy') ? { maths: async () => ({ facts: [], focus: literacyFocus(), settings: {} }), literacy: async () => true } : undefined;
+const trial = trialBackend({ storageKey: 'boat-preview', asks });
 if (new URLSearchParams(location.search).has('restart')) trial.restart();
 
 createRoot(document.getElementById('root') as HTMLElement).render(

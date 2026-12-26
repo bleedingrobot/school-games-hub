@@ -2,9 +2,11 @@
 import { Navigate, Route, Routes, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { ActivityCard } from '../components/GameCard';
+import { LiteracyLadder } from './LiteracyLadder';
 import { SubjectBar } from './SubjectHome';
 import { saveSubject } from './subject';
 import { literacyOpenTo } from './switch';
+import { useSubjectSaved } from './useSubjectSaved';
 import { WordWizards } from './word-wizards/WordWizards';
 import './literacy.css';
 
@@ -21,8 +23,16 @@ export default function LiteracyPage() {
   );
 }
 
+/** The games that ask literacy questions once Literacy is picked (their server functions use supabase/functions/_shared/subject.ts). */
+const LADDER_GAMES: { id: string; name: string; tagline: string; colours: [string, string] }[] = [
+  { id: 'bite', name: 'Bite', tagline: 'Munch the sweets and grow, before something munches you', colours: ['#ff5d8f', '#2a1610'] },
+  { id: 'boat', name: 'Paper Boat', tagline: 'Sail the rainy street and catch the lanterns', colours: ['#ffb347', '#0d1830'] },
+  { id: 'neonjump', name: 'Neon Jump', tagline: 'Jump a neon robot through ten circuit worlds', colours: ['#ff3fd8', '#3ef0ff'] },
+];
+
 function LiteracyHome({ me, teacher }: { me: string; teacher: boolean }) {
   const navigate = useNavigate();
+  const { saved, failed, retry } = useSubjectSaved('literacy');
   return (
     <div className="activities-page">
       <SubjectBar
@@ -33,7 +43,12 @@ function LiteracyHome({ me, teacher }: { me: string; teacher: boolean }) {
         }}
       />
       <h1 className="page-title">Literacy</h1>
-      {teacher && <p>This is a try-out. Only teachers can see Literacy, and nothing you do here is saved.</p>}
+      {teacher && <p>This is a try-out. Only teachers can see Literacy. Bite, Paper Boat and Neon Jump ask questions from the literacy ladder and save how you go. Word Wizards doesn’t save yet.</p>}
+      {failed && (
+        <p role="alert">
+          We couldn’t switch the games to literacy. <button type="button" className="button" onClick={retry}>Try again</button>
+        </p>
+      )}
       <div className="game-grid">
         <ActivityCard
           id="word-wizards"
@@ -42,7 +57,9 @@ function LiteracyHome({ me, teacher }: { me: string; teacher: boolean }) {
           to="/literacy/word-wizards"
           colours={['#312e81', '#b45309']}
         />
+        {saved && LADDER_GAMES.map((g) => <ActivityCard key={g.id} {...g} to={`/${g.id}`} />)}
       </div>
+      <LiteracyLadder />
     </div>
   );
 }
