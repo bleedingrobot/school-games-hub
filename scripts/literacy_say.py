@@ -89,7 +89,7 @@ UNEVEN: dict[str, tuple[str, str]] = {}
 
 def keep_r(word: str, said: str, american: str) -> str:
     """The British sounds of a word with its r put back wherever the American ones have it: "ʃˈɔːt" becomes "ʃˈɔɹt"."""
-    if 'r' not in word.lower() or 'ɹ' not in american or word.lower().removesuffix("'s") in WORDS:
+    if not re.search(r'[r\d]', word.lower()) or 'ɹ' not in american or word.lower().removesuffix("'s") in WORDS:
         return said
     british, us = list(NUCLEUS.finditer(said)), list(NUCLEUS.finditer(american))
     if len(british) != len(us):
@@ -105,7 +105,8 @@ def keep_r(word: str, said: str, american: str) -> str:
 
 
 def is_letter(tokens: list, i: int) -> bool:
-    """Is this lone capital a letter's name? "A" and "I" are words unless alone, after "long" or "the", or beside another letter."""
+    """Is this lone capital a letter's name? "A" and "I" are words unless alone, after "long" or "the", or beside
+    another letter. "A" is also a letter when it names a text: "Text A", "A is a poem, B reports"."""
     def lone(j: int) -> bool:
         return 0 <= j < len(tokens) and tokens[j].text.rstrip('.') in LETTERS
     if not lone(i):
@@ -114,6 +115,11 @@ def is_letter(tokens: list, i: int) -> bool:
         return True
     words = [t for t in tokens if any(c.isalnum() for c in t.text)]
     before = tokens[i - 1].text if i else ''
+    if tokens[i].text == 'A' and len(words) > 1:
+        after = tokens[i + 1].text if i + 1 < len(tokens) else ''
+        first_of_two = words[0] is tokens[i] and any(t.text.startswith('B') and lone(j) for j, t in enumerate(tokens))
+        if before.lower() in ('text', 'writer') or after in ('is', 'and') or first_of_two:
+            return True
     return len(words) == 1 or before in ('long', 'the', 'to') or lone(i - 1) or lone(i + 1)
 
 
