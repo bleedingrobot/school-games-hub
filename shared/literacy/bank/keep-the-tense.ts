@@ -1,0 +1,65 @@
+import type { BankSkill } from './bank';
+
+/** NZC English 2026 p. 81: Keep the tense right */
+export const KEEP_THE_TENSE: BankSkill = {
+  id: 'keep-the-tense',
+  help: { title: 'When did it happen?', steps: ['Verbs show if something is past, present or future.', 'Look for time words, and keep the tense the same unless the time changes.'] },
+  types: [
+    { id: 'had-done', ask: 'Which words fit?', tip: 'One thing was already over when the other happened.', lines: [
+      'By the time we got there, the bus __.|had left|will leave|leaves',
+      'When Mum got home, we __ already eaten.|had|will|have',
+      'Before the bell rang, I __ my work.|had finished|will finish|finish',
+      'The film __ before we arrived.|had started|will start|starts',
+      'Leo was full because he __ a big lunch.|had eaten|will eat|eats',
+    ] },
+    { id: 'odd-verb', ask: '', tip: 'Find the time of the sentence, then check each verb against it.', lines: [
+      '“Yesterday he opened the door and sees a cat.” Which word should change?|sees|opened|door',
+      '“Last week Ben rode to school and waves at me.” Which word should change?|waves|rode|school',
+      '“Yesterday the dog dug a hole and hides a bone.” Which word should change?|hides|dug|hole',
+      '“Last Monday we baked a cake and share it.” Which word should change?|share|baked|cake',
+      '“Last night the wind howls and shook the house.” Which word should change?|howls|shook|house',
+    ] },
+    { id: 'same-past', ask: 'Which word fits?', tip: 'Keep the same time as the rest of the sentence.', lines: [
+      'Yesterday Ana packed her bag and __ for school.|left|leaves|will leave',
+      'Last night Dad cooked tea and I __ the dishes.|washed|wash|will wash',
+      'Tama tripped, but he quickly __ up again.|got|gets|will get',
+      'We found a crab and __ it to the sea.|carried|carries|will carry',
+      'Last Friday the class sang and __ for Nan.|danced|dances|will dance',
+    ] },
+    { id: 'future', ask: 'Which words fit?', tip: 'Has this happened yet?', lines: [
+      'Tomorrow we __ to Rotorua.|will drive|drove|had driven',
+      'Next year Mei __ at a new school.|will be|was|had been',
+      'I __ you as soon as I get home tonight.|will ring|rang|had rung',
+      'In ten years, this little tree __ much taller.|will be|was|had been',
+      'Next week our class __ the marae.|will visit|visited|had visited',
+    ] },
+    { id: 'right-now', ask: 'Which words fit?', tip: 'The action is still going on at this moment.', lines: [
+      'At this very moment, Mia __ a letter.|is writing|wrote|had written',
+      'Right now the baby __ in her cot.|is sleeping|slept|had slept',
+      'Look, the cat __ up the tree right now!|is climbing|climbed|had climbed',
+      'Wait a moment while I __ my shoes.|am tying|tied|had tied',
+      'The kettle __ now, so get the cups.|is boiling|boiled|had boiled',
+    ] },
+    { id: 'going-on', ask: 'Which words fit?', tip: 'One action was in the middle when the other happened.', lines: [
+      'While I __ my teeth, the phone rang.|was brushing|will brush|brush',
+      'The lights went out while we __ cards.|were playing|will play|play',
+      'Sione saw a whale while he __ on the beach.|was walking|will walk|walks',
+      'It started to rain while they __ the tent.|were putting up|will put up|are putting up',
+      'I burnt the toast while I __ to the radio.|was listening|will listen|listen',
+    ] },
+    { id: 'one-tense', ask: '', tip: 'Both verbs should belong to the same time.', lines: [
+      'Which one keeps the tense right?|He ran home and hid.|He ran home and hides.|He runs home and hid.',
+      'Which one keeps the tense right?|We sing and we clap.|We sang and we clap.|We sing and we clapped.',
+      'Which one keeps the tense right?|She fell and got up.|She fell and gets up.|She falls and got up.',
+      'Which one keeps the tense right?|I will pack and go.|I will pack and went.|I will pack and gone.',
+      'Which one keeps the tense right?|Ben woke and yawned.|Ben woke and yawns.|Ben wakes and yawned.',
+    ] },
+    { id: 'when', ask: '', tip: 'Look closely at the verb and any helping word.', lines: [
+      '“The waka will leave.” When does the leaving happen?|in the future|in the past|right now',
+      '“Aroha baked scones.” When did the baking happen?|in the past|in the future|right now',
+      '“The dogs are barking.” When is the barking happening?|right now|in the past|in the future',
+      '“We had packed the car.” When did the packing happen?|in the past|in the future|right now',
+      '“I shall write to you.” When does the writing happen?|in the future|in the past|right now',
+    ] },
+  ],
+};

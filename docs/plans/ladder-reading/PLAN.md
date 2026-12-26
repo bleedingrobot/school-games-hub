@@ -32,10 +32,15 @@ question box shows the text above the question (`literacy.passage`). Hear it rea
 reading it is the skill. A text is at most 160 letters in Year 2, 200 in Year 3, 280 in Years 4 and 5, 340 in Year 6 and 420 in
 Years 7 and 8, so it fits a phone with its question.
 
+## Built: 11 steps a second check found
+
+From "Build it all" (26 Dec 2026; the other 69 skills are in ../ladder-literacy/PLAN.md). Six come from knowledge items (K ids), which
+the first plan never looked at; their markers are those of the practices the curriculum links them to (`alsoPractice`).
+
 ## Quality check
 
 James, 26 Dec 2026: blind check every new question with Fable. It answers them all without the key, then lists anything weak.
-Both sets so far (3,000 questions) had it. A new step gets the same before it merges.
+Every set so far had it. A new step gets the same before it merges.
 
 ## Next: 27 steps
 

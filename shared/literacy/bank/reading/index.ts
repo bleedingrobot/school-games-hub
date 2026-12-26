@@ -11,6 +11,7 @@ import { BEATS } from './beats';
 import { BECAUSE_WHEN_IF } from './because-when-if';
 import { BIAS_Y6 } from './bias-y6';
 import { BLENDED_Y8 } from './blended-y8';
+import { CLICHE_PUN } from './cliche-pun';
 import { CLUES_Y3 } from './clues-y3';
 import { COMPARE_TWO_Y5 } from './compare-two-y5';
 import { CONCLUSION_Y4 } from './conclusion-y4';
@@ -24,7 +25,10 @@ import { ED_ING } from './ed-ing';
 import { END_MARKS } from './end-marks';
 import { EVIDENCE_Y5 } from './evidence-y5';
 import { EVIDENCE_Y6 } from './evidence-y6';
+import { FACT_OPINION } from './fact-opinion';
 import { FIGURATIVE_Y4 } from './figurative-y4';
+import { FIND_IN_BOOK } from './find-in-book';
+import { FIX_MEANING } from './fix-meaning';
 import { HELPS_US_KNOW_Y2 } from './helps-us-know-y2';
 import { IDIOMS_Y6 } from './idioms-y6';
 import { INFERENCE_Y4 } from './inference-y4';
@@ -38,6 +42,7 @@ import { MESSAGE_Y3 } from './message-y3';
 import { MISSING_VOICE_Y8 } from './missing-voice-y8';
 import { ODD_WORDS } from './odd-words';
 import { PARAGRAPH_IDEA_Y3 } from './paragraph-idea-y3';
+import { PARAPHRASE_Y2 } from './paraphrase-y2';
 import { PARTS_Y2 } from './parts-y2';
 import { PARTS_Y3 } from './parts-y3';
 import { PARTS_Y7 } from './parts-y7';
@@ -48,13 +53,14 @@ import { PUNCTUATION_Y2 } from './punctuation-y2';
 import { PUNCTUATION_Y3 } from './punctuation-y3';
 import { PURPOSE_EVIDENCE_Y7 } from './purpose-evidence-y7';
 import { PURPOSE_Y5 } from './purpose-y5';
-import { RARE_SPELLING_WORDS } from './rare-spelling-words';
 import { RARE_SPELLINGS } from './rare-spellings';
+import { RARE_SPELLING_WORDS } from './rare-spelling-words';
 import { ROOTS_Y7 } from './roots-y7';
 import { ROOTS_Y8 } from './roots-y8';
 import { SENTENCE_START_END } from './sentence-start-end';
 import { SEQUENCE_Y2 } from './sequence-y2';
 import { SHOWN_AS_Y4 } from './shown-as-y4';
+import { STORY_TOOLS } from './story-tools';
 import { STRUCTURE_Y4 } from './structure-y4';
 import { SUMMARY_Y4 } from './summary-y4';
 import { SUMMARY_Y5 } from './summary-y5';
@@ -67,11 +73,16 @@ import { TOPIC_Y4 } from './topic-y4';
 import { TOPIC_Y5 } from './topic-y5';
 import { TOPIC_Y6 } from './topic-y6';
 import { TRUST_Y6 } from './trust-y6';
+import { TWO_POSTS } from './two-posts';
+import { TWO_TEXTS_JOBS } from './two-texts-jobs';
 import { TWO_TEXTS_SUMMARY_Y8 } from './two-texts-summary-y8';
+import { VOWEL_LETTERS } from './vowel-letters';
 import { VOWEL_WORDS } from './vowel-words';
+import { WEB_FEATURES } from './web-features';
 import { WHAT_NEXT_Y2 } from './what-next-y2';
 import { WHO_IS_HE } from './who-is-he';
 import { WHO_SAID_IT } from './who-said-it';
+import { WORD_CHOICE_EFFECT } from './word-choice-effect';
 import { WORD_PARTS_Y4 } from './word-parts-y4';
 import { WORD_PARTS_Y5 } from './word-parts-y5';
 import { WORD_PARTS_Y6 } from './word-parts-y6';
@@ -88,6 +99,7 @@ export const READING_BANK: readonly BankSkill[] = [
   BECAUSE_WHEN_IF,
   BIAS_Y6,
   BLENDED_Y8,
+  CLICHE_PUN,
   CLUES_Y3,
   COMPARE_TWO_Y5,
   CONCLUSION_Y4,
@@ -101,7 +113,10 @@ export const READING_BANK: readonly BankSkill[] = [
   END_MARKS,
   EVIDENCE_Y5,
   EVIDENCE_Y6,
+  FACT_OPINION,
   FIGURATIVE_Y4,
+  FIND_IN_BOOK,
+  FIX_MEANING,
   HELPS_US_KNOW_Y2,
   IDIOMS_Y6,
   INFERENCE_Y4,
@@ -115,6 +130,7 @@ export const READING_BANK: readonly BankSkill[] = [
   MISSING_VOICE_Y8,
   ODD_WORDS,
   PARAGRAPH_IDEA_Y3,
+  PARAPHRASE_Y2,
   PARTS_Y2,
   PARTS_Y3,
   PARTS_Y7,
@@ -132,6 +148,7 @@ export const READING_BANK: readonly BankSkill[] = [
   SENTENCE_START_END,
   SEQUENCE_Y2,
   SHOWN_AS_Y4,
+  STORY_TOOLS,
   STRUCTURE_Y4,
   SUMMARY_Y4,
   SUMMARY_Y5,
@@ -144,11 +161,16 @@ export const READING_BANK: readonly BankSkill[] = [
   TOPIC_Y5,
   TOPIC_Y6,
   TRUST_Y6,
+  TWO_POSTS,
+  TWO_TEXTS_JOBS,
   TWO_TEXTS_SUMMARY_Y8,
+  VOWEL_LETTERS,
   VOWEL_WORDS,
+  WEB_FEATURES,
   WHAT_NEXT_Y2,
   WHO_IS_HE,
   WHO_SAID_IT,
+  WORD_CHOICE_EFFECT,
   WORD_PARTS_Y4,
   WORD_PARTS_Y5,
   WORD_PARTS_Y6,
