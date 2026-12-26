@@ -36,7 +36,7 @@ export function sayWords(text: string, label = false): string {
     text
       // y-to-i: "happy + ness" → "happy, plus ness"; a last lone s or ed is letters.
       .replace(/(\p{L}+) \+ (\p{L}+)/gu, (_, word: string, end: string) => `${word}, plus ${end}`)
-      .replace(/\blong ([aeiou])\b/g, (_, v: string) => `long ${letterNames(v)}`)
+      .replace(/\b([Ll]ong) ([aeiou])\b/g, (_, long: string, v: string) => `${long} ${letterNames(v)}`)
       .replace(/\boo sound\b/g, 'ooh sound')
       .replace(/\bo sound\b/g, 'O sound')
       .replace(/\bf to ves\b/g, 'F to V E S')
