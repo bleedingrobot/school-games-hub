@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { expect, it, vi } from 'vitest';
 import { LADDER } from '../../shared/maths/ladder';
 import type { FactRow } from '../../shared/report/markerEvidence';
+import { setTeacherSubject } from '../teacher/teacherSubject';
 import { ProgressMarkers } from './Markers';
 
 const data = vi.hoisted(() => ({ fetchSchoolPupils: vi.fn(), fetchMarkerReport: vi.fn() }));
@@ -48,4 +49,31 @@ it('lets a teacher pick any pupil in the school and shows the evidence for each 
   await userEvent.click(screen.getByRole('checkbox', { name: 'Show other years' }));
   expect(within(screen.getByRole('region', { name: 'Year 5' })).getAllByRole('article')).toHaveLength(1);
   expect(screen.getByRole('button', { name: 'Print' })).toBeInTheDocument();
+});
+
+it('shows reading and writing in their own words, with the spelling tests beside the level', async () => {
+  setTeacherSubject('literacy');
+  const secure = (skill: string): FactRow[] => Array.from({ length: 8 }, (_, i) => [`lit:${skill}:t${i}`, 3, 3, 2, '2026-12-20']);
+  data.fetchSchoolPupils.mockResolvedValue([{ id: 'p1', name: 'Speedy Otter 27', realName: 'sam.t', year: 5, classes: ['Room 12'] }]);
+  data.fetchMarkerReport.mockResolvedValue([
+    { id: 'p1', name: 'Speedy Otter 27', realName: 'sam.t', year: 5, yearBy: null, classes: ['Room 12'], facts: [], literacy: [...secure('evidence-y5'), ...secure('y-to-i')], spelling: { tests: 4, words: 48, right: 41, last: '2026-12-18' } },
+  ]);
+  render(
+    <MemoryRouter initialEntries={['/?pupil=p1']}>
+      <ProgressMarkers />
+    </MemoryRouter>,
+  );
+  // On the Literacy side the page opens on reading.
+  const reading = await screen.findByRole('region', { name: 'Own year, reading' });
+  expect(within(within(reading).getByRole('article', { name: 'Y5.2' })).getByText('Practice towards: secure on 1 of 3 skills')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Writing' }));
+  const writing = screen.getByRole('region', { name: 'Own year, writing' });
+  const spelling = within(writing).getByRole('article', { name: /^spell most words they use/ });
+  expect(within(spelling).getByText('41 of 48 words right over 4 tests · last 18 Dec')).toBeInTheDocument();
+  expect(within(spelling).getByText('Not tried yet', { selector: '.mk-marker__sum' })).toBeInTheDocument();
+  expect(within(within(writing).getByRole('article', { name: /^write legibly/ })).getByText('Look at their writing')).toBeInTheDocument();
+  expect(writing.textContent).not.toMatch(/W\.Y5/);
+  await userEvent.click(screen.getByRole('button', { name: 'All' }));
+  expect(screen.getAllByRole('region', { name: /^Own year/ })).toHaveLength(3);
+  setTeacherSubject('maths');
 });

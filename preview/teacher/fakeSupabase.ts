@@ -251,7 +251,11 @@ const assessmentAnswers: Record<string, (a: Row) => unknown> = {
   assessment_record_auto: (a) => (Array.isArray(a.auto_rows) ? a.auto_rows.length : 0),
   assessment_set_mark: () => null,
   teacher_school_pupils: () => [{ id: 'a', name: 'Speedy Otter 27', realName: 'ana.m', year: 5, classes: ['Room 12'] }],
-  teacher_marker_report: () => [{ id: 'a', name: 'Speedy Otter 27', realName: 'ana.m', year: 5, yearBy: null, classes: ['Room 12'], facts: [] }],
+  teacher_marker_report: () => [{ id: 'a', name: 'Speedy Otter 27', realName: 'ana.m', year: 5, yearBy: null, classes: ['Room 12'], facts: [],
+    // Every second Year 5 skill, some secure, some going well and some just started; and four spelling tests.
+    literacy: LITERACY_SKILLS.filter((s) => s.year === 5 || s.year === 4).filter((_, i) => i % 3 < 2).flatMap((s, i) =>
+      Array.from({ length: s.types - (i % 3) * 2 }, (_, t) => [`lit:${s.id}:t${t}`, 3, i % 3 === 2 ? 1 : 3, i % 3 === 0 ? 2 : 1, day(3 + i)])),
+    spelling: { tests: 4, words: 48, right: 41, last: day(8) } }],
   assessment_school_sittings: () => [{ id: 41, assessment: 'y5', openedAt: asmtAgo(3600), open: false, className: 'Room 12', classId: CLASS_ID, mine: true, pupils: 3 }],
   assessment_report: () => {
     const r = assessmentAnswers.assessment_review({}) as Row & { pupils: Row[] };

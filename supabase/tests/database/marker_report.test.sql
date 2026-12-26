@@ -1,9 +1,9 @@
--- The progress marker report (migration 20261129183316_marker_report.sql): any teacher at the pupil's school may read it,
+-- The progress marker report (migrations 20261129183316_marker_report.sql and 20261227115523_marker_report_literacy.sql): any teacher at the pupil's school may read it,
 -- a view by a teacher who doesn't teach the pupil is logged, and pupils and other schools are refused.
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(19);
 
 -- School 1 is Douglas Park (made by the migration). School 2 is made here.
 select setval(pg_get_serial_sequence('public.schools', 'id'), 1);
@@ -56,6 +56,18 @@ insert into public.training_answers (player, batch_id, seed, fact_key, given, co
   (pg_temp.id('0a'), gen_random_uuid(), 1, 'mul:6x6', 36, true, 900, 300, '2026-11-22', '2026-11-22 01:00+00'),
   (pg_temp.id('0a'), gen_random_uuid(), 1, 'sub:line-5', 5, true, 900, 300, '2026-11-22', '2026-11-22 01:00+00');
 
+-- Ana's literacy: one question type answered. Her spelling: a test with a mark her teacher changed, plus a first try, a second go
+-- and a test she hasn't finished, which don't count.
+insert into public.literacy_facts (player, fact_key, attempts, correct, run, box, last_seen) values
+  (pg_temp.id('0a'), 'lit:long-i:gap', 4, 3, 2, 1, '2026-12-19 12:00+00');
+insert into public.spelling_weeks (class_id, title, items) select id, 'Week 1', '[{"word": "night"}, {"word": "light"}, {"word": "bright"}]' from made;
+insert into public.spelling_goes (week, student, kind, again, colour, words, finished_at)
+select w.id, pg_temp.id('0a'), v.kind, v.again, 'blue', w.items, v.at::timestamptz
+from public.spelling_weeks w, (values ('test', false, '2026-12-17 12:00+00'), ('first', false, '2026-12-14 01:00+00'), ('test', true, '2026-12-20 01:00+00'), ('test', false, null)) v(kind, again, at);
+insert into public.spelling_answers (go, pos, typed, is_right, teacher_right)
+select g.id, a.pos, a.typed, a.ok, a.said from public.spelling_goes g,
+  (values (0, 'night', true, null::boolean), (1, 'lite', false, true), (2, 'brite', false, null)) a(pos, typed, ok, said);
+
 -- ---- Who is refused ----
 select pg_temp.ana();
 select throws_ok($$ select public.teacher_marker_report(array[pg_temp.id('0a')]) $$, '42501', 'Only teachers can do that.', 'a pupil can''t read their own report');
@@ -78,8 +90,13 @@ select is(current_setting('test.got')::jsonb -> 0 -> 'classes', '["Room 12"]'::j
 select is(current_setting('test.got')::jsonb -> 0 -> 'facts',
   '[["add:3+4", 2, 2, 1, "2026-11-19"], ["mul:6x6", 2, 2, 2, "2026-11-22"], ["mul:7x8", 5, 4, 3, "2026-11-22"]]'::jsonb,
   'each answer counts once (Training answers are copied into the game record, so the fuller of the two is used); two right in a row in Training is box 2; Quick looks keys are left out');
+select is(current_setting('test.got')::jsonb -> 0 -> 'literacy', '[["lit:long-i:gap", 4, 3, 1, "2026-12-20"]]'::jsonb, 'with their literacy records, on the New Zealand day');
+select is(current_setting('test.got')::jsonb -> 0 -> 'spelling', '{"tests": 1, "words": 3, "right": 2, "last": "2026-12-18"}'::jsonb,
+  'and only the finished spelling tests, with the teacher''s change of mark');
+select is(public.teacher_marker_report(array[pg_temp.id('0b')]) -> 0 -> 'literacy', '[]'::jsonb, 'a pupil with no literacy has an empty list');
+select is(public.teacher_marker_report(array[pg_temp.id('0b')]) -> 0 -> 'spelling', 'null'::jsonb, 'and no spelling');
 select pg_temp.reset();
-select is((select count(*)::int from public.admin_log where action = 'report'), 0, 'their own pupil is not logged');
+select is((select count(*)::int from public.admin_log where action = 'report' and detail ->> 'student' = pg_temp.id('0a')::text), 0, 'their own pupil is not logged');
 
 -- ---- Another teacher at the same school ----
 select pg_temp.other();

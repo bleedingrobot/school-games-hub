@@ -34,10 +34,21 @@ export interface ReportPupil {
   yearBy: string | null;
   classes: string[];
   facts: FactRow[];
+  /** Their literacy ladder records, kept apart from maths (shared/report/literacyMarkers.ts). */
+  literacy?: FactRow[];
+  /** Their finished weekly spelling tests, second goes left out; null before the first. */
+  spelling?: SpellingTests | null;
+}
+
+export interface SpellingTests {
+  tests: number;
+  words: number;
+  right: number;
+  last: string | null;
 }
 
 export interface StepEvidence {
-  step: StepMarkers;
+  step: Pick<StepMarkers, 'id' | 'label'>;
   link: MarkerLink;
   level: EvidenceLevel;
   /** How many of the facts that count have been answered, are secure (box 2 or higher), and there are. */
@@ -86,6 +97,13 @@ export function markerYearsOf(year: number | null): MarkerYear[] {
   return [`Y${year}` as MarkerYear];
 }
 
+/** The level those numbers give, on every ladder. */
+export function levelOf(secure: number, facts: number, answers: number, right: number): EvidenceLevel {
+  if (facts > 0 && secure / facts >= EVIDENCE.secureShare) return 'strong';
+  if (answers >= EVIDENCE.someAnswers && right / answers >= EVIDENCE.someRight) return 'some';
+  return answers > 0 ? 'started' : 'none';
+}
+
 /** A step's level for the facts that count towards one link. */
 export function stepEvidence(step: StepMarkers, link: MarkerLink, byKey: ReadonlyMap<string, FactStats>, lastByKey: ReadonlyMap<string, string>): StepEvidence {
   const skill = LADDER.find((s) => s.id === step.id);
@@ -105,50 +123,57 @@ export function stepEvidence(step: StepMarkers, link: MarkerLink, byKey: Readonl
     const day = lastByKey.get(key);
     if (day && (!last || day > last)) last = day;
   }
-  let level: EvidenceLevel = 'none';
-  if (keys.length > 0 && secure / keys.length >= EVIDENCE.secureShare) level = 'strong';
-  else if (answers >= EVIDENCE.someAnswers && right / answers >= EVIDENCE.someRight) level = 'some';
-  else if (answers > 0) level = 'started';
-  return { step, link, level, seen, secure, facts: keys.length, answers, right, last };
+  return { step, link, level: levelOf(secure, keys.length, answers, right), seen, secure, facts: keys.length, answers, right, last };
 }
 
-/** The whole report for one pupil. */
+/** Sorts one subject's markers into the pupil's own years and the others, from the evidence on each marker. */
+export function reportOf(
+  pupil: ReportPupil,
+  markers: readonly ProgressMarker[],
+  evidenceOn: (marker: ProgressMarker) => StepEvidence[],
+  rows: readonly FactRow[],
+  counts: (key: string) => boolean,
+): MarkerReport {
+  const everything = markers.map((marker): MarkerEvidence => {
+    const all = evidenceOn(marker);
+    const steps = all.filter((e) => countsAsEvidence(e.link));
+    return { marker, steps, related: all.filter((e) => !countsAsEvidence(e.link)), best: steps.reduce<EvidenceLevel>((b, e) => better(b, e.level), 'none'), noStep: steps.length === 0 };
+  });
+  const ownYears = markerYearsOf(pupil.year);
+  const days = rows.map((f) => f[4]).filter((d): d is string => !!d).sort();
+  return {
+    pupil,
+    ownYears,
+    own: everything.filter((m) => ownYears.includes(m.marker.year)),
+    other: everything
+      .filter((m) => !ownYears.includes(m.marker.year) && m.best !== 'none')
+      .sort((a, b) => MARKER_YEARS.indexOf(a.marker.year) - MARKER_YEARS.indexOf(b.marker.year)),
+    answers: rows.reduce((n, f) => n + f[1], 0),
+    countedAnswers: rows.filter((f) => counts(f[0])).reduce((n, f) => n + f[1], 0),
+    firstDay: days[0] ?? null,
+    lastDay: days[days.length - 1] ?? null,
+  };
+}
+
+/** The whole maths report for one pupil. */
 export function markerReport(pupil: ReportPupil): MarkerReport {
   const rows = pupil.facts.filter((f) => f[1] > 0);
   const stats: FactStats[] = rows.map(([key, attempts, correct, box, last]) => ({ key, attempts, correct, avgMs: 0, box, lastSeen: last ? Date.parse(last) : 0, quickDays: [] }));
   const byKey = new Map(foldBondPairs(stats).map((s) => [s.key, s]));
   const lastByKey = new Map(rows.filter((f) => f[4]).map((f) => [f[0], f[4] as string]));
-
-  const evidenceFor = (marker: ProgressMarker): MarkerEvidence => {
-    const all = STEP_MARKERS.flatMap((step) => step.markers.filter((l) => l.id === marker.id).map((link) => stepEvidence(step, link, byKey, lastByKey)));
-    const steps = all.filter((e) => countsAsEvidence(e.link));
-    return { marker, steps, related: all.filter((e) => !countsAsEvidence(e.link)), best: steps.reduce<EvidenceLevel>((b, e) => better(b, e.level), 'none'), noStep: steps.length === 0 };
-  };
-
-  const ownYears = markerYearsOf(pupil.year);
-  const everything = PROGRESS_MARKERS.filter((m) => !m.retired).map(evidenceFor);
-  const own = everything.filter((m) => ownYears.includes(m.marker.year));
-  const other = everything
-    .filter((m) => !ownYears.includes(m.marker.year) && m.best !== 'none')
-    .sort((a, b) => MARKER_YEARS.indexOf(a.marker.year) - MARKER_YEARS.indexOf(b.marker.year));
-
   const counted = new Set<string>();
   for (const step of STEP_MARKERS) {
     const skill = LADDER.find((s) => s.id === step.id);
     if (!skill) continue;
     for (const link of step.markers) if (countsAsEvidence(link)) for (const k of keysForLink(skill.keys, link)) counted.add(k);
   }
-  const days = rows.map((f) => f[4]).filter((d): d is string => !!d).sort();
-  return {
+  return reportOf(
     pupil,
-    ownYears,
-    own,
-    other,
-    answers: rows.reduce((n, f) => n + f[1], 0),
-    countedAnswers: rows.filter((f) => counted.has(f[0])).reduce((n, f) => n + f[1], 0),
-    firstDay: days[0] ?? null,
-    lastDay: days[days.length - 1] ?? null,
-  };
+    PROGRESS_MARKERS.filter((m) => !m.retired),
+    (marker) => STEP_MARKERS.flatMap((step) => step.markers.filter((l) => l.id === marker.id).map((link) => stepEvidence(step, link, byKey, lastByKey))),
+    rows,
+    (key) => counted.has(key),
+  );
 }
 
 /** "12 of 20 facts secure · 46 answers, 93% right": the evidence behind a step's level, in words. */
