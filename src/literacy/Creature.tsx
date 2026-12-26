@@ -1,0 +1,54 @@
+/** A drawn monster made from a few choices, for the literacy games: the stand-in under every painted one. */
+export type Body = 'blob' | 'round' | 'square' | 'bird' | 'tall';
+export interface Look {
+  body: Body;
+  colour: string;
+  dark: string;
+  eyes: 1 | 2 | 3;
+  horns?: true;
+  wings?: true;
+  teeth?: true;
+  spikes?: true;
+  helmet?: true;
+  beak?: true;
+  crown?: true;
+}
+const BODIES: Record<Body, string> = {
+  blob: 'M22 168 C8 120 30 58 100 56 C170 58 192 120 178 168 C160 184 146 164 128 178 C110 188 92 166 74 178 C56 186 40 166 22 168 Z',
+  round: 'M100 44 C150 44 176 80 176 118 C176 158 146 182 100 182 C54 182 24 158 24 118 C24 80 50 44 100 44 Z',
+  square: 'M44 56 H156 Q174 56 174 74 V164 Q174 182 156 182 H44 Q26 182 26 164 V74 Q26 56 44 56 Z',
+  bird: 'M100 36 C136 36 146 66 146 88 C176 108 170 182 100 182 C30 182 24 108 54 88 C54 66 64 36 100 36 Z',
+  tall: 'M100 30 C146 30 156 74 156 112 V182 H132 L120 170 L100 182 L80 170 L68 182 H44 V112 C44 74 54 30 100 30 Z',
+};
+
+export function Creature({ look, className }: { look: Look; className?: string }) {
+  const eyes = look.eyes === 1 ? [100] : look.eyes === 2 ? [76, 124] : [62, 100, 138];
+  const line = { stroke: '#1c1233', strokeWidth: 6, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
+  return (
+    <svg className={className} viewBox="0 0 200 200" aria-hidden="true">
+      {look.wings && <path d="M34 110 C-6 70 0 50 6 38 C20 56 34 54 52 78 Z M166 110 C206 70 200 50 194 38 C180 56 166 54 148 78 Z" fill={look.dark} {...line} />}
+      {look.spikes && <path d="M44 74 L30 44 L64 56 L74 24 L100 52 L126 24 L136 56 L170 44 L156 74 Z" fill={look.dark} {...line} />}
+      {look.horns && <path d="M56 66 C40 50 38 32 44 18 C54 32 66 40 78 48 Z M144 66 C160 50 162 32 156 18 C146 32 134 40 122 48 Z" fill={look.dark} {...line} />}
+      <path d={BODIES[look.body]} fill={look.colour} {...line} />
+      <ellipse cx="100" cy="152" rx="38" ry="20" fill="#fff" opacity="0.28" />
+      {look.helmet && <path d="M40 88 C42 46 70 34 100 34 C130 34 158 46 160 88 Z" fill={look.dark} {...line} />}
+      {eyes.map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="100" r={look.eyes === 1 ? 26 : 18} fill="#fff" {...line} />
+          <circle cx={x + (100 - x) * 0.12} cy="103" r={look.eyes === 1 ? 12 : 8} fill="#1c1233" />
+        </g>
+      ))}
+      {look.beak ? (
+        <path d="M84 122 H116 L100 146 Z" fill="#ffb300" {...line} />
+      ) : look.teeth ? (
+        <g>
+          <path d="M62 130 H138 C134 164 66 164 62 130 Z" fill="#5b0f2b" {...line} />
+          <path d="M70 132 L78 146 L86 132 Z M92 132 L100 146 L108 132 Z M114 132 L122 146 L130 132 Z" fill="#fff" />
+        </g>
+      ) : (
+        <path d="M78 134 C90 148 110 148 122 134" fill="none" {...line} />
+      )}
+      {look.crown && <path d="M66 40 L62 6 L84 24 L100 0 L116 24 L138 6 L134 40 Z" fill="#ffd23f" {...line} />}
+    </svg>
+  );
+}
