@@ -33,6 +33,8 @@ One of everything. Only each student's literacy level and results stay apart fro
    achievements, a trophy each and leaderboards. `hub_games.literacy` marks a game as only for people literacy is open to, so
    `hub_games_off()` hides its achievements and points rules from everybody else; in the browser they are `WORD_GAME_LIST` (`src/games/registry.ts`).
 
+7. **Century Club** asks literacy too, in the same daily 100 (docs/plans/ladder-100/PLAN.md, "Literacy").
+
 ## Groups
 
 Class set-up makes maths groups and literacy groups (27 Dec 2026): the same tables, codes and screens, with `class_groups.subject`. A student is in

@@ -20,6 +20,7 @@ import react from '@vitejs/plugin-react';
 const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?: boolean; inlineKeepsParts?: boolean }> = {
   space: { outDir: 'dist-preview' }, // the first preview, before the -<name> folders
   subitising: { voice: true }, // the recorded voice clips (public/voice/quick-looks)
+  century: { voice: true }, // its literacy questions' voice clips and pictures
   clans: { inlineAlways: true }, // every painting built in
   monsters: { inlineKeepsParts: true }, // its one-file wrapper loads the parts itself
 };

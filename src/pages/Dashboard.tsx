@@ -426,9 +426,10 @@ function DashboardPage() {
       }
     : null;
   if (trainingTile) tiles.push(trainingTile);
-  // Century Club's card, next to Training's (James, 3 Dec 2026: "just a card like a normal game"), while it is on for the class.
+  // Century Club's card, next to Training's (James, 3 Dec 2026: "just a card like a normal game"), while it is on for the class. Both subjects
+  // fill the same daily 100.
   const centuryTile: Tile | null =
-    centuryOn() && !literacy && myCentury
+    centuryOn() && myCentury
       ? {
           id: 'century',
           name: 'Century Club',

@@ -1,5 +1,5 @@
 /**
- * Century Club (docs/plans/ladder-100/PLAN.md): 100 maths ladder questions a day, no fluff. Pick Speed or Chill and think,
+ * Century Club (docs/plans/ladder-100/PLAN.md): 100 ladder questions a day, maths or literacy, no fluff. Pick Speed or Chill and think,
  * then My step, Past steps or Learn something new; sets of 10 until the ring is full.
  */
 import { useKeepAwake } from '../lib/keepAwake';
@@ -7,11 +7,16 @@ import { forgetTrainingLock } from '../data/trainingLockMemory';
 import { resetCenturyDays } from './unlocks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { centuryView, progressOf, type CenturyView, type SkillChoice } from '../../shared/century/choices';
+import { isLiteracySet, literacyView } from '../../shared/century/literacy';
 import { DAILY_GOAL, DAILY_MAX, GUESS_MS, type Mode, type Pick } from '../../shared/century/config';
-import { hasFocus, isTeacherFocus, skillLabel } from '../../shared/maths/focus';
+import { focusSkillNames } from '../../shared/literacy/focus';
+import { hasFocus, isTeacherFocus } from '../../shared/maths/focus';
 import { refreshTiming } from '../../shared/maths/untimed';
-import { fetchMyCentury, sendAnswers, startSet, type CenturyDay, type MyCentury, type StartedSet } from '../data/century';
+import { fetchMyCentury, sendAnswers, showQuestion, startSet, type CenturyDay, type MyCentury, type StartedSet } from '../data/century';
 import { fetchMyLadder, type MyLadder } from '../data/ladder';
+import { fetchMyLiteracyLadder, type MyLiteracyLadder } from '../data/literacy';
+import { LadderLists } from '../literacy/LiteracyLadder';
+import type { Subject } from '../literacy/subject';
 import { LadderPath } from '../maths/LadderPath';
 import { playSound } from '../games/sounds';
 import { QuestionModal, type ShownQuestion } from '../maths/QuestionModal';
@@ -29,7 +34,7 @@ import './century.css';
 
 type Screen =
   | { kind: 'home' }
-  | { kind: 'choose'; pick: 'past' | 'new' }
+  | { kind: 'choose'; pick: Pick }
   | { kind: 'loading' }
   | { kind: 'set'; set: StartedSet; skill?: string }
   | { kind: 'end'; set: StartedSet; skill?: string; right: number; asked: number };
@@ -47,6 +52,8 @@ export interface CenturyBackend {
   fetchMyLadder: typeof fetchMyLadder;
   startSet: typeof startSet;
   sendAnswers: typeof sendAnswers;
+  fetchMyLiteracyLadder: typeof fetchMyLiteracyLadder;
+  showQuestion: typeof showQuestion;
   loadTiming: () => Promise<void>;
 }
 
@@ -55,17 +62,35 @@ const LIVE: CenturyBackend = {
   fetchMyLadder,
   startSet,
   sendAnswers,
+  fetchMyLiteracyLadder,
+  showQuestion,
   loadTiming: () => refreshTiming(() => supabase.rpc('ladder_timing_list' as never)),
 };
 
-export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBackend }) {
+/** The Maths or Literacy switch, for someone who may use both (Century.tsx). `ready` once the server knows the pick. */
+export interface SubjectSwitch {
+  now: Subject;
+  ready: boolean;
+  failed: boolean;
+  retry: () => void;
+  pick: (subject: Subject) => void;
+}
+
+/** A player's ladder in the subject the page is on, with what a set can ask from it. */
+type Ladder = { view: CenturyView } & ({ subject: 'maths'; mine: MyLadder } | { subject: 'literacy'; mine: MyLiteracyLadder });
+
+export default function CenturyPage({ backend = LIVE, subjects }: { backend?: CenturyBackend; subjects?: SubjectSwitch }) {
   useKeepAwake();
+  const subject = subjects?.now ?? 'maths';
+  const subjectNow = useRef(subject);
+  subjectNow.current = subject;
   const { soundOn } = useSound();
   const [me, setMe] = useState<MyCentury | null>(null);
-  const [view, setView] = useState<CenturyView | null>(null);
-  const [ladder, setLadder] = useState<MyLadder | null>(null);
+  const [ladder, setLadder] = useState<Ladder | null>(null);
   const [trouble, setTrouble] = useState('');
-  const [mode, setMode] = useState<Mode>('speed');
+  const [pickedMode, setMode] = useState<Mode>('speed');
+  // Literacy has no quick facts: it is always Chill and think.
+  const mode: Mode = subject === 'literacy' ? 'chill' : pickedMode;
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [answered, setAnswered] = useState(0);
   const [flame, setFlame] = useState(0);
@@ -80,15 +105,25 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
   const load = useCallback(async () => {
     try {
       await backend.loadTiming();
-      const [mine, ladder] = await Promise.all([backend.fetchMyCentury(), backend.fetchMyLadder()]);
+      const readLadder = async (): Promise<Ladder> => {
+        if (subject === 'literacy') {
+          const mine = await backend.fetchMyLiteracyLadder();
+          return { subject, mine, view: literacyView(mine.facts, mine.focus) };
+        }
+        const mine = await backend.fetchMyLadder();
+        return { subject, mine, view: centuryView(mine.facts, mine.focus, mine.settings) };
+      };
+      const [mine, ladder] = await Promise.all([backend.fetchMyCentury(), readLadder()]);
+      // They swapped subject while this was loading: the other load is on its way.
+      if (subjectNow.current !== subject) return;
+      setTrouble('');
       setMe(mine);
       setAnswered(mine.today?.answered ?? 0);
-      setView(centuryView(ladder.facts, ladder.focus, ladder.settings));
       setLadder(ladder);
     } catch (e) {
-      setTrouble(e instanceof Error ? e.message : 'Century Club couldn’t load.');
+      if (subjectNow.current === subject) setTrouble(e instanceof Error ? e.message : 'Century Club couldn’t load.');
     }
-  }, [backend]);
+  }, [backend, subject]);
 
   useEffect(() => {
     void load();
@@ -191,7 +226,7 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
     );
   }
 
-  if (!me || !view) {
+  if (!me || !ladder) {
     return (
       <div className="cc-window">
         <p className="cc-loading" role="status">Loading Century Club…</p>
@@ -211,6 +246,10 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
     );
   }
 
+  const { view } = ladder;
+  // The ladder on the page is the subject's own, and the server knows the pick.
+  const settled = ladder.subject === subject && (subjects?.ready ?? true);
+  const mixed = me.today?.literacy ?? 0;
   const shownMode: Mode = screen.kind === 'set' || screen.kind === 'end' ? screen.set.mode : mode;
   return (
     <div className="cc-window" data-mode={shownMode} style={backdrop(shownMode === 'speed' ? 'speed-sky' : 'chill-garden', shownMode === 'speed' ? 'rgba(20, 10, 70, 0.55)' : 'rgba(6, 40, 36, 0.5)')}>
@@ -224,6 +263,7 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
         <SetScreen
           set={screen.set}
           send={backend.sendAnswers}
+          show={backend.showQuestion}
           answered={answered}
           flame={flame}
           paused={cheer !== null && cheer >= DAILY_GOAL}
@@ -281,6 +321,11 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
                 <p className="cc-stat">
                   <span aria-hidden="true">💯</span> <strong>{me.stats?.days_100 ?? 0}</strong> Centur{me.stats?.days_100 === 1 ? 'y' : 'ies'} so far
                 </p>
+                {mixed > 0 && (
+                  <p className="cc-stat">
+                    <span aria-hidden="true">📖</span> Today: {(me.today?.answered ?? 0) - mixed} maths, {mixed} literacy
+                  </p>
+                )}
                 <ol className="cc-week" aria-label="This week">
                   {DAY_NAMES.map((name, i) => {
                     const day = me.week[i];
@@ -297,7 +342,22 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
               </div>
             </section>
 
+            {subjects && (
+              <div className="cc-subjects" role="group" aria-label="Subject">
+                {(['maths', 'literacy'] as const).map((s) => (
+                  <button key={s} type="button" className="cc-btn" aria-pressed={s === subject} disabled={screen.kind === 'loading'} onClick={() => { if (s === subject) return; setScreen({ kind: 'home' }); subjects.pick(s); }}>
+                    <span aria-hidden="true">{s === 'maths' ? '🧮' : '📖'}</span> {s === 'maths' ? 'Maths' : 'Literacy'}
+                  </button>
+                ))}
+              </div>
+            )}
             {trouble && <p className="cc-trouble" role="alert">{trouble}</p>}
+            {(subjects?.failed || (trouble && !settled)) && (
+              <p className="cc-trouble">
+                We couldn’t get your {subject} questions ready.{' '}
+                <button type="button" className="cc-btn cc-btn--small" onClick={() => { subjects?.retry(); void load(); }}>Try again</button>
+              </p>
+            )}
 
             {full ? (
               <p className="cc-full">That’s {DAILY_MAX} today: amazing! Come back tomorrow for more.</p>
@@ -305,7 +365,7 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
               <Chooser view={view} mode={mode} pick={screen.pick} onPick={(skill) => void begin(screen.pick, skill)} onBack={() => setScreen({ kind: 'home' })} />
             ) : (
               <>
-                <div className="cc-modes" role="radiogroup" aria-label="How do you want to practise?">
+                {subject === 'maths' && <div className="cc-modes" role="radiogroup" aria-label="How do you want to practise?">
                   {(['speed', 'chill'] as const).map((m) => (
                     <button
                       key={m}
@@ -320,10 +380,10 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
                       <span className="cc-mode__line">{MODE_WORDS[m].line}</span>
                     </button>
                   ))}
-                </div>
+                </div>}
                 {live && <ChestWaiting watch={saves} />}
-                <Picks view={view} mode={mode} busy={screen.kind === 'loading'} onStep={() => void begin('step')} onChoose={(pick) => setScreen({ kind: 'choose', pick })} />
-                {ladder && <MyLadderPanel ladder={ladder} />}
+                <Picks view={view} mode={mode} busy={screen.kind === 'loading' || !settled} onStep={() => (ladder.subject === 'literacy' && view.step.length > 1 ? setScreen({ kind: 'choose', pick: 'step' }) : void begin('step'))} onChoose={(pick) => setScreen({ kind: 'choose', pick })} />
+                {ladder.subject === 'maths' ? <MyLadderPanel ladder={ladder.mine} /> : <MyLiteracyPanel ladder={ladder.mine} />}
               </>
             )}
           </div>
@@ -349,6 +409,18 @@ function MyLadderPanel({ ladder }: { ladder: MyLadder }) {
   );
 }
 
+/** The same for literacy: its ladders side by side, as on the home page. */
+function MyLiteracyPanel({ ladder }: { ladder: MyLiteracyLadder }) {
+  return (
+    <section className="cc-ladder" aria-label="My ladders">
+      <h2 className="cc-ladder__title">🪜 My ladders</h2>
+      <div className="lit-ladder">
+        <LadderLists facts={ladder.facts} />
+      </div>
+    </section>
+  );
+}
+
 /** My step, Past steps and Learn something new, each saying what it will ask. */
 function Picks({ view, mode, busy, onStep, onChoose }: { view: CenturyView; mode: Mode; busy: boolean; onStep: () => void; onChoose: (pick: 'past' | 'new') => void }) {
   const fits = (c: SkillChoice) => mode === 'chill' || c.timed;
@@ -358,9 +430,9 @@ function Picks({ view, mode, busy, onStep, onChoose }: { view: CenturyView; mode
   return (
     <div className="cc-picks">
       <button type="button" className="cc-pick cc-pick--step" disabled={busy || step.length === 0} onClick={onStep}>
-        <span className="cc-pick__kind">{view.teacherFocus ? 'My teacher’s focus' : 'My step'}</span>
+        <span className="cc-pick__kind">{view.teacherFocus ? 'My teacher’s focus' : step.length > 1 ? 'My steps' : 'My step'}</span>
         <span className="cc-pick__what">
-          {step.length ? step.map((c) => c.label).join(', ') : view.step.length ? 'No quick facts here: try Chill & think' : 'You’ve climbed the whole ladder!'}
+          {step.length > 1 && step[0].ladder ? (view.teacherFocus ? `${step.length} skills` : `Where you’re up to on ${step.length} ladders`) : step.length ? step.map((c) => c.label).join(', ') : view.step.length ? 'No quick facts here: try Chill & think' : 'You’ve climbed the whole ladder!'}
         </span>
       </button>
       <button type="button" className="cc-pick cc-pick--past" disabled={busy || past.length === 0} onClick={() => onChoose('past')}>
@@ -379,24 +451,31 @@ function Picks({ view, mode, busy, onStep, onChoose }: { view: CenturyView; mode
   );
 }
 
-function Chooser({ view, mode, pick, onPick, onBack }: { view: CenturyView; mode: Mode; pick: 'past' | 'new'; onPick: (skill?: string) => void; onBack: () => void }) {
-  const list = (pick === 'past' ? view.past : view.next).filter((c) => mode === 'chill' || c.timed);
+const CHOOSER_WORDS: Record<Pick, { label: string; title: string }> = {
+  step: { label: 'My steps', title: 'Which one?' },
+  past: { label: 'Past steps', title: 'Which step?' },
+  new: { label: 'Learn something new', title: 'Try something new' },
+};
+
+function Chooser({ view, mode, pick, onPick, onBack }: { view: CenturyView; mode: Mode; pick: Pick; onPick: (skill?: string) => void; onBack: () => void }) {
+  const list = view[pick === 'new' ? 'next' : pick].filter((c) => mode === 'chill' || c.timed);
   return (
-    <section className="cc-choose" aria-label={pick === 'past' ? 'Past steps' : 'Learn something new'}>
+    <section className="cc-choose" aria-label={CHOOSER_WORDS[pick].label}>
       <div className="cc-choose__head">
         <button type="button" className="cc-btn cc-btn--small" onClick={onBack}>
           <span aria-hidden="true">←</span> Back
         </button>
-        <h2>{pick === 'past' ? 'Which step?' : 'Try something new'}</h2>
+        <h2>{CHOOSER_WORDS[pick].title}</h2>
       </div>
-      {pick === 'past' && (
+      {pick !== 'new' && (
         <button type="button" className="cc-chip cc-chip--mix" onClick={() => onPick()}>
-          <span aria-hidden="true">🎲</span> Mix my weakest
+          <span aria-hidden="true">🎲</span> {pick === 'past' ? 'Mix my weakest' : 'Mix them all'}
         </button>
       )}
       <div className="cc-chips">
         {list.map((c) => (
           <button key={c.id} type="button" className="cc-chip" onClick={() => onPick(c.id)}>
+            {c.ladder && <span className="cc-chip__ladder">{c.ladder}</span>}
             {c.label}
             {c.skipped && <span className="cc-chip__tag">Skipped</span>}
             {pick === 'past' && <span className="cc-chip__bar" style={{ ['--share' as string]: c.share }} aria-hidden="true" />}
@@ -413,6 +492,7 @@ function Chooser({ view, mode, pick, onPick, onBack }: { view: CenturyView; mode
 function SetScreen({
   set,
   send,
+  show,
   answered,
   flame,
   paused,
@@ -423,6 +503,7 @@ function SetScreen({
 }: {
   set: StartedSet;
   send: CenturyBackend['sendAnswers'];
+  show: CenturyBackend['showQuestion'];
   answered: number;
   flame: number;
   paused: boolean;
@@ -434,7 +515,9 @@ function SetScreen({
   const [at, setAt] = useState(0);
   const q = set.questions[at];
   const shown = useMemo(() => (q ? ({ ...q, id: q.slot } as ShownQuestion) : null), [q]);
-  const skillWords = set.skills.length > 2 ? 'Mixed past steps' : set.skills.map((s) => skillLabel(s)).join(', ');
+  const skillWords = set.skills.length > 2 ? (set.pick === 'past' ? 'Mixed past steps' : 'Mixed steps') : focusSkillNames(set.skills);
+  // Literacy uses the box over the page, as in the games: it fits long texts and pictures to the screen.
+  const literacy = isLiteracySet(set.skills);
   return (
     <div className="cc-set">
       <header className="cc-set__bar">
@@ -452,17 +535,18 @@ function SetScreen({
         shown && (
           <div className="cc-chill">
             <QuestionModal
-              key={q.slot}
-              inline
+              key={literacy ? 'literacy' : q.slot}
+              inline={!literacy}
               question={shown}
               title={`Question ${at + 1} of ${set.questions.length}`}
+              {...(literacy ? { note: `${answered} of ${DAILY_GOAL} today`, onClose: onLeave, closeLabel: 'Stop', onShowMe: () => show(set.seed, q.slot) } : {})}
               spot="century-chill"
               closeIsSkip={false}
               onSubmit={async (value, ms) => {
                 const reply = await send(set.seed, [{ slot: q.slot, value, ms }], 0);
                 const r = reply.results[0];
                 onChillMarked(r?.right === true, reply.day, reply.reached, reply.setDone);
-                return { correct: r?.right === true, fact: factLine(q.parts, r?.answer ?? null), boxBefore: 0, boxAfter: 0, ...(r ? { answer: r.answer } : {}) };
+                return { correct: r?.right === true, fact: factLine(q.parts, r?.answer ?? null), boxBefore: 0, boxAfter: 0, ...(r ? { answer: r.answer } : {}), ...(r?.end ? { end: r.end } : {}) };
               }}
               onDone={() => (at + 1 >= set.questions.length ? onDone() : setAt(at + 1))}
             />

@@ -85,7 +85,7 @@ const TeacherShell = lazy(() => import('./teacher/TeacherShell').then((m) => ({ 
 // Training has its own screens and styles, so it loads only when someone opens it.
 const TrainingPage = lazy(() => import('./pages/TrainingPage'));
 // Century Club (docs/plans/ladder-100/PLAN.md) loads only when someone opens it.
-const CenturyPage = lazy(() => import('./century/CenturyPage'));
+const CenturyPage = lazy(() => import('./century/Century'));
 // The maths focus screen brings the whole maths ladder with it, so it loads only when a teacher opens it.
 const SetFocus = lazy(() => import('./pages/SetFocus'));
 // The skill map does too (it colours cells with the same maths the games use).

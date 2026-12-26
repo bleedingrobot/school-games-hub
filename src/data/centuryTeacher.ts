@@ -8,6 +8,8 @@ import { forgetSettings } from './settingsMemory';
 export interface CenturyWeek {
   days: number[];
   done: boolean[];
+  /** How many of each day's answers were literacy. */
+  literacy?: number[];
 }
 
 /** The class's week, by pupil id. */

@@ -1,12 +1,13 @@
 // Connects the Century Club handler to Supabase. Edit handler.ts for the logic; the publish builds and deploys the bundle.
 import { CHECKPOINT_POINTS, DAILY_MAX, SETS_KEPT } from '../../../shared/century/config';
+import { parseLiteracyFocus } from '../../../shared/literacy/focus';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { FactAnswer } from '../../../shared/maths/leitner';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import type { Question } from '../../../shared/maths/skillPack';
 import { loadTiming, recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
-import { makeHandler, type Recorded, type StoredSet } from './handler';
+import { makeHandler, type CenturyContext, type Recorded, type StoredSet } from './handler';
 import { admin } from '../_shared/admin';
 
 declare const Deno: {
@@ -37,17 +38,19 @@ Deno.serve(
       }
       return data;
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
+    async context(player): Promise<CenturyContext | null> {
+      const { data, error } = await admin.rpc('subject_context', { player });
       if (error || !data) {
-        console.error(`century: maths records failed (${error?.code ?? 'none'})`);
+        console.error(`century: records failed (${error?.code ?? 'none'})`);
         return null;
       }
       const context = data as {
+        subject?: string;
         facts: MathsContext['facts'];
         settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
         focus?: unknown;
       };
+      if (context.subject === 'literacy') return { literacy: { facts: context.facts ?? [], focus: parseLiteracyFocus(context.focus) } };
       const { enabledTables, division, missingFactor, multipleChoice } = context.settings;
       return {
         facts: context.facts,

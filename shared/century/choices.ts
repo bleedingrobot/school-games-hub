@@ -26,6 +26,8 @@ export interface SkillChoice {
   share: number;
   /** Behind the pupil but never secured (skipped by the warm-up or the tables jump). */
   skipped?: boolean;
+  /** Literacy only (literacy.ts): which of its ladders the skill is on. */
+  ladder?: string;
 }
 
 export interface CenturyView {
@@ -95,12 +97,12 @@ export function centuryView(facts: readonly FactStats[], focus: MathsFocus | nul
 /**
  * The skills a set asks, or null if the choice isn't allowed (a past skill that isn't behind the pupil, a new skill that
  * isn't one of the next few, or Speed with nothing timed to ask). `skill` left out means "the whole choice" (My step, or
- * Mix my weakest, or the first new step).
+ * Mix my weakest, or the first new step). Literacy's My step is several skills, so it can name one of them.
  */
 export function skillsFor(view: CenturyView, mode: Mode, pick: Pick, skill?: string): string[] | null {
   const ok = (c: SkillChoice) => mode === 'chill' || c.timed;
   let pool: SkillChoice[];
-  if (pick === 'step') pool = view.step.filter(ok);
+  if (pick === 'step') pool = view.step.filter((c) => ok(c) && (skill === undefined || c.id === skill));
   else if (pick === 'past') {
     const allowed = view.past.filter(ok);
     if (skill !== undefined) pool = allowed.filter((c) => c.id === skill);
